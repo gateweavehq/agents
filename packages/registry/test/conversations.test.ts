@@ -1,4 +1,4 @@
-import { runInDurableObject } from "cloudflare:test";
+import { runDurableObjectAlarm, runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import {
 	MAX_WORKSPACE_SANDBOXES,
@@ -11,6 +11,7 @@ import {
 } from "@gateweave/agents-model";
 import { describe, expect, it, vi } from "vitest";
 import { METER_NAME, type RegistryDO } from "../src";
+import { RUN_TIMEOUT } from "../src/runs";
 import { saveAgent } from "./agent-update";
 import type { RegistryDO as TestRegistry } from "./worker";
 
@@ -122,6 +123,7 @@ describe("conversations", () => {
 			sandbox: false,
 			repository: null,
 			memory: false,
+			reservation: { costMicros: 10_000, seconds: null },
 			runId: expect.any(String),
 			origin: "person",
 		});
@@ -241,6 +243,180 @@ describe("workspace model-key spending caps", () => {
 		expect(second).toMatchObject({ status: "refused" });
 		if (!("status" in second)) throw new Error("expected a refusal");
 		expect(second.message).toContain("monthly cap, $2");
+	});
+
+	it("admits exactly one of two concurrent turns competing for the last budget", async () => {
+		const stub = registry();
+		const agent = await withAgent(stub);
+		await stub.saveProviderKey({ provider: "anthropic", key: "sk-ant-api03-abcdefgh" }, "Ada");
+		// The deployment reserves $0.01 a turn (the test server's SANDBOX_TURN_COST); a cap of
+		// $0.015 fits one reservation but never two.
+		await stub.setModelKeyCaps({ daily: "", monthly: "0.015" });
+		const first = (await stub.startConversation(agent.id, ADA))?.id ?? "";
+		const second = (await stub.startConversation(agent.id, ADA))?.id ?? "";
+
+		const [one, two] = await Promise.all([
+			stub.beginTurn(first, "Hello"),
+			stub.beginTurn(second, "Hello"),
+		]);
+		const begun = [one, two].filter((turn) => !("status" in turn));
+		const refusedTurns = [one, two].filter((turn) => "status" in turn);
+		expect(begun).toHaveLength(1);
+		expect(refusedTurns).toHaveLength(1);
+		const loser = refusedTurns[0];
+		if (!loser || !("status" in loser)) throw new Error("expected a refusal");
+		expect(loser.message).toContain("monthly cap, $0.015");
+
+		// While the winner runs, no other turn starts: it counts at its ceiling, not what it
+		// has spent so far.
+		const winner = begun[0];
+		if (!winner || "status" in winner) throw new Error("expected a run");
+		expect(await stub.beginTurn(second, "Meanwhile")).toMatchObject({ status: "refused" });
+
+		// Once it settles under its ceiling, the estimate is what it cost, and a turn that fits
+		// the rest may begin.
+		await finish(stub, winner.runId, 4_000);
+		const after = await stub.beginTurn(second, "Again");
+		expect(after).toHaveProperty("runId");
+	});
+
+	it("writes the turn's ceiling on the run row as it begins", async () => {
+		const stub = registry();
+		const agent = await withAgent(stub);
+		const id = (await stub.startConversation(agent.id, ADA))?.id ?? "";
+		await stub.saveProviderKey({ provider: "anthropic", key: "sk-ant-api03-abcdefgh" }, "Ada");
+		const first = await stub.beginTurn(id, "Hello");
+		if ("status" in first) throw new Error(first.message);
+		expect(
+			(await runInDurableObject(stub, async (instance: RegistryDO) =>
+				(instance as unknown as TestRegistry).reservationOf(first.runId),
+			)) as { costMicros: number | null } | null,
+		).toMatchObject({ costMicros: 10_000 });
+	});
+
+	it("keeps a stale run's budget charge against the cap as its reservation is swept", async () => {
+		const stub = registry();
+		const agent = await withAgent(stub);
+		await stub.saveProviderKey({ provider: "anthropic", key: "sk-ant-api03-abcdefgh" }, "Ada");
+		await stub.setModelKeyCaps({ daily: "", monthly: "0.015" });
+		const first = (await stub.startConversation(agent.id, ADA))?.id ?? "";
+		const second = (await stub.startConversation(agent.id, ADA))?.id ?? "";
+		const begun = await stub.beginTurn(first, "Hello");
+		if ("status" in begun) throw new Error(begun.message);
+		await runInDurableObject(stub, (_instance, state) => {
+			state.storage.sql.exec(
+				"UPDATE runs SET started_at = ? WHERE id = ?",
+				Date.now() - RUN_TIMEOUT - 1,
+				begun.runId,
+			);
+		});
+
+		// Admission sweeps the stale run. Its fallback cost must hold the same budget its
+		// reservation held, so there is no gap in which another turn can overspend.
+		expect(await stub.beginTurn(second, "Meanwhile")).toMatchObject({ status: "refused" });
+		const swept = (await runInDurableObject(stub, async (instance: RegistryDO) =>
+			(instance as unknown as TestRegistry).runAccountingOf(begun.runId),
+		)) as { status: string; cost: number | null; endedAt: number | null } | null;
+		expect(swept).toMatchObject({ status: "interrupted", cost: 10_000, endedAt: null });
+	});
+
+	it("settles an orphaned reservation to its original period before a new-period admission", async () => {
+		const stub = registry();
+		const agent = await withAgent(stub);
+		await stub.saveProviderKey({ provider: "anthropic", key: "sk-ant-api03-abcdefgh" }, "Ada");
+		// The first turn reserves $0.01 in December. In January the same cap has room for one
+		// new reservation, but not for the orphan's reservation counted there as well.
+		await stub.setModelKeyCaps({ daily: "", monthly: "0.015" });
+		const first = (await stub.startConversation(agent.id, ADA))?.id ?? "";
+		const second = (await stub.startConversation(agent.id, ADA))?.id ?? "";
+		const start = Date.UTC(2026, 11, 31, 23, 30);
+		const clock = vi.spyOn(Date, "now").mockReturnValue(start);
+		try {
+			const begun = await stub.beginTurn(first, "Hello");
+			if ("status" in begun) throw new Error(begun.message);
+			clock.mockReturnValue(Date.UTC(2027, 0, 1, 0, 31));
+
+			const next = await stub.beginTurn(second, "Hello");
+			expect(next).toHaveProperty("runId");
+			const swept = (await runInDurableObject(stub, async (instance: RegistryDO) =>
+				(instance as unknown as TestRegistry).runAccountingOf(begun.runId),
+			)) as { status: string; cost: number | null; endedAt: number | null } | null;
+			expect(swept).toMatchObject({ status: "interrupted", cost: 10_000, endedAt: null });
+			// The fallback is a charge of the run's own window, not of the period that swept it.
+			expect(await stub.runUsage(Date.UTC(2027, 0, 1))).toMatchObject({ cost: 0 });
+			expect(await stub.runUsage(Date.UTC(2026, 11, 1))).toMatchObject({ cost: 10_000 });
+
+			// A late report still settles what the run really cost. The fallback was only an estimate.
+			const endedAt = Date.now();
+			expect(
+				await stub.finishRun(begun.runId, {
+					status: "succeeded",
+					error: null,
+					steps: 1,
+					inputTokens: 10,
+					outputTokens: 5,
+					cachedInputTokens: 0,
+					cost: 4_000,
+					endedAt,
+				}),
+			).toBe(true);
+			const settled = (await runInDurableObject(stub, async (instance: RegistryDO) =>
+				(instance as unknown as TestRegistry).runAccountingOf(begun.runId),
+			)) as { status: string; cost: number | null; endedAt: number | null } | null;
+			expect(settled).toMatchObject({ status: "succeeded", cost: 4_000, endedAt });
+		} finally {
+			clock.mockRestore();
+		}
+	});
+
+	it("clears a run's expiry alarm when the run finishes", async () => {
+		const stub = registry();
+		const agent = await withAgent(stub);
+		await stub.saveProviderKey({ provider: "anthropic", key: "sk-ant-api03-abcdefgh" }, "Ada");
+		const id = (await stub.startConversation(agent.id, ADA))?.id ?? "";
+		const begun = await stub.beginTurn(id, "Hello");
+		if ("status" in begun) throw new Error(begun.message);
+		const alarm = () =>
+			runInDurableObject(stub, (_instance: RegistryDO, state) => state.storage.getAlarm());
+		expect(await alarm()).not.toBeNull();
+
+		expect(
+			await stub.finishRun(begun.runId, {
+				status: "succeeded",
+				error: null,
+				steps: 1,
+				inputTokens: 10,
+				outputTokens: 5,
+				cachedInputTokens: 0,
+				cost: 4_000,
+				endedAt: Date.now(),
+			}),
+		).toBe(true);
+		await vi.waitFor(async () => expect(await alarm()).toBeNull());
+	});
+
+	it("sweeps an orphaned reservation in maintenance without a run-history read", async () => {
+		const stub = registry();
+		const agent = await withAgent(stub);
+		await stub.saveProviderKey({ provider: "anthropic", key: "sk-ant-api03-abcdefgh" }, "Ada");
+		const id = (await stub.startConversation(agent.id, ADA))?.id ?? "";
+		const start = Date.UTC(2026, 11, 15, 10);
+		const clock = vi.spyOn(Date, "now").mockReturnValue(start);
+		try {
+			const begun = await stub.beginTurn(id, "Hello");
+			if ("status" in begun) throw new Error(begun.message);
+			expect(
+				await runInDurableObject(stub, (_instance: RegistryDO, state) => state.storage.getAlarm()),
+			).toBe(start + RUN_TIMEOUT);
+			clock.mockReturnValue(start + RUN_TIMEOUT + 1);
+			await runDurableObjectAlarm(stub);
+			const swept = (await runInDurableObject(stub, async (instance: RegistryDO) =>
+				(instance as unknown as TestRegistry).runAccountingOf(begun.runId),
+			)) as { status: string; cost: number | null; endedAt: number | null } | null;
+			expect(swept).toMatchObject({ status: "interrupted", cost: 10_000, endedAt: null });
+		} finally {
+			clock.mockRestore();
+		}
 	});
 
 	it("pass 80 and 100 percent of a monthly cap once in a period", async () => {
@@ -1071,6 +1247,108 @@ describe("sandbox time", () => {
 			clock.mockRestore();
 		}
 	});
+
+	it("counts a running turn and its idle span at its ceiling", async () => {
+		const stub = registry();
+		const [first = "", second = ""] = await builderConversations(stub, 2);
+		const start = Date.UTC(2026, 11, 15, 10);
+		const clock = vi.spyOn(Date, "now").mockReturnValue(start);
+		try {
+			await withSandboxes(
+				stub,
+				async (instance) => {
+					// A turn reserves 300 seconds; the cap is 20 minutes. The first turn, 100
+					// seconds in, counts at its ceiling: 100 + 5 idle minutes stretch + the 200
+					// seconds of its reservation it has not used = 600. The second reserves
+					// another 300 seconds and 5 idle minutes, filling the cap exactly (1200).
+					await turn(instance, first);
+					clock.mockReturnValue(start + 100_000);
+					expect(await instance.beginTurn(second, "Build it")).toMatchObject({ sandbox: true });
+				},
+				{
+					limits: {
+						SANDBOX_MONTHLY_MINUTES: "20",
+						SANDBOX_TURN_SECONDS: "300",
+					},
+				},
+			);
+		} finally {
+			clock.mockRestore();
+		}
+	});
+
+	it.each(["SANDBOX_DAILY_MINUTES", "SANDBOX_MONTHLY_MINUTES"] as const)(
+		"includes a distinct sandbox's idle time under %s",
+		async (limit) => {
+			const stub = registry();
+			const [first = "", second = ""] = await builderConversations(stub, 2);
+			const start = Date.UTC(2026, 11, 15, 10);
+			const clock = vi.spyOn(Date, "now").mockReturnValue(start);
+			try {
+				await withSandboxes(
+					stub,
+					async (instance) => {
+						await turn(instance, first);
+						clock.mockReturnValue(start + 100_000);
+						expect(await instance.beginTurn(second, "Build it")).toMatchObject({
+							status: "refused",
+						});
+					},
+					{ limits: { [limit]: "15", SANDBOX_TURN_SECONDS: "300" } },
+				);
+			} finally {
+				clock.mockRestore();
+			}
+		},
+	);
+
+	it.each(["SANDBOX_DAILY_MINUTES", "SANDBOX_MONTHLY_MINUTES"] as const)(
+		"reuses a conversation's projected warm sandbox under %s",
+		async (limit) => {
+			const stub = registry();
+			const [conversation = ""] = await builderConversations(stub, 1);
+			const start = Date.UTC(2026, 11, 15, 10);
+			const clock = vi.spyOn(Date, "now").mockReturnValue(start);
+			try {
+				await withSandboxes(
+					stub,
+					async (instance) => {
+						await turn(instance, conversation);
+						clock.mockReturnValue(start + 100_000);
+						expect(await instance.beginTurn(conversation, "Build it again")).toMatchObject({
+							sandbox: true,
+						});
+					},
+					{ limits: { [limit]: "12", SANDBOX_TURN_SECONDS: "300" } },
+				);
+			} finally {
+				clock.mockRestore();
+			}
+		},
+	);
+
+	it.each(["SANDBOX_DAILY_MINUTES", "SANDBOX_MONTHLY_MINUTES"] as const)(
+		"clips a proposed sandbox span at the UTC boundary under %s",
+		async (limit) => {
+			const stub = registry();
+			const [conversation = ""] = await builderConversations(stub, 1);
+			const start = Date.UTC(2026, 11, 31, 23, 58);
+			const clock = vi.spyOn(Date, "now").mockReturnValue(start);
+			try {
+				await withSandboxes(
+					stub,
+					async (instance) => {
+						expect(await instance.beginTurn(conversation, "Build it")).toMatchObject({
+							sandbox: true,
+						});
+					},
+					{ limits: { [limit]: "3", SANDBOX_TURN_SECONDS: "300" } },
+				);
+			} finally {
+				clock.mockRestore();
+			}
+		},
+	);
 
 	it("names the month's reset when the day's and the month's minutes are both used up", async () => {
 		const stub = registry();

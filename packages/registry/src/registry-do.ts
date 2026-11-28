@@ -118,6 +118,7 @@ import {
 	SANDBOX_MONTH_USED,
 	SANDBOX_NOT_INVITED,
 	SANDBOX_NOT_OFFERED,
+	SANDBOX_SECOND_PRICE,
 	type SandboxBudgetPassed,
 	type SandboxMinutesPassed,
 	type SandboxRepository,
@@ -417,10 +418,13 @@ import {
 	getRun,
 	hasRuns,
 	keyedProviderCost,
+	keyedProviderReserved,
 	listNestedRuns,
 	listReplays,
 	listRuns,
+	nextRunExpiryAt,
 	providerCost,
+	providerReserved,
 	recordRunPullRequest,
 	refuseRun,
 	runHadSandbox,
@@ -428,6 +432,7 @@ import {
 	runUsage,
 	sandboxesInUse,
 	sandboxSeconds,
+	sandboxSecondsOutstanding,
 } from "./runs";
 import { importSample, type SampleInput } from "./sample";
 import {
@@ -1708,7 +1713,7 @@ export class RegistryDO extends DurableObject {
 		if ("status" in prepared) return this.#write(() => decline(prepared));
 		// The limits decide again as the run begins: other turns may have begun while this one
 		// awaited.
-		return this.#write(() => {
+		const turn = this.#write((): ConversationTurn | ProviderRefusal => {
 			if (agentPause(this.#db, agent.agentId)) return decline(refused(PAUSED_AGENT));
 			const cap = this.#providerAdmissionRefusal(agent);
 			if (cap) return decline(cap);
@@ -1725,11 +1730,14 @@ export class RegistryDO extends DurableObject {
 					teamPath: position?.path ?? null,
 					sandbox: prepared.sandbox,
 					replayOf,
+					reservation: prepared.reservation,
 				},
 				Date.now(),
 			);
 			return { ...prepared, runId, origin: parties.replayOf === null ? "person" : "replay" };
 		});
+		if (!("status" in turn)) await this.#scheduleAlarm();
+		return turn;
 	}
 
 	/**
@@ -1821,6 +1829,7 @@ export class RegistryDO extends DurableObject {
 					sandbox: prepared.sandbox,
 					runId: reservation?.key,
 					trackReport,
+					reservation: prepared.reservation,
 				},
 				now,
 			);
@@ -1844,6 +1853,7 @@ export class RegistryDO extends DurableObject {
 			};
 		});
 		this.#publishTrackReports(queued, report);
+		if (!("status" in result)) await this.#scheduleAlarm();
 		return result;
 	}
 
@@ -2003,6 +2013,7 @@ export class RegistryDO extends DurableObject {
 					startedBy: parties.startedBy,
 					sandbox: prepared.sandbox,
 					trackReport,
+					reservation: prepared.reservation,
 				},
 				now,
 			);
@@ -2059,7 +2070,7 @@ export class RegistryDO extends DurableObject {
 		const prepared = await this.#prepareTurn(conversation, plan.agent, plan.position, true);
 		if ("status" in prepared) return settle(prepared);
 		const { startedBy } = parties;
-		return this.#write(() => {
+		const turn = this.#write(() => {
 			// A retry may have taken the task over while the key was opened.
 			if (!outsideTaskOf(this.#db, conversation)) {
 				return refused("This task has had its run already");
@@ -2089,12 +2100,15 @@ export class RegistryDO extends DurableObject {
 					startedBy,
 					teamPath: plan.position?.path ?? null,
 					sandbox: prepared.sandbox,
+					reservation: prepared.reservation,
 				},
 				now,
 			);
 			settleOutsideTask(this.#db, conversation, { runId });
 			return { ...prepared, runId };
 		});
+		if (!("status" in turn)) await this.#scheduleAlarm();
+		return turn;
 	}
 
 	/** Who answers a conversation's turn: its agent, or its team's lead, as they are now. */
@@ -2132,7 +2146,7 @@ export class RegistryDO extends DurableObject {
 		if ("status" in prepared) return refused(prepared.message);
 		// The graphs and the limits decide as the run begins, since they may have changed while the
 		// key was opened, and other nested turns may have begun.
-		return this.#write(() => {
+		const turn = this.#write((): ConversationTurn | ProviderRefusal => {
 			const now = nestedTurnPlan(this.#db, via);
 			if ("refused" in now) return refused(now.refused);
 			if (now.agent.agentId !== plan.agent.agentId) {
@@ -2164,11 +2178,14 @@ export class RegistryDO extends DurableObject {
 					teamPath: now.position.path,
 					parent: now.parent,
 					sandbox: prepared.sandbox,
+					reservation: prepared.reservation,
 				},
 				at,
 			);
 			return { ...prepared, runId, origin: "edge" };
 		});
+		if (!("status" in turn)) await this.#scheduleAlarm();
+		return turn;
 	}
 
 	/**
@@ -2182,6 +2199,7 @@ export class RegistryDO extends DurableObject {
 		tools: boolean,
 		review?: SandboxRepository,
 	): Promise<Omit<ConversationTurn, "runId"> | TurnRefusal> {
+		this.#sweepExpiredRuns();
 		const { provider } = agent;
 		const standIn = this.standInTurns();
 		// The runtime's stand-in answers a stand-in turn, so it needs no provider's key or offer.
@@ -2257,6 +2275,19 @@ export class RegistryDO extends DurableObject {
 					"The server's sandbox budget for the month was reached. Retry when the month resets.",
 				);
 			}
+			// The meter counts what sandboxes have used; a running turn counts at the ceiling
+			// it reserved, so only the part of it the turn has not used yet is added, priced the
+			// same, plus the ceiling this turn asks for.
+			const now = Date.now();
+			const month = utcMonth(now);
+			const outstanding = sandboxSecondsOutstanding(this.#db, month.start, month.end, now);
+			const ceiling = this.#turnReservation().seconds ?? 0;
+			if (reading.spent + (outstanding + ceiling) * SANDBOX_SECOND_PRICE > limits.monthlyBudget) {
+				return refused(
+					`${SANDBOX_BUDGET_SPENT}, so ${agent.name} cannot answer until the month ends (UTC). Whoever runs this server can raise it.`,
+					"budget-limit",
+				);
+			}
 		}
 		const [opened, environment] = await Promise.all([
 			// Workers AI has no key of the workspace's: the runtime uses the deployment's token, which
@@ -2271,6 +2302,9 @@ export class RegistryDO extends DurableObject {
 				: [],
 		);
 		const mcpServers = this.#write(() => turnServers(this.#db, servers, environment, sandbox));
+		// The preparation may have waited on keys and servers. Sweep again just before the caller's
+		// synchronous admission write, so a stale reservation cannot survive its timeout there.
+		this.#sweepExpiredRuns();
 		return {
 			agent,
 			key: opened.key,
@@ -2283,6 +2317,7 @@ export class RegistryDO extends DurableObject {
 			memory: tools && agent.memory && agent.engine === "gateweave" && !review,
 			// Its work goes in many small steps, as a sandbox's does.
 			...(files ? { files: true as const, steps: MAX_SANDBOX_STEPS } : {}),
+			reservation: this.#turnReservation(),
 		};
 	}
 
@@ -2294,9 +2329,15 @@ export class RegistryDO extends DurableObject {
 		const monthly = modelKeyCap(row.monthlyCap);
 		const anyCap = daily !== null || monthly !== null;
 		const month = utcMonth(now);
+		// A running turn counts at the ceiling it reserved, and the turn asking counts its own:
+		// the reservation decides here, in the same write that begins the run.
+		// Cost math stays in millionths of a dollar: floats would refuse a turn that fits exactly.
+		const ceiling = this.#turnReservation().costMicros ?? 0;
 		if (monthly !== null) {
-			const spent = keyedProviderCost(this.#db, month.start, month.end) / 1_000_000;
-			if (spent >= monthly) {
+			const cap = Math.round(monthly * 1_000_000);
+			const spent = keyedProviderCost(this.#db, month.start, month.end);
+			const reserved = keyedProviderReserved(this.#db, month.start, month.end);
+			if (spent + reserved >= cap || spent + reserved + ceiling > cap) {
 				return refused(
 					`This workspace has used its model-key monthly cap, $${monthly}, so ${agent.name} cannot answer until the month ends (UTC). It resets on ${sandboxMonthResetsOn(month)}.`,
 					"budget-limit",
@@ -2305,9 +2346,11 @@ export class RegistryDO extends DurableObject {
 			}
 		}
 		if (daily !== null) {
+			const cap = Math.round(daily * 1_000_000);
 			const today = utcDay(now);
-			const spent = keyedProviderCost(this.#db, today.start, today.end) / 1_000_000;
-			if (spent >= daily) {
+			const spent = keyedProviderCost(this.#db, today.start, today.end);
+			const reserved = keyedProviderReserved(this.#db, today.start, today.end);
+			if (spent + reserved >= cap || spent + reserved + ceiling > cap) {
 				const resetsOn = new Date(today.end).toISOString().slice(0, 10);
 				return refused(
 					`This workspace has used its model-key daily cap, $${daily}, so ${agent.name} cannot answer until the day ends (UTC). It resets on ${resetsOn} at 00:00 UTC.`,
@@ -2356,12 +2399,19 @@ export class RegistryDO extends DurableObject {
 			return refused(`${WORKERS_AI_NOT_INVITED}, so ${agent.name} cannot answer.`, "provider");
 		}
 		const limit = workersAiDailyLimit(settings);
-		if (limit !== null && this.workersAiSpentToday() >= limit) {
-			return refused(
-				`${WORKERS_AI_DAY_USED}, $${limit}, so ${agent.name} cannot answer until the day ends (UTC). Another provider's model, with the workspace's own key, can answer meanwhile.`,
-				"budget-limit",
-				"The server's Workers AI daily limit for this workspace was reached. Retry when the day resets.",
-			);
+		if (limit !== null) {
+			const cap = Math.round(limit * 1_000_000);
+			const today = utcDay(Date.now());
+			const reserved = providerReserved(this.#db, ["workers-ai"], today.start, today.end);
+			const ceiling = this.#turnReservation().costMicros ?? 0;
+			const spent = Math.round(this.workersAiSpentToday() * 1_000_000) + reserved;
+			if (spent >= cap || spent + ceiling > cap) {
+				return refused(
+					`${WORKERS_AI_DAY_USED}, $${limit}, so ${agent.name} cannot answer until the day ends (UTC). Another provider's model, with the workspace's own key, can answer meanwhile.`,
+					"budget-limit",
+					"The server's Workers AI daily limit for this workspace was reached. Retry when the day resets.",
+				);
+			}
 		}
 		// An unpriced model costs null and would never count toward the limit, so it cannot run
 		// where a limit applies.
@@ -2404,6 +2454,19 @@ export class RegistryDO extends DurableObject {
 	}
 
 	/**
+	 * The per-turn ceiling the deployment sets (`SANDBOX_TURN_COST`, `SANDBOX_TURN_SECONDS`): cost
+	 * in millionths of a dollar and sandbox seconds, null where it sets none. A turn reserves them
+	 * as it begins, so two turns admitted at once cannot both fit the last budget.
+	 */
+	#turnReservation(): { costMicros: number | null; seconds: number | null } {
+		const { turnCost, turnSeconds } = sandboxLimits(this.env as SandboxSettings);
+		return {
+			costMicros: turnCost === null ? null : Math.round(turnCost * 1_000_000),
+			seconds: turnSeconds === null ? null : Math.round(turnSeconds),
+		};
+	}
+
+	/**
 	 * Why a turn of `agent` in `conversation` may not have a sandbox now, or null when it may: the
 	 * workspace's sandboxes are all in use, or it has used its minutes for the day or month.
 	 * Synchronous, so it can decide again in the `#write` that begins the run: a turn awaits as it
@@ -2411,11 +2474,24 @@ export class RegistryDO extends DurableObject {
 	 */
 	#sandboxLimitRefusal(conversation: string, agent: AgentSnapshot): TurnRefusal | null {
 		const { dailyMinutes, monthlyMinutes } = sandboxLimits(this.env as SandboxSettings);
+		const reservedSeconds = this.#turnReservation().seconds;
+		const now = Date.now();
+		const idle = this.#idleMinutes();
 		// The month first: when both are used up, the refusal that names the later reset is the true one.
 		if (monthlyMinutes !== null) {
-			const now = Date.now();
 			const month = utcMonth(now);
-			if (this.#sandboxSecondsInMonth(month, now) >= monthlyMinutes * 60) {
+			const measured = sandboxSeconds(this.#db, month.start, month.end, now, idle);
+			const projected =
+				reservedSeconds === null
+					? measured + sandboxSecondsOutstanding(this.#db, month.start, month.end, now)
+					: sandboxSeconds(this.#db, month.start, month.end, now, idle, {
+							conversationId: conversation,
+							seconds: reservedSeconds,
+						});
+			if (
+				(reservedSeconds === null ? projected : measured) >= monthlyMinutes * 60 ||
+				projected > monthlyMinutes * 60
+			) {
 				return refused(
 					`${SANDBOX_MONTH_USED}, ${monthlyMinutes} minutes, so ${agent.name} cannot answer until the month ends (UTC). It resets on ${sandboxMonthResetsOn(month)}.`,
 					"budget-limit",
@@ -2423,15 +2499,28 @@ export class RegistryDO extends DurableObject {
 				);
 			}
 		}
-		if (dailyMinutes !== null && this.sandboxSecondsToday() >= dailyMinutes * 60) {
-			return refused(
-				`${SANDBOX_DAY_USED}, ${dailyMinutes} minutes, so ${agent.name} cannot answer until the day ends (UTC).`,
-				"budget-limit",
-				"The workspace's daily sandbox time limit was reached. Retry when the day resets.",
-			);
+		if (dailyMinutes !== null) {
+			const today = utcDay(now);
+			const measured = sandboxSeconds(this.#db, today.start, today.end, now, idle);
+			const projected =
+				reservedSeconds === null
+					? measured + sandboxSecondsOutstanding(this.#db, today.start, today.end, now)
+					: sandboxSeconds(this.#db, today.start, today.end, now, idle, {
+							conversationId: conversation,
+							seconds: reservedSeconds,
+						});
+			if (
+				(reservedSeconds === null ? projected : measured) >= dailyMinutes * 60 ||
+				projected > dailyMinutes * 60
+			) {
+				return refused(
+					`${SANDBOX_DAY_USED}, ${dailyMinutes} minutes, so ${agent.name} cannot answer until the day ends (UTC).`,
+					"budget-limit",
+					"The workspace's daily sandbox time limit was reached. Retry when the day resets.",
+				);
+			}
 		}
-		const idle = this.#idleMinutes();
-		if (sandboxesInUse(this.#db, conversation, Date.now(), idle) >= MAX_WORKSPACE_SANDBOXES) {
+		if (sandboxesInUse(this.#db, conversation, now, idle) >= MAX_WORKSPACE_SANDBOXES) {
 			return refused(
 				`The workspace's conversations are using all ${MAX_WORKSPACE_SANDBOXES} of its sandboxes, so ${agent.name} cannot answer now. A sandbox is free again ${idle} minutes after its conversation's last turn.`,
 				"waiting-for-slot",
@@ -2452,13 +2541,12 @@ export class RegistryDO extends DurableObject {
 		let minutesPassed: SandboxMinutesPassed[] = [];
 		let capPassed: ModelKeyCapPassed[] = [];
 		let usageChecks: { month: UtcMonth; now: number }[] = [];
-		let reviewsQueued = false;
 		const closed = this.#write(() => {
 			if (!finishRun(this.#db, run, data)) return false;
 			const ended = Date.now();
 			// A review's run settles its row; a run that recorded a pull request makes its reviews.
 			finishReviewRun(this.#db, run, data, ended);
-			reviewsQueued = queueReviews(this.#db, run, ended) > 0;
+			queueReviews(this.#db, run, ended);
 			const reporting = this.#db
 				.select({ association: schema.runs.trackReport, startedAt: schema.runs.startedAt })
 				.from(schema.runs)
@@ -2491,8 +2579,8 @@ export class RegistryDO extends DurableObject {
 			return true;
 		});
 		this.#publishTrackReports(report);
-		// The alarm admits what was queued; it is set here, since this answers synchronously.
-		if (reviewsQueued) this.ctx.waitUntil(this.#scheduleAlarm());
+		// The alarm admits what was queued, and a finished run no longer needs its expiry wake.
+		if (closed) this.ctx.waitUntil(this.#scheduleAlarm());
 		if (closed) {
 			const done = getRun(this.#db, run, this.#idleMinutes());
 			// Each registry is named for its workspace (`registryFor` in the app).
@@ -2552,29 +2640,39 @@ export class RegistryDO extends DurableObject {
 
 	// Runs, for the Runs page and the Overview. Runs cut short and never reported are closed first.
 
+	/** Expire interrupted runs inside the caller's synchronous write, queueing their Track outcome. */
+	#expireRunsInWrite(now: number): PendingTrackReport[] {
+		return expireRuns(this.#db, now).flatMap((expired) => {
+			if (!expired.trackReport) return [];
+			const finish: Required<RunFinish> = {
+				status: "interrupted",
+				error: "The run did not report back",
+				steps: 0,
+				inputTokens: 0,
+				outputTokens: 0,
+				cachedInputTokens: 0,
+				cost: null,
+				endedAt: now,
+			};
+			const report = this.#queueTrackReport(
+				trackFinishReport(expired.id, expired.trackReport, expired.startedAt, finish, now),
+				now,
+			);
+			return report ? [report] : [];
+		});
+	}
+
+	/** Expire interrupted runs outside run-history reads, and publish the outcomes that queued. */
+	#sweepExpiredRuns(): void {
+		const reports = this.#write(() => this.#expireRunsInWrite(Date.now()));
+		this.#publishTrackReports(...reports);
+	}
+
 	/** Reads runs after expiring interrupted ones, and reports their interruption to Track. */
 	#withExpiredRuns<T>(read: () => T): T {
 		let reports: PendingTrackReport[] = [];
 		const result = this.#write(() => {
-			const now = Date.now();
-			reports = expireRuns(this.#db, now).flatMap((expired) => {
-				if (!expired.trackReport) return [];
-				const finish: Required<RunFinish> = {
-					status: "interrupted",
-					error: "The run did not report back",
-					steps: 0,
-					inputTokens: 0,
-					outputTokens: 0,
-					cachedInputTokens: 0,
-					cost: null,
-					endedAt: now,
-				};
-				const report = this.#queueTrackReport(
-					trackFinishReport(expired.id, expired.trackReport, expired.startedAt, finish, now),
-					now,
-				);
-				return report ? [report] : [];
-			});
+			reports = this.#expireRunsInWrite(Date.now());
 			return read();
 		});
 		this.#publishTrackReports(...reports);
@@ -3740,6 +3838,7 @@ export class RegistryDO extends DurableObject {
 	}
 
 	async #maintainRegistry(): Promise<void> {
+		this.#sweepExpiredRuns();
 		await this.#runSchedules();
 		await this.#runReviews();
 		const due = dueScans(this.#db, Date.now(), SCANS_PER_ALARM);
@@ -4035,6 +4134,7 @@ export class RegistryDO extends DurableObject {
 			nextScanAt(this.#db),
 			nextScheduleAt(this.#db),
 			nextReviewAt(this.#db),
+			nextRunExpiryAt(this.#db),
 			nextDestroyAt(this.#db),
 			nextTrackReportAt(this.#db),
 		].filter((at) => at !== null);

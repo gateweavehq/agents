@@ -874,11 +874,13 @@ describe("a review whose run never reports (criterion 4)", () => {
 		await alarm(stub);
 		const [review] = await stub.listPullRequestReviews();
 		expect(review).toMatchObject({ status: "running" });
-		// Nothing is queued and nothing else is due, yet the alarm is set, for when the run is given up on.
+		if (!review) throw new Error("The review is missing");
+		// Nothing is queued and nothing else is due, yet the alarm is set for when the run times out.
 		const set = await runInDurableObject(stub, (_instance, state) => state.storage.getAlarm());
 		expect(set).not.toBeNull();
-		expect(set ?? 0).toBeGreaterThan(Date.now() + RUN_TIMEOUT);
-		expect(set ?? 0).toBeLessThan(Date.now() + RUN_TIMEOUT + 11 * 60_000);
+		if (!review.runId) throw new Error("The review has no run");
+		const run = await stub.getRun(review.runId);
+		expect(set).toBe((run?.startedAt ?? 0) + RUN_TIMEOUT);
 
 		// When it comes, and the run never said anything, the review is failed.
 		await runInDurableObject(stub, (_instance, state) => {

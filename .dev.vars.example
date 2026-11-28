@@ -80,5 +80,12 @@ BETTER_AUTH_SECRET=
 # SANDBOX_MONTHLY_MINUTES=
 # Minutes without a request after which a sandbox stops (5 when unset).
 # SANDBOX_IDLE_MINUTES=
+# A turn reserves dollars against the workspace's model-key and Workers AI caps. It refuses the
+# next model request when metered cost reaches that amount. Sandbox seconds reserve time at
+# workspace admission, including projected idle time in the current period. No reservation when unset.
+# SANDBOX_TURN_COST=
+# SANDBOX_TURN_SECONDS=
+# The server-wide sandbox estimate compares the latest total with current-workspace reservations.
+# Concurrent admissions in different workspaces can share the same reading.
 # SANDBOX_MONTHLY_BUDGET=
 # SANDBOX_ALERT_EMAIL=
