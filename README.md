@@ -126,6 +126,10 @@ pnpm dev:setup   # creates .dev.vars with a random secret, migrates the local da
 pnpm dev         # http://localhost:4720
 ```
 
+With Docker installed, `pnpm dev:sandbox` runs the same app with real local sandboxes for Claude
+Code, Codex and OpenCode. Its first start builds `sandbox/Dockerfile` on your machine; plain
+`pnpm dev` needs no Docker.
+
 Sign up with any email and password, then create a workspace. The first account runs the server,
 and can close sign-up to people it has not let in (account page > This server). To enable "Sign in with GitHub",
 uncomment and fill in `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` in `.dev.vars`. To connect

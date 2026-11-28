@@ -20,7 +20,8 @@
 		"test:smoke": "pnpm --filter @gateweave/agents-web test:smoke",
 		"check": "biome check && node scripts/check-one-agents.mjs",
 		"format": "biome check --write",
-		"verify": "pnpm check && pnpm typecheck && pnpm test && pnpm build"
+		"verify": "pnpm check && pnpm typecheck && pnpm test && pnpm build",
+		"dev:sandbox": "pnpm --filter @gateweave/agents-web dev:sandbox"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.9",

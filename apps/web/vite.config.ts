@@ -7,9 +7,9 @@ import { devtools } from "@tanstack/devtools-vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
-import { devSecrets } from "./scripts/dev-secrets";
+import { localDevConfig } from "./scripts/dev-sandbox-config.js";
 
-export default defineConfig(({ command }) => ({
+export default defineConfig(({ command, mode }) => ({
 	resolve: { tsconfigPaths: true },
 	plugins: [
 		devtools(),
@@ -20,10 +20,7 @@ export default defineConfig(({ command }) => ({
 			// The browser tests keep their own empty database (e2e/server.mjs).
 			persistState: process.env.AGENTS_STATE_DIR ? { path: process.env.AGENTS_STATE_DIR } : true,
 			// In dev only: `secrets.required` would drop the optional settings in .dev.vars.
-			config: (config) => {
-				if (command !== "serve") return;
-				return { secrets: { required: devSecrets(config.secrets?.required ?? [], devVarsKeys()) } };
-			},
+			config: (config) => localDevConfig(config, command, mode, devVarsKeys()),
 		}),
 		tailwindcss(),
 		tanstackStart(),

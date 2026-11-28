@@ -40,21 +40,22 @@ from the repository root, where the build leaves its pointer next to `wrangler.j
 Requirements: Node.js 24 (see `.node-version`; 22+ works) and pnpm 12. Run from the repository
 root unless noted.
 
-| Command           | Purpose                                                                      |
-| ----------------- | ---------------------------------------------------------------------------- |
-| `pnpm install`    | Install dependencies                                                         |
-| `pnpm doctor`     | Check the local toolchain and setup, with fixes for anything missing         |
-| `pnpm dev:setup`  | One-time: create `.dev.vars` and migrate the local D1 database               |
-| `pnpm dev`        | Run the app on http://localhost:4720 (Workers, D1 and Durable Objects local) |
-| `pnpm check`      | Biome lint and format check (`pnpm format` fixes most findings)              |
-| `pnpm typecheck`  | Type-check every package (regenerates Wrangler and route types first)        |
-| `pnpm test`       | Run every test suite                                                         |
-| `pnpm test:e2e`   | Build, then run the browser tests (Playwright, Chromium) on port 4722        |
-| `pnpm test:smoke` | Check a live deployment from outside (`AGENTS_SMOKE_URL=https://…`)          |
-| `pnpm build`      | Production build                                                             |
-| `pnpm verify`     | Everything CI runs: check, typecheck, test, build                            |
-| `pnpm run deploy` | Build, apply D1 migrations, deploy                                           |
-| `pnpm wrangler`   | The pinned Wrangler, run from the repository root                            |
+| Command            | Purpose                                                                      |
+| ------------------ | ---------------------------------------------------------------------------- |
+| `pnpm install`     | Install dependencies                                                         |
+| `pnpm doctor`      | Check the local toolchain and setup, with fixes for anything missing         |
+| `pnpm dev:setup`   | One-time: create `.dev.vars` and migrate the local D1 database               |
+| `pnpm dev`         | Run the app on http://localhost:4720 (Workers, D1 and Durable Objects local) |
+| `pnpm dev:sandbox` | Run it with real sandboxes on local Docker (first start builds the image)    |
+| `pnpm check`       | Biome lint and format check (`pnpm format` fixes most findings)              |
+| `pnpm typecheck`   | Type-check every package (regenerates Wrangler and route types first)        |
+| `pnpm test`        | Run every test suite                                                         |
+| `pnpm test:e2e`    | Build, then run the browser tests (Playwright, Chromium) on port 4722        |
+| `pnpm test:smoke`  | Check a live deployment from outside (`AGENTS_SMOKE_URL=https://…`)          |
+| `pnpm build`       | Production build                                                             |
+| `pnpm verify`      | Everything CI runs: check, typecheck, test, build                            |
+| `pnpm run deploy`  | Build, apply D1 migrations, deploy                                           |
+| `pnpm wrangler`    | The pinned Wrangler, run from the repository root                            |
 
 Scope a command to one package with `pnpm --filter <name> <script>`, for example
 `pnpm --filter @gateweave/agents-web test`. Run `pnpm verify` before you consider a change done.

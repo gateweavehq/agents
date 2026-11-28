@@ -22,7 +22,8 @@
 		"db:migrate:remote": "wrangler d1 migrations apply DB --remote",
 		"db:migrate:staging": "wrangler d1 migrations apply DB --remote --env staging",
 		"db:migrate:demo": "wrangler d1 migrations apply DB --remote --env demo",
-		"auth:schema": "pnpm dlx auth@1.7.16 generate --config src/server/auth/cli.ts --output src/server/db/auth-schema.ts --yes"
+		"auth:schema": "pnpm dlx auth@1.7.16 generate --config src/server/auth/cli.ts --output src/server/db/auth-schema.ts --yes",
+		"dev:sandbox": "vite dev --mode sandbox --port 4720 --strictPort"
 	},
 	"dependencies": {
 		"@ai-sdk/provider": "catalog:",
