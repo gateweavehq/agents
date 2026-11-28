@@ -12,7 +12,11 @@ import {
 	oracleKind,
 	reviewOracles,
 } from "../src/oracles";
-import { gitHubPullRequests, pullRequestTools } from "../src/pull-requests";
+import {
+	gitHubPullRequests,
+	type PullRequestMemoryEntry,
+	pullRequestTools,
+} from "../src/pull-requests";
 import type { RunRecorder } from "../src/trace";
 import { MemorySandbox } from "./fake-sandbox";
 
@@ -42,6 +46,7 @@ function setup(
 	const proposed: { body: string; draft?: boolean; convert?: boolean }[] = [];
 	const evidence = vi.fn(async (_number: number, _head: string, _missingWhy: boolean) => {});
 	const recorded = vi.fn(async (_outcome: PullRequestOutcome) => {});
+	const remembered = new Map<string, PullRequestMemoryEntry>();
 	const tools = pullRequestTools({
 		sandbox,
 		...(checks.length > 0
@@ -88,6 +93,12 @@ function setup(
 		author: async () => ({ name: "Builder", email: "noreply@gateweave.com" }),
 		record: recorded,
 		recordCheckEvidence: evidence,
+		memory: {
+			recall: async (key) => remembered.get(key) ?? null,
+			remember: async (key, entry) => {
+				remembered.set(key, entry);
+			},
+		},
 		run: {
 			targets: { tainted: false, trusted: new Set() },
 			toolStarted: () => "0",
@@ -102,6 +113,7 @@ function setup(
 		proposed,
 		evidence,
 		recorded,
+		sandbox,
 		call: (abortSignal?: AbortSignal, input: object = {}) =>
 			execute({ title: "Fix", body: "Done.", ...input }, {
 				toolCallId: "c",
@@ -459,13 +471,28 @@ describe("open_pull_request and an agent's edits to its checks", () => {
 		expect(proposed[0]?.convert).toBeUndefined();
 		expect(evidence).toHaveBeenCalledWith(5, "1".repeat(40), false);
 	});
-	it("records the opened pull request when evidence storage fails", async () => {
-		const { call, evidence, recorded } = setup([{ path: "test/cart.test.ts", status: "modified" }]);
+	it("records the opened pull request and retries a failed evidence write", async () => {
+		const { call, evidence, recorded, sandbox } = setup([
+			{ path: "test/cart.test.ts", status: "modified" },
+		]);
+		const head = "1".repeat(40);
+		sandbox.pushAnswers.push(
+			{ head, pushed: true },
+			{ head, pushed: false },
+			{ head, pushed: false },
+		);
 		evidence.mockRejectedValueOnce(new Error("Evidence is unavailable"));
 		const outcome = await call();
 		expect(outcome).toMatchObject({ number: 5, draft: true });
 		expect(outcome.note).toContain("Retry this call to record its check evidence.");
 		expect(recorded).toHaveBeenCalledWith(expect.objectContaining({ number: 5, draft: true }));
+		expect(recorded.mock.invocationCallOrder[0] ?? 0).toBeLessThan(
+			evidence.mock.invocationCallOrder[0] ?? 0,
+		);
+		await call();
+		expect(evidence).toHaveBeenCalledTimes(2);
+		await call();
+		expect(evidence).toHaveBeenCalledTimes(2);
 	});
 	it.each([" \t ", "\u200b"])("treats a blank why as missing (%j)", async (why) => {
 		const { call, proposed, evidence } = setup([{ path: "test/cart.test.ts", status: "modified" }]);

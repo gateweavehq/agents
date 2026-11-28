@@ -83,6 +83,7 @@ async function conversation({
 function pullRequestGitHub(
 	github: { route: string; body: unknown }[],
 	botLookup: "up" | "down" = "up",
+	branchHead = "1".repeat(40),
 ) {
 	return async (request: Request) => {
 		const url = new URL(request.url);
@@ -109,7 +110,7 @@ function pullRequestGitHub(
 		// The commit the branch is at, and what it changes against the default branch: nothing
 		// that edits a check.
 		if (url.pathname.includes("/git/ref/heads/")) {
-			return Response.json({ object: { sha: "a".repeat(40) } });
+			return Response.json({ object: { sha: branchHead } });
 		}
 		if (url.pathname.includes("/compare/")) {
 			return Response.json({ merge_base_commit: { sha: "e".repeat(40) }, files: [] });
@@ -122,7 +123,7 @@ function pullRequestGitHub(
 				title: "Fix the cart",
 				state: "open",
 				merged_at: null,
-				head: { sha: "1".repeat(40), ref: "gateweave/conversation-1" },
+				head: { sha: branchHead, ref: "gateweave/conversation-1" },
 				additions: 10,
 				deletions: 3,
 				changed_files: 2,
@@ -367,7 +368,7 @@ describe("a conversation with a sandbox", () => {
 				body: null,
 			},
 			{
-				route: `GET /repos/acme/site/compare/main...${"a".repeat(40)}?per_page=1&page=1`,
+				route: `GET /repos/acme/site/compare/main...${"1".repeat(40)}?per_page=1&page=1`,
 				body: null,
 			},
 			{
@@ -423,7 +424,7 @@ describe("a conversation with a sandbox", () => {
 					? anthropicToolCall("open_pull_request", { title: "Fix the cart", body: "Done." })
 					: anthropicStream("It is up for review.");
 			},
-			{ "api.github.com": pullRequestGitHub(github) },
+			{ "api.github.com": pullRequestGitHub(github, "up", "2".repeat(40)) },
 		);
 		const { registry, stub, machine, conversationId } = await conversation({
 			sandbox: true,
@@ -529,7 +530,7 @@ describe("a conversation with a sandbox", () => {
 				call < 3
 					? anthropicToolCall("open_pull_request", { title: "Fix the cart", body: forged })
 					: anthropicStream("It is a draft: the tests still fail."),
-			{ "api.github.com": pullRequestGitHub(github) },
+			{ "api.github.com": pullRequestGitHub(github, "up", "3".repeat(40)) },
 		);
 		const { registry, stub, machine, conversationId } = await conversation({
 			sandbox: true,
