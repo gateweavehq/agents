@@ -12,8 +12,10 @@ open **Review pull requests** under **Ready-made** and choose:
 - the engine, provider and model the reviewer uses.
 
 The card appears only after the replay gate has passed and its precision has been checked. The
-dialog shows the gate's date, engine and model, how many of the 35 seeded defects it found, and the
-share of reviews that were real.
+dialog shows the gate's date, engine and model, how many of the 35 seeded defects it found, how
+many of its findings a reviewer from another model family judged real, and how many of a blind
+sample of the findings that were not hits were real. The figures are counts for the model they were measured with. Other
+models have not been measured.
 
 One setup makes the review instructions, the agent and its `pull_request` trigger. The agent has
 its sandbox on and memory off, so each review stays confined to its pull request. The trigger

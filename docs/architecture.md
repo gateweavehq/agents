@@ -2054,9 +2054,9 @@ reviewed.
 
 - **The ready-made setup.** Until an owner or admin sets it up, a repository has no review. The
   Agents page offers **Review pull requests** only while `REVIEW_GATE.passed` records a passed
-  replay-gate run, with its date, engine and model, hits out of 35 and real share shown in the
-  dialog. The server function is owners' and admins' alone and refuses the write while the gate
-  has no checked pass. It applies the server's offers first: no provider key, no sandboxes, a
+  replay-gate run, with its date, engine and model, hits out of 35, the findings judged real and
+  the blind precision check shown in the dialog as counts, for that model only. The server function is owners' and admins'
+  alone and refuses the write while the gate has no checked pass. It applies the server's offers first: no provider key, no sandboxes, a
   GitLab repository or an engine that does not fit the provider makes nothing. In one registry write `setUpPullRequestReview` makes the instructions as a
   library asset, the agent with a sandbox on the chosen repository and memory off, and its
   `pull_request` trigger, limited to 30 runs a day. A reviewer bound to a repository reviews only

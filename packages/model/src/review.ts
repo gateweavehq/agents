@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { CHECK_LIMITS, checkCommand } from "./checks";
+import { type AgentEngine, ENGINE_NAMES } from "./vocabulary";
 
 export const REVIEW_TOOL = "submit_review";
 export const REVIEW_SEVERITIES = ["critical", "high", "medium", "low"] as const;
@@ -18,25 +19,36 @@ export const REVIEW_LIMITS = {
 	testPath: 300,
 } as const;
 
+/** A passed replay-gate run, copied here so the product can say whether review may be offered. */
+export interface ReviewGatePass {
+	/** The day the run passed, as `YYYY-MM-DD`. */
+	date: string;
+	engine: AgentEngine;
+	model: string;
+	/** Seeded defects the run found. */
+	hits: number;
+	/** What a reviewer from another model family judged of all the run's findings. */
+	findings: { total: number; real: number };
+	/** The precision check: findings that were not hits, read blind to the judge's verdicts. */
+	checked: { sample: number; real: number };
+}
+
 /**
  * The ship gate for the review agent, measured by `scripts/review-replay` on the replay set. A run
  * passes when it finds at least `hits` of the `rows` defects and at least `realShare` of all its
  * findings are real. The bar was set before anything was measured.
  */
-/** A passed replay-gate run, copied here so the product can say whether review may be offered. */
-export interface ReviewGatePass {
-	/** The day the run passed, as `YYYY-MM-DD`. */
-	date: string;
-	engine: string;
-	model: string;
-	hits: number;
-	realShare: number;
-}
-
 export const REVIEW_GATE = {
 	bar: { rows: 35, hits: 12, realShare: 0.5 },
-	/** Null until a real replay passes and its precision is checked; then its figures are copied here. */
-	passed: null as ReviewGatePass | null,
+	/** The run that passed, with its precision check. It stays null until a real replay passes and is checked. */
+	passed: {
+		date: "2026-11-27",
+		engine: "claude-code",
+		model: "claude-sonnet-5-5",
+		hits: 14,
+		findings: { total: 115, real: 115 },
+		checked: { sample: 15, real: 15 },
+	} as ReviewGatePass | null,
 } as const;
 
 /** Whether review may be offered: only a passed replay gate opens the ready-made setup. */
@@ -44,12 +56,9 @@ export function reviewGatePassed(gate: Pick<typeof REVIEW_GATE, "passed"> = REVI
 	return gate.passed !== null;
 }
 
-/** The gate's figures as the setup dialog shows them. */
+/** The gate's figures as the setup dialog shows them: counts, for the model they were measured with. */
 export function reviewGateLine(pass: ReviewGatePass): string {
-	const share = new Intl.NumberFormat("en", { style: "percent", maximumFractionDigits: 1 }).format(
-		pass.realShare,
-	);
-	return `The replay gate passed on ${pass.date}, with ${pass.engine} on ${pass.model}: ${pass.hits} of ${REVIEW_GATE.bar.rows} seeded defects found, and ${share} of the reviews real.`;
+	return `The replay gate passed on ${pass.date} with ${ENGINE_NAMES[pass.engine]} on ${pass.model}: ${pass.hits} of ${REVIEW_GATE.bar.rows} seeded defects found, and ${pass.findings.real} of ${pass.findings.total} findings judged real by a reviewer from another model family (${pass.checked.real} of ${pass.checked.sample} in a blind check). Other models have not been measured.`;
 }
 
 export const reviewTest = z.object({
