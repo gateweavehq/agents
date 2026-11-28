@@ -416,6 +416,7 @@ import {
 	listNestedRuns,
 	listReplays,
 	listRuns,
+	nextRunExpiryAt,
 	providerCost,
 	providerReserved,
 	recordRunPullRequest,
@@ -1687,7 +1688,7 @@ export class RegistryDO extends DurableObject {
 		if ("status" in prepared) return this.#write(() => decline(prepared));
 		// The limits decide again as the run begins: other turns may have begun while this one
 		// awaited.
-		return this.#write(() => {
+		const turn = this.#write((): ConversationTurn | ProviderRefusal => {
 			if (agentPause(this.#db, agent.agentId)) return decline(refused(PAUSED_AGENT));
 			const cap = this.#providerAdmissionRefusal(agent);
 			if (cap) return decline(cap);
@@ -1710,6 +1711,8 @@ export class RegistryDO extends DurableObject {
 			);
 			return { ...prepared, runId, origin: parties.replayOf === null ? "person" : "replay" };
 		});
+		if (!("status" in turn)) await this.#scheduleAlarm();
+		return turn;
 	}
 
 	/**
@@ -1825,6 +1828,7 @@ export class RegistryDO extends DurableObject {
 			};
 		});
 		this.#publishTrackReports(queued, report);
+		if (!("status" in result)) await this.#scheduleAlarm();
 		return result;
 	}
 
@@ -2023,7 +2027,7 @@ export class RegistryDO extends DurableObject {
 		const prepared = await this.#prepareTurn(conversation, plan.agent, plan.position, true);
 		if ("status" in prepared) return settle(prepared);
 		const { startedBy } = parties;
-		return this.#write(() => {
+		const turn = this.#write(() => {
 			// A retry may have taken the task over while the key was opened.
 			if (!outsideTaskOf(this.#db, conversation)) {
 				return refused("This task has had its run already");
@@ -2060,6 +2064,8 @@ export class RegistryDO extends DurableObject {
 			settleOutsideTask(this.#db, conversation, { runId });
 			return { ...prepared, runId };
 		});
+		if (!("status" in turn)) await this.#scheduleAlarm();
+		return turn;
 	}
 
 	/** Who answers a conversation's turn: its agent, or its team's lead, as they are now. */
@@ -2097,7 +2103,7 @@ export class RegistryDO extends DurableObject {
 		if ("status" in prepared) return refused(prepared.message);
 		// The graphs and the limits decide as the run begins, since they may have changed while the
 		// key was opened, and other nested turns may have begun.
-		return this.#write(() => {
+		const turn = this.#write((): ConversationTurn | ProviderRefusal => {
 			const now = nestedTurnPlan(this.#db, via);
 			if ("refused" in now) return refused(now.refused);
 			if (now.agent.agentId !== plan.agent.agentId) {
@@ -2135,6 +2141,8 @@ export class RegistryDO extends DurableObject {
 			);
 			return { ...prepared, runId, origin: "edge" };
 		});
+		if (!("status" in turn)) await this.#scheduleAlarm();
+		return turn;
 	}
 
 	/**
@@ -4052,6 +4060,7 @@ export class RegistryDO extends DurableObject {
 			nextScanAt(this.#db),
 			nextScheduleAt(this.#db),
 			nextReviewAt(this.#db),
+			nextRunExpiryAt(this.#db),
 			nextDestroyAt(this.#db),
 			nextTrackReportAt(this.#db),
 		].filter((at) => at !== null);

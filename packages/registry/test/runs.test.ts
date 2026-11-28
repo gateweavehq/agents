@@ -124,8 +124,8 @@ describe("runs", () => {
 			runs: 2,
 			inputTokens: 1_210,
 			outputTokens: 305,
-			cost: 5_200,
-			unpriced: 1,
+			cost: 15_200,
+			unpriced: 0,
 		});
 		expect(await stub.runUsage(Date.now() + 60_000)).toEqual({
 			runs: 0,

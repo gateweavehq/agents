@@ -1,4 +1,4 @@
-import { runInDurableObject } from "cloudflare:test";
+import { runDurableObjectAlarm, runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import {
 	MAX_WORKSPACE_SANDBOXES,
@@ -341,6 +341,9 @@ describe("workspace model-key spending caps", () => {
 				(instance as unknown as TestRegistry).runAccountingOf(begun.runId),
 			)) as { status: string; cost: number | null; endedAt: number | null } | null;
 			expect(swept).toMatchObject({ status: "interrupted", cost: 10_000, endedAt: null });
+			// The fallback is a charge of the run's own window, not of the period that swept it.
+			expect(await stub.runUsage(Date.UTC(2027, 0, 1))).toMatchObject({ cost: 0 });
+			expect(await stub.runUsage(Date.UTC(2026, 11, 1))).toMatchObject({ cost: 10_000 });
 
 			// A late report still settles what the run really cost. The fallback was only an estimate.
 			const endedAt = Date.now();
@@ -365,9 +368,8 @@ describe("workspace model-key spending caps", () => {
 		}
 	});
 
-	it("sweeps an orphaned reservation in maintenance without a run-history read", async () => {
+	it("keeps the reservation estimate when a late report's cost is unknown", async () => {
 		const stub = registry();
-		await (stub as unknown as { holdAlarms(): Promise<void> }).holdAlarms();
 		const agent = await withAgent(stub);
 		await stub.saveProviderKey({ provider: "anthropic", key: "sk-ant-api03-abcdefgh" }, "Ada");
 		const id = (await stub.startConversation(agent.id, ADA))?.id ?? "";
@@ -377,7 +379,49 @@ describe("workspace model-key spending caps", () => {
 			const begun = await stub.beginTurn(id, "Hello");
 			if ("status" in begun) throw new Error(begun.message);
 			clock.mockReturnValue(start + RUN_TIMEOUT + 1);
-			await (stub as unknown as { alarmNow(): Promise<void> }).alarmNow();
+			expect(await stub.getRun(begun.runId)).toMatchObject({
+				status: "interrupted",
+				cost: 10_000,
+				endedAt: null,
+			});
+
+			const endedAt = Date.now();
+			expect(
+				await stub.finishRun(begun.runId, {
+					status: "interrupted",
+					error: "The conversation never reported its cost",
+					steps: 1,
+					inputTokens: 10,
+					outputTokens: 5,
+					cachedInputTokens: 0,
+					cost: null,
+					endedAt,
+				}),
+			).toBe(true);
+			const settled = (await runInDurableObject(stub, async (instance: RegistryDO) =>
+				(instance as unknown as TestRegistry).runAccountingOf(begun.runId),
+			)) as { status: string; cost: number | null; endedAt: number | null } | null;
+			expect(settled).toMatchObject({ status: "interrupted", cost: 10_000, endedAt });
+		} finally {
+			clock.mockRestore();
+		}
+	});
+
+	it("sweeps an orphaned reservation in maintenance without a run-history read", async () => {
+		const stub = registry();
+		const agent = await withAgent(stub);
+		await stub.saveProviderKey({ provider: "anthropic", key: "sk-ant-api03-abcdefgh" }, "Ada");
+		const id = (await stub.startConversation(agent.id, ADA))?.id ?? "";
+		const start = Date.UTC(2026, 11, 15, 10);
+		const clock = vi.spyOn(Date, "now").mockReturnValue(start);
+		try {
+			const begun = await stub.beginTurn(id, "Hello");
+			if ("status" in begun) throw new Error(begun.message);
+			expect(
+				await runInDurableObject(stub, (_instance: RegistryDO, state) => state.storage.getAlarm()),
+			).toBe(start + RUN_TIMEOUT);
+			clock.mockReturnValue(start + RUN_TIMEOUT + 1);
+			expect(await runDurableObjectAlarm(stub)).toBe(true);
 			const swept = (await runInDurableObject(stub, async (instance: RegistryDO) =>
 				(instance as unknown as TestRegistry).runAccountingOf(begun.runId),
 			)) as { status: string; cost: number | null; endedAt: number | null } | null;

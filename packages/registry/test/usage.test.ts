@@ -129,6 +129,11 @@ describe("usage events", () => {
 
 	it("say when a run has no price, rather than counting it as free", async () => {
 		const { stub, runId } = await turn();
+		// A run from before reservations, or one made while the server reserved no cost, has no
+		// estimate to fall back to. It is still unpriced rather than free.
+		await runInDurableObject(stub, (_instance: RegistryDO, state) => {
+			state.storage.sql.exec("UPDATE runs SET reserved_cost = NULL WHERE id = ?", runId);
+		});
 		await stub.finishRun(runId, {
 			status: "failed",
 			error: "Overloaded",

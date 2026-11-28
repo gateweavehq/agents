@@ -36,6 +36,7 @@ import {
 	isNull,
 	lt,
 	lte,
+	min,
 	or,
 	sql,
 	sum,
@@ -381,7 +382,12 @@ export function nestedRuns(
 export function finishRun(db: Db, id: string, finish: Required<RunFinish>): boolean {
 	const closed = db
 		.update(runs)
-		.set(finish)
+		.set({
+			...finish,
+			// An unknown metered cost does not erase the reservation's estimate: only a known
+			// settlement can lower or raise what the run is charged.
+			cost: finish.cost === null ? sql`coalesce(${runs.cost}, ${runs.reservedCost})` : finish.cost,
+		})
 		.where(
 			and(
 				eq(runs.id, id),
@@ -576,6 +582,16 @@ export function runningRuns(db: Db, now: number): number {
 		.from(runs)
 		.where(and(eq(runs.status, "running"), gt(runs.startedAt, now - RUN_TIMEOUT)))
 		.all().length;
+}
+
+/** When the oldest run still going reaches its timeout, for the registry's maintenance alarm. */
+export function nextRunExpiryAt(db: Db): number | null {
+	const row = db
+		.select({ startedAt: min(runs.startedAt) })
+		.from(runs)
+		.where(eq(runs.status, "running"))
+		.get();
+	return row?.startedAt == null ? null : Number(row.startedAt) + RUN_TIMEOUT;
 }
 
 /**
