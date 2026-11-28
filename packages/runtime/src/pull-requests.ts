@@ -567,9 +567,6 @@ export function pullRequestTools(options: PullRequestToolOptions): ToolSet {
 				console.error("A pull request was not made", failureForLogs(error));
 				throw new Error(describeGitHubFailure(error, name, branch));
 			}
-			if (made.head === pushed.head && review !== null && "edits" in review) {
-				await recordCheckEvidence?.(made.number, pushed.head, !hasCheckEditWhy(review, checkEdits));
-			}
 			const outcome: PullRequestOutcome = {
 				repository: name,
 				number: made.number,
@@ -591,6 +588,22 @@ export function pullRequestTools(options: PullRequestToolOptions): ToolSet {
 					: {}),
 			};
 			await recorded(outcome);
+			if (
+				recordCheckEvidence &&
+				made.head === pushed.head &&
+				review !== null &&
+				"edits" in review
+			) {
+				try {
+					await recordCheckEvidence(made.number, pushed.head, !hasCheckEditWhy(review, checkEdits));
+				} catch (error) {
+					console.error("A pull request's check evidence was not recorded", failureForLogs(error));
+					const note =
+						"The pull request is on GitHub. Retry this call to record its check evidence.";
+					// Keep the pull request on the run, and leave retries free to write the evidence.
+					return { ...outcome, note: [outcome.note, note].filter(Boolean).join("\n\n") };
+				}
+			}
 			// Only a call that proposed is remembered: a failed one is retried as if it were the first.
 			await remember(pushed.head, title, body, evidenceKey, outcome);
 			return outcome;

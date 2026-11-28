@@ -41,6 +41,7 @@ function setup(
 	const sandbox = new MemorySandbox();
 	const proposed: { body: string; draft?: boolean; convert?: boolean }[] = [];
 	const evidence = vi.fn(async (_number: number, _head: string, _missingWhy: boolean) => {});
+	const recorded = vi.fn(async (_outcome: PullRequestOutcome) => {});
 	const tools = pullRequestTools({
 		sandbox,
 		...(checks.length > 0
@@ -85,7 +86,7 @@ function setup(
 		agentName: "Builder",
 		model: "model-1",
 		author: async () => ({ name: "Builder", email: "noreply@gateweave.com" }),
-		record: async () => {},
+		record: recorded,
 		recordCheckEvidence: evidence,
 		run: {
 			targets: { tainted: false, trusted: new Set() },
@@ -100,6 +101,7 @@ function setup(
 	return {
 		proposed,
 		evidence,
+		recorded,
 		call: (abortSignal?: AbortSignal, input: object = {}) =>
 			execute({ title: "Fix", body: "Done.", ...input }, {
 				toolCallId: "c",
@@ -456,6 +458,14 @@ describe("open_pull_request and an agent's edits to its checks", () => {
 		expect(proposed[0]?.draft).toBe(true);
 		expect(proposed[0]?.convert).toBeUndefined();
 		expect(evidence).toHaveBeenCalledWith(5, "1".repeat(40), false);
+	});
+	it("records the opened pull request when evidence storage fails", async () => {
+		const { call, evidence, recorded } = setup([{ path: "test/cart.test.ts", status: "modified" }]);
+		evidence.mockRejectedValueOnce(new Error("Evidence is unavailable"));
+		const outcome = await call();
+		expect(outcome).toMatchObject({ number: 5, draft: true });
+		expect(outcome.note).toContain("Retry this call to record its check evidence.");
+		expect(recorded).toHaveBeenCalledWith(expect.objectContaining({ number: 5, draft: true }));
 	});
 	it.each([" \t ", "\u200b"])("treats a blank why as missing (%j)", async (why) => {
 		const { call, proposed, evidence } = setup([{ path: "test/cart.test.ts", status: "modified" }]);
