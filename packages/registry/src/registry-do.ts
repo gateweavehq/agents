@@ -1705,7 +1705,7 @@ export class RegistryDO extends DurableObject {
 					teamPath: position?.path ?? null,
 					sandbox: prepared.sandbox,
 					replayOf,
-					reservation: this.#turnReservation(),
+					reservation: prepared.reservation,
 				},
 				Date.now(),
 			);
@@ -1804,7 +1804,7 @@ export class RegistryDO extends DurableObject {
 					sandbox: prepared.sandbox,
 					runId: reservation?.key,
 					trackReport,
-					reservation: this.#turnReservation(),
+					reservation: prepared.reservation,
 				},
 				now,
 			);
@@ -1970,7 +1970,7 @@ export class RegistryDO extends DurableObject {
 					startedBy: parties.startedBy,
 					sandbox: prepared.sandbox,
 					trackReport,
-					reservation: this.#turnReservation(),
+					reservation: prepared.reservation,
 				},
 				now,
 			);
@@ -2057,7 +2057,7 @@ export class RegistryDO extends DurableObject {
 					startedBy,
 					teamPath: plan.position?.path ?? null,
 					sandbox: prepared.sandbox,
-					reservation: this.#turnReservation(),
+					reservation: prepared.reservation,
 				},
 				now,
 			);
@@ -2135,7 +2135,7 @@ export class RegistryDO extends DurableObject {
 					teamPath: now.position.path,
 					parent: now.parent,
 					sandbox: prepared.sandbox,
-					reservation: this.#turnReservation(),
+					reservation: prepared.reservation,
 				},
 				at,
 			);
@@ -2274,6 +2274,7 @@ export class RegistryDO extends DurableObject {
 			memory: tools && agent.memory && agent.engine === "gateweave" && !review,
 			// Its work goes in many small steps, as a sandbox's does.
 			...(files ? { files: true as const, steps: MAX_SANDBOX_STEPS } : {}),
+			reservation: this.#turnReservation(),
 		};
 	}
 
@@ -2430,16 +2431,24 @@ export class RegistryDO extends DurableObject {
 	 */
 	#sandboxLimitRefusal(conversation: string, agent: AgentSnapshot): TurnRefusal | null {
 		const { dailyMinutes, monthlyMinutes } = sandboxLimits(this.env as SandboxSettings);
-		const ceiling = this.#turnReservation().seconds ?? 0;
+		const reservedSeconds = this.#turnReservation().seconds;
+		const now = Date.now();
+		const idle = this.#idleMinutes();
 		// The month first: when both are used up, the refusal that names the later reset is the true one.
 		if (monthlyMinutes !== null) {
-			const now = Date.now();
 			const month = utcMonth(now);
-			// A running turn counts at the ceiling it reserved: `sandboxSeconds` has what it
-			// has used, so only the remainder of its reservation is added.
-			const outstanding = sandboxSecondsOutstanding(this.#db, month.start, month.end, now);
-			const used = this.#sandboxSecondsInMonth(month, now) + outstanding;
-			if (used >= monthlyMinutes * 60 || used + ceiling > monthlyMinutes * 60) {
+			const measured = sandboxSeconds(this.#db, month.start, month.end, now, idle);
+			const projected =
+				reservedSeconds === null
+					? measured + sandboxSecondsOutstanding(this.#db, month.start, month.end, now)
+					: sandboxSeconds(this.#db, month.start, month.end, now, idle, {
+							conversationId: conversation,
+							seconds: reservedSeconds,
+						});
+			if (
+				(reservedSeconds === null ? projected : measured) >= monthlyMinutes * 60 ||
+				projected > monthlyMinutes * 60
+			) {
 				return refused(
 					`${SANDBOX_MONTH_USED}, ${monthlyMinutes} minutes, so ${agent.name} cannot answer until the month ends (UTC). It resets on ${sandboxMonthResetsOn(month)}.`,
 					"budget-limit",
@@ -2448,11 +2457,19 @@ export class RegistryDO extends DurableObject {
 			}
 		}
 		if (dailyMinutes !== null) {
-			const now = Date.now();
 			const today = utcDay(now);
-			const outstandingToday = sandboxSecondsOutstanding(this.#db, today.start, today.end, now);
-			const usedToday = this.sandboxSecondsToday() + outstandingToday;
-			if (usedToday >= dailyMinutes * 60 || usedToday + ceiling > dailyMinutes * 60) {
+			const measured = sandboxSeconds(this.#db, today.start, today.end, now, idle);
+			const projected =
+				reservedSeconds === null
+					? measured + sandboxSecondsOutstanding(this.#db, today.start, today.end, now)
+					: sandboxSeconds(this.#db, today.start, today.end, now, idle, {
+							conversationId: conversation,
+							seconds: reservedSeconds,
+						});
+			if (
+				(reservedSeconds === null ? projected : measured) >= dailyMinutes * 60 ||
+				projected > dailyMinutes * 60
+			) {
 				return refused(
 					`${SANDBOX_DAY_USED}, ${dailyMinutes} minutes, so ${agent.name} cannot answer until the day ends (UTC).`,
 					"budget-limit",
@@ -2460,8 +2477,7 @@ export class RegistryDO extends DurableObject {
 				);
 			}
 		}
-		const idle = this.#idleMinutes();
-		if (sandboxesInUse(this.#db, conversation, Date.now(), idle) >= MAX_WORKSPACE_SANDBOXES) {
+		if (sandboxesInUse(this.#db, conversation, now, idle) >= MAX_WORKSPACE_SANDBOXES) {
 			return refused(
 				`The workspace's conversations are using all ${MAX_WORKSPACE_SANDBOXES} of its sandboxes, so ${agent.name} cannot answer now. A sandbox is free again ${idle} minutes after its conversation's last turn.`,
 				"waiting-for-slot",
@@ -2482,13 +2498,12 @@ export class RegistryDO extends DurableObject {
 		let minutesPassed: SandboxMinutesPassed[] = [];
 		let capPassed: ModelKeyCapPassed[] = [];
 		let usageChecks: { month: UtcMonth; now: number }[] = [];
-		let reviewsQueued = false;
 		const closed = this.#write(() => {
 			if (!finishRun(this.#db, run, data)) return false;
 			const ended = Date.now();
 			// A review's run settles its row; a run that recorded a pull request makes its reviews.
 			finishReviewRun(this.#db, run, data, ended);
-			reviewsQueued = queueReviews(this.#db, run, ended) > 0;
+			queueReviews(this.#db, run, ended);
 			const reporting = this.#db
 				.select({ association: schema.runs.trackReport, startedAt: schema.runs.startedAt })
 				.from(schema.runs)
@@ -2521,8 +2536,8 @@ export class RegistryDO extends DurableObject {
 			return true;
 		});
 		this.#publishTrackReports(report);
-		// The alarm admits what was queued; it is set here, since this answers synchronously.
-		if (reviewsQueued) this.ctx.waitUntil(this.#scheduleAlarm());
+		// The alarm admits what was queued, and a finished run no longer needs its expiry wake.
+		if (closed) this.ctx.waitUntil(this.#scheduleAlarm());
 		if (closed) {
 			const done = getRun(this.#db, run, this.#idleMinutes());
 			// Each registry is named for its workspace (`registryFor` in the app).

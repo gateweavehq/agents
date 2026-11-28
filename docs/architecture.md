@@ -2001,7 +2001,8 @@ many runs it may start a day.
   every five minutes, and one that never runs is refused. A scheduled trigger takes no webhooks:
   its URL answers `404` and its secret is never shown. The registry keeps each one's next time
   (`triggers.next_run_at`, null while paused) and sets its alarm for the earliest, together with
-  the label scans and the oldest running run's timeout. When the alarm fires, each due schedule is admitted in one write as a delivery
+  the label scans and the oldest running run's timeout. When the alarm fires, each due schedule is
+  admitted in one write as a delivery
   with the id `schedule:<due time>`, under the same limits as a webhook's, and its next time is
   taken from then on. A schedule that fell behind, as when nothing woke the registry, runs once
   rather than once for each time it missed. The run starts in its own conversation, as a
