@@ -370,7 +370,7 @@ export function hasCheckEditWhy(
 	evidence?: CheckEditEvidence,
 ): boolean {
 	if (review === null || "unverified" in review || review.edits.length === 0) return true;
-	return typeof evidence?.why === "string" && evidence.why.trim().length > 0;
+	return cleanEvidence(evidence?.why) !== undefined;
 }
 
 /** What Gateweave itself observed of the checks after the edit, in one short sentence. */
@@ -401,26 +401,12 @@ function evidenceLines(
 }
 
 function evidenceValue(value: string | undefined): string {
-	const clean = value?.replace(/[\r\n\u2028\u2029\p{Cc}\p{Cf}]+/gu, " ").trim();
+	const clean = cleanEvidence(value);
 	return clean ? Array.from(clean).slice(0, 1000).join("") : "Not given.";
 }
 
-/**
- * Whether the body of a pull request is the tool's flagged one and its why is still empty. The
- * last evidence block is read: earlier copies in the agent's own text cannot cover it, and the
- * tool's section always follows them.
- */
-export function flaggedBodyWithoutWhy(body: string): boolean {
-	const start = body.lastIndexOf(EVIDENCE_HEADING);
-	if (start < 0) return false;
-	const end = body.indexOf(WRITTEN_BY, start);
-	if (end < 0) return false;
-	const match = body
-		.slice(start, end)
-		.match(
-			/Evidence for these edits \(the agent's answers, except the after result\):\s*- Why: ([^\n]*)/,
-		);
-	return match?.[1]?.trim() === "Not given.";
+function cleanEvidence(value: string | undefined): string | undefined {
+	return value?.replace(/[\r\n\u2028\u2029\p{Cc}\p{Cf}]+/gu, " ").trim() || undefined;
 }
 
 /** The most files a draft's reason names. */

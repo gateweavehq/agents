@@ -23,12 +23,12 @@ import {
 	convertPullRequestToDraft,
 	exchangeCode,
 	pkcePair,
+	pullRequest,
 	userInstallations,
 	verifyWebhook,
 	type WebhookPayload,
 	webhookPayload,
 } from "@gateweave/agents-github";
-import { flaggedBodyWithoutWhy } from "@gateweave/agents-runtime";
 import { isAdmin } from "#/lib/roles";
 import { db, getAuth } from "../auth";
 import { findRegistry } from "../registry";
@@ -240,12 +240,27 @@ async function handleEvent(
 			const pull = payload.pull_request;
 			if (!repository || !pull) return new Response(null, { status: 202 });
 			if (action === "ready_for_review") {
-				if (!pull.draft && pull.body && pull.node_id && flaggedBodyWithoutWhy(pull.body)) {
-					const token = await config.app.installationToken(linked.id);
-					await convertPullRequestToDraft(token, pull.node_id);
-					return new Response(null, { status: 204 });
-				}
-				return new Response(null, { status: 202 });
+				if (pull.draft !== false || !pull.head) return new Response(null, { status: 202 });
+				const { sha } = pull.head;
+				const registry = await findRegistry(db, linked.workspaceId);
+				const awaitingEvidence = () =>
+					registry.pullRequestNeedingEvidence(repository.id, pull.number, sha);
+				const target = await awaitingEvidence();
+				if (!target) return new Response(null, { status: 202 });
+				const token = await config.app.repositoryToken(linked.id, repository.id, {
+					pull_requests: "write",
+				});
+				const current = await pullRequest(token, target, pull.number);
+				if (
+					!current?.nodeId ||
+					current.state !== "open" ||
+					current.draft !== false ||
+					current.head !== sha ||
+					!(await awaitingEvidence())
+				)
+					return new Response(null, { status: 202 });
+				await convertPullRequestToDraft(token, current.nodeId);
+				return new Response(null, { status: 204 });
 			}
 			// Only whether it is open matters, so the other actions are not worth a registry call.
 			if (action !== "closed" && action !== "reopened") return new Response(null, { status: 202 });

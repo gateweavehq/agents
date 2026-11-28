@@ -27,6 +27,7 @@ export interface FakePull {
 	base: string;
 	state: "open" | "closed";
 	merged: boolean;
+	draft?: boolean;
 }
 
 /** `git hash-object` of this text. */
@@ -277,6 +278,11 @@ export class FakeGitHub {
 						});
 					}
 					this.draftConversions.push(String(variables.id));
+					for (const repository of this.installations.get(installationId)?.repositories ?? []) {
+						for (const pull of this.pullsOf(repository)) {
+							if (variables.id === `PR_${repository.id}_${pull.number}`) pull.draft = true;
+						}
+					}
 					return Response.json({
 						data: {
 							convertPullRequestToDraft: {
@@ -411,6 +417,8 @@ export class FakeGitHub {
 			merged: pull.merged,
 			merged_at: pull.merged ? new Date().toISOString() : null,
 			head: { ref: pull.head, sha: branches.get(pull.head) ?? "0".repeat(40) },
+			node_id: `PR_${repository.id}_${pull.number}`,
+			draft: pull.draft ?? false,
 			additions: 3,
 			deletions: 1,
 			changed_files: 2,
@@ -483,6 +491,7 @@ export class FakeGitHub {
 				base: String(body.base),
 				state: "open",
 				merged: false,
+				draft: body.draft === true,
 			};
 			pulls.push(pull);
 			return Response.json(pullJson(pull), { status: 201 });

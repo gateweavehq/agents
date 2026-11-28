@@ -117,7 +117,7 @@ export interface PullRequestPort {
 	 * Which files the pushed branch changes that decide whether its checks pass (`./oracles.ts`),
 	 * from GitHub's own comparison with the default branch. Left out, no review is made.
 	 */
-	review?(branch: string): Promise<OracleReview>;
+	review?(branch: string, expectedHead?: string): Promise<OracleReview>;
 }
 
 /** Pull requests made on GitHub with the workspace's GitHub App. */
@@ -157,7 +157,7 @@ export function gitHubPullRequests(app: GitHubApp, repository: SandboxRepository
 			});
 			return { ...made, opened: true };
 		},
-		async review(branch) {
+		async review(branch, expectedHead) {
 			try {
 				const token = await app.repositoryToken(repository.installationId, repository.externalId, {
 					contents: "read",
@@ -167,6 +167,9 @@ export function gitHubPullRequests(app: GitHubApp, repository: SandboxRepository
 				// files are made at it, so a branch that moves meanwhile cannot split them.
 				const head = await branchCommit(token, name, branch);
 				if (head === null) return { unverified: "the branch is not on GitHub" };
+				if (expectedHead !== undefined && head !== expectedHead) {
+					return { unverified: "the branch moved after the push" };
+				}
 				const compared = await changedFiles(token, name, base, head);
 				// A comparison at GitHub's limit may have left files out, and what it did not list
 				// was not looked at.
@@ -232,6 +235,8 @@ export interface PullRequestToolOptions {
 	author: () => Promise<CommitAuthor>;
 	/** Puts the pull request on the run. */
 	record: (outcome: PullRequestOutcome) => Promise<void>;
+	/** Keeps the trusted draft decision for the compared head, outside the editable description. */
+	recordCheckEvidence?: (number: number, head: string, missingWhy: boolean) => Promise<void>;
 	run: RunRecorder;
 	/** Left out, every call proposes as if it were the first. */
 	memory?: PullRequestMemory;
@@ -271,6 +276,7 @@ export function pullRequestTools(options: PullRequestToolOptions): ToolSet {
 		model,
 		author,
 		record,
+		recordCheckEvidence,
 		run,
 		memory,
 	} = options;
@@ -523,7 +529,7 @@ export function pullRequestTools(options: PullRequestToolOptions): ToolSet {
 		try {
 			// After the push, so the branch is on GitHub to be compared. A branch that edits what its
 			// checks rely on is a draft, whether or not the repository has checks.
-			const review = (await github.review?.(branch)) ?? null;
+			const review = (await github.review?.(branch, pushed.head)) ?? null;
 			// The review is many requests long: a turn stopped meanwhile creates, updates or converts nothing.
 			abortSignal?.throwIfAborted();
 			section =
@@ -560,6 +566,9 @@ export function pullRequestTools(options: PullRequestToolOptions): ToolSet {
 			} catch (error) {
 				console.error("A pull request was not made", failureForLogs(error));
 				throw new Error(describeGitHubFailure(error, name, branch));
+			}
+			if (made.head === pushed.head && review !== null && "edits" in review) {
+				await recordCheckEvidence?.(made.number, pushed.head, !hasCheckEditWhy(review, checkEdits));
 			}
 			const outcome: PullRequestOutcome = {
 				repository: name,

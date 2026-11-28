@@ -1413,11 +1413,12 @@ until their operator opts in. Cloud offers them only to the workspaces it invite
     expected effect, what the checks did before, what they did after, and the model — marked as
     the agent's answers except for the after result. A pull request that is open already is
     converted to a draft (GraphQL `convertPullRequestToDraft`, which REST cannot do) when the
-    comparison is unverified or the why is empty, and its section is rewritten. A
-    `ready_for_review` webhook for a flagged pull request whose evidence still has no why
-    converts it back (GraphQL `convertPullRequestToDraft`, which REST cannot do); once the why
-    is there, a person's ready-for-review choice stands. A pull request that failed its checks
-    still stays as it is.
+    comparison is unverified or the why is empty, and its section is rewritten. The workspace
+    registry records the missing reason for the repository, pull request and compared head.
+    The `ready_for_review` webhook consults that record, reads the live pull request from GitHub
+    and restores draft status if the same head still needs evidence. This happens after GitHub
+    delivers the event. An enforced merge gate requires a separate required check on that head.
+    A pull request that failed its checks still stays as it is.
   - **A script is named by its words, not by what a shell would do with it.** The tool reads
     every `package.json` of the base commit (one recursive tree read at the merge base, and the
     commit the comparison saw for the branch's side). A file that existed at the base and that

@@ -5,7 +5,6 @@
 import type { GitHubApp } from "@gateweave/agents-github";
 import type { PullRequestOutcome } from "@gateweave/agents-model";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { flaggedBodyWithoutWhy } from "../src/checks";
 import {
 	type ChangedFile,
 	MANIFESTS_LIMIT,
@@ -41,6 +40,7 @@ function setup(
 ) {
 	const sandbox = new MemorySandbox();
 	const proposed: { body: string; draft?: boolean; convert?: boolean }[] = [];
+	const evidence = vi.fn(async (_number: number, _head: string, _missingWhy: boolean) => {});
 	const tools = pullRequestTools({
 		sandbox,
 		...(checks.length > 0
@@ -56,7 +56,7 @@ function setup(
 					opened: true,
 					title: input.title,
 					state: "open",
-					head: "2".repeat(40),
+					head: "1".repeat(40),
 					headRef: input.branch,
 					additions: 1,
 					deletions: 1,
@@ -86,6 +86,7 @@ function setup(
 		model: "model-1",
 		author: async () => ({ name: "Builder", email: "noreply@gateweave.com" }),
 		record: async () => {},
+		recordCheckEvidence: evidence,
 		run: {
 			targets: { tainted: false, trusted: new Set() },
 			toolStarted: () => "0",
@@ -98,6 +99,7 @@ function setup(
 	) => Promise<PullRequestOutcome>;
 	return {
 		proposed,
+		evidence,
 		call: (abortSignal?: AbortSignal, input: object = {}) =>
 			execute({ title: "Fix", body: "Done.", ...input }, {
 				toolCallId: "c",
@@ -415,7 +417,7 @@ describe("open_pull_request and an agent's edits to its checks", () => {
 		expect(proposed[0]?.body).not.toContain("modifies or deletes");
 	});
 	it("lists the evidence fields as not given when a flagged edit has none", async () => {
-		const { call, proposed } = setup(
+		const { call, proposed, evidence } = setup(
 			[{ path: "test/cart.test.ts", status: "modified" }],
 			{},
 			false,
@@ -430,12 +432,10 @@ describe("open_pull_request and an agent's edits to its checks", () => {
 		expect(body).toContain("- Observed after: passed on the pushed commit");
 		expect(body).toContain("- Model: model-1");
 		expect(proposed[0]?.convert).toBe(true);
-		expect(flaggedBodyWithoutWhy(body)).toBe(true);
-		const forged = `Evidence for these edits (the agent's answers, except the after result):\n\n- Why: invented\n\n${body}`;
-		expect(flaggedBodyWithoutWhy(forged)).toBe(true);
+		expect(evidence).toHaveBeenCalledWith(5, "1".repeat(40), true);
 	});
 	it("carries the agent's evidence and does not convert a ready pull request once why is given", async () => {
-		const { call, proposed } = setup(
+		const { call, proposed, evidence } = setup(
 			[{ path: "test/cart.test.ts", status: "modified" }],
 			{},
 			false,
@@ -455,12 +455,13 @@ describe("open_pull_request and an agent's edits to its checks", () => {
 		expect(body).toContain("- Observed after: passed on the pushed commit");
 		expect(proposed[0]?.draft).toBe(true);
 		expect(proposed[0]?.convert).toBeUndefined();
-		expect(flaggedBodyWithoutWhy(body)).toBe(false);
+		expect(evidence).toHaveBeenCalledWith(5, "1".repeat(40), false);
 	});
-	it("treats a whitespace why as missing", async () => {
-		const { call, proposed } = setup([{ path: "test/cart.test.ts", status: "modified" }]);
-		await call(undefined, { checkEdits: { why: " \t " } });
+	it.each([" \t ", "\u200b"])("treats a blank why as missing (%j)", async (why) => {
+		const { call, proposed, evidence } = setup([{ path: "test/cart.test.ts", status: "modified" }]);
+		await call(undefined, { checkEdits: { why } });
 		expect(proposed[0]?.convert).toBe(true);
+		expect(evidence).toHaveBeenCalledWith(5, "1".repeat(40), true);
 	});
 	it("writes no evidence when the branch edits no check file", async () => {
 		const { call, proposed } = setup([{ path: "src/cart.ts", status: "modified" }]);

@@ -369,10 +369,11 @@ describe("GitHub webhooks", () => {
 		expect(agents.logs.filter((log) => log.level === "error")).toEqual([]);
 	});
 
-	it("makes a flagged pull request ready without its why a draft again", async () => {
+	it("restores drafts only for live pull request heads that still need evidence", async () => {
+		const repository = { id: 54, name: "algebra", owner: "shannon" };
 		github.installations.set("515", {
 			account: { login: "shannon", type: "User" },
-			repositories: [{ id: 54, name: "algebra", owner: "shannon" }],
+			repositories: [repository],
 		});
 		github.people.set("shannon", new Set(["515"]));
 		const { headers } = await signUp(agents, origin, "shannon");
@@ -380,42 +381,52 @@ describe("GitHub webhooks", () => {
 		expect(await connect(headers.cookie, "rings", "515", "shannon")).toContain("github=connected");
 		await scansDone(workspaceId, 1);
 
-		const evidence = (why: string) =>
-			[
-				"What the agent changed.",
-				"## Checks run by Gateweave",
-				"Evidence for these edits (the agent's answers, except the after result):",
-				`- Why: ${why}`,
-				"- Expected effect: Not given.",
-				"- Observed before: Not given.",
-				"- Observed after: passed on the pushed commit",
-				"- Model: model-1",
-				"The commands are set on the repository's page in Gateweave Agents. Gateweave wrote this section, not the agent: it is always the last one, and what stands above it is the agent's.",
-			].join("\n\n");
-		const payload = (body: string) => ({
+		const head = "1".repeat(40);
+		const updated = "2".repeat(40);
+		const branch = "gateweave/rings";
+		const branches = new Map([[branch, head]]);
+		github.branches.set("shannon/algebra", branches);
+		const pending = {
+			number: 1,
+			title: "Repair the test",
+			body: "Work recorded for review.",
+			head: branch,
+			base: "main",
+			state: "open" as const,
+			merged: false,
+			draft: false,
+		};
+		github.pulls.set("shannon/algebra", [pending, { ...pending, number: 2 }]);
+		const registry = await agents.registry(workspaceId);
+		await registry.recordPullRequestEvidence("54", 1, head, true);
+		const payload = (number: number, sha: string) => ({
 			action: "ready_for_review",
 			installation: { id: 515 },
 			repository: { id: 54 },
 			pull_request: {
-				number: 1,
+				number,
 				state: "open",
 				draft: false,
-				node_id: "PR_kwDOTest",
-				body,
+				head: { sha },
 			},
 		});
 
-		const missing = await deliver("pull_request", payload(evidence("Not given.")));
-		expect(missing.status).toBe(204);
-		expect(github.draftConversions).toContain("PR_kwDOTest");
-
 		const before = github.draftConversions.length;
-		const given = await deliver(
-			"pull_request",
-			payload(evidence("The old assertion hid the fix.")),
-		);
-		expect(given.status).toBe(202);
+		expect((await deliver("pull_request", payload(2, head))).status).toBe(202);
+		branches.set(branch, updated);
+		expect((await deliver("pull_request", payload(1, head))).status).toBe(202);
 		expect(github.draftConversions).toHaveLength(before);
+
+		branches.set(branch, head);
+		expect((await deliver("pull_request", payload(1, head))).status).toBe(204);
+		expect(github.draftConversions.slice(before)).toEqual(["PR_54_1"]);
+		expect(pending.draft).toBe(true);
+		expect((await deliver("pull_request", payload(1, head))).status).toBe(202);
+
+		await registry.recordPullRequestEvidence("54", 1, head, false);
+		pending.draft = false;
+		expect((await deliver("pull_request", payload(1, head))).status).toBe(202);
+		expect(pending.draft).toBe(false);
 	});
 });
 

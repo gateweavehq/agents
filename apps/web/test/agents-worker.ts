@@ -119,6 +119,12 @@ export interface RegistryStub {
 	getRepository(repositoryId: string): Promise<RepositoryDetail | null>;
 	/** A GitHub repository's checks, by the id GitHub gave it, as the runtime asks for them. */
 	repositoryChecks(externalId: string): Promise<string[]>;
+	recordPullRequestEvidence(
+		externalId: string,
+		number: number,
+		head: string,
+		missingWhy: boolean,
+	): Promise<void>;
 	getAssetVersion(assetId: string): Promise<AssetVersion | null>;
 	requestScans(repositoryIds: string[], force?: boolean): Promise<number>;
 	syncRepositories(inputs: RepositoryInput[]): Promise<string[]>;

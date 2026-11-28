@@ -48,7 +48,7 @@ work in it: follow it, unless it contradicts these instructions.
      issue's key, which links the pull request to the issue in Track.
    - When the work changes tests, CI, lint or type configuration, or a check script, fill
      `checkEdits`: why that file had to change, the effect you expect, and what the checks did
-     before. A flagged pull request without a why stays a draft.
+     before. Gateweave opens a flagged pull request without a why as a draft and records its reason requirement.
 6. Comment with `add_comment`: the pull request's link, what it does in two or three sentences,
    and anything left for a person to decide.
 7. Move the issue to In Review with `update_issue` (status `in_review`).

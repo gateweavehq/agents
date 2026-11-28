@@ -566,6 +566,12 @@ import {
 const ids = z.array(id).max(1000);
 // Keys exist only for the providers that have them; Workers AI has none to save, check or remove.
 const keyedProvider = z.enum(KEYED_PROVIDERS);
+const evidenceHead = z.string().regex(/^[0-9a-f]{40}$/);
+const evidencePullNumber = z.number().int().positive().max(Number.MAX_SAFE_INTEGER);
+
+function evidenceKey(repository: string, number: number, head: string): string {
+	return `pull-request-evidence:${repository}:${evidencePullNumber.parse(number)}:${evidenceHead.parse(head)}`;
+}
 const triggerHeaders = z.object({
 	id: z
 		.string()
@@ -2722,6 +2728,44 @@ export class RegistryDO extends DurableObject {
 		const run = id.parse(runId);
 		const data = runPullRequest.parse(pullRequest);
 		return this.#write(() => recordRunPullRequest(this.#db, run, data));
+	}
+
+	/** Records that a particular head still needs a reason after the tool compared it. */
+	recordPullRequestEvidence(
+		externalId: string,
+		number: number,
+		head: string,
+		missingWhy: boolean,
+	): void {
+		const repository = this.#liveRepositoryOf("github", externalId);
+		if (!repository) throw new Error("The pull request's repository is no longer connected");
+		const key = evidenceKey(repository, number, head);
+		const missing = z.boolean().parse(missingWhy);
+		this.#write(() => {
+			if (missing) this.ctx.storage.kv.put(key, true);
+			else this.ctx.storage.kv.delete(key);
+		});
+	}
+
+	/** The linked repository only when this pull request's head lacks evidence required by the tool. */
+	pullRequestNeedingEvidence(
+		externalId: string,
+		number: number,
+		head: string,
+	): { owner: string; name: string } | null {
+		const repository = this.#liveRepositoryOf("github", externalId);
+		if (
+			!repository ||
+			this.ctx.storage.kv.get<boolean>(evidenceKey(repository, number, head)) !== true
+		)
+			return null;
+		return (
+			this.#db
+				.select({ owner: schema.repositories.owner, name: schema.repositories.name })
+				.from(schema.repositories)
+				.where(eq(schema.repositories.id, repository))
+				.get() ?? null
+		);
 	}
 
 	// Runs, for the Runs page and the Overview. Runs cut short and never reported are closed first.
