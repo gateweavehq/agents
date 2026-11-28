@@ -345,6 +345,7 @@ describe("when the database answers", () => {
 				return true;
 			},
 		});
+		const personBefore = await passwordOf(person);
 		person.state.sent.length = 0;
 		const changed = await send(person, "/change-password", {
 			cookie: person.cookie,
@@ -352,7 +353,8 @@ describe("when the database answers", () => {
 		});
 		expect(changed.status).toBe(200);
 		expect(asked).toEqual([person.id]);
-		expect(await passwordOf(person)).not.toBe(await passwordOf(spent));
+		expect(personBefore).toBeTruthy();
+		expect(await passwordOf(person)).not.toBe(personBefore);
 	});
 
 	it.each([
