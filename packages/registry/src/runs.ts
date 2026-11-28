@@ -293,6 +293,7 @@ export function sandboxSeconds(
 	now: number,
 	idleMinutes = SANDBOX_IDLE_MINUTES,
 	projection?: { conversationId: string; seconds: number },
+	coveredRuns?: Map<string, number>,
 ): number {
 	const idle = idleMinutes * 60_000;
 	const rows = db
@@ -332,6 +333,13 @@ export function sandboxSeconds(
 		const span = { start: run.startedAt, end: ended + idle };
 		const sandbox = run.conversationId ?? run.id;
 		const last = sandboxes.get(sandbox);
+		if (coveredRuns && run.endedAt === null && run.reservedSeconds !== null) {
+			// Give the run only measured time not already counted for an earlier turn of the
+			// same sandbox. Its idle tail is measured separately from its turn reservation.
+			const start = Math.max(span.start, from, last?.end ?? from);
+			const covered = Math.max(0, Math.min(ended, to) - start) / 1000;
+			if (covered > 0) coveredRuns.set(run.id, covered);
+		}
 		if (last && span.start <= last.end) {
 			last.end = Math.max(last.end, span.end);
 		} else {

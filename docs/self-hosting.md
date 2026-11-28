@@ -433,10 +433,11 @@ bill in hand:
 - Workspace admission checks account for outstanding reservations in the same write that starts
   the run. When metered use is reported, it replaces the reservation. If an interrupted turn's
   use is unknown, the reservation stays as its estimate.
-- For `SANDBOX_MONTHLY_BUDGET`, admission compares the new sandbox reservation with the latest
-  total measured across the server and the outstanding reservations in the current workspace.
-  Concurrent admissions from different workspaces can still share the same reading. Agents
-  estimates sandbox cost from seconds of usage. Set `SANDBOX_ALERT_EMAIL` to hear at 80% and at 100%.
+- For `SANDBOX_MONTHLY_BUDGET`, the deployment's shared meter admits or refuses in one
+  transaction, from measured usage and outstanding reservations across every workspace. A usage
+  report moves the time it measured out of the reservation, so reported use is not counted twice.
+  Agents estimates sandbox cost from seconds of usage. Set `SANDBOX_ALERT_EMAIL` to hear at 80%
+  and at 100%.
 
 #### Checks before a pull request
 

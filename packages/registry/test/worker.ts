@@ -193,6 +193,16 @@ export class RegistryDO extends Registry {
 		return { costMicros: row.reserved_cost, seconds: row.reserved_seconds };
 	}
 
+	/** The sandbox settlements still waiting for the shared meter. */
+	pendingSandboxSettlements(): number {
+		return [...this.ctx.storage.kv.list({ prefix: "sandbox-settlement:" })].length;
+	}
+
+	/** When maintenance will run again even if no new turn arrives. */
+	maintenanceAlarmAt(): Promise<number | null> {
+		return this.ctx.storage.getAlarm();
+	}
+
 	/** How a run's reservation settled, for the expiry tests. */
 	runAccountingOf(
 		runId: string,

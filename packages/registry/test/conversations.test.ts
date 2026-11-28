@@ -1618,6 +1618,137 @@ describe("sandbox time", () => {
 		// Each share is told once a month.
 		expect(await stub.budgetPassed()).toHaveLength(2);
 	});
+
+	it("admits exactly one of two workspaces competing for the last deployment budget", async () => {
+		const firstWorkspace = crypto.randomUUID();
+		const secondWorkspace = crypto.randomUUID();
+		const firstStub = env.REGISTRY.getByName(firstWorkspace);
+		const secondStub = env.REGISTRY.getByName(secondWorkspace);
+		const [first = ""] = await builderConversations(firstStub, 1);
+		const [second = ""] = await builderConversations(secondStub, 1);
+		const budget = 300 * SANDBOX_SECOND_PRICE;
+		const limits = { SANDBOX_MONTHLY_BUDGET: String(budget), SANDBOX_TURN_SECONDS: "300" };
+		const clock = vi.spyOn(Date, "now").mockReturnValue(Date.UTC(2030, 0, 15));
+		try {
+			const begun = await Promise.all([
+				withSandboxes(firstStub, (instance) => instance.beginTurn(first, "Build it"), { limits }),
+				withSandboxes(secondStub, (instance) => instance.beginTurn(second, "Build it"), { limits }),
+			]);
+			expect(begun.filter((turn) => !("status" in turn))).toHaveLength(1);
+			const refusedTurn = begun.find((turn) => "status" in turn);
+			expect(refusedTurn).toMatchObject({ status: "refused" });
+			if (!refusedTurn || !("status" in refusedTurn)) throw new Error("expected a refusal");
+			expect(refusedTurn.message).toContain(SANDBOX_BUDGET_SPENT);
+		} finally {
+			clock.mockRestore();
+		}
+	});
+
+	it("retries a sandbox settlement after the meter could not be reached", async () => {
+		const workspace = crypto.randomUUID();
+		const stub = env.REGISTRY.getByName(workspace);
+		const [conversation = ""] = await builderConversations(stub, 1);
+		const budget = 360 * SANDBOX_SECOND_PRICE;
+		const limits = { SANDBOX_MONTHLY_BUDGET: String(budget), SANDBOX_TURN_SECONDS: "60" };
+		const clock = vi.spyOn(Date, "now").mockReturnValue(Date.UTC(2030, 4, 15));
+		try {
+			await withSandboxes(
+				stub,
+				async (instance) => {
+					const test = instance as unknown as TestRegistry;
+					test.holdAlarms();
+					const begun = await instance.beginTurn(conversation, "Build it");
+					if ("status" in begun) throw new Error(begun.message);
+
+					// The registry write closes the run first. With the meter unavailable, its settlement
+					// stays pending instead of dropping the reservation on the floor.
+					const { env: settings } = instance as unknown as { env: Record<string, unknown> };
+					const meter = settings.SANDBOX_METER;
+					delete settings.SANDBOX_METER;
+					try {
+						expect(instance.finishRun(begun.runId, { ...done, endedAt: Date.now() })).toBe(true);
+					} finally {
+						settings.SANDBOX_METER = meter;
+					}
+					expect(test.pendingSandboxSettlements()).toBe(1);
+					const retryAt = Date.now() + 60_000;
+					await expect.poll(() => test.maintenanceAlarmAt()).toBe(retryAt);
+
+					clock.mockReturnValue(retryAt);
+					await test.alarmNow();
+					expect(test.pendingSandboxSettlements()).toBe(0);
+					// The finished run's idle tail is measured use, but its old reservation is gone: the
+					// next sixty-second turn fits the budget exactly instead of being counted twice.
+					const next = await instance.beginTurn(conversation, "Build it again");
+					expect(next).toMatchObject({ sandbox: true });
+				},
+				{ limits },
+			);
+		} finally {
+			clock.mockRestore();
+		}
+	});
+
+	it("counts the measured part of a running turn once at the next admission", async () => {
+		const stub = env.REGISTRY.getByName(crypto.randomUUID());
+		const [first = "", second = ""] = await builderConversations(stub, 2);
+		const start = Date.UTC(2030, 6, 15);
+		const clock = vi.spyOn(Date, "now").mockReturnValue(start);
+		const budget = (SANDBOX_IDLE_MINUTES * 60 + 121) * SANDBOX_SECOND_PRICE;
+		try {
+			await withSandboxes(
+				stub,
+				async (instance) => {
+					expect(await instance.beginTurn(first, "First turn")).toMatchObject({ sandbox: true });
+					clock.mockReturnValue(start + 30_000);
+					expect(await instance.beginTurn(second, "Second turn")).toMatchObject({ sandbox: true });
+				},
+				{ limits: { SANDBOX_MONTHLY_BUDGET: String(budget), SANDBOX_TURN_SECONDS: "60" } },
+			);
+		} finally {
+			clock.mockRestore();
+		}
+	});
+
+	it("releases a meter admission whose registry write never happened before retrying", async () => {
+		const workspace = crypto.randomUUID();
+		const stub = env.REGISTRY.getByName(workspace);
+		const [conversation = ""] = await builderConversations(stub, 1);
+		const budget = 300 * SANDBOX_SECOND_PRICE;
+		const month = "2030-02";
+		const lost = crypto.randomUUID();
+		const clock = vi.spyOn(Date, "now").mockReturnValue(Date.UTC(2030, 1, 15));
+		// What a crash after the meter's yes but before the registry's run write leaves behind:
+		// a hold in the meter and this registry's pending-admission marker, but no run row.
+		const admitted = await env.SANDBOX_METER.getByName(METER_NAME).admit(
+			month,
+			workspace,
+			0,
+			lost,
+			300,
+			budget,
+		);
+		expect(admitted.admitted).toBe(true);
+		await runInDurableObject(stub, (_instance, state) => {
+			state.storage.kv.put(`sandbox-admission:${lost}`, { month });
+		});
+
+		try {
+			await withSandboxes(
+				stub,
+				async (instance) => {
+					expect(await instance.beginTurn(conversation, "Build it")).toMatchObject({
+						sandbox: true,
+					});
+				},
+				{
+					limits: { SANDBOX_MONTHLY_BUDGET: String(budget), SANDBOX_TURN_SECONDS: "300" },
+				},
+			);
+		} finally {
+			clock.mockRestore();
+		}
+	});
 });
 
 describe("turns with a repository", () => {

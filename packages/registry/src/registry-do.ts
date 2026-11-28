@@ -118,7 +118,6 @@ import {
 	SANDBOX_MONTH_USED,
 	SANDBOX_NOT_INVITED,
 	SANDBOX_NOT_OFFERED,
-	SANDBOX_SECOND_PRICE,
 	type SandboxBudgetPassed,
 	type SandboxMinutesPassed,
 	type SandboxRepository,
@@ -589,6 +588,34 @@ const SCANS_PER_ALARM = 3;
 const DESTROYS_PER_ALARM = 10;
 const TRACK_REPORTS_PER_ALARM = 4;
 
+type PreparedTurn = Omit<ConversationTurn, "runId"> & {
+	/** The run id chosen before the meter admission, so the run and its hold share one stable key. */
+	preparedRunId: string;
+	/** The month and key of the deployment budget hold, when one was admitted. */
+	admission?: { key: string; month: string };
+};
+
+function publicTurn(
+	prepared: PreparedTurn,
+	runId: string,
+	extra: Partial<ConversationTurn> = {},
+): ConversationTurn {
+	const { preparedRunId: _preparedRunId, admission: _admission, ...turn } = prepared;
+	return { ...turn, runId, ...extra };
+}
+
+function admissionKey(runId: string): string {
+	return `sandbox-admission:${runId}`;
+}
+
+function settlementKey(month: string, runId: string): string {
+	return `sandbox-settlement:${month}:${runId}`;
+}
+
+/** Time an admitted turn has to reach its synchronous run write before reconciliation may clean up. */
+const SANDBOX_ADMISSION_WRITE_GRACE_MS = 30_000;
+const SANDBOX_SETTLEMENT_RETRY_MS = 60_000;
+
 /**
  * One instance per workspace, named by the workspace id. Holds the registry: projects,
  * repositories, the agents and assets found in them, the library, and setups with the pull
@@ -624,6 +651,12 @@ export class RegistryDO extends DurableObject {
 	}
 	/** Setups being applied, by repository and setup, so one is not applied twice at once. */
 	readonly #applying = new Set<string>();
+	/** Sandbox admissions whose meter RPC is in flight in this object. */
+	readonly #sandboxAdmissionsInFlight = new Map<
+		string,
+		Promise<{ admitted: boolean; month: string }>
+	>();
+	readonly #sandboxReleasesInFlight = new Map<string, Promise<void>>();
 	/** Seals this workspace's secrets, made on first use. */
 	#sealer: Promise<Sealer | { unavailable: string }> | undefined;
 
@@ -1730,11 +1763,15 @@ export class RegistryDO extends DurableObject {
 					teamPath: position?.path ?? null,
 					sandbox: prepared.sandbox,
 					replayOf,
+					runId: prepared.preparedRunId,
 					reservation: prepared.reservation,
 				},
 				Date.now(),
 			);
-			return { ...prepared, runId, origin: parties.replayOf === null ? "person" : "replay" };
+			this.ctx.storage.kv.delete(admissionKey(runId));
+			return publicTurn(prepared, runId, {
+				origin: parties.replayOf === null ? "person" : "replay",
+			});
 		});
 		if (!("status" in turn)) await this.#scheduleAlarm();
 		return turn;
@@ -1795,7 +1832,18 @@ export class RegistryDO extends DurableObject {
 		};
 		const plan = this.#planTurn(parties);
 		if ("status" in plan) return settle(plan);
-		const prepared = await this.#prepareTurn(conversation, plan.agent, plan.position, true);
+		// A retry that may run needs its new key before admission: the meter hold, marker, run and
+		// settlement all use it. The terminal report of the refusal is still left alone unless the
+		// run begins.
+		const retryKey = reservation?.refused ? crypto.randomUUID() : undefined;
+		const prepared = await this.#prepareTurn(
+			conversation,
+			plan.agent,
+			plan.position,
+			true,
+			undefined,
+			retryKey ?? reservation?.key,
+		);
 		if ("status" in prepared) return settle(prepared);
 		const { startedBy, triggerId } = parties;
 		const result = this.#write((): ConversationTurn | ProviderRefusal => {
@@ -1811,7 +1859,12 @@ export class RegistryDO extends DurableObject {
 			// Further refusals of this delivery keep the first terminal report. A retry
 			// that can run reserves a new ID, so it never reopens that terminal report.
 			if (reservation?.refused) {
-				reservation = { ...reservation, key: crypto.randomUUID(), queuedAt: now, refused: false };
+				reservation = {
+					...reservation,
+					key: retryKey ?? crypto.randomUUID(),
+					queuedAt: now,
+					refused: false,
+				};
 				queued = this.#queueTrackReport(trackQueuedReport(reservation), now);
 			}
 			const trackReport = reservation && {
@@ -1827,12 +1880,13 @@ export class RegistryDO extends DurableObject {
 					startedBy,
 					teamPath: plan.position?.path ?? null,
 					sandbox: prepared.sandbox,
-					runId: reservation?.key,
+					runId: reservation?.key ?? prepared.preparedRunId,
 					trackReport,
 					reservation: prepared.reservation,
 				},
 				now,
 			);
+			this.ctx.storage.kv.delete(admissionKey(runId));
 			settleDelivery(this.#db, { ...delivery, trackReport: reservation }, { runId });
 			if (trackReport) {
 				report = this.#queueTrackReport(
@@ -1845,14 +1899,23 @@ export class RegistryDO extends DurableObject {
 					now,
 				);
 			}
-			return {
-				...prepared,
-				runId,
+			return publicTurn(prepared, runId, {
 				origin: "trigger",
 				triggerPrompt: triggerRow(this.#db, triggerId)?.prompt,
-			};
+			});
 		});
 		this.#publishTrackReports(queued, report);
+		// A retried delivery's replacement key belongs to this attempt alone, so a refusal in the
+		// write can release its hold at once; a person's retry instead reuses its key idempotently.
+		if ("status" in result && retryKey !== undefined && prepared.admission) {
+			this.ctx.waitUntil(
+				this.#releaseSandboxAdmission(prepared.admission.key, prepared.admission.month).catch(
+					(error: unknown) => {
+						console.error("registry: the sandbox admission could not be released", error);
+					},
+				),
+			);
+		}
 		if (!("status" in result)) await this.#scheduleAlarm();
 		return result;
 	}
@@ -2012,11 +2075,13 @@ export class RegistryDO extends DurableObject {
 					conversationId: conversation,
 					startedBy: parties.startedBy,
 					sandbox: prepared.sandbox,
+					runId: prepared.preparedRunId,
 					trackReport,
 					reservation: prepared.reservation,
 				},
 				now,
 			);
+			this.ctx.storage.kv.delete(admissionKey(runId));
 			settleDelivery(this.#db, delivery, { runId });
 			startReview(this.#db, review, runId, now);
 			if (trackReport) {
@@ -2030,12 +2095,10 @@ export class RegistryDO extends DurableObject {
 					now,
 				);
 			}
-			return {
-				...prepared,
-				runId,
+			return publicTurn(prepared, runId, {
 				origin: "trigger",
 				review: { number: review.number, head: review.head },
-			};
+			});
 		});
 		this.#publishTrackReports(report);
 		// A review that is running is given up on if its run never reports: the alarm is set for it.
@@ -2100,12 +2163,14 @@ export class RegistryDO extends DurableObject {
 					startedBy,
 					teamPath: plan.position?.path ?? null,
 					sandbox: prepared.sandbox,
+					runId: prepared.preparedRunId,
 					reservation: prepared.reservation,
 				},
 				now,
 			);
+			this.ctx.storage.kv.delete(admissionKey(runId));
 			settleOutsideTask(this.#db, conversation, { runId });
-			return { ...prepared, runId };
+			return publicTurn(prepared, runId);
 		});
 		if (!("status" in turn)) await this.#scheduleAlarm();
 		return turn;
@@ -2178,11 +2243,13 @@ export class RegistryDO extends DurableObject {
 					teamPath: now.position.path,
 					parent: now.parent,
 					sandbox: prepared.sandbox,
+					runId: prepared.preparedRunId,
 					reservation: prepared.reservation,
 				},
 				at,
 			);
-			return { ...prepared, runId, origin: "edge" };
+			this.ctx.storage.kv.delete(admissionKey(runId));
+			return publicTurn(prepared, runId, { origin: "edge" });
 		});
 		if (!("status" in turn)) await this.#scheduleAlarm();
 		return turn;
@@ -2198,7 +2265,9 @@ export class RegistryDO extends DurableObject {
 		position: TeamPosition | null,
 		tools: boolean,
 		review?: SandboxRepository,
-	): Promise<Omit<ConversationTurn, "runId"> | TurnRefusal> {
+		preferredRunId?: string,
+	): Promise<PreparedTurn | TurnRefusal> {
+		await this.#reconcileSandboxAdmissions();
 		this.#sweepExpiredRuns();
 		const { provider } = agent;
 		const standIn = this.standInTurns();
@@ -2260,35 +2329,6 @@ export class RegistryDO extends DurableObject {
 		// A review has the sandbox's tools and `submit_review` only: no servers, edges or memory.
 		const servers = tools && !standIn && !review ? agentServers(this.#db, agent.agentId) : [];
 		const edges = tools && position ? turnEdges(this.#db, position) : [];
-		if (sandbox && limits.monthlyBudget !== null) {
-			const reading = await this.#meterSandboxes(limits.monthlyBudget);
-			if (reading === null) {
-				return refused(
-					`This server has a sandbox budget but no meter to keep it, so ${agent.name} cannot answer. Whoever runs this server can bind SANDBOX_METER; see the README.`,
-					"sandbox-policy",
-				);
-			}
-			if (reading.spent >= limits.monthlyBudget) {
-				return refused(
-					`${SANDBOX_BUDGET_SPENT}, so ${agent.name} cannot answer until the month ends (UTC). Whoever runs this server can raise it.`,
-					"budget-limit",
-					"The server's sandbox budget for the month was reached. Retry when the month resets.",
-				);
-			}
-			// The meter counts what sandboxes have used; a running turn counts at the ceiling
-			// it reserved, so only the part of it the turn has not used yet is added, priced the
-			// same, plus the ceiling this turn asks for.
-			const now = Date.now();
-			const month = utcMonth(now);
-			const outstanding = sandboxSecondsOutstanding(this.#db, month.start, month.end, now);
-			const ceiling = this.#turnReservation().seconds ?? 0;
-			if (reading.spent + (outstanding + ceiling) * SANDBOX_SECOND_PRICE > limits.monthlyBudget) {
-				return refused(
-					`${SANDBOX_BUDGET_SPENT}, so ${agent.name} cannot answer until the month ends (UTC). Whoever runs this server can raise it.`,
-					"budget-limit",
-				);
-			}
-		}
 		const [opened, environment] = await Promise.all([
 			// Workers AI has no key of the workspace's: the runtime uses the deployment's token, which
 			// never passes through here.
@@ -2302,6 +2342,29 @@ export class RegistryDO extends DurableObject {
 				: [],
 		);
 		const mcpServers = this.#write(() => turnServers(this.#db, servers, environment, sandbox));
+		const preparedRunId = preferredRunId ?? crypto.randomUUID();
+		let admission: PreparedTurn["admission"];
+		if (sandbox && limits.monthlyBudget !== null) {
+			const admitted = await this.#admitSandbox(
+				limits.monthlyBudget,
+				preparedRunId,
+				this.#turnReservation().seconds ?? 0,
+			);
+			if (admitted === null) {
+				return refused(
+					`This server has a sandbox budget but no meter to keep it, so ${agent.name} cannot answer. Whoever runs this server can bind SANDBOX_METER; see the README.`,
+					"sandbox-policy",
+				);
+			}
+			if (!admitted.admitted) {
+				return refused(
+					`${SANDBOX_BUDGET_SPENT}, so ${agent.name} cannot answer until the month ends (UTC). Whoever runs this server can raise it.`,
+					"budget-limit",
+					"The server's sandbox budget for the month was reached. Retry when the month resets.",
+				);
+			}
+			admission = { key: preparedRunId, month: admitted.month };
+		}
 		// The preparation may have waited on keys and servers. Sweep again just before the caller's
 		// synchronous admission write, so a stale reservation cannot survive its timeout there.
 		this.#sweepExpiredRuns();
@@ -2318,6 +2381,8 @@ export class RegistryDO extends DurableObject {
 			// Its work goes in many small steps, as a sandbox's does.
 			...(files ? { files: true as const, steps: MAX_SANDBOX_STEPS } : {}),
 			reservation: this.#turnReservation(),
+			preparedRunId,
+			...(admission ? { admission } : {}),
 		};
 	}
 
@@ -2567,6 +2632,14 @@ export class RegistryDO extends DurableObject {
 						this.#sandboxMinutesAlerts(cap, month, now),
 					);
 				}
+				if (monthlyBudget !== null) {
+					for (const check of usageChecks) {
+						this.ctx.storage.kv.put(settlementKey(check.month.name, run), {
+							month: check.month,
+							retryAt: ended + SANDBOX_SETTLEMENT_RETRY_MS,
+						});
+					}
+				}
 			}
 			const finished = this.#db
 				.select({ provider: schema.runs.provider })
@@ -2590,10 +2663,11 @@ export class RegistryDO extends DurableObject {
 		if (minutesPassed.length > 0) this.ctx.waitUntil(this.#notifySandboxMinutes(minutesPassed));
 		if (capPassed.length > 0) this.ctx.waitUntil(this.#notifyModelKeyCapPassed(capPassed));
 		if (hadSandbox && monthlyBudget !== null) {
-			// The run is closed whatever the meter says; the next turn with a sandbox reports again.
+			// The run is closed whatever the meter says. Each settlement stays pending until the
+			// meter confirms it, so a failed RPC is retried rather than leaving the reservation held.
 			for (const check of usageChecks) {
 				this.ctx.waitUntil(
-					this.#meterSandboxes(monthlyBudget, check).catch((error: unknown) => {
+					this.#settleSandboxMeter(monthlyBudget, check, run).catch((error: unknown) => {
 						console.error("registry: the sandbox meter did not answer", error);
 					}),
 				);
@@ -2626,6 +2700,20 @@ export class RegistryDO extends DurableObject {
 
 	#sandboxSecondsInMonth(month: UtcMonth, now: number): number {
 		return sandboxSeconds(this.#db, month.start, month.end, now, this.#idleMinutes());
+	}
+
+	#sandboxMeasurement(month: UtcMonth, now: number) {
+		const covered = new Map<string, number>();
+		const seconds = sandboxSeconds(
+			this.#db,
+			month.start,
+			month.end,
+			now,
+			this.#idleMinutes(),
+			undefined,
+			covered,
+		);
+		return { seconds, measurement: { at: now, secondsByRun: Object.fromEntries(covered) } };
 	}
 
 	/**
@@ -3839,6 +3927,8 @@ export class RegistryDO extends DurableObject {
 
 	async #maintainRegistry(): Promise<void> {
 		this.#sweepExpiredRuns();
+		await this.#reconcileSandboxAdmissions();
+		await this.#retrySandboxSettlements();
 		await this.#runSchedules();
 		await this.#runReviews();
 		const due = dueScans(this.#db, Date.now(), SCANS_PER_ALARM);
@@ -4137,6 +4227,7 @@ export class RegistryDO extends DurableObject {
 			nextRunExpiryAt(this.#db),
 			nextDestroyAt(this.#db),
 			nextTrackReportAt(this.#db),
+			this.#nextSandboxMaintenanceAt(now),
 		].filter((at) => at !== null);
 		if (due.length > 0) await this.ctx.storage.setAlarm(Math.max(Math.min(...due), now));
 		else await this.ctx.storage.deleteAlarm();
@@ -4456,41 +4547,224 @@ export class RegistryDO extends DurableObject {
 		writeUsage((this.env as UsageSettings).USAGE, point);
 	}
 
-	/**
-	 * Reports the workspace's sandbox time this month to the deployment's meter, and reads what the
-	 * deployment has spent. Null when there is no meter.
-	 */
-	async #meterSandboxes(
-		budget: number,
-		check?: { month: UtcMonth; now: number },
-	): Promise<MeterReading | null> {
+	/** The deployment's one sandbox meter, or null when the deployment binds none. */
+	#sandboxMeterObject(): {
+		object: DurableObjectStub<SandboxMeterDO>;
+		workspace: string;
+	} | null {
 		const meter = (this.env as SandboxSettings).SANDBOX_METER as
 			| DurableObjectNamespace<SandboxMeterDO>
 			| undefined;
 		if (!meter) return null;
-		const now = check?.now ?? Date.now();
-		const month = check?.month ?? utcMonth(now);
-		const seconds = this.#sandboxSecondsInMonth(month, now);
 		// Each registry is named for its workspace (`registryFor` in the app).
 		const workspace = this.ctx.id.name ?? this.ctx.id.toString();
 		// One meter for the deployment, kept where it keeps its workspaces.
 		const jurisdiction = configuredJurisdiction(
 			(this.env as { DURABLE_OBJECT_JURISDICTION?: string }).DURABLE_OBJECT_JURISDICTION,
 		);
-		const object = objectsIn(meter, jurisdiction).getByName(METER_NAME);
-		const reading = await object.record(month.name, workspace, seconds, budget);
+		return { object: objectsIn(meter, jurisdiction).getByName(METER_NAME), workspace };
+	}
+
+	/**
+	 * Holds this turn's configured sandbox seconds in the deployment's meter. The meter decides from
+	 * measured usage and every workspace's reservations in one transaction, so two workspaces cannot
+	 * admit against the same last budget. A marker in this registry lets a later admission release
+	 * the hold if the write that begins the run never happened.
+	 */
+	async #admitSandbox(
+		budget: number,
+		key: string,
+		reserveSeconds: number,
+	): Promise<{ admitted: boolean; month: string } | null> {
+		const release = this.#sandboxReleasesInFlight.get(key);
+		if (release) await release;
+		const active = this.#sandboxAdmissionsInFlight.get(key);
+		if (active) return active;
+		const meter = this.#sandboxMeterObject();
+		if (!meter) return null;
+		const now = Date.now();
+		const month = utcMonth(now);
+		const { seconds, measurement } = this.#sandboxMeasurement(month, now);
+		const place = admissionKey(key);
+		this.ctx.storage.kv.put(place, { month: month.name, createdAt: now });
+		const pending = meter.object
+			.admit(month.name, meter.workspace, seconds, key, reserveSeconds, budget, measurement)
+			.then((reading) => {
+				if (!reading.admitted) this.ctx.storage.kv.delete(place);
+				this.#tellSandboxBudget(meter.object, reading, budget, month.name);
+				return { admitted: reading.admitted, month: month.name };
+			});
+		this.#sandboxAdmissionsInFlight.set(key, pending);
+		this.ctx.waitUntil(this.#scheduleAlarm());
+		try {
+			return await pending;
+		} finally {
+			this.#sandboxAdmissionsInFlight.delete(key);
+		}
+	}
+
+	/** Releases an admission known not to have begun, and forgets its marker only when the meter agrees. */
+	async #releaseSandboxAdmission(key: string, month: string): Promise<void> {
+		const active = this.#sandboxReleasesInFlight.get(key);
+		if (active) return active;
+		const meter = this.#sandboxMeterObject();
+		if (!meter) throw new Error("The deployment has no sandbox meter");
+		const release = meter.object.release(month, meter.workspace, key).then(() => {
+			this.ctx.storage.kv.delete(admissionKey(key));
+		});
+		this.#sandboxReleasesInFlight.set(key, release);
+		try {
+			await release;
+		} finally {
+			this.#sandboxReleasesInFlight.delete(key);
+		}
+	}
+
+	/**
+	 * Releases admissions whose run row was never written. A marker is removed in the same
+	 * synchronous write that begins its run, so one still here means the registry write failed or
+	 * the turn was refused after admission; its meter hold is safe to release. When the run row is
+	 * there, only the marker is removed: an unknown run outcome keeps its meter reservation.
+	 */
+	async #reconcileSandboxAdmissions(): Promise<void> {
+		const { kv } = this.ctx.storage;
+		for (const [place] of kv.list({ prefix: "sandbox-admission:" })) {
+			const pending = kv.get<{
+				month: string;
+				createdAt?: number;
+				retryAt?: number;
+			}>(place);
+			if (!pending) continue;
+			const key = place.slice("sandbox-admission:".length);
+			// A meter yes is followed by the run write without another await. Give that write this
+			// short grace before treating the marker as abandoned; older markers are crash-safe to
+			// reconcile because releasing a reservation the meter never committed is a no-op.
+			const now = Date.now();
+			const due = pending.retryAt ?? (pending.createdAt ?? 0) + SANDBOX_ADMISSION_WRITE_GRACE_MS;
+			if (now < due) continue;
+			if (this.#sandboxAdmissionsInFlight.has(key)) {
+				kv.put(place, { ...pending, retryAt: now + SANDBOX_ADMISSION_WRITE_GRACE_MS });
+				continue;
+			}
+			const exists = this.#db
+				.select({ id: schema.runs.id })
+				.from(schema.runs)
+				.where(eq(schema.runs.id, key))
+				.get();
+			if (!exists) {
+				try {
+					await this.#releaseSandboxAdmission(key, pending.month);
+				} catch (error) {
+					console.error("registry: the sandbox meter did not release an admission", error);
+					if (kv.get(place)) {
+						kv.put(place, { ...pending, retryAt: now + SANDBOX_ADMISSION_WRITE_GRACE_MS });
+					}
+				}
+				continue;
+			}
+			kv.delete(place);
+		}
+	}
+
+	/**
+	 * Settles one closed run in the meter and removes its pending settlement only after the meter
+	 * confirms it. Throwing leaves the pending row for the next retry.
+	 */
+	async #settleSandboxMeter(
+		budget: number | null,
+		check: { month: UtcMonth; now: number },
+		run: string,
+	): Promise<void> {
+		const reading = await this.#meterSandboxes(budget, check, run);
+		if (reading === null) throw new Error("The deployment has no sandbox meter");
+		this.ctx.storage.kv.delete(settlementKey(check.month.name, run));
+	}
+
+	#nextSandboxMaintenanceAt(now: number): number | null {
+		let next: number | null = null;
+		for (const prefix of ["sandbox-admission:", "sandbox-settlement:"]) {
+			for (const [, pending] of this.ctx.storage.kv.list<{ retryAt?: number; createdAt?: number }>({
+				prefix,
+			})) {
+				const due =
+					pending.retryAt ??
+					(pending.createdAt === undefined
+						? now
+						: pending.createdAt + SANDBOX_ADMISSION_WRITE_GRACE_MS);
+				next = next === null ? due : Math.min(next, due);
+			}
+		}
+		return next;
+	}
+
+	/** Retries meter settlements that failed after their runs had already closed. */
+	async #retrySandboxSettlements(): Promise<void> {
+		const budget = sandboxLimits(this.env as SandboxSettings).monthlyBudget;
+		const now = Date.now();
+		const { kv } = this.ctx.storage;
+		for (const [place, pending] of kv.list<{ month: UtcMonth; retryAt?: number }>({
+			prefix: "sandbox-settlement:",
+		})) {
+			if (pending.retryAt !== undefined && pending.retryAt > now) continue;
+			const rest = place.slice("sandbox-settlement:".length);
+			const run = rest.slice(rest.indexOf(":") + 1);
+			try {
+				await this.#settleSandboxMeter(budget, { month: pending.month, now }, run);
+			} catch (error) {
+				console.error("registry: the sandbox meter settlement could not be retried", error);
+				if (kv.get(place))
+					kv.put(place, { ...pending, retryAt: now + SANDBOX_SETTLEMENT_RETRY_MS });
+			}
+		}
+	}
+
+	/** Tells whoever runs the deployment of each budget share the meter passed first. */
+	#tellSandboxBudget(
+		object: DurableObjectStub<SandboxMeterDO>,
+		reading: MeterReading,
+		budget: number | null,
+		month: string,
+	): void {
+		if (budget === null) return;
 		for (const share of reading.passed) {
 			this.ctx.waitUntil(
-				this.sandboxBudgetPassed({ share, spent: reading.spent, budget, month: month.name }).catch(
+				this.sandboxBudgetPassed({ share, spent: reading.spent, budget, month }).catch(
 					(error: unknown) => {
 						console.error("registry: telling of the sandbox budget failed", error);
-						return object.unpass(month.name, share).catch((unpassError: unknown) => {
+						return object.unpass(month, share).catch((unpassError: unknown) => {
 							console.error("registry: the sandbox budget alert could not be retried", unpassError);
 						});
 					},
 				),
 			);
 		}
+	}
+
+	/**
+	 * Reports the workspace's sandbox time this month to the deployment's meter, and reads what the
+	 * deployment has spent. Null when there is no meter.
+	 */
+	async #meterSandboxes(
+		budget: number | null,
+		check?: { month: UtcMonth; now: number },
+		settleKey?: string,
+	): Promise<MeterReading | null> {
+		const meter = this.#sandboxMeterObject();
+		if (!meter) return null;
+		const now = check?.now ?? Date.now();
+		const month = check?.month ?? utcMonth(now);
+		const { seconds, measurement } = this.#sandboxMeasurement(month, now);
+		const reading = settleKey
+			? await meter.object.settle(
+					month.name,
+					meter.workspace,
+					seconds,
+					settleKey,
+					budget,
+					measurement,
+				)
+			: await meter.object.record(month.name, meter.workspace, seconds, budget, measurement);
+		this.#tellSandboxBudget(meter.object, reading, budget, month.name);
 		return reading;
 	}
 
