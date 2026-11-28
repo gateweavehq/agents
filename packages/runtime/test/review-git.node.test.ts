@@ -145,10 +145,14 @@ it("restores modified, deleted and untracked files to the reviewed head", async 
 it("removes a written file git ignores, without globbing the scoped path", async () => {
 	writeFileSync(join(directory, ".git/info/exclude"), "ignored/\n");
 	mkdirSync(join(directory, "ignored"), { recursive: true });
-	write("ignored/*.test.ts", "proof");
+	// "[ab]" is a glob that every OS allows in a file name ("*" is not allowed on Windows).
+	// Read as a glob, the scoped path would also match "a.test.ts".
+	write("ignored/[ab].test.ts", "proof");
+	write("ignored/a.test.ts", "not written by the review");
 	write("ignored/keep", "keep");
-	expect(await restoreHead(git, head, ["ignored/*.test.ts"])).toBeNull();
-	expect(existsSync(join(directory, "ignored/*.test.ts"))).toBe(false);
+	expect(await restoreHead(git, head, ["ignored/[ab].test.ts"])).toBeNull();
+	expect(existsSync(join(directory, "ignored/[ab].test.ts"))).toBe(false);
+	expect(existsSync(join(directory, "ignored/a.test.ts"))).toBe(true);
 	expect(existsSync(join(directory, "ignored/keep"))).toBe(true);
 });
 it("reads the same diff whatever prefixes git is configured to show", async () => {
