@@ -638,6 +638,7 @@ export const runs = sqliteTable(
 	},
 	(table) => [
 		index("runs_started_at_idx").on(table.startedAt),
+		index("runs_running_started_at_idx").on(table.startedAt).where(sql`status = 'running'`),
 		index("runs_started_by_idx").on(table.startedBy, table.startedAt),
 		index("runs_conversation_idx").on(table.conversationId),
 		index("runs_parent_idx").on(table.parentRunId),

@@ -607,7 +607,7 @@ export function nextRunExpiryAt(db: Db): number | null {
 	const row = db
 		.select({ startedAt: min(runs.startedAt) })
 		.from(runs)
-		.where(eq(runs.status, "running"))
+		.where(sql`${runs.status} = 'running'`)
 		.get();
 	return row?.startedAt == null ? null : Number(row.startedAt) + RUN_TIMEOUT;
 }
@@ -629,7 +629,7 @@ export function expireRuns(
 			// the budget it held stays spent instead of vanishing.
 			cost: sql`coalesce(${runs.cost}, ${runs.reservedCost})`,
 		})
-		.where(and(eq(runs.status, "running"), lte(runs.startedAt, now - RUN_TIMEOUT)))
+		.where(and(sql`${runs.status} = 'running'`, lte(runs.startedAt, now - RUN_TIMEOUT)))
 		.returning({ id: runs.id, startedAt: runs.startedAt, trackReport: runs.trackReport })
 		.all();
 }
