@@ -14,8 +14,9 @@ on:
 permissions:
   contents: read
 
+# The token stays inside each job so the job's deployment environment can override it with an
+# environment secret; a workflow-level repository secret would be readable by every workflow run.
 env:
-  CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
   CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
 jobs:
@@ -26,6 +27,8 @@ jobs:
       github.event.workflow_run.event == 'push' &&
       github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
     environment:
       name: staging
       url: https://agents-staging.gateweave.com
@@ -49,6 +52,8 @@ jobs:
   production:
     if: github.repository == 'gateweavehq/agents' && github.event_name == 'release'
     runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
     environment:
       name: production
       url: https://agents.gateweave.com
@@ -75,6 +80,8 @@ jobs:
     if: github.repository == 'gateweavehq/agents' && github.event_name == 'release'
     needs: production
     runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
     environment:
       name: demo
       url: https://agents-demo.gateweave.com
