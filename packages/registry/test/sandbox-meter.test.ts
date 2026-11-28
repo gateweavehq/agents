@@ -48,6 +48,61 @@ describe("the sandbox meter", () => {
 		expect((await stub.record("2026-12", "ws-1", 2000, null)).passed).toEqual([]);
 	});
 
+	it("admits exactly one of two workspaces competing for the last budget", async () => {
+		const stub = meter();
+		const budget = 300 * SANDBOX_SECOND_PRICE;
+		const first = await stub.admit("2026-10", "ws-1", 0, "run-1", 300, budget);
+		const second = await stub.admit("2026-10", "ws-2", 0, "run-2", 300, budget);
+		expect(first.admitted).toBe(true);
+		expect(second.admitted).toBe(false);
+		expect(second.reservedSeconds).toBeGreaterThan(299);
+	});
+
+	it("does not reserve twice when an admission is retried, and settles it once", async () => {
+		const stub = meter();
+		const budget = 300 * SANDBOX_SECOND_PRICE;
+		expect((await stub.admit("2026-10", "ws-1", 0, "run-1", 300, budget)).admitted).toBe(true);
+		const retry = await stub.admit("2026-10", "ws-1", 0, "run-1", 300, budget);
+		expect(retry.admitted).toBe(true);
+		expect(retry.reservedSeconds).toBeLessThan(301);
+		expect((await stub.admit("2026-10", "ws-2", 0, "run-2", 300, budget)).admitted).toBe(false);
+
+		const settled = await stub.settle("2026-10", "ws-1", 100, "run-1", budget);
+		expect(settled.spent).toBeCloseTo(100 * SANDBOX_SECOND_PRICE, 12);
+		expect(settled.reservedSeconds).toBe(0);
+		// A repeated settlement updates nothing twice, and the budget the run used is not also
+		// held as outstanding reservation.
+		expect((await stub.settle("2026-10", "ws-1", 100, "run-1", budget)).spent).toBeCloseTo(
+			100 * SANDBOX_SECOND_PRICE,
+			12,
+		);
+	});
+
+	it("keeps another turn's reservation separate from usage one turn settles", async () => {
+		const stub = meter();
+		const budget = 500 * SANDBOX_SECOND_PRICE;
+		expect((await stub.admit("2026-10", "ws-1", 0, "run-1", 100, budget)).admitted).toBe(true);
+		expect((await stub.admit("2026-10", "ws-2", 0, "run-2", 100, budget)).admitted).toBe(true);
+		const settled = await stub.settle("2026-10", "ws-1", 80, "run-1", budget);
+		expect(settled.spent).toBeCloseTo(80 * SANDBOX_SECOND_PRICE, 12);
+		// The second turn's hold decays only by the time it has already had; the first turn's
+		// measured seconds are not counted again.
+		expect(settled.reservedSeconds).toBeLessThanOrEqual(100);
+		expect(settled.reservedSeconds).toBeGreaterThan(98);
+	});
+
+	it("settles a replay in the month it began in without charging the next month", async () => {
+		const stub = meter();
+		const budget = 300 * SANDBOX_SECOND_PRICE;
+		expect((await stub.admit("2026-12", "ws-1", 0, "run-1", 300, budget)).admitted).toBe(true);
+		const settled = await stub.settle("2026-12", "ws-1", 120, "run-1", budget);
+		expect(settled.spent).toBeCloseTo(120 * SANDBOX_SECOND_PRICE, 12);
+		expect(settled.reservedSeconds).toBe(0);
+		const january = await stub.admit("2027-01", "ws-1", 0, "run-2", 300, budget);
+		expect(january.admitted).toBe(true);
+		expect(january.spent).toBe(0);
+	});
+
 	it("takes only figures", async () => {
 		await runInDurableObject(meter(), (instance: SandboxMeterDO) => {
 			expect(() => instance.record("October", "ws-1", 1, null)).toThrow();

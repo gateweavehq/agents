@@ -1618,6 +1618,71 @@ describe("sandbox time", () => {
 		// Each share is told once a month.
 		expect(await stub.budgetPassed()).toHaveLength(2);
 	});
+
+	it("admits exactly one of two workspaces competing for the last deployment budget", async () => {
+		const firstWorkspace = crypto.randomUUID();
+		const secondWorkspace = crypto.randomUUID();
+		const firstStub = env.REGISTRY.getByName(firstWorkspace);
+		const secondStub = env.REGISTRY.getByName(secondWorkspace);
+		const [first = ""] = await builderConversations(firstStub, 1);
+		const [second = ""] = await builderConversations(secondStub, 1);
+		const budget = 300 * SANDBOX_SECOND_PRICE;
+		const limits = { SANDBOX_MONTHLY_BUDGET: String(budget), SANDBOX_TURN_SECONDS: "300" };
+		const clock = vi.spyOn(Date, "now").mockReturnValue(Date.UTC(2030, 0, 15));
+		try {
+			const begun = await Promise.all([
+				withSandboxes(firstStub, (instance) => instance.beginTurn(first, "Build it"), { limits }),
+				withSandboxes(secondStub, (instance) => instance.beginTurn(second, "Build it"), { limits }),
+			]);
+			expect(begun.filter((turn) => !("status" in turn))).toHaveLength(1);
+			const refusedTurn = begun.find((turn) => "status" in turn);
+			expect(refusedTurn).toMatchObject({ status: "refused" });
+			if (!refusedTurn || !("status" in refusedTurn)) throw new Error("expected a refusal");
+			expect(refusedTurn.message).toContain(SANDBOX_BUDGET_SPENT);
+		} finally {
+			clock.mockRestore();
+		}
+	});
+
+	it("releases a meter admission whose registry write never happened before retrying", async () => {
+		const workspace = crypto.randomUUID();
+		const stub = env.REGISTRY.getByName(workspace);
+		const [conversation = ""] = await builderConversations(stub, 1);
+		const budget = 300 * SANDBOX_SECOND_PRICE;
+		const month = "2030-02";
+		const lost = crypto.randomUUID();
+		const clock = vi.spyOn(Date, "now").mockReturnValue(Date.UTC(2030, 1, 15));
+		// What a crash after the meter's yes but before the registry's run write leaves behind:
+		// a hold in the meter and this registry's pending-admission marker, but no run row.
+		const admitted = await env.SANDBOX_METER.getByName(METER_NAME).admit(
+			month,
+			workspace,
+			0,
+			lost,
+			300,
+			budget,
+		);
+		expect(admitted.admitted).toBe(true);
+		await runInDurableObject(stub, (_instance, state) => {
+			state.storage.kv.put(`sandbox-admission:${lost}`, { month });
+		});
+
+		try {
+			await withSandboxes(
+				stub,
+				async (instance) => {
+					expect(await instance.beginTurn(conversation, "Build it")).toMatchObject({
+						sandbox: true,
+					});
+				},
+				{
+					limits: { SANDBOX_MONTHLY_BUDGET: String(budget), SANDBOX_TURN_SECONDS: "300" },
+				},
+			);
+		} finally {
+			clock.mockRestore();
+		}
+	});
 });
 
 describe("turns with a repository", () => {
