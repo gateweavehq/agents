@@ -2148,6 +2148,7 @@ export class RegistryDO extends DurableObject {
 		tools: boolean,
 		review?: SandboxRepository,
 	): Promise<Omit<ConversationTurn, "runId"> | TurnRefusal> {
+		this.#sweepExpiredRuns();
 		const { provider } = agent;
 		const standIn = this.standInTurns();
 		// The runtime's stand-in answers a stand-in turn, so it needs no provider's key or offer.
@@ -2250,6 +2251,9 @@ export class RegistryDO extends DurableObject {
 				: [],
 		);
 		const mcpServers = this.#write(() => turnServers(this.#db, servers, environment, sandbox));
+		// The preparation may have waited on keys and servers. Sweep again just before the caller's
+		// synchronous admission write, so a stale reservation cannot survive its timeout there.
+		this.#sweepExpiredRuns();
 		return {
 			agent,
 			key: opened.key,
@@ -2570,29 +2574,39 @@ export class RegistryDO extends DurableObject {
 
 	// Runs, for the Runs page and the Overview. Runs cut short and never reported are closed first.
 
+	/** Expire interrupted runs inside the caller's synchronous write, queueing their Track outcome. */
+	#expireRunsInWrite(now: number): PendingTrackReport[] {
+		return expireRuns(this.#db, now).flatMap((expired) => {
+			if (!expired.trackReport) return [];
+			const finish: Required<RunFinish> = {
+				status: "interrupted",
+				error: "The run did not report back",
+				steps: 0,
+				inputTokens: 0,
+				outputTokens: 0,
+				cachedInputTokens: 0,
+				cost: null,
+				endedAt: now,
+			};
+			const report = this.#queueTrackReport(
+				trackFinishReport(expired.id, expired.trackReport, expired.startedAt, finish, now),
+				now,
+			);
+			return report ? [report] : [];
+		});
+	}
+
+	/** Expire interrupted runs outside run-history reads, and publish the outcomes that queued. */
+	#sweepExpiredRuns(): void {
+		const reports = this.#write(() => this.#expireRunsInWrite(Date.now()));
+		this.#publishTrackReports(...reports);
+	}
+
 	/** Reads runs after expiring interrupted ones, and reports their interruption to Track. */
 	#withExpiredRuns<T>(read: () => T): T {
 		let reports: PendingTrackReport[] = [];
 		const result = this.#write(() => {
-			const now = Date.now();
-			reports = expireRuns(this.#db, now).flatMap((expired) => {
-				if (!expired.trackReport) return [];
-				const finish: Required<RunFinish> = {
-					status: "interrupted",
-					error: "The run did not report back",
-					steps: 0,
-					inputTokens: 0,
-					outputTokens: 0,
-					cachedInputTokens: 0,
-					cost: null,
-					endedAt: now,
-				};
-				const report = this.#queueTrackReport(
-					trackFinishReport(expired.id, expired.trackReport, expired.startedAt, finish, now),
-					now,
-				);
-				return report ? [report] : [];
-			});
+			reports = this.#expireRunsInWrite(Date.now());
 			return read();
 		});
 		this.#publishTrackReports(...reports);
@@ -3742,6 +3756,7 @@ export class RegistryDO extends DurableObject {
 	}
 
 	async #maintainRegistry(): Promise<void> {
+		this.#sweepExpiredRuns();
 		await this.#runSchedules();
 		await this.#runReviews();
 		const due = dueScans(this.#db, Date.now(), SCANS_PER_ALARM);

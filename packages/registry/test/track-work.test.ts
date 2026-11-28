@@ -254,9 +254,15 @@ it("reuses an expired reservation, and orders the reports even if the clock does
 		await vi.waitFor(() => expect(reports).toHaveLength(2));
 		const startedAt = now;
 		now += RUN_TIMEOUT_MS + 1;
-		expect(await stub.getRun(run.runId)).toMatchObject({ status: "interrupted", endedAt: null });
+		await (stub as unknown as { alarmNow(): Promise<void> }).alarmNow();
 		await vi.waitFor(() => expect(reports).toHaveLength(3));
 		expect(reports[2]).toMatchObject({ key: run.runId, state: "failed" });
+
+		// Reading the run's history sweeps again, but the run was transitioned once: no second
+		// interruption report is queued or sent.
+		expect(await stub.getRun(run.runId)).toMatchObject({ status: "interrupted", endedAt: null });
+		await new Promise((resolve) => setTimeout(resolve, 20));
+		expect(reports).toHaveLength(3);
 
 		await stub.deleteTrigger(trigger.id);
 		// Arrival time can be the same as running's timestamp, even after a clock adjustment.

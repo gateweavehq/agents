@@ -293,7 +293,7 @@ describe("workspace model-key spending caps", () => {
 		).toMatchObject({ costMicros: 10_000 });
 	});
 
-	it("keeps an unswept stale run's reservation against the cap until its cost is swept", async () => {
+	it("keeps a stale run's budget charge against the cap as its reservation is swept", async () => {
 		const stub = registry();
 		const agent = await withAgent(stub);
 		await stub.saveProviderKey({ provider: "anthropic", key: "sk-ant-api03-abcdefgh" }, "Ada");
@@ -310,9 +310,81 @@ describe("workspace model-key spending caps", () => {
 			);
 		});
 
-		// No read has swept the stale run yet. Its reservation must still hold the budget it
-		// reserved: after the sweep the same budget becomes its cost estimate, so there is no gap.
+		// Admission sweeps the stale run. Its fallback cost must hold the same budget its
+		// reservation held, so there is no gap in which another turn can overspend.
 		expect(await stub.beginTurn(second, "Meanwhile")).toMatchObject({ status: "refused" });
+		const swept = (await runInDurableObject(stub, async (instance: RegistryDO) =>
+			(instance as unknown as TestRegistry).runAccountingOf(begun.runId),
+		)) as { status: string; cost: number | null; endedAt: number | null } | null;
+		expect(swept).toMatchObject({ status: "interrupted", cost: 10_000, endedAt: null });
+	});
+
+	it("settles an orphaned reservation to its original period before a new-period admission", async () => {
+		const stub = registry();
+		const agent = await withAgent(stub);
+		await stub.saveProviderKey({ provider: "anthropic", key: "sk-ant-api03-abcdefgh" }, "Ada");
+		// The first turn reserves $0.01 in December. In January the same cap has room for one
+		// new reservation, but not for the orphan's reservation counted there as well.
+		await stub.setModelKeyCaps({ daily: "", monthly: "0.015" });
+		const first = (await stub.startConversation(agent.id, ADA))?.id ?? "";
+		const second = (await stub.startConversation(agent.id, ADA))?.id ?? "";
+		const start = Date.UTC(2026, 11, 31, 23, 30);
+		const clock = vi.spyOn(Date, "now").mockReturnValue(start);
+		try {
+			const begun = await stub.beginTurn(first, "Hello");
+			if ("status" in begun) throw new Error(begun.message);
+			clock.mockReturnValue(Date.UTC(2027, 0, 1, 0, 31));
+
+			const next = await stub.beginTurn(second, "Hello");
+			expect(next).toHaveProperty("runId");
+			const swept = (await runInDurableObject(stub, async (instance: RegistryDO) =>
+				(instance as unknown as TestRegistry).runAccountingOf(begun.runId),
+			)) as { status: string; cost: number | null; endedAt: number | null } | null;
+			expect(swept).toMatchObject({ status: "interrupted", cost: 10_000, endedAt: null });
+
+			// A late report still settles what the run really cost. The fallback was only an estimate.
+			const endedAt = Date.now();
+			expect(
+				await stub.finishRun(begun.runId, {
+					status: "succeeded",
+					error: null,
+					steps: 1,
+					inputTokens: 10,
+					outputTokens: 5,
+					cachedInputTokens: 0,
+					cost: 4_000,
+					endedAt,
+				}),
+			).toBe(true);
+			const settled = (await runInDurableObject(stub, async (instance: RegistryDO) =>
+				(instance as unknown as TestRegistry).runAccountingOf(begun.runId),
+			)) as { status: string; cost: number | null; endedAt: number | null } | null;
+			expect(settled).toMatchObject({ status: "succeeded", cost: 4_000, endedAt });
+		} finally {
+			clock.mockRestore();
+		}
+	});
+
+	it("sweeps an orphaned reservation in maintenance without a run-history read", async () => {
+		const stub = registry();
+		await (stub as unknown as { holdAlarms(): Promise<void> }).holdAlarms();
+		const agent = await withAgent(stub);
+		await stub.saveProviderKey({ provider: "anthropic", key: "sk-ant-api03-abcdefgh" }, "Ada");
+		const id = (await stub.startConversation(agent.id, ADA))?.id ?? "";
+		const start = Date.UTC(2026, 11, 15, 10);
+		const clock = vi.spyOn(Date, "now").mockReturnValue(start);
+		try {
+			const begun = await stub.beginTurn(id, "Hello");
+			if ("status" in begun) throw new Error(begun.message);
+			clock.mockReturnValue(start + RUN_TIMEOUT + 1);
+			await (stub as unknown as { alarmNow(): Promise<void> }).alarmNow();
+			const swept = (await runInDurableObject(stub, async (instance: RegistryDO) =>
+				(instance as unknown as TestRegistry).runAccountingOf(begun.runId),
+			)) as { status: string; cost: number | null; endedAt: number | null } | null;
+			expect(swept).toMatchObject({ status: "interrupted", cost: 10_000, endedAt: null });
+		} finally {
+			clock.mockRestore();
+		}
 	});
 
 	it("pass 80 and 100 percent of a monthly cap once in a period", async () => {

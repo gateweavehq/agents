@@ -193,6 +193,17 @@ export class RegistryDO extends Registry {
 		return { costMicros: row.reserved_cost, seconds: row.reserved_seconds };
 	}
 
+	/** How a run's reservation settled, for the expiry tests. */
+	runAccountingOf(
+		runId: string,
+	): { status: string; cost: number | null; endedAt: number | null } | null {
+		const row = this.ctx.storage.sql
+			.exec("SELECT status, cost, ended_at FROM runs WHERE id = ?", runId)
+			.one() as { status: string; cost: number | null; ended_at: number | null } | undefined;
+		if (!row) return null;
+		return { status: row.status, cost: row.cost, endedAt: row.ended_at };
+	}
+
 	/** What owners and admins would have been emailed about model-key spending caps. */
 	modelKeyCapsPassed(): ModelKeyCapPassed[] {
 		return this.ctx.storage.kv.get<ModelKeyCapPassed[]>(MODEL_KEY_CAP_KEY) ?? [];
