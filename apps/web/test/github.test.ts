@@ -368,6 +368,55 @@ describe("GitHub webhooks", () => {
 		expect(await repositoryNames(workspaceId)).toEqual([]);
 		expect(agents.logs.filter((log) => log.level === "error")).toEqual([]);
 	});
+
+	it("makes a flagged pull request ready without its why a draft again", async () => {
+		github.installations.set("515", {
+			account: { login: "shannon", type: "User" },
+			repositories: [{ id: 54, name: "algebra", owner: "shannon" }],
+		});
+		github.people.set("shannon", new Set(["515"]));
+		const { headers } = await signUp(agents, origin, "shannon");
+		const workspaceId = await createWorkspace(agents, origin, headers, "rings");
+		expect(await connect(headers.cookie, "rings", "515", "shannon")).toContain("github=connected");
+		await scansDone(workspaceId, 1);
+
+		const evidence = (why: string) =>
+			[
+				"What the agent changed.",
+				"## Checks run by Gateweave",
+				"Evidence for these edits (the agent's answers, except the after result):",
+				`- Why: ${why}`,
+				"- Expected effect: Not given.",
+				"- Observed before: Not given.",
+				"- Observed after: passed on the pushed commit",
+				"- Model: model-1",
+				"The commands are set on the repository's page in Gateweave Agents. Gateweave wrote this section, not the agent: it is always the last one, and what stands above it is the agent's.",
+			].join("\n\n");
+		const payload = (body: string) => ({
+			action: "ready_for_review",
+			installation: { id: 515 },
+			repository: { id: 54 },
+			pull_request: {
+				number: 1,
+				state: "open",
+				draft: false,
+				node_id: "PR_kwDOTest",
+				body,
+			},
+		});
+
+		const missing = await deliver("pull_request", payload(evidence("Not given.")));
+		expect(missing.status).toBe(204);
+		expect(github.draftConversions).toContain("PR_kwDOTest");
+
+		const before = github.draftConversions.length;
+		const given = await deliver(
+			"pull_request",
+			payload(evidence("The old assertion hid the fix.")),
+		);
+		expect(given.status).toBe(202);
+		expect(github.draftConversions).toHaveLength(before);
+	});
 });
 
 describe("scanning", () => {

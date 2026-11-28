@@ -13,12 +13,14 @@
  *
  * Webhooks then report installs, uninstalls and changes to the repositories the app reaches;
  * pushes, which queue a scan of the repository when they reach its default branch; and pull
- * requests, so the registry knows when one that applies a setup is merged or closed.
+ * requests, so the registry knows when one that applies a setup is merged or closed. A flagged
+ * one marked ready without its why is made a draft again.
  */
 import { env } from "cloudflare:workers";
 import {
 	authorizeUrl,
 	controlsInstallation,
+	convertPullRequestToDraft,
 	exchangeCode,
 	pkcePair,
 	userInstallations,
@@ -26,6 +28,7 @@ import {
 	type WebhookPayload,
 	webhookPayload,
 } from "@gateweave/agents-github";
+import { flaggedBodyWithoutWhy } from "@gateweave/agents-runtime";
 import { isAdmin } from "#/lib/roles";
 import { db, getAuth } from "../auth";
 import { findRegistry } from "../registry";
@@ -197,7 +200,7 @@ export async function receiveWebhook(request: Request): Promise<Response> {
 	if (!parsed.success || !linked) return new Response(null, { status: 202 });
 
 	try {
-		return await handleEvent(request.headers.get("x-github-event"), parsed.data, linked);
+		return await handleEvent(request.headers.get("x-github-event"), parsed.data, linked, config);
 	} catch (error) {
 		// GitHub shows the failed delivery, and it can be redelivered from the app's settings.
 		console.error("github: webhook failed", error);
@@ -209,6 +212,7 @@ async function handleEvent(
 	event: string | null,
 	payload: WebhookPayload,
 	linked: LinkedInstallation,
+	config: NonNullable<ReturnType<typeof github>>,
 ): Promise<Response> {
 	const { action, ref, after, repository } = payload;
 	switch (event) {
@@ -233,11 +237,18 @@ async function handleEvent(
 			await (await findRegistry(db, linked.workspaceId)).requestScanOf("github", repository.id);
 			return new Response(null, { status: 204 });
 		case "pull_request": {
-			// Only whether it is open matters, so the other actions are not worth a registry call.
 			const pull = payload.pull_request;
-			if (!repository || !pull || (action !== "closed" && action !== "reopened")) {
+			if (!repository || !pull) return new Response(null, { status: 202 });
+			if (action === "ready_for_review") {
+				if (!pull.draft && pull.body && pull.node_id && flaggedBodyWithoutWhy(pull.body)) {
+					const token = await config.app.installationToken(linked.id);
+					await convertPullRequestToDraft(token, pull.node_id);
+					return new Response(null, { status: 204 });
+				}
 				return new Response(null, { status: 202 });
 			}
+			// Only whether it is open matters, so the other actions are not worth a registry call.
+			if (action !== "closed" && action !== "reopened") return new Response(null, { status: 202 });
 			const state = pull.state === "open" ? "open" : pull.merged ? "merged" : "closed";
 			const known = await (await findRegistry(db, linked.workspaceId)).recordPullRequest(
 				"github",

@@ -1137,7 +1137,7 @@ describe("a repository's checks", () => {
 		const schema = (await asSchema(tool?.inputSchema).jsonSchema) as {
 			properties: Record<string, unknown>;
 		};
-		expect(Object.keys(schema.properties).sort()).toEqual(["body", "title"]);
+		expect(Object.keys(schema.properties).sort()).toEqual(["body", "checkEdits", "title"]);
 		// A file in the working tree that names other checks is the agent's, and is never opened.
 		sandbox.files.set("/workspace/repo/.gateweave/checks", "true\n");
 		const read = vi.spyOn(sandbox, "readFile");
@@ -1226,6 +1226,19 @@ describe("a call retried or replayed", () => {
 		expect(sandbox.commitPushes).toHaveLength(2);
 		expect(proposed).toHaveLength(2);
 		expect(proposed[1]?.title).toBe("Fix the cart, and say so");
+	});
+
+	it("is not swallowed when only its check-edit evidence changed", async () => {
+		const { sandbox, proposed, call } = setup(["pnpm test"]);
+		await call();
+		sandbox.commitAnswers.push({ head: "1".repeat(40) });
+		await call({
+			title: "Fix the cart",
+			body: "It ignored codes.",
+			checkEdits: { why: "The test asserted the old cart." },
+		});
+		expect(sandbox.commitPushes).toHaveLength(2);
+		expect(proposed).toHaveLength(2);
 	});
 
 	it("remembers nothing from a call that failed, so the retry runs the checks again", async () => {

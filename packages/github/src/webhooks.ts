@@ -41,6 +41,9 @@ export const webhookPayload = z.object({
 			number: z.number().int().positive(),
 			state: z.string(),
 			merged: z.boolean().optional(),
+			draft: z.boolean().optional(),
+			body: z.string().nullable().optional(),
+			node_id: z.string().optional(),
 		})
 		.optional(),
 });

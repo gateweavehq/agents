@@ -1408,9 +1408,15 @@ until their operator opts in. Cloud offers them only to the workspaces it invite
     a `package.json` at the base names. Snapshots, fixtures and Vite or Python test and lint
     configuration count as well. Added files are never flagged. A comparison that cannot be read,
     or that lists 300 files (GitHub's limit), is a draft too. The turn's abort signal is checked
-    right after the review, so a stopped turn creates, updates and converts nothing. A pull
-    request that is open already is converted to a draft (GraphQL `convertPullRequestToDraft`,
-    which REST cannot do) and its section is rewritten; a pull request that failed its checks
+    right after the review, so a stopped turn creates, updates and converts nothing. The section
+    carries the evidence of the tool's `checkEdits` input — why the files had to change, the
+    expected effect, what the checks did before, what they did after, and the model — marked as
+    the agent's answers except for the after result. A pull request that is open already is
+    converted to a draft (GraphQL `convertPullRequestToDraft`, which REST cannot do) when the
+    comparison is unverified or the why is empty, and its section is rewritten. A
+    `ready_for_review` webhook for a flagged pull request whose evidence still has no why
+    converts it back (GraphQL `convertPullRequestToDraft`, which REST cannot do); once the why
+    is there, a person's ready-for-review choice stands. A pull request that failed its checks
     still stays as it is.
   - **A script is named by its words, not by what a shell would do with it.** The tool reads
     every `package.json` of the base commit (one recursive tree read at the merge base, and the

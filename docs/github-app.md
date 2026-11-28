@@ -20,8 +20,9 @@ from it: the app never writes to a default branch, and a commit changes only the
 writes (see [Applying a setup](#applying-a-setup)). Reviews it posts on pull requests are comments
 only, never approvals or requests for changes. It subscribes to three events, **Push** (to
 read a default branch again when it changes), **Repository** (renames and default branch changes)
-and **Pull request** (to know when one that applies a setup is merged or closed). GitHub sends
-installation events to every app without a subscription.
+and **Pull request** (to know when one that applies a setup is merged or closed, and to make a
+flagged agent pull request a draft again while its evidence has no why). GitHub sends installation
+events to every app without a subscription.
 
 An app created before setups could be applied has only read access. Add the two write
 permissions and the **Pull request** event on its settings page; each account that installed it

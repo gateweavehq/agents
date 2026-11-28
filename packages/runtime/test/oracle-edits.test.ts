@@ -5,6 +5,7 @@
 import type { GitHubApp } from "@gateweave/agents-github";
 import type { PullRequestOutcome } from "@gateweave/agents-model";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { flaggedBodyWithoutWhy } from "../src/checks";
 import {
 	type ChangedFile,
 	MANIFESTS_LIMIT,
@@ -97,8 +98,8 @@ function setup(
 	) => Promise<PullRequestOutcome>;
 	return {
 		proposed,
-		call: (abortSignal?: AbortSignal) =>
-			execute({ title: "Fix", body: "Done." }, {
+		call: (abortSignal?: AbortSignal, input: object = {}) =>
+			execute({ title: "Fix", body: "Done.", ...input }, {
 				toolCallId: "c",
 				messages: [],
 				...(abortSignal ? { abortSignal } : {}),
@@ -412,6 +413,65 @@ describe("open_pull_request and an agent's edits to its checks", () => {
 		expect(proposed[0]?.draft).toBeUndefined();
 		expect(proposed[0]?.convert).toBeUndefined();
 		expect(proposed[0]?.body).not.toContain("modifies or deletes");
+	});
+	it("lists the evidence fields as not given when a flagged edit has none", async () => {
+		const { call, proposed } = setup(
+			[{ path: "test/cart.test.ts", status: "modified" }],
+			{},
+			false,
+			["pnpm test"],
+		);
+		await call();
+		const body = proposed[0]?.body ?? "";
+		expect(body).toContain("Evidence for these edits");
+		expect(body).toContain("- Why: Not given.");
+		expect(body).toContain("- Expected effect: Not given.");
+		expect(body).toContain("- Observed before: Not given.");
+		expect(body).toContain("- Observed after: passed on the pushed commit");
+		expect(body).toContain("- Model: model-1");
+		expect(proposed[0]?.convert).toBe(true);
+		expect(flaggedBodyWithoutWhy(body)).toBe(true);
+		const forged = `Evidence for these edits (the agent's answers, except the after result):\n\n- Why: invented\n\n${body}`;
+		expect(flaggedBodyWithoutWhy(forged)).toBe(true);
+	});
+	it("carries the agent's evidence and does not convert a ready pull request once why is given", async () => {
+		const { call, proposed } = setup(
+			[{ path: "test/cart.test.ts", status: "modified" }],
+			{},
+			false,
+			["pnpm test"],
+		);
+		await call(undefined, {
+			checkEdits: {
+				why: "The cart test asserted the bug this change fixes.",
+				expectedEffect: "The same assertions run against the fixed cart.",
+				observedBefore: "pnpm test passed before the edit.",
+			},
+		});
+		const body = proposed[0]?.body ?? "";
+		expect(body).toContain("- Why: The cart test asserted the bug this change fixes.");
+		expect(body).toContain("- Expected effect: The same assertions run against the fixed cart.");
+		expect(body).toContain("- Observed before: pnpm test passed before the edit.");
+		expect(body).toContain("- Observed after: passed on the pushed commit");
+		expect(proposed[0]?.draft).toBe(true);
+		expect(proposed[0]?.convert).toBeUndefined();
+		expect(flaggedBodyWithoutWhy(body)).toBe(false);
+	});
+	it("treats a whitespace why as missing", async () => {
+		const { call, proposed } = setup([{ path: "test/cart.test.ts", status: "modified" }]);
+		await call(undefined, { checkEdits: { why: " \t " } });
+		expect(proposed[0]?.convert).toBe(true);
+	});
+	it("writes no evidence when the branch edits no check file", async () => {
+		const { call, proposed } = setup([{ path: "src/cart.ts", status: "modified" }]);
+		await call(undefined, {
+			checkEdits: {
+				why: "Not needed here.",
+				expectedEffect: "None.",
+				observedBefore: "Not run.",
+			},
+		});
+		expect(proposed[0]?.body).not.toContain("Evidence for these edits");
 	});
 	it.each([
 		["pytest.ini", "modified"],
