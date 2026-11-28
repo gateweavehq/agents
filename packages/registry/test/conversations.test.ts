@@ -1671,7 +1671,10 @@ describe("sandbox time", () => {
 						settings.SANDBOX_METER = meter;
 					}
 					expect(test.pendingSandboxSettlements()).toBe(1);
+					const retryAt = Date.now() + 60_000;
+					await expect.poll(() => test.maintenanceAlarmAt()).toBe(retryAt);
 
+					clock.mockReturnValue(retryAt);
 					await test.alarmNow();
 					expect(test.pendingSandboxSettlements()).toBe(0);
 					// The finished run's idle tail is measured use, but its old reservation is gone: the
@@ -1680,6 +1683,27 @@ describe("sandbox time", () => {
 					expect(next).toMatchObject({ sandbox: true });
 				},
 				{ limits },
+			);
+		} finally {
+			clock.mockRestore();
+		}
+	});
+
+	it("counts the measured part of a running turn once at the next admission", async () => {
+		const stub = env.REGISTRY.getByName(crypto.randomUUID());
+		const [first = "", second = ""] = await builderConversations(stub, 2);
+		const start = Date.UTC(2030, 6, 15);
+		const clock = vi.spyOn(Date, "now").mockReturnValue(start);
+		const budget = (SANDBOX_IDLE_MINUTES * 60 + 121) * SANDBOX_SECOND_PRICE;
+		try {
+			await withSandboxes(
+				stub,
+				async (instance) => {
+					expect(await instance.beginTurn(first, "First turn")).toMatchObject({ sandbox: true });
+					clock.mockReturnValue(start + 30_000);
+					expect(await instance.beginTurn(second, "Second turn")).toMatchObject({ sandbox: true });
+				},
+				{ limits: { SANDBOX_MONTHLY_BUDGET: String(budget), SANDBOX_TURN_SECONDS: "60" } },
 			);
 		} finally {
 			clock.mockRestore();

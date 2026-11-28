@@ -84,7 +84,10 @@ describe("the sandbox meter", () => {
 			clock.mockReturnValue(start + 100_000);
 			// The workspace reports the first hundred seconds. Only the remaining two hundred of its
 			// reservation stay outstanding, so the last ten seconds fit another turn.
-			const next = await stub.admit("2030-04", "ws-1", 100, "run-2", 10, budget);
+			const next = await stub.admit("2030-04", "ws-1", 100, "run-2", 10, budget, {
+				at: start + 100_000,
+				secondsByRun: { "run-1": 100 },
+			});
 			expect(next.admitted).toBe(true);
 			expect(next.reservedSeconds).toBe(210);
 			expect((await stub.admit("2030-04", "ws-2", 0, "run-3", 1, budget)).admitted).toBe(false);
@@ -98,6 +101,31 @@ describe("the sandbox meter", () => {
 		const budget = 300 * SANDBOX_SECOND_PRICE;
 		await stub.record("2030-05", "ws-1", 300, budget);
 		expect((await stub.admit("2030-05", "ws-1", 300, "run-1", 0, budget)).admitted).toBe(false);
+	});
+
+	it("keeps an outstanding reservation when a usage report does not advance", async () => {
+		const stub = meter();
+		const start = Date.UTC(2030, 5, 10);
+		const clock = vi.spyOn(Date, "now").mockReturnValue(start);
+		try {
+			const admitted = await stub.admit("2030-06", "ws-1", 50, "run-1", 300, null);
+			clock.mockReturnValue(start + 100_000);
+			const report = await stub.record("2030-06", "ws-1", 50, null);
+			expect(report.spent).toBe(admitted.spent);
+			expect(report.reservedSeconds).toBe(admitted.reservedSeconds);
+			const unrelatedUsage = await stub.record("2030-06", "ws-1", 150, null, {
+				at: start + 100_000,
+				secondsByRun: {},
+			});
+			expect(unrelatedUsage.reservedSeconds).toBe(admitted.reservedSeconds);
+			const stale = await stub.record("2030-06", "ws-1", 150, null, {
+				at: start + 80_000,
+				secondsByRun: { "run-1": 80 },
+			});
+			expect(stale.reservedSeconds).toBe(admitted.reservedSeconds);
+		} finally {
+			clock.mockRestore();
+		}
 	});
 
 	it("does not reserve twice when an admission is retried, and settles it once", async () => {
@@ -127,10 +155,8 @@ describe("the sandbox meter", () => {
 		expect((await stub.admit("2026-10", "ws-2", 0, "run-2", 100, budget)).admitted).toBe(true);
 		const settled = await stub.settle("2026-10", "ws-1", 80, "run-1", budget);
 		expect(settled.spent).toBeCloseTo(80 * SANDBOX_SECOND_PRICE, 12);
-		// The second turn's hold decays only by the time it has already had; the first turn's
-		// measured seconds are not counted again.
-		expect(settled.reservedSeconds).toBeLessThanOrEqual(100);
-		expect(settled.reservedSeconds).toBeGreaterThan(98);
+		// A report from the first workspace cannot release any of the second workspace's hold.
+		expect(settled.reservedSeconds).toBe(100);
 	});
 
 	it("settles a replay in the month it began in without charging the next month", async () => {
