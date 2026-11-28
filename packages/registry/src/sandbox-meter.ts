@@ -1,6 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
 import {
-	RUN_TIMEOUT_MS,
 	SANDBOX_BUDGET_ALERTS,
 	SANDBOX_SECOND_PRICE,
 	type SandboxBudgetShare,
@@ -55,8 +54,11 @@ export interface MeterAdmission extends MeterReading {
 /** A turn's hold on the deployment's monthly sandbox budget. */
 export interface MeterReservation {
 	workspace: string;
+	/** Reserved seconds not yet reflected in the workspace's latest measured usage. */
 	seconds: number;
 	startedAt: number;
+	/** When the reflected usage was last measured; absent in reservations written before it was kept. */
+	measuredAt?: number;
 }
 
 /** What a meter keeps: each month's figures by workspace, reservations, and the shares told of. */
@@ -120,6 +122,7 @@ export class SandboxMeterDO extends DurableObject {
 		return this.ctx.storage.transactionSync(() => {
 			const usage = this.#updateUsage(input.month, input.workspace, input.seconds);
 			const reservations = this.#reservations(input.month);
+			this.#rebaseReservations(input.month, input.workspace, reservations);
 			const existing = reservations.get(input.key);
 			if (existing) {
 				return {
@@ -129,15 +132,18 @@ export class SandboxMeterDO extends DurableObject {
 				};
 			}
 			const reading = this.#reading(input.month, input.budget, usage, reservations);
+			const committed = reading.spent + reading.reservedSeconds * SANDBOX_SECOND_PRICE;
 			const admitted =
 				input.budget === null ||
-				reading.spent + (reading.reservedSeconds + input.reserveSeconds) * SANDBOX_SECOND_PRICE <=
-					input.budget;
+				(committed < input.budget &&
+					committed + input.reserveSeconds * SANDBOX_SECOND_PRICE <= input.budget);
 			if (admitted) {
+				const now = Date.now();
 				reservations.set(input.key, {
 					workspace: input.workspace,
 					seconds: input.reserveSeconds,
-					startedAt: Date.now(),
+					startedAt: now,
+					measuredAt: now,
 				});
 				this.ctx.storage.kv.put(`reservations:${input.month}`, reservations);
 			}
@@ -167,6 +173,7 @@ export class SandboxMeterDO extends DurableObject {
 		return this.ctx.storage.transactionSync(() => {
 			const usage = this.#updateUsage(input.month, input.workspace, input.seconds);
 			const reservations = this.#reservations(input.month);
+			this.#rebaseReservations(input.month, input.workspace, reservations);
 			if (reservations.get(input.key)?.workspace === input.workspace) {
 				reservations.delete(input.key);
 				this.ctx.storage.kv.put(`reservations:${input.month}`, reservations);
@@ -237,8 +244,12 @@ export class SandboxMeterDO extends DurableObject {
 					kv.put(key, usage);
 				} else if (key.startsWith("reservations:") && value instanceof Map) {
 					const reservations = kv.get<Map<string, MeterReservation>>(key) ?? new Map();
-					for (const [id, reservation] of value) {
-						if (!reservations.has(id)) reservations.set(id, reservation);
+					for (const [id, heldValue] of value) {
+						if (typeof heldValue !== "object" || heldValue === null) continue;
+						const reservation = heldValue as MeterReservation;
+						const held = reservations.get(id);
+						const fresh = (each: MeterReservation) => each.measuredAt ?? each.startedAt;
+						if (!held || fresh(reservation) > fresh(held)) reservations.set(id, reservation);
 					}
 					kv.put(key, reservations);
 				} else if (key.startsWith("alerts:") && Array.isArray(value)) {
@@ -257,7 +268,9 @@ export class SandboxMeterDO extends DurableObject {
 
 	#record(input: z.infer<typeof reading>): MeterReading {
 		const usage = this.#updateUsage(input.month, input.workspace, input.seconds);
-		return this.#reading(input.month, input.budget, usage, this.#reservations(input.month));
+		const reservations = this.#reservations(input.month);
+		this.#rebaseReservations(input.month, input.workspace, reservations);
+		return this.#reading(input.month, input.budget, usage, reservations);
 	}
 
 	#updateUsage(month: string, workspace: string, seconds: number): Map<string, number> {
@@ -275,6 +288,30 @@ export class SandboxMeterDO extends DurableObject {
 		);
 	}
 
+	/**
+	 * Moves time a workspace's running reservations have already used from their outstanding part
+	 * into the measured usage that accompanies a report. The total of both stays the same between
+	 * reports, so a workspace that never reports again still holds its whole ceiling here.
+	 */
+	#rebaseReservations(
+		month: string,
+		workspace: string,
+		reservations: Map<string, MeterReservation>,
+	): void {
+		const now = Date.now();
+		let changed = false;
+		for (const reservation of reservations.values()) {
+			if (reservation.workspace !== workspace) continue;
+			const measuredAt = reservation.measuredAt ?? reservation.startedAt;
+			const elapsed = Math.max(0, (now - measuredAt) / 1000);
+			if (elapsed === 0) continue;
+			reservation.seconds = Math.max(0, reservation.seconds - elapsed);
+			reservation.measuredAt = now;
+			changed = true;
+		}
+		if (changed) this.ctx.storage.kv.put(`reservations:${month}`, reservations);
+	}
+
 	#reading(
 		month: string,
 		budget: number | null,
@@ -284,17 +321,8 @@ export class SandboxMeterDO extends DurableObject {
 		let total = 0;
 		for (const used of usage.values()) total += used;
 		const spent = total * SANDBOX_SECOND_PRICE;
-		const now = Date.now();
 		let reservedSeconds = 0;
-		for (const reservation of reservations.values()) {
-			const elapsed = Math.max(0, (now - reservation.startedAt) / 1000);
-			// Once the run should have reported, its outcome is unknown: keep the whole reservation
-			// rather than letting the budget it may still be using vanish.
-			reservedSeconds +=
-				elapsed >= RUN_TIMEOUT_MS / 1000
-					? reservation.seconds
-					: Math.max(0, reservation.seconds - elapsed);
-		}
+		for (const reservation of reservations.values()) reservedSeconds += reservation.seconds;
 		const heard = this.ctx.storage.kv.get<SandboxBudgetShare[]>(`alerts:${month}`) ?? [];
 		const passed =
 			budget === null

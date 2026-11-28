@@ -1644,6 +1644,48 @@ describe("sandbox time", () => {
 		}
 	});
 
+	it("retries a sandbox settlement after the meter could not be reached", async () => {
+		const workspace = crypto.randomUUID();
+		const stub = env.REGISTRY.getByName(workspace);
+		const [conversation = ""] = await builderConversations(stub, 1);
+		const budget = 360 * SANDBOX_SECOND_PRICE;
+		const limits = { SANDBOX_MONTHLY_BUDGET: String(budget), SANDBOX_TURN_SECONDS: "60" };
+		const clock = vi.spyOn(Date, "now").mockReturnValue(Date.UTC(2030, 4, 15));
+		try {
+			await withSandboxes(
+				stub,
+				async (instance) => {
+					const test = instance as unknown as TestRegistry;
+					test.holdAlarms();
+					const begun = await instance.beginTurn(conversation, "Build it");
+					if ("status" in begun) throw new Error(begun.message);
+
+					// The registry write closes the run first. With the meter unavailable, its settlement
+					// stays pending instead of dropping the reservation on the floor.
+					const { env: settings } = instance as unknown as { env: Record<string, unknown> };
+					const meter = settings.SANDBOX_METER;
+					delete settings.SANDBOX_METER;
+					try {
+						expect(instance.finishRun(begun.runId, { ...done, endedAt: Date.now() })).toBe(true);
+					} finally {
+						settings.SANDBOX_METER = meter;
+					}
+					expect(test.pendingSandboxSettlements()).toBe(1);
+
+					await test.alarmNow();
+					expect(test.pendingSandboxSettlements()).toBe(0);
+					// The finished run's idle tail is measured use, but its old reservation is gone: the
+					// next sixty-second turn fits the budget exactly instead of being counted twice.
+					const next = await instance.beginTurn(conversation, "Build it again");
+					expect(next).toMatchObject({ sandbox: true });
+				},
+				{ limits },
+			);
+		} finally {
+			clock.mockRestore();
+		}
+	});
+
 	it("releases a meter admission whose registry write never happened before retrying", async () => {
 		const workspace = crypto.randomUUID();
 		const stub = env.REGISTRY.getByName(workspace);

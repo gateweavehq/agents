@@ -1279,9 +1279,12 @@ until their operator opts in. Cloud offers them only to the workspaces it invite
   - **Monthly budget.** `SANDBOX_MONTHLY_BUDGET` covers the whole deployment. Before such a turn
     and after it ends, the registry reports the workspace's figure for the month to `SandboxMeterDO`
     (`packages/registry/src/sandbox-meter.ts`). That is one Durable Object per deployment, bound as
-    `SANDBOX_METER`, with no route. It keeps each workspace's latest figure, and prices the total
-    at `SANDBOX_SECOND_PRICE`, the most a second of the machine costs. Turns are refused once that
-    reaches the budget.
+    `SANDBOX_METER`, with no route. It keeps each workspace's latest figure and each turn's
+    outstanding reservation, keyed by the run, and prices the total at `SANDBOX_SECOND_PRICE`, the
+    most a second of the machine costs. The admission or refusal is made in that object's
+    transaction, so two workspaces cannot spend the same remaining budget at once. A report moves
+    the time it measured out of that workspace's outstanding reservations; settlement removes the
+    run's reservation, and a failed settlement is retried rather than dropped.
     - The first report to pass 80% or 100% calls `sandboxBudgetPassed` once a month. The app's
       `RegistryDO` emails `SANDBOX_ALERT_EMAIL` from there.
     - A budget without the meter refuses too.

@@ -1,7 +1,7 @@
 import { runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { SANDBOX_SECOND_PRICE } from "@gateweave/agents-model";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { SandboxMeterDO } from "../src";
 
 // Each test has a meter of its own; the deployment has one.
@@ -56,6 +56,48 @@ describe("the sandbox meter", () => {
 		expect(first.admitted).toBe(true);
 		expect(second.admitted).toBe(false);
 		expect(second.reservedSeconds).toBeGreaterThan(299);
+	});
+
+	it("holds time a running reservation has not reported yet, without decaying it away", async () => {
+		const stub = meter();
+		const start = Date.UTC(2030, 2, 10);
+		const clock = vi.spyOn(Date, "now").mockReturnValue(start);
+		try {
+			const budget = 300 * SANDBOX_SECOND_PRICE;
+			expect((await stub.admit("2030-03", "ws-1", 0, "run-1", 300, budget)).admitted).toBe(true);
+			clock.mockReturnValue(start + 100_000);
+			// No report has moved those hundred seconds into measured usage, so the reservation still
+			// covers them: another workspace cannot spend them.
+			expect((await stub.admit("2030-03", "ws-2", 0, "run-2", 1, budget)).admitted).toBe(false);
+		} finally {
+			clock.mockRestore();
+		}
+	});
+
+	it("moves reported running time out of a reservation instead of counting it twice", async () => {
+		const stub = meter();
+		const start = Date.UTC(2030, 3, 10);
+		const clock = vi.spyOn(Date, "now").mockReturnValue(start);
+		try {
+			const budget = 310 * SANDBOX_SECOND_PRICE;
+			expect((await stub.admit("2030-04", "ws-1", 0, "run-1", 300, budget)).admitted).toBe(true);
+			clock.mockReturnValue(start + 100_000);
+			// The workspace reports the first hundred seconds. Only the remaining two hundred of its
+			// reservation stay outstanding, so the last ten seconds fit another turn.
+			const next = await stub.admit("2030-04", "ws-1", 100, "run-2", 10, budget);
+			expect(next.admitted).toBe(true);
+			expect(next.reservedSeconds).toBe(210);
+			expect((await stub.admit("2030-04", "ws-2", 0, "run-3", 1, budget)).admitted).toBe(false);
+		} finally {
+			clock.mockRestore();
+		}
+	});
+
+	it("refuses even a zero reservation once measured usage reaches the budget", async () => {
+		const stub = meter();
+		const budget = 300 * SANDBOX_SECOND_PRICE;
+		await stub.record("2030-05", "ws-1", 300, budget);
+		expect((await stub.admit("2030-05", "ws-1", 300, "run-1", 0, budget)).admitted).toBe(false);
 	});
 
 	it("does not reserve twice when an admission is retried, and settles it once", async () => {
