@@ -217,8 +217,13 @@ export class RunRecorder {
 		return this.#insert("connect", 0, attributes, now);
 	}
 
-	serverConnected(span: string, tools: number, now = Date.now()): void {
-		this.#end(span, "ok", { tools }, now);
+	serverConnected(
+		span: string,
+		tools: number,
+		definitionBytes: number | null = null,
+		now = Date.now(),
+	): void {
+		this.#end(span, "ok", { tools, definitionBytes }, now);
 	}
 
 	serverFailed(span: string, error: string, now = Date.now()): void {

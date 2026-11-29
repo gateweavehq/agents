@@ -470,7 +470,11 @@ function describeSpan(
 						? "Left out"
 						: span.tools === null
 							? duration
-							: `${duration} · ${span.tools === 1 ? "1 tool" : `${span.tools} tools`}`,
+							: `${duration} · ${span.tools === 1 ? "1 tool" : `${span.tools} tools`}${
+									span.definitionBytes
+										? ` · ${formatBytes(span.definitionBytes)} of definitions`
+										: ""
+								}`,
 				details: [],
 			};
 		case "tool":

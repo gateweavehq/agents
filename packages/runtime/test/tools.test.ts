@@ -630,7 +630,13 @@ describe("MCP servers", () => {
 		const [run] = await registry.listRuns();
 		const trace = await stub.runTrace(run?.id ?? "");
 		expect(trace).toMatchObject([
-			{ kind: "connect", status: "ok", server: "acme", tools: 2 },
+			{
+				kind: "connect",
+				status: "ok",
+				server: "acme",
+				tools: 2,
+				definitionBytes: new TextEncoder().encode(JSON.stringify([SEARCH, READ])).length,
+			},
 			{ kind: "model", status: "ok" },
 		]);
 	});

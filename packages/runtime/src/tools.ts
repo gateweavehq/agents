@@ -107,13 +107,13 @@ async function connect(
 		const { client, definitions } = opened;
 		// The allowlist names the server's own tool names; one it does not offer is just absent.
 		const allowed = server.tools && new Set(server.tools);
-		const offered = client.toolsFromDefinitions(
-			allowed
-				? { ...definitions, tools: definitions.tools.filter((tool) => allowed.has(tool.name)) }
-				: definitions,
-		);
+		const selected = allowed
+			? definitions.tools.filter((tool) => allowed.has(tool.name))
+			: definitions.tools;
+		const offered = client.toolsFromDefinitions({ ...definitions, tools: selected });
 		const tools = locallyExecutedTools(offered);
-		run.serverConnected(span, tools.length);
+		const definitionBytes = new TextEncoder().encode(JSON.stringify(selected)).length;
+		run.serverConnected(span, tools.length, definitionBytes);
 		return {
 			name: server.name,
 			client,
