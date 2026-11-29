@@ -62,14 +62,14 @@ function OverviewPage() {
 function Usage({ usage }: { usage: RunUsage }) {
 	const { slug } = useWorkspace();
 	const perSuccess =
-		usage.succeeded === 0 ? null : Math.round(usage.succeededCost / usage.succeeded);
+		usage.pricedSuccesses === 0 ? null : Math.round(usage.succeededCost / usage.pricedSuccesses);
 	const items = [
 		{ label: "Runs", value: usage.runs.toLocaleString() },
 		{ label: "Input tokens", value: formatTokens(usage.inputTokens) },
 		{ label: "Output tokens", value: formatTokens(usage.outputTokens) },
 		{ label: "Estimated cost", value: formatCost(usage.cost) },
 		{
-			label: "Cost / successful run",
+			label: "Cost / priced success",
 			value: perSuccess === null ? "—" : formatCost(perSuccess),
 		},
 	];

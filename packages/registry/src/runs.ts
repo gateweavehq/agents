@@ -542,6 +542,7 @@ function withTotals(db: Db, list: Run[], idleMinutes = SANDBOX_IDLE_MINUTES): To
 		const total: RunTotal = {
 			runs: 0,
 			succeeded: 0,
+			pricedSuccesses: 0,
 			succeededCost: 0,
 			running: 0,
 			inputTokens: 0,
@@ -557,7 +558,10 @@ function withTotals(db: Db, list: Run[], idleMinutes = SANDBOX_IDLE_MINUTES): To
 			total.runs++;
 			if (one.status === "succeeded") {
 				total.succeeded++;
-				total.succeededCost += one.cost ?? 0;
+				if (one.cost !== null) {
+					total.pricedSuccesses++;
+					total.succeededCost += one.cost;
+				}
 			}
 			total.inputTokens += one.inputTokens;
 			total.outputTokens += one.outputTokens;
@@ -580,6 +584,10 @@ export function runUsage(db: Db, since: number): RunUsage {
 		.select({
 			runs: count(),
 			succeeded: sql<number>`count(*) filter (where ${runs.status} = 'succeeded')`.mapWith(Number),
+			pricedSuccesses:
+				sql<number>`count(*) filter (where ${runs.status} = 'succeeded' and ${runs.cost} is not null)`.mapWith(
+					Number,
+				),
 			succeededCost:
 				sql<number>`coalesce(sum(${runs.cost}) filter (where ${runs.status} = 'succeeded'), 0)`.mapWith(
 					Number,
@@ -595,6 +603,7 @@ export function runUsage(db: Db, since: number): RunUsage {
 	return {
 		runs: row?.runs ?? 0,
 		succeeded: row?.succeeded ?? 0,
+		pricedSuccesses: row?.pricedSuccesses ?? 0,
 		succeededCost: row?.succeededCost ?? 0,
 		inputTokens: row?.inputTokens ?? 0,
 		outputTokens: row?.outputTokens ?? 0,
