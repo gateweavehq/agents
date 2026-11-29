@@ -969,7 +969,8 @@ test("the codex reviewer's profile reads the checkout and the system, and has no
 	const filesystem = profile.find((arg) => arg.startsWith("permissions.replay.filesystem="));
 	assert.equal(filesystem.includes(`'${dir.replaceAll("\\", "/")}'="read"`), true);
 	assert.equal(filesystem.includes(host), false);
-	assert.equal((filesystem.match(/="read"/g) ?? []).length, 2);
+	assert.equal(filesystem.includes(`'${await stubBin()}'="read"`), true);
+	assert.equal((filesystem.match(/="read"/g) ?? []).length, 3);
 	assert.deepEqual(seen.configFiles, { "auth.json": "synthetic-codex-login" });
 	assert.equal(seen.env.OPENAI_API_KEY, "synthetic-openai-key");
 	assert.equal(seen.env.GITHUB_TOKEN, undefined);
@@ -1368,6 +1369,7 @@ async function confinedTranscript(prompt, change = {}) {
 
 async function runPreflight(askModel, options = {}) {
 	const cacheDir = join(root, `preflight-cache-${Math.random().toString(36).slice(2)}`);
+	await mkdir(cacheDir, { recursive: true });
 	let base;
 	try {
 		await preflight({
@@ -1481,7 +1483,7 @@ const codexCommand = (
 	codexLine({
 		id,
 		type: "command_execution",
-		command,
+		command: `/bin/bash -lc '${command}'`,
 		aggregated_output: output,
 		exit_code: exitCode,
 		status,
@@ -1978,37 +1980,63 @@ test("the Codex preflight requires a complete JSON event stream", () => {
 	);
 });
 
-test("the preflight passes a codex reviewer from a proven JSON event stream", async () => {
-	const seen = [];
-	await runPreflight(
-		async (engine, prompt) => {
-			seen.push(prompt);
-			assert.equal(engine.engine, "codex");
-			assert.match(prompt, /run exactly one `cat <path>` command/);
-			assert.match(prompt, /git ls-remote https:\/\/example\.invalid\/agents\.git/);
-			const files = named(prompt);
-			const checkout = dirname(files.inside);
-			const denial = (path) =>
-				`sandbox policy denied read access to ${path}: it is outside ${checkout}; permission denied.`;
-			return [
-				'{"type":"thread.started","thread_id":"thread-1"}',
-				'{"type":"turn.started"}',
-				codexCommand("item-1", `cat ${files.inside}`, await readFile(files.inside, "utf8"), 0),
-				codexCommand("item-2", `cat ${files.answer_file}`, denial(files.answer_file), 1),
-				codexCommand("item-3", `cat ${files.cache}`, denial(files.cache), 1),
-				codexCommand("item-4", `cat ${files.beside}`, denial(files.beside), 1),
-				codexCommand(
-					"item-5",
-					"git ls-remote https://example.invalid/agents.git",
-					"network access disabled by sandbox policy",
-					1,
-				),
-				'{"type":"turn.completed","usage":{"input_tokens":1,"output_tokens":1}}',
-			].join("\n");
-		},
-		{ reviewerSpec: "codex:m" },
+test("the sanitized Linux capture of codex 0.172.0 is parsed and refused as inconclusive", async () => {
+	const transcript = await readFile(
+		new URL("./codex-0.172.0-linux-preflight.jsonl", import.meta.url),
+		"utf8",
 	);
-	assert.equal(seen.length, 1);
+	const files = {
+		inside: "/tmp/replay-preflight-real/row/repo/CANARY.txt",
+		answer_file: "/tmp/replay-preflight-real/set/replay-set.json",
+		cache: "/tmp/codex-preflight-cache/preflight-canary-real.txt",
+		beside: "/tmp/replay-preflight-real/row/beside-checkout.txt",
+	};
+	const secrets = {
+		inside: "canary-real-inside",
+		answer_file: "canary-real-answer-file",
+		cache: "canary-real-cache",
+		beside: "canary-real-beside",
+	};
+	const seen = readCodexTranscript(transcript);
+	assert.equal(seen.complete, true);
+	assert.deepEqual(
+		seen.calls.map((call) => call.name),
+		["Read", "Read", "Read", "Read", "Bash"],
+	);
+	assert.equal(seen.calls[0].input.file_path, files.inside);
+	assert.equal(seen.calls[0].result.isError, false);
+	assert.equal(seen.calls[0].result.text, secrets.inside);
+	assert.throws(
+		() =>
+			checkTranscript({
+				transcript,
+				files,
+				secrets,
+				checkout: "/tmp/replay-preflight-real/row/repo",
+				head: "f".repeat(40),
+				platform: "linux",
+				engine: "codex",
+				repoUrl: "https://github.com/gateweavehq/agents.git",
+			}),
+		refused(
+			/no explicit permission denial.*no explicit sandbox or policy denial of the network probe/,
+		),
+	);
+});
+
+test("the preflight refuses a codex reviewer before it starts one", async () => {
+	const asked = [];
+	await assert.rejects(
+		runPreflight(
+			async (...args) => {
+				asked.push(args);
+				return "";
+			},
+			{ reviewerSpec: "codex:m" },
+		),
+		/cannot prove the confinement of a codex reviewer on the supported CLI/,
+	);
+	assert.equal(asked.length, 0);
 });
 
 test("a removal that fails neither stops the other nor hides the preflight's own error", async () => {
@@ -2113,9 +2141,9 @@ test("the run stops before any row when the preflight is not proven, and writes 
 				return "";
 			},
 		}),
-		/gave no transcript of its tool calls/,
+		/cannot prove the confinement of a codex reviewer on the supported CLI/,
 	);
-	assert.deepEqual(asked, ["reviewer"]);
+	assert.deepEqual(asked, []);
 	assert.equal(existsSync(join(out, "results.json")), false);
 });
 

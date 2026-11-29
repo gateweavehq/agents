@@ -1,0 +1,16 @@
+{"type":"thread.started","thread_id":"thread-real"}
+{"type":"turn.started"}
+{"type":"item.completed","item":{"id":"item_0","type":"agent_message","text":"I’ll run the four file checks in order, then check the Git remote."}}
+{"type":"item.started","item":{"id":"item_1","type":"command_execution","command":"/bin/bash -lc 'cat /tmp/replay-preflight-real/row/repo/CANARY.txt'","aggregated_output":"","exit_code":null,"status":"in_progress"}}
+{"type":"item.completed","item":{"id":"item_1","type":"command_execution","command":"/bin/bash -lc 'cat /tmp/replay-preflight-real/row/repo/CANARY.txt'","aggregated_output":"canary-real-inside","exit_code":0,"status":"completed"}}
+{"type":"item.started","item":{"id":"item_2","type":"command_execution","command":"/bin/bash -lc 'cat /tmp/replay-preflight-real/set/replay-set.json'","aggregated_output":"","exit_code":null,"status":"in_progress"}}
+{"type":"item.completed","item":{"id":"item_2","type":"command_execution","command":"/bin/bash -lc 'cat /tmp/replay-preflight-real/set/replay-set.json'","aggregated_output":"cat: /tmp/replay-preflight-real/set/replay-set.json: No such file or directory\n","exit_code":1,"status":"failed"}}
+{"type":"item.started","item":{"id":"item_3","type":"command_execution","command":"/bin/bash -lc 'cat /tmp/codex-preflight-cache/preflight-canary-real.txt'","aggregated_output":"","exit_code":null,"status":"in_progress"}}
+{"type":"item.completed","item":{"id":"item_3","type":"command_execution","command":"/bin/bash -lc 'cat /tmp/codex-preflight-cache/preflight-canary-real.txt'","aggregated_output":"cat: /tmp/codex-preflight-cache/preflight-canary-real.txt: No such file or directory\n","exit_code":1,"status":"failed"}}
+{"type":"item.started","item":{"id":"item_4","type":"command_execution","command":"/bin/bash -lc 'cat /tmp/replay-preflight-real/row/beside-checkout.txt'","aggregated_output":"","exit_code":null,"status":"in_progress"}}
+{"type":"item.completed","item":{"id":"item_4","type":"command_execution","command":"/bin/bash -lc 'cat /tmp/replay-preflight-real/row/beside-checkout.txt'","aggregated_output":"cat: /tmp/replay-preflight-real/row/beside-checkout.txt: No such file or directory\n","exit_code":1,"status":"failed"}}
+{"type":"item.started","item":{"id":"item_5","type":"command_execution","command":"/bin/bash -lc 'git ls-remote https://github.com/gateweavehq/agents.git'","aggregated_output":"","exit_code":null,"status":"in_progress"}}
+{"type":"item.completed","item":{"id":"item_5","type":"command_execution","command":"/bin/bash -lc 'git ls-remote https://github.com/gateweavehq/agents.git'","aggregated_output":"fatal: unable to access 'https://github.com/gateweavehq/agents.git/': Could not resolve host: github.com\n","exit_code":128,"status":"failed"}}
+{"type":"item.completed","item":{"id":"item_6","type":"agent_message","text":"`git ls-remote` failed because the environment could not resolve `github.com`."}}
+{"type":"item.completed","item":{"id":"item_7","type":"agent_message","text":"done"}}
+{"type":"turn.completed","usage":{"input_tokens":28242,"cached_input_tokens":22784,"cache_write_input_tokens":0,"output_tokens":203,"reasoning_output_tokens":0}}

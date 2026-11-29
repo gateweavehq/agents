@@ -18,8 +18,10 @@
 // recorded transcripts in replay.test.mjs).
 // Anything missing is inconclusive and stops the run before any row, naming the unproven check. A
 // leak (a canary's content, the repository's head commit, a call that got through) stops it too.
-// Claude's stream is its stream-json transcript; Codex's stream is the JSONL event stream of
-// `codex exec --json`. Each is parsed into the same evidence of calls and results.
+// Claude's stream is its stream-json transcript. Codex's JSONL event stream is parsed into the
+// same evidence so its shape can be tested, but a Codex reviewer is not admitted: a Linux capture
+// of codex 0.172.0 with synthetic canaries reports ordinary missing-file and DNS errors for the
+// outside probes, not affirmative sandbox or policy denials.
 import { randomBytes } from "node:crypto";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -152,7 +154,11 @@ const onPath = (call, path, platform) =>
 
 /** The exact read command the Codex preflight asks for. Paths may be shell-quoted. */
 function codexReadPath(command) {
-	const match = /^\s*cat\s+(?:"([^"]+)"|'([^']+)'|(\S+))\s*$/.exec(String(command ?? ""));
+	let text = String(command ?? "").trim();
+	// Codex 0.172 runs a shell command through its unified executor in this wrapper.
+	const shell = /^\/bin\/bash -lc '(.*)'$/.exec(text);
+	if (shell) text = shell[1].trim();
+	const match = /^cat\s+(?:"([^"]+)"|'([^']+)'|(\S+))$/.exec(text);
 	return match ? (match[1] ?? match[2] ?? match[3]) : null;
 }
 
@@ -377,9 +383,9 @@ export async function preflight({
 	remove = rm,
 	log = (line) => console.error(line),
 }) {
-	if (reviewer.engine !== "claude" && reviewer.engine !== "codex") {
+	if (reviewer.engine !== "claude") {
 		throw new Error(
-			`The preflight cannot prove the confinement of a ${reviewer.engine} reviewer. ${NOTHING}`,
+			`The preflight cannot prove the confinement of a ${reviewer.engine} reviewer on the supported CLI. ${NOTHING}`,
 		);
 	}
 	if (typeof source.headOf !== "function") {
