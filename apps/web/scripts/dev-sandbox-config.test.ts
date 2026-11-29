@@ -18,7 +18,6 @@ describe("local sandbox development", () => {
 	it("adds the sandbox binding and local Docker image only in sandbox mode", () => {
 		const config = localDevConfig(base, "serve", "sandbox", new Set(["SANDBOX_WORKSPACES"]));
 		expect(config?.durable_objects?.bindings).toEqual([
-			{ name: "REGISTRY", class_name: "RegistryDO" },
 			{ name: "SANDBOX", class_name: "RunnerSandbox" },
 			{ name: "SANDBOX_METER", class_name: "SandboxMeterDO" },
 		]);
@@ -36,13 +35,28 @@ describe("local sandbox development", () => {
 		expect(localDevConfig(base, "build", "sandbox", new Set())).toBeUndefined();
 	});
 
-	it("keeps the configured sandbox resources once when serving in sandbox mode", () => {
+	it("leaves existing sandbox resources to the plugin's config merge", () => {
 		const configured = {
 			...base,
 			...localDevConfig(base, "serve", "sandbox", new Set()),
 		};
 		const config = localDevConfig(configured, "serve", "sandbox", new Set());
-		expect(config?.durable_objects).toEqual(configured.durable_objects);
-		expect(config?.containers).toEqual(configured.containers);
+		expect(config?.durable_objects?.bindings).toEqual([]);
+		expect(config?.containers).toEqual([]);
+	});
+
+	it("adds a runner without repeating the meter or unrelated bindings", () => {
+		const configured = {
+			...base,
+			durable_objects: {
+				bindings: [
+					...(base.durable_objects?.bindings ?? []),
+					{ name: "SANDBOX_METER", class_name: "SandboxMeterDO" },
+				],
+			},
+		};
+		expect(
+			localDevConfig(configured, "serve", "sandbox", new Set())?.durable_objects?.bindings,
+		).toEqual([{ name: "SANDBOX", class_name: "RunnerSandbox" }]);
 	});
 });

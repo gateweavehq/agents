@@ -26,8 +26,8 @@ The app runs on http://localhost:4720.
 
 To try the engines that need a real Linux sandbox (Claude Code, Codex and OpenCode), install
 Docker and run `pnpm dev:sandbox` instead. The first run builds `sandbox/Dockerfile` locally and
-can take several minutes; after that the container runs on your own Docker at no Cloudflare cost.
-Plain `pnpm dev` does not need Docker and still runs everything that does not need a sandbox.
+can take several minutes. The container runs on your Docker engine. On Windows, run the command
+inside WSL 2 with Docker integration. Use plain `pnpm dev` for work that needs no sandbox.
 Model keys stay in `.dev.vars` on the Worker side; they are never copied into the image.
 
 The browser tests (`pnpm test:e2e`) are not part of `pnpm verify`; the first time, run

@@ -21,7 +21,7 @@ pnpm dev          # http://localhost:4720
 - Don't run two dev servers at once. They would share the local state in
   `apps/web/.wrangler/state`.
 - For a real Claude Code, Codex or OpenCode sandbox, install Docker and run
-  `pnpm dev:sandbox` instead. It is the same app and port, but the first run builds
+  `pnpm dev:sandbox` instead. On Windows, use WSL 2 with Docker integration. The first run builds
   `sandbox/Dockerfile` locally. Plain `pnpm dev` remains enough for pages and agents that do
   not need a sandbox.
 - Server code reloads on save. After installing a dependency, restart the server.

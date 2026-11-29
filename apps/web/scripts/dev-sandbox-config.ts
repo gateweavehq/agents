@@ -7,29 +7,30 @@ export function localDevConfig(
 	command: string,
 	mode: string,
 	devVars: ReadonlySet<string>,
-): Partial<WorkerConfig> | void {
+): Partial<WorkerConfig> | undefined {
 	if (command !== "serve") return;
 	const secrets = { required: devSecrets(config.secrets?.required ?? [], devVars) };
 	if (mode !== "sandbox") return { secrets };
 	// The image is built and run by Docker on this machine; the model key stays in .dev.vars.
-	const bindings = [...(config.durable_objects?.bindings ?? [])];
-	if (!bindings.some(({ name }) => name === "SANDBOX")) {
-		bindings.push({ name: "SANDBOX", class_name: "RunnerSandbox" });
-	}
-	if (!bindings.some(({ name }) => name === "SANDBOX_METER")) {
-		bindings.push({ name: "SANDBOX_METER", class_name: "SandboxMeterDO" });
-	}
-	const containers = [...(config.containers ?? [])];
-	if (!containers.some(({ class_name }) => class_name === "RunnerSandbox")) {
-		containers.push({
-			class_name: "RunnerSandbox",
-			scheduling_policy: "durable_object",
-			images: { sandbox: { dockerfile: "./sandbox/Dockerfile" } },
-		});
-	}
+	// The Vite plugin concatenates array overrides with the existing configuration.
+	const bindings = [
+		{ name: "SANDBOX", class_name: "RunnerSandbox" },
+		{ name: "SANDBOX_METER", class_name: "SandboxMeterDO" },
+	].filter(
+		({ name }) => !config.durable_objects?.bindings?.some((binding) => binding.name === name),
+	);
+	const hasRunner = config.containers?.some(({ class_name }) => class_name === "RunnerSandbox");
 	return {
 		secrets,
 		durable_objects: { bindings },
-		containers,
+		containers: hasRunner
+			? []
+			: [
+					{
+						class_name: "RunnerSandbox",
+						scheduling_policy: "durable_object",
+						images: { sandbox: { dockerfile: "./sandbox/Dockerfile" } },
+					},
+				],
 	};
 }
