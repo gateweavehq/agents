@@ -28,7 +28,10 @@ To try the engines that need a real Linux sandbox (Claude Code, Codex and OpenCo
 Docker and run `pnpm dev:sandbox` instead. The first run builds `sandbox/Dockerfile` locally and
 can take several minutes. The container runs on your Docker engine. On Windows, run the command
 inside WSL 2 with Docker integration. Use plain `pnpm dev` for work that needs no sandbox.
-Model keys stay in `.dev.vars` on the Worker side; they are never copied into the image.
+To run an engine turn, add the workspace's model key in the app's workspace Settings after
+signing in. `.dev.vars` is not the place for Anthropic or OpenAI keys; the key is stored for the
+workspace, is never copied into the image, and is added only to the model request as it leaves the
+sandbox.
 
 The browser tests (`pnpm test:e2e`) are not part of `pnpm verify`; the first time, run
 `pnpm --filter @gateweave/agents-web exec playwright install chromium`.
