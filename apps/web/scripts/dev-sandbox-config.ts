@@ -11,7 +11,7 @@ export function localDevConfig(
 	if (command !== "serve") return;
 	const secrets = { required: devSecrets(config.secrets?.required ?? [], devVars) };
 	if (mode !== "sandbox") return { secrets };
-	// The image is built and run by Docker on this machine; the model key stays in .dev.vars.
+	// Workspace model credentials stay on the Worker side of the local Docker runner.
 	// The Vite plugin concatenates array overrides with the existing configuration.
 	const bindings = [
 		{ name: "SANDBOX", class_name: "RunnerSandbox" },
