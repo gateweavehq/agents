@@ -346,6 +346,8 @@ describe("a team's runs", () => {
 		expect(listed.map((run) => run.id)).toEqual([root.runId]);
 		expect(listed[0]?.total).toEqual({
 			runs: 4,
+			succeeded: 3,
+			succeededCost: 12_500,
 			running: 1,
 			inputTokens: 3_000,
 			outputTokens: 300,

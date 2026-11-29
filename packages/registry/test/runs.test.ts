@@ -168,12 +168,20 @@ describe("runs", () => {
 		const { stub, conversation, runId } = await turn();
 		await stub.finishRun(runId, finished);
 		const { runId: priceless } = await turn(stub);
-		await stub.finishRun(priceless, { ...finished, cost: null, inputTokens: 10, outputTokens: 5 });
+		await stub.finishRun(priceless, {
+			...finished,
+			status: "failed" as const,
+			cost: 10_000,
+			inputTokens: 10,
+			outputTokens: 5,
+		});
 
 		expect(await stub.removeConversation(conversation, ADA)).toEqual([conversation]);
 		expect((await stub.getRun(runId))?.conversationId).toBeNull();
 		expect(await stub.runUsage(0)).toEqual({
 			runs: 2,
+			succeeded: 1,
+			succeededCost: 5_200,
 			inputTokens: 1_210,
 			outputTokens: 305,
 			cost: 15_200,
@@ -181,6 +189,8 @@ describe("runs", () => {
 		});
 		expect(await stub.runUsage(Date.now() + 60_000)).toEqual({
 			runs: 0,
+			succeeded: 0,
+			succeededCost: 0,
 			inputTokens: 0,
 			outputTokens: 0,
 			cost: 0,

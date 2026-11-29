@@ -61,11 +61,17 @@ function OverviewPage() {
 /** What the agents run by Gateweave used in the last 30 days. */
 function Usage({ usage }: { usage: RunUsage }) {
 	const { slug } = useWorkspace();
+	const perSuccess =
+		usage.succeeded === 0 ? null : Math.round(usage.succeededCost / usage.succeeded);
 	const items = [
 		{ label: "Runs", value: usage.runs.toLocaleString() },
 		{ label: "Input tokens", value: formatTokens(usage.inputTokens) },
 		{ label: "Output tokens", value: formatTokens(usage.outputTokens) },
 		{ label: "Estimated cost", value: formatCost(usage.cost) },
+		{
+			label: "Cost / successful run",
+			value: perSuccess === null ? "—" : formatCost(perSuccess),
+		},
 	];
 
 	return (
@@ -80,7 +86,7 @@ function Usage({ usage }: { usage: RunUsage }) {
 					See runs
 				</Link>
 			</div>
-			<dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+			<dl className="grid grid-cols-2 gap-3 sm:grid-cols-5">
 				{items.map(({ label, value }) => (
 					<div key={label} className="rounded-lg border p-4">
 						<dt className="text-xs text-muted-foreground">{label}</dt>

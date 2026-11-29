@@ -541,6 +541,8 @@ function withTotals(db: Db, list: Run[], idleMinutes = SANDBOX_IDLE_MINUTES): To
 	return list.map((run) => {
 		const total: RunTotal = {
 			runs: 0,
+			succeeded: 0,
+			succeededCost: 0,
 			running: 0,
 			inputTokens: 0,
 			outputTokens: 0,
@@ -553,6 +555,10 @@ function withTotals(db: Db, list: Run[], idleMinutes = SANDBOX_IDLE_MINUTES): To
 			one: Pick<Run, "id" | "status" | "inputTokens" | "outputTokens" | "cost" | "sandboxSeconds">,
 		) => {
 			total.runs++;
+			if (one.status === "succeeded") {
+				total.succeeded++;
+				total.succeededCost += one.cost ?? 0;
+			}
 			total.inputTokens += one.inputTokens;
 			total.outputTokens += one.outputTokens;
 			total.sandboxSeconds += one.sandboxSeconds ?? 0;
@@ -573,6 +579,11 @@ export function runUsage(db: Db, since: number): RunUsage {
 	const row = db
 		.select({
 			runs: count(),
+			succeeded: sql<number>`count(*) filter (where ${runs.status} = 'succeeded')`.mapWith(Number),
+			succeededCost:
+				sql<number>`coalesce(sum(${runs.cost}) filter (where ${runs.status} = 'succeeded'), 0)`.mapWith(
+					Number,
+				),
 			inputTokens: sum(runs.inputTokens).mapWith(Number),
 			outputTokens: sum(runs.outputTokens).mapWith(Number),
 			cost: sum(runs.cost).mapWith(Number),
@@ -583,6 +594,8 @@ export function runUsage(db: Db, since: number): RunUsage {
 		.get();
 	return {
 		runs: row?.runs ?? 0,
+		succeeded: row?.succeeded ?? 0,
+		succeededCost: row?.succeededCost ?? 0,
 		inputTokens: row?.inputTokens ?? 0,
 		outputTokens: row?.outputTokens ?? 0,
 		cost: row?.cost ?? 0,
