@@ -110,3 +110,38 @@ it("refuses a workspace without sandboxes before anything is made", async () => 
 		await local.dispose();
 	}
 });
+
+it("refuses an eligible admin while the replay gate is unpassed, and writes nothing", async () => {
+	const local = await startAgents(origin, {
+		settings: { SANDBOX: "1", REVIEW_GATE_UNPASSED: "1" },
+	});
+	try {
+		const label = `review-unpassed-${++counter}`;
+		const owner = await signUp(local, origin, `ada-${label}`);
+		const workspaceId = await createWorkspace(local, origin, owner.headers, label);
+		const registry = await local.registry(workspaceId);
+		await registry.saveProviderKey({ provider: "anthropic", key: KEY }, "Ada");
+		const [repositoryId = ""] = await registry.syncRepositories([
+			{
+				provider: "github",
+				externalId: `unpassed-${counter}`,
+				installationId: "99",
+				owner: "acme",
+				name: "site",
+				defaultBranch: "main",
+				private: true,
+			},
+		]);
+		const answer = await callServerFn(local, origin, "setUpPullRequestReview", {
+			data: { slug: label, review: review(repositoryId) },
+			cookie: owner.headers.cookie,
+			client: owner.headers["cf-connecting-ip"],
+		});
+		expect(answer.failed).toBe(true);
+		expect(answer.text).toContain("replay gate");
+		expect(await registry.listTriggers()).toEqual([]);
+		expect(await registry.listLibrary()).toEqual([]);
+	} finally {
+		await local.dispose();
+	}
+});

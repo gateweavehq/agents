@@ -36,6 +36,10 @@ const SUGGESTED_MODELS: Partial<Record<ModelProvider, string>> = {
 	"workers-ai": "@cf/deepseek-ai/deepseek-v4.1-flash-1017",
 };
 
+/** What the reviewer is and who pays for it, shown whether or not the server offers sandboxes. */
+const REVIEW_SUMMARY =
+	"A reviewer of pull requests this workspace's agents open in one repository: a second reader, never the approval. It runs with memory off and reviews up to 30 pull requests a day. Its runs use the workspace's sandbox minutes and are paid with the workspace's key for the provider, or by this server for Workers AI.";
+
 function message(error: unknown) {
 	return error instanceof Error ? error.message : "Something went wrong";
 }
@@ -129,6 +133,10 @@ export function PullRequestReviewDialog({
 									: "this server does not run."}
 							</DialogDescription>
 						</DialogHeader>
+						<p className="text-sm text-muted-foreground">{REVIEW_SUMMARY}</p>
+						<p className="rounded-md border p-3 text-sm text-muted-foreground">
+							{reviewGateLine(gate)}
+						</p>
 						<DialogFooter>
 							<Button type="button" variant="outline" onClick={onClose}>
 								Close
@@ -154,11 +162,7 @@ export function PullRequestReviewDialog({
 					<form onSubmit={onSubmit} className="space-y-4">
 						<DialogHeader>
 							<DialogTitle>Review pull requests</DialogTitle>
-							<DialogDescription>
-								A reviewer of pull requests this workspace's agents open in one repository: a second
-								reader, never the approval. It runs with memory off, reviews up to 30 pull requests
-								a day, and its runs are paid with the workspace's provider key and sandbox minutes.
-							</DialogDescription>
+							<DialogDescription>{REVIEW_SUMMARY}</DialogDescription>
 						</DialogHeader>
 						<p className="rounded-md border p-3 text-sm text-muted-foreground">
 							{reviewGateLine(gate)}

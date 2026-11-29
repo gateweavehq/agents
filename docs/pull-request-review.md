@@ -24,9 +24,11 @@ repository.
 
 ## Who pays
 
-Reviews are paid with the workspace's provider key and count toward its sandbox minutes, like
-every other run. If the workspace has no key for the provider, or the server does not offer it
-sandboxes, the setup is refused before anything is made.
+Reviews count toward the workspace's sandbox minutes, like every other run. With a keyed provider
+(Anthropic, OpenAI or Google) they are paid with the workspace's own key for it. With Workers AI,
+the deployment pays through its Cloudflare account, and only where it has turned Workers AI on. If
+the workspace has no key for a keyed provider, the server does not offer Workers AI, or the server
+does not offer the workspace sandboxes, the setup is refused before anything is made.
 
 ## What a review is
 

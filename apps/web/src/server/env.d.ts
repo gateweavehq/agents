@@ -101,6 +101,12 @@ declare namespace Cloudflare {
 		 */
 		SANDBOX_ALERT_EMAIL?: string;
 		/**
+		 * `1` to treat the review replay gate as not passed on this deployment: the ready-made
+		 * Review pull requests setup is refused, whatever `REVIEW_GATE` records. Unset, the recorded
+		 * gate decides. It can only close the gate, never open it.
+		 */
+		REVIEW_GATE_UNPASSED?: string;
+		/**
 		 * `1` to let through the turns of agents set to work on a repository's files without a
 		 * sandbox. Unset everywhere for now: no form offers that setting, and the turns
 		 * have no file tools yet, so the registry refuses them unless this says otherwise.

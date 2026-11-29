@@ -12,7 +12,8 @@ describe("the pull request review docs", () => {
 		for (const name of ["pull-request-review.md", "architecture.md"]) {
 			const text = doc(name);
 			expect(text).toContain("a second reader, never the approval");
-			expect(text).toContain("workspace's provider key");
+			expect(text).toContain("workspace's own key");
+			expect(text).toContain("Workers AI");
 			expect(text).toContain("sandbox minutes");
 		}
 	});

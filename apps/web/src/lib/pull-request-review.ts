@@ -1,12 +1,13 @@
 /**
  * The ready-made reviewer of pull requests this workspace's agents open, for owners and admins:
  * the registry makes its instructions, the memoryless sandbox agent and its `pull_request`
- * trigger in one write. Reviews spend the workspace's provider key and sandbox minutes, as every
- * other run of its agents does.
+ * trigger in one write. Reviews spend the workspace's provider key (or the deployment's Workers
+ * AI) and sandbox minutes, as every other run of its agents does.
  */
 import {
 	isKeyedProvider,
 	providerMissing,
+	REVIEW_GATE,
 	reviewGatePassed,
 	reviewSetupInput,
 	sandboxOfferTo,
@@ -50,7 +51,9 @@ export const setUpPullRequestReview = createServerFn({ method: "POST" })
 		if (sandboxOfferTo(env, workspaceId) !== "offered") {
 			throw new Error("This server does not run sandboxes for this workspace.");
 		}
-		if (!reviewGatePassed()) {
+		// The recorded gate decides. The setting can only close it, which is also how tests reach the refusal.
+		const gate = env.REVIEW_GATE_UNPASSED === "1" ? { passed: null } : REVIEW_GATE;
+		if (!reviewGatePassed(gate)) {
 			throw new Error("Pull request review stays off until its replay gate has passed.");
 		}
 		const { default: instructions } = await import(
