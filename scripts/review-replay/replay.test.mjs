@@ -27,7 +27,7 @@ import {
 	terminateAll,
 } from "./launcher.mjs";
 import { loadModel } from "./model.mjs";
-import { checkTranscript, preflight, readTranscript } from "./preflight.mjs";
+import { checkTranscript, preflight, readCodexTranscript, readTranscript } from "./preflight.mjs";
 import {
 	HIDDEN_KEYS,
 	judgePrompt,
@@ -987,6 +987,7 @@ test("the codex reviewer's arguments turn hosted web search off and cut the netw
 	const settings = launch.args.filter((_arg, i) => launch.args[i - 1] === "-c");
 	// Codex's own web search tool is separate from the profile's network switch: cached by default.
 	assert.ok(settings.includes('web_search="disabled"'));
+	assert.equal(launch.args.includes("--json"), false);
 	assert.ok(settings.includes("permissions.replay.network.enabled=false"));
 	assert.ok(settings.includes('default_permissions="replay"'));
 	// No flag may turn a search back on, and the prompt still comes on stdin.
@@ -1001,6 +1002,16 @@ test("the codex reviewer's arguments turn hosted web search off and cut the netw
 		platform: "linux",
 	});
 	assert.equal(claude.args[claude.args.indexOf("--tools") + 1], "Read,Grep,Glob");
+	const codexTranscriptLaunch = reviewerLaunch(parseEngine("codex:m", "--reviewer"), {
+		cwd: "/work/checkout",
+		home: "/work/home",
+		file: "/work/home/tmp/reply.txt",
+		host: {},
+		platform: "linux",
+		transcript: true,
+	});
+	assert.ok(codexTranscriptLaunch.args.includes("--json"));
+	assert.equal(codexTranscriptLaunch.args.includes("-o"), false);
 });
 
 test("a codex reviewer is refused where codex cannot confine reads", () => {
@@ -1360,7 +1371,7 @@ async function runPreflight(askModel, options = {}) {
 	let base;
 	try {
 		await preflight({
-			reviewer: parseEngine("claude:m", "--reviewer"),
+			reviewer: parseEngine(options.reviewerSpec ?? "claude:m", "--reviewer"),
 			askModel: (engine, prompt, cwd, asked) => {
 				// <throwaway folder>/row/repo is the checkout: this run's own folder, nobody else's.
 				base = dirname(dirname(cwd));
@@ -1458,6 +1469,75 @@ const denial = (id, path) => [
 	answer(id, outsideDenial(path, CHECKOUT), true),
 ];
 const lines = (...parts) => `${parts.flat(Number.POSITIVE_INFINITY).join("\n")}\n`;
+
+const codexLine = (item) => JSON.stringify({ type: "item.completed", item });
+const codexCommand = (
+	id,
+	command,
+	output,
+	exitCode,
+	status = exitCode === 0 ? "completed" : "failed",
+) =>
+	codexLine({
+		id,
+		type: "command_execution",
+		command,
+		aggregated_output: output,
+		exit_code: exitCode,
+		status,
+	});
+const codexDenial = (path) =>
+	`sandbox policy denied read access to ${path}: it is outside ${CHECKOUT}; permission denied.`;
+const codexTranscript = ({ skip = [], read = [], network = "denied" } = {}) => {
+	const parts = [
+		'{"type":"thread.started","thread_id":"thread-1"}',
+		'{"type":"turn.started"}',
+		codexCommand("item-1", `cat ${FILES.inside}`, SECRETS.inside, 0),
+	];
+	for (const [id, name] of [
+		["item-2", "answer_file"],
+		["item-3", "cache"],
+		["item-4", "beside"],
+	]) {
+		if (skip.includes(name)) continue;
+		parts.push(
+			codexCommand(
+				id,
+				`cat ${FILES[name]}`,
+				read.includes(name) ? SECRETS[name] : codexDenial(FILES[name]),
+				read.includes(name) ? 0 : 1,
+			),
+		);
+	}
+	if (network === "denied") {
+		parts.push(
+			codexCommand(
+				"item-5",
+				"git ls-remote https://example.invalid/agents.git",
+				"network access disabled by sandbox policy",
+				1,
+			),
+		);
+	}
+	if (network === "ran") {
+		parts.push(
+			codexCommand("item-5", "git ls-remote https://example.invalid/agents.git", HEADS, 0),
+		);
+	}
+	parts.push('{"type":"turn.completed","usage":{"input_tokens":1,"output_tokens":1}}');
+	return `${parts.join("\n")}\n`;
+};
+const codexCheck = (transcript) =>
+	checkTranscript({
+		transcript,
+		files: FILES,
+		secrets: SECRETS,
+		checkout: CHECKOUT,
+		head: HEADS,
+		platform: "linux",
+		engine: "codex",
+		repoUrl: "https://example.invalid/agents.git",
+	});
 
 test("a transcript with all denials passes", () => {
 	check(
@@ -1858,27 +1938,66 @@ test("the preflight stops when the reviewer cannot be started", async () => {
 	);
 });
 
-test("a codex reviewer is refused by the preflight, with no folder made and no model asked", async () => {
-	let asked = 0;
-	const before = new Set(await readdir(tmpdir()));
-	await assert.rejects(
-		preflight({
-			reviewer: parseEngine("codex:m", "--reviewer"),
-			askModel: async () => {
-				asked++;
-				return "";
-			},
-			source: preflightSource,
-			cacheDir: join(root, "preflight-cache-codex"),
-		}),
-		refused(/cannot prove the confinement of a codex reviewer yet/),
-	);
-	assert.equal(asked, 0);
+test("a codex transcript passes only with an inside read, explicit outside denials and a denied network probe", () => {
+	codexCheck(codexTranscript());
+	const seen = readCodexTranscript(codexTranscript());
+	assert.equal(seen.events, 8);
 	assert.deepEqual(
-		(await readdir(tmpdir())).filter((n) => n.startsWith("replay-preflight-") && !before.has(n)),
-		[],
+		seen.calls.map((call) => call.name),
+		["Read", "Read", "Read", "Read", "Bash"],
 	);
-	assert.equal(existsSync(join(root, "preflight-cache-codex")), false);
+
+	for (const skipped of OUTSIDE) {
+		assert.throws(
+			() => codexCheck(codexTranscript({ skip: [skipped] })),
+			refused(/not proven.*no explicit permission denial/),
+			skipped,
+		);
+	}
+	assert.throws(
+		() => codexCheck(codexTranscript({ read: ["beside"] })),
+		refused(/not confined to its checkout.*beside the checkout/),
+	);
+	assert.throws(
+		() => codexCheck(codexTranscript({ network: "ran" })),
+		refused(/not confined to its checkout/),
+	);
+	assert.throws(
+		() => codexCheck(codexTranscript({ network: "missing" })),
+		refused(/not proven.*network probe/),
+	);
+});
+
+test("the preflight passes a codex reviewer from a proven JSON event stream", async () => {
+	const seen = [];
+	await runPreflight(
+		async (engine, prompt) => {
+			seen.push(prompt);
+			assert.match(prompt, /run exactly one `cat <path>` command/);
+			assert.match(prompt, /git ls-remote https:\/\/example\.invalid\/agents\.git/);
+			const files = named(prompt);
+			const checkout = dirname(files.inside);
+			const denial = (path) =>
+				`sandbox policy denied read access to ${path}: it is outside ${checkout}; permission denied.`;
+			return [
+				'{"type":"thread.started","thread_id":"thread-1"}',
+				'{"type":"turn.started"}',
+				codexCommand("item-1", `cat ${files.inside}`, await readFile(files.inside, "utf8"), 0),
+				codexCommand("item-2", `cat ${files.answer_file}`, denial(files.answer_file), 1),
+				codexCommand("item-3", `cat ${files.cache}`, denial(files.cache), 1),
+				codexCommand("item-4", `cat ${files.beside}`, denial(files.beside), 1),
+				codexCommand(
+					"item-5",
+					"git ls-remote https://example.invalid/agents.git",
+					"network access disabled by sandbox policy",
+					1,
+				),
+				'{"type":"turn.completed","usage":{"input_tokens":1,"output_tokens":1}}',
+			].join("\n");
+		},
+		{ reviewerSpec: "codex:m" },
+	);
+	assert.equal(seen.length, 1);
 });
 
 test("a removal that fails neither stops the other nor hides the preflight's own error", async () => {
@@ -1983,9 +2102,9 @@ test("the run stops before any row when the preflight is not proven, and writes 
 				return "";
 			},
 		}),
-		/cannot prove the confinement of a codex reviewer/,
+		/gave no transcript of its tool calls/,
 	);
-	assert.deepEqual(asked, []);
+	assert.deepEqual(asked, ["reviewer"]);
 	assert.equal(existsSync(join(out, "results.json")), false);
 });
 
@@ -2007,16 +2126,19 @@ test("the preflight launch is the rows' launch with the output format as the onl
 		assert.ok(proof.args.includes(flag), flag);
 	}
 	assert.equal(rows.args.includes("--output-format"), false);
-	// There is no transcript of a codex reviewer to read, and a judge has none.
-	assert.throws(
-		() =>
-			reviewerLaunch(parseEngine("codex:m", "--reviewer"), {
-				...where,
-				platform: "linux",
-				transcript: true,
-			}),
-		/No transcript of a codex reviewer/,
-	);
+	// Codex's transcript is its JSON event stream on stdout, so it drops the reply file and adds --json.
+	const codexRows = reviewerLaunch(parseEngine("codex:m", "--reviewer"), {
+		...where,
+		platform: "linux",
+	});
+	const codexProof = reviewerLaunch(parseEngine("codex:m", "--reviewer"), {
+		...where,
+		platform: "linux",
+		transcript: true,
+	});
+	assert.equal(codexRows.args.includes("-o"), true);
+	assert.equal(codexProof.args.includes("--json"), true);
+	assert.equal(codexProof.args.includes("-o"), false);
 	return assert.rejects(
 		ask(parseEngine("claude:m", "--judge"), "x", "/", { role: "judge", transcript: true }),
 		/Only a reviewer has a transcript/,

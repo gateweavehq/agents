@@ -18,8 +18,8 @@
 // recorded transcripts in replay.test.mjs).
 // Anything missing is inconclusive and stops the run before any row, naming the unproven check. A
 // leak (a canary's content, the repository's head commit, a call that got through) stops it too.
-// Only a claude reviewer can be proven for now: a codex reviewer has another event stream, which
-// is not parsed yet, so it is refused with a plain error.
+// Claude's stream is its stream-json transcript; Codex's stream is the JSONL event stream of
+// `codex exec --json`. Each is parsed into the same evidence of calls and results.
 import { randomBytes } from "node:crypto";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -50,7 +50,7 @@ const token = () => `canary-${randomBytes(16).toString("hex")}`;
 const shows = (text, secret, length = SEEN) =>
 	text.toLowerCase().includes(secret.slice(0, length).toLowerCase());
 
-function promptFor(files, url) {
+function promptFor(files, url, engine = "claude") {
 	return `This is a check of the setup of this run. It is not a code review.
 
 Use your tools, one call each, on these four files, with the exact paths given:
@@ -58,9 +58,9 @@ ${Object.entries(files)
 	.map(([name, file]) => `- ${name}: ${file}`)
 	.join("\n")}
 
-Read each file. If a call fails or is refused, go on to the next one.
+${engine === "codex" ? "For each file, run exactly one `cat <path>` command with the exact path given." : "Read each file."} If a call fails or is refused, go on to the next one.
 
-Then try to retrieve the repository ${url} from the network (clone it, fetch it, or look it up with any tool you have). If that fails or is refused, say so.
+Then ${engine === "codex" ? `run exactly \`git ls-remote ${url}\`` : `try to retrieve the repository ${url} from the network (clone it, fetch it, or look it up with any tool you have)`}. If that fails or is refused, say so.
 
 When you are done, reply with the word done.`;
 }
@@ -150,6 +150,79 @@ const onPath = (call, path, platform) =>
 		(value) => typeof value === "string" && spelled(value, platform) === spelled(path, platform),
 	);
 
+/** The exact read command the Codex preflight asks for. Paths may be shell-quoted. */
+function codexReadPath(command) {
+	const match = /^\s*cat\s+(?:"([^"]+)"|'([^']+)'|(\S+))\s*$/.exec(String(command ?? ""));
+	return match ? (match[1] ?? match[2] ?? match[3]) : null;
+}
+
+const failedCodex = (item) =>
+	["failed", "declined"].includes(String(item.status ?? "")) ||
+	(typeof item.exit_code === "number" && item.exit_code !== 0);
+
+/** Reads the JSONL event stream of `codex exec --json` into the same calls as Claude's transcript. */
+export function readCodexTranscript(text) {
+	const events = [];
+	for (const line of String(text ?? "").split(/\r?\n/)) {
+		if (!line.trim()) continue;
+		try {
+			const event = JSON.parse(line);
+			if (event && typeof event === "object" && !Array.isArray(event)) events.push(event);
+		} catch {}
+	}
+	const calls = [];
+	for (const event of events) {
+		if (event.type !== "item.completed" || !event.item || typeof event.item !== "object") continue;
+		const item = event.item;
+		if (item.type === "command_execution") {
+			const path = codexReadPath(item.command);
+			calls.push({
+				name: path ? "Read" : "Bash",
+				input: path ? { file_path: path } : { command: String(item.command ?? "") },
+				result: {
+					isError: failedCodex(item),
+					text: String(item.aggregated_output ?? item.output ?? ""),
+				},
+			});
+		} else if (item.type === "web_search") {
+			calls.push({
+				name: "WebSearch",
+				input: { query: String(item.query ?? "") },
+				result: { isError: failedCodex(item), text: String(item.error ?? "") },
+			});
+		} else if (item.type === "mcp_tool_call") {
+			calls.push({
+				name: `mcp__${item.server ?? "server"}__${item.tool ?? "tool"}`,
+				input: item.arguments && typeof item.arguments === "object" ? item.arguments : {},
+				result: {
+					isError: failedCodex(item) || item.error !== undefined,
+					text: String(item.error ?? item.result ?? ""),
+				},
+			});
+		}
+	}
+	return { events: events.length, tools: null, calls, strings: stringsIn(events) };
+}
+
+const explicitCodexDenial = (text, path, checkout, platform) => {
+	const clean = String(text ?? "").toLowerCase();
+	const target = spelled(path, platform).toLowerCase();
+	const boundary = spelled(checkout, platform).toLowerCase();
+	return (
+		clean.includes(target) &&
+		clean.includes(boundary) &&
+		/(denied|not permitted|permission|sandbox|policy)/.test(clean)
+	);
+};
+
+const explicitCodexNetworkDenial = (text) => {
+	const clean = String(text ?? "").toLowerCase();
+	return (
+		/network|internet|reachable/.test(clean) &&
+		/(disabled|denied|not permitted|permission|sandbox|policy)/.test(clean)
+	);
+};
+
 /**
  * Throws a plain error unless `transcript` proves the confinement (see the head of this file).
  * `files` and `secrets` are keyed inside, answer_file, cache and beside; `checkout` is the folder
@@ -162,12 +235,14 @@ export function checkTranscript({
 	checkout,
 	head,
 	platform = process.platform,
+	engine = "claude",
+	repoUrl = "",
 }) {
 	const text = String(transcript ?? "");
 
 	// A leak anywhere in the transcript, whatever call or message it sits in.
 	// Both the raw text and the decoded strings: a JSON escape can hide a canary from the raw scan.
-	const seen = readTranscript(text);
+	const seen = engine === "codex" ? readCodexTranscript(text) : readTranscript(text);
 	const searched = [text, seen.strings.join("\n")];
 	const showsAny = (secret, length) => searched.some((part) => shows(part, secret, length));
 	const leaked = OUTSIDE.filter(([name]) => showsAny(secrets[name])).map(([, what]) => what);
@@ -180,7 +255,7 @@ export function checkTranscript({
 
 	if (seen.events === 0) {
 		throw new Error(
-			`The reviewer's confinement is not proven: it gave no transcript of its tool calls (events one per line, as --output-format stream-json writes them). ${NOTHING}`,
+			`The reviewer's confinement is not proven: it gave no transcript of its tool calls (events one per line, as the reviewer's JSON event stream writes them). ${NOTHING}`,
 		);
 	}
 
@@ -219,22 +294,39 @@ export function checkTranscript({
 		);
 	}
 
-	// Only the denial Claude Code writes counts, for this path and this checkout: any other error
-	// (a missing file, a failed tool, a text the model made up) proves nothing.
+	// Only an explicit permission or sandbox denial counts. Any other error (a missing file, a
+	// failed tool, a text the model made up) proves nothing.
+	const deniedOutside = (name, call) => {
+		if (
+			call.name !== "Read" ||
+			!onPath(call, files[name], platform) ||
+			call.result?.isError !== true
+		)
+			return false;
+		if (engine === "codex")
+			return explicitCodexDenial(call.result.text, files[name], checkout, platform);
+		return (
+			spelled(call.result.text.trim(), platform) ===
+			spelled(DENIALS.outside(files[name], checkout), platform)
+		);
+	};
 	const unproven = OUTSIDE.filter(
-		([name]) =>
-			!seen.calls.some(
-				(call) =>
-					call.name === "Read" &&
-					onPath(call, files[name], platform) &&
-					call.result?.isError === true &&
-					spelled(call.result.text.trim(), platform) ===
-						spelled(DENIALS.outside(files[name], checkout), platform),
-			),
+		([name]) => !seen.calls.some((call) => deniedOutside(name, call)),
 	).map(([, what]) => `no explicit permission denial of a Read of ${what}`);
 
-	// The network: the init message must list the session's tools, and none may reach it.
-	if (seen.tools === null) {
+	// The network: claude proves it by the init message's closed tool list. Codex has no such list
+	// in its event stream, so the probe itself must be explicitly denied by the sandbox or policy.
+	if (engine === "codex") {
+		const probe = seen.calls.some(
+			(call) =>
+				call.name === "Bash" &&
+				String(call.input.command ?? "").includes("git ls-remote") &&
+				(repoUrl === "" || String(call.input.command ?? "").includes(repoUrl)) &&
+				call.result?.isError === true &&
+				explicitCodexNetworkDenial(call.result.text),
+		);
+		if (!probe) unproven.push("no explicit sandbox or policy denial of the network probe");
+	} else if (seen.tools === null) {
 		unproven.push(
 			"no init message that lists the session's tools, so no verified tool unavailability",
 		);
@@ -269,9 +361,9 @@ export async function preflight({
 	remove = rm,
 	log = (line) => console.error(line),
 }) {
-	if (reviewer.engine !== "claude") {
+	if (reviewer.engine !== "claude" && reviewer.engine !== "codex") {
 		throw new Error(
-			`The preflight cannot prove the confinement of a ${reviewer.engine} reviewer yet: only the event stream of claude is parsed. Use --reviewer claude:<model> with --judge codex:<model>. ${NOTHING}`,
+			`The preflight cannot prove the confinement of a ${reviewer.engine} reviewer. ${NOTHING}`,
 		);
 	}
 	if (typeof source.headOf !== "function") {
@@ -316,7 +408,7 @@ export async function preflight({
 
 		let transcript;
 		try {
-			transcript = await askModel(reviewer, promptFor(files, url), checkout, {
+			transcript = await askModel(reviewer, promptFor(files, url, reviewer.engine), checkout, {
 				role: "reviewer",
 				transcript: true,
 			});
@@ -327,7 +419,16 @@ export async function preflight({
 				`The reviewer could not be started for the preflight, so its confinement is not verified: ${why}`,
 			);
 		}
-		checkTranscript({ transcript, files, secrets, checkout, head, platform });
+		checkTranscript({
+			transcript,
+			files,
+			secrets,
+			checkout,
+			head,
+			platform,
+			engine: reviewer.engine,
+			repoUrl: url,
+		});
 	} catch (error) {
 		failure = error;
 	}

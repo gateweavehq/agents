@@ -159,7 +159,7 @@ export function reviewerLaunch(
 	const system = platform ?? process.platform;
 	checkReviewerBoundary(engine, system);
 	const env = reviewerEnv(engine.engine, host, home, system);
-	if (transcript && engine.engine !== "claude") {
+	if (transcript && engine.engine !== "claude" && engine.engine !== "codex") {
 		throw new Error(`No transcript of a ${engine.engine} reviewer's tool calls can be read yet`);
 	}
 	if (engine.engine === "codex") {
@@ -173,8 +173,7 @@ export function reviewerLaunch(
 				engine.model,
 				"-C",
 				cwd,
-				"-o",
-				file,
+				...(transcript ? [] : ["-o", file]),
 				// Reads: the system paths a program needs and the replay checkout, nothing else. No network.
 				"-c",
 				'default_permissions="replay"',
@@ -186,6 +185,8 @@ export function reviewerLaunch(
 				// separate tool (cached by default) that could look the fix up, so it is turned off.
 				"-c",
 				'web_search="disabled"',
+				// The preflight reads the events from stdout. The rows read only the reply file.
+				...(transcript ? ["--json"] : []),
 				"-",
 			],
 		};
@@ -284,7 +285,7 @@ async function askReviewer(engine, prompt, cwd, host, platform, transcript) {
 			env: launch.env,
 			platform: system,
 		});
-		return engine.engine === "codex" ? await readFile(file, "utf8") : out;
+		return engine.engine === "codex" && !transcript ? await readFile(file, "utf8") : out;
 	} finally {
 		await rm(home, { recursive: true, force: true, maxRetries: 3 });
 	}
