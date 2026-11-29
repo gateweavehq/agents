@@ -53,7 +53,7 @@ function AgentsPage() {
 				<AgentList agents={agents} repositories={data?.repositories ?? []} />
 			)}
 			{admin && !demo && <TrackSources key={slug} slug={slug} notice={search.trackSource} />}
-			{admin && <ReadyMade />}
+			{admin && <ReadyMade gate={data?.reviewGate ?? null} />}
 		</div>
 	);
 }

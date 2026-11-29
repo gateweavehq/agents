@@ -1,9 +1,4 @@
-import {
-	type ModelProvider,
-	REVIEW_GATE,
-	type ReviewGatePass,
-	type SandboxOffer,
-} from "@gateweave/agents-model";
+import type { ModelProvider, ReviewGatePass, SandboxOffer } from "@gateweave/agents-model";
 import { GitPullRequest, type LucideIcon, ScanSearch, Tags } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -16,7 +11,7 @@ import { availableProviders } from "#/lib/available-providers";
 import { getProviderKeys } from "#/lib/providers";
 
 /** Agents set up in one step, with everything they need around them. */
-export function ReadyMade({ gate = REVIEW_GATE.passed }: { gate?: ReviewGatePass | null }) {
+export function ReadyMade({ gate }: { gate: ReviewGatePass | null }) {
 	const { slug } = useWorkspace();
 	const [open, setOpen] = useState<{
 		which: "triage" | "work" | "review";

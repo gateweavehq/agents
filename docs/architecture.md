@@ -2057,8 +2057,12 @@ reviewed.
   replay-gate run. The dialog shows its date, engine and model, hits out of 35, the findings judged
   real and the blind precision check as counts, for that model only, and its notice for a server
   without sandboxes shows them too. The server function is owners' and admins' alone and refuses
-  the write while the gate has no checked pass; the deployment setting `REVIEW_GATE_UNPASSED=1`
-  closes the gate there too, and nothing can open it. It applies the server's offers first: no
+  the write while the gate has no checked pass; the deployment setting `REVIEW_GATE_UNPASSED`
+  closes the gate there too, and nothing can open it. Only the exact value `1` counts. It exists
+  so the closed-gate refusal can be tested, and it is in the settings table of
+  [self-hosting.md](self-hosting.md#settings). While it is set the Agents page does not offer the
+  card (`getAgents` returns the gate this deployment goes by, never the setting), and a refused
+  setup names the setting in its error. It applies the server's offers first: no
   provider key, no sandboxes, a GitLab repository or an engine that does not fit the provider
   makes nothing. In one registry write `setUpPullRequestReview` makes the instructions as a
   library asset, the agent with a sandbox on the chosen repository and memory off, and its

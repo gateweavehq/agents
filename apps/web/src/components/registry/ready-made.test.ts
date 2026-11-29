@@ -16,14 +16,14 @@ vi.mock("#/components/ui/button", () => ({
 		createElement("button", { type: "button" }, children),
 }));
 
-function render(gate?: Parameters<typeof ReadyMade>[0]["gate"]) {
-	return renderToStaticMarkup(createElement(ReadyMade, gate === undefined ? {} : { gate }));
+function render(gate: Parameters<typeof ReadyMade>[0]["gate"]) {
+	return renderToStaticMarkup(createElement(ReadyMade, { gate }));
 }
 
 describe("the ready-made setups on the Agents page", () => {
 	it("offers Review pull requests with the recorded gate", () => {
 		expect(REVIEW_GATE.passed).not.toBeNull();
-		const html = render();
+		const html = render(REVIEW_GATE.passed);
 		expect(html).toContain("Triage Track issues");
 		expect(html).toContain("Work on Track issues");
 		expect(html).toContain("Review pull requests");

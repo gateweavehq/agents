@@ -1,0 +1,765 @@
+diff --git a/apps/web/e2e/workspace.spec.ts b/apps/web/e2e/workspace.spec.ts
+index 4836f63..b8f8003 100644
+--- a/apps/web/e2e/workspace.spec.ts
++++ b/apps/web/e2e/workspace.spec.ts
+@@ -157,14 +157,14 @@ test("an invitation cannot be answered before its page's script has run", async
+ 	}
+ });
+ 
+-test("the pull request review card is hidden while the replay gate is unpassed", async ({
++test("the pull request review card is offered now that the replay gate has passed", async ({
+ 	page,
+ }) => {
+ 	const { slug } = await startWorkspace(page);
+ 	await page.goto(`/${slug}/agents`);
+ 	await waitForHydration(page);
+ 	await expect(page.getByText("Triage Track issues", { exact: true })).toBeVisible();
+-	await expect(page.getByText("Review pull requests", { exact: true })).toHaveCount(0);
++	await expect(page.getByText("Review pull requests", { exact: true })).toBeVisible();
+ });
+ 
+ test("someone adds a ready-made setup that asks for its server's address", async ({ page }) => {
+diff --git a/apps/web/scripts/dev-secrets.ts b/apps/web/scripts/dev-secrets.ts
+index 9d3c0bc..a8ca894 100644
+--- a/apps/web/scripts/dev-secrets.ts
++++ b/apps/web/scripts/dev-secrets.ts
+@@ -36,6 +36,7 @@ export const OPTIONAL_SECRETS = [
+ 	"SANDBOX_MONTHLY_BUDGET",
+ 	"SANDBOX_ALERT_EMAIL",
+ 	"FILES_ONLY_RUNS",
++	"REVIEW_GATE_UNPASSED",
+ 	"INVITATION_CONTACT",
+ 	"DURABLE_OBJECT_JURISDICTION",
+ ] as const;
+diff --git a/apps/web/src/components/registry/pull-request-review-dialog.test.ts b/apps/web/src/components/registry/pull-request-review-dialog.test.ts
+new file mode 100644
+index 0000000..b018b29
+--- /dev/null
++++ b/apps/web/src/components/registry/pull-request-review-dialog.test.ts
+@@ -0,0 +1,57 @@
++import {
++	type ModelProvider,
++	REVIEW_GATE,
++	type ReviewGatePass,
++	reviewGateLine,
++	type SandboxOffer,
++} from "@gateweave/agents-model";
++import { createElement, type PropsWithChildren } from "react";
++import { renderToStaticMarkup } from "react-dom/server";
++import { describe, expect, it, vi } from "vitest";
++import { PullRequestReviewDialog } from "./pull-request-review-dialog";
++
++vi.mock("#/components/workspace/context", () => ({
++	useWorkspace: () => ({ slug: "workspace" }),
++}));
++vi.mock("#/lib/registry", () => ({}));
++vi.mock("#/lib/pull-request-review", () => ({}));
++vi.mock("./track-connect-step", () => ({ providersOf: () => ["anthropic"] }));
++vi.mock("#/components/ui/dialog", () => {
++	const Part = ({ children }: PropsWithChildren) => createElement("div", null, children);
++	return {
++		Dialog: Part,
++		DialogContent: Part,
++		DialogDescription: Part,
++		DialogFooter: Part,
++		DialogHeader: Part,
++		DialogTitle: Part,
++	};
++});
++
++const recorded = REVIEW_GATE.passed;
++if (!recorded) throw new Error("The gate has no passed run.");
++const gate: ReviewGatePass = recorded;
++
++function render(sandboxOffer: SandboxOffer) {
++	const available: ModelProvider[] = ["anthropic"];
++	return renderToStaticMarkup(
++		createElement(PullRequestReviewDialog, {
++			available,
++			sandboxOffer,
++			gate,
++			onClose: () => {},
++		}),
++	);
++}
++
++describe("PullRequestReviewDialog", () => {
++	for (const offer of ["offered", "none", "by-invitation"] as const) {
++		it(`shows the gate, the second-reader wording and who pays when sandboxes are ${offer}`, () => {
++			const html = render(offer).replaceAll("&#x27;", "'");
++			expect(html).toContain(reviewGateLine(gate));
++			expect(html).toContain("a second reader, never the approval");
++			expect(html).toContain("sandbox minutes");
++			expect(html).toContain("by this server for Workers AI");
++		});
++	}
++});
+diff --git a/apps/web/src/components/registry/pull-request-review-dialog.tsx b/apps/web/src/components/registry/pull-request-review-dialog.tsx
+index 046e7c0..c83e519 100644
+--- a/apps/web/src/components/registry/pull-request-review-dialog.tsx
++++ b/apps/web/src/components/registry/pull-request-review-dialog.tsx
+@@ -36,6 +36,10 @@ const SUGGESTED_MODELS: Partial<Record<ModelProvider, string>> = {
+ 	"workers-ai": "@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+ };
+ 
++/** What the reviewer is and who pays for it, shown whether or not the server offers sandboxes. */
++const REVIEW_SUMMARY =
++	"A reviewer of pull requests this workspace's agents open in one repository: a second reader, never the approval. It runs with memory off and reviews up to 30 pull requests a day. Its runs use the workspace's sandbox minutes and are paid with the workspace's key for the provider, or by this server for Workers AI.";
++
+ function message(error: unknown) {
+ 	return error instanceof Error ? error.message : "Something went wrong";
+ }
+@@ -129,6 +133,10 @@ export function PullRequestReviewDialog({
+ 									: "this server does not run."}
+ 							</DialogDescription>
+ 						</DialogHeader>
++						<p className="text-sm text-muted-foreground">{REVIEW_SUMMARY}</p>
++						<p className="rounded-md border p-3 text-sm text-muted-foreground">
++							{reviewGateLine(gate)}
++						</p>
+ 						<DialogFooter>
+ 							<Button type="button" variant="outline" onClick={onClose}>
+ 								Close
+@@ -154,11 +162,7 @@ export function PullRequestReviewDialog({
+ 					<form onSubmit={onSubmit} className="space-y-4">
+ 						<DialogHeader>
+ 							<DialogTitle>Review pull requests</DialogTitle>
+-							<DialogDescription>
+-								A reviewer of pull requests this workspace's agents open in one repository: a second
+-								reader, never the approval. It runs with memory off, reviews up to 30 pull requests
+-								a day, and its runs are paid with the workspace's provider key and sandbox minutes.
+-							</DialogDescription>
++							<DialogDescription>{REVIEW_SUMMARY}</DialogDescription>
+ 						</DialogHeader>
+ 						<p className="rounded-md border p-3 text-sm text-muted-foreground">
+ 							{reviewGateLine(gate)}
+diff --git a/apps/web/src/components/registry/ready-made.test.ts b/apps/web/src/components/registry/ready-made.test.ts
+new file mode 100644
+index 0000000..5c3b95f
+--- /dev/null
++++ b/apps/web/src/components/registry/ready-made.test.ts
+@@ -0,0 +1,38 @@
++import { REVIEW_GATE } from "@gateweave/agents-model";
++import { createElement, type PropsWithChildren } from "react";
++import { renderToStaticMarkup } from "react-dom/server";
++import { describe, expect, it, vi } from "vitest";
++import { ReadyMade } from "./ready-made";
++
++vi.mock("#/components/workspace/context", () => ({
++	useWorkspace: () => ({ slug: "workspace" }),
++}));
++vi.mock("#/lib/providers", () => ({}));
++vi.mock("./pull-request-review-dialog", () => ({}));
++vi.mock("./track-triage-dialog", () => ({}));
++vi.mock("./track-work-dialog", () => ({}));
++vi.mock("#/components/ui/button", () => ({
++	Button: ({ children }: PropsWithChildren) =>
++		createElement("button", { type: "button" }, children),
++}));
++
++function render(gate?: Parameters<typeof ReadyMade>[0]["gate"]) {
++	return renderToStaticMarkup(createElement(ReadyMade, gate === undefined ? {} : { gate }));
++}
++
++describe("the ready-made setups on the Agents page", () => {
++	it("offers Review pull requests with the recorded gate", () => {
++		expect(REVIEW_GATE.passed).not.toBeNull();
++		const html = render();
++		expect(html).toContain("Triage Track issues");
++		expect(html).toContain("Work on Track issues");
++		expect(html).toContain("Review pull requests");
++	});
++
++	it("hides Review pull requests for a gate with no passed run", () => {
++		const html = render(null);
++		expect(html).toContain("Triage Track issues");
++		expect(html).toContain("Work on Track issues");
++		expect(html).not.toContain("Review pull requests");
++	});
++});
+diff --git a/apps/web/src/components/registry/ready-made.tsx b/apps/web/src/components/registry/ready-made.tsx
+new file mode 100644
+index 0000000..93fd8e6
+--- /dev/null
++++ b/apps/web/src/components/registry/ready-made.tsx
+@@ -0,0 +1,116 @@
++import {
++	type ModelProvider,
++	REVIEW_GATE,
++	type ReviewGatePass,
++	type SandboxOffer,
++} from "@gateweave/agents-model";
++import { GitPullRequest, type LucideIcon, ScanSearch, Tags } from "lucide-react";
++import { useState } from "react";
++import { toast } from "sonner";
++import { PullRequestReviewDialog } from "#/components/registry/pull-request-review-dialog";
++import { TrackTriageDialog } from "#/components/registry/track-triage-dialog";
++import { TrackWorkDialog } from "#/components/registry/track-work-dialog";
++import { Button } from "#/components/ui/button";
++import { useWorkspace } from "#/components/workspace/context";
++import { availableProviders } from "#/lib/available-providers";
++import { getProviderKeys } from "#/lib/providers";
++
++/** Agents set up in one step, with everything they need around them. */
++export function ReadyMade({ gate = REVIEW_GATE.passed }: { gate?: ReviewGatePass | null }) {
++	const { slug } = useWorkspace();
++	const [open, setOpen] = useState<{
++		which: "triage" | "work" | "review";
++		available: ModelProvider[];
++		sandbox: SandboxOffer;
++	} | null>(null);
++	const [loading, setLoading] = useState(false);
++	const reviewGate = gate;
++
++	async function choose(which: "triage" | "work" | "review") {
++		setLoading(true);
++		try {
++			const keys = await getProviderKeys({ data: slug });
++			setOpen({ which, available: availableProviders(keys), sandbox: keys?.sandbox ?? "none" });
++		} catch (error) {
++			toast.error(error instanceof Error ? error.message : "Something went wrong");
++		} finally {
++			setLoading(false);
++		}
++	}
++
++	return (
++		<section className="space-y-3">
++			<h2 className="text-sm font-medium">Ready-made</h2>
++			<ReadyMadeCard
++				icon={Tags}
++				title="Triage Track issues"
++				description="Labels, prioritizes and comments on each new issue in Gateweave Track, and points out likely duplicates."
++				disabled={loading}
++				onSetUp={() => choose("triage")}
++			/>
++			<ReadyMadeCard
++				icon={GitPullRequest}
++				title="Work on Track issues"
++				description="Takes the Gateweave Track issues assigned to it, works on each in a sandbox with your repository, opens a pull request and reports back on the issue."
++				disabled={loading}
++				onSetUp={() => choose("work")}
++			/>
++			{reviewGate && (
++				<ReadyMadeCard
++					icon={ScanSearch}
++					title="Review pull requests"
++					description="Reviews pull requests this workspace's agents open in one repository, as a second reader, never the approval."
++					disabled={loading}
++					onSetUp={() => choose("review")}
++				/>
++			)}
++			{open?.which === "triage" && (
++				<TrackTriageDialog available={open.available} onClose={() => setOpen(null)} />
++			)}
++			{open?.which === "work" && (
++				<TrackWorkDialog
++					available={open.available}
++					sandboxOffer={open.sandbox}
++					onClose={() => setOpen(null)}
++				/>
++			)}
++			{open?.which === "review" && reviewGate && (
++				<PullRequestReviewDialog
++					available={open.available}
++					sandboxOffer={open.sandbox}
++					gate={reviewGate}
++					onClose={() => setOpen(null)}
++				/>
++			)}
++		</section>
++	);
++}
++
++function ReadyMadeCard({
++	icon: Icon,
++	title,
++	description,
++	disabled,
++	onSetUp,
++}: {
++	icon: LucideIcon;
++	title: string;
++	description: string;
++	disabled: boolean;
++	onSetUp: () => void;
++}) {
++	return (
++		<div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border p-4">
++			<div className="flex min-w-0 items-start gap-3">
++				<Icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
++				<div className="space-y-1">
++					<p className="text-sm font-medium">{title}</p>
++					<p className="text-sm text-muted-foreground">{description}</p>
++				</div>
++			</div>
++			<Button size="sm" variant="outline" onClick={onSetUp} disabled={disabled}>
++				Set up
++			</Button>
++		</div>
++	);
++}
+diff --git a/apps/web/src/lib/pull-request-review-docs.test.ts b/apps/web/src/lib/pull-request-review-docs.test.ts
+index eb9f117..1febdd6 100644
+--- a/apps/web/src/lib/pull-request-review-docs.test.ts
++++ b/apps/web/src/lib/pull-request-review-docs.test.ts
+@@ -12,7 +12,8 @@ describe("the pull request review docs", () => {
+ 		for (const name of ["pull-request-review.md", "architecture.md"]) {
+ 			const text = doc(name);
+ 			expect(text).toContain("a second reader, never the approval");
+-			expect(text).toContain("workspace's provider key");
++			expect(text).toContain("workspace's own key");
++			expect(text).toContain("Workers AI");
+ 			expect(text).toContain("sandbox minutes");
+ 		}
+ 	});
+diff --git a/apps/web/src/lib/pull-request-review.ts b/apps/web/src/lib/pull-request-review.ts
+index d7b8b4b..91af18d 100644
+--- a/apps/web/src/lib/pull-request-review.ts
++++ b/apps/web/src/lib/pull-request-review.ts
+@@ -1,12 +1,13 @@
+ /**
+  * The ready-made reviewer of pull requests this workspace's agents open, for owners and admins:
+  * the registry makes its instructions, the memoryless sandbox agent and its `pull_request`
+- * trigger in one write. Reviews spend the workspace's provider key and sandbox minutes, as every
+- * other run of its agents does.
++ * trigger in one write. Reviews spend the workspace's provider key (or the deployment's Workers
++ * AI) and sandbox minutes, as every other run of its agents does.
+  */
+ import {
+ 	isKeyedProvider,
+ 	providerMissing,
++	REVIEW_GATE,
+ 	reviewGatePassed,
+ 	reviewSetupInput,
+ 	sandboxOfferTo,
+@@ -50,7 +51,9 @@ export const setUpPullRequestReview = createServerFn({ method: "POST" })
+ 		if (sandboxOfferTo(env, workspaceId) !== "offered") {
+ 			throw new Error("This server does not run sandboxes for this workspace.");
+ 		}
+-		if (!reviewGatePassed()) {
++		// The recorded gate decides. The setting can only close it, which is also how tests reach the refusal.
++		const gate = env.REVIEW_GATE_UNPASSED === "1" ? { passed: null } : REVIEW_GATE;
++		if (!reviewGatePassed(gate)) {
+ 			throw new Error("Pull request review stays off until its replay gate has passed.");
+ 		}
+ 		const { default: instructions } = await import(
+diff --git a/apps/web/src/routes/$workspace/agents.index.tsx b/apps/web/src/routes/$workspace/agents.index.tsx
+index 81a3b4a..c6d8ccb 100644
+--- a/apps/web/src/routes/$workspace/agents.index.tsx
++++ b/apps/web/src/routes/$workspace/agents.index.tsx
+@@ -1,18 +1,15 @@
+-import { type ModelProvider, REVIEW_GATE, type SandboxOffer } from "@gateweave/agents-model";
+ import { createFileRoute, useNavigate } from "@tanstack/react-router";
+-import { GitPullRequest, type LucideIcon, Plus, ScanSearch, Tags } from "lucide-react";
++import { Plus } from "lucide-react";
+ import { useState } from "react";
+ import { toast } from "sonner";
+ import { AgentDialog } from "#/components/registry/agent-dialogs";
+ import { AgentList } from "#/components/registry/agent-list";
+-import { PullRequestReviewDialog } from "#/components/registry/pull-request-review-dialog";
++import { ReadyMade } from "#/components/registry/ready-made";
+ import {
+ 	trackConnectSearch,
+ 	useTrackConnectNotice,
+ } from "#/components/registry/track-connect-notice";
+ import { TrackSources, trackSourceSearch } from "#/components/registry/track-sources";
+-import { TrackTriageDialog } from "#/components/registry/track-triage-dialog";
+-import { TrackWorkDialog } from "#/components/registry/track-work-dialog";
+ import { Button } from "#/components/ui/button";
+ import { isAdmin, useMyRole, useWorkspace } from "#/components/workspace/context";
+ import { availableProviders } from "#/lib/available-providers";
+@@ -61,106 +58,6 @@ function AgentsPage() {
+ 	);
+ }
+ 
+-/** Agents set up in one step, with everything they need around them. */
+-function ReadyMade() {
+-	const { slug } = useWorkspace();
+-	const [open, setOpen] = useState<{
+-		which: "triage" | "work" | "review";
+-		available: ModelProvider[];
+-		sandbox: SandboxOffer;
+-	} | null>(null);
+-	const [loading, setLoading] = useState(false);
+-	const reviewGate = REVIEW_GATE.passed;
+-
+-	async function choose(which: "triage" | "work" | "review") {
+-		setLoading(true);
+-		try {
+-			const keys = await getProviderKeys({ data: slug });
+-			setOpen({ which, available: availableProviders(keys), sandbox: keys?.sandbox ?? "none" });
+-		} catch (error) {
+-			toast.error(error instanceof Error ? error.message : "Something went wrong");
+-		} finally {
+-			setLoading(false);
+-		}
+-	}
+-
+-	return (
+-		<section className="space-y-3">
+-			<h2 className="text-sm font-medium">Ready-made</h2>
+-			<ReadyMadeCard
+-				icon={Tags}
+-				title="Triage Track issues"
+-				description="Labels, prioritizes and comments on each new issue in Gateweave Track, and points out likely duplicates."
+-				disabled={loading}
+-				onSetUp={() => choose("triage")}
+-			/>
+-			<ReadyMadeCard
+-				icon={GitPullRequest}
+-				title="Work on Track issues"
+-				description="Takes the Gateweave Track issues assigned to it, works on each in a sandbox with your repository, opens a pull request and reports back on the issue."
+-				disabled={loading}
+-				onSetUp={() => choose("work")}
+-			/>
+-			{reviewGate && (
+-				<ReadyMadeCard
+-					icon={ScanSearch}
+-					title="Review pull requests"
+-					description="Reviews pull requests this workspace's agents open in one repository, as a second reader, never the approval."
+-					disabled={loading}
+-					onSetUp={() => choose("review")}
+-				/>
+-			)}
+-			{open?.which === "triage" && (
+-				<TrackTriageDialog available={open.available} onClose={() => setOpen(null)} />
+-			)}
+-			{open?.which === "work" && (
+-				<TrackWorkDialog
+-					available={open.available}
+-					sandboxOffer={open.sandbox}
+-					onClose={() => setOpen(null)}
+-				/>
+-			)}
+-			{open?.which === "review" && reviewGate && (
+-				<PullRequestReviewDialog
+-					available={open.available}
+-					sandboxOffer={open.sandbox}
+-					gate={reviewGate}
+-					onClose={() => setOpen(null)}
+-				/>
+-			)}
+-		</section>
+-	);
+-}
+-
+-function ReadyMadeCard({
+-	icon: Icon,
+-	title,
+-	description,
+-	disabled,
+-	onSetUp,
+-}: {
+-	icon: LucideIcon;
+-	title: string;
+-	description: string;
+-	disabled: boolean;
+-	onSetUp: () => void;
+-}) {
+-	return (
+-		<div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border p-4">
+-			<div className="flex min-w-0 items-start gap-3">
+-				<Icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+-				<div className="space-y-1">
+-					<p className="text-sm font-medium">{title}</p>
+-					<p className="text-sm text-muted-foreground">{description}</p>
+-				</div>
+-			</div>
+-			<Button size="sm" variant="outline" onClick={onSetUp} disabled={disabled}>
+-				Set up
+-			</Button>
+-		</div>
+-	);
+-}
+-
+ function NewAgentButton() {
+ 	const { slug } = useWorkspace();
+ 	const navigate = useNavigate();
+diff --git a/apps/web/src/server/env.d.ts b/apps/web/src/server/env.d.ts
+index 9e7144c..d9b54e6 100644
+--- a/apps/web/src/server/env.d.ts
++++ b/apps/web/src/server/env.d.ts
+@@ -100,6 +100,12 @@ declare namespace Cloudflare {
+ 		 * (EMAIL_FROM). Keep it a secret, so the address stays out of the repository.
+ 		 */
+ 		SANDBOX_ALERT_EMAIL?: string;
++		/**
++		 * `1` to treat the review replay gate as not passed on this deployment: the ready-made
++		 * Review pull requests setup is refused, whatever `REVIEW_GATE` records. Unset, the recorded
++		 * gate decides. It can only close the gate, never open it.
++		 */
++		REVIEW_GATE_UNPASSED?: string;
+ 		/**
+ 		 * `1` to let through the turns of agents set to work on a repository's files without a
+ 		 * sandbox. Unset everywhere for now: no form offers that setting, and the turns
+diff --git a/apps/web/test/pull-request-review-setup.test.ts b/apps/web/test/pull-request-review-setup.test.ts
+index 9b52648..2e37e12 100644
+--- a/apps/web/test/pull-request-review-setup.test.ts
++++ b/apps/web/test/pull-request-review-setup.test.ts
+@@ -1,4 +1,3 @@
+-import { REVIEW_GATE } from "@gateweave/agents-model";
+ import { afterAll, beforeAll, expect, it } from "vitest";
+ import { createWorkspace, signUp } from "./accounts";
+ import { startAgents } from "./agents-worker";
+@@ -76,16 +75,8 @@ it("only an owner or admin sets up pull request review; a member cannot", async
+ 
+ 	const admin = await addMember(workspaceId, "admin");
+ 	const made = await call(admin, slug, review(repositoryId));
+-	if (REVIEW_GATE.passed === null) {
+-		expect(made.failed).toBe(true);
+-		expect(made.text).toContain("replay gate");
+-		expect(await registry.listTriggers()).toEqual([]);
+-	} else {
+-		expect(made.failed, made.text).toBe(false);
+-		expect((await registry.listTriggers()).filter((trigger) => trigger.pullRequest)).toHaveLength(
+-			1,
+-		);
+-	}
++	expect(made.failed, made.text).toBe(false);
++	expect((await registry.listTriggers()).filter((trigger) => trigger.pullRequest)).toHaveLength(1);
+ });
+ 
+ it("refuses a workspace without sandboxes before anything is made", async () => {
+@@ -119,3 +110,38 @@ it("refuses a workspace without sandboxes before anything is made", async () =>
+ 		await local.dispose();
+ 	}
+ });
++
++it("refuses an eligible admin while the replay gate is unpassed, and writes nothing", async () => {
++	const local = await startAgents(origin, {
++		settings: { SANDBOX: "1", REVIEW_GATE_UNPASSED: "1" },
++	});
++	try {
++		const label = `review-unpassed-${++counter}`;
++		const owner = await signUp(local, origin, `ada-${label}`);
++		const workspaceId = await createWorkspace(local, origin, owner.headers, label);
++		const registry = await local.registry(workspaceId);
++		await registry.saveProviderKey({ provider: "anthropic", key: KEY }, "Ada");
++		const [repositoryId = ""] = await registry.syncRepositories([
++			{
++				provider: "github",
++				externalId: `unpassed-${counter}`,
++				installationId: "99",
++				owner: "acme",
++				name: "site",
++				defaultBranch: "main",
++				private: true,
++			},
++		]);
++		const answer = await callServerFn(local, origin, "setUpPullRequestReview", {
++			data: { slug: label, review: review(repositoryId) },
++			cookie: owner.headers.cookie,
++			client: owner.headers["cf-connecting-ip"],
++		});
++		expect(answer.failed).toBe(true);
++		expect(answer.text).toContain("replay gate");
++		expect(await registry.listTriggers()).toEqual([]);
++		expect(await registry.listLibrary()).toEqual([]);
++	} finally {
++		await local.dispose();
++	}
++});
+diff --git a/docs/architecture.md b/docs/architecture.md
+index 764e06f..d2e9217 100644
+--- a/docs/architecture.md
++++ b/docs/architecture.md
+@@ -2054,16 +2054,20 @@ reviewed.
+ 
+ - **The ready-made setup.** Until an owner or admin sets it up, a repository has no review. The
+   Agents page offers **Review pull requests** only while `REVIEW_GATE.passed` records a passed
+-  replay-gate run, with its date, engine and model, hits out of 35 and real share shown in the
+-  dialog. The server function is owners' and admins' alone and refuses the write while the gate
+-  has no checked pass. It applies the server's offers first: no provider key, no sandboxes, a
+-  GitLab repository or an engine that does not fit the provider makes nothing. In one registry write `setUpPullRequestReview` makes the instructions as a
++  replay-gate run. The dialog shows its date, engine and model, hits out of 35, the findings judged
++  real and the blind precision check as counts, for that model only, and its notice for a server
++  without sandboxes shows them too. The server function is owners' and admins' alone and refuses
++  the write while the gate has no checked pass; the deployment setting `REVIEW_GATE_UNPASSED=1`
++  closes the gate there too, and nothing can open it. It applies the server's offers first: no
++  provider key, no sandboxes, a GitLab repository or an engine that does not fit the provider
++  makes nothing. In one registry write `setUpPullRequestReview` makes the instructions as a
+   library asset, the agent with a sandbox on the chosen repository and memory off, and its
+   `pull_request` trigger, limited to 30 runs a day. A reviewer bound to a repository reviews only
+   pull requests there. Memory stays off for any agent with such a trigger: the write that would
+-  turn it on is refused, because review runs stay confined to the pull request. Reviews are paid
+-  with the workspace's provider key and count toward its sandbox
+-  minutes, like every other run, and the reviewer is a second reader, never the approval.
++  turn it on is refused, because review runs stay confined to the pull request. Reviews count
++  toward the workspace's sandbox minutes, like every other run. They are paid with the
++  workspace's own key for a keyed provider, or by the deployment for Workers AI (see Workers AI).
++  The reviewer is a second reader, never the approval.
+ 
+ - **One source of deliveries.** When `finishRun` closes a run that recorded a pull request, the
+   registry makes one review for the head the run left (`runPullRequest` carries `head`, the pull
+diff --git a/docs/pull-request-review.md b/docs/pull-request-review.md
+index 76d8f22..8da3c58 100644
+--- a/docs/pull-request-review.md
++++ b/docs/pull-request-review.md
+@@ -12,8 +12,10 @@ open **Review pull requests** under **Ready-made** and choose:
+ - the engine, provider and model the reviewer uses.
+ 
+ The card appears only after the replay gate has passed and its precision has been checked. The
+-dialog shows the gate's date, engine and model, how many of the 35 seeded defects it found, and the
+-share of reviews that were real.
++dialog shows the gate's date, engine and model, how many of the 35 seeded defects it found, how
++many of its findings a reviewer from another model family judged real, and how many of a blind
++sample of the findings that were not hits were real. The figures are counts for the model they were measured with. Other
++models have not been measured.
+ 
+ One setup makes the review instructions, the agent and its `pull_request` trigger. The agent has
+ its sandbox on and memory off, so each review stays confined to its pull request. The trigger
+@@ -22,9 +24,11 @@ repository.
+ 
+ ## Who pays
+ 
+-Reviews are paid with the workspace's provider key and count toward its sandbox minutes, like
+-every other run. If the workspace has no key for the provider, or the server does not offer it
+-sandboxes, the setup is refused before anything is made.
++Reviews count toward the workspace's sandbox minutes, like every other run. With a keyed provider
++(Anthropic, OpenAI or Google) they are paid with the workspace's own key for it. With Workers AI,
++the deployment pays through its Cloudflare account, and only where it has turned Workers AI on. If
++the workspace has no key for a keyed provider, the server does not offer Workers AI, or the server
++does not offer the workspace sandboxes, the setup is refused before anything is made.
+ 
+ ## What a review is
+ 
+diff --git a/packages/model/src/review.ts b/packages/model/src/review.ts
+index 680ff57..13486a9 100644
+--- a/packages/model/src/review.ts
++++ b/packages/model/src/review.ts
+@@ -1,5 +1,6 @@
+ import { z } from "zod";
+ import { CHECK_LIMITS, checkCommand } from "./checks";
++import { type AgentEngine, ENGINE_NAMES } from "./vocabulary";
+ 
+ export const REVIEW_TOOL = "submit_review";
+ export const REVIEW_SEVERITIES = ["critical", "high", "medium", "low"] as const;
+@@ -18,25 +19,36 @@ export const REVIEW_LIMITS = {
+ 	testPath: 300,
+ } as const;
+ 
+-/**
+- * The ship gate for the review agent, measured by `scripts/review-replay` on the replay set. A run
+- * passes when it finds at least `hits` of the `rows` defects and at least `realShare` of all its
+- * findings are real. The bar was set before anything was measured.
+- */
+ /** A passed replay-gate run, copied here so the product can say whether review may be offered. */
+ export interface ReviewGatePass {
+ 	/** The day the run passed, as `YYYY-MM-DD`. */
+ 	date: string;
+-	engine: string;
++	engine: AgentEngine;
+ 	model: string;
++	/** Seeded defects the run found. */
+ 	hits: number;
+-	realShare: number;
++	/** What a reviewer from another model family judged of all the run's findings. */
++	findings: { total: number; real: number };
++	/** The precision check: findings that were not hits, read blind to the judge's verdicts. */
++	checked: { sample: number; real: number };
+ }
+ 
++/**
++ * The ship gate for the review agent, measured by `scripts/review-replay` on the replay set. A run
++ * passes when it finds at least `hits` of the `rows` defects and at least `realShare` of all its
++ * findings are real. The bar was set before anything was measured.
++ */
+ export const REVIEW_GATE = {
+ 	bar: { rows: 35, hits: 12, realShare: 0.5 },
+-	/** Null until a real replay passes and its precision is checked; then its figures are copied here. */
+-	passed: null as ReviewGatePass | null,
++	/** The run that passed, with its precision check. It stays null until a real replay passes and is checked. */
++	passed: {
++		date: "2026-11-27",
++		engine: "claude-code",
++		model: "claude-sonnet-5-5",
++		hits: 14,
++		findings: { total: 115, real: 115 },
++		checked: { sample: 15, real: 15 },
++	} as ReviewGatePass | null,
+ } as const;
+ 
+ /** Whether review may be offered: only a passed replay gate opens the ready-made setup. */
+@@ -44,12 +56,9 @@ export function reviewGatePassed(gate: Pick<typeof REVIEW_GATE, "passed"> = REVI
+ 	return gate.passed !== null;
+ }
+ 
+-/** The gate's figures as the setup dialog shows them. */
++/** The gate's figures as the setup dialog shows them: counts, for the model they were measured with. */
+ export function reviewGateLine(pass: ReviewGatePass): string {
+-	const share = new Intl.NumberFormat("en", { style: "percent", maximumFractionDigits: 1 }).format(
+-		pass.realShare,
+-	);
+-	return `The replay gate passed on ${pass.date}, with ${pass.engine} on ${pass.model}: ${pass.hits} of ${REVIEW_GATE.bar.rows} seeded defects found, and ${share} of the reviews real.`;
++	return `The replay gate passed on ${pass.date} with ${ENGINE_NAMES[pass.engine]} on ${pass.model}: ${pass.hits} of ${REVIEW_GATE.bar.rows} seeded defects found, and ${pass.findings.real} of ${pass.findings.total} findings judged real by a reviewer from another model family (${pass.checked.real} of ${pass.checked.sample} in a blind check). Other models have not been measured.`;
+ }
+ 
+ export const reviewTest = z.object({
+diff --git a/packages/model/test/review-gate.test.ts b/packages/model/test/review-gate.test.ts
+index 8f639c0..013caec 100644
+--- a/packages/model/test/review-gate.test.ts
++++ b/packages/model/test/review-gate.test.ts
+@@ -2,22 +2,49 @@ import { REVIEW_GATE, reviewGateLine, reviewGatePassed } from "@gateweave/agents
+ import { describe, expect, it } from "vitest";
+ 
+ describe("the review replay gate", () => {
+-	it("keeps the ready-made card hidden while no run has passed", () => {
+-		expect(REVIEW_GATE.passed).toBeNull();
+-		expect(reviewGatePassed()).toBe(false);
++	it("offers the ready-made card with the recorded gate", () => {
++		expect(REVIEW_GATE.passed).not.toBeNull();
++		expect(reviewGatePassed()).toBe(true);
+ 	});
+ 
+-	it("shows a passed run's date, engine and model, hits out of 35 and real share", () => {
+-		const line = reviewGateLine({
+-			date: "2026-11-20",
+-			engine: "Gateweave",
++	it("hides the ready-made card for a gate with no passed run", () => {
++		expect(reviewGatePassed({ passed: null })).toBe(false);
++	});
++
++	it("records the replay run and its blind precision check", () => {
++		expect(REVIEW_GATE.passed).toEqual({
++			date: "2026-11-27",
++			engine: "claude-code",
+ 			model: "claude-sonnet-5-5",
+-			hits: 17,
+-			realShare: 0.6,
++			hits: 14,
++			findings: { total: 115, real: 115 },
++			checked: { sample: 15, real: 15 },
++		});
++		expect(REVIEW_GATE.passed?.hits).toBeGreaterThanOrEqual(REVIEW_GATE.bar.hits);
++	});
++
++	it("shows counts for the model measured, never a bare percentage", () => {
++		const pass = REVIEW_GATE.passed;
++		if (!pass) throw new Error("The gate has no passed run.");
++		const line = reviewGateLine(pass);
++		expect(line).toBe(
++			"The replay gate passed on 2026-11-27 with Claude Code on claude-sonnet-5-5: 14 of 35 seeded defects found, and 115 of 115 findings judged real by a reviewer from another model family (15 of 15 in a blind check). Other models have not been measured.",
++		);
++		expect(line).not.toContain("%");
++	});
++
++	it("takes the figures from the gate it is given", () => {
++		const line = reviewGateLine({
++			date: "2026-12-01",
++			engine: "codex",
++			model: "gpt-x",
++			hits: 20,
++			findings: { total: 40, real: 31 },
++			checked: { sample: 10, real: 9 },
+ 		});
+-		expect(line).toContain("2026-11-20");
+-		expect(line).toContain("Gateweave on claude-sonnet-5-5");
+-		expect(line).toContain("17 of 35 seeded defects");
+-		expect(line).toContain("60% of the reviews real");
++		expect(line).toContain("2026-12-01 with Codex on gpt-x");
++		expect(line).toContain("20 of 35 seeded defects found");
++		expect(line).toContain("31 of 40 findings judged real");
++		expect(line).toContain("(9 of 10 in a blind check)");
+ 	});
+ });

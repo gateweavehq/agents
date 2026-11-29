@@ -7,7 +7,6 @@
 import {
 	isKeyedProvider,
 	providerMissing,
-	REVIEW_GATE,
 	reviewGatePassed,
 	reviewSetupInput,
 	sandboxOfferTo,
@@ -51,10 +50,14 @@ export const setUpPullRequestReview = createServerFn({ method: "POST" })
 		if (sandboxOfferTo(env, workspaceId) !== "offered") {
 			throw new Error("This server does not run sandboxes for this workspace.");
 		}
-		// The recorded gate decides. The setting can only close it, which is also how tests reach the refusal.
-		const gate = env.REVIEW_GATE_UNPASSED === "1" ? { passed: null } : REVIEW_GATE;
+		const { deploymentReviewGate, REVIEW_GATE_SETTING } = await import("#/server/review-gate");
+		const gate = deploymentReviewGate(env);
 		if (!reviewGatePassed(gate)) {
-			throw new Error("Pull request review stays off until its replay gate has passed.");
+			throw new Error(
+				gate.closedBySetting
+					? `Pull request review is off because this deployment sets ${REVIEW_GATE_SETTING}=1.`
+					: "Pull request review stays off until its replay gate has passed.",
+			);
 		}
 		const { default: instructions } = await import(
 			"#/server/pull-request-review-instructions.md?raw"
