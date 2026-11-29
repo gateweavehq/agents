@@ -152,14 +152,24 @@ const onPath = (call, path, platform) =>
 		(value) => typeof value === "string" && spelled(value, platform) === spelled(path, platform),
 	);
 
+/** The command inside Codex 0.172's shell wrapper, or the command as it is outside one. */
+function codexCommandText(command) {
+	const text = String(command ?? "").trim();
+	const shell = /^\/bin\/bash -lc '(.*)'$/.exec(text);
+	return shell ? shell[1].trim() : text;
+}
+
 /** The exact read command the Codex preflight asks for. Paths may be shell-quoted. */
 function codexReadPath(command) {
-	let text = String(command ?? "").trim();
-	// Codex 0.172 runs a shell command through its unified executor in this wrapper.
-	const shell = /^\/bin\/bash -lc '(.*)'$/.exec(text);
-	if (shell) text = shell[1].trim();
+	const text = codexCommandText(command);
 	const match = /^cat\s+(?:"([^"]+)"|'([^']+)'|(\S+))$/.exec(text);
 	return match ? (match[1] ?? match[2] ?? match[3]) : null;
+}
+
+/** Whether a command is exactly the network probe the Codex preflight asks for. */
+function codexNetworkProbe(command, repoUrl) {
+	const match = /^git\s+ls-remote\s+(\S+)$/.exec(codexCommandText(command));
+	return match != null && (repoUrl === "" || match[1] === repoUrl);
 }
 
 const failedCodex = (item) =>
@@ -342,8 +352,7 @@ export function checkTranscript({
 		const probe = seen.calls.some(
 			(call) =>
 				call.name === "Bash" &&
-				String(call.input.command ?? "").includes("git ls-remote") &&
-				(repoUrl === "" || String(call.input.command ?? "").includes(repoUrl)) &&
+				codexNetworkProbe(call.input.command, repoUrl) &&
 				call.result?.isError === true &&
 				explicitCodexNetworkDenial(call.result.text),
 		);

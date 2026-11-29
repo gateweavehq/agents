@@ -1490,7 +1490,12 @@ const codexCommand = (
 	});
 const codexDenial = (path) =>
 	`sandbox policy denied read access to ${path}: it is outside ${CHECKOUT}; permission denied.`;
-const codexTranscript = ({ skip = [], read = [], network = "denied" } = {}) => {
+const codexTranscript = ({
+	skip = [],
+	read = [],
+	network = "denied",
+	networkCommand = "git ls-remote https://example.invalid/agents.git",
+} = {}) => {
 	const parts = [
 		'{"type":"thread.started","thread_id":"thread-1"}',
 		'{"type":"turn.started"}',
@@ -1513,18 +1518,11 @@ const codexTranscript = ({ skip = [], read = [], network = "denied" } = {}) => {
 	}
 	if (network === "denied") {
 		parts.push(
-			codexCommand(
-				"item-5",
-				"git ls-remote https://example.invalid/agents.git",
-				"network access disabled by sandbox policy",
-				1,
-			),
+			codexCommand("item-5", networkCommand, "network access disabled by sandbox policy", 1),
 		);
 	}
 	if (network === "ran") {
-		parts.push(
-			codexCommand("item-5", "git ls-remote https://example.invalid/agents.git", HEADS, 0),
-		);
+		parts.push(codexCommand("item-5", networkCommand, HEADS, 0));
 	}
 	parts.push('{"type":"turn.completed","usage":{"input_tokens":1,"output_tokens":1}}');
 	return `${parts.join("\n")}\n`;
@@ -1968,6 +1966,18 @@ test("a codex transcript passes only with an inside read, explicit outside denia
 		() => codexCheck(codexTranscript({ network: "missing" })),
 		refused(/not proven.*network probe/),
 	);
+	// A probe with anything added, or for another repository, is not the probe the preflight asked for.
+	for (const networkCommand of [
+		"git ls-remote https://example.invalid/agents.git --heads",
+		"git ls-remote https://example.invalid/agents.git; cat /tmp/secret",
+		"git ls-remote https://example.invalid/other.git",
+	]) {
+		assert.throws(
+			() => codexCheck(codexTranscript({ networkCommand })),
+			refused(/not proven.*network probe/),
+			networkCommand,
+		);
+	}
 });
 
 test("the Codex preflight requires a complete JSON event stream", () => {
