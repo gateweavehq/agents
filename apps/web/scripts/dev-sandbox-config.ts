@@ -12,22 +12,24 @@ export function localDevConfig(
 	const secrets = { required: devSecrets(config.secrets?.required ?? [], devVars) };
 	if (mode !== "sandbox") return { secrets };
 	// The image is built and run by Docker on this machine; the model key stays in .dev.vars.
+	const bindings = [...(config.durable_objects?.bindings ?? [])];
+	if (!bindings.some(({ name }) => name === "SANDBOX")) {
+		bindings.push({ name: "SANDBOX", class_name: "RunnerSandbox" });
+	}
+	if (!bindings.some(({ name }) => name === "SANDBOX_METER")) {
+		bindings.push({ name: "SANDBOX_METER", class_name: "SandboxMeterDO" });
+	}
+	const containers = [...(config.containers ?? [])];
+	if (!containers.some(({ class_name }) => class_name === "RunnerSandbox")) {
+		containers.push({
+			class_name: "RunnerSandbox",
+			scheduling_policy: "durable_object",
+			images: { sandbox: { dockerfile: "./sandbox/Dockerfile" } },
+		});
+	}
 	return {
 		secrets,
-		durable_objects: {
-			bindings: [
-				...(config.durable_objects?.bindings ?? []),
-				{ name: "SANDBOX", class_name: "RunnerSandbox" },
-				{ name: "SANDBOX_METER", class_name: "SandboxMeterDO" },
-			],
-		},
-		containers: [
-			...(config.containers ?? []),
-			{
-				class_name: "RunnerSandbox",
-				scheduling_policy: "durable_object",
-				images: { sandbox: { dockerfile: "./sandbox/Dockerfile" } },
-			},
-		],
+		durable_objects: { bindings },
+		containers,
 	};
 }

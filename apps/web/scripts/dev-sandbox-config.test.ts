@@ -35,4 +35,14 @@ describe("local sandbox development", () => {
 	it("adds nothing to a production build", () => {
 		expect(localDevConfig(base, "build", "sandbox", new Set())).toBeUndefined();
 	});
+
+	it("keeps the configured sandbox resources once when serving in sandbox mode", () => {
+		const configured = {
+			...base,
+			...localDevConfig(base, "serve", "sandbox", new Set()),
+		};
+		const config = localDevConfig(configured, "serve", "sandbox", new Set());
+		expect(config?.durable_objects).toEqual(configured.durable_objects);
+		expect(config?.containers).toEqual(configured.containers);
+	});
 });
