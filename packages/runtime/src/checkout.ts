@@ -9,7 +9,8 @@ import {
 	SANDBOX_REPOSITORY_PATH,
 	type SandboxRepository,
 } from "@gateweave/agents-model";
-import type { SandboxPort } from "./sandbox-tools";
+import type { PushPort } from "./pull-requests";
+import type { DeletingFilePort, SandboxPort } from "./sandbox-tools";
 
 /** How a checkout went: done now, there already, or why not, in words the model reads. */
 export type CheckoutResult =
@@ -86,6 +87,78 @@ export function withCheckout(
 	};
 }
 
+/** Files kept in the conversation as the tools reach them, checked out before the first use. */
+export interface CheckedOutFiles extends DeletingFilePort, PushPort {
+	/** Checks the repository out, unless it is already; why it could not be, if it could not. */
+	ready(): Promise<string | null>;
+}
+
+/** A file store that checks its repository out on first use. */
+interface FileCheckout extends DeletingFilePort, PushPort {
+	checkout(repository: SandboxRepository, branch: string): Promise<CheckoutResult>;
+}
+
+/**
+ * Files kept in the conversation as the tools reach them, checking out the repository before the
+ * first of them runs. The same retry rule as `withCheckout`: a failure is the tool's answer, and
+ * the next call tries again.
+ */
+export function withFileCheckout(
+	files: FileCheckout,
+	repository: SandboxRepository,
+	branch: string,
+	onWait?: (waiting: boolean) => void,
+): CheckedOutFiles {
+	let pending: Promise<string | null> | undefined;
+	const problem = (): Promise<string | null> => {
+		if (pending === undefined) {
+			onWait?.(true);
+			pending = files
+				.checkout(repository, branch)
+				.then(
+					(result) => ("error" in result ? result.error : null),
+					() => `${repository.owner}/${repository.name} could not be read. Try again.`,
+				)
+				.finally(() => onWait?.(false));
+		}
+		return pending.then((found) => {
+			if (found !== null) pending = undefined;
+			return found;
+		});
+	};
+	const settled = async (): Promise<string | null> => problem();
+	return {
+		ready: problem,
+		async readFile(path) {
+			const failed = await settled();
+			return failed !== null ? { error: failed } : files.readFile(path);
+		},
+		async writeFile(path, content) {
+			const failed = await settled();
+			return failed !== null ? { error: failed } : files.writeFile(path, content);
+		},
+		async deleteFile(path) {
+			const failed = await settled();
+			return failed !== null ? { error: failed } : files.deleteFile(path);
+		},
+		async findFiles(pattern, directory) {
+			const failed = await settled();
+			return failed !== null ? { error: failed } : files.findFiles(pattern, directory);
+		},
+		async search(query) {
+			const failed = await settled();
+			return failed !== null ? { error: failed } : files.search(query);
+		},
+		async push(pushBranch, message, author, model) {
+			const failed = await settled();
+			return failed !== null ? { error: failed } : files.push(pushBranch, message, author, model);
+		},
+		get words() {
+			return files.words;
+		},
+	};
+}
+
 /** What the model is told of the repository, after the agent's instructions. */
 export function repositoryNote(repository: SandboxRepository, branch: string): string {
 	const name = `${repository.owner}/${repository.name}`;
@@ -93,5 +166,16 @@ export function repositoryNote(repository: SandboxRepository, branch: string): s
 		`Your sandbox has the repository ${name} at ${SANDBOX_REPOSITORY_PATH}, on the branch ${branch}, made from ${repository.defaultBranch}.`,
 		"Read its AGENTS.md or CLAUDE.md, if it has one, before you change it. Its files are checked out when you first use a tool.",
 		`When the work is done and checked, ${PULL_REQUEST_TOOL} proposes it as a pull request; git push does not work in the sandbox.`,
+	].join(" ");
+}
+
+/** What the model is told of the repository in a turn that works without a machine. */
+export function fileRepositoryNote(repository: SandboxRepository, branch: string): string {
+	const name = `${repository.owner}/${repository.name}`;
+	return [
+		`You are working on the repository ${name}, on the branch ${branch}, made from ${repository.defaultBranch}.`,
+		"Read its AGENTS.md or CLAUDE.md, if it has one, before you change it. Its files are read when you first use a tool.",
+		"You can read, write, edit, find, search and delete files, but you cannot run commands or the repository's checks.",
+		`When the work is done, ${PULL_REQUEST_TOOL} proposes it as a pull request. Say what you changed and that nothing was run.`,
 	].join(" ");
 }

@@ -80,7 +80,13 @@ import {
 } from "ai";
 import type { ChangesPort } from "./changes";
 import { type ChatSession, sessionOpening } from "./chat-session";
-import { type CheckoutPort, repositoryNote, withCheckout } from "./checkout";
+import {
+	type CheckoutPort,
+	fileRepositoryNote,
+	repositoryNote,
+	withCheckout,
+	withFileCheckout,
+} from "./checkout";
 import { ClaudeCodeTurn } from "./claude-code";
 import { CodexTurn } from "./codex";
 import { edgeTools } from "./edges";
@@ -95,6 +101,7 @@ import {
 	type SandboxEngine,
 	settle,
 } from "./engines";
+import { FileStore } from "./file-store";
 import { disclosureModel } from "./git-work";
 import type { LocalServerPort } from "./local-servers";
 import { RegistryOAuthProvider } from "./mcp-oauth";
@@ -137,7 +144,7 @@ import {
 	reviewCountsOf,
 	reviewNote,
 } from "./review-turn";
-import { SANDBOX_ROOT, sandboxTools } from "./sandbox-tools";
+import { deletingFileTools, SANDBOX_ROOT, sandboxTools } from "./sandbox-tools";
 import { type ParentTargets, startTargetRule } from "./target-rule";
 import { createOutbox, queueExport, sendDue } from "./telemetry-export";
 import { connectTools, type OAuthProviders } from "./tools";
@@ -1035,12 +1042,21 @@ ${runPageNote(runs, turn.runId)}`
 									},
 								)
 							: null;
+					const filesOnly = turn.files === true && !review;
+					const uncheckedFiles = filesOnly && repository ? this.#fileStore() : null;
+					const checkedFiles =
+						uncheckedFiles && repository
+							? withFileCheckout(uncheckedFiles, repository, branch, (waiting) =>
+									progress(waiting ? "Reading the repository" : null),
+								)
+							: null;
 					const github = repository && !review ? this.#pullRequests(repository) : null;
 					// A server's tools are named `<server>__<tool>`, so the sandbox's never clash with
 					// them. An edge is named after a member of the team, so it wins over any tool of
 					// that name.
 					const tools = {
 						...toolbox.tools,
+						...(checkedFiles ? deletingFileTools(checkedFiles, run) : {}),
 						...(sandbox
 							? sandboxTools(checkedOut ?? sandbox, run, sandboxIdleMinutes(this.env))
 							: {}),
@@ -1049,6 +1065,26 @@ ${runPageNote(runs, turn.runId)}`
 									sandbox,
 									checks: this.#checks(registry, repository, sandbox),
 									ready: checkedOut.ready,
+									github,
+									repository,
+									branch,
+									agentName: agent.name,
+									model: disclosureModel(agent.model, agent.engine),
+									author: this.#commitAuthor(agent.name, repository),
+									record: (outcome) => this.#recordPullRequest(registry, runId, outcome),
+									runId,
+									memory: this.#pullRequestMemory(),
+									run,
+								})
+							: {}),
+						...(checkedFiles && repository && github
+							? pullRequestTools({
+									sandbox: checkedFiles,
+									checks: {
+										commands: () => registry.repositoryChecks(repository.externalId),
+										sandbox: null,
+									},
+									ready: checkedFiles.ready,
 									github,
 									repository,
 									branch,
@@ -1106,11 +1142,15 @@ ${runPageNote(runs, turn.runId)}`
 						agent.instructions,
 						review && repository
 							? reviewNote(repository, review)
-							: sandbox && repository && repositoryNote(repository, branch),
+							: sandbox && repository
+								? repositoryNote(repository, branch)
+								: filesOnly && repository
+									? fileRepositoryNote(repository, branch)
+									: null,
 					]
 						.filter((part) => typeof part === "string")
 						.join("\n\n");
-					const maxSteps = sandbox ? MAX_SANDBOX_STEPS : MAX_STEPS;
+					const maxSteps = sandbox || filesOnly ? MAX_SANDBOX_STEPS : MAX_STEPS;
 					let reachedStepLimit = false;
 					// The turn was planned unpaused, but a pause can land while its servers connect:
 					// read it once more before the first request, which `stopWhen` never sees.
@@ -1536,6 +1576,21 @@ ${runPageNote(runs, turn.runId)}`
 			throw new Error(outcome.error);
 		}
 		return outcome.answer ?? `${edge.name} has the message and takes a turn of its own on it.`;
+	}
+
+	/**
+	 * The repository's files kept in this conversation's own storage, with GitHub tokens made in
+	 * the Worker for the one repository and only when a read or a push asks. Null where the app is
+	 * not set up, which the registry refuses first.
+	 */
+	#fileStore(): FileStore | null {
+		const env = this.env as unknown as RuntimeEnv;
+		const { GITHUB_APP_ID: appId, GITHUB_APP_PRIVATE_KEY: privateKey } = env;
+		if (!appId || !privateKey) return null;
+		const app = sharedApp({ appId, privateKey });
+		return new FileStore(this.ctx.storage, (repository, access) =>
+			app.repositoryToken(repository.installationId, repository.externalId, { contents: access }),
+		);
 	}
 
 	/**

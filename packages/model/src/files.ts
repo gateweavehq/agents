@@ -3,16 +3,15 @@
  * and edits the repository's files, kept in the conversation, and opens pull requests; it runs no
  * command. These are the pure parts the registry and the runtime share.
  *
- * It ships dark: the registry keeps the setting and its rules, and nothing runs such a turn yet.
- * No form offers the setting, and a deployment refuses its turns unless it says otherwise.
+ * It ships dark: no form offers the setting, and a deployment refuses its turns unless it says
+ * otherwise. Where it is on, the runtime works through the file store in the conversation.
  */
 
 /** What a deployment sets to run turns that work on files without a sandbox. */
 export interface FilesSettings {
 	/**
 	 * The text `1` to run them, with or without space around it. Off when unset or anything else,
-	 * so a mistyped value never turns them on. Until the runtime gives such a turn its file tools,
-	 * `1` only lets the turn through as one without them.
+	 * so a mistyped value never turns them on.
 	 */
 	FILES_ONLY_RUNS?: unknown;
 }
