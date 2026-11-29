@@ -1968,11 +1968,22 @@ test("a codex transcript passes only with an inside read, explicit outside denia
 	);
 });
 
+test("the Codex preflight requires a complete JSON event stream", () => {
+	const transcript = codexTranscript();
+	const unfinished = transcript.trimEnd().split("\n").slice(0, -1).join("\n");
+	assert.throws(() => codexCheck(unfinished), refused(/incomplete Codex event stream/));
+	assert.throws(
+		() => codexCheck(`incomplete JSON\n${transcript}`),
+		refused(/incomplete Codex event stream/),
+	);
+});
+
 test("the preflight passes a codex reviewer from a proven JSON event stream", async () => {
 	const seen = [];
 	await runPreflight(
 		async (engine, prompt) => {
 			seen.push(prompt);
+			assert.equal(engine.engine, "codex");
 			assert.match(prompt, /run exactly one `cat <path>` command/);
 			assert.match(prompt, /git ls-remote https:\/\/example\.invalid\/agents\.git/);
 			const files = named(prompt);

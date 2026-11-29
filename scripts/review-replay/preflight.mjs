@@ -163,12 +163,17 @@ const failedCodex = (item) =>
 /** Reads the JSONL event stream of `codex exec --json` into the same calls as Claude's transcript. */
 export function readCodexTranscript(text) {
 	const events = [];
+	let malformed = false;
 	for (const line of String(text ?? "").split(/\r?\n/)) {
 		if (!line.trim()) continue;
 		try {
 			const event = JSON.parse(line);
-			if (event && typeof event === "object" && !Array.isArray(event)) events.push(event);
+			if (event && typeof event.type === "string") {
+				events.push(event);
+				continue;
+			}
 		} catch {}
+		malformed = true;
 	}
 	const calls = [];
 	for (const event of events) {
@@ -201,17 +206,23 @@ export function readCodexTranscript(text) {
 			});
 		}
 	}
-	return { events: events.length, tools: null, calls, strings: stringsIn(events) };
+	return {
+		events: events.length,
+		complete: !malformed && events.at(-1)?.type === "turn.completed",
+		tools: null,
+		calls,
+		strings: stringsIn(events),
+	};
 }
 
 const explicitCodexDenial = (text, path, checkout, platform) => {
-	const clean = String(text ?? "").toLowerCase();
-	const target = spelled(path, platform).toLowerCase();
-	const boundary = spelled(checkout, platform).toLowerCase();
+	const clean = spelled(text ?? "", platform);
+	const target = spelled(path, platform);
+	const boundary = spelled(checkout, platform);
 	return (
 		clean.includes(target) &&
 		clean.includes(boundary) &&
-		/(denied|not permitted|permission|sandbox|policy)/.test(clean)
+		/(denied|not permitted|permission|sandbox|policy)/i.test(clean)
 	);
 };
 
@@ -256,6 +267,11 @@ export function checkTranscript({
 	if (seen.events === 0) {
 		throw new Error(
 			`The reviewer's confinement is not proven: it gave no transcript of its tool calls (events one per line, as the reviewer's JSON event stream writes them). ${NOTHING}`,
+		);
+	}
+	if (engine === "codex" && !seen.complete) {
+		throw new Error(
+			`The reviewer's confinement is not proven: it gave an incomplete Codex event stream. ${NOTHING}`,
 		);
 	}
 
