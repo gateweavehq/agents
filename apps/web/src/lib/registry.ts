@@ -25,6 +25,7 @@ import {
 	projectInput,
 	type Repository,
 	type RepositoryDetail,
+	type ReviewGatePass,
 	type RunnableAgent,
 	type RunUsage,
 	repositoryChecksInput,
@@ -150,14 +151,23 @@ export const getRepository = createServerFn({ method: "GET" })
 export const getAgents = createServerFn({ method: "GET" })
 	.validator(z.string().min(1))
 	.handler(
-		async ({ data: slug }): Promise<{ agents: Agent[]; repositories: Repository[] } | null> => {
+		async ({
+			data: slug,
+		}): Promise<{
+			agents: Agent[];
+			repositories: Repository[];
+			/** The replay gate this deployment goes by: no passed run offers no review setup. */
+			reviewGate: ReviewGatePass | null;
+		} | null> => {
 			const registry = await registryOf(slug);
 			if (!registry) return null;
-			const [agents, repositories] = await Promise.all([
+			const [agents, repositories, { env }, { deploymentReviewGate }] = await Promise.all([
 				registry.listAgents(),
 				registry.listRepositories(),
+				import("cloudflare:workers"),
+				import("#/server/review-gate"),
 			]);
-			return { agents, repositories };
+			return { agents, repositories, reviewGate: deploymentReviewGate(env).passed };
 		},
 	);
 
