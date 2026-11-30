@@ -468,12 +468,14 @@ export function createAuth(config: AuthConfig) {
 								postLogin: {
 									page: "/oauth/workspace",
 									consentReferenceId: async ({ user, session, scopes }) => {
+										refuseMixedExternalScopes(scopes);
 										if (!scopes.includes(EXTERNAL_MCP_SCOPE)) return undefined;
 										const reference = await externalWorkspaceReference(config.db, user.id, session);
 										if (!reference) throw new Error("Choose a workspace for external access");
 										return reference;
 									},
 									shouldRedirect: async ({ user, session, scopes, isContinuation }) => {
+										refuseMixedExternalScopes(scopes);
 										if (!scopes.includes(EXTERNAL_MCP_SCOPE)) return false;
 										if (!isContinuation) return true;
 										return !(await externalWorkspaceReference(config.db, user.id, session));
@@ -604,6 +606,24 @@ export const MCP_RUN_SCOPE = "agents:run";
 
 /** Read-only access for an outside AI client, pinned to one workspace by its exact approval. */
 export const EXTERNAL_MCP_SCOPE = "agents:external-read";
+
+const EXTERNAL_GRANT_SCOPES = new Set([
+	"openid",
+	"profile",
+	"email",
+	"offline_access",
+	EXTERNAL_MCP_SCOPE,
+]);
+
+/** External read access is never one scope among operator scopes: the consent must mean exactly one thing. */
+function refuseMixedExternalScopes(scopes: readonly string[]) {
+	if (!scopes.includes(EXTERNAL_MCP_SCOPE)) return;
+	if (scopes.some((scope) => !EXTERNAL_GRANT_SCOPES.has(scope))) {
+		throw new APIError("BAD_REQUEST", {
+			message: "External read access cannot be combined with operator access",
+		});
+	}
+}
 
 export const INVITATION_LIFETIME_SECONDS = 7 * 24 * 60 * 60;
 

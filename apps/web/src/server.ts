@@ -7,7 +7,6 @@ import { demoEnabled } from "./server/demo/mode";
 import { retryErasures } from "./server/erasure";
 import { handleMcpRequest, isMcpRequest } from "./server/mcp";
 import {
-	externalAuthorizationRefusal,
 	externalMcpMetadata,
 	handleExternalMcpRequest,
 	isExternalMcpRequest,
@@ -48,8 +47,6 @@ async function route(request: Request, nonce: string): Promise<Response> {
 	if (externalMetadata) return externalMetadata;
 	// Agents that read Agents sign in with OAuth and call here; no cookies, and no TanStack Start.
 	if (isMcpRequest(url)) return handleMcpRequest(request);
-	const externalRefusal = await externalAuthorizationRefusal(request);
-	if (externalRefusal) return externalRefusal;
 	if (OAUTH_DISCOVERY.test(url.pathname)) return handleAuthRequest(request);
 	// Chat is handled before TanStack Start so WebSocket upgrade responses pass through untouched.
 	if (isChatRequest(url)) return handleChatRequest(request);

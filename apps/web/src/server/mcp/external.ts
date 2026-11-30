@@ -5,7 +5,7 @@ import { and, eq } from "drizzle-orm";
 import type { JWTPayload } from "jose";
 import { z } from "zod";
 import { db, externalMcpResource, getAuth } from "../auth";
-import { EXTERNAL_MCP_SCOPE, MCP_RUN_SCOPE, MCP_SCOPE } from "../auth/config";
+import { EXTERNAL_MCP_SCOPE } from "../auth/config";
 import { hasConsent } from "../auth/grants";
 import { readText } from "../body";
 import { schema } from "../db";
@@ -268,7 +268,8 @@ async function auditUnregisteredTools(
 		if (typeof params.name !== "string" || EXTERNAL_TOOL_NAMES.has(params.name)) continue;
 		const input =
 			typeof params.arguments === "object" && params.arguments !== null ? params.arguments : {};
-		if (!(await allowExternalMcpCall(clientId, userId, pinned.slug))) continue;
+		// Hidden calls are refused either way; consume quota first and still write the bounded audit row.
+		await allowExternalMcpCall(clientId, userId, pinned.slug);
 		audited += 1;
 		const now = Date.now();
 		await db
@@ -287,65 +288,6 @@ async function auditUnregisteredTools(
 			})
 			.run();
 	}
-}
-
-/** Refuses an authorization that mixes the external boundary with operator access or another resource. */
-export async function externalAuthorizationRefusal(request: Request): Promise<Response | null> {
-	if (!externalMcpResource) return null;
-	const url = new URL(request.url);
-	if (url.pathname !== "/api/auth/oauth2/authorize") return null;
-	const scopes = new Set((url.searchParams.get("scope") ?? "").split(/\s+/).filter(Boolean));
-	const resources = url.searchParams.getAll("resource");
-	const externalRequested = scopes.has(EXTERNAL_MCP_SCOPE);
-	const mixedScope = externalRequested && (scopes.has(MCP_SCOPE) || scopes.has(MCP_RUN_SCOPE));
-	const wrongResource =
-		externalRequested && (resources.length !== 1 || resources[0] !== externalMcpResource);
-	const externalWithoutScope = !externalRequested && resources.includes(externalMcpResource);
-	if (!mixedScope && !wrongResource && !externalWithoutScope) return null;
-	const redirect = url.searchParams.get("redirect_uri");
-	const clientId = url.searchParams.get("client_id");
-	const client = clientId
-		? await db
-				.select({ redirectUris: schema.oauthClient.redirectUris })
-				.from(schema.oauthClient)
-				.where(eq(schema.oauthClient.clientId, clientId))
-				.get()
-		: null;
-	const registered = redirectUriList(client?.redirectUris);
-	if (!redirect || !registered.includes(redirect)) {
-		return Response.json(
-			{
-				error: "invalid_scope",
-				error_description: "External read access cannot be combined with other resources",
-			},
-			{ status: 400 },
-		);
-	}
-	const target = new URL(redirect);
-	target.searchParams.set("error", "invalid_scope");
-	target.searchParams.set(
-		"error_description",
-		"External read access cannot be combined with other resources",
-	);
-	const state = url.searchParams.get("state");
-	if (state) target.searchParams.set("state", state);
-	return Response.redirect(target.href, 302);
-}
-
-/** Better Auth's adapter stores some JSON columns doubly encoded in D1. */
-function redirectUriList(value: unknown): string[] {
-	let parsed = value;
-	for (let n = 0; n < 2; n++) {
-		if (Array.isArray(parsed))
-			return parsed.filter((each): each is string => typeof each === "string");
-		if (typeof parsed !== "string") return [];
-		try {
-			parsed = JSON.parse(parsed);
-		} catch {
-			return [];
-		}
-	}
-	return [];
 }
 
 /** The one workspace this exact external approval was given for. */
