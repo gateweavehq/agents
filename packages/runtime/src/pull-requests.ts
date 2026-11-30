@@ -41,6 +41,7 @@ import {
 import { type ToolSet, tool } from "ai";
 import { z } from "zod";
 import {
+	type CheckEditEvidence,
 	type CheckRound,
 	type CheckRunner,
 	type ChecksSpent,
@@ -54,6 +55,7 @@ import {
 	editsDraftReason,
 	editsSection,
 	filesOnlyChecksSection,
+	hasCheckEditWhy,
 	pullRequestBody,
 	reviewFlagged,
 	runChecks,
@@ -115,7 +117,7 @@ export interface PullRequestPort {
 	 * Which files the pushed branch changes that decide whether its checks pass (`./oracles.ts`),
 	 * from GitHub's own comparison with the default branch. Left out, no review is made.
 	 */
-	review?(branch: string): Promise<OracleReview>;
+	review?(branch: string, expectedHead?: string): Promise<OracleReview>;
 }
 
 /** Pull requests made on GitHub with the workspace's GitHub App. */
@@ -155,7 +157,7 @@ export function gitHubPullRequests(app: GitHubApp, repository: SandboxRepository
 			});
 			return { ...made, opened: true };
 		},
-		async review(branch) {
+		async review(branch, expectedHead) {
 			try {
 				const token = await app.repositoryToken(repository.installationId, repository.externalId, {
 					contents: "read",
@@ -165,6 +167,9 @@ export function gitHubPullRequests(app: GitHubApp, repository: SandboxRepository
 				// files are made at it, so a branch that moves meanwhile cannot split them.
 				const head = await branchCommit(token, name, branch);
 				if (head === null) return { unverified: "the branch is not on GitHub" };
+				if (expectedHead !== undefined && head !== expectedHead) {
+					return { unverified: "the branch moved after the push" };
+				}
 				const compared = await changedFiles(token, name, base, head);
 				// A comparison at GitHub's limit may have left files out, and what it did not list
 				// was not looked at.
@@ -230,6 +235,8 @@ export interface PullRequestToolOptions {
 	author: () => Promise<CommitAuthor>;
 	/** Puts the pull request on the run. */
 	record: (outcome: PullRequestOutcome) => Promise<void>;
+	/** Keeps the trusted draft decision for the compared head, outside the editable description. */
+	recordCheckEvidence?: (number: number, head: string, missingWhy: boolean) => Promise<void>;
 	run: RunRecorder;
 	/** Left out, every call proposes as if it were the first. */
 	memory?: PullRequestMemory;
@@ -239,6 +246,8 @@ export interface PullRequestToolOptions {
 export interface PullRequestMemoryEntry {
 	title: string;
 	body: string;
+	/** Canonical evidence input, so the same words with other evidence are not replayed. */
+	evidenceKey?: string;
 	outcome: PullRequestOutcome;
 }
 
@@ -267,6 +276,7 @@ export function pullRequestTools(options: PullRequestToolOptions): ToolSet {
 		model,
 		author,
 		record,
+		recordCheckEvidence,
 		run,
 		memory,
 	} = options;
@@ -338,14 +348,28 @@ export function pullRequestTools(options: PullRequestToolOptions): ToolSet {
 	 * proposed, and only a call with the entry's own words replays it.
 	 */
 	const memoKey = (head: string): string => `gateweave:pull-request:${runId}:${branch}:${head}`;
+	const keyForEvidence = (evidence: CheckEditEvidence | undefined): string =>
+		evidence === undefined
+			? ""
+			: JSON.stringify({
+					why: evidence.why ?? null,
+					expectedEffect: evidence.expectedEffect ?? null,
+					observedBefore: evidence.observedBefore ?? null,
+				});
 	const recall = async (
 		head: string,
 		title: string,
 		body: string,
+		evidenceKey: string,
 	): Promise<PullRequestOutcome | null> => {
 		if (memory === undefined) return null;
 		const entry = await memory.recall(memoKey(head));
-		return entry !== null && entry.title === title && entry.body === body ? entry.outcome : null;
+		return entry !== null &&
+			entry.title === title &&
+			entry.body === body &&
+			(entry.evidenceKey ?? "") === evidenceKey
+			? entry.outcome
+			: null;
 	};
 	/**
 	 * `recall` for a head that was just pushed: the push is on GitHub whatever the lookup comes to,
@@ -355,9 +379,10 @@ export function pullRequestTools(options: PullRequestToolOptions): ToolSet {
 		head: string,
 		title: string,
 		body: string,
+		evidenceKey: string,
 	): Promise<PullRequestOutcome | null> => {
 		try {
-			return await recall(head, title, body);
+			return await recall(head, title, body, evidenceKey);
 		} catch (error) {
 			await keepHead(head);
 			throw error;
@@ -367,9 +392,12 @@ export function pullRequestTools(options: PullRequestToolOptions): ToolSet {
 		head: string,
 		title: string,
 		body: string,
+		evidenceKey: string,
 		outcome: PullRequestOutcome,
 	): Promise<void> => {
-		if (memory !== undefined) await memory.remember(memoKey(head), { title, body, outcome });
+		if (memory !== undefined) {
+			await memory.remember(memoKey(head), { title, body, evidenceKey, outcome });
+		}
 	};
 	const open = tool({
 		description: withoutMachine
@@ -386,19 +414,47 @@ export function pullRequestTools(options: PullRequestToolOptions): ToolSet {
 				.string()
 				.max(60_000)
 				.describe("What changed and why, and how it was checked, in Markdown"),
+			checkEdits: z
+				.object({
+					why: z
+						.string()
+						.trim()
+						.max(2000)
+						.describe(
+							"Required when the work changes tests, CI, lint or type configuration, or check scripts: why they had to change",
+						),
+					expectedEffect: z
+						.string()
+						.trim()
+						.max(1000)
+						.describe("What effect those changes are expected to have on the checks"),
+					observedBefore: z
+						.string()
+						.trim()
+						.max(1000)
+						.describe("What the checks did before those changes, when you ran them"),
+				})
+				.partial()
+				.optional()
+				.describe(
+					"Evidence for edits to tests, CI, lint or type configuration, or check scripts. A flagged pull request without why stays a draft.",
+				),
 		}),
-		execute: ({ title, body }, { abortSignal }) =>
+		execute: ({ title, body, checkEdits }, { abortSignal }) =>
 			inTurn(() => {
 				// A call that waited its turn while the turn was stopped does not begin.
 				abortSignal?.throwIfAborted();
-				return propose(title, body, abortSignal);
+				return propose(title, body, checkEdits, abortSignal);
 			}),
 	});
 	const propose = async (
 		title: string,
 		body: string,
+		checkEdits: CheckEditEvidence | undefined,
 		abortSignal: AbortSignal | undefined,
 	): Promise<PullRequestOutcome> => {
+		const evidenceKey = keyForEvidence(checkEdits);
+		const evidenceContext = { evidence: checkEdits, model };
 		const problem = await ready();
 		if (problem !== null) throw new Error(problem);
 		const commands = checks ? await currentChecks(checks) : [];
@@ -413,7 +469,8 @@ export function pullRequestTools(options: PullRequestToolOptions): ToolSet {
 		if (commands.length === 0) {
 			pushed = await sandbox.push(branch, title, await author(), model);
 			// A retry's push is a no-op: the commit is there, so only the proposal is skipped.
-			const hit = "error" in pushed ? null : await recallPushed(pushed.head, title, body);
+			const hit =
+				"error" in pushed ? null : await recallPushed(pushed.head, title, body, evidenceKey);
 			if (hit !== null) {
 				// Recorded again: the first call's record may have failed, and this sets the same
 				// pull request on the run, so recording twice changes nothing.
@@ -421,23 +478,32 @@ export function pullRequestTools(options: PullRequestToolOptions): ToolSet {
 				return hit;
 			}
 			if (checks && !checks.sandbox) {
-				write = (review) => filesOnlyChecksSection(review);
+				write = (review) =>
+					filesOnlyChecksSection(review, {
+						...evidenceContext,
+						after: "not run; the agent worked without a machine",
+					});
 				about = { checks: "not run", draft: false };
 			}
 		} else if (!checks?.sandbox) {
 			pushed = await sandbox.push(branch, title, await author(), model);
-			const hit = "error" in pushed ? null : await recallPushed(pushed.head, title, body);
+			const hit =
+				"error" in pushed ? null : await recallPushed(pushed.head, title, body, evidenceKey);
 			if (hit !== null) {
 				await recorded(hit);
 				return hit;
 			}
-			write = (review) => filesOnlyChecksSection(review);
+			write = (review) =>
+				filesOnlyChecksSection(review, {
+					...evidenceContext,
+					after: "not run; the agent worked without a machine",
+				});
 			about = { checks: "not run", draft: false };
 		} else {
 			const machine = checks.sandbox;
 			const committed = await machine.commit(title, await author(), model);
 			if ("error" in committed) throw new Error(committed.error);
-			const hit = await recall(committed.head, title, body);
+			const hit = await recall(committed.head, title, body, evidenceKey);
 			if (hit !== null) {
 				// The branch may have moved on since the first call (a later proposal pushed a
 				// descendant, and the checkout came back): push again, so a head it does not have
@@ -452,7 +518,8 @@ export function pullRequestTools(options: PullRequestToolOptions): ToolSet {
 			pushed = checked.pushed;
 			const { status } = checked.round;
 			const draft = status !== "passed";
-			write = (review) => checksSection(checked.round, checked.head, draft, review);
+			write = (review) =>
+				checksSection(checked.round, checked.head, draft, review, evidenceContext);
 			about = {
 				checks: status === "not-run" ? "not run" : status,
 				draft,
@@ -466,10 +533,11 @@ export function pullRequestTools(options: PullRequestToolOptions): ToolSet {
 		try {
 			// After the push, so the branch is on GitHub to be compared. A branch that edits what its
 			// checks rely on is a draft, whether or not the repository has checks.
-			const review = (await github.review?.(branch)) ?? null;
+			const review = (await github.review?.(branch, pushed.head)) ?? null;
 			// The review is many requests long: a turn stopped meanwhile creates, updates or converts nothing.
 			abortSignal?.throwIfAborted();
-			section = write(review) ?? (commands.length === 0 ? editsSection(review) : null);
+			section =
+				write(review) ?? (commands.length === 0 ? editsSection(review, evidenceContext) : null);
 			if (reviewFlagged(review)) {
 				const edits = describeEdits(review);
 				const editsWhy = editsDraftReason(review);
@@ -480,6 +548,7 @@ export function pullRequestTools(options: PullRequestToolOptions): ToolSet {
 					...(edits === null ? {} : { note: [about.note, edits].filter(Boolean).join("\n\n") }),
 				};
 			}
+			const mustConvert = reviewFlagged(review);
 			// The model's own copy of the section goes whether checks are set or not: the heading is
 			// the tool's, and a reader takes what stands under it as the tool's word.
 			const written = pullRequestBody(body, section, agentName);
@@ -490,9 +559,9 @@ export function pullRequestTools(options: PullRequestToolOptions): ToolSet {
 					title,
 					body: written,
 					...(about.draft ? { draft: true } : {}),
-					// A pull request that was open already is made a draft for what it edited; one that
-					// failed its checks stays as it is.
-					...(reviewFlagged(review) ? { convert: true } : {}),
+					// Every flagged edit makes an open pull request a draft again; the why only
+					// decides whether a person may then mark it ready without being converted back.
+					...(mustConvert ? { convert: true } : {}),
 				});
 			} catch (error) {
 				console.error("A pull request was not made", failureForLogs(error));
@@ -519,8 +588,24 @@ export function pullRequestTools(options: PullRequestToolOptions): ToolSet {
 					: {}),
 			};
 			await recorded(outcome);
+			if (
+				recordCheckEvidence &&
+				made.head === pushed.head &&
+				review !== null &&
+				"edits" in review
+			) {
+				try {
+					await recordCheckEvidence(made.number, pushed.head, !hasCheckEditWhy(review, checkEdits));
+				} catch (error) {
+					console.error("A pull request's check evidence was not recorded", failureForLogs(error));
+					const note =
+						"The pull request is on GitHub. Retry this call to record its check evidence.";
+					// Keep the pull request on the run, and leave retries free to write the evidence.
+					return { ...outcome, note: [outcome.note, note].filter(Boolean).join("\n\n") };
+				}
+			}
 			// Only a call that proposed is remembered: a failed one is retried as if it were the first.
-			await remember(pushed.head, title, body, outcome);
+			await remember(pushed.head, title, body, evidenceKey, outcome);
 			return outcome;
 		} catch (error) {
 			// The push is on GitHub whatever came of the rest: the run keeps the head it left.

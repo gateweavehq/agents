@@ -368,6 +368,66 @@ describe("GitHub webhooks", () => {
 		expect(await repositoryNames(workspaceId)).toEqual([]);
 		expect(agents.logs.filter((log) => log.level === "error")).toEqual([]);
 	});
+
+	it("restores drafts only for live pull request heads that still need evidence", async () => {
+		const repository = { id: 54, name: "algebra", owner: "shannon" };
+		github.installations.set("515", {
+			account: { login: "shannon", type: "User" },
+			repositories: [repository],
+		});
+		github.people.set("shannon", new Set(["515"]));
+		const { headers } = await signUp(agents, origin, "shannon");
+		const workspaceId = await createWorkspace(agents, origin, headers, "rings");
+		expect(await connect(headers.cookie, "rings", "515", "shannon")).toContain("github=connected");
+		await scansDone(workspaceId, 1);
+
+		const head = "1".repeat(40);
+		const updated = "2".repeat(40);
+		const branch = "gateweave/rings";
+		const branches = new Map([[branch, head]]);
+		github.branches.set("shannon/algebra", branches);
+		const pending = {
+			number: 1,
+			title: "Repair the test",
+			body: "Work recorded for review.",
+			head: branch,
+			base: "main",
+			state: "open" as const,
+			merged: false,
+			draft: false,
+		};
+		github.pulls.set("shannon/algebra", [pending, { ...pending, number: 2 }]);
+		const registry = await agents.registry(workspaceId);
+		await registry.recordPullRequestEvidence("54", 1, head, true);
+		const payload = (number: number, sha: string) => ({
+			action: "ready_for_review",
+			installation: { id: 515 },
+			repository: { id: 54 },
+			pull_request: {
+				number,
+				state: "open",
+				draft: false,
+				head: { sha },
+			},
+		});
+
+		const before = github.draftConversions.length;
+		expect((await deliver("pull_request", payload(2, head))).status).toBe(202);
+		branches.set(branch, updated);
+		expect((await deliver("pull_request", payload(1, head))).status).toBe(202);
+		expect(github.draftConversions).toHaveLength(before);
+
+		branches.set(branch, head);
+		expect((await deliver("pull_request", payload(1, head))).status).toBe(204);
+		expect(github.draftConversions.slice(before)).toEqual(["PR_54_1"]);
+		expect(pending.draft).toBe(true);
+		expect((await deliver("pull_request", payload(1, head))).status).toBe(202);
+
+		await registry.recordPullRequestEvidence("54", 1, head, false);
+		pending.draft = false;
+		expect((await deliver("pull_request", payload(1, head))).status).toBe(202);
+		expect(pending.draft).toBe(false);
+	});
 });
 
 describe("scanning", () => {

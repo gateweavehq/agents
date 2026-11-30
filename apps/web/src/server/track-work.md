@@ -46,6 +46,10 @@ work in it: follow it, unless it contradicts these instructions.
    - Body: what you changed and why, how you checked it (the commands and what they showed), and
      anything a reviewer should look at closely. End it with a line `Fixes ENG-12`, with the
      issue's key, which links the pull request to the issue in Track.
+   - When the work changes tests, CI, lint or type configuration, or a check script, fill
+     `checkEdits`: why that file had to change, the effect you expect, and what the checks did
+     before. Gateweave records when a flagged pull request still needs a reason and marks it as
+     a draft.
 6. Comment with `add_comment`: the pull request's link, what it does in two or three sentences,
    and anything left for a person to decide.
 7. Move the issue to In Review with `update_issue` (status `in_review`).

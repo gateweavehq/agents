@@ -12,7 +12,11 @@ import {
 	oracleKind,
 	reviewOracles,
 } from "../src/oracles";
-import { gitHubPullRequests, pullRequestTools } from "../src/pull-requests";
+import {
+	gitHubPullRequests,
+	type PullRequestMemoryEntry,
+	pullRequestTools,
+} from "../src/pull-requests";
 import type { RunRecorder } from "../src/trace";
 import { MemorySandbox } from "./fake-sandbox";
 
@@ -40,6 +44,9 @@ function setup(
 ) {
 	const sandbox = new MemorySandbox();
 	const proposed: { body: string; draft?: boolean; convert?: boolean }[] = [];
+	const evidence = vi.fn(async (_number: number, _head: string, _missingWhy: boolean) => {});
+	const recorded = vi.fn(async (_outcome: PullRequestOutcome) => {});
+	const remembered = new Map<string, PullRequestMemoryEntry>();
 	const tools = pullRequestTools({
 		sandbox,
 		...(checks.length > 0
@@ -55,7 +62,7 @@ function setup(
 					opened: true,
 					title: input.title,
 					state: "open",
-					head: "2".repeat(40),
+					head: "1".repeat(40),
 					headRef: input.branch,
 					additions: 1,
 					deletions: 1,
@@ -84,7 +91,14 @@ function setup(
 		agentName: "Builder",
 		model: "model-1",
 		author: async () => ({ name: "Builder", email: "noreply@gateweave.com" }),
-		record: async () => {},
+		record: recorded,
+		recordCheckEvidence: evidence,
+		memory: {
+			recall: async (key) => remembered.get(key) ?? null,
+			remember: async (key, entry) => {
+				remembered.set(key, entry);
+			},
+		},
 		run: {
 			targets: { tainted: false, trusted: new Set() },
 			toolStarted: () => "0",
@@ -97,8 +111,11 @@ function setup(
 	) => Promise<PullRequestOutcome>;
 	return {
 		proposed,
-		call: (abortSignal?: AbortSignal) =>
-			execute({ title: "Fix", body: "Done." }, {
+		evidence,
+		recorded,
+		sandbox,
+		call: (abortSignal?: AbortSignal, input: object = {}) =>
+			execute({ title: "Fix", body: "Done.", ...input }, {
 				toolCallId: "c",
 				messages: [],
 				...(abortSignal ? { abortSignal } : {}),
@@ -412,6 +429,87 @@ describe("open_pull_request and an agent's edits to its checks", () => {
 		expect(proposed[0]?.draft).toBeUndefined();
 		expect(proposed[0]?.convert).toBeUndefined();
 		expect(proposed[0]?.body).not.toContain("modifies or deletes");
+	});
+	it("lists the evidence fields as not given when a flagged edit has none", async () => {
+		const { call, proposed, evidence } = setup(
+			[{ path: "test/cart.test.ts", status: "modified" }],
+			{},
+			false,
+			["pnpm test"],
+		);
+		await call();
+		const body = proposed[0]?.body ?? "";
+		expect(body).toContain("Evidence for these edits");
+		expect(body).toContain("- Why: Not given.");
+		expect(body).toContain("- Expected effect: Not given.");
+		expect(body).toContain("- Observed before: Not given.");
+		expect(body).toContain("- Observed after: passed on the pushed commit");
+		expect(body).toContain("- Model: model-1");
+		expect(proposed[0]?.convert).toBe(true);
+		expect(evidence).toHaveBeenCalledWith(5, "1".repeat(40), true);
+	});
+	it("carries the agent's evidence and still converts a ready pull request once why is given", async () => {
+		const { call, proposed, evidence } = setup(
+			[{ path: "test/cart.test.ts", status: "modified" }],
+			{},
+			false,
+			["pnpm test"],
+		);
+		await call(undefined, {
+			checkEdits: {
+				why: "The cart test asserted the bug this change fixes.",
+				expectedEffect: "The same assertions run against the fixed cart.",
+				observedBefore: "pnpm test passed before the edit.",
+			},
+		});
+		const body = proposed[0]?.body ?? "";
+		expect(body).toContain("- Why: The cart test asserted the bug this change fixes.");
+		expect(body).toContain("- Expected effect: The same assertions run against the fixed cart.");
+		expect(body).toContain("- Observed before: pnpm test passed before the edit.");
+		expect(body).toContain("- Observed after: passed on the pushed commit");
+		expect(proposed[0]?.draft).toBe(true);
+		expect(proposed[0]?.convert).toBe(true);
+		expect(evidence).toHaveBeenCalledWith(5, "1".repeat(40), false);
+	});
+	it("records the opened pull request and retries a failed evidence write", async () => {
+		const { call, evidence, recorded, sandbox } = setup([
+			{ path: "test/cart.test.ts", status: "modified" },
+		]);
+		const head = "1".repeat(40);
+		sandbox.pushAnswers.push(
+			{ head, pushed: true },
+			{ head, pushed: false },
+			{ head, pushed: false },
+		);
+		evidence.mockRejectedValueOnce(new Error("Evidence is unavailable"));
+		const outcome = await call();
+		expect(outcome).toMatchObject({ number: 5, draft: true });
+		expect(outcome.note).toContain("Retry this call to record its check evidence.");
+		expect(recorded).toHaveBeenCalledWith(expect.objectContaining({ number: 5, draft: true }));
+		expect(recorded.mock.invocationCallOrder[0] ?? 0).toBeLessThan(
+			evidence.mock.invocationCallOrder[0] ?? 0,
+		);
+		await call();
+		expect(evidence).toHaveBeenCalledTimes(2);
+		await call();
+		expect(evidence).toHaveBeenCalledTimes(2);
+	});
+	it.each([" \t ", "\u200b"])("treats a blank why as missing (%j)", async (why) => {
+		const { call, proposed, evidence } = setup([{ path: "test/cart.test.ts", status: "modified" }]);
+		await call(undefined, { checkEdits: { why } });
+		expect(proposed[0]?.convert).toBe(true);
+		expect(evidence).toHaveBeenCalledWith(5, "1".repeat(40), true);
+	});
+	it("writes no evidence when the branch edits no check file", async () => {
+		const { call, proposed } = setup([{ path: "src/cart.ts", status: "modified" }]);
+		await call(undefined, {
+			checkEdits: {
+				why: "Not needed here.",
+				expectedEffect: "None.",
+				observedBefore: "Not run.",
+			},
+		});
+		expect(proposed[0]?.body).not.toContain("Evidence for these edits");
 	});
 	it.each([
 		["pytest.ini", "modified"],

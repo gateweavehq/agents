@@ -6,7 +6,7 @@ import { startAgents } from "./agents-worker";
 // runs must show none unless it sets its own. These read the HTML the server sends.
 
 const origin = "https://agents.test";
-const SIGN_IN_PAGES = ["/login", "/forgot-password", "/reset-password", "/invite/none"];
+const SIGN_IN_PAGES = ["/login", "/forgot-password", "/reset-password", "/invite", "/invite/none"];
 
 type Agents = Awaited<ReturnType<typeof startAgents>>;
 

@@ -21,6 +21,7 @@ import { Route as WorkspaceLibraryRouteImport } from './routes/$workspace/librar
 import { Route as WorkspaceMcpRouteImport } from './routes/$workspace/mcp'
 import { Route as WorkspaceMemoryRouteImport } from './routes/$workspace/memory'
 import { Route as WorkspaceSettingsRouteImport } from './routes/$workspace/settings'
+import { Route as InviteIndexRouteImport } from './routes/invite.index'
 import { Route as InviteInvitationIdRouteImport } from './routes/invite.$invitationId'
 import { Route as OauthConsentRouteImport } from './routes/oauth.consent'
 import { Route as OauthWorkspaceRouteImport } from './routes/oauth.workspace'
@@ -121,6 +122,11 @@ const WorkspaceSettingsRoute = WorkspaceSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
   getParentRoute: () => WorkspaceRoute,
+} as any)
+const InviteIndexRoute = InviteIndexRouteImport.update({
+  id: '/invite/',
+  path: '/invite/',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const InviteInvitationIdRoute = InviteInvitationIdRouteImport.update({
   id: '/invite/$invitationId',
@@ -350,6 +356,7 @@ export interface FileRoutesByFullPath {
   '/oauth/workspace': typeof OauthWorkspaceRoute
   '/settings/account': typeof SettingsAccountRoute
   '/$workspace/': typeof WorkspaceIndexRoute
+  '/invite/': typeof InviteIndexRoute
   '/$workspace/agents/$agentId': typeof WorkspaceAgentsAgentIdRoute
   '/$workspace/assets/$assetId': typeof WorkspaceAssetsAssetIdRoute
   '/$workspace/chat/$conversationId': typeof WorkspaceChatConversationIdRoute
@@ -401,6 +408,7 @@ export interface FileRoutesByTo {
   '/oauth/workspace': typeof OauthWorkspaceRoute
   '/settings/account': typeof SettingsAccountRoute
   '/$workspace': typeof WorkspaceIndexRoute
+  '/invite': typeof InviteIndexRoute
   '/$workspace/agents/$agentId': typeof WorkspaceAgentsAgentIdRoute
   '/$workspace/assets/$assetId': typeof WorkspaceAssetsAssetIdRoute
   '/$workspace/chat/$conversationId': typeof WorkspaceChatConversationIdRoute
@@ -456,6 +464,7 @@ export interface FileRoutesById {
   '/oauth/workspace': typeof OauthWorkspaceRoute
   '/settings/account': typeof SettingsAccountRoute
   '/$workspace/': typeof WorkspaceIndexRoute
+  '/invite/': typeof InviteIndexRoute
   '/$workspace/agents/$agentId': typeof WorkspaceAgentsAgentIdRoute
   '/$workspace/assets/$assetId': typeof WorkspaceAssetsAssetIdRoute
   '/$workspace/chat/$conversationId': typeof WorkspaceChatConversationIdRoute
@@ -512,6 +521,7 @@ export interface FileRouteTypes {
     | '/oauth/workspace'
     | '/settings/account'
     | '/$workspace/'
+    | '/invite/'
     | '/$workspace/agents/$agentId'
     | '/$workspace/assets/$assetId'
     | '/$workspace/chat/$conversationId'
@@ -563,6 +573,7 @@ export interface FileRouteTypes {
     | '/oauth/workspace'
     | '/settings/account'
     | '/$workspace'
+    | '/invite'
     | '/$workspace/agents/$agentId'
     | '/$workspace/assets/$assetId'
     | '/$workspace/chat/$conversationId'
@@ -617,6 +628,7 @@ export interface FileRouteTypes {
     | '/oauth/workspace'
     | '/settings/account'
     | '/$workspace/'
+    | '/invite/'
     | '/$workspace/agents/$agentId'
     | '/$workspace/assets/$assetId'
     | '/$workspace/chat/$conversationId'
@@ -665,6 +677,7 @@ export interface RootRouteChildren {
   OauthConsentRoute: typeof OauthConsentRoute
   OauthWorkspaceRoute: typeof OauthWorkspaceRoute
   SettingsAccountRoute: typeof SettingsAccountRoute
+  InviteIndexRoute: typeof InviteIndexRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiGithubCallbackRoute: typeof ApiGithubCallbackRoute
   ApiGithubInstallRoute: typeof ApiGithubInstallRoute
@@ -763,6 +776,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/$workspace/settings'
       preLoaderRoute: typeof WorkspaceSettingsRouteImport
       parentRoute: typeof WorkspaceRoute
+    }
+    '/invite/': {
+      id: '/invite/'
+      path: '/invite'
+      fullPath: '/invite/'
+      preLoaderRoute: typeof InviteIndexRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/invite/$invitationId': {
       id: '/invite/$invitationId'
@@ -1152,6 +1172,7 @@ const rootRouteChildren: RootRouteChildren = {
   OauthConsentRoute: OauthConsentRoute,
   OauthWorkspaceRoute: OauthWorkspaceRoute,
   SettingsAccountRoute: SettingsAccountRoute,
+  InviteIndexRoute: InviteIndexRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiGithubCallbackRoute: ApiGithubCallbackRoute,
   ApiGithubInstallRoute: ApiGithubInstallRoute,

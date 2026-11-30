@@ -20,7 +20,8 @@ from it: the app never writes to a default branch, and a commit changes only the
 writes (see [Applying a setup](#applying-a-setup)). Reviews it posts on pull requests are comments
 only, never approvals or requests for changes. It subscribes to three events, **Push** (to
 read a default branch again when it changes), **Repository** (renames and default branch changes)
-and **Pull request** (to know when one that applies a setup is merged or closed). GitHub sends
+and **Pull request** (to follow setups and restore draft status for a reviewed head that Gateweave
+recorded as missing evidence). Draft restoration runs when GitHub delivers the event. GitHub sends
 installation events to every app without a subscription.
 
 An app created before setups could be applied has only read access. Add the two write

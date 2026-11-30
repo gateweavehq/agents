@@ -27,6 +27,7 @@ export interface FakePull {
 	base: string;
 	state: "open" | "closed";
 	merged: boolean;
+	draft?: boolean;
 }
 
 /** `git hash-object` of this text. */
@@ -101,6 +102,8 @@ export class FakeGitHub {
 	readonly #tokens = new Map<string, string>();
 	/** Every blob id a GraphQL request asked for, in order. */
 	readonly blobRequests: string[] = [];
+	/** Every pull request node id a GraphQL mutation made a draft, in order. */
+	readonly draftConversions: string[] = [];
 	/** Repositories whose reads fail, by `owner/name`, with the status GitHub answers. */
 	readonly failing = new Map<string, number>();
 	/** Installations whose app may only read, as one without write permissions. */
@@ -264,9 +267,31 @@ export class FakeGitHub {
 			case "POST api.github.com/graphql": {
 				const { query, variables } = (await request.json()) as {
 					query: string;
-					variables: { owner: string; name: string };
+					variables: { owner?: string; name?: string; id?: string };
 				};
-				const repository = this.#reachable(bearer, variables.owner, variables.name);
+				if (query.includes("convertPullRequestToDraft")) {
+					const installationId = this.#tokens.get(bearer);
+					if (!installationId || this.readOnly.has(installationId)) {
+						return Response.json({
+							data: { convertPullRequestToDraft: null },
+							errors: [{ message: "Resource not accessible by integration" }],
+						});
+					}
+					this.draftConversions.push(String(variables.id));
+					for (const repository of this.installations.get(installationId)?.repositories ?? []) {
+						for (const pull of this.pullsOf(repository)) {
+							if (variables.id === `PR_${repository.id}_${pull.number}`) pull.draft = true;
+						}
+					}
+					return Response.json({
+						data: {
+							convertPullRequestToDraft: {
+								pullRequest: { id: variables.id, isDraft: true },
+							},
+						},
+					});
+				}
+				const repository = this.#reachable(bearer, variables.owner ?? "", variables.name ?? "");
 				if (!repository) {
 					return Response.json({
 						data: { repository: null },
@@ -392,6 +417,8 @@ export class FakeGitHub {
 			merged: pull.merged,
 			merged_at: pull.merged ? new Date().toISOString() : null,
 			head: { ref: pull.head, sha: branches.get(pull.head) ?? "0".repeat(40) },
+			node_id: `PR_${repository.id}_${pull.number}`,
+			draft: pull.draft ?? false,
 			additions: 3,
 			deletions: 1,
 			changed_files: 2,
@@ -464,6 +491,7 @@ export class FakeGitHub {
 				base: String(body.base),
 				state: "open",
 				merged: false,
+				draft: body.draft === true,
 			};
 			pulls.push(pull);
 			return Response.json(pullJson(pull), { status: 201 });

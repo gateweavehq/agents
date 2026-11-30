@@ -60,6 +60,24 @@ export interface CheckResult {
 }
 
 /**
+ * What the agent says of its edits to the files its checks rely on. These are evidence for a
+ * reader, not proof: only the after result is Gateweave's own observation.
+ */
+export interface CheckEditEvidence {
+	why?: string;
+	expectedEffect?: string;
+	observedBefore?: string;
+}
+
+/** What the section needs to write that evidence: the agent's answers, and the model's name. */
+export interface CheckEvidenceContext {
+	evidence?: CheckEditEvidence;
+	model: string;
+	/** Overrides the round's own after result, such as when there was nowhere to run one. */
+	after?: string;
+}
+
+/**
  * A round of checks: all passed; one did not, which stopped the round; or none could start,
  * because the run's time for checks was used up before the round began.
  */
@@ -296,6 +314,7 @@ export function checksSection(
 	head: string,
 	draft: boolean,
 	review: OracleReview | null = null,
+	evidenceContext?: CheckEvidenceContext,
 ): string {
 	const lines = round.results.map((result) => `- ${code(result.command)}: ${line(result)}`);
 	const about =
@@ -311,7 +330,7 @@ export function checksSection(
 				? UNVERIFIED_LINE
 				: null,
 		draft ? draftLine(round) : null,
-		...oracleLines(review),
+		...oracleLines(review, evidenceContext, round),
 		WRITTEN_BY,
 	]);
 }
@@ -326,7 +345,11 @@ export function reviewFlagged(review: OracleReview | null): boolean {
  * modified or deleted, from GitHub's list of what the branch changes, and not from anything the
  * agent wrote. A branch that touched none says nothing.
  */
-function oracleLines(review: OracleReview | null): string[] {
+function oracleLines(
+	review: OracleReview | null,
+	evidenceContext?: CheckEvidenceContext,
+	round: CheckRound | null = null,
+): string[] {
 	if (review === null) return [];
 	if ("unverified" in review) {
 		return [
@@ -335,9 +358,55 @@ function oracleLines(review: OracleReview | null): string[] {
 	}
 	if (review.edits.length === 0) return [];
 	return [
-		"This pull request modifies or deletes files that decide whether its own checks pass, so passing checks prove less. Gateweave makes it a draft, converting one that was open already, until a person has read these changes:",
+		"This pull request modifies or deletes files that decide whether its own checks pass, so passing checks prove less. Gateweave makes it a draft until a person has read these changes:",
 		review.edits.map((edit) => `- ${code(edit.path)}: ${edit.change} (${edit.kind})`).join("\n"),
+		...evidenceLines(review, evidenceContext, round),
 	];
+}
+
+/** Whether the agent gave the one answer without which a flagged pull request stays a draft. */
+export function hasCheckEditWhy(
+	review: OracleReview | null,
+	evidence?: CheckEditEvidence,
+): boolean {
+	if (review === null || "unverified" in review || review.edits.length === 0) return true;
+	return cleanEvidence(evidence?.why) !== undefined;
+}
+
+/** What Gateweave itself observed of the checks after the edit, in one short sentence. */
+export function observedChecksAfter(round: CheckRound | null): string {
+	if (round === null) return "not run; the repository has no checks";
+	if (round.status === "passed") return "passed on the pushed commit";
+	if (round.status === "not-run") return "not run; the time for checks was used up";
+	return "failed; the commands and results are above";
+}
+
+const EVIDENCE_HEADING = "Evidence for these edits (the agent's answers, except the after result):";
+
+function evidenceLines(
+	review: OracleReview,
+	context: CheckEvidenceContext | undefined,
+	round: CheckRound | null,
+): string[] {
+	if ("unverified" in review || review.edits.length === 0) return [];
+	const evidence = context?.evidence;
+	return [
+		EVIDENCE_HEADING,
+		`- Why: ${evidenceValue(evidence?.why)}`,
+		`- Expected effect: ${evidenceValue(evidence?.expectedEffect)}`,
+		`- Observed before: ${evidenceValue(evidence?.observedBefore)}`,
+		`- Observed after: ${context?.after ?? observedChecksAfter(round)}`,
+		`- Model: ${context?.model ?? "unknown"}`,
+	];
+}
+
+function evidenceValue(value: string | undefined): string {
+	const clean = cleanEvidence(value);
+	return clean ? Array.from(clean).slice(0, 1000).join("") : "Not given.";
+}
+
+function cleanEvidence(value: string | undefined): string | undefined {
+	return value?.replace(/[\r\n\u2028\u2029\p{Cc}\p{Cf}]+/gu, " ").trim() || undefined;
 }
 
 /** The most files a draft's reason names. */
@@ -403,15 +472,20 @@ export function describeEdits(review: OracleReview | null): string | null {
 		return `Gateweave could not tell whether the work edits the files its checks rely on (${review.unverified}), so the pull request is opened as a draft.`;
 	}
 	const listed = review.edits.map((edit: OracleEdit) => `${edit.path} (${edit.change})`);
-	return `The work modifies or deletes files that decide whether its checks pass: ${listed.join(", ")}. The pull request lists them and is made a draft. Adding tests is not flagged; change these only when the task needs it, and say why in the description.`;
+	return `The work modifies or deletes files that decide whether its checks pass: ${listed.join(", ")}. The pull request lists them and is made a draft. Adding tests is not flagged; change these only when the task needs it, and give their why, expected effect and observed before in the tool's checkEdits input. Without a why, the pull request stays a draft.`;
 }
 
 /**
  * The section of a pull request whose repository has no checks, when the branch still edits what
  * checks would rely on. Null when it does not: such a pull request has no section.
  */
-export function editsSection(review: OracleReview | null): string | null {
-	return reviewFlagged(review) ? section([...oracleLines(review), WRITTEN_BY]) : null;
+export function editsSection(
+	review: OracleReview | null,
+	evidenceContext?: CheckEvidenceContext,
+): string | null {
+	return reviewFlagged(review)
+		? section([...oracleLines(review, evidenceContext), WRITTEN_BY])
+		: null;
 }
 
 /**
@@ -426,15 +500,26 @@ const UNVERIFIED_LINE =
 	"A check exited with 0, but Gateweave could not make sure that the repository's files were still this commit's afterwards. That counts as a failed round.";
 
 /** The section of a pull request whose checks are set but had nowhere to run. */
-export function checksNotRunSection(reason: string, review: OracleReview | null = null): string {
-	return section([`Checks: not run (${reason}).`, ...oracleLines(review), WRITTEN_BY]);
+export function checksNotRunSection(
+	reason: string,
+	review: OracleReview | null = null,
+	evidenceContext?: CheckEvidenceContext,
+): string {
+	return section([
+		`Checks: not run (${reason}).`,
+		...oracleLines(review, evidenceContext),
+		WRITTEN_BY,
+	]);
 }
 
 /** The section of a pull request written without a machine, where no check could have run. */
-export function filesOnlyChecksSection(review: OracleReview | null = null): string {
+export function filesOnlyChecksSection(
+	review: OracleReview | null = null,
+	evidenceContext?: CheckEvidenceContext,
+): string {
 	return section([
 		"No checks ran before this pull request: the agent worked without a machine.",
-		...oracleLines(review),
+		...oracleLines(review, evidenceContext),
 		WRITTEN_BY,
 	]);
 }

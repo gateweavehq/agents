@@ -1072,6 +1072,14 @@ ${runPageNote(runs, turn.runId)}`
 									model: disclosureModel(agent.model, agent.engine),
 									author: this.#commitAuthor(agent.name, repository),
 									record: (outcome) => this.#recordPullRequest(registry, runId, outcome),
+									recordCheckEvidence: async (number, head, missingWhy) => {
+										await registry.recordPullRequestEvidence(
+											repository.externalId,
+											number,
+											head,
+											missingWhy,
+										);
+									},
 									runId,
 									memory: this.#pullRequestMemory(),
 									run,
@@ -1402,6 +1410,14 @@ ${runPageNote(runs, turn.runId)}`
 								model: disclosureModel(agent.model, engine),
 								author: async () => author,
 								record: (outcome) => this.#recordPullRequest(registry, runId, outcome),
+								recordCheckEvidence: async (number, head, missingWhy) => {
+									await registry.recordPullRequestEvidence(
+										repository.externalId,
+										number,
+										head,
+										missingWhy,
+									);
+								},
 								runId,
 								memory: this.#pullRequestMemory(),
 								run,

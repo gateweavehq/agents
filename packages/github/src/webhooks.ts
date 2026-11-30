@@ -41,6 +41,8 @@ export const webhookPayload = z.object({
 			number: z.number().int().positive(),
 			state: z.string(),
 			merged: z.boolean().optional(),
+			draft: z.boolean().optional(),
+			head: z.object({ sha: z.string().regex(/^[0-9a-f]{40}$/) }).optional(),
 		})
 		.optional(),
 });
