@@ -1,0 +1,234 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { signUp } from "./accounts";
+import { startAgents } from "./agents-worker";
+
+// The account page's assistant grants through the built Worker: exact external workspace pinning,
+// membership-bound resolution, and taking access back without exposing token material.
+
+const origin = "https://agents.test";
+const redirectUrl = "http://127.0.0.1:47199/callback";
+
+let agents: Awaited<ReturnType<typeof startAgents>>;
+
+beforeAll(async () => {
+	agents = await startAgents(origin);
+});
+
+afterAll(async () => {
+	await agents?.dispose();
+});
+
+/** The URL the built app serves a server function at, found by its name in the build's manifest. */
+function serverFnUrl(name: string) {
+	const assets = join(resolve(import.meta.dirname, ".."), "dist/server/assets");
+	const pattern = new RegExp(
+		`"([0-9a-f]{64})": \\{\\s*functionName: "${name}_createServerFn_handler"`,
+	);
+	for (const file of readdirSync(assets).filter((f) =>
+		f.startsWith("__23tanstack-start-server-fn"),
+	)) {
+		const match = pattern.exec(readFileSync(join(assets, file), "utf8"));
+		if (match) return `${origin}/_serverFn/${match[1]}`;
+	}
+	throw new Error(`Could not find ${name} in the build`);
+}
+
+/** Reads the plain values (objects, arrays, strings, numbers, booleans, null) of Seroval's JSON. */
+function decode(node: unknown): unknown {
+	const { t, s, a, p } = node as {
+		t: number;
+		s?: unknown;
+		a?: unknown[];
+		p?: { k: string[]; v: unknown[] };
+	};
+	switch (t) {
+		case 0:
+		case 1:
+			return s;
+		case 2:
+			return [null, undefined, true, false][s as number];
+		case 9:
+			return (a ?? []).map(decode);
+		case 10:
+			return Object.fromEntries((p?.k ?? []).map((key, i) => [key, decode(p?.v[i])]));
+		default:
+			throw new Error(`Unexpected node type ${t}`);
+	}
+}
+
+interface Grant {
+	clientId: string;
+	name: string | null;
+	goesTo: string;
+	operatorAccess: boolean;
+	externalWorkspaces: ({ name: string; slug: string } | null)[];
+	allowedAt: number;
+	lastUsedAt: number | null;
+}
+
+/** Calls a server function as the browser does and returns what it answered. */
+async function serverFn(name: string, cookie: string, data?: string) {
+	const post = data !== undefined;
+	const body = {
+		t: {
+			t: 10,
+			i: 0,
+			p: {
+				k: ["data", "context"],
+				v: [
+					{ t: 1, s: data },
+					{ t: 10, i: 1, p: { k: [], v: [] }, o: 0 },
+				],
+			},
+			o: 0,
+		},
+		f: 0,
+		m: [],
+	};
+	const response = await agents.fetch(serverFnUrl(name), {
+		method: post ? "POST" : "GET",
+		headers: {
+			cookie,
+			origin,
+			"x-tsr-serverFn": "true",
+			accept: "application/json",
+			...(post && { "content-type": "application/json" }),
+		},
+		...(post && { body: JSON.stringify(body) }),
+	});
+	const text = await response.text();
+	const { result } = decode(JSON.parse(text)) as { result: unknown };
+	return { text, result };
+}
+
+const grantsOf = async (cookie: string) =>
+	(await serverFn("getAssistantGrants", cookie)).result as Grant[];
+const takeBack = async (cookie: string, clientId: string) =>
+	((await serverFn("takeBackAssistant", cookie, clientId)).result as { ok: boolean }).ok;
+
+async function createNamedWorkspace(cookie: string, name: string, slug: string) {
+	const response = await agents.fetch(`${origin}/api/auth/organization/create`, {
+		method: "POST",
+		headers: { "content-type": "application/json", origin, cookie },
+		body: JSON.stringify({ name, slug }),
+	});
+	expect(response.status).toBe(200);
+	return ((await response.json()) as { id: string }).id;
+}
+
+describe("assistant grants on the account page", () => {
+	it("shows exact external workspaces without exposing unresolved memberships", async () => {
+		const owner = await signUp(agents, origin, "grant-owner");
+		const cookie = owner.headers.cookie;
+		const alphaId = await createNamedWorkspace(cookie, "Alpha Workspace", "alpha-agents");
+		const betaId = await createNamedWorkspace(cookie, "Beta Workspace", "beta-agents");
+		const hiddenId = await createNamedWorkspace(cookie, "Hidden Workspace", "hidden-agents");
+		const backup = await signUp(agents, origin, "backup-owner");
+		const now = Date.now();
+		await agents.db
+			.prepare("INSERT INTO member(id,organization_id,user_id,role,created_at) VALUES(?,?,?,?,?)")
+			.bind(crypto.randomUUID(), hiddenId, backup.userId, "owner", now)
+			.run();
+		await agents.db
+			.prepare("DELETE FROM member WHERE organization_id = ? AND user_id = ?")
+			.bind(hiddenId, owner.userId)
+			.run();
+
+		async function client(clientId: string, name: string) {
+			await agents.db
+				.prepare(
+					"INSERT INTO oauth_client(id,client_id,redirect_uris,name,token_endpoint_auth_method,created_at,updated_at) VALUES(?,?,?,?,?,?,?)",
+				)
+				.bind(`row-${clientId}`, clientId, JSON.stringify([redirectUrl]), name, "none", now, now)
+				.run();
+		}
+		async function consent(
+			id: string,
+			clientId: string,
+			scopes: string[],
+			referenceId: string | null,
+		) {
+			await agents.db
+				.prepare(
+					"INSERT INTO oauth_consent(id,client_id,user_id,reference_id,scopes,created_at,updated_at) VALUES(?,?,?,?,?,?,?)",
+				)
+				.bind(id, clientId, owner.userId, referenceId, JSON.stringify(scopes), now, now)
+				.run();
+		}
+
+		await client("external-multi", "External Multi");
+		await consent("consent-alpha", "external-multi", ["openid", "agents:external-read"], alphaId);
+		await consent("consent-beta", "external-multi", ["openid", "agents:external-read"], betaId);
+		await client("external-hidden", "External Hidden");
+		await consent(
+			"consent-hidden",
+			"external-hidden",
+			["openid", "agents:external-read"],
+			hiddenId,
+		);
+		await client("operator-wide", "Operator Wide");
+		await consent("consent-operator", "operator-wide", ["openid", "agents"], null);
+		await agents.db
+			.prepare(
+				"INSERT INTO oauth_refresh_token(id,token,client_id,user_id,expires_at,created_at,scopes) VALUES(?,?,?,?,?,?,?)",
+			)
+			.bind(
+				"refresh-external-hidden",
+				"refresh-token-that-must-not-leak",
+				"external-hidden",
+				owner.userId,
+				now + 60_000,
+				now,
+				JSON.stringify(["openid", "agents:external-read"]),
+			)
+			.run();
+		await agents.db
+			.prepare(
+				"INSERT INTO oauth_access_token(id,token,client_id,user_id,expires_at,created_at,scopes) VALUES(?,?,?,?,?,?,?)",
+			)
+			.bind(
+				"access-external-hidden",
+				"access-token-that-must-not-leak",
+				"external-hidden",
+				owner.userId,
+				now + 60_000,
+				now,
+				JSON.stringify(["openid", "agents:external-read"]),
+			)
+			.run();
+
+		const beforeTakeBack = await grantsOf(cookie);
+		const multi = beforeTakeBack.find((grant) => grant.clientId === "external-multi");
+		expect(multi?.operatorAccess).toBe(false);
+		expect(multi?.externalWorkspaces).toHaveLength(2);
+		expect(multi?.externalWorkspaces).toEqual(
+			expect.arrayContaining([
+				{ name: "Alpha Workspace", slug: "alpha-agents" },
+				{ name: "Beta Workspace", slug: "beta-agents" },
+			]),
+		);
+		expect(
+			beforeTakeBack.find((grant) => grant.clientId === "external-hidden")?.externalWorkspaces,
+		).toEqual([null]);
+		expect(JSON.stringify(beforeTakeBack)).not.toContain("Hidden Workspace");
+		expect(JSON.stringify(beforeTakeBack)).not.toContain("token-that-must-not-leak");
+		const operator = beforeTakeBack.find((grant) => grant.clientId === "operator-wide");
+		expect(operator?.operatorAccess).toBe(true);
+		expect(operator?.externalWorkspaces).toEqual([]);
+
+		expect(await takeBack(cookie, "external-hidden")).toBe(true);
+		expect((await grantsOf(cookie)).some((grant) => grant.clientId === "external-hidden")).toBe(
+			false,
+		);
+		expect(
+			await agents.db
+				.prepare(
+					"SELECT (SELECT count(*) FROM oauth_consent WHERE client_id = 'external-hidden') AS consents, (SELECT count(*) FROM oauth_refresh_token WHERE client_id = 'external-hidden') AS refreshes, (SELECT count(*) FROM oauth_access_token WHERE client_id = 'external-hidden') AS accesses",
+				)
+				.first<{ consents: number; refreshes: number; accesses: number }>(),
+		).toEqual({ consents: 0, refreshes: 0, accesses: 0 });
+		expect(await takeBack(cookie, "external-hidden")).toBe(false);
+	});
+});

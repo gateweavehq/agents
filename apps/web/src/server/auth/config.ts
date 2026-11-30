@@ -33,6 +33,7 @@ import {
 } from "./oidc-sign-in";
 import { passwordTries, tellOfSpentTries } from "./password-tries";
 import { passwordResetLink } from "./reset-link";
+import { EXTERNAL_MCP_SCOPE, MCP_RUN_SCOPE, MCP_SCOPE } from "./scopes";
 import { sessionOf } from "./session-of";
 
 export interface AuthConfig {
@@ -611,18 +612,7 @@ function isDemoBlocked(path: string): boolean {
 /** What a client may send to an auth path that has no rule of its own: Better Auth's default. */
 export const DEFAULT_AUTH_LIMIT = { window: 10, max: 100 };
 
-/** Lets an agent act as the user in Agents: read what the user can, with their permissions. */
-export const MCP_SCOPE = "agents";
-
-/**
- * Lets an MCP client hand the user's agents tasks and read their runs (`run_agent`, `get_run` on
- * /mcp), which spends the workspace's budget. Granted beside `agents`, never instead of it, and
- * only for agents with "Tasks from MCP clients" turned on by a workspace owner or admin.
- */
-export const MCP_RUN_SCOPE = "agents:run";
-
-/** Read-only access for an outside AI client, pinned to one workspace by its exact approval. */
-export const EXTERNAL_MCP_SCOPE = "agents:external-read";
+export { EXTERNAL_MCP_SCOPE, MCP_RUN_SCOPE, MCP_SCOPE } from "./scopes";
 
 const EXTERNAL_GRANT_SCOPES = new Set([
 	"openid",

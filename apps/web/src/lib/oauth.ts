@@ -81,3 +81,55 @@ export function destination(redirectUri: string | null | undefined): string {
 		return "the app";
 	}
 }
+
+export interface AssistantGrant {
+	clientId: string;
+	/** What the app called itself, or null if it gave no name. */
+	name: string | null;
+	goesTo: string;
+	operatorAccess: boolean;
+	externalWorkspaces: ({ name: string; slug: string } | null)[];
+	allowedAt: number;
+	lastUsedAt: number | null;
+}
+
+/** The signed-in person's grants to AI assistants, most recently used first. */
+export const getAssistantGrants = createServerFn({ method: "GET" }).handler(
+	async (): Promise<AssistantGrant[]> => {
+		const { db, getAuth } = await import("#/server/auth");
+		const { listGrants } = await import("#/server/auth/grants");
+		const session = await getAuth().api.getSession({ headers: getRequestHeaders() });
+		if (!session) return [];
+		const grants = await listGrants(db, session.user.id);
+		return grants.map(
+			({
+				clientId,
+				name,
+				redirectUri,
+				operatorAccess,
+				externalWorkspaces,
+				allowedAt,
+				lastUsedAt,
+			}) => ({
+				clientId,
+				name,
+				goesTo: destination(redirectUri),
+				operatorAccess,
+				externalWorkspaces,
+				allowedAt,
+				lastUsedAt,
+			}),
+		);
+	},
+);
+
+/** Ends the signed-in person's grant to one app at once. Not found for anyone else's or an unknown one. */
+export const takeBackAssistant = createServerFn({ method: "POST" })
+	.validator(z.string().min(1).max(256))
+	.handler(async ({ data: clientId }): Promise<{ ok: boolean }> => {
+		const { db, getAuth } = await import("#/server/auth");
+		const { takeBack } = await import("#/server/auth/grants");
+		const session = await getAuth().api.getSession({ headers: getRequestHeaders() });
+		if (!session) return { ok: false };
+		return { ok: await takeBack(db, session.user.id, clientId) };
+	});
