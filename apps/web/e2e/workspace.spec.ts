@@ -240,3 +240,84 @@ test("someone adds a ready-made setup that asks for its server's address", async
 	await expect(preview).toContainText("GATEWEAVE_MAIL_KEY");
 	await expect(page.getByText("https://mail.example.com/mcp")).toHaveCount(0);
 });
+
+test("a bare invitation page asks for the link again instead of calling it dead", async ({
+	browser,
+}) => {
+	const context = await newBrowserContext(browser);
+	try {
+		const page = await context.newPage();
+		await signUp(page);
+		await page.goto("/invite");
+		await waitForHydration(page);
+		await expect(
+			page.getByRole("heading", { name: "Open your invitation link again" }),
+		).toBeVisible();
+		await expect(
+			page.getByRole("heading", { name: "This invitation is no longer valid" }),
+		).toHaveCount(0);
+	} finally {
+		await context.close();
+	}
+});
+
+test("a failed invitation preview retries with the id kept in memory", async ({
+	page,
+	browser,
+}) => {
+	const workspace = await startWorkspace(page);
+	await page.goto(`/${workspace.slug}/settings/members`);
+	await waitForHydration(page);
+	await page.getByLabel("Email address").fill(newPerson("guest").email);
+	await page.getByRole("button", { name: "Create invite link" }).click();
+	const link = await page.getByLabel("Invite link").first().inputValue();
+
+	const guestContext = await newBrowserContext(browser);
+	try {
+		await guestContext.addInitScript(() => {
+			const getItem = Storage.prototype.getItem;
+			const setItem = Storage.prototype.setItem;
+			const removeItem = Storage.prototype.removeItem;
+			Object.defineProperty(Storage.prototype, "getItem", {
+				value(key: string) {
+					if (key.includes("pendingInvitation")) throw new Error("storage blocked");
+					return getItem.call(this, key);
+				},
+			});
+			Object.defineProperty(Storage.prototype, "setItem", {
+				value(key: string, value: string) {
+					if (key.includes("pendingInvitation")) throw new Error("storage blocked");
+					setItem.call(this, key, value);
+				},
+			});
+			Object.defineProperty(Storage.prototype, "removeItem", {
+				value(key: string) {
+					if (key.includes("pendingInvitation")) throw new Error("storage blocked");
+					removeItem.call(this, key);
+				},
+			});
+		});
+		let abortedPreview = false;
+		await guestContext.route("**/*", async (route) => {
+			const request = route.request();
+			if (!abortedPreview && request.method() === "POST") {
+				abortedPreview = true;
+				await route.abort();
+				return;
+			}
+			await route.continue();
+		});
+		const guestPage = await guestContext.newPage();
+		await guestPage.goto(link);
+		await waitForHydration(guestPage);
+		await expect(
+			guestPage.getByRole("heading", { name: "The invitation could not be opened" }),
+		).toBeVisible();
+
+		await guestPage.getByRole("button", { name: "Try again" }).click();
+		await expect(guestPage.getByRole("heading", { name: `Join ${workspace.name}` })).toBeVisible();
+		await expect(guestPage.getByText("could not keep the invitation")).toBeVisible();
+	} finally {
+		await guestContext.close();
+	}
+});
