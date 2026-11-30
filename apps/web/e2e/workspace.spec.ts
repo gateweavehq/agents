@@ -89,6 +89,36 @@ test("someone joins by an invitation", async ({ page, browser }) => {
 	}
 });
 
+test("a changed invitation fragment replaces the invitation on the page", async ({
+	page,
+	browser,
+}) => {
+	const { name, slug } = await startWorkspace(page);
+	await page.goto(`/${slug}/settings/members`);
+	await waitForHydration(page);
+	await page.getByLabel("Email address").fill(newPerson("guest").email);
+	await page.getByRole("button", { name: "Create invite link" }).click();
+	const invitation = await page.getByLabel("Invite link").first().inputValue();
+
+	const guestContext = await newBrowserContext(browser);
+	try {
+		const guestPage = await guestContext.newPage();
+		await guestPage.goto(invitation);
+		await waitForHydration(guestPage);
+		await expect(guestPage.getByRole("heading", { name: `Join ${name}` })).toBeVisible();
+
+		await guestPage.evaluate(() => {
+			window.location.hash = "missing-invitation";
+		});
+		await expect(
+			guestPage.getByRole("heading", { name: "This invitation is no longer valid" }),
+		).toBeVisible();
+		await expect(guestPage.getByRole("heading", { name: `Join ${name}` })).toHaveCount(0);
+	} finally {
+		await guestContext.close();
+	}
+});
+
 test("an invitee can retry joining after a network failure", async ({ page, browser }) => {
 	const { name, slug } = await startWorkspace(page);
 	await page.goto(`/${slug}/settings/members`);
