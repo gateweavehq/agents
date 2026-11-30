@@ -168,6 +168,7 @@
 			"vars": {
 				"DURABLE_OBJECT_JURISDICTION": "eu",
 				"EXTERNAL_MCP": "1",
+				"OAUTH_CIMD": "1",
 				"SANDBOX_DAILY_MINUTES": "180",
 				"SANDBOX_MONTHLY_BUDGET": "20"
 			},

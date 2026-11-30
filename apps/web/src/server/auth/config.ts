@@ -1,4 +1,7 @@
+import { cimd } from "@better-auth/cimd";
+import { fetchClientMetadataResource } from "@better-auth/cimd/node";
 import { mcp } from "@better-auth/mcp";
+import type { ClientMetadataResourceFetch } from "@better-auth/oauth-provider";
 import type { BetterAuthRateLimitOptions } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
@@ -55,6 +58,8 @@ export interface AuthConfig {
 	mcpResource?: string | undefined;
 	/** URL of the read-only external MCP façade, when this deployment enables it. */
 	externalMcpResource?: string | undefined;
+	/** Enables Client ID Metadata Documents beside dynamic registration. Tests may pin the transport. */
+	cimd?: { fetchClientMetadataResource?: ClientMetadataResourceFetch } | undefined;
 	/** Sends email. Without it, password reset is off and invitations are links to share. */
 	mailer?: Mailer | undefined;
 	/** Keeps work such as sending email going after the response, like `ctx.waitUntil`. */
@@ -537,6 +542,15 @@ export function createAuth(config: AuthConfig) {
 							],
 							// Some clients leave out application_type; infer it from the redirect URIs.
 							clientRegistrationDefaultApplicationType: "infer",
+						}),
+					]
+				: []),
+			...(config.cimd
+				? [
+						cimd({
+							fetchClientMetadataResource:
+								config.cimd.fetchClientMetadataResource ?? fetchClientMetadataResource,
+							metadataProfile: "mcp-2026-07-28",
 						}),
 					]
 				: []),

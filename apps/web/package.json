@@ -28,6 +28,7 @@
 	"dependencies": {
 		"@ai-sdk/provider": "catalog:",
 		"@ai-sdk/react": "catalog:",
+		"@better-auth/cimd": "1.7.28",
 		"@better-auth/core": "1.7.28",
 		"@better-auth/mcp": "1.7.28",
 		"@better-auth/oauth-provider": "1.7.28",

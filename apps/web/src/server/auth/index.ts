@@ -91,6 +91,7 @@ function buildAuth() {
 		secureCookies: !baseURL && !import.meta.env.DEV,
 		mcpResource,
 		externalMcpResource,
+		...(env.OAUTH_CIMD === "1" ? { cimd: {} } : {}),
 		github: githubSignIn,
 		oidc,
 		mailer,

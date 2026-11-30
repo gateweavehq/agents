@@ -3,6 +3,8 @@
 declare namespace Cloudflare {
 	interface Env {
 		EXTERNAL_MCP?: string;
+		/** `1` accepts OAuth Client ID Metadata Documents beside dynamic registration. */
+		OAUTH_CIMD?: string;
 		/** Public URL of the app. Inferred from the request when unset. */
 		BETTER_AUTH_URL?: string;
 		GITHUB_CLIENT_ID?: string;
