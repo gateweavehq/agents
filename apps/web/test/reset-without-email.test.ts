@@ -94,6 +94,13 @@ describe("a server that sends no email", () => {
 
 		const token = "a-token-as-openssl-would-make-it";
 		await agents.db.prepare(statementFor(await idFromTheList(email), token)).run();
+		const legacy = await agents.fetch(
+			`${origin}/api/auth/reset-password/${token}?callbackURL=${encodeURIComponent(`${origin}/reset-password`)}`,
+			{ redirect: "manual" },
+		);
+		expect(legacy.status).toBeLessThan(400);
+		expect(legacy.headers.get("location")).toContain("/reset-password");
+
 		const opened = await agents.fetch(`${origin}/reset-password?token=${token}`);
 		expect(opened.status).toBe(200);
 
