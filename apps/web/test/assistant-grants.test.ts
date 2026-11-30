@@ -63,6 +63,7 @@ interface Grant {
 	name: string | null;
 	goesTo: string;
 	operatorAccess: boolean;
+	taskAccess: boolean;
 	externalWorkspaces: ({ name: string; slug: string } | null)[];
 	allowedAt: number;
 	lastUsedAt: number | null;
@@ -216,6 +217,7 @@ describe("assistant grants on the account page", () => {
 		expect(JSON.stringify(beforeTakeBack)).not.toContain("token-that-must-not-leak");
 		const operator = beforeTakeBack.find((grant) => grant.clientId === "operator-wide");
 		expect(operator?.operatorAccess).toBe(true);
+		expect(operator?.taskAccess).toBe(false);
 		expect(operator?.externalWorkspaces).toEqual([]);
 
 		expect(await takeBack(cookie, "external-hidden")).toBe(true);

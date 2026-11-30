@@ -1,7 +1,7 @@
 import { and, eq, inArray, max } from "drizzle-orm";
 import type { Database } from "../db";
 import { schema } from "../db";
-import { EXTERNAL_MCP_SCOPE, MCP_SCOPE } from "./scopes";
+import { EXTERNAL_MCP_SCOPE, MCP_RUN_SCOPE, MCP_SCOPE } from "./scopes";
 
 /** Helpers for the exact OAuth approval an MCP access token was issued under. */
 
@@ -28,8 +28,10 @@ export interface Grant {
 	/** The first address the app sends the person back to. */
 	redirectUri: string | null;
 	scopes: string[];
-	/** Whether any approval lets the client act as the person across their workspaces. */
+	/** Whether any approval lets the client read what the person can across their workspaces. */
 	operatorAccess: boolean;
+	/** Whether any approval lets the client hand tasks to agents across their workspaces. */
+	taskAccess: boolean;
 	/**
 	 * The workspace each external read-only approval is pinned to. Null means the workspace cannot
 	 * be resolved through the person's current membership, so its name is never shown.
@@ -107,6 +109,7 @@ export async function listGrants(db: Database, userId: string): Promise<Grant[]>
 			redirectUri: strings(consent.redirectUris)[0] ?? null,
 			scopes,
 			operatorAccess: scopes.includes(MCP_SCOPE),
+			taskAccess: scopes.includes(MCP_RUN_SCOPE),
 			externalWorkspaces: externalWorkspace === undefined ? [] : [externalWorkspace],
 			allowedAt,
 			lastUsedAt,
@@ -116,10 +119,12 @@ export async function listGrants(db: Database, userId: string): Promise<Grant[]>
 			grants.set(consent.clientId, {
 				...grant,
 				operatorAccess: (seen?.operatorAccess ?? false) || grant.operatorAccess,
+				taskAccess: (seen?.taskAccess ?? false) || grant.taskAccess,
 				externalWorkspaces: [...(seen?.externalWorkspaces ?? []), ...grant.externalWorkspaces],
 			});
 		} else {
 			seen.operatorAccess ||= grant.operatorAccess;
+			seen.taskAccess ||= grant.taskAccess;
 			seen.externalWorkspaces.push(...grant.externalWorkspaces);
 			seen.scopes = [...new Set([...seen.scopes, ...grant.scopes])];
 		}

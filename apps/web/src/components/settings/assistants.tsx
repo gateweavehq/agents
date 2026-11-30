@@ -38,8 +38,8 @@ export function Assistants({ grants }: { grants: AssistantGrant[] }) {
 			) : (
 				<>
 					<p className="text-sm text-muted-foreground">
-						Operator assistants act as you in your workspaces. External read-only access is limited
-						to the workspace shown for it.
+						Operator access is marked below. External read-only access is limited to the workspace
+						shown for it.
 					</p>
 					<ul className="divide-y rounded-lg border">
 						{grants.map((grant) => (
@@ -55,7 +55,12 @@ export function Assistants({ grants }: { grants: AssistantGrant[] }) {
 									<p className="break-words text-muted-foreground">Goes to {grant.goesTo}</p>
 									{grant.operatorAccess && (
 										<p className="text-muted-foreground">
-											Acts as you in every workspace you belong to.
+											Can read what you can read in every workspace you belong to.
+										</p>
+									)}
+									{grant.taskAccess && (
+										<p className="text-muted-foreground">
+											Can hand tasks to enabled agents in every workspace you belong to.
 										</p>
 									)}
 									{[
