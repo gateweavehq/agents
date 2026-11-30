@@ -478,7 +478,11 @@ export function pullRequestTools(options: PullRequestToolOptions): ToolSet {
 				return hit;
 			}
 			if (checks && !checks.sandbox) {
-				write = (review) => filesOnlyChecksSection(review);
+				write = (review) =>
+					filesOnlyChecksSection(review, {
+						...evidenceContext,
+						after: "not run; the agent worked without a machine",
+					});
 				about = { checks: "not run", draft: false };
 			}
 		} else if (!checks?.sandbox) {
@@ -533,8 +537,7 @@ export function pullRequestTools(options: PullRequestToolOptions): ToolSet {
 			// The review is many requests long: a turn stopped meanwhile creates, updates or converts nothing.
 			abortSignal?.throwIfAborted();
 			section =
-				write(review) ??
-				(commands.length === 0 ? editsSection(review, evidenceContext) : null);
+				write(review) ?? (commands.length === 0 ? editsSection(review, evidenceContext) : null);
 			if (reviewFlagged(review)) {
 				const edits = describeEdits(review);
 				const editsWhy = editsDraftReason(review);
