@@ -6,10 +6,11 @@
 // allowlist, a home folder that holds only the engine's login, the engine's own confinement of file
 // reads to the replay checkout, and no tool that reaches the network. The judge sees the answers
 // anyway and runs as the user does.
+import { realpathSync } from "node:fs";
 import { copyFile, mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
-import { delimiter, isAbsolute, join } from "node:path";
-import { envGet, runCommand } from "./launcher.mjs";
+import { basename, delimiter, dirname, isAbsolute, join } from "node:path";
+import { envGet, resolveExecutable, runCommand } from "./launcher.mjs";
 
 export { runCommand };
 
@@ -146,6 +147,21 @@ const tomlPath = (path) => {
 	return `'${path.replaceAll("\\", "/")}'`;
 };
 
+/** The Codex package files its own sandboxed commands need to execute, for a user-local npm install. */
+function codexRuntimeReads(host, platform) {
+	try {
+		const executable = realpathSync(resolveExecutable("codex", host, platform));
+		const bin = dirname(executable);
+		// npm's package is `@openai/codex`; the native runtime is its sibling `codex-linux-*`.
+		if (basename(bin) === "bin" && basename(dirname(bin)) === "codex") {
+			return [dirname(dirname(bin))];
+		}
+		return [bin];
+	} catch {
+		return [];
+	}
+}
+
 /**
  * The command, arguments and environment that run `engine` as the reviewer in `cwd`. Pure: nothing
  * is started or written. `file` is where codex writes its reply. With `transcript` the reply is the
@@ -159,10 +175,16 @@ export function reviewerLaunch(
 	const system = platform ?? process.platform;
 	checkReviewerBoundary(engine, system);
 	const env = reviewerEnv(engine.engine, host, home, system);
-	if (transcript && engine.engine !== "claude") {
+	if (transcript && engine.engine !== "claude" && engine.engine !== "codex") {
 		throw new Error(`No transcript of a ${engine.engine} reviewer's tool calls can be read yet`);
 	}
 	if (engine.engine === "codex") {
+		const runtimeReads = codexRuntimeReads(host, system).filter((path) => path !== cwd);
+		const filesystem = [
+			'":minimal"="read"',
+			`${tomlPath(cwd)}="read"`,
+			...runtimeReads.map((path) => `${tomlPath(path)}="read"`),
+		].join(", ");
 		return {
 			command: "codex",
 			env,
@@ -173,19 +195,20 @@ export function reviewerLaunch(
 				engine.model,
 				"-C",
 				cwd,
-				"-o",
-				file,
+				...(transcript ? [] : ["-o", file]),
 				// Reads: the system paths a program needs and the replay checkout, nothing else. No network.
 				"-c",
 				'default_permissions="replay"',
 				"-c",
-				`permissions.replay.filesystem={":minimal"="read", ${tomlPath(cwd)}="read"}`,
+				`permissions.replay.filesystem={${filesystem}}`,
 				"-c",
 				"permissions.replay.network.enabled=false",
 				// The profile's network switch covers commands. Codex's own hosted web search is a
 				// separate tool (cached by default) that could look the fix up, so it is turned off.
 				"-c",
 				'web_search="disabled"',
+				// The preflight reads the events from stdout. The rows read only the reply file.
+				...(transcript ? ["--json"] : []),
 				"-",
 			],
 		};
@@ -284,7 +307,7 @@ async function askReviewer(engine, prompt, cwd, host, platform, transcript) {
 			env: launch.env,
 			platform: system,
 		});
-		return engine.engine === "codex" ? await readFile(file, "utf8") : out;
+		return engine.engine === "codex" && !transcript ? await readFile(file, "utf8") : out;
 	} finally {
 		await rm(home, { recursive: true, force: true, maxRetries: 3 });
 	}

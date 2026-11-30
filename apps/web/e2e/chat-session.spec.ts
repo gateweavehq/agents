@@ -131,7 +131,7 @@ test("a chat left open after its person is removed says so and keeps the words",
 	await page.getByLabel("Email address").fill(guest.email);
 	await page.getByRole("button", { name: "Create invite link" }).click();
 	const invitation = await page.getByLabel("Invite link").first().inputValue();
-	expect(invitation).toContain("/invite/");
+	expect(invitation).toContain("/invite#");
 
 	const guestContext = await newBrowserContext(browser);
 	try {

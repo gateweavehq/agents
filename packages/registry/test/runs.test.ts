@@ -168,19 +168,41 @@ describe("runs", () => {
 		const { stub, conversation, runId } = await turn();
 		await stub.finishRun(runId, finished);
 		const { runId: priceless } = await turn(stub);
-		await stub.finishRun(priceless, { ...finished, cost: null, inputTokens: 10, outputTokens: 5 });
+		await stub.finishRun(priceless, {
+			...finished,
+			status: "failed" as const,
+			cost: 10_000,
+			inputTokens: 10,
+			outputTokens: 5,
+		});
+		const { runId: unknown } = await turn(stub);
+		await runInDurableObject(stub, (_instance: RegistryDO, state) => {
+			state.storage.sql.exec("UPDATE runs SET reserved_cost = NULL WHERE id = ?", unknown);
+		});
+		await stub.finishRun(unknown, {
+			...finished,
+			cost: null,
+			inputTokens: 100,
+			outputTokens: 50,
+		});
 
 		expect(await stub.removeConversation(conversation, ADA)).toEqual([conversation]);
 		expect((await stub.getRun(runId))?.conversationId).toBeNull();
 		expect(await stub.runUsage(0)).toEqual({
-			runs: 2,
-			inputTokens: 1_210,
-			outputTokens: 305,
+			runs: 3,
+			succeeded: 2,
+			pricedSuccesses: 1,
+			succeededCost: 5_200,
+			inputTokens: 1_310,
+			outputTokens: 355,
 			cost: 15_200,
-			unpriced: 0,
+			unpriced: 1,
 		});
 		expect(await stub.runUsage(Date.now() + 60_000)).toEqual({
 			runs: 0,
+			succeeded: 0,
+			pricedSuccesses: 0,
+			succeededCost: 0,
 			inputTokens: 0,
 			outputTokens: 0,
 			cost: 0,

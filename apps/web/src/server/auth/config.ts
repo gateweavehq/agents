@@ -7,6 +7,7 @@ import { jwt, organization } from "better-auth/plugins";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
 import { and, count, eq, gt, sql } from "drizzle-orm";
 import { z } from "zod";
+import { invitationLink } from "../../lib/invitation-link";
 import { slugProblem } from "../../lib/slug";
 import { recordAudit } from "../audit";
 import type { Database } from "../db";
@@ -30,6 +31,7 @@ import {
 	signsInThroughProvider,
 } from "./oidc-sign-in";
 import { passwordTries, tellOfSpentTries } from "./password-tries";
+import { passwordResetLink } from "./reset-link";
 import { sessionOf } from "./session-of";
 
 export interface AuthConfig {
@@ -153,7 +155,10 @@ export function createAuth(config: AuthConfig) {
 			revokeSessionsOnPasswordReset: true,
 			...(mailer && {
 				sendResetPassword: async ({ user, url }) => {
-					await mailer.send({ to: user.email, ...passwordResetEmail({ url }) });
+					await mailer.send({
+						to: user.email,
+						...passwordResetEmail({ url: passwordResetLink(url) }),
+					});
 				},
 			}),
 		},
@@ -382,7 +387,7 @@ export function createAuth(config: AuthConfig) {
 							...invitationEmail({
 								inviter: { name: inviter.user.name, email: inviter.user.email },
 								workspace: organization.name,
-								url: new URL(`/invite/${encodeURIComponent(id)}`, origin).href,
+								url: invitationLink(origin, id),
 								expiresAt: new Date(invitation.expiresAt).getTime(),
 							}),
 						});
