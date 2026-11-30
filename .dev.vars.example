@@ -94,5 +94,6 @@ BETTER_AUTH_SECRET=
 # EXTERNAL_MCP=1
 
 # Optional: accepts OAuth Client ID Metadata Documents beside dynamic client registration.
+# It needs BETTER_AUTH_URL; without one the setting is ignored.
 # Leave it out while checking clients that expect dynamic registration alone.
 # OAUTH_CIMD=1

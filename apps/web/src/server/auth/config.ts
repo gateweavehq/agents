@@ -1,5 +1,4 @@
 import { cimd } from "@better-auth/cimd";
-import { fetchClientMetadataResource } from "@better-auth/cimd/node";
 import { mcp } from "@better-auth/mcp";
 import type { ClientMetadataResourceFetch } from "@better-auth/oauth-provider";
 import type { BetterAuthRateLimitOptions } from "better-auth";
@@ -19,6 +18,7 @@ import type { Mailer } from "../email/mailer";
 import { invitationEmail, passwordResetEmail, verificationEmail } from "../email/templates";
 import { tellOfChangedPassword, validName, validRename } from "./account-changes";
 import { type AuditedPath, auditRecordOf, isAuditedPath, type Replaced } from "./audit";
+import { fetchClientMetadataResource } from "./cimd-transport";
 import { DELETE_ACCOUNT, deleteAccount } from "./delete-account";
 import {
 	deploymentPlugin,
@@ -59,7 +59,9 @@ export interface AuthConfig {
 	/** URL of the read-only external MCP façade, when this deployment enables it. */
 	externalMcpResource?: string | undefined;
 	/** Enables Client ID Metadata Documents beside dynamic registration. Tests may pin the transport. */
-	cimd?: { fetchClientMetadataResource?: ClientMetadataResourceFetch } | undefined;
+	cimd?:
+		| { enabled?: boolean | undefined; fetchClientMetadataResource?: ClientMetadataResourceFetch }
+		| undefined;
 	/** Sends email. Without it, password reset is off and invitations are links to share. */
 	mailer?: Mailer | undefined;
 	/** Keeps work such as sending email going after the response, like `ctx.waitUntil`. */
@@ -545,7 +547,7 @@ export function createAuth(config: AuthConfig) {
 						}),
 					]
 				: []),
-			...(config.cimd
+			...(config.mcpResource && config.cimd && config.cimd.enabled !== false
 				? [
 						cimd({
 							fetchClientMetadataResource:

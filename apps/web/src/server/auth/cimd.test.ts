@@ -189,3 +189,216 @@ it("admits a Client ID Metadata Document beside dynamic registration", async () 
 		access_token: expect.any(String),
 	});
 });
+
+function documentFor(id: string, overrides: Record<string, unknown> = {}) {
+	return {
+		client_id: id,
+		client_name: "CIMD integration test",
+		redirect_uris: [redirectUri],
+		grant_types: ["authorization_code", "refresh_token"],
+		response_types: ["code"],
+		token_endpoint_auth_method: "none",
+		...overrides,
+	};
+}
+
+function authFor(
+	fetchClientMetadataResource: ClientMetadataResourceFetch = metadataFetch,
+	enabled = true,
+) {
+	return createAuth({
+		db,
+		secret: "a-test-secret-that-is-long-enough-for-better-auth",
+		baseURL: origin,
+		mcpResource: `${origin}/mcp`,
+		cimd: { enabled, fetchClientMetadataResource },
+	});
+}
+
+let people = 0;
+async function cookieOf(auth: ReturnType<typeof createAuth>) {
+	people += 1;
+	const signed = await auth.api.signUpEmail({
+		body: {
+			name: `Rae ${people}`,
+			email: `rae-${people}@example.com`,
+			password: "a-long-test-password",
+		},
+		returnHeaders: true,
+	});
+	return signed.headers
+		.getSetCookie()
+		.map((line) => line.split(";")[0])
+		.join("; ");
+}
+
+function authorizeUrl(id: string, redirect = redirectUri) {
+	const verifier = base64url(randomBytes(32));
+	const challenge = base64url(createHash("sha256").update(verifier).digest());
+	const url = new URL(`${origin}/api/auth/oauth2/authorize`);
+	url.search = new URLSearchParams({
+		response_type: "code",
+		client_id: id,
+		redirect_uri: redirect,
+		scope: "openid offline_access agents",
+		resource: `${origin}/mcp`,
+		code_challenge: challenge,
+		code_challenge_method: "S256",
+		state: "cimd-state",
+	}).toString();
+	return { url, verifier };
+}
+
+async function authorize(
+	auth: ReturnType<typeof createAuth>,
+	cookie: string,
+	id: string,
+	redirect = redirectUri,
+) {
+	const { url, verifier } = authorizeUrl(id, redirect);
+	return {
+		verifier,
+		response: await auth.handler(new Request(url, { headers: { cookie } })),
+	};
+}
+
+async function finishFlow(auth: ReturnType<typeof createAuth>, cookie: string, id: string) {
+	const first = await authorize(auth, cookie, id);
+	expect([200, 302]).toContain(first.response.status);
+	const consentUrl = await location(first.response);
+	const decision = await post(auth, "/oauth2/consent", cookie, {
+		accept: true,
+		oauth_query: consentUrl.search.slice(1),
+	});
+	expect(decision.status).toBe(200);
+	const callback = await location(decision);
+	const token = await auth.handler(
+		new Request(`${origin}/api/auth/oauth2/token`, {
+			method: "POST",
+			headers: { "content-type": "application/x-www-form-urlencoded", origin },
+			body: new URLSearchParams({
+				grant_type: "authorization_code",
+				client_id: id,
+				redirect_uri: redirectUri,
+				resource: `${origin}/mcp`,
+				code: callback.searchParams.get("code") ?? "",
+				code_verifier: first.verifier,
+			}),
+		}),
+	);
+	expect(token.status).toBe(200);
+	return (await token.json()) as { access_token?: string; refresh_token?: string };
+}
+
+function expectAuthorizationRefusal(response: Response) {
+	if (response.status === 400) return;
+	expect(response.status).toBe(302);
+	expect(response.headers.get("location")).toContain("/api/auth/error?error=");
+}
+
+it("refuses a URL client id with the gate off and never fetches it", async () => {
+	let fetched = 0;
+	const countingFetch: ClientMetadataResourceFetch = async (input) => {
+		fetched += 1;
+		return metadataFetch(input);
+	};
+	const auth = authFor(countingFetch, false);
+	const cookie = await cookieOf(auth);
+	const id = "https://client.example/oauth/gate-off.json";
+	const { response } = await authorize(auth, cookie, id);
+	expectAuthorizationRefusal(response);
+	expect(fetched).toBe(0);
+});
+
+const refusals: {
+	name: string;
+	id?: string;
+	redirect?: string;
+	document?: (id: string) => Record<string, unknown>;
+	response?: () => Response;
+	fetches: number;
+}[] = [
+	{ name: "an http client id", id: "http://client.example/oauth/client.json", fetches: 0 },
+	{ name: "a loopback IP literal", id: "https://127.0.0.1/oauth/client.json", fetches: 0 },
+	{
+		name: "a cloud metadata host",
+		id: "https://metadata.google.internal/oauth/client.json",
+		fetches: 0,
+	},
+	{
+		name: "a document whose client id differs",
+		document: (id) => documentFor(id, { client_id: "https://client.example/oauth/other.json" }),
+		fetches: 1,
+	},
+	{
+		name: "a redirect URI missing from the document",
+		redirect: "http://127.0.0.1:47199/other-callback",
+		fetches: 1,
+	},
+	{
+		name: "a document over five kilobytes",
+		document: (id) => documentFor(id, { padding: "x".repeat(6 * 1024) }),
+		fetches: 1,
+	},
+	{
+		name: "a redirecting metadata document",
+		response: () =>
+			new Response(null, {
+				status: 302,
+				headers: { location: "https://client.example/oauth/elsewhere.json" },
+			}),
+		fetches: 1,
+	},
+	{
+		name: "symmetric client authentication",
+		document: (id) => documentFor(id, { token_endpoint_auth_method: "client_secret_post" }),
+		fetches: 1,
+	},
+	{
+		name: "a missing MCP-profile client name",
+		document: (id) => documentFor(id, { client_name: "" }),
+		fetches: 1,
+	},
+];
+
+for (const [index, testCase] of refusals.entries()) {
+	it(`refuses ${testCase.name}`, async () => {
+		let fetched = 0;
+		const id = testCase.id ?? `https://client.example/oauth/refused-${index}.json`;
+		const fetchClientMetadataResource: ClientMetadataResourceFetch = async (input) => {
+			fetched += 1;
+			if (testCase.response) return testCase.response();
+			return Response.json((testCase.document ?? documentFor)(new Request(input).url));
+		};
+		const auth = authFor(fetchClientMetadataResource);
+		const cookie = await cookieOf(auth);
+		const { response } = await authorize(auth, cookie, id, testCase.redirect);
+		expectAuthorizationRefusal(response);
+		expect(fetched).toBe(testCase.fetches);
+	});
+}
+
+it("refuses a stored client and rejects its refresh token when the gate is off", async () => {
+	const id = "https://client.example/oauth/rollback.json";
+	const enabled = authFor(async () => Response.json(documentFor(id)));
+	const cookie = await cookieOf(enabled);
+	const tokens = await finishFlow(enabled, cookie, id);
+	expect(tokens.refresh_token).toBeTruthy();
+
+	const disabled = authFor(metadataFetch, false);
+	const { response } = await authorize(disabled, cookie, id);
+	expectAuthorizationRefusal(response);
+	const refresh = await disabled.handler(
+		new Request(`${origin}/api/auth/oauth2/token`, {
+			method: "POST",
+			headers: { "content-type": "application/x-www-form-urlencoded", origin },
+			body: new URLSearchParams({
+				grant_type: "refresh_token",
+				client_id: id,
+				refresh_token: tokens.refresh_token ?? "",
+				resource: `${origin}/mcp`,
+			}),
+		}),
+	);
+	expect(refresh.status).toBe(400);
+});
