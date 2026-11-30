@@ -5,7 +5,7 @@ import { handleChatRequest, isChatRequest } from "./server/chat";
 import { pruneExpired } from "./server/db/prune";
 import { demoEnabled } from "./server/demo/mode";
 import { retryErasures } from "./server/erasure";
-import { handleMcpRequest, isMcpRequest } from "./server/mcp";
+import { handleMcpRequest, isMcpRequest, mcpProtectedMetadata } from "./server/mcp";
 import {
 	externalMcpMetadata,
 	handleExternalMcpRequest,
@@ -45,6 +45,8 @@ async function route(request: Request, nonce: string): Promise<Response> {
 	if (isExternalMcpRequest(url)) return handleExternalMcpRequest(request);
 	const externalMetadata = externalMcpMetadata(request);
 	if (externalMetadata) return externalMetadata;
+	const operatorMetadata = mcpProtectedMetadata(request);
+	if (operatorMetadata) return operatorMetadata;
 	// Agents that read Agents sign in with OAuth and call here; no cookies, and no TanStack Start.
 	if (isMcpRequest(url)) return handleMcpRequest(request);
 	if (OAUTH_DISCOVERY.test(url.pathname)) return handleAuthRequest(request);

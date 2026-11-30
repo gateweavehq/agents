@@ -167,6 +167,7 @@
 			// of the budget at SANDBOX_ALERT_EMAIL, a secret.
 			"vars": {
 				"DURABLE_OBJECT_JURISDICTION": "eu",
+				"EXTERNAL_MCP": "1",
 				"SANDBOX_DAILY_MINUTES": "180",
 				"SANDBOX_MONTHLY_BUDGET": "20"
 			},

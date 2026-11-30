@@ -6,7 +6,7 @@ import {
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createWorkspace, signUp } from "./accounts";
 import { startAgents } from "./agents-worker";
-import { authApi, MemoryProvider, redirectUrl } from "./mcp-client";
+import { authApi, connectAgent, MemoryProvider, redirectUrl } from "./mcp-client";
 
 // The staging-gated external façade end to end: discovery, workspace-pinned consent,
 // curated read-only tools, cross-workspace refusal and mixed-scope authorization refusal.
@@ -89,6 +89,15 @@ describe("the read-only external MCP façade", () => {
 			authorization_servers: [`${origin}/api/auth`],
 			scopes_supported: ["agents:external-read"],
 		});
+		const operatorMetadata = await agents.fetch(
+			`${origin}/.well-known/oauth-protected-resource/mcp`,
+		);
+		expect(operatorMetadata.status).toBe(200);
+		const operatorScopes = ((await operatorMetadata.json()) as { scopes_supported?: string[] })
+			.scopes_supported;
+		expect(operatorScopes).toEqual(["agents", "agents:run"]);
+		expect(operatorScopes).not.toContain("agents:external-read");
+
 		const unauthenticated = await agents.fetch(`${origin}/mcp/external`, {
 			method: "POST",
 			headers: {
@@ -196,6 +205,29 @@ describe("the read-only external MCP façade", () => {
 		await client.close();
 	});
 
+	it("checks operator grant revocation on /mcp while the gate is on", async () => {
+		const owner = await signUp(agents, origin, "operator-revoke-owner");
+		const provider = new MemoryProvider();
+		const operator = await connectAgent(agents, origin, owner.headers.cookie, provider);
+		expect((await operator.listTools()).tools.length).toBeGreaterThan(0);
+		await operator.close();
+
+		await agents.db
+			.prepare("DELETE FROM oauth_consent WHERE client_id = ? AND user_id = ?")
+			.bind(provider.client?.client_id ?? "", owner.userId)
+			.run();
+		const revoked = await agents.fetch(`${origin}/mcp`, {
+			method: "POST",
+			headers: {
+				authorization: `Bearer ${provider.savedTokens?.access_token}`,
+				"content-type": "application/json",
+				accept: "application/json, text/event-stream",
+			},
+			body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
+		});
+		expect(revoked.status).toBe(401);
+	});
+
 	it("refuses mixed operator and external scopes at authorize time", async () => {
 		const owner = await signUp(agents, origin, "mixed-owner");
 		const provider = new MemoryProvider();
@@ -276,6 +308,23 @@ describe("the read-only external MCP façade", () => {
 		const owner = await signUp(agents, origin, "quota-owner");
 		const workspaceId = await createWorkspace(agents, origin, owner.headers, "quota-space");
 		const { client, provider } = await connectExternal(owner.headers.cookie, workspaceId);
+		const tooLarge = JSON.stringify({
+			jsonrpc: "2.0",
+			id: 1,
+			method: "tools/list",
+			padding: "x".repeat(1024 * 1024),
+		});
+		const large = await agents.fetch(`${origin}/mcp/external`, {
+			method: "POST",
+			headers: {
+				authorization: `Bearer ${provider.savedTokens?.access_token}`,
+				"content-type": "application/json",
+				accept: "application/json, text/event-stream",
+			},
+			body: tooLarge,
+		});
+		expect(large.status).toBe(413);
+
 		for (let n = 0; n < 30; n++) {
 			const listed = await client.callTool({ name: "list_workspaces", arguments: {} });
 			expect(listed.isError).not.toBe(true);
@@ -307,6 +356,42 @@ describe("the read-only external MCP façade", () => {
 			.first<{ n: number }>();
 		expect(rows?.n).toBe(10);
 		await client.close();
+	});
+
+	it("prunes external MCP audit rows after thirty days", async () => {
+		const now = Date.now();
+		const day = 24 * 60 * 60 * 1000;
+		for (const [id, createdAt] of [
+			["audit-old", now - 31 * day],
+			["audit-new", now - 2 * day],
+		] as const) {
+			await agents.db
+				.prepare(
+					"INSERT INTO external_mcp_audit(id,user_id,client_id,consent_id,workspace_slug,tool,input_hash,outcome,created_at,finished_at) VALUES(?,?,?,?,?,?,?,?,?,?)",
+				)
+				.bind(
+					id,
+					"user",
+					"client",
+					"consent",
+					"space",
+					"list_workspaces",
+					"0".repeat(64),
+					"success",
+					createdAt,
+					createdAt,
+				)
+				.run();
+		}
+
+		await agents.runScheduled();
+
+		const rows = await agents.db
+			.prepare(
+				"SELECT id FROM external_mcp_audit WHERE id IN ('audit-old','audit-new') ORDER BY id",
+			)
+			.all<{ id: string }>();
+		expect(rows.results).toEqual([{ id: "audit-new" }]);
 	});
 
 	it("stays closed without the staging gate", async () => {

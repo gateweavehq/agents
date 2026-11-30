@@ -495,7 +495,7 @@ export function createAuth(config: AuthConfig) {
 								{
 									claims: {
 										accessToken: async ({ user, client, scopes, resources, referenceId }) => {
-											if (!user) return {};
+											if (!user || !config.externalMcpResource) return {};
 											const external =
 												config.externalMcpResource !== undefined &&
 												resources?.includes(config.externalMcpResource) === true;
@@ -517,6 +517,17 @@ export function createAuth(config: AuthConfig) {
 							// consent page names where the grant will go, and consent is never skipped.
 							allowDynamicClientRegistration: true,
 							allowUnauthenticatedClientRegistration: true,
+							clientRegistrationDefaultScopes: [
+								"openid",
+								"profile",
+								"email",
+								"offline_access",
+								MCP_SCOPE,
+							],
+							clientRegistrationAllowedScopes: [
+								MCP_RUN_SCOPE,
+								...(config.externalMcpResource ? [EXTERNAL_MCP_SCOPE] : []),
+							],
 							// Some clients leave out application_type; infer it from the redirect URIs.
 							clientRegistrationDefaultApplicationType: "infer",
 						}),

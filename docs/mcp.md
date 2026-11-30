@@ -61,6 +61,44 @@ Use your own address from the table above on a self-hosted copy. The client find
 authorization server from the `401` that `/mcp` answers without a token, and asks for the scopes
 it wants.
 
+## External AI clients (staging only)
+
+`/mcp` is Agents' operator surface: with the `agents` scope it can read what the approved person
+can, and with `agents:run` it can start work and spend budget. Agents also has a separate,
+narrower façade at `/mcp/external` for outside AI applications. It is a security boundary, not
+another alias of the operator server, and it is only served where the deployment sets
+`EXTERNAL_MCP` to `1`. Gateweave Cloud staging sets it; production does not while the client
+compatibility matrix is unfinished.
+
+The external contract is deliberately small:
+
+- OAuth uses the same issuer, PKCE, dynamic registration, consent and revocation as `/mcp`, but
+  requires the `agents:external-read` scope. Before consent, the person chooses exactly one
+  workspace on `/oauth/workspace`. The approval, access token, refresh token lineage and every
+  call stay pinned to that workspace; choosing another workspace is another approval.
+- `tools/list` offers only `list_workspaces` and `get_run`, with typed input and output schemas.
+  Task creation, replies, stopping runs, administration, credential, deployment, repository-write
+  and raw operator tools are not registered.
+- `list_workspaces` returns only the pinned workspace. `get_run` reports status, agent, steps,
+  tokens, cost, timing and whether there is an error. The agent's answer and raw error text are
+  not exposed. A slug outside the pinned workspace, including another workspace the person belongs
+  to, is refused.
+- Every accepted tool call is counted per client and person (60 a minute and 1000 a day) and per
+  client and workspace (30 a minute and 500 a day) through the durable rate limiter. A call over
+  the limit fails with a typed tool error.
+- Every accepted tool call writes one `external_mcp_audit` row with a correlation id, user id,
+  OAuth client id, consent id, truncated workspace slug, truncated tool name, SHA-256 hash of the
+  canonical input, outcome and timestamps. It does not store the input or result payloads. Hidden
+  tool names are audited before the MCP server rejects them, after the quota check, at most ten per
+  request. Bodies over 1 MiB are refused, and audit rows are deleted after thirty days.
+- When the OAuth consent is withdrawn or deleted, the next external call is challenged as invalid
+  even before the JWT would expire. Refresh tokens issued under that consent cannot widen beyond
+  the same pinned workspace and read-only scope.
+
+Do not point clients at `/mcp/external` in production yet. The first rollout proof is the staging
+compatibility matrix: fresh connect, reconnect, refresh, revoke and rollback for each intended
+client.
+
 ## Recipes
 
 Two tasks, each with the steps, a prompt to paste and what you should see:
