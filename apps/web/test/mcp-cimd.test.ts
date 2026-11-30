@@ -28,6 +28,34 @@ beforeAll(async () => {
 	agents = await startAgents(origin, {
 		settings: { OAUTH_CIMD: "1" },
 		hosts: {
+			// workerd's node:dns lookup uses DNS over HTTPS, which the harness also intercepts.
+			"cloudflare-dns.com": (request) => {
+				const query = new URL(request.url).searchParams;
+				const type = query.get("type");
+				const answer =
+					type === "A"
+						? [{ name: query.get("name"), type: 1, TTL: 60, data: "93.184.216.34" }]
+						: type === "AAAA"
+							? [
+									{
+										name: query.get("name"),
+										type: 28,
+										TTL: 60,
+										data: "2606:2800:220:1:248:1893:25c8:1946",
+									},
+								]
+							: [];
+				return Response.json({
+					Status: 0,
+					TC: false,
+					RD: true,
+					RA: true,
+					AD: false,
+					CD: false,
+					Question: [{ name: query.get("name"), type: type === "AAAA" ? 28 : 1 }],
+					Answer: answer,
+				});
+			},
 			"gateweave.com": (request) => {
 				if (request.url === clientId || request.url === redirectTarget) {
 					return Response.json(documentFor(request.url));
@@ -57,16 +85,16 @@ async function location(response: Response) {
 	return new URL(body.url, origin);
 }
 
-function authorization(id: string) {
+function authorization(id: string, base = origin) {
 	const verifier = base64url(randomBytes(32));
 	const challenge = base64url(createHash("sha256").update(verifier).digest());
-	const url = new URL(`${origin}/api/auth/oauth2/authorize`);
+	const url = new URL(`${base}/api/auth/oauth2/authorize`);
 	url.search = new URLSearchParams({
 		response_type: "code",
 		client_id: id,
 		redirect_uri: redirectUrl,
 		scope: "openid offline_access agents",
-		resource: `${origin}/mcp`,
+		resource: `${base}/mcp`,
 		code_challenge: challenge,
 		code_challenge_method: "S256",
 		state: "workerd-cimd",
@@ -100,5 +128,35 @@ describe("Client ID Metadata Documents in workerd", () => {
 		await agents.restartWith({ BETTER_AUTH_URL: null });
 		const owner = await signUp(agents, origin, "cimd-without-base-url");
 		expect(owner.userId).toBeTruthy();
+	});
+
+	it("stays closed without the CIMD gate", async () => {
+		const offOrigin = "https://agents-cimd-off.test";
+		const off = await startAgents(offOrigin);
+		try {
+			const metadata = await off.fetch(
+				`${offOrigin}/api/auth/.well-known/oauth-authorization-server`,
+			);
+			expect(metadata.status).toBe(200);
+			expect(await metadata.json()).not.toHaveProperty("client_id_metadata_document_supported");
+
+			const owner = await signUp(off, offOrigin, "cimd-gate-off-owner");
+			const id = "https://gateweave.com/oauth/gate-off-client.json";
+			const response = await off.fetch(authorization(id, offOrigin).url, {
+				headers: owner.headers,
+				redirect: "manual",
+			});
+			// Better Auth answers an unknown client through its normal error redirect; every form is a refusal.
+			expect([400, 302, 200]).toContain(response.status);
+			if (response.status === 302) {
+				expect(response.headers.get("location")).toContain("error=invalid_client");
+			} else {
+				const body = (await response.json()) as { error?: string; url?: string };
+				expect(body.error ?? body.url).toContain("invalid_client");
+			}
+			expect(off.outbound).toEqual([]);
+		} finally {
+			await off.dispose();
+		}
 	});
 });
