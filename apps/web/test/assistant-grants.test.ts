@@ -285,6 +285,17 @@ describe("assistant grants on the account page", () => {
 		expect(clientId).toBeTruthy();
 
 		await agents.restartWith({ EXTERNAL_MCP: "1" });
+		const originalTokenReplay = await agents.fetch(`${origin}/mcp`, {
+			method: "POST",
+			headers: {
+				"content-type": "application/json",
+				accept: "application/json, text/event-stream",
+				authorization: `Bearer ${accessToken}`,
+			},
+			body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
+		});
+		expect(originalTokenReplay.status).toBe(200);
+
 		const upgraded = new Client({ name: "agents-upgrade-test", version: "1.0.0" });
 		await upgraded.connect(
 			new StreamableHTTPClientTransport(new URL(`${origin}/mcp`), {
