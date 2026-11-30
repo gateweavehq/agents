@@ -144,6 +144,29 @@ export const EXTERNAL_MCP_CALLS_PER_CLIENT_WORKSPACE: Rule[] = [
 	{ window: 24 * 60 * 60, max: 500 },
 ];
 
+/**
+ * Refused external calls are evidence, but a refused caller must not turn each repeated request
+ * into another database write. The first refusal of each constant kind in a minute is audited;
+ * the rest only consume the caller's existing request allowance. Kinds are fixed by the server,
+ * never taken from a tool name or other attacker-controlled input.
+ */
+export const EXTERNAL_MCP_REFUSAL_AUDITS: Rule[] = [{ window: 60, max: 1 }];
+
+/** Whether this refusal may write its audit row. Keys are scoped to the approved workspace. */
+export async function allowExternalMcpRefusalAudit(
+	clientId: string,
+	userId: string,
+	workspaceSlug: string,
+	kind: "hidden-tool" | "rate-limit" | "workspace",
+): Promise<boolean> {
+	return (
+		await consumeDurably(
+			`external-mcp-refusal-audit:${clientId}:${userId}:${workspaceSlug}:${kind}`,
+			EXTERNAL_MCP_REFUSAL_AUDITS,
+		)
+	).allowed;
+}
+
 /** Counts one external MCP tool call. Ids are hashed before they become object names. */
 export async function allowExternalMcpCall(
 	clientId: string,
