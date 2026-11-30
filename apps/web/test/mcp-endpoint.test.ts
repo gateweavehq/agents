@@ -104,7 +104,49 @@ describe("MCP over OAuth, in the Workers runtime", () => {
 		expect(response.headers.get("www-authenticate")).toContain("resource_metadata=");
 		const metadata = await agents.fetch(`${origin}/.well-known/oauth-protected-resource/mcp`);
 		expect(metadata.status).toBe(200);
-		expect(((await metadata.json()) as { resource: string }).resource).toBe(`${origin}/mcp`);
+		const document = (await metadata.json()) as {
+			resource: string;
+			dpop_signing_alg_values_supported?: string[];
+		};
+		expect(document.resource).toBe(`${origin}/mcp`);
+		expect(document.dpop_signing_alg_values_supported).toContain("ES256");
+	});
+
+	it("lets a scope-less operator registration ask for run access", async () => {
+		const owner = await signUp(agents, origin, "scopeless-owner");
+		const registered = await agents.fetch(`${origin}/api/auth/oauth2/register`, {
+			method: "POST",
+			headers: { "content-type": "application/json", origin },
+			body: JSON.stringify({
+				client_name: "Scopeless operator test",
+				redirect_uris: [redirectUrl],
+				grant_types: ["authorization_code", "refresh_token"],
+				response_types: ["code"],
+				token_endpoint_auth_method: "none",
+			}),
+		});
+		expect(registered.status).toBeLessThan(300);
+		const client = (await registered.json()) as { client_id?: string };
+		expect(client.client_id).toBeTruthy();
+
+		const authorize = new URL(`${origin}/api/auth/oauth2/authorize`);
+		authorize.search = new URLSearchParams({
+			response_type: "code",
+			client_id: client.client_id ?? "",
+			redirect_uri: redirectUrl,
+			scope: "openid offline_access agents agents:run",
+			resource: `${origin}/mcp`,
+			code_challenge: "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ",
+			code_challenge_method: "S256",
+			state: "scopeless",
+		}).toString();
+		const response = await agents.fetch(authorize, {
+			headers: { cookie: owner.headers.cookie },
+			redirect: "manual",
+		});
+		expect(response.status).toBe(200);
+		const continued = new URL(((await response.json()) as { url: string }).url, origin);
+		expect(continued.pathname).toBe("/oauth/consent");
 	});
 
 	it("answers a bad token with a challenge, not an error", async () => {

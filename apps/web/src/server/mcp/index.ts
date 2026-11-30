@@ -16,7 +16,7 @@ const MCP_PATH = "/mcp";
 
 /** Metadata for the operator MCP endpoint, scoped so clients do not copy the external scope here. */
 export function mcpProtectedMetadata(request: Request): Response | null {
-	if (!mcpResource) return null;
+	if (!mcpResource || !externalMcpResource) return null;
 	const url = new URL(request.url);
 	if (url.pathname !== "/.well-known/oauth-protected-resource/mcp") return null;
 	const issuer = new URL(mcpResource).origin;

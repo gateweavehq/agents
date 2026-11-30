@@ -523,6 +523,7 @@ export function createAuth(config: AuthConfig) {
 								"email",
 								"offline_access",
 								MCP_SCOPE,
+								MCP_RUN_SCOPE,
 							],
 							clientRegistrationAllowedScopes: [
 								MCP_RUN_SCOPE,
