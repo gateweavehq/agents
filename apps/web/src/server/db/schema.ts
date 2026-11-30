@@ -3,5 +3,6 @@ export * from "./audit-schema";
 export * from "./auth-schema";
 export * from "./deployment-schema";
 export * from "./erasure-schema";
+export * from "./external-mcp-schema";
 export * from "./github-schema";
 export * from "./location-schema";

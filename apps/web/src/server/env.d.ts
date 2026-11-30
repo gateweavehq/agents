@@ -2,6 +2,7 @@
 // wrangler.jsonc, which is what `wrangler types` generates the rest of `Cloudflare.Env` from.
 declare namespace Cloudflare {
 	interface Env {
+		EXTERNAL_MCP?: string;
 		/** Public URL of the app. Inferred from the request when unset. */
 		BETTER_AUTH_URL?: string;
 		GITHUB_CLIENT_ID?: string;

@@ -5,7 +5,7 @@ import { z } from "zod";
 import { LegalLinks } from "#/components/legal-links";
 import { Button } from "#/components/ui/button";
 import { authClient, inAuthorizationFlow } from "#/lib/auth-client";
-import { getConsentRequest } from "#/lib/oauth";
+import { destination, getConsentRequest } from "#/lib/oauth";
 import { scopeAccessText } from "#/lib/oauth-consent";
 import { getLegalLinks } from "#/lib/session";
 import { useDocumentTitle } from "#/lib/title";
@@ -15,8 +15,6 @@ import { useDocumentTitle } from "#/lib/title";
 const consentSearch = z.looseObject({
 	client_id: z.string().catch(""),
 	redirect_uri: z.string().optional().catch(undefined),
-	// The scopes the app asked for, space-separated, as the authorization request carries them.
-	scope: z.string().optional().catch(undefined),
 });
 
 export const Route = createFileRoute("/oauth/consent")({
@@ -76,19 +74,42 @@ function ConsentPage() {
 		}
 	}
 
-	const { clientName, viewer } = request;
-	// MCP_RUN_SCOPE in `#/server/auth/config`; the route cannot import server code, so the word
-	// is written here too, and the server stays the one that decides what a token may do.
-	const canRun = (search.scope ?? "").split(" ").includes("agents:run");
+	const { clientName, clientHost, viewer, workspaceName } = request;
+	const oauthParams = new URLSearchParams(searchStr);
+	const scopes = new Set((oauthParams.get("scope") ?? "").split(/\s+/).filter(Boolean));
+	const resources = oauthParams.getAll("resource");
+	const externalConsent =
+		scopes.has("agents:external-read") &&
+		!scopes.has("agents") &&
+		resources.length === 1 &&
+		resources[0] === request.externalResource;
 	return (
 		<Card title={`Allow ${clientName} to use Gateweave Agents?`}>
 			<p className="text-sm text-muted-foreground">
-				It will act as you, <span className="text-foreground">{viewer.email}</span>: it can see the
-				names of the workspaces you belong to and read their repositories' wikis, which may describe
-				private code.
-				{scopeAccessText(canRun)}
+				{externalConsent ? (
+					<>
+						It will act as you, <span className="text-foreground">{viewer.email}</span>, only in{" "}
+						<span className="font-medium text-foreground">
+							{workspaceName ?? "the workspace you just chose"}
+						</span>
+						: it can read run status, but cannot create, change, stop or delete anything.
+					</>
+				) : (
+					<>
+						It will act as you, <span className="text-foreground">{viewer.email}</span>: it can see
+						the names of the workspaces you belong to and read their repositories' wikis, which may
+						describe private code.
+						{scopeAccessText(scopes.has("agents:run"))}
+					</>
+				)}
 			</p>
 			<p className="text-sm text-muted-foreground">
+				{clientHost && (
+					<>
+						The app identifies itself at{" "}
+						<span className="break-all font-medium text-foreground">{clientHost}</span>.{" "}
+					</>
+				)}
 				Then you go back to{" "}
 				<span className="font-medium text-foreground">{destination(search.redirect_uri)}</span>. Any
 				app can give itself any name, so only allow this if you just connected {clientName}{" "}
@@ -104,20 +125,6 @@ function ConsentPage() {
 			</div>
 		</Card>
 	);
-}
-
-/** Where the grant goes, in terms a person can check. */
-function destination(redirectUri: string | undefined): string {
-	if (!redirectUri) return "the app";
-	try {
-		const url = new URL(redirectUri);
-		if (["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)) {
-			return "an app on this computer";
-		}
-		return url.protocol === "https:" || url.protocol === "http:" ? url.host : url.protocol;
-	} catch {
-		return "the app";
-	}
 }
 
 function Card({ title, children }: { title: string; children: ReactNode }) {

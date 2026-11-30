@@ -4,11 +4,13 @@ import type { JWTPayload } from "jose";
 import { isAdmin } from "#/lib/roles";
 import { db, getAuth, mcpResource } from "../auth";
 import { MCP_RUN_SCOPE, MCP_SCOPE } from "../auth/config";
+import { hasConsent } from "../auth/grants";
 import { demoEnabled } from "../demo/mode";
 import { conversationFor, registryFor } from "../registry";
 import { listWorkspaces, workspaceIdsOf } from "../workspaces";
 import { protectResource } from "./protect";
-import { type AgentsAccess, createAgentsServer } from "./tools";
+import type { AgentsAccess } from "./tools";
+import { createAgentsServer } from "./tools";
 
 const MCP_PATH = "/mcp";
 
@@ -79,6 +81,10 @@ function protect(resource: string) {
 					challengeScopes: [MCP_SCOPE, MCP_RUN_SCOPE, "offline_access"],
 					jwks: () => getAuth().api.getJwks(),
 					dpopReplayStore: createDpopReplayStore(internalAdapter),
+					stillGranted: ({ sub, consent_id: consentId }) =>
+						typeof sub === "string" && typeof consentId === "string"
+							? hasConsent(db, sub, consentId, MCP_SCOPE)
+							: Promise.resolve(false),
 				},
 				serve,
 			);
@@ -91,7 +97,7 @@ function protect(resource: string) {
  * What a caller reaches: every workspace the user is in, each found through D1 first. `askedVia`
  * is the OAuth client the token was issued to, recorded with each outside task it starts.
  */
-function accessFor(userId: string, askedVia: string): AgentsAccess {
+export function accessFor(userId: string, askedVia: string): AgentsAccess {
 	const membershipsIn = async (workspace: string | undefined) =>
 		(await workspaceIdsOf(db, userId)).filter(
 			(membership) => workspace === undefined || membership.slug === workspace,

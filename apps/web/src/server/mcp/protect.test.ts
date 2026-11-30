@@ -58,6 +58,7 @@ describe("protectResource", () => {
 				challengeScopes: ["agents", "offline_access"],
 				jwks: loadKeys,
 				dpopReplayStore: createInMemoryDpopReplayStore(),
+				stillGranted: () => Promise.resolve(true),
 			},
 			async (_request, claims) => {
 				seen.push(claims);
@@ -157,6 +158,7 @@ describe("protectResource", () => {
 				challengeScopes: ["agents"],
 				jwks: loadKeys,
 				dpopReplayStore: createInMemoryDpopReplayStore(),
+				stillGranted: () => Promise.resolve(true),
 			},
 			async () => new Response("ok"),
 		);

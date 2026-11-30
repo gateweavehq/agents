@@ -89,3 +89,6 @@ BETTER_AUTH_SECRET=
 # Concurrent admissions in different workspaces can share the same reading.
 # SANDBOX_MONTHLY_BUDGET=
 # SANDBOX_ALERT_EMAIL=
+
+# Enables the staging-only read-only external MCP facade locally.
+# EXTERNAL_MCP=1

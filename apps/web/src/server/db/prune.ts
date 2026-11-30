@@ -42,5 +42,26 @@ export async function pruneExpired(db: Database): Promise<void> {
 	await pruneOlder(db, schema.oauthAccessToken, schema.oauthAccessToken.expiresAt, now);
 	await pruneOlder(db, schema.oauthClientAssertion, schema.oauthClientAssertion.expiresAt, now);
 	await pruneOlder(db, schema.invitation, schema.invitation.expiresAt, now);
+	await pruneExternalMcpAudit(db, now);
 	await pruneAudit(db, now.getTime());
+}
+
+const DAY = 24 * 60 * 60 * 1000;
+const EXTERNAL_AUDIT_DAYS = 30;
+
+/** External MCP audit is abuse evidence, not content. Thirty days is enough to investigate a grant. */
+async function pruneExternalMcpAudit(db: Database, now: Date) {
+	const before = now.getTime() - EXTERNAL_AUDIT_DAYS * DAY;
+	for (;;) {
+		const expired = db
+			.select({ id: schema.externalMcpAudit.id })
+			.from(schema.externalMcpAudit)
+			.where(lt(schema.externalMcpAudit.createdAt, before))
+			.limit(BATCH);
+		const { meta } = await db
+			.delete(schema.externalMcpAudit)
+			.where(inArray(schema.externalMcpAudit.id, expired))
+			.run();
+		if (meta.changes < BATCH) return;
+	}
 }

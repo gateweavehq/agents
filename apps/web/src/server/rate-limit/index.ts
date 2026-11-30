@@ -131,6 +131,39 @@ export function limitRecipients(mailer: Mailer | undefined): Mailer | undefined 
 	};
 }
 
+/**
+ * External MCP calls one OAuth client may make as one person, and in one workspace. Reads are
+ * cheap, but a compromised client must not turn them into a Durable Object or database flood.
+ */
+export const EXTERNAL_MCP_CALLS_PER_CLIENT_USER: Rule[] = [
+	{ window: 60, max: 60 },
+	{ window: 24 * 60 * 60, max: 1000 },
+];
+export const EXTERNAL_MCP_CALLS_PER_CLIENT_WORKSPACE: Rule[] = [
+	{ window: 60, max: 30 },
+	{ window: 24 * 60 * 60, max: 500 },
+];
+
+/** Counts one external MCP tool call. Ids are hashed before they become object names. */
+export async function allowExternalMcpCall(
+	clientId: string,
+	userId: string,
+	workspaceSlug: string | null,
+): Promise<boolean> {
+	const byUser = await consumeDurably(
+		`external-mcp-user:${clientId}:${userId}`,
+		EXTERNAL_MCP_CALLS_PER_CLIENT_USER,
+	);
+	if (!byUser.allowed) return false;
+	if (!workspaceSlug) return true;
+	return (
+		await consumeDurably(
+			`external-mcp-workspace:${clientId}:${workspaceSlug}`,
+			EXTERNAL_MCP_CALLS_PER_CLIENT_WORKSPACE,
+		)
+	).allowed;
+}
+
 async function consumeDurably(key: string, rules: Rule[]): Promise<Decision> {
 	try {
 		// Keys hold addresses, so they are hashed before they become Durable Object names, which

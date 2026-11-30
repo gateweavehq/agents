@@ -5,28 +5,117 @@ import { z } from "zod";
 export interface ConsentRequest {
 	/** The app asking for access, as it named itself when it registered. */
 	clientName: string;
+	clientHost: string | null;
 	viewer: { email: string } | null;
+	/** The workspace chosen for an external read-only grant, when this flow has one. */
+	workspaceName: string | null;
+	/** The exact resource URI of the external read-only façade, where served. */
+	externalResource: string | null;
 }
 
 /** What the consent page shows. Null when the client does not exist or was disabled. */
 export const getConsentRequest = createServerFn({ method: "GET" })
 	.validator(z.string().min(1).max(256))
 	.handler(async ({ data: clientId }): Promise<ConsentRequest | null> => {
-		const { getAuth } = await import("#/server/auth");
+		const { externalMcpResource, getAuth } = await import("#/server/auth");
 		const auth = getAuth();
 		const headers = getRequestHeaders();
 		const session = await auth.api.getSession({ headers });
-		if (!session) return { clientName: "", viewer: null };
+		if (!session) {
+			return {
+				clientName: "",
+				clientHost: null,
+				viewer: null,
+				workspaceName: null,
+				externalResource: null,
+			};
+		}
 		try {
 			const client = await auth.api.getOAuthClientPublic({
 				query: { client_id: clientId },
 				headers,
 			});
+			const identifier = URL.parse(client.client_id);
+			const workspaceId = (session.session as Record<string, unknown>).activeOrganizationId;
+			let workspaceName: string | null = null;
+			if (typeof workspaceId === "string" && workspaceId) {
+				const { db } = await import("#/server/auth");
+				const { schema } = await import("#/server/db");
+				const { and, eq } = await import("drizzle-orm");
+				const workspace = await db
+					.select({ name: schema.organization.name })
+					.from(schema.organization)
+					.innerJoin(
+						schema.member,
+						and(
+							eq(schema.member.organizationId, schema.organization.id),
+							eq(schema.member.userId, session.user.id),
+						),
+					)
+					.where(eq(schema.organization.id, workspaceId))
+					.get();
+				workspaceName = workspace?.name ?? null;
+			}
 			return {
 				clientName: client.client_name?.trim() || "An unnamed app",
+				clientHost: identifier?.protocol === "https:" ? identifier.host : null,
 				viewer: { email: session.user.email },
+				workspaceName,
+				externalResource: externalMcpResource ?? null,
 			};
 		} catch {
 			return null;
 		}
+	});
+
+/** Where a grant goes, in terms a person can check. Shared by the consent page and the account page. */
+export function destination(redirectUri: string | null | undefined): string {
+	if (!redirectUri) return "the app";
+	try {
+		const url = new URL(redirectUri);
+		if (["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)) {
+			return "an app on this computer";
+		}
+		return url.protocol === "https:" || url.protocol === "http:" ? url.host : url.protocol;
+	} catch {
+		return "the app";
+	}
+}
+
+export interface AssistantGrant {
+	clientId: string;
+	/** What the app called itself, or null if it gave no name. */
+	name: string | null;
+	goesTo: string;
+	allowedAt: number;
+	lastUsedAt: number | null;
+}
+
+/** The signed-in person's grants to AI assistants, most recently used first. */
+export const getAssistantGrants = createServerFn({ method: "GET" }).handler(
+	async (): Promise<AssistantGrant[]> => {
+		const { db, getAuth } = await import("#/server/auth");
+		const { listGrants } = await import("#/server/auth/grants");
+		const session = await getAuth().api.getSession({ headers: getRequestHeaders() });
+		if (!session) return [];
+		const grants = await listGrants(db, session.user.id);
+		return grants.map(({ clientId, name, redirectUri, allowedAt, lastUsedAt }) => ({
+			clientId,
+			name,
+			goesTo: destination(redirectUri),
+			allowedAt,
+			lastUsedAt,
+		}));
+	},
+);
+
+/** Ends the signed-in person's grant to one app at once. Not found for anyone else's or an unknown one. */
+export const takeBackAssistant = createServerFn({ method: "POST" })
+	.validator(z.string().min(1).max(256))
+	.handler(async ({ data: clientId }): Promise<{ ok: boolean }> => {
+		const { db, getAuth } = await import("#/server/auth");
+		const { takeBack } = await import("#/server/auth/grants");
+		const session = await getAuth().api.getSession({ headers: getRequestHeaders() });
+		if (!session) return { ok: false };
+		return { ok: await takeBack(db, session.user.id, clientId) };
 	});

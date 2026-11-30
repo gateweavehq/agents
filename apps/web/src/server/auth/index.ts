@@ -19,6 +19,10 @@ const baseURL = env.BETTER_AUTH_URL || undefined;
  */
 export const mcpResource = baseURL ? new URL("/mcp", baseURL).href : undefined;
 
+/** The read-only external façade's canonical URL. Staging-only until the client matrix passes. */
+export const externalMcpResource =
+	baseURL && env.EXTERNAL_MCP === "1" ? new URL("/mcp/external", baseURL).href : undefined;
+
 /** On the public demo, visitors get in only through "Open the demo" (`../demo/start.ts`). */
 const demo = demoEnabled();
 
@@ -86,6 +90,7 @@ function buildAuth() {
 		// A deployed Worker answers over HTTPS. Local dev has no certificate.
 		secureCookies: !baseURL && !import.meta.env.DEV,
 		mcpResource,
+		externalMcpResource,
 		github: githubSignIn,
 		oidc,
 		mailer,
