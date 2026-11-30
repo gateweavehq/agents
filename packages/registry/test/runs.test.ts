@@ -1,9 +1,17 @@
 import { runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { agentDefinitionInput } from "@gateweave/agents-model";
+import { drizzle } from "drizzle-orm/durable-sqlite";
 import { describe, expect, it, vi } from "vitest";
 import type { RegistryDO } from "../src";
-import { RUN_TIMEOUT } from "../src/runs";
+import * as schema from "../src/db/schema";
+import {
+	keyedProviderCost,
+	keyedProviderReserved,
+	providerReserved,
+	RUN_TIMEOUT,
+	sandboxSecondsOutstanding,
+} from "../src/runs";
 
 const registry = () => env.REGISTRY.getByName(crypto.randomUUID());
 
@@ -80,6 +88,73 @@ describe("runs", () => {
 		});
 		expect(await stub.finishRun(late.runId, finished)).toBe(true);
 		expect((await stub.getRun(late.runId))?.cost).toBe(finished.cost);
+	});
+
+	it("count a running turn's reservation in the period it started in, where its cost lands", async () => {
+		const { stub, runId } = await turn();
+		const row = await runInDurableObject(stub, (_instance: RegistryDO, state) =>
+			state.storage.sql
+				.exec<{ startedAt: number; reserved: number }>(
+					"SELECT started_at AS startedAt, reserved_cost AS reserved FROM runs WHERE id = ?",
+					runId,
+				)
+				.one(),
+		);
+		expect(row.reserved).toBeGreaterThan(0);
+		const counts = await runInDurableObject(stub, (_instance: RegistryDO, state) => {
+			const db = drizzle(state.storage, { schema });
+			return {
+				keyedIn: keyedProviderReserved(db, row.startedAt - 1, row.startedAt + 60_000),
+				keyedAfter: keyedProviderReserved(db, row.startedAt + 1, row.startedAt + 60_000),
+				providerIn: providerReserved(db, ["anthropic"], row.startedAt - 1, row.startedAt + 60_000),
+				providerAfter: providerReserved(
+					db,
+					["anthropic"],
+					row.startedAt + 1,
+					row.startedAt + 60_000,
+				),
+			};
+		});
+		expect(counts.keyedIn).toBe(row.reserved);
+		expect(counts.providerIn).toBe(row.reserved);
+		// A period that starts after the run does not carry its reservation: once it ends,
+		// its cost lands in the period it started in too.
+		expect(counts.keyedAfter).toBe(0);
+		expect(counts.providerAfter).toBe(0);
+
+		await stub.finishRun(runId, finished);
+		const costs = await runInDurableObject(stub, (_instance: RegistryDO, state) => {
+			const db = drizzle(state.storage, { schema });
+			return {
+				inPeriod: keyedProviderCost(db, row.startedAt - 1, row.startedAt + 60_000),
+				afterStart: keyedProviderCost(db, row.startedAt + 1, row.startedAt + 60_000),
+			};
+		});
+		expect(costs.inPeriod).toBe(finished.cost);
+		expect(costs.afterStart).toBe(0);
+	});
+
+	it("count a running sandbox's outstanding seconds in the period it started in", async () => {
+		const { stub, runId } = await turn();
+		const now = Date.now();
+		const startedAt = await runInDurableObject(stub, (_instance: RegistryDO, state) => {
+			state.storage.sql.exec(
+				"UPDATE runs SET sandbox = 1, reserved_seconds = 600 WHERE id = ?",
+				runId,
+			);
+			return state.storage.sql
+				.exec<{ startedAt: number }>("SELECT started_at AS startedAt FROM runs WHERE id = ?", runId)
+				.one().startedAt;
+		});
+		const outstanding = await runInDurableObject(stub, (_instance: RegistryDO, state) => {
+			const db = drizzle(state.storage, { schema });
+			return {
+				inPeriod: sandboxSecondsOutstanding(db, startedAt - 1, startedAt + 60_000, now),
+				afterStart: sandboxSecondsOutstanding(db, startedAt + 1, startedAt + 60_000, now),
+			};
+		});
+		expect(outstanding.inPeriod).toBeGreaterThan(0);
+		expect(outstanding.afterStart).toBe(0);
 	});
 
 	it("keeps unknown cost null when a legacy run reserved no cost", async () => {
