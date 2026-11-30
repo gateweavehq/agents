@@ -1159,7 +1159,7 @@ describe("a repository's checks", () => {
 				body: [
 					"It ignored codes.",
 					"## Checks run by Gateweave",
-					"Checks: not run (no sandbox in this run).",
+					"No checks ran before this pull request: the agent worked without a machine.",
 					WRITTEN_BY,
 					DISCLOSURE,
 				].join("\n\n"),

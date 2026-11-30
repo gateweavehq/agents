@@ -430,6 +430,15 @@ export function checksNotRunSection(reason: string, review: OracleReview | null 
 	return section([`Checks: not run (${reason}).`, ...oracleLines(review), WRITTEN_BY]);
 }
 
+/** The section of a pull request written without a machine, where no check could have run. */
+export function filesOnlyChecksSection(review: OracleReview | null = null): string {
+	return section([
+		"No checks ran before this pull request: the agent worked without a machine.",
+		...oracleLines(review),
+		WRITTEN_BY,
+	]);
+}
+
 /**
  * How every section ends. It says where the section stands, since that is what a reader can
  * rely on: the tool appends it after everything the model wrote, whatever the model wrote.

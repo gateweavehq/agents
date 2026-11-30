@@ -6,7 +6,9 @@
  * `open_pull_request` can stand on it. Nothing here runs anything: there is no shell, no git and
  * no interpreter, and a file from the repository is only ever text the model reads.
  *
- * Nothing uses it yet. No agent setting turns it on and `ConversationAgent` does not make one.
+ * `ConversationAgent` makes one for a turn whose registry snapshot has `files`, behind the same
+ * file tools a sandbox uses and behind `open_pull_request`. Nothing runs in it: there is no
+ * shell, no git and no interpreter.
  *
  * **What is loaded, and when.** At checkout: the default branch's head and its tree, two
  * requests, kept as one compressed listing in a few rows, not a row for each file. `find_files`
