@@ -1,6 +1,6 @@
 import { RUN_STATUSES } from "@gateweave/agents-model";
 import { type CallToolResult, createMcpHandler, McpServer } from "@modelcontextprotocol/server";
-import { createDpopReplayStore } from "better-auth/oauth2";
+import { createDpopReplayStore, DPOP_SIGNING_ALGORITHMS } from "better-auth/oauth2";
 import { and, eq } from "drizzle-orm";
 import type { JWTPayload } from "jose";
 import { z } from "zod";
@@ -9,7 +9,7 @@ import { EXTERNAL_MCP_SCOPE } from "../auth/config";
 import { hasConsent } from "../auth/grants";
 import { readText } from "../body";
 import { schema } from "../db";
-import { allowExternalMcpCall } from "../rate-limit";
+import { allowExternalMcpCall, allowExternalMcpRefusalAudit } from "../rate-limit";
 import { accessFor } from "./index";
 import { protectResource } from "./protect";
 import type { AgentsAccess } from "./tools";
@@ -33,6 +33,8 @@ export function externalMcpMetadata(request: Request): Response | null {
 		resource: externalMcpResource,
 		authorization_servers: [`${issuer}/api/auth`],
 		bearer_methods_supported: ["header"],
+		dpop_signing_alg_values_supported: [...DPOP_SIGNING_ALGORITHMS],
+		dpop_bound_access_tokens_required: false,
 		scopes_supported: [EXTERNAL_MCP_SCOPE],
 	});
 }
@@ -268,9 +270,11 @@ async function auditUnregisteredTools(
 		if (typeof params.name !== "string" || EXTERNAL_TOOL_NAMES.has(params.name)) continue;
 		const input =
 			typeof params.arguments === "object" && params.arguments !== null ? params.arguments : {};
-		// Hidden calls are refused either way; consume quota first and still write the bounded audit row.
+		// Hidden calls are refused either way; consume quota first, then write at most the bounded refusal audit.
 		await allowExternalMcpCall(clientId, userId, pinned.slug);
 		audited += 1;
+		if (!(await allowExternalMcpRefusalAudit(clientId, userId, pinned.slug, "hidden-tool")))
+			continue;
 		const now = Date.now();
 		await db
 			.insert(schema.externalMcpAudit)
@@ -340,14 +344,16 @@ async function observeExternalTool(
 			.run();
 
 	if (!(await allowExternalMcpCall(clientId, userId, pinnedSlug))) {
-		await audit("refused");
+		if (await allowExternalMcpRefusalAudit(clientId, userId, pinnedSlug, "rate-limit"))
+			await audit("refused");
 		return {
 			content: [{ type: "text", text: "Rate limit exceeded for this external MCP client." }],
 			isError: true,
 		};
 	}
 	if (workspaceSlug && workspaceSlug !== pinnedSlug) {
-		await audit("refused");
+		if (await allowExternalMcpRefusalAudit(clientId, userId, pinnedSlug, "workspace"))
+			await audit("refused");
 		return {
 			content: [
 				{ type: "text", text: "Workspace not found or not approved for this external MCP grant." },

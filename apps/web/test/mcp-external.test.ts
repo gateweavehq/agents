@@ -74,15 +74,29 @@ describe("the read-only external MCP façade", () => {
 		expect(await metadata.json()).toMatchObject({
 			resource: `${origin}/mcp/external`,
 			authorization_servers: [`${origin}/api/auth`],
+			dpop_signing_alg_values_supported: ["EdDSA", "ES256", "ES512", "PS256", "RS256"],
+			dpop_bound_access_tokens_required: false,
 			scopes_supported: ["agents:external-read"],
 		});
 		const operatorMetadata = await agents.fetch(
 			`${origin}/.well-known/oauth-protected-resource/mcp`,
 		);
 		expect(operatorMetadata.status).toBe(200);
-		const operatorScopes = ((await operatorMetadata.json()) as { scopes_supported?: string[] })
-			.scopes_supported;
-		expect(operatorScopes).toEqual(["agents", "agents:run"]);
+		const operatorResource = (await operatorMetadata.json()) as {
+			scopes_supported?: string[];
+			dpop_signing_alg_values_supported?: string[];
+			dpop_bound_access_tokens_required?: boolean;
+		};
+		expect(operatorResource.scopes_supported).toEqual(["agents", "agents:run"]);
+		expect(operatorResource.dpop_signing_alg_values_supported).toEqual([
+			"EdDSA",
+			"ES256",
+			"ES512",
+			"PS256",
+			"RS256",
+		]);
+		expect(operatorResource.dpop_bound_access_tokens_required).toBe(false);
+		const operatorScopes = operatorResource.scopes_supported;
 		expect(operatorScopes).not.toContain("agents:external-read");
 
 		const unauthenticated = await agents.fetch(`${origin}/mcp/external`, {
@@ -291,7 +305,7 @@ describe("the read-only external MCP façade", () => {
 		await client.close();
 	});
 
-	it("audits bounded hidden calls after the workspace quota is used up", async () => {
+	it("limits refused-call audit writes after the workspace quota is used up", async () => {
 		const owner = await signUp(agents, origin, "quota-owner");
 		const workspaceId = await createWorkspace(agents, origin, owner.headers, "quota-space");
 		const { client, provider } = await connectExternal(owner.headers.cookie, workspaceId);
@@ -318,6 +332,15 @@ describe("the read-only external MCP façade", () => {
 		}
 		const over = await client.callTool({ name: "list_workspaces", arguments: {} });
 		expect(over.isError).toBe(true);
+		const overAgain = await client.callTool({ name: "list_workspaces", arguments: {} });
+		expect(overAgain.isError).toBe(true);
+		const rateLimitRows = await agents.db
+			.prepare(
+				"SELECT count(*) AS n FROM external_mcp_audit WHERE client_id = ? AND tool = 'list_workspaces' AND outcome = 'refused'",
+			)
+			.bind(provider.client?.client_id ?? "")
+			.first<{ n: number }>();
+		expect(rateLimitRows?.n).toBe(1);
 
 		const hidden = Array.from({ length: 12 }, (_, n) => ({
 			jsonrpc: "2.0",
@@ -341,7 +364,7 @@ describe("the read-only external MCP façade", () => {
 			)
 			.bind(provider.client?.client_id ?? "")
 			.first<{ n: number }>();
-		expect(rows?.n).toBe(10);
+		expect(rows?.n).toBe(1);
 		await client.close();
 	});
 

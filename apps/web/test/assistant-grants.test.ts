@@ -109,6 +109,17 @@ async function serverFn(name: string, cookie: string, data?: string) {
 
 const grantsOf = async (cookie: string) =>
 	(await serverFn("getAssistantGrants", cookie)).result as Grant[];
+
+const operatorToolsList = (accessToken: string | undefined) =>
+	agents.fetch(`${origin}/mcp`, {
+		method: "POST",
+		headers: {
+			"content-type": "application/json",
+			accept: "application/json, text/event-stream",
+			authorization: `Bearer ${accessToken}`,
+		},
+		body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
+	});
 const takeBack = async (cookie: string, clientId: string) =>
 	((await serverFn("takeBackAssistant", cookie, clientId)).result as { ok: boolean }).ok;
 
@@ -365,5 +376,30 @@ describe("assistant grants on the account page", () => {
 			body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
 		});
 		expect(response.status).toBe(401);
+	});
+
+	it("refuses an old exact consent after take-back and a fresh approval of the same client", async () => {
+		await agents.restartWith({ EXTERNAL_MCP: "1" });
+		const owner = await signUp(agents, origin, "exact-consent-owner");
+		await createWorkspace(agents, origin, owner.headers, "exact-consent-space");
+		const firstProvider = new MemoryProvider();
+		const first = await connectAgent(agents, origin, owner.headers.cookie, firstProvider);
+		await first.close();
+		const oldAccessToken = firstProvider.savedTokens?.access_token;
+		const clientId = firstProvider.client?.client_id;
+		expect(oldAccessToken).toBeTruthy();
+		expect(clientId).toBeTruthy();
+
+		expect(await takeBack(owner.headers.cookie, clientId ?? "")).toBe(true);
+		const secondProvider = new MemoryProvider();
+		secondProvider.client = firstProvider.client;
+		const second = await connectAgent(agents, origin, owner.headers.cookie, secondProvider);
+		await second.close();
+		const newAccessToken = secondProvider.savedTokens?.access_token;
+		expect(newAccessToken).toBeTruthy();
+
+		// A user/client/scope fallback would accept the old token because the fresh approval exists.
+		expect((await operatorToolsList(oldAccessToken)).status).toBe(401);
+		expect((await operatorToolsList(newAccessToken)).status).toBe(200);
 	});
 });

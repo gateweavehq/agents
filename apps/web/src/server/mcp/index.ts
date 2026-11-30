@@ -1,5 +1,5 @@
 import { createMcpHandler } from "@modelcontextprotocol/server";
-import { createDpopReplayStore } from "better-auth/oauth2";
+import { createDpopReplayStore, DPOP_SIGNING_ALGORITHMS } from "better-auth/oauth2";
 import type { JWTPayload } from "jose";
 import { isAdmin } from "#/lib/roles";
 import { db, externalMcpResource, getAuth, mcpResource } from "../auth";
@@ -24,6 +24,8 @@ export function mcpProtectedMetadata(request: Request): Response | null {
 		resource: mcpResource,
 		authorization_servers: [`${issuer}/api/auth`],
 		bearer_methods_supported: ["header"],
+		dpop_signing_alg_values_supported: [...DPOP_SIGNING_ALGORITHMS],
+		dpop_bound_access_tokens_required: false,
 		scopes_supported: [MCP_SCOPE, MCP_RUN_SCOPE],
 	});
 }
