@@ -5,7 +5,7 @@ import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/a
 import { betterAuth } from "better-auth/minimal";
 import { jwt, organization } from "better-auth/plugins";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
-import { and, count, desc, eq, gt, sql } from "drizzle-orm";
+import { and, count, eq, gt, sql } from "drizzle-orm";
 import { z } from "zod";
 import { slugProblem } from "../../lib/slug";
 import { recordAudit } from "../audit";
@@ -476,12 +476,7 @@ export function createAuth(config: AuthConfig) {
 									shouldRedirect: async ({ user, session, scopes, isContinuation }) => {
 										if (!scopes.includes(EXTERNAL_MCP_SCOPE)) return false;
 										if (!isContinuation) return true;
-										return !(await externalWorkspaceReference(
-											config.db,
-											user.id,
-											(session?.session as Record<string, unknown> | undefined)
-												?.activeOrganizationId,
-										));
+										return !(await externalWorkspaceReference(config.db, user.id, session));
 									},
 								},
 							}),
@@ -556,16 +551,6 @@ async function externalWorkspaceReference(
 				.get();
 			workspaceId = fresh?.activeOrganizationId;
 		}
-	}
-	if (typeof workspaceId !== "string" || !workspaceId) {
-		const fresh = await db
-			.select({ activeOrganizationId: schema.session.activeOrganizationId })
-			.from(schema.session)
-			.where(eq(schema.session.userId, userId))
-			.orderBy(desc(schema.session.updatedAt))
-			.limit(1)
-			.get();
-		workspaceId = fresh?.activeOrganizationId;
 	}
 	if (typeof workspaceId !== "string" || !workspaceId) return undefined;
 	const membership = await db
