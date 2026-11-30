@@ -675,6 +675,12 @@ export interface RunPullRequest {
 /** What runs used over a period. */
 export interface RunUsage {
 	runs: number;
+	/** Runs among them that succeeded. */
+	succeeded: number;
+	/** Successful runs among them that have an estimate. */
+	pricedSuccesses: number;
+	/** Estimated cost of the successful runs that have an estimate. */
+	succeededCost: number;
 	inputTokens: number;
 	outputTokens: number;
 	/** Estimated cost of the runs that have an estimate, in millionths of a dollar. */

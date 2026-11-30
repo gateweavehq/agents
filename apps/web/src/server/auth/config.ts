@@ -31,6 +31,7 @@ import {
 	signsInThroughProvider,
 } from "./oidc-sign-in";
 import { passwordTries, tellOfSpentTries } from "./password-tries";
+import { passwordResetLink } from "./reset-link";
 import { sessionOf } from "./session-of";
 
 export interface AuthConfig {
@@ -154,7 +155,10 @@ export function createAuth(config: AuthConfig) {
 			revokeSessionsOnPasswordReset: true,
 			...(mailer && {
 				sendResetPassword: async ({ user, url }) => {
-					await mailer.send({ to: user.email, ...passwordResetEmail({ url }) });
+					await mailer.send({
+						to: user.email,
+						...passwordResetEmail({ url: passwordResetLink(url) }),
+					});
 				},
 			}),
 		},
