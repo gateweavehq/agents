@@ -62,6 +62,7 @@ function decode(node: unknown): unknown {
 
 interface Grant {
 	clientId: string;
+	clientHost: string | null;
 	name: string | null;
 	goesTo: string;
 	operatorAccess: boolean;
@@ -218,6 +219,7 @@ describe("assistant grants on the account page", () => {
 		expect(JSON.stringify(beforeTakeBack)).not.toContain("Hidden Workspace");
 		expect(JSON.stringify(beforeTakeBack)).not.toContain("token-that-must-not-leak");
 		const operator = beforeTakeBack.find((grant) => grant.clientId === "operator-wide");
+		expect(operator?.clientHost).toBeNull();
 		expect(operator?.operatorAccess).toBe(true);
 		expect(operator?.taskAccess).toBe(false);
 		expect(operator?.externalWorkspaces).toEqual([]);
@@ -246,6 +248,49 @@ describe("assistant grants on the account page", () => {
 				.first<{ consents: number; refreshes: number; accesses: number }>(),
 		).toEqual({ consents: 0, refreshes: 0, accesses: 0 });
 		expect(await takeBack(cookie, "external-hidden")).toBe(false);
+	});
+
+	it("accepts a long client metadata URL and shows the client's host", async () => {
+		const owner = await signUp(agents, origin, "long-client-owner");
+		const longClientId = `https://metadata.example/oauth/${"long-client-".repeat(24)}.json`;
+		expect(longClientId.length).toBeGreaterThan(256);
+		expect(longClientId.length).toBeLessThanOrEqual(2048);
+		const now = Date.now();
+		await agents.db
+			.prepare(
+				"INSERT INTO oauth_client(id,client_id,redirect_uris,name,token_endpoint_auth_method,created_at,updated_at) VALUES(?,?,?,?,?,?,?)",
+			)
+			.bind(
+				"row-long-client",
+				longClientId,
+				JSON.stringify(["https://metadata.example/callback"]),
+				"Long Metadata Client",
+				"none",
+				now,
+				now,
+			)
+			.run();
+		await agents.db
+			.prepare(
+				"INSERT INTO oauth_consent(id,client_id,user_id,reference_id,scopes,created_at,updated_at) VALUES(?,?,?,?,?,?,?)",
+			)
+			.bind(
+				"consent-long-client",
+				longClientId,
+				owner.userId,
+				null,
+				JSON.stringify(["openid", "agents"]),
+				now,
+				now,
+			)
+			.run();
+
+		const grant = (await grantsOf(owner.headers.cookie)).find(
+			(candidate) => candidate.clientId === longClientId,
+		);
+		expect(grant?.clientHost).toBe("metadata.example");
+		expect(grant?.goesTo).toBe("metadata.example");
+		expect(await takeBack(owner.headers.cookie, longClientId)).toBe(true);
 	});
 
 	it("ends an operator token at once when access is taken back with the facade gate off", async () => {

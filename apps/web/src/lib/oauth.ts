@@ -2,6 +2,16 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeaders } from "@tanstack/react-start/server";
 import { z } from "zod";
 
+/** CIMD ids are URLs, not opaque generated ids; keep long metadata paths usable but bounded. */
+const CLIENT_ID_MAX_LENGTH = 2048;
+const clientIdInput = z.string().min(1).max(CLIENT_ID_MAX_LENGTH);
+
+/** The host a URL client identifies itself with, when it is one. */
+export function clientHost(clientId: string): string | null {
+	const identifier = URL.parse(clientId);
+	return identifier?.protocol === "https:" ? identifier.host : null;
+}
+
 export interface ConsentRequest {
 	/** The app asking for access, as it named itself when it registered. */
 	clientName: string;
@@ -17,7 +27,7 @@ export interface ConsentRequest {
 export const getConsentRequest = createServerFn({ method: "GET" })
 	.validator(
 		z.object({
-			clientId: z.string().min(1).max(256),
+			clientId: clientIdInput,
 			oauthQuery: z.string().min(1).max(16_384).nullable(),
 		}),
 	)
@@ -40,7 +50,6 @@ export const getConsentRequest = createServerFn({ method: "GET" })
 				query: { client_id: clientId },
 				headers,
 			});
-			const identifier = URL.parse(client.client_id);
 			const workspaceId = oauthQuery ? await externalWorkspaceIdOf(oauthQuery) : null;
 			let workspaceName: string | null = null;
 			if (workspaceId) {
@@ -63,7 +72,7 @@ export const getConsentRequest = createServerFn({ method: "GET" })
 			}
 			return {
 				clientName: client.client_name?.trim() || "An unnamed app",
-				clientHost: identifier?.protocol === "https:" ? identifier.host : null,
+				clientHost: clientHost(client.client_id),
 				viewer: { email: session.user.email },
 				workspaceName,
 				externalResource: externalMcpResource ?? null,
@@ -89,6 +98,8 @@ export function destination(redirectUri: string | null | undefined): string {
 
 export interface AssistantGrant {
 	clientId: string;
+	/** The host a URL client identifies itself with, or null for an opaque registered id. */
+	clientHost: string | null;
 	/** What the app called itself, or null if it gave no name. */
 	name: string | null;
 	goesTo: string;
@@ -119,6 +130,7 @@ export const getAssistantGrants = createServerFn({ method: "GET" }).handler(
 				lastUsedAt,
 			}) => ({
 				clientId,
+				clientHost: clientHost(clientId),
 				name,
 				goesTo: destination(redirectUri),
 				operatorAccess,
@@ -133,7 +145,7 @@ export const getAssistantGrants = createServerFn({ method: "GET" }).handler(
 
 /** Ends the signed-in person's grant to one app at once. Not found for anyone else's or an unknown one. */
 export const takeBackAssistant = createServerFn({ method: "POST" })
-	.validator(z.string().min(1).max(256))
+	.validator(clientIdInput)
 	.handler(async ({ data: clientId }): Promise<{ ok: boolean }> => {
 		const { db, getAuth } = await import("#/server/auth");
 		const { takeBack } = await import("#/server/auth/grants");
