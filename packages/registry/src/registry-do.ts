@@ -40,7 +40,6 @@ import {
 	type LibraryTarget,
 	libraryEditInput,
 	libraryTarget,
-	MAX_SANDBOX_STEPS,
 	MAX_WORKSPACE_SANDBOXES,
 	type McpCheck,
 	type McpCheckResult,
@@ -2300,8 +2299,8 @@ export class RegistryDO extends DurableObject {
 		// Working on the repository's files without a sandbox asks for no sandbox, so no
 		// offer, limit or meter of theirs decides here, and the run is not marked as having one. An
 		// ask has no tools, so it has no files to work on either. The runtime gives such a turn no
-		// file tools yet, so a server refuses it unless it says otherwise (`FILES_ONLY_RUNS`): an
-		// agent told it can edit files does not quietly answer as one that cannot.
+		// file tools are behind the same switch (`FILES_ONLY_RUNS`): an agent is never told it can
+		// edit files where the deployment has not said the path is ready.
 		// A review reads the pull request's repository in the sandbox, with no files mode.
 		const files = agent.files === true && tools && !review;
 		if (files && !filesOffered(this.env as FilesSettings)) {
@@ -2378,8 +2377,7 @@ export class RegistryDO extends DurableObject {
 			repository,
 			// Gateweave's own loop only, for now: an engine in the sandbox gets none.
 			memory: tools && agent.memory && agent.engine === "gateweave" && !review,
-			// Its work goes in many small steps, as a sandbox's does.
-			...(files ? { files: true as const, steps: MAX_SANDBOX_STEPS } : {}),
+			...(files ? { files: true as const } : {}),
 			reservation: this.#turnReservation(),
 			preparedRunId,
 			...(admission ? { admission } : {}),
@@ -2816,6 +2814,11 @@ export class RegistryDO extends DurableObject {
 		if (agent.definition.engine !== "gateweave") {
 			return refused(
 				`${agent.agent.name} runs in the sandbox's ${agent.definition.engine}, whose runs cannot be replayed yet`,
+			);
+		}
+		if (agent.definition.files) {
+			return refused(
+				`${agent.agent.name} works on files without a sandbox, whose runs cannot be replayed yet`,
 			);
 		}
 		const { conversationId } = run;

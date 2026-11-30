@@ -46,7 +46,6 @@ import {
 	type ChecksSpent,
 	checkPassed,
 	checksDraftReason,
-	checksNotRunSection,
 	checksSection,
 	describeDraft,
 	describeEdits,
@@ -54,7 +53,7 @@ import {
 	describeOutcome,
 	editsDraftReason,
 	editsSection,
-	NO_SANDBOX,
+	filesOnlyChecksSection,
 	pullRequestBody,
 	reviewFlagged,
 	runChecks,
@@ -271,6 +270,7 @@ export function pullRequestTools(options: PullRequestToolOptions): ToolSet {
 		run,
 		memory,
 	} = options;
+	const withoutMachine = checks !== undefined && !checks.sandbox;
 	const name = `${repository.owner}/${repository.name}`;
 	// The tools are made once for a turn, which is one run: what its calls spent adds up here.
 	const spent: ChecksSpent = { failedRounds: 0, seconds: 0 };
@@ -372,7 +372,9 @@ export function pullRequestTools(options: PullRequestToolOptions): ToolSet {
 		if (memory !== undefined) await memory.remember(memoKey(head), { title, body, outcome });
 	};
 	const open = tool({
-		description: `Proposes your work on ${name} as a pull request against ${repository.defaultBranch}. It commits every change in ${SANDBOX_REPOSITORY_PATH} (git add --all) with the title as the message, pushes the branch ${branch}, and opens a pull request from it; called again, it pushes the new work and updates that pull request. To split the work into several commits, commit with git first. Run the project's checks before you call it. git push does not work in the sandbox: this is the only way to push.`,
+		description: withoutMachine
+			? `Proposes your work on ${name} as a pull request against ${repository.defaultBranch}. It commits every file you wrote, changed or deleted with the title as the message, pushes the branch ${branch}, and opens a pull request from it; called again, it pushes the new work and updates that pull request. You cannot run commands or the repository's checks here: say in the body what changed and that nothing was run.`
+			: `Proposes your work on ${name} as a pull request against ${repository.defaultBranch}. It commits every change in ${SANDBOX_REPOSITORY_PATH} (git add --all) with the title as the message, pushes the branch ${branch}, and opens a pull request from it; called again, it pushes the new work and updates that pull request. To split the work into several commits, commit with git first. Run the project's checks before you call it. git push does not work in the sandbox: this is the only way to push.`,
 		inputSchema: z.object({
 			title: z
 				.string()
@@ -418,6 +420,10 @@ export function pullRequestTools(options: PullRequestToolOptions): ToolSet {
 				await recorded(hit);
 				return hit;
 			}
+			if (checks && !checks.sandbox) {
+				write = (review) => filesOnlyChecksSection(review);
+				about = { checks: "not run", draft: false };
+			}
 		} else if (!checks?.sandbox) {
 			pushed = await sandbox.push(branch, title, await author(), model);
 			const hit = "error" in pushed ? null : await recallPushed(pushed.head, title, body);
@@ -425,7 +431,7 @@ export function pullRequestTools(options: PullRequestToolOptions): ToolSet {
 				await recorded(hit);
 				return hit;
 			}
-			write = (review) => checksNotRunSection(NO_SANDBOX, review);
+			write = (review) => filesOnlyChecksSection(review);
 			about = { checks: "not run", draft: false };
 		} else {
 			const machine = checks.sandbox;
@@ -463,7 +469,7 @@ export function pullRequestTools(options: PullRequestToolOptions): ToolSet {
 			const review = (await github.review?.(branch)) ?? null;
 			// The review is many requests long: a turn stopped meanwhile creates, updates or converts nothing.
 			abortSignal?.throwIfAborted();
-			section = commands.length === 0 ? editsSection(review) : write(review);
+			section = write(review) ?? (commands.length === 0 ? editsSection(review) : null);
 			if (reviewFlagged(review)) {
 				const edits = describeEdits(review);
 				const editsWhy = editsDraftReason(review);

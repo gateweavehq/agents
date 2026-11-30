@@ -65,15 +65,9 @@ export interface ConversationTurn {
 	memory: boolean;
 	/**
 	 * Set when the turn works on the repository's files without a sandbox: the agent is
-	 * set to, and the turn has tools. Left out otherwise. The runtime does not read it yet, so
-	 * such a turn runs as one without file tools.
+	 * set to, and the turn has tools. Left out otherwise. The runtime gives it the file tools and no command runner.
 	 */
 	files?: true;
-	/**
-	 * The model requests the turn may make, where the registry says: `MAX_SANDBOX_STEPS` for a
-	 * turn with `files`. Left out otherwise, and the runtime's own limits hold.
-	 */
-	steps?: number;
 	origin?: "person" | "trigger" | "replay" | "edge";
 	/**
 	 * Set when the turn reviews a pull request at a head: it has the sandbox's tools and

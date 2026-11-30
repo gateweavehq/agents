@@ -8,7 +8,6 @@ import {
 	FILES_NEED_REPOSITORY,
 	FILES_NOT_OFFERED,
 	FILES_WITH_SANDBOX,
-	MAX_SANDBOX_STEPS,
 	MAX_WORKSPACE_SANDBOXES,
 } from "@gateweave/agents-model";
 import { describe, expect, it } from "vitest";
@@ -27,6 +26,17 @@ const SITE = {
 	name: "site",
 	defaultBranch: "main",
 	private: true,
+};
+
+const finished = {
+	status: "succeeded" as const,
+	error: null,
+	steps: 1,
+	inputTokens: 1_200,
+	outputTokens: 300,
+	cachedInputTokens: 1_000,
+	cost: 5_200,
+	endedAt: Date.now() + 1_000,
 };
 
 /** Calls the object directly, for calls expected to throw (see registry.test.ts). */
@@ -323,7 +333,7 @@ describe("a turn of an agent that works on files without a sandbox", () => {
 		expect(await stub.listRuns()).toEqual([]);
 	});
 
-	it("goes on where the server runs them and no sandbox is offered, with the repository and its steps", async () => {
+	it("goes on where the server runs them and no sandbox is offered, with the repository", async () => {
 		const stub = registry();
 		const { agent, id } = await conversation(stub);
 		const turn = await withSettings(stub, OFFERED, (instance) =>
@@ -356,11 +366,9 @@ describe("a turn of an agent that works on files without a sandbox", () => {
 			memory: false,
 			reservation: { costMicros: 10_000, seconds: null },
 			files: true,
-			steps: MAX_SANDBOX_STEPS,
 			runId: expect.any(String),
 			origin: "person",
 		});
-		expect(MAX_SANDBOX_STEPS).toBe(40);
 		expect(JSON.stringify(turn)).not.toMatch(/token|ghs_/i);
 		// Space around the setting is trimmed, as around the server's other settings.
 		await withSettings(stub, { ...OFFERED, FILES_ONLY_RUNS: " 1\n" }, async (instance) => {
@@ -509,6 +517,19 @@ describe("a turn of an agent that works on files without a sandbox", () => {
 			status: "refused",
 			message:
 				"This server does not run agents on files without a sandbox yet, so Fixer cannot answer.",
+		});
+	});
+	it("cannot be replayed yet, in words", async () => {
+		const stub = registry();
+		const { id } = await conversation(stub);
+		const turn = await withSettings(stub, OFFERED, (instance) =>
+			instance.beginTurn(id, "Fix the typo"),
+		);
+		if ("status" in turn) throw new Error(turn.message);
+		await stub.finishRun(turn.runId, finished);
+		expect(await stub.replayRun(turn.runId, 0, ADA, false)).toEqual({
+			status: "refused",
+			message: "Builder works on files without a sandbox, whose runs cannot be replayed yet",
 		});
 	});
 });

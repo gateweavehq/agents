@@ -175,10 +175,18 @@ const sessionsOf = ({ db, id }: Person) =>
 const accountOf = ({ db, id }: Person) =>
 	db.select({ id: schema.user.id }).from(schema.user).where(eq(schema.user.id, id)).get();
 
-/** The cookie with its signature changed, as one that this server never set. */
+/** The cookie with a well-formed signature whose value is wrong, as one this server never set. */
 function tampered(cookie: string) {
-	const last = cookie.at(-1) === "A" ? "B" : "A";
-	return `${cookie.slice(0, -1)}${last}`;
+	const found = /(^|;\s*)([^\s=;]*session_token=)([^;]+)/.exec(cookie);
+	if (!found) throw new Error("no session cookie");
+	const signed = decodeURIComponent(found[3] ?? "");
+	const signatureAt = signed.lastIndexOf(".") + 1;
+	const signature = signed.slice(signatureAt);
+	if (!/^[A-Za-z0-9+/]{43}=$/.test(signature)) throw new Error("no well-formed signature");
+	const replacement = signature.at(0) === "A" ? "B" : "A";
+	const wrong = `${signed.slice(0, signatureAt)}${replacement}${signature.slice(1)}`;
+	const valueAt = found.index + (found[1]?.length ?? 0) + (found[2]?.length ?? 0);
+	return `${cookie.slice(0, valueAt)}${encodeURIComponent(wrong)}${cookie.slice(valueAt + (found[3]?.length ?? 0))}`;
 }
 
 describe.each(FAILED_READS)("when the read of a session fails %s", (_how, failures, message) => {
@@ -284,7 +292,7 @@ describe.each(FAILED_READS)("when the read of a session fails %s", (_how, failur
 });
 
 describe("when the session cannot be read at all", () => {
-	it("a hook answers 500, and so does the endpoint behind it", async () => {
+	it("a hook answers 500 before the endpoint can answer", async () => {
 		const owner = await signedUp("owner-gone@guards.test");
 		const member = await signedUp("member-gone@guards.test");
 		const { list, invitationId } = await workspaceWithInvitation(owner, member, "gone");

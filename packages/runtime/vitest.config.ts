@@ -31,7 +31,7 @@ export default defineConfig({
 				test: {
 					name: "worker",
 					include: ["test/**/*.test.ts"],
-					exclude: ["test/**/*.node.test.ts"],
+					exclude: ["test/**/*.node.test.ts", "test/files-only.test.ts"],
 					// The first test to reach a Durable Object waits while Vite loads its code, which takes
 					// several seconds on a cold start.
 					testTimeout: 20_000,
@@ -40,6 +40,20 @@ export default defineConfig({
 					// alias. For this package's graph that came to over 32 MiB in CI, more than workerd
 					// accepts in one WebSocket message, and the worker died. Without it, modules arrive one
 					// at a time, the largest about 3 MB.
+					fsModuleCache: false,
+				},
+			},
+			{
+				plugins: [
+					cloudflareTest({
+						wrangler: { configPath: "./test/wrangler-files.jsonc" },
+						miniflare: { bindings: { GITHUB_APP_PRIVATE_KEY: privateKey } },
+					}),
+				],
+				test: {
+					name: "files-worker",
+					include: ["test/files-only.test.ts"],
+					testTimeout: 20_000,
 					fsModuleCache: false,
 				},
 			},

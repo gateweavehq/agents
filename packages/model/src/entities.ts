@@ -760,6 +760,8 @@ export interface ConnectSpan extends SpanBase {
 	server: string;
 	/** How many tools it offers; null until it connects, and when it could not. */
 	tools: number | null;
+	/** Bytes of the tool definitions the turn offers after its allowlist, serialized as JSON. */
+	definitionBytes?: number | null;
 }
 
 /** A call over one of a team's edges, which runs a turn of another agent. Its words are not kept. */

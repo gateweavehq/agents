@@ -255,13 +255,38 @@ export class FakeGit {
 		await this.before?.(route);
 		this.requests.push(route);
 		const authorization = request.headers.get("authorization");
+		if (!request.headers.get("user-agent")) return refused(403, "Request forbidden: no user agent");
+		const method = request.method;
+		const text = method === "GET" ? "" : await request.text();
+		const body = text === "" ? {} : (JSON.parse(text) as Record<string, unknown>);
+
+		// The app's own endpoints are answered for the tests that go through `GitHubApp`: its JWT
+		// is not checked as a JWT, only kept apart from the installation tokens below.
+		const appJwt = authorization?.startsWith("Bearer eyJ") === true;
+		if (method === "GET" && url.pathname === "/app") {
+			return appJwt ? Response.json({ slug: "gateweave-agents" }) : refused(401, "Bad credentials");
+		}
+		if (method === "GET" && url.pathname.startsWith("/users/")) {
+			return authorization === `Bearer ${this.token}` ||
+				authorization === `Bearer ${this.readToken}`
+				? Response.json({ id: 141_234, login: "gateweave-agents[bot]" })
+				: refused(401, "Bad credentials");
+		}
+		if (method === "POST" && /^\/app\/installations\/[^/]+\/access_tokens$/.test(url.pathname)) {
+			if (!appJwt) return refused(401, "Bad credentials");
+			const permissions = body.permissions as Record<string, string> | undefined;
+			const token =
+				permissions?.contents === "write" || permissions?.pull_requests === "write"
+					? this.token
+					: this.readToken;
+			const expiresAt = new Date(Date.now() + 3_600_000).toISOString();
+			return Response.json({ token, expires_at: expiresAt }, { status: 201 });
+		}
+
 		const writes = authorization === `Bearer ${this.token}`;
 		if (!writes && authorization !== `Bearer ${this.readToken}`) {
 			return refused(401, "Bad credentials");
 		}
-		if (!request.headers.get("user-agent")) return refused(403, "Request forbidden: no user agent");
-		const method = request.method;
-		const body = method === "GET" ? {} : ((await request.json()) as Record<string, unknown>);
 
 		if (method === "POST" && url.pathname === "/graphql") return this.#texts(body);
 
@@ -385,6 +410,41 @@ export class FakeGit {
 				if (barred) return barred;
 				this.branches.set(named, to);
 				return Response.json({ ref: `refs/heads/${named}`, object: { sha: to } });
+			}
+		}
+
+		const asPull = (pull: Pull, counted = true) => ({
+			number: pull.number,
+			html_url: `https://github.com/${this.owner}/${this.name}/pull/${pull.number}`,
+			title: pull.title,
+			state: "open",
+			merged: false,
+			merged_at: null,
+			head: { sha: this.branches.get(pull.head), ref: pull.head },
+			base: { ref: pull.base },
+			body: pull.body,
+			...(counted ? { additions: 2, deletions: 1, changed_files: 1 } : {}),
+		});
+
+		if (method === "GET" && resource === "pulls") {
+			const head = url.searchParams.get("head");
+			const wanted = head?.includes(":") ? head.slice(head.indexOf(":") + 1) : head;
+			return Response.json(
+				this.pulls
+					.filter((pull) => (wanted ? pull.head === wanted : true))
+					.map((pull) => asPull(pull, false)),
+			);
+		}
+		const onePull = resource.match(/^pulls\/(\d+)$/);
+		if (onePull) {
+			const pull = this.pulls.find((candidate) => candidate.number === Number(onePull[1]));
+			if (!pull) return refused(404, "Not Found");
+			if (method === "GET") return Response.json(asPull(pull));
+			if (method === "PATCH") {
+				if (!writes) return refused(403, "Resource not accessible by integration");
+				pull.title = String(body.title ?? pull.title);
+				pull.body = String(body.body ?? pull.body);
+				return Response.json(asPull(pull));
 			}
 		}
 
