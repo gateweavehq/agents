@@ -428,6 +428,50 @@ describe("GitHub webhooks", () => {
 		expect((await deliver("pull_request", payload(1, head))).status).toBe(202);
 		expect(pending.draft).toBe(false);
 	});
+
+	it("drops evidence keys for replaced heads and closed pull requests", async () => {
+		const repository = { id: 55, name: "lattice", owner: "grassmann" };
+		github.installations.set("516", {
+			account: { login: "grassmann", type: "User" },
+			repositories: [repository],
+		});
+		github.people.set("grassmann", new Set(["516"]));
+		const { headers } = await signUp(agents, origin, "grassmann");
+		const workspaceId = await createWorkspace(agents, origin, headers, "fields");
+		expect(await connect(headers.cookie, "fields", "516", "grassmann")).toContain(
+			"github=connected",
+		);
+		await scansDone(workspaceId, 1);
+
+		const registry = await agents.registry(workspaceId);
+		const first = "3".repeat(40);
+		const replaced = "4".repeat(40);
+		const other = "5".repeat(40);
+		await registry.recordPullRequestEvidence("55", 1, first, true);
+		expect(await registry.pullRequestNeedingEvidence("55", 1, first)).not.toBeNull();
+
+		// Recording the pull request's new head drops the replaced head's key.
+		await registry.recordPullRequestEvidence("55", 1, replaced, true);
+		expect(await registry.pullRequestNeedingEvidence("55", 1, first)).toBeNull();
+		expect(await registry.pullRequestNeedingEvidence("55", 1, replaced)).not.toBeNull();
+
+		// Another pull request's key is its own, even when the first one closes.
+		await registry.recordPullRequestEvidence("55", 2, other, true);
+		const closing = (number: number, sha: string, merged: boolean) => ({
+			action: "closed",
+			installation: { id: 516 },
+			repository: { id: 55 },
+			pull_request: { number, state: "closed", merged, draft: false, head: { sha } },
+		});
+		// The pull request applies no setup, so the webhook keeps its 202: the keys still go.
+		expect((await deliver("pull_request", closing(1, replaced, false))).status).toBe(202);
+		expect(await registry.pullRequestNeedingEvidence("55", 1, replaced)).toBeNull();
+		expect(await registry.pullRequestNeedingEvidence("55", 2, other)).not.toBeNull();
+
+		// A merge cleans up the same way.
+		expect((await deliver("pull_request", closing(2, other, true))).status).toBe(202);
+		expect(await registry.pullRequestNeedingEvidence("55", 2, other)).toBeNull();
+	});
 });
 
 describe("scanning", () => {

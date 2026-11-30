@@ -125,6 +125,11 @@ export interface RegistryStub {
 		head: string,
 		missingWhy: boolean,
 	): Promise<void>;
+	pullRequestNeedingEvidence(
+		externalId: string,
+		number: number,
+		head: string,
+	): Promise<{ owner: string; name: string } | null>;
 	getAssetVersion(assetId: string): Promise<AssetVersion | null>;
 	requestScans(repositoryIds: string[], force?: boolean): Promise<number>;
 	syncRepositories(inputs: RepositoryInput[]): Promise<string[]>;

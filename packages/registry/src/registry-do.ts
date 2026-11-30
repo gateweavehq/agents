@@ -572,6 +572,21 @@ const evidencePullNumber = z.number().int().positive().max(Number.MAX_SAFE_INTEG
 function evidenceKey(repository: string, number: number, head: string): string {
 	return `pull-request-evidence:${repository}:${evidencePullNumber.parse(number)}:${evidenceHead.parse(head)}`;
 }
+
+/** Every evidence key of one pull request, or only its replaced heads'. */
+function* evidenceKeys(
+	storage: DurableObjectStorage,
+	repository: string,
+	number: number,
+	keepHead?: string,
+): Generator<string> {
+	const prefix = `pull-request-evidence:${repository}:${evidencePullNumber.parse(number)}:`;
+	const kept = keepHead === undefined ? null : `${prefix}${evidenceHead.parse(keepHead)}`;
+	for (const [key] of storage.kv.list({ prefix })) {
+		if (key !== kept) yield key;
+	}
+}
+
 const triggerHeaders = z.object({
 	id: z
 		.string()
@@ -2742,6 +2757,9 @@ export class RegistryDO extends DurableObject {
 		const key = evidenceKey(repository, number, head);
 		const missing = z.boolean().parse(missingWhy);
 		this.#write(() => {
+			// A head that was replaced will never be compared again, so its key would stay forever.
+			for (const stale of evidenceKeys(this.ctx.storage, repository, number, head))
+				this.ctx.storage.kv.delete(stale);
 			if (missing) this.ctx.storage.kv.put(key, true);
 			else this.ctx.storage.kv.delete(key);
 		});
@@ -3696,9 +3714,13 @@ export class RegistryDO extends DurableObject {
 		if (!repository) return false;
 		const number = z.number().int().positive().parse(pullNumber);
 		const to = z.enum(APPLICATION_STATES).parse(state);
-		const known = this.#write(() =>
-			recordPullRequest(this.#db, repository, number, to, Date.now()),
-		);
+		const known = this.#write(() => {
+			// A closed pull request's heads are never compared again, whatever it was for.
+			if (to !== "open")
+				for (const stale of evidenceKeys(this.ctx.storage, repository, number))
+					this.ctx.storage.kv.delete(stale);
+			return recordPullRequest(this.#db, repository, number, to, Date.now());
+		});
 		// A merge queues a scan of the repository, for drift.
 		await this.#scheduleAlarm();
 		return known;
