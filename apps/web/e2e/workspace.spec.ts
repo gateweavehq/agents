@@ -64,22 +64,26 @@ test("someone joins by an invitation", async ({ page, browser }) => {
 	const guest = newPerson("guest");
 	await page.getByLabel("Email address").fill(guest.email);
 	await page.getByRole("button", { name: "Create invite link" }).click();
-	const link = await page
-		.locator('div[aria-live="polite"]')
-		.filter({ hasText: guest.email })
-		.locator("input, a, code")
-		.first();
-	const shown = (await link.getAttribute("value")) ?? (await link.getAttribute("href")) ?? "";
-	const invitation = shown || ((await link.textContent()) ?? "");
-	expect(invitation).toContain("/invite/");
+	const invitation = await page.getByLabel("Invite link").first().inputValue();
+	expect(invitation).toContain("/invite#");
 
 	const guestContext = await newBrowserContext(browser);
 	try {
 		const guestPage = await guestContext.newPage();
-		await signUp(guestPage, guest);
 		await guestPage.goto(invitation);
-		await guestPage.getByRole("button", { name: `Join ${name}` }).click();
+		await waitForHydration(guestPage);
+		await guestPage.getByRole("link", { name: "Create an account" }).click();
+		await waitForHydration(guestPage);
+		await guestPage.getByLabel("Name").fill(guest.name);
+		await guestPage.getByLabel("Password").fill(guest.password);
+		await guestPage.getByRole("button", { name: "Create account" }).click();
+		const join = guestPage.getByRole("button", { name: `Join ${name}` });
+		await expect(join).toBeEnabled();
+		await join.click();
 		await expect(guestPage).toHaveURL(new RegExp(`/${slug}(/|$)`));
+		expect(
+			await guestPage.evaluate(() => localStorage.getItem("gateweave.agents.pendingInvitation")),
+		).toBeNull();
 	} finally {
 		await guestContext.close();
 	}
@@ -93,15 +97,22 @@ test("an invitee can retry joining after a network failure", async ({ page, brow
 	await page.getByLabel("Email address").fill(guest.email);
 	await page.getByRole("button", { name: "Create invite link" }).click();
 	const invitation = await page.getByLabel("Invite link").first().inputValue();
+	expect(invitation).toContain("/invite#");
+	const invitationId = decodeURIComponent(new URL(invitation).hash.slice(1));
 
 	const guestContext = await newBrowserContext(browser);
 	try {
 		const guestPage = await guestContext.newPage();
+		const requestUrls: string[] = [];
+		guestPage.on("request", (request) => requestUrls.push(request.url()));
 		await signUp(guestPage, guest);
 		await guestPage.goto(invitation);
 		await waitForHydration(guestPage);
 		const join = guestPage.getByRole("button", { name: `Join ${name}` });
 		const decline = guestPage.getByRole("button", { name: "Decline" });
+		await expect(join).toBeEnabled();
+		expect(new URL(guestPage.url()).hash).toBe("");
+		expect(requestUrls.some((url) => url.includes(invitationId))).toBe(false);
 		await guestContext.setOffline(true);
 		await join.click();
 		await expect(guestPage.getByText("Could not join")).toBeVisible();
@@ -111,6 +122,9 @@ test("an invitee can retry joining after a network failure", async ({ page, brow
 		await guestContext.setOffline(false);
 		await join.click();
 		await expect(guestPage).toHaveURL(new RegExp(`/${slug}(/|$)`));
+		expect(
+			await guestPage.evaluate(() => localStorage.getItem("gateweave.agents.pendingInvitation")),
+		).toBeNull();
 	} finally {
 		await guestContext.setOffline(false);
 		await guestContext.close();
@@ -143,7 +157,10 @@ test("an invitation cannot be answered before its page's script has run", async 
 			await arrived;
 			await route.continue();
 		});
-		await guestPage.goto(invitation, { waitUntil: "commit" });
+		// Links made before the fragment form still open their invitation until they expire.
+		const invitationId = decodeURIComponent(new URL(invitation).hash.slice(1));
+		const legacyLink = new URL(`/invite/${encodeURIComponent(invitationId)}`, invitation).href;
+		await guestPage.goto(legacyLink, { waitUntil: "commit" });
 		const join = guestPage.getByRole("button", { name: `Join ${name}` });
 		await expect(join).toBeDisabled();
 		await expect(guestPage.getByRole("button", { name: "Decline" })).toBeDisabled();
