@@ -675,6 +675,12 @@ export interface RunPullRequest {
 /** What runs used over a period. */
 export interface RunUsage {
 	runs: number;
+	/** Runs among them that succeeded. */
+	succeeded: number;
+	/** Successful runs among them that have an estimate. */
+	pricedSuccesses: number;
+	/** Estimated cost of the successful runs that have an estimate. */
+	succeededCost: number;
 	inputTokens: number;
 	outputTokens: number;
 	/** Estimated cost of the runs that have an estimate, in millionths of a dollar. */
@@ -760,6 +766,8 @@ export interface ConnectSpan extends SpanBase {
 	server: string;
 	/** How many tools it offers; null until it connects, and when it could not. */
 	tools: number | null;
+	/** Bytes of the tool definitions the turn offers after its allowlist, serialized as JSON. */
+	definitionBytes?: number | null;
 }
 
 /** A call over one of a team's edges, which runs a turn of another agent. Its words are not kept. */
