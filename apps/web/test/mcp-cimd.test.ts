@@ -9,6 +9,7 @@ import { authApi, redirectUrl } from "./mcp-client";
 const origin = "https://agents-cimd.test";
 const clientId = "https://gateweave.com/oauth/client.json";
 const redirectingClientId = "https://gateweave.com/oauth/redirecting-client.json";
+const longClientId = `https://gateweave.com/oauth/${"long-client-".repeat(24)}.json`;
 const redirectTarget = "https://gateweave.com/oauth/redirect-target.json";
 
 let agents: Awaited<ReturnType<typeof startAgents>>;
@@ -57,7 +58,11 @@ beforeAll(async () => {
 				});
 			},
 			"gateweave.com": (request) => {
-				if (request.url === clientId || request.url === redirectTarget) {
+				if (
+					request.url === clientId ||
+					request.url === redirectTarget ||
+					request.url === longClientId
+				) {
 					return Response.json(documentFor(request.url));
 				}
 				if (request.url === redirectingClientId) {
@@ -122,6 +127,24 @@ describe("Client ID Metadata Documents in workerd", () => {
 		expect(redirected.status).toBe(400);
 		expect(agents.outbound.filter((url) => url === redirectingClientId)).toHaveLength(1);
 		expect(agents.outbound).not.toContain(redirectTarget);
+	});
+
+	it("lets a long metadata client reach the consent page", async () => {
+		expect(longClientId.length).toBeGreaterThan(256);
+		expect(longClientId.length).toBeLessThanOrEqual(2048);
+		const owner = await signUp(agents, origin, "cimd-long-client-owner");
+		const first = await agents.fetch(authorization(longClientId).url, { headers: owner.headers });
+		expect([200, 302]).toContain(first.status);
+		const consentUrl = await location(first);
+		expect(consentUrl.pathname).toBe("/oauth/consent");
+
+		const page = await agents.fetch(consentUrl, { headers: owner.headers });
+		expect(page.status).toBe(200);
+		const html = await page.text();
+		expect(html).toContain("CIMD workerd integration test");
+		expect(html).toContain("gateweave.com");
+		expect(html).not.toContain("This request is no longer valid");
+		expect(agents.outbound).toContain(longClientId);
 	});
 
 	it("keeps auth usable when the CIMD flag is set without a pinned auth URL", async () => {

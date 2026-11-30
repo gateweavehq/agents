@@ -52,6 +52,11 @@ export function Assistants({ grants }: { grants: AssistantGrant[] }) {
 										{grant.name ?? "An unnamed app"}{" "}
 										<span className="font-normal text-muted-foreground">named by the app</span>
 									</p>
+									{grant.clientHost && (
+										<p className="break-words text-muted-foreground">
+											Identifies itself at {grant.clientHost}
+										</p>
+									)}
 									<p className="break-words text-muted-foreground">Goes to {grant.goesTo}</p>
 									{grant.operatorAccess && (
 										<p className="text-muted-foreground">
