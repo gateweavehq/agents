@@ -1,8 +1,9 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { signUp } from "./accounts";
+import { createWorkspace, signUp } from "./accounts";
 import { startAgents } from "./agents-worker";
+import { connectAgent, MemoryProvider } from "./mcp-client";
 
 // The account page's assistant grants through the built Worker: exact external workspace pinning,
 // membership-bound resolution, and taking access back without exposing token material.
@@ -220,6 +221,18 @@ describe("assistant grants on the account page", () => {
 		expect(operator?.taskAccess).toBe(false);
 		expect(operator?.externalWorkspaces).toEqual([]);
 
+		const intruder = await signUp(agents, origin, "grant-intruder");
+		expect(await grantsOf("")).toEqual([]);
+		expect(await takeBack("", "external-hidden")).toBe(false);
+		expect(await takeBack(intruder.headers.cookie, "external-hidden")).toBe(false);
+		expect(
+			await agents.db
+				.prepare(
+					"SELECT (SELECT count(*) FROM oauth_consent WHERE client_id = 'external-hidden') AS consents, (SELECT count(*) FROM oauth_refresh_token WHERE client_id = 'external-hidden') AS refreshes, (SELECT count(*) FROM oauth_access_token WHERE client_id = 'external-hidden') AS accesses",
+				)
+				.first<{ consents: number; refreshes: number; accesses: number }>(),
+		).toEqual({ consents: 1, refreshes: 1, accesses: 1 });
+
 		expect(await takeBack(cookie, "external-hidden")).toBe(true);
 		expect((await grantsOf(cookie)).some((grant) => grant.clientId === "external-hidden")).toBe(
 			false,
@@ -232,5 +245,30 @@ describe("assistant grants on the account page", () => {
 				.first<{ consents: number; refreshes: number; accesses: number }>(),
 		).toEqual({ consents: 0, refreshes: 0, accesses: 0 });
 		expect(await takeBack(cookie, "external-hidden")).toBe(false);
+	});
+
+	it("ends an operator token at once when access is taken back with the facade gate off", async () => {
+		const owner = await signUp(agents, origin, "operator-grant-owner");
+		await createWorkspace(agents, origin, owner.headers, "operator-grant-space");
+		const provider = new MemoryProvider();
+		const client = await connectAgent(agents, origin, owner.headers.cookie, provider);
+		await client.close();
+		const accessToken = provider.savedTokens?.access_token;
+		const clientId = provider.client?.client_id;
+		expect(accessToken).toBeTruthy();
+		expect(clientId).toBeTruthy();
+
+		expect(await takeBack(owner.headers.cookie, clientId ?? "")).toBe(true);
+		const response = await agents.fetch(`${origin}/mcp`, {
+			method: "POST",
+			headers: {
+				"content-type": "application/json",
+				accept: "application/json, text/event-stream",
+				authorization: `Bearer ${accessToken}`,
+			},
+			body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
+		});
+
+		expect(response.status).toBe(401);
 	});
 });

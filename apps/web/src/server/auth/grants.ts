@@ -164,6 +164,23 @@ export async function findConsentId(
 	return allowing[0]?.id ?? null;
 }
 
+/**
+ * Whether the person still allows this client to use `scope`. Used for operator tokens issued
+ * before exact consent ids were added, whose signed claims alone would otherwise outlive take-back.
+ */
+export async function hasGrant(
+	db: Database,
+	userId: string,
+	clientId: string,
+	scope: string,
+): Promise<boolean> {
+	const rows = await db
+		.select({ scopes: schema.oauthConsent.scopes })
+		.from(schema.oauthConsent)
+		.where(and(eq(schema.oauthConsent.userId, userId), eq(schema.oauthConsent.clientId, clientId)));
+	return rows.some((row) => strings(row.scopes).includes(scope));
+}
+
 /** Whether this exact consent of the person still exists and allows `scope`. */
 export async function hasConsent(
 	db: Database,

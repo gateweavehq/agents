@@ -4,7 +4,7 @@ import type { JWTPayload } from "jose";
 import { isAdmin } from "#/lib/roles";
 import { db, externalMcpResource, getAuth, mcpResource } from "../auth";
 import { MCP_RUN_SCOPE, MCP_SCOPE } from "../auth/config";
-import { hasConsent } from "../auth/grants";
+import { hasConsent, hasGrant } from "../auth/grants";
 import { demoEnabled } from "../demo/mode";
 import { conversationFor, registryFor } from "../registry";
 import { listWorkspaces, workspaceIdsOf } from "../workspaces";
@@ -95,9 +95,14 @@ function protect(resource: string) {
 					challengeScopes: [MCP_SCOPE, MCP_RUN_SCOPE, "offline_access"],
 					jwks: () => getAuth().api.getJwks(),
 					dpopReplayStore: createDpopReplayStore(internalAdapter),
-					stillGranted: ({ sub, consent_id: consentId }) => {
-						// Production keeps the pre-facade operator token behavior until EXTERNAL_MCP is on.
-						if (!externalMcpResource) return Promise.resolve(true);
+					stillGranted: ({ sub, azp, consent_id: consentId }) => {
+						// Before the facade's exact consent ids, operator tokens only name their client.
+						// Taking access back must still end them at once, so check the consent itself.
+						if (!externalMcpResource) {
+							return typeof sub === "string" && typeof azp === "string"
+								? hasGrant(db, sub, azp, MCP_SCOPE)
+								: Promise.resolve(false);
+						}
 						return typeof sub === "string" && typeof consentId === "string"
 							? hasConsent(db, sub, consentId, MCP_SCOPE)
 							: Promise.resolve(false);
