@@ -142,6 +142,57 @@ describe("the read-only external MCP façade", () => {
 				}),
 			]),
 		);
+
+		const reconnected = new Client({ name: "external-reconnect-test", version: "1.0.0" });
+		await reconnected.connect(
+			new StreamableHTTPClientTransport(new URL(`${origin}/mcp/external`), {
+				authProvider: provider,
+				fetch: agents.fetch,
+			}),
+		);
+		expect((await reconnected.listTools()).tools.map((tool) => tool.name).sort()).toEqual([
+			"get_run",
+			"list_workspaces",
+		]);
+		await reconnected.close();
+
+		const refreshed = await agents.fetch(`${origin}/api/auth/oauth2/token`, {
+			method: "POST",
+			headers: { "content-type": "application/x-www-form-urlencoded", origin },
+			body: new URLSearchParams({
+				grant_type: "refresh_token",
+				client_id: provider.client?.client_id ?? "",
+				refresh_token: provider.savedTokens?.refresh_token ?? "",
+				resource: `${origin}/mcp/external`,
+			}),
+		});
+		expect(refreshed.status).toBe(200);
+		const renewed = (await refreshed.json()) as { access_token?: string };
+		const renewedCall = await agents.fetch(`${origin}/mcp/external`, {
+			method: "POST",
+			headers: {
+				authorization: `Bearer ${renewed.access_token}`,
+				"content-type": "application/json",
+				accept: "application/json, text/event-stream",
+			},
+			body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
+		});
+		expect(renewedCall.status).toBe(200);
+
+		await agents.db
+			.prepare("DELETE FROM oauth_consent WHERE client_id = ? AND user_id = ?")
+			.bind(provider.client?.client_id ?? "", owner.userId)
+			.run();
+		const revoked = await agents.fetch(`${origin}/mcp/external`, {
+			method: "POST",
+			headers: {
+				authorization: `Bearer ${provider.savedTokens?.access_token}`,
+				"content-type": "application/json",
+				accept: "application/json, text/event-stream",
+			},
+			body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
+		});
+		expect(revoked.status).toBe(401);
 		await client.close();
 	});
 
