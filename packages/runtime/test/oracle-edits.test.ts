@@ -448,7 +448,7 @@ describe("open_pull_request and an agent's edits to its checks", () => {
 		expect(proposed[0]?.convert).toBe(true);
 		expect(evidence).toHaveBeenCalledWith(5, "1".repeat(40), true);
 	});
-	it("carries the agent's evidence and does not convert a ready pull request once why is given", async () => {
+	it("carries the agent's evidence and still converts a ready pull request once why is given", async () => {
 		const { call, proposed, evidence } = setup(
 			[{ path: "test/cart.test.ts", status: "modified" }],
 			{},
@@ -468,7 +468,7 @@ describe("open_pull_request and an agent's edits to its checks", () => {
 		expect(body).toContain("- Observed before: pnpm test passed before the edit.");
 		expect(body).toContain("- Observed after: passed on the pushed commit");
 		expect(proposed[0]?.draft).toBe(true);
-		expect(proposed[0]?.convert).toBeUndefined();
+		expect(proposed[0]?.convert).toBe(true);
 		expect(evidence).toHaveBeenCalledWith(5, "1".repeat(40), false);
 	});
 	it("records the opened pull request and retries a failed evidence write", async () => {

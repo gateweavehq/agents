@@ -548,10 +548,7 @@ export function pullRequestTools(options: PullRequestToolOptions): ToolSet {
 					...(edits === null ? {} : { note: [about.note, edits].filter(Boolean).join("\n\n") }),
 				};
 			}
-			const mustConvert =
-				review !== null &&
-				("unverified" in review ||
-					(review.edits.length > 0 && !hasCheckEditWhy(review, checkEdits)));
+			const mustConvert = reviewFlagged(review);
 			// The model's own copy of the section goes whether checks are set or not: the heading is
 			// the tool's, and a reader takes what stands under it as the tool's word.
 			const written = pullRequestBody(body, section, agentName);
@@ -562,8 +559,8 @@ export function pullRequestTools(options: PullRequestToolOptions): ToolSet {
 					title,
 					body: written,
 					...(about.draft ? { draft: true } : {}),
-					// An unverified comparison or edits without their why make an open pull request
-					// a draft again. Once the why is there, a person's ready-for-review choice stands.
+					// Every flagged edit makes an open pull request a draft again; the why only
+					// decides whether a person may then mark it ready without being converted back.
 					...(mustConvert ? { convert: true } : {}),
 				});
 			} catch (error) {
