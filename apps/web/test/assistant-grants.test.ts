@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createWorkspace, signUp } from "./accounts";
 import { startAgents } from "./agents-worker";
@@ -269,6 +270,44 @@ describe("assistant grants on the account page", () => {
 			body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
 		});
 
+		expect(response.status).toBe(401);
+	});
+
+	it("keeps a pre-gate operator token valid across the facade rollout until take-back", async () => {
+		const owner = await signUp(agents, origin, "legacy-operator-owner");
+		await createWorkspace(agents, origin, owner.headers, "legacy-operator-space");
+		const provider = new MemoryProvider();
+		const original = await connectAgent(agents, origin, owner.headers.cookie, provider);
+		await original.close();
+		const accessToken = provider.savedTokens?.access_token;
+		const clientId = provider.client?.client_id;
+		expect(accessToken).toBeTruthy();
+		expect(clientId).toBeTruthy();
+
+		await agents.restartWith({ EXTERNAL_MCP: "1" });
+		const upgraded = new Client({ name: "agents-upgrade-test", version: "1.0.0" });
+		await upgraded.connect(
+			new StreamableHTTPClientTransport(new URL(`${origin}/mcp`), {
+				authProvider: provider,
+				fetch: agents.fetch,
+			}),
+		);
+		const workspaces = await upgraded.callTool({ name: "list_workspaces", arguments: {} });
+		await upgraded.close();
+		expect(workspaces.structuredContent).toEqual({
+			workspaces: [{ slug: "legacy-operator-space", name: "legacy-operator-space", role: "owner" }],
+		});
+
+		expect(await takeBack(owner.headers.cookie, clientId ?? "")).toBe(true);
+		const response = await agents.fetch(`${origin}/mcp`, {
+			method: "POST",
+			headers: {
+				"content-type": "application/json",
+				accept: "application/json, text/event-stream",
+				authorization: `Bearer ${accessToken}`,
+			},
+			body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
+		});
 		expect(response.status).toBe(401);
 	});
 });

@@ -96,16 +96,14 @@ function protect(resource: string) {
 					jwks: () => getAuth().api.getJwks(),
 					dpopReplayStore: createDpopReplayStore(internalAdapter),
 					stillGranted: ({ sub, azp, consent_id: consentId }) => {
+						if (typeof sub !== "string" || typeof azp !== "string") return Promise.resolve(false);
 						// Before the facade's exact consent ids, operator tokens only name their client.
-						// Taking access back must still end them at once, so check the consent itself.
-						if (!externalMcpResource) {
-							return typeof sub === "string" && typeof azp === "string"
-								? hasGrant(db, sub, azp, MCP_SCOPE)
-								: Promise.resolve(false);
+						// Keep those tokens valid across the rollout, but still check the consent itself
+						// so taking access back ends them at once.
+						if (!externalMcpResource || typeof consentId !== "string") {
+							return hasGrant(db, sub, azp, MCP_SCOPE);
 						}
-						return typeof sub === "string" && typeof consentId === "string"
-							? hasConsent(db, sub, consentId, MCP_SCOPE)
-							: Promise.resolve(false);
+						return hasConsent(db, sub, consentId, MCP_SCOPE);
 					},
 				},
 				serve,
