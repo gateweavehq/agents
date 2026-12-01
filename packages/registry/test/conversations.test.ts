@@ -1277,6 +1277,42 @@ describe("sandbox time", () => {
 		}
 	});
 
+	it("admits across the month boundary by the merged projection when turn seconds are unset", async () => {
+		const stub = registry();
+		const [first = "", second = ""] = await builderConversations(stub, 2);
+		const boundary = Date.UTC(2027, 0, 1);
+		const start = boundary - 300_000;
+		const clock = vi.spyOn(Date, "now").mockReturnValue(start);
+		try {
+			await withSandboxes(
+				stub,
+				async (instance) => {
+					// A turn starts five minutes before the month ends under a 600-second turn
+					// ceiling. The deployment then drops the per-turn seconds setting, so admission
+					// falls back to the merged projection of what is already going.
+					await turn(instance, first);
+					const settings = (instance as unknown as { env: Record<string, unknown> }).env;
+					delete settings.SANDBOX_TURN_SECONDS;
+					// One minute before midnight the month holds only the turn's first five minutes:
+					// its ceiling reaches into January, and the idle tail cannot start while the turn
+					// is still going. Six minutes of monthly cap admit the next turn — adding the
+					// unspent reservation on top of the measured tail instead would fill them exactly.
+					clock.mockReturnValue(boundary - 60_000);
+					settings.SANDBOX_MONTHLY_MINUTES = "6";
+					expect(await instance.beginTurn(second, "Build it")).toMatchObject({ sandbox: true });
+				},
+				{
+					limits: {
+						SANDBOX_MONTHLY_MINUTES: "1000",
+						SANDBOX_TURN_SECONDS: "600",
+					},
+				},
+			);
+		} finally {
+			clock.mockRestore();
+		}
+	});
+
 	it.each(["SANDBOX_DAILY_MINUTES", "SANDBOX_MONTHLY_MINUTES"] as const)(
 		"includes a distinct sandbox's idle time under %s",
 		async (limit) => {
@@ -1514,8 +1550,8 @@ describe("sandbox time", () => {
 	it("checks the closing month's minutes when a run ends after midnight", async () => {
 		const stub = registry();
 		const [conversation = ""] = await builderConversations(stub, 1);
-		const start = Date.UTC(2026, 11, 31, 23, 12);
-		const close = Date.UTC(2027, 0, 1, 0, 1);
+		const start = Date.UTC(2024, 11, 31, 23, 12);
+		const close = Date.UTC(2025, 0, 1, 0, 1);
 		const cap = 60;
 		const clock = vi.spyOn(Date, "now").mockReturnValue(start);
 		try {
@@ -1528,7 +1564,7 @@ describe("sandbox time", () => {
 					const heard = () => (instance as unknown as TestRegistry).minutesPassed();
 					await vi.waitFor(() =>
 						expect(heard()).toEqual([
-							{ share: 80, minutes: 48, cap, month: "2026-12", resetsOn: "2027-01-01" },
+							{ share: 80, minutes: 48, cap, month: "2024-12", resetsOn: "2025-01-01" },
 						]),
 					);
 				},
@@ -1542,8 +1578,8 @@ describe("sandbox time", () => {
 	it("checks the closing month's deployment budget when a run ends after midnight", async () => {
 		const stub = registry();
 		const [conversation = ""] = await builderConversations(stub, 1);
-		const start = Date.UTC(2026, 11, 31, 23, 12);
-		const close = Date.UTC(2027, 0, 1, 0, 1);
+		const start = Date.UTC(2024, 11, 31, 23, 12);
+		const close = Date.UTC(2025, 0, 1, 0, 1);
 		const budget = 60 * 60 * SANDBOX_SECOND_PRICE;
 		const clock = vi.spyOn(Date, "now").mockReturnValue(start);
 		try {
@@ -1560,7 +1596,7 @@ describe("sandbox time", () => {
 								share: 80,
 								spent: expect.closeTo(48 * 60 * SANDBOX_SECOND_PRICE, 10),
 								budget,
-								month: "2026-12",
+								month: "2024-12",
 							},
 						]),
 					);
