@@ -429,7 +429,7 @@ describe("GitHub webhooks", () => {
 		expect(pending.draft).toBe(false);
 	});
 
-	it("drops evidence keys for replaced heads and closed pull requests", async () => {
+	it("drops evidence keys for replaced heads and merged pull requests only", async () => {
 		const repository = { id: 55, name: "lattice", owner: "grassmann" };
 		github.installations.set("516", {
 			account: { login: "grassmann", type: "User" },
@@ -463,12 +463,23 @@ describe("GitHub webhooks", () => {
 			repository: { id: 55 },
 			pull_request: { number, state: "closed", merged, draft: false, head: { sha } },
 		});
-		// The pull request applies no setup, so the webhook keeps its 202: the keys still go.
+		// A plain close keeps the evidence: the pull request can reopen, and its head is then
+		// current again with nothing left to rebuild what the close would have dropped.
 		expect((await deliver("pull_request", closing(1, replaced, false))).status).toBe(202);
-		expect(await registry.pullRequestNeedingEvidence("55", 1, replaced)).toBeNull();
+		expect(await registry.pullRequestNeedingEvidence("55", 1, replaced)).not.toBeNull();
 		expect(await registry.pullRequestNeedingEvidence("55", 2, other)).not.toBeNull();
 
-		// A merge cleans up the same way.
+		// Reopening leaves it in place, exactly where the comparison expects it.
+		const reopening = (number: number, sha: string) => ({
+			action: "reopened",
+			installation: { id: 516 },
+			repository: { id: 55 },
+			pull_request: { number, state: "open", merged: false, draft: false, head: { sha } },
+		});
+		expect((await deliver("pull_request", reopening(1, replaced))).status).toBe(202);
+		expect(await registry.pullRequestNeedingEvidence("55", 1, replaced)).not.toBeNull();
+
+		// Only a merge retires the keys for good.
 		expect((await deliver("pull_request", closing(2, other, true))).status).toBe(202);
 		expect(await registry.pullRequestNeedingEvidence("55", 2, other)).toBeNull();
 	});

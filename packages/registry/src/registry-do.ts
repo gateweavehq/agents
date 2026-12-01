@@ -3715,8 +3715,9 @@ export class RegistryDO extends DurableObject {
 		const number = z.number().int().positive().parse(pullNumber);
 		const to = z.enum(APPLICATION_STATES).parse(state);
 		const known = this.#write(() => {
-			// A closed pull request's heads are never compared again, whatever it was for.
-			if (to !== "open")
+			// Only a merge retires the evidence: a closed pull request can reopen, and its head
+			// is then current again with no event to rebuild what a plain close would have dropped.
+			if (to === "merged")
 				for (const stale of evidenceKeys(this.ctx.storage, repository, number))
 					this.ctx.storage.kv.delete(stale);
 			return recordPullRequest(this.#db, repository, number, to, Date.now());
