@@ -302,14 +302,14 @@ export async function handleComment(gh, event) {
 		// latest `labeled` event: an override would inherit the old claim's days. Label it afresh.
 		if (names(issue.labels).includes(CLAIMED)) await gh.removeLabel(number, CLAIMED);
 		await gh.addLabel(number, CLAIMED);
+		await gh.comment(number, verdict.message);
 		// The pull request can come first. Once its author holds the issue it mentions, remove a
 		// stale `unclaimed` label now rather than waiting for the nightly sweep.
 		for (const pull of await gh.openPulls()) {
 			if (!same(pull.user?.login ?? "", verdict.who)) continue;
 			if (mentionedIssues(pull).includes(number)) await checkPull(gh, pull.number);
 		}
-	}
-	await gh.comment(number, verdict.message);
+	} else await gh.comment(number, verdict.message);
 }
 
 export async function checkPull(gh, number) {

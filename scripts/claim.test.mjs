@@ -279,9 +279,28 @@ test("a successful claim re-checks the holder's earlier pull request", async () 
 	await handleComment(gh, commentEvent("/claim"));
 	assert.deepEqual(
 		gh.calls.map((c) => c[0]),
-		["assign", "addLabel", "removeLabel", "comment"],
+		["assign", "addLabel", "comment", "removeLabel"],
 	);
-	assert.deepEqual(gh.calls[2].slice(1), [9, UNCLAIMED]);
+	assert.match(gh.calls[2][2], /@ada holds this issue/);
+	assert.deepEqual(gh.calls[3].slice(1), [9, UNCLAIMED]);
+});
+
+test("a failed pull-request lookup still leaves a confirmed claim", async () => {
+	const held = issue();
+	const gh = fake({ issues: { 5: held } });
+	const failure = new Error("open pull requests unavailable");
+	gh.openPulls = async () => {
+		throw failure;
+	};
+
+	await assert.rejects(handleComment(gh, commentEvent("/claim")), (error) => error === failure);
+	assert.deepEqual(held.assignees, [{ login: "ada" }]);
+	assert.deepEqual(
+		gh.calls.map((c) => c[0]),
+		["assign", "addLabel", "comment"],
+	);
+	assert.deepEqual(gh.calls[1].slice(1), [5, CLAIMED]);
+	assert.match(gh.calls[2][2], /@ada holds this issue/);
 });
 
 test("a maintainer's override labels the issue afresh, so the new claim starts its own seven days", async () => {
