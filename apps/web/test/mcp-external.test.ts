@@ -22,20 +22,6 @@ afterAll(async () => {
 	await agents?.dispose();
 });
 
-function mergeCookies(base: string, setCookies: string[]): string {
-	const jar = new Map<string, string>();
-	for (const part of base.split(";")) {
-		const [name, ...value] = part.trim().split("=");
-		if (name) jar.set(name, value.join("="));
-	}
-	for (const header of setCookies) {
-		const [first] = header.split(";");
-		const [name, ...value] = (first ?? "").trim().split("=");
-		if (name) jar.set(name, value.join("="));
-	}
-	return Array.from(jar, ([name, value]) => `${name}=${value}`).join("; ");
-}
-
 async function connectExternal(cookie: string, workspaceId: string) {
 	const provider = new MemoryProvider();
 	const transport = () =>
@@ -53,17 +39,18 @@ async function connectExternal(cookie: string, workspaceId: string) {
 	expect(toWorkspace.status).toBe(200);
 	const choose = new URL(((await toWorkspace.json()) as { url: string }).url, origin);
 	expect(choose.pathname).toBe("/oauth/workspace");
-	const active = await authApi(agents, origin, "/organization/set-active", cookie, {
-		organizationId: workspaceId,
-	});
-	const continuedCookie = mergeCookies(cookie, active.headers.getSetCookie());
-	const continued = await authApi(agents, origin, "/oauth2/continue", continuedCookie, {
-		postLogin: true,
+	const chosen = await authApi(agents, origin, "/oauth2/choose-external-workspace", cookie, {
+		workspaceId,
 		oauth_query: choose.search.slice(1),
+	});
+	const { oauthQuery } = (await chosen.json()) as { oauthQuery: string };
+	const continued = await authApi(agents, origin, "/oauth2/continue", cookie, {
+		postLogin: true,
+		oauth_query: oauthQuery,
 	});
 	const consent = new URL(((await continued.json()) as { url: string }).url, origin);
 	expect(consent.pathname).toBe("/oauth/consent");
-	const decision = await authApi(agents, origin, "/oauth2/consent", continuedCookie, {
+	const decision = await authApi(agents, origin, "/oauth2/consent", cookie, {
 		accept: true,
 		oauth_query: consent.search.slice(1),
 	});

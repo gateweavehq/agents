@@ -27,6 +27,7 @@ import {
 	SIGN_UP_CLOSED,
 	spendPass,
 } from "./deployment";
+import { externalWorkspaceConsent } from "./external-consent";
 import { findConsentId } from "./grants";
 import {
 	type OidcProvider,
@@ -441,6 +442,9 @@ export function createAuth(config: AuthConfig) {
 			}),
 			deploymentPlugin({ db: config.db, hasProvider: Boolean(config.oidc) }),
 			...(config.oidc ? oidcSignIn(config.db, config.oidc) : []),
+			...(config.externalMcpResource
+				? [externalWorkspaceConsent({ db: config.db, secret: config.secret })]
+				: []),
 			...(config.mcpResource
 				? [
 						// Signs access tokens; the MCP endpoint verifies them against its JWKS. Sessions

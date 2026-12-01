@@ -80,6 +80,7 @@ const SERVED = [
 	"GET,POST /oauth2/authorize",
 	"GET,POST /oauth2/end-session",
 	"GET,POST /oauth2/userinfo",
+	"POST /oauth2/choose-external-workspace",
 	"POST /oauth2/consent",
 	"POST /oauth2/continue",
 	"POST /oauth2/end-session/confirm",
@@ -136,6 +137,7 @@ describe("What Better Auth serves", () => {
 			oidc: { issuer: "https://id.test", clientId: "id", clientSecret: "secret" },
 			mailer: { send: async () => {} },
 			mcpResource: "https://agents.test/mcp",
+			externalMcpResource: "https://agents.test/mcp/external",
 		});
 
 	/**

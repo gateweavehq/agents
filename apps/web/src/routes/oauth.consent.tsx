@@ -17,12 +17,27 @@ const consentSearch = z.looseObject({
 	redirect_uri: z.string().optional().catch(undefined),
 });
 
+function signedQuery(searchStr: string): string | null {
+	const query = searchStr.startsWith("?") ? searchStr.slice(1) : searchStr;
+	return query || null;
+}
+
 export const Route = createFileRoute("/oauth/consent")({
 	validateSearch: consentSearch,
-	loaderDeps: ({ search }) => ({ clientId: search.client_id }),
-	loader: async ({ deps }) => {
+	loaderDeps: ({ search }) => ({
+		clientId: search.client_id,
+		signature: typeof search.sig === "string" ? search.sig : null,
+	}),
+	loader: async ({ deps, location }) => {
 		const [request, legal] = await Promise.all([
-			deps.clientId ? getConsentRequest({ data: deps.clientId }) : null,
+			deps.clientId
+				? getConsentRequest({
+						data: {
+							clientId: deps.clientId,
+							oauthQuery: signedQuery(location.searchStr),
+						},
+					})
+				: null,
 			getLegalLinks(),
 		]);
 		return { request, legal };
@@ -65,7 +80,10 @@ function ConsentPage() {
 		setPending(true);
 		const { error } = await authClient.$fetch("/oauth2/consent", {
 			method: "POST",
-			body: { accept },
+			body: {
+				accept,
+				oauth_query: signedQuery(searchStr) ?? undefined,
+			},
 		});
 		// On success the auth client follows the redirect back to the app.
 		if (error) {
@@ -85,6 +103,11 @@ function ConsentPage() {
 		resources[0] === request.externalResource;
 	return (
 		<Card title={`Allow ${clientName} to use Gateweave Agents?`}>
+			{externalConsent && !workspaceName ? (
+				<p className="text-sm text-destructive">
+					This request no longer names a workspace you belong to. Start again from the app.
+				</p>
+			) : null}
 			<p className="text-sm text-muted-foreground">
 				{externalConsent ? (
 					<>
@@ -116,7 +139,11 @@ function ConsentPage() {
 				yourself.
 			</p>
 			<div className="space-y-2">
-				<Button className="w-full" onClick={() => decide(true)} disabled={pending}>
+				<Button
+					className="w-full"
+					onClick={() => decide(true)}
+					disabled={pending || (externalConsent && !workspaceName)}
+				>
 					Allow
 				</Button>
 				<Button variant="ghost" className="w-full" onClick={() => decide(false)} disabled={pending}>
