@@ -46,7 +46,7 @@ import { isMarkedTriggerMessage, readTriggerMessage } from "#/lib/trigger-messag
 import { turnProgressOf } from "#/lib/turn-progress";
 import { formatCost, formatTokens } from "#/lib/usage";
 import { cn } from "#/lib/utils";
-import { Markdown } from "./markdown";
+import { CopyButton, Markdown } from "./markdown";
 import { TriggerCard, TriggerText } from "./trigger-card";
 
 interface ConversationProps {
@@ -529,7 +529,18 @@ function Message({
 						: "w-full",
 				)}
 			>
-				{!mine && <p className="mb-1 text-xs font-medium text-muted-foreground">{agentName}</p>}
+				{!mine && (
+					<div className="mb-1 flex items-center justify-between gap-2">
+						<p className="text-xs font-medium text-muted-foreground">{agentName}</p>
+						{text && (
+							<CopyButton
+								text={text}
+								label="Copy reply"
+								className="size-6 opacity-60 hover:opacity-100"
+							/>
+						)}
+					</div>
+				)}
 				{!mine && reasoning && (
 					<details className="mb-2 rounded-md border border-dashed px-3 py-2 text-xs text-muted-foreground">
 						<summary className="cursor-pointer select-none font-medium">Reasoning</summary>
