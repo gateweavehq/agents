@@ -106,7 +106,7 @@ export function decideClaim({
 		ok: true,
 		who,
 		replaces: holders,
-		message: `@${who} holds this issue. Open a pull request that mentions it within ${LAPSE_DAYS} days, or the claim lapses. \`/release\` gives it back.`,
+		message: `@${who} holds this issue. Open a draft pull request within ${LAPSE_DAYS} days, with \`Closes #${issue.number}\` in its description, or the claim lapses. \`/release\` gives it back.`,
 	};
 }
 

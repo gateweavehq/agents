@@ -64,6 +64,12 @@ test("a first claim is granted", () => {
 	assert.equal(verdict.who, "ada");
 });
 
+test("a successful claim gives the exact pull-request next step", () => {
+	const verdict = claim();
+	assert.match(verdict.message, /draft pull request/);
+	assert.match(verdict.message, /`Closes #5`/);
+});
+
 test("a second open claim is refused before the first merged pull request, with the reason", () => {
 	const verdict = claim({ openClaims: 1 });
 	assert.equal(verdict.ok, false);
