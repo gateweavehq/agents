@@ -7,6 +7,7 @@ import { Button } from "#/components/ui/button";
 import { authClient, inAuthorizationFlow } from "#/lib/auth-client";
 import { destination, getConsentRequest } from "#/lib/oauth";
 import { scopeAccessText } from "#/lib/oauth-consent";
+import { type ConsentSummaryState, consentSummaryFor } from "#/lib/oauth-consent-state";
 import { getLegalLinks } from "#/lib/session";
 import { useDocumentTitle } from "#/lib/title";
 
@@ -52,28 +53,38 @@ function ConsentPage() {
 	const { request: initialRequest } = Route.useLoaderData();
 	const search = Route.useSearch();
 	const searchStr = useLocation({ select: (location) => location.searchStr });
-	const [request, setRequest] = useState(initialRequest);
-	const [checkedExactQuery, setCheckedExactQuery] = useState(false);
+	const actionQuery = signedQuery(searchStr);
+	const [summary, setSummary] = useState<ConsentSummaryState<typeof initialRequest>>(() => ({
+		query: actionQuery,
+		request: initialRequest,
+		checked: false,
+	}));
 	const [pending, setPending] = useState(false);
 	useDocumentTitle("Authorize app");
 
 	useEffect(() => {
 		if (!search.client_id) {
-			setCheckedExactQuery(true);
+			setSummary({ query: actionQuery, request: null, checked: true });
 			return;
 		}
 		let active = true;
 		void getConsentRequest({
-			data: { clientId: search.client_id, oauthQuery: signedQuery(searchStr) },
-		}).then((exactRequest) => {
-			if (!active) return;
-			setRequest(exactRequest);
-			setCheckedExactQuery(true);
-		});
+			data: { clientId: search.client_id, oauthQuery: actionQuery },
+		})
+			.then((exactRequest) => {
+				if (active) setSummary({ query: actionQuery, request: exactRequest, checked: true });
+			})
+			.catch(() => {
+				if (active) setSummary({ query: actionQuery, request: null, checked: true });
+			});
 		return () => {
 			active = false;
 		};
-	}, [search.client_id, searchStr]);
+	}, [search.client_id, actionQuery]);
+
+	const exactSummary = consentSummaryFor(summary, actionQuery);
+	const request = exactSummary.request;
+	const checkedExactQuery = exactSummary.checked;
 
 	if (!request || !inAuthorizationFlow(searchStr)) {
 		return (
@@ -105,7 +116,7 @@ function ConsentPage() {
 			method: "POST",
 			body: {
 				accept,
-				oauth_query: signedQuery(searchStr) ?? undefined,
+				oauth_query: actionQuery ?? undefined,
 			},
 		});
 		// On success the auth client follows the redirect back to the app.
