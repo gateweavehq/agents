@@ -199,8 +199,7 @@ agent's first pull request, with the plan and the accounts each one needs.
 
 [![Gateweave sponsors](https://gateweave.com/sponsors.svg)](https://gateweave.com/sponsors)
 
-Support Gateweave through the [gateweavehq](https://github.com/sponsors/gateweavehq) or
-[xgame92](https://github.com/sponsors/xgame92) GitHub Sponsors profiles.
+Support Gateweave through the [xgame92 GitHub Sponsors profile](https://github.com/sponsors/xgame92); public sponsors are listed on [Gateweave's sponsors page](https://gateweave.com/sponsors).
 
 ## Contributing
 
