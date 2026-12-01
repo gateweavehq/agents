@@ -10,6 +10,13 @@ import { useDocumentTitle } from "#/lib/title";
 
 const workspaceSearch = z.looseObject({});
 
+function signedQuery(searchStr: string): string {
+	// TanStack re-serializes repeated authorization parameters in the browser, which changes the
+	// signed OAuth query. The address bar still carries the exact request Better Auth issued.
+	const exact = typeof window === "undefined" ? searchStr : window.location.search;
+	return exact.startsWith("?") ? exact.slice(1) : exact;
+}
+
 export const Route = createFileRoute("/oauth/workspace")({
 	validateSearch: workspaceSearch,
 	loader: () => getLegalLinks(),
@@ -46,7 +53,7 @@ function WorkspacePage() {
 			method: "POST",
 			body: {
 				workspaceId,
-				oauth_query: searchStr.startsWith("?") ? searchStr.slice(1) : searchStr,
+				oauth_query: signedQuery(searchStr),
 			},
 		});
 		const oauthQuery = (choice.data as { oauthQuery?: string } | undefined)?.oauthQuery;

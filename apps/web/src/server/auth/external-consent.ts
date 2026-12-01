@@ -125,8 +125,8 @@ async function assertMember(db: Database, userId: string, workspaceId: string) {
 
 /**
  * The external consent plugin. Workspace selection is carried in the signed authorization
- * request; the mutable active workspace is only a cache synchronized from that signed value
- * immediately before Better Auth calculates the consent reference.
+ * request; approval lends that signed value only to the request-local session object from which
+ * Better Auth calculates the consent reference. The person's active workspace is never rewritten.
  */
 export function externalWorkspaceConsent({ db, secret }: { db: Database; secret: string }) {
 	return {
@@ -170,15 +170,12 @@ export function externalWorkspaceConsent({ db, secret }: { db: Database; secret:
 				{
 					matcher: (ctx) => ctx.path === "/oauth2/continue" || ctx.path === "/oauth2/consent",
 					handler: createAuthMiddleware(async (ctx) => {
+						if (ctx.path === "/oauth2/consent" && ctx.body?.accept !== true) return;
 						const signed = await signedExternalWorkspace(ctx.body?.oauth_query, secret);
 						if (!signed) return;
 						const session = await getSessionFromCtx(ctx);
 						if (!session) throw new APIError("UNAUTHORIZED", { message: "Sign in again" });
 						await assertMember(db, session.user.id, signed.workspaceId);
-						await db
-							.update(schema.session)
-							.set({ activeOrganizationId: signed.workspaceId })
-							.where(eq(schema.session.id, session.session.id));
 						(session.session as Record<string, unknown>).activeOrganizationId = signed.workspaceId;
 					}),
 				},

@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useLocation } from "@tanstack/react-router";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { LegalLinks } from "#/components/legal-links";
@@ -18,7 +18,10 @@ const consentSearch = z.looseObject({
 });
 
 function signedQuery(searchStr: string): string | null {
-	const query = searchStr.startsWith("?") ? searchStr.slice(1) : searchStr;
+	// TanStack re-serializes repeated authorization parameters in the browser, which changes the
+	// signed OAuth query. The address bar still carries the exact request Better Auth issued.
+	const exact = typeof window === "undefined" ? searchStr : window.location.search;
+	const query = exact.startsWith("?") ? exact.slice(1) : exact;
 	return query || null;
 }
 
@@ -46,11 +49,31 @@ export const Route = createFileRoute("/oauth/consent")({
 });
 
 function ConsentPage() {
-	const { request } = Route.useLoaderData();
+	const { request: initialRequest } = Route.useLoaderData();
 	const search = Route.useSearch();
 	const searchStr = useLocation({ select: (location) => location.searchStr });
+	const [request, setRequest] = useState(initialRequest);
+	const [checkedExactQuery, setCheckedExactQuery] = useState(false);
 	const [pending, setPending] = useState(false);
 	useDocumentTitle("Authorize app");
+
+	useEffect(() => {
+		if (!search.client_id) {
+			setCheckedExactQuery(true);
+			return;
+		}
+		let active = true;
+		void getConsentRequest({
+			data: { clientId: search.client_id, oauthQuery: signedQuery(searchStr) },
+		}).then((exactRequest) => {
+			if (!active) return;
+			setRequest(exactRequest);
+			setCheckedExactQuery(true);
+		});
+		return () => {
+			active = false;
+		};
+	}, [search.client_id, searchStr]);
 
 	if (!request || !inAuthorizationFlow(searchStr)) {
 		return (
@@ -142,7 +165,7 @@ function ConsentPage() {
 				<Button
 					className="w-full"
 					onClick={() => decide(true)}
-					disabled={pending || (externalConsent && !workspaceName)}
+					disabled={pending || (externalConsent && (!checkedExactQuery || !workspaceName))}
 				>
 					Allow
 				</Button>
