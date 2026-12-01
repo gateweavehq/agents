@@ -228,8 +228,18 @@ function fake({
 		comment: record("comment"),
 		addLabel: record("addLabel"),
 		removeLabel: record("removeLabel"),
-		assign: record("assign"),
-		unassign: record("unassign"),
+		assign: async (n, users) => {
+			calls.push(["assign", n, users]);
+			if (issues[n]) issues[n].assignees = users.map((login) => ({ login }));
+		},
+		unassign: async (n, users) => {
+			calls.push(["unassign", n, users]);
+			if (issues[n]) {
+				issues[n].assignees = (issues[n].assignees ?? []).filter(
+					(user) => !users.includes(user.login),
+				);
+			}
+		},
 	};
 }
 
@@ -247,6 +257,24 @@ test("/claim assigns, labels and answers", async () => {
 		["assign", "addLabel", "comment"],
 	);
 	assert.deepEqual(gh.calls[0].slice(1), [5, ["ada"]]);
+});
+
+test("a successful claim re-checks the holder's earlier pull request", async () => {
+	const pull = {
+		number: 9,
+		state: "open",
+		title: "Fix",
+		body: "Closes #5",
+		user: { login: "ada", type: "User" },
+		labels: [{ name: UNCLAIMED }],
+	};
+	const gh = fake({ issues: { 5: issue() }, pulls: { 9: pull } });
+	await handleComment(gh, commentEvent("/claim"));
+	assert.deepEqual(
+		gh.calls.map((c) => c[0]),
+		["assign", "addLabel", "removeLabel", "comment"],
+	);
+	assert.deepEqual(gh.calls[2].slice(1), [9, UNCLAIMED]);
 });
 
 test("a maintainer's override labels the issue afresh, so the new claim starts its own seven days", async () => {
@@ -395,6 +423,8 @@ test("an unclaimed pull request is labelled and commented once, and stays open",
 	);
 	assert.equal(gh.calls[0][2], UNCLAIMED);
 	assert.ok(gh.calls[1][2].startsWith(UNCLAIMED_MARKER));
+	assert.match(gh.calls[1][2], /edit the pull request description/);
+	assert.match(gh.calls[1][2], /write `\/claim` on the issue/);
 	// Nothing in the flow can close it: the client has no such call.
 	assert.equal(typeof gh.close, "undefined");
 
