@@ -195,6 +195,13 @@ setting, your own domain, email, sandboxes and their limits, and updating, and
 [docs/first-pull-request.md](docs/first-pull-request.md) for each step from the button to an
 agent's first pull request, with the plan and the accounts each one needs.
 
+## Sponsors
+
+[![Gateweave sponsors](https://gateweave.com/sponsors.svg)](https://gateweave.com/sponsors)
+
+Support Gateweave through the [gateweavehq](https://github.com/sponsors/gateweavehq) or
+[xgame92](https://github.com/sponsors/xgame92) GitHub Sponsors profiles.
+
 ## Contributing
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md). Run `pnpm verify` before you
