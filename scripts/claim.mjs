@@ -23,13 +23,22 @@ export const UNCLAIMED_MARKER = "<!-- unclaimed-pull-request -->";
 
 const DAY = 24 * 60 * 60 * 1000;
 
+function firstLine(body) {
+	return String(body ?? "")
+		.split(/\r?\n/)
+		.find((line) => line.trim() !== "")
+		?.trim();
+}
+
+/** Whether a comment tries to be a slash command but does not match the exact grammar. */
+function malformedCommand(body) {
+	return /^\/(claim|release)(\s|$)/.test(firstLine(body) ?? "") && !parseCommand(body);
+}
+
 /** `/claim`, `/release`, or `/claim @name`: only the first line of a comment counts. */
 export function parseCommand(body) {
-	const first = String(body ?? "")
-		.split(/\r?\n/)
-		.find((line) => line.trim() !== "");
 	const match = /^\/(claim|release)(?:\s+@([A-Za-z0-9][A-Za-z0-9-]{0,38}))?$/.exec(
-		first?.trim() ?? "",
+		firstLine(body) ?? "",
 	);
 	if (!match) return null;
 	return { command: match[1], target: match[2] ?? null };
@@ -248,8 +257,16 @@ export function client({
 export async function handleComment(gh, event) {
 	if (event.action !== "created" || event.comment.user.type === "Bot") return;
 	const parsed = parseCommand(event.comment.body);
-	if (!parsed) return;
 	const number = event.issue.number;
+	if (!parsed) {
+		if (malformedCommand(event.comment.body)) {
+			await gh.comment(
+				number,
+				"That looks like a claim command. The workflow only reads `/claim`, `/release`, or a maintainer's `/claim @name` as the whole first line. Write the command on the issue, not on a pull request.",
+			);
+		}
+		return;
+	}
 	const actor = event.comment.user.login;
 	const issue = await gh.issue(number);
 	if (!issue) return;

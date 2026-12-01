@@ -374,6 +374,23 @@ test("/release by the holder unassigns and removes the label", async () => {
 	);
 });
 
+test("a malformed claim command is answered with the exact syntax", async () => {
+	const gh = fake({ issues: { 5: issue() } });
+	await handleComment(gh, commentEvent("/claim i already claimed that"));
+	assert.deepEqual(
+		gh.calls.map((c) => c[0]),
+		["comment"],
+	);
+	assert.match(gh.calls[0][2], /whole first line/);
+	assert.match(gh.calls[0][2], /on the issue, not on a pull request/);
+});
+
+test("words that merely start like a command are ignored", async () => {
+	const gh = fake({ issues: { 5: issue() } });
+	await handleComment(gh, commentEvent("/claimed in passing"));
+	assert.deepEqual(gh.calls, []);
+});
+
 test("a bot's comment and an ordinary comment are ignored", async () => {
 	const gh = fake({ issues: { 5: issue() } });
 	const bot = commentEvent("/claim");
