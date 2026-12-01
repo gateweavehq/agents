@@ -1,0 +1,13 @@
+name: Sponsor label
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  issues: write
+
+jobs:
+  sponsor:
+    uses: gateweavehq/.github/.github/workflows/sponsor-label.yml@main
+    secrets: inherit
