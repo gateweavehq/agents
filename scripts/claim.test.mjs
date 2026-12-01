@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
 	CLAIMED,
@@ -61,6 +62,12 @@ test("a first claim is granted", () => {
 	const verdict = claim();
 	assert.equal(verdict.ok, true);
 	assert.equal(verdict.who, "ada");
+});
+
+test("a successful claim gives the exact pull-request next step", () => {
+	const verdict = claim();
+	assert.match(verdict.message, /draft pull request/);
+	assert.match(verdict.message, /`Closes #5`/);
 });
 
 test("a second open claim is refused before the first merged pull request, with the reason", () => {
@@ -228,8 +235,18 @@ function fake({
 		comment: record("comment"),
 		addLabel: record("addLabel"),
 		removeLabel: record("removeLabel"),
-		assign: record("assign"),
-		unassign: record("unassign"),
+		assign: async (n, users) => {
+			calls.push(["assign", n, users]);
+			if (issues[n]) issues[n].assignees = users.map((login) => ({ login }));
+		},
+		unassign: async (n, users) => {
+			calls.push(["unassign", n, users]);
+			if (issues[n]) {
+				issues[n].assignees = (issues[n].assignees ?? []).filter(
+					(user) => !users.includes(user.login),
+				);
+			}
+		},
 	};
 }
 
@@ -247,6 +264,43 @@ test("/claim assigns, labels and answers", async () => {
 		["assign", "addLabel", "comment"],
 	);
 	assert.deepEqual(gh.calls[0].slice(1), [5, ["ada"]]);
+});
+
+test("a successful claim re-checks the holder's earlier pull request", async () => {
+	const pull = {
+		number: 9,
+		state: "open",
+		title: "Fix",
+		body: "Closes #5",
+		user: { login: "ada", type: "User" },
+		labels: [{ name: UNCLAIMED }],
+	};
+	const gh = fake({ issues: { 5: issue() }, pulls: { 9: pull } });
+	await handleComment(gh, commentEvent("/claim"));
+	assert.deepEqual(
+		gh.calls.map((c) => c[0]),
+		["assign", "addLabel", "comment", "removeLabel"],
+	);
+	assert.match(gh.calls[2][2], /@ada holds this issue/);
+	assert.deepEqual(gh.calls[3].slice(1), [9, UNCLAIMED]);
+});
+
+test("a failed pull-request lookup still leaves a confirmed claim", async () => {
+	const held = issue();
+	const gh = fake({ issues: { 5: held } });
+	const failure = new Error("open pull requests unavailable");
+	gh.openPulls = async () => {
+		throw failure;
+	};
+
+	await assert.rejects(handleComment(gh, commentEvent("/claim")), (error) => error === failure);
+	assert.deepEqual(held.assignees, [{ login: "ada" }]);
+	assert.deepEqual(
+		gh.calls.map((c) => c[0]),
+		["assign", "addLabel", "comment"],
+	);
+	assert.deepEqual(gh.calls[1].slice(1), [5, CLAIMED]);
+	assert.match(gh.calls[2][2], /@ada holds this issue/);
 });
 
 test("a maintainer's override labels the issue afresh, so the new claim starts its own seven days", async () => {
@@ -346,6 +400,40 @@ test("/release by the holder unassigns and removes the label", async () => {
 	);
 });
 
+test("a malformed claim command is answered with the exact syntax", async () => {
+	const gh = fake({ issues: { 5: issue() } });
+	await handleComment(gh, commentEvent("/claim i already claimed that"));
+	assert.deepEqual(
+		gh.calls.map((c) => c[0]),
+		["comment"],
+	);
+	assert.match(gh.calls[0][2], /whole first line/);
+	assert.match(gh.calls[0][2], /on the issue, not on a pull request/);
+});
+
+test("words that merely start like a command are ignored", async () => {
+	const gh = fake({ issues: { 5: issue() } });
+	await handleComment(gh, commentEvent("/claimed in passing"));
+	assert.deepEqual(gh.calls, []);
+});
+
+test("the workflow hears claim commands written on pull requests", () => {
+	const workflow = readFileSync(new URL("../.github/workflows/claim.yml", import.meta.url), "utf8");
+	const condition = /if: >-\n([\s\S]*?)\n {4}runs-on/.exec(workflow)?.[1] ?? "";
+	assert.match(condition, /contains\(github\.event\.comment\.body, '\/claim'\)/);
+	assert.doesNotMatch(condition, /!github\.event\.issue\.pull_request/);
+});
+
+test("a valid claim command on a pull request says claims belong on issues", async () => {
+	const gh = fake({ issues: { 5: issue({ pull_request: {} }) } });
+	await handleComment(gh, commentEvent("/claim"));
+	assert.deepEqual(
+		gh.calls.map((c) => c[0]),
+		["comment"],
+	);
+	assert.match(gh.calls[0][2], /Claims are for issues/);
+});
+
 test("a bot's comment and an ordinary comment are ignored", async () => {
 	const gh = fake({ issues: { 5: issue() } });
 	const bot = commentEvent("/claim");
@@ -395,6 +483,8 @@ test("an unclaimed pull request is labelled and commented once, and stays open",
 	);
 	assert.equal(gh.calls[0][2], UNCLAIMED);
 	assert.ok(gh.calls[1][2].startsWith(UNCLAIMED_MARKER));
+	assert.match(gh.calls[1][2], /edit the pull request description/);
+	assert.match(gh.calls[1][2], /write `\/claim` on the issue/);
 	// Nothing in the flow can close it: the client has no such call.
 	assert.equal(typeof gh.close, "undefined");
 

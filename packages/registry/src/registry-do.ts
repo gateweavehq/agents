@@ -430,7 +430,6 @@ import {
 	runUsage,
 	sandboxesInUse,
 	sandboxSeconds,
-	sandboxSecondsOutstanding,
 } from "./runs";
 import { importSample, type SampleInput } from "./sample";
 import {
@@ -2565,9 +2564,12 @@ export class RegistryDO extends DurableObject {
 		if (monthlyMinutes !== null) {
 			const month = utcMonth(now);
 			const measured = sandboxSeconds(this.#db, month.start, month.end, now, idle);
+			// Without a per-turn seconds setting there is nothing to project for the new turn,
+			// so the estimate is one merged projection of what is already going: live runs
+			// stretched to their own ceilings, the idle tails after them.
 			const projected =
 				reservedSeconds === null
-					? measured + sandboxSecondsOutstanding(this.#db, month.start, month.end, now)
+					? sandboxSeconds(this.#db, month.start, month.end, now, idle, undefined, undefined, true)
 					: sandboxSeconds(this.#db, month.start, month.end, now, idle, {
 							conversationId: conversation,
 							seconds: reservedSeconds,
@@ -2588,7 +2590,7 @@ export class RegistryDO extends DurableObject {
 			const measured = sandboxSeconds(this.#db, today.start, today.end, now, idle);
 			const projected =
 				reservedSeconds === null
-					? measured + sandboxSecondsOutstanding(this.#db, today.start, today.end, now)
+					? sandboxSeconds(this.#db, today.start, today.end, now, idle, undefined, undefined, true)
 					: sandboxSeconds(this.#db, today.start, today.end, now, idle, {
 							conversationId: conversation,
 							seconds: reservedSeconds,
