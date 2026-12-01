@@ -211,40 +211,6 @@ export function keyedProviderReserved(db: Db, from: number, to: number): number 
 	return providerReserved(db, KEYED_PROVIDERS, from, to);
 }
 
-/**
- * The sandbox seconds the workspace's running turns have reserved but not used yet, clipped to
- * the period the way `sandboxSeconds` clips measured use: a turn's reservation is spent linearly
- * until its ceiling or `RUN_TIMEOUT`, whichever comes first, so the seconds still unspent at `now`
- * land in the window from `now` to that end, and only the part overlapping `from`–`to` counts. A
- * turn started before the period therefore carries the part of its reservation it will still burn
- * inside the period, never its whole ceiling, and a run past its ceiling adds nothing.
- */
-export function sandboxSecondsOutstanding(db: Db, from: number, to: number, now: number): number {
-	const rows = db
-		.select({ startedAt: runs.startedAt, reservedSeconds: runs.reservedSeconds })
-		.from(runs)
-		.where(
-			and(
-				eq(runs.sandbox, true),
-				eq(runs.status, "running"),
-				isNull(runs.endedAt),
-				isNotNull(runs.reservedSeconds),
-				gt(runs.startedAt, now - RUN_TIMEOUT),
-				lt(runs.startedAt, to),
-			),
-		)
-		.all();
-	let seconds = 0;
-	for (const row of rows) {
-		const reserved = row.reservedSeconds ?? 0;
-		// No turn lives past `RUN_TIMEOUT`, so no reservation is spent beyond it either.
-		const ceilingEnd = row.startedAt + Math.min(reserved, RUN_TIMEOUT / 1000) * 1000;
-		const unspentStart = Math.max(now, row.startedAt, from);
-		seconds += Math.max(0, Math.min(ceilingEnd, to) - unspentStart) / 1000;
-	}
-	return seconds;
-}
-
 /** The runs that replay a run, oldest first. */
 export function listReplays(db: Db, runId: string, idleMinutes?: number): TotaledRun[] {
 	const replays = selectRuns(db)
@@ -293,6 +259,9 @@ export function sandboxesInUse(
  * each counts as a sandbox of its own: more than ran, never less.
  * With a proposed turn, live runs extend to their reserved ceiling and the proposed span joins
  * its conversation's existing intervals, so warm reuse contributes only its new time.
+ * `extendToCeiling` stretches every live run to its own ceiling without proposing a turn: the
+ * admission estimate for a turn whose seconds are not set, where merging the stretched intervals
+ * counts each future second once — never both as measured idle tail and as unspent reservation.
  */
 export function sandboxSeconds(
 	db: Db,
@@ -302,6 +271,7 @@ export function sandboxSeconds(
 	idleMinutes = SANDBOX_IDLE_MINUTES,
 	projection?: { conversationId: string; seconds: number },
 	coveredRuns?: Map<string, number>,
+	extendToCeiling = false,
 ): number {
 	const idle = idleMinutes * 60_000;
 	const rows = db
@@ -330,7 +300,7 @@ export function sandboxSeconds(
 	const sandboxes = new Map<string, { start: number; end: number }>();
 	for (const run of rows) {
 		let ended = run.endedAt ?? Math.min(Math.max(now, run.startedAt), run.startedAt + RUN_TIMEOUT);
-		if (projection && run.endedAt === null && now < run.startedAt + RUN_TIMEOUT) {
+		if ((projection || extendToCeiling) && run.endedAt === null && now < run.startedAt + RUN_TIMEOUT) {
 			if (run.reservedSeconds !== null) {
 				ended = Math.max(
 					ended,

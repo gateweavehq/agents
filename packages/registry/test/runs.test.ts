@@ -11,7 +11,6 @@ import {
 	providerReserved,
 	RUN_TIMEOUT,
 	sandboxSeconds,
-	sandboxSecondsOutstanding,
 } from "../src/runs";
 
 const registry = () => env.REGISTRY.getByName(crypto.randomUUID());
@@ -135,10 +134,11 @@ describe("runs", () => {
 		expect(costs.afterStart).toBe(0);
 	});
 
-	it("clip a running sandbox's measured and outstanding seconds to each overlapping period", async () => {
+	it("project a running sandbox to its ceiling as one merged interval per period", async () => {
 		const { stub, runId } = await turn();
-		// A turn that starts five minutes before the boundary with a ten-minute ceiling: its
-		// reservation crosses into the new period, and each period holds the part it overlaps.
+		// A turn that starts five minutes before the boundary with a ten-minute ceiling: the
+		// fallback admission estimate stretches it to its ceiling first and adds the idle tail
+		// after, so no future second counts both as measured tail and as unspent reservation.
 		const boundary = 1_800_000_000_000;
 		const startedAt = boundary - 300_000;
 		const now = boundary - 60_000;
@@ -152,47 +152,16 @@ describe("runs", () => {
 		const estimate = await runInDurableObject(stub, (_instance: RegistryDO, state) => {
 			const db = drizzle(state.storage, { schema });
 			return {
-				measuredBefore: sandboxSeconds(db, boundary - 600_000, boundary, now, 5),
-				measuredAfter: sandboxSeconds(db, boundary, boundary + 600_000, now, 5),
-				outstandingBefore: sandboxSecondsOutstanding(db, boundary - 600_000, boundary, now),
-				outstandingAfter: sandboxSecondsOutstanding(db, boundary, boundary + 600_000, now),
+				before: sandboxSeconds(db, boundary - 600_000, boundary, now, 5, undefined, undefined, true),
+				after: sandboxSeconds(db, boundary, boundary + 600_000, now, 5, undefined, undefined, true),
 			};
 		});
-		// Measured: the run's span reaches `now` plus the five idle minutes, so the period
-		// before the boundary holds the turn's first five minutes and the one after it the
-		// four idle minutes that reach past the boundary.
-		expect(estimate.measuredBefore).toBe(300);
-		expect(estimate.measuredAfter).toBe(240);
-		// Outstanding: one minute of the ceiling is still unspent before the boundary, and the
-		// five minutes past it fall in the new period — a turn started before the boundary is
-		// not dropped from it, and its whole ceiling never lands on one side.
-		expect(estimate.outstandingBefore).toBe(60);
-		expect(estimate.outstandingAfter).toBe(300);
-		// The fallback admission estimate adds measured and outstanding per period.
-		expect(estimate.measuredBefore + estimate.outstandingBefore).toBe(360);
-		expect(estimate.measuredAfter + estimate.outstandingAfter).toBe(540);
-	});
-
-	it("cap a running sandbox's outstanding seconds at the runtime timeout", async () => {
-		const { stub, runId } = await turn();
-		const startedAt = Date.now() - 60_000;
-		const now = Date.now();
-		await runInDurableObject(stub, (_instance: RegistryDO, state) => {
-			state.storage.sql.exec(
-				"UPDATE runs SET sandbox = 1, reserved_seconds = ?, started_at = ? WHERE id = ?",
-				RUN_TIMEOUT / 1000 + 1_000,
-				startedAt,
-				runId,
-			);
-		});
-		const outstanding = await runInDurableObject(stub, (_instance: RegistryDO, state) => {
-			const db = drizzle(state.storage, { schema });
-			return sandboxSecondsOutstanding(db, startedAt - 1, startedAt + RUN_TIMEOUT * 2, now);
-		});
-		// The ceiling lies an hour and a bit past the start, but no turn lives past
-		// RUN_TIMEOUT: the outstanding seconds end there, not at the ceiling.
-		expect(outstanding).toBeLessThanOrEqual(RUN_TIMEOUT / 1000);
-		expect(outstanding).toBeGreaterThan(RUN_TIMEOUT / 1000 - 120);
+		// Before the boundary the turn can physically occupy only its first five minutes there:
+		// the ceiling reaches five minutes into the new period, and the five idle minutes after
+		// it cannot start while the turn is still going.
+		expect(estimate.before).toBe(300);
+		// After it: the five minutes of ceiling left, then the five idle minutes.
+		expect(estimate.after).toBe(600);
 	});
 
 	it("keeps unknown cost null when a legacy run reserved no cost", async () => {
