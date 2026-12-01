@@ -300,7 +300,11 @@ export function sandboxSeconds(
 	const sandboxes = new Map<string, { start: number; end: number }>();
 	for (const run of rows) {
 		let ended = run.endedAt ?? Math.min(Math.max(now, run.startedAt), run.startedAt + RUN_TIMEOUT);
-		if ((projection || extendToCeiling) && run.endedAt === null && now < run.startedAt + RUN_TIMEOUT) {
+		if (
+			(projection || extendToCeiling) &&
+			run.endedAt === null &&
+			now < run.startedAt + RUN_TIMEOUT
+		) {
 			if (run.reservedSeconds !== null) {
 				ended = Math.max(
 					ended,

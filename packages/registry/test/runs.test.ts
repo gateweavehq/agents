@@ -152,7 +152,16 @@ describe("runs", () => {
 		const estimate = await runInDurableObject(stub, (_instance: RegistryDO, state) => {
 			const db = drizzle(state.storage, { schema });
 			return {
-				before: sandboxSeconds(db, boundary - 600_000, boundary, now, 5, undefined, undefined, true),
+				before: sandboxSeconds(
+					db,
+					boundary - 600_000,
+					boundary,
+					now,
+					5,
+					undefined,
+					undefined,
+					true,
+				),
 				after: sandboxSeconds(db, boundary, boundary + 600_000, now, 5, undefined, undefined, true),
 			};
 		});
