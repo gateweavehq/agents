@@ -10,4 +10,5 @@ permissions:
 jobs:
   sponsor:
     uses: gateweavehq/.github/.github/workflows/sponsor-label.yml@main
-    secrets: inherit
+    secrets:
+      SPONSORS_TOKEN: ${{ secrets.SPONSORS_TOKEN }}
