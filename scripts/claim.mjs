@@ -285,6 +285,12 @@ export async function handleComment(gh, event) {
 		// latest `labeled` event: an override would inherit the old claim's days. Label it afresh.
 		if (names(issue.labels).includes(CLAIMED)) await gh.removeLabel(number, CLAIMED);
 		await gh.addLabel(number, CLAIMED);
+		// The pull request can come first. Once its author holds the issue it mentions, remove a
+		// stale `unclaimed` label now rather than waiting for the nightly sweep.
+		for (const pull of await gh.openPulls()) {
+			if (!same(pull.user?.login ?? "", verdict.who)) continue;
+			if (mentionedIssues(pull).includes(number)) await checkPull(gh, pull.number);
+		}
 	}
 	await gh.comment(number, verdict.message);
 }
@@ -314,7 +320,7 @@ export async function checkPull(gh, number) {
 	if (comments.some((comment) => comment.body?.includes(UNCLAIMED_MARKER))) return;
 	await gh.comment(
 		number,
-		`${UNCLAIMED_MARKER}\nThanks for the pull request. It does not mention an issue that you hold, so it is labelled \`${UNCLAIMED}\`. It stays open. To claim the work, write \`/claim\` on its issue (issues labelled \`${TOGETHER}\` can be claimed) and mention the issue here. A maintainer will look at it either way.`,
+		`${UNCLAIMED_MARKER}\nThanks for the pull request. It does not mention an issue that you hold, so it is labelled \`${UNCLAIMED}\`. It stays open. If you already hold its issue, edit the pull request description to mention it, such as \`Closes #123\`. Otherwise write \`/claim\` on the issue as its own first line (issues labelled \`${TOGETHER}\` can be claimed), then mention the issue here. Do not write \`/claim\` on the pull request. A maintainer will look at it either way.`,
 	);
 }
 
