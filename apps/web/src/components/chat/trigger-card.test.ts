@@ -110,3 +110,37 @@ describe("tool chips", () => {
 		expect(html).not.toContain("abcdefghij");
 	});
 });
+
+describe("copy reply button", () => {
+	const assistant = (parts: UIMessage["parts"]): UIMessage => ({
+		id: "a1",
+		role: "assistant",
+		parts,
+	});
+
+	it("shows a Copy reply button on an agent message with text", () => {
+		const html = render([assistant([{ type: "text", text: "# Plan\n\nRun `pnpm verify`." }])]);
+		expect(html).toContain('aria-label="Copy reply"');
+	});
+
+	it("shows no Copy reply button on an agent message with only tool calls", () => {
+		const html = render([
+			assistant([
+				{
+					type: "tool-read_file",
+					toolCallId: "1",
+					toolName: "read_file",
+					state: "output-available",
+					input: { path: "README.md" },
+					output: {},
+				} as UIMessage["parts"][number],
+			]),
+		]);
+		expect(html).not.toContain('aria-label="Copy reply"');
+	});
+
+	it("shows no Copy reply button on a person's own message", () => {
+		const html = render([user("Hello there")]);
+		expect(html).not.toContain('aria-label="Copy reply"');
+	});
+});
