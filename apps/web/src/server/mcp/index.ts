@@ -4,7 +4,7 @@ import type { JWTPayload } from "jose";
 import { isAdmin } from "#/lib/roles";
 import { db, externalMcpResource, getAuth, mcpResource } from "../auth";
 import { MCP_RUN_SCOPE, MCP_SCOPE } from "../auth/config";
-import { hasConsent, hasGrant } from "../auth/grants";
+import { hasConsent } from "../auth/grants";
 import { demoEnabled } from "../demo/mode";
 import { conversationFor, registryFor } from "../registry";
 import { listWorkspaces, workspaceIdsOf } from "../workspaces";
@@ -96,12 +96,12 @@ function protect(resource: string) {
 					jwks: () => getAuth().api.getJwks(),
 					dpopReplayStore: createDpopReplayStore(internalAdapter),
 					stillGranted: ({ sub, azp, consent_id: consentId }) => {
-						if (typeof sub !== "string" || typeof azp !== "string") return Promise.resolve(false);
-						// Before the facade's exact consent ids, operator tokens only name their client.
-						// Keep those tokens valid across the rollout, but still check the consent itself
-						// so taking access back ends them at once.
-						if (!externalMcpResource || typeof consentId !== "string") {
-							return hasGrant(db, sub, azp, MCP_SCOPE);
+						if (
+							typeof sub !== "string" ||
+							typeof azp !== "string" ||
+							typeof consentId !== "string"
+						) {
+							return Promise.resolve(false);
 						}
 						return hasConsent(db, sub, consentId, MCP_SCOPE);
 					},

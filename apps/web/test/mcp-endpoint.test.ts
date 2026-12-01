@@ -3,6 +3,7 @@ import {
 	StreamableHTTPClientTransport,
 	UnauthorizedError,
 } from "@modelcontextprotocol/client";
+import { decodeJwt } from "jose";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createWorkspace, signUp } from "./accounts";
 import { startAgents } from "./agents-worker";
@@ -80,6 +81,15 @@ describe("MCP over OAuth, in the Workers runtime", () => {
 		// The agent redeems the code with its PKCE verifier and calls the tool with the token.
 		await transport().finishAuth(callback.searchParams);
 		expect(provider.savedTokens?.scope).toContain("agents");
+		const accessToken = provider.savedTokens?.access_token;
+		const clientId = provider.client?.client_id;
+		if (!accessToken || !clientId) throw new Error("The agent did not finish authorization");
+		const approval = await agents.db
+			.prepare("SELECT id FROM oauth_consent WHERE user_id = ? AND client_id = ?")
+			.bind(maya.userId, clientId)
+			.first<{ id: string }>();
+		expect(approval).not.toBeNull();
+		expect(decodeJwt(accessToken).consent_id).toBe(approval?.id);
 		await client.connect(transport());
 		const workspaces = await client.callTool({ name: "list_workspaces", arguments: {} });
 		await client.close();

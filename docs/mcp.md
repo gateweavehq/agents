@@ -36,6 +36,9 @@ at `/mcp`.
 
 A token without `agents:run` is not offered `run_agent` or `get_run` at all.
 
+Operator access tokens name the approval they were issued under. If an older client cannot
+connect after upgrading Agents, refresh its access token or reconnect through OAuth.
+
 ### Client setup
 
 With Claude Code:
