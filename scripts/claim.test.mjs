@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
 	CLAIMED,
@@ -389,6 +390,23 @@ test("words that merely start like a command are ignored", async () => {
 	const gh = fake({ issues: { 5: issue() } });
 	await handleComment(gh, commentEvent("/claimed in passing"));
 	assert.deepEqual(gh.calls, []);
+});
+
+test("the workflow hears claim commands written on pull requests", () => {
+	const workflow = readFileSync(new URL("../.github/workflows/claim.yml", import.meta.url), "utf8");
+	const condition = /if: >-\n([\s\S]*?)\n {4}runs-on/.exec(workflow)?.[1] ?? "";
+	assert.match(condition, /contains\(github\.event\.comment\.body, '\/claim'\)/);
+	assert.doesNotMatch(condition, /!github\.event\.issue\.pull_request/);
+});
+
+test("a valid claim command on a pull request says claims belong on issues", async () => {
+	const gh = fake({ issues: { 5: issue({ pull_request: {} }) } });
+	await handleComment(gh, commentEvent("/claim"));
+	assert.deepEqual(
+		gh.calls.map((c) => c[0]),
+		["comment"],
+	);
+	assert.match(gh.calls[0][2], /Claims are for issues/);
 });
 
 test("a bot's comment and an ordinary comment are ignored", async () => {
