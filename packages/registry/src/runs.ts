@@ -212,9 +212,12 @@ export function keyedProviderReserved(db: Db, from: number, to: number): number 
 }
 
 /**
- * The sandbox seconds the workspace's running turns have reserved but not used yet: each counts
- * at its ceiling while it runs, and `sandboxSeconds` already counts what it has used, so only the
- * remainder is added. A run past its ceiling adds nothing.
+ * The sandbox seconds the workspace's running turns have reserved but not used yet, clipped to
+ * the period the way `sandboxSeconds` clips measured use: a turn's reservation is spent linearly
+ * until its ceiling or `RUN_TIMEOUT`, whichever comes first, so the seconds still unspent at `now`
+ * land in the window from `now` to that end, and only the part overlapping `from`–`to` counts. A
+ * turn started before the period therefore carries the part of its reservation it will still burn
+ * inside the period, never its whole ceiling, and a run past its ceiling adds nothing.
  */
 export function sandboxSecondsOutstanding(db: Db, from: number, to: number, now: number): number {
 	const rows = db
@@ -226,7 +229,6 @@ export function sandboxSecondsOutstanding(db: Db, from: number, to: number, now:
 				eq(runs.status, "running"),
 				isNull(runs.endedAt),
 				isNotNull(runs.reservedSeconds),
-				gte(runs.startedAt, from),
 				gt(runs.startedAt, now - RUN_TIMEOUT),
 				lt(runs.startedAt, to),
 			),
@@ -234,7 +236,11 @@ export function sandboxSecondsOutstanding(db: Db, from: number, to: number, now:
 		.all();
 	let seconds = 0;
 	for (const row of rows) {
-		seconds += Math.max(0, (row.reservedSeconds ?? 0) - (now - row.startedAt) / 1000);
+		const reserved = row.reservedSeconds ?? 0;
+		// No turn lives past `RUN_TIMEOUT`, so no reservation is spent beyond it either.
+		const ceilingEnd = row.startedAt + Math.min(reserved, RUN_TIMEOUT / 1000) * 1000;
+		const unspentStart = Math.max(now, row.startedAt, from);
+		seconds += Math.max(0, Math.min(ceilingEnd, to) - unspentStart) / 1000;
 	}
 	return seconds;
 }

@@ -10,6 +10,7 @@ import {
 	keyedProviderReserved,
 	providerReserved,
 	RUN_TIMEOUT,
+	sandboxSeconds,
 	sandboxSecondsOutstanding,
 } from "../src/runs";
 
@@ -134,27 +135,64 @@ describe("runs", () => {
 		expect(costs.afterStart).toBe(0);
 	});
 
-	it("count a running sandbox's outstanding seconds in the period it started in", async () => {
+	it("clip a running sandbox's measured and outstanding seconds to each overlapping period", async () => {
 		const { stub, runId } = await turn();
-		const now = Date.now();
-		const startedAt = await runInDurableObject(stub, (_instance: RegistryDO, state) => {
+		// A turn that starts five minutes before the boundary with a ten-minute ceiling: its
+		// reservation crosses into the new period, and each period holds the part it overlaps.
+		const boundary = 1_800_000_000_000;
+		const startedAt = boundary - 300_000;
+		const now = boundary - 60_000;
+		await runInDurableObject(stub, (_instance: RegistryDO, state) => {
 			state.storage.sql.exec(
-				"UPDATE runs SET sandbox = 1, reserved_seconds = 600 WHERE id = ?",
+				"UPDATE runs SET sandbox = 1, reserved_seconds = 600, started_at = ? WHERE id = ?",
+				startedAt,
 				runId,
 			);
-			return state.storage.sql
-				.exec<{ startedAt: number }>("SELECT started_at AS startedAt FROM runs WHERE id = ?", runId)
-				.one().startedAt;
+		});
+		const estimate = await runInDurableObject(stub, (_instance: RegistryDO, state) => {
+			const db = drizzle(state.storage, { schema });
+			return {
+				measuredBefore: sandboxSeconds(db, boundary - 600_000, boundary, now, 5),
+				measuredAfter: sandboxSeconds(db, boundary, boundary + 600_000, now, 5),
+				outstandingBefore: sandboxSecondsOutstanding(db, boundary - 600_000, boundary, now),
+				outstandingAfter: sandboxSecondsOutstanding(db, boundary, boundary + 600_000, now),
+			};
+		});
+		// Measured: the run's span reaches `now` plus the five idle minutes, so the period
+		// before the boundary holds the turn's first five minutes and the one after it the
+		// four idle minutes that reach past the boundary.
+		expect(estimate.measuredBefore).toBe(300);
+		expect(estimate.measuredAfter).toBe(240);
+		// Outstanding: one minute of the ceiling is still unspent before the boundary, and the
+		// five minutes past it fall in the new period — a turn started before the boundary is
+		// not dropped from it, and its whole ceiling never lands on one side.
+		expect(estimate.outstandingBefore).toBe(60);
+		expect(estimate.outstandingAfter).toBe(300);
+		// The fallback admission estimate adds measured and outstanding per period.
+		expect(estimate.measuredBefore + estimate.outstandingBefore).toBe(360);
+		expect(estimate.measuredAfter + estimate.outstandingAfter).toBe(540);
+	});
+
+	it("cap a running sandbox's outstanding seconds at the runtime timeout", async () => {
+		const { stub, runId } = await turn();
+		const startedAt = Date.now() - 60_000;
+		const now = Date.now();
+		await runInDurableObject(stub, (_instance: RegistryDO, state) => {
+			state.storage.sql.exec(
+				"UPDATE runs SET sandbox = 1, reserved_seconds = ?, started_at = ? WHERE id = ?",
+				RUN_TIMEOUT / 1000 + 1_000,
+				startedAt,
+				runId,
+			);
 		});
 		const outstanding = await runInDurableObject(stub, (_instance: RegistryDO, state) => {
 			const db = drizzle(state.storage, { schema });
-			return {
-				inPeriod: sandboxSecondsOutstanding(db, startedAt - 1, startedAt + 60_000, now),
-				afterStart: sandboxSecondsOutstanding(db, startedAt + 1, startedAt + 60_000, now),
-			};
+			return sandboxSecondsOutstanding(db, startedAt - 1, startedAt + RUN_TIMEOUT * 2, now);
 		});
-		expect(outstanding.inPeriod).toBeGreaterThan(0);
-		expect(outstanding.afterStart).toBe(0);
+		// The ceiling lies an hour and a bit past the start, but no turn lives past
+		// RUN_TIMEOUT: the outstanding seconds end there, not at the ceiling.
+		expect(outstanding).toBeLessThanOrEqual(RUN_TIMEOUT / 1000);
+		expect(outstanding).toBeGreaterThan(RUN_TIMEOUT / 1000 - 120);
 	});
 
 	it("keeps unknown cost null when a legacy run reserved no cost", async () => {
