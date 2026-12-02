@@ -23,13 +23,22 @@ export const UNCLAIMED_MARKER = "<!-- unclaimed-pull-request -->";
 
 const DAY = 24 * 60 * 60 * 1000;
 
+function firstLine(body) {
+	return String(body ?? "")
+		.split(/\r?\n/)
+		.find((line) => line.trim() !== "")
+		?.trim();
+}
+
+/** Whether a comment tries to be a slash command but does not match the exact grammar. */
+function malformedCommand(body) {
+	return /^\/(claim|release)(\s|$)/.test(firstLine(body) ?? "") && !parseCommand(body);
+}
+
 /** `/claim`, `/release`, or `/claim @name`: only the first line of a comment counts. */
 export function parseCommand(body) {
-	const first = String(body ?? "")
-		.split(/\r?\n/)
-		.find((line) => line.trim() !== "");
 	const match = /^\/(claim|release)(?:\s+@([A-Za-z0-9][A-Za-z0-9-]{0,38}))?$/.exec(
-		first?.trim() ?? "",
+		firstLine(body) ?? "",
 	);
 	if (!match) return null;
 	return { command: match[1], target: match[2] ?? null };
@@ -97,7 +106,7 @@ export function decideClaim({
 		ok: true,
 		who,
 		replaces: holders,
-		message: `@${who} holds this issue. Open a pull request that mentions it within ${LAPSE_DAYS} days, or the claim lapses. \`/release\` gives it back.`,
+		message: `@${who} holds this issue. Open a draft pull request within ${LAPSE_DAYS} days, with \`Closes #${issue.number}\` in its description, or the claim lapses. \`/release\` gives it back.`,
 	};
 }
 
@@ -248,8 +257,16 @@ export function client({
 export async function handleComment(gh, event) {
 	if (event.action !== "created" || event.comment.user.type === "Bot") return;
 	const parsed = parseCommand(event.comment.body);
-	if (!parsed) return;
 	const number = event.issue.number;
+	if (!parsed) {
+		if (malformedCommand(event.comment.body)) {
+			await gh.comment(
+				number,
+				"That looks like a claim command. The workflow only reads `/claim`, `/release`, or a maintainer's `/claim @name` as the whole first line. Write the command on the issue, not on a pull request.",
+			);
+		}
+		return;
+	}
 	const actor = event.comment.user.login;
 	const issue = await gh.issue(number);
 	if (!issue) return;
@@ -285,8 +302,14 @@ export async function handleComment(gh, event) {
 		// latest `labeled` event: an override would inherit the old claim's days. Label it afresh.
 		if (names(issue.labels).includes(CLAIMED)) await gh.removeLabel(number, CLAIMED);
 		await gh.addLabel(number, CLAIMED);
-	}
-	await gh.comment(number, verdict.message);
+		await gh.comment(number, verdict.message);
+		// The pull request can come first. Once its author holds the issue it mentions, remove a
+		// stale `unclaimed` label now rather than waiting for the nightly sweep.
+		for (const pull of await gh.openPulls()) {
+			if (!same(pull.user?.login ?? "", verdict.who)) continue;
+			if (mentionedIssues(pull).includes(number)) await checkPull(gh, pull.number);
+		}
+	} else await gh.comment(number, verdict.message);
 }
 
 export async function checkPull(gh, number) {
@@ -314,7 +337,7 @@ export async function checkPull(gh, number) {
 	if (comments.some((comment) => comment.body?.includes(UNCLAIMED_MARKER))) return;
 	await gh.comment(
 		number,
-		`${UNCLAIMED_MARKER}\nThanks for the pull request. It does not mention an issue that you hold, so it is labelled \`${UNCLAIMED}\`. It stays open. To claim the work, write \`/claim\` on its issue (issues labelled \`${TOGETHER}\` can be claimed) and mention the issue here. A maintainer will look at it either way.`,
+		`${UNCLAIMED_MARKER}\nThanks for the pull request. It does not mention an issue that you hold, so it is labelled \`${UNCLAIMED}\`. It stays open. If you already hold its issue, edit the pull request description to mention it, such as \`Closes #123\`. Otherwise write \`/claim\` on the issue as its own first line (issues labelled \`${TOGETHER}\` can be claimed), then mention the issue here. Do not write \`/claim\` on the pull request. A maintainer will look at it either way.`,
 	);
 }
 

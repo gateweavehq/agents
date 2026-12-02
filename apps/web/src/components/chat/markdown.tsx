@@ -117,18 +117,26 @@ const components: Components = {
 	),
 };
 
-function CodeBlock({
-	node: _node,
-	children,
-	...props
-}: ComponentProps<"pre"> & { node?: unknown }) {
+/**
+ * A button that copies text to the clipboard and briefly shows a check mark.
+ * Leaves the button unchanged if the browser denies clipboard access.
+ */
+export function CopyButton({
+	text,
+	label,
+	className,
+}: {
+	text: string | (() => string);
+	label: string;
+	className?: string;
+}) {
 	const [copied, setCopied] = useState(false);
 	const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 	useEffect(() => () => clearTimeout(timer.current), []);
 
 	async function copy() {
 		try {
-			await navigator.clipboard.writeText(textOf(children).replace(/\n$/, ""));
+			await navigator.clipboard.writeText(typeof text === "function" ? text() : text);
 		} catch {
 			return; // Clipboard access was denied; leave the button as it is.
 		}
@@ -138,6 +146,26 @@ function CodeBlock({
 	}
 
 	return (
+		<button
+			type="button"
+			onClick={copy}
+			aria-label={copied ? "Copied" : label}
+			className={cn(
+				"inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-opacity hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+				className,
+			)}
+		>
+			{copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
+		</button>
+	);
+}
+
+function CodeBlock({
+	node: _node,
+	children,
+	...props
+}: ComponentProps<"pre"> & { node?: unknown }) {
+	return (
 		<div className="group relative min-w-0 max-w-full">
 			<pre
 				className="max-w-full overflow-x-auto rounded-lg border bg-muted/60 p-3 font-mono text-[0.85em] leading-normal [overflow-wrap:normal]"
@@ -145,14 +173,11 @@ function CodeBlock({
 			>
 				{children}
 			</pre>
-			<button
-				type="button"
-				onClick={copy}
-				aria-label={copied ? "Copied" : "Copy code"}
-				className="absolute top-1.5 right-1.5 inline-flex size-7 items-center justify-center rounded-md border bg-background/80 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [@media(hover:none)]:opacity-100"
-			>
-				{copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
-			</button>
+			<CopyButton
+				text={() => textOf(children).replace(/\n$/, "")}
+				label="Copy code"
+				className="absolute top-1.5 right-1.5 border bg-background/80 opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100"
+			/>
 		</div>
 	);
 }
