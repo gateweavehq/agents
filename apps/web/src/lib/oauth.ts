@@ -96,6 +96,14 @@ export function destination(redirectUri: string | null | undefined): string {
 	}
 }
 
+/** Every registered destination, so one registered first cannot hide the rest. */
+export function destinations(redirectUris: string[]): string {
+	const places = [...new Set(redirectUris.map((uri) => destination(uri)))];
+	if (places.length === 0) return "the app";
+	if (places.length === 1) return places[0] ?? "the app";
+	return `${places.slice(0, -1).join(", ")} or ${places.at(-1)}`;
+}
+
 export interface AssistantGrant {
 	clientId: string;
 	/** The host a URL client identifies itself with, or null for an opaque registered id. */
@@ -122,7 +130,7 @@ export const getAssistantGrants = createServerFn({ method: "GET" }).handler(
 			({
 				clientId,
 				name,
-				redirectUri,
+				redirectUris,
 				operatorAccess,
 				taskAccess,
 				externalWorkspaces,
@@ -132,7 +140,7 @@ export const getAssistantGrants = createServerFn({ method: "GET" }).handler(
 				clientId,
 				clientHost: clientHost(clientId),
 				name,
-				goesTo: destination(redirectUri),
+				goesTo: destinations(redirectUris),
 				operatorAccess,
 				taskAccess,
 				externalWorkspaces,
@@ -143,13 +151,22 @@ export const getAssistantGrants = createServerFn({ method: "GET" }).handler(
 	},
 );
 
-/** Ends the signed-in person's grant to one app at once. Not found for anyone else's or an unknown one. */
+export type TakeBackAssistantResult = {
+	status: "signed-out" | "taken-back" | "already-gone";
+};
+
+/**
+ * Ends the signed-in person's grant to one app at once. An expired session is distinct: the app
+ * must not call that a successful take-back, because nothing was removed.
+ */
 export const takeBackAssistant = createServerFn({ method: "POST" })
 	.validator(clientIdInput)
-	.handler(async ({ data: clientId }): Promise<{ ok: boolean }> => {
+	.handler(async ({ data: clientId }): Promise<TakeBackAssistantResult> => {
 		const { db, getAuth } = await import("#/server/auth");
 		const { takeBack } = await import("#/server/auth/grants");
 		const session = await getAuth().api.getSession({ headers: getRequestHeaders() });
-		if (!session) return { ok: false };
-		return { ok: await takeBack(db, session.user.id, clientId) };
+		if (!session) return { status: "signed-out" };
+		return {
+			status: (await takeBack(db, session.user.id, clientId)) ? "taken-back" : "already-gone",
+		};
 	});
