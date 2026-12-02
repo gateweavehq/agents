@@ -101,15 +101,19 @@ function protect(resource: string) {
 					challengeScopes: [MCP_SCOPE, MCP_RUN_SCOPE, "offline_access"],
 					jwks: () => getAuth().api.getJwks(),
 					dpopReplayStore: createDpopReplayStore(internalAdapter),
-					stillGranted: ({ sub, azp, consent_id: consentId }) => {
+					stillGranted: ({ sub, azp, consent_id: consentId, scope }) => {
 						if (typeof sub !== "string" || typeof azp !== "string") return Promise.resolve(false);
+						const tokenScopes = typeof scope === "string" ? scope.split(" ") : [];
+						const required = tokenScopes.includes(MCP_RUN_SCOPE)
+							? [MCP_SCOPE, MCP_RUN_SCOPE]
+							: [MCP_SCOPE];
 						// Before the facade's exact consent ids, operator tokens only name their client.
 						// Keep those tokens valid across the rollout, but still check the consent itself
 						// so taking access back ends them at once.
 						if (!externalMcpResource || typeof consentId !== "string") {
-							return hasGrant(db, sub, azp, MCP_SCOPE);
+							return hasGrant(db, sub, azp, required);
 						}
-						return hasConsent(db, sub, consentId, MCP_SCOPE);
+						return hasConsent(db, sub, consentId, required);
 					},
 				},
 				serve,

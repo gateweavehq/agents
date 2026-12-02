@@ -4,7 +4,7 @@ import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/cli
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createWorkspace, signUp } from "./accounts";
 import { startAgents } from "./agents-worker";
-import { connectAgent, MemoryProvider } from "./mcp-client";
+import { authApi, connectAgent, MemoryProvider } from "./mcp-client";
 
 // The account page's assistant grants through the built Worker: exact external workspace pinning,
 // membership-bound resolution, and taking access back without exposing token material.
@@ -125,6 +125,30 @@ type TakeBackStatus = "signed-out" | "taken-back" | "already-gone";
 const takeBack = async (cookie: string, clientId: string) =>
 	((await serverFn("takeBackAssistant", cookie, clientId)).result as { status: TakeBackStatus })
 		.status;
+
+/** Approves an operator MCP authorization again, with the scopes this request asks for. */
+async function reapproveOperator(cookie: string, clientId: string, scope: string) {
+	const authorize = new URL(`${origin}/api/auth/oauth2/authorize`);
+	authorize.search = new URLSearchParams({
+		response_type: "code",
+		client_id: clientId,
+		redirect_uri: redirectUrl,
+		scope,
+		resource: `${origin}/mcp`,
+		code_challenge: "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ",
+		code_challenge_method: "S256",
+		state: `reapproval-${crypto.randomUUID()}`,
+	}).toString();
+	const response = await agents.fetch(authorize, { headers: { cookie } });
+	expect(response.status).toBe(200);
+	const consent = new URL(((await response.json()) as { url: string }).url, origin);
+	expect(consent.pathname).toBe("/oauth/consent");
+	const decision = await authApi(agents, origin, "/oauth2/consent", cookie, {
+		accept: true,
+		oauth_query: consent.search.slice(1),
+	});
+	expect(decision.status).toBe(200);
+}
 
 async function createNamedWorkspace(cookie: string, name: string, slug: string) {
 	const response = await agents.fetch(`${origin}/api/auth/organization/create`, {
@@ -513,6 +537,8 @@ describe("assistant grants on the account page", () => {
 		expect(clientId).toBeTruthy();
 
 		await agents.restartWith({ EXTERNAL_MCP: "1" });
+		const metadata = await agents.fetch(`${origin}/.well-known/oauth-protected-resource/mcp`);
+		expect(metadata.status).toBe(200);
 		const originalTokenReplay = await agents.fetch(`${origin}/mcp`, {
 			method: "POST",
 			headers: {
@@ -549,6 +575,36 @@ describe("assistant grants on the account page", () => {
 		});
 		expect(response.status).toBe(401);
 	});
+
+	it.each([
+		["without exact consent ids", null],
+		["with exact consent ids", "1"],
+	])(
+		"ends an old token's task access when re-approval narrows its consent %s",
+		async (_mode, externalMcp) => {
+			await agents.restartWith({ EXTERNAL_MCP: externalMcp });
+			const owner = await signUp(agents, origin, `narrowed-consent-owner-${crypto.randomUUID()}`);
+			await createWorkspace(agents, origin, owner.headers, `narrowed-${crypto.randomUUID()}`);
+			const provider = new MemoryProvider();
+			const first = await connectAgent(agents, origin, owner.headers.cookie, provider);
+			await first.close();
+			const oldAccessToken = provider.savedTokens?.access_token;
+			const clientId = provider.client?.client_id;
+			expect(oldAccessToken).toBeTruthy();
+			expect(clientId).toBeTruthy();
+			expect(provider.savedTokens?.scope).toContain("agents:run");
+			expect((await operatorToolsList(oldAccessToken)).status).toBe(200);
+
+			await reapproveOperator(owner.headers.cookie, clientId ?? "", "openid offline_access agents");
+			const narrowed = (await grantsOf(owner.headers.cookie)).find(
+				(grant) => grant.clientId === clientId,
+			);
+			expect(narrowed?.operatorAccess).toBe(true);
+			expect(narrowed?.taskAccess).toBe(false);
+
+			expect((await operatorToolsList(oldAccessToken)).status).toBe(401);
+		},
+	);
 
 	it("refuses an old exact consent after take-back and a fresh approval of the same client", async () => {
 		await agents.restartWith({ EXTERNAL_MCP: "1" });
