@@ -27,6 +27,7 @@ async function connectExternal(
 	cookie: string,
 	workspaceId: string,
 	seed?: OAuthClientInformationMixed,
+	clientIp?: string,
 ) {
 	const provider = new MemoryProvider();
 	if (seed) provider.saveClientInformation(seed);
@@ -34,6 +35,7 @@ async function connectExternal(
 		new StreamableHTTPClientTransport(new URL(`${origin}/mcp/external`), {
 			authProvider: provider,
 			fetch: agents.fetch,
+			requestInit: clientIp ? { headers: { "cf-connecting-ip": clientIp } } : undefined,
 		});
 	const client = new Client({ name: "external-test", version: "1.0.0" });
 	await expect(client.connect(transport())).rejects.toBeInstanceOf(UnauthorizedError);
@@ -443,6 +445,31 @@ describe("the read-only external MCP façade", () => {
 			.first<{ n: number }>();
 		expect(memberRows?.n).toBe(1);
 		await shared.client.close();
+		await client.close();
+	});
+
+	it("charges cross-workspace probes against the pinned workspace allowance", async () => {
+		const owner = await signUp(agents, origin, "probe-owner");
+		const workspaceId = await createWorkspace(agents, origin, owner.headers, "probe-space");
+		const { client } = await connectExternal(
+			owner.headers.cookie,
+			workspaceId,
+			undefined,
+			"203.0.113.90",
+		);
+		for (let n = 0; n < 30; n++) {
+			const probe = await client.callTool({
+				name: "get_run",
+				arguments: { workspace: "probe-other", runId: "missing-run" },
+			});
+			expect(probe.isError).toBe(true);
+			expect(JSON.stringify(probe.content)).toContain("not approved");
+		}
+		// 30 probes spend the caller's allowance in their own pinned workspace, so the next real
+		// call there is rate limited — without the charge in the workspace branch it would pass.
+		const real = await client.callTool({ name: "list_workspaces", arguments: {} });
+		expect(real.isError).toBe(true);
+		expect(JSON.stringify(real.content)).toContain("Rate limit exceeded");
 		await client.close();
 	});
 
