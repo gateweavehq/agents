@@ -395,6 +395,9 @@ export async function startAgents(
 						Object.entries<string | null>({
 							...(withoutSecret ? {} : { BETTER_AUTH_SECRET: secret }),
 							BETTER_AUTH_URL: origin,
+							// Marks the harness's workers so tests-only settings are honored here and
+							// nowhere else.
+							AGENTS_TEST_HARNESS: "1",
 							EMAIL_FROM: `${EMAIL_FROM.name} <${EMAIL_FROM.email}>`,
 							...(secrets ? { SECRETS_KEY: secretsKey } : {}),
 							...settings,
@@ -506,7 +509,7 @@ export async function startAgents(
 		});
 	}
 
-	return {
+	const api = {
 		/** A `fetch` that reaches the Worker directly. Redirects are returned, not followed. */
 		fetch: (input: string | URL | Request, init?: RequestInit) => fetchIn(0, input, init),
 		fetchIn,
@@ -592,11 +595,17 @@ export async function startAgents(
 		/**
 		 * Starts the Worker again with these settings changed, a null one taken away, as a deploy
 		 * after its operator changed a secret does. The database and the Durable Objects keep what
-		 * they hold. `db` from before is no longer usable.
+		 * they hold. setOptions poisons the stubs callers already hold, so `db` is refreshed here
+		 * and handed back for what a test checks right after the restart.
 		 */
-		restartWith: (changed: Record<string, string | null>) => mf.setOptions(options(changed)),
+		restartWith: async (changed: Record<string, string | null>) => {
+			await mf.setOptions(options(changed));
+			api.db = await mf.getD1Database(withoutDatabase ? "UNBOUND_DB" : "DB");
+			return api.db;
+		},
 		/** The `SECRETS_KEY` it started with, to give it back after taking it away. */
 		secretsKey,
 		dispose: () => mf.dispose(),
 	};
+	return api;
 }
