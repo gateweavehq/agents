@@ -6,7 +6,7 @@ import {
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createWorkspace, signUp } from "./accounts";
 import { startAgents } from "./agents-worker";
-import { authApi as authApiIn, MemoryProvider, redirectUrl } from "./mcp-client";
+import { authApi as authApiIn, connectAgent, MemoryProvider, redirectUrl } from "./mcp-client";
 
 // An AI agent connecting to Agents' own /mcp from scratch, against the built Worker in workerd:
 // discovery, dynamic client registration, sign-in, consent, the PKCE code exchange and a tool
@@ -179,5 +179,99 @@ describe("without BETTER_AUTH_URL", () => {
 		} finally {
 			await bare.dispose();
 		}
+	});
+
+	it("narrows a refreshed token to the consent that remains after a re-approval", async () => {
+		const owner = await signUp(agents, origin, "narrowing-owner");
+		const provider = new MemoryProvider();
+		const client = await connectAgent(agents, origin, owner.headers.cookie, provider);
+		await client.close();
+		// A re-approval that drops task access updates the consent in place.
+		await agents.db
+			.prepare("UPDATE oauth_consent SET scopes = ? WHERE client_id = ? AND user_id = ?")
+			.bind(
+				JSON.stringify(["openid", "profile", "email", "offline_access", "agents"]),
+				provider.client?.client_id ?? "",
+				owner.userId,
+			)
+			.run();
+		const refreshed = await agents.fetch(`${origin}/api/auth/oauth2/token`, {
+			method: "POST",
+			headers: { "content-type": "application/x-www-form-urlencoded", origin },
+			body: new URLSearchParams({
+				grant_type: "refresh_token",
+				client_id: provider.client?.client_id ?? "",
+				refresh_token: provider.savedTokens?.refresh_token ?? "",
+				resource: `${origin}/mcp`,
+			}),
+		});
+		expect(refreshed.status).toBe(200);
+		const renewed = (await refreshed.json()) as { access_token?: string };
+		const payload = renewed.access_token?.split(".")[1] ?? "";
+		const claims = JSON.parse(Buffer.from(payload, "base64url").toString()) as {
+			scope?: string;
+		};
+		expect(claims.scope ?? "").toContain("agents");
+		expect(claims.scope ?? "").not.toContain("agents:run");
+	});
+
+	it("refuses a refresh token whose consent no longer allows offline access", async () => {
+		const owner = await signUp(agents, origin, "offline-drop-owner");
+		const provider = new MemoryProvider();
+		const client = await connectAgent(agents, origin, owner.headers.cookie, provider);
+		await client.close();
+		await agents.db
+			.prepare("UPDATE oauth_consent SET scopes = ? WHERE client_id = ? AND user_id = ?")
+			.bind(
+				JSON.stringify(["openid", "profile", "email", "agents", "agents:run"]),
+				provider.client?.client_id ?? "",
+				owner.userId,
+			)
+			.run();
+		const refreshed = await agents.fetch(`${origin}/api/auth/oauth2/token`, {
+			method: "POST",
+			headers: { "content-type": "application/x-www-form-urlencoded", origin },
+			body: new URLSearchParams({
+				grant_type: "refresh_token",
+				client_id: provider.client?.client_id ?? "",
+				refresh_token: provider.savedTokens?.refresh_token ?? "",
+				resource: `${origin}/mcp`,
+			}),
+		});
+		expect(refreshed.status).toBe(400);
+		const body = (await refreshed.json()) as { error?: string };
+		expect(body.error).toBe("invalid_grant");
+	});
+
+	it("lets a read-only operator token without task access use /mcp", async () => {
+		const owner = await signUp(agents, origin, "readonly-owner");
+		const cookie = owner.headers.cookie;
+		const provider = new MemoryProvider();
+		const transport = () =>
+			new StreamableHTTPClientTransport(new URL(`${origin}/mcp`), {
+				authProvider: provider,
+				fetch: agents.fetch,
+			});
+		const client = new Client({ name: "readonly-test", version: "1.0.0" });
+		await expect(client.connect(transport())).rejects.toBeInstanceOf(UnauthorizedError);
+		const authorize = provider.authorizationUrl;
+		if (!authorize) throw new Error("The client was never sent to authorize");
+		// The server challenge asks for task access; a read-only operator asks without it.
+		authorize.searchParams.set("scope", "openid offline_access agents");
+		const toConsent = await agents.fetch(authorize, { headers: { cookie } });
+		const consent = new URL(((await toConsent.json()) as { url: string }).url, origin);
+		const decision = await authApi("/oauth2/consent", cookie, {
+			accept: true,
+			oauth_query: consent.search.slice(1),
+		});
+		const callback = new URL(((await decision.json()) as { url: string }).url);
+		await transport().finishAuth(callback.searchParams);
+		await client.connect(transport());
+		const scope = provider.savedTokens?.scope ?? "";
+		expect(scope).toContain("agents");
+		expect(scope).not.toContain("agents:run");
+		const tools = await client.listTools();
+		expect(tools.tools.length).toBeGreaterThan(0);
+		await client.close();
 	});
 });

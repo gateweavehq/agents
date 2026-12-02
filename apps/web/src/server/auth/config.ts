@@ -28,7 +28,7 @@ import {
 	spendPass,
 } from "./deployment";
 import { externalWorkspaceConsent } from "./external-consent";
-import { findConsentId } from "./grants";
+import { findConsentId, stringsOf } from "./grants";
 import {
 	type OidcProvider,
 	oidcDatabaseHooks,
@@ -256,6 +256,63 @@ export function createAuth(config: AuthConfig) {
 				if (ctx.request) {
 					const replaced = await replacedFor(config.db, ctx.path, ctx.body);
 					if (replaced) replacedBy.set(ctx.request, replaced);
+				}
+				if (ctx.path === "/oauth2/token" && ctx.body?.grant_type === "refresh_token") {
+					// A refresh must not outlive the consent it rests on: scopes a re-approval
+					// dropped leave the renewed access token, and without offline_access the
+					// refresh token itself is over.
+					const presented: unknown = ctx.body?.refresh_token;
+					if (typeof presented === "string" && presented !== "") {
+						// The provider stores refresh tokens as a SHA-256 hash, base64url without
+						// padding; the lookup must hash what the client presents the same way.
+						const digest = await crypto.subtle.digest(
+							"SHA-256",
+							new TextEncoder().encode(presented),
+						);
+						const binary = Array.from(new Uint8Array(digest), (byte) =>
+							String.fromCharCode(byte),
+						).join("");
+						const hashed = btoa(binary)
+							.replaceAll("+", "-")
+							.replaceAll("/", "_")
+							.replace(/=+$/, "");
+						const stored = await config.db
+							.select({
+								scopes: schema.oauthRefreshToken.scopes,
+								userId: schema.oauthRefreshToken.userId,
+								clientId: schema.oauthRefreshToken.clientId,
+							})
+							.from(schema.oauthRefreshToken)
+							.where(eq(schema.oauthRefreshToken.token, hashed))
+							.get();
+						if (stored) {
+							const consents = await config.db
+								.select({ scopes: schema.oauthConsent.scopes })
+								.from(schema.oauthConsent)
+								.where(
+									and(
+										eq(schema.oauthConsent.userId, stored.userId),
+										eq(schema.oauthConsent.clientId, stored.clientId),
+									),
+								);
+							const current = new Set(consents.flatMap((row) => stringsOf(row.scopes)));
+							if (!current.has("offline_access")) {
+								throw new APIError("BAD_REQUEST", {
+									error: "invalid_grant",
+									error_description: "the consent no longer allows offline access",
+								} as never);
+							}
+							const held = stringsOf(stored.scopes);
+							const narrowed = held.filter((scope) => current.has(scope));
+							if (narrowed.length < held.length) {
+								return {
+									context: {
+										body: { ...ctx.body, scope: narrowed.join(" ") },
+									},
+								};
+							}
+						}
+					}
 				}
 				if (ctx.path === "/update-user") return { context: { body: validRename(ctx.body) } };
 				if (ctx.path === "/sign-up/email") {

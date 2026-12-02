@@ -9,7 +9,7 @@ import { EXTERNAL_MCP_SCOPE, MCP_RUN_SCOPE, MCP_SCOPE } from "./scopes";
  * A list stored as JSON text. Better Auth writes the array as a string and the JSON column
  * encodes that again, so what comes back may be the array or its text.
  */
-function strings(value: unknown): string[] {
+export function stringsOf(value: unknown): string[] {
 	let list = value;
 	if (typeof list === "string") {
 		try {
@@ -90,14 +90,14 @@ export async function listGrants(db: Database, userId: string): Promise<Grant[]>
 		const allowedAt = Math.max(consent.createdAt.getTime(), consent.updatedAt.getTime());
 		const rotated = lastUsed.get(consent.clientId);
 		const lastUsedAt = rotated ? new Date(rotated).getTime() : null;
-		const scopes = strings(consent.scopes);
+		const scopes = stringsOf(consent.scopes);
 		const externalWorkspace = scopes.includes(EXTERNAL_MCP_SCOPE)
 			? ((consent.referenceId ? pinned.get(consent.referenceId) : null) ?? null)
 			: undefined;
 		const grant: Grant = {
 			clientId: consent.clientId,
 			name: consent.name?.trim() || null,
-			redirectUris: strings(consent.redirectUris),
+			redirectUris: stringsOf(consent.redirectUris),
 			scopes,
 			operatorAccess: scopes.includes(MCP_SCOPE),
 			taskAccess: scopes.includes(MCP_RUN_SCOPE),
@@ -148,7 +148,7 @@ export async function findConsentId(
 		.where(and(eq(schema.oauthConsent.userId, userId), eq(schema.oauthConsent.clientId, clientId)));
 	const allowing = rows.filter(
 		(row) =>
-			strings(row.scopes).includes(scope) &&
+			stringsOf(row.scopes).includes(scope) &&
 			(referenceId === undefined || row.referenceId === referenceId),
 	);
 	allowing.sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime());
@@ -171,7 +171,7 @@ export async function hasGrant(
 		.from(schema.oauthConsent)
 		.where(and(eq(schema.oauthConsent.userId, userId), eq(schema.oauthConsent.clientId, clientId)));
 	return rows.some((row) => {
-		const allowed = strings(row.scopes);
+		const allowed = stringsOf(row.scopes);
 		return required.every((each) => allowed.includes(each));
 	});
 }
@@ -190,7 +190,7 @@ export async function hasConsent(
 		.where(and(eq(schema.oauthConsent.id, consentId), eq(schema.oauthConsent.userId, userId)))
 		.get();
 	if (row === undefined) return false;
-	const allowed = strings(row.scopes);
+	const allowed = stringsOf(row.scopes);
 	return required.every((each) => allowed.includes(each));
 }
 
