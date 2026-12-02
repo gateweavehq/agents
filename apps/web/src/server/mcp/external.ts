@@ -273,8 +273,10 @@ async function auditUnregisteredTools(
 		// Hidden calls are refused either way; consume quota first, then write at most the bounded refusal audit.
 		await allowExternalMcpCall(clientId, userId, pinned.slug);
 		audited += 1;
-		if (!(await allowExternalMcpRefusalAudit(clientId, userId, pinned.slug, "hidden-tool")))
+		if (!(await allowExternalMcpRefusalAudit(clientId, userId, pinned.slug, "hidden-tool"))) {
+			console.info("external MCP refusal audit suppressed", { kind: "hidden-tool" });
 			continue;
+		}
 		const now = Date.now();
 		await db
 			.insert(schema.externalMcpAudit)
@@ -343,21 +345,25 @@ async function observeExternalTool(
 			})
 			.run();
 
-	if (!(await allowExternalMcpCall(clientId, userId, pinnedSlug))) {
-		if (await allowExternalMcpRefusalAudit(clientId, userId, pinnedSlug, "rate-limit"))
-			await audit("refused");
-		return {
-			content: [{ type: "text", text: "Rate limit exceeded for this external MCP client." }],
-			isError: true,
-		};
-	}
+	// A workspace the grant is not pinned to is refused before the quota check: the refusal is
+	// deterministic, so an exhausted allowance must not mask it as a rate-limit refusal.
 	if (workspaceSlug && workspaceSlug !== pinnedSlug) {
 		if (await allowExternalMcpRefusalAudit(clientId, userId, pinnedSlug, "workspace"))
 			await audit("refused");
+		else console.info("external MCP refusal audit suppressed", { kind: "workspace" });
 		return {
 			content: [
 				{ type: "text", text: "Workspace not found or not approved for this external MCP grant." },
 			],
+			isError: true,
+		};
+	}
+	if (!(await allowExternalMcpCall(clientId, userId, pinnedSlug))) {
+		if (await allowExternalMcpRefusalAudit(clientId, userId, pinnedSlug, "rate-limit"))
+			await audit("refused");
+		else console.info("external MCP refusal audit suppressed", { kind: "rate-limit" });
+		return {
+			content: [{ type: "text", text: "Rate limit exceeded for this external MCP client." }],
 			isError: true,
 		};
 	}

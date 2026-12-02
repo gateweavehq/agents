@@ -89,8 +89,9 @@ The external contract is deliberately small:
 - Every accepted tool call writes one `external_mcp_audit` row with a correlation id, user id,
   OAuth client id, consent id, truncated workspace slug, truncated tool name, SHA-256 hash of the
   canonical input, outcome and timestamps. It does not store the input or result payloads. Hidden
-  tool names are audited before the MCP server rejects them, after the quota check, at most ten per
-  request. Bodies over 1 MiB are refused, and audit rows are deleted after thirty days.
+  tool names are audited before the MCP server rejects them, after the quota check. Refusal audits
+  are limited to one per refusal kind per client, person and workspace a minute; repeated refusals
+  only consume the caller's request allowance. Bodies over 1 MiB are refused, and audit rows are deleted after thirty days.
 - When the OAuth consent is withdrawn or deleted, the next external call is challenged as invalid
   even before the JWT would expire. Refresh tokens issued under that consent cannot widen beyond
   the same pinned workspace and read-only scope.
