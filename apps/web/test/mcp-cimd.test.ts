@@ -142,9 +142,23 @@ describe("Client ID Metadata Documents in workerd", () => {
 		expect(page.status).toBe(200);
 		const html = await page.text();
 		expect(html).toContain("CIMD workerd integration test");
-		expect(html).toContain("gateweave.com");
+		expect(html).toContain("identifies itself at");
+		expect(html).toMatch(/identifies itself at[\s\S]{0,120}gateweave\.com/);
 		expect(html).not.toContain("This request is no longer valid");
 		expect(agents.outbound).toContain(longClientId);
+	});
+
+	it("shows the invalid-request page instead of a 500 for an over-long client id", async () => {
+		const overlongId = `https://gateweave.com/oauth/${"x".repeat(2049)}.json`;
+		expect(overlongId.length).toBeGreaterThan(2048);
+		const owner = await signUp(agents, origin, "cimd-overlong-owner");
+		const page = await agents.fetch(
+			`${origin}/oauth/consent?client_id=${encodeURIComponent(overlongId)}`,
+			{ headers: owner.headers },
+		);
+		expect(page.status).toBe(200);
+		const html = await page.text();
+		expect(html).toContain("This request is no longer valid");
 	});
 
 	it("keeps auth usable when the CIMD flag is set without a pinned auth URL", async () => {

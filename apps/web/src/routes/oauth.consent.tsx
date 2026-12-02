@@ -40,7 +40,7 @@ export const Route = createFileRoute("/oauth/consent")({
 							clientId: deps.clientId,
 							oauthQuery: signedQuery(location.searchStr),
 						},
-					})
+					}).catch(() => null)
 				: null,
 			getLegalLinks(),
 		]);

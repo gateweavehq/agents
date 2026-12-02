@@ -10,6 +10,11 @@ import { type AssistantGrant, takeBackAssistant } from "#/lib/oauth";
  * The AI assistants the person allowed on the consent page. Operator access follows the person's
  * workspaces; external read-only access names exactly the pinned workspace it can read.
  */
+function grantLabel(grant: AssistantGrant): string {
+	const base = grant.name ?? "The app";
+	return grant.clientHost ? `${base} (${grant.clientHost})` : base;
+}
+
 export function Assistants({ grants }: { grants: AssistantGrant[] }) {
 	const router = useRouter();
 	const [leaving, setLeaving] = useState<AssistantGrant | null>(null);
@@ -23,7 +28,7 @@ export function Assistants({ grants }: { grants: AssistantGrant[] }) {
 		}
 		// Gone either way: a grant that was already gone needs no second try.
 		await router.invalidate();
-		toast.success(`${grant.name ?? "The app"} no longer has access`);
+		toast.success(`${grantLabel(grant)} no longer has access`);
 	}
 
 	return (
@@ -119,7 +124,7 @@ export function Assistants({ grants }: { grants: AssistantGrant[] }) {
 					onClose={() => setLeaving(null)}
 					onConfirm={() => takeBack(leaving)}
 				>
-					{leaving.name ?? "The app"} loses access at once. It can ask again, and you would see the
+					{grantLabel(leaving)} loses access at once. It can ask again, and you would see the
 					consent page.
 				</ConfirmDialog>
 			)}
