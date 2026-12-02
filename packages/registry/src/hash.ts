@@ -24,3 +24,8 @@ export function assetHash(files: readonly FileEntry[]): string {
 	for (const file of sorted) hash.update(`${file.path}\0${file.blob}\n`);
 	return hash.digest("hex");
 }
+
+/** The SHA-256 digest of a flow's state, which is all the database ever holds of it. */
+export function stateDigest(state: string): string {
+	return createHash("sha256").update(state).digest("hex");
+}

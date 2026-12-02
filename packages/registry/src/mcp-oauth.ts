@@ -8,10 +8,12 @@
  *
  * A connection is for the URL the server had when it was made: if the server moves, it is not
  * sent there, and an admin connects again. A flow's `state` is single-use, lasts
- * `STATE_LIFETIME_MS`, and is bound to whoever started it.
+ * `STATE_LIFETIME_MS`, and is bound to whoever started it. Only its digest is kept, so a
+ * reader of the database cannot finish a flow that is still open.
  */
 import { and, eq } from "drizzle-orm";
 import { mcpOAuth } from "./db/schema";
+import { stateDigest } from "./hash";
 import type { Db } from "./state";
 
 /** How long someone has to finish signing in at the server once they started. */
@@ -47,7 +49,7 @@ export function beginOAuth(
 		sealedClient: sameServer ? (existing?.sealedClient ?? null) : null,
 		sealedVerifier: null,
 		sealedTokens: sameServer ? (existing?.sealedTokens ?? null) : null,
-		state,
+		state: stateDigest(state),
 		stateBy: by,
 		stateExpiresAt: now + STATE_LIFETIME_MS,
 		connectedBy: sameServer ? (existing?.connectedBy ?? null) : null,
@@ -74,7 +76,7 @@ export function takeState(
 		.where(eq(mcpOAuth.assetId, assetId))
 		.run();
 	return (
-		row.state === state &&
+		row.state === stateDigest(state) &&
 		row.stateBy === by &&
 		row.stateExpiresAt !== null &&
 		row.stateExpiresAt > now

@@ -58,6 +58,32 @@ describe("MCP servers connected through OAuth", () => {
 		).toBeNull();
 	});
 
+	it("stores only the state's digest, never the state itself", async () => {
+		const { stub, server } = await workspace();
+		const begun = await stub.mcpOAuthBegin(server, ADA);
+		if ("status" in begun) throw new Error(begun.message);
+		await runInDurableObject(stub, (_instance: RegistryDO, state) => {
+			const row = state.storage.sql.exec("select state from mcp_oauth").one() as {
+				state: string | null;
+			};
+			expect(row.state).not.toBe(begun.state);
+			expect(row.state).toMatch(/^[0-9a-f]{64}$/);
+		});
+		// The callback still succeeds, once, for the person who started it.
+		expect(await stub.mcpOAuthTakeState(server, begun.state, ADA)).toBe(true);
+	});
+
+	it("refuses a plain-text row left over from before the states were hashed", async () => {
+		const { stub, server } = await workspace();
+		const begun = await stub.mcpOAuthBegin(server, ADA);
+		if ("status" in begun) throw new Error(begun.message);
+		await runInDurableObject(stub, (_instance: RegistryDO, state) => {
+			state.storage.sql.exec("update mcp_oauth set state = ?", begun.state);
+		});
+		expect(await stub.mcpOAuthTakeState(server, begun.state, ADA)).toBe(false);
+		expect(await stub.mcpOAuthTakeState(server, begun.state, ADA)).toBe(false);
+	});
+
 	it("rejects a stale health completion and invalidates a turn's cached result", async () => {
 		const { stub, server } = await workspace();
 		await connect(stub, server);
