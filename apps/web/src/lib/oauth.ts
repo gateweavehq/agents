@@ -15,9 +15,14 @@ export interface ConsentRequest {
 
 /** What the consent page shows. Null when the client does not exist or was disabled. */
 export const getConsentRequest = createServerFn({ method: "GET" })
-	.validator(z.string().min(1).max(256))
-	.handler(async ({ data: clientId }): Promise<ConsentRequest | null> => {
-		const { externalMcpResource, getAuth } = await import("#/server/auth");
+	.validator(
+		z.object({
+			clientId: z.string().min(1).max(256),
+			oauthQuery: z.string().min(1).max(16_384).nullable(),
+		}),
+	)
+	.handler(async ({ data: { clientId, oauthQuery } }): Promise<ConsentRequest | null> => {
+		const { externalMcpResource, externalWorkspaceIdOf, getAuth } = await import("#/server/auth");
 		const auth = getAuth();
 		const headers = getRequestHeaders();
 		const session = await auth.api.getSession({ headers });
@@ -36,9 +41,9 @@ export const getConsentRequest = createServerFn({ method: "GET" })
 				headers,
 			});
 			const identifier = URL.parse(client.client_id);
-			const workspaceId = (session.session as Record<string, unknown>).activeOrganizationId;
+			const workspaceId = oauthQuery ? await externalWorkspaceIdOf(oauthQuery) : null;
 			let workspaceName: string | null = null;
-			if (typeof workspaceId === "string" && workspaceId) {
+			if (workspaceId) {
 				const { db } = await import("#/server/auth");
 				const { schema } = await import("#/server/db");
 				const { and, eq } = await import("drizzle-orm");

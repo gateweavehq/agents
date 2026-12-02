@@ -10,6 +10,13 @@ import { useDocumentTitle } from "#/lib/title";
 
 const workspaceSearch = z.looseObject({});
 
+function signedQuery(searchStr: string): string {
+	// TanStack re-serializes repeated authorization parameters in the browser, which changes the
+	// signed OAuth query. The address bar still carries the exact request Better Auth issued.
+	const exact = typeof window === "undefined" ? searchStr : window.location.search;
+	return exact.startsWith("?") ? exact.slice(1) : exact;
+}
+
 export const Route = createFileRoute("/oauth/workspace")({
 	validateSearch: workspaceSearch,
 	loader: () => getLegalLinks(),
@@ -42,20 +49,27 @@ function WorkspacePage() {
 
 	async function choose(workspaceId: string) {
 		setPending(true);
-		const active = await fetch("/api/auth/organization/set-active", {
+		const choice = await authClient.$fetch("/oauth2/choose-external-workspace", {
 			method: "POST",
-			credentials: "same-origin",
-			headers: { "content-type": "application/json" },
-			body: JSON.stringify({ organizationId: workspaceId }),
+			body: {
+				workspaceId,
+				oauth_query: signedQuery(searchStr),
+			},
 		});
-		if (!active.ok) {
+		const oauthQuery = (choice.data as { oauthQuery?: string } | undefined)?.oauthQuery;
+		if (choice.error || !oauthQuery) {
 			setPending(false);
-			toast.error("Something went wrong", { description: "The workspace could not be chosen." });
+			toast.error("Something went wrong", {
+				description: choice.error?.message ?? "The workspace could not be chosen.",
+			});
 			return;
 		}
+		// The choice is part of the signed authorization request now. Carry exactly that request
+		// forward; changing the active workspace elsewhere cannot change what is approved.
+		window.history.replaceState(null, "", `${window.location.pathname}?${oauthQuery}`);
 		const { error } = await authClient.$fetch("/oauth2/continue", {
 			method: "POST",
-			body: { postLogin: true },
+			body: { postLogin: true, oauth_query: oauthQuery },
 		});
 		if (error) {
 			setPending(false);

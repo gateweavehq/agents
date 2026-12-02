@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useLocation } from "@tanstack/react-router";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { LegalLinks } from "#/components/legal-links";
@@ -7,6 +7,7 @@ import { Button } from "#/components/ui/button";
 import { authClient, inAuthorizationFlow } from "#/lib/auth-client";
 import { destination, getConsentRequest } from "#/lib/oauth";
 import { scopeAccessText } from "#/lib/oauth-consent";
+import { type ConsentSummaryState, consentSummaryFor } from "#/lib/oauth-consent-state";
 import { getLegalLinks } from "#/lib/session";
 import { useDocumentTitle } from "#/lib/title";
 
@@ -17,12 +18,30 @@ const consentSearch = z.looseObject({
 	redirect_uri: z.string().optional().catch(undefined),
 });
 
+function signedQuery(searchStr: string): string | null {
+	// TanStack re-serializes repeated authorization parameters in the browser, which changes the
+	// signed OAuth query. The address bar still carries the exact request Better Auth issued.
+	const exact = typeof window === "undefined" ? searchStr : window.location.search;
+	const query = exact.startsWith("?") ? exact.slice(1) : exact;
+	return query || null;
+}
+
 export const Route = createFileRoute("/oauth/consent")({
 	validateSearch: consentSearch,
-	loaderDeps: ({ search }) => ({ clientId: search.client_id }),
-	loader: async ({ deps }) => {
+	loaderDeps: ({ search }) => ({
+		clientId: search.client_id,
+		signature: typeof search.sig === "string" ? search.sig : null,
+	}),
+	loader: async ({ deps, location }) => {
 		const [request, legal] = await Promise.all([
-			deps.clientId ? getConsentRequest({ data: deps.clientId }) : null,
+			deps.clientId
+				? getConsentRequest({
+						data: {
+							clientId: deps.clientId,
+							oauthQuery: signedQuery(location.searchStr),
+						},
+					})
+				: null,
 			getLegalLinks(),
 		]);
 		return { request, legal };
@@ -31,11 +50,41 @@ export const Route = createFileRoute("/oauth/consent")({
 });
 
 function ConsentPage() {
-	const { request } = Route.useLoaderData();
+	const { request: initialRequest } = Route.useLoaderData();
 	const search = Route.useSearch();
 	const searchStr = useLocation({ select: (location) => location.searchStr });
+	const actionQuery = signedQuery(searchStr);
+	const [summary, setSummary] = useState<ConsentSummaryState<typeof initialRequest>>(() => ({
+		query: actionQuery,
+		request: initialRequest,
+		checked: false,
+	}));
 	const [pending, setPending] = useState(false);
 	useDocumentTitle("Authorize app");
+
+	useEffect(() => {
+		if (!search.client_id) {
+			setSummary({ query: actionQuery, request: null, checked: true });
+			return;
+		}
+		let active = true;
+		void getConsentRequest({
+			data: { clientId: search.client_id, oauthQuery: actionQuery },
+		})
+			.then((exactRequest) => {
+				if (active) setSummary({ query: actionQuery, request: exactRequest, checked: true });
+			})
+			.catch(() => {
+				if (active) setSummary({ query: actionQuery, request: null, checked: true });
+			});
+		return () => {
+			active = false;
+		};
+	}, [search.client_id, actionQuery]);
+
+	const exactSummary = consentSummaryFor(summary, actionQuery);
+	const request = exactSummary.request;
+	const checkedExactQuery = exactSummary.checked;
 
 	if (!request || !inAuthorizationFlow(searchStr)) {
 		return (
@@ -65,7 +114,10 @@ function ConsentPage() {
 		setPending(true);
 		const { error } = await authClient.$fetch("/oauth2/consent", {
 			method: "POST",
-			body: { accept },
+			body: {
+				accept,
+				oauth_query: actionQuery ?? undefined,
+			},
 		});
 		// On success the auth client follows the redirect back to the app.
 		if (error) {
@@ -85,6 +137,11 @@ function ConsentPage() {
 		resources[0] === request.externalResource;
 	return (
 		<Card title={`Allow ${clientName} to use Gateweave Agents?`}>
+			{externalConsent && !workspaceName ? (
+				<p className="text-sm text-destructive">
+					This request no longer names a workspace you belong to. Start again from the app.
+				</p>
+			) : null}
 			<p className="text-sm text-muted-foreground">
 				{externalConsent ? (
 					<>
@@ -116,7 +173,11 @@ function ConsentPage() {
 				yourself.
 			</p>
 			<div className="space-y-2">
-				<Button className="w-full" onClick={() => decide(true)} disabled={pending}>
+				<Button
+					className="w-full"
+					onClick={() => decide(true)}
+					disabled={pending || (externalConsent && (!checkedExactQuery || !workspaceName))}
+				>
 					Allow
 				</Button>
 				<Button variant="ghost" className="w-full" onClick={() => decide(false)} disabled={pending}>
