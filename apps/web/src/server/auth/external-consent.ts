@@ -22,7 +22,7 @@ export const EXTERNAL_WORKSPACE_PARAM = "agents_workspace";
 
 const SIGNED_NAMES_PARAM = "ba_param";
 const SIGNATURE_PARAM = "sig";
-const EXPIRES_PARAM = "exp";
+const _EXPIRES_PARAM = "exp";
 
 function canonicalize(params: URLSearchParams): URLSearchParams {
 	const canonical = new URLSearchParams();
