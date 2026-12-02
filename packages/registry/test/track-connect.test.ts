@@ -93,7 +93,8 @@ describe("a connection to Track under way", () => {
 			state.storage.sql.exec("update track_connections set state = ?", begun.state);
 		});
 		expect(await stub.trackConnectTake(begun.state, ADA)).toBeNull();
-		// It is spent either way: not accepted twice.
+		// The row is never matched by a digest lookup and waits for its expiry, so the
+		// answer is the same however often the state is offered.
 		expect(await stub.trackConnectTake(begun.state, ADA)).toBeNull();
 	});
 
