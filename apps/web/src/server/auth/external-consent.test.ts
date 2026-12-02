@@ -5,8 +5,12 @@ import { convertV4MiniflareOptions, Miniflare } from "miniflare";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { signedOAuthQuery } from "../../lib/oauth-query";
 import { createDb, type Database, schema } from "../db";
-import { createAuth } from "./config";
-import { signedExternalWorkspaceName } from "./external-consent";
+import { createAuth, externalWorkspaceReference } from "./config";
+import {
+	bindWorkspaceToSignedQuery,
+	signedExternalWorkspaceName,
+	validSignedQuery,
+} from "./external-consent";
 import { EXTERNAL_MCP_SCOPE } from "./scopes";
 
 const SECRET = "a-test-secret-that-is-long-enough-for-better-auth";
@@ -319,6 +323,66 @@ describe("external MCP consent workspace binding", () => {
 		await expect(signedExternalWorkspaceName(db, SECRET, userId, oauthQuery)).resolves.toBe(
 			"w-summary-signed",
 		);
+	});
+
+	it("refuses a workspace changed after the query was signed", async () => {
+		const instance = auth();
+		const { userId, cookie } = await signIn(instance, "helper-tampered@example.com");
+		await workspace("w-helper-signed", userId);
+		await workspace("w-helper-other", userId);
+		await client();
+		const chooser = await begin(instance, cookie);
+		const signed = await bindWorkspaceToSignedQuery(
+			chooser.search.slice(1),
+			"w-helper-signed",
+			SECRET,
+		);
+		const tampered = new URLSearchParams(signed);
+		tampered.set("agents_workspace", "w-helper-other");
+		await expect(validSignedQuery(tampered.toString(), SECRET)).resolves.toBe(false);
+		await expect(
+			bindWorkspaceToSignedQuery(tampered.toString(), "w-helper-other", SECRET),
+		).rejects.toMatchObject({ status: "BAD_REQUEST" });
+		await expect(
+			signedExternalWorkspaceName(db, SECRET, userId, tampered.toString()),
+		).rejects.toMatchObject({ status: "BAD_REQUEST" });
+	});
+
+	it("withholds a signed workspace name without a membership join", async () => {
+		const instance = auth();
+		const { userId, cookie } = await signIn(instance, "helper-member@example.com");
+		await workspace("w-helper-member", userId);
+		const now = new Date();
+		await db.insert(schema.organization).values({
+			id: "w-helper-not-member",
+			name: "w-helper-not-member",
+			slug: "w-helper-not-member",
+			createdAt: now,
+		});
+		await client();
+		const chooser = await begin(instance, cookie);
+		const signed = await bindWorkspaceToSignedQuery(
+			chooser.search.slice(1),
+			"w-helper-not-member",
+			SECRET,
+		);
+		await expect(signedExternalWorkspaceName(db, SECRET, userId, signed)).resolves.toBeNull();
+	});
+
+	it("fails closed without a request-local external workspace", async () => {
+		const instance = auth();
+		const { userId } = await signIn(instance, "request-local@example.com");
+		await workspace("w-request-local", userId);
+		await expect(
+			externalWorkspaceReference(db, userId, {
+				session: { activeOrganizationId: "w-request-local" },
+			}),
+		).resolves.toBeUndefined();
+		await expect(
+			externalWorkspaceReference(db, userId, {
+				session: { externalWorkspaceId: "w-request-local" },
+			}),
+		).resolves.toBe("w-request-local");
 	});
 
 	it("rejects a tampered authorization query at the workspace chooser", async () => {

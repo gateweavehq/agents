@@ -22,7 +22,6 @@ export const EXTERNAL_WORKSPACE_PARAM = "agents_workspace";
 
 const SIGNED_NAMES_PARAM = "ba_param";
 const SIGNATURE_PARAM = "sig";
-const _EXPIRES_PARAM = "exp";
 
 function canonicalize(params: URLSearchParams): URLSearchParams {
 	const canonical = new URLSearchParams();
@@ -184,7 +183,7 @@ export function externalWorkspaceConsent({ db, secret }: { db: Database; secret:
 						const session = await getSessionFromCtx(ctx);
 						if (!session) throw new APIError("UNAUTHORIZED", { message: "Sign in again" });
 						await assertMember(db, session.user.id, signed.workspaceId);
-						(session.session as Record<string, unknown>).activeOrganizationId = signed.workspaceId;
+						(session.session as Record<string, unknown>).externalWorkspaceId = signed.workspaceId;
 					}),
 				},
 			],

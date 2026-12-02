@@ -785,4 +785,63 @@ describe("the read-only external MCP façade", () => {
 			await off.dispose();
 		}
 	});
+
+	it("refuses a pinned refresh when only the operator consent keeps offline access", async () => {
+		const owner = await signUp(agents, origin, "pinned-split-owner");
+		const workspaceId = await createWorkspace(agents, origin, owner.headers, "pinned-space");
+		// The same client holds an operator consent and a workspace-pinned one. The pinned
+		// token must rest on its own row only.
+		const operator = new MemoryProvider();
+		const operatorClient = await connectAgent(
+			agents,
+			origin,
+			owner.headers.cookie,
+			operator,
+			"203.0.113.41",
+		);
+		await operatorClient.close();
+		const pinned = await connectExternal(
+			owner.headers.cookie,
+			workspaceId,
+			operator.client,
+			"203.0.113.42",
+		);
+		expect(pinned.provider.client?.client_id).toBe(operator.client?.client_id);
+		await pinned.client.close();
+
+		const pinnedRow = (await agents.db
+			.prepare(
+				"SELECT scopes FROM oauth_consent WHERE client_id = ? AND user_id = ? AND reference_id = ?",
+			)
+			.bind(operator.client?.client_id ?? "", owner.userId, workspaceId)
+			.first()) as { scopes: string } | null;
+		if (!pinnedRow) throw new Error("no pinned consent row");
+		let scopes = JSON.parse(pinnedRow.scopes) as string[] | string;
+		if (typeof scopes === "string") scopes = JSON.parse(scopes) as string[];
+		await agents.db
+			.prepare(
+				"UPDATE oauth_consent SET scopes = ? WHERE client_id = ? AND user_id = ? AND reference_id = ?",
+			)
+			.bind(
+				JSON.stringify(scopes.filter((scope) => scope !== "offline_access")),
+				operator.client?.client_id ?? "",
+				owner.userId,
+				workspaceId,
+			)
+			.run();
+
+		const refreshed = await agents.fetch(`${origin}/api/auth/oauth2/token`, {
+			method: "POST",
+			headers: { "content-type": "application/x-www-form-urlencoded", origin },
+			body: new URLSearchParams({
+				grant_type: "refresh_token",
+				client_id: pinned.provider.client?.client_id ?? "",
+				refresh_token: pinned.provider.savedTokens?.refresh_token ?? "",
+				resource: `${origin}/mcp/external`,
+			}),
+		});
+		expect(refreshed.status).toBe(400);
+		const body = (await refreshed.json()) as { error?: string };
+		expect(body.error).toBe("invalid_grant");
+	});
 });
