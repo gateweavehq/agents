@@ -1,3 +1,4 @@
+import type { OAuthClientInformationMixed } from "@modelcontextprotocol/client";
 import {
 	Client,
 	StreamableHTTPClientTransport,
@@ -22,12 +23,19 @@ afterAll(async () => {
 	await agents?.dispose();
 });
 
-async function connectExternal(cookie: string, workspaceId: string) {
+async function connectExternal(
+	cookie: string,
+	workspaceId: string,
+	seed?: OAuthClientInformationMixed,
+	clientIp?: string,
+) {
 	const provider = new MemoryProvider();
+	if (seed) provider.saveClientInformation(seed);
 	const transport = () =>
 		new StreamableHTTPClientTransport(new URL(`${origin}/mcp/external`), {
 			authProvider: provider,
 			fetch: agents.fetch,
+			requestInit: clientIp ? { headers: { "cf-connecting-ip": clientIp } } : undefined,
 		});
 	const client = new Client({ name: "external-test", version: "1.0.0" });
 	await expect(client.connect(transport())).rejects.toBeInstanceOf(UnauthorizedError);
@@ -412,6 +420,56 @@ describe("the read-only external MCP façade", () => {
 		expect(otherProbe.isError).toBe(true);
 		expect((await workspaceRows(second.provider.client?.client_id ?? ""))?.n).toBe(1);
 		await second.client.close();
+
+		// A second person approved for the same workspace still gets their own refusal row even
+		// when both share one client id, as every user of a hosted AI client does.
+		const member = await signUp(agents, origin, "quota-member");
+		await agents.db
+			.prepare(
+				"INSERT INTO member(id, organization_id, user_id, role, created_at) VALUES(?,?,?,?,?)",
+			)
+			.bind(`member-${member.userId}`, workspaceId, member.userId, "member", Date.now())
+			.run();
+		const shared = await connectExternal(member.headers.cookie, workspaceId, provider.client);
+		expect(shared.provider.client?.client_id).toBe(provider.client?.client_id);
+		const memberProbe = await shared.client.callTool({
+			name: "get_run",
+			arguments: { workspace: "quota-other-space", runId: "missing-run" },
+		});
+		expect(memberProbe.isError).toBe(true);
+		const memberRows = await agents.db
+			.prepare(
+				"SELECT count(*) AS n FROM external_mcp_audit WHERE client_id = ? AND user_id = ? AND outcome = 'refused' AND workspace_slug = 'quota-other-space'",
+			)
+			.bind(provider.client?.client_id ?? "", member.userId)
+			.first<{ n: number }>();
+		expect(memberRows?.n).toBe(1);
+		await shared.client.close();
+		await client.close();
+	});
+
+	it("charges cross-workspace probes against the pinned workspace allowance", async () => {
+		const owner = await signUp(agents, origin, "probe-owner");
+		const workspaceId = await createWorkspace(agents, origin, owner.headers, "probe-space");
+		const { client } = await connectExternal(
+			owner.headers.cookie,
+			workspaceId,
+			undefined,
+			"203.0.113.90",
+		);
+		for (let n = 0; n < 30; n++) {
+			const probe = await client.callTool({
+				name: "get_run",
+				arguments: { workspace: "probe-other", runId: "missing-run" },
+			});
+			expect(probe.isError).toBe(true);
+			expect(JSON.stringify(probe.content)).toContain("not approved");
+		}
+		// 30 probes spend the caller's allowance in their own pinned workspace, so the next real
+		// call there is rate limited — without the charge in the workspace branch it would pass.
+		const real = await client.callTool({ name: "list_workspaces", arguments: {} });
+		expect(real.isError).toBe(true);
+		expect(JSON.stringify(real.content)).toContain("Rate limit exceeded");
 		await client.close();
 	});
 

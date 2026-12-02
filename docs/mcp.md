@@ -83,7 +83,9 @@ The external contract is deliberately small:
   tokens, cost, timing and whether there is an error. The agent's answer and raw error text are
   not exposed. A slug outside the pinned workspace, including another workspace the person belongs
   to, is refused.
-- Every accepted tool call is counted per client and person (60 a minute and 1000 a day) and per
+- Every accepted tool call is counted per client and person, and a call naming a workspace
+  outside the grant is refused and still counts against these limits; refused calls use up the
+  caller's allowance for real calls (60 a minute and 1000 a day) and per
   client and workspace (30 a minute and 500 a day) through the durable rate limiter. A call over
   the limit fails with a typed tool error.
 - Every accepted tool call writes one `external_mcp_audit` row with a correlation id, user id,
