@@ -18,7 +18,11 @@ const MCP_PATH = "/mcp";
 export function mcpProtectedMetadata(request: Request): Response | null {
 	if (!mcpResource || !externalMcpResource) return null;
 	const url = new URL(request.url);
-	if (url.pathname !== "/.well-known/oauth-protected-resource/mcp") return null;
+	if (
+		url.pathname !== "/.well-known/oauth-protected-resource/mcp" &&
+		url.pathname !== "/.well-known/oauth-protected-resource"
+	)
+		return null;
 	const issuer = new URL(mcpResource).origin;
 	return Response.json({
 		resource: mcpResource,

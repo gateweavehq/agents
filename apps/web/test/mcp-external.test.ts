@@ -96,6 +96,14 @@ describe("the read-only external MCP façade", () => {
 			"RS256",
 		]);
 		expect(operatorResource.dpop_bound_access_tokens_required).toBe(false);
+		const rootMetadata = await agents.fetch(`${origin}/.well-known/oauth-protected-resource`);
+		expect(rootMetadata.status).toBe(200);
+		const rootResource = (await rootMetadata.json()) as {
+			resource?: string;
+			scopes_supported?: string[];
+		};
+		expect(rootResource.resource).toBe(`${origin}/mcp`);
+		expect(rootResource.scopes_supported).toEqual(["agents", "agents:run"]);
 		const operatorScopes = operatorResource.scopes_supported;
 		expect(operatorScopes).not.toContain("agents:external-read");
 
@@ -326,23 +334,14 @@ describe("the read-only external MCP façade", () => {
 		});
 		expect(large.status).toBe(413);
 
-		for (let n = 0; n < 30; n++) {
+		for (let n = 0; n < 25; n++) {
 			const listed = await client.callTool({ name: "list_workspaces", arguments: {} });
 			expect(listed.isError).not.toBe(true);
 		}
-		const over = await client.callTool({ name: "list_workspaces", arguments: {} });
-		expect(over.isError).toBe(true);
-		const overAgain = await client.callTool({ name: "list_workspaces", arguments: {} });
-		expect(overAgain.isError).toBe(true);
-		const rateLimitRows = await agents.db
-			.prepare(
-				"SELECT count(*) AS n FROM external_mcp_audit WHERE client_id = ? AND tool = 'list_workspaces' AND outcome = 'refused'",
-			)
-			.bind(provider.client?.client_id ?? "")
-			.first<{ n: number }>();
-		expect(rateLimitRows?.n).toBe(1);
 
-		const hidden = Array.from({ length: 12 }, (_, n) => ({
+		// Hidden calls consume quota like visible ones: 25 accepted plus 10 hidden pass the
+		// 30-a-minute workspace quota, so the next visible call only fails when they count.
+		const hidden = Array.from({ length: 10 }, (_, n) => ({
 			jsonrpc: "2.0",
 			id: n + 100,
 			method: "tools/call",
@@ -365,6 +364,54 @@ describe("the read-only external MCP façade", () => {
 			.bind(provider.client?.client_id ?? "")
 			.first<{ n: number }>();
 		expect(rows?.n).toBe(1);
+
+		const over = await client.callTool({ name: "list_workspaces", arguments: {} });
+		expect(over.isError).toBe(true);
+		const overAgain = await client.callTool({ name: "list_workspaces", arguments: {} });
+		expect(overAgain.isError).toBe(true);
+		const rateLimitRows = await agents.db
+			.prepare(
+				"SELECT count(*) AS n FROM external_mcp_audit WHERE client_id = ? AND tool = 'list_workspaces' AND outcome = 'refused'",
+			)
+			.bind(provider.client?.client_id ?? "")
+			.first<{ n: number }>();
+		expect(rateLimitRows?.n).toBe(1);
+
+		// A cross-workspace refusal is a different kind, so it is audited even though this
+		// caller's rate-limit and hidden-tool refusal audits for the minute are already used.
+		await createWorkspace(agents, origin, owner.headers, "quota-other-space");
+		const firstProbe = await client.callTool({
+			name: "get_run",
+			arguments: { workspace: "quota-other-space", runId: "missing-run" },
+		});
+		expect(firstProbe.isError).toBe(true);
+		const workspaceRows = async (clientId: string) =>
+			agents.db
+				.prepare(
+					"SELECT count(*) AS n FROM external_mcp_audit WHERE client_id = ? AND tool = 'get_run' AND outcome = 'refused' AND workspace_slug = 'quota-other-space'",
+				)
+				.bind(clientId)
+				.first<{ n: number }>();
+		expect((await workspaceRows(provider.client?.client_id ?? ""))?.n).toBe(1);
+
+		// A second probe by the same caller in the same minute leaves no second row.
+		const secondProbe = await client.callTool({
+			name: "get_run",
+			arguments: { workspace: "quota-other-space", runId: "missing-run" },
+		});
+		expect(secondProbe.isError).toBe(true);
+		expect((await workspaceRows(provider.client?.client_id ?? ""))?.n).toBe(1);
+
+		// A second client approved for the same workspace still gets its own refusal row.
+		const second = await connectExternal(owner.headers.cookie, workspaceId);
+		expect(second.provider.client?.client_id).not.toBe(provider.client?.client_id);
+		const otherProbe = await second.client.callTool({
+			name: "get_run",
+			arguments: { workspace: "quota-other-space", runId: "missing-run" },
+		});
+		expect(otherProbe.isError).toBe(true);
+		expect((await workspaceRows(second.provider.client?.client_id ?? ""))?.n).toBe(1);
+		await second.client.close();
 		await client.close();
 	});
 
