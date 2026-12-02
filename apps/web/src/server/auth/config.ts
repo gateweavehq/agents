@@ -7,7 +7,7 @@ import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/a
 import { betterAuth } from "better-auth/minimal";
 import { jwt, organization } from "better-auth/plugins";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
-import { and, count, eq, gt, sql } from "drizzle-orm";
+import { and, count, eq, gt, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import { invitationLink } from "../../lib/invitation-link";
 import { slugProblem } from "../../lib/slug";
@@ -263,8 +263,9 @@ export function createAuth(config: AuthConfig) {
 					// refresh token itself is over.
 					const presented: unknown = ctx.body?.refresh_token;
 					if (typeof presented === "string" && presented !== "") {
-						// The provider stores refresh tokens as a SHA-256 hash, base64url without
-						// padding; the lookup must hash what the client presents the same way.
+						// The lookup must hash what the client presents the way the provider stored
+						// it: the default storeTokens "hashed" (SHA-256, base64url without padding),
+						// with no prefix.refreshToken to strip and no formatRefreshToken encryption.
 						const digest = await crypto.subtle.digest(
 							"SHA-256",
 							new TextEncoder().encode(presented),
@@ -281,11 +282,15 @@ export function createAuth(config: AuthConfig) {
 								scopes: schema.oauthRefreshToken.scopes,
 								userId: schema.oauthRefreshToken.userId,
 								clientId: schema.oauthRefreshToken.clientId,
+								referenceId: schema.oauthRefreshToken.referenceId,
 							})
 							.from(schema.oauthRefreshToken)
 							.where(eq(schema.oauthRefreshToken.token, hashed))
 							.get();
 						if (stored) {
+							// One client can hold an operator consent and one consent per pinned
+							// workspace for the same person; only the row this token rests on —
+							// the one sharing its referenceId — decides what it may keep.
 							const consents = await config.db
 								.select({ scopes: schema.oauthConsent.scopes })
 								.from(schema.oauthConsent)
@@ -293,6 +298,9 @@ export function createAuth(config: AuthConfig) {
 									and(
 										eq(schema.oauthConsent.userId, stored.userId),
 										eq(schema.oauthConsent.clientId, stored.clientId),
+										stored.referenceId === null
+											? isNull(schema.oauthConsent.referenceId)
+											: eq(schema.oauthConsent.referenceId, stored.referenceId),
 									),
 								);
 							const current = new Set(consents.flatMap((row) => stringsOf(row.scopes)));
@@ -303,8 +311,14 @@ export function createAuth(config: AuthConfig) {
 								} as never);
 							}
 							const held = stringsOf(stored.scopes);
-							const narrowed = held.filter((scope) => current.has(scope));
-							if (narrowed.length < held.length) {
+							// A scope the client asks for scopes down from what it holds (RFC 6749
+							// §6); either way the answer may not exceed the consent that remains.
+							const requested: string[] =
+								typeof ctx.body?.scope === "string" && ctx.body.scope !== ""
+									? ctx.body.scope.split(" ")
+									: held;
+							const narrowed = requested.filter((scope) => current.has(scope));
+							if (narrowed.join(" ") !== requested.join(" ")) {
 								return {
 									context: {
 										body: { ...ctx.body, scope: narrowed.join(" ") },

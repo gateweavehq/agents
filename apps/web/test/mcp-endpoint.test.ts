@@ -184,7 +184,13 @@ describe("without BETTER_AUTH_URL", () => {
 	it("narrows a refreshed token to the consent that remains after a re-approval", async () => {
 		const owner = await signUp(agents, origin, "narrowing-owner");
 		const provider = new MemoryProvider();
-		const client = await connectAgent(agents, origin, owner.headers.cookie, provider);
+		const client = await connectAgent(
+			agents,
+			origin,
+			owner.headers.cookie,
+			provider,
+			"203.0.113.11",
+		);
 		await client.close();
 		// A re-approval that drops task access updates the consent in place.
 		await agents.db
@@ -218,7 +224,13 @@ describe("without BETTER_AUTH_URL", () => {
 	it("refuses a refresh token whose consent no longer allows offline access", async () => {
 		const owner = await signUp(agents, origin, "offline-drop-owner");
 		const provider = new MemoryProvider();
-		const client = await connectAgent(agents, origin, owner.headers.cookie, provider);
+		const client = await connectAgent(
+			agents,
+			origin,
+			owner.headers.cookie,
+			provider,
+			"203.0.113.12",
+		);
 		await client.close();
 		await agents.db
 			.prepare("UPDATE oauth_consent SET scopes = ? WHERE client_id = ? AND user_id = ?")
@@ -251,6 +263,7 @@ describe("without BETTER_AUTH_URL", () => {
 			new StreamableHTTPClientTransport(new URL(`${origin}/mcp`), {
 				authProvider: provider,
 				fetch: agents.fetch,
+				requestInit: { headers: { "cf-connecting-ip": "203.0.113.15" } },
 			});
 		const client = new Client({ name: "readonly-test", version: "1.0.0" });
 		await expect(client.connect(transport())).rejects.toBeInstanceOf(UnauthorizedError);
@@ -273,5 +286,105 @@ describe("without BETTER_AUTH_URL", () => {
 		const tools = await client.listTools();
 		expect(tools.tools.length).toBeGreaterThan(0);
 		await client.close();
+	});
+
+	it("refuses a refresh when only another consent of the client keeps offline access", async () => {
+		const owner = await signUp(agents, origin, "split-consent-owner");
+		const provider = new MemoryProvider();
+		const client = await connectAgent(
+			agents,
+			origin,
+			owner.headers.cookie,
+			provider,
+			"203.0.113.13",
+		);
+		await client.close();
+		// One client can also hold a workspace-pinned consent for the same person, which keeps
+		// its own scopes. It must not keep the operator token's offline access alive.
+		const consent = (await agents.db
+			.prepare("SELECT * FROM oauth_consent WHERE client_id = ? AND user_id = ?")
+			.bind(provider.client?.client_id ?? "", owner.userId)
+			.first()) as Record<string, unknown>;
+		await agents.db
+			.prepare(
+				"INSERT INTO oauth_consent(id,client_id,user_id,reference_id,resources,requested_user_info_claims,scopes,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?)",
+			)
+			.bind(
+				`${consent.id}-pinned`,
+				consent.client_id,
+				consent.user_id,
+				"some-pinned-workspace",
+				consent.resources ?? null,
+				consent.requested_user_info_claims ?? null,
+				JSON.stringify(["openid", "offline_access", "agents:external-read"]),
+				consent.created_at,
+				consent.updated_at,
+			)
+			.run();
+		await agents.db
+			.prepare(
+				"UPDATE oauth_consent SET scopes = ? WHERE client_id = ? AND user_id = ? AND reference_id IS NULL",
+			)
+			.bind(
+				JSON.stringify(["openid", "profile", "email", "agents", "agents:run"]),
+				provider.client?.client_id ?? "",
+				owner.userId,
+			)
+			.run();
+		const refreshed = await agents.fetch(`${origin}/api/auth/oauth2/token`, {
+			method: "POST",
+			headers: { "content-type": "application/x-www-form-urlencoded", origin },
+			body: new URLSearchParams({
+				grant_type: "refresh_token",
+				client_id: provider.client?.client_id ?? "",
+				refresh_token: provider.savedTokens?.refresh_token ?? "",
+				resource: `${origin}/mcp`,
+			}),
+		});
+		expect(refreshed.status).toBe(400);
+		const body = (await refreshed.json()) as { error?: string };
+		expect(body.error).toBe("invalid_grant");
+	});
+
+	it("scopes a requested refresh down to the consent that remains", async () => {
+		const owner = await signUp(agents, origin, "scope-down-owner");
+		const provider = new MemoryProvider();
+		const client = await connectAgent(
+			agents,
+			origin,
+			owner.headers.cookie,
+			provider,
+			"203.0.113.14",
+		);
+		await client.close();
+		// A re-approval drops task access. A refresh asking for offline access only must not
+		// come back with the agents scope the client never asked for this time.
+		await agents.db
+			.prepare("UPDATE oauth_consent SET scopes = ? WHERE client_id = ? AND user_id = ?")
+			.bind(
+				JSON.stringify(["openid", "profile", "email", "offline_access", "agents"]),
+				provider.client?.client_id ?? "",
+				owner.userId,
+			)
+			.run();
+		const refreshed = await agents.fetch(`${origin}/api/auth/oauth2/token`, {
+			method: "POST",
+			headers: { "content-type": "application/x-www-form-urlencoded", origin },
+			body: new URLSearchParams({
+				grant_type: "refresh_token",
+				client_id: provider.client?.client_id ?? "",
+				refresh_token: provider.savedTokens?.refresh_token ?? "",
+				resource: `${origin}/mcp`,
+				scope: "offline_access",
+			}),
+		});
+		expect(refreshed.status).toBe(200);
+		const renewed = (await refreshed.json()) as { access_token?: string };
+		const payload = renewed.access_token?.split(".")[1] ?? "";
+		const claims = JSON.parse(Buffer.from(payload, "base64url").toString()) as {
+			scope?: string;
+		};
+		expect(claims.scope ?? "").toContain("offline_access");
+		expect(claims.scope ?? "").not.toContain("agents");
 	});
 });
