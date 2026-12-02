@@ -24,7 +24,7 @@ it("names each call to take by its tool's name, as the chat will know it", async
 		calls.push({ text, call });
 		return "done";
 	});
-	const tool = tools["delegate__Coder"];
+	const tool = tools.delegate__Coder;
 	if (!tool?.execute) throw new Error("there is no delegate__Coder");
 	await tool.execute(
 		{ task: "Fix https://coder.example" },
@@ -51,7 +51,7 @@ it("gives a namesake's call the number its tool's name has", async () => {
 			return "done";
 		},
 	);
-	for (const tool of [tools["delegate__C_o"], tools["delegate__C_o_2"]]) {
+	for (const tool of [tools.delegate__C_o, tools.delegate__C_o_2]) {
 		if (!tool?.execute) throw new Error("a namesake's tool is missing");
 		await tool.execute(
 			{ task: "Hi" },
