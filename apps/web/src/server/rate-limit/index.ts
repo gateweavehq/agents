@@ -159,10 +159,12 @@ export async function allowExternalMcpRefusalAudit(
 	workspaceId: string,
 	kind: "hidden-tool" | "rate-limit" | "workspace",
 ): Promise<boolean> {
+	const now = externalMcpNow();
 	return (
 		await consumeDurably(
 			`external-mcp-refusal-audit:${clientId}:${userId}:${workspaceId}:${kind}`,
 			EXTERNAL_MCP_REFUSAL_AUDITS,
+			now,
 		)
 	).allowed;
 }
@@ -173,9 +175,11 @@ export async function allowExternalMcpCall(
 	userId: string,
 	workspaceId: string | null,
 ): Promise<boolean> {
+	const now = externalMcpNow();
 	const byUser = await consumeDurably(
 		`external-mcp-user:${clientId}:${userId}`,
 		EXTERNAL_MCP_CALLS_PER_CLIENT_USER,
+		now,
 	);
 	if (!byUser.allowed) return false;
 	if (!workspaceId) return true;
@@ -183,21 +187,30 @@ export async function allowExternalMcpCall(
 		await consumeDurably(
 			`external-mcp-workspace:${clientId}:${workspaceId}`,
 			EXTERNAL_MCP_CALLS_PER_CLIENT_WORKSPACE,
+			now,
 		)
 	).allowed;
 }
 
-async function consumeDurably(key: string, rules: Rule[]): Promise<Decision> {
+/** The clock external MCP quota tests pin. Production leaves the setting empty and uses the wall clock. */
+function externalMcpNow(): number {
+	const setting = (env as unknown as Record<string, string | undefined>)
+		.EXTERNAL_MCP_RATE_LIMIT_NOW;
+	const pinned = Number(setting);
+	return setting && Number.isFinite(pinned) ? pinned : Date.now();
+}
+
+async function consumeDurably(key: string, rules: Rule[], now = Date.now()): Promise<Decision> {
 	try {
 		// Keys hold addresses, so they are hashed before they become Durable Object names, which
 		// the dashboard can show.
 		// Counted where the deployment keeps workspaces, as the keys hold addresses.
 		const limiters = objectsIn(env.RATE_LIMITER, deploymentJurisdiction());
-		return await limiters.getByName(await sha256(key)).consume(rules);
+		return await limiters.getByName(await sha256(key)).consume(rules, now);
 	} catch (error) {
 		// Counting in this isolate alone is weaker, but better than refusing everyone or no one.
 		console.error("rate limit: Durable Object unavailable, counting in this isolate", error);
-		return local.consume(key, rules, Date.now());
+		return local.consume(key, rules, now);
 	}
 }
 

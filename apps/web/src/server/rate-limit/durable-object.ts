@@ -9,9 +9,9 @@ const ALLOWANCE = "allowance";
  * never awaits, so concurrent requests are decided one at a time.
  */
 export class RateLimiter extends DurableObject {
-	consume(rules: Rule[]): Decision {
+	consume(rules: Rule[], now = Date.now()): Decision {
 		const { kv } = this.ctx.storage;
-		const { decision, allowance } = take(kv.get<Allowance>(ALLOWANCE) ?? {}, rules, Date.now());
+		const { decision, allowance } = take(kv.get<Allowance>(ALLOWANCE) ?? {}, rules, now);
 		if (decision.allowed) {
 			kv.put(ALLOWANCE, allowance);
 			void this.ctx.storage.setAlarm(refilledAt(allowance));

@@ -15,9 +15,12 @@ import { decodeServerFn, serverFnRequest } from "./server-fn";
 
 const origin = "https://agents-external.test";
 let agents: Awaited<ReturnType<typeof startAgents>>;
+const quotaClock = Date.now();
 
 beforeAll(async () => {
-	agents = await startAgents(origin, { settings: { EXTERNAL_MCP: "1" } });
+	agents = await startAgents(origin, {
+		settings: { EXTERNAL_MCP: "1", EXTERNAL_MCP_RATE_LIMIT_NOW: String(quotaClock) },
+	});
 });
 
 afterAll(async () => {
@@ -699,6 +702,31 @@ describe("the read-only external MCP façade", () => {
 			)
 			.all<{ id: string }>();
 		expect(rows.results).toEqual([{ id: "audit-new" }]);
+	});
+
+	it("uses the pinned clock for external quota decisions", async () => {
+		const owner = await signUp(agents, origin, "clock-owner");
+		const workspaceId = await createWorkspace(agents, origin, owner.headers, "clock-space");
+		const { provider } = await connectExternal(
+			owner.headers.cookie,
+			workspaceId,
+			undefined,
+			"203.0.113.120",
+		);
+		const token = provider.savedTokens?.access_token ?? "";
+		const spent = await batchToolCalls(
+			token,
+			Array.from({ length: 30 }, () => ({ name: "list_workspaces", arguments: {} })),
+			"203.0.113.120",
+		);
+		expect(spent).toHaveLength(30);
+		for (const call of spent) expect(call.result?.isError).not.toBe(true);
+		const [limited] = await batchToolCalls(token, [{ name: "list_workspaces", arguments: {} }]);
+		expect(limited?.result?.isError).toBe(true);
+
+		await agents.restartWith({ EXTERNAL_MCP_RATE_LIMIT_NOW: String(quotaClock + 60_000) });
+		const [refilled] = await batchToolCalls(token, [{ name: "list_workspaces", arguments: {} }]);
+		expect(refilled?.result?.isError).not.toBe(true);
 	});
 
 	it("stays closed without the staging gate", async () => {
