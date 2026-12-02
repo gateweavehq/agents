@@ -151,9 +151,21 @@ describe("the read-only external MCP façade", () => {
 		).rejects.toThrow();
 
 		const rows = await agents.db
-			.prepare("SELECT tool, outcome, workspace_slug FROM external_mcp_audit WHERE client_id = ?")
+			.prepare(
+				"SELECT tool, outcome, workspace_slug, workspace_id FROM external_mcp_audit WHERE client_id = ?",
+			)
 			.bind(provider.client?.client_id ?? "")
-			.all<{ tool: string; outcome: string; workspace_slug: string | null }>();
+			.all<{
+				tool: string;
+				outcome: string;
+				workspace_slug: string | null;
+				workspace_id: string | null;
+			}>();
+		expect(
+			rows.results?.every(
+				(row: { workspace_id: string | null }) => row.workspace_id === workspaceId,
+			),
+		).toBe(true);
 		expect(rows.results).toEqual(
 			expect.arrayContaining([
 				expect.objectContaining({ tool: "list_workspaces", outcome: "success" }),
