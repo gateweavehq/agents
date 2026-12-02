@@ -4,6 +4,7 @@ import {
 	clearPendingInvitation,
 	invitationForPage,
 	invitationIdFromHash,
+	newInvitationFlow,
 	readPendingInvitation,
 	rememberPendingInvitation,
 } from "./pending-invitation";
@@ -64,15 +65,40 @@ describe("invitationForPage", () => {
 });
 
 describe("pending invitation storage", () => {
-	it("keeps, reads and clears the browser handoff", () => {
+	it("keeps, reads and clears one flow's browser handoff", () => {
 		stubStorage();
-		rememberPendingInvitation("invitation-1", 1_000);
-		expect(readPendingInvitation(1_001)).toBe("invitation-1");
-		clearPendingInvitation();
-		expect(readPendingInvitation(1_001)).toBeUndefined();
+		const flow = newInvitationFlow();
+		rememberPendingInvitation("invitation-1", flow, 1_000);
+		expect(readPendingInvitation(flow, 1_001)).toBe("invitation-1");
+		clearPendingInvitation(flow);
+		expect(readPendingInvitation(flow, 1_001)).toBeUndefined();
 	});
 
-	it("does not throw when the browser refuses to keep the handoff", () => {
+	it("keeps parallel invitation flows apart", () => {
+		stubStorage();
+		const first = newInvitationFlow();
+		const second = newInvitationFlow();
+		rememberPendingInvitation("invitation-1", first, 1_000);
+		rememberPendingInvitation("invitation-2", second, 1_000);
+		expect(readPendingInvitation(first, 1_001)).toBe("invitation-1");
+		expect(readPendingInvitation(second, 1_001)).toBe("invitation-2");
+		clearPendingInvitation(first);
+		expect(readPendingInvitation(first, 1_001)).toBeUndefined();
+		expect(readPendingInvitation(second, 1_001)).toBe("invitation-2");
+	});
+
+	it("reads and clears the legacy single-entry handoff", () => {
+		stubStorage();
+		rememberPendingInvitation("legacy-invitation", undefined, 1_000);
+		expect(readPendingInvitation(undefined, 1_001)).toBe("legacy-invitation");
+		clearPendingInvitation();
+		expect(readPendingInvitation(undefined, 1_001)).toBeUndefined();
+	});
+
+	it("fails when the browser has no storage or refuses to keep the handoff", () => {
+		vi.stubGlobal("window", {});
+		expect(rememberPendingInvitation("invitation-1", newInvitationFlow(), 1_000)).toBe(false);
+
 		vi.stubGlobal("window", {
 			localStorage: {
 				setItem: () => {
@@ -86,14 +112,15 @@ describe("pending invitation storage", () => {
 				},
 			},
 		});
-		expect(rememberPendingInvitation("invitation-1", 1_000)).toBe(false);
-		expect(readPendingInvitation(1_001)).toBeUndefined();
+		expect(rememberPendingInvitation("invitation-1", newInvitationFlow(), 1_000)).toBe(false);
+		expect(readPendingInvitation(newInvitationFlow(), 1_001)).toBeUndefined();
 		expect(() => clearPendingInvitation()).not.toThrow();
 	});
 
 	it("expires a stale handoff", () => {
 		stubStorage();
-		rememberPendingInvitation("invitation-1", 1_000);
-		expect(readPendingInvitation(1_000 + 8 * 24 * 60 * 60 * 1000)).toBeUndefined();
+		const flow = newInvitationFlow();
+		rememberPendingInvitation("invitation-1", flow, 1_000);
+		expect(readPendingInvitation(flow, 1_000 + 8 * 24 * 60 * 60 * 1000)).toBeUndefined();
 	});
 });

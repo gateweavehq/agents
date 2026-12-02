@@ -1,4 +1,5 @@
-const STORAGE_KEY = "gateweave.agents.pendingInvitation";
+const LEGACY_STORAGE_KEY = "gateweave.agents.pendingInvitation";
+const STORAGE_PREFIX = `${LEGACY_STORAGE_KEY}.`;
 const LIFETIME_MS = 7 * 24 * 60 * 60 * 1000;
 
 interface StoredInvitation {
@@ -12,6 +13,15 @@ function storage(): Storage | undefined {
 	} catch {
 		return undefined;
 	}
+}
+
+function keyFor(flow: string | undefined): string {
+	return flow ? `${STORAGE_PREFIX}${flow}` : LEGACY_STORAGE_KEY;
+}
+
+/** A random, non-secret handle for one invitation's path through sign-in and verification. */
+export function newInvitationFlow(): string {
+	return globalThis.crypto.randomUUID();
 }
 
 /** The invitation id in a fragment, decoded and bounded like the server-side validator. */
@@ -39,23 +49,26 @@ export function invitationForPage(hash: string, stored: string | undefined): Inv
 }
 
 /**
- * Keeps the browser's pending invitation while sign-in, a social provider or email verification
- * leaves this page. localStorage, not sessionStorage, because an email link often opens a new tab.
+ * Keeps one browser handoff while sign-in, a social provider or email verification leaves this
+ * page. localStorage, not sessionStorage, because an email link often opens a new tab. Without a
+ * flow the legacy single-entry key is read, so a handoff made before flow handles can finish.
  */
-export function rememberPendingInvitation(id: string, now = Date.now()): boolean {
+export function rememberPendingInvitation(id: string, flow?: string, now = Date.now()): boolean {
 	const value: StoredInvitation = { id, expiresAt: now + LIFETIME_MS };
 	try {
-		storage()?.setItem(STORAGE_KEY, JSON.stringify(value));
+		const local = storage();
+		if (!local) return false;
+		local.setItem(keyFor(flow), JSON.stringify(value));
 		return true;
 	} catch {
 		return false;
 	}
 }
 
-export function readPendingInvitation(now = Date.now()): string | undefined {
+export function readPendingInvitation(flow?: string, now = Date.now()): string | undefined {
 	let text: string | null = null;
 	try {
-		text = storage()?.getItem(STORAGE_KEY) ?? null;
+		text = storage()?.getItem(keyFor(flow)) ?? null;
 	} catch {
 		return undefined;
 	}
@@ -66,14 +79,14 @@ export function readPendingInvitation(now = Date.now()): string | undefined {
 		if (stored.expiresAt <= now) throw new Error();
 		return stored.id;
 	} catch {
-		clearPendingInvitation();
+		clearPendingInvitation(flow);
 		return undefined;
 	}
 }
 
-export function clearPendingInvitation(): void {
+export function clearPendingInvitation(flow?: string): void {
 	try {
-		storage()?.removeItem(STORAGE_KEY);
+		storage()?.removeItem(keyFor(flow));
 	} catch {
 		// A browser that refuses storage has nothing to clear.
 	}
