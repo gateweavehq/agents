@@ -1,3 +1,4 @@
+import type { OAuthClientInformationMixed } from "@modelcontextprotocol/client";
 import {
 	Client,
 	StreamableHTTPClientTransport,
@@ -6,7 +7,6 @@ import {
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createWorkspace, signUp } from "./accounts";
 import { startAgents } from "./agents-worker";
-import type { OAuthClientInformationMixed } from "@modelcontextprotocol/client";
 import { authApi, connectAgent, MemoryProvider, redirectUrl } from "./mcp-client";
 
 // The staging-gated external façade end to end: discovery, workspace-pinned consent,
@@ -423,14 +423,12 @@ describe("the read-only external MCP façade", () => {
 		// when both share one client id, as every user of a hosted AI client does.
 		const member = await signUp(agents, origin, "quota-member");
 		await agents.db
-			.prepare("INSERT INTO member(id, organization_id, user_id, role, created_at) VALUES(?,?,?,?,?)")
+			.prepare(
+				"INSERT INTO member(id, organization_id, user_id, role, created_at) VALUES(?,?,?,?,?)",
+			)
 			.bind(`member-${member.userId}`, workspaceId, member.userId, "member", Date.now())
 			.run();
-		const shared = await connectExternal(
-			member.headers.cookie,
-			workspaceId,
-			provider.client,
-		);
+		const shared = await connectExternal(member.headers.cookie, workspaceId, provider.client);
 		expect(shared.provider.client?.client_id).toBe(provider.client?.client_id);
 		const memberProbe = await shared.client.callTool({
 			name: "get_run",
