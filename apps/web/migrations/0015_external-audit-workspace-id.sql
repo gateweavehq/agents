@@ -1,0 +1,1 @@
+ALTER TABLE `external_mcp_audit` ADD `workspace_id` text;
