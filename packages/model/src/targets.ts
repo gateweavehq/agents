@@ -55,7 +55,7 @@ function multipleAtTarget(raw: string): ToolTarget | null {
 	if (raw.indexOf("@") === last) return null;
 	const host = normalizeHost(raw.slice(last + 1));
 	return host
-		? { kind: "email", value: raw.slice(0, last).toLowerCase() + "@" + host, host }
+		? { kind: "email", value: `${raw.slice(0, last).toLowerCase()}@${host}`, host }
 		: null;
 }
 

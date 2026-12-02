@@ -15,8 +15,8 @@ describe("tool targets", () => {
 		}
 	});
 	it("scans long punctuation runs in URL paths and named fields within 200 ms", () => {
-		const path = "see https://docs.example/" + "!".repeat(200_000) + "end";
-		const field = { url: "example.net:" + "1".repeat(200_000) + " next" };
+		const path = `see https://docs.example/${"!".repeat(200_000)}end`;
+		const field = { url: `example.net:${"1".repeat(200_000)} next` };
 		for (const [input, expected] of [
 			[path, ["docs.example"]],
 			[field, []],
@@ -395,7 +395,7 @@ describe("tool targets", () => {
 
 	it("finds backslash schemes inside prose", () => {
 		for (const value of ["custom:\\\\evil.net", "custom:/\\evil.net"])
-			expect(values("fetch " + value + " now")).toEqual(["evil.net"]);
+			expect(values(`fetch ${value} now`)).toEqual(["evil.net"]);
 	});
 
 	it("requires exact standalone list entries", () => {

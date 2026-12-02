@@ -272,10 +272,7 @@ it("only lets managers change the agent's target settings and logs the fields th
 			},
 		},
 	]);
-	const entries = Array.from(
-		{ length: 12 },
-		(_, i) => "host" + String(i).padStart(2, "0") + ".example",
-	);
+	const entries = Array.from({ length: 12 }, (_, i) => `host${String(i).padStart(2, "0")}.example`);
 	const changed = await call("updateAgent", owner, {
 		...data,
 		expectedRevision: updated.agent.updatedAt,
