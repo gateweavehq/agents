@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createWorkspace, signUp } from "./accounts";
 import { startAgents } from "./agents-worker";
 import { authApi, connectAgent, MemoryProvider } from "./mcp-client";
+import { decodeServerFn } from "./server-fn";
 
 // The account page's assistant grants through the built Worker: exact external workspace pinning,
 // membership-bound resolution, and taking access back without exposing token material.
@@ -35,29 +36,6 @@ function serverFnUrl(name: string) {
 		if (match) return `${origin}/_serverFn/${match[1]}`;
 	}
 	throw new Error(`Could not find ${name} in the build`);
-}
-
-/** Reads the plain values (objects, arrays, strings, numbers, booleans, null) of Seroval's JSON. */
-function decode(node: unknown): unknown {
-	const { t, s, a, p } = node as {
-		t: number;
-		s?: unknown;
-		a?: unknown[];
-		p?: { k: string[]; v: unknown[] };
-	};
-	switch (t) {
-		case 0:
-		case 1:
-			return s;
-		case 2:
-			return [null, undefined, true, false][s as number];
-		case 9:
-			return (a ?? []).map(decode);
-		case 10:
-			return Object.fromEntries((p?.k ?? []).map((key, i) => [key, decode(p?.v[i])]));
-		default:
-			throw new Error(`Unexpected node type ${t}`);
-	}
 }
 
 interface Grant {
@@ -103,7 +81,7 @@ async function serverFn(name: string, cookie: string, data?: string) {
 		...(post && { body: JSON.stringify(body) }),
 	});
 	const text = await response.text();
-	const { result } = decode(JSON.parse(text)) as { result: unknown };
+	const { result } = decodeServerFn(JSON.parse(text)) as { result: unknown };
 	return { text, result };
 }
 

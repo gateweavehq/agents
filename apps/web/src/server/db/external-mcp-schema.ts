@@ -13,6 +13,7 @@ export const externalMcpAudit = sqliteTable(
 		clientId: text("client_id").notNull(),
 		consentId: text("consent_id").notNull(),
 		workspaceSlug: text("workspace_slug"),
+		workspaceId: text("workspace_id"),
 		tool: text("tool").notNull(),
 		inputHash: text("input_hash").notNull(),
 		outcome: text("outcome").notNull(),
