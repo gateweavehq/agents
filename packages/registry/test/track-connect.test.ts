@@ -65,6 +65,38 @@ describe("a connection to Track under way", () => {
 		expect(await stub.trackConnectTake("no-such-state", ADA)).toBeNull();
 	});
 
+	it("stores only the state's digest, never the state itself", async () => {
+		const stub = registry();
+		const repositoryId = await withRepository(stub);
+		const begun = await stub.trackConnectBegin(work(repositoryId), ADA);
+		if ("status" in begun) throw new Error(begun.message);
+		await runInDurableObject(stub, (_instance: RegistryDO, state) => {
+			const row = state.storage.sql.exec("select state from track_connections").one() as {
+				state: string;
+			};
+			expect(row.state).not.toBe(begun.state);
+			expect(row.state).toMatch(/^[0-9a-f]{64}$/);
+		});
+		// The callback still succeeds, once, for the person who started it.
+		const taken = await stub.trackConnectTake(begun.state, ADA);
+		expect(taken).toMatchObject({ verifier: begun.verifier });
+		expect(await stub.trackConnectTake(begun.state, ADA)).toBeNull();
+	});
+
+	it("refuses a plain-text row left over from before the states were hashed", async () => {
+		const stub = registry();
+		const repositoryId = await withRepository(stub);
+		const begun = await stub.trackConnectBegin(work(repositoryId), ADA);
+		if ("status" in begun) throw new Error(begun.message);
+		// A row written before the migration held the state itself, never its digest.
+		await runInDurableObject(stub, (_instance: RegistryDO, state) => {
+			state.storage.sql.exec("update track_connections set state = ?", begun.state);
+		});
+		expect(await stub.trackConnectTake(begun.state, ADA)).toBeNull();
+		// It is spent either way: not accepted twice.
+		expect(await stub.trackConnectTake(begun.state, ADA)).toBeNull();
+	});
+
 	it("is not good after ten minutes", async () => {
 		const stub = registry();
 		const begun = await stub.trackConnectBegin({ ...work(""), purpose: "triage" }, ADA);

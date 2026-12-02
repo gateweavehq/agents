@@ -9,6 +9,7 @@
 import { TRACK_CONNECT_LIFETIME_MS, type TrackPendingChoices } from "@gateweave/agents-model";
 import { eq, lt } from "drizzle-orm";
 import { trackConnections } from "./db/schema";
+import { stateDigest } from "./hash";
 import type { Db } from "./state";
 
 /** A random verifier of 64 characters, which only the server that starts the flow keeps. */
@@ -45,7 +46,7 @@ export function beginConnection(db: Db, pending: PendingConnection, now: number)
 	}
 	db.insert(trackConnections)
 		.values({
-			state: pending.state,
+			state: stateDigest(pending.state),
 			startedBy: pending.startedBy,
 			expiresAt: now + TRACK_CONNECT_LIFETIME_MS,
 			choices: pending.choices,
@@ -66,12 +67,13 @@ export function takeConnection(
 	by: string,
 	now: number,
 ): PendingConnection | null {
-	const row = db.select().from(trackConnections).where(eq(trackConnections.state, state)).get();
+	const digest = stateDigest(state);
+	const row = db.select().from(trackConnections).where(eq(trackConnections.state, digest)).get();
 	if (!row) return null;
-	db.delete(trackConnections).where(eq(trackConnections.state, state)).run();
+	db.delete(trackConnections).where(eq(trackConnections.state, digest)).run();
 	if (row.startedBy !== by || row.expiresAt <= now) return null;
 	return {
-		state: row.state,
+		state,
 		startedBy: row.startedBy,
 		choices: row.choices,
 		targetId: row.targetId,
