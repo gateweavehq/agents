@@ -1,3 +1,4 @@
+import { verifyOAuthQueryParams } from "@better-auth/oauth-provider";
 import type { BetterAuthPlugin } from "better-auth";
 import {
 	APIError,
@@ -6,7 +7,7 @@ import {
 	getSessionFromCtx,
 	sessionMiddleware,
 } from "better-auth/api";
-import { constantTimeEqual, makeSignature } from "better-auth/crypto";
+import { makeSignature } from "better-auth/crypto";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import type { Database } from "../db";
@@ -36,12 +37,6 @@ function canonicalize(params: URLSearchParams): URLSearchParams {
 	return canonical;
 }
 
-function toBase64Url(value: string): string {
-	let end = value.length;
-	while (end > 0 && value.charCodeAt(end - 1) === 61) end -= 1;
-	return value.slice(0, end).replaceAll("+", "-").replaceAll("/", "_");
-}
-
 /** Better Auth signs every parameter left in the query, including its own `ba_param` list. */
 async function signatureOf(params: URLSearchParams, secret: string): Promise<string> {
 	return makeSignature(canonicalize(params).toString(), secret);
@@ -49,18 +44,7 @@ async function signatureOf(params: URLSearchParams, secret: string): Promise<str
 
 /** Whether this is the signed authorization query Better Auth issued, unexpired. */
 export async function validSignedQuery(oauthQuery: string, secret: string): Promise<boolean> {
-	const params = new URLSearchParams(oauthQuery);
-	const signatures = params.getAll(SIGNATURE_PARAM);
-	const signature = params.get(SIGNATURE_PARAM);
-	const expiresAt = Number(params.get(EXPIRES_PARAM));
-	params.delete(SIGNATURE_PARAM);
-	const expected = await signatureOf(params, secret);
-	return (
-		signatures.length === 1 &&
-		typeof signature === "string" &&
-		constantTimeEqual(toBase64Url(signature.replaceAll(" ", "+")), toBase64Url(expected)) &&
-		new Date(expiresAt * 1000) >= new Date()
-	);
+	return verifyOAuthQueryParams(oauthQuery, secret);
 }
 
 function setSignedParameterNames(params: URLSearchParams) {
@@ -121,6 +105,30 @@ async function assertMember(db: Database, userId: string, workspaceId: string) {
 	if (!membership) {
 		throw new APIError("FORBIDDEN", { message: "You do not belong to that workspace" });
 	}
+}
+
+/** The chosen workspace's display name, only while the signed query and membership are exact. */
+export async function signedExternalWorkspaceName(
+	db: Database,
+	secret: string,
+	userId: string,
+	oauthQuery: string,
+): Promise<string | null> {
+	const signed = await signedExternalWorkspace(oauthQuery, secret);
+	if (!signed) return null;
+	const workspace = await db
+		.select({ name: schema.organization.name })
+		.from(schema.organization)
+		.innerJoin(
+			schema.member,
+			and(
+				eq(schema.member.organizationId, schema.organization.id),
+				eq(schema.member.userId, userId),
+			),
+		)
+		.where(eq(schema.organization.id, signed.workspaceId))
+		.get();
+	return workspace?.name ?? null;
 }
 
 /**

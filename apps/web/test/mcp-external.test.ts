@@ -8,6 +8,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createWorkspace, signUp } from "./accounts";
 import { startAgents } from "./agents-worker";
 import { authApi, connectAgent, MemoryProvider, redirectUrl } from "./mcp-client";
+import { decodeServerFn, serverFnRequest } from "./server-fn";
 
 // The staging-gated external façade end to end: discovery, workspace-pinned consent,
 // curated read-only tools, cross-workspace refusal and mixed-scope authorization refusal.
@@ -231,6 +232,66 @@ describe("the read-only external MCP façade", () => {
 			body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
 		});
 		expect(revoked.status).toBe(401);
+		await client.close();
+	});
+
+	it("summarizes the signed workspace even when another workspace is active", async () => {
+		const owner = await signUp(agents, origin, "summary-owner");
+		const signedWorkspaceId = await createWorkspace(agents, origin, owner.headers, "signed-space");
+		const activeWorkspaceId = await createWorkspace(agents, origin, owner.headers, "active-space");
+		await agents.db
+			.prepare("UPDATE session SET active_organization_id = ? WHERE user_id = ?")
+			.bind(activeWorkspaceId, owner.userId)
+			.run();
+
+		const provider = new MemoryProvider();
+		const transport = new StreamableHTTPClientTransport(new URL(`${origin}/mcp/external`), {
+			authProvider: provider,
+			fetch: agents.fetch,
+			requestInit: { headers: { "cf-connecting-ip": "203.0.113.231" } },
+		});
+		const client = new Client({ name: "summary-test", version: "1.0.0" });
+		await expect(client.connect(transport)).rejects.toBeInstanceOf(UnauthorizedError);
+		const authorize = provider.authorizationUrl;
+		if (!authorize || !provider.client) throw new Error("The client was never sent to authorize");
+		const toWorkspace = await agents.fetch(authorize, {
+			headers: { cookie: owner.headers.cookie },
+		});
+		expect(toWorkspace.status).toBe(200);
+		const choose = new URL(((await toWorkspace.json()) as { url: string }).url, origin);
+		const chosen = await authApi(
+			agents,
+			origin,
+			"/oauth2/choose-external-workspace",
+			owner.headers.cookie,
+			{
+				workspaceId: signedWorkspaceId,
+				oauth_query: choose.search.slice(1),
+			},
+		);
+		const { oauthQuery } = (await chosen.json()) as { oauthQuery: string };
+		const continued = await authApi(agents, origin, "/oauth2/continue", owner.headers.cookie, {
+			postLogin: true,
+			oauth_query: oauthQuery,
+		});
+		const consent = new URL(((await continued.json()) as { url: string }).url, origin);
+		expect(consent.pathname).toBe("/oauth/consent");
+
+		const response = await agents.fetch(
+			serverFnRequest(origin, "getConsentRequest", {
+				method: "GET",
+				data: {
+					clientId: provider.client.client_id,
+					oauthQuery: consent.search.slice(1),
+				},
+				headers: { origin, cookie: owner.headers.cookie },
+			}),
+		);
+		expect(response.status).toBe(200);
+		const payload = decodeServerFn(await response.json()) as {
+			result: { workspaceName?: string | null } | null;
+		};
+		expect(payload.result?.workspaceName).toBe("signed-space");
 		await client.close();
 	});
 

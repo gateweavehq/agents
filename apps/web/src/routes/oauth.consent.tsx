@@ -7,23 +7,27 @@ import { Button } from "#/components/ui/button";
 import { authClient, inAuthorizationFlow } from "#/lib/auth-client";
 import { destination, getConsentRequest } from "#/lib/oauth";
 import { scopeAccessText } from "#/lib/oauth-consent";
-import { type ConsentSummaryState, consentSummaryFor } from "#/lib/oauth-consent-state";
+import {
+	type ConsentSummaryState,
+	consentSummaryFor,
+	externalConsentReady,
+} from "#/lib/oauth-consent-state";
+import { signedOAuthQuery } from "#/lib/oauth-query";
 import { getLegalLinks } from "#/lib/session";
 import { useDocumentTitle } from "#/lib/title";
 
 // Better Auth sends people here with the signed authorization request in the query. Loose, so
-// none of it is dropped: the OAuth client plugin posts the whole query back with the decision.
+// every signed OAuth parameter stays available; unsigned analytics parameters are filtered later.
 const consentSearch = z.looseObject({
 	client_id: z.string().catch(""),
 	redirect_uri: z.string().optional().catch(undefined),
 });
 
 function signedQuery(searchStr: string): string | null {
-	// TanStack re-serializes repeated authorization parameters in the browser, which changes the
-	// signed OAuth query. The address bar still carries the exact request Better Auth issued.
+	// TanStack re-serializes repeated authorization parameters in the browser. The address bar
+	// still carries the exact request Better Auth issued; keep only the parameters it signed.
 	const exact = typeof window === "undefined" ? searchStr : window.location.search;
-	const query = exact.startsWith("?") ? exact.slice(1) : exact;
-	return query || null;
+	return signedOAuthQuery(exact);
 }
 
 export const Route = createFileRoute("/oauth/consent")({
@@ -84,7 +88,6 @@ function ConsentPage() {
 
 	const exactSummary = consentSummaryFor(summary, actionQuery);
 	const request = exactSummary.request;
-	const checkedExactQuery = exactSummary.checked;
 
 	if (!request || !inAuthorizationFlow(searchStr)) {
 		return (
@@ -176,7 +179,10 @@ function ConsentPage() {
 				<Button
 					className="w-full"
 					onClick={() => decide(true)}
-					disabled={pending || (externalConsent && (!checkedExactQuery || !workspaceName))}
+					disabled={
+						pending ||
+						(externalConsent && !externalConsentReady(exactSummary, actionQuery, workspaceName))
+					}
 				>
 					Allow
 				</Button>

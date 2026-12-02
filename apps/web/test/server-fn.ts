@@ -41,6 +41,29 @@ function serialized(data: unknown) {
 	return { t: node({ data }), f: 127, m: [] };
 }
 
+/** Reads the plain values (objects, arrays, strings, numbers, booleans, null) of Seroval's JSON. */
+export function decodeServerFn(node: unknown): unknown {
+	const { t, s, a, p } = node as {
+		t: number;
+		s?: unknown;
+		a?: unknown[];
+		p?: { k: string[]; v: unknown[] };
+	};
+	switch (t) {
+		case 0:
+		case 1:
+			return s;
+		case 2:
+			return [null, undefined, true, false][s as number];
+		case 9:
+			return (a ?? []).map(decodeServerFn);
+		case 10:
+			return Object.fromEntries((p?.k ?? []).map((key, i) => [key, decodeServerFn(p?.v[i])]));
+		default:
+			throw new Error(`Unexpected node type ${t}`);
+	}
+}
+
 /**
  * A request to one of the app's server functions as the client makes it, with only the headers
  * given beside the ones every such call has: nothing here says which page it comes from. One that
