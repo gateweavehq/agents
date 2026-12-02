@@ -10,6 +10,7 @@ import { hasConsent } from "../auth/grants";
 import { readText } from "../body";
 import { schema } from "../db";
 import { allowExternalMcpCall, allowExternalMcpRefusalAudit } from "../rate-limit";
+import { findMembershipById } from "../workspaces";
 import { accessFor } from "./index";
 import { protectResource } from "./protect";
 import type { AgentsAccess } from "./tools";
@@ -59,17 +60,9 @@ function protectExternal(resource: string) {
 		const pinned = await pinnedWorkspace(userId, consentId);
 		if (!pinned) throw new Error("External MCP approval without a workspace");
 		return createExternalAgentsServer(
-			externalAccess(accessFor(userId, authInfo.clientId), pinned.slug),
+			externalAccess(accessFor(userId, authInfo.clientId), pinned, userId),
 			(name, input, call) =>
-				observeExternalTool(
-					userId,
-					authInfo.clientId ?? "",
-					consentId,
-					pinned.slug,
-					name,
-					input,
-					call,
-				),
+				observeExternalTool(userId, authInfo.clientId ?? "", consentId, pinned, name, input, call),
 		);
 	});
 
@@ -226,18 +219,28 @@ function createExternalAgentsServer(access: AgentsAccess, observe: Observe): Mcp
 	return server;
 }
 
+type PinnedWorkspace = { workspaceId: string; slug: string };
+
 /** The façade's surface: only the pinned workspace, and no raw answer text. */
-function externalAccess(access: AgentsAccess, pinnedSlug: string): AgentsAccess {
+function externalAccess(
+	access: AgentsAccess,
+	pinned: PinnedWorkspace,
+	userId: string,
+): AgentsAccess {
 	return {
 		...access,
 		async workspaces() {
-			return (await access.workspaces()).filter((workspace) => workspace.slug === pinnedSlug);
+			const membership = await findMembershipById(db, pinned.workspaceId, userId);
+			return membership
+				? [{ slug: membership.slug, name: membership.workspaceName, role: membership.role }]
+				: [];
 		},
 		async runOf(input) {
-			if (input.workspace !== pinnedSlug) {
+			const membership = await findMembershipById(db, pinned.workspaceId, userId);
+			if (!membership || input.workspace !== membership.slug) {
 				return { status: "refused", message: "There is no such workspace" };
 			}
-			return access.runOf(input);
+			return access.runOf({ ...input, workspaceId: pinned.workspaceId });
 		},
 	};
 }
@@ -271,9 +274,11 @@ async function auditUnregisteredTools(
 		const input =
 			typeof params.arguments === "object" && params.arguments !== null ? params.arguments : {};
 		// Hidden calls are refused either way; consume quota first, then write at most the bounded refusal audit.
-		await allowExternalMcpCall(clientId, userId, pinned.slug);
+		await allowExternalMcpCall(clientId, userId, pinned.workspaceId);
 		audited += 1;
-		if (!(await allowExternalMcpRefusalAudit(clientId, userId, pinned.slug, "hidden-tool"))) {
+		if (
+			!(await allowExternalMcpRefusalAudit(clientId, userId, pinned.workspaceId, "hidden-tool"))
+		) {
 			console.info("external MCP refusal audit suppressed", { kind: "hidden-tool" });
 			continue;
 		}
@@ -297,10 +302,7 @@ async function auditUnregisteredTools(
 }
 
 /** The one workspace this exact external approval was given for. */
-async function pinnedWorkspace(
-	userId: string,
-	consentId: string,
-): Promise<{ workspaceId: string; slug: string } | null> {
+async function pinnedWorkspace(userId: string, consentId: string): Promise<PinnedWorkspace | null> {
 	const consent = await db
 		.select({ referenceId: schema.oauthConsent.referenceId })
 		.from(schema.oauthConsent)
@@ -319,7 +321,7 @@ async function observeExternalTool(
 	userId: string,
 	clientId: string,
 	consentId: string,
-	pinnedSlug: string,
+	pinned: PinnedWorkspace,
 	name: string,
 	input: unknown,
 	call: () => Promise<CallToolResult>,
@@ -347,11 +349,11 @@ async function observeExternalTool(
 
 	// A workspace the grant is not pinned to is refused before the quota check: the refusal is
 	// deterministic, so an exhausted allowance must not mask it as a rate-limit refusal.
-	if (workspaceSlug && workspaceSlug !== pinnedSlug) {
+	if (workspaceSlug && workspaceSlug !== pinned.slug) {
 		// A cross-workspace probe still costs the caller their request allowance — the allowance
 		// for real calls, since the probe itself is never throttled; the refusal audit is independent.
-		await allowExternalMcpCall(clientId, userId, pinnedSlug);
-		if (await allowExternalMcpRefusalAudit(clientId, userId, pinnedSlug, "workspace"))
+		await allowExternalMcpCall(clientId, userId, pinned.workspaceId);
+		if (await allowExternalMcpRefusalAudit(clientId, userId, pinned.workspaceId, "workspace"))
 			await audit("refused");
 		else console.info("external MCP refusal audit suppressed", { kind: "workspace" });
 		return {
@@ -361,8 +363,8 @@ async function observeExternalTool(
 			isError: true,
 		};
 	}
-	if (!(await allowExternalMcpCall(clientId, userId, pinnedSlug))) {
-		if (await allowExternalMcpRefusalAudit(clientId, userId, pinnedSlug, "rate-limit"))
+	if (!(await allowExternalMcpCall(clientId, userId, pinned.workspaceId))) {
+		if (await allowExternalMcpRefusalAudit(clientId, userId, pinned.workspaceId, "rate-limit"))
 			await audit("refused");
 		else console.info("external MCP refusal audit suppressed", { kind: "rate-limit" });
 		return {

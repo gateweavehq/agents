@@ -7,7 +7,7 @@ import { MCP_RUN_SCOPE, MCP_SCOPE } from "../auth/config";
 import { hasConsent, hasGrant } from "../auth/grants";
 import { demoEnabled } from "../demo/mode";
 import { conversationFor, registryFor } from "../registry";
-import { listWorkspaces, workspaceIdsOf } from "../workspaces";
+import { findMembership, findMembershipById, listWorkspaces, workspaceIdsOf } from "../workspaces";
 import { protectResource } from "./protect";
 import type { AgentsAccess } from "./tools";
 import { createAgentsServer } from "./tools";
@@ -172,12 +172,16 @@ export function accessFor(userId: string, askedVia: string): AgentsAccess {
 			);
 			return matches.filter((match) => match !== null);
 		},
-		async runOf({ workspace, runId }) {
-			const membership = (await workspaceIdsOf(db, userId)).find(
-				(candidate) => candidate.slug === workspace,
-			);
-			if (!membership) return { status: "refused", message: "There is no such workspace" };
-			const ref = { workspaceId: membership.id, ...membership };
+		async runOf({ workspace, workspaceId, runId }) {
+			const membership = workspaceId
+				? await findMembershipById(db, workspaceId, userId)
+				: await findMembership(db, workspace, userId).then((row) =>
+						row ? { ...row, slug: workspace } : null,
+					);
+			if (!membership || membership.slug !== workspace) {
+				return { status: "refused", message: "There is no such workspace" };
+			}
+			const ref = { workspaceId: membership.workspaceId, jurisdiction: membership.jurisdiction };
 			const run = await registryFor(ref).getRun(runId);
 			// The Runs pages' rule: a member reads their own runs; an owner or admin reads every one.
 			// Anything else is refused as if it did not exist, so its existence does not leak.
@@ -186,8 +190,7 @@ export function accessFor(userId: string, askedVia: string): AgentsAccess {
 				message: "There is no such run in that workspace",
 			} as const;
 			if (!run) return notFound;
-			const role = (await listWorkspaces(db, userId)).find((each) => each.slug === workspace)?.role;
-			if (run.startedBy !== userId && !(role !== undefined && isAdmin(role))) return notFound;
+			if (run.startedBy !== userId && !isAdmin(membership.role)) return notFound;
 			let answer: string | null = null;
 			if (run.conversationId !== null) {
 				try {
@@ -213,7 +216,7 @@ export function accessFor(userId: string, askedVia: string): AgentsAccess {
 					endedAt: run.endedAt,
 					answer,
 					conversationId: run.conversationId,
-					link: `/${workspace}/runs/${run.id}`,
+					link: `/${membership.slug}/runs/${run.id}`,
 				},
 			};
 		},

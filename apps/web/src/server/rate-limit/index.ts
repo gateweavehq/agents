@@ -156,12 +156,12 @@ export const EXTERNAL_MCP_REFUSAL_AUDITS: Rule[] = [{ window: 60, max: 1 }];
 export async function allowExternalMcpRefusalAudit(
 	clientId: string,
 	userId: string,
-	workspaceSlug: string,
+	workspaceId: string,
 	kind: "hidden-tool" | "rate-limit" | "workspace",
 ): Promise<boolean> {
 	return (
 		await consumeDurably(
-			`external-mcp-refusal-audit:${clientId}:${userId}:${workspaceSlug}:${kind}`,
+			`external-mcp-refusal-audit:${clientId}:${userId}:${workspaceId}:${kind}`,
 			EXTERNAL_MCP_REFUSAL_AUDITS,
 		)
 	).allowed;
@@ -171,17 +171,17 @@ export async function allowExternalMcpRefusalAudit(
 export async function allowExternalMcpCall(
 	clientId: string,
 	userId: string,
-	workspaceSlug: string | null,
+	workspaceId: string | null,
 ): Promise<boolean> {
 	const byUser = await consumeDurably(
 		`external-mcp-user:${clientId}:${userId}`,
 		EXTERNAL_MCP_CALLS_PER_CLIENT_USER,
 	);
 	if (!byUser.allowed) return false;
-	if (!workspaceSlug) return true;
+	if (!workspaceId) return true;
 	return (
 		await consumeDurably(
-			`external-mcp-workspace:${clientId}:${workspaceSlug}`,
+			`external-mcp-workspace:${clientId}:${workspaceId}`,
 			EXTERNAL_MCP_CALLS_PER_CLIENT_WORKSPACE,
 		)
 	).allowed;

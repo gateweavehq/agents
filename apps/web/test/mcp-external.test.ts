@@ -473,6 +473,70 @@ describe("the read-only external MCP façade", () => {
 		await client.close();
 	});
 
+	it("keeps the same workspace and quota when the workspace is renamed", async () => {
+		const owner = await signUp(agents, origin, "rename-owner");
+		const workspaceId = await createWorkspace(agents, origin, owner.headers, "rename-space");
+		const { client } = await connectExternal(
+			owner.headers.cookie,
+			workspaceId,
+			undefined,
+			"203.0.113.96",
+		);
+		for (let n = 0; n < 29; n++) {
+			const before = await client.callTool({ name: "list_workspaces", arguments: {} });
+			expect(before.isError).not.toBe(true);
+		}
+
+		await authApi(agents, origin, "/organization/update", owner.headers.cookie, {
+			organizationId: workspaceId,
+			data: { slug: "renamed-space" },
+		});
+		const listed = (await client.callTool({ name: "list_workspaces", arguments: {} }))
+			.structuredContent as { workspaces: { slug: string; name: string }[] };
+		expect(listed.workspaces).toEqual([
+			expect.objectContaining({ slug: "renamed-space", name: "rename-space" }),
+		]);
+
+		// That was the thirtieth call of the same workspace grant. A slug-keyed limiter would
+		// restart the allowance at the rename and let this one through too.
+		const over = await client.callTool({ name: "list_workspaces", arguments: {} });
+		expect(over.isError).toBe(true);
+		expect(JSON.stringify(over.content)).toContain("Rate limit exceeded");
+		await client.close();
+	});
+
+	it("does not follow a reused old slug to another workspace", async () => {
+		const owner = await signUp(agents, origin, "recycle-owner");
+		const workspaceId = await createWorkspace(agents, origin, owner.headers, "recycled-space");
+		const { client } = await connectExternal(
+			owner.headers.cookie,
+			workspaceId,
+			undefined,
+			"203.0.113.97",
+		);
+		await authApi(agents, origin, "/organization/update", owner.headers.cookie, {
+			organizationId: workspaceId,
+			data: { slug: "approved-renamed" },
+		});
+		await createWorkspace(agents, origin, owner.headers, "recycled-space");
+
+		const listed = (await client.callTool({ name: "list_workspaces", arguments: {} }))
+			.structuredContent as { workspaces: { slug: string }[] };
+		expect(listed.workspaces).toEqual([expect.objectContaining({ slug: "approved-renamed" })]);
+		const reused = await client.callTool({
+			name: "get_run",
+			arguments: { workspace: "recycled-space", runId: "missing-run" },
+		});
+		expect(reused.isError).toBe(true);
+		expect(JSON.stringify(reused.content)).toContain("not approved");
+		const reached = await client.callTool({
+			name: "get_run",
+			arguments: { workspace: "approved-renamed", runId: "missing-run" },
+		});
+		expect(JSON.stringify(reached.content)).toContain("no such run");
+		await client.close();
+	});
+
 	it("prunes external MCP audit rows after thirty days", async () => {
 		const now = Date.now();
 		const day = 24 * 60 * 60 * 1000;

@@ -82,7 +82,7 @@ export interface AgentsAccess {
 	 * the Runs pages show them to the person. A run the person may not see is refused as if it
 	 * did not exist.
 	 */
-	runOf(input: { workspace: string; runId: string }): Promise<TaskRun>;
+	runOf(input: { workspace: string; workspaceId?: string; runId: string }): Promise<TaskRun>;
 }
 
 /** A repository with a wiki, as list_wiki_repos lists it. */
