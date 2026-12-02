@@ -348,6 +348,9 @@ async function observeExternalTool(
 	// A workspace the grant is not pinned to is refused before the quota check: the refusal is
 	// deterministic, so an exhausted allowance must not mask it as a rate-limit refusal.
 	if (workspaceSlug && workspaceSlug !== pinnedSlug) {
+		// A cross-workspace probe still costs the caller their request allowance, so a probing
+		// flood stays throttled; the refusal audit itself is independent of whether it is spent.
+		await allowExternalMcpCall(clientId, userId, pinnedSlug);
 		if (await allowExternalMcpRefusalAudit(clientId, userId, pinnedSlug, "workspace"))
 			await audit("refused");
 		else console.info("external MCP refusal audit suppressed", { kind: "workspace" });
