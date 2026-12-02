@@ -184,7 +184,7 @@ export function externalWorkspaceConsent({ db, secret }: { db: Database; secret:
 						const session = await getSessionFromCtx(ctx);
 						if (!session) throw new APIError("UNAUTHORIZED", { message: "Sign in again" });
 						await assertMember(db, session.user.id, signed.workspaceId);
-						(session.session as Record<string, unknown>).activeOrganizationId = signed.workspaceId;
+						(session.session as Record<string, unknown>).externalWorkspaceId = signed.workspaceId;
 					}),
 				},
 			],

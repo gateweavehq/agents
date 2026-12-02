@@ -32,6 +32,13 @@ writeFileSync(
 const builtConfig = resolve(root, "dist/server/wrangler.json");
 const config = JSON.parse(readFileSync(builtConfig, "utf8"));
 config.secrets = { required: ["BETTER_AUTH_SECRET", "SECRETS_KEY"] };
+// The external consent browser test needs the same pinned canonical resource as a deployment.
+const port = Number(process.env.AGENTS_E2E_PORT) || 4722;
+config.vars = {
+	...(config.vars ?? {}),
+	BETTER_AUTH_URL: `http://localhost:${port}`,
+	EXTERNAL_MCP: "1",
+};
 writeFileSync(builtConfig, JSON.stringify(config));
 
 // Run the tools with this Node, not through a shell: Playwright stops the server by killing this
@@ -52,7 +59,7 @@ const server = spawn(
 		resolve(root, "node_modules/vite/bin/vite.js"),
 		"preview",
 		"--port",
-		String(Number(process.env.AGENTS_E2E_PORT) || 4722),
+		String(port),
 		"--strictPort",
 	],
 	{ stdio: "inherit", env: { ...process.env, AGENTS_STATE_DIR: state } },
