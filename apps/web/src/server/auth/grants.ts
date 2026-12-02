@@ -1,4 +1,4 @@
-import { and, eq, inArray, max } from "drizzle-orm";
+import { and, eq, max } from "drizzle-orm";
 import type { Database } from "../db";
 import { schema } from "../db";
 import { EXTERNAL_MCP_SCOPE, MCP_RUN_SCOPE, MCP_SCOPE } from "./scopes";
@@ -25,8 +25,8 @@ export interface Grant {
 	clientId: string;
 	/** What the app called itself when it registered. Any app can call itself anything. */
 	name: string | null;
-	/** The first address the app sends the person back to. */
-	redirectUri: string | null;
+	/** Every address the app registered to send the person back to. */
+	redirectUris: string[];
 	scopes: string[];
 	/** Whether any approval lets the client read what the person can across their workspaces. */
 	operatorAccess: boolean;
@@ -67,31 +67,22 @@ export async function listGrants(db: Database, userId: string): Promise<Grant[]>
 		.where(eq(schema.oauthRefreshToken.userId, userId))
 		.groupBy(schema.oauthRefreshToken.clientId);
 	const lastUsed = new Map(used.map(({ clientId, at }) => [clientId, at]));
-	const pinnedIds = [
-		...new Set(
-			consents
-				.filter((consent) => strings(consent.scopes).includes(EXTERNAL_MCP_SCOPE))
-				.map((consent) => consent.referenceId)
-				.filter((id): id is string => typeof id === "string"),
-		),
-	];
-	const pinnedRows = pinnedIds.length
-		? await db
-				.select({
-					id: schema.organization.id,
-					name: schema.organization.name,
-					slug: schema.organization.slug,
-				})
-				.from(schema.organization)
-				.innerJoin(
-					schema.member,
-					and(
-						eq(schema.member.organizationId, schema.organization.id),
-						eq(schema.member.userId, userId),
-					),
-				)
-				.where(inArray(schema.organization.id, pinnedIds))
-		: [];
+	const pinnedRows = await db
+		.select({
+			id: schema.organization.id,
+			name: schema.organization.name,
+			slug: schema.organization.slug,
+		})
+		.from(schema.oauthConsent)
+		.innerJoin(schema.organization, eq(schema.organization.id, schema.oauthConsent.referenceId))
+		.innerJoin(
+			schema.member,
+			and(
+				eq(schema.member.organizationId, schema.organization.id),
+				eq(schema.member.userId, userId),
+			),
+		)
+		.where(eq(schema.oauthConsent.userId, userId));
 	const pinned = new Map(pinnedRows.map((row) => [row.id, { name: row.name, slug: row.slug }]));
 
 	const grants = new Map<string, Grant>();
@@ -106,7 +97,7 @@ export async function listGrants(db: Database, userId: string): Promise<Grant[]>
 		const grant: Grant = {
 			clientId: consent.clientId,
 			name: consent.name?.trim() || null,
-			redirectUri: strings(consent.redirectUris)[0] ?? null,
+			redirectUris: strings(consent.redirectUris),
 			scopes,
 			operatorAccess: scopes.includes(MCP_SCOPE),
 			taskAccess: scopes.includes(MCP_RUN_SCOPE),

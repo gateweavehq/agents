@@ -120,8 +120,11 @@ const operatorToolsList = (accessToken: string | undefined) =>
 		},
 		body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
 	});
+
+type TakeBackStatus = "signed-out" | "taken-back" | "already-gone";
 const takeBack = async (cookie: string, clientId: string) =>
-	((await serverFn("takeBackAssistant", cookie, clientId)).result as { ok: boolean }).ok;
+	((await serverFn("takeBackAssistant", cookie, clientId)).result as { status: TakeBackStatus })
+		.status;
 
 async function createNamedWorkspace(cookie: string, name: string, slug: string) {
 	const response = await agents.fetch(`${origin}/api/auth/organization/create`, {
@@ -236,29 +239,66 @@ describe("assistant grants on the account page", () => {
 		expect(operator?.externalWorkspaces).toEqual([]);
 
 		const intruder = await signUp(agents, origin, "grant-intruder");
-		expect(await grantsOf("")).toEqual([]);
-		expect(await takeBack("", "external-hidden")).toBe(false);
-		expect(await takeBack(intruder.headers.cookie, "external-hidden")).toBe(false);
-		expect(
+		await agents.db.batch([
+			agents.db
+				.prepare(
+					"INSERT INTO oauth_consent(id,client_id,user_id,reference_id,scopes,created_at,updated_at) VALUES(?,?,?,?,?,?,?)",
+				)
+				.bind(
+					"consent-hidden-intruder",
+					"external-hidden",
+					intruder.userId,
+					hiddenId,
+					JSON.stringify(["openid", "agents:external-read"]),
+					now,
+					now,
+				),
+			agents.db
+				.prepare(
+					"INSERT INTO oauth_refresh_token(id,token,client_id,user_id,expires_at,created_at,scopes) VALUES(?,?,?,?,?,?,?)",
+				)
+				.bind(
+					"refresh-hidden-intruder",
+					"intruder-refresh-token",
+					"external-hidden",
+					intruder.userId,
+					now + 60_000,
+					now,
+					JSON.stringify(["openid", "agents:external-read"]),
+				),
+			agents.db
+				.prepare(
+					"INSERT INTO oauth_access_token(id,token,client_id,user_id,expires_at,created_at,scopes) VALUES(?,?,?,?,?,?,?)",
+				)
+				.bind(
+					"access-hidden-intruder",
+					"intruder-access-token",
+					"external-hidden",
+					intruder.userId,
+					now + 60_000,
+					now,
+					JSON.stringify(["openid", "agents:external-read"]),
+				),
+		]);
+		const countsFor = async (userId: string) =>
 			await agents.db
 				.prepare(
-					"SELECT (SELECT count(*) FROM oauth_consent WHERE client_id = 'external-hidden') AS consents, (SELECT count(*) FROM oauth_refresh_token WHERE client_id = 'external-hidden') AS refreshes, (SELECT count(*) FROM oauth_access_token WHERE client_id = 'external-hidden') AS accesses",
+					"SELECT (SELECT count(*) FROM oauth_consent WHERE client_id = 'external-hidden' AND user_id = ?) AS consents, (SELECT count(*) FROM oauth_refresh_token WHERE client_id = 'external-hidden' AND user_id = ?) AS refreshes, (SELECT count(*) FROM oauth_access_token WHERE client_id = 'external-hidden' AND user_id = ?) AS accesses",
 				)
-				.first<{ consents: number; refreshes: number; accesses: number }>(),
-		).toEqual({ consents: 1, refreshes: 1, accesses: 1 });
+				.bind(userId, userId, userId)
+				.first<{ consents: number; refreshes: number; accesses: number }>();
+		expect(await grantsOf("")).toEqual([]);
+		expect(await takeBack("", "external-hidden")).toBe("signed-out");
+		expect(await takeBack(intruder.headers.cookie, "external-hidden")).toBe("taken-back");
+		expect(await countsFor(intruder.userId)).toEqual({ consents: 0, refreshes: 0, accesses: 0 });
+		expect(await countsFor(owner.userId)).toEqual({ consents: 1, refreshes: 1, accesses: 1 });
 
-		expect(await takeBack(cookie, "external-hidden")).toBe(true);
+		expect(await takeBack(cookie, "external-hidden")).toBe("taken-back");
 		expect((await grantsOf(cookie)).some((grant) => grant.clientId === "external-hidden")).toBe(
 			false,
 		);
-		expect(
-			await agents.db
-				.prepare(
-					"SELECT (SELECT count(*) FROM oauth_consent WHERE client_id = 'external-hidden') AS consents, (SELECT count(*) FROM oauth_refresh_token WHERE client_id = 'external-hidden') AS refreshes, (SELECT count(*) FROM oauth_access_token WHERE client_id = 'external-hidden') AS accesses",
-				)
-				.first<{ consents: number; refreshes: number; accesses: number }>(),
-		).toEqual({ consents: 0, refreshes: 0, accesses: 0 });
-		expect(await takeBack(cookie, "external-hidden")).toBe(false);
+		expect(await countsFor(owner.userId)).toEqual({ consents: 0, refreshes: 0, accesses: 0 });
+		expect(await takeBack(cookie, "external-hidden")).toBe("already-gone");
 	});
 
 	it("accepts a long client metadata URL and shows the client's host", async () => {
@@ -301,7 +341,7 @@ describe("assistant grants on the account page", () => {
 		);
 		expect(grant?.clientHost).toBe("metadata.example");
 		expect(grant?.goesTo).toBe("metadata.example");
-		expect(await takeBack(owner.headers.cookie, longClientId)).toBe(true);
+		expect(await takeBack(owner.headers.cookie, longClientId)).toBe("taken-back");
 	});
 
 	it("ends an operator token at once when access is taken back with the facade gate off", async () => {
@@ -315,7 +355,7 @@ describe("assistant grants on the account page", () => {
 		expect(accessToken).toBeTruthy();
 		expect(clientId).toBeTruthy();
 
-		expect(await takeBack(owner.headers.cookie, clientId ?? "")).toBe(true);
+		expect(await takeBack(owner.headers.cookie, clientId ?? "")).toBe("taken-back");
 		const response = await agents.fetch(`${origin}/mcp`, {
 			method: "POST",
 			headers: {
@@ -329,6 +369,138 @@ describe("assistant grants on the account page", () => {
 		expect(response.status).toBe(401);
 	});
 
+	it("reports an expired session without touching the grant", async () => {
+		const owner = await signUp(agents, origin, "expired-grant-owner");
+		const now = Date.now();
+		await agents.db.batch([
+			agents.db
+				.prepare(
+					"INSERT INTO oauth_client(id,client_id,redirect_uris,name,token_endpoint_auth_method,created_at,updated_at) VALUES(?,?,?,?,?,?,?)",
+				)
+				.bind(
+					"row-expired-client",
+					"expired-client",
+					JSON.stringify([redirectUrl]),
+					"Expired Client",
+					"none",
+					now,
+					now,
+				),
+			agents.db
+				.prepare(
+					"INSERT INTO oauth_consent(id,client_id,user_id,reference_id,scopes,created_at,updated_at) VALUES(?,?,?,?,?,?,?)",
+				)
+				.bind(
+					"consent-expired-client",
+					"expired-client",
+					owner.userId,
+					null,
+					JSON.stringify(["openid", "agents"]),
+					now,
+					now,
+				),
+		]);
+		await agents.db.prepare("DELETE FROM session WHERE user_id = ?").bind(owner.userId).run();
+
+		expect(await takeBack(owner.headers.cookie, "expired-client")).toBe("signed-out");
+		expect(
+			await agents.db
+				.prepare("SELECT count(*) AS n FROM oauth_consent WHERE client_id = 'expired-client'")
+				.first<{ n: number }>(),
+		).toEqual({ n: 1 });
+	});
+
+	it("names every registered callback host and labels use as refresh-based", async () => {
+		const owner = await signUp(agents, origin, "destination-grant-owner");
+		const now = Date.now();
+		await agents.db.batch([
+			agents.db
+				.prepare(
+					"INSERT INTO oauth_client(id,client_id,redirect_uris,name,token_endpoint_auth_method,created_at,updated_at) VALUES(?,?,?,?,?,?,?)",
+				)
+				.bind(
+					"row-two-hosts",
+					"two-hosts",
+					JSON.stringify(["https://first.example/callback", "https://second.example/callback"]),
+					"Two Hosts",
+					"none",
+					now,
+					now,
+				),
+			agents.db
+				.prepare(
+					"INSERT INTO oauth_consent(id,client_id,user_id,reference_id,scopes,created_at,updated_at) VALUES(?,?,?,?,?,?,?)",
+				)
+				.bind(
+					"consent-two-hosts",
+					"two-hosts",
+					owner.userId,
+					null,
+					JSON.stringify(["openid", "agents"]),
+					now,
+					now,
+				),
+		]);
+
+		const grant = (await grantsOf(owner.headers.cookie)).find(
+			(candidate) => candidate.clientId === "two-hosts",
+		);
+		expect(grant?.goesTo).toBe("first.example or second.example");
+		const page = await agents.fetch(`${origin}/settings/account`, { headers: owner.headers });
+		expect(await page.text()).toContain("Not refreshed yet");
+	});
+
+	it("resolves more than one hundred pinned workspaces through a join", async () => {
+		const owner = await signUp(agents, origin, "many-pins-owner");
+		const now = Date.now();
+		const workspaceId = crypto.randomUUID();
+		await agents.db.batch([
+			agents.db
+				.prepare("INSERT INTO organization(id,name,slug,created_at) VALUES(?,?,?,?)")
+				.bind(workspaceId, "Pinned Workspace", "pinned-workspace", now),
+			agents.db
+				.prepare("INSERT INTO member(id,organization_id,user_id,role,created_at) VALUES(?,?,?,?,?)")
+				.bind(crypto.randomUUID(), workspaceId, owner.userId, "owner", now),
+			agents.db
+				.prepare(
+					"INSERT INTO oauth_client(id,client_id,redirect_uris,name,token_endpoint_auth_method,created_at,updated_at) VALUES(?,?,?,?,?,?,?)",
+				)
+				.bind(
+					"row-many-pins",
+					"many-pins",
+					JSON.stringify([redirectUrl]),
+					"Many Pins",
+					"none",
+					now,
+					now,
+				),
+		]);
+		for (let index = 0; index < 101; index += 1) {
+			await agents.db
+				.prepare(
+					"INSERT INTO oauth_consent(id,client_id,user_id,reference_id,scopes,created_at,updated_at) VALUES(?,?,?,?,?,?,?)",
+				)
+				.bind(
+					`consent-pin-${index}`,
+					"many-pins",
+					owner.userId,
+					index === 0 ? workspaceId : `missing-pin-${index}`,
+					JSON.stringify(["openid", "agents:external-read"]),
+					now,
+					now,
+				)
+				.run();
+		}
+
+		const grant = (await grantsOf(owner.headers.cookie)).find(
+			(candidate) => candidate.clientId === "many-pins",
+		);
+		expect(grant?.externalWorkspaces).toHaveLength(101);
+		expect(grant?.externalWorkspaces.filter(Boolean)).toEqual([
+			{ name: "Pinned Workspace", slug: "pinned-workspace" },
+		]);
+		expect(grant?.externalWorkspaces.filter((workspace) => !workspace)).toHaveLength(100);
+	});
 	it("keeps a pre-gate operator token valid across the facade rollout until take-back", async () => {
 		const owner = await signUp(agents, origin, "legacy-operator-owner");
 		await createWorkspace(agents, origin, owner.headers, "legacy-operator-space");
@@ -365,7 +537,7 @@ describe("assistant grants on the account page", () => {
 			workspaces: [{ slug: "legacy-operator-space", name: "legacy-operator-space", role: "owner" }],
 		});
 
-		expect(await takeBack(owner.headers.cookie, clientId ?? "")).toBe(true);
+		expect(await takeBack(owner.headers.cookie, clientId ?? "")).toBe("taken-back");
 		const response = await agents.fetch(`${origin}/mcp`, {
 			method: "POST",
 			headers: {
@@ -390,7 +562,7 @@ describe("assistant grants on the account page", () => {
 		expect(oldAccessToken).toBeTruthy();
 		expect(clientId).toBeTruthy();
 
-		expect(await takeBack(owner.headers.cookie, clientId ?? "")).toBe(true);
+		expect(await takeBack(owner.headers.cookie, clientId ?? "")).toBe("taken-back");
 		const secondProvider = new MemoryProvider();
 		secondProvider.client = firstProvider.client;
 		const second = await connectAgent(agents, origin, owner.headers.cookie, secondProvider);

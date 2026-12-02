@@ -1,3 +1,6 @@
+import { readdirSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { expect, newBrowserContext, test } from "./fixtures";
 import { signUp, startWorkspace, unique, waitForHydration } from "./helpers";
 
@@ -131,6 +134,73 @@ test("someone signs out everywhere with no password, and a copy of their cookie 
 	} finally {
 		await elsewhereContext.close();
 		await copyContext.close();
+	}
+});
+
+function openStateDb() {
+	const directory = resolve(
+		import.meta.dirname,
+		"../.wrangler/e2e-state/v3/d1/miniflare-D1DatabaseObject",
+	);
+	const file = readdirSync(directory).find((name) => name.endsWith(".sqlite"));
+	if (!file) throw new Error("No local D1 database found");
+	return new DatabaseSync(join(directory, file));
+}
+
+test("an expired session cannot be reported as a successful assistant take-back", async ({
+	page,
+}) => {
+	const person = await signUp(page);
+	const db = openStateDb();
+	try {
+		const user = db.prepare("SELECT id FROM user WHERE email = ?").get(person.email) as {
+			id: string;
+		};
+		const now = Date.now();
+		db.prepare(
+			"INSERT INTO oauth_client(id,client_id,redirect_uris,name,token_endpoint_auth_method,created_at,updated_at) VALUES(?,?,?,?,?,?,?)",
+		).run(
+			"row-expiry-app",
+			"expiry-app",
+			JSON.stringify(["https://expiry.example/callback"]),
+			"Expiry App",
+			"none",
+			now,
+			now,
+		);
+		db.prepare(
+			"INSERT INTO oauth_consent(id,client_id,user_id,reference_id,scopes,created_at,updated_at) VALUES(?,?,?,?,?,?,?)",
+		).run(
+			"consent-expiry-app",
+			"expiry-app",
+			user.id,
+			null,
+			JSON.stringify(["openid", "agents"]),
+			now,
+			now,
+		);
+
+		await page.goto("/settings/account");
+		await waitForHydration(page);
+		const row = page.getByRole("listitem").filter({ hasText: "Expiry App" });
+		await expect(row).toBeVisible();
+		db.prepare("DELETE FROM session WHERE user_id = ?").run(user.id);
+
+		await row.getByRole("button", { name: "Take back" }).click();
+		await page.getByRole("dialog").getByRole("button", { name: "Take back" }).click();
+		await expect(
+			page.getByText("Your session has ended. Sign in again before taking access back."),
+		).toBeVisible();
+		await expect(page).toHaveURL(/\/login/);
+		expect(
+			db
+				.prepare("SELECT count(*) AS n FROM oauth_consent WHERE client_id = 'expiry-app'")
+				.get() as {
+				n: number;
+			},
+		).toEqual({ n: 1 });
+	} finally {
+		db.close();
 	}
 });
 

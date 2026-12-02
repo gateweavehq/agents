@@ -20,10 +20,16 @@ export function Assistants({ grants }: { grants: AssistantGrant[] }) {
 	const [leaving, setLeaving] = useState<AssistantGrant | null>(null);
 
 	async function takeBack(grant: AssistantGrant) {
+		let status: "signed-out" | "taken-back" | "already-gone";
 		try {
-			await takeBackAssistant({ data: grant.clientId });
+			status = (await takeBackAssistant({ data: grant.clientId })).status;
 		} catch {
 			toast.error("Could not take access back. Try again.");
+			return;
+		}
+		if (status === "signed-out") {
+			toast.error("Your session has ended. Sign in again before taking access back.");
+			void router.navigate({ to: "/login" });
 			return;
 		}
 		// Gone either way: a grant that was already gone needs no second try.
@@ -105,7 +111,7 @@ export function Assistants({ grants }: { grants: AssistantGrant[] }) {
 												Last used {formatRelative(grant.lastUsedAt)}
 											</span>
 										) : (
-											"Not used yet"
+											"Not refreshed yet"
 										)}
 									</p>
 								</div>
