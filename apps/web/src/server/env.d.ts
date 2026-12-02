@@ -3,6 +3,14 @@
 declare namespace Cloudflare {
 	interface Env {
 		EXTERNAL_MCP?: string;
+		/**
+		 * Tests-only: the wall-clock millisecond time external MCP quota tests pin the limiter
+		 * to. Honored only where AGENTS_TEST_HARNESS is also set, and ignored with an error
+		 * logged anywhere else. Never set it in a deployment.
+		 */
+		EXTERNAL_MCP_RATE_LIMIT_NOW?: string;
+		/** Tests-only: marks the test harness's deployments, never set in a real one. */
+		AGENTS_TEST_HARNESS?: string;
 		/** `1` accepts OAuth Client ID Metadata Documents beside dynamic registration. */
 		OAUTH_CIMD?: string;
 		/** Public URL of the app. Inferred from the request when unset. */

@@ -395,6 +395,9 @@ export async function startAgents(
 						Object.entries<string | null>({
 							...(withoutSecret ? {} : { BETTER_AUTH_SECRET: secret }),
 							BETTER_AUTH_URL: origin,
+							// Marks the harness's workers so tests-only settings are honored here and
+							// nowhere else.
+							AGENTS_TEST_HARNESS: "1",
 							EMAIL_FROM: `${EMAIL_FROM.name} <${EMAIL_FROM.email}>`,
 							...(secrets ? { SECRETS_KEY: secretsKey } : {}),
 							...settings,
@@ -594,7 +597,12 @@ export async function startAgents(
 		 * after its operator changed a secret does. The database and the Durable Objects keep what
 		 * they hold. `db` from before is no longer usable.
 		 */
-		restartWith: (changed: Record<string, string | null>) => mf.setOptions(options(changed)),
+		restartWith: async (changed: Record<string, string | null>) => {
+			await mf.setOptions(options(changed));
+			// setOptions poisons the stubs callers already hold, so hand back a fresh database
+			// for what a test checks after the restart.
+			return mf.getD1Database(withoutDatabase ? "UNBOUND_DB" : "DB");
+		},
 		/** The `SECRETS_KEY` it started with, to give it back after taking it away. */
 		secretsKey,
 		dispose: () => mf.dispose(),

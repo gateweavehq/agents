@@ -9,12 +9,16 @@ const ALLOWANCE = "allowance";
  * never awaits, so concurrent requests are decided one at a time.
  */
 export class RateLimiter extends DurableObject {
-	consume(rules: Rule[], now = Date.now()): Decision {
+	consume(rules: Rule[], pinned?: number): Decision {
+		const now = pinned ?? Date.now();
 		const { kv } = this.ctx.storage;
 		const { decision, allowance } = take(kv.get<Allowance>(ALLOWANCE) ?? {}, rules, now);
 		if (decision.allowed) {
 			kv.put(ALLOWANCE, allowance);
-			void this.ctx.storage.setAlarm(refilledAt(allowance));
+			// A pinned clock is the tests' and can stand still or run behind the wall clock, so
+			// no alarm may be set from it: the alarm compares with Date.now() and would wipe an
+			// allowance the pinned clock still counts on.
+			if (pinned === undefined) void this.ctx.storage.setAlarm(refilledAt(allowance));
 		}
 		return decision;
 	}

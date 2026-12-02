@@ -729,6 +729,45 @@ describe("the read-only external MCP façade", () => {
 		expect(refilled?.result?.isError).not.toBe(true);
 	});
 
+	it("keeps refusal-audit dedupe with the clock pinned two minutes behind", async () => {
+		// The wall clock running past a pinned time must not let the limiter's alarm wipe
+		// allowances: the first refusal of a kind in a minute is audited once, however far
+		// behind the pin is.
+		const db = await agents.restartWith({
+			EXTERNAL_MCP_RATE_LIMIT_NOW: String(Date.now() - 120_000),
+		});
+		const owner = await signUp(agents, origin, "past-clock-owner");
+		const workspaceId = await createWorkspace(agents, origin, owner.headers, "past-clock-space");
+		const { provider } = await connectExternal(
+			owner.headers.cookie,
+			workspaceId,
+			undefined,
+			"203.0.113.130",
+		);
+		const token = provider.savedTokens?.access_token ?? "";
+		const spent = await batchToolCalls(
+			token,
+			Array.from({ length: 30 }, () => ({ name: "list_workspaces", arguments: {} })),
+			"203.0.113.130",
+		);
+		for (const call of spent) expect(call.result?.isError).not.toBe(true);
+		const [firstRefusal] = await batchToolCalls(token, [
+			{ name: "list_workspaces", arguments: {} },
+		]);
+		expect(firstRefusal?.result?.isError).toBe(true);
+		const [secondRefusal] = await batchToolCalls(token, [
+			{ name: "list_workspaces", arguments: {} },
+		]);
+		expect(secondRefusal?.result?.isError).toBe(true);
+		const rows = await db
+			.prepare(
+				"SELECT count(*) AS n FROM external_mcp_audit WHERE client_id = ? AND tool = 'list_workspaces' AND outcome = 'refused'",
+			)
+			.bind(provider.client?.client_id ?? "")
+			.first<{ n: number }>();
+		expect(rows?.n).toBe(1);
+	});
+
 	it("stays closed without the staging gate", async () => {
 		const offOrigin = "https://agents-external-off.test";
 		const off = await startAgents(offOrigin);

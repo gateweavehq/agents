@@ -159,12 +159,12 @@ export async function allowExternalMcpRefusalAudit(
 	workspaceId: string,
 	kind: "hidden-tool" | "rate-limit" | "workspace",
 ): Promise<boolean> {
-	const now = externalMcpNow();
+	const pinned = externalMcpPin();
 	return (
 		await consumeDurably(
 			`external-mcp-refusal-audit:${clientId}:${userId}:${workspaceId}:${kind}`,
 			EXTERNAL_MCP_REFUSAL_AUDITS,
-			now,
+			pinned,
 		)
 	).allowed;
 }
@@ -175,11 +175,11 @@ export async function allowExternalMcpCall(
 	userId: string,
 	workspaceId: string | null,
 ): Promise<boolean> {
-	const now = externalMcpNow();
+	const pinned = externalMcpPin();
 	const byUser = await consumeDurably(
 		`external-mcp-user:${clientId}:${userId}`,
 		EXTERNAL_MCP_CALLS_PER_CLIENT_USER,
-		now,
+		pinned,
 	);
 	if (!byUser.allowed) return false;
 	if (!workspaceId) return true;
@@ -187,30 +187,39 @@ export async function allowExternalMcpCall(
 		await consumeDurably(
 			`external-mcp-workspace:${clientId}:${workspaceId}`,
 			EXTERNAL_MCP_CALLS_PER_CLIENT_WORKSPACE,
-			now,
+			pinned,
 		)
 	).allowed;
 }
 
-/** The clock external MCP quota tests pin. Production leaves the setting empty and uses the wall clock. */
-function externalMcpNow(): number {
-	const setting = (env as unknown as Record<string, string | undefined>)
-		.EXTERNAL_MCP_RATE_LIMIT_NOW;
+/**
+ * The clock external MCP quota tests pin, or undefined for the object's own wall clock. The
+ * setting is tests-only: it is honored only where the harness marks the deployment, because a
+ * pinned past time would switch the quotas off and a future one would lock clients out.
+ */
+function externalMcpPin(): number | undefined {
+	const settings = env as unknown as Record<string, string | undefined>;
+	const setting = settings.EXTERNAL_MCP_RATE_LIMIT_NOW;
+	if (!setting) return undefined;
+	if (!settings.AGENTS_TEST_HARNESS) {
+		console.error("rate limit: EXTERNAL_MCP_RATE_LIMIT_NOW is tests-only, ignoring it");
+		return undefined;
+	}
 	const pinned = Number(setting);
-	return setting && Number.isFinite(pinned) ? pinned : Date.now();
+	return Number.isFinite(pinned) ? pinned : undefined;
 }
 
-async function consumeDurably(key: string, rules: Rule[], now = Date.now()): Promise<Decision> {
+async function consumeDurably(key: string, rules: Rule[], pinned?: number): Promise<Decision> {
 	try {
 		// Keys hold addresses, so they are hashed before they become Durable Object names, which
 		// the dashboard can show.
 		// Counted where the deployment keeps workspaces, as the keys hold addresses.
 		const limiters = objectsIn(env.RATE_LIMITER, deploymentJurisdiction());
-		return await limiters.getByName(await sha256(key)).consume(rules, now);
+		return await limiters.getByName(await sha256(key)).consume(rules, pinned);
 	} catch (error) {
 		// Counting in this isolate alone is weaker, but better than refusing everyone or no one.
 		console.error("rate limit: Durable Object unavailable, counting in this isolate", error);
-		return local.consume(key, rules, now);
+		return local.consume(key, rules, pinned ?? Date.now());
 	}
 }
 
