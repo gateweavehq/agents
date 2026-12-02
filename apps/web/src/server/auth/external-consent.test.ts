@@ -3,8 +3,10 @@ import { join, resolve } from "node:path";
 import { and, eq } from "drizzle-orm";
 import { convertV4MiniflareOptions, Miniflare } from "miniflare";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { signedOAuthQuery } from "../../lib/oauth-query";
 import { createDb, type Database, schema } from "../db";
 import { createAuth } from "./config";
+import { signedExternalWorkspaceName } from "./external-consent";
 import { EXTERNAL_MCP_SCOPE } from "./scopes";
 
 const SECRET = "a-test-secret-that-is-long-enough-for-better-auth";
@@ -294,6 +296,80 @@ describe("external MCP consent workspace binding", () => {
 			.where(eq(schema.session.userId, userId))
 			.get();
 		expect(active?.activeOrganizationId).toBe("w-active-denied");
+	});
+
+	it("names the signed workspace rather than the active workspace", async () => {
+		const instance = auth();
+		const { userId, cookie } = await signIn(instance, "summary@example.com");
+		await workspace("w-summary-signed", userId);
+		await workspace("w-summary-active", userId);
+		await client();
+		const chooser = await begin(instance, cookie);
+		const chosen = await request(instance, "/oauth2/choose-external-workspace", cookie, {
+			workspaceId: "w-summary-signed",
+			oauth_query: chooser.search.slice(1),
+		});
+		expect(chosen.status).toBe(200);
+		const { oauthQuery } = (await chosen.json()) as { oauthQuery: string };
+		await db
+			.update(schema.session)
+			.set({ activeOrganizationId: "w-summary-active" })
+			.where(eq(schema.session.userId, userId));
+
+		await expect(signedExternalWorkspaceName(db, SECRET, userId, oauthQuery)).resolves.toBe(
+			"w-summary-signed",
+		);
+	});
+
+	it("rejects a tampered authorization query at the workspace chooser", async () => {
+		const instance = auth();
+		const { userId, cookie } = await signIn(instance, "chooser-tampered@example.com");
+		await workspace("w-chooser-tampered", userId);
+		await client();
+		const chooser = await begin(instance, cookie);
+		const tampered = new URLSearchParams(chooser.search.slice(1));
+		tampered.set("state", "forged-state");
+		const response = await request(instance, "/oauth2/choose-external-workspace", cookie, {
+			workspaceId: "w-chooser-tampered",
+			oauth_query: tampered.toString(),
+		});
+		expect(response.status).toBe(400);
+	});
+
+	it("rejects a chooser workspace the person does not belong to", async () => {
+		const instance = auth();
+		const { userId, cookie } = await signIn(instance, "chooser-nonmember@example.com");
+		await workspace("w-chooser-mine", userId);
+		const now = new Date();
+		await db.insert(schema.organization).values({
+			id: "w-chooser-other",
+			name: "w-chooser-other",
+			slug: "w-chooser-other",
+			createdAt: now,
+		});
+		await client();
+		const chooser = await begin(instance, cookie);
+		const response = await request(instance, "/oauth2/choose-external-workspace", cookie, {
+			workspaceId: "w-chooser-other",
+			oauth_query: chooser.search.slice(1),
+		});
+		expect(response.status).toBe(403);
+	});
+
+	it("accepts the signed part of a query carrying an unsigned tracking parameter", async () => {
+		const instance = auth();
+		const { userId, cookie } = await signIn(instance, "tracking@example.com");
+		await workspace("w-tracking", userId);
+		await client();
+		const chooser = await begin(instance, cookie);
+		const signedPart = signedOAuthQuery(`${chooser.search.slice(1)}&utm_source=share`);
+		expect(signedPart).toBeTruthy();
+		expect(new URLSearchParams(signedPart ?? "").has("utm_source")).toBe(false);
+		const response = await request(instance, "/oauth2/choose-external-workspace", cookie, {
+			workspaceId: "w-tracking",
+			oauth_query: signedPart ?? "",
+		});
+		expect(response.status).toBe(200);
 	});
 
 	it("rejects a workspace changed after the query was signed", async () => {

@@ -11,3 +11,12 @@ export function consentSummaryFor<T>(
 ): ConsentSummaryState<T> {
 	return summary.query === query ? summary : { query, request: null, checked: false };
 }
+
+/** Whether the external-consent Allow action may run for the exact query it will submit. */
+export function externalConsentReady<T>(
+	summary: ConsentSummaryState<T>,
+	query: string | null,
+	workspaceName: string | null,
+): boolean {
+	return consentSummaryFor(summary, query).checked && Boolean(workspaceName);
+}

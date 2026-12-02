@@ -32,7 +32,7 @@ export const getConsentRequest = createServerFn({ method: "GET" })
 		}),
 	)
 	.handler(async ({ data: { clientId, oauthQuery } }): Promise<ConsentRequest | null> => {
-		const { externalMcpResource, externalWorkspaceIdOf, getAuth } = await import("#/server/auth");
+		const { externalMcpResource, externalWorkspaceNameOf, getAuth } = await import("#/server/auth");
 		const auth = getAuth();
 		const headers = getRequestHeaders();
 		const session = await auth.api.getSession({ headers });
@@ -50,26 +50,9 @@ export const getConsentRequest = createServerFn({ method: "GET" })
 				query: { client_id: clientId },
 				headers,
 			});
-			const workspaceId = oauthQuery ? await externalWorkspaceIdOf(oauthQuery) : null;
-			let workspaceName: string | null = null;
-			if (workspaceId) {
-				const { db } = await import("#/server/auth");
-				const { schema } = await import("#/server/db");
-				const { and, eq } = await import("drizzle-orm");
-				const workspace = await db
-					.select({ name: schema.organization.name })
-					.from(schema.organization)
-					.innerJoin(
-						schema.member,
-						and(
-							eq(schema.member.organizationId, schema.organization.id),
-							eq(schema.member.userId, session.user.id),
-						),
-					)
-					.where(eq(schema.organization.id, workspaceId))
-					.get();
-				workspaceName = workspace?.name ?? null;
-			}
+			const workspaceName = oauthQuery
+				? await externalWorkspaceNameOf(oauthQuery, session.user.id)
+				: null;
 			return {
 				clientName: client.client_name?.trim() || "An unnamed app",
 				clientHost: clientHost(client.client_id),

@@ -580,18 +580,7 @@ async function externalWorkspaceReference(
 	userId: string,
 	session: unknown,
 ): Promise<string | undefined> {
-	let workspaceId = activeOrganizationIdOf(session);
-	if (typeof workspaceId !== "string" || !workspaceId) {
-		const sessionId = (session as { token?: unknown } | undefined)?.token;
-		if (typeof sessionId === "string" && sessionId) {
-			const fresh = await db
-				.select({ activeOrganizationId: schema.session.activeOrganizationId })
-				.from(schema.session)
-				.where(eq(schema.session.token, sessionId))
-				.get();
-			workspaceId = fresh?.activeOrganizationId;
-		}
-	}
+	const workspaceId = activeOrganizationIdOf(session);
 	if (typeof workspaceId !== "string" || !workspaceId) return undefined;
 	const membership = await db
 		.select({ id: schema.member.id })

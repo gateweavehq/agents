@@ -5,16 +5,17 @@ import { z } from "zod";
 import { LegalLinks } from "#/components/legal-links";
 import { Button } from "#/components/ui/button";
 import { authClient, inAuthorizationFlow } from "#/lib/auth-client";
+import { signedOAuthQuery } from "#/lib/oauth-query";
 import { getLegalLinks } from "#/lib/session";
 import { useDocumentTitle } from "#/lib/title";
 
 const workspaceSearch = z.looseObject({});
 
-function signedQuery(searchStr: string): string {
-	// TanStack re-serializes repeated authorization parameters in the browser, which changes the
-	// signed OAuth query. The address bar still carries the exact request Better Auth issued.
+function signedQuery(searchStr: string): string | null {
+	// TanStack re-serializes repeated authorization parameters in the browser. The address bar
+	// still carries the exact request Better Auth issued; keep only the parameters it signed.
 	const exact = typeof window === "undefined" ? searchStr : window.location.search;
-	return exact.startsWith("?") ? exact.slice(1) : exact;
+	return signedOAuthQuery(exact);
 }
 
 export const Route = createFileRoute("/oauth/workspace")({
@@ -48,12 +49,19 @@ function WorkspacePage() {
 	}
 
 	async function choose(workspaceId: string) {
+		const query = signedQuery(searchStr);
+		if (!query) {
+			toast.error("Something went wrong", {
+				description: "The authorization request is no longer valid.",
+			});
+			return;
+		}
 		setPending(true);
 		const choice = await authClient.$fetch("/oauth2/choose-external-workspace", {
 			method: "POST",
 			body: {
 				workspaceId,
-				oauth_query: signedQuery(searchStr),
+				oauth_query: query,
 			},
 		});
 		const oauthQuery = (choice.data as { oauthQuery?: string } | undefined)?.oauthQuery;
