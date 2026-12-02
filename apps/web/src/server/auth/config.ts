@@ -566,21 +566,21 @@ export function createAuth(config: AuthConfig) {
 	});
 }
 
-/** Better Auth's post-login callback has passed both the session itself and a wrapper across versions. */
-function activeOrganizationIdOf(session: unknown): unknown {
+/** The request-local workspace the external consent hook pinned on this session object. */
+function requestLocalExternalWorkspaceOf(session: unknown): unknown {
 	const record = session as
-		| { activeOrganizationId?: unknown; session?: Record<string, unknown> }
+		| { externalWorkspaceId?: unknown; session?: Record<string, unknown> }
 		| undefined;
-	return record?.activeOrganizationId ?? record?.session?.activeOrganizationId;
+	return record?.externalWorkspaceId ?? record?.session?.externalWorkspaceId;
 }
 
-/** The active workspace, when the person really belongs to it. OAuth post-login continuity is client-controlled, so this membership check is the proof. */
-async function externalWorkspaceReference(
+/** The request-local pinned workspace, when the person really belongs to it. Never the row's active workspace: without the consent hook's own value the request must fail closed. */
+export async function externalWorkspaceReference(
 	db: Database,
 	userId: string,
 	session: unknown,
 ): Promise<string | undefined> {
-	const workspaceId = activeOrganizationIdOf(session);
+	const workspaceId = requestLocalExternalWorkspaceOf(session);
 	if (typeof workspaceId !== "string" || !workspaceId) return undefined;
 	const membership = await db
 		.select({ id: schema.member.id })
