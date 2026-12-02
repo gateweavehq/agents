@@ -70,6 +70,49 @@ async function connectExternal(
 	return { client, provider };
 }
 
+type BatchResult = {
+	result?: { isError?: boolean; content?: unknown };
+	error?: { message?: string };
+};
+
+// One batch request carries the many calls a quota test needs, so a test does not depend on
+// thirty separate round trips finishing inside one rate-limit minute.
+async function batchToolCalls(
+	token: string,
+	calls: { name: string; arguments: Record<string, unknown> }[],
+	clientIp?: string,
+): Promise<BatchResult[]> {
+	const body = calls.map((call, index) => ({
+		jsonrpc: "2.0",
+		id: index + 1,
+		method: "tools/call",
+		params: call,
+	}));
+	const response = await agents.fetch(`${origin}/mcp/external`, {
+		method: "POST",
+		headers: {
+			authorization: `Bearer ${token}`,
+			"content-type": "application/json",
+			accept: "application/json, text/event-stream",
+			...(clientIp ? { "cf-connecting-ip": clientIp } : {}),
+		},
+		body: JSON.stringify(body),
+	});
+	expect(response.status).toBe(200);
+	const text = await response.text();
+	if ((response.headers.get("content-type") ?? "").includes("text/event-stream")) {
+		const results: BatchResult[] = [];
+		for (const line of text.split("\n")) {
+			if (line.startsWith("data:")) {
+				const parsed = JSON.parse(line.slice(5).trim()) as BatchResult & { id?: number };
+				if (parsed.id !== undefined) results.push(parsed);
+			}
+		}
+		return results;
+	}
+	return JSON.parse(text) as BatchResult[];
+}
+
 describe("the read-only external MCP façade", () => {
 	it("discovers, consents to one workspace, exposes only curated reads and refuses writes", async () => {
 		const owner = await signUp(agents, origin, "external-owner");
@@ -415,10 +458,12 @@ describe("the read-only external MCP façade", () => {
 		});
 		expect(large.status).toBe(413);
 
-		for (let n = 0; n < 25; n++) {
-			const listed = await client.callTool({ name: "list_workspaces", arguments: {} });
-			expect(listed.isError).not.toBe(true);
-		}
+		const firstCalls = await batchToolCalls(
+			provider.savedTokens?.access_token ?? "",
+			Array.from({ length: 25 }, () => ({ name: "list_workspaces", arguments: {} })),
+		);
+		expect(firstCalls).toHaveLength(25);
+		for (const call of firstCalls) expect(call.result?.isError).not.toBe(true);
 
 		// Hidden calls consume quota like visible ones: 25 accepted plus 10 hidden pass the
 		// 30-a-minute workspace quota, so the next visible call only fails when they count.
@@ -524,19 +569,25 @@ describe("the read-only external MCP façade", () => {
 	it("charges cross-workspace probes against the pinned workspace allowance", async () => {
 		const owner = await signUp(agents, origin, "probe-owner");
 		const workspaceId = await createWorkspace(agents, origin, owner.headers, "probe-space");
-		const { client } = await connectExternal(
+		const { client, provider } = await connectExternal(
 			owner.headers.cookie,
 			workspaceId,
 			undefined,
 			"203.0.113.90",
 		);
-		for (let n = 0; n < 30; n++) {
-			const probe = await client.callTool({
+		const probeToken = provider.savedTokens?.access_token ?? "";
+		const probes = await batchToolCalls(
+			probeToken,
+			Array.from({ length: 30 }, () => ({
 				name: "get_run",
 				arguments: { workspace: "probe-other", runId: "missing-run" },
-			});
-			expect(probe.isError).toBe(true);
-			expect(JSON.stringify(probe.content)).toContain("not approved");
+			})),
+			"203.0.113.90",
+		);
+		expect(probes).toHaveLength(30);
+		for (const probe of probes) {
+			expect(probe.result?.isError).toBe(true);
+			expect(JSON.stringify(probe.result?.content)).toContain("not approved");
 		}
 		// 30 probes spend the caller's allowance in their own pinned workspace, so the next real
 		// call there is rate limited — without the charge in the workspace branch it would pass.
@@ -549,16 +600,20 @@ describe("the read-only external MCP façade", () => {
 	it("keeps the same workspace and quota when the workspace is renamed", async () => {
 		const owner = await signUp(agents, origin, "rename-owner");
 		const workspaceId = await createWorkspace(agents, origin, owner.headers, "rename-space");
-		const { client } = await connectExternal(
+		const { client, provider: renameProvider } = await connectExternal(
 			owner.headers.cookie,
 			workspaceId,
 			undefined,
 			"203.0.113.96",
 		);
-		for (let n = 0; n < 29; n++) {
-			const before = await client.callTool({ name: "list_workspaces", arguments: {} });
-			expect(before.isError).not.toBe(true);
-		}
+		const renameToken = renameProvider.savedTokens?.access_token ?? "";
+		const before = await batchToolCalls(
+			renameToken,
+			Array.from({ length: 29 }, () => ({ name: "list_workspaces", arguments: {} })),
+			"203.0.113.96",
+		);
+		expect(before).toHaveLength(29);
+		for (const call of before) expect(call.result?.isError).not.toBe(true);
 
 		await authApi(agents, origin, "/organization/update", owner.headers.cookie, {
 			organizationId: workspaceId,

@@ -81,11 +81,13 @@ export async function connectAgent(
 	origin: string,
 	cookie: string,
 	provider = new MemoryProvider(),
+	clientIp?: string,
 ): Promise<Client> {
 	const transport = () =>
 		new StreamableHTTPClientTransport(new URL(`${origin}/mcp`), {
 			authProvider: provider,
 			fetch: agents.fetch,
+			requestInit: clientIp ? { headers: { "cf-connecting-ip": clientIp } } : undefined,
 		});
 	const client = new Client({ name: "agents-test", version: "1.0.0" });
 	await client.connect(transport()).then(

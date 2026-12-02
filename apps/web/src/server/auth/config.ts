@@ -7,7 +7,7 @@ import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/a
 import { betterAuth } from "better-auth/minimal";
 import { jwt, organization } from "better-auth/plugins";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
-import { and, count, eq, gt, sql } from "drizzle-orm";
+import { and, count, eq, gt, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import { invitationLink } from "../../lib/invitation-link";
 import { slugProblem } from "../../lib/slug";
@@ -28,7 +28,7 @@ import {
 	spendPass,
 } from "./deployment";
 import { externalWorkspaceConsent } from "./external-consent";
-import { findConsentId } from "./grants";
+import { findConsentId, stringsOf } from "./grants";
 import {
 	type OidcProvider,
 	oidcDatabaseHooks,
@@ -256,6 +256,77 @@ export function createAuth(config: AuthConfig) {
 				if (ctx.request) {
 					const replaced = await replacedFor(config.db, ctx.path, ctx.body);
 					if (replaced) replacedBy.set(ctx.request, replaced);
+				}
+				if (ctx.path === "/oauth2/token" && ctx.body?.grant_type === "refresh_token") {
+					// A refresh must not outlive the consent it rests on: scopes a re-approval
+					// dropped leave the renewed access token, and without offline_access the
+					// refresh token itself is over.
+					const presented: unknown = ctx.body?.refresh_token;
+					if (typeof presented === "string" && presented !== "") {
+						// The lookup must hash what the client presents the way the provider stored
+						// it: the default storeTokens "hashed" (SHA-256, base64url without padding),
+						// with no prefix.refreshToken to strip and no formatRefreshToken encryption.
+						const digest = await crypto.subtle.digest(
+							"SHA-256",
+							new TextEncoder().encode(presented),
+						);
+						const binary = Array.from(new Uint8Array(digest), (byte) =>
+							String.fromCharCode(byte),
+						).join("");
+						const hashed = btoa(binary)
+							.replaceAll("+", "-")
+							.replaceAll("/", "_")
+							.replace(/=+$/, "");
+						const stored = await config.db
+							.select({
+								scopes: schema.oauthRefreshToken.scopes,
+								userId: schema.oauthRefreshToken.userId,
+								clientId: schema.oauthRefreshToken.clientId,
+								referenceId: schema.oauthRefreshToken.referenceId,
+							})
+							.from(schema.oauthRefreshToken)
+							.where(eq(schema.oauthRefreshToken.token, hashed))
+							.get();
+						if (stored) {
+							// One client can hold an operator consent and one consent per pinned
+							// workspace for the same person; only the row this token rests on —
+							// the one sharing its referenceId — decides what it may keep.
+							const consents = await config.db
+								.select({ scopes: schema.oauthConsent.scopes })
+								.from(schema.oauthConsent)
+								.where(
+									and(
+										eq(schema.oauthConsent.userId, stored.userId),
+										eq(schema.oauthConsent.clientId, stored.clientId),
+										stored.referenceId === null
+											? isNull(schema.oauthConsent.referenceId)
+											: eq(schema.oauthConsent.referenceId, stored.referenceId),
+									),
+								);
+							const current = new Set(consents.flatMap((row) => stringsOf(row.scopes)));
+							if (!current.has("offline_access")) {
+								throw new APIError("BAD_REQUEST", {
+									error: "invalid_grant",
+									error_description: "the consent no longer allows offline access",
+								} as never);
+							}
+							const held = stringsOf(stored.scopes);
+							// A scope the client asks for scopes down from what it holds (RFC 6749
+							// §6); either way the answer may not exceed the consent that remains.
+							const requested: string[] =
+								typeof ctx.body?.scope === "string" && ctx.body.scope !== ""
+									? ctx.body.scope.split(" ")
+									: held;
+							const narrowed = requested.filter((scope) => current.has(scope));
+							if (narrowed.join(" ") !== requested.join(" ")) {
+								return {
+									context: {
+										body: { ...ctx.body, scope: narrowed.join(" ") },
+									},
+								};
+							}
+						}
+					}
 				}
 				if (ctx.path === "/update-user") return { context: { body: validRename(ctx.body) } };
 				if (ctx.path === "/sign-up/email") {
