@@ -2427,7 +2427,23 @@ test("the runtime grant is fail-closed on the exact pinned native layout", async
 	await symlink(join(root, "npmroot"), nativeDir);
 	assert.throws(launchAt, /not the verified npm one/);
 	await rm(nativeDir, { force: true });
+	// A regular file at the sibling's name is no package directory: fail closed.
+	await writeFile(nativeDir, "not a directory");
+	assert.throws(launchAt, /not the verified npm one/);
+	await rm(nativeDir, { force: true });
 	await rename(movedAside, nativeDir);
+	// An empty or missing version string in the declaration fails closed as well.
+	for (const broken of [
+		{ [`@openai/codex-linux-${process.arch}`]: "" },
+		{ [`@openai/codex-linux-${process.arch}`]: 7 },
+	]) {
+		await writeFile(
+			pkgJson,
+			JSON.stringify({ name: "@openai/codex", optionalDependencies: broken }),
+		);
+		assert.throws(launchAt, /not the verified npm one/, JSON.stringify(broken));
+	}
+	await writeFile(pkgJson, declared);
 	// Back to the pinned layout: the launch is derived again.
 	assert.equal(typeof launchAt().args.join(" "), "string");
 });

@@ -6,7 +6,7 @@
 // allowlist, a home folder that holds only the engine's login, the engine's own confinement of file
 // reads to the replay checkout, and no tool that reaches the network. The judge sees the answers
 // anyway and runs as the user does.
-import { readFileSync, realpathSync } from "node:fs";
+import { readFileSync, realpathSync, statSync } from "node:fs";
 import { copyFile, mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
 import { basename, delimiter, dirname, isAbsolute, join } from "node:path";
@@ -170,12 +170,24 @@ function codexRuntimeReads(host, platform) {
 			readFileSync(join(pkg, "package.json"), "utf8"),
 		).optionalDependencies;
 		const nativeName = `@openai/codex-${platform}-${process.arch}`;
-		if (!declared || typeof declared !== "object" || !(nativeName in declared)) return null;
+		if (
+			!declared ||
+			typeof declared !== "object" ||
+			!Object.hasOwn(declared, nativeName) ||
+			typeof declared[nativeName] !== "string" ||
+			declared[nativeName] === ""
+		)
+			return null;
 		const native = join(scope, basename(nativeName));
 		// A symlink or escape that leaves the scope is not the pinned layout: the real path
 		// must be exactly the direct child of the scope, compared in real paths so a linked
-		// parent (macOS /tmp, for one) does not falsify it.
-		if (realpathSync(native) !== join(realpathSync(scope), basename(nativeName))) return null;
+		// parent (macOS /tmp, for one) does not falsify it. And it must be the package
+		// directory — a regular file at the same name resolves just as well and is nothing.
+		if (
+			realpathSync(native) !== join(realpathSync(scope), basename(nativeName)) ||
+			!statSync(native).isDirectory()
+		)
+			return null;
 		return [pkg, native];
 	} catch {
 		return null;
