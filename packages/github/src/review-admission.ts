@@ -1,0 +1,172 @@
+import { z } from "zod";
+import { send } from "./app";
+
+const positiveNumber = z.number().int().positive().safe();
+const receiptId = z.string().regex(/^[1-9]\d{0,19}$/);
+const providerId = positiveNumber.transform(String);
+const segment = z
+	.string()
+	.regex(/^[A-Za-z0-9_.-]+$/)
+	.refine((value) => value !== "." && value !== "..");
+const commitSha = z.string().regex(/^[0-9a-f]{40}$/);
+const expectedSchema = z.object({
+	owner: segment,
+	repo: segment,
+	repositoryId: receiptId,
+	pullNumber: positiveNumber,
+	commitSha,
+	branchRef: z.string().min(1),
+	reviewId: receiptId,
+	reviewerId: receiptId,
+});
+
+/** Coordinates supplied by a trusted caller; this package does not establish local ownership. */
+export type ReviewAdmissionExpected = z.infer<typeof expectedSchema>;
+
+export type ReviewAdmissionOutcome =
+	| { eligible: true; verified: ReviewAdmissionExpected }
+	| { eligible: false; reason: "invalid_expected" | "pull_request" | "reviews" | "permission" };
+
+const pullSchema = z.object({
+	number: positiveNumber,
+	state: z.literal("open"),
+	draft: z.literal(false),
+	head: z.object({ sha: commitSha, ref: z.string(), repo: z.object({ id: providerId }) }),
+	base: z.object({ repo: z.object({ id: providerId }) }),
+});
+
+const reviewSchema = z.object({
+	id: providerId,
+	state: z.string(),
+	commit_id: z.string().nullable(),
+	submitted_at: z.string().nullish(),
+	user: z.object({ id: providerId, type: z.string(), login: z.string() }).nullable(),
+});
+const reviewPageSchema = z.array(reviewSchema).max(100);
+const decisiveState = z.enum(["APPROVED", "CHANGES_REQUESTED", "DISMISSED"]);
+const submittedAt = z.iso.datetime();
+
+const permissionSchema = z.object({
+	permission: z.string(),
+	user: z.object({ id: providerId }),
+});
+
+// GitHub's reviews are chronological. A malformed continuation is refused instead of guessing
+// whether a later decision exists; the URL in Link is never used for a request.
+function pagination(link: string | null, page: number): { next: boolean; last?: number } | null {
+	if (link === null) return { next: false };
+	const links = new Map<string, number>();
+	for (const part of link.split(",")) {
+		const [, url, relation] = /^\s*<([^>]+)>;\s*rel="(next|prev|first|last)"\s*$/.exec(part) ?? [];
+		if (!url || !relation || links.has(relation)) return null;
+		const target = new URL(url).searchParams.get("page");
+		if (target === null || !/^[1-9]\d*$/.test(target) || !Number.isSafeInteger(Number(target))) {
+			return null;
+		}
+		links.set(relation, Number(target));
+	}
+	const next = links.get("next");
+	const last = links.get("last");
+	if (next !== undefined && next !== page + 1) return null;
+	if (last !== undefined && (last < page || last > page !== (next !== undefined))) return null;
+	return last === undefined ? { next: next !== undefined } : { next: next !== undefined, last };
+}
+
+/**
+ * Current GitHub provider facts, subject to change between these reads and any later action.
+ * The caller supplies an installation token with Metadata read and Pull requests read access.
+ * GitHub's legacy permission field reports maintain as write and triage as read. GitHub may
+ * describe machine accounts as User, so this result cannot distinguish those from people.
+ */
+export async function checkReviewAdmission(
+	token: string,
+	expected: ReviewAdmissionExpected,
+): Promise<ReviewAdmissionOutcome> {
+	const parsed = expectedSchema.safeParse(expected);
+	if (!parsed.success) return { eligible: false, reason: "invalid_expected" };
+	const coordinates = parsed.data;
+	const root = `/repos/${encodeURIComponent(coordinates.owner)}/${encodeURIComponent(coordinates.repo)}`;
+	const pullPath = `${root}/pulls/${coordinates.pullNumber}`;
+	const init: RequestInit = { redirect: "manual" };
+
+	try {
+		// Parse only after the body has been read; neither parsing errors nor provider text escape.
+		const result = pullSchema.safeParse(await (await send(pullPath, token, init)).json());
+		if (
+			!result.success ||
+			result.data.number !== coordinates.pullNumber ||
+			result.data.head.sha !== coordinates.commitSha ||
+			result.data.head.ref !== coordinates.branchRef ||
+			result.data.head.repo.id !== coordinates.repositoryId ||
+			result.data.base.repo.id !== coordinates.repositoryId
+		)
+			return { eligible: false, reason: "pull_request" };
+	} catch {
+		return { eligible: false, reason: "pull_request" };
+	}
+
+	let selected: z.infer<typeof reviewSchema> | undefined;
+	try {
+		const seen = new Set<string>();
+		let knownLast = 1;
+		for (let page = 1; page <= 5; page++) {
+			const response = await send(`${pullPath}/reviews?per_page=100&page=${page}`, token, init);
+			const parsedReviews = reviewPageSchema.safeParse(await response.json());
+			const links = pagination(response.headers.get("link"), page);
+			if (!parsedReviews.success || links === null) {
+				return { eligible: false, reason: "reviews" };
+			}
+			knownLast = Math.max(knownLast, links.last ?? page, links.next ? page + 1 : page);
+			if (
+				((page > 1 || links.next) && parsedReviews.data.length === 0) ||
+				(!links.next && knownLast > page)
+			) {
+				return { eligible: false, reason: "reviews" };
+			}
+			for (const review of parsedReviews.data) {
+				if (seen.has(review.id)) return { eligible: false, reason: "reviews" };
+				seen.add(review.id);
+				if (review.user?.id !== coordinates.reviewerId) continue;
+				if (review.state === "COMMENTED" || review.state === "PENDING") continue;
+				if (
+					!decisiveState.safeParse(review.state).success ||
+					!commitSha.safeParse(review.commit_id).success ||
+					!submittedAt.safeParse(review.submitted_at).success
+				)
+					return { eligible: false, reason: "reviews" };
+				selected = review;
+			}
+			if (!links.next) break;
+			if (page === 5) return { eligible: false, reason: "reviews" };
+		}
+		if (
+			selected?.id !== coordinates.reviewId ||
+			selected.state !== "CHANGES_REQUESTED" ||
+			selected.commit_id !== coordinates.commitSha ||
+			selected.user?.type !== "User" ||
+			!segment.safeParse(selected.user.login).success
+		)
+			return { eligible: false, reason: "reviews" };
+	} catch {
+		return { eligible: false, reason: "reviews" };
+	}
+
+	try {
+		const response = await send(
+			`${root}/collaborators/${encodeURIComponent(selected.user.login)}/permission`,
+			token,
+			init,
+		);
+		const permission = permissionSchema.safeParse(await response.json());
+		if (
+			!permission.success ||
+			permission.data.user.id !== coordinates.reviewerId ||
+			(permission.data.permission !== "write" && permission.data.permission !== "admin")
+		)
+			return { eligible: false, reason: "permission" };
+	} catch {
+		return { eligible: false, reason: "permission" };
+	}
+
+	return { eligible: true, verified: coordinates };
+}

@@ -38,6 +38,11 @@ export {
 	TOKEN_URL,
 } from "./oauth";
 export { repositoryPathProblem, WORKFLOWS_FOLDER } from "./paths";
+export {
+	checkReviewAdmission,
+	type ReviewAdmissionExpected,
+	type ReviewAdmissionOutcome,
+} from "./review-admission";
 export { verifyWebhook, type WebhookPayload, webhookPayload } from "./webhooks";
 export {
 	branchCommit,
