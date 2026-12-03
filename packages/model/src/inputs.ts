@@ -948,6 +948,7 @@ export const runPullRequest = z
 				// What `git check-ref-format --branch` refuses, so a stored value can be
 				// matched exactly: `]` is fine, as git accepts it.
 				if (
+					value === "HEAD" ||
 					value.startsWith("-") ||
 					value.startsWith("/") ||
 					value.endsWith("/") ||

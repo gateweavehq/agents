@@ -418,6 +418,7 @@ describe("a run's pull request", () => {
 			"@{1}",
 			"@{",
 			"-dash",
+			"HEAD",
 		]) {
 			expect(runPullRequest.safeParse({ ...pullRequest, branch }).success).toBe(false);
 		}
@@ -429,6 +430,8 @@ describe("a run's pull request", () => {
 			"x.y",
 			"v1.0.0-fixed",
 			"@",
+			"head",
+			"HEAD/topic",
 		]) {
 			expect(runPullRequest.safeParse({ ...pullRequest, branch }).success).toBe(true);
 		}
