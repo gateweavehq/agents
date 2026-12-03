@@ -6,7 +6,12 @@
  * starts in the conversation's sandbox (`./local-servers.ts`).
  */
 import { createMCPClient, type MCPClient, MCPClientError, UnauthorizedError } from "@ai-sdk/mcp";
-import { MCP_CHECK_LIMITS, type McpCheckResult, type TurnMcpServer } from "@gateweave/agents-model";
+import {
+	MCP_CHECK_LIMITS,
+	type McpCheckResult,
+	type TurnMcpServer,
+	trackAgentKey,
+} from "@gateweave/agents-model";
 import type { ToolSet } from "ai";
 import { z } from "zod";
 import { LocalServerError, type LocalServerPort, SandboxStdioTransport } from "./local-servers";
@@ -103,7 +108,14 @@ async function connect(
 	const { deadline, options } = timeLimit(signal, server.transport === "stdio");
 	let opened: Awaited<ReturnType<typeof openClient>> | undefined;
 	try {
-		opened = await openClient(server, options, sandbox, oauth, fetchWithoutRedirects, signal);
+		opened = await openClient(
+			server,
+			options,
+			sandbox,
+			oauth,
+			turnFetch(server, run.correlation),
+			signal,
+		);
 		const { client, definitions } = opened;
 		// The allowlist names the server's own tool names; one it does not offer is just absent.
 		const allowed = server.tools && new Set(server.tools);
@@ -417,6 +429,79 @@ function sandboxFor(sandbox: LocalServerPort | null): LocalServerPort {
  */
 const fetchWithoutRedirects: typeof fetch = (input, init) =>
 	fetch(input, { ...init, redirect: "manual" });
+
+/**
+ * The exact HTTPS destination of the Gateweave Track MCP server. Only a connection configured
+ * for it carries the run correlation header: another host, another path, a port or userinfo in
+ * the address, or plain HTTP is some other server, however it is named.
+ */
+const TRACK_MCP_URL = "https://track.gateweave.com/mcp";
+
+/** The header a Track MCP server may group one run's writes by, after the agent key authenticates. */
+const RUN_HEADER = "X-Gateweave-Run-Id";
+
+/**
+ * Whether a turn's connection is the configured Track agent-key one the correlation header is
+ * for: the exact destination, with a `gwt_` bearer key in its authorization. A connection with
+ * any other credentials — an OAuth sign-in, another key shape, none — keeps its exact behavior,
+ * as does every other server. OAuth-backed connections stay outside this forwarding path even
+ * if one were configured at the exact address.
+ */
+function trackAgentKeyConnection(server: Exclude<TurnMcpServer, { problem: string }>): boolean {
+	if (server.transport !== "http") return false;
+	if (server.oauth) return false;
+	if (!exactTrackDestination(server.url)) return false;
+	for (const [name, value] of Object.entries(server.headers)) {
+		if (name.toLowerCase() === "authorization") return isAgentKeyBearer(value);
+	}
+	return false;
+}
+
+/** Whether a bearer token is exactly a Track agent key, as the configured check validates it. */
+function isAgentKeyBearer(value: string | null): boolean {
+	if (!value?.startsWith("Bearer ")) return false;
+	return trackAgentKey.safeParse(value.slice("Bearer ".length)).success;
+}
+
+/** The one address the header may travel to: HTTPS, this host and path, no port or userinfo. */
+function exactTrackDestination(raw: string): boolean {
+	try {
+		return new URL(raw).href === TRACK_MCP_URL;
+	} catch {
+		return false;
+	}
+}
+
+/**
+ * The turn's fetch with the run's correlation value attached. Every single fetch is validated
+ * again: the header attaches only when the request's own effective destination is the exact
+ * Track address and its effective authorization is still the agent key, so a rewritten or
+ * redirected-in-spirit request to anywhere else carries nothing. The generated value is set
+ * last, so a header by that name in the server's configuration cannot override it. Headers
+ * follow fetch's own rule: a given `init.headers` is the complete set, and only without it does
+ * a Request input contribute its own — never a combination of the two. Redirects stay refused
+ * and every other header passes through untouched.
+ */
+function fetchWithRunCorrelation(base: typeof fetch, correlation: string): typeof fetch {
+	return (input, init) => {
+		const headers = new Headers(
+			init?.headers ?? (input instanceof Request ? input.headers : undefined),
+		);
+		const url = input instanceof Request ? input.url : String(input);
+		if (exactTrackDestination(url) && isAgentKeyBearer(headers.get("authorization")))
+			headers.set(RUN_HEADER, correlation);
+		return base(input, { ...init, headers });
+	};
+}
+
+/** The fetch one turn uses to reach a server: the correlation header only on the eligible exact call. */
+export function turnFetch(
+	server: Exclude<TurnMcpServer, { problem: string }>,
+	correlation: string,
+): typeof fetch {
+	if (!trackAgentKeyConnection(server)) return fetchWithoutRedirects;
+	return fetchWithRunCorrelation(fetchWithoutRedirects, correlation);
+}
 
 /**
  * How a traced tool's failures are recorded. A tool of the app's own (the sandbox's, and

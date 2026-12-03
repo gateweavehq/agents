@@ -99,6 +99,11 @@ export class RunRecorder {
 	readonly #sql: Sql;
 	readonly #agent: AgentSnapshot;
 	readonly runId: string;
+	/**
+	 * One random opaque value for the run, never its internal id. A configured MCP server the
+	 * platform operates can group what the run writes by it; the value proves nothing else.
+	 */
+	readonly correlation: string;
 	/** The run keeps its trusted targets in memory. Only the host or domain of a flagged target reaches the trace. */
 	readonly targets: TurnTargets = {
 		tainted: true,
@@ -116,6 +121,7 @@ export class RunRecorder {
 		this.#sql = sql;
 		this.#agent = agent;
 		this.runId = runId;
+		this.correlation = crypto.randomUUID();
 		sql`INSERT INTO trace_runs (id, status, started_at) VALUES (${runId}, 'running', ${now})`;
 	}
 
