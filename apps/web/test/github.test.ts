@@ -370,15 +370,17 @@ describe("GitHub webhooks", () => {
 	});
 
 	it("records a signed human changes-requested review once, and nothing else", async () => {
-		const repository = { id: 71, name: "lattice", owner: "noether" };
-		github.installations.set("521", {
-			account: { login: "noether", type: "User" },
+		const repository = { id: 77, name: "lattice", owner: "sophie-germain" };
+		github.installations.set("527", {
+			account: { login: "sophie-germain", type: "User" },
 			repositories: [repository],
 		});
-		github.people.set("noether", new Set(["521"]));
-		const { headers } = await signUp(agents, origin, "noether");
-		const workspaceId = await createWorkspace(agents, origin, headers, "fields");
-		expect(await connect(headers.cookie, "fields", "521", "noether")).toContain("github=connected");
+		github.people.set("sophie-germain", new Set(["527"]));
+		const { headers } = await signUp(agents, origin, "sophie-germain");
+		const workspaceId = await createWorkspace(agents, origin, headers, "primes");
+		expect(await connect(headers.cookie, "primes", "527", "sophie-germain")).toContain(
+			"github=connected",
+		);
 		await scansDone(workspaceId, 1);
 
 		const commit = "3".repeat(40);
@@ -387,8 +389,8 @@ describe("GitHub webhooks", () => {
 			review: Record<string, unknown> = {},
 		) => ({
 			action: "submitted",
-			installation: { id: 521 },
-			repository: { id: 71 },
+			installation: { id: 527 },
+			repository: { id: 77 },
 			pull_request: { number: 5, state: "open" },
 			review: {
 				id: 88_001,
