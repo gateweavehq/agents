@@ -1414,11 +1414,18 @@ until their operator opts in. Cloud offers them only to the workspaces it invite
     the agent's answers except for the after result. A pull request that is open already is
     converted to a draft (GraphQL `convertPullRequestToDraft`, which REST cannot do) whenever the
     comparison is unverified or a check file is edited, even when the agent supplied its why, and
-    its section is rewritten. The workspace registry records only whether the reason is missing
-    for the repository, pull request and compared head. The `ready_for_review` webhook consults
-    that record, reads the live pull request from GitHub and restores draft status if the same
-    head still needs evidence; when the why is there, a person's ready-for-review choice stands. This happens after GitHub
-    delivers the event. An enforced merge gate requires a separate required check on that head.
+    its section is rewritten. The workspace registry records only whether trusted evidence is
+    missing for the repository, pull request and compared head; an unverified comparison counts
+    as missing. Before the first write, the proposal queues the registry write and any exact-head
+    draft conversion in the conversation's own SQLite outbox with a one-time identity and schedules its
+    enforcement. Sends of the same exact head are serialized, and only the one-time identity they belong to
+    can complete or reschedule the row. An immediate failure or a restart retries that unit with
+    bounded backoff (five tries, then it is given up); the conversation memory additionally lets an identical tool-call replay write it
+    again. After the write, and again when GitHub delivers `ready_for_review`, the live pull
+    request is read and draft status is restored if it is open, ready and still at the same head.
+    The same exact-head read guards the conversion made while an existing pull request is updated.
+    When the why is there, a person's ready-for-review choice stands. An enforced merge gate
+    requires a separate required check on that head.
     A pull request that failed its checks still stays as it is.
   - **A script is named by its words, not by what a shell would do with it.** The tool reads
     every `package.json` of the base commit (one recursive tree read at the merge base, and the

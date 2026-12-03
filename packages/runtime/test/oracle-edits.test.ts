@@ -43,8 +43,18 @@ function setup(
 	afterReview: () => void = () => {},
 ) {
 	const sandbox = new MemorySandbox();
-	const proposed: { body: string; draft?: boolean; convert?: boolean }[] = [];
-	const evidence = vi.fn(async (_number: number, _head: string, _missingWhy: boolean) => {});
+	const proposal = { head: "1".repeat(40) };
+	const proposed: {
+		body: string;
+		draft?: boolean;
+		convert?: boolean;
+		expectedHead?: string;
+	}[] = [];
+	const converted = vi.fn(async (_number: number, _head: string) => {});
+	const evidence = vi.fn(async (number: number, head: string, missingWhy: boolean) => {
+		// The production callback's delivery includes this exact-head conversion after the write.
+		if (missingWhy) await converted(number, head);
+	});
 	const recorded = vi.fn(async (_outcome: PullRequestOutcome) => {});
 	const remembered = new Map<string, PullRequestMemoryEntry>();
 	const tools = pullRequestTools({
@@ -62,13 +72,14 @@ function setup(
 					opened: true,
 					title: input.title,
 					state: "open",
-					head: "1".repeat(40),
+					head: proposal.head,
 					headRef: input.branch,
 					additions: 1,
 					deletions: 1,
 					changedFiles: files.length,
 				};
 			},
+			convertIfReady: converted,
 			async review() {
 				if (unreadable) return { unverified: "GitHub's comparison could not be read" };
 				const review = await reviewOracles(
@@ -111,7 +122,10 @@ function setup(
 	) => Promise<PullRequestOutcome>;
 	return {
 		proposed,
+		proposal,
+		remembered,
 		evidence,
+		converted,
 		recorded,
 		sandbox,
 		call: (abortSignal?: AbortSignal, input: object = {}) =>
@@ -431,7 +445,7 @@ describe("open_pull_request and an agent's edits to its checks", () => {
 		expect(proposed[0]?.body).not.toContain("modifies or deletes");
 	});
 	it("lists the evidence fields as not given when a flagged edit has none", async () => {
-		const { call, proposed, evidence } = setup(
+		const { call, proposed, evidence, converted } = setup(
 			[{ path: "test/cart.test.ts", status: "modified" }],
 			{},
 			false,
@@ -447,9 +461,30 @@ describe("open_pull_request and an agent's edits to its checks", () => {
 		expect(body).toContain("- Model: model-1");
 		expect(proposed[0]?.convert).toBe(true);
 		expect(evidence).toHaveBeenCalledWith(5, "1".repeat(40), true);
+		expect(converted).toHaveBeenCalledWith(5, "1".repeat(40));
+		expect(evidence.mock.invocationCallOrder[0] ?? 0).toBeLessThan(
+			converted.mock.invocationCallOrder[0] ?? 0,
+		);
+	});
+	it("does not keep evidence from a comparison the branch moved away from", async () => {
+		let moveProposal = (_head: string) => {};
+		const session = setup([{ path: "test/cart.test.ts", status: "modified" }], {}, false, [], () =>
+			moveProposal("2".repeat(40)),
+		);
+		moveProposal = (head) => {
+			session.proposal.head = head;
+		};
+		await session.call();
+		expect(session.proposed[0]).toMatchObject({
+			convert: true,
+			expectedHead: "1".repeat(40),
+		});
+		expect(session.evidence).not.toHaveBeenCalled();
+		expect(session.converted).not.toHaveBeenCalled();
+		expect([...session.remembered.values()][0]?.checkEvidence).toBeUndefined();
 	});
 	it("carries the agent's evidence and still converts a ready pull request once why is given", async () => {
-		const { call, proposed, evidence } = setup(
+		const { call, proposed, evidence, converted } = setup(
 			[{ path: "test/cart.test.ts", status: "modified" }],
 			{},
 			false,
@@ -470,9 +505,10 @@ describe("open_pull_request and an agent's edits to its checks", () => {
 		expect(proposed[0]?.draft).toBe(true);
 		expect(proposed[0]?.convert).toBe(true);
 		expect(evidence).toHaveBeenCalledWith(5, "1".repeat(40), false);
+		expect(converted).not.toHaveBeenCalled();
 	});
 	it("records the opened pull request and retries a failed evidence write", async () => {
-		const { call, evidence, recorded, sandbox } = setup([
+		const { call, evidence, proposed, recorded, sandbox } = setup([
 			{ path: "test/cart.test.ts", status: "modified" },
 		]);
 		const head = "1".repeat(40);
@@ -492,7 +528,8 @@ describe("open_pull_request and an agent's edits to its checks", () => {
 		await call();
 		expect(evidence).toHaveBeenCalledTimes(2);
 		await call();
-		expect(evidence).toHaveBeenCalledTimes(2);
+		expect(evidence).toHaveBeenCalledTimes(3);
+		expect(proposed).toHaveLength(1);
 	});
 	it.each([" \t ", "\u200b"])("treats a blank why as missing (%j)", async (why) => {
 		const { call, proposed, evidence } = setup([{ path: "test/cart.test.ts", status: "modified" }]);
@@ -562,10 +599,12 @@ describe("open_pull_request and an agent's edits to its checks", () => {
 		expect(source.proposed[0]?.draft).toBeUndefined();
 	});
 	it("opens a draft when it cannot tell what the branch changes", async () => {
-		const { call, proposed } = setup([], {}, true);
+		const { call, proposed, evidence, converted } = setup([], {}, true);
 		expect((await call()).draft).toBe(true);
 		expect(proposed[0]?.draft).toBe(true);
 		expect(proposed[0]?.body).toContain("could not tell whether");
+		expect(evidence).toHaveBeenCalledWith(5, "1".repeat(40), true);
+		expect(converted).toHaveBeenCalledWith(5, "1".repeat(40));
 	});
 });
 
@@ -1006,18 +1045,51 @@ describe("the review of a branch on GitHub", () => {
 
 	it("makes a pull request that is open and ready a draft when it edits a check", async () => {
 		const routes = github(open(false));
-		const made = await port().propose({ ...input, draft: true, convert: true });
+		const made = await port().propose({
+			...input,
+			draft: true,
+			convert: true,
+			expectedHead: "1".repeat(40),
+		});
 		expect(made).toMatchObject({ opened: false, draft: true });
 		expect(routes.filter((route) => route.includes("graphql"))).toEqual(["POST /graphql"]);
 	});
 	it("does not convert a draft, or a pull request that edits nothing", async () => {
 		const drafts = github(open(true));
-		await port().propose({ ...input, draft: true, convert: true });
+		await port().propose({ ...input, draft: true, convert: true, expectedHead: "1".repeat(40) });
 		expect(drafts.some((route) => route.includes("graphql"))).toBe(false);
 		const ready = github(open(false));
 		await port().propose(input);
 		await port().propose({ ...input, draft: true });
 		expect(ready.some((route) => route.includes("graphql"))).toBe(false);
+	});
+	it("converts a live ready pull request only at the exact evidenced head", async () => {
+		const ready = github(open(false));
+		await port().convertIfReady?.(5, "1".repeat(40));
+		expect(ready.filter((route) => route.includes("graphql"))).toEqual(["POST /graphql"]);
+
+		const moved = github(open(false));
+		await port().convertIfReady?.(5, "2".repeat(40));
+		expect(moved.some((route) => route.includes("graphql"))).toBe(false);
+
+		const draft = github(open(true));
+		await port().convertIfReady?.(5, "1".repeat(40));
+		expect(draft.some((route) => route.includes("graphql"))).toBe(false);
+	});
+	it("does not convert through either path when the branch moved before the update", async () => {
+		const moved = github(open(false));
+		await port().propose({
+			...input,
+			draft: true,
+			convert: true,
+			expectedHead: "2".repeat(40),
+		});
+		await port().convertIfReady?.(5, "2".repeat(40));
+		expect(moved.some((route) => route.includes("graphql"))).toBe(false);
+		expect(moved.some((route) => route.startsWith("PATCH /repos/acme/site/pulls/5"))).toBe(false);
+		expect(moved.filter((route) => route.startsWith("GET /repos/acme/site/pulls/5"))).toHaveLength(
+			1,
+		);
 	});
 	it("fails the call when GitHub does not convert the pull request", async () => {
 		github((route) =>
@@ -1025,9 +1097,9 @@ describe("the review of a branch on GitHub", () => {
 				? Response.json({ data: null, errors: [{ message: "Resource not accessible" }] })
 				: open(false)(route),
 		);
-		await expect(port().propose({ ...input, draft: true, convert: true })).rejects.toThrow(
-			"could not make the pull request a draft",
-		);
+		await expect(
+			port().propose({ ...input, draft: true, convert: true, expectedHead: "1".repeat(40) }),
+		).rejects.toThrow("could not make the pull request a draft");
 	});
 });
 
