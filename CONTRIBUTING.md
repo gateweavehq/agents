@@ -59,6 +59,17 @@ pnpm verify      # Biome check, typecheck, tests and a production build: what CI
 `pnpm format` fixes most Biome findings. While iterating, scope a command to one package, for
 example `pnpm --filter @gateweave/agents-web test`.
 
+The runtime Git tests on native Windows use Git Bash. If the tests in
+`packages/runtime/test/git-work.node.test.ts` report that WSL cannot find `/bin/bash`, run
+`pnpm verify` from Git Bash or put the Git Bash executable first in the current PowerShell
+session. Use these commands for a standard Git for Windows installation.
+
+```powershell
+$env:Path = "$env:ProgramFiles\Git\bin;$env:Path"
+(Get-Command bash.exe).Source
+pnpm verify
+```
+
 Fill in the pull request template: it asks how you tested the change and whether it needs a
 migration. You don't need to edit `CHANGELOG.md`; it is written when a
 version is released.
