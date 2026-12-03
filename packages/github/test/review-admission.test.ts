@@ -39,7 +39,7 @@ function fake(answers: {
 	vi.stubGlobal("fetch", async (input: string, init: RequestInit) => {
 		const url = new URL(input);
 		asked.push(`${url.pathname}${url.search}`);
-		expect(init.redirect).toBe("error");
+		expect(init.redirect).toBe("manual");
 		expect(init.method).toBeUndefined();
 		expect(new Headers(init.headers).get("authorization")).toBe("Bearer synthetic-token");
 		if (url.pathname.endsWith("/permission"))
@@ -75,6 +75,22 @@ describe("review admission facts", () => {
 		]);
 		fake({ permission: { permission: "admin", user: { id: 7 } } });
 		expect((await check()).eligible).toBe(true);
+	});
+
+	it("refuses a redirect with a valid pull request body", async () => {
+		const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(
+			Response.json(pull, {
+				status: 302,
+				headers: { Location: "https://untrusted.invalid/pull" },
+			}),
+		);
+		vi.stubGlobal("fetch", fetch);
+
+		expect(await check()).toEqual({ eligible: false, reason: "pull_request" });
+		expect(fetch).toHaveBeenCalledExactlyOnceWith(
+			"https://api.github.com/repos/some-org/some.repo/pulls/12",
+			expect.objectContaining({ redirect: "manual" }),
+		);
 	});
 
 	it("refuses a noncanonical receipt ID or unsafe name segment before fetching", async () => {

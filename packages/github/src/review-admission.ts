@@ -87,7 +87,7 @@ export async function checkReviewAdmission(
 	const coordinates = parsed.data;
 	const root = `/repos/${encodeURIComponent(coordinates.owner)}/${encodeURIComponent(coordinates.repo)}`;
 	const pullPath = `${root}/pulls/${coordinates.pullNumber}`;
-	const init: RequestInit = { redirect: "error" };
+	const init: RequestInit = { redirect: "manual" };
 
 	try {
 		// Parse only after the body has been read; neither parsing errors nor provider text escape.
