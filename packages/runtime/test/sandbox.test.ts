@@ -88,9 +88,10 @@ function pullRequestGitHub(
 	return async (request: Request) => {
 		const url = new URL(request.url);
 		const text = await request.text();
+		const sent = text === "" ? null : (JSON.parse(text) as Record<string, unknown>);
 		github.push({
 			route: `${request.method} ${url.pathname}${url.search}`,
-			body: text === "" ? null : JSON.parse(text),
+			body: sent,
 		});
 		if (url.pathname === "/app") {
 			return botLookup === "up"
@@ -123,7 +124,11 @@ function pullRequestGitHub(
 				title: "Fix the cart",
 				state: "open",
 				merged_at: null,
-				head: { sha: branchHead, ref: "gateweave/conversation-1" },
+				head: {
+					sha: branchHead,
+					// The branch the pull request was opened from, as GitHub's head.ref echoes it.
+					ref: typeof sent?.head === "string" ? sent.head : "gateweave/unknown",
+				},
 				additions: 10,
 				deletions: 3,
 				changed_files: 2,
@@ -397,12 +402,13 @@ describe("a conversation with a sandbox", () => {
 		);
 
 		const [run] = await registry.listRuns();
-		// The head and state are what a review of the run's work is made for.
+		// The head, branch and state are what a review of the run's work is made for.
 		expect(run?.pullRequest).toEqual({
 			repository: "acme/site",
 			number: 12,
 			url: "https://github.com/acme/site/pull/12",
 			head: "1".repeat(40),
+			branch: `gateweave/${conversationId}`,
 			state: "open",
 		});
 		const trace = await stub.runTrace(run?.id ?? "");

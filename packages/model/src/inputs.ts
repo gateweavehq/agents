@@ -938,6 +938,35 @@ export const runPullRequest = z
 			.string()
 			.regex(/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/)
 			.optional(),
+		// The branch the run pushed, as GitHub's headRef names it. What a continuation after an
+		// exact-head review is bound to; runs from before it was kept have none.
+		branch: z
+			.string()
+			.min(1)
+			.max(255)
+			.refine((value) => {
+				// What `git check-ref-format --branch` refuses, so a stored value can be
+				// matched exactly: `]` is fine, as git accepts it.
+				if (
+					value === "HEAD" ||
+					value.startsWith("-") ||
+					value.startsWith("/") ||
+					value.endsWith("/") ||
+					value.endsWith(".")
+				)
+					return false;
+				if (value.includes("..") || value.includes("//") || value.includes("@{")) return false;
+				for (const char of value) {
+					const code = char.codePointAt(0) ?? 0;
+					if (code <= 0x20 || code === 0x7f || "\\~^:?*[".includes(char)) return false;
+				}
+				for (const component of value.split("/")) {
+					if (component.length === 0 || component.startsWith(".") || component.endsWith(".lock"))
+						return false;
+				}
+				return true;
+			}, "Not a branch name")
+			.optional(),
 		state: z.enum(["open", "closed", "merged"]).optional(),
 		draft: z.boolean().optional(),
 		draftReason: z.string().max(2000).optional(),

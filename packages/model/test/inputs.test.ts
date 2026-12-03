@@ -385,6 +385,57 @@ describe("a run's pull request", () => {
 		}
 		expect(runPullRequest.safeParse({ ...pullRequest, number: 0 }).success).toBe(false);
 	});
+
+	it("keeps the branch the run pushed, when it is a ref name and nothing else", () => {
+		expect(runPullRequest.safeParse({ ...pullRequest, branch: "gateweave/conv-1" }).success).toBe(
+			true,
+		);
+		expect(
+			runPullRequest.safeParse({ ...pullRequest, branch: "dependabot/npm_and_yarn/x-1.0" }).success,
+		).toBe(true);
+		// The boundary is what `git check-ref-format --branch` decides, checked against it.
+		for (const branch of [
+			"",
+			"x".repeat(256),
+			"has space",
+			"a..b",
+			"tilde~x",
+			"caret^x",
+			"colon:x",
+			"quest?x",
+			"star*x",
+			"brack[et",
+			"back\\slash",
+			"a//b",
+			"/leading",
+			"trailing/",
+			"trailing.",
+			".hidden",
+			"a/.hidden",
+			"foo.lock",
+			"a/foo.lock",
+			"x.lock/y",
+			"@{1}",
+			"@{",
+			"-dash",
+			"HEAD",
+		]) {
+			expect(runPullRequest.safeParse({ ...pullRequest, branch }).success).toBe(false);
+		}
+		for (const branch of [
+			"main",
+			"gateweave/conv-1",
+			"brack]et",
+			"a/b/c",
+			"x.y",
+			"v1.0.0-fixed",
+			"@",
+			"head",
+			"HEAD/topic",
+		]) {
+			expect(runPullRequest.safeParse({ ...pullRequest, branch }).success).toBe(true);
+		}
+	});
 });
 
 describe("agent engines", () => {
