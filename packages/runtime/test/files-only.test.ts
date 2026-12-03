@@ -97,6 +97,7 @@ describe("a conversation that works on files without a sandbox", () => {
 		expect(github.pulls[0]?.body).toContain(
 			"No checks ran before this pull request: the agent worked without a machine.",
 		);
+		expect(github.pulls[0]?.body).toContain("test/a.test.ts");
 
 		const [run] = await registry.listRuns();
 		expect(run).toMatchObject({ status: "succeeded", sandboxSeconds: null });
