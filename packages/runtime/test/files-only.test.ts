@@ -1,6 +1,7 @@
 import { runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { FakeGit } from "@gateweave/agents-github/testing";
+import { RegistryDO as BaseRegistryDO } from "@gateweave/agents-registry";
 import { getAgentByName } from "agents";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { conversationName } from "../src";
@@ -219,14 +220,9 @@ describe("a conversation that works on files without a sandbox", () => {
 			{ "api.github.com": github.fetch },
 		);
 		const { registry, stub, conversationId, workspaceId } = await conversation();
-		await runInDurableObject(registry, (instance) => {
-			Object.defineProperty(instance, "recordPullRequestEvidence", {
-				value: async () => {
-					throw new Error("The registry is unavailable");
-				},
-				configurable: true,
-			});
-		});
+		const evidenceFailure = vi
+			.spyOn(BaseRegistryDO.prototype, "recordPullRequestEvidence")
+			.mockRejectedValue(new Error("The registry is unavailable"));
 		const socket = await connect(stub);
 		const turn = await ask(socket, "Fix the test and propose it");
 		socket.close();
@@ -245,6 +241,7 @@ describe("a conversation that works on files without a sandbox", () => {
 		await runInDurableObject(registry, (_instance, state) => state.abort("restart")).catch(
 			() => {},
 		);
+		evidenceFailure.mockRestore();
 		const registryRestarted = env.REGISTRY.get(registry.id);
 		const restarted = await getAgentByName(
 			env.CONVERSATIONS,
