@@ -19,6 +19,7 @@
 import { env } from "cloudflare:workers";
 import {
 	authorizeUrl,
+	branchHead,
 	CHECK_EVIDENCE_STATUS_CONTEXT,
 	controlsInstallation,
 	convertPullRequestToDraft,
@@ -55,7 +56,6 @@ const INSTALLATION_ID = /^\d{1,20}$/;
 const NO_COMMIT = "0".repeat(40);
 const CONVERSATION_BRANCH =
 	/^gateweave\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-const MERGE_QUEUE_PULL = /^refs\/heads\/gh-readonly-queue\/.+\/pr-(\d+)-[0-9a-f]{40}$/;
 
 interface EvidenceTarget {
 	owner: string;
@@ -417,14 +417,67 @@ async function handleEvent(
 					group.head_sha,
 					description,
 				);
-			const number = Number(MERGE_QUEUE_PULL.exec(group.head_ref)?.[1]);
-			if (!Number.isSafeInteger(number) || number <= 0) {
+			const registry = await findRegistry(db, linked.workspaceId);
+			const known = (await registry.listRepositories()).some(
+				(found) =>
+					found.provider === "github" &&
+					found.externalId === repository.id &&
+					found.installationId === linked.id &&
+					found.owner === owner &&
+					found.name === name,
+			);
+			if (!known) {
+				await fail("Gateweave could not verify the merge group's installed repository");
+				return new Response(null, { status: 204 });
+			}
+			const baseRef = group.base_ref;
+			const baseBranch = baseRef?.match(/^refs\/heads\/(.+)$/)?.[1];
+			const queuePrefix = baseBranch && `refs/heads/gh-readonly-queue/${baseBranch}/`;
+			const suffix =
+				queuePrefix && group.head_ref.startsWith(queuePrefix)
+					? group.head_ref.slice(queuePrefix.length)
+					: "";
+			const number = Number(/^pr-([1-9]\d*)-[0-9a-f]{40}$/.exec(suffix)?.[1]);
+			if (!baseBranch || !Number.isSafeInteger(number) || number <= 0) {
 				await fail("Gateweave could not tell which pull request the merge group holds");
 				return new Response(null, { status: 204 });
 			}
-			const current = await pullRequest(token, targetName, number);
+			let current: Awaited<ReturnType<typeof pullRequest>>;
+			try {
+				current = await pullRequest(token, targetName, number);
+			} catch {
+				await fail("Gateweave could not read the merge group's pull request");
+				return new Response(null, { status: 204 });
+			}
 			if (!current) {
 				await fail("Gateweave could not read the merge group's pull request");
+				return new Response(null, { status: 204 });
+			}
+			if (current.state !== "open" || current.draft !== false || current.baseRef !== baseBranch) {
+				await fail("The merge group does not match an open pull request on its base branch");
+				return new Response(null, { status: 204 });
+			}
+			let qualified = false;
+			try {
+				const [base, queue, mergeCommit] = await Promise.all([
+					branchHead(token, targetName, baseBranch),
+					branchHead(token, targetName, group.head_ref.slice("refs/heads/".length)),
+					readCommit(token, targetName, group.head_sha),
+				]);
+				const [firstParent, secondParent] = mergeCommit.parents;
+				qualified =
+					base.commit === group.base_sha &&
+					queue.commit === group.head_sha &&
+					mergeCommit.parents.length === 2 &&
+					firstParent !== secondParent &&
+					firstParent === base.commit &&
+					secondParent === current.head;
+			} catch {
+				await fail("Gateweave could not verify the merge group's live GitHub metadata");
+				return new Response(null, { status: 204 });
+			}
+			if (!qualified) {
+				await fail("The merge group does not exactly hold the pull request's current head");
 				return new Response(null, { status: 204 });
 			}
 			if (!CONVERSATION_BRANCH.test(current.headRef)) {
@@ -441,13 +494,6 @@ async function handleEvent(
 				);
 				return new Response(null, { status: 204 });
 			}
-			const mergeCommit = await readCommit(token, targetName, group.head_sha);
-			const [firstParent, secondParent, extra] = mergeCommit.parents;
-			if (firstParent !== group.base_sha || secondParent !== current.head || extra !== undefined) {
-				await fail("The merge group does not exactly hold the pull request's evidence head");
-				return new Response(null, { status: 204 });
-			}
-			const registry = await findRegistry(db, linked.workspaceId);
 			const target =
 				(await registry.pullRequestEvidence(repository.id, number, current.head)) ??
 				({ ...targetName, missingWhy: null } satisfies EvidenceTarget);

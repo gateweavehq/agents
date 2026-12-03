@@ -55,6 +55,7 @@ export const webhookPayload = z.object({
 	merge_group: z
 		.object({
 			base_sha: z.string().regex(/^[0-9a-f]{40}$/),
+			base_ref: z.string().optional(),
 			head_sha: z.string().regex(/^[0-9a-f]{40}$/),
 			head_ref: z.string(),
 		})

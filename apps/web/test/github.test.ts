@@ -2,7 +2,14 @@ import type { Repository } from "@gateweave/agents-model";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { createWorkspace, signUp } from "./accounts";
 import { startAgents } from "./agents-worker";
-import { type FakeFile, FakeGitHub, type FakeRepository, gitBlobId, headOf } from "./fake-github";
+import {
+	type FakeFile,
+	FakeGitHub,
+	type FakePull,
+	type FakeRepository,
+	gitBlobId,
+	headOf,
+} from "./fake-github";
 
 const origin = "https://agents.test";
 const github = new FakeGitHub();
@@ -591,6 +598,7 @@ describe("GitHub webhooks", () => {
 			},
 		]);
 		const groupHead = github.makeCommit({ "a.txt": "change\n" }, [base, head]);
+		github.branches.get("codd/queues")?.set(`gh-readonly-queue/main/pr-1-${base}`, groupHead);
 		const event = (
 			headRef = `refs/heads/gh-readonly-queue/main/pr-1-${base}`,
 			sha = groupHead,
@@ -598,7 +606,12 @@ describe("GitHub webhooks", () => {
 			action: "checks_requested",
 			installation: { id: 529 },
 			repository: { id: 79, full_name: "codd/queues" },
-			merge_group: { base_sha: base, head_sha: sha, head_ref: headRef },
+			merge_group: {
+				base_sha: base,
+				base_ref: "refs/heads/main",
+				head_sha: sha,
+				head_ref: headRef,
+			},
 		});
 
 		expect((await deliver("merge_group", event())).status).toBe(204);
@@ -624,6 +637,106 @@ describe("GitHub webhooks", () => {
 			(await deliver("merge_group", event("refs/heads/gh-readonly-queue/main/unexpected"))).status,
 		).toBe(204);
 		expect(github.statuses.at(-1)?.state).toBe("error");
+	});
+
+	it("qualifies an ordinary merge group before writing an advisory success", async () => {
+		const repository: FakeRepository = {
+			id: 80,
+			name: "ordinary-queue",
+			owner: "agt254queue",
+			files: { "a.txt": "base\n" },
+		};
+		const { workspaceId } = await connected("530", repository);
+		await scansDone(workspaceId, 1);
+		const key = "agt254queue/ordinary-queue";
+		const base = headOf(repository);
+		const head = "8".repeat(40);
+		const branch = "feature/human";
+		const queue = `gh-readonly-queue/main/pr-1-${base}`;
+		const groupHead = github.makeCommit({ "a.txt": "change\n" }, [base, head]);
+		const branches = new Map([
+			[branch, head],
+			[queue, groupHead],
+		]);
+		github.branches.set(key, branches);
+		const pull: FakePull = {
+			number: 1,
+			title: "Change",
+			body: "",
+			head: branch,
+			base: "main",
+			state: "open",
+			merged: false,
+			draft: false,
+		};
+		github.pulls.set(key, [pull]);
+		const group = {
+			base_sha: base,
+			base_ref: "refs/heads/main",
+			head_sha: groupHead,
+			head_ref: `refs/heads/${queue}`,
+		};
+		const send = async (changes: Partial<typeof group> = {}) => {
+			const response = await deliver("merge_group", {
+				action: "checks_requested",
+				installation: { id: 530 },
+				repository: { id: 80, full_name: key },
+				merge_group: { ...group, ...changes },
+			});
+			expect(response.status).toBe(204);
+			return github.statuses.at(-1);
+		};
+		const expectError = async (changes: Partial<typeof group> = {}) => {
+			expect(await send(changes)).toMatchObject({
+				commit: changes.head_sha ?? groupHead,
+				state: "error",
+			});
+		};
+
+		expect(await send()).toMatchObject({
+			commit: groupHead,
+			state: "success",
+			description: "No Gateweave check-edit evidence is required",
+		});
+		await expectError({ base_ref: "" });
+		await expectError({ base_ref: undefined });
+		await expectError({ base_ref: "refs/heads/other" });
+		await expectError({ head_ref: `refs/heads/gh-readonly-queue/other/pr-1-${base}` });
+		await expectError({ head_ref: `refs/heads/${queue}-extra` });
+		pull.state = "closed";
+		await expectError();
+		pull.state = "open";
+		pull.draft = true;
+		await expectError();
+		pull.draft = false;
+		pull.base = "other";
+		await expectError();
+		pull.base = "main";
+		github.pulls.set(key, []);
+		await expectError();
+		github.pulls.set(key, [pull]);
+		repository.files = { "a.txt": "moved base\n" };
+		await expectError();
+		repository.files = { "a.txt": "base\n" };
+		branches.set(queue, "9".repeat(40));
+		await expectError();
+		branches.set(queue, groupHead);
+		branches.set(branch, "9".repeat(40));
+		await expectError();
+		branches.set(branch, head);
+		const oneParent = github.makeCommit({ "a.txt": "one\n" }, [base]);
+		branches.set(queue, oneParent);
+		await expectError({ head_sha: oneParent });
+		const manyParents = github.makeCommit({ "a.txt": "many\n" }, [base, head, head]);
+		branches.set(queue, manyParents);
+		await expectError({ head_sha: manyParents });
+		const duplicateParents = github.makeCommit({ "a.txt": "duplicate\n" }, [base, base]);
+		branches.set(queue, duplicateParents);
+		await expectError({ head_sha: duplicateParents });
+		branches.set(queue, "a".repeat(40));
+		await expectError({ head_sha: "a".repeat(40) });
+		branches.delete(queue);
+		await expectError();
 	});
 
 	it("keeps evidence for each head until a pull request merges", async () => {

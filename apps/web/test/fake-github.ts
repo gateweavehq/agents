@@ -221,12 +221,16 @@ export class FakeGitHub {
 			const failing = this.failing.get(`${owner}/${name}`);
 			if (failing) return Response.json({ message: "Something broke" }, { status: failing });
 			if (kind === "branches") {
-				if (decodeURIComponent(rest) !== (repository.defaultBranch ?? "main")) {
-					return Response.json({ message: "Branch not found" }, { status: 404 });
-				}
+				const branch = decodeURIComponent(rest);
+				const defaultBranch = repository.defaultBranch ?? "main";
+				const commit =
+					branch === defaultBranch
+						? headOf(repository)
+						: this.branches.get(keyOf(repository))?.get(branch);
+				if (!commit) return Response.json({ message: "Branch not found" }, { status: 404 });
 				const tree = fakeCommit(repository, "tree");
 				return Response.json({
-					commit: { sha: headOf(repository), commit: { tree: { sha: tree } } },
+					commit: { sha: commit, commit: { tree: { sha: tree } } },
 				});
 			}
 			if (rest !== fakeCommit(repository, "tree") || url.searchParams.get("recursive") !== "1") {
@@ -430,6 +434,7 @@ export class FakeGitHub {
 			merged: pull.merged,
 			merged_at: pull.merged ? new Date().toISOString() : null,
 			head: { ref: pull.head, sha: branches.get(pull.head) ?? "0".repeat(40) },
+			base: { ref: pull.base },
 			node_id: `PR_${repository.id}_${pull.number}`,
 			draft: pull.draft ?? false,
 			additions: 3,
