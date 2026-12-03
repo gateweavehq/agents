@@ -433,6 +433,8 @@ describe("GitHub webhooks", () => {
 		expect((await deliver("pull_request_review", delivery({ action: "edited" }))).status).toBe(202);
 		// Malformed provider ids drop at the boundary instead of failing downstream.
 		expect((await deliver("pull_request_review", delivery({}, { id: "abc" }))).status).toBe(202);
+		expect((await deliver("pull_request_review", delivery({}, { id: "0" }))).status).toBe(202);
+		expect((await deliver("pull_request_review", delivery({}, { id: "007" }))).status).toBe(202);
 		expect(
 			(await deliver("pull_request_review", delivery({}, { user: { id: "x!", type: "User" } })))
 				.status,

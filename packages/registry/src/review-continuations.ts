@@ -3,8 +3,8 @@
  * is evidence that a human review exists; nothing here admits or starts anything. Admission,
  * permission checks and the one bounded turn are later slices of the same design.
  */
-import type { Db } from "./state";
 import { reviewReceipts } from "./db/schema";
+import type { Db } from "./state";
 
 export interface ReviewReceiptInput {
 	id: string;

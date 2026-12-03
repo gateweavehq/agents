@@ -290,7 +290,7 @@ async function handleEvent(
 				return new Response(null, { status: 202 });
 			}
 			// Malformed provider ids are no evidence: drop rather than fail downstream.
-			const numeric = /^\d{1,20}$/;
+			const numeric = /^[1-9]\d{0,19}$/;
 			if (!numeric.test(review.id) || !numeric.test(review.user.id)) {
 				return new Response(null, { status: 202 });
 			}
