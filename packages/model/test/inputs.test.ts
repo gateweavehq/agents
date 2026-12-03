@@ -385,6 +385,31 @@ describe("a run's pull request", () => {
 		}
 		expect(runPullRequest.safeParse({ ...pullRequest, number: 0 }).success).toBe(false);
 	});
+
+	it("keeps the branch the run pushed, when it is a ref name and nothing else", () => {
+		expect(runPullRequest.safeParse({ ...pullRequest, branch: "gateweave/conv-1" }).success).toBe(
+			true,
+		);
+		expect(
+			runPullRequest.safeParse({ ...pullRequest, branch: "dependabot/npm_and_yarn/x-1.0" }).success,
+		).toBe(true);
+		for (const branch of [
+			"",
+			"x".repeat(256),
+			"has space",
+			"a..b",
+			"tilde~x",
+			"caret^x",
+			"colon:x",
+			"quest?x",
+			"star*x",
+			"brack[et",
+			"back\\slash",
+		]) {
+			expect(runPullRequest.safeParse({ ...pullRequest, branch }).success).toBe(false);
+		}
+		expect(runPullRequest.safeParse({ ...pullRequest, branch: "main" }).success).toBe(true);
+	});
 });
 
 describe("agent engines", () => {

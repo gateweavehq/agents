@@ -1823,7 +1823,7 @@ ${runPageNote(runs, turn.runId)}`
 	async #recordPullRequest(
 		registry: DurableObjectStub<RegistryDO>,
 		runId: string,
-		{ repository, number, url, head, state, draft, draftReason }: PullRequestOutcome,
+		{ repository, number, url, head, branch, state, draft, draftReason }: PullRequestOutcome,
 	): Promise<void> {
 		try {
 			await registry.recordRunPullRequest(runId, {
@@ -1832,6 +1832,7 @@ ${runPageNote(runs, turn.runId)}`
 				url,
 				// What a review of the run's work needs; the registry keeps the last call's.
 				head,
+				...(branch === undefined ? {} : { branch }),
 				...(state === undefined ? {} : { state }),
 				...(draft === undefined ? {} : { draft }),
 				// Made by the tool of the checks' status and the changed files: never a command's output.

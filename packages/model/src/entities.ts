@@ -667,6 +667,8 @@ export interface RunPullRequest {
 	url: string;
 	/** The commit the run left the branch at, which a review is of. */
 	head?: string;
+	/** The branch the run pushed, as GitHub names it; unset for runs from before it was kept. */
+	branch?: string;
 	/** The pull request's state when the run left it. */
 	state?: "open" | "closed" | "merged";
 	/** Whether it is a draft, and what the run recorded of why. */

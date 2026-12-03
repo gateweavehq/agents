@@ -244,6 +244,7 @@ describe("runs", () => {
 			repository: "acme/site",
 			number: 12,
 			url: "https://github.com/acme/site/pull/12",
+			branch: "gateweave/conversation-1",
 		};
 		expect(await stub.recordRunPullRequest(runId, pullRequest)).toBe(true);
 		expect((await stub.getRun(runId))?.pullRequest).toEqual(pullRequest);
