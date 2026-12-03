@@ -310,8 +310,11 @@ Whoever opens it can choose the password, so send it only to them:
 ```sh
 PERSON=the-id-from-that-list
 TOKEN=$(openssl rand -hex 32)
+IDENTIFIER="reset-password:$TOKEN"
+HASH=$(printf %s "$IDENTIFIER" | openssl dgst -sha256 -binary | openssl base64 -A | tr '+/' '-_' | tr -d '=')
+ROW_ID=$(openssl rand -hex 16)
 pnpm wrangler d1 execute DB --remote --command \
-  "INSERT INTO verification (id, identifier, value, expires_at) VALUES ('$TOKEN', 'reset-password:$TOKEN', '$PERSON', (unixepoch() + 3600) * 1000)"
+  "INSERT INTO verification (id, identifier, value, expires_at) VALUES ('$ROW_ID', '$HASH', '$PERSON', (unixepoch() + 3600) * 1000)"
 echo "https://your-server/reset-password#$TOKEN"
 ```
 
