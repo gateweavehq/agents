@@ -623,6 +623,8 @@ export interface Run {
 	cachedInputTokens: number;
 	/** Estimated cost in millionths of a dollar; null when a model it used has no prices. */
 	cost: number | null;
+	/** Whether `cost` came from the run's report rather than its reservation fallback. */
+	costReported: boolean;
 	/**
 	 * The sandbox time the run accounts for, in seconds; null for a run without a sandbox. Its
 	 * conversation's sandbox runs from the turn until the next one, or until `SANDBOX_IDLE_MINUTES`
