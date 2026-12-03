@@ -1,5 +1,7 @@
-import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startAgents } from "./agents-worker";
 
@@ -57,9 +59,20 @@ async function idFromTheList(email: string) {
 	return id;
 }
 
+function storedResetIdentifier(token: string) {
+	const identifier = `reset-password:${token}`;
+	const hash = createHash("sha256").update(identifier).digest("base64url");
+	return hash;
+}
+
 /** The statement the guide gives, for this person and this token. */
 function statementFor(person: string, token: string) {
-	return fromGuide(MAKE_LINK).replaceAll("$TOKEN", token).replaceAll("$PERSON", person);
+	const rowId = createHash("sha256").update(`row:${token}`).digest("hex").slice(0, 32);
+	const hash = createHash("sha256").update(`reset-password:${token}`).digest("base64url");
+	return fromGuide(MAKE_LINK)
+		.replaceAll("$ROW_ID", rowId)
+		.replaceAll("$HASH", hash)
+		.replaceAll("$PERSON", person);
 }
 
 async function sessionOf(cookie: string) {
@@ -71,6 +84,35 @@ async function sessionOf(cookie: string) {
 }
 
 describe("a server that sends no email", () => {
+	const migrations = join(import.meta.dirname, "..", "migrations");
+
+	it("ends reset links whose identifiers were plain, and only those", () => {
+		const db = new DatabaseSync(":memory:");
+		for (const file of readdirSync(migrations)
+			.filter((name) => name.endsWith(".sql"))
+			.sort()) {
+			if (file === "0016_expire-reset-links.sql") {
+				db.prepare(
+					"INSERT INTO verification (id, identifier, value, expires_at) VALUES ('plain', 'reset-password:plain-token', 'someone', 1)",
+				).run();
+				db.prepare(
+					"INSERT INTO verification (id, identifier, value, expires_at) VALUES ('other', 'sign-up:other-token', 'someone', 1)",
+				).run();
+			}
+			for (const statement of readFileSync(join(migrations, file), "utf8").split(
+				"--> statement-breakpoint",
+			)) {
+				if (statement.trim()) db.exec(statement);
+			}
+		}
+		const left = db
+			.prepare("SELECT identifier FROM verification ORDER BY identifier")
+			.all()
+			.map((row) => ({ ...row }));
+		expect(left).toEqual([{ identifier: "sign-up:other-token" }]);
+		db.close();
+	});
+
 	it("has nobody paste an address into a command", () => {
 		// An address can hold a quote or a $( ), and this runs in a shell and in SQL.
 		expect(fromGuide(MAKE_LINK)).not.toContain("@");
@@ -137,7 +179,7 @@ describe("a server that sends no email", () => {
 		await agents.db.prepare(statementFor(await idFromTheList(email), token)).run();
 		const row = await agents.db
 			.prepare("SELECT expires_at AS expiresAt FROM verification WHERE identifier = ?")
-			.bind(`reset-password:${token}`)
+			.bind(storedResetIdentifier(token))
 			.first<{ expiresAt: number }>();
 		// An hour, as the guide says.
 		expect(row?.expiresAt).toBeGreaterThan(Date.now() + 59 * 60 * 1000);
@@ -145,7 +187,7 @@ describe("a server that sends no email", () => {
 
 		await agents.db
 			.prepare("UPDATE verification SET expires_at = ? WHERE identifier = ?")
-			.bind(Date.now() - 1000, `reset-password:${token}`)
+			.bind(Date.now() - 1000, storedResetIdentifier(token))
 			.run();
 		expect((await post("/reset-password", { token, newPassword: NEW_PASSWORD })).status).toBe(400);
 		expect((await post("/sign-in/email", { email, password: PASSWORD })).status).toBe(200);
