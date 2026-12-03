@@ -7,7 +7,7 @@ import type {
 	ScanResult,
 } from "@gateweave/agents-model";
 import { describe, expect, it, vi } from "vitest";
-import { MAX_KEPT_FILE_BYTES, type RegistryDO } from "../src";
+import { MAX_KEPT_FILE_BYTES, MOVING_MESSAGE, moveWorkspace, type RegistryDO } from "../src";
 
 /** `git hash-object` of "hello\n". */
 const HELLO_BLOB = "ce013625030ba8dba906f756967f9e9ca394464a";
@@ -1031,18 +1031,94 @@ describe("pull request check evidence", () => {
 		expect(await stub.pullRequestNeedingEvidence("7", 5, COMMIT_A)).toBeNull();
 	});
 
-	it("replaces evidence when the head changes and removes it only after a merge", async () => {
+	it("retains independently compared heads and scopes evidence to a repository and PR", async () => {
 		const stub = registry();
-		await stub.syncRepositories([github("7", "site")]);
+		const other = registry();
+		await stub.syncRepositories([github("7", "site"), github("8", "other")]);
+		await other.syncRepositories([github("7", "site")]);
+		await stub.recordPullRequestEvidence("7", 5, COMMIT_A, true);
+		await stub.recordPullRequestEvidence("7", 5, COMMIT_B, false);
+		await stub.recordPullRequestEvidence("7", 5, COMMIT_A, true);
+		expect(await stub.pullRequestEvidence("7", 5, COMMIT_A)).toMatchObject({ missingWhy: true });
+		expect(await stub.pullRequestEvidence("7", 5, COMMIT_B)).toMatchObject({ missingWhy: false });
+		expect(await stub.pullRequestEvidence("7", 6, COMMIT_A)).toMatchObject({ missingWhy: null });
+		expect(await stub.pullRequestEvidence("8", 5, COMMIT_A)).toMatchObject({ missingWhy: null });
+		expect(await other.pullRequestEvidence("7", 5, COMMIT_A)).toMatchObject({ missingWhy: null });
+
+		await stub.recordPullRequestEvidence("7", 6, COMMIT_A, false);
+		await stub.recordPullRequestEvidence("8", 5, COMMIT_A, true);
+		expect(await stub.pullRequestEvidence("7", 5, COMMIT_A)).toMatchObject({ missingWhy: true });
+		expect(await stub.pullRequestEvidence("7", 5, COMMIT_B)).toMatchObject({ missingWhy: false });
+	});
+
+	it("keeps evidence through close and reopen, then blocks late records after a merge", async () => {
+		const stub = registry();
+		await stub.syncRepositories([github("7", "site"), github("8", "other")]);
+		await stub.recordPullRequestEvidence("7", 5, COMMIT_A, true);
+		await stub.recordPullRequestEvidence("7", 5, COMMIT_B, false);
+		await stub.recordPullRequestEvidence("7", 6, COMMIT_A, true);
+		await stub.recordPullRequestEvidence("8", 5, COMMIT_A, true);
+
+		await stub.recordPullRequest("github", "7", 5, "closed");
+		await stub.recordPullRequest("github", "7", 5, "open");
+		expect(await stub.pullRequestEvidence("7", 5, COMMIT_A)).toMatchObject({ missingWhy: true });
+		expect(await stub.pullRequestEvidence("7", 5, COMMIT_B)).toMatchObject({ missingWhy: false });
+		await stub.recordPullRequest("github", "7", 5, "merged");
+		await stub.recordPullRequest("github", "7", 5, "closed");
+		expect(await stub.pullRequestEvidence("7", 5, COMMIT_A)).toMatchObject({ missingWhy: null });
+		expect(await stub.pullRequestEvidence("7", 5, COMMIT_B)).toMatchObject({ missingWhy: null });
+		await stub.removeInstallation("100");
+		expect(await stub.pullRequestEvidence("7", 5, COMMIT_A)).toBeNull();
+		await stub.syncRepositories([github("7", "site"), github("8", "other")]);
 		await stub.recordPullRequestEvidence("7", 5, COMMIT_A, true);
 		await stub.recordPullRequestEvidence("7", 5, COMMIT_B, false);
 		expect(await stub.pullRequestEvidence("7", 5, COMMIT_A)).toMatchObject({ missingWhy: null });
-		expect(await stub.pullRequestEvidence("7", 5, COMMIT_B)).toMatchObject({ missingWhy: false });
-
-		await stub.recordPullRequest("github", "7", 5, "closed");
-		expect(await stub.pullRequestEvidence("7", 5, COMMIT_B)).toMatchObject({ missingWhy: false });
-		await stub.recordPullRequest("github", "7", 5, "merged");
 		expect(await stub.pullRequestEvidence("7", 5, COMMIT_B)).toMatchObject({ missingWhy: null });
+		expect(await stub.pullRequestEvidence("7", 6, COMMIT_A)).toMatchObject({ missingWhy: true });
+		expect(await stub.pullRequestEvidence("8", 5, COMMIT_A)).toMatchObject({ missingWhy: true });
+	});
+
+	it("refuses evidence writes on a moving registry and accepts retries on the destination", async () => {
+		const source = registry();
+		const destination = registry();
+		await source.syncRepositories([github("7", "site")]);
+		await source.recordPullRequestEvidence("7", 5, COMMIT_A, true);
+		const token = crypto.randomUUID();
+		const frozen = await source.moveOut(token, "eu");
+		expect(frozen).toMatchObject({ frozen: true });
+		await inside(source, async (instance) => {
+			expect(() => instance.recordPullRequestEvidence("7", 5, COMMIT_B, false)).toThrow(
+				MOVING_MESSAGE,
+			);
+			await expect(instance.recordPullRequest("github", "7", 5, "merged")).rejects.toThrow(
+				MOVING_MESSAGE,
+			);
+		});
+		await source.moveThaw(token);
+		await moveWorkspace(
+			{
+				registry: { from: source, to: destination },
+				conversation: () => {
+					throw new Error("This workspace has no conversations.");
+				},
+				from: "",
+				to: "eu",
+				record: async () => {},
+			},
+			{ retryMs: 1 },
+		);
+		expect(await destination.pullRequestEvidence("7", 5, COMMIT_A)).toMatchObject({
+			missingWhy: true,
+		});
+		await destination.recordPullRequestEvidence("7", 5, COMMIT_B, false);
+		expect(await destination.pullRequestEvidence("7", 5, COMMIT_B)).toMatchObject({
+			missingWhy: false,
+		});
+		await destination.recordPullRequest("github", "7", 5, "merged");
+		await destination.recordPullRequestEvidence("7", 5, COMMIT_A, true);
+		expect(await destination.pullRequestEvidence("7", 5, COMMIT_A)).toMatchObject({
+			missingWhy: null,
+		});
 	});
 });
 

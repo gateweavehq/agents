@@ -626,7 +626,7 @@ describe("GitHub webhooks", () => {
 		expect(github.statuses.at(-1)?.state).toBe("error");
 	});
 
-	it("drops evidence keys for replaced heads and merged pull requests only", async () => {
+	it("keeps evidence for each head until a pull request merges", async () => {
 		const repository = { id: 55, name: "lattice", owner: "grassmann" };
 		github.installations.set("516", {
 			account: { login: "grassmann", type: "User" },
@@ -647,9 +647,9 @@ describe("GitHub webhooks", () => {
 		await registry.recordPullRequestEvidence("55", 1, first, true);
 		expect(await registry.pullRequestNeedingEvidence("55", 1, first)).not.toBeNull();
 
-		// Recording the pull request's new head drops the replaced head's key.
+		// The Registry keeps evidence even if a different head arrives later.
 		await registry.recordPullRequestEvidence("55", 1, replaced, true);
-		expect(await registry.pullRequestNeedingEvidence("55", 1, first)).toBeNull();
+		expect(await registry.pullRequestNeedingEvidence("55", 1, first)).not.toBeNull();
 		expect(await registry.pullRequestNeedingEvidence("55", 1, replaced)).not.toBeNull();
 
 		// Another pull request's key is its own, even when the first one closes.
@@ -678,6 +678,8 @@ describe("GitHub webhooks", () => {
 
 		// Only a merge retires the keys for good.
 		expect((await deliver("pull_request", closing(2, other, true))).status).toBe(202);
+		expect(await registry.pullRequestNeedingEvidence("55", 2, other)).toBeNull();
+		await registry.recordPullRequestEvidence("55", 2, other, true);
 		expect(await registry.pullRequestNeedingEvidence("55", 2, other)).toBeNull();
 	});
 });

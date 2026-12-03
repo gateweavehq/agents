@@ -573,17 +573,19 @@ function evidenceKey(repository: string, number: number, head: string): string {
 	return `pull-request-evidence:${repository}:${evidencePullNumber.parse(number)}:${evidenceHead.parse(head)}`;
 }
 
-/** Every evidence key of one pull request, or only its replaced heads'. */
+function mergedEvidenceKey(repository: string, number: number): string {
+	return `pull-request-evidence-merged:${repository}:${evidencePullNumber.parse(number)}`;
+}
+
+/** Every evidence key of one pull request. */
 function* evidenceKeys(
 	storage: DurableObjectStorage,
 	repository: string,
 	number: number,
-	keepHead?: string,
 ): Generator<string> {
 	const prefix = `pull-request-evidence:${repository}:${evidencePullNumber.parse(number)}:`;
-	const kept = keepHead === undefined ? null : `${prefix}${evidenceHead.parse(keepHead)}`;
 	for (const [key] of storage.kv.list({ prefix })) {
-		if (key !== kept) yield key;
+		yield key;
 	}
 }
 
@@ -2760,9 +2762,8 @@ export class RegistryDO extends DurableObject {
 		const key = evidenceKey(repository, number, head);
 		const missing = z.boolean().parse(missingWhy);
 		this.#write(() => {
-			// A head that was replaced will never be compared again, so its key would stay forever.
-			for (const stale of evidenceKeys(this.ctx.storage, repository, number, head))
-				this.ctx.storage.kv.delete(stale);
+			if (moveStateNow(this.ctx.storage, Date.now())) throw new Error(MOVING_MESSAGE);
+			if (this.ctx.storage.kv.get(mergedEvidenceKey(repository, number)) === true) return;
 			// False is evidence too: it separates a head Gateweave compared and cleared from one
 			// whose evidence has not reached the registry yet.
 			this.ctx.storage.kv.put(key, missing);
@@ -3732,9 +3733,12 @@ export class RegistryDO extends DurableObject {
 		const known = this.#write(() => {
 			// Only a merge retires the evidence: a closed pull request can reopen, and its head
 			// is then current again with no event to rebuild what a plain close would have dropped.
-			if (to === "merged")
+			if (to === "merged") {
+				if (moveStateNow(this.ctx.storage, Date.now())) throw new Error(MOVING_MESSAGE);
+				this.ctx.storage.kv.put(mergedEvidenceKey(repository, number), true);
 				for (const stale of evidenceKeys(this.ctx.storage, repository, number))
 					this.ctx.storage.kv.delete(stale);
+			}
 			return recordPullRequest(this.#db, repository, number, to, Date.now());
 		});
 		// A merge queues a scan of the repository, for drift.
