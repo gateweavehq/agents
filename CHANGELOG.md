@@ -8,15 +8,6 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/agents/releases) carries the same
 notes. Publishing a release deploys it to Gateweave Cloud.
 
-## Unreleased
-
-### Security
-
-- **Derived-key rotation notice (SEC-39).** Settings > Models warns workspace owners and admins
-  while that workspace has values sealed under a key derived from `BETTER_AUTH_SECRET`. Keep the
-  current secret until the notice clears in every workspace. Gateweave Cloud releases also check
-  that `BETTER_AUTH_SECRET` and `SECRETS_KEY` are present before deployment.
-
 ## [0.36.0] - 2026-11-27
 
 A server can now cap each workspace's sandbox minutes per UTC month with an optional
