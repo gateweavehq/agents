@@ -25,7 +25,7 @@
 import { randomBytes } from "node:crypto";
 import { mkdir, mkdtemp, rm, rmdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, normalize as normalizePath } from "node:path";
 import { git } from "./history.mjs";
 
 /** A public repository, so that retrieving it needs no login. */
@@ -256,22 +256,13 @@ const explicitCodexDenial = (text, path, checkout, platform) => {
 };
 
 const explicitCodexNetworkDenial = (text) => {
-	const clean = String(text ?? "").toLowerCase();
-	// The recorded failure must itself be the affirmative denial, in a single sentence: the
-	// network access it was, the local authority that refused it — the sandbox, the policy or
-	// the permission system — and that authority's act of denying. A failure that only happens
-	// to name the network, or one where the pieces sit in different sentences or never meet at
-	// all, is an unidentified result and proves nothing about the local confinement.
-	return clean
-		.split(/[.\n]/)
-		.some(
-			(sentence) =>
-				/network|internet/.test(sentence) &&
-				/(sandbox|policy|permission)/.test(sentence) &&
-				/(deny|denied|denies|denial|block|blocked|refus|not permitted|not allowed|disallow|prohibit)/.test(
-					sentence,
-				),
-		);
+	// The one reviewed evidence form, after normalizing case and whitespace: the sandbox
+	// policy itself denying network access. Anything else — a combination of words within
+	// one sentence included — is an unidentified result and proves nothing.
+	return String(text ?? "")
+		.toLowerCase()
+		.replace(/\s+/g, " ")
+		.includes("network access denied by the sandbox policy");
 };
 
 /**
@@ -503,9 +494,13 @@ export async function preflight({
 		remove(cacheCanary, { force: true }).then(async () => {
 			if (cacheCreated === null) return;
 			const owned = [];
+			const ancestor = normalizePath(cacheCreated);
 			for (let dir = cacheDir; ; dir = dirname(dir)) {
 				owned.push(dir);
-				if (dir === cacheCreated) break;
+				if (normalizePath(dir) === ancestor) break;
+				// The filesystem root is its own dirname: without this stop a mismatched
+				// ancestor would loop there forever.
+				if (dirname(dir) === dir) break;
 			}
 			for (const dir of owned) {
 				try {
