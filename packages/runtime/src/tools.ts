@@ -103,7 +103,14 @@ async function connect(
 	const { deadline, options } = timeLimit(signal, server.transport === "stdio");
 	let opened: Awaited<ReturnType<typeof openClient>> | undefined;
 	try {
-		opened = await openClient(server, options, sandbox, oauth, fetchWithoutRedirects, signal);
+		opened = await openClient(
+			server,
+			options,
+			sandbox,
+			oauth,
+			turnFetch(server, run.correlation),
+			signal,
+		);
 		const { client, definitions } = opened;
 		// The allowlist names the server's own tool names; one it does not offer is just absent.
 		const allowed = server.tools && new Set(server.tools);
@@ -417,6 +424,62 @@ function sandboxFor(sandbox: LocalServerPort | null): LocalServerPort {
  */
 const fetchWithoutRedirects: typeof fetch = (input, init) =>
 	fetch(input, { ...init, redirect: "manual" });
+
+/**
+ * The exact HTTPS destination of the Gateweave Track MCP server. Only a connection configured
+ * for it carries the run correlation header: another host, another path, a port or userinfo in
+ * the address, or plain HTTP is some other server, however it is named.
+ */
+const TRACK_MCP_URL = "https://track.gateweave.com/mcp";
+
+/** The header a Track MCP server may group one run's writes by, after the agent key authenticates. */
+const RUN_HEADER = "X-Gateweave-Run-Id";
+
+/**
+ * Whether a turn's connection is the configured Track agent-key one the correlation header is
+ * for: the exact destination, with a `gwt_` bearer key in its authorization. A connection with
+ * any other credentials — an OAuth sign-in, another key shape, none — keeps its exact behavior,
+ * as does every other server.
+ */
+function trackAgentKeyConnection(server: Exclude<TurnMcpServer, { problem: string }>): boolean {
+	if (server.transport !== "http") return false;
+	let url: URL;
+	try {
+		url = new URL(server.url);
+	} catch {
+		return false;
+	}
+	if (url.href !== TRACK_MCP_URL) return false;
+	for (const [name, value] of Object.entries(server.headers)) {
+		if (name.toLowerCase() === "authorization") return value.startsWith("Bearer gwt_");
+	}
+	return false;
+}
+
+/**
+ * The turn's fetch with the run's correlation value attached. The generated value is set last,
+ * so a header by that name in the server's configuration cannot override it, and the request
+ * keeps the exact behavior of the fetch it wraps: redirects stay refused, and every other
+ * header passes through untouched.
+ */
+function fetchWithRunCorrelation(base: typeof fetch, correlation: string): typeof fetch {
+	return (input, init) => {
+		const headers = new Headers(input instanceof Request ? input.headers : undefined);
+		if (init?.headers)
+			for (const [name, value] of new Headers(init.headers)) headers.set(name, value);
+		headers.set(RUN_HEADER, correlation);
+		return base(input, { ...init, headers });
+	};
+}
+
+/** The fetch one turn uses to reach a server: the correlation header only on the eligible exact call. */
+export function turnFetch(
+	server: Exclude<TurnMcpServer, { problem: string }>,
+	correlation: string,
+): typeof fetch {
+	if (!trackAgentKeyConnection(server)) return fetchWithoutRedirects;
+	return fetchWithRunCorrelation(fetchWithoutRedirects, correlation);
+}
 
 /**
  * How a traced tool's failures are recorded. A tool of the app's own (the sandbox's, and
