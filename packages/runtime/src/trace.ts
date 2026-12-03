@@ -117,17 +117,11 @@ export class RunRecorder {
 	#metered = 0;
 	#finished = false;
 
-	constructor(
-		sql: Sql,
-		runId: string,
-		agent: AgentSnapshot,
-		now = Date.now(),
-		correlation = crypto.randomUUID(),
-	) {
+	constructor(sql: Sql, runId: string, agent: AgentSnapshot, now = Date.now()) {
 		this.#sql = sql;
 		this.#agent = agent;
 		this.runId = runId;
-		this.correlation = correlation;
+		this.correlation = crypto.randomUUID();
 		sql`INSERT INTO trace_runs (id, status, started_at) VALUES (${runId}, 'running', ${now})`;
 	}
 

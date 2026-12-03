@@ -173,6 +173,10 @@ describe("the run correlation header", () => {
 			["a self-hosted Track", server({ url: "https://track.acme.dev/mcp" })],
 			["no bearer key", server({ headers: {} })],
 			["another key shape", server({ headers: { Authorization: "Bearer other-key" } })],
+			[
+				"a malformed key with the prefix only",
+				server({ headers: { Authorization: "Bearer gwt_short" } }),
+			],
 			["basic auth", server({ headers: { Authorization: "Basic dXNlcjpwYXNz" } })],
 			["an OAuth connection", server({ oauth: "asset-1" })],
 		];

@@ -102,6 +102,16 @@ proposes, such as the priority. Track holds those on the issue for a person to a
 and tells the agent, which then says in its comment that it proposed them. Labels can stay
 direct while priority waits for a person, for example.
 
+### Runs group themselves in Track's activity
+
+When the agent writes through the Cloud endpoint (`https://track.gateweave.com/mcp`) with its
+agent key, each run sends one random value as the `X-Gateweave-Run-Id` header. Track recognizes
+it only after the key authenticates and uses it only to group that run's edits in the issue's
+activity, so a person can review or undo exactly what one run changed. The value is random,
+proves nothing by itself, and never leaves the connection to Track. Other MCP servers, and any
+self-hosted Track, receive no such header; their callers may still pass run metadata of their
+own, which Track treats as optional.
+
 ## Costs and limits
 
 Each new issue is one run, on your workspace's provider key (or, for Workers AI, the server's

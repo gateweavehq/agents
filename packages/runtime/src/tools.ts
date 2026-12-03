@@ -6,7 +6,12 @@
  * starts in the conversation's sandbox (`./local-servers.ts`).
  */
 import { createMCPClient, type MCPClient, MCPClientError, UnauthorizedError } from "@ai-sdk/mcp";
-import { MCP_CHECK_LIMITS, type McpCheckResult, type TurnMcpServer } from "@gateweave/agents-model";
+import {
+	MCP_CHECK_LIMITS,
+	type McpCheckResult,
+	type TurnMcpServer,
+	trackAgentKey,
+} from "@gateweave/agents-model";
 import type { ToolSet } from "ai";
 import { z } from "zod";
 import { LocalServerError, type LocalServerPort, SandboxStdioTransport } from "./local-servers";
@@ -447,9 +452,15 @@ function trackAgentKeyConnection(server: Exclude<TurnMcpServer, { problem: strin
 	if (server.oauth) return false;
 	if (!exactTrackDestination(server.url)) return false;
 	for (const [name, value] of Object.entries(server.headers)) {
-		if (name.toLowerCase() === "authorization") return value.startsWith("Bearer gwt_");
+		if (name.toLowerCase() === "authorization") return isAgentKeyBearer(value);
 	}
 	return false;
+}
+
+/** Whether a bearer token is exactly a Track agent key, as the configured check validates it. */
+function isAgentKeyBearer(value: string | null): boolean {
+	if (!value?.startsWith("Bearer ")) return false;
+	return trackAgentKey.safeParse(value.slice("Bearer ".length)).success;
 }
 
 /** The one address the header may travel to: HTTPS, this host and path, no port or userinfo. */
@@ -477,10 +488,7 @@ function fetchWithRunCorrelation(base: typeof fetch, correlation: string): typeo
 			init?.headers ?? (input instanceof Request ? input.headers : undefined),
 		);
 		const url = input instanceof Request ? input.url : String(input);
-		if (
-			exactTrackDestination(url) &&
-			(headers.get("authorization") ?? "").startsWith("Bearer gwt_")
-		)
+		if (exactTrackDestination(url) && isAgentKeyBearer(headers.get("authorization")))
 			headers.set(RUN_HEADER, correlation);
 		return base(input, { ...init, headers });
 	};
