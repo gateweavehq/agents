@@ -40,6 +40,23 @@ describe("a signed review delivery's receipt", () => {
 		).toBe(true);
 	});
 
+	it("is refused before insertion for an id that is no canonical positive decimal", async () => {
+		const stub = registry();
+		await stub.syncRepositories([github("7", "site")]);
+		for (const bad of ["0", "007", "abc", "x!"]) {
+			expect(
+				await stub.recordPullRequestReview("github", "7", "100", 12, COMMIT, bad, "4182"),
+			).toBe(false);
+			expect(
+				await stub.recordPullRequestReview("github", "7", "100", 12, COMMIT, "9001", bad),
+			).toBe(false);
+		}
+		// Nothing of the malformed deliveries was inserted: the well-formed one is still new.
+		expect(
+			await stub.recordPullRequestReview("github", "7", "100", 12, COMMIT, "9001", "4182"),
+		).toBe(true);
+	});
+
 	it("is refused when the repository belongs to another installation, even of this workspace", async () => {
 		const stub = registry();
 		await stub.syncRepositories([github("7", "site")]);

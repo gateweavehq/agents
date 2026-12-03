@@ -3764,14 +3764,11 @@ export class RegistryDO extends DurableObject {
 			.string()
 			.regex(/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/)
 			.parse(reviewCommit);
-		const review = z
-			.string()
-			.regex(/^\d{1,20}$/)
-			.parse(reviewId);
-		const reviewer = z
-			.string()
-			.regex(/^\d{1,20}$/)
-			.parse(reviewerId);
+		// No canonical id, no receipt: refuse before insertion rather than throw downstream.
+		const canonical = /^[1-9]\d{0,19}$/;
+		const review = z.string().regex(canonical).safeParse(reviewId);
+		const reviewer = z.string().regex(canonical).safeParse(reviewerId);
+		if (!review.success || !reviewer.success) return false;
 		return this.#write(() =>
 			recordReviewReceipt(this.#db, {
 				id: crypto.randomUUID(),
@@ -3779,8 +3776,8 @@ export class RegistryDO extends DurableObject {
 				repositoryExternalId: external,
 				pullNumber: number,
 				reviewCommit: commit,
-				reviewId: review,
-				reviewerId: reviewer,
+				reviewId: review.data,
+				reviewerId: reviewer.data,
 				now: Date.now(),
 			}),
 		);
