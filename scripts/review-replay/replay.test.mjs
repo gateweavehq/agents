@@ -1007,7 +1007,7 @@ test("the codex reviewer's arguments turn hosted web search off and cut the netw
 		cwd: "/work/checkout",
 		home: "/work/home",
 		file: "/work/home/tmp/reply.txt",
-		host: { PATH: join(await codexPkg(), "bin") },
+		host: { PATH: simulatedPath(join(await codexPkg(), "bin")) },
 		platform: "linux",
 	});
 	const settings = launch.args.filter((_arg, i) => launch.args[i - 1] === "-c");
@@ -1032,7 +1032,7 @@ test("the codex reviewer's arguments turn hosted web search off and cut the netw
 		cwd: "/work/checkout",
 		home: "/work/home",
 		file: "/work/home/tmp/reply.txt",
-		host: { PATH: join(await codexPkg(), "bin") },
+		host: { PATH: simulatedPath(join(await codexPkg(), "bin")) },
 		platform: "linux",
 		transcript: true,
 	});
@@ -2139,6 +2139,11 @@ test("the sanitized Linux capture of codex 0.172.0 is parsed and refused as inco
 	);
 });
 
+// A host path spelled so a simulated POSIX PATH parse of it still resolves on any host:
+// forward slashes throughout, which Windows accepts as well as POSIX. A drive-prefixed
+// backslash spelling would be severed at the drive colon by the simulated split.
+const simulatedPath = (path) => path.replaceAll("\\", "/");
+
 test("the preflight refuses a codex reviewer before it starts one", async () => {
 	const asked = [];
 	await assert.rejects(
@@ -2269,7 +2274,7 @@ test("the preflight launch is the rows' launch with the output format as the onl
 		cwd: "/work/checkout",
 		home: "/work/home",
 		file: "/work/home/tmp/r.txt",
-		host: { PATH: join(await codexPkg(), "bin") },
+		host: { PATH: simulatedPath(join(await codexPkg(), "bin")) },
 	};
 	const claude = parseEngine("claude:m", "--reviewer");
 	const rows = reviewerLaunch(claude, { ...where, platform: "linux" });
@@ -2324,7 +2329,7 @@ test("an unverified codex install layout refuses to launch, rather than widening
 		cwd: "/work/checkout",
 		home: "/work/home",
 		file: "/work/home/tmp/reply.txt",
-		host: { PATH: join(await codexPkg(), "bin") },
+		host: { PATH: simulatedPath(join(await codexPkg(), "bin")) },
 		platform: "linux",
 	});
 	const filesystem = launch.args.find((arg) => arg.startsWith("permissions.replay.filesystem="));

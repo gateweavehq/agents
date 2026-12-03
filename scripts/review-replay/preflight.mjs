@@ -25,7 +25,7 @@
 import { randomBytes } from "node:crypto";
 import { mkdir, mkdtemp, rm, rmdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { dirname, join, normalize as normalizePath } from "node:path";
+import { dirname, join, toNamespacedPath } from "node:path";
 import { git } from "./history.mjs";
 
 /** A public repository, so that retrieving it needs no login. */
@@ -497,10 +497,13 @@ export async function preflight({
 		remove(cacheCanary, { force: true }).then(async () => {
 			if (cacheCreated === null) return;
 			const owned = [];
-			const ancestor = normalizePath(cacheCreated);
+			// On Windows a recursive mkdir returns the extended namespaced spelling of what it
+			// made while dirname spells the drive: both sides go through toNamespacedPath so
+			// the same location compares equal. On POSIX this is a no-op.
+			const ancestor = toNamespacedPath(cacheCreated);
 			for (let dir = cacheDir; ; dir = dirname(dir)) {
 				owned.push(dir);
-				if (normalizePath(dir) === ancestor) break;
+				if (toNamespacedPath(dir) === ancestor) break;
 				if (dirname(dir) === dir) {
 					// The filesystem root is its own dirname. Reaching it without meeting the
 					// ancestor this invocation recorded means the chain cannot be owned, and
