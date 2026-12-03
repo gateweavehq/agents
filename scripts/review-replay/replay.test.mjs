@@ -861,6 +861,17 @@ async function makeStubs() {
 	await mkdir(npmBin, { recursive: true });
 	await writeFile(join(bin, "stub.mjs"), STUB);
 	await writeFile(join(npmBin, "stub.mjs"), STUB);
+	// The pinned layout the launcher declares: the native sibling package for this platform,
+	// as an optionalDependency of the launcher package, present as a real directory.
+	const nativeName = `codex-linux-${process.arch}`;
+	await writeFile(
+		join(root, "npmroot", "@openai", "codex", "package.json"),
+		JSON.stringify({
+			name: "@openai/codex",
+			optionalDependencies: { [`@openai/${nativeName}`]: "0.0.0" },
+		}),
+	);
+	await mkdir(join(root, "npmroot", "@openai", nativeName), { recursive: true });
 	const homes = { claude: bin, codex: npmBin };
 	for (const tool of ["codex", "claude"]) {
 		const toolBin = homes[tool];
@@ -996,7 +1007,19 @@ test("the codex reviewer's profile reads the checkout and the system, and has no
 	assert.equal(filesystem.includes(`'${dir.replaceAll("\\", "/")}'="read"`), true);
 	assert.equal(filesystem.includes(host), false);
 	assert.equal(filesystem.includes(`'${(await codexPkg()).replaceAll("\\", "/")}'="read"`), true);
-	assert.equal((filesystem.match(/="read"/g) ?? []).length, 3);
+	// The native sibling package is read too — and the scope folder never is.
+	assert.equal(
+		filesystem.includes(
+			`'${join(root, "npmroot", "@openai", `codex-linux-${process.arch}`).replaceAll("\\", "/")}'="read"`,
+		),
+		true,
+		filesystem,
+	);
+	assert.equal(
+		filesystem.includes(`'${join(root, "npmroot", "@openai").replaceAll("\\", "/")}'="read"`),
+		false,
+	);
+	assert.equal((filesystem.match(/="read"/g) ?? []).length, 4);
 	assert.deepEqual(seen.configFiles, { "auth.json": "synthetic-codex-login" });
 	assert.equal(seen.env.OPENAI_API_KEY, "synthetic-openai-key");
 	assert.equal(seen.env.GITHUB_TOKEN, undefined);
@@ -2363,6 +2386,50 @@ test("the preflight's cleanup removes only its own canary: a concurrent file in 
 		[],
 	);
 	await rm(cacheDir, { recursive: true, force: true });
+});
+
+test("the runtime grant is fail-closed on the exact pinned native layout", async () => {
+	const host = { PATH: simulatedPath(join(await codexPkg(), "bin")) };
+	const launchAt = () =>
+		reviewerLaunch(parseEngine("codex:m", "--reviewer"), {
+			cwd: "/work/checkout",
+			home: "/work/home",
+			file: "/work/home/tmp/reply.txt",
+			host,
+			platform: "linux",
+		});
+	// The fixture's declared sibling passes, and the grant is the two package folders.
+	const filesystem = launchAt().args.find((arg) =>
+		arg.startsWith("permissions.replay.filesystem="),
+	);
+	assert.equal(filesystem.includes(`codex-linux-${process.arch}'="read"`), true);
+	// It never reads the parent scope itself.
+	assert.equal(
+		filesystem.includes(`'${join(root, "npmroot", "@openai").replaceAll("\\", "/")}'="read"`),
+		false,
+	);
+
+	// Without the package's own declaration there is no grant at all: fail closed.
+	const pkgJson = join(await codexPkg(), "package.json");
+	const declared = await readFile(pkgJson, "utf8");
+	await writeFile(pkgJson, JSON.stringify({ name: "@openai/codex" }));
+	assert.throws(launchAt, /not the verified npm one/);
+	// A declaration without the directory on disk fails closed too.
+	await writeFile(pkgJson, declared);
+	const nativeDir = join(root, "npmroot", "@openai", `codex-linux-${process.arch}`);
+	const movedAside = `${nativeDir}-aside`;
+	await rm(movedAside, { recursive: true, force: true });
+	const { rename } = await import("node:fs/promises");
+	await rename(nativeDir, movedAside);
+	assert.throws(launchAt, /not the verified npm one/);
+	// A symlink in the sibling's place — however innocent its target — is not the pinned layout.
+	const { symlink } = await import("node:fs/promises");
+	await symlink(join(root, "npmroot"), nativeDir);
+	assert.throws(launchAt, /not the verified npm one/);
+	await rm(nativeDir, { force: true });
+	await rename(movedAside, nativeDir);
+	// Back to the pinned layout: the launch is derived again.
+	assert.equal(typeof launchAt().args.join(" "), "string");
 });
 
 test("the preflight goes through the launcher the rows use, with the same flags and the transcript format", async () => {

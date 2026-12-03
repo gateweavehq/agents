@@ -6,7 +6,7 @@
 // allowlist, a home folder that holds only the engine's login, the engine's own confinement of file
 // reads to the replay checkout, and no tool that reaches the network. The judge sees the answers
 // anyway and runs as the user does.
-import { realpathSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
 import { copyFile, mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
 import { basename, delimiter, dirname, isAbsolute, join } from "node:path";
@@ -162,7 +162,21 @@ function codexRuntimeReads(host, platform) {
 		const scope = dirname(pkg);
 		if (basename(bin) !== "bin" || basename(pkg) !== "codex" || basename(scope) !== "@openai")
 			return null;
-		return [pkg];
+		// The launcher is a thin wrapper: the binary it invokes lives in the native sibling
+		// package, whose exact name the pinned layout itself declares in the launcher's own
+		// optionalDependencies. Anything the package does not declare is not granted, and the
+		// grant is the two package folders exactly — never the scope, never a parent.
+		const declared = JSON.parse(
+			readFileSync(join(pkg, "package.json"), "utf8"),
+		).optionalDependencies;
+		const nativeName = `@openai/codex-${platform}-${process.arch}`;
+		if (!declared || typeof declared !== "object" || !(nativeName in declared)) return null;
+		const native = join(scope, basename(nativeName));
+		// A symlink or escape that leaves the scope is not the pinned layout: the real path
+		// must be exactly the direct child of the scope, compared in real paths so a linked
+		// parent (macOS /tmp, for one) does not falsify it.
+		if (realpathSync(native) !== join(realpathSync(scope), basename(nativeName))) return null;
+		return [pkg, native];
 	} catch {
 		return null;
 	}
