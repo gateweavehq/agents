@@ -260,6 +260,7 @@ export const oauthRefreshToken = sqliteTable(
 			.references(() => user.id, { onDelete: "cascade" }),
 		referenceId: text("reference_id"),
 		authorizationCodeId: text("authorization_code_id"),
+		consentId: text("consent_id"),
 		resources: text("resources", { mode: "json" }),
 		requestedUserInfoClaims: text("requested_user_info_claims", {
 			mode: "json",
@@ -298,6 +299,7 @@ export const oauthAccessToken = sqliteTable(
 		userId: text("user_id").references(() => user.id, { onDelete: "cascade" }),
 		referenceId: text("reference_id"),
 		authorizationCodeId: text("authorization_code_id"),
+		consentId: text("consent_id"),
 		resources: text("resources", { mode: "json" }),
 		requestedUserInfoClaims: text("requested_user_info_claims", {
 			mode: "json",

@@ -28,7 +28,7 @@ import {
 	spendPass,
 } from "./deployment";
 import { externalWorkspaceConsent } from "./external-consent";
-import { findConsentId, stringsOf } from "./grants";
+import { stringsOf } from "./grants";
 import {
 	type OidcProvider,
 	oidcDatabaseHooks,
@@ -289,26 +289,39 @@ export function createAuth(config: AuthConfig) {
 								userId: schema.oauthRefreshToken.userId,
 								clientId: schema.oauthRefreshToken.clientId,
 								referenceId: schema.oauthRefreshToken.referenceId,
+								consentId: schema.oauthRefreshToken.consentId,
 							})
 							.from(schema.oauthRefreshToken)
 							.where(eq(schema.oauthRefreshToken.token, hashed))
 							.get();
 						if (stored) {
-							// One client can hold an operator consent and one consent per pinned
-							// workspace for the same person; only the row this token rests on —
-							// the one sharing its referenceId — decides what it may keep.
-							const consents = await config.db
-								.select({ scopes: schema.oauthConsent.scopes })
-								.from(schema.oauthConsent)
-								.where(
-									and(
-										eq(schema.oauthConsent.userId, stored.userId),
-										eq(schema.oauthConsent.clientId, stored.clientId),
-										stored.referenceId === null
-											? isNull(schema.oauthConsent.referenceId)
-											: eq(schema.oauthConsent.referenceId, stored.referenceId),
-									),
-								);
+							// A row with lineage answers only through the approval that authorized it. Rows
+							// before lineage keep the referenceId boundary: one client can hold an operator
+							// consent and one consent per pinned workspace for the same person.
+							const consents =
+								typeof stored.consentId === "string"
+									? await config.db
+											.select({ scopes: schema.oauthConsent.scopes })
+											.from(schema.oauthConsent)
+											.where(
+												and(
+													eq(schema.oauthConsent.id, stored.consentId),
+													eq(schema.oauthConsent.userId, stored.userId),
+													eq(schema.oauthConsent.clientId, stored.clientId),
+												),
+											)
+									: await config.db
+											.select({ scopes: schema.oauthConsent.scopes })
+											.from(schema.oauthConsent)
+											.where(
+												and(
+													eq(schema.oauthConsent.userId, stored.userId),
+													eq(schema.oauthConsent.clientId, stored.clientId),
+													stored.referenceId === null
+														? isNull(schema.oauthConsent.referenceId)
+														: eq(schema.oauthConsent.referenceId, stored.referenceId),
+												),
+											);
 							const current = new Set(consents.flatMap((row) => stringsOf(row.scopes)));
 							if (!current.has("offline_access")) {
 								throw new APIError("BAD_REQUEST", {
@@ -588,21 +601,12 @@ export function createAuth(config: AuthConfig) {
 							extensions: [
 								{
 									claims: {
-										accessToken: async ({ user, client, scopes, resources, referenceId }) => {
-											if (!user || !config.externalMcpResource) return {};
-											const external =
-												config.externalMcpResource !== undefined &&
-												resources?.includes(config.externalMcpResource) === true;
+										accessToken: ({ scopes, resources, consentId }) => {
+											if (!config.externalMcpResource || typeof consentId !== "string") return {};
+											const external = resources?.includes(config.externalMcpResource) === true;
 											const scope = external ? EXTERNAL_MCP_SCOPE : MCP_SCOPE;
 											if (!scopes.includes(scope)) return {};
-											const consentId = await findConsentId(
-												config.db,
-												user.id,
-												client.clientId,
-												scope,
-												external ? referenceId : undefined,
-											);
-											return consentId ? { consent_id: consentId } : {};
+											return { consent_id: consentId };
 										},
 									},
 								},

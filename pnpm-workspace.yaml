@@ -56,3 +56,8 @@ overrides:
   # (GHSA-67mh-4wv8-2f99). drizzle-kit brings 0.18.20 through @esbuild-kit/core-utils, which only
   # calls transform and transformSync and never starts that server.
   esbuild@<0.25.0: 0.25.12
+
+# The provider does not yet expose approval lineage to token issuance. This patch carries the
+# exact consent id from authorization codes through refresh-token rotation and claim hooks.
+patchedDependencies:
+  "@better-auth/oauth-provider@1.7.29": patches/@better-auth__oauth-provider@1.7.29.patch

@@ -126,36 +126,6 @@ export async function listGrants(db: Database, userId: string): Promise<Grant[]>
 }
 
 /**
- * The person's newest current consent for a client that allows `scope`, or null when there is
- * none. This is only the staged issuer's selection of a matching approval; it does not prove which
- * approval authorized a particular code or refresh-token exchange.
- */
-export async function findConsentId(
-	db: Database,
-	userId: string,
-	clientId: string,
-	scope: string,
-	referenceId?: string,
-): Promise<string | null> {
-	const rows = await db
-		.select({
-			id: schema.oauthConsent.id,
-			scopes: schema.oauthConsent.scopes,
-			referenceId: schema.oauthConsent.referenceId,
-			updatedAt: schema.oauthConsent.updatedAt,
-		})
-		.from(schema.oauthConsent)
-		.where(and(eq(schema.oauthConsent.userId, userId), eq(schema.oauthConsent.clientId, clientId)));
-	const allowing = rows.filter(
-		(row) =>
-			stringsOf(row.scopes).includes(scope) &&
-			(referenceId === undefined || row.referenceId === referenceId),
-	);
-	allowing.sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime());
-	return allowing[0]?.id ?? null;
-}
-
-/**
  * Whether the person still allows this client to use `scope`. Used only for operator tokens issued
  * before exact consent ids were staged, whose signed claims alone cannot name an approval.
  */

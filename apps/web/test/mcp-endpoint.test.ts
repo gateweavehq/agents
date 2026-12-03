@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import {
 	Client,
 	StreamableHTTPClientTransport,
@@ -76,6 +77,26 @@ describe("MCP over OAuth, in the Workers runtime", () => {
 		});
 		const callback = new URL(((await decision.json()) as { url: string }).url);
 		expect(`${callback.origin}${callback.pathname}`).toBe(redirectUrl);
+
+		const code = callback.searchParams.get("code") ?? "";
+		const hashedCode = createHash("sha256").update(code).digest("base64url");
+		const [authorization, approval] = await Promise.all([
+			agents.db
+				.prepare("SELECT value FROM verification WHERE identifier = ?")
+				.bind(hashedCode)
+				.first(),
+			agents.db
+				.prepare("SELECT id FROM oauth_consent WHERE client_id = ? AND user_id = ?")
+				.bind(provider.client?.client_id ?? "", maya.userId)
+				.first(),
+		]);
+		const authorizationValue = JSON.parse(
+			(authorization as { value?: string } | null)?.value ?? "{}",
+		) as { consentId?: unknown };
+		const approvalId = (approval as { id?: unknown } | null)?.id;
+		expect(typeof approvalId).toBe("string");
+		expect(typeof authorizationValue.consentId).toBe("string");
+		expect(authorizationValue.consentId).toBe(approvalId);
 
 		// The agent redeems the code with its PKCE verifier and calls the tool with the token.
 		await transport().finishAuth(callback.searchParams);
@@ -194,6 +215,7 @@ describe("without BETTER_AUTH_URL", () => {
 		await client.close();
 		await agents.restartWith({ EXTERNAL_MCP: "1" });
 		let refreshed: Response;
+		let rotated: Response;
 		try {
 			refreshed = await agents.fetch(`${origin}/api/auth/oauth2/token`, {
 				method: "POST",
@@ -205,21 +227,80 @@ describe("without BETTER_AUTH_URL", () => {
 					resource: `${origin}/mcp`,
 				}),
 			});
+			expect(refreshed.status).toBe(200);
+			const first = (await refreshed.json()) as { refresh_token?: string };
+			rotated = await agents.fetch(`${origin}/api/auth/oauth2/token`, {
+				method: "POST",
+				headers: { "content-type": "application/x-www-form-urlencoded", origin },
+				body: new URLSearchParams({
+					grant_type: "refresh_token",
+					client_id: provider.client?.client_id ?? "",
+					refresh_token: first.refresh_token ?? "",
+					resource: `${origin}/mcp`,
+				}),
+			});
 		} finally {
 			await agents.restartWith({ EXTERNAL_MCP: null });
 		}
-		expect(refreshed.status).toBe(200);
-		const renewed = (await refreshed.json()) as { access_token?: string };
+		expect(rotated.status).toBe(200);
+		const renewed = (await rotated.json()) as { access_token?: string; refresh_token?: string };
 		const payload = renewed.access_token?.split(".")[1] ?? "";
 		const claims = JSON.parse(Buffer.from(payload, "base64url").toString()) as {
 			consent_id?: unknown;
 		};
 		expect(typeof claims.consent_id).toBe("string");
+		const consent = (await agents.db
+			.prepare("SELECT * FROM oauth_consent WHERE client_id = ? AND user_id = ?")
+			.bind(provider.client?.client_id ?? "", owner.userId)
+			.first()) as Record<string, unknown>;
+		expect(claims.consent_id).toBe(consent.id);
+		const refreshRows = (await agents.db
+			.prepare(
+				"SELECT consent_id, revoked FROM oauth_refresh_token WHERE client_id = ? AND user_id = ?",
+			)
+			.bind(provider.client?.client_id ?? "", owner.userId)
+			.all()) as { results: { consent_id?: string | null; revoked?: number | null }[] };
+		expect(
+			refreshRows.results.some((row) => row.consent_id === consent.id && row.revoked == null),
+		).toBe(true);
 		const tools = await agents.fetch(`${origin}/mcp`, {
 			...listTools,
 			headers: { ...listTools.headers, authorization: `Bearer ${renewed.access_token}` },
 		});
 		expect(tools.status).toBe(200);
+
+		// A later approval is another approval: it must not adopt the credentials authorized by
+		// the consent it replaced, even when it keeps the same client, person and scopes.
+		await agents.db.prepare("DELETE FROM oauth_consent WHERE id = ?").bind(consent.id).run();
+		await agents.db
+			.prepare(
+				"INSERT INTO oauth_consent(id,client_id,user_id,reference_id,resources,requested_user_info_claims,scopes,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?)",
+			)
+			.bind(
+				`${consent.id}-again`,
+				consent.client_id,
+				consent.user_id,
+				consent.reference_id ?? null,
+				consent.resources ?? null,
+				consent.requested_user_info_claims ?? null,
+				consent.scopes,
+				consent.created_at,
+				consent.updated_at,
+			)
+			.run();
+		const replayed = await agents.fetch(`${origin}/api/auth/oauth2/token`, {
+			method: "POST",
+			headers: { "content-type": "application/x-www-form-urlencoded", origin },
+			body: new URLSearchParams({
+				grant_type: "refresh_token",
+				client_id: provider.client?.client_id ?? "",
+				refresh_token: renewed.refresh_token ?? "",
+				resource: `${origin}/mcp`,
+			}),
+		});
+		expect(replayed.status).toBe(400);
+		const replayedBody = (await replayed.json()) as { error?: string };
+		expect(replayedBody.error).toBe("invalid_grant");
 	});
 
 	it("narrows a refreshed token to the consent that remains after a re-approval", async () => {
@@ -233,6 +314,13 @@ describe("without BETTER_AUTH_URL", () => {
 			"203.0.113.11",
 		);
 		await client.close();
+		// Rows written before lineage keep the legacy referenceId boundary during migration.
+		await agents.db
+			.prepare(
+				"UPDATE oauth_refresh_token SET consent_id = NULL WHERE client_id = ? AND user_id = ?",
+			)
+			.bind(provider.client?.client_id ?? "", owner.userId)
+			.run();
 		// A re-approval that drops task access updates the consent in place.
 		await agents.db
 			.prepare("UPDATE oauth_consent SET scopes = ? WHERE client_id = ? AND user_id = ?")

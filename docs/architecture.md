@@ -1091,7 +1091,10 @@ to, through Better Auth's MCP plugin (the `jwt()` and `mcp()` plugins in
    client under any name, so the consent page also says where the grant will go, and consent is
    never skipped.
 3. The agent gets an access token, a JWT bound to the `/mcp` URL with the `agents` scope, and a
-   refresh token. The gateway (`apps/web/src/server/mcp/index.ts`) verifies the signature, the
+   refresh token. New authorization codes and every refresh-token rotation carry the approving
+   consent row's id. Where exact approval binding is staged, the access token names it as
+   `consent_id`; a replacement approval does not inherit those credentials. The gateway
+   (`apps/web/src/server/mcp/index.ts`) verifies the signature, the
    audience and the scope (`protect.ts`). It reads Agents' signing keys in-process rather than
    from the JWKS URL, because a Worker cannot reliably fetch its own hostname. Session cookies are
    never accepted there, so a web page cannot make a signed-in browser call it, and no Origin
