@@ -36,10 +36,12 @@ at `/mcp`.
 
 A token without `agents:run` is not offered `run_agent` or `get_run` at all.
 
-Exact approval binding is staged only while the external facade is enabled. In that mode a new
-operator access token names a matching current approval, and `/mcp` accepts a bound token only
-while that approval still exists for the same person and client and allows the scopes the token
-carries.
+New authorization codes and refresh-token rows carry the exact approval that authorized them, and
+refresh-token rotations keep that lineage. Exact approval binding is staged only while the external
+facade is enabled: in that mode a new operator access token names it as `consent_id`, and `/mcp`
+accepts a bound token only while that exact approval still exists for the same person and client
+and allows the scopes the token carries. A later approval is another approval and does not adopt
+credentials issued under the one it replaced.
 
 Tokens issued before staging do not name an approval. During migration they remain on the older
 user/client compatibility check whether or not the external facade is enabled. Production

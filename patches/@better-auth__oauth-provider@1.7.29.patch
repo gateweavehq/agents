@@ -1,0 +1,195 @@
+diff --git a/dist/authorize-BNRNu0Vn.mjs b/dist/authorize-BNRNu0Vn.mjs
+index b0e23ec1cc3cb616cf02067cb78b598a6f171a4a..a059058158df9593298b982f349f4427a6e58ec4 100644
+--- a/dist/authorize-BNRNu0Vn.mjs
++++ b/dist/authorize-BNRNu0Vn.mjs
+@@ -409,7 +409,7 @@ function stripReservedClaims(claims) {
+ * always win.
+ */
+ async function resolveAccessTokenClaims(input) {
+-	const { ctx, opts, user, client, scopes, resources, referenceId, metadata, grantType, sessionId, perRequestClaims, resourcePolicyClaims } = input;
++	const { ctx, opts, user, client, scopes, resources, referenceId, consentId, metadata, grantType, sessionId, perRequestClaims, resourcePolicyClaims } = input;
+ 	const extensionClaims = await collectExtensionAccessTokenClaims(opts, {
+ 		ctx,
+ 		opts,
+@@ -418,6 +418,7 @@ async function resolveAccessTokenClaims(input) {
+ 		scopes,
+ 		grantType,
+ 		referenceId,
++		consentId,
+ 		sessionId,
+ 		resources,
+ 		metadata
+@@ -427,6 +428,7 @@ async function resolveAccessTokenClaims(input) {
+ 		scopes,
+ 		resources,
+ 		referenceId,
++		consentId,
+ 		metadata
+ 	}) : {};
+ 	return stripReservedClaims({
+@@ -558,6 +560,7 @@ const verificationValueSchema = z.object({
+ 	sessionId: z.string(),
+ 	userId: z.string(),
+ 	referenceId: z.string().optional(),
++	consentId: z.string().optional(),
+ 	authTime: z.number().optional(),
+ 	resource: z.array(z.string()).optional()
+ }).passthrough();
+@@ -1716,7 +1719,7 @@ async function decodeRefreshTokenForLookup(opts, token) {
+ 		throw error;
+ 	}
+ }
+-async function createOpaqueAccessToken(ctx, opts, user, client, scopes, payload, resources, referenceId, authorizationCodeId, refreshId, confirmation, requestedUserInfoClaims) {
++async function createOpaqueAccessToken(ctx, opts, user, client, scopes, payload, resources, referenceId, authorizationCodeId, refreshId, confirmation, requestedUserInfoClaims, consentId) {
+ 	const iat = payload.iat ?? Math.floor(Date.now() / 1e3);
+ 	const exp = payload?.exp ?? iat + (opts.accessTokenExpiresIn ?? 3600);
+ 	const token = opts.generateOpaqueAccessToken ? await opts.generateOpaqueAccessToken() : generateRandomString(32, "A-Z", "a-z");
+@@ -1732,6 +1735,7 @@ async function createOpaqueAccessToken(ctx, opts, user, client, scopes, payload,
+ 				userId: user?.id,
+ 				referenceId,
+ 				authorizationCodeId,
++				consentId,
+ 				resources,
+ 				refreshId,
+ 				confirmation,
+@@ -1842,7 +1846,7 @@ async function revokeTokensIssuedForAuthorizationCode(ctx, authorizationCodeId)
+ 	await deleteIssuedTokens("oauthRefreshToken");
+ 	await deleteIssuedTokens("oauthAccessToken");
+ }
+-async function createRefreshToken(ctx, opts, user, referenceId, authorizationCodeId, client, scopes, payload, originalRefresh, authTime, resources, confirmation, requestedUserInfoClaims) {
++async function createRefreshToken(ctx, opts, user, referenceId, authorizationCodeId, client, scopes, payload, originalRefresh, authTime, resources, confirmation, requestedUserInfoClaims, consentId) {
+ 	const iat = payload.iat ?? Math.floor(Date.now() / 1e3);
+ 	const exp = payload?.exp ?? iat + (opts.refreshTokenExpiresIn ?? 2592e3);
+ 	const token = opts.generateRefreshToken ? await opts.generateRefreshToken() : generateRandomString(32, "A-Z", "a-z");
+@@ -1854,6 +1858,7 @@ async function createRefreshToken(ctx, opts, user, referenceId, authorizationCod
+ 		userId: user.id,
+ 		referenceId,
+ 		authorizationCodeId,
++		consentId: originalRefresh?.consentId ?? consentId,
+ 		authTime,
+ 		confirmation,
+ 		requestedUserInfoClaims: requestedUserInfoClaims?.length ? requestedUserInfoClaims : void 0,
+@@ -2114,6 +2119,7 @@ function replayRefreshTokenRotationResponse(ctx, response) {
+ }
+ async function createUserTokens(ctx, opts, params) {
+ 	const { client, scopes, user, grantType, referenceId, sessionId, nonce, refreshToken: existingRefreshToken, authTime, verificationValue } = params;
++	const consentId = verificationValue?.consentId ?? existingRefreshToken?.consentId;
+ 	const iat = Math.floor(Date.now() / 1e3);
+ 	const defaultExp = iat + (user ? opts.accessTokenExpiresIn ?? 3600 : opts.m2mAccessTokenExpiresIn ?? 3600);
+ 	const scopeExp = opts.scopeExpirations ? scopes.map((sc) => opts.scopeExpirations?.[sc] ? toExpJWT(opts.scopeExpirations[sc], iat) : defaultExp).reduce((prev, curr) => {
+@@ -2174,7 +2180,7 @@ async function createUserTokens(ctx, opts, params) {
+ 		iat,
+ 		exp: refreshTokenExp,
+ 		sid: sessionId
+-	}, existingRefreshToken, authTime, refreshResources, confirmation, requestedUserInfoClaims) : void 0;
++	}, existingRefreshToken, authTime, refreshResources, confirmation, requestedUserInfoClaims, consentId) : void 0;
+ 	const accessTokenClaims = isJwtAccessToken ? await resolveAccessTokenClaims({
+ 		ctx,
+ 		opts,
+@@ -2185,6 +2191,7 @@ async function createUserTokens(ctx, opts, params) {
+ 		sessionId,
+ 		resources: params.resources,
+ 		referenceId,
++		consentId,
+ 		metadata,
+ 		perRequestClaims: params.accessTokenClaims,
+ 		resourcePolicyClaims: grantIssuance.resourceCustomClaims
+@@ -2201,11 +2208,11 @@ async function createUserTokens(ctx, opts, params) {
+ 		iat,
+ 		exp,
+ 		sid: sessionId
+-	}, params?.resources, referenceId, params.authorizationCodeId, earlyRefreshToken?.id, confirmation, requestedUserInfoClaims), earlyRefreshToken ? earlyRefreshToken : isRefreshToken && user ? createRefreshToken(ctx, opts, user, referenceId, params.authorizationCodeId, client, effectiveScopes, {
++	}, params?.resources, referenceId, params.authorizationCodeId, earlyRefreshToken?.id, confirmation, requestedUserInfoClaims, consentId), earlyRefreshToken ? earlyRefreshToken : isRefreshToken && user ? createRefreshToken(ctx, opts, user, referenceId, params.authorizationCodeId, client, effectiveScopes, {
+ 		iat,
+ 		exp: refreshTokenExp,
+ 		sid: sessionId
+-	}, existingRefreshToken, authTime, refreshResources, confirmation, requestedUserInfoClaims) : void 0]);
++	}, existingRefreshToken, authTime, refreshResources, confirmation, requestedUserInfoClaims, consentId) : void 0]);
+ 	const idToken = isIdToken ? await createIdToken(ctx, opts, user, client, effectiveScopes, nonce, sessionId, authTime, accessToken, additionalIdTokenClaims) : void 0;
+ 	const responseBody = {
+ 		...customFields,
+@@ -2705,6 +2712,7 @@ async function validateOpaqueAccessToken(ctx, opts, token, clientId) {
+ 		sessionId: void 0,
+ 		resources,
+ 		referenceId: accessToken.referenceId,
++		consentId: accessToken.consentId,
+ 		metadata: parseClientMetadata(client.metadata),
+ 		perRequestClaims: void 0,
+ 		resourcePolicyClaims
+@@ -4273,6 +4281,10 @@ const schema = {
+ 			required: false,
+ 			index: true
+ 		},
++		consentId: {
++			type: "string",
++			required: false
++		},
+ 		resources: {
+ 			type: "string[]",
+ 			required: false
+@@ -4368,6 +4380,10 @@ const schema = {
+ 				required: false,
+ 				index: true
+ 			},
++			consentId: {
++				type: "string",
++				required: false
++			},
+ 			resources: {
+ 				type: "string[]",
+ 				required: false
+@@ -8913,6 +8929,7 @@ async function authorizeEndpoint(ctx, opts, settings) {
+ 		sessionId: session.session.id,
+ 		authTime: new Date(session.session.createdAt).getTime(),
+ 		referenceId,
++		consentId: consent.id,
+ 		resource: requestedResources
+ 	});
+ }
+@@ -8940,6 +8957,7 @@ async function redirectWithAuthorizationCode(ctx, opts, verificationValue) {
+ 			userId: verificationValue.userId,
+ 			sessionId: verificationValue?.sessionId,
+ 			referenceId: verificationValue.referenceId,
++			consentId: verificationValue.consentId,
+ 			authTime: verificationValue.authTime,
+ 			resource: verificationValue.resource
+ 		})
+diff --git a/dist/oauth-DVZXNLyX.d.mts b/dist/oauth-DVZXNLyX.d.mts
+index b4b734e7d602a2953216b9fef42b6b52a97feffa..a26862d60e451ab139ae9e8bc36ae1aa4ad78bee 100644
+--- a/dist/oauth-DVZXNLyX.d.mts
++++ b/dist/oauth-DVZXNLyX.d.mts
+@@ -992,6 +992,8 @@ interface OAuthClaimExtensionInput {
+   scopes: string[];
+   grantType?: GrantType;
+   referenceId?: string;
++  /** Exact consent row that authorized this token family, when the flow had one. */
++  consentId?: string;
+   /**
+    * Session the tokens are issued for, when one is available. Best-effort:
+    * set on the session-backed grants (authorization_code, refresh_token),
+@@ -2470,6 +2472,7 @@ interface VerificationValue {
+   userId: string;
+   resource?: string[];
+   referenceId?: string;
++  consentId?: string;
+   authTime?: number;
+ }
+ /**
+@@ -2644,6 +2647,8 @@ interface OAuthOpaqueAccessToken<Scopes extends readonly Scope[] = InternallySup
+    * Used to revoke tokens after authorization-code replay is detected.
+    */
+   authorizationCodeId?: string;
++  /** Exact consent row that authorized this token family, when one exists. */
++  consentId?: string;
+   /**
+    * The refresh token the access token is associated with.
+    *
+@@ -2690,6 +2695,8 @@ interface OAuthRefreshToken<Scopes extends readonly Scope[] = InternallySupporte
+   userId: string;
+   referenceId?: string;
+   authorizationCodeId?: string;
++  /** Exact consent row that authorized this token family, when one exists. */
++  consentId?: string;
+   clientId?: string;
+   expiresAt: Date;
+   createdAt: Date;
