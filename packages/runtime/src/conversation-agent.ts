@@ -85,6 +85,7 @@ import {
 	completeCheckEvidence,
 	createCheckEvidenceOutbox,
 	FIRST_CHECK_EVIDENCE_RETRY_SECONDS,
+	isCheckEvidenceCurrent,
 	type QueuedCheckEvidenceWork,
 	queueCheckEvidence,
 	sendDueCheckEvidence,
@@ -1707,6 +1708,7 @@ ${runPageNote(runs, turn.runId)}`
 		work: QueuedCheckEvidenceWork,
 	): Promise<void> {
 		await this.#evidenceDelivery.send(work, async () => {
+			if (!isCheckEvidenceCurrent(this.#sql, work)) return;
 			const github = this.#pullRequests(work.repository);
 			if (!github) throw new Error("GitHub is not set up on this server");
 			await registry.recordPullRequestEvidence(
@@ -1715,7 +1717,9 @@ ${runPageNote(runs, turn.runId)}`
 				work.head,
 				work.missingWhy,
 			);
-			if (work.missingWhy) await github.convertIfReady?.(work.number, work.head);
+			if (work.missingWhy && isCheckEvidenceCurrent(this.#sql, work)) {
+				await github.convertIfReady?.(work.number, work.head);
+			}
 		});
 	}
 

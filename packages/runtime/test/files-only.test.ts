@@ -7,6 +7,7 @@ import { conversationName } from "../src";
 import {
 	CheckEvidenceDelivery,
 	completeCheckEvidence,
+	isCheckEvidenceCurrent,
 	queueCheckEvidence,
 	sendDueCheckEvidence,
 } from "../src/check-evidence-outbox";
@@ -147,6 +148,9 @@ describe("a conversation that works on files without a sandbox", () => {
 					registryWrites.push(work.missingWhy);
 					if (work.generation === first.generation) await registryGate;
 					events.push(`end ${work.generation}`);
+					if (work.missingWhy && isCheckEvidenceCurrent(sql, work)) {
+						events.push(`convert ${work.generation}`);
+					}
 				});
 			const firstPass = sendDueCheckEvidence(sql, enforce);
 			await vi.waitFor(() => expect(events).toContain(`start ${first.generation}`));
@@ -163,6 +167,9 @@ describe("a conversation that works on files without a sandbox", () => {
 			expect(events).not.toContain(`start ${second.generation}`);
 			releaseRegistry();
 			await firstPass;
+			expect(sql<{ generation: number; missing_why: number }>`
+				SELECT generation, missing_why FROM check_evidence_outbox
+			`).toEqual([{ generation: second.generation, missing_why: 0 }]);
 			await secondSend;
 			completeCheckEvidence(sql, second);
 

@@ -79,6 +79,13 @@ export function completeCheckEvidence(sql: Sql, work: QueuedCheckEvidenceWork): 
 	sql`DELETE FROM check_evidence_outbox WHERE key = ${keyOf(work)} AND generation = ${work.generation}`;
 }
 
+/** Whether this generation is still the row's newest evidence. */
+export function isCheckEvidenceCurrent(sql: Sql, work: QueuedCheckEvidenceWork): boolean {
+	const [row] = sql<{ generation: number }>`
+		SELECT generation FROM check_evidence_outbox WHERE key = ${keyOf(work)}`;
+	return row?.generation === work.generation;
+}
+
 /**
  * Runs one unit's external writes after the one before it for the same pull request head. The
  * lock lives in the conversation object; a restart simply leaves the row pending, because a
