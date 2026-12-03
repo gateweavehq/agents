@@ -1417,9 +1417,10 @@ until their operator opts in. Cloud offers them only to the workspaces it invite
     its section is rewritten. The workspace registry records only whether trusted evidence is
     missing for the repository, pull request and compared head; an unverified comparison counts
     as missing. Before the first write, the proposal queues the registry write and any exact-head
-    draft conversion in the conversation's own SQLite outbox and schedules its enforcement. An
-    immediate failure or a restart retries that unit with bounded backoff (five tries, then it is
-    given up); the conversation memory additionally lets an identical tool-call replay write it
+    draft conversion in the conversation's own SQLite outbox as a new generation and schedules its
+    enforcement. Sends of the same exact head are serialized, and only the generation they belong to
+    can complete or reschedule the row. An immediate failure or a restart retries that unit with
+    bounded backoff (five tries, then it is given up); the conversation memory additionally lets an identical tool-call replay write it
     again. After the write, and again when GitHub delivers `ready_for_review`, the live pull
     request is read and draft status is restored if it is open, ready and still at the same head.
     The same exact-head read guards the conversion made while an existing pull request is updated.

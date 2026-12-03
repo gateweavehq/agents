@@ -325,7 +325,6 @@ export function pullRequestTools(options: PullRequestToolOptions): ToolSet {
 	): Promise<void> => {
 		if (!evidence || !recordCheckEvidence) return;
 		await recordCheckEvidence(evidence.number, evidence.head, evidence.missingWhy);
-		if (evidence.missingWhy) await github.convertIfReady?.(evidence.number, evidence.head);
 	};
 	/**
 	 * A push that moved a pull request the run recorded already is kept on the run whatever else

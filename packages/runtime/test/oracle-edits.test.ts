@@ -51,7 +51,10 @@ function setup(
 		expectedHead?: string;
 	}[] = [];
 	const converted = vi.fn(async (_number: number, _head: string) => {});
-	const evidence = vi.fn(async (_number: number, _head: string, _missingWhy: boolean) => {});
+	const evidence = vi.fn(async (number: number, head: string, missingWhy: boolean) => {
+		// The production callback's delivery includes this exact-head conversion after the write.
+		if (missingWhy) await converted(number, head);
+	});
 	const recorded = vi.fn(async (_outcome: PullRequestOutcome) => {});
 	const remembered = new Map<string, PullRequestMemoryEntry>();
 	const tools = pullRequestTools({

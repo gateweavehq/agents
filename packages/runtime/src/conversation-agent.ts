@@ -81,10 +81,11 @@ import {
 import type { ChangesPort } from "./changes";
 import { type ChatSession, sessionOpening } from "./chat-session";
 import {
-	type CheckEvidenceWork,
+	CheckEvidenceDelivery,
 	completeCheckEvidence,
 	createCheckEvidenceOutbox,
 	FIRST_CHECK_EVIDENCE_RETRY_SECONDS,
+	type QueuedCheckEvidenceWork,
 	queueCheckEvidence,
 	sendDueCheckEvidence,
 } from "./check-evidence-outbox";
@@ -298,6 +299,8 @@ export class ConversationAgent extends AIChatAgent<Cloudflare.Env> {
 	#exporting: Promise<void> | null = null;
 	/** The evidence retry under way, so two passes never write the same unit at once. */
 	#enforcingEvidence: Promise<void> | null = null;
+	/** Serializes the external writes of one pull request head's evidence in this object. */
+	#evidenceDelivery = new CheckEvidenceDelivery();
 	/** The turn `nestedTurn` or `triggerTurn` began, which the next `onChatMessage` takes up. */
 	#begun: (ConversationTurn & Pick<NestedTurnRequest, "parentTargets">) | null = null;
 	/** Stops the nested turn under way, when the turn waiting for it stops. */
@@ -1681,37 +1684,39 @@ ${runPageNote(runs, turn.runId)}`
 		recordCheckEvidence: (number: number, head: string, missingWhy: boolean) => Promise<void>;
 	} {
 		const recordCheckEvidence = async (number: number, head: string, missingWhy: boolean) => {
-			const work = { repository, number, head, missingWhy };
-			queueCheckEvidence(this.#sql, work);
+			const work = queueCheckEvidence(this.#sql, { repository, number, head, missingWhy });
 			// Even a crash before the first write finishes wakes for this row; an immediate
 			// failure may retry sooner and later passes refine the time from the outbox.
 			await this.schedule(FIRST_CHECK_EVIDENCE_RETRY_SECONDS, "enforceCheckEvidence", undefined, {
 				idempotent: true,
 			});
 			try {
-				await registry.recordPullRequestEvidence(repository.externalId, number, head, missingWhy);
-				if (!missingWhy) completeCheckEvidence(this.#sql, work);
+				await this.#deliverCheckEvidence(registry, work);
+				completeCheckEvidence(this.#sql, work);
 			} catch (error) {
 				this.ctx.waitUntil(this.enforceCheckEvidence());
 				throw error;
 			}
 		};
-		return {
-			github: {
-				...github,
-				convertIfReady: async (number, head) => {
-					const work: CheckEvidenceWork = { repository, number, head, missingWhy: true };
-					try {
-						await github.convertIfReady?.(number, head);
-						completeCheckEvidence(this.#sql, work);
-					} catch (error) {
-						this.ctx.waitUntil(this.enforceCheckEvidence());
-						throw error;
-					}
-				},
-			},
-			recordCheckEvidence,
-		};
+		return { github, recordCheckEvidence };
+	}
+
+	/** Writes one evidence generation after any earlier write for the same exact head finishes. */
+	async #deliverCheckEvidence(
+		registry: DurableObjectStub<RegistryDO>,
+		work: QueuedCheckEvidenceWork,
+	): Promise<void> {
+		await this.#evidenceDelivery.send(work, async () => {
+			const github = this.#pullRequests(work.repository);
+			if (!github) throw new Error("GitHub is not set up on this server");
+			await registry.recordPullRequestEvidence(
+				work.repository.externalId,
+				work.number,
+				work.head,
+				work.missingWhy,
+			);
+			if (work.missingWhy) await github.convertIfReady?.(work.number, work.head);
+		});
 	}
 
 	/**
@@ -1723,17 +1728,9 @@ ${runPageNote(runs, turn.runId)}`
 		this.#enforcingEvidence ??= (async () => {
 			try {
 				const { registry } = this.#parties();
-				const next = await sendDueCheckEvidence(this.#sql, async (work) => {
-					const github = this.#pullRequests(work.repository);
-					if (!github) throw new Error("GitHub is not set up on this server");
-					await registry.recordPullRequestEvidence(
-						work.repository.externalId,
-						work.number,
-						work.head,
-						work.missingWhy,
-					);
-					if (work.missingWhy) await github.convertIfReady?.(work.number, work.head);
-				});
+				const next = await sendDueCheckEvidence(this.#sql, (work) =>
+					this.#deliverCheckEvidence(registry, work),
+				);
 				if (next !== null) await this.schedule(new Date(next), "enforceCheckEvidence");
 			} catch (error) {
 				console.error("Check evidence was not enforced", failureForLogs(error));

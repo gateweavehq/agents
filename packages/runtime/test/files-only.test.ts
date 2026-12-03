@@ -4,6 +4,12 @@ import { FakeGit } from "@gateweave/agents-github/testing";
 import { getAgentByName } from "agents";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { conversationName } from "../src";
+import {
+	CheckEvidenceDelivery,
+	completeCheckEvidence,
+	queueCheckEvidence,
+	sendDueCheckEvidence,
+} from "../src/check-evidence-outbox";
 import type { Sql } from "../src/trace";
 import { anthropicStream, anthropicToolCall, ask, connect, fakeModel, KEY } from "./support";
 
@@ -115,6 +121,60 @@ describe("a conversation that works on files without a sandbox", () => {
 			{ status: "ok", server: "sandbox", tool: "write_file", error: null },
 			{ status: "ok", server: "sandbox", tool: "open_pull_request", error: null },
 		]);
+	});
+
+	it("keeps a requeued verdict when an older send finishes", async () => {
+		const { stub } = await conversation();
+		await runInDurableObject(stub, async (instance) => {
+			const sql = (instance as unknown as { sql: Sql }).sql.bind(instance) as Sql;
+			const head = "1".repeat(40);
+			const first = queueCheckEvidence(sql, {
+				repository: SITE,
+				number: 1,
+				head,
+				missingWhy: true,
+			});
+			const delivery = new CheckEvidenceDelivery();
+			const events: string[] = [];
+			const registryWrites: boolean[] = [];
+			let releaseRegistry!: () => void;
+			const registryGate = new Promise<void>((resolve) => {
+				releaseRegistry = resolve;
+			});
+			const enforce = (work: typeof first) =>
+				delivery.send(work, async () => {
+					events.push(`start ${work.generation}`);
+					registryWrites.push(work.missingWhy);
+					if (work.generation === first.generation) await registryGate;
+					events.push(`end ${work.generation}`);
+				});
+			const firstPass = sendDueCheckEvidence(sql, enforce);
+			await vi.waitFor(() => expect(events).toContain(`start ${first.generation}`));
+
+			const second = queueCheckEvidence(sql, {
+				repository: SITE,
+				number: 1,
+				head,
+				missingWhy: false,
+			});
+			expect(second.generation).toBe(first.generation + 1);
+			const secondSend = enforce(second);
+			await Promise.resolve();
+			expect(events).not.toContain(`start ${second.generation}`);
+			releaseRegistry();
+			await firstPass;
+			await secondSend;
+			completeCheckEvidence(sql, second);
+
+			expect(events).toEqual([
+				`start ${first.generation}`,
+				`end ${first.generation}`,
+				`start ${second.generation}`,
+				`end ${second.generation}`,
+			]);
+			expect(registryWrites).toEqual([true, false]);
+			expect(sql`SELECT key FROM check_evidence_outbox`).toEqual([]);
+		});
 	});
 
 	it("writes failed pull request evidence after the conversation restarts", async () => {
