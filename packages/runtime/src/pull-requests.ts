@@ -26,6 +26,7 @@ import {
 	openPullRequest,
 	openPullRequestFrom,
 	type PullRequest,
+	pullRequest,
 	readCommit,
 	readTextAt,
 	readTreeEntries,
@@ -118,6 +119,8 @@ export interface PullRequestPort {
 	 * from GitHub's own comparison with the default branch. Left out, no review is made.
 	 */
 	review?(branch: string, expectedHead?: string): Promise<OracleReview>;
+	/** Makes this exact head a draft when the live pull request is open and ready. */
+	convertIfReady?(number: number, expectedHead: string): Promise<void>;
 }
 
 /** Pull requests made on GitHub with the workspace's GitHub App. */
@@ -156,6 +159,20 @@ export function gitHubPullRequests(app: GitHubApp, repository: SandboxRepository
 				...(draft ? { draft: true } : {}),
 			});
 			return { ...made, opened: true };
+		},
+		async convertIfReady(number, expectedHead) {
+			const token = await app.repositoryToken(repository.installationId, repository.externalId, {
+				pull_requests: "write",
+			});
+			const current = await pullRequest(token, name, number);
+			if (
+				!current?.nodeId ||
+				current.state !== "open" ||
+				current.draft !== false ||
+				current.head !== expectedHead
+			)
+				return;
+			await convertPullRequestToDraft(token, current.nodeId);
 		},
 		async review(branch, expectedHead) {
 			try {
@@ -248,6 +265,8 @@ export interface PullRequestMemoryEntry {
 	body: string;
 	/** Canonical evidence input, so the same words with other evidence are not replayed. */
 	evidenceKey?: string;
+	/** Trusted evidence still safe to write for this proposal; rewriting it is idempotent. */
+	checkEvidence?: { number: number; head: string; missingWhy: boolean };
 	outcome: PullRequestOutcome;
 }
 
@@ -290,6 +309,14 @@ export function pullRequestTools(options: PullRequestToolOptions): ToolSet {
 	const recorded = async (outcome: PullRequestOutcome): Promise<void> => {
 		await record(outcome);
 		known = outcome;
+	};
+	/** Writes trusted evidence first, then restores the draft state a concurrent ready event missed. */
+	const writeCheckEvidence = async (
+		evidence: { number: number; head: string; missingWhy: boolean } | undefined,
+	): Promise<void> => {
+		if (!evidence || !recordCheckEvidence) return;
+		await recordCheckEvidence(evidence.number, evidence.head, evidence.missingWhy);
+		if (evidence.missingWhy) await github.convertIfReady?.(evidence.number, evidence.head);
 	};
 	/**
 	 * A push that moved a pull request the run recorded already is kept on the run whatever else
@@ -361,14 +388,14 @@ export function pullRequestTools(options: PullRequestToolOptions): ToolSet {
 		title: string,
 		body: string,
 		evidenceKey: string,
-	): Promise<PullRequestOutcome | null> => {
+	): Promise<PullRequestMemoryEntry | null> => {
 		if (memory === undefined) return null;
 		const entry = await memory.recall(memoKey(head));
 		return entry !== null &&
 			entry.title === title &&
 			entry.body === body &&
 			(entry.evidenceKey ?? "") === evidenceKey
-			? entry.outcome
+			? entry
 			: null;
 	};
 	/**
@@ -380,7 +407,7 @@ export function pullRequestTools(options: PullRequestToolOptions): ToolSet {
 		title: string,
 		body: string,
 		evidenceKey: string,
-	): Promise<PullRequestOutcome | null> => {
+	): Promise<PullRequestMemoryEntry | null> => {
 		try {
 			return await recall(head, title, body, evidenceKey);
 		} catch (error) {
@@ -394,9 +421,10 @@ export function pullRequestTools(options: PullRequestToolOptions): ToolSet {
 		body: string,
 		evidenceKey: string,
 		outcome: PullRequestOutcome,
+		checkEvidence?: { number: number; head: string; missingWhy: boolean },
 	): Promise<void> => {
 		if (memory !== undefined) {
-			await memory.remember(memoKey(head), { title, body, evidenceKey, outcome });
+			await memory.remember(memoKey(head), { title, body, evidenceKey, checkEvidence, outcome });
 		}
 	};
 	const open = tool({
@@ -474,8 +502,9 @@ export function pullRequestTools(options: PullRequestToolOptions): ToolSet {
 			if (hit !== null) {
 				// Recorded again: the first call's record may have failed, and this sets the same
 				// pull request on the run, so recording twice changes nothing.
-				await recorded(hit);
-				return hit;
+				await writeCheckEvidence(hit.checkEvidence);
+				await recorded(hit.outcome);
+				return hit.outcome;
 			}
 			if (checks && !checks.sandbox) {
 				write = (review) =>
@@ -490,8 +519,9 @@ export function pullRequestTools(options: PullRequestToolOptions): ToolSet {
 			const hit =
 				"error" in pushed ? null : await recallPushed(pushed.head, title, body, evidenceKey);
 			if (hit !== null) {
-				await recorded(hit);
-				return hit;
+				await writeCheckEvidence(hit.checkEvidence);
+				await recorded(hit.outcome);
+				return hit.outcome;
 			}
 			write = (review) =>
 				filesOnlyChecksSection(review, {
@@ -511,8 +541,9 @@ export function pullRequestTools(options: PullRequestToolOptions): ToolSet {
 				// no-op.
 				const pushedAgain = await machine.pushCommit(branch, committed.head);
 				if ("error" in pushedAgain) throw new Error(pushedAgain.error);
-				await recorded(hit);
-				return hit;
+				await writeCheckEvidence(hit.checkEvidence);
+				await recorded(hit.outcome);
+				return hit.outcome;
 			}
 			const checked = await checkAndPush(commands, machine, committed, abortSignal);
 			pushed = checked.pushed;
@@ -588,24 +619,24 @@ export function pullRequestTools(options: PullRequestToolOptions): ToolSet {
 					: {}),
 			};
 			await recorded(outcome);
-			if (
-				recordCheckEvidence &&
-				made.head === pushed.head &&
-				review !== null &&
-				"edits" in review
-			) {
-				try {
-					await recordCheckEvidence(made.number, pushed.head, !hasCheckEditWhy(review, checkEdits));
-				} catch (error) {
-					console.error("A pull request's check evidence was not recorded", failureForLogs(error));
-					const note =
-						"The pull request is on GitHub. Retry this call to record its check evidence.";
-					// Keep the pull request on the run, and leave retries free to write the evidence.
-					return { ...outcome, note: [outcome.note, note].filter(Boolean).join("\n\n") };
-				}
+			const checkEvidence =
+				recordCheckEvidence && made.head === pushed.head && review !== null && "edits" in review
+					? {
+							number: made.number,
+							head: pushed.head,
+							missingWhy: !hasCheckEditWhy(review, checkEdits),
+						}
+					: undefined;
+			// Remember the pending evidence before writing it: a retry can finish it even when the
+			// first answer never reached the model.
+			await remember(pushed.head, title, body, evidenceKey, outcome, checkEvidence);
+			try {
+				await writeCheckEvidence(checkEvidence);
+			} catch (error) {
+				console.error("A pull request's check evidence was not recorded", failureForLogs(error));
+				const note = "The pull request is on GitHub. Retry this call to record its check evidence.";
+				return { ...outcome, note: [outcome.note, note].filter(Boolean).join("\n\n") };
 			}
-			// Only a call that proposed is remembered: a failed one is retried as if it were the first.
-			await remember(pushed.head, title, body, evidenceKey, outcome);
 			return outcome;
 		} catch (error) {
 			// The push is on GitHub whatever came of the rest: the run keeps the head it left.

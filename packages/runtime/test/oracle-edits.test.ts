@@ -44,6 +44,7 @@ function setup(
 ) {
 	const sandbox = new MemorySandbox();
 	const proposed: { body: string; draft?: boolean; convert?: boolean }[] = [];
+	const converted: [number, string][] = [];
 	const evidence = vi.fn(async (_number: number, _head: string, _missingWhy: boolean) => {});
 	const recorded = vi.fn(async (_outcome: PullRequestOutcome) => {});
 	const remembered = new Map<string, PullRequestMemoryEntry>();
@@ -68,6 +69,9 @@ function setup(
 					deletions: 1,
 					changedFiles: files.length,
 				};
+			},
+			async convertIfReady(number, head) {
+				converted.push([number, head]);
 			},
 			async review() {
 				if (unreadable) return { unverified: "GitHub's comparison could not be read" };
@@ -112,6 +116,7 @@ function setup(
 	return {
 		proposed,
 		evidence,
+		converted,
 		recorded,
 		sandbox,
 		call: (abortSignal?: AbortSignal, input: object = {}) =>
@@ -431,7 +436,7 @@ describe("open_pull_request and an agent's edits to its checks", () => {
 		expect(proposed[0]?.body).not.toContain("modifies or deletes");
 	});
 	it("lists the evidence fields as not given when a flagged edit has none", async () => {
-		const { call, proposed, evidence } = setup(
+		const { call, proposed, evidence, converted } = setup(
 			[{ path: "test/cart.test.ts", status: "modified" }],
 			{},
 			false,
@@ -447,9 +452,10 @@ describe("open_pull_request and an agent's edits to its checks", () => {
 		expect(body).toContain("- Model: model-1");
 		expect(proposed[0]?.convert).toBe(true);
 		expect(evidence).toHaveBeenCalledWith(5, "1".repeat(40), true);
+		expect(converted).toEqual([[5, "1".repeat(40)]]);
 	});
 	it("carries the agent's evidence and still converts a ready pull request once why is given", async () => {
-		const { call, proposed, evidence } = setup(
+		const { call, proposed, evidence, converted } = setup(
 			[{ path: "test/cart.test.ts", status: "modified" }],
 			{},
 			false,
@@ -470,6 +476,7 @@ describe("open_pull_request and an agent's edits to its checks", () => {
 		expect(proposed[0]?.draft).toBe(true);
 		expect(proposed[0]?.convert).toBe(true);
 		expect(evidence).toHaveBeenCalledWith(5, "1".repeat(40), false);
+		expect(converted).toEqual([]);
 	});
 	it("records the opened pull request and retries a failed evidence write", async () => {
 		const { call, evidence, recorded, sandbox } = setup([
@@ -492,7 +499,7 @@ describe("open_pull_request and an agent's edits to its checks", () => {
 		await call();
 		expect(evidence).toHaveBeenCalledTimes(2);
 		await call();
-		expect(evidence).toHaveBeenCalledTimes(2);
+		expect(evidence).toHaveBeenCalledTimes(3);
 	});
 	it.each([" \t ", "\u200b"])("treats a blank why as missing (%j)", async (why) => {
 		const { call, proposed, evidence } = setup([{ path: "test/cart.test.ts", status: "modified" }]);
