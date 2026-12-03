@@ -39,8 +39,10 @@ A token without `agents:run` is not offered `run_agent` or `get_run` at all.
 Exact approval binding is staged only while the external facade is enabled. In that mode a new
 operator access token names a matching current approval, and `/mcp` accepts it only while that
 approval still exists for the same person and client and allows the scopes the token carries.
-Tokens issued before staging do not name an approval; they remain behind the older user/client
-compatibility check until take-back or a narrower re-approval ends them.
+Tokens issued before staging do not name an approval; outside the staged mode they remain behind
+the older user/client compatibility check. That check observes take-back and narrower re-approval,
+but it cannot tell one approval of the same client from another, so a later approval can satisfy it
+again. Do not treat revocation of those unbound credentials as irreversible.
 
 Production cutover is deliberately blocked on token lineage. The pinned OAuth provider does not
 record which approval authorized an authorization-code exchange, and its refresh rows and claims
