@@ -395,6 +395,7 @@ export function finishRun(db: Db, id: string, finish: Required<RunFinish>): bool
 		.set({
 			...finish,
 			cost: finish.cost === null ? sql`coalesce(${runs.cost}, ${runs.reservedCost})` : finish.cost,
+			costReported: finish.cost !== null,
 		})
 		.where(
 			and(
@@ -503,6 +504,7 @@ function withTotals(db: Db, list: Run[], idleMinutes = SANDBOX_IDLE_MINUTES): To
 			inputTokens: runs.inputTokens,
 			outputTokens: runs.outputTokens,
 			cost: runs.cost,
+			costReported: runs.costReported,
 			sandbox: runs.sandbox,
 			startedAt: runs.startedAt,
 			endedAt: runs.endedAt,
@@ -535,12 +537,21 @@ function withTotals(db: Db, list: Run[], idleMinutes = SANDBOX_IDLE_MINUTES): To
 			sandboxCost: 0,
 		};
 		const add = (
-			one: Pick<Run, "id" | "status" | "inputTokens" | "outputTokens" | "cost" | "sandboxSeconds">,
+			one: Pick<
+				Run,
+				| "id"
+				| "status"
+				| "inputTokens"
+				| "outputTokens"
+				| "cost"
+				| "costReported"
+				| "sandboxSeconds"
+			>,
 		) => {
 			total.runs++;
 			if (one.status === "succeeded") {
 				total.succeeded++;
-				if (one.cost !== null) {
+				if (one.cost !== null && one.costReported) {
 					total.pricedSuccesses++;
 					total.succeededCost += one.cost;
 				}
@@ -567,11 +578,11 @@ export function runUsage(db: Db, since: number): RunUsage {
 			runs: count(),
 			succeeded: sql<number>`count(*) filter (where ${runs.status} = 'succeeded')`.mapWith(Number),
 			pricedSuccesses:
-				sql<number>`count(*) filter (where ${runs.status} = 'succeeded' and ${runs.cost} is not null)`.mapWith(
+				sql<number>`count(*) filter (where ${runs.status} = 'succeeded' and ${runs.cost} is not null and ${runs.costReported})`.mapWith(
 					Number,
 				),
 			succeededCost:
-				sql<number>`coalesce(sum(${runs.cost}) filter (where ${runs.status} = 'succeeded'), 0)`.mapWith(
+				sql<number>`coalesce(sum(${runs.cost}) filter (where ${runs.status} = 'succeeded' and ${runs.costReported}), 0)`.mapWith(
 					Number,
 				),
 			inputTokens: sum(runs.inputTokens).mapWith(Number),

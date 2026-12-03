@@ -62,7 +62,7 @@ function OverviewPage() {
 function Usage({ usage }: { usage: RunUsage }) {
 	const { slug } = useWorkspace();
 	const perSuccess =
-		usage.pricedSuccesses === 0 ? null : Math.round(usage.succeededCost / usage.pricedSuccesses);
+		usage.pricedSuccesses === 0 ? null : usage.succeededCost / usage.pricedSuccesses;
 	const items = [
 		{ label: "Runs", value: usage.runs.toLocaleString() },
 		{ label: "Input tokens", value: formatTokens(usage.inputTokens) },

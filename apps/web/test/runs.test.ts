@@ -105,6 +105,45 @@ it("records each answer as a run, with its trace and estimated cost", async () =
 	expect((await registry.runUsage(0)).cost).toBe(70);
 });
 
+it("shows an unrounded average only for successes whose cost was reported", async () => {
+	async function quickRun(
+		registry: RegistryStub,
+		agentId: string,
+		startedBy: string,
+		cost: number | null,
+	) {
+		const conversation = await registry.startConversation(agentId, startedBy);
+		const turn = await registry.beginTurn(conversation?.id ?? "", "Hello");
+		if ("status" in turn) throw new Error(turn.message);
+		await registry.finishRun(turn.runId, {
+			status: "succeeded",
+			error: null,
+			steps: 1,
+			inputTokens: 1,
+			outputTokens: 1,
+			cachedInputTokens: 0,
+			cost,
+			endedAt: Date.now(),
+		});
+		return turn.runId;
+	}
+
+	const fractional = await workspace("runs-average");
+	await quickRun(fractional.registry, fractional.agentId, fractional.owner.userId, 1);
+	await quickRun(fractional.registry, fractional.agentId, fractional.owner.userId, 2);
+	const averaged = await page("/runs-average", fractional.owner.headers.cookie);
+	expect(averaged).toContain("Cost / priced success");
+	expect(averaged).toContain("$0.0000015");
+	expect(averaged).not.toContain("$0.000002</dd>");
+
+	const fallbackOnly = await workspace("runs-unpriced");
+	await quickRun(fallbackOnly.registry, fallbackOnly.agentId, fallbackOnly.owner.userId, null);
+	const unpriced = await page("/runs-unpriced", fallbackOnly.owner.headers.cookie);
+	expect(unpriced).toContain("Cost / priced success");
+	expect(unpriced).toContain("—");
+	expect((await fallbackOnly.registry.runUsage(0)).pricedSuccesses).toBe(0);
+});
+
 it("shows members their own runs, admins everyone's, and outsiders nothing", async () => {
 	const { owner, workspaceId, registry, agentId } = await workspace("runs-guild");
 	const grace = await signUp(agents, origin, "grace-runs");

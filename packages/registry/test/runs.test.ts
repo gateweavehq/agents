@@ -3,6 +3,7 @@ import { env } from "cloudflare:workers";
 import { agentDefinitionInput } from "@gateweave/agents-model";
 import { drizzle } from "drizzle-orm/durable-sqlite";
 import { describe, expect, it, vi } from "vitest";
+import migrations from "../drizzle/migrations.js";
 import type { RegistryDO } from "../src";
 import * as schema from "../src/db/schema";
 import {
@@ -88,6 +89,35 @@ describe("runs", () => {
 		});
 		expect(await stub.finishRun(late.runId, finished)).toBe(true);
 		expect((await stub.getRun(late.runId))?.cost).toBe(finished.cost);
+	});
+
+	it("counts only successful runs whose cost was reported in the workspace average", async () => {
+		const stub = registry();
+		const reported = await turn(stub);
+		await stub.finishRun(reported.runId, { ...finished, cost: 100 });
+
+		const fallback = await turn(stub);
+		await stub.finishRun(fallback.runId, { ...finished, cost: null });
+
+		const unpriced = await turn(stub);
+		await runInDurableObject(stub, (_instance: RegistryDO, state) => {
+			state.storage.sql.exec("UPDATE runs SET reserved_cost = NULL WHERE id = ?", unpriced.runId);
+		});
+		await stub.finishRun(unpriced.runId, { ...finished, cost: null });
+
+		expect(await stub.getRun(reported.runId)).toMatchObject({ cost: 100, costReported: true });
+		// The test deployment reserves $0.01 for a turn; that fallback stays an estimate,
+		// not a priced success.
+		expect(await stub.getRun(fallback.runId)).toMatchObject({ cost: 10_000, costReported: false });
+		expect(await stub.getRun(unpriced.runId)).toMatchObject({ cost: null, costReported: false });
+		expect(await stub.runUsage(0)).toMatchObject({
+			runs: 3,
+			succeeded: 3,
+			pricedSuccesses: 1,
+			succeededCost: 100,
+			cost: 10_100,
+			unpriced: 1,
+		});
 	});
 
 	it("count a running turn's reservation in the period it started in, where its cost lands", async () => {
@@ -362,6 +392,51 @@ describe("runs", () => {
 			).toThrow();
 			expect(() => instance.finishRun(runId, { ...finished, inputTokens: -1 })).toThrow();
 		});
+	});
+
+	it("migration marks only old costs that cannot be reservation fallbacks as reported", async () => {
+		const stub = registry();
+		const rows = {
+			reportedDifferent: (await turn(stub)).runId,
+			ambiguousFallback: (await turn(stub)).runId,
+			legacyReported: (await turn(stub)).runId,
+			unknown: (await turn(stub)).runId,
+		};
+		await runInDurableObject(stub, (_instance: RegistryDO, state) => {
+			const set = (id: string, cost: number | null, reserved: number | null) => {
+				state.storage.sql.exec(
+					"UPDATE runs SET status = 'succeeded', cost = ?, reserved_cost = ?, ended_at = 1 WHERE id = ?",
+					cost,
+					reserved,
+					id,
+				);
+			};
+			set(rows.reportedDifferent, 123, 10_000);
+			set(rows.ambiguousFallback, 10_000, 10_000);
+			set(rows.legacyReported, 456, null);
+			set(rows.unknown, null, 10_000);
+
+			state.storage.sql.exec("ALTER TABLE runs DROP COLUMN cost_reported");
+			const entry = migrations.journal.entries.find(({ tag }) => tag === "0055_real_red_wolf");
+			const sql = migrations.migrations[`m${String(entry?.idx).padStart(4, "0")}`] ?? "";
+			expect(sql).toContain("cost_reported");
+			for (const statement of sql.split("--> statement-breakpoint")) {
+				state.storage.sql.exec(statement);
+			}
+		});
+
+		const marked = await runInDurableObject(stub, (_instance: RegistryDO, state) =>
+			state.storage.sql
+				.exec<{ id: string; reported: number }>(
+					"SELECT id, cost_reported AS reported FROM runs ORDER BY id",
+				)
+				.toArray(),
+		);
+		const byId = new Map(marked.map((row) => [row.id, row.reported]));
+		expect(byId.get(rows.reportedDifferent)).toBe(1);
+		expect(byId.get(rows.ambiguousFallback)).toBe(0);
+		expect(byId.get(rows.legacyReported)).toBe(1);
+		expect(byId.get(rows.unknown)).toBe(0);
 	});
 });
 

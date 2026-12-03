@@ -606,6 +606,8 @@ export const runs = sqliteTable(
 		cachedInputTokens: integer("cached_input_tokens").notNull().default(0),
 		/** Estimated cost in millionths of a dollar; null when the model has no prices. */
 		cost: integer("cost"),
+		/** Whether `cost` came from the run's report rather than its reservation. */
+		costReported: integer("cost_reported", { mode: "boolean" }).notNull().default(false),
 		startedAt: integer("started_at").notNull(),
 		endedAt: integer("ended_at"),
 		/** For a run another run called over a team's edge: that run, and its span for the call. */
