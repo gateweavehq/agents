@@ -226,6 +226,10 @@ it("keeps model keys on a server without a SECRETS_KEY, as a first deploy is", a
 		const { headers: ada } = await signUp(bare, origin, "ada-bare");
 		const workspaceId = await createWorkspace(bare, origin, ada, "bare");
 		const registry = await bare.registry(workspaceId);
+		const before = await bare.fetch(`${origin}/bare/settings/models`, {
+			headers: { cookie: ada.cookie },
+		});
+		expect(await before.text()).not.toContain("This workspace still has values encrypted");
 		expect(await registry.saveProviderKey({ provider: "openai", key: KEY }, "Ada")).toMatchObject({
 			provider: "openai",
 			hint: "aple",
@@ -239,9 +243,22 @@ it("keeps model keys on a server without a SECRETS_KEY, as a first deploy is", a
 			headers: { cookie: ada.cookie },
 		});
 		const html = await response.text();
+		expect(html).toContain("This workspace still has values encrypted");
+		expect(html).toContain("makes them unreadable");
 		expect(html).toContain("••••aple");
 		expect(html).not.toContain("Model keys are not set up on this server");
 		expect(html).not.toContain("correct-horse");
+		const { userId: memberId, headers: member } = await signUp(bare, origin, "bare-member");
+		await bare.db
+			.prepare(
+				"INSERT INTO member (id, organization_id, user_id, role, created_at) VALUES (?, ?, ?, 'member', ?)",
+			)
+			.bind(crypto.randomUUID(), workspaceId, memberId, Date.now())
+			.run();
+		const memberPage = await bare.fetch(`${origin}/bare/settings/models`, {
+			headers: { cookie: member.cookie },
+		});
+		expect(await memberPage.text()).not.toContain("This workspace still has values encrypted");
 	} finally {
 		await bare.dispose();
 	}
