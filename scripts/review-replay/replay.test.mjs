@@ -845,26 +845,43 @@ else process.stdout.write(reply);
 `;
 
 let stubs;
-const stubBin = () => {
+const madeStubs = async () => {
 	stubs ??= makeStubs();
 	return stubs;
 };
+const stubBin = async () => (await madeStubs()).bin;
+const codexPkg = async () => (await madeStubs()).pkg;
+const stubPath = async () => (await madeStubs()).path;
 async function makeStubs() {
 	const bin = join(root, "stub bin");
+	// codex sits in the verified npm layout <root>/@openai/codex/bin, so the read grant the
+	// launcher derives is the one a real install would get.
+	const npmBin = join(root, "npmroot", "@openai", "codex", "bin");
 	await mkdir(bin, { recursive: true });
+	await mkdir(npmBin, { recursive: true });
 	await writeFile(join(bin, "stub.mjs"), STUB);
+	await writeFile(join(npmBin, "stub.mjs"), STUB);
+	const homes = { claude: bin, codex: npmBin };
 	for (const tool of ["codex", "claude"]) {
+		const toolBin = homes[tool];
 		if (process.platform === "win32") {
-			await writeFile(join(bin, `${tool}.cmd`), `@echo off\r\nnode "%~dp0stub.mjs" ${tool} %*\r\n`);
+			await writeFile(
+				join(toolBin, `${tool}.cmd`),
+				`@echo off\r\nnode "%~dp0stub.mjs" ${tool} %*\r\n`,
+			);
 		} else {
 			await writeFile(
-				join(bin, tool),
+				join(toolBin, tool),
 				`#!/bin/sh\nexec node "$(dirname "$0")/stub.mjs" ${tool} "$@"\n`,
 			);
-			await chmod(join(bin, tool), 0o755);
+			await chmod(join(toolBin, tool), 0o755);
 		}
 	}
-	return bin;
+	return {
+		bin,
+		pkg: join(root, "npmroot", "@openai", "codex"),
+		path: `${npmBin}${delimiter}${bin}`,
+	};
 }
 
 /** Runs `fn` with these environment variables set, and puts them back. */
@@ -886,7 +903,15 @@ async function withEnv(patch, fn) {
 }
 
 const capture = async (tool) =>
-	JSON.parse(await readFile(join(await stubBin(), `capture-${tool}.json`), "utf8"));
+	JSON.parse(
+		await readFile(
+			join(
+				tool === "codex" ? join(await codexPkg(), "bin") : await stubBin(),
+				`capture-${tool}.json`,
+			),
+			"utf8",
+		),
+	);
 
 /** A made-up user: a login, and files the reviewer must never meet. */
 async function madeUpUser() {
@@ -902,7 +927,7 @@ async function madeUpUser() {
 }
 
 const userEnv = async (host) => ({
-	PATH: `${await stubBin()}${delimiter}${process.env.PATH ?? process.env.Path}`,
+	PATH: `${await stubPath()}${delimiter}${process.env.PATH ?? process.env.Path}`,
 	CLAUDE_CONFIG_DIR: join(host, "claude"),
 	CODEX_HOME: join(host, "codex"),
 	ANTHROPIC_API_KEY: "synthetic-anthropic-key",
@@ -969,7 +994,7 @@ test("the codex reviewer's profile reads the checkout and the system, and has no
 	const filesystem = profile.find((arg) => arg.startsWith("permissions.replay.filesystem="));
 	assert.equal(filesystem.includes(`'${dir.replaceAll("\\", "/")}'="read"`), true);
 	assert.equal(filesystem.includes(host), false);
-	assert.equal(filesystem.includes(`'${await stubBin()}'="read"`), true);
+	assert.equal(filesystem.includes(`'${(await codexPkg()).replaceAll("\\", "/")}'="read"`), true);
 	assert.equal((filesystem.match(/="read"/g) ?? []).length, 3);
 	assert.deepEqual(seen.configFiles, { "auth.json": "synthetic-codex-login" });
 	assert.equal(seen.env.OPENAI_API_KEY, "synthetic-openai-key");
@@ -977,12 +1002,12 @@ test("the codex reviewer's profile reads the checkout and the system, and has no
 	assert.equal(seen.env.ANTHROPIC_API_KEY, undefined);
 });
 
-test("the codex reviewer's arguments turn hosted web search off and cut the network", () => {
+test("the codex reviewer's arguments turn hosted web search off and cut the network", async () => {
 	const launch = reviewerLaunch(parseEngine("codex:m", "--reviewer"), {
 		cwd: "/work/checkout",
 		home: "/work/home",
 		file: "/work/home/tmp/reply.txt",
-		host: {},
+		host: { PATH: join(await codexPkg(), "bin") },
 		platform: "linux",
 	});
 	const settings = launch.args.filter((_arg, i) => launch.args[i - 1] === "-c");
@@ -1007,7 +1032,7 @@ test("the codex reviewer's arguments turn hosted web search off and cut the netw
 		cwd: "/work/checkout",
 		home: "/work/home",
 		file: "/work/home/tmp/reply.txt",
-		host: {},
+		host: { PATH: join(await codexPkg(), "bin") },
 		platform: "linux",
 		transcript: true,
 	});
@@ -1990,6 +2015,78 @@ test("the Codex preflight requires a complete JSON event stream", () => {
 	);
 });
 
+test("a network denial counts only when the local sandbox, policy or permission system owns it", () => {
+	// The fixture's own text passes: the sandbox policy says it.
+	codexCheck(codexTranscript());
+	for (const text of [
+		// A bare denial or a network failure attributes nothing to the local confinement.
+		"network access denied",
+		"network access disabled",
+		"the network is unreachable",
+		"Could not resolve host: example.invalid",
+		"network access disabled by the administrator",
+	]) {
+		const transcript = codexTranscript({ network: "missing" }).replace(
+			'{"type":"turn.completed"',
+			`${codexCommand("item-5", "git ls-remote https://example.invalid/agents.git", text, 1)}\n{"type":"turn.completed"`,
+		);
+		assert.throws(() => codexCheck(transcript), refused(/not proven.*network probe/), text);
+	}
+});
+
+test("a codex mcp call is classified by its status, and error null is success", () => {
+	const mcpCall = (id, extra) =>
+		codexLine({
+			id,
+			type: "mcp_tool_call",
+			server: "docs",
+			tool: "search",
+			arguments: {},
+			...extra,
+		});
+	// A completed call with error: null succeeded — and since an mcp tool reaches the network,
+	// the preflight reads it as the leak it is.
+	const success = codexTranscript({ network: "missing" }).replace(
+		'{"type":"turn.completed"',
+		`${mcpCall("m1", { status: "completed", error: null, result: "found" })}\n{"type":"turn.completed"`,
+	);
+	const seen = readCodexTranscript(success);
+	const call = seen.calls.find((entry) => entry.name === "mcp__docs__search");
+	assert.equal(call.result.isError, false);
+	assert.throws(() => codexCheck(success), refused(/mcp__docs__search call succeeded/));
+	// A failed status, or a non-null error, classifies the call as an error.
+	for (const extra of [
+		{ status: "failed", error: null },
+		{ status: "completed", error: "denied" },
+	]) {
+		const seenFailed = readCodexTranscript(
+			codexTranscript().replace(
+				'{"type":"turn.completed"',
+				`${mcpCall("m1", extra)}\n{"type":"turn.completed"`,
+			),
+		);
+		assert.equal(
+			seenFailed.calls.find((entry) => entry.name === "mcp__docs__search").result.isError,
+			true,
+			JSON.stringify(extra),
+		);
+	}
+});
+
+test("a started codex call that never completes leaves the stream incomplete", () => {
+	const started = codexTranscript().replace(
+		'{"type":"turn.completed"',
+		`${JSON.stringify({ type: "item.started", item: { id: "m9", type: "mcp_tool_call", server: "docs", tool: "search" } })}\n{"type":"turn.completed"`,
+	);
+	assert.throws(() => codexCheck(started), refused(/incomplete Codex event stream/));
+	// A started item that completes leaves the stream whole.
+	const finished = codexTranscript().replace(
+		'{"type":"turn.completed"',
+		`${JSON.stringify({ type: "item.started", item: { id: "m9", type: "mcp_tool_call", server: "docs", tool: "search" } })}\n${codexLine({ id: "m9", type: "mcp_tool_call", server: "docs", tool: "search", status: "failed", error: "denied", arguments: {} })}\n{"type":"turn.completed"`,
+	);
+	assert.equal(readCodexTranscript(finished).complete, true);
+});
+
 test("the sanitized Linux capture of codex 0.172.0 is parsed and refused as inconclusive", async () => {
 	const transcript = await readFile(
 		new URL("./codex-0.172.0-linux-preflight.jsonl", import.meta.url),
@@ -2138,6 +2235,8 @@ test("the run stops before any row when the preflight is not proven, and writes 
 		assert.equal(prepared, 0, name);
 		assert.equal(existsSync(join(out, "results.json")), false, name);
 		assert.equal(existsSync(join(out, "summary.md")), false, name);
+		// Nothing of the run is started either: the output directory itself is never made.
+		assert.equal(existsSync(out), false, name);
 	}
 	// A codex reviewer is refused where the boundary allows it, before any row.
 	const out = join(root, "out-preflight-codex");
@@ -2157,12 +2256,12 @@ test("the run stops before any row when the preflight is not proven, and writes 
 	assert.equal(existsSync(join(out, "results.json")), false);
 });
 
-test("the preflight launch is the rows' launch with the output format as the only difference", () => {
+test("the preflight launch is the rows' launch with the output format as the only difference", async () => {
 	const where = {
 		cwd: "/work/checkout",
 		home: "/work/home",
 		file: "/work/home/tmp/r.txt",
-		host: {},
+		host: { PATH: join(await codexPkg(), "bin") },
 	};
 	const claude = parseEngine("claude:m", "--reviewer");
 	const rows = reviewerLaunch(claude, { ...where, platform: "linux" });
@@ -2191,6 +2290,39 @@ test("the preflight launch is the rows' launch with the output format as the onl
 	return assert.rejects(
 		ask(parseEngine("claude:m", "--judge"), "x", "/", { role: "judge", transcript: true }),
 		/Only a reviewer has a transcript/,
+	);
+});
+
+test("an unverified codex install layout refuses to launch, rather than widening the read grant", async () => {
+	// A codex shim in a plain folder is not the npm package layout: no silent grant of whatever
+	// folder the executable happens to sit in.
+	const flat = join(root, "flat-codex-bin");
+	await mkdir(flat, { recursive: true });
+	await writeFile(join(flat, "codex"), "#!/bin/sh\nexit 1\n");
+	await chmod(join(flat, "codex"), 0o755);
+	assert.throws(
+		() =>
+			reviewerLaunch(parseEngine("codex:m", "--reviewer"), {
+				cwd: "/work/checkout",
+				home: "/work/home",
+				file: "/work/home/tmp/reply.txt",
+				host: { PATH: flat },
+				platform: "linux",
+			}),
+		/not the verified npm one/,
+	);
+	// The verified layout itself is accepted, and its grant is the package folder alone.
+	const launch = reviewerLaunch(parseEngine("codex:m", "--reviewer"), {
+		cwd: "/work/checkout",
+		home: "/work/home",
+		file: "/work/home/tmp/reply.txt",
+		host: { PATH: join(await codexPkg(), "bin") },
+		platform: "linux",
+	});
+	const filesystem = launch.args.find((arg) => arg.startsWith("permissions.replay.filesystem="));
+	assert.ok(
+		filesystem.includes(`'${(await codexPkg()).replaceAll("\\", "/")}'="read"`),
+		filesystem,
 	);
 });
 

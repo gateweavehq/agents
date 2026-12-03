@@ -147,18 +147,24 @@ const tomlPath = (path) => {
 	return `'${path.replaceAll("\\", "/")}'`;
 };
 
-/** The Codex package files its own sandboxed commands need to execute, for a user-local npm install. */
+/**
+ * The Codex package folders its own sandboxed commands need to execute, for the verified
+ * user-local npm layout `<root>/@openai/codex/bin`, whose native runtime is the sibling
+ * `codex-<platform>-*` package. Null anywhere else: a shimmed bin, a global install or a
+ * folder that only happens to hold codex is unverified, and an unverified layout must never
+ * become a silent read grant of whatever folder the executable sits in.
+ */
 function codexRuntimeReads(host, platform) {
 	try {
 		const executable = realpathSync(resolveExecutable("codex", host, platform));
 		const bin = dirname(executable);
-		// npm's package is `@openai/codex`; the native runtime is its sibling `codex-linux-*`.
-		if (basename(bin) === "bin" && basename(dirname(bin)) === "codex") {
-			return [dirname(dirname(bin))];
-		}
-		return [bin];
+		const pkg = dirname(bin);
+		const scope = dirname(pkg);
+		if (basename(bin) !== "bin" || basename(pkg) !== "codex" || basename(scope) !== "@openai")
+			return null;
+		return [pkg];
 	} catch {
-		return [];
+		return null;
 	}
 }
 
@@ -179,7 +185,13 @@ export function reviewerLaunch(
 		throw new Error(`No transcript of a ${engine.engine} reviewer's tool calls can be read yet`);
 	}
 	if (engine.engine === "codex") {
-		const runtimeReads = codexRuntimeReads(host, system).filter((path) => path !== cwd);
+		const verified = codexRuntimeReads(host, system);
+		if (verified === null) {
+			throw new Error(
+				"The codex install's layout is not the verified npm one, so its read grant cannot be narrowed to the runtime files: the reviewer is not started.",
+			);
+		}
+		const runtimeReads = verified.filter((path) => path !== cwd);
 		const filesystem = [
 			'":minimal"="read"',
 			`${tomlPath(cwd)}="read"`,
