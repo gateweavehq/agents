@@ -8,13 +8,7 @@ import {
 } from "#/components/invitation-page";
 import { Button } from "#/components/ui/button";
 import { previewInvitation } from "#/lib/members";
-import {
-	clearPendingInvitation,
-	invitationForPage,
-	newInvitationFlow,
-	readPendingInvitation,
-	rememberPendingInvitation,
-} from "#/lib/pending-invitation";
+import { clearPendingInvitation, openInvitationLink } from "#/lib/pending-invitation";
 import { getLegalLinks } from "#/lib/session";
 
 export const Route = createFileRoute("/invite/")({
@@ -31,11 +25,16 @@ type State =
 	| { status: "loading" }
 	| { status: "missing" }
 	| { status: "malformed" }
-	| { status: "network-error"; invitationId: string; flow: string; handoffFailed: boolean }
+	| {
+			status: "network-error";
+			invitationId: string;
+			flow: string | undefined;
+			handoffFailed: boolean;
+	  }
 	| {
 			status: "ready";
 			invitationId: string;
-			flow: string;
+			flow: string | undefined;
 			preview: InvitationPreviewResult;
 			handoffFailed: boolean;
 	  };
@@ -49,6 +48,10 @@ function invitePathWithFlow(flow: string | undefined): string {
 	const url = new URL(window.location.pathname + window.location.search, window.location.origin);
 	if (flow) url.searchParams.set("flow", flow);
 	return url.pathname + url.search;
+}
+
+function returnToInvite(flow: string | undefined): string {
+	return flow ? `/invite?flow=${encodeURIComponent(flow)}` : "/invite";
 }
 
 function removeFragmentFromAddress(flow: string | undefined): void {
@@ -67,7 +70,7 @@ function FragmentInvitePage() {
 	const [retryCount, setRetryCount] = useState(0);
 	const retryInvitation = useRef<{
 		invitationId: string;
-		flow: string;
+		flow: string | undefined;
 		handoffFailed: boolean;
 	} | null>(null);
 
@@ -81,8 +84,8 @@ function FragmentInvitePage() {
 			const retry = retryInvitation.current;
 			retryInvitation.current = null;
 			let invitationId: string;
+			let flow: string | undefined;
 			let handoffFailed = false;
-			let flow: string;
 			if (retry) {
 				// A retry must use the invitation already in memory: the fragment is deliberately gone
 				// and a browser that refused storage has no fallback left.
@@ -90,12 +93,19 @@ function FragmentInvitePage() {
 				flow = retry.flow;
 				handoffFailed = retry.handoffFailed;
 			} else {
-				const queryFlow = flowFromLocation();
-				const stored = readPendingInvitation(queryFlow);
-				const link = invitationForPage(window.location.hash, stored);
+				let localStorage: Storage | undefined;
+				try {
+					localStorage = window.localStorage;
+				} catch {
+					localStorage = undefined;
+				}
+				const link = openInvitationLink(
+					window.location.hash,
+					flowFromLocation(),
+					localStorage,
+					removeFragmentFromAddress,
+				);
 				if (link.kind === "malformed") {
-					clearPendingInvitation(queryFlow);
-					removeFragmentFromAddress(queryFlow);
 					setState({ status: "malformed" });
 					return;
 				}
@@ -103,22 +113,9 @@ function FragmentInvitePage() {
 					setState({ status: "missing" });
 					return;
 				}
-				if (link.fromHash) {
-					flow = newInvitationFlow();
-					handoffFailed = !rememberPendingInvitation(link.fromHash, flow);
-					// The handoff is in storage now when the browser allows it; leave no bearer token in
-					// history or a copied address either way.
-					removeFragmentFromAddress(flow);
-				} else {
-					flow = queryFlow ?? newInvitationFlow();
-					if (!queryFlow) {
-						// Move a legacy single-entry handoff behind its own flow handle.
-						handoffFailed = !rememberPendingInvitation(link.invitationId, flow);
-						clearPendingInvitation();
-						removeFragmentFromAddress(flow);
-					}
-				}
+				handoffFailed = link.handoffFailed;
 				invitationId = link.invitationId;
+				flow = link.flow;
 			}
 			previewInvitation({ data: invitationId })
 				.then((preview) => {
@@ -201,7 +198,7 @@ function FragmentInvitePage() {
 			preview={state.preview}
 			legal={legal}
 			linkError={error}
-			returnTo={`/invite?flow=${encodeURIComponent(state.flow)}`}
+			returnTo={returnToInvite(state.flow)}
 			handoffFailed={state.handoffFailed}
 			onFinished={() => clearPendingInvitation(state.flow)}
 		/>

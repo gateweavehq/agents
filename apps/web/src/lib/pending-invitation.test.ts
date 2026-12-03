@@ -5,6 +5,7 @@ import {
 	invitationForPage,
 	invitationIdFromHash,
 	newInvitationFlow,
+	openInvitationLink,
 	readPendingInvitation,
 	rememberPendingInvitation,
 } from "./pending-invitation";
@@ -122,5 +123,153 @@ describe("pending invitation storage", () => {
 		const flow = newInvitationFlow();
 		rememberPendingInvitation("invitation-1", flow, 1_000);
 		expect(readPendingInvitation(flow, 1_000 + 8 * 24 * 60 * 60 * 1000)).toBeUndefined();
+	});
+});
+
+describe("openInvitationLink", () => {
+	function memoryStorage() {
+		const values = new Map<string, string>();
+		return {
+			values,
+			get length() {
+				return values.size;
+			},
+			key: (index: number) => [...values.keys()][index] ?? null,
+			getItem: (key: string) => values.get(key) ?? null,
+			setItem: (key: string, value: string) => void values.set(key, value),
+			removeItem: (key: string) => void values.delete(key),
+		};
+	}
+
+	function invitation(opened: ReturnType<typeof openInvitationLink>) {
+		if (opened.kind !== "invitation") throw new Error(`expected an invitation, got ${opened.kind}`);
+		return opened;
+	}
+
+	it("keeps a fragment under a new flow, clears the address once and returns the id", () => {
+		const storage = memoryStorage();
+		const cleared: (string | undefined)[] = [];
+		const opened = invitation(
+			openInvitationLink("#fresh", undefined, storage, (flow) => cleared.push(flow), 1_000),
+		);
+		expect(opened).toMatchObject({ invitationId: "fresh", handoffFailed: false });
+		expect(cleared).toEqual([opened.flow]);
+		expect([...storage.values.keys()]).toEqual([
+			`gateweave.agents.pendingInvitation.${opened.flow}`,
+		]);
+	});
+
+	it("keeps parallel invitation flows apart", () => {
+		const storage = memoryStorage();
+		const first = invitation(openInvitationLink("#first", undefined, storage, () => {}, 1_000));
+		const second = invitation(openInvitationLink("#second", undefined, storage, () => {}, 1_000));
+		expect(first.flow).not.toBe(second.flow);
+		expect(
+			invitation(openInvitationLink("", first.flow, storage, () => {}, 1_001)).invitationId,
+		).toBe("first");
+		expect(
+			invitation(openInvitationLink("", second.flow, storage, () => {}, 1_001)).invitationId,
+		).toBe("second");
+	});
+
+	it("moves a legacy single-entry handoff behind its own flow", () => {
+		const storage = memoryStorage();
+		storage.setItem(
+			"gateweave.agents.pendingInvitation",
+			JSON.stringify({ id: "legacy", expiresAt: 2_000 }),
+		);
+		const cleared: (string | undefined)[] = [];
+		const opened = invitation(
+			openInvitationLink("", undefined, storage, (flow) => cleared.push(flow), 1_000),
+		);
+		expect(opened.invitationId).toBe("legacy");
+		expect(cleared).toEqual([opened.flow]);
+		expect(storage.values.has("gateweave.agents.pendingInvitation")).toBe(false);
+		const moved = storage.values.get(`gateweave.agents.pendingInvitation.${opened.flow}`);
+		expect(moved ? JSON.parse(moved) : undefined).toEqual({ id: "legacy", expiresAt: 2_000 });
+	});
+
+	it("keeps the legacy record and deadline when its move cannot be written", () => {
+		const storage = memoryStorage();
+		const original = JSON.stringify({ id: "legacy", expiresAt: 2_000 });
+		storage.setItem("gateweave.agents.pendingInvitation", original);
+		const write = storage.setItem;
+		storage.setItem = (key: string, value: string) => {
+			if (key.startsWith("gateweave.agents.pendingInvitation.")) throw new Error("full");
+			write(key, value);
+		};
+		const cleared: (string | undefined)[] = [];
+		const opened = invitation(
+			openInvitationLink("", undefined, storage, (flow) => cleared.push(flow), 1_000),
+		);
+		expect(opened).toMatchObject({ invitationId: "legacy", flow: undefined, handoffFailed: true });
+		expect(cleared).toEqual([undefined]);
+		expect(storage.values.get("gateweave.agents.pendingInvitation")).toBe(original);
+		expect(
+			[...storage.values.keys()].some((key) =>
+				key.startsWith("gateweave.agents.pendingInvitation."),
+			),
+		).toBe(false);
+		const reloaded = invitation(openInvitationLink("", undefined, storage, () => {}, 1_001));
+		expect(reloaded).toMatchObject({
+			invitationId: "legacy",
+			flow: undefined,
+			handoffFailed: true,
+		});
+	});
+
+	it("prunes expired invitation keys without touching live sibling flows", () => {
+		const storage = memoryStorage();
+		const live = invitation(openInvitationLink("#live", undefined, storage, () => {}, 1_000));
+		const liveKey = `gateweave.agents.pendingInvitation.${live.flow}`;
+		const liveValue = storage.values.get(liveKey);
+		storage.setItem(
+			"gateweave.agents.pendingInvitation.abandoned",
+			JSON.stringify({ id: "expired", expiresAt: 999 }),
+		);
+		storage.setItem("unrelated", JSON.stringify({ id: "expired", expiresAt: 999 }));
+		invitation(openInvitationLink("#fresh", undefined, storage, () => {}, 1_000));
+		expect(storage.values.has("gateweave.agents.pendingInvitation.abandoned")).toBe(false);
+		expect(storage.values.get(liveKey)).toBe(liveValue);
+		expect(storage.values.has("unrelated")).toBe(true);
+	});
+
+	it("keeps a missing fragment neutral and does not rewrite the address", () => {
+		let clears = 0;
+		expect(openInvitationLink("", undefined, memoryStorage(), () => clears++)).toEqual({
+			kind: "missing",
+		});
+		expect(clears).toBe(0);
+	});
+
+	it("clears a malformed fragment and only its own stored fallback", () => {
+		const storage = memoryStorage();
+		const first = invitation(openInvitationLink("#first", undefined, storage, () => {}, 1_000));
+		const second = invitation(openInvitationLink("#second", undefined, storage, () => {}, 1_000));
+		let clears = 0;
+		expect(openInvitationLink("#a/b", first.flow, storage, () => clears++, 1_001)).toEqual({
+			kind: "malformed",
+		});
+		expect(clears).toBe(1);
+		expect(storage.values.has(`gateweave.agents.pendingInvitation.${first.flow}`)).toBe(false);
+		expect(storage.values.has(`gateweave.agents.pendingInvitation.${second.flow}`)).toBe(true);
+	});
+
+	it("keeps the in-memory id when storage refuses the handoff", () => {
+		const blocked = {
+			getItem: () => {
+				throw new Error("blocked");
+			},
+			setItem: () => {
+				throw new Error("blocked");
+			},
+			removeItem: () => {
+				throw new Error("blocked");
+			},
+		};
+		let clears = 0;
+		const opened = invitation(openInvitationLink("#fresh", undefined, blocked, () => clears++));
+		expect(opened).toMatchObject({ invitationId: "fresh", handoffFailed: true });
+		expect(clears).toBe(1);
 	});
 });
