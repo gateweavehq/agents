@@ -16,9 +16,9 @@ export interface CheckEvidenceWork {
 	missingWhy: boolean;
 }
 
-/** A queued unit and the generation of its row. A requeue of the same exact head is newer. */
+/** A queued unit and the one-time identity of its row. A requeue never reuses one. */
 export interface QueuedCheckEvidenceWork extends CheckEvidenceWork {
-	generation: number;
+	id: string;
 }
 
 /** How many tries one evidence write gets before it is given up; each waits four times as long. */
@@ -27,7 +27,7 @@ export const FIRST_CHECK_EVIDENCE_RETRY_SECONDS = 30;
 
 interface Row {
 	key: string;
-	generation: number;
+	id: string;
 	repository: string;
 	number: number;
 	head: string;
@@ -39,7 +39,7 @@ interface Row {
 export function createCheckEvidenceOutbox(sql: Sql): void {
 	sql`CREATE TABLE IF NOT EXISTS check_evidence_outbox (
 		key TEXT PRIMARY KEY,
-		generation INTEGER NOT NULL,
+		id TEXT NOT NULL,
 		repository TEXT NOT NULL,
 		number INTEGER NOT NULL,
 		head TEXT NOT NULL,
@@ -54,7 +54,7 @@ const keyOf = (work: CheckEvidenceWork): string =>
 
 /**
  * Puts evidence in line to be written. An exact replay replaces the same pending unit with a
- * newer generation, so a send already under way cannot complete or reschedule it.
+ * fresh one-time id, so a send already under way cannot complete or reschedule it.
  */
 export function queueCheckEvidence(
 	sql: Sql,
@@ -62,28 +62,26 @@ export function queueCheckEvidence(
 	now = Date.now(),
 ): QueuedCheckEvidenceWork {
 	const key = keyOf(work);
-	const [existing] = sql<{ generation: number }>`
-		SELECT generation FROM check_evidence_outbox WHERE key = ${key}`;
-	const generation = (existing?.generation ?? 0) + 1;
+	const id = crypto.randomUUID();
 	sql`INSERT OR REPLACE INTO check_evidence_outbox
-		(key, generation, repository, number, head, missing_why, attempts, next_at)
+		(key, id, repository, number, head, missing_why, attempts, next_at)
 		VALUES (
-			${key}, ${generation}, ${JSON.stringify(work.repository)}, ${work.number}, ${work.head},
+			${key}, ${id}, ${JSON.stringify(work.repository)}, ${work.number}, ${work.head},
 			${work.missingWhy ? 1 : 0}, 0, ${now}
 		)`;
-	return { ...work, generation };
+	return { ...work, id };
 }
 
-/** The generation is done, whether the first write or a retry finished it. */
+/** The one-time id is done, whether the first write or a retry finished it. */
 export function completeCheckEvidence(sql: Sql, work: QueuedCheckEvidenceWork): void {
-	sql`DELETE FROM check_evidence_outbox WHERE key = ${keyOf(work)} AND generation = ${work.generation}`;
+	sql`DELETE FROM check_evidence_outbox WHERE key = ${keyOf(work)} AND id = ${work.id}`;
 }
 
-/** Whether this generation is still the row's newest evidence. */
+/** Whether this one-time id is still the row's current evidence. */
 export function isCheckEvidenceCurrent(sql: Sql, work: QueuedCheckEvidenceWork): boolean {
-	const [row] = sql<{ generation: number }>`
-		SELECT generation FROM check_evidence_outbox WHERE key = ${keyOf(work)}`;
-	return row?.generation === work.generation;
+	const [row] = sql<{ id: string }>`
+		SELECT id FROM check_evidence_outbox WHERE key = ${keyOf(work)}`;
+	return row?.id === work.id;
 }
 
 /**
@@ -112,7 +110,7 @@ const workOf = (row: Row): QueuedCheckEvidenceWork => ({
 	number: row.number,
 	head: row.head,
 	missingWhy: row.missing_why === 1,
-	generation: row.generation,
+	id: row.id,
 });
 
 /**
@@ -125,22 +123,22 @@ export async function sendDueCheckEvidence(
 	now = () => Date.now(),
 ): Promise<number | null> {
 	const due = sql<Row>`
-		SELECT key, generation, repository, number, head, missing_why, attempts, next_at
+		SELECT key, id, repository, number, head, missing_why, attempts, next_at
 		FROM check_evidence_outbox WHERE next_at <= ${now()} ORDER BY next_at`;
 	for (const row of due) {
 		const work = workOf(row);
 		try {
 			await enforce(work);
-			sql`DELETE FROM check_evidence_outbox WHERE key = ${row.key} AND generation = ${row.generation}`;
+			sql`DELETE FROM check_evidence_outbox WHERE key = ${row.key} AND id = ${row.id}`;
 		} catch (error) {
 			console.error("A pull request's check evidence was not recorded", failureForLogs(error));
 			if (row.attempts + 1 >= CHECK_EVIDENCE_ATTEMPTS) {
-				sql`DELETE FROM check_evidence_outbox WHERE key = ${row.key} AND generation = ${row.generation}`;
+				sql`DELETE FROM check_evidence_outbox WHERE key = ${row.key} AND id = ${row.id}`;
 				continue;
 			}
 			const wait = FIRST_CHECK_EVIDENCE_RETRY_SECONDS * 4 ** row.attempts * 1000;
 			sql`UPDATE check_evidence_outbox SET attempts = ${row.attempts + 1}, next_at = ${now() + wait}
-				WHERE key = ${row.key} AND generation = ${row.generation}`;
+				WHERE key = ${row.key} AND id = ${row.id}`;
 		}
 	}
 	const [next] = sql<{ at: number | null }>`SELECT min(next_at) AS at FROM check_evidence_outbox`;

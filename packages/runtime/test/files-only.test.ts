@@ -144,16 +144,16 @@ describe("a conversation that works on files without a sandbox", () => {
 			});
 			const enforce = (work: typeof first) =>
 				delivery.send(work, async () => {
-					events.push(`start ${work.generation}`);
+					events.push(`start ${work.id}`);
 					registryWrites.push(work.missingWhy);
-					if (work.generation === first.generation) await registryGate;
-					events.push(`end ${work.generation}`);
+					if (work.id === first.id) await registryGate;
+					events.push(`end ${work.id}`);
 					if (work.missingWhy && isCheckEvidenceCurrent(sql, work)) {
-						events.push(`convert ${work.generation}`);
+						events.push(`convert ${work.id}`);
 					}
 				});
 			const firstPass = sendDueCheckEvidence(sql, enforce);
-			await vi.waitFor(() => expect(events).toContain(`start ${first.generation}`));
+			await vi.waitFor(() => expect(events).toContain(`start ${first.id}`));
 
 			const second = queueCheckEvidence(sql, {
 				repository: SITE,
@@ -161,26 +161,39 @@ describe("a conversation that works on files without a sandbox", () => {
 				head,
 				missingWhy: false,
 			});
-			expect(second.generation).toBe(first.generation + 1);
+			expect(second.id).not.toBe(first.id);
 			const secondSend = enforce(second);
 			await Promise.resolve();
-			expect(events).not.toContain(`start ${second.generation}`);
+			expect(events).not.toContain(`start ${second.id}`);
 			releaseRegistry();
 			await firstPass;
-			expect(sql<{ generation: number; missing_why: number }>`
-				SELECT generation, missing_why FROM check_evidence_outbox
-			`).toEqual([{ generation: second.generation, missing_why: 0 }]);
+			expect(sql<{ id: string; missing_why: number }>`
+				SELECT id, missing_why FROM check_evidence_outbox
+			`).toEqual([{ id: second.id, missing_why: 0 }]);
 			await secondSend;
 			completeCheckEvidence(sql, second);
 
 			expect(events).toEqual([
-				`start ${first.generation}`,
-				`end ${first.generation}`,
-				`start ${second.generation}`,
-				`end ${second.generation}`,
+				`start ${first.id}`,
+				`end ${first.id}`,
+				`start ${second.id}`,
+				`end ${second.id}`,
 			]);
 			expect(registryWrites).toEqual([true, false]);
 			expect(sql`SELECT key FROM check_evidence_outbox`).toEqual([]);
+
+			// Completion does not make an identity reusable: the same exact head queued again is a
+			// different unit, and the old unit neither looks current nor can complete it.
+			const third = queueCheckEvidence(sql, {
+				repository: SITE,
+				number: 1,
+				head,
+				missingWhy: true,
+			});
+			expect(third.id).not.toBe(second.id);
+			expect(isCheckEvidenceCurrent(sql, second)).toBe(false);
+			completeCheckEvidence(sql, second);
+			expect(sql<{ id: string }>`SELECT id FROM check_evidence_outbox`).toEqual([{ id: third.id }]);
 		});
 	});
 

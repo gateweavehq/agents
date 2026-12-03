@@ -1702,7 +1702,7 @@ ${runPageNote(runs, turn.runId)}`
 		return { github, recordCheckEvidence };
 	}
 
-	/** Writes one evidence generation after any earlier write for the same exact head finishes. */
+	/** Writes one evidence id after any earlier write for the same exact head finishes. */
 	async #deliverCheckEvidence(
 		registry: DurableObjectStub<RegistryDO>,
 		work: QueuedCheckEvidenceWork,
