@@ -273,6 +273,38 @@ async function handleEvent(
 			);
 			return new Response(null, { status: known ? 204 : 202 });
 		}
+		case "pull_request_review": {
+			// Extraction only: a signed submitted changes-requested review by a human leaves a
+			// durable receipt. Nothing is admitted or started from it, and the text is never read.
+			const review = payload.review;
+			if (
+				!repository ||
+				!review ||
+				action !== "submitted" ||
+				review.state !== "changes_requested" ||
+				!review.commit_id ||
+				!review.user ||
+				review.user.type !== "User" ||
+				!payload.pull_request
+			) {
+				return new Response(null, { status: 202 });
+			}
+			// Malformed provider ids are no evidence: drop rather than fail downstream.
+			const numeric = /^[1-9]\d{0,19}$/;
+			if (!numeric.test(review.id) || !numeric.test(review.user.id)) {
+				return new Response(null, { status: 202 });
+			}
+			const recorded = await (await findRegistry(db, linked.workspaceId)).recordPullRequestReview(
+				"github",
+				repository.id,
+				linked.id,
+				payload.pull_request.number,
+				review.commit_id,
+				review.id,
+				review.user.id,
+			);
+			return new Response(null, { status: recorded ? 204 : 202 });
+		}
 		default:
 			return new Response(null, { status: 202 });
 	}

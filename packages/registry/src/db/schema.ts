@@ -1071,3 +1071,35 @@ export type TriggerDeliveryRow = typeof triggerDeliveries.$inferSelect;
 export type WikiGenerationRow = typeof wikiGenerations.$inferSelect;
 export type WikiPageRow = typeof wikiPages.$inferSelect;
 export type MemoryRow = typeof memories.$inferSelect;
+
+/**
+ * A signed pull_request_review delivery's durable receipt: one row per normalized
+ * (provider, repository, pull request, review commit, review) tuple, insert-only. Extraction
+ * evidence only — no admission, no text, no turn. Duplicate deliveries apply once.
+ */
+export const reviewReceipts = sqliteTable(
+	"review_receipts",
+	{
+		id: text("id").primaryKey(),
+		provider: text("provider").notNull(),
+		/** The repository's id at the provider, as the delivery names it. */
+		repositoryExternalId: text("repository_external_id").notNull(),
+		pullNumber: integer("pull_number").notNull(),
+		/** The commit the review was submitted on, lowercase hex. */
+		reviewCommit: text("review_commit").notNull(),
+		/** The review's id at the provider. */
+		reviewId: text("review_id").notNull(),
+		/** The reviewer's numeric user id at the provider. */
+		reviewerId: text("reviewer_id").notNull(),
+		receivedAt: integer("received_at").notNull(),
+	},
+	(table) => [
+		uniqueIndex("review_receipts_once").on(
+			table.provider,
+			table.repositoryExternalId,
+			table.pullNumber,
+			table.reviewCommit,
+			table.reviewId,
+		),
+	],
+);

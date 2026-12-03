@@ -369,6 +369,85 @@ describe("GitHub webhooks", () => {
 		expect(agents.logs.filter((log) => log.level === "error")).toEqual([]);
 	});
 
+	it("records a signed human changes-requested review once, and nothing else", async () => {
+		const repository = { id: 77, name: "lattice", owner: "sophie-germain" };
+		github.installations.set("527", {
+			account: { login: "sophie-germain", type: "User" },
+			repositories: [repository],
+		});
+		github.people.set("sophie-germain", new Set(["527"]));
+		const { headers } = await signUp(agents, origin, "sophie-germain");
+		const workspaceId = await createWorkspace(agents, origin, headers, "primes");
+		expect(await connect(headers.cookie, "primes", "527", "sophie-germain")).toContain(
+			"github=connected",
+		);
+		await scansDone(workspaceId, 1);
+
+		const commit = "3".repeat(40);
+		const delivery = (
+			over: Record<string, unknown> = {},
+			review: Record<string, unknown> = {},
+		) => ({
+			action: "submitted",
+			installation: { id: 527 },
+			repository: { id: 77 },
+			pull_request: { number: 5, state: "open" },
+			review: {
+				id: 88_001,
+				commit_id: commit,
+				state: "changes_requested",
+				user: { id: 41_207, type: "User" },
+				...review,
+			},
+			...over,
+		});
+
+		// A submitted human changes-requested review on the workspace's own repository is recorded.
+		expect((await deliver("pull_request_review", delivery())).status).toBe(204);
+		// Its duplicate delivery is idempotent: nothing is recorded twice.
+		expect((await deliver("pull_request_review", delivery())).status).toBe(202);
+		// A bot's review, another state, another action and a malformed commit leave nothing.
+		expect(
+			(await deliver("pull_request_review", delivery({}, { user: { id: 42, type: "Bot" } })))
+				.status,
+		).toBe(202);
+		// A missing or non-User type is no human actor and leaves nothing either.
+		expect((await deliver("pull_request_review", delivery({}, { user: { id: 42 } }))).status).toBe(
+			202,
+		);
+		expect(
+			(
+				await deliver(
+					"pull_request_review",
+					delivery({}, { user: { id: 42, type: "Organization" } }),
+				)
+			).status,
+		).toBe(202);
+		expect(
+			(await deliver("pull_request_review", delivery({}, { user: { id: 42, type: "Mannequin" } })))
+				.status,
+		).toBe(202);
+		expect(
+			(await deliver("pull_request_review", delivery({}, { state: "commented" }))).status,
+		).toBe(202);
+		expect((await deliver("pull_request_review", delivery({ action: "edited" }))).status).toBe(202);
+		// Malformed provider ids drop at the boundary instead of failing downstream.
+		expect((await deliver("pull_request_review", delivery({}, { id: "abc" }))).status).toBe(202);
+		expect((await deliver("pull_request_review", delivery({}, { id: "0" }))).status).toBe(202);
+		expect((await deliver("pull_request_review", delivery({}, { id: "007" }))).status).toBe(202);
+		expect(
+			(await deliver("pull_request_review", delivery({}, { user: { id: "x!", type: "User" } })))
+				.status,
+		).toBe(202);
+		expect(
+			(await deliver("pull_request_review", delivery({}, { commit_id: "not-hex" }))).status,
+		).toBe(202);
+		// Another review on the same pull request is its own receipt.
+		expect((await deliver("pull_request_review", delivery({}, { id: 88_002 }))).status).toBe(204);
+		// A bad signature records nothing.
+		expect((await deliver("pull_request_review", delivery(), "sha256=deadbeef")).status).toBe(401);
+	});
+
 	it("restores drafts only for live pull request heads that still need evidence", async () => {
 		const repository = { id: 54, name: "algebra", owner: "shannon" };
 		github.installations.set("515", {

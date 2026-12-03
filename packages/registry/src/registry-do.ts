@@ -407,6 +407,7 @@ import {
 	readOverview,
 } from "./queries";
 import { dueScans, finishScan, nextScanAt, requestScans, retryScan } from "./queue";
+import { recordReviewReceipt } from "./review-continuations";
 import {
 	activeRuns,
 	beginRun,
@@ -3727,6 +3728,59 @@ export class RegistryDO extends DurableObject {
 		// A merge queues a scan of the repository, for drift.
 		await this.#scheduleAlarm();
 		return known;
+	}
+
+	/**
+	 * Records the normalized receipt of a signed pull_request_review delivery for a repository
+	 * of this workspace. Extraction evidence only: it admits and starts nothing. False when the
+	 * repository is not the workspace's own, or the exact delivery is already recorded.
+	 */
+	async recordPullRequestReview(
+		provider: string,
+		externalId: string,
+		installationId: string,
+		pullNumber: number,
+		reviewCommit: string,
+		reviewId: string,
+		reviewerId: string,
+	): Promise<boolean> {
+		const installation = z.string().min(1).max(100).parse(installationId);
+		const external = z.string().min(1).max(100).parse(externalId);
+		const repository = this.#db
+			.select({ id: schema.repositories.id })
+			.from(schema.repositories)
+			.where(
+				and(
+					eq(schema.repositories.provider, z.enum(REPOSITORY_PROVIDERS).parse(provider)),
+					eq(schema.repositories.externalId, external),
+					eq(schema.repositories.installationId, installation),
+					isNull(schema.repositories.removedAt),
+				),
+			)
+			.get()?.id;
+		if (!repository) return false;
+		const number = z.number().int().positive().parse(pullNumber);
+		const commit = z
+			.string()
+			.regex(/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/)
+			.parse(reviewCommit);
+		// No canonical id, no receipt: refuse before insertion rather than throw downstream.
+		const canonical = /^[1-9]\d{0,19}$/;
+		const review = z.string().regex(canonical).safeParse(reviewId);
+		const reviewer = z.string().regex(canonical).safeParse(reviewerId);
+		if (!review.success || !reviewer.success) return false;
+		return this.#write(() =>
+			recordReviewReceipt(this.#db, {
+				id: crypto.randomUUID(),
+				provider,
+				repositoryExternalId: external,
+				pullNumber: number,
+				reviewCommit: commit,
+				reviewId: review.data,
+				reviewerId: reviewer.data,
+				now: Date.now(),
+			}),
+		);
 	}
 
 	applyScan(repositoryId: string, scan: ScanResult): ScanOutcome {
