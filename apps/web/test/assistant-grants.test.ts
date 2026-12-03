@@ -503,60 +503,25 @@ describe("assistant grants on the account page", () => {
 		]);
 		expect(grant?.externalWorkspaces.filter((workspace) => !workspace)).toHaveLength(100);
 	});
-	it("keeps a pre-gate operator token valid across the facade rollout until take-back", async () => {
-		const owner = await signUp(agents, origin, "legacy-operator-owner");
-		await createWorkspace(agents, origin, owner.headers, "legacy-operator-space");
+	it("issues exact-bound operator tokens while the external facade is off", async () => {
+		await agents.restartWith({ EXTERNAL_MCP: null });
+		const owner = await signUp(agents, origin, "operator-exact-owner");
+		await createWorkspace(agents, origin, owner.headers, "operator-exact-space");
 		const provider = new MemoryProvider();
-		const original = await connectAgent(agents, origin, owner.headers.cookie, provider);
-		await original.close();
+		const connected = await connectAgent(agents, origin, owner.headers.cookie, provider);
+		await connected.close();
 		const accessToken = provider.savedTokens?.access_token;
-		const clientId = provider.client?.client_id;
 		expect(accessToken).toBeTruthy();
-		expect(clientId).toBeTruthy();
-
-		await agents.restartWith({ EXTERNAL_MCP: "1" });
-		const metadata = await agents.fetch(`${origin}/.well-known/oauth-protected-resource/mcp`);
-		expect(metadata.status).toBe(200);
-		const originalTokenReplay = await agents.fetch(`${origin}/mcp`, {
-			method: "POST",
-			headers: {
-				"content-type": "application/json",
-				accept: "application/json, text/event-stream",
-				authorization: `Bearer ${accessToken}`,
-			},
-			body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
-		});
-		expect(originalTokenReplay.status).toBe(200);
-
-		const upgraded = new Client({ name: "agents-upgrade-test", version: "1.0.0" });
-		await upgraded.connect(
-			new StreamableHTTPClientTransport(new URL(`${origin}/mcp`), {
-				authProvider: provider,
-				fetch: agents.fetch,
-			}),
-		);
-		const workspaces = await upgraded.callTool({ name: "list_workspaces", arguments: {} });
-		await upgraded.close();
-		expect(workspaces.structuredContent).toEqual({
-			workspaces: [{ slug: "legacy-operator-space", name: "legacy-operator-space", role: "owner" }],
-		});
-
-		expect(await takeBack(owner.headers.cookie, clientId ?? "")).toBe("taken-back");
-		const response = await agents.fetch(`${origin}/mcp`, {
-			method: "POST",
-			headers: {
-				"content-type": "application/json",
-				accept: "application/json, text/event-stream",
-				authorization: `Bearer ${accessToken}`,
-			},
-			body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
-		});
-		expect(response.status).toBe(401);
+		const payload = JSON.parse(
+			Buffer.from(accessToken?.split(".")[1] ?? "", "base64url").toString("utf8"),
+		) as { consent_id?: unknown };
+		expect(typeof payload.consent_id).toBe("string");
+		expect((await operatorToolsList(accessToken)).status).toBe(200);
 	});
 
 	it.each([
-		["without exact consent ids", null],
-		["with exact consent ids", "1"],
+		["with the external facade off", null],
+		["with the external facade on", "1"],
 	])(
 		"ends an old token's task access when re-approval narrows its consent %s",
 		async (_mode, externalMcp) => {

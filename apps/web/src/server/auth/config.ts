@@ -589,7 +589,7 @@ export function createAuth(config: AuthConfig) {
 								{
 									claims: {
 										accessToken: async ({ user, client, scopes, resources, referenceId }) => {
-											if (!user || !config.externalMcpResource) return {};
+											if (!user) return {};
 											const external =
 												config.externalMcpResource !== undefined &&
 												resources?.includes(config.externalMcpResource) === true;

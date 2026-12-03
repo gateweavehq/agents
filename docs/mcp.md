@@ -36,6 +36,11 @@ at `/mcp`.
 
 A token without `agents:run` is not offered `run_agent` or `get_run` at all.
 
+Every new operator access token names the exact approval that issued it, and `/mcp` accepts it
+only while that approval still allows the scopes the token carries. Access tokens issued before
+this binding do not prove which approval they came from, so they fail closed: a client with
+`offline_access` refreshes into a bound token, and any other client reconnects through OAuth.
+
 ### Client setup
 
 With Claude Code:

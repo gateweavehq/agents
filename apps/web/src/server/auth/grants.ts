@@ -155,39 +155,56 @@ export async function findConsentId(
 	return allowing[0]?.id ?? null;
 }
 
-/**
- * Whether the person still allows this client to use `scope`. Used for operator tokens issued
- * before exact consent ids were added, whose signed claims alone would otherwise outlive take-back.
- */
-export async function hasGrant(
-	db: Database,
-	userId: string,
-	clientId: string,
-	scope: string | readonly string[],
-): Promise<boolean> {
-	const required = typeof scope === "string" ? [scope] : scope;
-	const rows = await db
-		.select({ scopes: schema.oauthConsent.scopes })
-		.from(schema.oauthConsent)
-		.where(and(eq(schema.oauthConsent.userId, userId), eq(schema.oauthConsent.clientId, clientId)));
-	return rows.some((row) => {
-		const allowed = stringsOf(row.scopes);
-		return required.every((each) => allowed.includes(each));
-	});
+/** The consent scopes an operator token needs, derived from what the signed token itself carries. */
+export function operatorConsentRequirements(scope: string | readonly string[]): string[] {
+	const tokenScopes = typeof scope === "string" ? scope.split(" ") : scope;
+	return tokenScopes.includes(MCP_RUN_SCOPE) ? [MCP_SCOPE, MCP_RUN_SCOPE] : [MCP_SCOPE];
 }
 
-/** Whether this exact consent of the person still exists and allows `scope`. */
+export interface OperatorApprovalBinding {
+	userId: string;
+	clientId: string;
+	consentId: string;
+	required: string[];
+}
+
+/** The exact approval an operator token must still name, or null when the token cannot prove one. */
+export function operatorApprovalBinding(claims: {
+	sub?: unknown;
+	azp?: unknown;
+	consent_id?: unknown;
+	scope?: unknown;
+}): OperatorApprovalBinding | null {
+	const { sub, azp, consent_id: consentId, scope } = claims;
+	if (typeof sub !== "string" || typeof azp !== "string" || typeof consentId !== "string")
+		return null;
+	return {
+		userId: sub,
+		clientId: azp,
+		consentId,
+		required: operatorConsentRequirements(typeof scope === "string" ? scope : []),
+	};
+}
+
+/** Whether this exact consent of the person still exists for the client and allows `scope`. */
 export async function hasConsent(
 	db: Database,
 	userId: string,
 	consentId: string,
 	scope: string | readonly string[],
+	clientId?: string,
 ): Promise<boolean> {
 	const required = typeof scope === "string" ? [scope] : scope;
 	const row = await db
 		.select({ scopes: schema.oauthConsent.scopes })
 		.from(schema.oauthConsent)
-		.where(and(eq(schema.oauthConsent.id, consentId), eq(schema.oauthConsent.userId, userId)))
+		.where(
+			and(
+				eq(schema.oauthConsent.id, consentId),
+				eq(schema.oauthConsent.userId, userId),
+				...(clientId === undefined ? [] : [eq(schema.oauthConsent.clientId, clientId)]),
+			),
+		)
 		.get();
 	if (row === undefined) return false;
 	const allowed = stringsOf(row.scopes);
