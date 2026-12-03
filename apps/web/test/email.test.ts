@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { EMAIL_FROM, type SentEmail, startAgents } from "./agents-worker";
 
@@ -86,6 +87,15 @@ describe("password reset", () => {
 		expect(page.pathname).toBe("/reset-password");
 		const token = page.hash.slice(1);
 		if (!token) throw new Error(`No token in ${page.href}`);
+
+		const identifier = `reset-password:${token}`;
+		const hash = createHash("sha256").update(identifier).digest("base64url");
+		const stored = await agents.db
+			.prepare("SELECT identifier FROM verification WHERE identifier = ?")
+			.bind(hash)
+			.first<{ identifier: string }>();
+		expect(stored?.identifier).toBe(hash);
+		expect(stored?.identifier).not.toContain(token);
 
 		const reset = await authApi("/reset-password", {
 			client,

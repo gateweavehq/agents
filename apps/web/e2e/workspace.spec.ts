@@ -2,6 +2,7 @@ import { expect, newBrowserContext, test } from "./fixtures";
 import {
 	AGENT,
 	addAgent,
+	createWorkspace,
 	messages,
 	newPerson,
 	openChat,
@@ -66,10 +67,13 @@ test("someone joins by an invitation", async ({ page, browser }) => {
 	await page.getByRole("button", { name: "Create invite link" }).click();
 	const invitation = await page.getByLabel("Invite link").first().inputValue();
 	expect(invitation).toContain("/invite#");
+	const invitationId = decodeURIComponent(new URL(invitation).hash.slice(1));
 
 	const guestContext = await newBrowserContext(browser);
 	try {
 		const guestPage = await guestContext.newPage();
+		const requestUrls: string[] = [];
+		guestPage.on("request", (request) => requestUrls.push(request.url()));
 		await guestPage.goto(invitation);
 		await waitForHydration(guestPage);
 		await guestPage.getByRole("link", { name: "Create an account" }).click();
@@ -81,9 +85,71 @@ test("someone joins by an invitation", async ({ page, browser }) => {
 		await expect(join).toBeEnabled();
 		await join.click();
 		await expect(guestPage).toHaveURL(new RegExp(`/${slug}(/|$)`));
+		expect(requestUrls.some((url) => url.includes(invitationId))).toBe(false);
 		expect(
-			await guestPage.evaluate(() => localStorage.getItem("gateweave.agents.pendingInvitation")),
-		).toBeNull();
+			await guestPage.evaluate(() =>
+				Object.keys(localStorage).filter((key) => key.includes("pendingInvitation")),
+			),
+		).toEqual([]);
+	} finally {
+		await guestContext.close();
+	}
+});
+
+test("parallel invitation handoffs stay with their own flow", async ({ page, browser }) => {
+	const first = await startWorkspace(page);
+	const firstGuest = newPerson("first-guest");
+	await page.goto(`/${first.slug}/settings/members`);
+	await waitForHydration(page);
+	await page.getByLabel("Email address").fill(firstGuest.email);
+	await page.getByRole("button", { name: "Create invite link" }).click();
+	const firstInvitation = await page.getByLabel("Invite link").first().inputValue();
+
+	await page.goto("/");
+	await waitForHydration(page);
+	const second = await createWorkspace(page);
+	const secondGuest = newPerson("second-guest");
+	await page.goto(`/${second.slug}/settings/members`);
+	await waitForHydration(page);
+	await page.getByLabel("Email address").fill(secondGuest.email);
+	await page.getByRole("button", { name: "Create invite link" }).click();
+	const secondInvitation = await page.getByLabel("Invite link").first().inputValue();
+
+	const guestContext = await newBrowserContext(browser);
+	try {
+		const firstPage = await guestContext.newPage();
+		await firstPage.goto(firstInvitation);
+		await waitForHydration(firstPage);
+		await expect(firstPage.getByText(firstGuest.email, { exact: true })).toBeVisible();
+		await expect(firstPage.getByRole("heading", { name: `Join ${first.name}` })).toBeVisible();
+
+		const secondPage = await guestContext.newPage();
+		await secondPage.goto(secondInvitation);
+		await waitForHydration(secondPage);
+		await expect(secondPage.getByText(secondGuest.email, { exact: true })).toBeVisible();
+		await expect(secondPage.getByRole("heading", { name: `Join ${second.name}` })).toBeVisible();
+
+		const firstUrl = new URL(firstPage.url());
+		const secondUrl = new URL(secondPage.url());
+		const firstFlow = firstUrl.searchParams.get("flow");
+		const secondFlow = secondUrl.searchParams.get("flow");
+		expect(firstFlow).toBeTruthy();
+		expect(secondFlow).toBeTruthy();
+		expect(firstFlow).not.toBe(secondFlow);
+		expect(firstUrl.hash).toBe("");
+		expect(secondUrl.hash).toBe("");
+		expect(firstUrl.search).not.toContain(new URL(firstInvitation).hash.slice(1));
+		expect(secondUrl.search).not.toContain(new URL(secondInvitation).hash.slice(1));
+
+		await firstPage.reload();
+		await waitForHydration(firstPage);
+		await expect(firstPage.getByText(firstGuest.email, { exact: true })).toBeVisible();
+		await expect(firstPage.getByRole("heading", { name: `Join ${first.name}` })).toBeVisible();
+		expect(
+			await firstPage.evaluate(() =>
+				Object.keys(localStorage).filter((key) => key.includes("pendingInvitation")),
+			),
+		).toHaveLength(2);
 	} finally {
 		await guestContext.close();
 	}
@@ -108,12 +174,18 @@ test("a changed invitation fragment replaces the invitation on the page", async 
 		await expect(guestPage.getByRole("heading", { name: `Join ${name}` })).toBeVisible();
 
 		await guestPage.evaluate(() => {
-			window.location.hash = "missing-invitation";
+			const url = new URL(window.location.href);
+			url.hash = "missing-invitation";
+			window.history.replaceState({ invitationTest: "kept" }, "", url);
+			window.dispatchEvent(new HashChangeEvent("hashchange"));
 		});
 		await expect(
 			guestPage.getByRole("heading", { name: "This invitation is no longer valid" }),
 		).toBeVisible();
 		await expect(guestPage.getByRole("heading", { name: `Join ${name}` })).toHaveCount(0);
+		expect(await guestPage.evaluate(() => window.history.state)).toEqual({
+			invitationTest: "kept",
+		});
 	} finally {
 		await guestContext.close();
 	}
@@ -153,8 +225,10 @@ test("an invitee can retry joining after a network failure", async ({ page, brow
 		await join.click();
 		await expect(guestPage).toHaveURL(new RegExp(`/${slug}(/|$)`));
 		expect(
-			await guestPage.evaluate(() => localStorage.getItem("gateweave.agents.pendingInvitation")),
-		).toBeNull();
+			await guestPage.evaluate(() =>
+				Object.keys(localStorage).filter((key) => key.includes("pendingInvitation")),
+			),
+		).toEqual([]);
 	} finally {
 		await guestContext.setOffline(false);
 		await guestContext.close();
