@@ -38,6 +38,9 @@ test("external consent pages act on the signed query, not unsigned address-bar p
 	const clientId = unique("external-client");
 	const redirectUri = "http://127.0.0.1:47199/callback";
 	const now = Date.now();
+	let userId = "";
+	let signedWorkspaceId = "";
+	let activeWorkspaceId = "";
 	const db = openStateDb();
 	try {
 		db.prepare(
@@ -61,9 +64,15 @@ test("external consent pages act on the signed query, not unsigned address-bar p
 		const user = db.prepare("SELECT id FROM user WHERE email = ?").get(person.email) as {
 			id: string;
 		};
+		userId = user.id;
+		const signedOrganization = db
+			.prepare("SELECT id FROM organization WHERE slug = ?")
+			.get(signed.slug) as { id: string };
+		signedWorkspaceId = signedOrganization.id;
 		const organization = db
 			.prepare("SELECT id FROM organization WHERE slug = ?")
 			.get(active.slug) as { id: string };
+		activeWorkspaceId = organization.id;
 		db.prepare("UPDATE session SET active_organization_id = ? WHERE user_id = ?").run(
 			organization.id,
 			user.id,
@@ -119,4 +128,19 @@ test("external consent pages act on the signed query, not unsigned address-bar p
 	const consentBody = JSON.parse(request.postData() ?? "{}") as { oauth_query?: string };
 	expect(consentBody.oauth_query).toBeTruthy();
 	expect(consentBody.oauth_query).not.toContain("utm_source");
+	expect((await request.response())?.ok()).toBe(true);
+
+	const after = openStateDb();
+	try {
+		const consent = after
+			.prepare("SELECT reference_id FROM oauth_consent WHERE client_id = ? AND user_id = ?")
+			.get(clientId, userId) as { reference_id?: string } | undefined;
+		expect(consent?.reference_id).toBe(signedWorkspaceId);
+		const session = after
+			.prepare("SELECT active_organization_id FROM session WHERE user_id = ?")
+			.get(userId) as { active_organization_id?: string } | undefined;
+		expect(session?.active_organization_id).toBe(activeWorkspaceId);
+	} finally {
+		after.close();
+	}
 });
