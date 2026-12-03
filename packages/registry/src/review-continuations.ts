@@ -3,8 +3,6 @@
  * is evidence that a human review exists; nothing here admits or starts anything. Admission,
  * permission checks and the one bounded turn are later slices of the same design.
  */
-import { and, eq } from "drizzle-orm";
-
 import type { Db } from "./db";
 import { reviewReceipts } from "./db/schema";
 
@@ -40,26 +38,4 @@ export function recordReviewReceipt(db: Db, input: ReviewReceiptInput): boolean 
 		.returning({ id: reviewReceipts.id })
 		.get();
 	return inserted !== undefined;
-}
-
-/** The receipt of one exact delivery, when it was recorded. */
-export function findReviewReceipt(
-	db: Db,
-	provider: string,
-	repositoryExternalId: string,
-	pullNumber: number,
-	reviewId: string,
-) {
-	return db
-		.select()
-		.from(reviewReceipts)
-		.where(
-			and(
-				eq(reviewReceipts.provider, provider),
-				eq(reviewReceipts.repositoryExternalId, repositoryExternalId),
-				eq(reviewReceipts.pullNumber, pullNumber),
-				eq(reviewReceipts.reviewId, reviewId),
-			),
-		)
-		.get();
 }

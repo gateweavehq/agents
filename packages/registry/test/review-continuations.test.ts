@@ -24,27 +24,38 @@ describe("a signed review delivery's receipt", () => {
 	it("is recorded once for the workspace's own repository, never twice", async () => {
 		const stub = registry();
 		await stub.syncRepositories([github("7", "site")]);
-		expect(await stub.recordPullRequestReview("github", "7", 12, COMMIT, "9001", "4182")).toBe(
-			true,
-		);
-		// A duplicate delivery of the same review changes nothing.
-		expect(await stub.recordPullRequestReview("github", "7", 12, COMMIT, "9001", "4182")).toBe(
-			false,
-		);
-		// A different review, or the same review on another commit, is its own receipt.
-		expect(await stub.recordPullRequestReview("github", "7", 12, COMMIT, "9002", "4182")).toBe(
-			true,
-		);
 		expect(
-			await stub.recordPullRequestReview("github", "7", 12, "d".repeat(40), "9001", "4182"),
+			await stub.recordPullRequestReview("github", "7", "100", 12, COMMIT, "9001", "4182"),
+		).toBe(true);
+		// A duplicate delivery of the same review changes nothing.
+		expect(
+			await stub.recordPullRequestReview("github", "7", "100", 12, COMMIT, "9001", "4182"),
+		).toBe(false);
+		// A different review, or the same review on another commit, is its own receipt.
+		expect(
+			await stub.recordPullRequestReview("github", "7", "100", 12, COMMIT, "9002", "4182"),
+		).toBe(true);
+		expect(
+			await stub.recordPullRequestReview("github", "7", "100", 12, "d".repeat(40), "9001", "4182"),
+		).toBe(true);
+	});
+
+	it("is refused when the repository belongs to another installation, even of this workspace", async () => {
+		const stub = registry();
+		await stub.syncRepositories([github("7", "site")]);
+		expect(
+			await stub.recordPullRequestReview("github", "7", "999", 12, COMMIT, "9001", "4182"),
+		).toBe(false);
+		expect(
+			await stub.recordPullRequestReview("github", "7", "100", 12, COMMIT, "9001", "4182"),
 		).toBe(true);
 	});
 
 	it("is refused for a repository the workspace does not have", async () => {
 		const stub = registry();
 		await stub.syncRepositories([github("7", "site")]);
-		expect(await stub.recordPullRequestReview("github", "8", 12, COMMIT, "9001", "4182")).toBe(
-			false,
-		);
+		expect(
+			await stub.recordPullRequestReview("github", "8", "100", 12, COMMIT, "9001", "4182"),
+		).toBe(false);
 	});
 });

@@ -409,10 +409,32 @@ describe("GitHub webhooks", () => {
 			(await deliver("pull_request_review", delivery({}, { user: { id: 42, type: "Bot" } })))
 				.status,
 		).toBe(202);
+		// A missing or non-User type is no human actor and leaves nothing either.
+		expect((await deliver("pull_request_review", delivery({}, { user: { id: 42 } }))).status).toBe(
+			202,
+		);
+		expect(
+			(
+				await deliver(
+					"pull_request_review",
+					delivery({}, { user: { id: 42, type: "Organization" } }),
+				)
+			).status,
+		).toBe(202);
+		expect(
+			(await deliver("pull_request_review", delivery({}, { user: { id: 42, type: "Mannequin" } })))
+				.status,
+		).toBe(202);
 		expect(
 			(await deliver("pull_request_review", delivery({}, { state: "commented" }))).status,
 		).toBe(202);
 		expect((await deliver("pull_request_review", delivery({ action: "edited" }))).status).toBe(202);
+		// Malformed provider ids drop at the boundary instead of failing downstream.
+		expect((await deliver("pull_request_review", delivery({}, { id: "abc" }))).status).toBe(202);
+		expect(
+			(await deliver("pull_request_review", delivery({}, { user: { id: "x!", type: "User" } })))
+				.status,
+		).toBe(202);
 		expect(
 			(await deliver("pull_request_review", delivery({}, { commit_id: "not-hex" }))).status,
 		).toBe(202);

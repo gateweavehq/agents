@@ -284,14 +284,20 @@ async function handleEvent(
 				review.state !== "changes_requested" ||
 				!review.commit_id ||
 				!review.user ||
-				review.user.type === "Bot" ||
+				review.user.type !== "User" ||
 				!payload.pull_request
 			) {
+				return new Response(null, { status: 202 });
+			}
+			// Malformed provider ids are no evidence: drop rather than fail downstream.
+			const numeric = /^\d{1,20}$/;
+			if (!numeric.test(review.id) || !numeric.test(review.user.id)) {
 				return new Response(null, { status: 202 });
 			}
 			const recorded = await (await findRegistry(db, linked.workspaceId)).recordPullRequestReview(
 				"github",
 				repository.id,
+				linked.id,
 				payload.pull_request.number,
 				review.commit_id,
 				review.id,

@@ -3738,14 +3738,27 @@ export class RegistryDO extends DurableObject {
 	async recordPullRequestReview(
 		provider: string,
 		externalId: string,
+		installationId: string,
 		pullNumber: number,
 		reviewCommit: string,
 		reviewId: string,
 		reviewerId: string,
 	): Promise<boolean> {
-		const repository = this.#liveRepositoryOf(provider, externalId);
-		if (!repository) return false;
+		const installation = z.string().min(1).max(100).parse(installationId);
 		const external = z.string().min(1).max(100).parse(externalId);
+		const repository = this.#db
+			.select({ id: schema.repositories.id })
+			.from(schema.repositories)
+			.where(
+				and(
+					eq(schema.repositories.provider, z.enum(REPOSITORY_PROVIDERS).parse(provider)),
+					eq(schema.repositories.externalId, external),
+					eq(schema.repositories.installationId, installation),
+					isNull(schema.repositories.removedAt),
+				),
+			)
+			.get()?.id;
+		if (!repository) return false;
 		const number = z.number().int().positive().parse(pullNumber);
 		const commit = z
 			.string()
