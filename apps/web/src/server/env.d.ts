@@ -128,6 +128,29 @@ declare namespace Cloudflare {
 		 * them by invitation: an email address or an https URL. Settings > Models links to it.
 		 */
 		INVITATION_CONTACT?: string;
+		/** Minutes without a request after which a sandbox stops (5 when unset). */
+		SANDBOX_IDLE_MINUTES?: string;
+		/**
+		 * US dollars a turn reserves against the workspace's model-key and Workers AI caps: the
+		 * next model request is refused once the metered cost reaches it. No reservation when unset.
+		 */
+		SANDBOX_TURN_COST?: string;
+		/**
+		 * Seconds a turn reserves at sandbox admission, including projected idle time in the
+		 * current period. No reservation when unset.
+		 */
+		SANDBOX_TURN_SECONDS?: string;
+		/**
+		 * How tool calls to destinations the agent learned only from outside content are treated:
+		 * `log` (the default) lets them run and counts them on the run page, `enforce` returns a
+		 * tool error before the call runs. See docs/self-hosting.md.
+		 */
+		TARGET_RULE?: string;
+		/**
+		 * `1` turns the deployment into the public demo: made-up data, scripted answers, no
+		 * sign-up. The demo Wrangler environment sets it; leave it unset everywhere else.
+		 */
+		AGENTS_DEMO?: string;
 		/**
 		 * The jurisdiction Cloudflare keeps each workspace's Durable Objects in, such as `eu`: new
 		 * workspaces are made there and the daily run moves older ones ("Where a workspace lives" in

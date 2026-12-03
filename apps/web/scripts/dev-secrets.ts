@@ -43,6 +43,11 @@ export const OPTIONAL_SECRETS = [
 	"REVIEW_GATE_UNPASSED",
 	"INVITATION_CONTACT",
 	"DURABLE_OBJECT_JURISDICTION",
+	"SANDBOX_IDLE_MINUTES",
+	"SANDBOX_TURN_COST",
+	"SANDBOX_TURN_SECONDS",
+	"TARGET_RULE",
+	"AGENTS_DEMO",
 ] as const;
 
 /** What local dev loads from .dev.vars: the required secrets, and the optional ones it sets. */
