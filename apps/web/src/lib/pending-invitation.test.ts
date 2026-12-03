@@ -218,6 +218,29 @@ describe("openInvitationLink", () => {
 		});
 	});
 
+	it("keeps a fresh fragment's flow when storage refuses its write", () => {
+		const storage = memoryStorage();
+		storage.setItem(
+			"gateweave.agents.pendingInvitation",
+			JSON.stringify({ id: "unrelated", expiresAt: 2_000 }),
+		);
+		const write = storage.setItem;
+		storage.setItem = (key: string, value: string) => {
+			if (key.startsWith("gateweave.agents.pendingInvitation.")) throw new Error("full");
+			write(key, value);
+		};
+		const cleared: (string | undefined)[] = [];
+		const opened = invitation(
+			openInvitationLink("#fresh", undefined, storage, (flow) => cleared.push(flow), 1_000),
+		);
+		expect(opened).toMatchObject({ invitationId: "fresh", handoffFailed: true });
+		expect(opened.flow).toEqual(expect.any(String));
+		expect(cleared).toEqual([opened.flow]);
+		expect(openInvitationLink("", opened.flow, storage, () => {}, 1_001)).toEqual({
+			kind: "missing",
+		});
+	});
+
 	it("prunes expired invitation keys without touching live sibling flows", () => {
 		const storage = memoryStorage();
 		const live = invitation(openInvitationLink("#live", undefined, storage, () => {}, 1_000));

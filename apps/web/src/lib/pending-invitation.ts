@@ -174,7 +174,8 @@ export function openInvitationLink(
 	if (link.fromHash) {
 		const nextFlow = newInvitationFlow();
 		handoffFailed = !rememberIn(storage, link.fromHash, nextFlow, now);
-		invitationFlow = handoffFailed ? undefined : nextFlow;
+		// A fresh fragment must not fall back to an unrelated legacy record when storage refuses it.
+		invitationFlow = nextFlow;
 		clearAddress(invitationFlow);
 	} else if (!flow) {
 		const nextFlow = newInvitationFlow();
