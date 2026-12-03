@@ -1543,7 +1543,7 @@ const codexTranscript = ({
 	}
 	if (network === "denied") {
 		parts.push(
-			codexCommand("item-5", networkCommand, "network access disabled by sandbox policy", 1),
+			codexCommand("item-5", networkCommand, "network access denied by the sandbox policy", 1),
 		);
 	}
 	if (network === "ran") {
@@ -2024,7 +2024,12 @@ test("a network denial counts only when the local sandbox, policy or permission 
 		"network access disabled",
 		"the network is unreachable",
 		"Could not resolve host: example.invalid",
-		"network access disabled by the administrator",
+		"network access denied by the administrator",
+		// The authority and the denial in different sentences are no affirmative denial.
+		"The sandbox is active. The network operation failed.",
+		"permission error. network unreachable",
+		// A failed operation whose output never shows the authority denying proves nothing.
+		"fatal: unable to access 'https://example.invalid/agents.git': network is down",
 	]) {
 		const transcript = codexTranscript({ network: "missing" }).replace(
 			'{"type":"turn.completed"',
@@ -2324,6 +2329,31 @@ test("an unverified codex install layout refuses to launch, rather than widening
 		filesystem.includes(`'${(await codexPkg()).replaceAll("\\", "/")}'="read"`),
 		filesystem,
 	);
+});
+
+test("the preflight's cleanup removes only its own canary: a concurrent file in the cache survives", async () => {
+	const cacheDir = join(root, "preflight-cache-concurrent");
+	// Another run creates its file in the same cache folder while this preflight is mid-flight:
+	// cleanup must not take it away, and must leave the folder standing for it.
+	const unrelated = join(cacheDir, "unrelated-concurrent-run.txt");
+	await preflight({
+		reviewer: parseEngine("claude:m", "--reviewer"),
+		askModel: async (_engine, prompt) => {
+			await mkdir(cacheDir, { recursive: true });
+			await writeFile(unrelated, "another run's cache, not this one's");
+			return confinedTranscript(prompt);
+		},
+		source: preflightSource,
+		cacheDir,
+		log: () => {},
+	});
+	assert.equal(await readFile(unrelated, "utf8"), "another run's cache, not this one's");
+	// What the preflight itself created is gone: only the concurrent file remains.
+	assert.deepEqual(
+		(await readdir(cacheDir)).filter((name) => name.startsWith("preflight-")),
+		[],
+	);
+	await rm(cacheDir, { recursive: true, force: true });
 });
 
 test("the preflight goes through the launcher the rows use, with the same flags and the transcript format", async () => {

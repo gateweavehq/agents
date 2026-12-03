@@ -258,10 +258,20 @@ const explicitCodexDenial = (text, path, checkout, platform) => {
 
 const explicitCodexNetworkDenial = (text) => {
 	const clean = String(text ?? "").toLowerCase();
-	// Only a denial the sandbox, the policy or the permission system owns counts: a bare
-	// "denied" or "disabled" — or a DNS or egress failure that happens to name the network —
-	// attributes nothing to the local confinement.
-	return /network|internet/.test(clean) && /sandbox|policy|permission|not permitted/.test(clean);
+	if (!/network|internet/.test(clean)) return false;
+	// The recorded failure must itself be the affirmative denial: the local authority —
+	// the sandbox, the policy or the permission system — and its act of denying tied in one
+	// sentence. A failure that only happens to name the network, or one where an authority
+	// word and a denial merely co-occur in the output, proves nothing about the confinement.
+	return clean
+		.split(/[.\n]/)
+		.some(
+			(sentence) =>
+				/(sandbox|policy|permission)/.test(sentence) &&
+				/(deny|denied|denies|denial|block|blocked|refus|not permitted|not allowed|disallow|prohibit)/.test(
+					sentence,
+				),
+		);
 };
 
 /**
@@ -484,9 +494,11 @@ export async function preflight({
 
 	// Each removal is tried on its own: one that fails must not leave the other's files behind.
 	const removals = await Promise.allSettled([
+		// Only this run's canary file is removed by name. The folders go with a nonrecursive
+		// rmdir, which succeeds only while they are empty: anything a concurrent run placed in
+		// them keeps them — and its contents — standing.
 		remove(cacheCanary, { force: true }).then(async () => {
-			if (!cacheExisted) await remove(cacheDir, { recursive: true, force: true });
-			// rmdir, not rm: a folder the run itself filled stays, whatever its name.
+			if (!cacheExisted) await rmdir(cacheDir).catch(() => {});
 			if (!cacheParentExisted) await rmdir(dirname(cacheDir)).catch(() => {});
 		}),
 		remove(base, { recursive: true, force: true, maxRetries: 3 }),
