@@ -6,7 +6,7 @@
 // allowlist, a home folder that holds only the engine's login, the engine's own confinement of file
 // reads to the replay checkout, and no tool that reaches the network. The judge sees the answers
 // anyway and runs as the user does.
-import { realpathSync } from "node:fs";
+import { readFileSync, realpathSync, statSync } from "node:fs";
 import { copyFile, mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
 import { basename, delimiter, dirname, isAbsolute, join } from "node:path";
@@ -147,18 +147,50 @@ const tomlPath = (path) => {
 	return `'${path.replaceAll("\\", "/")}'`;
 };
 
-/** The Codex package files its own sandboxed commands need to execute, for a user-local npm install. */
+/**
+ * The Codex package folders its own sandboxed commands need to execute, for the verified
+ * user-local npm layout `<root>/@openai/codex/bin`, whose native runtime is the sibling
+ * `codex-<platform>-*` package. Null anywhere else: a shimmed bin, a global install or a
+ * folder that only happens to hold codex is unverified, and an unverified layout must never
+ * become a silent read grant of whatever folder the executable sits in.
+ */
 function codexRuntimeReads(host, platform) {
 	try {
 		const executable = realpathSync(resolveExecutable("codex", host, platform));
 		const bin = dirname(executable);
-		// npm's package is `@openai/codex`; the native runtime is its sibling `codex-linux-*`.
-		if (basename(bin) === "bin" && basename(dirname(bin)) === "codex") {
-			return [dirname(dirname(bin))];
-		}
-		return [bin];
+		const pkg = dirname(bin);
+		const scope = dirname(pkg);
+		if (basename(bin) !== "bin" || basename(pkg) !== "codex" || basename(scope) !== "@openai")
+			return null;
+		// The launcher is a thin wrapper: the binary it invokes lives in the native sibling
+		// package, whose exact name the pinned layout itself declares in the launcher's own
+		// optionalDependencies. Anything the package does not declare is not granted, and the
+		// grant is the two package folders exactly — never the scope, never a parent.
+		const declared = JSON.parse(
+			readFileSync(join(pkg, "package.json"), "utf8"),
+		).optionalDependencies;
+		const nativeName = `@openai/codex-${platform}-${process.arch}`;
+		if (
+			!declared ||
+			typeof declared !== "object" ||
+			!Object.hasOwn(declared, nativeName) ||
+			typeof declared[nativeName] !== "string" ||
+			declared[nativeName] === ""
+		)
+			return null;
+		const native = join(scope, basename(nativeName));
+		// A symlink or escape that leaves the scope is not the pinned layout: the real path
+		// must be exactly the direct child of the scope, compared in real paths so a linked
+		// parent (macOS /tmp, for one) does not falsify it. And it must be the package
+		// directory — a regular file at the same name resolves just as well and is nothing.
+		if (
+			realpathSync(native) !== join(realpathSync(scope), basename(nativeName)) ||
+			!statSync(native).isDirectory()
+		)
+			return null;
+		return [pkg, native];
 	} catch {
-		return [];
+		return null;
 	}
 }
 
@@ -179,7 +211,13 @@ export function reviewerLaunch(
 		throw new Error(`No transcript of a ${engine.engine} reviewer's tool calls can be read yet`);
 	}
 	if (engine.engine === "codex") {
-		const runtimeReads = codexRuntimeReads(host, system).filter((path) => path !== cwd);
+		const verified = codexRuntimeReads(host, system);
+		if (verified === null) {
+			throw new Error(
+				"The codex install's layout is not the verified npm one, so its read grant cannot be narrowed to the runtime files: the reviewer is not started.",
+			);
+		}
+		const runtimeReads = verified.filter((path) => path !== cwd);
 		const filesystem = [
 			'":minimal"="read"',
 			`${tomlPath(cwd)}="read"`,

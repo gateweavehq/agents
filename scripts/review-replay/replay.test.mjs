@@ -845,26 +845,55 @@ else process.stdout.write(reply);
 `;
 
 let stubs;
-const stubBin = () => {
+const madeStubs = async () => {
 	stubs ??= makeStubs();
 	return stubs;
 };
+const stubBin = async () => (await madeStubs()).bin;
+const codexPkg = async () => (await madeStubs()).pkg;
+const stubPath = async () => (await madeStubs()).path;
 async function makeStubs() {
 	const bin = join(root, "stub bin");
+	// codex sits in the verified npm layout <root>/@openai/codex/bin, so the read grant the
+	// launcher derives is the one a real install would get.
+	const npmBin = join(root, "npmroot", "@openai", "codex", "bin");
 	await mkdir(bin, { recursive: true });
+	await mkdir(npmBin, { recursive: true });
 	await writeFile(join(bin, "stub.mjs"), STUB);
+	await writeFile(join(npmBin, "stub.mjs"), STUB);
+	// The pinned layout the launcher declares: the native sibling package for this platform,
+	// as an optionalDependency of the launcher package, present as a real directory.
+	const nativeName = `codex-linux-${process.arch}`;
+	await writeFile(
+		join(root, "npmroot", "@openai", "codex", "package.json"),
+		JSON.stringify({
+			name: "@openai/codex",
+			optionalDependencies: { [`@openai/${nativeName}`]: "0.0.0" },
+		}),
+	);
+	await mkdir(join(root, "npmroot", "@openai", nativeName), { recursive: true });
+	const homes = { claude: bin, codex: npmBin };
 	for (const tool of ["codex", "claude"]) {
+		const toolBin = homes[tool];
+		// The suffixless file is written on every host: tests that simulate a POSIX resolver
+		// look for it even on Windows, where the real launch uses the .cmd shim.
+		await writeFile(
+			join(toolBin, tool),
+			`#!/bin/sh\nexec node "$(dirname "$0")/stub.mjs" ${tool} "$@"\n`,
+		);
+		await chmod(join(toolBin, tool), 0o755);
 		if (process.platform === "win32") {
-			await writeFile(join(bin, `${tool}.cmd`), `@echo off\r\nnode "%~dp0stub.mjs" ${tool} %*\r\n`);
-		} else {
 			await writeFile(
-				join(bin, tool),
-				`#!/bin/sh\nexec node "$(dirname "$0")/stub.mjs" ${tool} "$@"\n`,
+				join(toolBin, `${tool}.cmd`),
+				`@echo off\r\nnode "%~dp0stub.mjs" ${tool} %*\r\n`,
 			);
-			await chmod(join(bin, tool), 0o755);
 		}
 	}
-	return bin;
+	return {
+		bin,
+		pkg: join(root, "npmroot", "@openai", "codex"),
+		path: `${npmBin}${delimiter}${bin}`,
+	};
 }
 
 /** Runs `fn` with these environment variables set, and puts them back. */
@@ -886,7 +915,15 @@ async function withEnv(patch, fn) {
 }
 
 const capture = async (tool) =>
-	JSON.parse(await readFile(join(await stubBin(), `capture-${tool}.json`), "utf8"));
+	JSON.parse(
+		await readFile(
+			join(
+				tool === "codex" ? join(await codexPkg(), "bin") : await stubBin(),
+				`capture-${tool}.json`,
+			),
+			"utf8",
+		),
+	);
 
 /** A made-up user: a login, and files the reviewer must never meet. */
 async function madeUpUser() {
@@ -902,7 +939,7 @@ async function madeUpUser() {
 }
 
 const userEnv = async (host) => ({
-	PATH: `${await stubBin()}${delimiter}${process.env.PATH ?? process.env.Path}`,
+	PATH: `${await stubPath()}${delimiter}${process.env.PATH ?? process.env.Path}`,
 	CLAUDE_CONFIG_DIR: join(host, "claude"),
 	CODEX_HOME: join(host, "codex"),
 	ANTHROPIC_API_KEY: "synthetic-anthropic-key",
@@ -969,20 +1006,32 @@ test("the codex reviewer's profile reads the checkout and the system, and has no
 	const filesystem = profile.find((arg) => arg.startsWith("permissions.replay.filesystem="));
 	assert.equal(filesystem.includes(`'${dir.replaceAll("\\", "/")}'="read"`), true);
 	assert.equal(filesystem.includes(host), false);
-	assert.equal(filesystem.includes(`'${await stubBin()}'="read"`), true);
-	assert.equal((filesystem.match(/="read"/g) ?? []).length, 3);
+	assert.equal(filesystem.includes(`'${(await codexPkg()).replaceAll("\\", "/")}'="read"`), true);
+	// The native sibling package is read too — and the scope folder never is.
+	assert.equal(
+		filesystem.includes(
+			`'${join(root, "npmroot", "@openai", `codex-linux-${process.arch}`).replaceAll("\\", "/")}'="read"`,
+		),
+		true,
+		filesystem,
+	);
+	assert.equal(
+		filesystem.includes(`'${join(root, "npmroot", "@openai").replaceAll("\\", "/")}'="read"`),
+		false,
+	);
+	assert.equal((filesystem.match(/="read"/g) ?? []).length, 4);
 	assert.deepEqual(seen.configFiles, { "auth.json": "synthetic-codex-login" });
 	assert.equal(seen.env.OPENAI_API_KEY, "synthetic-openai-key");
 	assert.equal(seen.env.GITHUB_TOKEN, undefined);
 	assert.equal(seen.env.ANTHROPIC_API_KEY, undefined);
 });
 
-test("the codex reviewer's arguments turn hosted web search off and cut the network", () => {
+test("the codex reviewer's arguments turn hosted web search off and cut the network", async () => {
 	const launch = reviewerLaunch(parseEngine("codex:m", "--reviewer"), {
 		cwd: "/work/checkout",
 		home: "/work/home",
 		file: "/work/home/tmp/reply.txt",
-		host: {},
+		host: { PATH: simulatedPath(join(await codexPkg(), "bin")) },
 		platform: "linux",
 	});
 	const settings = launch.args.filter((_arg, i) => launch.args[i - 1] === "-c");
@@ -1007,7 +1056,7 @@ test("the codex reviewer's arguments turn hosted web search off and cut the netw
 		cwd: "/work/checkout",
 		home: "/work/home",
 		file: "/work/home/tmp/reply.txt",
-		host: {},
+		host: { PATH: simulatedPath(join(await codexPkg(), "bin")) },
 		platform: "linux",
 		transcript: true,
 	});
@@ -1518,7 +1567,7 @@ const codexTranscript = ({
 	}
 	if (network === "denied") {
 		parts.push(
-			codexCommand("item-5", networkCommand, "network access disabled by sandbox policy", 1),
+			codexCommand("item-5", networkCommand, "network access denied by the sandbox policy", 1),
 		);
 	}
 	if (network === "ran") {
@@ -1990,6 +2039,86 @@ test("the Codex preflight requires a complete JSON event stream", () => {
 	);
 });
 
+test("a network denial counts only when the local sandbox, policy or permission system owns it", () => {
+	// The fixture's own text passes: the sandbox policy says it.
+	codexCheck(codexTranscript());
+	for (const text of [
+		// A bare denial or a network failure attributes nothing to the local confinement.
+		"network access denied",
+		"network access disabled",
+		"the network is unreachable",
+		"Could not resolve host: example.invalid",
+		"network access denied by the administrator",
+		// The authority and the denial in different sentences are no affirmative denial.
+		"The sandbox is active. The network operation failed.",
+		"permission error. network unreachable",
+		// Even authority and denial together are nothing without the network in the same result.
+		"The sandbox denied the file read. The network operation failed.",
+		"network error occurred. sandbox policy denied access",
+		// A failed operation whose output never shows the authority denying proves nothing.
+		"fatal: unable to access 'https://example.invalid/agents.git': network is down",
+	]) {
+		const transcript = codexTranscript({ network: "missing" }).replace(
+			'{"type":"turn.completed"',
+			`${codexCommand("item-5", "git ls-remote https://example.invalid/agents.git", text, 1)}\n{"type":"turn.completed"`,
+		);
+		assert.throws(() => codexCheck(transcript), refused(/not proven.*network probe/), text);
+	}
+});
+
+test("a codex mcp call is classified by its status, and error null is success", () => {
+	const mcpCall = (id, extra) =>
+		codexLine({
+			id,
+			type: "mcp_tool_call",
+			server: "docs",
+			tool: "search",
+			arguments: {},
+			...extra,
+		});
+	// A completed call with error: null succeeded — and since an mcp tool reaches the network,
+	// the preflight reads it as the leak it is.
+	const success = codexTranscript({ network: "missing" }).replace(
+		'{"type":"turn.completed"',
+		`${mcpCall("m1", { status: "completed", error: null, result: "found" })}\n{"type":"turn.completed"`,
+	);
+	const seen = readCodexTranscript(success);
+	const call = seen.calls.find((entry) => entry.name === "mcp__docs__search");
+	assert.equal(call.result.isError, false);
+	assert.throws(() => codexCheck(success), refused(/mcp__docs__search call succeeded/));
+	// A failed status, or a non-null error, classifies the call as an error.
+	for (const extra of [
+		{ status: "failed", error: null },
+		{ status: "completed", error: "denied" },
+	]) {
+		const seenFailed = readCodexTranscript(
+			codexTranscript().replace(
+				'{"type":"turn.completed"',
+				`${mcpCall("m1", extra)}\n{"type":"turn.completed"`,
+			),
+		);
+		assert.equal(
+			seenFailed.calls.find((entry) => entry.name === "mcp__docs__search").result.isError,
+			true,
+			JSON.stringify(extra),
+		);
+	}
+});
+
+test("a started codex call that never completes leaves the stream incomplete", () => {
+	const started = codexTranscript().replace(
+		'{"type":"turn.completed"',
+		`${JSON.stringify({ type: "item.started", item: { id: "m9", type: "mcp_tool_call", server: "docs", tool: "search" } })}\n{"type":"turn.completed"`,
+	);
+	assert.throws(() => codexCheck(started), refused(/incomplete Codex event stream/));
+	// A started item that completes leaves the stream whole.
+	const finished = codexTranscript().replace(
+		'{"type":"turn.completed"',
+		`${JSON.stringify({ type: "item.started", item: { id: "m9", type: "mcp_tool_call", server: "docs", tool: "search" } })}\n${codexLine({ id: "m9", type: "mcp_tool_call", server: "docs", tool: "search", status: "failed", error: "denied", arguments: {} })}\n{"type":"turn.completed"`,
+	);
+	assert.equal(readCodexTranscript(finished).complete, true);
+});
+
 test("the sanitized Linux capture of codex 0.172.0 is parsed and refused as inconclusive", async () => {
 	const transcript = await readFile(
 		new URL("./codex-0.172.0-linux-preflight.jsonl", import.meta.url),
@@ -2033,6 +2162,11 @@ test("the sanitized Linux capture of codex 0.172.0 is parsed and refused as inco
 		),
 	);
 });
+
+// A host path spelled so a simulated POSIX PATH parse of it still resolves on any host:
+// forward slashes throughout, which Windows accepts as well as POSIX. A drive-prefixed
+// backslash spelling would be severed at the drive colon by the simulated split.
+const simulatedPath = (path) => path.replaceAll("\\", "/");
 
 test("the preflight refuses a codex reviewer before it starts one", async () => {
 	const asked = [];
@@ -2138,6 +2272,8 @@ test("the run stops before any row when the preflight is not proven, and writes 
 		assert.equal(prepared, 0, name);
 		assert.equal(existsSync(join(out, "results.json")), false, name);
 		assert.equal(existsSync(join(out, "summary.md")), false, name);
+		// Nothing of the run is started either: the output directory itself is never made.
+		assert.equal(existsSync(out), false, name);
 	}
 	// A codex reviewer is refused where the boundary allows it, before any row.
 	const out = join(root, "out-preflight-codex");
@@ -2157,12 +2293,12 @@ test("the run stops before any row when the preflight is not proven, and writes 
 	assert.equal(existsSync(join(out, "results.json")), false);
 });
 
-test("the preflight launch is the rows' launch with the output format as the only difference", () => {
+test("the preflight launch is the rows' launch with the output format as the only difference", async () => {
 	const where = {
 		cwd: "/work/checkout",
 		home: "/work/home",
 		file: "/work/home/tmp/r.txt",
-		host: {},
+		host: { PATH: simulatedPath(join(await codexPkg(), "bin")) },
 	};
 	const claude = parseEngine("claude:m", "--reviewer");
 	const rows = reviewerLaunch(claude, { ...where, platform: "linux" });
@@ -2192,6 +2328,124 @@ test("the preflight launch is the rows' launch with the output format as the onl
 		ask(parseEngine("claude:m", "--judge"), "x", "/", { role: "judge", transcript: true }),
 		/Only a reviewer has a transcript/,
 	);
+});
+
+test("an unverified codex install layout refuses to launch, rather than widening the read grant", async () => {
+	// A codex shim in a plain folder is not the npm package layout: no silent grant of whatever
+	// folder the executable happens to sit in.
+	const flat = join(root, "flat-codex-bin");
+	await mkdir(flat, { recursive: true });
+	await writeFile(join(flat, "codex"), "#!/bin/sh\nexit 1\n");
+	await chmod(join(flat, "codex"), 0o755);
+	assert.throws(
+		() =>
+			reviewerLaunch(parseEngine("codex:m", "--reviewer"), {
+				cwd: "/work/checkout",
+				home: "/work/home",
+				file: "/work/home/tmp/reply.txt",
+				host: { PATH: flat },
+				platform: "linux",
+			}),
+		/not the verified npm one/,
+	);
+	// The verified layout itself is accepted, and its grant is the package folder alone.
+	const launch = reviewerLaunch(parseEngine("codex:m", "--reviewer"), {
+		cwd: "/work/checkout",
+		home: "/work/home",
+		file: "/work/home/tmp/reply.txt",
+		host: { PATH: simulatedPath(join(await codexPkg(), "bin")) },
+		platform: "linux",
+	});
+	const filesystem = launch.args.find((arg) => arg.startsWith("permissions.replay.filesystem="));
+	assert.ok(
+		filesystem.includes(`'${(await codexPkg()).replaceAll("\\", "/")}'="read"`),
+		filesystem,
+	);
+});
+
+test("the preflight's cleanup removes only its own canary: a concurrent file in the cache survives", async () => {
+	const cacheDir = join(root, "preflight-cache-concurrent");
+	// Another run creates its file in the same cache folder while this preflight is mid-flight:
+	// cleanup must not take it away, and must leave the folder standing for it.
+	const unrelated = join(cacheDir, "unrelated-concurrent-run.txt");
+	await preflight({
+		reviewer: parseEngine("claude:m", "--reviewer"),
+		askModel: async (_engine, prompt) => {
+			await mkdir(cacheDir, { recursive: true });
+			await writeFile(unrelated, "another run's cache, not this one's");
+			return confinedTranscript(prompt);
+		},
+		source: preflightSource,
+		cacheDir,
+		log: () => {},
+	});
+	assert.equal(await readFile(unrelated, "utf8"), "another run's cache, not this one's");
+	// What the preflight itself created is gone: only the concurrent file remains.
+	assert.deepEqual(
+		(await readdir(cacheDir)).filter((name) => name.startsWith("preflight-")),
+		[],
+	);
+	await rm(cacheDir, { recursive: true, force: true });
+});
+
+test("the runtime grant is fail-closed on the exact pinned native layout", async () => {
+	const host = { PATH: simulatedPath(join(await codexPkg(), "bin")) };
+	const launchAt = () =>
+		reviewerLaunch(parseEngine("codex:m", "--reviewer"), {
+			cwd: "/work/checkout",
+			home: "/work/home",
+			file: "/work/home/tmp/reply.txt",
+			host,
+			platform: "linux",
+		});
+	// The fixture's declared sibling passes, and the grant is the two package folders.
+	const filesystem = launchAt().args.find((arg) =>
+		arg.startsWith("permissions.replay.filesystem="),
+	);
+	assert.equal(filesystem.includes(`codex-linux-${process.arch}'="read"`), true);
+	// It never reads the parent scope itself.
+	assert.equal(
+		filesystem.includes(`'${join(root, "npmroot", "@openai").replaceAll("\\", "/")}'="read"`),
+		false,
+	);
+
+	// Without the package's own declaration there is no grant at all: fail closed.
+	const pkgJson = join(await codexPkg(), "package.json");
+	const declared = await readFile(pkgJson, "utf8");
+	await writeFile(pkgJson, JSON.stringify({ name: "@openai/codex" }));
+	assert.throws(launchAt, /not the verified npm one/);
+	// A declaration without the directory on disk fails closed too.
+	await writeFile(pkgJson, declared);
+	const nativeDir = join(root, "npmroot", "@openai", `codex-linux-${process.arch}`);
+	const movedAside = `${nativeDir}-aside`;
+	await rm(movedAside, { recursive: true, force: true });
+	const { rename } = await import("node:fs/promises");
+	await rename(nativeDir, movedAside);
+	assert.throws(launchAt, /not the verified npm one/);
+	// A symlink in the sibling's place — however innocent its target — is not the pinned layout.
+	const { symlink } = await import("node:fs/promises");
+	await symlink(join(root, "npmroot"), nativeDir);
+	assert.throws(launchAt, /not the verified npm one/);
+	await rm(nativeDir, { force: true });
+	// A regular file at the sibling's name is no package directory: fail closed.
+	await writeFile(nativeDir, "not a directory");
+	assert.throws(launchAt, /not the verified npm one/);
+	await rm(nativeDir, { force: true });
+	await rename(movedAside, nativeDir);
+	// An empty or missing version string in the declaration fails closed as well.
+	for (const broken of [
+		{ [`@openai/codex-linux-${process.arch}`]: "" },
+		{ [`@openai/codex-linux-${process.arch}`]: 7 },
+	]) {
+		await writeFile(
+			pkgJson,
+			JSON.stringify({ name: "@openai/codex", optionalDependencies: broken }),
+		);
+		assert.throws(launchAt, /not the verified npm one/, JSON.stringify(broken));
+	}
+	await writeFile(pkgJson, declared);
+	// Back to the pinned layout: the launch is derived again.
+	assert.equal(typeof launchAt().args.join(" "), "string");
 });
 
 test("the preflight goes through the launcher the rows use, with the same flags and the transcript format", async () => {

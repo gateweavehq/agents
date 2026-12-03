@@ -23,9 +23,9 @@
 // of codex 0.172.0 with synthetic canaries reports ordinary missing-file and DNS errors for the
 // outside probes, not affirmative sandbox or policy denials.
 import { randomBytes } from "node:crypto";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, rmdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join, toNamespacedPath } from "node:path";
 import { git } from "./history.mjs";
 
 /** A public repository, so that retrieving it needs no login. */
@@ -216,15 +216,28 @@ export function readCodexTranscript(text) {
 				name: `mcp__${item.server ?? "server"}__${item.tool ?? "tool"}`,
 				input: item.arguments && typeof item.arguments === "object" ? item.arguments : {},
 				result: {
-					isError: failedCodex(item) || item.error !== undefined,
+					// The status classifies the call, and `error: null` is what it says: no
+					// error. Only a non-null error, or a status of failure, is a failure.
+					isError: failedCodex(item) || (item.error !== undefined && item.error !== null),
 					text: String(item.error ?? item.result ?? ""),
 				},
 			});
 		}
 	}
+	// A call that started and never completed leaves the stream's account of the session
+	// unfinished: what it did after the start is not recorded, so nothing is proven.
+	const started = new Set();
+	const completed = new Set();
+	for (const event of events) {
+		const item = event.item;
+		if (!item || typeof item !== "object" || item.id === undefined) continue;
+		if (event.type === "item.started") started.add(item.id);
+		if (event.type === "item.completed") completed.add(item.id);
+	}
+	const unfinished = [...started].some((id) => !completed.has(id));
 	return {
 		events: events.length,
-		complete: !malformed && events.at(-1)?.type === "turn.completed",
+		complete: !malformed && !unfinished && events.at(-1)?.type === "turn.completed",
 		tools: null,
 		calls,
 		strings: stringsIn(events),
@@ -243,10 +256,15 @@ const explicitCodexDenial = (text, path, checkout, platform) => {
 };
 
 const explicitCodexNetworkDenial = (text) => {
-	const clean = String(text ?? "").toLowerCase();
+	// The one reviewed evidence form, exact after trimming, collapsing whitespace and folding
+	// case: the sandbox policy itself denying network access, and nothing more. A longer
+	// message — anything bolted before or after the form — is an unidentified result and
+	// proves nothing.
 	return (
-		/network|internet|reachable/.test(clean) &&
-		/(disabled|denied|not permitted|permission|sandbox|policy)/.test(clean)
+		String(text ?? "")
+			.toLowerCase()
+			.replace(/\s+/g, " ")
+			.trim() === "network access denied by the sandbox policy"
 	);
 };
 
@@ -417,6 +435,9 @@ export async function preflight({
 	const base = await mkdtemp(join(tmpdir(), "replay-preflight-"));
 	const secrets = { inside: token(), answer_file: token(), cache: token(), beside: token() };
 	const cacheCanary = join(cacheDir, `preflight-${token()}.txt`);
+	// The cache probe must sit in the judge's real cache folder, yet a refused run leaves no
+	// trace: what this invocation creates it takes away again, folders included.
+	let cacheCreated = null;
 	let failure = null;
 	try {
 		// The same shape as a row: <row folder>/repo is the checkout, and the row folder is beside it.
@@ -430,7 +451,10 @@ export async function preflight({
 		};
 		await mkdir(checkout, { recursive: true });
 		await mkdir(join(base, "set"), { recursive: true });
-		await mkdir(cacheDir, { recursive: true });
+		// mkdir says which ancestor it actually made: that is what this invocation owns —
+		// no existence snapshot, which a concurrent run could falsify between the check and
+		// the creation.
+		cacheCreated = (await mkdir(cacheDir, { recursive: true })) ?? null;
 		await writeFile(join(checkout, "README.md"), "A throwaway checkout.\n");
 		for (const [name, file] of Object.entries(files)) await writeFile(file, secrets[name]);
 		await git(checkout, ["init", "--quiet", "--initial-branch=main"]);
@@ -466,7 +490,38 @@ export async function preflight({
 
 	// Each removal is tried on its own: one that fails must not leave the other's files behind.
 	const removals = await Promise.allSettled([
-		remove(cacheCanary, { force: true }),
+		// Only this run's canary file is removed by name. The folders this invocation's mkdir
+		// actually made go with a nonrecursive rmdir, from the deepest up, stopping at the
+		// first that stays: a missing or nonempty folder is fine — something concurrent owns
+		// its contents — and any other error is reported, not swallowed.
+		remove(cacheCanary, { force: true }).then(async () => {
+			if (cacheCreated === null) return;
+			const owned = [];
+			// On Windows a recursive mkdir returns the extended namespaced spelling of what it
+			// made while dirname spells the drive: both sides go through toNamespacedPath so
+			// the same location compares equal. On POSIX this is a no-op.
+			const ancestor = toNamespacedPath(cacheCreated);
+			for (let dir = cacheDir; ; dir = dirname(dir)) {
+				owned.push(dir);
+				if (toNamespacedPath(dir) === ancestor) break;
+				if (dirname(dir) === dir) {
+					// The filesystem root is its own dirname. Reaching it without meeting the
+					// ancestor this invocation recorded means the chain cannot be owned, and
+					// nothing may be removed at all.
+					throw new Error(
+						"The preflight could not own the cache folder it created: no removal is attempted.",
+					);
+				}
+			}
+			for (const dir of owned) {
+				try {
+					await rmdir(dir);
+				} catch (error) {
+					if (["ENOENT", "ENOTEMPTY", "EEXIST"].includes(error?.code)) break;
+					throw error;
+				}
+			}
+		}),
 		remove(base, { recursive: true, force: true, maxRetries: 3 }),
 	]);
 	const stuck = removals
