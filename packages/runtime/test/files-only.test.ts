@@ -47,14 +47,14 @@ describe("a conversation that works on files without a sandbox", () => {
 	it("reads and edits the repository, runs no command, and opens a pull request", async () => {
 		expect("SANDBOX" in (env as object)).toBe(false);
 		const github = new FakeGit();
-		await github.seed({ "docs/a.md": "hello\n" });
+		await github.seed({ "docs/a.md": "hello\n", "test/a.test.ts": "test\n" });
 		const requests = fakeModel(
 			(call) => {
 				if (call === 0) return anthropicToolCall("read_file", { path: "repo/docs/a.md" });
 				if (call === 1) {
 					return anthropicToolCall("write_file", {
-						path: "repo/docs/a.md",
-						content: "hello again\n",
+						path: "repo/test/a.test.ts",
+						content: "test again\n",
 					});
 				}
 				if (call === 2) {
@@ -92,7 +92,7 @@ describe("a conversation that works on files without a sandbox", () => {
 		expect(openTool?.description).toContain("nothing was run");
 		expect(openTool?.description).not.toContain("git add --all");
 		expect(JSON.stringify(requests[1]?.body.messages)).toContain("hello");
-		expect(github.filesAt(`gateweave/${conversationId}`)["docs/a.md"]).toBe("hello again\n");
+		expect(github.filesAt(`gateweave/${conversationId}`)["test/a.test.ts"]).toBe("test again\n");
 		expect(github.pulls).toHaveLength(1);
 		expect(github.pulls[0]?.body).toContain(
 			"No checks ran before this pull request: the agent worked without a machine.",
@@ -101,6 +101,11 @@ describe("a conversation that works on files without a sandbox", () => {
 		const [run] = await registry.listRuns();
 		expect(run).toMatchObject({ status: "succeeded", sandboxSeconds: null });
 		expect(run?.pullRequest).toMatchObject({ repository: "acme/site", number: 1, state: "open" });
+		const head = run?.pullRequest?.head ?? "";
+		expect(await registry.pullRequestNeedingEvidence("7", 1, head)).toEqual({
+			owner: "acme",
+			name: "site",
+		});
 		const trace = await stub.runTrace(run?.id ?? "");
 		expect(trace.filter((span) => span.kind === "tool")).toMatchObject([
 			{ status: "ok", server: "sandbox", tool: "read_file", error: null },

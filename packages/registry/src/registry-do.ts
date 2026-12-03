@@ -2747,7 +2747,7 @@ export class RegistryDO extends DurableObject {
 		return this.#write(() => recordRunPullRequest(this.#db, run, data));
 	}
 
-	/** Records that a particular head still needs a reason after the tool compared it. */
+	/** Records that a particular head still lacks trusted oracle evidence after the tool compared it. */
 	recordPullRequestEvidence(
 		externalId: string,
 		number: number,

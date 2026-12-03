@@ -236,6 +236,25 @@ export class FakeGit {
 		return false;
 	}
 
+	/** The nearest common ancestor this fake can prove, breadth-first from the tip. */
+	#mergeBase(base: string, tip: string): string | null {
+		const baseAncestors = new Set<string>();
+		const baseQueue = [base];
+		for (let next = baseQueue.pop(); next !== undefined; next = baseQueue.pop()) {
+			baseAncestors.add(next);
+			baseQueue.push(...(this.commits.get(next)?.parents ?? []));
+		}
+		const seen = new Set<string>();
+		const queue = [tip];
+		for (let next = queue.shift(); next !== undefined; next = queue.shift()) {
+			if (seen.has(next)) continue;
+			if (baseAncestors.has(next)) return next;
+			seen.add(next);
+			queue.push(...(this.commits.get(next)?.parents ?? []));
+		}
+		return null;
+	}
+
 	/** Whether a commit's tree differs from its first parent's under `.github/workflows`. */
 	#touchesWorkflows(sha: string): boolean {
 		const commit = this.commits.get(sha);
@@ -334,14 +353,39 @@ export class FakeGit {
 			});
 		}
 
-		const compared = resource.match(/^compare\/([0-9a-f]{40})\.\.\.([0-9a-f]{40})$/);
+		const compared = resource.match(/^compare\/([^/?]+)\.\.\.([^/?]+)$/);
 		if (method === "GET" && compared) {
-			const [, base = "", tip = ""] = compared;
-			if (!this.commits.has(base) || !this.commits.has(tip)) return refused(404, "Not Found");
+			const resolve = (ref: string) => {
+				const decoded = decodeURIComponent(ref);
+				return this.commits.has(decoded) ? decoded : this.branches.get(decoded);
+			};
+			const base = resolve(compared[1] ?? "");
+			const tip = resolve(compared[2] ?? "");
+			if (!base || !tip) return refused(404, "Not Found");
 			const ahead = this.#descends(tip, base);
 			const behind = this.#descends(base, tip);
+			const mergeBase = this.#mergeBase(base, tip);
+			const before = mergeBase
+				? (this.trees.get(this.commits.get(mergeBase)?.tree ?? "") ?? new Map())
+				: new Map();
+			const after = this.trees.get(this.commits.get(tip)?.tree ?? "") ?? new Map();
+			const files = [...new Set([...before.keys(), ...after.keys()])].flatMap((path) => {
+				const oldEntry = before.get(path);
+				const newEntry = after.get(path);
+				if (!oldEntry && newEntry) return [{ filename: path, status: "added" }];
+				if (oldEntry && !newEntry) return [{ filename: path, status: "removed" }];
+				if (
+					oldEntry &&
+					newEntry &&
+					(oldEntry.sha !== newEntry.sha || oldEntry.mode !== newEntry.mode)
+				)
+					return [{ filename: path, status: "modified" }];
+				return [];
+			});
 			return Response.json({
 				status: ahead && behind ? "identical" : ahead ? "ahead" : behind ? "behind" : "diverged",
+				...(mergeBase ? { merge_base_commit: { sha: mergeBase } } : {}),
+				files,
 			});
 		}
 

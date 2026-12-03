@@ -44,7 +44,7 @@ function setup(
 ) {
 	const sandbox = new MemorySandbox();
 	const proposed: { body: string; draft?: boolean; convert?: boolean }[] = [];
-	const converted: [number, string][] = [];
+	const converted = vi.fn(async (_number: number, _head: string) => {});
 	const evidence = vi.fn(async (_number: number, _head: string, _missingWhy: boolean) => {});
 	const recorded = vi.fn(async (_outcome: PullRequestOutcome) => {});
 	const remembered = new Map<string, PullRequestMemoryEntry>();
@@ -70,9 +70,7 @@ function setup(
 					changedFiles: files.length,
 				};
 			},
-			async convertIfReady(number, head) {
-				converted.push([number, head]);
-			},
+			convertIfReady: converted,
 			async review() {
 				if (unreadable) return { unverified: "GitHub's comparison could not be read" };
 				const review = await reviewOracles(
@@ -452,7 +450,10 @@ describe("open_pull_request and an agent's edits to its checks", () => {
 		expect(body).toContain("- Model: model-1");
 		expect(proposed[0]?.convert).toBe(true);
 		expect(evidence).toHaveBeenCalledWith(5, "1".repeat(40), true);
-		expect(converted).toEqual([[5, "1".repeat(40)]]);
+		expect(converted).toHaveBeenCalledWith(5, "1".repeat(40));
+		expect(evidence.mock.invocationCallOrder[0] ?? 0).toBeLessThan(
+			converted.mock.invocationCallOrder[0] ?? 0,
+		);
 	});
 	it("carries the agent's evidence and still converts a ready pull request once why is given", async () => {
 		const { call, proposed, evidence, converted } = setup(
@@ -476,10 +477,10 @@ describe("open_pull_request and an agent's edits to its checks", () => {
 		expect(proposed[0]?.draft).toBe(true);
 		expect(proposed[0]?.convert).toBe(true);
 		expect(evidence).toHaveBeenCalledWith(5, "1".repeat(40), false);
-		expect(converted).toEqual([]);
+		expect(converted).not.toHaveBeenCalled();
 	});
 	it("records the opened pull request and retries a failed evidence write", async () => {
-		const { call, evidence, recorded, sandbox } = setup([
+		const { call, evidence, proposed, recorded, sandbox } = setup([
 			{ path: "test/cart.test.ts", status: "modified" },
 		]);
 		const head = "1".repeat(40);
@@ -500,6 +501,7 @@ describe("open_pull_request and an agent's edits to its checks", () => {
 		expect(evidence).toHaveBeenCalledTimes(2);
 		await call();
 		expect(evidence).toHaveBeenCalledTimes(3);
+		expect(proposed).toHaveLength(1);
 	});
 	it.each([" \t ", "\u200b"])("treats a blank why as missing (%j)", async (why) => {
 		const { call, proposed, evidence } = setup([{ path: "test/cart.test.ts", status: "modified" }]);
@@ -569,10 +571,12 @@ describe("open_pull_request and an agent's edits to its checks", () => {
 		expect(source.proposed[0]?.draft).toBeUndefined();
 	});
 	it("opens a draft when it cannot tell what the branch changes", async () => {
-		const { call, proposed } = setup([], {}, true);
+		const { call, proposed, evidence, converted } = setup([], {}, true);
 		expect((await call()).draft).toBe(true);
 		expect(proposed[0]?.draft).toBe(true);
 		expect(proposed[0]?.body).toContain("could not tell whether");
+		expect(evidence).toHaveBeenCalledWith(5, "1".repeat(40), true);
+		expect(converted).toHaveBeenCalledWith(5, "1".repeat(40));
 	});
 });
 
@@ -1025,6 +1029,19 @@ describe("the review of a branch on GitHub", () => {
 		await port().propose(input);
 		await port().propose({ ...input, draft: true });
 		expect(ready.some((route) => route.includes("graphql"))).toBe(false);
+	});
+	it("converts a live ready pull request only at the exact evidenced head", async () => {
+		const ready = github(open(false));
+		await port().convertIfReady?.(5, "1".repeat(40));
+		expect(ready.filter((route) => route.includes("graphql"))).toEqual(["POST /graphql"]);
+
+		const moved = github(open(false));
+		await port().convertIfReady?.(5, "2".repeat(40));
+		expect(moved.some((route) => route.includes("graphql"))).toBe(false);
+
+		const draft = github(open(true));
+		await port().convertIfReady?.(5, "1".repeat(40));
+		expect(draft.some((route) => route.includes("graphql"))).toBe(false);
 	});
 	it("fails the call when GitHub does not convert the pull request", async () => {
 		github((route) =>

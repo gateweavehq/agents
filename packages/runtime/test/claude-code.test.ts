@@ -785,6 +785,8 @@ describe("an agent whose engine is Claude Code", () => {
 		expect(github.filter((route) => route.includes("/pulls"))).toEqual([
 			"GET /repos/acme/site/pulls",
 			"POST /repos/acme/site/pulls",
+			// The comparison cannot be read here, so the exact head is re-read before restoring the draft.
+			"GET /repos/acme/site/pulls/12",
 		]);
 		await client.close();
 		socket.send(JSON.stringify({ type: "cf_agent_chat_request_cancel", id }));

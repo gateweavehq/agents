@@ -465,7 +465,7 @@ export function pullRequestTools(options: PullRequestToolOptions): ToolSet {
 				.partial()
 				.optional()
 				.describe(
-					"Evidence for edits to tests, CI, lint or type configuration, or check scripts. A flagged pull request without why stays a draft.",
+					"Evidence for edits to tests, CI, lint or type configuration, or check scripts. A flagged pull request without why, or one whose comparison cannot be verified, stays a draft.",
 				),
 		}),
 		execute: ({ title, body, checkEdits }, { abortSignal }) =>
@@ -620,11 +620,14 @@ export function pullRequestTools(options: PullRequestToolOptions): ToolSet {
 			};
 			await recorded(outcome);
 			const checkEvidence =
-				recordCheckEvidence && made.head === pushed.head && review !== null && "edits" in review
+				recordCheckEvidence &&
+				made.head === pushed.head &&
+				review !== null &&
+				("edits" in review || "unverified" in review)
 					? {
 							number: made.number,
 							head: pushed.head,
-							missingWhy: !hasCheckEditWhy(review, checkEdits),
+							missingWhy: "unverified" in review || !hasCheckEditWhy(review, checkEdits),
 						}
 					: undefined;
 			// Remember the pending evidence before writing it: a retry can finish it even when the
