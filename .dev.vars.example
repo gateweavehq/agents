@@ -90,6 +90,20 @@ BETTER_AUTH_SECRET=
 # SANDBOX_MONTHLY_BUDGET=
 # SANDBOX_ALERT_EMAIL=
 
+# Optional, with sandboxes: the target rule for destinations the agent learned only from
+# outside content (`log` when unset; `enforce` refuses the call), and the deployment settings
+# the hosted environments supply — leave them out of a self-hosted .dev.vars.
+# TARGET_RULE=
+# Optional: `1` closes the pull request review gate on this server, whatever it recorded.
+# REVIEW_GATE_UNPASSED=
+# Optional: `1` lets through turns of agents set to work on a repository's files without a
+# sandbox. Unset everywhere for now.
+# FILES_ONLY_RUNS=
+# Optional: keeps workspaces in a jurisdiction, such as `eu`.
+# DURABLE_OBJECT_JURISDICTION=
+# Never set in a self-hosted deployment: the public demo environment's own switch.
+# AGENTS_DEMO=
+
 # Enables the staging-only read-only external MCP facade locally.
 # EXTERNAL_MCP=1
 
