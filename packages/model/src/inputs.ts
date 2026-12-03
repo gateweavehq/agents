@@ -945,11 +945,23 @@ export const runPullRequest = z
 			.min(1)
 			.max(255)
 			.refine((value) => {
-				// What git refuses in a ref name, so a stored value can be matched exactly.
-				if (value.includes("..")) return false;
+				// What `git check-ref-format --branch` refuses, so a stored value can be
+				// matched exactly: `]` is fine, as git accepts it.
+				if (
+					value.startsWith("-") ||
+					value.startsWith("/") ||
+					value.endsWith("/") ||
+					value.endsWith(".")
+				)
+					return false;
+				if (value.includes("..") || value.includes("//") || value.includes("@{")) return false;
 				for (const char of value) {
 					const code = char.codePointAt(0) ?? 0;
-					if (code <= 0x20 || code === 0x7f || "\\~^:?*[]".includes(char)) return false;
+					if (code <= 0x20 || code === 0x7f || "\\~^:?*[".includes(char)) return false;
+				}
+				for (const component of value.split("/")) {
+					if (component.length === 0 || component.startsWith(".") || component.endsWith(".lock"))
+						return false;
 				}
 				return true;
 			}, "Not a branch name")

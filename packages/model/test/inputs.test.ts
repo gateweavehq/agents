@@ -393,6 +393,7 @@ describe("a run's pull request", () => {
 		expect(
 			runPullRequest.safeParse({ ...pullRequest, branch: "dependabot/npm_and_yarn/x-1.0" }).success,
 		).toBe(true);
+		// The boundary is what `git check-ref-format --branch` decides, checked against it.
 		for (const branch of [
 			"",
 			"x".repeat(256),
@@ -405,10 +406,32 @@ describe("a run's pull request", () => {
 			"star*x",
 			"brack[et",
 			"back\\slash",
+			"a//b",
+			"/leading",
+			"trailing/",
+			"trailing.",
+			".hidden",
+			"a/.hidden",
+			"foo.lock",
+			"a/foo.lock",
+			"x.lock/y",
+			"@{1}",
+			"@{",
+			"-dash",
 		]) {
 			expect(runPullRequest.safeParse({ ...pullRequest, branch }).success).toBe(false);
 		}
-		expect(runPullRequest.safeParse({ ...pullRequest, branch: "main" }).success).toBe(true);
+		for (const branch of [
+			"main",
+			"gateweave/conv-1",
+			"brack]et",
+			"a/b/c",
+			"x.y",
+			"v1.0.0-fixed",
+			"@",
+		]) {
+			expect(runPullRequest.safeParse({ ...pullRequest, branch }).success).toBe(true);
+		}
 	});
 });
 
