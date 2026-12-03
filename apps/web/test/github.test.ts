@@ -369,6 +369,59 @@ describe("GitHub webhooks", () => {
 		expect(agents.logs.filter((log) => log.level === "error")).toEqual([]);
 	});
 
+	it("records a signed human changes-requested review once, and nothing else", async () => {
+		const repository = { id: 71, name: "lattice", owner: "noether" };
+		github.installations.set("521", {
+			account: { login: "noether", type: "User" },
+			repositories: [repository],
+		});
+		github.people.set("noether", new Set(["521"]));
+		const { headers } = await signUp(agents, origin, "noether");
+		const workspaceId = await createWorkspace(agents, origin, headers, "fields");
+		expect(await connect(headers.cookie, "fields", "521", "noether")).toContain("github=connected");
+		await scansDone(workspaceId, 1);
+
+		const commit = "3".repeat(40);
+		const delivery = (
+			over: Record<string, unknown> = {},
+			review: Record<string, unknown> = {},
+		) => ({
+			action: "submitted",
+			installation: { id: 521 },
+			repository: { id: 71 },
+			pull_request: { number: 5, state: "open" },
+			review: {
+				id: 88_001,
+				commit_id: commit,
+				state: "changes_requested",
+				user: { id: 41_207, type: "User" },
+				...review,
+			},
+			...over,
+		});
+
+		// A submitted human changes-requested review on the workspace's own repository is recorded.
+		expect((await deliver("pull_request_review", delivery())).status).toBe(204);
+		// Its duplicate delivery is idempotent: nothing is recorded twice.
+		expect((await deliver("pull_request_review", delivery())).status).toBe(202);
+		// A bot's review, another state, another action and a malformed commit leave nothing.
+		expect(
+			(await deliver("pull_request_review", delivery({}, { user: { id: 42, type: "Bot" } })))
+				.status,
+		).toBe(202);
+		expect(
+			(await deliver("pull_request_review", delivery({}, { state: "commented" }))).status,
+		).toBe(202);
+		expect((await deliver("pull_request_review", delivery({ action: "edited" }))).status).toBe(202);
+		expect(
+			(await deliver("pull_request_review", delivery({}, { commit_id: "not-hex" }))).status,
+		).toBe(202);
+		// Another review on the same pull request is its own receipt.
+		expect((await deliver("pull_request_review", delivery({}, { id: 88_002 }))).status).toBe(204);
+		// A bad signature records nothing.
+		expect((await deliver("pull_request_review", delivery(), "sha256=deadbeef")).status).toBe(401);
+	});
+
 	it("restores drafts only for live pull request heads that still need evidence", async () => {
 		const repository = { id: 54, name: "algebra", owner: "shannon" };
 		github.installations.set("515", {

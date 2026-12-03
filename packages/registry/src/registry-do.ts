@@ -407,6 +407,7 @@ import {
 	readOverview,
 } from "./queries";
 import { dueScans, finishScan, nextScanAt, requestScans, retryScan } from "./queue";
+import { recordReviewReceipt } from "./review-continuations";
 import {
 	activeRuns,
 	beginRun,
@@ -3727,6 +3728,49 @@ export class RegistryDO extends DurableObject {
 		// A merge queues a scan of the repository, for drift.
 		await this.#scheduleAlarm();
 		return known;
+	}
+
+	/**
+	 * Records the normalized receipt of a signed pull_request_review delivery for a repository
+	 * of this workspace. Extraction evidence only: it admits and starts nothing. False when the
+	 * repository is not the workspace's own, or the exact delivery is already recorded.
+	 */
+	async recordPullRequestReview(
+		provider: string,
+		externalId: string,
+		pullNumber: number,
+		reviewCommit: string,
+		reviewId: string,
+		reviewerId: string,
+	): Promise<boolean> {
+		const repository = this.#liveRepositoryOf(provider, externalId);
+		if (!repository) return false;
+		const external = z.string().min(1).max(100).parse(externalId);
+		const number = z.number().int().positive().parse(pullNumber);
+		const commit = z
+			.string()
+			.regex(/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/)
+			.parse(reviewCommit);
+		const review = z
+			.string()
+			.regex(/^\d{1,20}$/)
+			.parse(reviewId);
+		const reviewer = z
+			.string()
+			.regex(/^\d{1,20}$/)
+			.parse(reviewerId);
+		return this.#write(() =>
+			recordReviewReceipt(this.#db, {
+				id: crypto.randomUUID(),
+				provider,
+				repositoryExternalId: external,
+				pullNumber: number,
+				reviewCommit: commit,
+				reviewId: review,
+				reviewerId: reviewer,
+				now: Date.now(),
+			}),
+		);
 	}
 
 	applyScan(repositoryId: string, scan: ScanResult): ScanOutcome {

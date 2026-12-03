@@ -45,5 +45,23 @@ export const webhookPayload = z.object({
 			head: z.object({ sha: z.string().regex(/^[0-9a-f]{40}$/) }).optional(),
 		})
 		.optional(),
+	// What a pull_request_review delivery carries: the review's own id, the commit it was
+	// submitted on and who submitted it. Everything else, including the text, stays unread.
+	review: z
+		.object({
+			id,
+			commit_id: z
+				.string()
+				.regex(/^[0-9a-f]{40}$/)
+				.optional(),
+			state: z.string().optional(),
+			user: z
+				.object({
+					id,
+					type: z.string().optional(),
+				})
+				.optional(),
+		})
+		.optional(),
 });
 export type WebhookPayload = z.infer<typeof webhookPayload>;

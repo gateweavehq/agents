@@ -1,0 +1,50 @@
+/**
+ * The durable extraction receipts of signed pull_request_review deliveries: written once for
+ * a repository of the workspace, never for another's, idempotent on duplicate delivery, and
+ * admitting nothing.
+ */
+import { env } from "cloudflare:workers";
+import type { RepositoryInput } from "@gateweave/agents-model";
+import { describe, expect, it } from "vitest";
+
+const registry = () => env.REGISTRY.getByName(crypto.randomUUID());
+
+const COMMIT = "c".repeat(40);
+const github = (externalId: string, name: string): RepositoryInput => ({
+	provider: "github",
+	externalId,
+	installationId: "100",
+	owner: "acme",
+	name,
+	defaultBranch: "main",
+	private: true,
+});
+
+describe("a signed review delivery's receipt", () => {
+	it("is recorded once for the workspace's own repository, never twice", async () => {
+		const stub = registry();
+		await stub.syncRepositories([github("7", "site")]);
+		expect(await stub.recordPullRequestReview("github", "7", 12, COMMIT, "9001", "4182")).toBe(
+			true,
+		);
+		// A duplicate delivery of the same review changes nothing.
+		expect(await stub.recordPullRequestReview("github", "7", 12, COMMIT, "9001", "4182")).toBe(
+			false,
+		);
+		// A different review, or the same review on another commit, is its own receipt.
+		expect(await stub.recordPullRequestReview("github", "7", 12, COMMIT, "9002", "4182")).toBe(
+			true,
+		);
+		expect(
+			await stub.recordPullRequestReview("github", "7", 12, "d".repeat(40), "9001", "4182"),
+		).toBe(true);
+	});
+
+	it("is refused for a repository the workspace does not have", async () => {
+		const stub = registry();
+		await stub.syncRepositories([github("7", "site")]);
+		expect(await stub.recordPullRequestReview("github", "8", 12, COMMIT, "9001", "4182")).toBe(
+			false,
+		);
+	});
+});
