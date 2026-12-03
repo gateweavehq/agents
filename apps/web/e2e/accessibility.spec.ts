@@ -39,3 +39,15 @@ test("a workspace's start page meets WCAG A and AA", async ({ page }) => {
 	await waitForHydration(page);
 	await accessible(page, "workspace start");
 });
+
+test("an empty workspace's agents and chat pages meet WCAG A and AA", async ({ page }) => {
+	const { slug } = await startWorkspace(page);
+	for (const [surface, path] of [
+		["agents", "agents"],
+		["chat", "chat"],
+	] as const) {
+		await page.goto(`/${slug}/${path}`, { waitUntil: "load" });
+		await waitForHydration(page);
+		await accessible(page, `workspace ${surface}`);
+	}
+});
