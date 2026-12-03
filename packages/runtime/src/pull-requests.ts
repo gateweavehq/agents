@@ -159,6 +159,9 @@ export function gitHubPullRequests(app: GitHubApp, repository: SandboxRepository
 			});
 			const open = await openPullRequestFrom(token, name, branch);
 			if (open) {
+				// The exact-head contract covers the human-visible update too: a branch that moved
+				// after its comparison does not have this comparison's check section put over it.
+				if (input.convert && open.head !== input.expectedHead) return { ...open, opened: false };
 				const updated = await updatePullRequest(token, name, open.number, { title, body });
 				if (draft && input.convert && updated.draft !== true) {
 					const converted = await convertExact(token, open.number, input.expectedHead);

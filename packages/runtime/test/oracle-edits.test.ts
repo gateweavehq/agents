@@ -1086,8 +1086,9 @@ describe("the review of a branch on GitHub", () => {
 		});
 		await port().convertIfReady?.(5, "2".repeat(40));
 		expect(moved.some((route) => route.includes("graphql"))).toBe(false);
+		expect(moved.some((route) => route.startsWith("PATCH /repos/acme/site/pulls/5"))).toBe(false);
 		expect(moved.filter((route) => route.startsWith("GET /repos/acme/site/pulls/5"))).toHaveLength(
-			2,
+			1,
 		);
 	});
 	it("fails the call when GitHub does not convert the pull request", async () => {
