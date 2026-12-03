@@ -107,6 +107,8 @@ export function describePullRequestCall(part: ToolCallPart): {
 		title?: string;
 		branch?: string;
 		state?: "open" | "closed" | "merged";
+		checks?: "passed" | "failed" | "not run";
+		draft?: boolean;
 		additions?: number;
 		deletions?: number;
 		changedFiles?: number;
@@ -124,6 +126,7 @@ export function describePullRequestCall(part: ToolCallPart): {
 	const { number, url, opened, repository, title, branch, additions, deletions, changedFiles } =
 		output ?? {};
 	const prState = output?.state;
+	const prChecks = output?.checks;
 	const linkable =
 		typeof number === "number" &&
 		typeof url === "string" &&
@@ -139,6 +142,8 @@ export function describePullRequestCall(part: ToolCallPart): {
 					title: cardText(title),
 					branch: cardText(branch),
 					state: cardState(prState),
+					checks: cardChecks(prChecks),
+					draft: typeof output?.draft === "boolean" ? output.draft : undefined,
 					additions: cardCount(additions),
 					deletions: cardCount(deletions),
 					changedFiles: cardCount(changedFiles),
@@ -146,6 +151,11 @@ export function describePullRequestCall(part: ToolCallPart): {
 			: null,
 		error: null,
 	};
+}
+
+/** A pull request's check result, or undefined when the stored output does not hold a known one. */
+function cardChecks(value: unknown): "passed" | "failed" | "not run" | undefined {
+	return value === "passed" || value === "failed" || value === "not run" ? value : undefined;
 }
 
 /** A card field that is text, or undefined when the stored output does not hold one. */

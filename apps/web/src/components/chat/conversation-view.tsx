@@ -716,6 +716,16 @@ const PULL_STATES: Record<"open" | "closed" | "merged", { label: string; classNa
 	closed: { label: "Closed", className: "text-muted-foreground" },
 };
 
+const CHECK_STATES: Record<"passed" | "failed" | "not run", { label: string; className: string }> =
+	{
+		passed: {
+			label: "Checks passed",
+			className: "border-emerald-700/30 text-emerald-700 dark:text-emerald-400",
+		},
+		failed: { label: "Checks failed", className: "border-destructive/40 text-destructive" },
+		"not run": { label: "Checks could not run", className: "text-muted-foreground" },
+	};
+
 /**
  * A call of `open_pull_request`, as a card: while it runs, a line that says so; when it fails, why
  * on hover; when it is done, the pull request with its title, repository, branch, files and lines,
@@ -727,6 +737,7 @@ function PullRequestCard({ part }: { part: ToolCallPart }) {
 	const { state, pullRequest, error } = pull;
 	const Icon = { running: LoaderCircle, done: GitPullRequestArrow, failed: CircleAlert }[state];
 	const badge = pullRequest?.state ? PULL_STATES[pullRequest.state] : undefined;
+	const checks = pullRequest?.checks ? CHECK_STATES[pullRequest.checks] : undefined;
 	const where = pullRequest
 		? [pullRequest.repository, pullRequest.branch].filter(Boolean).join(" · ")
 		: "";
@@ -769,14 +780,33 @@ function PullRequestCard({ part }: { part: ToolCallPart }) {
 							? "Could not open a pull request"
 							: `${pullRequest.opened ? "Opened" : "Pushed to"} pull request #${pullRequest.number}`}
 				</span>
-				{badge && (
-					<span
-						className={cn(
-							"ml-auto shrink-0 rounded border px-1.5 py-px text-[10px] font-medium",
-							badge.className,
+				{(badge || checks || pullRequest?.draft) && (
+					<span className="ml-auto flex shrink-0 items-center gap-1">
+						{checks && (
+							<span
+								className={cn(
+									"rounded border px-1.5 py-px text-[10px] font-medium",
+									checks.className,
+								)}
+							>
+								{checks.label}
+							</span>
 						)}
-					>
-						{badge.label}
+						{pullRequest?.draft && (
+							<span className="rounded border border-amber-700/30 px-1.5 py-px text-[10px] font-medium text-amber-700 dark:text-amber-400">
+								Draft
+							</span>
+						)}
+						{badge && (
+							<span
+								className={cn(
+									"rounded border px-1.5 py-px text-[10px] font-medium",
+									badge.className,
+								)}
+							>
+								{badge.label}
+							</span>
+						)}
 					</span>
 				)}
 			</div>
