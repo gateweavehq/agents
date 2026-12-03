@@ -864,17 +864,18 @@ async function makeStubs() {
 	const homes = { claude: bin, codex: npmBin };
 	for (const tool of ["codex", "claude"]) {
 		const toolBin = homes[tool];
+		// The suffixless file is written on every host: tests that simulate a POSIX resolver
+		// look for it even on Windows, where the real launch uses the .cmd shim.
+		await writeFile(
+			join(toolBin, tool),
+			`#!/bin/sh\nexec node "$(dirname "$0")/stub.mjs" ${tool} "$@"\n`,
+		);
+		await chmod(join(toolBin, tool), 0o755);
 		if (process.platform === "win32") {
 			await writeFile(
 				join(toolBin, `${tool}.cmd`),
 				`@echo off\r\nnode "%~dp0stub.mjs" ${tool} %*\r\n`,
 			);
-		} else {
-			await writeFile(
-				join(toolBin, tool),
-				`#!/bin/sh\nexec node "$(dirname "$0")/stub.mjs" ${tool} "$@"\n`,
-			);
-			await chmod(join(toolBin, tool), 0o755);
 		}
 	}
 	return {
