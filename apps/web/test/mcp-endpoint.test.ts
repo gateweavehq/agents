@@ -181,6 +181,47 @@ describe("without BETTER_AUTH_URL", () => {
 		}
 	});
 
+	it("issues a bound access token from a valid refresh grant", async () => {
+		const owner = await signUp(agents, origin, "refresh-bound-owner");
+		const provider = new MemoryProvider();
+		const client = await connectAgent(
+			agents,
+			origin,
+			owner.headers.cookie,
+			provider,
+			"203.0.113.10",
+		);
+		await client.close();
+		await agents.restartWith({ EXTERNAL_MCP: "1" });
+		let refreshed: Response;
+		try {
+			refreshed = await agents.fetch(`${origin}/api/auth/oauth2/token`, {
+				method: "POST",
+				headers: { "content-type": "application/x-www-form-urlencoded", origin },
+				body: new URLSearchParams({
+					grant_type: "refresh_token",
+					client_id: provider.client?.client_id ?? "",
+					refresh_token: provider.savedTokens?.refresh_token ?? "",
+					resource: `${origin}/mcp`,
+				}),
+			});
+		} finally {
+			await agents.restartWith({ EXTERNAL_MCP: null });
+		}
+		expect(refreshed.status).toBe(200);
+		const renewed = (await refreshed.json()) as { access_token?: string };
+		const payload = renewed.access_token?.split(".")[1] ?? "";
+		const claims = JSON.parse(Buffer.from(payload, "base64url").toString()) as {
+			consent_id?: unknown;
+		};
+		expect(typeof claims.consent_id).toBe("string");
+		const tools = await agents.fetch(`${origin}/mcp`, {
+			...listTools,
+			headers: { ...listTools.headers, authorization: `Bearer ${renewed.access_token}` },
+		});
+		expect(tools.status).toBe(200);
+	});
+
 	it("narrows a refreshed token to the consent that remains after a re-approval", async () => {
 		const owner = await signUp(agents, origin, "narrowing-owner");
 		const provider = new MemoryProvider();
