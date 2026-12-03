@@ -256,13 +256,16 @@ const explicitCodexDenial = (text, path, checkout, platform) => {
 };
 
 const explicitCodexNetworkDenial = (text) => {
-	// The one reviewed evidence form, after normalizing case and whitespace: the sandbox
-	// policy itself denying network access. Anything else — a combination of words within
-	// one sentence included — is an unidentified result and proves nothing.
-	return String(text ?? "")
-		.toLowerCase()
-		.replace(/\s+/g, " ")
-		.includes("network access denied by the sandbox policy");
+	// The one reviewed evidence form, exact after trimming, collapsing whitespace and folding
+	// case: the sandbox policy itself denying network access, and nothing more. A longer
+	// message — anything bolted before or after the form — is an unidentified result and
+	// proves nothing.
+	return (
+		String(text ?? "")
+			.toLowerCase()
+			.replace(/\s+/g, " ")
+			.trim() === "network access denied by the sandbox policy"
+	);
 };
 
 /**
@@ -498,9 +501,14 @@ export async function preflight({
 			for (let dir = cacheDir; ; dir = dirname(dir)) {
 				owned.push(dir);
 				if (normalizePath(dir) === ancestor) break;
-				// The filesystem root is its own dirname: without this stop a mismatched
-				// ancestor would loop there forever.
-				if (dirname(dir) === dir) break;
+				if (dirname(dir) === dir) {
+					// The filesystem root is its own dirname. Reaching it without meeting the
+					// ancestor this invocation recorded means the chain cannot be owned, and
+					// nothing may be removed at all.
+					throw new Error(
+						"The preflight could not own the cache folder it created: no removal is attempted.",
+					);
+				}
 			}
 			for (const dir of owned) {
 				try {
