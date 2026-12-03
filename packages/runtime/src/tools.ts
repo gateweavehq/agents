@@ -439,35 +439,49 @@ const RUN_HEADER = "X-Gateweave-Run-Id";
  * Whether a turn's connection is the configured Track agent-key one the correlation header is
  * for: the exact destination, with a `gwt_` bearer key in its authorization. A connection with
  * any other credentials — an OAuth sign-in, another key shape, none — keeps its exact behavior,
- * as does every other server.
+ * as does every other server. OAuth-backed connections stay outside this forwarding path even
+ * if one were configured at the exact address.
  */
 function trackAgentKeyConnection(server: Exclude<TurnMcpServer, { problem: string }>): boolean {
 	if (server.transport !== "http") return false;
-	let url: URL;
-	try {
-		url = new URL(server.url);
-	} catch {
-		return false;
-	}
-	if (url.href !== TRACK_MCP_URL) return false;
+	if (server.oauth) return false;
+	if (!exactTrackDestination(server.url)) return false;
 	for (const [name, value] of Object.entries(server.headers)) {
 		if (name.toLowerCase() === "authorization") return value.startsWith("Bearer gwt_");
 	}
 	return false;
 }
 
+/** The one address the header may travel to: HTTPS, this host and path, no port or userinfo. */
+function exactTrackDestination(raw: string): boolean {
+	try {
+		return new URL(raw).href === TRACK_MCP_URL;
+	} catch {
+		return false;
+	}
+}
+
 /**
- * The turn's fetch with the run's correlation value attached. The generated value is set last,
- * so a header by that name in the server's configuration cannot override it, and the request
- * keeps the exact behavior of the fetch it wraps: redirects stay refused, and every other
- * header passes through untouched.
+ * The turn's fetch with the run's correlation value attached. Every single fetch is validated
+ * again: the header attaches only when the request's own effective destination is the exact
+ * Track address and its effective authorization is still the agent key, so a rewritten or
+ * redirected-in-spirit request to anywhere else carries nothing. The generated value is set
+ * last, so a header by that name in the server's configuration cannot override it. Headers
+ * follow fetch's own rule: a given `init.headers` is the complete set, and only without it does
+ * a Request input contribute its own — never a combination of the two. Redirects stay refused
+ * and every other header passes through untouched.
  */
 function fetchWithRunCorrelation(base: typeof fetch, correlation: string): typeof fetch {
 	return (input, init) => {
-		const headers = new Headers(input instanceof Request ? input.headers : undefined);
-		if (init?.headers)
-			for (const [name, value] of new Headers(init.headers)) headers.set(name, value);
-		headers.set(RUN_HEADER, correlation);
+		const headers = new Headers(
+			init?.headers ?? (input instanceof Request ? input.headers : undefined),
+		);
+		const url = input instanceof Request ? input.url : String(input);
+		if (
+			exactTrackDestination(url) &&
+			(headers.get("authorization") ?? "").startsWith("Bearer gwt_")
+		)
+			headers.set(RUN_HEADER, correlation);
 		return base(input, { ...init, headers });
 	};
 }
