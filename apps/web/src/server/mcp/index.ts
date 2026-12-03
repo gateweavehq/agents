@@ -4,7 +4,12 @@ import type { JWTPayload } from "jose";
 import { isAdmin } from "#/lib/roles";
 import { db, externalMcpResource, getAuth, mcpResource } from "../auth";
 import { MCP_RUN_SCOPE, MCP_SCOPE } from "../auth/config";
-import { hasConsent, operatorApprovalBinding } from "../auth/grants";
+import {
+	hasConsent,
+	hasGrant,
+	operatorApprovalBinding,
+	operatorConsentRequirements,
+} from "../auth/grants";
 import { demoEnabled } from "../demo/mode";
 import { conversationFor, registryFor } from "../registry";
 import { findMembership, findMembershipById, listWorkspaces, workspaceIdsOf } from "../workspaces";
@@ -103,13 +108,22 @@ function protect(resource: string) {
 					dpopReplayStore: createDpopReplayStore(internalAdapter),
 					stillGranted: (claims) => {
 						const binding = operatorApprovalBinding(claims);
-						if (!binding) return Promise.resolve(false);
-						return hasConsent(
+						if (externalMcpResource && binding) {
+							return hasConsent(
+								db,
+								binding.userId,
+								binding.consentId,
+								binding.required,
+								binding.clientId,
+							);
+						}
+						const { sub, azp, scope } = claims;
+						if (typeof sub !== "string" || typeof azp !== "string") return Promise.resolve(false);
+						return hasGrant(
 							db,
-							binding.userId,
-							binding.consentId,
-							binding.required,
-							binding.clientId,
+							sub,
+							azp,
+							operatorConsentRequirements(typeof scope === "string" ? scope : []),
 						);
 					},
 				},

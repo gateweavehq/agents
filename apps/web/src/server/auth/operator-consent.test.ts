@@ -78,7 +78,7 @@ afterAll(async () => {
 });
 
 describe("operator consent predicates", () => {
-	it("fails closed when a token cannot name its exact approval", () => {
+	it("withholds an exact binding when a token cannot name an approval", () => {
 		expect(operatorApprovalBinding({ sub: "user-1", azp: "client-1", scope: "agents" })).toBeNull();
 		expect(
 			operatorApprovalBinding({

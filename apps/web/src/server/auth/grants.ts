@@ -126,9 +126,9 @@ export async function listGrants(db: Database, userId: string): Promise<Grant[]>
 }
 
 /**
- * The approval a client's access rests on: the person's newest consent for it that allows `scope`,
- * or null when there is none. A fresh approval after a take-back is a different consent, so its id
- * tells apart what an earlier approval issued from what the new one did.
+ * The person's newest current consent for a client that allows `scope`, or null when there is
+ * none. This is only the staged issuer's selection of a matching approval; it does not prove which
+ * approval authorized a particular code or refresh-token exchange.
  */
 export async function findConsentId(
 	db: Database,
@@ -155,6 +155,27 @@ export async function findConsentId(
 	return allowing[0]?.id ?? null;
 }
 
+/**
+ * Whether the person still allows this client to use `scope`. Used only for operator tokens issued
+ * before exact consent ids were staged, whose signed claims alone cannot name an approval.
+ */
+export async function hasGrant(
+	db: Database,
+	userId: string,
+	clientId: string,
+	scope: string | readonly string[],
+): Promise<boolean> {
+	const required = typeof scope === "string" ? [scope] : scope;
+	const rows = await db
+		.select({ scopes: schema.oauthConsent.scopes })
+		.from(schema.oauthConsent)
+		.where(and(eq(schema.oauthConsent.userId, userId), eq(schema.oauthConsent.clientId, clientId)));
+	return rows.some((row) => {
+		const allowed = stringsOf(row.scopes);
+		return required.every((each) => allowed.includes(each));
+	});
+}
+
 /** The consent scopes an operator token needs, derived from what the signed token itself carries. */
 export function operatorConsentRequirements(scope: string | readonly string[]): string[] {
 	const tokenScopes = typeof scope === "string" ? scope.split(" ") : scope;
@@ -168,7 +189,7 @@ export interface OperatorApprovalBinding {
 	required: string[];
 }
 
-/** The exact approval an operator token must still name, or null when the token cannot prove one. */
+/** The exact approval a staged operator token names, or null when it predates staged consent ids. */
 export function operatorApprovalBinding(claims: {
 	sub?: unknown;
 	azp?: unknown;
