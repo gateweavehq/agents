@@ -43,7 +43,13 @@ function setup(
 	afterReview: () => void = () => {},
 ) {
 	const sandbox = new MemorySandbox();
-	const proposed: { body: string; draft?: boolean; convert?: boolean }[] = [];
+	const proposal = { head: "1".repeat(40) };
+	const proposed: {
+		body: string;
+		draft?: boolean;
+		convert?: boolean;
+		expectedHead?: string;
+	}[] = [];
 	const converted = vi.fn(async (_number: number, _head: string) => {});
 	const evidence = vi.fn(async (_number: number, _head: string, _missingWhy: boolean) => {});
 	const recorded = vi.fn(async (_outcome: PullRequestOutcome) => {});
@@ -63,7 +69,7 @@ function setup(
 					opened: true,
 					title: input.title,
 					state: "open",
-					head: "1".repeat(40),
+					head: proposal.head,
 					headRef: input.branch,
 					additions: 1,
 					deletions: 1,
@@ -113,6 +119,8 @@ function setup(
 	) => Promise<PullRequestOutcome>;
 	return {
 		proposed,
+		proposal,
+		remembered,
 		evidence,
 		converted,
 		recorded,
@@ -454,6 +462,23 @@ describe("open_pull_request and an agent's edits to its checks", () => {
 		expect(evidence.mock.invocationCallOrder[0] ?? 0).toBeLessThan(
 			converted.mock.invocationCallOrder[0] ?? 0,
 		);
+	});
+	it("does not keep evidence from a comparison the branch moved away from", async () => {
+		let moveProposal = (_head: string) => {};
+		const session = setup([{ path: "test/cart.test.ts", status: "modified" }], {}, false, [], () =>
+			moveProposal("2".repeat(40)),
+		);
+		moveProposal = (head) => {
+			session.proposal.head = head;
+		};
+		await session.call();
+		expect(session.proposed[0]).toMatchObject({
+			convert: true,
+			expectedHead: "1".repeat(40),
+		});
+		expect(session.evidence).not.toHaveBeenCalled();
+		expect(session.converted).not.toHaveBeenCalled();
+		expect([...session.remembered.values()][0]?.checkEvidence).toBeUndefined();
 	});
 	it("carries the agent's evidence and still converts a ready pull request once why is given", async () => {
 		const { call, proposed, evidence, converted } = setup(
@@ -1017,13 +1042,18 @@ describe("the review of a branch on GitHub", () => {
 
 	it("makes a pull request that is open and ready a draft when it edits a check", async () => {
 		const routes = github(open(false));
-		const made = await port().propose({ ...input, draft: true, convert: true });
+		const made = await port().propose({
+			...input,
+			draft: true,
+			convert: true,
+			expectedHead: "1".repeat(40),
+		});
 		expect(made).toMatchObject({ opened: false, draft: true });
 		expect(routes.filter((route) => route.includes("graphql"))).toEqual(["POST /graphql"]);
 	});
 	it("does not convert a draft, or a pull request that edits nothing", async () => {
 		const drafts = github(open(true));
-		await port().propose({ ...input, draft: true, convert: true });
+		await port().propose({ ...input, draft: true, convert: true, expectedHead: "1".repeat(40) });
 		expect(drafts.some((route) => route.includes("graphql"))).toBe(false);
 		const ready = github(open(false));
 		await port().propose(input);
@@ -1043,15 +1073,29 @@ describe("the review of a branch on GitHub", () => {
 		await port().convertIfReady?.(5, "1".repeat(40));
 		expect(draft.some((route) => route.includes("graphql"))).toBe(false);
 	});
+	it("does not convert through either path when the branch moved before the update", async () => {
+		const moved = github(open(false));
+		await port().propose({
+			...input,
+			draft: true,
+			convert: true,
+			expectedHead: "2".repeat(40),
+		});
+		await port().convertIfReady?.(5, "2".repeat(40));
+		expect(moved.some((route) => route.includes("graphql"))).toBe(false);
+		expect(moved.filter((route) => route.startsWith("GET /repos/acme/site/pulls/5"))).toHaveLength(
+			2,
+		);
+	});
 	it("fails the call when GitHub does not convert the pull request", async () => {
 		github((route) =>
 			route.startsWith("POST /graphql")
 				? Response.json({ data: null, errors: [{ message: "Resource not accessible" }] })
 				: open(false)(route),
 		);
-		await expect(port().propose({ ...input, draft: true, convert: true })).rejects.toThrow(
-			"could not make the pull request a draft",
-		);
+		await expect(
+			port().propose({ ...input, draft: true, convert: true, expectedHead: "1".repeat(40) }),
+		).rejects.toThrow("could not make the pull request a draft");
 	});
 });
 

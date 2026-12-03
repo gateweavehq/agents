@@ -105,15 +105,23 @@ export interface CheckPort extends CheckRunner {
 
 /** The pull request from a branch: the one it has open, updated, or a new one. */
 export interface PullRequestPort {
-	propose(input: {
-		branch: string;
-		title: string;
-		body: string;
-		/** Opens a new pull request as a draft. One that is open already stays as it is. */
-		draft?: boolean;
-		/** With `draft`, an open pull request that is ready for review is made a draft too. */
-		convert?: boolean;
-	}): Promise<PullRequest & { opened: boolean }>;
+	propose(
+		input: {
+			branch: string;
+			title: string;
+			body: string;
+			/** Opens a new pull request as a draft. One that is open already stays as it is. */
+			draft?: boolean;
+		} & (
+			| {
+					/** With `draft`, an open pull request that is ready for review is made a draft too. */
+					convert: true;
+					/** The pushed head the conversion decision belongs to. */
+					expectedHead: string;
+			  }
+			| { convert?: false; expectedHead?: never }
+		),
+	): Promise<PullRequest & { opened: boolean }>;
 	/**
 	 * Which files the pushed branch changes that decide whether its checks pass (`./oracles.ts`),
 	 * from GitHub's own comparison with the default branch. Left out, no review is made.
@@ -126,8 +134,23 @@ export interface PullRequestPort {
 /** Pull requests made on GitHub with the workspace's GitHub App. */
 export function gitHubPullRequests(app: GitHubApp, repository: SandboxRepository): PullRequestPort {
 	const name = { owner: repository.owner, name: repository.name };
+	// REST cannot make a pull request a draft; GraphQL can. The live read is the conversion's
+	// exact-head contract: a branch that moved after its comparison is left as it is.
+	const convertExact = async (token: string, number: number, expectedHead: string) => {
+		const current = await pullRequest(token, name, number);
+		if (
+			!current?.nodeId ||
+			current.state !== "open" ||
+			current.draft !== false ||
+			current.head !== expectedHead
+		)
+			return false;
+		await convertPullRequestToDraft(token, current.nodeId);
+		return true;
+	};
 	return {
-		async propose({ branch, title, body, draft = false, convert = false }) {
+		async propose(input) {
+			const { branch, title, body, draft = false } = input;
 			// GitHub lists only Pull requests for these calls, but refuses to open one with "not all
 			// refs are readable" unless the token can also read the branches.
 			const token = await app.repositoryToken(repository.installationId, repository.externalId, {
@@ -137,15 +160,9 @@ export function gitHubPullRequests(app: GitHubApp, repository: SandboxRepository
 			const open = await openPullRequestFrom(token, name, branch);
 			if (open) {
 				const updated = await updatePullRequest(token, name, open.number, { title, body });
-				// REST cannot make a pull request a draft; GraphQL can. An answer that does not say
-				// whether it is one is converted too, as converting a draft is the lesser mistake.
-				if (draft && convert && updated.draft !== true) {
-					const nodeId = updated.nodeId ?? open.nodeId;
-					if (nodeId === undefined) {
-						throw new GitHubError(422, "GitHub did not say which pull request to make a draft");
-					}
-					await convertPullRequestToDraft(token, nodeId);
-					return { ...updated, draft: true, opened: false };
+				if (draft && input.convert && updated.draft !== true) {
+					const converted = await convertExact(token, open.number, input.expectedHead);
+					return { ...updated, ...(converted ? { draft: true } : {}), opened: false };
 				}
 				return { ...updated, opened: false };
 			}
@@ -164,15 +181,7 @@ export function gitHubPullRequests(app: GitHubApp, repository: SandboxRepository
 			const token = await app.repositoryToken(repository.installationId, repository.externalId, {
 				pull_requests: "write",
 			});
-			const current = await pullRequest(token, name, number);
-			if (
-				!current?.nodeId ||
-				current.state !== "open" ||
-				current.draft !== false ||
-				current.head !== expectedHead
-			)
-				return;
-			await convertPullRequestToDraft(token, current.nodeId);
+			await convertExact(token, number, expectedHead);
 		},
 		async review(branch, expectedHead) {
 			try {
@@ -583,17 +592,23 @@ export function pullRequestTools(options: PullRequestToolOptions): ToolSet {
 			// The model's own copy of the section goes whether checks are set or not: the heading is
 			// the tool's, and a reader takes what stands under it as the tool's word.
 			const written = pullRequestBody(body, section, agentName);
+			const conversion:
+				| { convert: true; expectedHead: string }
+				| { convert?: false; expectedHead?: never } = mustConvert
+				? { convert: true, expectedHead: pushed.head }
+				: {};
+			const proposal: Parameters<PullRequestPort["propose"]>[0] = {
+				branch,
+				title,
+				body: written,
+				...(about.draft ? { draft: true } : {}),
+				// Every flagged edit makes an open pull request a draft again; the why only
+				// decides whether a person may then mark it ready without being converted back.
+				...conversion,
+			};
 			let made: Awaited<ReturnType<PullRequestPort["propose"]>>;
 			try {
-				made = await github.propose({
-					branch,
-					title,
-					body: written,
-					...(about.draft ? { draft: true } : {}),
-					// Every flagged edit makes an open pull request a draft again; the why only
-					// decides whether a person may then mark it ready without being converted back.
-					...(mustConvert ? { convert: true } : {}),
-				});
+				made = await github.propose(proposal);
 			} catch (error) {
 				console.error("A pull request was not made", failureForLogs(error));
 				throw new Error(describeGitHubFailure(error, name, branch));
