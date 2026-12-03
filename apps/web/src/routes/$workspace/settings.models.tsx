@@ -26,6 +26,7 @@ import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { ConfirmDialog } from "#/components/workspace/confirm-dialog";
 import { isAdmin, useMyRole, useWorkspace } from "#/components/workspace/context";
+import { DerivedKeyNotice } from "#/components/workspace/derived-key-notice";
 import { Notice } from "#/components/workspace/notice";
 import { formatDateTime, formatRelative } from "#/lib/dates";
 import {
@@ -46,7 +47,9 @@ export const Route = createFileRoute("/$workspace/settings/models")({
 			getProviderKeys({ data: params.workspace }),
 			getWorkersAiModels({ data: params.workspace }),
 		]);
-		return keys && { ...keys, workersAiModels };
+		const { hasDerivedValuesForModels } = await import("#/lib/derived-key-notice");
+		const hasDerivedValues = await hasDerivedValuesForModels({ data: params.workspace });
+		return keys && { ...keys, workersAiModels, hasDerivedValues };
 	},
 	component: ModelsPage,
 });
@@ -85,6 +88,7 @@ function ModelsPage() {
 	}
 	return (
 		<div className="space-y-10">
+			{admin && <DerivedKeyNotice hasDerivedValues={data.hasDerivedValues} />}
 			{data.problem?.kind === "lost-key" && (
 				// The keys stay listed, so that one whose SECRETS_KEY is gone for good can be removed.
 				<p

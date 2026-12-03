@@ -66,6 +66,8 @@ jobs:
           node-version-file: .node-version
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Check Cloud secrets
+        run: node apps/web/scripts/check-cloud-secrets.mjs
       # Builds, applies D1 migrations, then deploys (apps/web/scripts/deploy.mjs), as self-hosters do,
       # but with the `cloud` environment of wrangler.jsonc, which both the build and Wrangler read
       # from CLOUDFLARE_ENV. `run` is needed: `pnpm deploy` is a built-in command.

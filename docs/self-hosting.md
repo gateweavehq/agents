@@ -251,9 +251,11 @@ then on the server encrypts with `SECRETS_KEY`, still opens the earlier values w
 `BETTER_AUTH_SECRET` stays what it was, and encrypts each of those again with `SECRETS_KEY` the
 first time it is used: a chat turn with that provider's key, a scan through that GitLab token, a
 delivery to that trigger. Values nobody has used since stay under the old key and still depend
-on `BETTER_AUTH_SECRET`. Nothing lists them across workspaces yet, on the server's settings or
-anywhere else, so before you change `BETTER_AUTH_SECRET` on a server that ran without a
-`SECRETS_KEY`, expect that some workspaces will be asked for a value again.
+on `BETTER_AUTH_SECRET`. Owners and admins can check Settings > Models in each workspace: a
+notice appears while that workspace still has any values under the derived key. Do not rotate
+`BETTER_AUTH_SECRET` until the notice is gone in every workspace (the derived count is zero in
+each). Use or replace the stored values after setting `SECRETS_KEY` to move them to that key.
+There is no server-wide count; check every workspace before rotating.
 
 **Losing `SECRETS_KEY`.** If a deploy comes without it, a workspace that holds values it
 encrypted stores nothing new and uses none of them, and its pages say "Values here were sealed
@@ -310,8 +312,11 @@ Whoever opens it can choose the password, so send it only to them:
 ```sh
 PERSON=the-id-from-that-list
 TOKEN=$(openssl rand -hex 32)
+IDENTIFIER="reset-password:$TOKEN"
+HASH=$(printf %s "$IDENTIFIER" | openssl dgst -sha256 -binary | openssl base64 -A | tr '+/' '-_' | tr -d '=')
+ROW_ID=$(openssl rand -hex 16)
 pnpm wrangler d1 execute DB --remote --command \
-  "INSERT INTO verification (id, identifier, value, expires_at) VALUES ('$TOKEN', 'reset-password:$TOKEN', '$PERSON', (unixepoch() + 3600) * 1000)"
+  "INSERT INTO verification (id, identifier, value, expires_at) VALUES ('$ROW_ID', '$HASH', '$PERSON', (unixepoch() + 3600) * 1000)"
 echo "https://your-server/reset-password#$TOKEN"
 ```
 
