@@ -1,0 +1,193 @@
+/**
+ * The local half of admission after a signed human changes-requested review: which repository,
+ * branch, pull request and owning conversation the durable receipt can mean. This module only
+ * reads. It does not call GitHub, claim the receipt, or start anything; a caller must re-read it
+ * after provider I/O and treat any change as a skip.
+ */
+
+import { and, eq, isNull, sql } from "drizzle-orm";
+import { z } from "zod";
+import {
+	conversations,
+	pullRequestReviews,
+	repositories,
+	reviewReceipts,
+	runs,
+	triggers,
+} from "./db/schema";
+import { reviewTrigger } from "./review-triggers";
+import type { Db } from "./state";
+
+const canonicalId = z.string().regex(/^[1-9]\d{0,19}$/);
+const inputSchema = z.object({
+	provider: z.literal("github"),
+	repositoryExternalId: canonicalId,
+	installationId: z.string().min(1).max(100),
+	pullNumber: z.number().int().positive(),
+	reviewCommit: z.string().regex(/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/),
+	reviewId: canonicalId,
+	reviewerId: canonicalId,
+});
+export type ReviewContinuationInput = z.input<typeof inputSchema>;
+
+export type ReviewContinuationEvidence =
+	| {
+			eligible: true;
+			expected: {
+				owner: string;
+				repo: string;
+				repositoryId: string;
+				pullNumber: number;
+				commitSha: string;
+				branchRef: string;
+				reviewId: string;
+				reviewerId: string;
+			};
+			conversationId: string;
+			runId: string;
+	  }
+	| {
+			eligible: false;
+			reason:
+				| "invalid_input"
+				| "missing_receipt"
+				| "repository_missing"
+				| "opt_in_missing"
+				| "ownership_missing"
+				| "ownership_incomplete"
+				| "ownership_ambiguous"
+				| "conversation_ineligible";
+	  };
+
+/**
+ * Reads the local evidence for one receipt. Every negative answer is a fixed reason, never
+ * provider or review text. Several runs in one conversation may record the same head; records
+ * without the branch are incomplete rather than evidence, and the exact evidence must still be
+ * unambiguous.
+ */
+export function readReviewContinuationEvidence(
+	db: Db,
+	input: ReviewContinuationInput,
+): ReviewContinuationEvidence {
+	const parsed = inputSchema.safeParse(input);
+	if (!parsed.success) return { eligible: false, reason: "invalid_input" };
+	const receiptInput = parsed.data;
+
+	const repository = db
+		.select({
+			id: repositories.id,
+			externalId: repositories.externalId,
+			owner: repositories.owner,
+			name: repositories.name,
+		})
+		.from(repositories)
+		.where(
+			and(
+				eq(repositories.provider, receiptInput.provider),
+				eq(repositories.externalId, receiptInput.repositoryExternalId),
+				eq(repositories.installationId, receiptInput.installationId),
+				isNull(repositories.removedAt),
+			),
+		)
+		.get();
+	if (!repository) return { eligible: false, reason: "repository_missing" };
+
+	const receipt = db
+		.select({ id: reviewReceipts.id })
+		.from(reviewReceipts)
+		.where(
+			and(
+				eq(reviewReceipts.provider, receiptInput.provider),
+				eq(reviewReceipts.repositoryExternalId, receiptInput.repositoryExternalId),
+				eq(reviewReceipts.pullNumber, receiptInput.pullNumber),
+				eq(reviewReceipts.reviewCommit, receiptInput.reviewCommit),
+				eq(reviewReceipts.reviewId, receiptInput.reviewId),
+				eq(reviewReceipts.reviewerId, receiptInput.reviewerId),
+			),
+		)
+		.get();
+	if (!receipt) return { eligible: false, reason: "missing_receipt" };
+
+	// A pull-request trigger is the existing owner-configured automation that applies to this
+	// repository. Whether admission may use it is a later slice; without that opt-in there is none.
+	if (!reviewTrigger(db, [], repository.id)) return { eligible: false, reason: "opt_in_missing" };
+
+	const fullName = `${repository.owner}/${repository.name}`.toLowerCase();
+	const rows = db
+		.select({
+			runId: runs.id,
+			conversationId: runs.conversationId,
+			pullRequest: runs.pullRequest,
+			startedAt: runs.startedAt,
+			conversationTriggerId: conversations.triggerId,
+			conversationRootId: conversations.rootId,
+			conversationReplayOf: conversations.replayOf,
+		})
+		.from(runs)
+		.leftJoin(conversations, eq(conversations.id, runs.conversationId))
+		.where(
+			and(
+				sql`lower(json_extract(${runs.pullRequest}, '$.repository')) = ${fullName}`,
+				sql`json_extract(${runs.pullRequest}, '$.number') = ${receiptInput.pullNumber}`,
+				sql`lower(json_extract(${runs.pullRequest}, '$.head')) = ${receiptInput.reviewCommit}`,
+			),
+		)
+		.all();
+	if (rows.length === 0) return { eligible: false, reason: "ownership_missing" };
+
+	const complete = rows.filter(
+		(row) => row.conversationId !== null && typeof row.pullRequest?.branch === "string",
+	);
+	if (complete.length === 0) return { eligible: false, reason: "ownership_incomplete" };
+	const owners = new Set(complete.map((row) => row.conversationId));
+	if (owners.size !== 1) return { eligible: false, reason: "ownership_ambiguous" };
+	const branches = new Set(complete.map((row) => row.pullRequest?.branch));
+	if (branches.size !== 1) return { eligible: false, reason: "ownership_ambiguous" };
+	const conversationId = complete[0]?.conversationId;
+	const branch = complete[0]?.pullRequest?.branch;
+	if (!conversationId || !branch) return { eligible: false, reason: "ownership_incomplete" };
+
+	const owning = complete.find(
+		(row) =>
+			row.conversationRootId === null &&
+			row.conversationReplayOf === null &&
+			row.conversationId === conversationId,
+	);
+	if (!owning) return { eligible: false, reason: "conversation_ineligible" };
+	const independent = db
+		.select({ id: pullRequestReviews.id })
+		.from(pullRequestReviews)
+		.where(eq(pullRequestReviews.conversationId, conversationId))
+		.get();
+	if (independent) return { eligible: false, reason: "conversation_ineligible" };
+	if (owning.conversationTriggerId) {
+		const trigger = db
+			.select({ pullRequest: triggers.pullRequest })
+			.from(triggers)
+			.where(eq(triggers.id, owning.conversationTriggerId))
+			.get();
+		if (trigger?.pullRequest) return { eligible: false, reason: "conversation_ineligible" };
+	}
+
+	const latest = complete.reduce((chosen, row) =>
+		row.startedAt > chosen.startedAt ||
+		(row.startedAt === chosen.startedAt && row.runId > chosen.runId)
+			? row
+			: chosen,
+	);
+	return {
+		eligible: true,
+		expected: {
+			owner: repository.owner,
+			repo: repository.name,
+			repositoryId: repository.externalId,
+			pullNumber: receiptInput.pullNumber,
+			commitSha: receiptInput.reviewCommit,
+			branchRef: branch,
+			reviewId: receiptInput.reviewId,
+			reviewerId: receiptInput.reviewerId,
+		},
+		conversationId,
+		runId: latest.runId,
+	};
+}
