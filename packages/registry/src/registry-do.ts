@@ -2763,9 +2763,32 @@ export class RegistryDO extends DurableObject {
 			// A head that was replaced will never be compared again, so its key would stay forever.
 			for (const stale of evidenceKeys(this.ctx.storage, repository, number, head))
 				this.ctx.storage.kv.delete(stale);
-			if (missing) this.ctx.storage.kv.put(key, true);
-			else this.ctx.storage.kv.delete(key);
+			// False is evidence too: it separates a head Gateweave compared and cleared from one
+			// whose evidence has not reached the registry yet.
+			this.ctx.storage.kv.put(key, missing);
 		});
+	}
+
+	/**
+	 * The trusted evidence state of one exact pull request head: true when its why is missing,
+	 * false when Gateweave compared and cleared it, and null when no record has arrived.
+	 */
+	pullRequestEvidence(
+		externalId: string,
+		number: number,
+		head: string,
+	): { owner: string; name: string; missingWhy: boolean | null } | null {
+		const repository = this.#liveRepositoryOf("github", externalId);
+		if (!repository) return null;
+		const found = this.#db
+			.select({ owner: schema.repositories.owner, name: schema.repositories.name })
+			.from(schema.repositories)
+			.where(eq(schema.repositories.id, repository))
+			.get();
+		if (!found) return null;
+		const missingWhy =
+			this.ctx.storage.kv.get<boolean>(evidenceKey(repository, number, head)) ?? null;
+		return { ...found, missingWhy };
 	}
 
 	/** The linked repository only when this pull request's head lacks evidence required by the tool. */
@@ -2774,19 +2797,8 @@ export class RegistryDO extends DurableObject {
 		number: number,
 		head: string,
 	): { owner: string; name: string } | null {
-		const repository = this.#liveRepositoryOf("github", externalId);
-		if (
-			!repository ||
-			this.ctx.storage.kv.get<boolean>(evidenceKey(repository, number, head)) !== true
-		)
-			return null;
-		return (
-			this.#db
-				.select({ owner: schema.repositories.owner, name: schema.repositories.name })
-				.from(schema.repositories)
-				.where(eq(schema.repositories.id, repository))
-				.get() ?? null
-		);
+		const found = this.pullRequestEvidence(externalId, number, head);
+		return found?.missingWhy === true ? { owner: found.owner, name: found.name } : null;
 	}
 
 	// Runs, for the Runs page and the Overview. Runs cut short and never reported are closed first.

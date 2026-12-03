@@ -1427,8 +1427,19 @@ until their operator opts in. Cloud offers them only to the workspaces it invite
     again. After the write, and again when GitHub delivers `ready_for_review`, the live pull
     request is read and draft status is restored if it is open, ready and still at the same head.
     The same exact-head read guards the conversion made while an existing pull request is updated.
-    When the why is there, a person's ready-for-review choice stands. An enforced merge gate
-    requires a separate required check on that head.
+    The registry keeps three states for that exact head: missing evidence (`true`), compared and
+    cleared (`false`) and no record yet. The app writes the commit status
+    `gateweave/check-evidence`: pending while no record has arrived, failure when evidence is
+    missing, and success when it is present. An ordinary pull request or fork outside Gateweave's
+    exact conversation-branch shape receives success because this gate does not apply to it.
+    Pull-request webhook deliveries refresh the status, so a delayed or replayed delivery re-reads
+    the registry rather than trusting editable pull-request text. A merge-queue delivery reads the
+    queued pull request back from GitHub, verifies that the group commit's first parent is the
+    group's base and its only other parent is the pull request's current head, and writes the
+    status on the group commit itself. When the why is there, a person's ready-for-review choice
+    stands. Requiring `gateweave/check-evidence` in a repository ruleset is the merge gate; it must
+    not be required on a queue-protected branch until the app has the merge-queue event and that
+    path has been qualified against a test repository.
     A pull request that failed its checks still stays as it is.
   - **A script is named by its words, not by what a shell would do with it.** The tool reads
     every `package.json` of the base commit (one recursive tree read at the merge base, and the

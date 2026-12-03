@@ -232,6 +232,12 @@ describe("a conversation that works on files without a sandbox", () => {
 		const head = run?.pullRequest?.head ?? "";
 		expect(head).toHaveLength(40);
 		expect(await registry.pullRequestNeedingEvidence("7", 1, head)).toBeNull();
+		await vi.waitFor(() => {
+			expect(github.statuses.length).toBeGreaterThan(0);
+		});
+		expect(github.statuses.map((status) => status.state)).toEqual(
+			github.statuses.map(() => "pending"),
+		);
 		await runInDurableObject(stub, (instance) => {
 			const sql = (instance as unknown as { sql: Sql }).sql.bind(instance) as Sql;
 			expect(sql`SELECT key FROM check_evidence_outbox`).toHaveLength(1);
@@ -257,6 +263,14 @@ describe("a conversation that works on files without a sandbox", () => {
 		await runInDurableObject(restarted, (instance) => {
 			const sql = (instance as unknown as { sql: Sql }).sql.bind(instance) as Sql;
 			expect(sql`SELECT key FROM check_evidence_outbox`).toEqual([]);
+		});
+		expect(github.statuses.at(-1)?.state).toBe("failure");
+		expect(github.statuses.slice(0, -1).map((status) => status.state)).toEqual(
+			github.statuses.slice(0, -1).map(() => "pending"),
+		);
+		expect(github.statuses.at(-1)).toMatchObject({
+			commit: head,
+			context: "gateweave/check-evidence",
 		});
 	});
 });

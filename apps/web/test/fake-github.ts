@@ -104,6 +104,14 @@ export class FakeGitHub {
 	readonly blobRequests: string[] = [];
 	/** Every pull request node id a GraphQL mutation made a draft, in order. */
 	readonly draftConversions: string[] = [];
+	/** Every commit status written through the API, in order. */
+	readonly statuses: {
+		commit: string;
+		state: string;
+		description: string;
+		targetUrl?: string;
+		context: string;
+	}[] = [];
 	/** Repositories whose reads fail, by `owner/name`, with the status GitHub answers. */
 	readonly failing = new Map<string, number>();
 	/** Installations whose app may only read, as one without write permissions. */
@@ -121,6 +129,11 @@ export class FakeGitHub {
 
 	commitMessage(sha: string): string | undefined {
 		return this.#commits.get(sha)?.message;
+	}
+
+	/** Adds a commit directly, for webhook fixtures that need a shape the API cannot make. */
+	makeCommit(files: Record<string, FakeFile>, parents: string[], message?: string): string {
+		return this.#commit(files, parents, message);
 	}
 	#objects = 0;
 
@@ -233,7 +246,7 @@ export class FakeGitHub {
 		}
 
 		const write = url.pathname.match(
-			/^\/repos\/([^/]+)\/([^/]+)\/(git\/trees|git\/commits|git\/refs?(?:\/.*)?|pulls(?:\/\d+)?)$/,
+			/^\/repos\/([^/]+)\/([^/]+)\/(git\/trees|git\/commits(?:\/[0-9a-f]{40})?|git\/refs?(?:\/.*)?|pulls(?:\/\d+)?|statuses\/[0-9a-f]{40})$/,
 		);
 		if (url.host === "api.github.com" && write) {
 			const [, owner = "", name = "", resource = ""] = write;
@@ -439,6 +452,17 @@ export class FakeGitHub {
 			this.#trees.set(sha, files);
 			return Response.json({ sha, truncated: false, tree: [] }, { status: 201 });
 		}
+		const readCommit = resource.match(/^git\/commits\/([0-9a-f]{40})$/);
+		if (method === "GET" && readCommit) {
+			const commit = this.#commits.get(readCommit[1] ?? "");
+			return commit
+				? Response.json({
+						sha: readCommit[1],
+						tree: { sha: "0".repeat(40) },
+						parents: commit.parents.map((sha) => ({ sha })),
+					})
+				: Response.json({ message: "Not Found" }, { status: 404 });
+		}
 		if (method === "POST" && resource === "git/commits") {
 			const files = this.#trees.get(String(body.tree));
 			const parents = body.parents as string[];
@@ -478,6 +502,26 @@ export class FakeGitHub {
 				branches.set(branch, String(body.sha));
 				return Response.json({ ref: `refs/heads/${branch}`, object: { sha: body.sha } });
 			}
+		}
+		const status = resource.match(/^statuses\/([0-9a-f]{40})$/);
+		if (method === "POST" && status) {
+			const written = {
+				commit: status[1] ?? "",
+				state: String(body.state),
+				description: String(body.description ?? ""),
+				...(typeof body.target_url === "string" ? { targetUrl: body.target_url } : {}),
+				context: String(body.context ?? ""),
+			};
+			this.statuses.push(written);
+			return Response.json(
+				{
+					state: written.state,
+					description: written.description,
+					target_url: written.targetUrl ?? null,
+					context: written.context,
+				},
+				{ status: 201 },
+			);
 		}
 		if (method === "POST" && resource === "pulls") {
 			if (!branches.has(String(body.head)) || body.base !== defaultBranch) {

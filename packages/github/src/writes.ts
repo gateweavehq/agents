@@ -689,6 +689,32 @@ export async function openPullRequestFrom(
 	return found ? toPullRequest(found) : null;
 }
 
+/** The context of Gateweave's trusted check-edit evidence on a pull request head. */
+export const CHECK_EVIDENCE_STATUS_CONTEXT = "gateweave/check-evidence";
+
+/** A commit status of one exact head. */
+export async function createCommitStatus(
+	token: string,
+	repository: RepositoryName,
+	head: string,
+	input: {
+		state: "error" | "failure" | "pending" | "success";
+		description: string;
+		targetUrl?: string;
+		context: string;
+	},
+): Promise<void> {
+	await send(`${repositoryPath(repository)}/statuses/${objectId.parse(head)}`, token, {
+		method: "POST",
+		body: JSON.stringify({
+			state: input.state,
+			description: input.description.slice(0, 140),
+			...(input.targetUrl === undefined ? {} : { target_url: input.targetUrl }),
+			context: input.context,
+		}),
+	});
+}
+
 export async function updatePullRequest(
 	token: string,
 	repository: RepositoryName,

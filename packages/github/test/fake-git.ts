@@ -107,6 +107,13 @@ export class FakeGit {
 	readonly branches = new Map<string, string>();
 	readonly pulls: Pull[] = [];
 	readonly reviews: Review[] = [];
+	readonly statuses: {
+		commit: string;
+		state: string;
+		description: string;
+		targetUrl?: string;
+		context: string;
+	}[] = [];
 	/** Every request it answered, as `METHOD path`. */
 	readonly requests: string[] = [];
 	/** Blobs GraphQL calls binary, by id. */
@@ -295,7 +302,9 @@ export class FakeGit {
 			if (!appJwt) return refused(401, "Bad credentials");
 			const permissions = body.permissions as Record<string, string> | undefined;
 			const token =
-				permissions?.contents === "write" || permissions?.pull_requests === "write"
+				permissions?.contents === "write" ||
+				permissions?.pull_requests === "write" ||
+				permissions?.statuses === "write"
 					? this.token
 					: this.readToken;
 			const expiresAt = new Date(Date.now() + 3_600_000).toISOString();
@@ -490,6 +499,33 @@ export class FakeGit {
 				pull.body = String(body.body ?? pull.body);
 				return Response.json(asPull(pull));
 			}
+		}
+
+		const status = resource.match(/^statuses\/([0-9a-f]{40})$/);
+		if (method === "POST" && status) {
+			const commit = status[1] ?? "";
+			if (!this.commits.has(commit)) return refused(422, "Commit SHA does not exist");
+			const state = String(body.state);
+			if (!["error", "failure", "pending", "success"].includes(state)) {
+				return refused(422, "Invalid state");
+			}
+			const written = {
+				commit,
+				state,
+				description: String(body.description ?? ""),
+				...(typeof body.target_url === "string" ? { targetUrl: body.target_url } : {}),
+				context: String(body.context ?? ""),
+			};
+			this.statuses.push(written);
+			return Response.json(
+				{
+					state,
+					description: written.description,
+					target_url: written.targetUrl ?? null,
+					context: written.context,
+				},
+				{ status: 201 },
+			);
 		}
 
 		const review = resource.match(/^pulls\/(\d+)\/reviews$/);

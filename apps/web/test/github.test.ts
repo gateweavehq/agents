@@ -508,6 +508,124 @@ describe("GitHub webhooks", () => {
 		expect(pending.draft).toBe(false);
 	});
 
+	it("writes the trusted evidence status of ordinary and unrelated pull requests", async () => {
+		const repository = { id: 78, name: "proofs", owner: "noether-status" };
+		const { workspaceId } = await connected("528", repository);
+		await scansDone(workspaceId, 1);
+		const registry = await agents.registry(workspaceId);
+		const branch = "gateweave/123e4567-e89b-42d3-a456-426614174000";
+		const head = "6".repeat(40);
+		const fullName = "noether-status/proofs";
+		const payload = (action: string, ref = branch, headRepository = fullName, number = 1) => ({
+			action,
+			installation: { id: 528 },
+			repository: { id: 78, full_name: fullName },
+			pull_request: {
+				number,
+				state: "open",
+				draft: true,
+				head: { sha: head, ref, repo: { full_name: headRepository } },
+			},
+		});
+		const written = github.statuses.length;
+
+		expect((await deliver("pull_request", payload("synchronize"))).status).toBe(204);
+		expect(github.statuses.at(-1)).toMatchObject({
+			commit: head,
+			state: "pending",
+			context: "gateweave/check-evidence",
+		});
+
+		await registry.recordPullRequestEvidence("78", 1, head, true);
+		expect((await deliver("pull_request", payload("opened"))).status).toBe(204);
+		expect(github.statuses.at(-1)?.state).toBe("failure");
+
+		await registry.recordPullRequestEvidence("78", 1, head, false);
+		expect((await deliver("pull_request", payload("synchronize"))).status).toBe(204);
+		expect(github.statuses.at(-1)?.state).toBe("success");
+
+		expect((await deliver("pull_request", payload("opened", "feature/human"))).status).toBe(204);
+		expect(github.statuses.at(-1)).toMatchObject({
+			state: "success",
+			description: "No Gateweave check-edit evidence is required",
+		});
+
+		expect((await deliver("pull_request", payload("opened", branch, "someone/fork"))).status).toBe(
+			204,
+		);
+		expect(github.statuses.at(-1)?.description).toBe(
+			"No Gateweave check-edit evidence is required",
+		);
+		expect(github.statuses.slice(written).map((status) => status.state)).toEqual([
+			"pending",
+			"failure",
+			"success",
+			"success",
+			"success",
+		]);
+	});
+
+	it("evaluates the exact merge-group commit of a gated pull request", async () => {
+		const repository: FakeRepository = {
+			id: 79,
+			name: "queues",
+			owner: "codd",
+			files: { "a.txt": "base\n" },
+		};
+		const { workspaceId } = await connected("529", repository);
+		await scansDone(workspaceId, 1);
+		const registry = await agents.registry(workspaceId);
+		const branch = "gateweave/123e4567-e89b-42d3-a456-426614174001";
+		const head = "7".repeat(40);
+		const base = headOf(repository);
+		github.branches.set("codd/queues", new Map([[branch, head]]));
+		github.pulls.set("codd/queues", [
+			{
+				number: 1,
+				title: "Change",
+				body: "",
+				head: branch,
+				base: "main",
+				state: "open",
+				merged: false,
+			},
+		]);
+		const groupHead = github.makeCommit({ "a.txt": "change\n" }, [base, head]);
+		const event = (
+			headRef = `refs/heads/gh-readonly-queue/main/pr-1-${base}`,
+			sha = groupHead,
+		) => ({
+			action: "checks_requested",
+			installation: { id: 529 },
+			repository: { id: 79, full_name: "codd/queues" },
+			merge_group: { base_sha: base, head_sha: sha, head_ref: headRef },
+		});
+
+		expect((await deliver("merge_group", event())).status).toBe(204);
+		expect(github.statuses.at(-1)).toMatchObject({
+			commit: groupHead,
+			state: "pending",
+			context: "gateweave/check-evidence",
+		});
+
+		await registry.recordPullRequestEvidence("79", 1, head, true);
+		expect((await deliver("merge_group", event())).status).toBe(204);
+		expect(github.statuses.at(-1)?.state).toBe("failure");
+
+		await registry.recordPullRequestEvidence("79", 1, head, false);
+		expect((await deliver("merge_group", event())).status).toBe(204);
+		expect(github.statuses.at(-1)?.state).toBe("success");
+
+		const wrongShape = github.makeCommit({ "a.txt": "change\n" }, [base]);
+		expect((await deliver("merge_group", event(undefined, wrongShape))).status).toBe(204);
+		expect(github.statuses.at(-1)).toMatchObject({ commit: wrongShape, state: "error" });
+
+		expect(
+			(await deliver("merge_group", event("refs/heads/gh-readonly-queue/main/unexpected"))).status,
+		).toBe(204);
+		expect(github.statuses.at(-1)?.state).toBe("error");
+	});
+
 	it("drops evidence keys for replaced heads and merged pull requests only", async () => {
 		const repository = { id: 55, name: "lattice", owner: "grassmann" };
 		github.installations.set("516", {

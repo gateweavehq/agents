@@ -396,6 +396,28 @@ describe("a conversation with a sandbox", () => {
 					base: "main",
 				},
 			},
+			{
+				route: "POST /app/installations/99/access_tokens",
+				body: { repository_ids: [7], permissions: { statuses: "write" } },
+			},
+			{
+				route: `POST /repos/acme/site/statuses/${"1".repeat(40)}`,
+				body: {
+					state: "pending",
+					description: "Gateweave is still recording check-edit evidence",
+					target_url: "https://github.com/acme/site/pull/12",
+					context: "gateweave/check-evidence",
+				},
+			},
+			{
+				route: `POST /repos/acme/site/statuses/${"1".repeat(40)}`,
+				body: {
+					state: "success",
+					description: "Gateweave recorded the check-edit evidence",
+					target_url: "https://github.com/acme/site/pull/12",
+					context: "gateweave/check-evidence",
+				},
+			},
 		]);
 		expect(JSON.stringify(requests[1]?.body.messages)).toContain(
 			"https://github.com/acme/site/pull/12",
@@ -487,7 +509,10 @@ describe("a conversation with a sandbox", () => {
 			`GET /repos/acme/site/pulls?head=acme%3Agateweave%2F${conversationId}&state=open&per_page=1`,
 			"POST /repos/acme/site/pulls",
 		]);
-		const opened = github.at(-1)?.body as { body: string; draft?: boolean };
+		const opened = github.find((entry) => entry.route === "POST /repos/acme/site/pulls")?.body as {
+			body: string;
+			draft?: boolean;
+		};
 		expect(opened).toMatchObject({ title: "Fix the cart", head: branch, base: "main" });
 		expect(opened.draft).toBeUndefined();
 		expect(opened.body).toMatch(

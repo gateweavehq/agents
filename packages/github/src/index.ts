@@ -46,6 +46,7 @@ export {
 export { verifyWebhook, type WebhookPayload, webhookPayload } from "./webhooks";
 export {
 	branchCommit,
+	CHECK_EVIDENCE_STATUS_CONTEXT,
 	type ChangedFile,
 	type ChangesInput,
 	type ChangesOutcome,
@@ -59,6 +60,7 @@ export {
 	convertPullRequestToDraft,
 	createBranch,
 	createCommit,
+	createCommitStatus,
 	createReview,
 	type FileChange,
 	moveBranch,

@@ -34,6 +34,7 @@ export const webhookPayload = z.object({
 		.object({
 			id,
 			default_branch: z.string().optional(),
+			full_name: z.string().optional(),
 		})
 		.optional(),
 	pull_request: z
@@ -42,7 +43,20 @@ export const webhookPayload = z.object({
 			state: z.string(),
 			merged: z.boolean().optional(),
 			draft: z.boolean().optional(),
-			head: z.object({ sha: z.string().regex(/^[0-9a-f]{40}$/) }).optional(),
+			head: z
+				.object({
+					sha: z.string().regex(/^[0-9a-f]{40}$/),
+					ref: z.string().optional(),
+					repo: z.object({ full_name: z.string() }).optional(),
+				})
+				.optional(),
+		})
+		.optional(),
+	merge_group: z
+		.object({
+			base_sha: z.string().regex(/^[0-9a-f]{40}$/),
+			head_sha: z.string().regex(/^[0-9a-f]{40}$/),
+			head_ref: z.string(),
 		})
 		.optional(),
 	// What a pull_request_review delivery carries: the review's own id, the commit it was

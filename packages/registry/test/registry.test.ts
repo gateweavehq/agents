@@ -1007,6 +1007,45 @@ describe("importSetup", () => {
 	});
 });
 
+describe("pull request check evidence", () => {
+	it("keeps missing, cleared and unknown evidence apart for one exact head", async () => {
+		const stub = registry();
+		await stub.syncRepositories([github("7", "site")]);
+
+		expect(await stub.pullRequestEvidence("7", 5, COMMIT_A)).toMatchObject({ missingWhy: null });
+		expect(await stub.pullRequestNeedingEvidence("7", 5, COMMIT_A)).toBeNull();
+
+		await stub.recordPullRequestEvidence("7", 5, COMMIT_A, true);
+		expect(await stub.pullRequestEvidence("7", 5, COMMIT_A)).toMatchObject({
+			owner: "acme",
+			name: "site",
+			missingWhy: true,
+		});
+		expect(await stub.pullRequestNeedingEvidence("7", 5, COMMIT_A)).toEqual({
+			owner: "acme",
+			name: "site",
+		});
+
+		await stub.recordPullRequestEvidence("7", 5, COMMIT_A, false);
+		expect(await stub.pullRequestEvidence("7", 5, COMMIT_A)).toMatchObject({ missingWhy: false });
+		expect(await stub.pullRequestNeedingEvidence("7", 5, COMMIT_A)).toBeNull();
+	});
+
+	it("replaces evidence when the head changes and removes it only after a merge", async () => {
+		const stub = registry();
+		await stub.syncRepositories([github("7", "site")]);
+		await stub.recordPullRequestEvidence("7", 5, COMMIT_A, true);
+		await stub.recordPullRequestEvidence("7", 5, COMMIT_B, false);
+		expect(await stub.pullRequestEvidence("7", 5, COMMIT_A)).toMatchObject({ missingWhy: null });
+		expect(await stub.pullRequestEvidence("7", 5, COMMIT_B)).toMatchObject({ missingWhy: false });
+
+		await stub.recordPullRequest("github", "7", 5, "closed");
+		expect(await stub.pullRequestEvidence("7", 5, COMMIT_B)).toMatchObject({ missingWhy: false });
+		await stub.recordPullRequest("github", "7", 5, "merged");
+		expect(await stub.pullRequestEvidence("7", 5, COMMIT_B)).toMatchObject({ missingWhy: null });
+	});
+});
+
 describe("destroy", () => {
 	it("describes an asset: its repository, its readers, its versions and its twins", async () => {
 		const stub = registry();
