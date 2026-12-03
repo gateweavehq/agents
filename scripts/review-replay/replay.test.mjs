@@ -2028,6 +2028,9 @@ test("a network denial counts only when the local sandbox, policy or permission 
 		// The authority and the denial in different sentences are no affirmative denial.
 		"The sandbox is active. The network operation failed.",
 		"permission error. network unreachable",
+		// Even authority and denial together are nothing without the network in the same result.
+		"The sandbox denied the file read. The network operation failed.",
+		"network error occurred. sandbox policy denied access",
 		// A failed operation whose output never shows the authority denying proves nothing.
 		"fatal: unable to access 'https://example.invalid/agents.git': network is down",
 	]) {

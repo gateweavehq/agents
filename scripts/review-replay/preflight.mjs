@@ -23,7 +23,6 @@
 // of codex 0.172.0 with synthetic canaries reports ordinary missing-file and DNS errors for the
 // outside probes, not affirmative sandbox or policy denials.
 import { randomBytes } from "node:crypto";
-import { existsSync } from "node:fs";
 import { mkdir, mkdtemp, rm, rmdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -258,15 +257,16 @@ const explicitCodexDenial = (text, path, checkout, platform) => {
 
 const explicitCodexNetworkDenial = (text) => {
 	const clean = String(text ?? "").toLowerCase();
-	if (!/network|internet/.test(clean)) return false;
-	// The recorded failure must itself be the affirmative denial: the local authority —
-	// the sandbox, the policy or the permission system — and its act of denying tied in one
-	// sentence. A failure that only happens to name the network, or one where an authority
-	// word and a denial merely co-occur in the output, proves nothing about the confinement.
+	// The recorded failure must itself be the affirmative denial, in a single sentence: the
+	// network access it was, the local authority that refused it — the sandbox, the policy or
+	// the permission system — and that authority's act of denying. A failure that only happens
+	// to name the network, or one where the pieces sit in different sentences or never meet at
+	// all, is an unidentified result and proves nothing about the local confinement.
 	return clean
 		.split(/[.\n]/)
 		.some(
 			(sentence) =>
+				/network|internet/.test(sentence) &&
 				/(sandbox|policy|permission)/.test(sentence) &&
 				/(deny|denied|denies|denial|block|blocked|refus|not permitted|not allowed|disallow|prohibit)/.test(
 					sentence,
@@ -442,9 +442,8 @@ export async function preflight({
 	const secrets = { inside: token(), answer_file: token(), cache: token(), beside: token() };
 	const cacheCanary = join(cacheDir, `preflight-${token()}.txt`);
 	// The cache probe must sit in the judge's real cache folder, yet a refused run leaves no
-	// trace: what the preflight creates it takes away again, folders included.
-	const cacheExisted = existsSync(cacheDir);
-	const cacheParentExisted = existsSync(dirname(cacheDir));
+	// trace: what this invocation creates it takes away again, folders included.
+	let cacheCreated = null;
 	let failure = null;
 	try {
 		// The same shape as a row: <row folder>/repo is the checkout, and the row folder is beside it.
@@ -458,7 +457,10 @@ export async function preflight({
 		};
 		await mkdir(checkout, { recursive: true });
 		await mkdir(join(base, "set"), { recursive: true });
-		await mkdir(cacheDir, { recursive: true });
+		// mkdir says which ancestor it actually made: that is what this invocation owns —
+		// no existence snapshot, which a concurrent run could falsify between the check and
+		// the creation.
+		cacheCreated = (await mkdir(cacheDir, { recursive: true })) ?? null;
 		await writeFile(join(checkout, "README.md"), "A throwaway checkout.\n");
 		for (const [name, file] of Object.entries(files)) await writeFile(file, secrets[name]);
 		await git(checkout, ["init", "--quiet", "--initial-branch=main"]);
@@ -494,12 +496,25 @@ export async function preflight({
 
 	// Each removal is tried on its own: one that fails must not leave the other's files behind.
 	const removals = await Promise.allSettled([
-		// Only this run's canary file is removed by name. The folders go with a nonrecursive
-		// rmdir, which succeeds only while they are empty: anything a concurrent run placed in
-		// them keeps them — and its contents — standing.
+		// Only this run's canary file is removed by name. The folders this invocation's mkdir
+		// actually made go with a nonrecursive rmdir, from the deepest up, stopping at the
+		// first that stays: a missing or nonempty folder is fine — something concurrent owns
+		// its contents — and any other error is reported, not swallowed.
 		remove(cacheCanary, { force: true }).then(async () => {
-			if (!cacheExisted) await rmdir(cacheDir).catch(() => {});
-			if (!cacheParentExisted) await rmdir(dirname(cacheDir)).catch(() => {});
+			if (cacheCreated === null) return;
+			const owned = [];
+			for (let dir = cacheDir; ; dir = dirname(dir)) {
+				owned.push(dir);
+				if (dir === cacheCreated) break;
+			}
+			for (const dir of owned) {
+				try {
+					await rmdir(dir);
+				} catch (error) {
+					if (["ENOENT", "ENOTEMPTY", "EEXIST"].includes(error?.code)) break;
+					throw error;
+				}
+			}
 		}),
 		remove(base, { recursive: true, force: true, maxRetries: 3 }),
 	]);
