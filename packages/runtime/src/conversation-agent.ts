@@ -81,6 +81,14 @@ import {
 import type { ChangesPort } from "./changes";
 import { type ChatSession, sessionOpening } from "./chat-session";
 import {
+	type CheckEvidenceWork,
+	completeCheckEvidence,
+	createCheckEvidenceOutbox,
+	FIRST_CHECK_EVIDENCE_RETRY_SECONDS,
+	queueCheckEvidence,
+	sendDueCheckEvidence,
+} from "./check-evidence-outbox";
+import {
 	type CheckoutPort,
 	fileRepositoryNote,
 	repositoryNote,
@@ -288,6 +296,8 @@ export class ConversationAgent extends AIChatAgent<Cloudflare.Env> {
 	#forgetting: Promise<MoveForgetResult> | undefined;
 	/** The export of run traces under way, so two never send the same run at once. */
 	#exporting: Promise<void> | null = null;
+	/** The evidence retry under way, so two passes never write the same unit at once. */
+	#enforcingEvidence: Promise<void> | null = null;
 	/** The turn `nestedTurn` or `triggerTurn` began, which the next `onChatMessage` takes up. */
 	#begun: (ConversationTurn & Pick<NestedTurnRequest, "parentTargets">) | null = null;
 	/** Stops the nested turn under way, when the turn waiting for it stops. */
@@ -378,8 +388,11 @@ export class ConversationAgent extends AIChatAgent<Cloudflare.Env> {
 	}
 
 	override async onStart(): Promise<void> {
-		// A conversation moving away, gone away or half copied in keeps its runs as they are.
+		// A conversation moving away, gone away or half copied in keeps its runs and outbox as they are.
 		if (moveStateNow(this.ctx.storage, Date.now()) !== null) return;
+		// The evidence outbox is durable, so a restart may be the first thing to notice a write
+		// that the last object did not even fail yet.
+		this.ctx.waitUntil(this.enforceCheckEvidence());
 		// A restart cut these runs short: they will not end on their own.
 		const interrupted = closeInterruptedRuns(this.#sql);
 		if (interrupted.length === 0) return;
@@ -1051,6 +1064,8 @@ ${runPageNote(runs, turn.runId)}`
 								)
 							: null;
 					const github = repository && !review ? this.#pullRequests(repository) : null;
+					const evidence =
+						repository && github ? this.#checkEvidenceRetry(registry, repository, github) : null;
 					// A server's tools are named `<server>__<tool>`, so the sandbox's never clash with
 					// them. An edge is named after a member of the team, so it wins over any tool of
 					// that name.
@@ -1060,32 +1075,25 @@ ${runPageNote(runs, turn.runId)}`
 						...(sandbox
 							? sandboxTools(checkedOut ?? sandbox, run, sandboxIdleMinutes(this.env))
 							: {}),
-						...(sandbox && checkedOut && repository && github
+						...(sandbox && checkedOut && repository && evidence
 							? pullRequestTools({
 									sandbox,
 									checks: this.#checks(registry, repository, sandbox),
 									ready: checkedOut.ready,
-									github,
+									github: evidence.github,
 									repository,
 									branch,
 									agentName: agent.name,
 									model: disclosureModel(agent.model, agent.engine),
 									author: this.#commitAuthor(agent.name, repository),
 									record: (outcome) => this.#recordPullRequest(registry, runId, outcome),
-									recordCheckEvidence: async (number, head, missingWhy) => {
-										await registry.recordPullRequestEvidence(
-											repository.externalId,
-											number,
-											head,
-											missingWhy,
-										);
-									},
+									recordCheckEvidence: evidence.recordCheckEvidence,
 									runId,
 									memory: this.#pullRequestMemory(),
 									run,
 								})
 							: {}),
-						...(checkedFiles && repository && github
+						...(checkedFiles && repository && evidence
 							? pullRequestTools({
 									sandbox: checkedFiles,
 									checks: {
@@ -1093,21 +1101,14 @@ ${runPageNote(runs, turn.runId)}`
 										sandbox: null,
 									},
 									ready: checkedFiles.ready,
-									github,
+									github: evidence.github,
 									repository,
 									branch,
 									agentName: agent.name,
 									model: disclosureModel(agent.model, agent.engine),
 									author: this.#commitAuthor(agent.name, repository),
 									record: (outcome) => this.#recordPullRequest(registry, runId, outcome),
-									recordCheckEvidence: async (number, head, missingWhy) => {
-										await registry.recordPullRequestEvidence(
-											repository.externalId,
-											number,
-											head,
-											missingWhy,
-										);
-									},
+									recordCheckEvidence: evidence.recordCheckEvidence,
 									runId,
 									memory: this.#pullRequestMemory(),
 									run,
@@ -1402,30 +1403,25 @@ ${runPageNote(runs, turn.runId)}`
 					return;
 				}
 				const github = repository ? this.#pullRequests(repository) : null;
+				const evidence =
+					repository && github ? this.#checkEvidenceRetry(registry, repository, github) : null;
 				const tools: ToolSet = {
 					...toolbox.tools,
-					...(checkedOut && repository && github
+					...(checkedOut && repository && evidence
 						? pullRequestTools({
 								sandbox,
 								// The CLI's pull request is made by the same tool, so its work is held to
 								// the repository's checks as the work of Gateweave's own loop is.
 								checks: this.#checks(registry, repository, sandbox),
 								ready: checkedOut.ready,
-								github,
+								github: evidence.github,
 								repository,
 								branch,
 								agentName: agent.name,
 								model: disclosureModel(agent.model, engine),
 								author: async () => author,
 								record: (outcome) => this.#recordPullRequest(registry, runId, outcome),
-								recordCheckEvidence: async (number, head, missingWhy) => {
-									await registry.recordPullRequestEvidence(
-										repository.externalId,
-										number,
-										head,
-										missingWhy,
-									);
-								},
+								recordCheckEvidence: evidence.recordCheckEvidence,
 								runId,
 								memory: this.#pullRequestMemory(),
 								run,
@@ -1672,6 +1668,83 @@ ${runPageNote(runs, turn.runId)}`
 	}
 
 	/**
+	 * The registry write and exact-head draft conversion of one proposal's trusted evidence, kept
+	 * in the conversation's outbox before either is tried. The port's conversion completes the
+	 * pending unit; a failure leaves it for `enforceCheckEvidence` after the turn or a restart.
+	 */
+	#checkEvidenceRetry(
+		registry: DurableObjectStub<RegistryDO>,
+		repository: SandboxRepository,
+		github: PullRequestPort,
+	): {
+		github: PullRequestPort;
+		recordCheckEvidence: (number: number, head: string, missingWhy: boolean) => Promise<void>;
+	} {
+		const recordCheckEvidence = async (number: number, head: string, missingWhy: boolean) => {
+			const work = { repository, number, head, missingWhy };
+			queueCheckEvidence(this.#sql, work);
+			// Even a crash before the first write finishes wakes for this row; an immediate
+			// failure may retry sooner and later passes refine the time from the outbox.
+			await this.schedule(FIRST_CHECK_EVIDENCE_RETRY_SECONDS, "enforceCheckEvidence", undefined, {
+				idempotent: true,
+			});
+			try {
+				await registry.recordPullRequestEvidence(repository.externalId, number, head, missingWhy);
+				if (!missingWhy) completeCheckEvidence(this.#sql, work);
+			} catch (error) {
+				this.ctx.waitUntil(this.enforceCheckEvidence());
+				throw error;
+			}
+		};
+		return {
+			github: {
+				...github,
+				convertIfReady: async (number, head) => {
+					const work: CheckEvidenceWork = { repository, number, head, missingWhy: true };
+					try {
+						await github.convertIfReady?.(number, head);
+						completeCheckEvidence(this.#sql, work);
+					} catch (error) {
+						this.ctx.waitUntil(this.enforceCheckEvidence());
+						throw error;
+					}
+				},
+			},
+			recordCheckEvidence,
+		};
+	}
+
+	/**
+	 * Writes the check evidence waiting in this conversation's outbox. The registry write and the
+	 * exact-head conversion are both idempotent, so a retry can safely finish either side of a
+	 * crash. Wakes again while bounded backoff has another try due.
+	 */
+	async enforceCheckEvidence(): Promise<void> {
+		this.#enforcingEvidence ??= (async () => {
+			try {
+				const { registry } = this.#parties();
+				const next = await sendDueCheckEvidence(this.#sql, async (work) => {
+					const github = this.#pullRequests(work.repository);
+					if (!github) throw new Error("GitHub is not set up on this server");
+					await registry.recordPullRequestEvidence(
+						work.repository.externalId,
+						work.number,
+						work.head,
+						work.missingWhy,
+					);
+					if (work.missingWhy) await github.convertIfReady?.(work.number, work.head);
+				});
+				if (next !== null) await this.schedule(new Date(next), "enforceCheckEvidence");
+			} catch (error) {
+				console.error("Check evidence was not enforced", failureForLogs(error));
+			} finally {
+				this.#enforcingEvidence = null;
+			}
+		})();
+		return this.#enforcingEvidence;
+	}
+
+	/**
 	 * What this conversation's `open_pull_request` calls proposed, kept in the conversation's own
 	 * store so it outlives the turn: a call retried after an eviction returns the first outcome
 	 * instead of running the checks and opening the pull request again. Only this tool
@@ -1799,6 +1872,7 @@ ${runPageNote(runs, turn.runId)}`
 		if (!this.#traceTables) {
 			createTraceTables(sql);
 			createOutbox(sql);
+			createCheckEvidenceOutbox(sql);
 			createRunMessages(sql);
 			this.#traceTables = true;
 		}

@@ -1,8 +1,10 @@
+import { runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { FakeGit } from "@gateweave/agents-github/testing";
 import { getAgentByName } from "agents";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { conversationName } from "../src";
+import type { Sql } from "../src/trace";
 import { anthropicStream, anthropicToolCall, ask, connect, fakeModel, KEY } from "./support";
 
 afterEach(() => {
@@ -40,7 +42,7 @@ async function conversation() {
 		env.CONVERSATIONS,
 		conversationName(workspaceId, conversationId),
 	);
-	return { registry, stub, conversationId };
+	return { registry, stub, conversationId, workspaceId };
 }
 
 describe("a conversation that works on files without a sandbox", () => {
@@ -113,5 +115,71 @@ describe("a conversation that works on files without a sandbox", () => {
 			{ status: "ok", server: "sandbox", tool: "write_file", error: null },
 			{ status: "ok", server: "sandbox", tool: "open_pull_request", error: null },
 		]);
+	});
+
+	it("writes failed pull request evidence after the conversation restarts", async () => {
+		const github = new FakeGit();
+		await github.seed({ "test/a.test.ts": "test\n" });
+		fakeModel(
+			(call) => {
+				if (call === 0) {
+					return anthropicToolCall("write_file", {
+						path: "repo/test/a.test.ts",
+						content: "test again\n",
+					});
+				}
+				if (call === 1) {
+					return anthropicToolCall("open_pull_request", {
+						title: "Fix the test",
+						body: "The test was stale. Nothing was run.",
+					});
+				}
+				return anthropicStream("The pull request is open.");
+			},
+			{ "api.github.com": github.fetch },
+		);
+		const { registry, stub, conversationId, workspaceId } = await conversation();
+		await runInDurableObject(registry, (instance) => {
+			Object.defineProperty(instance, "recordPullRequestEvidence", {
+				value: async () => {
+					throw new Error("The registry is unavailable");
+				},
+				configurable: true,
+			});
+		});
+		const socket = await connect(stub);
+		const turn = await ask(socket, "Fix the test and propose it");
+		socket.close();
+		expect(turn).toMatchObject({ error: null });
+
+		const [run] = await registry.listRuns();
+		const head = run?.pullRequest?.head ?? "";
+		expect(head).toHaveLength(40);
+		expect(await registry.pullRequestNeedingEvidence("7", 1, head)).toBeNull();
+		await runInDurableObject(stub, (instance) => {
+			const sql = (instance as unknown as { sql: Sql }).sql.bind(instance) as Sql;
+			expect(sql`SELECT key FROM check_evidence_outbox`).toHaveLength(1);
+			sql`UPDATE check_evidence_outbox SET next_at = 0`;
+		});
+		await runInDurableObject(stub, (_instance, state) => state.abort("restart")).catch(() => {});
+		await runInDurableObject(registry, (_instance, state) => state.abort("restart")).catch(
+			() => {},
+		);
+		const registryRestarted = env.REGISTRY.get(registry.id);
+		const restarted = await getAgentByName(
+			env.CONVERSATIONS,
+			conversationName(workspaceId, conversationId),
+		);
+		await runInDurableObject(restarted, (instance) => instance.onStart());
+		await vi.waitFor(async () => {
+			expect(await registryRestarted.pullRequestNeedingEvidence("7", 1, head)).toEqual({
+				owner: "acme",
+				name: "site",
+			});
+		});
+		await runInDurableObject(restarted, (instance) => {
+			const sql = (instance as unknown as { sql: Sql }).sql.bind(instance) as Sql;
+			expect(sql`SELECT key FROM check_evidence_outbox`).toEqual([]);
+		});
 	});
 });
