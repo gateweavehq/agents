@@ -85,6 +85,9 @@ The first deploy does three things:
 Every later `pnpm run deploy` builds, applies new migrations, and only then deploys. Durable
 Objects migrate their own storage when each one wakes.
 
+Finish any workspace moves before deploying an update with registry migrations. A registry
+that is frozen for a move refuses migration writes until the move ends.
+
 Workspaces can save model keys and secret values at once, encrypted under a key made from
 `BETTER_AUTH_SECRET`. That secret was generated and never shown, and Cloudflare does not show a
 secret again, so nobody can keep a copy of it: delete or recreate the Worker, and everything
