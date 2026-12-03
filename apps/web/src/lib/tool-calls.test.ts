@@ -204,6 +204,50 @@ it("carries what the card of a pull request draws, and only the fields that hold
 	});
 });
 
+it("carries pull request checks and draft only when they hold known values", () => {
+	const pull = (output: object) =>
+		({
+			type: "tool-open_pull_request",
+			toolCallId: "call-3",
+			input: { title: "Fix the cart", body: "" },
+			state: "output-available",
+			output,
+		}) as ToolUIPart;
+	const made = {
+		repository: "acme/site",
+		number: 12,
+		url: "https://github.com/acme/site/pull/12",
+		opened: true,
+	};
+	const base = {
+		number: 12,
+		url: "https://github.com/acme/site/pull/12",
+		opened: true,
+		repository: "acme/site",
+	};
+	for (const [checks, label] of [
+		["passed", "passed"],
+		["failed", "failed"],
+		["not run", "not run"],
+	] as const) {
+		expect(describePullRequestCall(pull({ ...made, checks, draft: true }))).toEqual({
+			state: "done",
+			pullRequest: { ...base, checks: label, draft: true },
+			error: null,
+		});
+	}
+	expect(describePullRequestCall(pull(made))).toEqual({
+		state: "done",
+		pullRequest: { ...base, checks: undefined, draft: undefined },
+		error: null,
+	});
+	expect(describePullRequestCall(pull({ ...made, checks: "unknown", draft: false }))).toEqual({
+		state: "done",
+		pullRequest: { ...base, checks: undefined, draft: false },
+		error: null,
+	});
+});
+
 it("reads a message's reasoning, joined, or none", () => {
 	const message = (parts: object[]) => ({ id: "m-1", role: "assistant", parts }) as UIMessage;
 	expect(
