@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useHydrated } from "@tanstack/react-router";
 import { GitPullRequestArrow } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -12,19 +12,23 @@ import {
 import { Button } from "#/components/ui/button";
 import { useWorkspace } from "#/components/workspace/context";
 import { Notice } from "#/components/workspace/notice";
-import { formatDateTime, formatRelative } from "#/lib/dates";
+import { formatDateTime, formatInZone, formatRelative } from "#/lib/dates";
 import { useRefreshWhile } from "#/lib/refresh";
 import { getRuns, type RunEntry } from "#/lib/runs";
 import { useDocumentTitle } from "#/lib/title";
 
 export const Route = createFileRoute("/$workspace/runs/")({
-	loader: ({ params }) => getRuns({ data: { slug: params.workspace } }),
+	loader: async ({ params }) => {
+		const page = await getRuns({ data: { slug: params.workspace } });
+		return page === null ? null : { ...page, observedAt: Date.now() };
+	},
 	component: RunsPage,
 });
 
 function RunsPage() {
 	const { slug } = useWorkspace();
 	const data = Route.useLoaderData();
+	const hydrated = useHydrated();
 	// Pages after the first, as "Load more" fetches them.
 	const [older, setOlder] = useState<{ runs: RunEntry[]; more: boolean } | null>(null);
 	const [loading, setLoading] = useState(false);
@@ -53,7 +57,7 @@ function RunsPage() {
 		}
 	}
 
-	if (runs.length === 0) {
+	if (!data || runs.length === 0) {
 		return (
 			<Notice
 				title="No runs yet"
@@ -71,12 +75,14 @@ function RunsPage() {
 		);
 	}
 
+	// The first browser render uses the same clock and zone as the server.
+	const now = hydrated ? Date.now() : data.observedAt;
 	return (
 		<div className="mx-auto max-w-4xl space-y-6 px-4 py-10 sm:px-6">
 			<header className="space-y-1">
 				<h1 className="text-xl font-semibold tracking-tight">Runs</h1>
 				<p className="text-sm text-muted-foreground">
-					{data?.everyone
+					{data.everyone
 						? "Every answer from the agents run by Gateweave in this workspace, with what it used."
 						: "The answers agents gave you, with what each one used."}{" "}
 					A team's answer counts the runs it led to. Costs are estimates from the providers' list
@@ -105,8 +111,14 @@ function RunsPage() {
 									)}
 								</span>
 								<span className="block truncate text-xs text-muted-foreground">
-									{data?.everyone && `${run.startedByName} · `}
-									<span title={formatDateTime(run.startedAt)}>{formatRelative(run.startedAt)}</span>
+									{data.everyone && `${run.startedByName} · `}
+									<span
+										title={
+											hydrated ? formatDateTime(run.startedAt) : formatInZone(run.startedAt, "UTC")
+										}
+									>
+										{formatRelative(run.startedAt, now)}
+									</span>
 									{run.pullRequest && (
 										<>
 											{" · "}
@@ -117,7 +129,7 @@ function RunsPage() {
 								</span>
 							</span>
 							<span className="text-xs text-muted-foreground tabular-nums">
-								<RunDuration run={run} /> · {tokensUsed(run.total)}
+								<RunDuration run={run} now={now} /> · {tokensUsed(run.total)}
 							</span>
 							<span className="w-24 text-right text-sm tabular-nums">
 								<TotalCost total={run.total} />
