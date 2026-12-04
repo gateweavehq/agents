@@ -11,6 +11,7 @@ export * from "./paths";
 export * from "./prices";
 export * from "./pull-request-review";
 export * from "./review";
+export * from "./review-continuation";
 export * from "./run-part";
 export * from "./sandbox";
 export * from "./targets";

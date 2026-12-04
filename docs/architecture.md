@@ -2174,6 +2174,31 @@ reviewed.
   `posted` means the run ended with its counts recorded; where the findings are shown is
   the next slice's. `shown` counts the findings on the diff.
 
+### Review continuation evidence
+
+`setReviewContinuationConsent` lets a signed-in workspace owner designate up to 20 GitHub
+reviewer IDs for a repository. Consent starts off, and an empty list revokes it. The Registry
+records the owner, the time, and an opaque revision in its local key-value storage. The server
+rechecks the signed-in owner after reading the D1 link. The Registry's synchronous transaction
+rechecks the repository, connection, reachability epoch, and last observed policy revision.
+Revocation keeps an empty policy with a new revision. A grant based on the earlier revision
+then fails. A repository transferred between installations gets a new reachability epoch,
+including when it returns to an earlier installation.
+
+A signed changes-requested receipt supplies the reviewer ID. The allowlist identifies accounts
+the owner designated. GitHub may report a machine account as a user, so this cannot establish
+who wrote a particular review. The read-only evaluator requires the current responder to match
+the owning run's agent and checks stop and pause state. It compares the
+consent revision, connection, epoch, and exact pull request coordinates on both sides of the
+provider read. D1 and the Registry are observed separately. Before any caller can act on the
+result, it needs immutable repository identity in the owning run, a submission-time cutoff,
+and a fresh once-only claim. The application currently has no caller for this evaluator.
+
+Workspace moves omit consent, and imports clear the destination's prior copy. A new Registry
+requires a fresh grant. SQL backups omit consent because they omit key-value storage. An
+out-of-band point-in-time rollback of the same object's entire storage could restore an older
+grant, so such a rollback requires clearing consent before making the restored object available.
+
 ### Track triage
 
 The first agent made for a Gateweave product triages new issues in Gateweave Track, set up by an

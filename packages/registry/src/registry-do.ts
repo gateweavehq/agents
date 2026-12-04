@@ -22,6 +22,7 @@ import {
 	agentDefinitionUpdate,
 	agentPinInput,
 	type Conversation,
+	canonicalGitHubId,
 	type EnvRefusal,
 	type EnvSecret,
 	type EnvSecretInput,
@@ -115,6 +116,7 @@ import {
 	rememberInput,
 	repositoryChecksInput,
 	repositoryInput,
+	reviewContinuationReviewers,
 	reviewCounts,
 	reviewSetupPlan,
 	runCursor,
@@ -432,7 +434,19 @@ import {
 	settleReleaseLink,
 } from "./release-links";
 import {
+	REVIEW_CONTINUATION_CONSENT,
+	type ReviewContinuationConsent,
+	type ReviewContinuationObservation,
+	type ReviewContinuationRepositoryBinding,
+	reviewContinuationObservation,
+	reviewContinuationRepositoryBinding,
+	sameReviewContinuationBinding,
+	storedReviewContinuationConsent,
+} from "./review-continuation-consent";
+import {
 	type ReviewContinuationInput,
+	type ReviewContinuationProvenance,
+	type ReviewContinuationRefusal,
 	readReviewContinuationEvidence,
 } from "./review-continuation-evidence";
 import { recordReviewReceipt } from "./review-continuations";
@@ -729,6 +743,9 @@ export class RegistryDO extends DurableObject {
 			? this.ctx.storage.kv.get<string>(`check-evidence-repository:${externalId}`)
 			: undefined;
 		return repository ? `${installation}:${repository}` : installation;
+	}
+	#advanceRepositoryEvidenceEpoch(externalId: string): void {
+		this.ctx.storage.kv.put(`check-evidence-repository:${externalId}`, crypto.randomUUID());
 	}
 	#nonGreenEvidenceAck(
 		externalId: string,
@@ -4131,7 +4148,11 @@ export class RegistryDO extends DurableObject {
 
 	syncRepositories(inputs: RepositoryInput[]): string[] {
 		const data = z.array(repositoryInput).max(1000).parse(inputs);
-		return this.#write(() => syncRepositories(this.#db, data, Date.now()));
+		return this.#write(() =>
+			syncRepositories(this.#db, data, Date.now(), (externalId) =>
+				this.#advanceRepositoryEvidenceEpoch(externalId),
+			),
+		);
 	}
 
 	/** Also queues a scan of the repositories that need one. */
@@ -4184,13 +4205,14 @@ export class RegistryDO extends DurableObject {
 			const kept = new Set(data.map((repository) => repository.externalId));
 			for (const repository of live) {
 				if (!kept.has(repository.externalId))
-					this.ctx.storage.kv.put(
-						`check-evidence-repository:${repository.externalId}`,
-						crypto.randomUUID(),
-					);
+					this.#advanceRepositoryEvidenceEpoch(repository.externalId);
 			}
 			if (token) this.ctx.storage.kv.put(scopeKey, { token, removed: false });
-			const ids = reconcileInstallation(this.#db, installation, data, Date.now());
+			// A row can move directly between installations before the old inventory sees its
+			// departure. Its evidence must stay stale if the row later returns to the old one.
+			const ids = reconcileInstallation(this.#db, installation, data, Date.now(), (externalId) =>
+				this.#advanceRepositoryEvidenceEpoch(externalId),
+			);
 			if (request) this.ctx.storage.kv.delete(`check-evidence-inventory:${installation}`);
 			return ids;
 		});
@@ -4550,9 +4572,8 @@ export class RegistryDO extends DurableObject {
 			.regex(/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/)
 			.parse(reviewCommit);
 		// No canonical id, no receipt: refuse before insertion rather than throw downstream.
-		const canonical = /^[1-9]\d{0,19}$/;
-		const review = z.string().regex(canonical).safeParse(reviewId);
-		const reviewer = z.string().regex(canonical).safeParse(reviewerId);
+		const review = canonicalGitHubId.safeParse(reviewId);
+		const reviewer = canonicalGitHubId.safeParse(reviewerId);
 		if (!review.success || !reviewer.success) return false;
 		const token = z.string().min(1).max(100).parse(connection);
 		const submitted = submittedAt === null ? null : z.number().int().positive().parse(submittedAt);
@@ -4601,43 +4622,150 @@ export class RegistryDO extends DurableObject {
 		});
 	}
 
-	/**
-	 * Reads the local ownership and opt-in evidence of one review receipt. Read-only: it neither
-	 * claims the receipt nor starts a turn, and callers must read it again after provider I/O.
-	 */
+	/** A repository binding the owner action can compare with D1 before submitting its write. */
+	reviewContinuationRepository(repositoryId: string): ReviewContinuationObservation | null {
+		const binding = this.#reviewContinuationRepository(id.parse(repositoryId));
+		if (!binding) return null;
+		return {
+			...binding,
+			policyRevision: this.#storedReviewContinuationConsent(binding)?.revision ?? null,
+		};
+	}
+
+	#reviewContinuationRepository(repositoryId: string): ReviewContinuationRepositoryBinding | null {
+		if (moveStateNow(this.ctx.storage, Date.now()) || this.workspaceIsDeleted()) return null;
+		const repository = this.#db
+			.select({
+				externalId: schema.repositories.externalId,
+				installationId: schema.repositories.installationId,
+			})
+			.from(schema.repositories)
+			.where(
+				and(
+					eq(schema.repositories.id, repositoryId),
+					eq(schema.repositories.provider, "github"),
+					isNull(schema.repositories.removedAt),
+				),
+			)
+			.get();
+		const installationId = repository?.installationId;
+		if (!installationId) return null;
+		const scope = this.ctx.storage.kv.get<{ token: string; removed: boolean }>(
+			`check-evidence-connection:${installationId}`,
+		);
+		if (!scope || this.#reviewContinuationConnectionRefusal(installationId, scope.token))
+			return null;
+		const binding = reviewContinuationRepositoryBinding.safeParse({
+			repositoryId,
+			externalId: repository.externalId,
+			installationId,
+			connection: scope.token,
+			epoch: this.#evidenceLifetime(installationId, repository.externalId),
+		});
+		return binding.success ? binding.data : null;
+	}
+
+	/** Only the authenticated owner action supplies the actor and the observed binding. */
+	setReviewContinuationConsent(
+		binding: ReviewContinuationObservation,
+		reviewerIds: string[],
+		by: string,
+	): boolean {
+		const expected = reviewContinuationObservation.parse(binding);
+		const reviewers = reviewContinuationReviewers.parse(reviewerIds);
+		const actor = id.parse(by);
+		return this.#write(() => {
+			const live = this.#reviewContinuationRepository(expected.repositoryId);
+			if (!live || !sameReviewContinuationBinding(live, expected)) return false;
+			const current = this.#storedReviewContinuationConsent(live);
+			if ((current?.revision ?? null) !== expected.policyRevision) return false;
+			if (
+				reviewers.length > 0 &&
+				current?.by === actor &&
+				current.reviewers.length === reviewers.length &&
+				reviewers.every((reviewer, index) => current.reviewers[index] === reviewer)
+			)
+				return true;
+			// An empty list retains only a revoked policy version, so an older grant in
+			// flight cannot become current after this revoke commits.
+			this.ctx.storage.kv.put(REVIEW_CONTINUATION_CONSENT + live.repositoryId, {
+				...live,
+				registryId: this.ctx.id.toString(),
+				reviewers,
+				revision: crypto.randomUUID(),
+				by: actor,
+				at: Date.now(),
+			} satisfies ReviewContinuationConsent);
+			return true;
+		});
+	}
+
+	#storedReviewContinuationConsent(binding: ReviewContinuationRepositoryBinding) {
+		const policy = storedReviewContinuationConsent.safeParse(
+			this.ctx.storage.kv.get(REVIEW_CONTINUATION_CONSENT + binding.repositoryId),
+		);
+		return policy.success &&
+			policy.data.registryId === this.ctx.id.toString() &&
+			sameReviewContinuationBinding(policy.data, binding)
+			? policy.data
+			: null;
+	}
+
+	/** Reads consent and ownership for a signed receipt, for both sides of the provider read. */
 	reviewContinuationEvidence(input: ReviewContinuationInput) {
-		const evidence = readReviewContinuationEvidence(this.#db, input);
-		if (!evidence.eligible) return evidence;
-		// The receipt's immutable provenance against the registry's own live state, re-read on
-		// every call so a caller repeating this after provider I/O observes any drift as a
-		// refusal. The comparisons mirror the intake write's exactly.
+		return readReviewContinuationEvidence(this.#db, input, (receipt, provenance) =>
+			this.#reviewContinuationConsent(receipt, provenance),
+		);
+	}
+
+	#reviewContinuationConsent(
+		input: ReviewContinuationInput,
+		{ connection, epoch, repositoryId }: ReviewContinuationProvenance,
+	): ReviewContinuationRefusal | { policyRevision: string } {
 		if (moveStateNow(this.ctx.storage, Date.now())) {
-			return { eligible: false as const, reason: "workspace_moving" as const };
+			return { eligible: false, reason: "workspace_moving" };
 		}
 		if (this.workspaceIsDeleted()) {
-			return { eligible: false as const, reason: "workspace_deleted" as const };
+			return { eligible: false, reason: "workspace_deleted" };
 		}
-		const { connection, epoch } = evidence.provenance;
-		const installation = input.installationId;
+		const { installationId, repositoryExternalId: externalId, reviewerId } = input;
+		const refusal = this.#reviewContinuationConnectionRefusal(installationId, connection);
+		if (refusal) return refusal;
+		if (epoch !== this.#evidenceLifetime(installationId, externalId)) {
+			return { eligible: false, reason: "lifetime_changed" };
+		}
+		const policy = this.#storedReviewContinuationConsent({
+			repositoryId,
+			externalId,
+			installationId,
+			connection,
+			epoch,
+		});
+		if (!policy?.reviewers.length) return { eligible: false, reason: "opt_in_missing" };
+		if (!policy.reviewers.includes(reviewerId))
+			return { eligible: false, reason: "reviewer_not_allowed" };
+		return { policyRevision: policy.revision };
+	}
+
+	#reviewContinuationConnectionRefusal(
+		installation: string,
+		connection: string,
+	): ReviewContinuationRefusal | undefined {
 		if (this.ctx.storage.kv.get(`check-evidence-retired:${installation}:${connection}`)) {
-			return { eligible: false as const, reason: "installation_retired" as const };
+			return { eligible: false, reason: "installation_retired" };
 		}
 		if (this.#evidenceDisconnecting.has(installation)) {
-			return { eligible: false as const, reason: "installation_reconnecting" as const };
+			return { eligible: false, reason: "installation_reconnecting" };
 		}
 		const scope = this.ctx.storage.kv.get<{ token: string; removed: boolean }>(
 			`check-evidence-connection:${installation}`,
 		);
 		if (scope && !scope.removed && scope.token !== connection) {
-			return { eligible: false as const, reason: "installation_replaced" as const };
+			return { eligible: false, reason: "installation_replaced" };
 		}
 		if (!scope || scope.removed) {
-			return { eligible: false as const, reason: "installation_removed" as const };
+			return { eligible: false, reason: "installation_removed" };
 		}
-		if (epoch !== this.#evidenceLifetime(installation, input.repositoryExternalId)) {
-			return { eligible: false as const, reason: "lifetime_changed" as const };
-		}
-		return evidence;
 	}
 
 	applyScan(repositoryId: string, scan: ScanResult): ScanOutcome {

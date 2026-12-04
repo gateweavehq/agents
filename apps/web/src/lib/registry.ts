@@ -29,6 +29,7 @@ import {
 	type RunnableAgent,
 	type RunUsage,
 	repositoryChecksInput,
+	reviewContinuationReviewers,
 	type Setup,
 	type SetupDetail,
 	type SetupEntry,
@@ -486,6 +487,49 @@ export const setRepositoryChecks = createServerFn({ method: "POST" })
 		);
 		if (!checks) throw new Error("Repository not found");
 		return checks;
+	});
+
+/** An empty list revokes the workspace owner's consent for this repository. */
+export const setReviewContinuationConsent = createServerFn({ method: "POST" })
+	.validator(
+		z.strictObject({
+			slug: z.string().min(1),
+			repositoryId: id,
+			reviewers: reviewContinuationReviewers,
+		}),
+	)
+	.handler(async ({ data }): Promise<boolean> => {
+		const { demoEnabled, OFF_IN_DEMO } = await import("#/server/demo/mode");
+		if (demoEnabled()) throw new Error(OFF_IN_DEMO);
+		const { currentMember } = await import("#/server/access");
+		const member = await currentMember(data.slug);
+		if (!member) throw new Error("Workspace not found");
+		if (member.membership.role !== "owner") throw new Error("Only owners can do this");
+		const [{ registryFor }, { connectionToken, findInstallation }] = await Promise.all([
+			import("#/server/registry"),
+			import("#/server/github/installations"),
+		]);
+		const registry = registryFor(member.membership);
+		const binding = await registry.reviewContinuationRepository(data.repositoryId);
+		if (!binding) throw new Error("GitHub repository connection not found");
+		const linked = await findInstallation(binding.installationId);
+		if (
+			!linked ||
+			linked.workspaceId !== member.membership.workspaceId ||
+			connectionToken(linked) !== binding.connection
+		)
+			throw new Error("GitHub repository connection changed");
+		const current = await currentMember(data.slug);
+		if (
+			current?.membership.role !== "owner" ||
+			current.membership.workspaceId !== member.membership.workspaceId ||
+			current.membership.jurisdiction !== member.membership.jurisdiction ||
+			current.user.id !== member.user.id
+		)
+			throw new Error("Workspace ownership changed");
+		if (!(await registry.setReviewContinuationConsent(binding, data.reviewers, current.user.id)))
+			throw new Error("Review continuation consent or repository connection changed");
+		return true;
 	});
 
 /** Every project, with the repositories they can be given. */

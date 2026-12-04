@@ -34,8 +34,13 @@ const encoder = new TextEncoder();
  * provider's id, so a renamed or transferred repository keeps its id. Returns the ids in input
  * order.
  */
-export function syncRepositories(db: Db, inputs: RepositoryInput[], now: number): string[] {
-	return syncEach(db, inputs, now).map(({ id }) => id);
+export function syncRepositories(
+	db: Db,
+	inputs: RepositoryInput[],
+	now: number,
+	onGitHubRebind: (externalId: string) => void,
+): string[] {
+	return syncEach(db, inputs, now, onGitHubRebind).map(({ id }) => id);
 }
 
 /**
@@ -46,6 +51,7 @@ function syncEach(
 	db: Db,
 	inputs: RepositoryInput[],
 	now: number,
+	onGitHubRebind?: (externalId: string) => void,
 ): { id: string; needsScan: boolean }[] {
 	return inputs.map((input) => {
 		const existing = db
@@ -71,6 +77,8 @@ function syncEach(
 			existing.scannedCommit === null;
 		if (existing.removedAt !== null || !sameFields(existing, input)) {
 			const { installationId, owner, name, defaultBranch, private: isPrivate } = input;
+			if (input.provider === "github" && installationId !== existing.installationId)
+				onGitHubRebind?.(input.externalId);
 			db.update(repositories)
 				.set({
 					installationId,
@@ -99,8 +107,9 @@ export function reconcileInstallation(
 	installationId: string,
 	inputs: RepositoryInput[],
 	now: number,
+	onGitHubRebind?: (externalId: string) => void,
 ): string[] {
-	const synced = syncEach(db, inputs, now);
+	const synced = syncEach(db, inputs, now, onGitHubRebind);
 	requestScans(
 		db,
 		synced.filter(({ needsScan }) => needsScan).map(({ id }) => id),

@@ -3,6 +3,7 @@ import { env } from "cloudflare:workers";
 import { SANDBOX_SECOND_PRICE } from "@gateweave/agents-model";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { MOVING_MESSAGE, moveWorkspace, type RegistryDO, type WorkspaceMove } from "../src";
+import { REVIEW_CONTINUATION_CONSENT } from "../src/review-continuation-consent";
 
 // Moving a registry to another Durable Object (`move.ts`), as the app does to keep a workspace in
 // a jurisdiction. Local workerd has no jurisdictions, so these move a registry to another name; the
@@ -48,6 +49,102 @@ function providerAnswers() {
 }
 
 describe("moving a registry", () => {
+	it("requires fresh review continuation consent after a move and does not restore a revoked grant", async () => {
+		const from = crypto.randomUUID();
+		const to = crypto.randomUUID();
+		const source = env.REGISTRY.getByName(from);
+		const destination = env.REGISTRY.getByName(to);
+		const [repositoryId = ""] = await source.reconcileInstallation(
+			"100",
+			[
+				{
+					provider: "github",
+					externalId: "7",
+					installationId: "100",
+					owner: "acme",
+					name: "site",
+					defaultBranch: "main",
+					private: true,
+				},
+			],
+			"nonce-1",
+		);
+		const binding = await source.reviewContinuationRepository(repositoryId);
+		if (!binding) throw new Error("Expected a repository binding");
+		const commit = "c".repeat(40);
+		const input = {
+			provider: "github",
+			repositoryExternalId: "7",
+			installationId: "100",
+			pullNumber: 12,
+			reviewCommit: commit,
+			reviewId: "9001",
+			reviewerId: "4182",
+		} as const;
+		const disabled = { eligible: false, reason: "opt_in_missing" };
+		const consentedWithoutRun = { eligible: false, reason: "ownership_missing" };
+		expect(await source.setReviewContinuationConsent(binding, ["4182"], "owner")).toBe(true);
+		expect(
+			await source.recordPullRequestReview(
+				"github",
+				"7",
+				"100",
+				12,
+				commit,
+				"9001",
+				"4182",
+				"nonce-1",
+				null,
+			),
+		).toBe(true);
+		expect(await source.reviewContinuationEvidence(input)).toEqual(consentedWithoutRun);
+		const key = REVIEW_CONTINUATION_CONSENT + repositoryId;
+		const original = await runInDurableObject(source, (instance, { storage }) => {
+			expect(() => instance.backupRead(["SELECT * FROM _cf_KV"])).toThrow();
+			return storage.kv.get(key);
+		});
+		expect(original).toMatchObject({ by: "owner", at: expect.any(Number), reviewers: ["4182"] });
+
+		const token = crypto.randomUUID();
+		const out = await source.moveOut(token, "eu");
+		if (!("frozen" in out) || !out.frozen) throw new Error("Expected a frozen registry");
+		await destination.moveIn(token, out.manifest);
+		await runInDurableObject(destination, (instance) => {
+			expect(() => instance.moveWriteKeys(token, [[key, original]])).toThrow("cannot be moved");
+		});
+		expect(await source.moveThaw(token)).toBe("thawed");
+		expect(await moveWorkspace(moving(from, to), { retryMs: 1 })).toMatchObject({ moved: true });
+		expect(await source.reviewContinuationEvidence(input)).toEqual({
+			eligible: false,
+			reason: "workspace_moving",
+		});
+		expect(await destination.reviewContinuationEvidence(input)).toEqual(disabled);
+		await runInDurableObject(destination, (_instance, { storage }) => {
+			expect(storage.kv.get(key)).toBeUndefined();
+			// A raw copy of the policy into another object's KV also carries the old registry ID.
+			storage.kv.put(key, original);
+		});
+		expect(await destination.reviewContinuationEvidence(input)).toEqual(disabled);
+		const movedBinding = await destination.reviewContinuationRepository(repositoryId);
+		if (!movedBinding) throw new Error("Expected a moved repository binding");
+		expect(await destination.setReviewContinuationConsent(movedBinding, ["4182"], "owner")).toBe(
+			true,
+		);
+		expect(await destination.reviewContinuationEvidence(input)).toEqual(consentedWithoutRun);
+		const grantedBinding = await destination.reviewContinuationRepository(repositoryId);
+		if (!grantedBinding) throw new Error("Expected a granted repository binding");
+		expect(await destination.setReviewContinuationConsent(grantedBinding, [], "owner")).toBe(true);
+
+		// Returning uses the normal move lifecycle, which erases the sealed source first.
+		expect(await source.moveForget()).toBe("forgotten");
+		const returning = { ...moving(to, from), from: "eu", to: "" };
+		expect(await moveWorkspace(returning, { retryMs: 1 })).toMatchObject({ moved: true });
+		expect(await source.reviewContinuationEvidence(input)).toEqual(disabled);
+		await runInDurableObject(source, (_instance, { storage }) => {
+			expect(storage.kv.get(key)).toBeUndefined();
+		});
+	});
+
 	it("erases the sealed registry's tables and secrets and keeps its seal across a restart", async () => {
 		const from = crypto.randomUUID();
 		const to = crypto.randomUUID();
