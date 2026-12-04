@@ -1242,6 +1242,11 @@ describe("importSetup", () => {
 });
 
 describe("pull request check evidence", () => {
+	const keysWithPrefix = async (stub: ReturnType<typeof registry>, prefix: string) =>
+		runInDurableObject(stub, (_instance: RegistryDO, state) =>
+			[...state.storage.kv.list({ prefix })].map(([key]) => key),
+		);
+
 	it("keeps missing, cleared and unknown evidence apart for one exact head", async () => {
 		const stub = registry();
 		await stub.syncRepositories([github("7", "site")]);
@@ -1294,7 +1299,9 @@ describe("pull request check evidence", () => {
 		await stub.recordPullRequestEvidence("8", 5, COMMIT_A, true);
 
 		await stub.recordPullRequest("github", "7", 5, "closed");
+		expect(await keysWithPrefix(stub, "pull-request-evidence-retention:")).toHaveLength(1);
 		await stub.recordPullRequest("github", "7", 5, "open");
+		expect(await keysWithPrefix(stub, "pull-request-evidence-retention:")).toHaveLength(0);
 		expect(await stub.pullRequestEvidence("7", 5, COMMIT_A)).toMatchObject({ missingWhy: true });
 		expect(await stub.pullRequestEvidence("7", 5, COMMIT_B)).toMatchObject({ missingWhy: false });
 		await stub.recordPullRequest("github", "7", 5, "merged");
@@ -1310,6 +1317,54 @@ describe("pull request check evidence", () => {
 		expect(await stub.pullRequestEvidence("7", 5, COMMIT_B)).toMatchObject({ missingWhy: null });
 		expect(await stub.pullRequestEvidence("7", 6, COMMIT_A)).toMatchObject({ missingWhy: true });
 		expect(await stub.pullRequestEvidence("8", 5, COMMIT_A)).toMatchObject({ missingWhy: true });
+	});
+
+	it("expires evidence of an unmerged close and ignores a late comparison", async () => {
+		const stub = registry();
+		await stub.syncRepositories([github("7", "site")]);
+		await stub.recordPullRequestEvidence("7", 5, COMMIT_A, true);
+		await stub.recordPullRequestEvidence("7", 5, COMMIT_B, false);
+		await stub.recordPullRequest("github", "7", 5, "closed");
+
+		const [key, retention] = await runInDurableObject(stub, (_instance: RegistryDO, state) => {
+			const entries = [...state.storage.kv.list({ prefix: "pull-request-evidence-retention:" })];
+			expect(entries).toHaveLength(1);
+			return entries[0] as [string, { repository: string; number: number; expiresAt: number }];
+		});
+		expect(retention.expiresAt).toBeGreaterThan(Date.now());
+		await runInDurableObject(stub, (_instance: RegistryDO, state) =>
+			state.storage.kv.put(key, { ...retention, expiresAt: Date.now() - 1 }),
+		);
+
+		expect(await stub.pullRequestEvidence("7", 5, COMMIT_A)).toMatchObject({ missingWhy: null });
+		await stub.recordPullRequestEvidence("7", 5, COMMIT_A, true);
+		expect(await stub.pullRequestEvidence("7", 5, COMMIT_A)).toMatchObject({ missingWhy: null });
+		await stub.recordPullRequest("github", "7", 5, "open");
+		expect(await stub.pullRequestEvidence("7", 5, COMMIT_A)).toMatchObject({ missingWhy: null });
+		expect(await stub.pullRequestEvidence("7", 5, COMMIT_B)).toMatchObject({ missingWhy: null });
+		expect(await keysWithPrefix(stub, "pull-request-evidence:")).toEqual([]);
+		expect(await keysWithPrefix(stub, "pull-request-evidence-retention:")).toEqual([]);
+	});
+
+	it("sweeps expired close retention without waiting for a reopen", async () => {
+		const stub = registry();
+		await stub.syncRepositories([github("7", "site")]);
+		await stub.recordPullRequestEvidence("7", 5, COMMIT_A, true);
+		await stub.recordPullRequest("github", "7", 5, "closed");
+		await runInDurableObject(stub, (_instance: RegistryDO, state) => {
+			const entries = [...state.storage.kv.list({ prefix: "pull-request-evidence-retention:" })];
+			expect(entries).toHaveLength(1);
+			const [key, retention] = entries[0] as [
+				string,
+				{ repository: string; number: number; expiresAt: number },
+			];
+			state.storage.kv.put(key, { ...retention, expiresAt: Date.now() - 1 });
+		});
+
+		await inside(stub, async (instance) => instance.alarm());
+		expect(await stub.pullRequestEvidence("7", 5, COMMIT_A)).toMatchObject({ missingWhy: null });
+		expect(await keysWithPrefix(stub, "pull-request-evidence:")).toEqual([]);
+		expect(await keysWithPrefix(stub, "pull-request-evidence-retention:")).toEqual([]);
 	});
 
 	it("refuses evidence writes on a moving registry and accepts retries on the destination", async () => {
@@ -1342,6 +1397,9 @@ describe("pull request check evidence", () => {
 				MOVING_MESSAGE,
 			);
 			await expect(instance.recordPullRequest("github", "7", 5, "merged")).rejects.toThrow(
+				MOVING_MESSAGE,
+			);
+			await expect(instance.recordPullRequest("github", "7", 5, "closed")).rejects.toThrow(
 				MOVING_MESSAGE,
 			);
 		});

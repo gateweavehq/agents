@@ -634,6 +634,21 @@ function mergedEvidenceKey(repository: string, number: number): string {
 	return `pull-request-evidence-merged:${repository}:${evidencePullNumber.parse(number)}`;
 }
 
+const evidenceRetention = z.object({
+	repository: z.string().min(1),
+	number: evidencePullNumber,
+	expiresAt: z.number().int().positive(),
+});
+type EvidenceRetention = z.infer<typeof evidenceRetention>;
+
+const EVIDENCE_RETENTION_PREFIX = "pull-request-evidence-retention:";
+const UNMERGED_CLOSE_EVIDENCE_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
+const EVIDENCE_RETENTIONS_PER_ALARM = 10;
+
+function evidenceRetentionKey(repository: string, number: number): string {
+	return `${EVIDENCE_RETENTION_PREFIX}${repository}:${evidencePullNumber.parse(number)}`;
+}
+
 /** Every evidence key of one pull request. */
 function* evidenceKeys(
 	storage: DurableObjectStorage,
@@ -3331,6 +3346,63 @@ export class RegistryDO extends DurableObject {
 		return this.#write(() => recordRunPullRequest(this.#db, run, data));
 	}
 
+	/** The close retention record of one pull request, when it is still keeping evidence. */
+	#pullRequestEvidenceRetention(repository: string, number: number): EvidenceRetention | null {
+		const parsed = evidenceRetention.safeParse(
+			this.ctx.storage.kv.get(evidenceRetentionKey(repository, number)),
+		);
+		if (!parsed.success) return null;
+		if (parsed.data.repository !== repository || parsed.data.number !== number) return null;
+		return parsed.data;
+	}
+
+	/**
+	 * Deletes every evidence key whose unmerged close retention has lapsed. True when the retention
+	 * had lapsed, so a late comparison does not revive evidence for a pull request that stayed closed.
+	 * The caller holds this object's synchronous write transaction.
+	 */
+	#expirePullRequestEvidenceRetention(repository: string, number: number, now: number): boolean {
+		const retention = this.#pullRequestEvidenceRetention(repository, number);
+		if (!retention || retention.expiresAt > now) return false;
+		for (const stale of evidenceKeys(this.ctx.storage, repository, number))
+			this.ctx.storage.kv.delete(stale);
+		this.ctx.storage.kv.delete(evidenceRetentionKey(repository, number));
+		return true;
+	}
+
+	/** Sweeps lapsed unmerged-close retentions, a bounded number per alarm. */
+	#sweepPullRequestEvidenceRetentions(now: number): void {
+		this.#write(() => {
+			let swept = 0;
+			for (const [key, value] of [
+				...this.ctx.storage.kv.list({ prefix: EVIDENCE_RETENTION_PREFIX }),
+			]) {
+				const parsed = evidenceRetention.safeParse(value);
+				if (!parsed.success || parsed.data.expiresAt > now) continue;
+				for (const stale of evidenceKeys(
+					this.ctx.storage,
+					parsed.data.repository,
+					parsed.data.number,
+				))
+					this.ctx.storage.kv.delete(stale);
+				this.ctx.storage.kv.delete(key);
+				swept += 1;
+				if (swept === EVIDENCE_RETENTIONS_PER_ALARM) break;
+			}
+		});
+	}
+
+	/** The next close-retention expiry, or null when none is waiting. */
+	#nextPullRequestEvidenceRetentionAt(): number | null {
+		let next: number | null = null;
+		for (const [, value] of this.ctx.storage.kv.list({ prefix: EVIDENCE_RETENTION_PREFIX })) {
+			const parsed = evidenceRetention.safeParse(value);
+			if (!parsed.success) continue;
+			next = next === null ? parsed.data.expiresAt : Math.min(next, parsed.data.expiresAt);
+		}
+		return next;
+	}
+
 	/** Records that a particular head still lacks trusted oracle evidence after the tool compared it. */
 	recordPullRequestEvidence(
 		externalId: string,
@@ -3343,7 +3415,9 @@ export class RegistryDO extends DurableObject {
 		const key = evidenceKey(repository, number, head);
 		const missing = z.boolean().parse(missingWhy);
 		this.#write(() => {
-			if (moveStateNow(this.ctx.storage, Date.now())) throw new Error(MOVING_MESSAGE);
+			const now = Date.now();
+			if (moveStateNow(this.ctx.storage, now)) throw new Error(MOVING_MESSAGE);
+			if (this.#expirePullRequestEvidenceRetention(repository, number, now)) return;
 			if (this.ctx.storage.kv.get(mergedEvidenceKey(repository, number)) === true) return;
 			// False is evidence too: it separates a head Gateweave compared and cleared from one
 			// whose evidence has not reached the registry yet.
@@ -3371,8 +3445,11 @@ export class RegistryDO extends DurableObject {
 			.where(eq(schema.repositories.id, repository))
 			.get();
 		if (!found) return null;
+		const retention = this.#pullRequestEvidenceRetention(repository, number);
 		const missingWhy =
-			this.ctx.storage.kv.get<boolean>(evidenceKey(repository, number, head)) ?? null;
+			retention && retention.expiresAt <= Date.now()
+				? null
+				: (this.ctx.storage.kv.get<boolean>(evidenceKey(repository, number, head)) ?? null);
 		return { ...found, missingWhy };
 	}
 
@@ -4532,15 +4609,33 @@ export class RegistryDO extends DurableObject {
 		const number = z.number().int().positive().parse(pullNumber);
 		const to = z.enum(APPLICATION_STATES).parse(state);
 		const known = this.#write(() => {
-			// Only a merge retires the evidence: a closed pull request can reopen, and its head
-			// is then current again with no event to rebuild what a plain close would have dropped.
+			const now = Date.now();
+			if (moveStateNow(this.ctx.storage, now)) throw new Error(MOVING_MESSAGE);
+			const retentionKey = evidenceRetentionKey(repository, number);
 			if (to === "merged") {
-				if (moveStateNow(this.ctx.storage, Date.now())) throw new Error(MOVING_MESSAGE);
+				// Only a merge retires the evidence at once: a closed pull request can reopen, and its
+				// head is then current again with no event to rebuild what a plain close would drop.
 				this.ctx.storage.kv.put(mergedEvidenceKey(repository, number), true);
+				this.ctx.storage.kv.delete(retentionKey);
 				for (const stale of evidenceKeys(this.ctx.storage, repository, number))
 					this.ctx.storage.kv.delete(stale);
+			} else if (to === "closed") {
+				if (this.ctx.storage.kv.get(mergedEvidenceKey(repository, number)) === true) {
+					this.ctx.storage.kv.delete(retentionKey);
+				} else if (!this.#pullRequestEvidenceRetention(repository, number)) {
+					this.ctx.storage.kv.put(retentionKey, {
+						repository,
+						number,
+						expiresAt: now + UNMERGED_CLOSE_EVIDENCE_RETENTION_MS,
+					});
+				}
+			} else if (to === "open") {
+				// A reopen inside retention keeps the compared heads. After it, the same close/open
+				// ordering fence expires them here even if the alarm has not run yet.
+				this.#expirePullRequestEvidenceRetention(repository, number, now);
+				this.ctx.storage.kv.delete(retentionKey);
 			}
-			return recordPullRequest(this.#db, repository, number, to, Date.now());
+			return recordPullRequest(this.#db, repository, number, to, now);
 		});
 		// A merge queues a scan of the repository, for drift.
 		await this.#scheduleAlarm();
@@ -5112,6 +5207,7 @@ export class RegistryDO extends DurableObject {
 	}
 
 	async #maintainRegistry(): Promise<void> {
+		this.#sweepPullRequestEvidenceRetentions(Date.now());
 		this.#sweepExpiredRuns();
 		await this.#reconcileSandboxAdmissions();
 		await this.#retrySandboxSettlements();
@@ -5417,6 +5513,7 @@ export class RegistryDO extends DurableObject {
 			nextDestroyAt(this.#db),
 			nextTrackReportAt(this.#db),
 			nextReleaseLinkAt(this.#db),
+			this.#nextPullRequestEvidenceRetentionAt(),
 			this.#nextSandboxMaintenanceAt(now),
 		].filter((at) => at !== null);
 		let earliest = due.length > 0 ? Math.min(...due) : null;
