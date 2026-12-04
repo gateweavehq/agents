@@ -213,6 +213,9 @@ after updating.
 | `FILES_ONLY_RUNS`             | `1` lets through turns of agents set to work on a repository's files without a sandbox. Unset everywhere for now.                                                                                                                                                                                                                                     |
 | `AGENTS_DEMO`                 | Never for self-hosting. `1` is Gateweave's public demo switch, set by the demo environment.                                                                                                                                                                                                                                                           |
 | `AGENTS_RELEASE_PILOT`        | Private synthetic Flows staging pilot only. One JSON scope with `workspaceId`, `triggerId`, repository `gateweave-fixture/mmo-71`, and an exact `flowRevision` (1–128 letters, digits, dots, underscores, colons or hyphens). Leave unset in normal deployments.                                                                                      |
+| `AGENTS_RELEASE_LINKS`        | Staging-only JSON mapping of two synthetic releases to distinct Track sources and secret slots. See below.                                                                                                                                                                                                                                            |
+| `AGENTS_RELEASE_LINK_KEY_A`   | Scoped Track source bearer key for the release mapped to slot `a`. Staging secret.                                                                                                                                                                                                                                                                    |
+| `AGENTS_RELEASE_LINK_KEY_B`   | Scoped Track source bearer key for the release mapped to slot `b`. Staging secret.                                                                                                                                                                                                                                                                    |
 | `REVIEW_GATE_UNPASSED`        | `1` closes the pull request review gate on this server: **Review pull requests** is not offered and setting it up is refused, naming this setting. Only the exact value `1` counts; any other value, or none, leaves the recorded gate in charge. It exists so the closed-gate refusal can be tested, and it can never open the gate. Leave it unset. |
 | `INVITATION_CONTACT`          | Where a workspace asks for an invitation to Workers AI or sandboxes: an email address or an https URL. Settings > Models links to it. Keep an address as a secret.                                                                                                                                                                                    |
 | `DURABLE_OBJECT_JURISDICTION` | Keeps workspaces in a jurisdiction, such as `eu`. See [above](#keeping-data-in-one-jurisdiction).                                                                                                                                                                                                                                                     |
@@ -224,6 +227,45 @@ environment secrets those servers reference. The registry checks that context at
 preparation, and the final start. A team with callable edges is refused because a delegate's own
 runtime configuration is resolved later at dispatch and is outside this receipt's contract.
 Ordinary team workflows are unaffected. The receipt contains no credential values or headers.
+
+#### Committed release links in staging
+
+The optional Agents producer requires `BETTER_AUTH_URL=https://agents-staging.gateweave.com`
+(with or without a final slash), demo mode off, and the complete `AGENTS_RELEASE_PILOT` scope.
+Set `AGENTS_RELEASE_LINKS` to a JSON array of exactly two mappings. For example:
+
+```json
+[
+	{ "tag": "v0.0.0-fixture-a", "sourceId": "track-source-a", "secretSlot": "a" },
+	{ "tag": "v0.0.0-fixture-b", "sourceId": "track-source-b", "secretSlot": "b" }
+]
+```
+
+Use the exact Track `agentsSourceId` for each release. Tags, source IDs and slots must each be
+distinct. Tags use the pilot's `v0.0.0-` fixture format. Store the scoped Track bearer keys in
+the staging Worker secrets `AGENTS_RELEASE_LINK_KEY_A` and `AGENTS_RELEASE_LINK_KEY_B`. Rotate
+each key in its existing slot for the same Track source identity. The Registry pins the
+source ID and slot at run commit. A changed mapping suspends that queued link until the original
+mapping is restored. Enable the mapping before a fixture's run commits. Previously committed
+runs are never backfilled.
+
+Each committed link retries independently against Track staging's
+`/api/flows-pilot/ingest`. The Registry requires HTTP 200 with a bounded `{"ok":true}` receipt.
+Network failures, invalid receipts, HTTP 404, 408, 429 and 5xx use backoff from five seconds up to
+one hour, honoring numeric `Retry-After` within that cap. Missing credentials or a changed
+scope are checked again after five minutes. Redirects, conflicts and other non-retryable statuses
+leave a terminal unacknowledged record. The Registry logs delivery outcomes and expired lease
+recovery using the synthetic release key. The Registry schedules the first alarm in the same
+storage turn that commits the run and its link. A sender interrupted during delivery can replay
+the same bytes once its 30-second lease expires. The Registry also rebuilds its schedule when it
+wakes. A workspace move pauses delivery until the destination starts, and Cloudflare can deliver
+alarms late.
+
+The private named entrypoint `ReleaseLinks` offers `acknowledged(workspaceId, releaseKey)` to
+an authorized same-account Worker service binding. The key is
+`release:gateweave-fixture/mmo-71@<tag>:linkedin`. It returns a boolean for the exact current
+workspace, pilot scope and source mapping. The binding is intentionally absent from deployment
+configuration.
 
 Leave `AGENTS_DEMO` unset. It turns a deployment into Gateweave's public demo, where anyone gets a
 sandbox of made-up data that is deleted after a day, agents answer from a script, and nobody can

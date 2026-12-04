@@ -417,6 +417,21 @@ import {
 } from "./queries";
 import { dueScans, finishScan, nextScanAt, requestScans, retryScan } from "./queue";
 import {
+	claimReleaseLinks,
+	mappedRelease,
+	nextReleaseLinkAt,
+	ownsReleaseLink,
+	type PendingReleaseLink,
+	queueReleaseLink,
+	type ReleaseLinkEnv,
+	readReleaseScope,
+	releaseLinkOf,
+	releaseLinkSecret,
+	releaseLinkSettings,
+	sendReleaseLink,
+	settleReleaseLink,
+} from "./release-links";
+import {
 	type ReviewContinuationInput,
 	readReviewContinuationEvidence,
 } from "./review-continuation-evidence";
@@ -2401,6 +2416,12 @@ export class RegistryDO extends DurableObject {
 			);
 			this.ctx.storage.kv.delete(admissionKey(runId));
 			settleDelivery(this.#db, { ...delivery, trackReport: reservation }, { runId });
+			if (release) {
+				const settings = this.#releaseLinkSettings();
+				const workspace = this.ctx.id.name;
+				if (settings && workspace)
+					queueReleaseLink(this.#db, settings, workspace, release, runId, now);
+			}
 			if (trackReport) {
 				report = this.#queueTrackReport(
 					{
@@ -2429,6 +2450,7 @@ export class RegistryDO extends DurableObject {
 				),
 			);
 		}
+		// Keep the first alarm for an accepted release in the same storage turn as its link write.
 		if (!("status" in result)) await this.#scheduleAlarm();
 		return result;
 	}
@@ -2437,13 +2459,30 @@ export class RegistryDO extends DurableObject {
 	protected async beforeTriggerStart(): Promise<void> {}
 
 	protected currentReleaseScope(): ReleasePilotScope | null {
-		try {
-			const setting = (this.env as Cloudflare.Env & { AGENTS_RELEASE_PILOT?: string })
-				.AGENTS_RELEASE_PILOT;
-			return releasePilotScope.parse(JSON.parse(setting ?? "null"));
-		} catch {
-			return null;
-		}
+		return readReleaseScope((this.env as ReleaseLinkEnv).AGENTS_RELEASE_PILOT);
+	}
+
+	#releaseLinkSettings() {
+		return releaseLinkSettings(this.env as ReleaseLinkEnv, this.currentReleaseScope());
+	}
+
+	/** The private service entrypoint checks the workspace's current location in D1 first. */
+	releaseLinkAcknowledged(workspaceId: string, releaseKey: string): boolean {
+		const settings = this.#releaseLinkSettings();
+		if (
+			workspaceId !== this.ctx.id.name ||
+			!settings ||
+			!mappedRelease(settings, workspaceId, releaseKey) ||
+			moveStateNow(this.ctx.storage, Date.now()) ||
+			this.workspaceIsDeleted()
+		)
+			return false;
+		const link = releaseLinkOf(this.#db, releaseKey);
+		return (
+			!!link &&
+			link.acknowledgedAt !== null &&
+			ownsReleaseLink(this.#db, settings, workspaceId, link)
+		);
 	}
 
 	/**
@@ -3889,6 +3928,44 @@ export class RegistryDO extends DurableObject {
 		return retryTrackReport(response);
 	}
 
+	#canSendReleaseLink(link: PendingReleaseLink): boolean {
+		const now = Date.now();
+		const workspace = this.ctx.id.name;
+		if (!workspace || moveStateNow(this.ctx.storage, now) || this.workspaceIsDeleted())
+			return false;
+		const current = releaseLinkOf(this.#db, link.releaseKey);
+		return (
+			!!current &&
+			current.attemptId === link.attemptId &&
+			current.nextAt !== null &&
+			current.nextAt > now &&
+			ownsReleaseLink(this.#db, this.#releaseLinkSettings(), workspace, current)
+		);
+	}
+
+	async #deliverReleaseLinks(links: PendingReleaseLink[]): Promise<void> {
+		// An alarm must already be armed for lease expiry if this isolate dies during fetch.
+		await this.#scheduleAlarm();
+		await Promise.all(
+			links.map(async (link) => {
+				const key = releaseLinkSecret(this.env as ReleaseLinkEnv, link);
+				const outcome =
+					key && this.#canSendReleaseLink(link)
+						? await sendReleaseLink(link.body, key)
+						: { kind: "blocked" as const };
+				if (moveStateNow(this.ctx.storage, Date.now()) || this.workspaceIsDeleted()) return;
+				this.#write(() => {
+					settleReleaseLink(
+						this.#db,
+						link,
+						this.#canSendReleaseLink(link) ? outcome : { kind: "blocked" },
+						Date.now(),
+					);
+				});
+			}),
+		);
+	}
+
 	// Model provider keys, which owners and admins manage. Keys go in and never come out: the
 	// pages see a hint, and only the runtime opens them.
 
@@ -4762,6 +4839,7 @@ export class RegistryDO extends DurableObject {
 		const pending = this.#write(() =>
 			takeDueTrackReports(this.#db, Date.now(), TRACK_REPORTS_PER_ALARM),
 		);
+		const links = this.#write(() => claimReleaseLinks(this.#db, Date.now()));
 		const dueEvidence: string[] = [];
 		for (const [key, work] of this.#statusWork()) {
 			if (work.nextAt <= Date.now()) dueEvidence.push(key);
@@ -4770,6 +4848,7 @@ export class RegistryDO extends DurableObject {
 		await Promise.all([
 			this.#maintainRegistry(),
 			pending.length === 0 ? undefined : this.#deliverTrackReports(pending),
+			links.length === 0 ? undefined : this.#deliverReleaseLinks(links),
 			...dueEvidence.map(async (key) => {
 				try {
 					await this.#flushEvidenceStatus(key);
@@ -5072,7 +5151,7 @@ export class RegistryDO extends DurableObject {
 			.get()?.id;
 	}
 
-	/** Sets the alarm for the next scan, scheduled run, erasure or Track report. */
+	/** Sets the alarm for the next registry maintenance or delivery. */
 	async #scheduleAlarm(): Promise<void> {
 		const now = Date.now();
 		// A move owns the alarm while a workspace is frozen, importing or sealed.
@@ -5086,6 +5165,7 @@ export class RegistryDO extends DurableObject {
 			nextRunExpiryAt(this.#db),
 			nextDestroyAt(this.#db),
 			nextTrackReportAt(this.#db),
+			nextReleaseLinkAt(this.#db),
 			this.#nextSandboxMaintenanceAt(now),
 		].filter((at) => at !== null);
 		let earliest = due.length > 0 ? Math.min(...due) : null;

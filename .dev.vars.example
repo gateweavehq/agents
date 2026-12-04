@@ -106,6 +106,10 @@ BETTER_AUTH_SECRET=
 # Private synthetic Flows staging pilot only. JSON with workspaceId, triggerId,
 # repository "gateweave-fixture/mmo-71", and an exact flowRevision.
 # AGENTS_RELEASE_PILOT=
+# Synthetic release link delivery is staging only. See docs/self-hosting.md.
+# AGENTS_RELEASE_LINKS=
+# AGENTS_RELEASE_LINK_KEY_A=
+# AGENTS_RELEASE_LINK_KEY_B=
 
 # Enables the staging-only read-only external MCP facade locally.
 # EXTERNAL_MCP=1

@@ -481,6 +481,14 @@ export async function startAgents(
 					compatibilityDate: config.compatibility_date,
 					serviceBindings: { AGENTS: { name: names[0] as string, entrypoint: "Backup" } },
 				},
+				{
+					name: "release-links",
+					modules: true,
+					script: BACKUP,
+					routes: ["release-links.test/*"],
+					compatibilityDate: config.compatibility_date,
+					serviceBindings: { AGENTS: { name: names[0] as string, entrypoint: "ReleaseLinks" } },
+				},
 			],
 		});
 	const mf = new Miniflare(options());
@@ -568,6 +576,13 @@ export async function startAgents(
 				body: JSON.stringify(args),
 			});
 			return (await response.json()) as { result?: T; error?: string };
+		},
+		async releaseLinkAcknowledged(workspaceId: string, releaseKey: string) {
+			const response = await mf.dispatchFetch("http://release-links.test/acknowledged", {
+				method: "POST",
+				body: JSON.stringify([workspaceId, releaseKey]),
+			});
+			return (await response.json()) as { result?: boolean; error?: string };
 		},
 		/** The D1 database, for setting up state the app has no endpoint for. */
 		db,

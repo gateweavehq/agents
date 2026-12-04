@@ -88,11 +88,13 @@ export const DELIVERY_RETENTION = 7 * DAY;
  */
 export const ACCEPT_TIMEOUT = MINUTE;
 
+export const releaseFixtureTag = z.string().regex(/^v0\.0\.0-[a-z0-9-]{1,80}$/);
+
 const releaseEvent = z.strictObject({
 	type: z.literal("release.published"),
 	data: z.strictObject({
 		repo: z.literal("gateweave-fixture/mmo-71"),
-		tag: z.string().regex(/^v0\.0\.0-[a-z0-9-]{1,80}$/),
+		tag: releaseFixtureTag,
 		product: z.string().min(1).max(80),
 		url: z.string().max(300).url(),
 		image: z.string().max(300).url().startsWith("https://"),

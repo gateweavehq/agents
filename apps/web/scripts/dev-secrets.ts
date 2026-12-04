@@ -49,6 +49,9 @@ export const OPTIONAL_SECRETS = [
 	"TARGET_RULE",
 	"AGENTS_DEMO",
 	"AGENTS_RELEASE_PILOT",
+	"AGENTS_RELEASE_LINKS",
+	"AGENTS_RELEASE_LINK_KEY_A",
+	"AGENTS_RELEASE_LINK_KEY_B",
 ] as const;
 
 /** What local dev loads from .dev.vars: the required secrets, and the optional ones it sets. */

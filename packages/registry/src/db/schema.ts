@@ -770,6 +770,23 @@ export const releaseTransportIds = sqliteTable("release_transport_ids", {
 	version: text("version").notNull(),
 });
 
+/** Delivery state for a committed release receipt, copied with the rest of the workspace. */
+export const releaseLinks = sqliteTable("release_links", {
+	releaseKey: text("release_key").primaryKey(),
+	workspaceId: text("workspace_id").notNull(),
+	triggerId: text("trigger_id").notNull(),
+	deliveryId: text("delivery_id").notNull(),
+	version: text("version").notNull(),
+	sourceId: text("source_id").notNull(),
+	secretSlot: text("secret_slot", { enum: ["a", "b"] }).notNull(),
+	body: text("body").notNull(),
+	nextAt: integer("next_at"),
+	attemptId: text("attempt_id"),
+	attempts: integer("attempts").notNull().default(0),
+	acknowledgedAt: integer("acknowledged_at"),
+	lastOutcome: text("last_outcome"),
+});
+
 /**
  * The review of one head of a pull request an agent opened, one row for each repository, pull
  * request and head in the workspace, made for one of its `pull_request` triggers
