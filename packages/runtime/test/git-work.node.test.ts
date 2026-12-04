@@ -1,7 +1,7 @@
-import { spawnSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
 	type CheckoutCommand,
@@ -18,9 +18,23 @@ const TRAILER = "Assisted-by: Gateweave Agents:example/model";
 let directory: string;
 let checkout: string;
 let remote: string;
+let windowsGitBash: string | undefined;
+
+function findWindowsGitBash(): string {
+	const gitExecPath = execFileSync("git", ["--exec-path"], { encoding: "utf8" }).trim();
+	// Git for Windows places its Git helpers under <root>/<arch>/libexec/git-core.
+	const bash = resolve(gitExecPath, "../../..", "bin", "bash.exe");
+	if (!existsSync(bash)) throw new Error(`Git for Windows Bash was not found at ${bash}`);
+	return bash;
+}
 
 function run(args: string[], env: Record<string, string> = {}, executable = "git") {
-	const result = spawnSync(executable, args, {
+	let resolvedExecutable = executable;
+	if (process.platform === "win32" && executable === "bash") {
+		windowsGitBash ??= findWindowsGitBash();
+		resolvedExecutable = windowsGitBash;
+	}
+	const result = spawnSync(resolvedExecutable, args, {
 		cwd: checkout,
 		encoding: "utf8",
 		env: {
