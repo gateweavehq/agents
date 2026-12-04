@@ -1,8 +1,12 @@
+import {
+	canonicalGitHubId,
+	githubReviewSubmissionTime,
+	reviewTimestamp,
+} from "@gateweave/agents-model";
 import { z } from "zod";
 import { send } from "./app";
 import { positiveNumber, providerId, providerRepository } from "./provider-id";
 
-const receiptId = z.string().regex(/^[1-9]\d{0,19}$/);
 const segment = z
 	.string()
 	.regex(/^[A-Za-z0-9_.-]+$/)
@@ -11,12 +15,13 @@ const commitSha = z.string().regex(/^[0-9a-f]{40}$/);
 const expectedSchema = z.object({
 	owner: segment,
 	repo: segment,
-	repositoryId: receiptId,
+	repositoryId: canonicalGitHubId,
 	pullNumber: positiveNumber,
 	commitSha,
 	branchRef: z.string().min(1),
-	reviewId: receiptId,
-	reviewerId: receiptId,
+	reviewId: canonicalGitHubId,
+	reviewerId: canonicalGitHubId,
+	submittedAt: reviewTimestamp,
 });
 
 /** Coordinates supplied by a trusted caller; this package does not establish local ownership. */
@@ -43,7 +48,6 @@ const reviewSchema = z.object({
 });
 const reviewPageSchema = z.array(reviewSchema).max(100);
 const decisiveState = z.enum(["APPROVED", "CHANGES_REQUESTED", "DISMISSED"]);
-const submittedAt = z.iso.datetime();
 
 const permissionSchema = z.object({
 	permission: z.string(),
@@ -104,7 +108,7 @@ export async function checkReviewAdmission(
 		return { eligible: false, reason: "pull_request" };
 	}
 
-	let selected: z.infer<typeof reviewSchema> | undefined;
+	let selected: (z.infer<typeof reviewSchema> & { submittedAt: number }) | undefined;
 	try {
 		const seen = new Set<string>();
 		let knownLast = 1;
@@ -127,13 +131,14 @@ export async function checkReviewAdmission(
 				seen.add(review.id);
 				if (review.user?.id !== coordinates.reviewerId) continue;
 				if (review.state === "COMMENTED" || review.state === "PENDING") continue;
+				const submission = githubReviewSubmissionTime.safeParse(review.submitted_at);
 				if (
 					!decisiveState.safeParse(review.state).success ||
 					!commitSha.safeParse(review.commit_id).success ||
-					!submittedAt.safeParse(review.submitted_at).success
+					!submission.success
 				)
 					return { eligible: false, reason: "reviews" };
-				selected = review;
+				selected = { ...review, submittedAt: submission.data };
 			}
 			if (!links.next) break;
 			if (page === 5) return { eligible: false, reason: "reviews" };
@@ -142,6 +147,7 @@ export async function checkReviewAdmission(
 			selected?.id !== coordinates.reviewId ||
 			selected.state !== "CHANGES_REQUESTED" ||
 			selected.commit_id !== coordinates.commitSha ||
+			selected.submittedAt !== coordinates.submittedAt ||
 			selected.user?.type !== "User" ||
 			!segment.safeParse(selected.user.login).success
 		)

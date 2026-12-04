@@ -2192,10 +2192,21 @@ GitHub create or update response confirms the repository on both sides of the pu
 matches the pushed head and branch. An update must also confirm the selected pull request number.
 The read-only evaluator requires that identity, a signed receipt for the same head, and a current
 agent binding to that repository. It checks stop and pause state and requires the current
-responder to match the owning run's agent. It compares the consent revision, connection, epoch,
-and exact pull request coordinates on both sides of the provider read. D1 and the Registry are
-observed separately. Before any caller can act on the result, it needs a submission-time cutoff
-and a fresh once-only claim. The application currently has no caller for this evaluator.
+responder to match the owning run's agent. The signed submission time must be strictly later
+than the current consent revision's timestamp and at or before the Registry's first receipt time.
+Duplicate deliveries keep that first receipt and its submission time, even if it was missing.
+GitHub's authenticated current review must report the same submission instant. The evaluator
+compares the consent revision, connection, epoch, times and exact pull request coordinates on
+both sides of the provider read. Revoking and granting consent again sets a new cutoff.
+
+The comparisons use UTC epoch milliseconds. GitHub commonly reports whole seconds, which
+normalize to the start of that second. A whole-second submission at or before the consent
+timestamp fails the cutoff, including when both were recorded in the same second. The evaluator
+requires timestamps that can be represented exactly in milliseconds. These checks establish
+ordering of the recorded timestamps. Clock skew and GitHub's precision limit what the records
+can say about the physical order of events. D1 and the Registry are observed separately. An exact
+pull request write timestamp and a fresh once-only claim are separate work. The application
+currently has no caller for this evaluator.
 
 Workspace moves omit consent, and imports clear the destination's prior copy. A new Registry
 requires a fresh grant. SQL backups omit consent because they omit key-value storage. An

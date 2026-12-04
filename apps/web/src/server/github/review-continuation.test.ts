@@ -16,7 +16,7 @@ const input: ReviewContinuationInput = {
 	reviewerId: "7",
 };
 
-const expected: ReviewAdmissionExpected = {
+const coordinates = {
 	owner: "some-org",
 	repo: "some-repo",
 	repositoryId: "42",
@@ -26,18 +26,24 @@ const expected: ReviewAdmissionExpected = {
 	reviewId: "90",
 	reviewerId: "7",
 };
+const expected: ReviewAdmissionExpected = {
+	...coordinates,
+	submittedAt: Date.parse("2025-01-02T03:04:05Z"),
+};
 
 const eligibleEvidence: Extract<ReviewContinuationEvidence, { eligible: true }> = {
 	eligible: true,
-	expected,
+	expected: coordinates,
 	conversationId: "conversation-1",
 	runId: "run-1",
 	policyRevision: "revision-1",
+	consentedAt: expected.submittedAt - 500,
 	provenance: {
 		connection: "nonce-1",
 		repositoryId: "repo-internal-1",
 		epoch: "inst-1:repo-1",
-		submittedAt: null,
+		submittedAt: expected.submittedAt,
+		receivedAt: expected.submittedAt + 500,
 	},
 };
 
@@ -112,6 +118,19 @@ describe("review continuation admission", () => {
 		expect(tokenRepository()).toBe(expected.repositoryId);
 	});
 
+	it("refuses when the provider returns a different verified submission time", async () => {
+		const { deps } = harness({
+			checkProvider: async (_token, checked) => ({
+				eligible: true,
+				verified: { ...checked, submittedAt: checked.submittedAt + 1000 },
+			}),
+		});
+		expect(await reviewContinuationAdmission(deps, input)).toEqual({
+			eligible: false,
+			reason: "reviews",
+		});
+	});
+
 	it("refuses a suspended installation without asking the provider's checker", async () => {
 		const { deps, calls } = harness({
 			liveInstallation: async () => ({
@@ -162,21 +181,20 @@ describe("review continuation admission", () => {
 		expect(calls.check).toBe(0);
 	});
 
-	it("refuses when ownership evidence changes during a delayed provider answer", async () => {
-		const reads: ReviewContinuationEvidence[] = [
-			eligibleEvidence,
-			{ eligible: false, reason: "ownership_missing" },
-		];
-		const { deps, gate, entered, slowCheck } = harness({
-			readEvidence: async () => reads.shift() ?? eligibleEvidence,
-		});
-		deps.checkProvider = slowCheck;
-		const pending = reviewContinuationAdmission(deps, input);
-		// The provider is slow; the local owner finishes its run and its rows meanwhile.
-		await entered.promise;
-		gate.resolve(undefined);
-		expect(await pending).toEqual({ eligible: false, reason: "evidence_changed" });
-	});
+	it.each(["ownership_missing", "opt_in_missing"] as const)(
+		"refuses when the Registry reports %s during a delayed provider answer",
+		async (reason) => {
+			const reads: ReviewContinuationEvidence[] = [eligibleEvidence, { eligible: false, reason }];
+			const { deps, gate, entered, slowCheck } = harness({
+				readEvidence: async () => reads.shift() ?? eligibleEvidence,
+			});
+			deps.checkProvider = slowCheck;
+			const pending = reviewContinuationAdmission(deps, input);
+			await entered.promise;
+			gate.resolve(undefined);
+			expect(await pending).toEqual({ eligible: false, reason: "evidence_changed" });
+		},
+	);
 
 	it("passes a stale binding's fixed provenance refusal through, and a mid-flight relink is evidence_changed", async () => {
 		// A relink landing during the provider I/O: the first read is eligible, the read after
@@ -217,6 +235,15 @@ describe("review continuation admission", () => {
 			{ provenance: { ...eligibleEvidence.provenance, repositoryId: "repo-2" } },
 		],
 		["receipt's epoch", { provenance: { ...eligibleEvidence.provenance, epoch: "epoch-2" } }],
+		["consent time", { consentedAt: eligibleEvidence.consentedAt + 1 }],
+		[
+			"signed submission time",
+			{ provenance: { ...eligibleEvidence.provenance, submittedAt: expected.submittedAt + 1 } },
+		],
+		[
+			"first receipt time",
+			{ provenance: { ...eligibleEvidence.provenance, receivedAt: expected.submittedAt + 1 } },
+		],
 	])("refuses a changed %s even though both reads are eligible", async (_field, change) => {
 		let evidence = eligibleEvidence;
 		const { deps, gate, entered, slowCheck } = harness({

@@ -12,8 +12,9 @@ import type {
  * no mutation reaches the registry or the provider.
  *
  * Both sides of the provider read must agree on the expected coordinates, owning conversation
- * and run, workspace, connection, repository lifetime, and consent revision. The provider token
- * is scoped to exactly the linked repository the evidence names, with `pull_requests` read.
+ * and run, workspace, connection, repository lifetime, consent revision and time evidence.
+ * The provider token is scoped to exactly the linked repository the evidence names, with
+ * `pull_requests` read.
  *
  * GitHub REST reports machine accounts as `User`. Consent designates a GitHub reviewer account,
  * regardless of who or what used that account to write a particular review.
@@ -82,9 +83,12 @@ function sameTuple(
 		a.conversationId === b.conversationId &&
 		a.runId === b.runId &&
 		a.policyRevision === b.policyRevision &&
+		a.consentedAt === b.consentedAt &&
 		a.provenance.connection === b.provenance.connection &&
 		a.provenance.repositoryId === b.provenance.repositoryId &&
 		a.provenance.epoch === b.provenance.epoch &&
+		a.provenance.submittedAt === b.provenance.submittedAt &&
+		a.provenance.receivedAt === b.provenance.receivedAt &&
 		a.expected.owner === b.expected.owner &&
 		a.expected.repo === b.expected.repo &&
 		a.expected.repositoryId === b.expected.repositoryId &&
@@ -130,13 +134,15 @@ export async function reviewContinuationAdmission(
 	if (live.suspendedAt !== null) return refuse("installation_suspended");
 
 	let outcome: ReviewAdmissionOutcome;
+	const expected = { ...before.expected, submittedAt: before.provenance.submittedAt };
 	try {
 		const token = await deps.providerToken(input.installationId, before.expected.repositoryId);
-		outcome = await deps.checkProvider(token, before.expected);
+		outcome = await deps.checkProvider(token, expected);
 	} catch {
 		return refuse("provider_unreachable");
 	}
 	if (!outcome.eligible) return refuse(outcome.reason);
+	if (outcome.verified.submittedAt !== expected.submittedAt) return refuse("reviews");
 
 	// The registry read is the long pole, so the linking nonce is checked after it: the window
 	// left unprotected is the fast D1 read, not the cross-store round trip.
@@ -163,7 +169,7 @@ export async function reviewContinuationAdmission(
 
 	return {
 		eligible: true,
-		expected: after.expected,
+		expected,
 		conversationId: after.conversationId,
 		runId: after.runId,
 	};
