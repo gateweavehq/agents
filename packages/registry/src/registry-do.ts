@@ -448,9 +448,16 @@ import {
 	type ReviewContinuationBinding,
 	type ReviewContinuationInput,
 	type ReviewContinuationRefusal,
+	type ReviewContinuationSnapshot,
 	readReviewContinuationEvidence,
+	reviewContinuationSnapshot,
 } from "./review-continuation-evidence";
-import { recordReviewReceipt } from "./review-continuations";
+import {
+	type ReviewContinuationClaimResult,
+	readReviewReceipt,
+	recordReviewReceipt,
+	writeReviewContinuationClaim,
+} from "./review-continuations";
 import {
 	activeRuns,
 	beginRun,
@@ -4717,6 +4724,42 @@ export class RegistryDO extends DurableObject {
 		return readReviewContinuationEvidence(this.#db, input, (receipt, provenance) =>
 			this.#reviewContinuationConsent(receipt, provenance),
 		);
+	}
+
+	/** Internal compare-and-write for a trusted caller's previously matched local observation. */
+	claimReviewContinuation(observed: ReviewContinuationSnapshot): ReviewContinuationClaimResult {
+		const refused = { status: "refused", reason: "evidence_changed" } as const;
+		const parsed = reviewContinuationSnapshot.safeParse(observed);
+		if (!parsed.success || forgottenMove(this.ctx.storage)) return refused;
+		const snapshot = parsed.data;
+		const { expected, installationId } = snapshot;
+		const input = {
+			provider: "github",
+			repositoryExternalId: expected.repositoryId,
+			installationId,
+			pullNumber: expected.pullNumber,
+			reviewCommit: expected.commitSha,
+			reviewId: expected.reviewId,
+			reviewerId: expected.reviewerId,
+		} as const;
+		return this.#write(() => {
+			if (moveStateNow(this.ctx.storage, Date.now()) || this.workspaceIsDeleted()) return refused;
+			const receipt = readReviewReceipt(this.#db, input);
+			if (!receipt || receipt.id !== snapshot.receiptId) return refused;
+			if (receipt.admissionClaim) {
+				const claim = receipt.admissionClaim;
+				if (claim.evidence.installationId !== installationId) return refused;
+				return { status: "already_claimed", claim };
+			}
+			const current = this.reviewContinuationEvidence(input);
+			// Parse both with the same schema so the comparison covers the entire snapshot
+			// in a fixed field order, independent of how the caller serialized it.
+			const matched = reviewContinuationSnapshot.safeParse(current);
+			if (!matched.success || JSON.stringify(snapshot) !== JSON.stringify(matched.data))
+				return refused;
+			const claim = { claimedAt: Date.now(), evidence: matched.data };
+			return writeReviewContinuationClaim(this.#db, claim) ? { status: "claimed", claim } : refused;
+		});
 	}
 
 	#reviewContinuationConsent(

@@ -1,13 +1,15 @@
 /**
  * The durable extraction receipts of signed pull_request_review deliveries: written once for
- * a repository of the workspace, never for another's, idempotent on duplicate delivery, and
- * admitting nothing.
+ * a repository of the workspace, idempotent on duplicate delivery. Local claims record the
+ * evidence once and leave execution to a separate step.
  */
 import { runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import type { RepositoryInput } from "@gateweave/agents-model";
 import { describe, expect, it, vi } from "vitest";
+import type { MoveKeys } from "../src/move";
 import { REVIEW_CONTINUATION_CONSENT } from "../src/review-continuation-consent";
+import type { ReviewContinuationEvidence } from "../src/review-continuation-evidence";
 import { saveAgent } from "./agent-update";
 
 const registry = () => env.REGISTRY.getByName(crypto.randomUUID());
@@ -700,6 +702,169 @@ describe("a signed review delivery's receipt", () => {
 			return { stub, binding, agent, conversation, runId, consent, read };
 		}
 
+		function snapshot(evidence: ReviewContinuationEvidence) {
+			if (!evidence.eligible) throw new Error(`Expected eligible evidence: ${evidence.reason}`);
+			return evidence;
+		}
+
+		async function admittedFixture() {
+			const setup = await fixture();
+			expect(await setup.consent()).toBe(true);
+			expect(await record(setup.stub)).toBe(true);
+			return { ...setup, observed: snapshot(await setup.read()) };
+		}
+
+		const refused = { status: "refused", reason: "evidence_changed" };
+
+		async function expectUnchangedRefusal(
+			stub: ReturnType<typeof registry>,
+			observed: ReturnType<typeof snapshot>,
+		) {
+			const digest = await stub.moveDigest();
+			const alarm = await stub.maintenanceAlarmAt();
+			expect(await stub.claimReviewContinuation(observed)).toEqual(refused);
+			expect(await stub.moveDigest()).toEqual(digest);
+			expect(await stub.maintenanceAlarmAt()).toBe(alarm);
+		}
+
+		it("claims once during concurrent RPCs without sending a message, starting a run or calling a provider", async () => {
+			const { stub, observed } = await admittedFixture();
+			const before = await stub.moveDigest();
+			const alarm = await stub.maintenanceAlarmAt();
+			const fetch = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("Unexpected fetch"));
+			try {
+				const attempts = await Promise.all([
+					stub.claimReviewContinuation(observed),
+					stub.claimReviewContinuation(observed),
+				]);
+				expect(attempts.map((result) => result.status).sort()).toEqual([
+					"already_claimed",
+					"claimed",
+				]);
+				const first = attempts.find((result) => result.status === "claimed");
+				if (first?.status !== "claimed") throw new Error("Expected one claim");
+				expect(first.claim).toEqual({ claimedAt: expect.any(Number), evidence: observed });
+				expect(attempts).toContainEqual({ status: "already_claimed", claim: first.claim });
+				const after = await stub.moveDigest();
+				expect(after.review_receipts).not.toBe(before.review_receipts);
+				expect(after).toEqual({ ...before, review_receipts: after.review_receipts });
+				expect(await stub.listRuns()).toHaveLength(1);
+				expect(await stub.startedTurns()).toEqual([]);
+				expect(await stub.startedReviews()).toEqual([]);
+				expect(await stub.maintenanceAlarmAt()).toBe(alarm);
+				expect(await stub.pullsRead()).toEqual([]);
+				expect(fetch).not.toHaveBeenCalled();
+			} finally {
+				fetch.mockRestore();
+			}
+		});
+
+		it.each([
+			["branch", "UPDATE runs SET pull_request = json_set(pull_request, '$.branch', 'fix/new')"],
+			[
+				"head",
+				"UPDATE runs SET pull_request = json_set(pull_request, '$.head', lower(hex(zeroblob(20))))",
+			],
+			["owning run", "UPDATE runs SET id = 'newer-run'"],
+			["receipt row", "UPDATE review_receipts SET id = 'replacement-receipt'"],
+			["receipt time", "UPDATE review_receipts SET received_at = received_at + 1"],
+			["missing intake provenance", "UPDATE review_receipts SET evidence_epoch = NULL"],
+		])("refuses the first claim after a change to %s", async (_name, mutation) => {
+			const { stub, observed } = await admittedFixture();
+			await runInDurableObject(stub, (_instance, { storage }) => {
+				storage.sql.exec(mutation);
+			});
+			await expectUnchangedRefusal(stub, observed);
+		});
+
+		it("refuses a replaced policy revision even when the reviewer and receipt still qualify", async () => {
+			const { stub, consent, read, observed } = await admittedFixture();
+			expect(await consent(["4182", "8"])).toBe(true);
+			const current = snapshot(await read());
+			expect(current.consentedAt).toBe(observed.consentedAt);
+			expect(current.policyRevision).not.toBe(observed.policyRevision);
+			await expectUnchangedRefusal(stub, observed);
+			expect(await stub.claimReviewContinuation(current)).toMatchObject({ status: "claimed" });
+		});
+
+		it("claims distinct receipts independently and refuses when a snapshot names two receipts", async () => {
+			const { stub, observed } = await admittedFixture();
+			const other = { ...evidenceInput, reviewId: "9002" };
+			expect(await record(stub, other)).toBe(true);
+			const second = snapshot(await stub.reviewContinuationEvidence(other));
+			await expectUnchangedRefusal(stub, { ...observed, expected: second.expected });
+			expect(await stub.claimReviewContinuation(observed)).toMatchObject({
+				status: "claimed",
+				claim: { evidence: observed },
+			});
+			expect(await stub.claimReviewContinuation(second)).toMatchObject({
+				status: "claimed",
+				claim: { evidence: second },
+			});
+		});
+
+		it("returns the original history after a branch edit and a revoke and regrant", async () => {
+			const { stub, observed, consent, read } = await admittedFixture();
+			const first = await stub.claimReviewContinuation(observed);
+			if (first.status !== "claimed") throw new Error("Expected a claim");
+			await runInDurableObject(stub, (_instance, { storage }) => {
+				storage.sql.exec(
+					"UPDATE runs SET pull_request = json_set(pull_request, '$.branch', 'fix/new')",
+				);
+			});
+			const newer = snapshot(await read());
+			expect(newer.expected.branchRef).toBe("fix/new");
+			expect(await stub.claimReviewContinuation(newer)).toEqual({
+				status: "already_claimed",
+				claim: first.claim,
+			});
+			expect(await consent([], receivedAt + 100)).toBe(true);
+			expect(await consent(["4182"], receivedAt + 200)).toBe(true);
+			const digest = await stub.moveDigest();
+			expect(await stub.claimReviewContinuation(observed)).toEqual({
+				status: "already_claimed",
+				claim: first.claim,
+			});
+			expect(await read()).toEqual({ eligible: false, reason: "submission_time" });
+			expect(await stub.moveDigest()).toEqual(digest);
+		});
+
+		it("copies claim history with its receipt through the existing registry move", async () => {
+			const { stub: source, observed } = await admittedFixture();
+			const first = await source.claimReviewContinuation(observed);
+			if (first.status !== "claimed") throw new Error("Expected a claim");
+			const other = { ...evidenceInput, reviewId: "9002" };
+			expect(await record(source, other)).toBe(true);
+			const unclaimed = snapshot(await source.reviewContinuationEvidence(other));
+			const target = registry();
+			const token = crypto.randomUUID();
+			const out = await source.moveOut(token, "eu");
+			if (!("frozen" in out) || !out.frozen) throw new Error("Expected a frozen registry");
+			await expectUnchangedRefusal(source, unclaimed);
+			await target.moveIn(token, out.manifest);
+			const page = await source.moveRead(token, { table: 0, after: null });
+			expect(page.next).toBeNull();
+			await target.moveWrite(token, page.tables);
+			const keys: MoveKeys = await source.moveReadKeys(token, null);
+			expect(keys.next).toBeNull();
+			await target.moveWriteKeys(token, keys.entries);
+			expect(await target.claimReviewContinuation(observed)).toEqual(refused);
+			await target.moveCheck(token, out.manifest);
+			expect(await target.moveDigest()).toEqual(await source.moveDigest());
+			await source.moveSeal(token, "eu");
+			await target.moveStart("");
+			expect(await source.claimReviewContinuation(observed)).toEqual(refused);
+			expect(await target.reviewContinuationEvidence(evidenceInput)).toEqual({
+				eligible: false,
+				reason: "opt_in_missing",
+			});
+			expect(await target.claimReviewContinuation(observed)).toEqual({
+				status: "already_claimed",
+				claim: first.claim,
+			});
+			expect(await target.claimReviewContinuation(unclaimed)).toEqual(refused);
+		});
+
 		it("requires explicit consent even with a paused independent reviewer trigger", async () => {
 			const { stub, binding, agent, conversation, runId, read, consent } = await fixture();
 			const made = await stub.createTrigger(
@@ -729,6 +894,8 @@ describe("a signed review delivery's receipt", () => {
 			const eligible = await read();
 			expect(eligible).toEqual({
 				eligible: true,
+				receiptId: expect.any(String),
+				installationId: "100",
 				expected: {
 					owner: "acme",
 					repo: "site",
@@ -777,6 +944,7 @@ describe("a signed review delivery's receipt", () => {
 			expect(await read()).toEqual({ eligible: false, reason: "opt_in_missing" });
 			expect(await consent(["4182"], receivedAt + 200)).toBe(true);
 			expect(await read()).toEqual({ eligible: false, reason: "submission_time" });
+			await expectUnchangedRefusal(stub, snapshot(original));
 
 			const later = receivedAt + 500;
 			expect(await record(stub, evidenceInput, later, later)).toBe(false);
@@ -882,22 +1050,25 @@ describe("a signed review delivery's receipt", () => {
 			const { stub, consent, read } = await fixture();
 			expect(await consent()).toBe(true);
 			expect(await record(stub)).toBe(true);
-			expect(await read()).toMatchObject({ eligible: true });
+			const observed = snapshot(await read());
 			await runInDurableObject(stub, (_instance, { storage }) => {
 				storage.kv.put(key, value);
 			});
 			expect(await consent(["8"])).toBe(false);
 			expect(await consent([])).toBe(false);
 			expect(await read()).toEqual({ eligible: false, reason });
+			await expectUnchangedRefusal(stub, observed);
 		});
 
 		it("refuses writes and evidence from a deleted registry", async () => {
 			const { stub, consent, read } = await fixture();
 			expect(await consent()).toBe(true);
 			expect(await record(stub)).toBe(true);
+			const observed = snapshot(await read());
 			await stub.markWorkspaceDeleted();
 			expect(await consent()).toBe(false);
 			expect(await read()).toEqual({ eligible: false, reason: "workspace_deleted" });
+			await expectUnchangedRefusal(stub, observed);
 		});
 
 		it("refuses writes and evidence while the live installation is disconnecting", async () => {
@@ -924,13 +1095,14 @@ describe("a signed review delivery's receipt", () => {
 			const { stub, binding, consent, read } = await fixture();
 			expect(await consent()).toBe(true);
 			expect(await record(stub)).toBe(true);
-			expect(await read()).toMatchObject({ eligible: true });
+			const observed = snapshot(await read());
 			await stub.reconcileInstallation("100", [], "nonce-1");
 			expect(await consent()).toBe(false);
 			expect(await read()).toEqual({ eligible: false, reason: "repository_missing" });
 			await stub.reconcileInstallation("100", [github("7", "site")], "nonce-1");
 			expect(await consent()).toBe(false);
 			expect(await read()).toEqual({ eligible: false, reason: "lifetime_changed" });
+			await expectUnchangedRefusal(stub, observed);
 
 			const fresh = { ...evidenceInput, reviewId: "9002" };
 			expect(await record(stub, fresh)).toBe(true);
@@ -1093,9 +1265,10 @@ describe("a signed review delivery's receipt", () => {
 			const { stub, agent, consent, read } = await fixture();
 			expect(await consent()).toBe(true);
 			expect(await record(stub)).toBe(true);
-			expect(await read()).toMatchObject({ eligible: true });
+			const observed = snapshot(await read());
 			expect(await stub.pauseAgent(agent.id, "owner")).toBeTruthy();
 			expect(await read()).toEqual({ eligible: false, reason: "conversation_ineligible" });
+			await expectUnchangedRefusal(stub, observed);
 		});
 
 		it("refuses a run whose owning agent was removed after consent", async () => {

@@ -80,6 +80,8 @@ function sameTuple(
 	b: Extract<ReviewContinuationEvidence, { eligible: true }>,
 ): boolean {
 	return (
+		a.receiptId === b.receiptId &&
+		a.installationId === b.installationId &&
 		a.conversationId === b.conversationId &&
 		a.runId === b.runId &&
 		a.policyRevision === b.policyRevision &&

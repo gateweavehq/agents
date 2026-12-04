@@ -5,28 +5,26 @@
  * after provider I/O and treat any change as a skip.
  */
 
-import { canonicalGitHubId, reviewTimestamp } from "@gateweave/agents-model";
+import { canonicalGitHubId, registryId, reviewTimestamp } from "@gateweave/agents-model";
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
-import {
-	conversations,
-	pullRequestReviews,
-	repositories,
-	reviewReceipts,
-	runs,
-	triggers,
-} from "./db/schema";
+import { conversations, pullRequestReviews, repositories, runs, triggers } from "./db/schema";
 import { agentRepository, agentSnapshot } from "./definitions";
 import { agentPauseById } from "./queries";
+import { readReviewReceipt } from "./review-continuations";
 import type { Db } from "./state";
 import { teamTurnPlan } from "./team-turns";
+
+const installationId = z.string().min(1).max(100);
+const commitSha = z.string().regex(/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/);
+const pullNumber = z.number().int().positive();
 
 const inputSchema = z.object({
 	provider: z.literal("github"),
 	repositoryExternalId: canonicalGitHubId,
-	installationId: z.string().min(1).max(100),
-	pullNumber: z.number().int().positive(),
-	reviewCommit: z.string().regex(/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/),
+	installationId,
+	pullNumber,
+	reviewCommit: commitSha,
 	reviewId: canonicalGitHubId,
 	reviewerId: canonicalGitHubId,
 });
@@ -39,32 +37,38 @@ export interface ReviewContinuationBinding {
 	epoch: string;
 }
 
-export interface ReviewContinuationProvenance extends ReviewContinuationBinding {
-	submittedAt: number;
-	receivedAt: number;
-}
+export const reviewContinuationSnapshot = z.object({
+	eligible: z.literal(true),
+	receiptId: registryId,
+	installationId,
+	expected: z.object({
+		owner: z.string(),
+		repo: z.string(),
+		repositoryId: canonicalGitHubId,
+		pullNumber,
+		commitSha,
+		branchRef: z.string().min(1),
+		reviewId: canonicalGitHubId,
+		reviewerId: canonicalGitHubId,
+	}),
+	conversationId: registryId,
+	runId: registryId,
+	provenance: z.object({
+		connection: z.string().min(1).max(100),
+		repositoryId: registryId,
+		epoch: z.string().max(100),
+		submittedAt: reviewTimestamp,
+		receivedAt: reviewTimestamp,
+	}),
+	policyRevision: z.uuid(),
+	consentedAt: reviewTimestamp,
+});
+export type ReviewContinuationSnapshot = z.infer<typeof reviewContinuationSnapshot>;
 
 export type ReviewContinuationRefusal = Extract<ReviewContinuationEvidence, { eligible: false }>;
 
 export type ReviewContinuationEvidence =
-	| {
-			eligible: true;
-			expected: {
-				owner: string;
-				repo: string;
-				repositoryId: string;
-				pullNumber: number;
-				commitSha: string;
-				branchRef: string;
-				reviewId: string;
-				reviewerId: string;
-			};
-			conversationId: string;
-			runId: string;
-			provenance: ReviewContinuationProvenance;
-			policyRevision: string;
-			consentedAt: number;
-	  }
+	| ReviewContinuationSnapshot
 	| {
 			eligible: false;
 			reason:
@@ -126,27 +130,7 @@ export function readReviewContinuationEvidence(
 		.get();
 	if (!repository) return { eligible: false, reason: "repository_missing" };
 
-	const receipt = db
-		.select({
-			id: reviewReceipts.id,
-			installationConnection: reviewReceipts.installationConnection,
-			repositoryId: reviewReceipts.repositoryId,
-			evidenceEpoch: reviewReceipts.evidenceEpoch,
-			submittedAt: reviewReceipts.submittedAt,
-			receivedAt: reviewReceipts.receivedAt,
-		})
-		.from(reviewReceipts)
-		.where(
-			and(
-				eq(reviewReceipts.provider, receiptInput.provider),
-				eq(reviewReceipts.repositoryExternalId, receiptInput.repositoryExternalId),
-				eq(reviewReceipts.pullNumber, receiptInput.pullNumber),
-				eq(reviewReceipts.reviewCommit, receiptInput.reviewCommit),
-				eq(reviewReceipts.reviewId, receiptInput.reviewId),
-				eq(reviewReceipts.reviewerId, receiptInput.reviewerId),
-			),
-		)
-		.get();
+	const receipt = readReviewReceipt(db, receiptInput);
 	if (!receipt) return { eligible: false, reason: "missing_receipt" };
 	// A receipt from before the provenance evidence existed, or one the registry could not
 	// confirm, is deduplication only: it can never ground a continuation.
@@ -267,6 +251,8 @@ export function readReviewContinuationEvidence(
 
 	return {
 		eligible: true,
+		receiptId: receipt.id,
+		installationId: receiptInput.installationId,
 		expected: {
 			owner: repository.owner,
 			repo: repository.name,

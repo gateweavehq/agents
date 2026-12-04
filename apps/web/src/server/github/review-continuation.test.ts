@@ -33,6 +33,8 @@ const expected: ReviewAdmissionExpected = {
 
 const eligibleEvidence: Extract<ReviewContinuationEvidence, { eligible: true }> = {
 	eligible: true,
+	receiptId: "receipt-1",
+	installationId: input.installationId,
 	expected: coordinates,
 	conversationId: "conversation-1",
 	runId: "run-1",
@@ -195,6 +197,15 @@ describe("review continuation admission", () => {
 			expect(await pending).toEqual({ eligible: false, reason: "evidence_changed" });
 		},
 	);
+
+	it("refuses a replacement receipt with the same review coordinates", async () => {
+		const reads = [eligibleEvidence, { ...eligibleEvidence, receiptId: "receipt-2" }];
+		const { deps } = harness({ readEvidence: async () => reads.shift() ?? eligibleEvidence });
+		expect(await reviewContinuationAdmission(deps, input)).toEqual({
+			eligible: false,
+			reason: "evidence_changed",
+		});
+	});
 
 	it("passes a stale binding's fixed provenance refusal through, and a mid-flight relink is evidence_changed", async () => {
 		// A relink landing during the provider I/O: the first read is eligible, the read after
