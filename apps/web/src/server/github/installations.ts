@@ -7,7 +7,8 @@ import { github } from "./config";
 
 export type LinkedInstallation = typeof schema.githubInstallation.$inferSelect;
 
-function connectionToken(installation: LinkedInstallation): string {
+/** Stands for one linking of the installation: relinking or unlinking it ends the token's meaning. */
+export function connectionToken(installation: LinkedInstallation): string {
 	return installation.connectionNonce ?? installation.createdAt.toISOString();
 }
 

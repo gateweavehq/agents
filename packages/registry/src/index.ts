@@ -42,6 +42,10 @@ export {
 } from "./move";
 export { RegistryDO } from "./registry-do";
 export { mappedRelease, readReleaseScope, releaseLinkSettings } from "./release-links";
+export type {
+	ReviewContinuationEvidence,
+	ReviewContinuationInput,
+} from "./review-continuation-evidence";
 export type { RunParent } from "./runs";
 export type {
 	SampleApplication,
