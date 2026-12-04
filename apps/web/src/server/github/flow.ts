@@ -19,11 +19,15 @@
 import { env } from "cloudflare:workers";
 import {
 	authorizeUrl,
+	branchHead,
+	CHECK_EVIDENCE_STATUS_CONTEXT,
 	controlsInstallation,
 	convertPullRequestToDraft,
+	createCommitStatus,
 	exchangeCode,
 	pkcePair,
 	pullRequest,
+	readCommit,
 	userInstallations,
 	verifyWebhook,
 	type WebhookPayload,
@@ -50,6 +54,74 @@ const PKCE_COOKIE = "github_pkce";
 const VERIFY_LIFETIME_MS = 10 * 60 * 1000;
 const INSTALLATION_ID = /^\d{1,20}$/;
 const NO_COMMIT = "0".repeat(40);
+const CONVERSATION_BRANCH =
+	/^gateweave\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+interface EvidenceTarget {
+	owner: string;
+	name: string;
+	missingWhy: boolean | null;
+}
+
+// Merge-group statuses describe a different commit and retain their two-parent qualification.
+async function writeEvidenceStatus(
+	config: NonNullable<ReturnType<typeof github>>,
+	linked: LinkedInstallation,
+	target: EvidenceTarget,
+	input: { repositoryId: string; number: number; commit: string; branch: string },
+): Promise<void> {
+	const token = await config.app.repositoryToken(linked.id, input.repositoryId, {
+		statuses: "write",
+	});
+	const gated = CONVERSATION_BRANCH.test(input.branch);
+	const state = !gated
+		? "success"
+		: target.missingWhy === null
+			? "pending"
+			: target.missingWhy
+				? "failure"
+				: "success";
+	const description = !gated
+		? "No Gateweave check-edit evidence is required"
+		: target.missingWhy === null
+			? "Gateweave is still recording check-edit evidence"
+			: target.missingWhy
+				? "Gateweave is missing the check-edit evidence's why"
+				: "Gateweave recorded the check-edit evidence";
+	await createCommitStatus(token, target, input.commit, {
+		state,
+		description,
+		targetUrl: `https://github.com/${encodeURIComponent(target.owner)}/${encodeURIComponent(target.name)}/pull/${input.number}`,
+		context: CHECK_EVIDENCE_STATUS_CONTEXT,
+	});
+}
+async function syncPullRequestEvidenceStatus(
+	registry: Awaited<ReturnType<typeof findRegistry>>,
+	repository: { id: string; full_name?: string | undefined },
+	pull: NonNullable<WebhookPayload["pull_request"]>,
+): Promise<boolean> {
+	if (!pull.head?.sha || !pull.head.ref?.trim()) return false;
+	const result = await registry.publishEvidenceStatus(repository.id, pull.head.sha, pull.number);
+	if (result === "moving")
+		throw new Error("The workspace is moving; redeliver this webhook after relocation");
+	return result === "accepted";
+}
+
+async function writeUnverifiableMergeGroupStatus(
+	config: NonNullable<ReturnType<typeof github>>,
+	linked: LinkedInstallation,
+	target: { owner: string; name: string },
+	repositoryId: string,
+	commit: string,
+	description: string,
+): Promise<void> {
+	const token = await config.app.repositoryToken(linked.id, repositoryId, { statuses: "write" });
+	await createCommitStatus(token, target, commit, {
+		state: "error",
+		description,
+		context: CHECK_EVIDENCE_STATUS_CONTEXT,
+	});
+}
 
 export async function startInstall(request: Request): Promise<Response> {
 	const config = github();
@@ -239,10 +311,36 @@ async function handleEvent(
 		case "pull_request": {
 			const pull = payload.pull_request;
 			if (!repository || !pull) return new Response(null, { status: 202 });
+			const registry = await findRegistry(db, linked.workspaceId);
+			let evidenceSynced = false;
+			if (
+				action === "opened" ||
+				action === "reopened" ||
+				action === "synchronize" ||
+				action === "ready_for_review" ||
+				action === "closed"
+			) {
+				evidenceSynced = await syncPullRequestEvidenceStatus(registry, repository, pull);
+				if (
+					action === "synchronize" &&
+					pull.head?.ref?.trim() &&
+					payload.before &&
+					/^[0-9a-f]{40}$/.test(payload.before) &&
+					payload.before !== NO_COMMIT &&
+					payload.before !== pull.head?.sha
+				) {
+					const old = await registry.enqueueEvidenceStatus(
+						repository.id,
+						payload.before,
+						pull.number,
+					);
+					if (old === "moving")
+						throw new Error("The workspace is moving; redeliver this webhook after relocation");
+				}
+			}
 			if (action === "ready_for_review") {
 				if (pull.draft !== false || !pull.head) return new Response(null, { status: 202 });
 				const { sha } = pull.head;
-				const registry = await findRegistry(db, linked.workspaceId);
 				const awaitingEvidence = () =>
 					registry.pullRequestNeedingEvidence(repository.id, pull.number, sha);
 				const target = await awaitingEvidence();
@@ -263,15 +361,122 @@ async function handleEvent(
 				return new Response(null, { status: 204 });
 			}
 			// Only whether it is open matters, so the other actions are not worth a registry call.
-			if (action !== "closed" && action !== "reopened") return new Response(null, { status: 202 });
+			if (action !== "closed" && action !== "reopened") {
+				return new Response(null, { status: evidenceSynced ? 204 : 202 });
+			}
 			const state = pull.state === "open" ? "open" : pull.merged ? "merged" : "closed";
-			const known = await (await findRegistry(db, linked.workspaceId)).recordPullRequest(
-				"github",
-				repository.id,
-				pull.number,
-				state,
-			);
+			const known = await registry.recordPullRequest("github", repository.id, pull.number, state);
 			return new Response(null, { status: known ? 204 : 202 });
+		}
+		case "merge_group": {
+			const group = payload.merge_group;
+			if (!repository?.full_name || !group || action !== "checks_requested") {
+				return new Response(null, { status: 202 });
+			}
+			const [owner, name] = repository.full_name.split("/");
+			if (!owner || !name) return new Response(null, { status: 202 });
+			const targetName = { owner, name };
+			const token = await config.app.repositoryToken(linked.id, repository.id, {
+				contents: "read",
+				pull_requests: "read",
+				statuses: "write",
+			});
+			const fail = (description: string) =>
+				writeUnverifiableMergeGroupStatus(
+					config,
+					linked,
+					targetName,
+					repository.id,
+					group.head_sha,
+					description,
+				);
+			const registry = await findRegistry(db, linked.workspaceId);
+			const known = (await registry.listRepositories()).some(
+				(found) =>
+					found.provider === "github" &&
+					found.externalId === repository.id &&
+					found.installationId === linked.id &&
+					found.owner === owner &&
+					found.name === name,
+			);
+			if (!known) {
+				await fail("Gateweave could not verify the merge group's installed repository");
+				return new Response(null, { status: 204 });
+			}
+			const baseRef = group.base_ref;
+			const baseBranch = baseRef?.match(/^refs\/heads\/(.+)$/)?.[1];
+			const queuePrefix = baseBranch && `refs/heads/gh-readonly-queue/${baseBranch}/`;
+			const suffix =
+				queuePrefix && group.head_ref.startsWith(queuePrefix)
+					? group.head_ref.slice(queuePrefix.length)
+					: "";
+			const number = Number(/^pr-([1-9]\d*)-[0-9a-f]{40}$/.exec(suffix)?.[1]);
+			if (!baseBranch || !Number.isSafeInteger(number) || number <= 0) {
+				await fail("Gateweave could not tell which pull request the merge group holds");
+				return new Response(null, { status: 204 });
+			}
+			let current: Awaited<ReturnType<typeof pullRequest>>;
+			try {
+				current = await pullRequest(token, targetName, number);
+			} catch {
+				await fail("Gateweave could not read the merge group's pull request");
+				return new Response(null, { status: 204 });
+			}
+			if (!current) {
+				await fail("Gateweave could not read the merge group's pull request");
+				return new Response(null, { status: 204 });
+			}
+			if (current.state !== "open" || current.draft !== false || current.baseRef !== baseBranch) {
+				await fail("The merge group does not match an open pull request on its base branch");
+				return new Response(null, { status: 204 });
+			}
+			let qualified = false;
+			try {
+				const [base, queue, mergeCommit] = await Promise.all([
+					branchHead(token, targetName, baseBranch),
+					branchHead(token, targetName, group.head_ref.slice("refs/heads/".length)),
+					readCommit(token, targetName, group.head_sha),
+				]);
+				const [firstParent, secondParent] = mergeCommit.parents;
+				qualified =
+					base.commit === group.base_sha &&
+					queue.commit === group.head_sha &&
+					mergeCommit.parents.length === 2 &&
+					firstParent !== secondParent &&
+					firstParent === base.commit &&
+					secondParent === current.head;
+			} catch {
+				await fail("Gateweave could not verify the merge group's live GitHub metadata");
+				return new Response(null, { status: 204 });
+			}
+			if (!qualified) {
+				await fail("The merge group does not exactly hold the pull request's current head");
+				return new Response(null, { status: 204 });
+			}
+			if (!CONVERSATION_BRANCH.test(current.headRef)) {
+				await writeEvidenceStatus(
+					config,
+					linked,
+					{ ...targetName, missingWhy: false },
+					{
+						repositoryId: repository.id,
+						number,
+						commit: group.head_sha,
+						branch: current.headRef,
+					},
+				);
+				return new Response(null, { status: 204 });
+			}
+			const target =
+				(await registry.pullRequestEvidence(repository.id, number, current.head)) ??
+				({ ...targetName, missingWhy: null } satisfies EvidenceTarget);
+			await writeEvidenceStatus(config, linked, target, {
+				repositoryId: repository.id,
+				number,
+				commit: group.head_sha,
+				branch: current.headRef,
+			});
+			return new Response(null, { status: 204 });
 		}
 		case "pull_request_review": {
 			// Extraction only: a signed submitted changes-requested review by a human leaves a

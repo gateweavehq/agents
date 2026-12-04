@@ -1,0 +1,1 @@
+ALTER TABLE `github_installation` ADD `connection_nonce` text;

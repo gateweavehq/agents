@@ -1,4 +1,4 @@
-import { runInDurableObject } from "cloudflare:test";
+import { runDurableObjectAlarm, runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { FakeGit } from "@gateweave/agents-github/testing";
 import { RegistryDO as BaseRegistryDO } from "@gateweave/agents-registry";
@@ -232,6 +232,7 @@ describe("a conversation that works on files without a sandbox", () => {
 		const head = run?.pullRequest?.head ?? "";
 		expect(head).toHaveLength(40);
 		expect(await registry.pullRequestNeedingEvidence("7", 1, head)).toBeNull();
+		expect(github.statuses).toEqual([]);
 		await runInDurableObject(stub, (instance) => {
 			const sql = (instance as unknown as { sql: Sql }).sql.bind(instance) as Sql;
 			expect(sql`SELECT key FROM check_evidence_outbox`).toHaveLength(1);
@@ -257,6 +258,13 @@ describe("a conversation that works on files without a sandbox", () => {
 		await runInDurableObject(restarted, (instance) => {
 			const sql = (instance as unknown as { sql: Sql }).sql.bind(instance) as Sql;
 			expect(sql`SELECT key FROM check_evidence_outbox`).toEqual([]);
+		});
+		await runDurableObjectAlarm(registryRestarted);
+		await vi.waitFor(() => expect(github.statuses.at(-1)?.state).toBe("failure"));
+		expect(github.statuses.map((status) => status.state)).toEqual(["failure"]);
+		expect(github.statuses.at(-1)).toMatchObject({
+			commit: head,
+			context: "gateweave/check-evidence",
 		});
 	});
 });

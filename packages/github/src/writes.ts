@@ -689,6 +689,106 @@ export async function openPullRequestFrom(
 	return found ? toPullRequest(found) : null;
 }
 
+/** All open PRs in repository order. A full final page at the cap is incomplete. */
+export async function openPullRequestsForHead(
+	token: string,
+	repository: RepositoryName,
+	head: string,
+): Promise<
+	| { complete: true; pulls: { number: number; headRepoId: string | null; headRef: string }[] }
+	| { complete: false }
+> {
+	const shape = z.array(
+		z.object({
+			number: z.number().int().positive(),
+			state: z.literal("open"),
+			head: z.object({
+				sha: objectId,
+				ref: z.string().trim().min(1),
+				repo: z.object({ id: z.number().int().positive() }).nullable().optional(),
+			}),
+		}),
+	);
+	const pulls: { number: number; headRepoId: string | null; headRef: string }[] = [];
+	const seen = new Set<number>();
+	try {
+		for (let page = 1; page <= 20; page++) {
+			const rows = shape.parse(
+				await request(
+					`${repositoryPath(repository)}/pulls?state=open&per_page=100&page=${page}`,
+					token,
+				),
+			);
+			for (const row of rows) {
+				if (seen.has(row.number)) return { complete: false };
+				seen.add(row.number);
+				if (row.head.sha === head)
+					pulls.push({
+						number: row.number,
+						headRepoId: row.head.repo ? String(row.head.repo.id) : null,
+						headRef: row.head.ref,
+					});
+			}
+			if (rows.length < 100) return { complete: true, pulls };
+		}
+	} catch {
+		return { complete: false };
+	}
+	return { complete: false };
+}
+
+/** Verify a signed event's PR when the open-list census did not contain it. */
+export async function observedPullRequest(
+	token: string,
+	repository: RepositoryName,
+	number: number,
+): Promise<{ state: "open" | "closed"; head: string; headRepoId: string | null } | null> {
+	try {
+		const row = z
+			.object({
+				state: z.enum(["open", "closed"]),
+				head: z.object({
+					sha: objectId,
+					repo: z.object({ id: z.number().int().positive() }).nullable(),
+				}),
+			})
+			.parse(await request(`${repositoryPath(repository)}/pulls/${number}`, token));
+		return {
+			state: row.state,
+			head: row.head.sha,
+			headRepoId: row.head.repo ? String(row.head.repo.id) : null,
+		};
+	} catch {
+		return null;
+	}
+}
+
+/** The context of Gateweave's trusted check-edit evidence on a pull request head. */
+export const CHECK_EVIDENCE_STATUS_CONTEXT = "gateweave/check-evidence";
+
+/** A commit status of one exact head. */
+export async function createCommitStatus(
+	token: string,
+	repository: RepositoryName,
+	head: string,
+	input: {
+		state: "error" | "failure" | "pending" | "success";
+		description: string;
+		targetUrl?: string;
+		context: string;
+	},
+): Promise<void> {
+	await send(`${repositoryPath(repository)}/statuses/${objectId.parse(head)}`, token, {
+		method: "POST",
+		body: JSON.stringify({
+			state: input.state,
+			description: input.description.slice(0, 140),
+			...(input.targetUrl === undefined ? {} : { target_url: input.targetUrl }),
+			context: input.context,
+		}),
+	});
+}
+
 export async function updatePullRequest(
 	token: string,
 	repository: RepositoryName,

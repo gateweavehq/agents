@@ -7,7 +7,7 @@ import type {
 	ScanResult,
 } from "@gateweave/agents-model";
 import { describe, expect, it, vi } from "vitest";
-import { MAX_KEPT_FILE_BYTES, type RegistryDO } from "../src";
+import { MAX_KEPT_FILE_BYTES, MOVING_MESSAGE, moveWorkspace, type RegistryDO } from "../src";
 
 /** `git hash-object` of "hello\n". */
 const HELLO_BLOB = "ce013625030ba8dba906f756967f9e9ca394464a";
@@ -208,6 +208,240 @@ describe("repositories", () => {
 				instance.reconcileInstallation("100", [github("1", "web", "200")]),
 			).rejects.toThrow();
 		});
+	});
+
+	it.each([true, false])(
+		"retires delayed installation inventory when the second connection synced = %s",
+		async (secondSynced) => {
+			const stub = registry();
+			await stub.reconcileInstallation("100", [github("1", "first")], "fixture-first");
+			await stub.removeInstallation("100", "fixture-first");
+			if (secondSynced) {
+				await stub.reconcileInstallation("100", [github("2", "second")], "fixture-second");
+			}
+			await stub.removeInstallation("100", "fixture-second");
+
+			const delayedToken = secondSynced ? "fixture-first" : "fixture-second";
+			const stale = await stub.reconcileInstallation("100", [github("9", "stale")], delayedToken);
+			const current = await stub.reconcileInstallation(
+				"100",
+				[github("3", "current")],
+				"fixture-third",
+			);
+			const names = (await stub.listRepositories()).map((repository) => repository.name);
+			expect({ ignored: stale.length === 0, currentSynced: current.length === 1, names }).toEqual({
+				ignored: true,
+				currentSynced: true,
+				names: ["current"],
+			});
+		},
+	);
+
+	it("applies only the latest reserved inventory and permits a retry after a failed read", async () => {
+		const stub = registry();
+		const older = await stub.reserveInstallationInventory("100", "active");
+		const newer = await stub.reserveInstallationInventory("100", "active");
+		expect(older).not.toBeNull();
+		expect(newer).not.toBeNull();
+		expect(
+			await stub.reconcileInstallation("100", [github("1", "old")], "active", older ?? ""),
+		).toEqual([]);
+		expect((await stub.listRepositories()).map((repository) => repository.name)).toEqual([]);
+		const retry = await stub.reserveInstallationInventory("100", "active");
+		expect(
+			await stub.reconcileInstallation("100", [github("2", "current")], "active", newer ?? ""),
+		).toEqual([]);
+		expect(
+			await stub.reconcileInstallation("100", [github("3", "retry")], "active", retry ?? ""),
+		).toHaveLength(1);
+		expect((await stub.listRepositories()).map((repository) => repository.name)).toEqual(["retry"]);
+	});
+
+	it("consumes a reserved inventory after accepting its snapshot", async () => {
+		const stub = registry();
+		const first = await stub.reserveInstallationInventory("100", "active");
+		expect(first).not.toBeNull();
+		const [repositoryId] = await stub.reconcileInstallation(
+			"100",
+			[github("1", "first")],
+			"active",
+			first ?? "",
+		);
+		expect(repositoryId).toBeDefined();
+		expect(
+			await stub.reconcileInstallation("100", [github("2", "replay")], "active", first ?? ""),
+		).toEqual([]);
+		expect((await stub.listRepositories()).map(({ id, name }) => ({ id, name }))).toEqual([
+			{ id: repositoryId, name: "first" },
+		]);
+
+		const next = await stub.reserveInstallationInventory("100", "active");
+		expect(next).not.toBeNull();
+		expect(next).not.toBe(first);
+		expect(
+			await stub.reconcileInstallation("100", [github("3", "next")], "active", next ?? ""),
+		).toHaveLength(1);
+		expect((await stub.listRepositories()).map((repository) => repository.name)).toEqual(["next"]);
+	});
+
+	it("keeps a reservation when reconciliation rolls back", async () => {
+		const stub = registry();
+		const generation = await stub.reserveInstallationInventory("100", "active");
+		expect(generation).not.toBeNull();
+		const [repositoryId] = await stub.syncRepositories([github("1", "original")]);
+		const failed = await runInDurableObject(stub, async (instance: RegistryDO, state) => {
+			state.storage.sql.exec(
+				"CREATE TRIGGER reject_inventory BEFORE INSERT ON repositories WHEN NEW.external_id = '2' BEGIN SELECT RAISE(ABORT, 'synthetic inventory failure'); END",
+			);
+			try {
+				try {
+					await instance.reconcileInstallation(
+						"100",
+						[github("1", "changed"), github("2", "new")],
+						"active",
+						generation ?? "",
+					);
+					return false;
+				} catch (error) {
+					expect(String(error)).toContain("synthetic inventory failure");
+					return true;
+				}
+			} finally {
+				state.storage.sql.exec("DROP TRIGGER reject_inventory");
+			}
+		});
+		expect(failed).toBe(true);
+		expect((await stub.listRepositories()).map(({ id, name }) => ({ id, name }))).toEqual([
+			{ id: repositoryId, name: "original" },
+		]);
+		expect(
+			await stub.reconcileInstallation(
+				"100",
+				[github("1", "changed"), github("2", "new")],
+				"active",
+				generation ?? "",
+			),
+		).toHaveLength(2);
+		expect((await stub.listRepositories()).map((repository) => repository.name)).toEqual([
+			"changed",
+			"new",
+		]);
+	});
+
+	it("refuses connection writes while an empty registry is moving", async () => {
+		const source = registry();
+		const token = crypto.randomUUID();
+		expect(await source.moveOut(token, "eu")).toMatchObject({ frozen: true });
+		const failures = await inside(source, async (instance) => {
+			const record = (operation: Promise<unknown>) =>
+				operation.then(
+					() => "accepted",
+					(error: Error) => error.message,
+				);
+			return [
+				await record(instance.reconcileInstallation("100", [], "fixture-first")),
+				await record(instance.removeInstallation("200", "fixture-second")),
+			];
+		});
+		await source.moveThaw(token);
+		expect(failures).toEqual([MOVING_MESSAGE, MOVING_MESSAGE]);
+	});
+
+	it("keeps retired connections through a move and leaves the live connection on stale unlink", async () => {
+		const source = registry();
+		const destination = registry();
+		await source.reconcileInstallation("100", [github("1", "first")], "first");
+		await source.removeInstallation("100", "first");
+		const [current] = await source.reconcileInstallation(
+			"100",
+			[github("2", "current")],
+			"current",
+		);
+		const workKey = `check-evidence-status-work:2:${COMMIT_A}`;
+		const work = {
+			externalId: "2",
+			head: COMMIT_A,
+			repositoryId: current,
+			installationId: "100",
+			lifetime: await runInDurableObject(source, (_instance: RegistryDO, state) =>
+				state.storage.kv.get<string>("check-evidence-installation:100"),
+			),
+			owner: "acme",
+			name: "current",
+			attempts: 0,
+			nextAt: Date.now() + 60_000,
+			version: crypto.randomUUID(),
+			hints: [7],
+			overflow: false,
+		};
+		await runInDurableObject(source, (_instance: RegistryDO, state) =>
+			state.storage.kv.put(workKey, work),
+		);
+		await source.removeInstallation("100", "first");
+		await runInDurableObject(source, (_instance: RegistryDO, state) =>
+			expect(state.storage.kv.get(workKey)).toEqual(work),
+		);
+		expect((await source.listRepositories()).map((repository) => repository.name)).toEqual([
+			"current",
+		]);
+		await moveWorkspace(
+			{
+				registry: { from: source, to: destination },
+				conversation: () => {
+					throw new Error("This workspace has no conversations.");
+				},
+				from: "",
+				to: "eu",
+				record: async () => {},
+			},
+			{ retryMs: 1 },
+		);
+		expect(await destination.reconcileInstallation("100", [github("9", "stale")], "first")).toEqual(
+			[],
+		);
+		expect(
+			await destination.reconcileInstallation("100", [github("2", "current")], "current"),
+		).toHaveLength(1);
+		expect((await destination.listRepositories()).map((repository) => repository.name)).toEqual([
+			"current",
+		]);
+		await runInDurableObject(destination, (_instance: RegistryDO, state) =>
+			expect(state.storage.kv.get(workKey)).toEqual(work),
+		);
+	});
+
+	it("does not retarget queued work when repository access is restored under a new name", async () => {
+		const stub = registry();
+		const [repositoryId] = await stub.reconcileInstallation(
+			"100",
+			[github("1", "original")],
+			"active",
+		);
+		const workKey = `check-evidence-status-work:1:${COMMIT_A}`;
+		const work = {
+			externalId: "1",
+			head: COMMIT_A,
+			repositoryId,
+			installationId: "100",
+			lifetime: "",
+			owner: "acme",
+			name: "original",
+			attempts: 0,
+			nextAt: Date.now() + 60_000,
+			version: crypto.randomUUID(),
+			hints: [7],
+			overflow: false,
+		};
+		const after = await runInDurableObject(stub, async (instance: RegistryDO, state) => {
+			state.storage.kv.put(workKey, work);
+			await instance.reconcileInstallation("100", [], "active");
+			await instance.reconcileInstallation("100", [github("1", "renamed")], "active");
+			return state.storage.kv.get(workKey);
+		});
+		expect((await stub.listRepositories()).map((repository) => repository.name)).toEqual([
+			"renamed",
+		]);
+		if (after !== undefined) expect(after).toEqual(work);
 	});
 });
 
@@ -1004,6 +1238,211 @@ describe("importSetup", () => {
 		});
 		expect(await stub.listLibrary()).toEqual([]);
 		expect(await stub.listSetups()).toEqual([]);
+	});
+});
+
+describe("pull request check evidence", () => {
+	it("keeps missing, cleared and unknown evidence apart for one exact head", async () => {
+		const stub = registry();
+		await stub.syncRepositories([github("7", "site")]);
+
+		expect(await stub.pullRequestEvidence("7", 5, COMMIT_A)).toMatchObject({ missingWhy: null });
+		expect(await stub.pullRequestNeedingEvidence("7", 5, COMMIT_A)).toBeNull();
+
+		await stub.recordPullRequestEvidence("7", 5, COMMIT_A, true);
+		expect(await stub.pullRequestEvidence("7", 5, COMMIT_A)).toMatchObject({
+			owner: "acme",
+			name: "site",
+			missingWhy: true,
+		});
+		expect(await stub.pullRequestNeedingEvidence("7", 5, COMMIT_A)).toEqual({
+			owner: "acme",
+			name: "site",
+		});
+
+		await stub.recordPullRequestEvidence("7", 5, COMMIT_A, false);
+		expect(await stub.pullRequestEvidence("7", 5, COMMIT_A)).toMatchObject({ missingWhy: false });
+		expect(await stub.pullRequestNeedingEvidence("7", 5, COMMIT_A)).toBeNull();
+	});
+
+	it("retains independently compared heads and scopes evidence to a repository and PR", async () => {
+		const stub = registry();
+		const other = registry();
+		await stub.syncRepositories([github("7", "site"), github("8", "other")]);
+		await other.syncRepositories([github("7", "site")]);
+		await stub.recordPullRequestEvidence("7", 5, COMMIT_A, true);
+		await stub.recordPullRequestEvidence("7", 5, COMMIT_B, false);
+		await stub.recordPullRequestEvidence("7", 5, COMMIT_A, true);
+		expect(await stub.pullRequestEvidence("7", 5, COMMIT_A)).toMatchObject({ missingWhy: true });
+		expect(await stub.pullRequestEvidence("7", 5, COMMIT_B)).toMatchObject({ missingWhy: false });
+		expect(await stub.pullRequestEvidence("7", 6, COMMIT_A)).toMatchObject({ missingWhy: null });
+		expect(await stub.pullRequestEvidence("8", 5, COMMIT_A)).toMatchObject({ missingWhy: null });
+		expect(await other.pullRequestEvidence("7", 5, COMMIT_A)).toMatchObject({ missingWhy: null });
+
+		await stub.recordPullRequestEvidence("7", 6, COMMIT_A, false);
+		await stub.recordPullRequestEvidence("8", 5, COMMIT_A, true);
+		expect(await stub.pullRequestEvidence("7", 5, COMMIT_A)).toMatchObject({ missingWhy: true });
+		expect(await stub.pullRequestEvidence("7", 5, COMMIT_B)).toMatchObject({ missingWhy: false });
+	});
+
+	it("keeps evidence through close and reopen, then blocks late records after a merge", async () => {
+		const stub = registry();
+		await stub.syncRepositories([github("7", "site"), github("8", "other")]);
+		await stub.recordPullRequestEvidence("7", 5, COMMIT_A, true);
+		await stub.recordPullRequestEvidence("7", 5, COMMIT_B, false);
+		await stub.recordPullRequestEvidence("7", 6, COMMIT_A, true);
+		await stub.recordPullRequestEvidence("8", 5, COMMIT_A, true);
+
+		await stub.recordPullRequest("github", "7", 5, "closed");
+		await stub.recordPullRequest("github", "7", 5, "open");
+		expect(await stub.pullRequestEvidence("7", 5, COMMIT_A)).toMatchObject({ missingWhy: true });
+		expect(await stub.pullRequestEvidence("7", 5, COMMIT_B)).toMatchObject({ missingWhy: false });
+		await stub.recordPullRequest("github", "7", 5, "merged");
+		await stub.recordPullRequest("github", "7", 5, "closed");
+		expect(await stub.pullRequestEvidence("7", 5, COMMIT_A)).toMatchObject({ missingWhy: null });
+		expect(await stub.pullRequestEvidence("7", 5, COMMIT_B)).toMatchObject({ missingWhy: null });
+		await stub.removeInstallation("100");
+		expect(await stub.pullRequestEvidence("7", 5, COMMIT_A)).toBeNull();
+		await stub.syncRepositories([github("7", "site"), github("8", "other")]);
+		await stub.recordPullRequestEvidence("7", 5, COMMIT_A, true);
+		await stub.recordPullRequestEvidence("7", 5, COMMIT_B, false);
+		expect(await stub.pullRequestEvidence("7", 5, COMMIT_A)).toMatchObject({ missingWhy: null });
+		expect(await stub.pullRequestEvidence("7", 5, COMMIT_B)).toMatchObject({ missingWhy: null });
+		expect(await stub.pullRequestEvidence("7", 6, COMMIT_A)).toMatchObject({ missingWhy: true });
+		expect(await stub.pullRequestEvidence("8", 5, COMMIT_A)).toMatchObject({ missingWhy: true });
+	});
+
+	it("refuses evidence writes on a moving registry and accepts retries on the destination", async () => {
+		const source = registry();
+		const destination = registry();
+		await source.syncRepositories([github("7", "site")]);
+		await source.recordPullRequestEvidence("7", 5, COMMIT_A, true);
+		const [repository] = await source.listRepositories();
+		if (!repository) throw new Error("Expected a repository");
+		const statusKey = `check-evidence-status-work:7:${COMMIT_A}`;
+		const statusWork = {
+			externalId: "7",
+			head: COMMIT_A,
+			repositoryId: repository.id,
+			installationId: "100",
+			attempts: 1,
+			nextAt: Date.now() + 60_000,
+			version: crypto.randomUUID(),
+			hints: [5],
+			overflow: false,
+		};
+		await runInDurableObject(source, (_instance: RegistryDO, state) =>
+			state.storage.kv.put(statusKey, statusWork),
+		);
+		const token = crypto.randomUUID();
+		const frozen = await source.moveOut(token, "eu");
+		expect(frozen).toMatchObject({ frozen: true });
+		await inside(source, async (instance) => {
+			expect(() => instance.recordPullRequestEvidence("7", 5, COMMIT_B, false)).toThrow(
+				MOVING_MESSAGE,
+			);
+			await expect(instance.recordPullRequest("github", "7", 5, "merged")).rejects.toThrow(
+				MOVING_MESSAGE,
+			);
+		});
+		await source.moveThaw(token);
+		await moveWorkspace(
+			{
+				registry: { from: source, to: destination },
+				conversation: () => {
+					throw new Error("This workspace has no conversations.");
+				},
+				from: "",
+				to: "eu",
+				record: async () => {},
+			},
+			{ retryMs: 1 },
+		);
+		await runInDurableObject(destination, (_instance: RegistryDO, state) => {
+			expect(state.storage.kv.get(statusKey)).toEqual(statusWork);
+		});
+		expect(await destination.pullRequestEvidence("7", 5, COMMIT_A)).toMatchObject({
+			missingWhy: true,
+		});
+		await destination.recordPullRequestEvidence("7", 5, COMMIT_B, false);
+		expect(await destination.pullRequestEvidence("7", 5, COMMIT_B)).toMatchObject({
+			missingWhy: false,
+		});
+		await destination.recordPullRequest("github", "7", 5, "merged");
+		await destination.recordPullRequestEvidence("7", 5, COMMIT_A, true);
+		expect(await destination.pullRequestEvidence("7", 5, COMMIT_A)).toMatchObject({
+			missingWhy: null,
+		});
+	});
+});
+
+it("keeps a future evidence retry dormant when another alarm runs", async () => {
+	const stub = registry();
+	await stub.syncRepositories([github("177", "future")]);
+	const [repository] = await stub.listRepositories();
+	if (!repository) throw new Error("Expected a repository");
+	const key = `check-evidence-status-work:177:${COMMIT_A}`;
+	const work = {
+		externalId: "177",
+		head: COMMIT_A,
+		repositoryId: repository.id,
+		installationId: "100",
+		owner: "acme",
+		name: "future",
+		attempts: 1,
+		nextAt: Date.now() + 60_000,
+		version: crypto.randomUUID(),
+		hints: [5],
+		overflow: false,
+	};
+	await runInDurableObject(stub, async (instance: RegistryDO, state) => {
+		state.storage.kv.put(key, work);
+		await instance.alarm();
+		expect(state.storage.kv.get(key)).toEqual(work);
+		state.storage.kv.put(key, { ...work, nextAt: Date.now() - 1 });
+		await instance.alarm();
+		const retried = state.storage.kv.get<typeof work>(key);
+		expect(retried?.attempts).toBe(2);
+		expect(retried?.nextAt).toBeGreaterThan(Date.now());
+	});
+});
+
+it("retires an overflowing status census after a day", async () => {
+	const stub = registry();
+	await stub.syncRepositories([github("178", "overflow")]);
+	const [repository] = await stub.listRepositories();
+	if (!repository) throw new Error("Expected a repository");
+	const key = `check-evidence-status-work:178:${COMMIT_A}`;
+	await runInDurableObject(stub, async (instance: RegistryDO, state) => {
+		const work = {
+			externalId: "178",
+			head: COMMIT_A,
+			repositoryId: repository.id,
+			installationId: "100",
+			owner: "acme",
+			name: "overflow",
+			attempts: 4,
+			nextAt: Date.now() - 1,
+			version: crypto.randomUUID(),
+			hints: Array.from({ length: 32 }, (_, index) => index + 1),
+			overflow: true,
+			overflowAt: Date.now() - 86_400_001,
+		};
+		state.storage.kv.put(key, work);
+		await instance.alarm();
+		expect(state.storage.kv.get(key)).toBeDefined();
+		state.storage.kv.put(`check-evidence-status-ack:178:${COMMIT_A}`, {
+			state: "pending",
+			description: "Gateweave could not verify all open pull requests for this head",
+			context: "gateweave/check-evidence",
+			repositoryId: repository.id,
+			installationId: "100",
+			owner: "acme",
+			name: "overflow",
+		});
+		state.storage.kv.put(key, work);
+		await instance.alarm();
+		expect(state.storage.kv.get(key)).toBeUndefined();
 	});
 });
 

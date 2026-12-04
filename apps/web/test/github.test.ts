@@ -2,7 +2,14 @@ import type { Repository } from "@gateweave/agents-model";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { createWorkspace, signUp } from "./accounts";
 import { startAgents } from "./agents-worker";
-import { type FakeFile, FakeGitHub, type FakeRepository, gitBlobId, headOf } from "./fake-github";
+import {
+	type FakeFile,
+	FakeGitHub,
+	type FakePull,
+	type FakeRepository,
+	gitBlobId,
+	headOf,
+} from "./fake-github";
 
 const origin = "https://agents.test";
 const github = new FakeGitHub();
@@ -369,6 +376,215 @@ describe("GitHub webhooks", () => {
 		expect(agents.logs.filter((log) => log.level === "error")).toEqual([]);
 	});
 
+	it("keeps a newer inventory when an earlier read of the same connection arrives late", async () => {
+		const installationId = 643;
+		const owner = "orderedinventory";
+		const { workspaceId } = await connected(String(installationId), {
+			id: 197,
+			name: "removed",
+			owner,
+		});
+		await scansDone(workspaceId, 1);
+		const installation = github.installations.get(String(installationId));
+		if (!installation) throw new Error("The installation is gone");
+
+		let entered!: () => void;
+		let release!: () => void;
+		const waiting = new Promise<void>((resolve) => {
+			entered = resolve;
+		});
+		const held = new Promise<void>((resolve) => {
+			release = resolve;
+		});
+		github.onInstallationRepositories = async () => {
+			github.onInstallationRepositories = undefined;
+			entered();
+			await held;
+		};
+		const older = deliver("installation_repositories", {
+			action: "added",
+			installation: { id: installationId },
+		});
+		await waiting;
+		try {
+			installation.repositories = [];
+			const newer = await deliver("installation_repositories", {
+				action: "removed",
+				installation: { id: installationId },
+			});
+			expect(newer.status).toBe(204);
+			expect(await repositoryNames(workspaceId)).toEqual([]);
+		} finally {
+			release();
+		}
+		expect((await older).status).toBe(204);
+		expect(await repositoryNames(workspaceId)).toEqual([]);
+	});
+
+	it("retires every disconnected link before a delayed inventory reaches the registry", async () => {
+		const installationId = "639";
+		const owner = "retiredlinks";
+		github.installations.set(installationId, {
+			account: { login: owner, type: "User" },
+			repositories: [{ id: 189, name: "first", owner }],
+		});
+		github.people.set(owner, new Set([installationId]));
+		const { headers } = await signUp(agents, origin, owner);
+		const workspaceId = await createWorkspace(agents, origin, headers, owner);
+		const registry = await agents.registry(workspaceId);
+		const nonce = async () => {
+			const row = await agents.db
+				.prepare("SELECT connection_nonce FROM github_installation WHERE id = ?")
+				.bind(installationId)
+				.first<{ connection_nonce: string | null }>();
+			return row?.connection_nonce ?? "";
+		};
+		const unlink = () => deliver("installation", { action: "deleted", installation: { id: 639 } });
+		expect(await connect(headers.cookie, owner, installationId, owner)).toContain(
+			"github=connected",
+		);
+		const first = await nonce();
+		expect(first).not.toBe("");
+		expect((await unlink()).status).toBe(204);
+		const installation = github.installations.get(installationId);
+		if (!installation) throw new Error("The installation is gone");
+		installation.repositories = [{ id: 190, name: "second", owner }];
+		let entered!: () => void;
+		let release!: () => void;
+		const waiting = new Promise<void>((resolve) => {
+			entered = resolve;
+		});
+		const held = new Promise<void>((resolve) => {
+			release = resolve;
+		});
+		github.onInstallationRepositories = async () => {
+			github.onInstallationRepositories = undefined;
+			entered();
+			await held;
+		};
+		const secondConnect = connect(headers.cookie, owner, installationId, owner);
+		await waiting;
+		const second = await nonce();
+		expect(second).not.toBe(first);
+		expect((await unlink()).status).toBe(204);
+		release();
+		expect(await secondConnect).toContain("github=connected");
+		expect(await repositoryNames(workspaceId)).toEqual([]);
+		expect(
+			await registry.reconcileInstallation(
+				installationId,
+				[
+					{
+						provider: "github",
+						externalId: "199",
+						installationId,
+						owner,
+						name: "stale",
+						defaultBranch: "main",
+						private: true,
+					},
+				],
+				first,
+			),
+		).toEqual([]);
+		expect(
+			await registry.reconcileInstallation(
+				installationId,
+				[
+					{
+						provider: "github",
+						externalId: "198",
+						installationId,
+						owner,
+						name: "second",
+						defaultBranch: "main",
+						private: true,
+					},
+				],
+				second,
+			),
+		).toEqual([]);
+		installation.repositories = [{ id: 191, name: "current", owner }];
+		expect(await connect(headers.cookie, owner, installationId, owner)).toContain(
+			"github=connected",
+		);
+		expect(await repositoryNames(workspaceId)).toEqual([`${owner}/current`]);
+		const head = "7".repeat(40);
+		expect(await registry.publishEvidenceStatus("191", head)).toBe("accepted");
+		await vi.waitFor(() =>
+			expect(github.statuses.at(-1)).toMatchObject({
+				repository: `${owner}/current`,
+				commit: head,
+				state: "failure",
+			}),
+		);
+		const heldHead = "6".repeat(40);
+		let statusEntered!: () => void;
+		let statusRelease!: () => void;
+		const statusWaiting = new Promise<void>((resolve) => {
+			statusEntered = resolve;
+		});
+		const statusHeld = new Promise<void>((resolve) => {
+			statusRelease = resolve;
+		});
+		github.onStatusPost = async (name, commit) => {
+			if (name !== `${owner}/current` || commit !== heldHead) return;
+			github.onStatusPost = undefined;
+			statusEntered();
+			await statusHeld;
+		};
+		try {
+			expect(await registry.publishEvidenceStatus("191", heldHead)).toBe("accepted");
+			await statusWaiting;
+			let retired = false;
+			const staleUnlink = registry.removeInstallation(installationId, first).then(() => {
+				retired = true;
+			});
+			await new Promise((resolve) => setTimeout(resolve, 20));
+			expect(retired).toBe(true);
+			statusRelease();
+			await staleUnlink;
+			await vi.waitFor(() =>
+				expect(github.statuses.at(-1)).toMatchObject({
+					repository: `${owner}/current`,
+					commit: heldHead,
+					state: "failure",
+				}),
+			);
+		} finally {
+			statusRelease();
+			github.onStatusPost = undefined;
+		}
+	});
+
+	it("reconciles and unlinks a legacy installation with no connection nonce", async () => {
+		const installationId = "640";
+		const owner = "legacynonce";
+		github.installations.set(installationId, {
+			account: { login: owner, type: "User" },
+			repositories: [{ id: 192, name: "legacy", owner }],
+		});
+		const { headers, userId } = await signUp(agents, origin, owner);
+		const workspaceId = await createWorkspace(agents, origin, headers, owner);
+		const now = Date.now();
+		await agents.db
+			.prepare(
+				"INSERT INTO github_installation (id, workspace_id, account_login, account_type, linked_by, connection_nonce, created_at, updated_at) VALUES (?, ?, ?, 'User', ?, NULL, ?, ?)",
+			)
+			.bind(installationId, workspaceId, owner, userId, now, now)
+			.run();
+		expect(
+			(await deliver("installation_repositories", { action: "added", installation: { id: 640 } }))
+				.status,
+		).toBe(204);
+		expect(await repositoryNames(workspaceId)).toEqual([`${owner}/legacy`]);
+		expect(
+			(await deliver("installation", { action: "deleted", installation: { id: 640 } })).status,
+		).toBe(204);
+		expect(await linkedInstallations(workspaceId)).toEqual([]);
+		expect(await repositoryNames(workspaceId)).toEqual([]);
+	});
+
 	it("records a signed human changes-requested review once, and nothing else", async () => {
 		const repository = { id: 77, name: "lattice", owner: "sophie-germain" };
 		github.installations.set("527", {
@@ -477,38 +693,1003 @@ describe("GitHub webhooks", () => {
 		};
 		github.pulls.set("shannon/algebra", [pending, { ...pending, number: 2 }]);
 		const registry = await agents.registry(workspaceId);
-		await registry.recordPullRequestEvidence("54", 1, head, true);
-		const payload = (number: number, sha: string) => ({
-			action: "ready_for_review",
-			installation: { id: 515 },
-			repository: { id: 54 },
+		let entered!: () => void;
+		let release!: () => void;
+		const waiting = new Promise<void>((resolve) => {
+			entered = resolve;
+		});
+		const held = new Promise<void>((resolve) => {
+			release = resolve;
+		});
+		github.onStatusPost = async (name) => {
+			if (name !== "shannon/algebra") return;
+			github.onStatusPost = undefined;
+			entered();
+			await held;
+		};
+		try {
+			await registry.recordPullRequestEvidence("54", 1, head, true);
+			await waiting;
+			const payload = (number: number, sha: string) => ({
+				action: "ready_for_review",
+				installation: { id: 515 },
+				repository: { id: 54 },
+				pull_request: {
+					number,
+					state: "open",
+					draft: false,
+					head: { sha, ref: branch },
+				},
+			});
+
+			const before = github.draftConversions.length;
+			expect((await deliver("pull_request", payload(2, head))).status).toBe(202);
+			branches.set(branch, updated);
+			expect((await deliver("pull_request", payload(1, head))).status).toBe(202);
+			expect(github.draftConversions).toHaveLength(before);
+
+			branches.set(branch, head);
+			expect((await deliver("pull_request", payload(1, head))).status).toBe(204);
+			expect(github.draftConversions.slice(before)).toEqual(["PR_54_1"]);
+			expect(pending.draft).toBe(true);
+			expect((await deliver("pull_request", payload(1, head))).status).toBe(202);
+
+			await registry.recordPullRequestEvidence("54", 1, head, false);
+			pending.draft = false;
+			expect((await deliver("pull_request", payload(1, head))).status).toBe(202);
+			expect(pending.draft).toBe(false);
+		} finally {
+			release();
+			github.onStatusPost = undefined;
+		}
+	});
+
+	it("writes the trusted evidence status of ordinary and unrelated pull requests", async () => {
+		const repository = { id: 78, name: "proofs", owner: "noether-status" };
+		const { workspaceId } = await connected("528", repository);
+		await scansDone(workspaceId, 1);
+		const registry = await agents.registry(workspaceId);
+		const branch = "gateweave/123e4567-e89b-42d3-a456-426614174000";
+		const head = "6".repeat(40);
+		const fullName = "noether-status/proofs";
+		github.pulls.set(fullName, [
+			{
+				number: 1,
+				title: "Gate",
+				body: "",
+				head: branch,
+				headSha: head,
+				base: "main",
+				state: "open",
+				merged: false,
+				draft: true,
+			},
+			{
+				number: 2,
+				title: "Ordinary",
+				body: "",
+				head: "feature/human",
+				headSha: head,
+				base: "main",
+				state: "open",
+				merged: false,
+			},
+			{
+				number: 3,
+				title: "Fork",
+				body: "",
+				head: branch,
+				headSha: head,
+				headRepoId: 999,
+				base: "main",
+				state: "open",
+				merged: false,
+			},
+		]);
+		const payload = (action: string, ref = branch, headRepository = fullName, number = 1) => ({
+			action,
+			installation: { id: 528 },
+			repository: { id: 78, full_name: fullName },
 			pull_request: {
 				number,
 				state: "open",
-				draft: false,
-				head: { sha },
+				draft: true,
+				head: { sha: head, ref, repo: { full_name: headRepository } },
+			},
+		});
+		// An ordinary webhook arriving first still sees the gated draft on the same SHA.
+		expect(
+			(await deliver("pull_request", payload("opened", "feature/human", fullName, 2))).status,
+		).toBe(204);
+		await vi.waitFor(() => {
+			expect(github.statuses.at(-1)?.state).toBe("pending");
+		});
+		expect((await deliver("pull_request", payload("synchronize"))).status).toBe(204);
+		await vi.waitFor(() => {
+			expect(github.statuses.at(-1)).toMatchObject({
+				commit: head,
+				state: "pending",
+				context: "gateweave/check-evidence",
+			});
+		});
+
+		await registry.recordPullRequestEvidence("78", 1, head, true);
+		expect((await deliver("pull_request", payload("opened"))).status).toBe(204);
+		await vi.waitFor(() => {
+			expect(github.statuses.at(-1)?.state).toBe("failure");
+		});
+		expect(
+			(await deliver("pull_request", payload("opened", "feature/human", fullName, 2))).status,
+		).toBe(204);
+		await vi.waitFor(() => {
+			expect(github.statuses.at(-1)?.state).toBe("failure");
+		});
+
+		await registry.recordPullRequestEvidence("78", 1, head, false);
+		expect((await deliver("pull_request", payload("synchronize"))).status).toBe(204);
+		await vi.waitFor(() => {
+			expect(github.statuses.at(-1)?.state).toBe("success");
+		});
+		const otherHead = "8".repeat(40);
+		github.pulls.get(fullName)?.push({
+			number: 4,
+			title: "Other head",
+			body: "",
+			head: branch,
+			headSha: otherHead,
+			base: "main",
+			state: "open",
+			merged: false,
+		});
+		expect(
+			(
+				await deliver("pull_request", {
+					...payload("opened"),
+					pull_request: {
+						...payload("opened").pull_request,
+						number: 4,
+						head: { sha: otherHead, ref: branch },
+					},
+				})
+			).status,
+		).toBe(204);
+		await vi.waitFor(() => {
+			expect(github.statuses.at(-1)).toMatchObject({ commit: otherHead, state: "pending" });
+		});
+		await registry.recordPullRequestEvidence("78", 4, otherHead, true);
+		await vi.waitFor(() => {
+			expect(github.statuses.at(-1)).toMatchObject({ commit: otherHead, state: "failure" });
+		});
+		expect(
+			(await deliver("pull_request", payload("opened", "feature/human", fullName, 2))).status,
+		).toBe(204);
+		expect(github.statuses.filter((status) => status.commit === head).at(-1)?.state).toBe(
+			"success",
+		);
+
+		expect((await deliver("pull_request", payload("opened", "feature/human"))).status).toBe(204);
+		expect(github.statuses.filter((status) => status.commit === head).at(-1)).toMatchObject({
+			state: "success",
+			description: "Gateweave recorded the check-edit evidence",
+		});
+
+		expect((await deliver("pull_request", payload("opened", branch, "someone/fork"))).status).toBe(
+			204,
+		);
+		expect(github.statuses.filter((status) => status.commit === head).at(-1)?.state).toBe(
+			"success",
+		);
+		github.close(repository, 1);
+		await deliver("pull_request", {
+			...payload("closed"),
+			pull_request: { ...payload("closed").pull_request, state: "closed" },
+		});
+		await vi.waitFor(() => {
+			expect(github.statuses.at(-1)).toMatchObject({
+				commit: head,
+				state: "success",
+				description: "No Gateweave check-edit evidence is required",
+			});
+		});
+	});
+
+	it("keeps a signed open PR pending when the census omits that exact-head candidate", async () => {
+		const repository = { id: 178, name: "missing", owner: "census" };
+		const { workspaceId } = await connected("628", repository);
+		await scansDone(workspaceId, 1);
+		const registry = await agents.registry(workspaceId);
+		const fullName = "census/missing";
+		const head = "b".repeat(40);
+		const branch = "gateweave/123e4567-e89b-42d3-a456-426614174000";
+		github.pulls.set(
+			fullName,
+			[1, 2].map((number) => ({
+				number,
+				title: `PR ${number}`,
+				body: "",
+				head: branch,
+				headSha: head,
+				base: "main",
+				state: "open" as const,
+				merged: false,
+			})),
+		);
+		await registry.recordPullRequestEvidence("178", 1, head, false);
+		github.omittedOpenPulls.add(`${fullName}:2`);
+		// Without an observed hint, the visible cleared PR would permit success.
+		expect(await registry.publishEvidenceStatus("178", head)).toBe("accepted");
+		await vi.waitFor(() => {
+			expect(github.statuses.at(-1)?.state).toBe("success");
+		});
+		const response = await deliver("pull_request", {
+			action: "opened",
+			installation: { id: 628 },
+			repository: { id: 178, full_name: fullName },
+			pull_request: { number: 2, state: "open", draft: true, head: { sha: head, ref: branch } },
+		});
+		expect(response.status).toBe(204);
+		await vi.waitFor(() => {
+			expect(github.statuses.at(-1)).toMatchObject({ commit: head, state: "pending" });
+		});
+		await registry.recordPullRequestEvidence("178", 1, head, true);
+		await vi.waitFor(() => {
+			expect(github.statuses.at(-1)).toMatchObject({ commit: head, state: "failure" });
+		});
+		await registry.recordPullRequestEvidence("178", 1, head, false);
+		expect(
+			(
+				await deliver("pull_request", {
+					action: "synchronize",
+					installation: { id: 628 },
+					repository: { id: 178, full_name: fullName },
+					pull_request: { number: 2, state: "open", draft: true, head: { sha: head, ref: branch } },
+				})
+			).status,
+		).toBe(204);
+		await vi.waitFor(() => {
+			expect(github.statuses.at(-1)).toMatchObject({ commit: head, state: "pending" });
+		});
+		const pendingCount = github.statuses.length;
+		let entered!: () => void;
+		let release!: () => void;
+		const waiting = new Promise<void>((resolve) => {
+			entered = resolve;
+		});
+		const held = new Promise<void>((resolve) => {
+			release = resolve;
+		});
+		github.onOpenPullList = async (name) => {
+			if (name !== fullName) return;
+			github.onOpenPullList = undefined;
+			entered();
+			await held;
+		};
+		const moveToken = crypto.randomUUID();
+		try {
+			expect(await registry.publishEvidenceStatus("178", head, 2)).toBe("accepted");
+			await waiting;
+			expect(await registry.moveOut(moveToken, "eu")).toMatchObject({ busy: 1 });
+			release();
+			await vi.waitFor(async () =>
+				expect(await registry.moveOut(moveToken, "eu")).toMatchObject({ frozen: true }),
+			);
+			expect(github.statuses).toHaveLength(pendingCount);
+			await registry.moveThaw(moveToken);
+		} finally {
+			release();
+			github.onOpenPullList = undefined;
+		}
+		github.omittedOpenPulls.delete(`${fullName}:2`);
+		await registry.recordPullRequestEvidence("178", 2, head, true);
+		await vi.waitFor(() => {
+			expect(github.statuses.at(-1)).toMatchObject({ commit: head, state: "failure" });
+		});
+		expect(
+			github.statuses.filter((status) => status.commit === head && status.state === "failure"),
+		).toHaveLength(2);
+	});
+
+	it("invalidates a distinct old synchronize head once and ignores unusable refs", async () => {
+		const repository = { id: 183, name: "old-head", owner: "censusold" };
+		const { workspaceId } = await connected("633", repository);
+		await scansDone(workspaceId, 1);
+		const oldHead = "a".repeat(40);
+		const head = "b".repeat(40);
+		github.pulls.set("censusold/old-head", [
+			{
+				number: 1,
+				title: "Reverted",
+				body: "",
+				head: "feature",
+				headSha: oldHead,
+				base: "main",
+				state: "open",
+				merged: false,
+			},
+		]);
+		github.omittedOpenPulls.add("censusold/old-head:1");
+		const payload = (before: string, ref: string) => ({
+			action: "synchronize",
+			before,
+			installation: { id: 633 },
+			repository: { id: 183, full_name: "censusold/old-head" },
+			pull_request: { number: 1, state: "open", draft: true, head: { sha: head, ref } },
+		});
+		const oldCount = github.statuses.filter((status) => status.commit === oldHead).length;
+		const headCount = github.statuses.filter((status) => status.commit === head).length;
+		expect((await deliver("pull_request", payload(oldHead, "feature"))).status).toBe(204);
+		await vi.waitFor(() => {
+			expect(github.statuses.filter((status) => status.commit === oldHead)).toHaveLength(
+				oldCount + 1,
+			);
+			expect(github.statuses.filter((status) => status.commit === head)).toHaveLength(
+				headCount + 1,
+			);
+		});
+		expect(github.statuses.filter((status) => status.commit === oldHead).at(-1)?.state).toBe(
+			"pending",
+		);
+		github.omittedOpenPulls.delete("censusold/old-head:1");
+		const count = github.statuses.length;
+		expect((await deliver("pull_request", payload("not-a-sha", ""))).status).toBe(202);
+		expect(github.statuses).toHaveLength(count);
+	});
+
+	it("does not post the result of a census superseded while GitHub is answering", async () => {
+		const repository = { id: 179, name: "race", owner: "censusrace" };
+		const { workspaceId } = await connected("629", repository);
+		await scansDone(workspaceId, 1);
+		const registry = await agents.registry(workspaceId);
+		const fullName = "censusrace/race";
+		const head = "c".repeat(40);
+		const branch = "gateweave/123e4567-e89b-42d3-a456-426614174000";
+		github.pulls.set(
+			fullName,
+			[1, 2].map((number) => ({
+				number,
+				title: `PR ${number}`,
+				body: "",
+				head: branch,
+				headSha: head,
+				base: "main",
+				state: "open" as const,
+				merged: false,
+			})),
+		);
+		await registry.recordPullRequestEvidence("179", 1, head, false);
+		github.omittedOpenPulls.add(`${fullName}:2`);
+		let entered!: () => void;
+		let release!: () => void;
+		const waiting = new Promise<void>((resolve) => {
+			entered = resolve;
+		});
+		const held = new Promise<void>((resolve) => {
+			release = resolve;
+		});
+		github.onOpenPullList = async (name) => {
+			if (name !== fullName) return;
+			github.onOpenPullList = undefined;
+			entered();
+			await held;
+		};
+		const before = github.statuses.length;
+		try {
+			const first = registry.publishEvidenceStatus("179", head);
+			await waiting;
+			expect(await registry.enqueueEvidenceStatus("179", head, 2)).toBe("accepted");
+			release();
+			expect(await first).toBe("accepted");
+			// The first census saw only cleared PR 1. Its superseded generation cannot post success.
+			expect(github.statuses.slice(before).every((status) => status.state !== "success")).toBe(
+				true,
+			);
+			expect(await registry.publishEvidenceStatus("179", head, 2)).toBe("accepted");
+			await vi.waitFor(() => {
+				expect(github.statuses.at(-1)?.state).toBe("pending");
+			});
+		} finally {
+			release();
+			github.onOpenPullList = undefined;
+			github.omittedOpenPulls.delete(`${fullName}:2`);
+		}
+	});
+
+	it("fails a signed delivery when a frozen source cannot durably queue reconciliation", async () => {
+		const repository = { id: 180, name: "moving", owner: "censusmove" };
+		const { workspaceId } = await connected("630", repository);
+		await scansDone(workspaceId, 1);
+		const registry = await agents.registry(workspaceId);
+		const head = "d".repeat(40);
+		expect(await registry.enqueueEvidenceStatus("180", "bad", 1)).toBe("skipped");
+		expect(await registry.enqueueEvidenceStatus("999", head, 1)).toBe("skipped");
+		expect(await registry.moveOut(crypto.randomUUID(), "eu")).toMatchObject({ frozen: true });
+		expect(await registry.enqueueEvidenceStatus("180", head, 1)).toBe("moving");
+		const before = github.statuses.length;
+		const response = await deliver("pull_request", {
+			action: "opened",
+			installation: { id: 630 },
+			repository: { id: 180, full_name: "censusmove/moving" },
+			pull_request: { number: 1, state: "open", draft: true, head: { sha: head, ref: "feature" } },
+		});
+		expect(response.status).toBe(502);
+		expect(github.statuses).toHaveLength(before);
+	});
+
+	it("keeps a required status non-green when the installation cannot write statuses", async () => {
+		const repository = { id: 182, name: "permission", owner: "censuspermission" };
+		const { workspaceId } = await connected("632", repository);
+		await scansDone(workspaceId, 1);
+		const head = "f".repeat(40);
+		const fullName = "censuspermission/permission";
+		github.pulls.set(fullName, [
+			{
+				number: 1,
+				title: "PR",
+				body: "",
+				head: "gateweave/123e4567-e89b-42d3-a456-426614174000",
+				headSha: head,
+				base: "main",
+				state: "open",
+				merged: false,
+			},
+		]);
+		github.readOnly.add("632");
+		const before = github.statuses.length;
+		try {
+			const response = await deliver("pull_request", {
+				action: "opened",
+				installation: { id: 632 },
+				repository: { id: 182, full_name: fullName },
+				pull_request: {
+					number: 1,
+					state: "open",
+					draft: true,
+					head: { sha: head, ref: "gateweave/123e4567-e89b-42d3-a456-426614174000" },
+				},
+			});
+			expect(response.status).toBe(204);
+			expect(github.statuses).toHaveLength(before);
+		} finally {
+			github.readOnly.delete("632");
+		}
+	});
+
+	it("does not freeze a source while its status POST is still in flight", async () => {
+		const repository = { id: 181, name: "freeze", owner: "censusfreeze" };
+		const { workspaceId } = await connected("631", repository);
+		await scansDone(workspaceId, 1);
+		const registry = await agents.registry(workspaceId);
+		const fullName = "censusfreeze/freeze";
+		const head = "e".repeat(40);
+		github.pulls.set(fullName, [
+			{
+				number: 1,
+				title: "PR",
+				body: "",
+				head: "feature",
+				headSha: head,
+				base: "main",
+				state: "open",
+				merged: false,
+			},
+		]);
+		let entered!: () => void;
+		let release!: () => void;
+		const waiting = new Promise<void>((resolve) => {
+			entered = resolve;
+		});
+		const held = new Promise<void>((resolve) => {
+			release = resolve;
+		});
+		github.onStatusPost = async (name) => {
+			if (name !== fullName) return;
+			github.onStatusPost = undefined;
+			entered();
+			await held;
+		};
+		const before = github.statuses.length;
+		try {
+			const sending = registry.publishEvidenceStatus("181", head, 1);
+			await waiting;
+			const token = crypto.randomUUID();
+			expect(await registry.moveOut(token, "eu")).toMatchObject({ busy: 1 });
+			release();
+			expect(await sending).toBe("accepted");
+			await vi.waitFor(() => expect(github.statuses.length).toBeGreaterThan(before));
+			expect(await registry.moveOut(token, "eu")).toMatchObject({ frozen: true });
+			const frozen = await registry.moveDigest();
+			expect(await registry.moveDigest()).toEqual(frozen);
+		} finally {
+			release();
+			github.onStatusPost = undefined;
+		}
+	});
+
+	it("drops a census whose installed repository was renamed before the POST", async () => {
+		const repository = { id: 184, name: "before", owner: "censusrename" };
+		const { workspaceId } = await connected("634", repository);
+		await scansDone(workspaceId, 1);
+		const registry = await agents.registry(workspaceId);
+		const head = "4".repeat(40);
+		let entered!: () => void;
+		let release!: () => void;
+		const waiting = new Promise<void>((resolve) => {
+			entered = resolve;
+		});
+		const held = new Promise<void>((resolve) => {
+			release = resolve;
+		});
+		github.onOpenPullList = async (name) => {
+			if (name !== "censusrename/before") return;
+			github.onOpenPullList = undefined;
+			entered();
+			await held;
+		};
+		const oldRoute = () =>
+			github.statuses.filter(
+				(status) => status.commit === head && status.repository === "censusrename/before",
+			);
+		const count = oldRoute().length;
+		const token = crypto.randomUUID();
+		try {
+			expect(await registry.publishEvidenceStatus("184", head)).toBe("accepted");
+			await waiting;
+			repository.name = "after";
+			expect(
+				(await deliver("installation_repositories", { action: "added", installation: { id: 634 } }))
+					.status,
+			).toBe(204);
+			release();
+			await vi.waitFor(async () =>
+				expect(await registry.moveOut(token, "eu")).toMatchObject({ frozen: true }),
+			);
+			expect(oldRoute()).toHaveLength(count);
+			await registry.moveThaw(token);
+			await vi.waitFor(() =>
+				expect(github.statuses.at(-1)).toMatchObject({
+					repository: "censusrename/after",
+					commit: head,
+					state: "failure",
+				}),
+			);
+		} finally {
+			release();
+			github.onOpenPullList = undefined;
+		}
+	});
+
+	it("retires status work and acknowledgement across a repository access gap", async () => {
+		const repository = { id: 188, name: "gap", owner: "censusgap" };
+		const { workspaceId } = await connected("638", repository);
+		await scansDone(workspaceId, 1);
+		const registry = await agents.registry(workspaceId);
+		const head = "8".repeat(40);
+		const statuses = () => github.statuses.filter((status) => status.commit === head);
+		expect(await registry.publishEvidenceStatus("188", head)).toBe("accepted");
+		await vi.waitFor(() => expect(statuses().at(-1)?.state).toBe("failure"));
+		const before = statuses().length;
+		let entered!: () => void;
+		let release!: () => void;
+		const waiting = new Promise<void>((resolve) => {
+			entered = resolve;
+		});
+		const held = new Promise<void>((resolve) => {
+			release = resolve;
+		});
+		github.onOpenPullList = async (name) => {
+			if (name !== "censusgap/gap") return;
+			github.onOpenPullList = undefined;
+			entered();
+			await held;
+		};
+		const installation = github.installations.get("638");
+		if (!installation) throw new Error("The installation is gone");
+		try {
+			expect(await registry.publishEvidenceStatus("188", head)).toBe("accepted");
+			await waiting;
+			installation.repositories = [];
+			expect(
+				(
+					await deliver("installation_repositories", {
+						action: "removed",
+						installation: { id: 638 },
+					})
+				).status,
+			).toBe(204);
+			installation.repositories = [repository];
+			expect(
+				(await deliver("installation_repositories", { action: "added", installation: { id: 638 } }))
+					.status,
+			).toBe(204);
+			release();
+			const token = crypto.randomUUID();
+			await vi.waitFor(async () =>
+				expect(await registry.moveOut(token, "eu")).toMatchObject({ frozen: true }),
+			);
+			expect(statuses()).toHaveLength(before);
+			await registry.moveThaw(token);
+			expect(await registry.publishEvidenceStatus("188", head)).toBe("accepted");
+			await vi.waitFor(() => expect(statuses()).toHaveLength(before + 1));
+			expect(statuses().at(-1)?.state).toBe("failure");
+		} finally {
+			release();
+			github.onOpenPullList = undefined;
+		}
+	});
+
+	it("corrects a superseded green POST even when its accepted response is lost", async () => {
+		const repository = { id: 185, name: "ack", owner: "censusack" };
+		const { workspaceId } = await connected("635", repository);
+		await scansDone(workspaceId, 1);
+		const registry = await agents.registry(workspaceId);
+		const fullName = "censusack/ack";
+		const head = "9".repeat(40);
+		const initialCount = github.statuses.filter((status) => status.commit === head).length;
+		expect(await registry.publishEvidenceStatus("185", head)).toBe("accepted");
+		await vi.waitFor(() => {
+			const writes = github.statuses.filter((status) => status.commit === head);
+			expect(writes).toHaveLength(initialCount + 1);
+			expect(writes.at(-1)?.state).toBe("failure");
+		});
+		github.pulls.set(fullName, [
+			{
+				number: 1,
+				title: "Ordinary",
+				body: "",
+				head: "feature",
+				headSha: head,
+				base: "main",
+				state: "open",
+				merged: false,
+			},
+		]);
+		let entered!: () => void;
+		let release!: () => void;
+		const waiting = new Promise<void>((resolve) => {
+			entered = resolve;
+		});
+		const held = new Promise<void>((resolve) => {
+			release = resolve;
+		});
+		github.onStatusAccepted = async (name, commit) => {
+			if (name !== fullName || commit !== head) return;
+			github.onStatusAccepted = undefined;
+			entered();
+			await held;
+			throw new Error("Response lost after acceptance");
+		};
+		try {
+			expect(await registry.publishEvidenceStatus("185", head, 1)).toBe("accepted");
+			await waiting;
+			github.close(repository, 1);
+			expect(await registry.publishEvidenceStatus("185", head, 1)).toBe("accepted");
+			release();
+			await vi.waitFor(() => {
+				const writes = github.statuses.filter((status) => status.commit === head);
+				expect(writes.slice(initialCount).map((status) => status.state)).toEqual([
+					"failure",
+					"success",
+					"failure",
+				]);
+			});
+		} finally {
+			release();
+			github.onStatusAccepted = undefined;
+		}
+	});
+
+	it("does not reuse an old workspace acknowledgement after an installation handoff", async () => {
+		const repository = { id: 186, name: "handoff", owner: "censushandoff" };
+		const { workspaceId, cookie } = await connected("636", repository);
+		await scansDone(workspaceId, 1);
+		const head = "6".repeat(40);
+		const fullName = "censushandoff/handoff";
+		github.pulls.set(fullName, [
+			{
+				number: 1,
+				title: "Gated",
+				body: "",
+				head: "gateweave/123e4567-e89b-42d3-a456-426614174000",
+				headSha: head,
+				base: "main",
+				state: "open",
+				merged: false,
+			},
+		]);
+		const old = await agents.registry(workspaceId);
+		expect(await old.publishEvidenceStatus("186", head, 1)).toBe("accepted");
+		await vi.waitFor(() => expect(github.statuses.at(-1)?.state).toBe("pending"));
+		let entered!: () => void;
+		let release!: () => void;
+		const waiting = new Promise<void>((resolve) => {
+			entered = resolve;
+		});
+		const held = new Promise<void>((resolve) => {
+			release = resolve;
+		});
+		github.onInstallationRepositories = async () => {
+			github.onInstallationRepositories = undefined;
+			entered();
+			await held;
+		};
+		const stale = deliver("installation_repositories", {
+			action: "added",
+			installation: { id: 636 },
+		});
+		await waiting;
+		expect(
+			(await deliver("installation", { action: "deleted", installation: { id: 636 } })).status,
+		).toBe(204);
+		const nextId = await createWorkspace(
+			agents,
+			origin,
+			{
+				cookie,
+				origin,
+				"content-type": "application/json",
+			},
+			"handoff-next",
+		);
+		await new Promise((resolve) => setTimeout(resolve, 2));
+		expect(await connect(cookie, "handoff-next", "636", "censushandoff")).toContain(
+			"github=connected",
+		);
+		release();
+		expect((await stale).status).toBe(204);
+		expect(await repositoryNames(workspaceId)).toEqual([]);
+		await scansDone(nextId, 1);
+		const next = await agents.registry(nextId);
+		await next.recordPullRequestEvidence("186", 1, head, false);
+		await vi.waitFor(() => expect(github.statuses.at(-1)?.state).toBe("success"));
+		expect(
+			(await deliver("installation", { action: "deleted", installation: { id: 636 } })).status,
+		).toBe(204);
+		await new Promise((resolve) => setTimeout(resolve, 2));
+		expect(await connect(cookie, "censushandoff", "636", "censushandoff")).toContain(
+			"github=connected",
+		);
+		expect(await old.publishEvidenceStatus("186", head, 1)).toBe("accepted");
+		await vi.waitFor(() =>
+			expect(github.statuses.at(-1)).toMatchObject({ commit: head, state: "pending" }),
+		);
+	});
+
+	it("coalesces duplicate unlinks while a status POST is held, then permits a new connection", async () => {
+		const repository = { id: 187, name: "unlink", owner: "censusunlink" };
+		const { workspaceId, cookie } = await connected("637", repository);
+		await scansDone(workspaceId, 1);
+		const registry = await agents.registry(workspaceId);
+		const head = "a".repeat(40);
+		let entered!: () => void;
+		let release!: () => void;
+		const waiting = new Promise<void>((resolve) => {
+			entered = resolve;
+		});
+		const held = new Promise<void>((resolve) => {
+			release = resolve;
+		});
+		github.onStatusPost = async (name) => {
+			if (name !== "censusunlink/unlink") return;
+			github.onStatusPost = undefined;
+			entered();
+			await held;
+		};
+		try {
+			expect(await registry.publishEvidenceStatus("187", head)).toBe("accepted");
+			await waiting;
+			let completed = 0;
+			const unlink = () =>
+				deliver("installation", { action: "deleted", installation: { id: 637 } }).then(
+					(response) => {
+						completed++;
+						return response;
+					},
+				);
+			const first = unlink();
+			const second = unlink();
+			await new Promise((resolve) => setTimeout(resolve, 20));
+			expect(completed).toBe(0);
+			release();
+			expect((await first).status).toBe(204);
+			expect((await second).status).toBe(204);
+			expect(await repositoryNames(workspaceId)).toEqual([]);
+			expect(await connect(cookie, "censusunlink", "637", "censusunlink")).toContain(
+				"github=connected",
+			);
+			await scansDone(workspaceId, 1);
+			const freshHead = "b".repeat(40);
+			expect(await registry.publishEvidenceStatus("187", freshHead)).toBe("accepted");
+			await vi.waitFor(() =>
+				expect(github.statuses.at(-1)).toMatchObject({
+					repository: "censusunlink/unlink",
+					commit: freshHead,
+					state: "failure",
+				}),
+			);
+		} finally {
+			release();
+			github.onStatusPost = undefined;
+		}
+	});
+
+	it("evaluates the exact merge-group commit of a gated pull request", async () => {
+		const repository: FakeRepository = {
+			id: 79,
+			name: "queues",
+			owner: "codd",
+			files: { "a.txt": "base\n" },
+		};
+		const { workspaceId } = await connected("529", repository);
+		await scansDone(workspaceId, 1);
+		const registry = await agents.registry(workspaceId);
+		const branch = "gateweave/123e4567-e89b-42d3-a456-426614174001";
+		const head = "7".repeat(40);
+		const base = headOf(repository);
+		github.branches.set("codd/queues", new Map([[branch, head]]));
+		github.pulls.set("codd/queues", [
+			{
+				number: 1,
+				title: "Change",
+				body: "",
+				head: branch,
+				base: "main",
+				state: "open",
+				merged: false,
+			},
+		]);
+		const groupHead = github.makeCommit({ "a.txt": "change\n" }, [base, head]);
+		github.branches.get("codd/queues")?.set(`gh-readonly-queue/main/pr-1-${base}`, groupHead);
+		const event = (
+			headRef = `refs/heads/gh-readonly-queue/main/pr-1-${base}`,
+			sha = groupHead,
+		) => ({
+			action: "checks_requested",
+			installation: { id: 529 },
+			repository: { id: 79, full_name: "codd/queues" },
+			merge_group: {
+				base_sha: base,
+				base_ref: "refs/heads/main",
+				head_sha: sha,
+				head_ref: headRef,
 			},
 		});
 
-		const before = github.draftConversions.length;
-		expect((await deliver("pull_request", payload(2, head))).status).toBe(202);
-		branches.set(branch, updated);
-		expect((await deliver("pull_request", payload(1, head))).status).toBe(202);
-		expect(github.draftConversions).toHaveLength(before);
+		expect((await deliver("merge_group", event())).status).toBe(204);
+		await vi.waitFor(() => {
+			expect(github.statuses.at(-1)).toMatchObject({
+				commit: groupHead,
+				state: "pending",
+				context: "gateweave/check-evidence",
+			});
+		});
 
-		branches.set(branch, head);
-		expect((await deliver("pull_request", payload(1, head))).status).toBe(204);
-		expect(github.draftConversions.slice(before)).toEqual(["PR_54_1"]);
-		expect(pending.draft).toBe(true);
-		expect((await deliver("pull_request", payload(1, head))).status).toBe(202);
+		await registry.recordPullRequestEvidence("79", 1, head, true);
+		expect((await deliver("merge_group", event())).status).toBe(204);
+		await vi.waitFor(() => {
+			expect(github.statuses.at(-1)?.state).toBe("failure");
+		});
 
-		await registry.recordPullRequestEvidence("54", 1, head, false);
-		pending.draft = false;
-		expect((await deliver("pull_request", payload(1, head))).status).toBe(202);
-		expect(pending.draft).toBe(false);
+		await registry.recordPullRequestEvidence("79", 1, head, false);
+		expect((await deliver("merge_group", event())).status).toBe(204);
+		await vi.waitFor(() => {
+			expect(github.statuses.at(-1)?.state).toBe("success");
+		});
+
+		const wrongShape = github.makeCommit({ "a.txt": "change\n" }, [base]);
+		expect((await deliver("merge_group", event(undefined, wrongShape))).status).toBe(204);
+		await vi.waitFor(() => {
+			expect(github.statuses.at(-1)).toMatchObject({ commit: wrongShape, state: "error" });
+		});
+
+		expect(
+			(await deliver("merge_group", event("refs/heads/gh-readonly-queue/main/unexpected"))).status,
+		).toBe(204);
+		await vi.waitFor(() => {
+			expect(github.statuses.at(-1)?.state).toBe("error");
+		});
 	});
 
-	it("drops evidence keys for replaced heads and merged pull requests only", async () => {
+	it("qualifies an ordinary merge group before writing an advisory success", async () => {
+		const repository: FakeRepository = {
+			id: 80,
+			name: "ordinary-queue",
+			owner: "agt254queue",
+			files: { "a.txt": "base\n" },
+		};
+		const { workspaceId } = await connected("530", repository);
+		await scansDone(workspaceId, 1);
+		const key = "agt254queue/ordinary-queue";
+		const base = headOf(repository);
+		const head = "8".repeat(40);
+		const branch = "feature/human";
+		const queue = `gh-readonly-queue/main/pr-1-${base}`;
+		const groupHead = github.makeCommit({ "a.txt": "change\n" }, [base, head]);
+		const branches = new Map([
+			[branch, head],
+			[queue, groupHead],
+		]);
+		github.branches.set(key, branches);
+		const pull: FakePull = {
+			number: 1,
+			title: "Change",
+			body: "",
+			head: branch,
+			base: "main",
+			state: "open",
+			merged: false,
+			draft: false,
+		};
+		github.pulls.set(key, [pull]);
+		const group = {
+			base_sha: base,
+			base_ref: "refs/heads/main",
+			head_sha: groupHead,
+			head_ref: `refs/heads/${queue}`,
+		};
+		const send = async (changes: Partial<typeof group> = {}) => {
+			const response = await deliver("merge_group", {
+				action: "checks_requested",
+				installation: { id: 530 },
+				repository: { id: 80, full_name: key },
+				merge_group: { ...group, ...changes },
+			});
+			expect(response.status).toBe(204);
+			return github.statuses.at(-1);
+		};
+		const expectError = async (changes: Partial<typeof group> = {}) => {
+			expect(await send(changes)).toMatchObject({
+				commit: changes.head_sha ?? groupHead,
+				state: "error",
+			});
+		};
+
+		expect(await send()).toMatchObject({
+			commit: groupHead,
+			state: "success",
+			description: "No Gateweave check-edit evidence is required",
+		});
+		await expectError({ base_ref: "" });
+		await expectError({ base_ref: undefined });
+		await expectError({ base_ref: "refs/heads/other" });
+		await expectError({ head_ref: `refs/heads/gh-readonly-queue/other/pr-1-${base}` });
+		await expectError({ head_ref: `refs/heads/${queue}-extra` });
+		pull.state = "closed";
+		await expectError();
+		pull.state = "open";
+		pull.draft = true;
+		await expectError();
+		pull.draft = false;
+		pull.base = "other";
+		await expectError();
+		pull.base = "main";
+		github.pulls.set(key, []);
+		await expectError();
+		github.pulls.set(key, [pull]);
+		repository.files = { "a.txt": "moved base\n" };
+		await expectError();
+		repository.files = { "a.txt": "base\n" };
+		branches.set(queue, "9".repeat(40));
+		await expectError();
+		branches.set(queue, groupHead);
+		branches.set(branch, "9".repeat(40));
+		await expectError();
+		branches.set(branch, head);
+		const oneParent = github.makeCommit({ "a.txt": "one\n" }, [base]);
+		branches.set(queue, oneParent);
+		await expectError({ head_sha: oneParent });
+		const manyParents = github.makeCommit({ "a.txt": "many\n" }, [base, head, head]);
+		branches.set(queue, manyParents);
+		await expectError({ head_sha: manyParents });
+		const duplicateParents = github.makeCommit({ "a.txt": "duplicate\n" }, [base, base]);
+		branches.set(queue, duplicateParents);
+		await expectError({ head_sha: duplicateParents });
+		branches.set(queue, "a".repeat(40));
+		await expectError({ head_sha: "a".repeat(40) });
+		branches.delete(queue);
+		await expectError();
+	});
+
+	it("keeps evidence for each head until a pull request merges", async () => {
 		const repository = { id: 55, name: "lattice", owner: "grassmann" };
 		github.installations.set("516", {
 			account: { login: "grassmann", type: "User" },
@@ -529,9 +1710,9 @@ describe("GitHub webhooks", () => {
 		await registry.recordPullRequestEvidence("55", 1, first, true);
 		expect(await registry.pullRequestNeedingEvidence("55", 1, first)).not.toBeNull();
 
-		// Recording the pull request's new head drops the replaced head's key.
+		// The Registry keeps evidence even if a different head arrives later.
 		await registry.recordPullRequestEvidence("55", 1, replaced, true);
-		expect(await registry.pullRequestNeedingEvidence("55", 1, first)).toBeNull();
+		expect(await registry.pullRequestNeedingEvidence("55", 1, first)).not.toBeNull();
 		expect(await registry.pullRequestNeedingEvidence("55", 1, replaced)).not.toBeNull();
 
 		// Another pull request's key is its own, even when the first one closes.
@@ -560,6 +1741,8 @@ describe("GitHub webhooks", () => {
 
 		// Only a merge retires the keys for good.
 		expect((await deliver("pull_request", closing(2, other, true))).status).toBe(202);
+		expect(await registry.pullRequestNeedingEvidence("55", 2, other)).toBeNull();
+		await registry.recordPullRequestEvidence("55", 2, other, true);
 		expect(await registry.pullRequestNeedingEvidence("55", 2, other)).toBeNull();
 	});
 });

@@ -127,6 +127,13 @@
       "when": 1796277134533,
       "tag": "0017_pink_black_queen",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "6",
+      "when": 1796342603646,
+      "tag": "0018_redundant_katie_power",
+      "breakpoints": true
     }
   ]
 }
