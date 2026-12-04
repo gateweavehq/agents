@@ -171,6 +171,12 @@ export const mailIngressPin = z.strictObject({
 });
 export type MailIngressPin = z.infer<typeof mailIngressPin>;
 
+/** The exact message a verified Mail event authorizes a drafting turn to use. */
+export interface MailDraftScope {
+	mailboxId: string;
+	messageId: string;
+}
+
 /** One server-owned, complete scope for the private synthetic release pilot. */
 export const releasePilotScope = z.strictObject({
 	workspaceId: z.string().regex(/^[\w-]{1,64}$/),

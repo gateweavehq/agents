@@ -113,6 +113,7 @@
 				// Each workspace's registry and conversations stay in the EU ("Where a workspace
 				// lives" in docs/architecture.md), and so do the meter and the rate limits.
 				"DURABLE_OBJECT_JURISDICTION": "eu",
+				"AGENTS_MAIL_ORIGIN": "https://mail.gateweave.com",
 				"SANDBOX_DAILY_MINUTES": "120",
 				"SANDBOX_MONTHLY_BUDGET": "100",
 				"WORKERS_AI_WORKSPACES": "sandbox",
@@ -167,6 +168,7 @@
 			// of the budget at SANDBOX_ALERT_EMAIL, a secret.
 			"vars": {
 				"DURABLE_OBJECT_JURISDICTION": "eu",
+				"AGENTS_MAIL_ORIGIN": "https://mail-staging.gateweave.com",
 				"EXTERNAL_MCP": "1",
 				"OAUTH_CIMD": "1",
 				"SANDBOX_DAILY_MINUTES": "180",

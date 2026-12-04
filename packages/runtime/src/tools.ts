@@ -7,6 +7,7 @@
  */
 import { createMCPClient, type MCPClient, MCPClientError, UnauthorizedError } from "@ai-sdk/mcp";
 import {
+	type MailDraftScope,
 	MCP_CHECK_LIMITS,
 	type McpCheckResult,
 	type TurnMcpServer,
@@ -38,6 +39,66 @@ export interface TurnTools {
 	close(): Promise<void>;
 }
 
+const mailDraftToolNames = ["read_email", "reply"] as const;
+
+function bindMailDraftTool(
+	tool: ToolSet[string],
+	name: string,
+	scope: MailDraftScope,
+): ToolSet[string] {
+	const { execute } = tool;
+	if (!execute) throw new Error("A Mail drafting tool needs an executable operation");
+	const message = {
+		mailbox: z.literal(scope.mailboxId),
+		messageId: z.literal(scope.messageId),
+	};
+	const reply = name === "reply";
+	const argumentsFor = reply
+		? z.strictObject({
+				...message,
+				draftId: z.literal(scope.messageId).optional(),
+				text: z.string(),
+			})
+		: z.strictObject(message);
+	return {
+		...tool,
+		execute: async (input, callOptions) => {
+			const checked = argumentsFor.safeParse(input);
+			if (!checked.success) {
+				throw new Error("Use only the incoming message identified by this Mail event.");
+			}
+			return execute(
+				reply ? { ...checked.data, draftId: scope.messageId } : checked.data,
+				callOptions,
+			);
+		},
+	};
+}
+
+/** Before opening a connection, bind Mail-triggered turns to the deployment's own Mail service. */
+export function isMailDraftConnection(
+	servers: TurnMcpServer[],
+	origin: string | undefined,
+): boolean {
+	const [server] = servers;
+	if (
+		!origin?.startsWith("https://") ||
+		servers.length !== 1 ||
+		!server ||
+		!("transport" in server)
+	)
+		return false;
+	if (server.transport !== "http" || server.oauth || server.url !== `${origin}/mcp`) return false;
+	const headers = Object.entries(server.headers);
+	const [name, value] = headers[0] ?? [];
+	return (
+		headers.length === 1 &&
+		name?.toLowerCase() === "authorization" &&
+		typeof value === "string" &&
+		/^Bearer gwm_[A-Za-z0-9_-]+$/.test(value)
+	);
+}
+
 /**
  * Connects to each server at once and gathers their tools. A server that cannot be reached is a
  * failed span in the trace, and the turn goes on without it.
@@ -48,9 +109,10 @@ export async function connectTools(
 	signal?: AbortSignal,
 	sandbox: LocalServerPort | null = null,
 	oauth: OAuthProviders | null = null,
+	mailDrafts?: MailDraftScope,
 ): Promise<TurnTools> {
 	const connected = await Promise.all(
-		servers.map((server) => connect(server, run, sandbox, signal, oauth)),
+		servers.map((server) => connect(server, run, sandbox, signal, oauth, mailDrafts !== undefined)),
 	);
 	const clients: MCPClient[] = [];
 	const tools: ToolSet = {};
@@ -62,14 +124,20 @@ export async function connectTools(
 			const toolName = toolNameOf(server.name, name);
 			// Names that only differ in characters a provider refuses: the first one wins.
 			if (!(toolName in tools))
-				tools[toolName] = traced(tool, server.name, name, run, {
-					limitMcpResult: true,
-					closedRead: closedReadMetadata.safeParse(tool.metadata).success,
-					onSignInFailure:
-						oauthAssetId && oauth
-							? async () => await oauth(oauthAssetId).invalidateHealth()
-							: undefined,
-				});
+				tools[toolName] = traced(
+					mailDrafts ? bindMailDraftTool(tool, name, mailDrafts) : tool,
+					server.name,
+					name,
+					run,
+					{
+						limitMcpResult: true,
+						closedRead: closedReadMetadata.safeParse(tool.metadata).success,
+						onSignInFailure:
+							oauthAssetId && oauth
+								? async () => await oauth(oauthAssetId).invalidateHealth()
+								: undefined,
+					},
+				);
 		}
 	}
 	let closing: Promise<void> | undefined;
@@ -95,6 +163,7 @@ async function connect(
 	sandbox: LocalServerPort | null,
 	signal?: AbortSignal,
 	oauth: OAuthProviders | null = null,
+	mailDrafts = false,
 ) {
 	if ("problem" in server) {
 		run.serverLeftOut(server.name, server.problem);
@@ -117,6 +186,16 @@ async function connect(
 			signal,
 		);
 		const { client, definitions } = opened;
+		if (
+			mailDrafts &&
+			(definitions.nextCursor != null ||
+				definitions.tools.length !== mailDraftToolNames.length ||
+				!mailDraftToolNames.every((name) => definitions.tools.some((tool) => tool.name === name)))
+		) {
+			await client.close();
+			run.serverFailed(span, "The connection does not have the required Mail draft-replies grant.");
+			return null;
+		}
 		// The allowlist names the server's own tool names; one it does not offer is just absent.
 		const allowed = server.tools && new Set(server.tools);
 		const selected = allowed
