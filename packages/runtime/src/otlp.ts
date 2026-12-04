@@ -152,7 +152,8 @@ export function runTraces(workspaceId: string, run: ExportedRun, spans: RunSpan[
 						"gateweave.tool.output_bytes": span.outputBytes === null ? null : int(span.outputBytes),
 					}),
 				};
-			case "connect":
+			case "connect": {
+				const { definitionBytes } = span;
 				return {
 					...base,
 					name: `connect ${span.server}`,
@@ -160,8 +161,15 @@ export function runTraces(workspaceId: string, run: ExportedRun, spans: RunSpan[
 					attributes: attributes({
 						"gateweave.mcp.server": span.server,
 						"gateweave.mcp.tools": span.tools === null ? null : int(span.tools),
+						"gateweave.mcp.definition_bytes":
+							typeof definitionBytes === "number" &&
+							Number.isSafeInteger(definitionBytes) &&
+							definitionBytes >= 0
+								? int(definitionBytes)
+								: null,
 					}),
 				};
+			}
 			default:
 				// An edge: the last kind.
 				return {

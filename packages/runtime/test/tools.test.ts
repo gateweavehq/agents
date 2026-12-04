@@ -611,11 +611,16 @@ describe("MCP servers", () => {
 		]);
 		const kept = JSON.stringify(trace);
 		for (const content of [QUERY, FOUND, TOKEN]) expect(kept).not.toContain(content);
+		if (!run) throw new Error("Expected a completed run");
+		const exported = JSON.stringify(runTraces("workspace", run, trace));
+		for (const content of [QUERY, FOUND, TOKEN, SEARCH.description, "inputSchema"]) {
+			expect(exported).not.toContain(content);
+		}
 	});
 
 	it("offer only the tools an allowlist names, and skip a listed tool the server lacks", async () => {
 		const DELETE = { ...SEARCH, name: "delete_everything", description: "Deletes it all" };
-		const READ = { ...SEARCH, name: "read", description: "Reads one" };
+		const READ = { ...SEARCH, name: "read", description: "Reads one résumé" };
 		const acme = new FakeMcpServer([SEARCH, DELETE, READ], () => ({ content: [] }));
 		const requests = fakeModel(() => anthropicStream("Hello."), { "mcp.acme.dev": acme.handle });
 		const { registry, stub } = await conversation([ACME], { acme: ["search", "read", "gone"] });
@@ -629,15 +634,41 @@ describe("MCP servers", () => {
 		expect(offered.sort()).toEqual(["acme__read", "acme__search"]);
 		const [run] = await registry.listRuns();
 		const trace = await stub.runTrace(run?.id ?? "");
+		const selectedBytes = new TextEncoder().encode(JSON.stringify([SEARCH, READ])).length;
 		expect(trace).toMatchObject([
 			{
 				kind: "connect",
 				status: "ok",
 				server: "acme",
 				tools: 2,
-				definitionBytes: new TextEncoder().encode(JSON.stringify([SEARCH, READ])).length,
+				definitionBytes: selectedBytes,
 			},
 			{ kind: "model", status: "ok" },
+		]);
+		const [connected] = trace;
+		if (!run || connected?.kind !== "connect") throw new Error("Expected an MCP connect span");
+		const historical = { ...connected };
+		delete historical.definitionBytes;
+		const unmeasured = [null, undefined, -1, 0.5, NaN, Infinity, Number.MAX_SAFE_INTEGER + 1];
+		const exported = runTraces("workspace", run, [
+			connected,
+			{ ...historical, definitionBytes: 0 },
+			historical,
+			...unmeasured.map((definitionBytes) => ({ ...historical, definitionBytes })),
+		]);
+		const connects = exported.resourceSpans[0]?.scopeSpans[0]?.spans.filter(
+			(span) => span.name === "connect acme",
+		);
+		expect(
+			connects?.map(
+				(span) =>
+					span.attributes.find(({ key }) => key === "gateweave.mcp.definition_bytes")?.value,
+			),
+		).toEqual([
+			{ intValue: String(selectedBytes) },
+			{ intValue: "0" },
+			undefined,
+			...unmeasured.map(() => undefined),
 		]);
 	});
 
