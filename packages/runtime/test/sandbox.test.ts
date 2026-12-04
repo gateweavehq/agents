@@ -1,6 +1,7 @@
 // biome-ignore-all lint/suspicious/noTemplateCurlyInString: "${VAR}" references are what is under test
 import { runDurableObjectAlarm, runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
+import { RegistryDO as BaseRegistryDO } from "@gateweave/agents-registry";
 import { getAgentByName } from "agents";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { conversationName } from "../src";
@@ -73,7 +74,7 @@ async function conversation({
 	const name = conversationName(workspaceId, conversationId);
 	const stub = await getAgentByName(env.CONVERSATIONS, name);
 	const machine = (env.SANDBOX as unknown as DurableObjectNamespace<FakeSandbox>).getByName(name);
-	return { registry, stub, machine, conversationId };
+	return { registry, stub, machine, conversationId, agentId: agent.id };
 }
 
 /**
@@ -299,7 +300,7 @@ describe("a conversation with a sandbox", () => {
 	});
 
 	it("keeps the first checkout revision without accepting a later run's revision", async () => {
-		const { registry, stub, machine, conversationId } = await conversation({
+		const { registry, stub, machine, conversationId, agentId } = await conversation({
 			sandbox: true,
 			repository: true,
 		});
@@ -316,13 +317,18 @@ describe("a conversation with a sandbox", () => {
 		);
 		const socket = await connect(stub);
 		try {
+			await registry.pauseAgent(agentId, "user-ada");
+			const refused = await ask(socket, "Try to read the log while paused");
+			expect(refused.error).not.toBeNull();
+			await registry.resumeAgent(agentId);
 			expect(await ask(socket, "Read the latest log")).toMatchObject({ error: null });
 			expect(await ask(socket, "Read it again")).toMatchObject({ error: null });
 		} finally {
 			socket.close();
 		}
-		const [secondRun, firstRun] = await registry.listRuns();
+		const [secondRun, firstRun, refusedRun] = await registry.listRuns();
 		if (!firstRun || !secondRun) throw new Error("Both runs must exist");
+		expect(refusedRun).toMatchObject({ status: "refused" });
 		expect(firstRun).not.toHaveProperty("startingRevision");
 		expect(await registry.getRunStartingRevision(secondRun.id)).toBeNull();
 		expect(await registry.getRunStartingRevision(firstRun.id)).toEqual({
@@ -334,6 +340,32 @@ describe("a conversation with a sandbox", () => {
 		expect(detached).toMatchObject({ conversationId: null });
 		expect(detached).not.toHaveProperty("startingRevision");
 		expect(await registry.getRunStartingRevision(firstRun.id)).toBeNull();
+	});
+
+	it("still allows repository work if it cannot persist the starting revision", async () => {
+		const { registry, stub, machine } = await conversation({ sandbox: true, repository: true });
+		await machine.answerCheckouts([{ checkedOut: true, startingRevision: "2".repeat(40) }]);
+		const unavailable = vi.spyOn(BaseRegistryDO.prototype, "recordRunStartingRevision");
+		unavailable.mockImplementation(() => {
+			throw new Error("The registry could not record the starting revision");
+		});
+		fakeModel((call) =>
+			call === 0
+				? anthropicToolCall("run_command", { command: "git log -1", cwd: "repo" })
+				: anthropicStream("Read the log."),
+		);
+		const socket = await connect(stub);
+		try {
+			expect(await ask(socket, "Read the latest log")).toMatchObject({
+				text: "Read the log.",
+				error: null,
+			});
+		} finally {
+			socket.close();
+		}
+		const [run] = await registry.listRuns();
+		expect(await registry.getRunStartingRevision(run?.id ?? "missing")).toBeNull();
+		expect((await machine.seen()).commands).toHaveLength(1);
 	});
 
 	it("does not attest a checkout after a local MCP tool has used the sandbox", async () => {

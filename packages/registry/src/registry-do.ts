@@ -3468,7 +3468,7 @@ export class RegistryDO extends DurableObject {
 
 	getRunStartingRevision(runId: string) {
 		const run = id.parse(runId);
-		if (forgottenMove(this.ctx.storage)) return null;
+		if (moveStateNow(this.ctx.storage, Date.now()) || forgottenMove(this.ctx.storage)) return null;
 		return getRunStartingRevision(this.#db, run);
 	}
 

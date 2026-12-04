@@ -521,7 +521,13 @@ export function recordRunStartingRevision(
 	const otherRun = db
 		.select({ id: runs.id })
 		.from(runs)
-		.where(and(eq(runs.conversationId, run.conversationId), ne(runs.id, runId)))
+		.where(
+			and(
+				eq(runs.conversationId, run.conversationId),
+				ne(runs.id, runId),
+				ne(runs.status, "refused"),
+			),
+		)
 		.get();
 	if (!otherRun)
 		db.update(runs).set({ startingRevision: revision }).where(eq(runs.id, runId)).run();

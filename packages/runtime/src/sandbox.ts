@@ -183,6 +183,8 @@ export class RunnerSandbox
 	readonly #outbound: Fetcher;
 	/** The container's start under way, which every call waits for. */
 	#starting: Promise<void> | undefined;
+	/** A failed first clone can retry in this instance. Restored checkouts cannot attest their base. */
+	#awaitingFirstCheckout = false;
 	/**
 	 * The push `push` is making, which `SandboxOutbound` lets through. In memory alone, so it ends
 	 * with this instance if the push never does.
@@ -347,9 +349,15 @@ export class RunnerSandbox
 			};
 		}
 		// Kept before the clone, whose requests to GitHub ask for it on their way out.
-		if (!kept) this.ctx.storage.kv.put(REPOSITORY_KEY, repository);
+		if (!kept) {
+			this.ctx.storage.kv.put(REPOSITORY_KEY, repository);
+			this.#awaitingFirstCheckout = captureStartingRevision && !review;
+		}
 		const container = await this.#ready();
-		if (await this.#isGitCheckout(container)) return { checkedOut: false };
+		if (await this.#isGitCheckout(container)) {
+			this.#awaitingFirstCheckout = false;
+			return { checkedOut: false };
+		}
 		const clone = await this.#exec(
 			container,
 			// No blobs until a checkout needs them, so a big repository clones in seconds.
@@ -392,7 +400,10 @@ export class RunnerSandbox
 				`${name} is cloned, but the branch ${branch} was not made.\n${switched.output}`,
 			);
 		}
-		if (captureStartingRevision && !kept && start.from.length === 0) {
+		const capture =
+			captureStartingRevision && this.#awaitingFirstCheckout && start.from.length === 0;
+		this.#awaitingFirstCheckout = false;
+		if (capture) {
 			const head = await this.#exec(
 				container,
 				[
