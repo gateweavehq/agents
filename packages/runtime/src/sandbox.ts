@@ -337,6 +337,7 @@ export class RunnerSandbox
 		repository: SandboxRepository,
 		branch: string,
 		review?: { number: number; head: string },
+		captureStartingRevision = false,
 	): Promise<CheckoutResult> {
 		const kept = this.#repository();
 		const name = `${repository.owner}/${repository.name}`;
@@ -390,6 +391,22 @@ export class RunnerSandbox
 			return failed(
 				`${name} is cloned, but the branch ${branch} was not made.\n${switched.output}`,
 			);
+		}
+		if (captureStartingRevision && !kept && start.from.length === 0) {
+			const head = await this.#exec(
+				container,
+				[
+					"bash",
+					"-ec",
+					'changes=$(git status --porcelain=v1 --untracked-files=normal); test -z "$changes"; git rev-parse --verify "HEAD^{commit}"',
+				],
+				SANDBOX_REPOSITORY_PATH,
+				10,
+			).catch(() => null);
+			const commit = head?.output.trim();
+			if (head?.exitCode === 0 && commit && isCommitId(commit)) {
+				return { checkedOut: true, startingRevision: commit };
+			}
 		}
 		return { checkedOut: true };
 	}

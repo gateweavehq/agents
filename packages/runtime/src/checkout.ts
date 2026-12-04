@@ -14,7 +14,7 @@ import type { DeletingFilePort, SandboxPort } from "./sandbox-tools";
 
 /** How a checkout went: done now, there already, or why not, in words the model reads. */
 export type CheckoutResult =
-	| { checkedOut: boolean }
+	| { checkedOut: boolean; startingRevision?: string }
 	/** `gone`: a review's head is no longer on GitHub, so there is nothing to check out. */
 	| { error: string; gone?: true };
 
@@ -24,6 +24,7 @@ export interface CheckoutPort extends SandboxPort {
 		repository: SandboxRepository,
 		branch: string,
 		review?: { number: number; head: string },
+		captureStartingRevision?: boolean,
 	): Promise<CheckoutResult>;
 }
 
@@ -43,20 +44,29 @@ export function withCheckout(
 	sandbox: CheckoutPort,
 	repository: SandboxRepository,
 	branch: string,
-	onWait?: (waiting: boolean) => void,
-	onSettled?: () => Promise<void>,
+	hooks: {
+		onWait?: (waiting: boolean) => void;
+		onSettled?: () => Promise<void>;
+		onStartingRevision?: (commit: string) => Promise<void>;
+	} = {},
 ): CheckedOutSandbox {
 	let pending: Promise<string | null> | undefined;
 	const problem = (): Promise<string | null> => {
 		if (pending === undefined) {
-			onWait?.(true);
+			hooks.onWait?.(true);
 			pending = sandbox
-				.checkout(repository, branch)
+				.checkout(repository, branch, undefined, hooks.onStartingRevision !== undefined)
 				.then(
-					(result) => ("error" in result ? result.error : null),
+					async (result) => {
+						if ("error" in result) return result.error;
+						if (result.checkedOut && result.startingRevision) {
+							await hooks.onStartingRevision?.(result.startingRevision);
+						}
+						return null;
+					},
 					() => `${repository.owner}/${repository.name} could not be checked out. Try again.`,
 				)
-				.finally(() => onWait?.(false));
+				.finally(() => hooks.onWait?.(false));
 		}
 		return pending.then((found) => {
 			if (found !== null) pending = undefined;
@@ -66,7 +76,7 @@ export function withCheckout(
 	/** After a checkout that worked and before the tool's own command, for what the turn notes. */
 	const settled = async (): Promise<string | null> => {
 		const failed = await problem();
-		if (failed === null) await onSettled?.();
+		if (failed === null) await hooks.onSettled?.();
 		return failed;
 	};
 	return {

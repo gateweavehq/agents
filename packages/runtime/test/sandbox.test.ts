@@ -298,6 +298,73 @@ describe("a conversation with a sandbox", () => {
 		expect(JSON.stringify(trace)).not.toContain(SECRET_TEXT);
 	});
 
+	it("keeps the first checkout revision without accepting a later run's revision", async () => {
+		const { registry, stub, machine, conversationId } = await conversation({
+			sandbox: true,
+			repository: true,
+		});
+		const first = "1".repeat(40);
+		const later = "2".repeat(40);
+		await machine.answerCheckouts([
+			{ checkedOut: true, startingRevision: first },
+			{ checkedOut: true, startingRevision: later },
+		]);
+		fakeModel((call) =>
+			call % 2 === 0
+				? anthropicToolCall("run_command", { command: "git log -1", cwd: "repo" })
+				: anthropicStream("Read the log."),
+		);
+		const socket = await connect(stub);
+		try {
+			expect(await ask(socket, "Read the latest log")).toMatchObject({ error: null });
+			expect(await ask(socket, "Read it again")).toMatchObject({ error: null });
+		} finally {
+			socket.close();
+		}
+		const [secondRun, firstRun] = await registry.listRuns();
+		if (!firstRun || !secondRun) throw new Error("Both runs must exist");
+		expect(firstRun).not.toHaveProperty("startingRevision");
+		expect(await registry.getRunStartingRevision(secondRun.id)).toBeNull();
+		expect(await registry.getRunStartingRevision(firstRun.id)).toEqual({
+			repositoryId: SITE.externalId,
+			commit: first,
+		});
+		await registry.removeConversation(conversationId, "user-ada");
+		const detached = await registry.getRun(firstRun.id);
+		expect(detached).toMatchObject({ conversationId: null });
+		expect(detached).not.toHaveProperty("startingRevision");
+		expect(await registry.getRunStartingRevision(firstRun.id)).toBeNull();
+	});
+
+	it("does not attest a checkout after a local MCP tool has used the sandbox", async () => {
+		const { registry, stub, machine } = await conversation({
+			sandbox: true,
+			repository: true,
+			localServers: { echo: { command: "npx", args: ["-y", "@acme/echo-mcp"] } },
+		});
+		await machine.answerCheckouts([{ checkedOut: true, startingRevision: "3".repeat(40) }]);
+		fakeModel((call) => {
+			if (call === 0) return anthropicToolCall("echo__echo", { text: "The checkout is next." });
+			if (call === 1)
+				return anthropicToolCall("run_command", { command: "git log -1", cwd: "repo" });
+			return anthropicStream("Read the log.");
+		});
+		const socket = await connect(stub);
+		try {
+			expect(await ask(socket, "Echo a message, then read the log.")).toMatchObject({
+				error: null,
+			});
+		} finally {
+			socket.close();
+		}
+		const [run] = await registry.listRuns();
+		expect(await registry.getRunStartingRevision(run?.id ?? "missing")).toBeNull();
+		expect(await machine.seen()).toMatchObject({
+			checkouts: [expect.objectContaining({ branch: expect.stringMatching(/^gateweave\//) })],
+			mcpServers: [expect.objectContaining({ heard: expect.arrayContaining(["tools/call"]) })],
+		});
+	});
+
 	it("checks out the agent's repository on a branch of the conversation's own, and says so", async () => {
 		const requests = fakeModel((call) =>
 			call === 0

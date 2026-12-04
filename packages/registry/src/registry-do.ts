@@ -123,6 +123,7 @@ import {
 	runCursor,
 	runFinish,
 	runPullRequest,
+	runStartingRevision,
 	SANDBOX_BUDGET_ALERTS,
 	SANDBOX_BUDGET_SPENT,
 	SANDBOX_DAY_USED,
@@ -466,6 +467,7 @@ import {
 	finishRun,
 	getEvaluationDraft,
 	getRun,
+	getRunStartingRevision,
 	hasRuns,
 	keyedProviderCost,
 	keyedProviderReserved,
@@ -476,6 +478,7 @@ import {
 	providerCost,
 	providerReserved,
 	recordRunPullRequest,
+	recordRunStartingRevision,
 	refuseRun,
 	removeEvaluationDraft,
 	runHadSandbox,
@@ -3461,6 +3464,18 @@ export class RegistryDO extends DurableObject {
 	removeEvaluationDraft(runId: string): void {
 		const run = id.parse(runId);
 		this.#write(() => removeEvaluationDraft(this.#db, run));
+	}
+
+	getRunStartingRevision(runId: string) {
+		const run = id.parse(runId);
+		if (forgottenMove(this.ctx.storage)) return null;
+		return getRunStartingRevision(this.#db, run);
+	}
+
+	recordRunStartingRevision(runId: string, revision: unknown): void {
+		const run = id.parse(runId);
+		const start = runStartingRevision.parse(revision);
+		this.#write(() => recordRunStartingRevision(this.#db, run, start));
 	}
 
 	/**
