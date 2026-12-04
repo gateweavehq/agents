@@ -46,14 +46,14 @@ test("a workspace's start page scans clean", async ({ page }) => {
 	const { slug, name } = await startWorkspace(page);
 	await page.goto(`/${slug}`, { waitUntil: "networkidle" });
 	await waitForHydration(page);
-	// The workspace's own unique name: nothing a redirect or a shell renders can carry it.
+	// The overview's own heading carries the unique name: the shared layout cannot satisfy it.
 	await expect(page).toHaveURL(new RegExp(`/${slug}$`));
-	await expect(page.getByText(name, { exact: true }).first()).toBeVisible();
+	await expect(page.getByRole("heading", { name })).toBeVisible();
 	await accessible(page, "workspace start");
 });
 
 test("an empty workspace's agents and chat pages scan clean", async ({ page }) => {
-	const { slug, name } = await startWorkspace(page);
+	const { slug } = await startWorkspace(page);
 	for (const [surface, path] of [
 		["agents", "agents"],
 		["chat", "chat"],
@@ -61,7 +61,10 @@ test("an empty workspace's agents and chat pages scan clean", async ({ page }) =
 		await page.goto(`/${slug}/${path}`, { waitUntil: "load" });
 		await waitForHydration(page);
 		await expect(page).toHaveURL(new RegExp(`/${slug}/${path}$`));
-		await expect(page.getByText(name, { exact: true }).first()).toBeVisible();
+		// The empty child content itself: the layout renders for any page, this text does not.
+		await expect(
+			page.getByText(surface === "agents" ? "No agents yet" : "No agent to talk to yet"),
+		).toBeVisible();
 		await accessible(page, `workspace ${surface}`);
 	}
 });
