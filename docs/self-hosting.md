@@ -666,6 +666,23 @@ architecture notes. Gateweave Backup binds to it with a service binding:
 Your D1 database is backed up by binding it directly. The copies hold people's conversations with
 agents: keep them as you keep the database, and say so in your privacy notice if you publish one.
 
+## Leaving Cloudflare
+
+Cloudflare is the supported platform, and Agents is more tightly bound to it than a plain web
+application: workspace registries and conversations are Durable Objects, repository wikis run as
+Workflows, sandboxes are Cloudflare containers, and email uses Cloudflare's Email Service. There
+is no supported deployment on another runtime or a Docker Compose file.
+
+Agents has no workspace export today. Some results already live outside it: agent instructions and
+skills in your repositories, and the pull requests agents opened there. The registry's projects,
+agent and asset metadata, library versions, setups, teams, triggers, conversations, runs, memories
+and wiki state are not portable as one file. D1 point-in-time recovery can roll a database back in
+place. Backup copies can read Durable Object state as SQL, excluding key-value storage, but
+restoring an object is not built in: the SQL restores into a SQLite database to read or load by
+hand. Those copies are not a migration to another platform. Credentials, provider tokens,
+installation keys and encrypted workspace secrets must never be exported as reusable secrets;
+connect them again wherever you rebuild.
+
 ## Updating
 
 **Command line:**
