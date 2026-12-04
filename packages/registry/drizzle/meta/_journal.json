@@ -470,6 +470,13 @@
       "when": 1796423634059,
       "tag": "0066_mail_ingress_receipts",
       "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "6",
+      "when": 1796426063394,
+      "tag": "0067_mail_sender_reinstall",
+      "breakpoints": true
     }
   ]
 }

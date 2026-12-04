@@ -640,6 +640,7 @@ export function insertTrigger(
 			agentId: target.kind === "agent" ? target.agentId : null,
 			teamId: target.kind === "team" ? target.teamId : null,
 			active: !mail,
+			...(mail && { secretStart: "" }),
 			prompt: mail ? MAIL_INGRESS_PROMPT : rest.prompt,
 			// A scheduled trigger has no label or assignee, as it has no event types, and its runs are
 			// about no issue.
@@ -685,6 +686,7 @@ export function updateTrigger(
 			assignee: triggers.assignee,
 			pullRequest: triggers.pullRequest,
 			mailIngress: triggers.mailIngress,
+			secretStart: triggers.secretStart,
 		})
 		.from(triggers)
 		.where(eq(triggers.id, id))
@@ -701,6 +703,9 @@ export function updateTrigger(
 				: {};
 	// A pull request trigger has no schedule to give it.
 	const mail = current.mailIngress !== null;
+	if (mail && patch.active && !current.secretStart) {
+		throw new Error("Install the Mail sender secret before turning on this receiver");
+	}
 	const schedule =
 		current.pullRequest || mail
 			? null
@@ -747,10 +752,11 @@ export function replaceSecret(
 	sealed: string,
 	secretStart: string,
 	now: number,
+	pause = false,
 ): Trigger | null {
 	const updated = db
 		.update(triggers)
-		.set({ sealed, secretStart, updatedAt: now })
+		.set({ sealed, secretStart, updatedAt: now, ...(pause && { active: false }) })
 		.where(eq(triggers.id, id))
 		.returning({ id: triggers.id })
 		.get();

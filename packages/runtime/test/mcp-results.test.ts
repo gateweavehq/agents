@@ -20,6 +20,92 @@ const definition = {
 
 afterEach(() => vi.restoreAllMocks());
 
+it("keeps draft tools within the signed message and refuses an incomplete tool list", async () => {
+	const scope = {
+		mailboxId: "inbound",
+		messageId: "550e8400-e29b-41d4-a716-446655440000",
+	};
+	const transitions: { name: string; input: unknown }[] = [];
+	const server = new FakeMcpServer(
+		["read_email", "reply"].map((name) => ({ ...definition, name })),
+		(name, input) => {
+			transitions.push({ name, input });
+			return { content: [{ type: "text", text: "ok" }] };
+		},
+	);
+	let moreTools = false;
+	fakeModel(() => anthropicStream("unused"), {
+		"mail.example": async (request) => {
+			const response = await server.handle(request);
+			if (!moreTools || server.requests.at(-1)?.method !== "tools/list") return response;
+			const body = (await response.json()) as { result: Record<string, unknown> };
+			return Response.json({ ...body, result: { ...body.result, nextCursor: "another-page" } });
+		},
+	});
+	const run = {
+		serverConnecting: () => "server",
+		serverConnected: () => {},
+		serverFailed: () => {},
+		targets: { tainted: false },
+		toolStarted: () => "tool",
+		toolEnded: () => {},
+	} as unknown as RunRecorder;
+	const connect = () =>
+		connectTools(
+			[
+				{
+					name: "mail",
+					transport: "http",
+					url: "https://mail.example/mcp",
+					headers: {},
+					tools: null,
+				},
+			],
+			run,
+			undefined,
+			null,
+			null,
+			scope,
+		);
+	const toolbox = await connect();
+	try {
+		const options = { toolCallId: "call", messages: [], context: undefined };
+		const read = toolbox.tools.mail__read_email?.execute;
+		const reply = toolbox.tools.mail__reply?.execute;
+		if (!read || !reply) throw new Error("Missing bound Mail tools");
+		const address = { mailbox: scope.mailboxId, messageId: scope.messageId };
+		const wrong = "550e8400-e29b-41d4-a716-446655440001";
+		await expect(read({ ...address, messageId: wrong }, options)).rejects.toThrow(
+			"incoming message",
+		);
+		await expect(read({ ...address, threadId: wrong }, options)).rejects.toThrow(
+			"incoming message",
+		);
+		await expect(reply({ ...address, text: "Hello", draftId: wrong }, options)).rejects.toThrow(
+			"incoming message",
+		);
+		await expect(reply({ ...address, mailbox: "other", text: "Hello" }, options)).rejects.toThrow(
+			"incoming message",
+		);
+		expect(transitions).toEqual([]);
+		await read(address, options);
+		await reply({ ...address, text: "Hello" }, options);
+		expect(transitions).toEqual([
+			{ name: "read_email", input: address },
+			{ name: "reply", input: { ...address, text: "Hello", draftId: scope.messageId } },
+		]);
+	} finally {
+		await toolbox.close();
+	}
+	moreTools = true;
+	const incomplete = await connect();
+	try {
+		expect(incomplete.tools).toEqual({});
+	} finally {
+		await incomplete.close();
+	}
+});
+
 async function connected(result: CallResult) {
 	const server = new FakeMcpServer([definition], () => result);
 	fakeModel(() => anthropicStream("unused"), { "mcp.acme.dev": server.handle });
