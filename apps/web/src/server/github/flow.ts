@@ -39,6 +39,7 @@ import { findRegistry } from "../registry";
 import { findMembership, findMembershipById } from "../workspaces";
 import { github } from "./config";
 import {
+	connectionToken,
 	findInstallation,
 	type LinkedInstallation,
 	linkInstallation,
@@ -507,6 +508,8 @@ async function handleEvent(
 				review.commit_id,
 				review.id,
 				review.user.id,
+				connectionToken(linked),
+				review.submitted_at ? Date.parse(review.submitted_at) : null,
 			);
 			return new Response(null, { status: recorded ? 204 : 202 });
 		}

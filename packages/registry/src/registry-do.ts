@@ -4522,6 +4522,14 @@ export class RegistryDO extends DurableObject {
 	 * of this workspace. Extraction evidence only: it admits and starts nothing. False when the
 	 * repository is not the workspace's own, or the exact delivery is already recorded.
 	 */
+	/**
+	 * Records the immutable intake evidence of a signed review delivery: the workspace's own
+	 * repository, the installation connection lifetime and the signed submission time, once.
+	 * A binding that no longer matches the current connection lifetime, a repository the
+	 * connection no longer reaches, a move or a deletion is refused; earlier rows are never
+	 * updated, and what they do not know stays unknown. Extraction evidence only: it admits
+	 * and starts nothing.
+	 */
 	async recordPullRequestReview(
 		provider: string,
 		externalId: string,
@@ -4530,22 +4538,12 @@ export class RegistryDO extends DurableObject {
 		reviewCommit: string,
 		reviewId: string,
 		reviewerId: string,
+		connection: string,
+		submittedAt: number | null,
 	): Promise<boolean> {
 		const installation = z.string().min(1).max(100).parse(installationId);
 		const external = z.string().min(1).max(100).parse(externalId);
-		const repository = this.#db
-			.select({ id: schema.repositories.id })
-			.from(schema.repositories)
-			.where(
-				and(
-					eq(schema.repositories.provider, z.enum(REPOSITORY_PROVIDERS).parse(provider)),
-					eq(schema.repositories.externalId, external),
-					eq(schema.repositories.installationId, installation),
-					isNull(schema.repositories.removedAt),
-				),
-			)
-			.get()?.id;
-		if (!repository) return false;
+		const which = z.enum(REPOSITORY_PROVIDERS).parse(provider);
 		const number = z.number().int().positive().parse(pullNumber);
 		const commit = z
 			.string()
@@ -4556,8 +4554,33 @@ export class RegistryDO extends DurableObject {
 		const review = z.string().regex(canonical).safeParse(reviewId);
 		const reviewer = z.string().regex(canonical).safeParse(reviewerId);
 		if (!review.success || !reviewer.success) return false;
-		return this.#write(() =>
-			recordReviewReceipt(this.#db, {
+		const token = z.string().min(1).max(100).parse(connection);
+		const submitted = submittedAt === null ? null : z.number().int().positive().parse(submittedAt);
+		return this.#write(() => {
+			if (moveStateNow(this.ctx.storage, Date.now()) || this.workspaceIsDeleted()) return false;
+			const repository = this.#db
+				.select({ id: schema.repositories.id })
+				.from(schema.repositories)
+				.where(
+					and(
+						eq(schema.repositories.provider, which),
+						eq(schema.repositories.externalId, external),
+						eq(schema.repositories.installationId, installation),
+						isNull(schema.repositories.removedAt),
+					),
+				)
+				.get()?.id;
+			if (!repository) return false;
+			// The binding must be of the current connection lifetime: a retired token, a removed
+			// one, or one a newer linking replaced is stale, exactly as the inventory reservation
+			// reads it.
+			if (this.ctx.storage.kv.get(`check-evidence-retired:${installation}:${token}`)) return false;
+			const scope = this.ctx.storage.kv.get<{ token: string; removed: boolean }>(
+				`check-evidence-connection:${installation}`,
+			);
+			if (scope && !scope.removed && scope.token !== token) return false;
+			if (scope?.token === token && scope.removed) return false;
+			return recordReviewReceipt(this.#db, {
 				id: crypto.randomUUID(),
 				provider,
 				repositoryExternalId: external,
@@ -4566,8 +4589,11 @@ export class RegistryDO extends DurableObject {
 				reviewId: review.data,
 				reviewerId: reviewer.data,
 				now: Date.now(),
-			}),
-		);
+				installationConnection: token,
+				repositoryId: repository,
+				submittedAt: submitted,
+			});
+		});
 	}
 
 	/**

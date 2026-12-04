@@ -15,6 +15,12 @@ export interface ReviewReceiptInput {
 	reviewId: string;
 	reviewerId: string;
 	now: number;
+	/** The installation connection lifetime at intake; immutable once written. */
+	installationConnection: string;
+	/** The workspace repository the binding named at intake; immutable once written. */
+	repositoryId: string;
+	/** The signed submission time as epoch milliseconds, or null when the delivery carried none. */
+	submittedAt: number | null;
 }
 
 /**
@@ -33,6 +39,9 @@ export function recordReviewReceipt(db: Db, input: ReviewReceiptInput): boolean 
 			reviewId: input.reviewId,
 			reviewerId: input.reviewerId,
 			receivedAt: input.now,
+			installationConnection: input.installationConnection,
+			repositoryId: input.repositoryId,
+			submittedAt: input.submittedAt,
 		})
 		.onConflictDoNothing()
 		.returning({ id: reviewReceipts.id })
