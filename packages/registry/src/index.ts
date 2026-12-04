@@ -41,6 +41,7 @@ export {
 	writeKeysForMove,
 } from "./move";
 export { RegistryDO } from "./registry-do";
+export { mappedRelease, readReleaseScope, releaseLinkSettings } from "./release-links";
 export type { RunParent } from "./runs";
 export type {
 	SampleApplication,

@@ -1,5 +1,5 @@
 // biome-ignore-all lint/suspicious/noTemplateCurlyInString: MCP variable references are literal fixtures.
-import { runDurableObjectAlarm, runInDurableObject } from "cloudflare:test";
+import { evictDurableObject, runDurableObjectAlarm, runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import {
 	nextScheduledRun,
@@ -8,7 +8,7 @@ import {
 	TRIGGER_LIMITS,
 	type TriggerInput,
 } from "@gateweave/agents-model";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { RegistryDO } from "../src";
 import { METER_NAME, moveWorkspace } from "../src";
 import { saveAgent } from "./agent-update";
@@ -105,6 +105,266 @@ function release(tag: string, changelog = "Synthetic release") {
 		},
 	});
 }
+
+const LINK_TAG_A = "v0.0.0-agt257-a";
+const LINK_TAG_B = "v0.0.0-agt257-b";
+const linkKey = (tag: string) => `release:${RELEASE_REPO}@${tag}:linkedin`;
+
+async function releaseLinkFixture({ holdAlarms = true } = {}) {
+	const stub = registry();
+	if (holdAlarms) await stub.holdAlarms();
+	await stub.saveProviderKey({ provider: "anthropic", key: KEY }, "Ada");
+	const agentId = await withAgent(stub);
+	const { trigger, secret } = await create(stub, {
+		name: "Release links",
+		prompt: "Announce {{data.tag}}",
+		target: { kind: "agent", agentId },
+	});
+	const workspaceId = stub.id.name ?? "";
+	const pilot = {
+		workspaceId,
+		triggerId: trigger.id,
+		repository: RELEASE_REPO,
+		flowRevision: FLOW_REVISION,
+	};
+	await stub.setTestReleaseScope(pilot);
+	return {
+		stub,
+		workspaceId,
+		pilot,
+		async reserve(tag: string) {
+			const result = await deliver(stub, trigger.id, secret, { body: release(tag), pilot });
+			if (result.status !== "start") throw new Error(result.status);
+			return [result.conversationId, result.text, result.attemptId] as const;
+		},
+	};
+}
+
+it("sends the first committed link using the real alarm without another Registry request", async () => {
+	const { stub, workspaceId, reserve } = await releaseLinkFixture({ holdAlarms: false });
+	const args = await reserve(LINK_TAG_A);
+	const requests: string[] = [];
+	const fetcher = vi.spyOn(globalThis, "fetch").mockImplementation(async (url, init) => {
+		expect(url).toBe("https://track-staging.gateweave.com/api/flows-pilot/ingest");
+		requests.push(String(init?.body));
+		return Response.json({ ok: true });
+	});
+	try {
+		const turn = await stub.beginTriggerTurn(...args);
+		if ("status" in turn) throw new Error(turn.message);
+		// Observe the receiver before another RPC can wake or rearm the registry.
+		await vi.waitFor(() => expect(requests).toHaveLength(1));
+		expect(JSON.parse(requests[0] ?? "null")).toMatchObject({
+			releaseKey: linkKey(LINK_TAG_A),
+			agentsWorkspaceId: workspaceId,
+			agentsRunId: turn.runId,
+		});
+		await vi.waitFor(async () =>
+			expect(await stub.releaseLinkAcknowledged(workspaceId, linkKey(LINK_TAG_A))).toBe(true),
+		);
+	} finally {
+		fetcher.mockRestore();
+	}
+});
+
+it.each(["lost response", "HTTP 408"] as const)(
+	"queues the link with the committed run and replays the identical payload after %s",
+	async (interruption) => {
+		const { stub, workspaceId, pilot, reserve } = await releaseLinkFixture();
+		const args = await reserve(LINK_TAG_A);
+		const key = linkKey(LINK_TAG_A);
+		const stored = () =>
+			runInDurableObject(stub, (_instance, state) =>
+				state.storage.sql.exec("SELECT * FROM release_links").toArray(),
+			);
+		const ack = () => stub.releaseLinkAcknowledged(workspaceId, key);
+		expect(await stored()).toEqual([]);
+		expect(await ack()).toBe(false);
+
+		await runInDurableObject(stub, async (instance, state) => {
+			state.storage.sql.exec(
+				"CREATE TRIGGER fail_link BEFORE INSERT ON release_links BEGIN SELECT RAISE(ABORT, 'simulated rollback'); END",
+			);
+			await expect(instance.beginTriggerTurn(...args)).rejects.toThrow();
+			state.storage.sql.exec("DROP TRIGGER fail_link");
+			expect(state.storage.sql.exec("SELECT run_id FROM release_receipts").one()).toEqual({
+				run_id: null,
+			});
+		});
+		expect(await stub.listRuns()).toEqual([]);
+		expect(await stored()).toEqual([]);
+
+		let now = Date.now() + 60_000;
+		const clock = vi.spyOn(Date, "now").mockImplementation(() => now);
+		const posts: string[] = [];
+		const fetcher = vi.spyOn(globalThis, "fetch").mockImplementation(async (url, init) => {
+			expect(url).toBe("https://track-staging.gateweave.com/api/flows-pilot/ingest");
+			expect(init).toMatchObject({ method: "POST", redirect: "manual" });
+			expect(new Headers(init?.headers).get("authorization")).toBe(
+				`Bearer ${env.AGENTS_RELEASE_LINK_KEY_A}`,
+			);
+			posts.push(String(init?.body));
+			if (posts.length === 1) {
+				if (interruption === "HTTP 408") return new Response(null, { status: 408 });
+				throw new TypeError("synthetic receiver stored the link, then lost the response");
+			}
+			return posts[0] === posts.at(-1)
+				? Response.json({ ok: true })
+				: new Response(null, { status: 409 });
+		});
+		try {
+			const turn = await stub.beginTriggerTurn(...args);
+			if ("status" in turn) throw new Error(turn.message);
+			const data = JSON.parse(release(LINK_TAG_A)).data;
+			const digest = await crypto.subtle.digest(
+				"SHA-256",
+				new TextEncoder().encode(JSON.stringify(data)),
+			);
+			const body = {
+				kind: "release_link",
+				releaseKey: key,
+				agentsWorkspaceId: workspaceId,
+				agentsRunId: turn.runId,
+				flowRevision: FLOW_REVISION,
+				signedSourceDigest: Array.from(new Uint8Array(digest), (byte) =>
+					byte.toString(16).padStart(2, "0"),
+				).join(""),
+			};
+			expect(await stored()).toEqual([
+				expect.objectContaining({ body: JSON.stringify(body), source_id: "source-a" }),
+			]);
+			await stub.alarmNow();
+			expect(posts).toEqual([JSON.stringify(body)]);
+			expect(await ack()).toBe(false);
+			expect(await runInDurableObject(stub, (_instance, state) => state.storage.getAlarm())).toBe(
+				now + 5_000,
+			);
+			await evictDurableObject(stub);
+			// Restore the signed-fixture scope supplied by the test harness on the reopened instance.
+			await stub.setTestReleaseScope(pilot);
+			now += 5_000;
+			await stub.alarmNow();
+			expect(posts).toEqual([JSON.stringify(body), JSON.stringify(body)]);
+			expect(await ack()).toBe(true);
+			expect(await stub.releaseLinkAcknowledged(workspaceId, linkKey(LINK_TAG_B))).toBe(false);
+			expect(await stub.releaseLinkAcknowledged("wrong-workspace", key)).toBe(false);
+			expect(
+				await runInDurableObject(stub, (_instance, state) => state.storage.getAlarm()),
+			).toBeGreaterThan(now);
+		} finally {
+			fetcher.mockRestore();
+			clock.mockRestore();
+		}
+	},
+);
+
+it("fences a stale sender while an independent release succeeds", async () => {
+	const { stub, workspaceId, reserve } = await releaseLinkFixture();
+	let now = Date.now() + 60_000;
+	const clock = vi.spyOn(Date, "now").mockImplementation(() => now);
+	const a = linkKey(LINK_TAG_A);
+	const b = linkKey(LINK_TAG_B);
+	const requests: string[] = [];
+	const old = Promise.withResolvers<Response>();
+	const fetcher = vi.spyOn(globalThis, "fetch").mockImplementation(async (_url, init) => {
+		const source = new Headers(init?.headers).get("authorization");
+		const { releaseKey } = JSON.parse(String(init?.body));
+		requests.push(releaseKey);
+		if (releaseKey === b) {
+			expect(source).toBe(`Bearer ${env.AGENTS_RELEASE_LINK_KEY_B}`);
+			return Response.json({ ok: true });
+		}
+		expect(source).toBe(`Bearer ${env.AGENTS_RELEASE_LINK_KEY_A}`);
+		return requests.filter((key) => key === a).length === 1
+			? old.promise
+			: new Response(null, { status: 409 });
+	});
+	let firstAlarm: Promise<void> | undefined;
+	try {
+		for (const tag of [LINK_TAG_A, LINK_TAG_B]) {
+			expect(await stub.beginTriggerTurn(...(await reserve(tag)))).toHaveProperty("runId");
+		}
+		firstAlarm = stub.alarmNow();
+		await vi.waitFor(async () =>
+			expect(await stub.releaseLinkAcknowledged(workspaceId, b)).toBe(true),
+		);
+		expect(await stub.releaseLinkAcknowledged(workspaceId, a)).toBe(false);
+		now += 30_001;
+		await stub.alarmNow();
+		old.resolve(Response.json({ ok: true }));
+		await firstAlarm;
+		expect(requests.toSorted()).toEqual([a, a, b]);
+		expect(await stub.releaseLinkAcknowledged(workspaceId, a)).toBe(false);
+		expect(await stub.releaseLinkAcknowledged(workspaceId, b)).toBe(true);
+	} finally {
+		old.resolve(new Response(null, { status: 503 }));
+		try {
+			await firstAlarm;
+		} finally {
+			fetcher.mockRestore();
+			clock.mockRestore();
+		}
+	}
+});
+
+it("rechecks a pending link's scope before sending and accepting a bounded receipt", async () => {
+	const { stub, workspaceId, pilot, reserve } = await releaseLinkFixture();
+	let now = Date.now() + 60_000;
+	const clock = vi.spyOn(Date, "now").mockImplementation(() => now);
+	const changed = { ...pilot, flowRevision: "new-revision" };
+	const ack = () => stub.releaseLinkAcknowledged(workspaceId, linkKey(LINK_TAG_A));
+	const alarm = () => runInDurableObject(stub, (_instance, state) => state.storage.getAlarm());
+	const pending = Promise.withResolvers<Response>();
+	const fetcher = vi
+		.spyOn(globalThis, "fetch")
+		.mockResolvedValueOnce(new Response(null, { status: 429, headers: { "retry-after": "25" } }))
+		.mockResolvedValueOnce(new Response(`${" ".repeat(256)}{"ok":true}`))
+		.mockImplementationOnce(() => pending.promise)
+		.mockImplementation(async () => Response.json({ ok: true }));
+	let inFlight: Promise<void> | undefined;
+	try {
+		expect(await stub.beginTriggerTurn(...(await reserve(LINK_TAG_A)))).toHaveProperty("runId");
+		// Finish the run so its maintenance deadline does not mask the link's retry alarm.
+		const [run] = await stub.listRuns();
+		if (!run) throw new Error("Missing committed run");
+		await stub.finishRun(run.id, { ...FINISHED, endedAt: now });
+
+		await stub.setTestReleaseScope(changed);
+		await stub.alarmNow();
+		expect(fetcher).not.toHaveBeenCalled();
+		expect(await alarm()).toBe(now + 300_000);
+		await stub.setTestReleaseScope(pilot);
+		now += 300_000;
+		await stub.alarmNow();
+		expect(await ack()).toBe(false);
+		expect(await alarm()).toBe(now + 25_000);
+		now += 25_000;
+		await stub.alarmNow();
+		expect(await ack()).toBe(false);
+		expect(await alarm()).toBe(now + 10_000);
+		now += 10_000;
+		inFlight = stub.alarmNow();
+		await vi.waitFor(() => expect(fetcher).toHaveBeenCalledTimes(3));
+		await stub.setTestReleaseScope(changed);
+		pending.resolve(Response.json({ ok: true }));
+		await inFlight;
+		expect(await alarm()).toBe(now + 300_000);
+		await stub.setTestReleaseScope(pilot);
+		expect(await ack()).toBe(false);
+		now += 300_000;
+		await stub.alarmNow();
+		expect(await ack()).toBe(true);
+		expect(fetcher).toHaveBeenCalledTimes(4);
+	} finally {
+		pending.resolve(new Response(null, { status: 503 }));
+		try {
+			await inFlight;
+		} finally {
+			fetcher.mockRestore();
+			clock.mockRestore();
+		}
+	}
+});
 
 /** Delivers an event and begins its run, as the gateway and the runtime do. */
 async function run(stub: Stub, triggerId: string, secret: string, id?: string) {
@@ -1231,11 +1491,12 @@ describe("triggers", () => {
 		).toEqual({ status: "duplicate", runId: turn.runId });
 	});
 
-	it("keeps release receipts and signed bindings through a workspace move", async () => {
+	it("keeps release receipts, signed bindings and pending links through a workspace move", async () => {
 		const from = crypto.randomUUID();
 		const to = crypto.randomUUID();
 		const source = env.REGISTRY.getByName(from);
 		const target = env.REGISTRY.getByName(to);
+		await source.holdAlarms();
 		await source.saveProviderKey({ provider: "anthropic", key: KEY }, "Ada");
 		const agentId = await withAgent(source);
 		const { trigger, secret } = await create(source, {
@@ -1250,7 +1511,7 @@ describe("triggers", () => {
 			flowRevision: FLOW_REVISION,
 		};
 		await source.setTestReleaseScope(pilot);
-		const body = release("v0.0.0-trk208-moved");
+		const body = release(LINK_TAG_A);
 		const ownerId = crypto.randomUUID();
 		const aliasId = crypto.randomUUID();
 		const first = await deliver(source, trigger.id, secret, { id: ownerId, body, pilot });
@@ -1261,6 +1522,14 @@ describe("triggers", () => {
 		const turn = await source.beginTriggerTurn(first.conversationId, first.text, first.attemptId);
 		if ("status" in turn) throw new Error(turn.message);
 		await source.finishRun(turn.runId, { ...FINISHED, endedAt: Date.now() });
+		const links = (stub: Stub) =>
+			runInDurableObject(stub, (_instance, state) =>
+				state.storage.sql.exec("SELECT * FROM release_links").toArray(),
+			);
+		const pending = await links(source);
+		expect(pending).toEqual([
+			expect.objectContaining({ workspace_id: from, source_id: "source-a", acknowledged_at: null }),
+		]);
 		// The local move fixture uses another name to stand in for the same name in a new jurisdiction.
 		const manifest = { tables: [], keys: 0, alarm: null };
 		const conversation = {
@@ -1293,6 +1562,7 @@ describe("triggers", () => {
 				{ retryMs: 1 },
 			),
 		).toMatchObject({ moved: true, conversations: 1 });
+		expect(await links(target)).toEqual(pending);
 		const movedPilot = { ...pilot, workspaceId: to };
 		await target.setTestReleaseScope(movedPilot);
 		for (const id of [ownerId, aliasId, crypto.randomUUID()]) {

@@ -14,7 +14,11 @@
 		"BETTER_AUTH_SECRET": "test-only-auth-secret-that-signs-nothing-0123",
 		"WORKERS_AI_TOKEN": "workers-ai-test-token-not-a-real-one",
 		"CLOUDFLARE_ACCOUNT_ID": "0123456789abcdef0123456789abcdef",
-		"SANDBOX_TURN_COST": "0.01"
+		"SANDBOX_TURN_COST": "0.01",
+		"BETTER_AUTH_URL": "https://agents-staging.gateweave.com",
+		"AGENTS_RELEASE_LINKS": "[{\"tag\":\"v0.0.0-agt257-a\",\"sourceId\":\"source-a\",\"secretSlot\":\"a\"},{\"tag\":\"v0.0.0-agt257-b\",\"sourceId\":\"source-b\",\"secretSlot\":\"b\"}]",
+		"AGENTS_RELEASE_LINK_KEY_A": "gws_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+		"AGENTS_RELEASE_LINK_KEY_B": "gws_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
 	},
 	"durable_objects": {
 		"bindings": [

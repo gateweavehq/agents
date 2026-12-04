@@ -21,6 +21,7 @@ export { Backup } from "./server/backup";
 export { ConversationAgent } from "./server/conversation";
 export { RateLimiter } from "./server/rate-limit";
 export { RegistryDO } from "./server/registry-do";
+export { ReleaseLinks } from "./server/release-links";
 export { WikiWorkflow } from "./server/wiki/workflow";
 
 /** OAuth discovery documents for MCP clients. Better Auth serves them at the root. */

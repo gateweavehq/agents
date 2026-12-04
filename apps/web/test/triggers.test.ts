@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import type { TriggerInput } from "@gateweave/agents-model";
-import { afterAll, beforeAll, expect, it } from "vitest";
+import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { createWorkspace, signUp } from "./accounts";
 import { type RegistryStub, startAgents } from "./agents-worker";
 import { FakeModels } from "./fake-models";
@@ -28,9 +28,16 @@ function release(tag: string) {
 const models = new FakeModels({ [KEY]: { provider: "anthropic", models: ["claude-sonnet-5-5"] } });
 
 let agents: Awaited<ReturnType<typeof startAgents>>;
+let trackReceiver: ((request: Request) => Promise<Response>) | undefined;
 
 beforeAll(async () => {
-	agents = await startAgents(origin, { models });
+	agents = await startAgents(origin, {
+		models,
+		hosts: {
+			"track-staging.gateweave.com": (request) =>
+				trackReceiver?.(request) ?? new Response(null, { status: 502 }),
+		},
+	});
 });
 
 afterAll(async () => {
@@ -194,6 +201,103 @@ it("keeps an enrolled release fenced across Worker configuration changes", async
 		expect(await (await agents.registry(workspaceId)).listRuns()).toHaveLength(1);
 	} finally {
 		await agents.restartWith({ AGENTS_RELEASE_PILOT: null });
+	}
+});
+
+it("exposes only exact acknowledged fixture links through the private binding", async () => {
+	const { workspaceId, url, trigger, secret } = await workspace("triggers-release-links");
+	const scope = {
+		workspaceId,
+		triggerId: trigger.id,
+		repository: RELEASE_REPO,
+		flowRevision: "agt257.r4",
+	};
+	const a = { tag: "v0.0.0-agt257-link-a", sourceId: "track-source-a", secretSlot: "a" };
+	const b = { tag: "v0.0.0-agt257-link-b", sourceId: "track-source-b", secretSlot: "b" };
+	const disabled = { ...a, tag: "v0.0.0-agt257-disabled" };
+	const keyOf = ({ tag }: { tag: string }) => `release:${RELEASE_REPO}@${tag}:linkedin`;
+	const secretA = `gws_${"a".repeat(43)}`;
+	const secretB = `gws_${"b".repeat(43)}`;
+	const settings = {
+		BETTER_AUTH_URL: "https://agents-staging.gateweave.com",
+		AGENTS_RELEASE_PILOT: JSON.stringify(scope),
+		AGENTS_RELEASE_LINKS: JSON.stringify([a, b]),
+		AGENTS_RELEASE_LINK_KEY_A: secretA,
+		AGENTS_RELEASE_LINK_KEY_B: secretB,
+	};
+	const requests: {
+		url: string;
+		method: string;
+		authorization: string | null;
+		releaseKey: string;
+	}[] = [];
+	trackReceiver = async (request) => {
+		const { releaseKey } = (await request.json()) as { releaseKey: string };
+		requests.push({
+			url: request.url,
+			method: request.method,
+			authorization: request.headers.get("authorization"),
+			releaseKey,
+		});
+		if (releaseKey === keyOf(b)) {
+			return new Response(null, { status: 307, headers: { location: "https://redirect.test/" } });
+		}
+		return Response.json({ ok: true });
+	};
+	const acknowledged = (key: string, workspace = workspaceId) =>
+		agents.releaseLinkAcknowledged(workspace, key);
+	try {
+		await agents.restartWith({
+			...settings,
+			BETTER_AUTH_URL: origin,
+			AGENTS_RELEASE_LINKS: JSON.stringify([disabled, b]),
+		});
+		expect((await post(url, secret, { body: release(disabled.tag) })).status).toBe(202);
+		await agents.restartWith({ ...settings, AGENTS_RELEASE_LINKS: JSON.stringify([disabled, b]) });
+		expect(await acknowledged(keyOf(disabled))).toEqual({ result: false });
+		await agents.restartWith(settings);
+		expect(await acknowledged(keyOf(a))).toEqual({ result: false });
+		expect((await post(url, secret, { body: release(a.tag) })).status).toBe(202);
+		await vi.waitFor(async () => expect(await acknowledged(keyOf(a))).toEqual({ result: true }));
+
+		expect((await post(url, secret, { body: release(b.tag) })).status).toBe(202);
+		await vi.waitFor(() => expect(requests).toHaveLength(2));
+		expect(await acknowledged(keyOf(b))).toEqual({ result: false });
+		expect(await acknowledged(keyOf(a), "another-workspace")).toEqual({ result: false });
+		expect(await acknowledged(`${keyOf(a)}:extra`)).toEqual({ result: false });
+		expect(agents.outbound).not.toContain("https://redirect.test/");
+		expect(requests).toEqual([
+			{
+				url: "https://track-staging.gateweave.com/api/flows-pilot/ingest",
+				method: "POST",
+				authorization: `Bearer ${secretA}`,
+				releaseKey: keyOf(a),
+			},
+			{
+				url: "https://track-staging.gateweave.com/api/flows-pilot/ingest",
+				method: "POST",
+				authorization: `Bearer ${secretB}`,
+				releaseKey: keyOf(b),
+			},
+		]);
+		const changes: Record<string, string | null>[] = [
+			{ AGENTS_RELEASE_LINKS: null },
+			{ AGENTS_RELEASE_LINKS: JSON.stringify([a, { ...b, sourceId: a.sourceId }]) },
+			{ AGENTS_RELEASE_LINKS: JSON.stringify([{ ...a, sourceId: "wrong-source" }, b]) },
+			{ AGENTS_RELEASE_PILOT: JSON.stringify({ ...scope, flowRevision: "another-revision" }) },
+			{ AGENTS_DEMO: "1" },
+		];
+		for (const changed of changes) {
+			await agents.restartWith({ ...settings, ...changed });
+			expect(await acknowledged(keyOf(a))).toEqual({ result: false });
+		}
+		await agents.restartWith(settings);
+		expect(await acknowledged(keyOf(a))).toEqual({ result: true });
+		expect(await acknowledged(keyOf(b))).toEqual({ result: false });
+		expect(requests).toHaveLength(2);
+	} finally {
+		trackReceiver = undefined;
+		await agents.restartWith({});
 	}
 });
 
