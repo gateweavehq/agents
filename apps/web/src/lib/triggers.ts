@@ -193,7 +193,7 @@ export const deleteTrigger = createServerFn({ method: "POST" })
 /** A new secret for the trigger: one made here, or with `secret`, the sender's own. */
 export const replaceTriggerSecret = createServerFn({ method: "POST" })
 	.validator(z.object({ slug: z.string().min(1), triggerId: id, secret: triggerSecret.optional() }))
-	.handler(async ({ data }): Promise<TriggerSecretShown> => {
+	.handler(async ({ data }): Promise<TriggerSecretShown | MailReceiverMade> => {
 		const found = await requireAdmin(data.slug);
 		const replaced = await found.registry.replaceTriggerSecret(data.triggerId, data.secret);
 		if (!replaced) throw new Error("This trigger was deleted");
@@ -205,6 +205,6 @@ export const replaceTriggerSecret = createServerFn({ method: "POST" })
 		});
 		return {
 			trigger: { ...replaced.trigger, url: found.urlOf(replaced.trigger.id) },
-			secret: replaced.secret,
+			...(!replaced.trigger.mailIngress && { secret: replaced.secret }),
 		};
 	});

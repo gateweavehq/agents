@@ -38,6 +38,30 @@ export interface TurnTools {
 	close(): Promise<void>;
 }
 
+/** Before opening a connection, bind Mail-triggered turns to the deployment's own Mail service. */
+export function isMailDraftConnection(
+	servers: TurnMcpServer[],
+	origin: string | undefined,
+): boolean {
+	const [server] = servers;
+	if (
+		!origin?.startsWith("https://") ||
+		servers.length !== 1 ||
+		!server ||
+		!("transport" in server)
+	)
+		return false;
+	if (server.transport !== "http" || server.oauth || server.url !== `${origin}/mcp`) return false;
+	const headers = Object.entries(server.headers);
+	const [name, value] = headers[0] ?? [];
+	return (
+		headers.length === 1 &&
+		name?.toLowerCase() === "authorization" &&
+		typeof value === "string" &&
+		/^Bearer gwm_[A-Za-z0-9_-]+$/.test(value)
+	);
+}
+
 /**
  * Connects to each server at once and gathers their tools. A server that cannot be reached is a
  * failed span in the trace, and the turn goes on without it.
@@ -48,9 +72,10 @@ export async function connectTools(
 	signal?: AbortSignal,
 	sandbox: LocalServerPort | null = null,
 	oauth: OAuthProviders | null = null,
+	requiredNames?: readonly string[],
 ): Promise<TurnTools> {
 	const connected = await Promise.all(
-		servers.map((server) => connect(server, run, sandbox, signal, oauth)),
+		servers.map((server) => connect(server, run, sandbox, signal, oauth, requiredNames)),
 	);
 	const clients: MCPClient[] = [];
 	const tools: ToolSet = {};
@@ -95,6 +120,7 @@ async function connect(
 	sandbox: LocalServerPort | null,
 	signal?: AbortSignal,
 	oauth: OAuthProviders | null = null,
+	requiredNames?: readonly string[],
 ) {
 	if ("problem" in server) {
 		run.serverLeftOut(server.name, server.problem);
@@ -117,6 +143,15 @@ async function connect(
 			signal,
 		);
 		const { client, definitions } = opened;
+		if (
+			requiredNames &&
+			(definitions.tools.length !== requiredNames.length ||
+				!requiredNames.every((name) => definitions.tools.some((tool) => tool.name === name)))
+		) {
+			await client.close();
+			run.serverFailed(span, "The connection does not have the required Mail draft-replies grant.");
+			return null;
+		}
 		// The allowlist names the server's own tool names; one it does not offer is just absent.
 		const allowed = server.tools && new Set(server.tools);
 		const selected = allowed

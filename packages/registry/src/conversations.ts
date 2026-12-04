@@ -69,6 +69,8 @@ export interface ConversationTurn {
 	 */
 	files?: true;
 	origin?: "person" | "trigger" | "replay" | "edge";
+	/** A signed Mail delivery may use only the two tools of its draft-replies credential. */
+	mailDrafts?: true;
 	/**
 	 * Set when the turn reviews a pull request at a head: it has the sandbox's tools and
 	 * `submit_review`, and its sandbox is on that head.

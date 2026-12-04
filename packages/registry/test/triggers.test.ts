@@ -1731,10 +1731,12 @@ describe("triggers", () => {
 		const { trigger, secret } = made;
 		expect(trigger).toMatchObject({
 			active: false,
+			secretStart: "",
 			mailIngress: pin,
 			events: ["message.received"],
 		});
 		expect(await stub.createTrigger(input, ADA, pin)).toMatchObject({ status: "refused" });
+		await stub.replaceTriggerSecret(trigger.id, secret);
 		expect(
 			await stub.updateTrigger(trigger.id, {
 				active: true,
@@ -1847,6 +1849,7 @@ describe("triggers", () => {
 		expect(await stub.deleteTrigger(trigger.id)).toBe(true);
 		const replacement = await stub.createTrigger(input, ADA, pin);
 		if ("status" in replacement) throw new Error(replacement.message);
+		await stub.replaceTriggerSecret(replacement.trigger.id, replacement.secret);
 		await stub.updateTrigger(replacement.trigger.id, { active: true });
 		expect(
 			await deliver(stub, replacement.trigger.id, replacement.secret, {
@@ -1871,6 +1874,7 @@ describe("triggers", () => {
 			pin,
 		);
 		if ("status" in made) throw new Error(made.message);
+		await stub.replaceTriggerSecret(made.trigger.id, made.secret);
 		await stub.updateTrigger(made.trigger.id, { active: true });
 
 		const receivedAt = Date.now();
@@ -1929,6 +1933,7 @@ describe("triggers", () => {
 		const make = async (target: TriggerInput["target"]) => {
 			const made = await stub.createTrigger({ name: "Mail", prompt: "Review", target }, ADA, pin);
 			if ("status" in made) throw new Error(made.message);
+			await stub.replaceTriggerSecret(made.trigger.id, made.secret);
 			await stub.updateTrigger(made.trigger.id, { active: true });
 			return made;
 		};
@@ -1936,21 +1941,31 @@ describe("triggers", () => {
 		const accepted = await deliver(stub, first.trigger.id, first.secret, { id: "first", body });
 		if (accepted.status !== "start") throw new Error(accepted.status);
 		const start = [accepted.conversationId, accepted.text, accepted.attemptId] as const;
+		await stub.updateTrigger(first.trigger.id, { active: false });
+		expect(await stub.beginTriggerTurn(...start)).toEqual({
+			status: "refused",
+			message: "The Mail receiver is paused",
+		});
+		expect(await stub.listRuns()).toEqual([]);
+		await stub.updateTrigger(first.trigger.id, { active: true });
+		const retried = await deliver(stub, first.trigger.id, first.secret, { id: "retry", body });
+		if (retried.status !== "start") throw new Error(retried.status);
+		const retryStart = [retried.conversationId, retried.text, retried.attemptId] as const;
 		await runInDurableObject(stub, async (instance, state) => {
 			state.storage.sql.exec(
 				"CREATE TRIGGER fail_mail_settle BEFORE UPDATE OF run_id ON mail_ingress_receipts BEGIN SELECT RAISE(ABORT, 'fixture rollback'); END",
 			);
 			try {
-				await expect(instance.beginTriggerTurn(...start)).rejects.toThrow(/fixture rollback/);
+				await expect(instance.beginTriggerTurn(...retryStart)).rejects.toThrow(/fixture rollback/);
 				expect(state.storage.sql.exec("SELECT count(*) AS n FROM runs").one()).toEqual({ n: 0 });
 				expect(
 					state.storage.sql.exec("SELECT attempt_id, run_id FROM mail_ingress_receipts").one(),
-				).toEqual({ attempt_id: accepted.attemptId, run_id: null });
+				).toEqual({ attempt_id: retried.attemptId, run_id: null });
 			} finally {
 				state.storage.sql.exec("DROP TRIGGER fail_mail_settle");
 			}
 		});
-		const run = await stub.beginTriggerTurn(...start);
+		const run = await stub.beginTriggerTurn(...retryStart);
 		if ("status" in run) throw new Error(run.message);
 		expect(await stub.deleteTeam(team.id)).toBe(true);
 		expect(await stub.listTriggers()).toEqual([]);
@@ -1990,6 +2005,7 @@ describe("triggers", () => {
 			pin,
 		);
 		if ("status" in made) throw new Error(made.message);
+		await stub.replaceTriggerSecret(made.trigger.id, made.secret);
 		await stub.updateTrigger(made.trigger.id, { active: true });
 		const arrivedAt = new Date(notBefore - 1).toISOString();
 		const body = JSON.stringify({

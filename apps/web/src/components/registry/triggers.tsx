@@ -361,6 +361,7 @@ function TriggerRow({
 							<DropdownMenuItem onSelect={() => setOpen("edit")}>Edit</DropdownMenuItem>
 						)}
 						<DropdownMenuItem
+							disabled={!!trigger.mailIngress && !trigger.active && !trigger.secretStart}
 							onSelect={() => {
 								if (trigger.mailIngress && !trigger.active) setOpen("enableMail");
 								else void setActive(!trigger.active);
@@ -393,6 +394,7 @@ function TriggerRow({
 				<p className="break-all text-xs text-muted-foreground">
 					Mail workspace <code>{trigger.mailIngress.workspaceId}</code>, inbox{" "}
 					<code>{trigger.mailIngress.mailboxId}</code>
+					{!trigger.secretStart && " · Sender secret needed"}
 				</p>
 			)}
 			{review ? (
@@ -449,7 +451,8 @@ function TriggerRow({
 					confirmLabel="Make a new secret"
 					onConfirm={async () => {
 						try {
-							onSecret(await replace());
+							const replaced = await replace();
+							if ("secret" in replaced) onSecret(replaced);
 						} catch (error) {
 							toast.error(message(error));
 						}

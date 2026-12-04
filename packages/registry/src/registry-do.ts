@@ -2350,6 +2350,9 @@ export class RegistryDO extends DurableObject {
 			this.#publishTrackReports(report);
 			return result;
 		};
+		if (mail && !triggerRow(this.#db, delivery.triggerId)?.active) {
+			return settle(refused("The Mail receiver is paused"));
+		}
 		const pilotRefusal = (): TurnRefusal | null => {
 			if (!release) return null;
 			const scope = this.currentReleaseScope();
@@ -2398,6 +2401,16 @@ export class RegistryDO extends DurableObject {
 		if ("status" in plan) return settle(plan);
 		const changed = pilotRefusal();
 		if (changed) return settle(changed);
+		const mailSetupError = "Mail drafts need a dedicated agent and its scoped Mail connection";
+		if (
+			mail &&
+			(plan.agent.engine !== "gateweave" ||
+				plan.agent.sandbox ||
+				plan.agent.files ||
+				plan.agent.memory)
+		) {
+			return settle(refused(mailSetupError));
+		}
 		// A retry that may run needs its new key before admission: the meter hold, marker, run and
 		// settlement all use it. The terminal report of the refusal is still left alone unless the
 		// run begins.
@@ -2417,6 +2430,9 @@ export class RegistryDO extends DurableObject {
 		const result = this.#write((): ConversationTurn | ProviderRefusal => {
 			// A retry or another delivery about this issue may have taken the turn while we awaited.
 			if (!current()) return gone;
+			if (mail && !triggerRow(this.#db, delivery.triggerId)?.active) {
+				return decline(refused("The Mail receiver is paused"));
+			}
 			const changed = pilotRefusal();
 			if (changed) return decline(changed);
 			if (this.workspaceIsDeleted()) return decline(refused("This workspace was deleted"));
@@ -2478,6 +2494,7 @@ export class RegistryDO extends DurableObject {
 			}
 			return publicTurn(prepared, runId, {
 				origin: "trigger",
+				...(mail && { mailDrafts: true }),
 				triggerPrompt: release?.execution?.prompt ?? triggerRow(this.#db, triggerId)?.prompt,
 			});
 		});
@@ -3792,6 +3809,9 @@ export class RegistryDO extends DurableObject {
 		if (current?.pullRequest || current?.schedule != null) {
 			return refused("This trigger has no secret: it takes no webhooks");
 		}
+		if (current?.mailIngress && secret === undefined) {
+			return refused("Use the signing secret created by Mail");
+		}
 		const sealer = await this.#sealerOf();
 		if ("unavailable" in sealer) return refused(sealer.unavailable);
 		const sealed = await sealer.seal(triggerPlace(trigger), next);
@@ -3803,7 +3823,17 @@ export class RegistryDO extends DurableObject {
 			if (latest.pullRequest || latest.schedule != null) {
 				return refused("This trigger has no secret: it takes no webhooks");
 			}
-			const replaced = replaceSecret(this.#db, trigger, sealed, secretStartOf(next), Date.now());
+			if (latest.mailIngress && secret === undefined) {
+				return refused("Use the signing secret created by Mail");
+			}
+			const replaced = replaceSecret(
+				this.#db,
+				trigger,
+				sealed,
+				secretStartOf(next),
+				Date.now(),
+				latest.mailIngress !== null,
+			);
 			return replaced && { trigger: replaced, secret: next };
 		});
 	}

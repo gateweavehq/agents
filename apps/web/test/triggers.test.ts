@@ -443,7 +443,7 @@ it("lets only an administrator create a paused receiver for one Mail inbox", asy
 	const start = Date.now();
 	const created = await call("createMailTrigger", input);
 	expect(created.failed).toBe(false);
-	const fullSecret = /whsec_[A-Za-z0-9+/]{43}=/;
+	const fullSecret = /whsec_[A-Za-z0-9+/]{32,}={0,2}/;
 	expect(created.text).not.toMatch(fullSecret);
 	const receiver = (await registry.listTriggers()).find((entry) => entry.mailIngress);
 	if (!receiver) throw new Error("Missing paused Mail receiver");
@@ -457,8 +457,19 @@ it("lets only an administrator create a paused receiver for one Mail inbox", asy
 	expect(receiver.mailIngress?.notBefore).toBeGreaterThanOrEqual(start);
 	const url = `${origin}/api/triggers/${workspaceId}/${receiver.id}`;
 	expect(created.text).toContain(url);
-	const secret = `whsec_${Buffer.alloc(32, 7).toString("base64")}`;
-	expect((await call("replaceTriggerSecret", { triggerId: receiver.id, secret })).failed).toBe(
+	const activate = () => call("updateTrigger", { triggerId: receiver.id, patch: { active: true } });
+	expect((await activate()).failed).toBe(true);
+	expect((await call("replaceTriggerSecret", { triggerId: receiver.id })).failed).toBe(true);
+	const secret = `whsec_${Buffer.alloc(24, 7).toString("base64")}`;
+	const install = async () => {
+		const updated = await call("replaceTriggerSecret", { triggerId: receiver.id, secret });
+		expect(updated.failed).toBe(false);
+		expect(updated.text).not.toContain(secret);
+	};
+	await install();
+	expect((await activate()).failed).toBe(false);
+	await install();
+	expect((await registry.listTriggers()).find((entry) => entry.id === receiver.id)?.active).toBe(
 		false,
 	);
 	expect(

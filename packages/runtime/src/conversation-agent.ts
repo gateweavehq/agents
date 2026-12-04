@@ -158,7 +158,7 @@ import {
 import { deletingFileTools, SANDBOX_ROOT, sandboxTools } from "./sandbox-tools";
 import { type ParentTargets, startTargetRule } from "./target-rule";
 import { createOutbox, queueExport, sendDue } from "./telemetry-export";
-import { connectTools, type OAuthProviders } from "./tools";
+import { connectTools, isMailDraftConnection, type OAuthProviders } from "./tools";
 import { closeInterruptedRuns, createTraceTables, RunRecorder, readTrace, type Sql } from "./trace";
 
 const PAUSE_STOP = "The agent was paused, so the run stopped before its next model request.";
@@ -166,6 +166,7 @@ const BUDGET_STOP = "The run reached its cost limit, so it stopped before its ne
 
 interface RuntimeEnv extends GatewaySettings, WorkersAiSettings, SandboxSettings {
 	TARGET_RULE?: string;
+	AGENTS_MAIL_ORIGIN?: string;
 	REGISTRY: DurableObjectNamespace<RegistryDO>;
 	CONVERSATIONS: DurableObjectNamespace<Agent<Cloudflare.Env>>;
 	/** Each conversation's sandbox (`./sandbox.ts`), where the deployment offers them. */
@@ -998,6 +999,19 @@ ${runPageNote(runs, turn.runId)}`
 					if (finish) await this.#report(registry, runId, finish);
 				};
 				try {
+					if (
+						turn.mailDrafts &&
+						(edges.length > 0 ||
+							!isMailDraftConnection(
+								mcpServers,
+								(this.env as unknown as RuntimeEnv).AGENTS_MAIL_ORIGIN,
+							))
+					) {
+						const message = "Mail drafts need only the configured Mail connection.";
+						writer.write({ type: "error", errorText: message });
+						await end("failed", message);
+						return;
+					}
 					if (mcpServers.length > 0) progress("Connecting tools");
 					toolbox = await connectTools(
 						mcpServers,
@@ -1005,7 +1019,14 @@ ${runPageNote(runs, turn.runId)}`
 						options?.abortSignal,
 						sandbox,
 						this.#oauth(registry),
+						turn.mailDrafts ? ["read_email", "reply"] : undefined,
 					);
+					if (turn.mailDrafts && Object.keys(toolbox.tools).length !== 2) {
+						const message = "Mail drafts need a connection with the exact draft-replies grant.";
+						writer.write({ type: "error", errorText: message });
+						await end("failed", message);
+						return;
+					}
 					progress(null);
 					// A review checks the pull request's head out before the model sees anything, so a
 					// head that is gone ends the review as skipped and not as a turn that failed.
