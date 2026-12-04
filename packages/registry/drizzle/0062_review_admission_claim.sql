@@ -1,0 +1,1 @@
+ALTER TABLE `review_receipts` ADD `admission_claim` text;

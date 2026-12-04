@@ -1,10 +1,25 @@
 /**
  * The durable receipts of signed `pull_request_review` deliveries, extraction only. A receipt
- * is evidence that a human review exists; nothing here admits or starts anything. Admission,
- * permission checks and the one bounded turn are later slices of the same design.
+ * identifies the review the signed delivery reported. A local claim records matched evidence
+ * once without starting a turn.
  */
+import { and, eq, isNull } from "drizzle-orm";
 import { reviewReceipts } from "./db/schema";
+import type {
+	ReviewContinuationInput,
+	ReviewContinuationSnapshot,
+} from "./review-continuation-evidence";
 import type { Db } from "./state";
+
+export interface ReviewContinuationClaim {
+	claimedAt: number;
+	evidence: ReviewContinuationSnapshot;
+}
+
+/** An already claimed result reports history only. */
+export type ReviewContinuationClaimResult =
+	| { status: "claimed" | "already_claimed"; claim: ReviewContinuationClaim }
+	| { status: "refused"; reason: "evidence_changed" };
 
 export interface ReviewReceiptInput {
 	id: string;
@@ -53,4 +68,35 @@ export function recordReviewReceipt(db: Db, input: ReviewReceiptInput): boolean 
 		.returning({ id: reviewReceipts.id })
 		.get();
 	return inserted !== undefined;
+}
+
+/** Resolve the intake's unique tuple and confirm its immutable reviewer. */
+export function readReviewReceipt(db: Db, input: ReviewContinuationInput) {
+	return db
+		.select()
+		.from(reviewReceipts)
+		.where(
+			and(
+				eq(reviewReceipts.provider, input.provider),
+				eq(reviewReceipts.repositoryExternalId, input.repositoryExternalId),
+				eq(reviewReceipts.pullNumber, input.pullNumber),
+				eq(reviewReceipts.reviewCommit, input.reviewCommit),
+				eq(reviewReceipts.reviewId, input.reviewId),
+				eq(reviewReceipts.reviewerId, input.reviewerId),
+			),
+		)
+		.get();
+}
+
+export function writeReviewContinuationClaim(db: Db, claim: ReviewContinuationClaim): boolean {
+	return (
+		db
+			.update(reviewReceipts)
+			.set({ admissionClaim: claim })
+			.where(
+				and(eq(reviewReceipts.id, claim.evidence.receiptId), isNull(reviewReceipts.admissionClaim)),
+			)
+			.returning({ id: reviewReceipts.id })
+			.get() !== undefined
+	);
 }

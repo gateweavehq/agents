@@ -42,6 +42,7 @@ import {
 	uniqueIndex,
 } from "drizzle-orm/sqlite-core";
 
+import type { ReviewContinuationClaim } from "../review-continuations";
 import type { TrackReport, TrackReservation, TrackRunAssociation } from "../track-reports";
 
 /** One file of an asset version, by its path relative to the asset. */
@@ -1139,8 +1140,8 @@ export type MemoryRow = typeof memories.$inferSelect;
 
 /**
  * A signed pull_request_review delivery's durable receipt: one row per normalized
- * (provider, repository, pull request, review commit, review) tuple, insert-only. Extraction
- * evidence only — no admission, no text, no turn. Duplicate deliveries apply once.
+ * (provider, repository, pull request, review commit, review) tuple. Intake evidence is
+ * immutable. Duplicate deliveries apply once.
  */
 export const reviewReceipts = sqliteTable(
 	"review_receipts",
@@ -1173,6 +1174,8 @@ export const reviewReceipts = sqliteTable(
 		 * rows whose provenance the registry could not confirm, or that predate the evidence.
 		 */
 		evidenceEpoch: text("evidence_epoch"),
+		/** Write-once local admission history, carried with the receipt on workspace moves. */
+		admissionClaim: text("admission_claim", { mode: "json" }).$type<ReviewContinuationClaim>(),
 	},
 	(table) => [
 		uniqueIndex("review_receipts_once").on(
