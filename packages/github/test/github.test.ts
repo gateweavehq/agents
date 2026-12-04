@@ -8,6 +8,7 @@ import {
 	controlsInstallation,
 	createBranch,
 	createCommit,
+	createCommitStatus,
 	createReview,
 	GitHubApp,
 	importAppKey,
@@ -335,6 +336,34 @@ describe("repository writes", () => {
 			head: "gateweave/setup-x",
 			base: "main",
 		});
+	});
+
+	it("writes a commit status on its exact head", async () => {
+		const fake = new FakeGit();
+		vi.stubGlobal("fetch", fake.fetch);
+		const commit = await fake.seed({ "a.ts": "one" });
+		await createCommitStatus(fake.token, fake.repository, commit, {
+			state: "failure",
+			description: "Gateweave is missing the check-edit evidence's why",
+			targetUrl: "https://github.com/acme/site/pull/5",
+			context: "gateweave/check-evidence",
+		});
+		expect(fake.statuses).toEqual([
+			{
+				commit,
+				state: "failure",
+				description: "Gateweave is missing the check-edit evidence's why",
+				targetUrl: "https://github.com/acme/site/pull/5",
+				context: "gateweave/check-evidence",
+			},
+		]);
+		await expect(
+			createCommitStatus(fake.readToken, fake.repository, commit, {
+				state: "pending",
+				description: "pending",
+				context: "gateweave/check-evidence",
+			}),
+		).rejects.toMatchObject({ status: 403 });
 	});
 
 	it("posts a review only as comments, recording every request", async () => {

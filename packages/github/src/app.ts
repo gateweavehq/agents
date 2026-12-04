@@ -165,7 +165,7 @@ export class GitHubApp {
 }
 
 /** What a repository-scoped token may be granted; the app must hold each permission itself. */
-export type RepositoryPermission = "contents" | "pull_requests";
+export type RepositoryPermission = "contents" | "pull_requests" | "statuses";
 
 // One client per isolate and app, so the key is imported once and tokens are reused.
 let shared: { appId: string; privateKey: string; app: GitHubApp } | undefined;
