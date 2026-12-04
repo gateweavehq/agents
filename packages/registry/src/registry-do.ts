@@ -416,6 +416,10 @@ import {
 	readOverview,
 } from "./queries";
 import { dueScans, finishScan, nextScanAt, requestScans, retryScan } from "./queue";
+import {
+	type ReviewContinuationInput,
+	readReviewContinuationEvidence,
+} from "./review-continuation-evidence";
 import { recordReviewReceipt } from "./review-continuations";
 import {
 	activeRuns,
@@ -4487,6 +4491,14 @@ export class RegistryDO extends DurableObject {
 				now: Date.now(),
 			}),
 		);
+	}
+
+	/**
+	 * Reads the local ownership and opt-in evidence of one review receipt. Read-only: it neither
+	 * claims the receipt nor starts a turn, and callers must read it again after provider I/O.
+	 */
+	reviewContinuationEvidence(input: ReviewContinuationInput) {
+		return readReviewContinuationEvidence(this.#db, input);
 	}
 
 	applyScan(repositoryId: string, scan: ScanResult): ScanOutcome {
