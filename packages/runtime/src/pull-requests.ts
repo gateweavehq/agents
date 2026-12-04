@@ -105,6 +105,7 @@ export interface CheckPort extends CheckRunner {
 
 /** The pull request from a branch: the one it has open, updated, or a new one. */
 export interface PullRequestPort {
+	/** Only a write response can confirm the repository on both sides. */
 	propose(
 		input: {
 			branch: string;
@@ -121,7 +122,7 @@ export interface PullRequestPort {
 			  }
 			| { convert?: false; expectedHead?: never }
 		),
-	): Promise<PullRequest & { opened: boolean }>;
+	): Promise<PullRequest & { opened: boolean; repositoryId?: string }>;
 	/**
 	 * Which files the pushed branch changes that decide whether its checks pass (`./oracles.ts`),
 	 * from GitHub's own comparison with the default branch. Left out, no review is made.
@@ -263,13 +264,15 @@ export interface PullRequestToolOptions {
 	 */
 	author: () => Promise<CommitAuthor>;
 	/** Puts the pull request on the run. */
-	record: (outcome: PullRequestOutcome) => Promise<void>;
+	record: (outcome: RecordedPullRequest) => Promise<void>;
 	/** Keeps the trusted draft decision for the compared head, outside the editable description. */
 	recordCheckEvidence?: (number: number, head: string, missingWhy: boolean) => Promise<void>;
 	run: RunRecorder;
 	/** Left out, every call proposes as if it were the first. */
 	memory?: PullRequestMemory;
 }
+
+export type RecordedPullRequest = PullRequestOutcome & { repositoryExternalId?: string };
 
 /** A remembered proposal: the words it was made with, and what it came to. */
 export interface PullRequestMemoryEntry {
@@ -279,6 +282,8 @@ export interface PullRequestMemoryEntry {
 	evidenceKey?: string;
 	/** Trusted evidence still safe to write for this proposal; rewriting it is idempotent. */
 	checkEvidence?: { number: number; head: string; missingWhy: boolean };
+	/** The provider identity verified for this entry's outcome. */
+	repositoryExternalId?: string;
 	outcome: PullRequestOutcome;
 }
 
@@ -318,8 +323,13 @@ export function pullRequestTools(options: PullRequestToolOptions): ToolSet {
 	// The pull request this run has recorded, as it last recorded it.
 	let known: PullRequestOutcome | null = null;
 	/** Records an outcome on the run, and keeps it as the pull request the run knows. */
-	const recorded = async (outcome: PullRequestOutcome): Promise<void> => {
-		await record(outcome);
+	const recorded = async (
+		outcome: PullRequestOutcome,
+		repositoryExternalId?: string,
+	): Promise<void> => {
+		await record(
+			repositoryExternalId === undefined ? outcome : { ...outcome, repositoryExternalId },
+		);
 		known = outcome;
 	};
 	/** Writes trusted evidence first, then restores the draft state a concurrent ready event missed. */
@@ -338,6 +348,7 @@ export function pullRequestTools(options: PullRequestToolOptions): ToolSet {
 		const before: PullRequestOutcome | null = known;
 		if (before === null || before.head === head) return;
 		try {
+			// The previous response proved only its own head.
 			await recorded({ ...before, head });
 		} catch (error) {
 			console.error("A pull request's new head was not recorded", failureForLogs(error));
@@ -426,17 +437,17 @@ export function pullRequestTools(options: PullRequestToolOptions): ToolSet {
 			throw error;
 		}
 	};
-	const remember = async (
-		head: string,
-		title: string,
-		body: string,
-		evidenceKey: string,
-		outcome: PullRequestOutcome,
-		checkEvidence?: { number: number; head: string; missingWhy: boolean },
-	): Promise<void> => {
-		if (memory !== undefined) {
-			await memory.remember(memoKey(head), { title, body, evidenceKey, checkEvidence, outcome });
-		}
+	const replay = async (hit: PullRequestMemoryEntry, head: string): Promise<PullRequestOutcome> => {
+		await writeCheckEvidence(hit.checkEvidence);
+		const repositoryExternalId =
+			hit.outcome.head === head &&
+			hit.outcome.branch === branch &&
+			hit.repositoryExternalId === repository.externalId
+				? hit.repositoryExternalId
+				: undefined;
+		// The first call's recording may have failed. Reuse the proof tied to this response, if any.
+		await recorded(hit.outcome, repositoryExternalId);
+		return hit.outcome;
 	};
 	const open = tool({
 		description: withoutMachine
@@ -508,14 +519,9 @@ export function pullRequestTools(options: PullRequestToolOptions): ToolSet {
 		if (commands.length === 0) {
 			pushed = await sandbox.push(branch, title, await author(), model);
 			// A retry's push is a no-op: the commit is there, so only the proposal is skipped.
-			const hit =
-				"error" in pushed ? null : await recallPushed(pushed.head, title, body, evidenceKey);
-			if (hit !== null) {
-				// Recorded again: the first call's record may have failed, and this sets the same
-				// pull request on the run, so recording twice changes nothing.
-				await writeCheckEvidence(hit.checkEvidence);
-				await recorded(hit.outcome);
-				return hit.outcome;
+			if (!("error" in pushed)) {
+				const hit = await recallPushed(pushed.head, title, body, evidenceKey);
+				if (hit !== null) return replay(hit, pushed.head);
 			}
 			if (checks && !checks.sandbox) {
 				write = (review) =>
@@ -527,12 +533,9 @@ export function pullRequestTools(options: PullRequestToolOptions): ToolSet {
 			}
 		} else if (!checks?.sandbox) {
 			pushed = await sandbox.push(branch, title, await author(), model);
-			const hit =
-				"error" in pushed ? null : await recallPushed(pushed.head, title, body, evidenceKey);
-			if (hit !== null) {
-				await writeCheckEvidence(hit.checkEvidence);
-				await recorded(hit.outcome);
-				return hit.outcome;
+			if (!("error" in pushed)) {
+				const hit = await recallPushed(pushed.head, title, body, evidenceKey);
+				if (hit !== null) return replay(hit, pushed.head);
 			}
 			write = (review) =>
 				filesOnlyChecksSection(review, {
@@ -552,9 +555,7 @@ export function pullRequestTools(options: PullRequestToolOptions): ToolSet {
 				// no-op.
 				const pushedAgain = await machine.pushCommit(branch, committed.head);
 				if ("error" in pushedAgain) throw new Error(pushedAgain.error);
-				await writeCheckEvidence(hit.checkEvidence);
-				await recorded(hit.outcome);
-				return hit.outcome;
+				return replay(hit, pushedAgain.head);
 			}
 			const checked = await checkAndPush(commands, machine, committed, abortSignal);
 			pushed = checked.pushed;
@@ -635,7 +636,13 @@ export function pullRequestTools(options: PullRequestToolOptions): ToolSet {
 					? { draftReason: reasons.join(" ").slice(0, 2000) }
 					: {}),
 			};
-			await recorded(outcome);
+			const repositoryExternalId =
+				made.repositoryId === repository.externalId &&
+				made.head === pushedHead &&
+				made.headRef === branch
+					? made.repositoryId
+					: undefined;
+			await recorded(outcome, repositoryExternalId);
 			const checkEvidence =
 				recordCheckEvidence &&
 				made.head === pushed.head &&
@@ -649,7 +656,14 @@ export function pullRequestTools(options: PullRequestToolOptions): ToolSet {
 					: undefined;
 			// Remember the pending evidence before writing it: a retry can finish it even when the
 			// first answer never reached the model.
-			await remember(pushed.head, title, body, evidenceKey, outcome, checkEvidence);
+			await memory?.remember(memoKey(pushedHead), {
+				title,
+				body,
+				evidenceKey,
+				outcome,
+				checkEvidence,
+				...(repositoryExternalId === undefined ? {} : { repositoryExternalId }),
+			});
 			try {
 				await writeCheckEvidence(checkEvidence);
 			} catch (error) {

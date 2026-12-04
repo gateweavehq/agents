@@ -112,6 +112,17 @@ describe("a conversation that works on files without a sandbox", () => {
 		const [run] = await registry.listRuns();
 		expect(run).toMatchObject({ status: "succeeded", sandboxSeconds: null });
 		expect(run?.pullRequest).toMatchObject({ repository: "acme/site", number: 1, state: "open" });
+		expect(run?.pullRequest).not.toHaveProperty("repositoryExternalId");
+		expect(JSON.stringify(requests.at(-1)?.body.messages)).not.toContain("repositoryExternalId");
+		const stored = await runInDurableObject(registry, (_instance, { storage }) =>
+			storage.sql
+				.exec(
+					"SELECT json_extract(pull_request, '$.repositoryExternalId') AS repositoryId FROM runs WHERE id = ?",
+					run?.id ?? "",
+				)
+				.one(),
+		);
+		expect(stored.repositoryId).toBe("7");
 		const head = run?.pullRequest?.head ?? "";
 		expect(await registry.pullRequestNeedingEvidence("7", 1, head)).toEqual({
 			owner: "acme",

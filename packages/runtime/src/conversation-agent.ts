@@ -10,7 +10,6 @@ import {
 	MAX_STEPS,
 	OUTSIDE_TASK_MESSAGE_METADATA,
 	PULL_REQUEST_TOOL,
-	type PullRequestOutcome,
 	providerMissing,
 	REVIEW_SKIPPED,
 	type ReviewOutcome,
@@ -138,6 +137,7 @@ import {
 	type PullRequestPort,
 	type PushPort,
 	pullRequestTools,
+	type RecordedPullRequest,
 } from "./pull-requests";
 import { createRunMessages, recordRunMessage, replayHistory, runMessageOf } from "./replay";
 import { type ReviewPort, reviewTools } from "./review";
@@ -1824,13 +1824,24 @@ ${runPageNote(runs, turn.runId)}`
 	async #recordPullRequest(
 		registry: DurableObjectStub<RegistryDO>,
 		runId: string,
-		{ repository, number, url, head, branch, state, draft, draftReason }: PullRequestOutcome,
+		{
+			repository,
+			repositoryExternalId,
+			number,
+			url,
+			head,
+			branch,
+			state,
+			draft,
+			draftReason,
+		}: RecordedPullRequest,
 	): Promise<void> {
 		try {
 			await registry.recordRunPullRequest(runId, {
 				repository,
 				number,
 				url,
+				...(repositoryExternalId === undefined ? {} : { repositoryExternalId }),
 				// What a review of the run's work needs; the registry keeps the last call's.
 				head,
 				...(branch === undefined ? {} : { branch }),

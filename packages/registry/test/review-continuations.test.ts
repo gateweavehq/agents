@@ -8,6 +8,7 @@ import { env } from "cloudflare:workers";
 import type { RepositoryInput } from "@gateweave/agents-model";
 import { describe, expect, it } from "vitest";
 import { REVIEW_CONTINUATION_CONSENT } from "../src/review-continuation-consent";
+import { saveAgent } from "./agent-update";
 
 const registry = () => env.REGISTRY.getByName(crypto.randomUUID());
 
@@ -613,6 +614,15 @@ describe("a signed review delivery's receipt", () => {
 			reviewId: "9001",
 			reviewerId: "4182",
 		} as const;
+		const builder = {
+			name: "Builder",
+			description: null,
+			provider: "anthropic",
+			model: "claude-sonnet-5-5",
+			instructions: null,
+			sandbox: false,
+			files: true,
+		} as const;
 
 		function record(
 			stub: ReturnType<typeof registry>,
@@ -632,19 +642,15 @@ describe("a signed review delivery's receipt", () => {
 			);
 		}
 
-		async function fixture(branch: string | null = "feature/fix") {
+		async function fixture(branch: string | null = "feature/fix", proof: string | null = "7") {
 			const stub = registry();
 			const [repositoryId = ""] = await stub.syncRepositories([github("7", "site")]);
 			await seedLiveScope(stub, "100", "nonce-1");
 			const binding = await stub.reviewContinuationRepository(repositoryId);
 			if (!binding) throw new Error("Expected a live repository binding");
 			const agent = await stub.createAgent({
-				name: "Builder",
-				description: null,
-				provider: "anthropic",
-				model: "claude-sonnet-5-5",
-				instructions: null,
-				sandbox: false,
+				...builder,
+				repositoryId,
 			});
 			const conversation = await stub.startConversation(agent.id, "Ada");
 			if (!conversation) throw new Error("Expected a conversation");
@@ -655,6 +661,7 @@ describe("a signed review delivery's receipt", () => {
 				url: "https://github.com/acme/site/pull/12",
 				head: COMMIT,
 				...(branch === null ? {} : { branch }),
+				...(proof === null ? {} : { repositoryExternalId: proof }),
 			};
 			// Seed a completed historical run without starting a turn.
 			await runInDurableObject(stub, (_instance, { storage }) => {
@@ -911,6 +918,63 @@ describe("a signed review delivery's receipt", () => {
 			expect(await read()).toEqual({ eligible: false, reason: "missing_receipt" });
 			expect(await record(stub)).toBe(true);
 			expect(await read()).toEqual({ eligible: false, reason: "ownership_incomplete" });
+		});
+
+		it("can display a legacy run but cannot use it as proof", async () => {
+			const { stub, runId, consent, read } = await fixture("feature/fix", null);
+			expect(await record(stub)).toBe(true);
+			expect(await consent()).toBe(true);
+			expect((await stub.getRun(runId))?.pullRequest).toEqual({
+				repository: "acme/site",
+				number: 12,
+				url: "https://github.com/acme/site/pull/12",
+				head: COMMIT,
+				branch: "feature/fix",
+			});
+			expect(await read()).toEqual({ eligible: false, reason: "ownership_missing" });
+		});
+
+		it("uses the current name of the repository with the same immutable id", async () => {
+			const { stub, runId, consent, read } = await fixture();
+			expect(await record(stub)).toBe(true);
+			expect(await consent()).toBe(true);
+			await stub.syncRepositories([github("7", "new-name"), github("8", "site")]);
+			expect(await read()).toMatchObject({
+				eligible: true,
+				expected: { repo: "new-name", repositoryId: "7", commitSha: COMMIT },
+			});
+			expect((await stub.getRun(runId))?.pullRequest).toMatchObject({ repository: "acme/site" });
+		});
+
+		it("refuses both a binding change and a receipt for a different repository with the same name", async () => {
+			const { stub, agent, consent, read } = await fixture();
+			expect(await record(stub)).toBe(true);
+			expect(await consent()).toBe(true);
+			expect(await read()).toMatchObject({ eligible: true });
+
+			const [repositoryId = ""] = await stub.syncRepositories([github("8", "site")]);
+			await saveAgent(stub, agent.id, { ...builder, repositoryId });
+			expect(await read()).toEqual({ eligible: false, reason: "conversation_ineligible" });
+
+			const binding = await stub.reviewContinuationRepository(repositoryId);
+			if (!binding) throw new Error("Expected a live repository binding");
+			expect(await stub.setReviewContinuationConsent(binding, ["4182"], "owner")).toBe(true);
+			expect(
+				await stub.recordPullRequestReview(
+					"github",
+					"8",
+					"100",
+					12,
+					COMMIT,
+					"9001",
+					"4182",
+					"nonce-1",
+					null,
+				),
+			).toBe(true);
+			expect(
+				await stub.reviewContinuationEvidence({ ...evidenceInput, repositoryExternalId: "8" }),
+			).toEqual({ eligible: false, reason: "ownership_missing" });
 		});
 
 		it("refuses otherwise matching evidence with two owning conversations", async () => {

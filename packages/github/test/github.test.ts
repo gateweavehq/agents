@@ -291,7 +291,8 @@ describe("repository writes", () => {
 				state,
 				...(merged === undefined ? {} : { merged }),
 				merged_at: mergedAt,
-				head: { ref: "gateweave/setup-x", sha: sha("d") },
+				head: { ref: "gateweave/setup-x", sha: sha("d"), repo: { id: 7 } },
+				base: { ref: "main", repo: { id: 7 } },
 				additions: 10,
 				deletions: 3,
 				changed_files: 2,
@@ -315,13 +316,17 @@ describe("repository writes", () => {
 			state: "open",
 			head: sha("d"),
 			headRef: "gateweave/setup-x",
+			baseRef: "main",
+			repositoryId: "7",
 			additions: 10,
 			deletions: 3,
 			changedFiles: 2,
 		});
-		expect((await pullRequest("ghs_x", repository, 7))?.state).toBe("merged");
+		const merged = await pullRequest("ghs_x", repository, 7);
+		expect(merged?.state).toBe("merged");
+		expect(merged).not.toHaveProperty("repositoryId");
 		const updated = await updatePullRequest("ghs_x", repository, 7, { title: "T", body: "B" });
-		expect(updated.state).toBe("closed");
+		expect(updated).toMatchObject({ state: "closed", repositoryId: "7" });
 		expect(await pullRequest("ghs_x", repository, 8)).toBeNull();
 
 		expect(calls.map((call) => call.route)).toEqual([

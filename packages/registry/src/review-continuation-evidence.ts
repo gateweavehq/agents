@@ -16,7 +16,7 @@ import {
 	runs,
 	triggers,
 } from "./db/schema";
-import { agentSnapshot } from "./definitions";
+import { agentRepository, agentSnapshot } from "./definitions";
 import { agentPauseById } from "./queries";
 import type { Db } from "./state";
 import { teamTurnPlan } from "./team-turns";
@@ -160,7 +160,6 @@ export function readReviewContinuationEvidence(
 	const consent = authorize(receiptInput, provenance);
 	if ("eligible" in consent) return consent;
 
-	const fullName = `${repository.owner}/${repository.name}`.toLowerCase();
 	const rows = db
 		.select({
 			runId: runs.id,
@@ -182,9 +181,9 @@ export function readReviewContinuationEvidence(
 		.leftJoin(conversations, eq(conversations.id, runs.conversationId))
 		.where(
 			and(
-				sql`lower(json_extract(${runs.pullRequest}, '$.repository')) = ${fullName}`,
+				sql`json_extract(${runs.pullRequest}, '$.repositoryExternalId') = ${repository.externalId}`,
 				sql`json_extract(${runs.pullRequest}, '$.number') = ${receiptInput.pullNumber}`,
-				sql`lower(json_extract(${runs.pullRequest}, '$.head')) = ${receiptInput.reviewCommit}`,
+				sql`json_extract(${runs.pullRequest}, '$.head') = ${receiptInput.reviewCommit}`,
 			),
 		)
 		.all();
@@ -224,6 +223,14 @@ export function readReviewContinuationEvidence(
 		"refused" in plan ||
 		plan.agent?.agentId !== latest.runAgentId ||
 		agentPauseById(db, latest.runAgentId)
+	)
+		return { eligible: false, reason: "conversation_ineligible" };
+	const binding = agentRepository(db, latest.runAgentId);
+	if (
+		!binding ||
+		"problem" in binding ||
+		binding.externalId !== repository.externalId ||
+		binding.installationId !== receiptInput.installationId
 	)
 		return { eligible: false, reason: "conversation_ineligible" };
 	const independent = db

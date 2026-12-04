@@ -1032,7 +1032,8 @@ describe("the review of a branch on GitHub", () => {
 		title: "Fix",
 		state: "open",
 		merged_at: null,
-		head: { sha: "1".repeat(40), ref: "gateweave/c-1" },
+		head: { sha: "1".repeat(40), ref: "gateweave/c-1", repo: { id: 7 } },
+		base: { ref: "main", repo: { id: 7 } },
 	});
 	/** A repository that has this pull request open from the branch already. */
 	const open = (draft: boolean) => (route: string) =>
@@ -1051,7 +1052,7 @@ describe("the review of a branch on GitHub", () => {
 			convert: true,
 			expectedHead: "1".repeat(40),
 		});
-		expect(made).toMatchObject({ opened: false, draft: true });
+		expect(made).toMatchObject({ opened: false, draft: true, repositoryId: "7" });
 		expect(routes.filter((route) => route.includes("graphql"))).toEqual(["POST /graphql"]);
 	});
 	it("does not convert a draft, or a pull request that edits nothing", async () => {
@@ -1078,12 +1079,14 @@ describe("the review of a branch on GitHub", () => {
 	});
 	it("does not convert through either path when the branch moved before the update", async () => {
 		const moved = github(open(false));
-		await port().propose({
+		const found = await port().propose({
 			...input,
 			draft: true,
 			convert: true,
 			expectedHead: "2".repeat(40),
 		});
+		expect(found).toMatchObject({ opened: false, head: "1".repeat(40) });
+		expect(found).not.toHaveProperty("repositoryId");
 		await port().convertIfReady?.(5, "2".repeat(40));
 		expect(moved.some((route) => route.includes("graphql"))).toBe(false);
 		expect(moved.some((route) => route.startsWith("PATCH /repos/acme/site/pulls/5"))).toBe(false);

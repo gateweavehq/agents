@@ -21,7 +21,7 @@ import {
 	PULL_REQUEST_REVIEW_STATUSES,
 	REPOSITORY_PROVIDERS,
 	RUN_STATUSES,
-	type RunPullRequest,
+	type RunPullRequestInput,
 	type ScanProblem,
 	type SetupRuntime,
 	TEAM_EDGE_KINDS,
@@ -637,7 +637,7 @@ export const runs = sqliteTable(
 		/** Whether the turn had its conversation's sandbox, which counts against the workspace's. */
 		sandbox: integer("sandbox", { mode: "boolean" }).notNull().default(false),
 		/** The pull request the run opened or pushed to from its sandbox. */
-		pullRequest: text("pull_request", { mode: "json" }).$type<RunPullRequest>(),
+		pullRequest: text("pull_request", { mode: "json" }).$type<RunPullRequestInput>(),
 		/** The run this one replays from one of its steps; null for any other. */
 		replayOf: text("replay_of"),
 		/** The approved Track issue and report timing captured when the webhook run began. */

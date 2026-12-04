@@ -474,7 +474,7 @@ export class FakeGit {
 			merged: false,
 			merged_at: null,
 			head: { sha: this.branches.get(pull.head), ref: pull.head, repo: { id: 7 } },
-			base: { ref: pull.base },
+			base: { ref: pull.base, repo: { id: 7 } },
 			body: pull.body,
 			...(counted ? { additions: 2, deletions: 1, changed_files: 1 } : {}),
 		});
@@ -601,7 +601,8 @@ export class FakeGit {
 					state: "open",
 					merged: false,
 					merged_at: null,
-					head: { sha: head, ref: pull.head },
+					head: { sha: head, ref: pull.head, repo: { id: 7 } },
+					base: { ref: pull.base, repo: { id: 7 } },
 					additions: 2,
 					deletions: 1,
 					changed_files: 1,
