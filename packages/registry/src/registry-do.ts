@@ -660,6 +660,7 @@ const pullRequestLifecycle = z.object({
 	number: evidencePullNumber,
 	state: z.enum(APPLICATION_STATES),
 	observedAt: z.number().int().positive(),
+	observationVersion: z.number().int().positive().optional(),
 });
 type PullRequestLifecycle = z.infer<typeof pullRequestLifecycle>;
 
@@ -672,9 +673,10 @@ function lifecycleRank(state: PullRequestLifecycle["state"]): number {
 }
 
 /**
- * Orders two provider observations. Merged is final. Otherwise a strictly newer observation wins;
- * at the same provider timestamp closed wins over open, because GitHub exposes no sequence inside
- * the timestamp and losing a close would resurrect evidence.
+ * Orders two provider observations. Merged is final. Otherwise a strictly newer provider
+ * observation wins. Equal provider timestamps have no provider ordering, so the serialized local
+ * observation version decides; an older in-flight read cannot overwrite a fresher one. Legacy or
+ * unversioned equal observations fail closed.
  */
 function orderedLifecycle(
 	current: PullRequestLifecycle | null,
@@ -685,6 +687,11 @@ function orderedLifecycle(
 	if (incoming.state === "merged") return incoming;
 	if (incoming.observedAt > current.observedAt) return incoming;
 	if (incoming.observedAt < current.observedAt) return current;
+	const incomingVersion = incoming.observationVersion ?? 0;
+	const currentVersion = current.observationVersion ?? 0;
+	if (incomingVersion !== currentVersion) {
+		return incomingVersion > currentVersion ? incoming : current;
+	}
 	return lifecycleRank(incoming.state) > lifecycleRank(current.state) ? incoming : current;
 }
 
@@ -699,7 +706,10 @@ const pullRequestReconciliation = z.object({
 type PullRequestReconciliation = z.infer<typeof pullRequestReconciliation>;
 
 const PULL_REQUEST_RECONCILIATION_PREFIX = "pull-request-lifecycle-reconcile:";
+const PULL_REQUEST_RECONCILIATION_DUE_PREFIX = "pull-request-lifecycle-reconcile-due:";
 const PULL_REQUEST_RECONCILIATIONS_PER_ALARM = 4;
+const PULL_REQUEST_RECONCILIATION_INDEX_SCAN = 16;
+const PULL_REQUEST_RECONCILIATION_ATTEMPTS = 5;
 
 function pullRequestReconciliationKey(
 	installationId: string,
@@ -707,6 +717,25 @@ function pullRequestReconciliationKey(
 	number: number,
 ): string {
 	return `${PULL_REQUEST_RECONCILIATION_PREFIX}${installationId}:${externalId}:${evidencePullNumber.parse(number)}`;
+}
+
+function pullRequestReconciliationDueKey(
+	nextAt: number,
+	installationId: string,
+	externalId: string,
+	number: number,
+): string {
+	return `${PULL_REQUEST_RECONCILIATION_DUE_PREFIX}${String(nextAt).padStart(16, "0")}:${installationId}:${externalId}:${evidencePullNumber.parse(number)}`;
+}
+
+function pullRequestReconciliationDueAt(key: string): number | null {
+	if (!key.startsWith(PULL_REQUEST_RECONCILIATION_DUE_PREFIX)) return null;
+	const at = Number(key.slice(PULL_REQUEST_RECONCILIATION_DUE_PREFIX.length).split(":", 1)[0]);
+	return Number.isSafeInteger(at) && at > 0 ? at : null;
+}
+
+function pullRequestObservationVersionKey(repository: string, number: number): string {
+	return `pull-request-observation-version:${repository}:${evidencePullNumber.parse(number)}`;
 }
 
 function pullRequestReconciliationDelay(attempts: number): number {
@@ -3552,11 +3581,13 @@ export class RegistryDO extends DurableObject {
 
 	/** The next due lifecycle reconciliation, or null when none is waiting. */
 	#nextPullRequestReconciliationAt(): number | null {
-		let next: number | null = null;
-		for (const [, work] of this.#pullRequestReconciliations()) {
-			next = next === null ? work.nextAt : Math.min(next, work.nextAt);
+		for (const [key] of this.ctx.storage.kv.list({
+			prefix: PULL_REQUEST_RECONCILIATION_DUE_PREFIX,
+			limit: 1,
+		})) {
+			return pullRequestReconciliationDueAt(key);
 		}
-		return next;
+		return null;
 	}
 
 	/** The next unswept close-retention expiry, or null when none is waiting. */
@@ -3579,6 +3610,11 @@ export class RegistryDO extends DurableObject {
 	): Promise<void> {
 		const repository = this.#liveRepositoryOf("github", externalId);
 		if (!repository) throw new Error("The pull request's repository is no longer connected");
+		const repositoryRow = this.#db
+			.select({ installationId: schema.repositories.installationId })
+			.from(schema.repositories)
+			.where(eq(schema.repositories.id, repository))
+			.get();
 		const key = evidenceKey(repository, number, head);
 		const missing = z.boolean().parse(missingWhy);
 		let draining = false;
@@ -3596,6 +3632,13 @@ export class RegistryDO extends DurableObject {
 					// The deletions above must still commit, so the retry signal is raised only after
 					// this synchronous transaction finishes.
 					if (lifecycle.success && lifecycle.data.state === "open") draining = true;
+					if (
+						repositoryRow?.installationId &&
+						this.ctx.storage.kv.get(
+							pullRequestReconciliationKey(repositoryRow.installationId, externalId, number),
+						) !== undefined
+					)
+						draining = true;
 					return;
 				}
 			}
@@ -4530,6 +4573,7 @@ export class RegistryDO extends DurableObject {
 					),
 				)
 				.all();
+			const liveBefore = new Set(live.map((repository) => repository.externalId));
 			const kept = new Set(data.map((repository) => repository.externalId));
 			for (const repository of live) {
 				if (!kept.has(repository.externalId))
@@ -4547,21 +4591,36 @@ export class RegistryDO extends DurableObject {
 			// inventory that made the repository live again.
 			for (const [index, input] of data.entries()) {
 				const repositoryId = input.provider === "github" ? ids[index] : undefined;
-				if (!repositoryId) continue;
+				if (!repositoryId || liveBefore.has(input.externalId)) continue;
+				const numbers = new Set<number>();
 				const prefix = `pull-request-lifecycle:${repositoryId}:`;
 				for (const [key] of this.ctx.storage.kv.list({ prefix })) {
 					const number = Number(key.slice(prefix.length));
-					if (!Number.isSafeInteger(number) || number < 1) continue;
+					if (Number.isSafeInteger(number) && number > 0) numbers.add(number);
+				}
+				const queuedPrefix = `${PULL_REQUEST_RECONCILIATION_PREFIX}${installation}:${input.externalId}:`;
+				for (const [key] of this.ctx.storage.kv.list({ prefix: queuedPrefix })) {
+					const number = Number(key.slice(queuedPrefix.length));
+					if (Number.isSafeInteger(number) && number > 0) numbers.add(number);
+				}
+				for (const number of numbers) {
+					const lifecycle = pullRequestLifecycle.safeParse(
+						this.ctx.storage.kv.get(pullRequestLifecycleKey(repositoryId, number)),
+					);
 					const reconcileKey = pullRequestReconciliationKey(installation, input.externalId, number);
-					if (this.ctx.storage.kv.get(reconcileKey)) continue;
-					this.ctx.storage.kv.put(reconcileKey, {
+					const alreadyQueued = this.ctx.storage.kv.get(reconcileKey) !== undefined;
+					// A repository that stayed live needs no new work. When it returns after a gap,
+					// only an unresolved job or an unmerged closed fence is uncertain enough to read.
+					if (!alreadyQueued && (!lifecycle.success || lifecycle.data.state !== "closed")) continue;
+					if (this.ctx.storage.kv.get(mergedEvidenceKey(repositoryId, number)) === true) continue;
+					this.#writePullRequestReconciliation(reconcileKey, {
 						installationId: installation,
 						externalId: input.externalId,
 						number,
 						attempts: 0,
 						nextAt: now,
 						version: crypto.randomUUID(),
-					} satisfies PullRequestReconciliation);
+					});
 				}
 			}
 			if (request) this.ctx.storage.kv.delete(`check-evidence-inventory:${installation}`);
@@ -4633,6 +4692,9 @@ export class RegistryDO extends DurableObject {
 			if (token) this.ctx.storage.kv.put(`check-evidence-retired:${installation}:${token}`, true);
 			if (token && scope && (scope.token !== token || scope.removed)) return;
 			removeInstallation(this.#db, installation, Date.now());
+			for (const [key, work] of this.#pullRequestReconciliations()) {
+				if (work.installationId === installation) this.#deletePullRequestReconciliation(key);
+			}
 			this.ctx.storage.kv.put(`check-evidence-installation:${installation}`, crypto.randomUUID());
 			if (token)
 				this.ctx.storage.kv.put(`check-evidence-connection:${installation}`, {
@@ -4860,6 +4922,24 @@ export class RegistryDO extends DurableObject {
 		return (await this.requestScans([repository])) > 0;
 	}
 
+	/** Serializes admission of a provider read for one pull request lifecycle. */
+	beginPullRequestObservation(
+		provider: string,
+		externalId: string,
+		pullNumber: number,
+	): number | null {
+		const repository = this.#liveRepositoryOf(provider, externalId);
+		if (!repository) return null;
+		const number = z.number().int().positive().parse(pullNumber);
+		return this.#write(() => {
+			if (moveStateNow(this.ctx.storage, Date.now())) throw new Error(MOVING_MESSAGE);
+			const key = pullRequestObservationVersionKey(repository, number);
+			const version = (this.ctx.storage.kv.get<number>(key) ?? 0) + 1;
+			this.ctx.storage.kv.put(key, version);
+			return version;
+		});
+	}
+
 	/** Queues a durable provider read for a lifecycle event whose ordering is not yet proved. */
 	async enqueuePullRequestReconciliation(
 		provider: string,
@@ -4875,14 +4955,14 @@ export class RegistryDO extends DurableObject {
 			if (moveStateNow(this.ctx.storage, Date.now())) throw new Error(MOVING_MESSAGE);
 			const key = pullRequestReconciliationKey(installation, external, number);
 			const previous = pullRequestReconciliation.safeParse(this.ctx.storage.kv.get(key));
-			this.ctx.storage.kv.put(key, {
+			this.#writePullRequestReconciliation(key, {
 				installationId: installation,
 				externalId: external,
 				number,
 				attempts: previous.success ? previous.data.attempts : 0,
 				nextAt: Date.now(),
 				version: crypto.randomUUID(),
-			} satisfies PullRequestReconciliation);
+			});
 		});
 		await this.#scheduleAlarm();
 		return true;
@@ -4894,10 +4974,61 @@ export class RegistryDO extends DurableObject {
 		});
 	}
 
+	#writePullRequestReconciliation(key: string, work: PullRequestReconciliation): void {
+		const previous = pullRequestReconciliation.safeParse(this.ctx.storage.kv.get(key));
+		if (previous.success) {
+			this.ctx.storage.kv.delete(
+				pullRequestReconciliationDueKey(
+					previous.data.nextAt,
+					previous.data.installationId,
+					previous.data.externalId,
+					previous.data.number,
+				),
+			);
+		}
+		this.ctx.storage.kv.put(key, work);
+		this.ctx.storage.kv.put(
+			pullRequestReconciliationDueKey(
+				work.nextAt,
+				work.installationId,
+				work.externalId,
+				work.number,
+			),
+			key,
+		);
+	}
+
+	#deletePullRequestReconciliation(key: string): void {
+		const current = pullRequestReconciliation.safeParse(this.ctx.storage.kv.get(key));
+		if (current.success) {
+			this.ctx.storage.kv.delete(
+				pullRequestReconciliationDueKey(
+					current.data.nextAt,
+					current.data.installationId,
+					current.data.externalId,
+					current.data.number,
+				),
+			);
+		}
+		this.ctx.storage.kv.delete(key);
+	}
+
 	async #flushPullRequestReconciliations(now: number): Promise<void> {
 		const due: [string, PullRequestReconciliation][] = [];
-		for (const [key, work] of this.#pullRequestReconciliations()) {
-			if (work.nextAt <= now) due.push([key, work]);
+		for (const [indexKey, key] of [
+			...this.ctx.storage.kv.list<string>({
+				prefix: PULL_REQUEST_RECONCILIATION_DUE_PREFIX,
+				limit: PULL_REQUEST_RECONCILIATION_INDEX_SCAN,
+			}),
+		]) {
+			const work = pullRequestReconciliation.safeParse(this.ctx.storage.kv.get(key));
+			const at = pullRequestReconciliationDueAt(indexKey);
+			if (!work.success || at === null || work.data.nextAt !== at) {
+				this.ctx.storage.kv.delete(indexKey);
+				continue;
+			}
+			if (work.data.nextAt > now) break;
+			due.push([key, work.data]);
 			if (due.length === PULL_REQUEST_RECONCILIATIONS_PER_ALARM) break;
 		}
 		for (const [key, work] of due) {
@@ -4917,9 +5048,13 @@ export class RegistryDO extends DurableObject {
 		const retry = () => {
 			const current = pullRequestReconciliation.safeParse(this.ctx.storage.kv.get(key));
 			if (!current.success || current.data.version !== work.version) return;
-			// Ambiguous lifecycle order must not be lost after transient reads. The scoped row
-			// retries with capped backoff until a reconciling provider answer arrives.
-			this.ctx.storage.kv.put(key, {
+			// Ambiguous lifecycle order is retried durably, but a permanently unreachable route is
+			// bounded; reconnection or a fresh signed event can admit a new scoped row.
+			if (work.attempts + 1 >= PULL_REQUEST_RECONCILIATION_ATTEMPTS) {
+				this.#deletePullRequestReconciliation(key);
+				return;
+			}
+			this.#writePullRequestReconciliation(key, {
 				...work,
 				attempts: work.attempts + 1,
 				nextAt: now + pullRequestReconciliationDelay(work.attempts),
@@ -4940,6 +5075,11 @@ export class RegistryDO extends DurableObject {
 			!appId ||
 			!privateKey
 		) {
+			retry();
+			return;
+		}
+		const observation = this.beginPullRequestObservation("github", work.externalId, work.number);
+		if (observation === null) {
 			retry();
 			return;
 		}
@@ -4967,9 +5107,11 @@ export class RegistryDO extends DurableObject {
 			work.number,
 			current.state,
 			current.updatedAt,
+			observation,
 		);
 		const latest = pullRequestReconciliation.safeParse(this.ctx.storage.kv.get(key));
-		if (latest.success && latest.data.version === work.version) this.ctx.storage.kv.delete(key);
+		if (latest.success && latest.data.version === work.version)
+			this.#deletePullRequestReconciliation(key);
 	}
 
 	/**
@@ -4982,22 +5124,34 @@ export class RegistryDO extends DurableObject {
 		pullNumber: number,
 		state: string,
 		observedAt: number,
+		observationVersion?: number,
 	): Promise<boolean> {
 		const repository = this.#liveRepositoryOf(provider, externalId);
 		if (!repository) return false;
 		const number = z.number().int().positive().parse(pullNumber);
 		const to = z.enum(APPLICATION_STATES).parse(state);
 		const observed = z.number().int().positive().parse(observedAt);
+		const admittedVersion =
+			observationVersion === undefined
+				? undefined
+				: z.number().int().positive().max(Number.MAX_SAFE_INTEGER).parse(observationVersion);
 		const known = this.#write(() => {
 			const now = Date.now();
 			if (moveStateNow(this.ctx.storage, now)) throw new Error(MOVING_MESSAGE);
 			const lifecycleKey = pullRequestLifecycleKey(repository, number);
+			const versionKey = pullRequestObservationVersionKey(repository, number);
+			let version = admittedVersion;
+			if (version === undefined) {
+				version = (this.ctx.storage.kv.get<number>(versionKey) ?? 0) + 1;
+				this.ctx.storage.kv.put(versionKey, version);
+			}
 			const current = pullRequestLifecycle.safeParse(this.ctx.storage.kv.get(lifecycleKey));
 			const lifecycle = orderedLifecycle(current.success ? current.data : null, {
 				repository,
 				number,
 				state: to,
 				observedAt: observed,
+				observationVersion: version,
 			});
 			this.ctx.storage.kv.put(lifecycleKey, lifecycle);
 			const effective = lifecycle.state;

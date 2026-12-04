@@ -390,8 +390,13 @@ async function handleEvent(
 				if (knownRepository)
 					targetName = { owner: knownRepository.owner, name: knownRepository.name };
 			}
+			const observation = await registry.beginPullRequestObservation(
+				"github",
+				repository.id,
+				pull.number,
+			);
 			let current: Awaited<ReturnType<typeof pullRequest>> | undefined;
-			if (targetName) {
+			if (targetName && observation !== null) {
 				try {
 					const token = await config.app.repositoryToken(linked.id, repository.id, {
 						pull_requests: "read",
@@ -416,6 +421,7 @@ async function handleEvent(
 				pull.number,
 				current.state,
 				current.updatedAt,
+				observation ?? undefined,
 			);
 			return new Response(null, { status: known || evidenceSynced ? 204 : 202 });
 		}

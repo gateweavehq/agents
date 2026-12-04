@@ -1826,14 +1826,24 @@ describe("GitHub webhooks", () => {
 		expect((await deliver("pull_request", payload("reopened", "open"))).status).toBe(202);
 		expect(await keyCount()).toBe(openOnly);
 
-		// A synchronize after a disconnected or missed reopen also reconciles the provider's
-		// current open state instead of trusting the stale close fence.
+		// Close and reopen can share one provider timestamp second. Serialized provider-read
+		// admission lets the fresher open read converge instead of closed winning the tie forever.
 		pull.state = "closed";
 		pull.updatedAt = "2025-01-01T00:05:00.000Z";
 		expect((await deliver("pull_request", payload("closed", "closed"))).status).toBe(202);
 		expect(await keyCount()).not.toBe(openOnly);
 		pull.state = "open";
+		expect((await deliver("pull_request", payload("reopened", "open"))).status).toBe(202);
+		expect(await keyCount()).toBe(openOnly);
+
+		// A synchronize after a disconnected or missed reopen also reconciles the provider's
+		// current open state instead of trusting the stale close fence.
+		pull.state = "closed";
 		pull.updatedAt = "2025-01-01T00:06:00.000Z";
+		expect((await deliver("pull_request", payload("closed", "closed"))).status).toBe(202);
+		expect(await keyCount()).not.toBe(openOnly);
+		pull.state = "open";
+		pull.updatedAt = "2025-01-01T00:07:00.000Z";
 		expect((await deliver("pull_request", payload("synchronize", "open"))).status).toBe(202);
 		expect(await keyCount()).toBe(openOnly);
 

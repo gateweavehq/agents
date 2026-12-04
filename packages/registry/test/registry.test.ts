@@ -1396,6 +1396,7 @@ describe("pull request check evidence", () => {
 		const stub = registry();
 		await stub.syncRepositories([github("7", "site")]);
 		await stub.recordPullRequestEvidence("7", 5, COMMIT_A, true);
+		const staleOpenObservation = await stub.beginPullRequestObservation("github", "7", 5);
 		await stub.recordPullRequest("github", "7", 5, "closed", 2_000);
 		const readRetention = async () =>
 			runInDurableObject(stub, (_instance: RegistryDO, state) => {
@@ -1409,7 +1410,14 @@ describe("pull request check evidence", () => {
 		await stub.recordPullRequest("github", "7", 5, "open", 1_000);
 		expect(await readRetention()).toEqual(original);
 		expect(await stub.pullRequestEvidence("7", 5, COMMIT_A)).toMatchObject({ missingWhy: true });
-		await stub.recordPullRequest("github", "7", 5, "open", 2_000);
+		await stub.recordPullRequest(
+			"github",
+			"7",
+			5,
+			"open",
+			2_000,
+			staleOpenObservation ?? undefined,
+		);
 		expect(await readRetention()).toEqual(original);
 		await stub.recordPullRequest("github", "7", 5, "closed", 1_000);
 		expect(await readRetention()).toEqual(original);
@@ -1425,6 +1433,32 @@ describe("pull request check evidence", () => {
 		expect(await stub.pullRequestEvidence("7", 5, COMMIT_A)).toMatchObject({ missingWhy: true });
 	});
 
+	it("lets the fresher equal-time provider read converge while a stale read cannot win", async () => {
+		const stub = registry();
+		await stub.syncRepositories([github("7", "site")]);
+		await stub.recordPullRequestEvidence("7", 5, COMMIT_A, true);
+		await stub.recordPullRequest("github", "7", 5, "closed", 2_000);
+		const readRetention = async () =>
+			runInDurableObject(
+				stub,
+				(_instance: RegistryDO, state) =>
+					[...state.storage.kv.list({ prefix: "pull-request-evidence-retention:" })].length,
+			);
+		expect(await readRetention()).toBe(1);
+
+		// The close and reopen happened inside one provider timestamp second. The close redelivery's
+		// provider read started before the reopen's read, so its older admission cannot win after the
+		// fresher open read has converged.
+		const staleClose = await stub.beginPullRequestObservation("github", "7", 5);
+		const freshOpen = await stub.beginPullRequestObservation("github", "7", 5);
+		await stub.recordPullRequest("github", "7", 5, "open", 2_000, freshOpen ?? undefined);
+		expect(await readRetention()).toBe(0);
+		await stub.recordPullRequest("github", "7", 5, "closed", 2_000, staleClose ?? undefined);
+		expect(await readRetention()).toBe(0);
+		await stub.recordPullRequestEvidence("7", 5, COMMIT_B, true);
+		expect(await stub.pullRequestEvidence("7", 5, COMMIT_B)).toMatchObject({ missingWhy: true });
+	});
+
 	it("queues lifecycle reconciliation for tracked pull requests when a repository reconnects", async () => {
 		const stub = registry();
 		await stub.reconcileInstallation("100", [github("7", "site")]);
@@ -1437,6 +1471,68 @@ describe("pull request check evidence", () => {
 		expect(await keysWithPrefix(stub, "pull-request-lifecycle-reconcile:")).toEqual([
 			"pull-request-lifecycle-reconcile:100:7:5",
 		]);
+	});
+
+	it("does not queue lifecycle reconciliation for an ordinary inventory refresh", async () => {
+		const stub = registry();
+		await stub.reconcileInstallation("100", [github("7", "site")]);
+		await stub.recordPullRequest("github", "7", 5, "closed", 1_000);
+
+		await stub.reconcileInstallation("100", [github("7", "site")]);
+		expect(await keysWithPrefix(stub, "pull-request-lifecycle-reconcile:")).toEqual([]);
+
+		await stub.recordPullRequest("github", "7", 5, "merged", 2_000);
+		await stub.reconcileInstallation("100", []);
+		await stub.reconcileInstallation("100", [github("7", "site")]);
+		expect(await keysWithPrefix(stub, "pull-request-lifecycle-reconcile:")).toEqual([]);
+	});
+
+	it("retires lifecycle reconciliation when its installation is removed", async () => {
+		const stub = registry();
+		await stub.reconcileInstallation("100", [github("7", "site")]);
+		await stub.recordPullRequest("github", "7", 5, "closed", 1_000);
+		await stub.reconcileInstallation("100", []);
+		await stub.reconcileInstallation("100", [github("7", "site")]);
+		expect(await keysWithPrefix(stub, "pull-request-lifecycle-reconcile:")).toHaveLength(1);
+
+		await stub.removeInstallation("100");
+		expect(await keysWithPrefix(stub, "pull-request-lifecycle-reconcile:")).toEqual([]);
+		expect(await keysWithPrefix(stub, "pull-request-lifecycle-reconcile-due:")).toEqual([]);
+	});
+
+	it("retries fresh evidence while its expired-close reconciliation is unresolved", async () => {
+		const stub = registry();
+		await stub.syncRepositories([github("7", "site")]);
+		await stub.recordPullRequestEvidence("7", 5, COMMIT_A, true);
+		await stub.recordPullRequest("github", "7", 5, "closed", 1_000);
+		await expireCloseRetention(stub);
+		await stub.enqueuePullRequestReconciliation("github", "7", "100", 5);
+
+		// The expired close is still a fence, but the queued provider reconciliation means this fresh
+		// comparison must come back through the runtime outbox instead of being acknowledged and lost.
+		await inside(stub, (instance) => {
+			expect(() => instance.recordPullRequestEvidence("7", 5, COMMIT_B, true)).toThrow(
+				"still draining",
+			);
+		});
+		expect(await stub.pullRequestEvidence("7", 5, COMMIT_B)).toMatchObject({ missingWhy: null });
+
+		// The reconciling provider read is open. A successful worker removes the scoped row after
+		// recording that answer, and the runtime's replay is then admitted.
+		await stub.recordPullRequest("github", "7", 5, "open", 2_000);
+		await runInDurableObject(stub, (_instance: RegistryDO, state) => {
+			const key = "pull-request-lifecycle-reconcile:100:7:5";
+			const work = state.storage.kv.get<{ nextAt: number }>(key);
+			expect(work).toBeDefined();
+			if (work) {
+				state.storage.kv.delete(
+					`pull-request-lifecycle-reconcile-due:${String(work.nextAt).padStart(16, "0")}:100:7:5`,
+				);
+			}
+			state.storage.kv.delete(key);
+		});
+		await stub.recordPullRequestEvidence("7", 5, COMMIT_B, true);
+		expect(await stub.pullRequestEvidence("7", 5, COMMIT_B)).toMatchObject({ missingWhy: true });
 	});
 
 	it("preserves the first fresh evidence write after a reopen drains a 101-row tail", async () => {
