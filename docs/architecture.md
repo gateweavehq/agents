@@ -1915,6 +1915,15 @@ conversation's Durable Object keeps its trace (`packages/runtime/src/trace.ts`).
   usage across workspaces, for charts and billing, without asking each registry; docs/self-hosting.md
   has the fields and a query.
 
+### Synthetic run baseline
+
+From the repository root, run
+`pnpm --filter @gateweave/agents-runtime test test/harness-baseline.test.ts --reporter=verbose --no-color`.
+The fixed fixtures check one read-only Track lookup, one exact sandbox file diff, and resuming a
+WebSocket reply after disconnecting without repeating the edit. The fixtures assert the first run
+and exact tool counts. Record the commit and elapsed test time alongside the results. The fake
+provider uses scripted usage values, and elapsed time measures local test execution.
+
 ## Teams
 
 A team is a directed graph of agents run by Gateweave (`packages/registry/src/teams.ts`). It

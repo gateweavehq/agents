@@ -42,7 +42,30 @@ export interface Turn {
 }
 
 /** Sends a message the way the chat page does, and reads the turn until it ends. */
-export function ask(socket: WebSocket, text: string, id = crypto.randomUUID()): Promise<Turn> {
+export async function ask(
+	socket: WebSocket,
+	text: string,
+	id = crypto.randomUUID(),
+): Promise<Turn> {
+	const turn = readTurn(socket, id);
+	socket.send(
+		JSON.stringify({
+			type: "cf_agent_use_chat_request",
+			id,
+			init: {
+				method: "POST",
+				body: JSON.stringify({
+					messages: [{ id: crypto.randomUUID(), role: "user", parts: [{ type: "text", text }] }],
+					trigger: "submit-message",
+				}),
+			},
+		}),
+	);
+	return turn;
+}
+
+/** Reads the reply for an existing request id, including after reconnecting. */
+export function readTurn(socket: WebSocket, id: string): Promise<Turn> {
 	return new Promise((resolve) => {
 		const turn: Turn = { text: "", error: null, raw: [] };
 		socket.addEventListener("message", (event) => {
@@ -71,19 +94,6 @@ export function ask(socket: WebSocket, text: string, id = crypto.randomUUID()): 
 			}
 			if (frame.done) resolve(turn);
 		});
-		socket.send(
-			JSON.stringify({
-				type: "cf_agent_use_chat_request",
-				id,
-				init: {
-					method: "POST",
-					body: JSON.stringify({
-						messages: [{ id: crypto.randomUUID(), role: "user", parts: [{ type: "text", text }] }],
-						trigger: "submit-message",
-					}),
-				},
-			}),
-		);
 	});
 }
 
