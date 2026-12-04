@@ -638,15 +638,26 @@ const evidenceRetention = z.object({
 	repository: z.string().min(1),
 	number: evidencePullNumber,
 	expiresAt: z.number().int().positive(),
+	sweptAt: z.number().int().positive().optional(),
 });
 type EvidenceRetention = z.infer<typeof evidenceRetention>;
 
 const EVIDENCE_RETENTION_PREFIX = "pull-request-evidence-retention:";
+const EVIDENCE_RETENTION_EXPIRY_PREFIX = "pull-request-evidence-retention-expiry:";
 const UNMERGED_CLOSE_EVIDENCE_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
 const EVIDENCE_RETENTIONS_PER_ALARM = 10;
+const EVIDENCE_DELETIONS_PER_ALARM = 100;
 
 function evidenceRetentionKey(repository: string, number: number): string {
 	return `${EVIDENCE_RETENTION_PREFIX}${repository}:${evidencePullNumber.parse(number)}`;
+}
+
+function evidenceRetentionExpiryKey(repository: string, number: number, expiresAt: number): string {
+	return `${EVIDENCE_RETENTION_EXPIRY_PREFIX}${String(expiresAt).padStart(16, "0")}:${repository}:${evidencePullNumber.parse(number)}`;
+}
+
+function evidenceKeyPrefix(repository: string, number: number): string {
+	return `pull-request-evidence:${repository}:${evidencePullNumber.parse(number)}:`;
 }
 
 /** Every evidence key of one pull request. */
@@ -655,10 +666,43 @@ function* evidenceKeys(
 	repository: string,
 	number: number,
 ): Generator<string> {
-	const prefix = `pull-request-evidence:${repository}:${evidencePullNumber.parse(number)}:`;
-	for (const [key] of storage.kv.list({ prefix })) {
+	for (const [key] of storage.kv.list({ prefix: evidenceKeyPrefix(repository, number) })) {
 		yield key;
 	}
+}
+
+/** Deletes at most `limit` evidence keys and reports whether more were waiting. */
+function deleteEvidenceKeysUpTo(
+	storage: DurableObjectStorage,
+	repository: string,
+	number: number,
+	limit: number,
+): { deleted: number; remaining: boolean } {
+	let deleted = 0;
+	let remaining = false;
+	for (const [key] of storage.kv.list({
+		prefix: evidenceKeyPrefix(repository, number),
+		limit: limit + 1,
+	})) {
+		if (deleted === limit) {
+			remaining = true;
+			break;
+		}
+		storage.kv.delete(key);
+		deleted += 1;
+	}
+	return { deleted, remaining };
+}
+
+function evidenceRetentionExpiryAt(key: string): number | null {
+	if (!key.startsWith(EVIDENCE_RETENTION_EXPIRY_PREFIX)) return null;
+	const at = Number(
+		key.slice(
+			EVIDENCE_RETENTION_EXPIRY_PREFIX.length,
+			EVIDENCE_RETENTION_EXPIRY_PREFIX.length + 16,
+		),
+	);
+	return Number.isSafeInteger(at) && at > 0 ? at : null;
 }
 
 const triggerHeaders = z.object({
@@ -3357,50 +3401,79 @@ export class RegistryDO extends DurableObject {
 	}
 
 	/**
-	 * Deletes every evidence key whose unmerged close retention has lapsed. True when the retention
-	 * had lapsed, so a late comparison does not revive evidence for a pull request that stayed closed.
-	 * The caller holds this object's synchronous write transaction.
+	 * Deletes a bounded share of evidence whose unmerged close retention has lapsed, while keeping
+	 * the lapsed close as a durable fence. True when the retention had lapsed, so a late comparison
+	 * cannot revive evidence for a pull request that stayed closed. The caller holds this object's
+	 * synchronous write transaction.
 	 */
 	#expirePullRequestEvidenceRetention(repository: string, number: number, now: number): boolean {
 		const retention = this.#pullRequestEvidenceRetention(repository, number);
 		if (!retention || retention.expiresAt > now) return false;
-		for (const stale of evidenceKeys(this.ctx.storage, repository, number))
-			this.ctx.storage.kv.delete(stale);
-		this.ctx.storage.kv.delete(evidenceRetentionKey(repository, number));
+		if (retention.sweptAt !== undefined) return true;
+		const deleted = deleteEvidenceKeysUpTo(
+			this.ctx.storage,
+			repository,
+			number,
+			EVIDENCE_DELETIONS_PER_ALARM,
+		);
+		if (!deleted.remaining) {
+			this.ctx.storage.kv.put(evidenceRetentionKey(repository, number), {
+				...retention,
+				sweptAt: now,
+			});
+			this.ctx.storage.kv.delete(
+				evidenceRetentionExpiryKey(repository, number, retention.expiresAt),
+			);
+		}
 		return true;
 	}
 
-	/** Sweeps lapsed unmerged-close retentions, a bounded number per alarm. */
+	/** Sweeps lapsed unmerged-close retentions with bounded key enumeration and deletion. */
 	#sweepPullRequestEvidenceRetentions(now: number): void {
 		this.#write(() => {
-			let swept = 0;
-			for (const [key, value] of [
-				...this.ctx.storage.kv.list({ prefix: EVIDENCE_RETENTION_PREFIX }),
+			let deletionsLeft = EVIDENCE_DELETIONS_PER_ALARM;
+			for (const [indexKey, retentionKey] of [
+				...this.ctx.storage.kv.list<string>({
+					prefix: EVIDENCE_RETENTION_EXPIRY_PREFIX,
+					limit: EVIDENCE_RETENTIONS_PER_ALARM,
+				}),
 			]) {
-				const parsed = evidenceRetention.safeParse(value);
-				if (!parsed.success || parsed.data.expiresAt > now) continue;
-				for (const stale of evidenceKeys(
+				const expiresAt = evidenceRetentionExpiryAt(indexKey);
+				if (expiresAt === null) {
+					this.ctx.storage.kv.delete(indexKey);
+					continue;
+				}
+				if (expiresAt > now) break;
+				const retention = evidenceRetention.safeParse(this.ctx.storage.kv.get(retentionKey));
+				if (!retention.success || retention.data.sweptAt !== undefined) {
+					this.ctx.storage.kv.delete(indexKey);
+					continue;
+				}
+				const deleted = deleteEvidenceKeysUpTo(
 					this.ctx.storage,
-					parsed.data.repository,
-					parsed.data.number,
-				))
-					this.ctx.storage.kv.delete(stale);
-				this.ctx.storage.kv.delete(key);
-				swept += 1;
-				if (swept === EVIDENCE_RETENTIONS_PER_ALARM) break;
+					retention.data.repository,
+					retention.data.number,
+					deletionsLeft,
+				);
+				deletionsLeft -= deleted.deleted;
+				if (!deleted.remaining) {
+					this.ctx.storage.kv.put(retentionKey, { ...retention.data, sweptAt: now });
+					this.ctx.storage.kv.delete(indexKey);
+				}
+				if (deletionsLeft <= 0) break;
 			}
 		});
 	}
 
-	/** The next close-retention expiry, or null when none is waiting. */
+	/** The next unswept close-retention expiry, or null when none is waiting. */
 	#nextPullRequestEvidenceRetentionAt(): number | null {
-		let next: number | null = null;
-		for (const [, value] of this.ctx.storage.kv.list({ prefix: EVIDENCE_RETENTION_PREFIX })) {
-			const parsed = evidenceRetention.safeParse(value);
-			if (!parsed.success) continue;
-			next = next === null ? parsed.data.expiresAt : Math.min(next, parsed.data.expiresAt);
+		for (const [key] of this.ctx.storage.kv.list({
+			prefix: EVIDENCE_RETENTION_EXPIRY_PREFIX,
+			limit: 1,
+		})) {
+			return evidenceRetentionExpiryAt(key);
 		}
-		return next;
+		return null;
 	}
 
 	/** Records that a particular head still lacks trusted oracle evidence after the tool compared it. */
@@ -4615,25 +4688,43 @@ export class RegistryDO extends DurableObject {
 			if (to === "merged") {
 				// Only a merge retires the evidence at once: a closed pull request can reopen, and its
 				// head is then current again with no event to rebuild what a plain close would drop.
+				const retention = this.#pullRequestEvidenceRetention(repository, number);
 				this.ctx.storage.kv.put(mergedEvidenceKey(repository, number), true);
 				this.ctx.storage.kv.delete(retentionKey);
+				if (retention)
+					this.ctx.storage.kv.delete(
+						evidenceRetentionExpiryKey(repository, number, retention.expiresAt),
+					);
 				for (const stale of evidenceKeys(this.ctx.storage, repository, number))
 					this.ctx.storage.kv.delete(stale);
 			} else if (to === "closed") {
 				if (this.ctx.storage.kv.get(mergedEvidenceKey(repository, number)) === true) {
+					const retention = this.#pullRequestEvidenceRetention(repository, number);
 					this.ctx.storage.kv.delete(retentionKey);
+					if (retention)
+						this.ctx.storage.kv.delete(
+							evidenceRetentionExpiryKey(repository, number, retention.expiresAt),
+						);
 				} else if (!this.#pullRequestEvidenceRetention(repository, number)) {
-					this.ctx.storage.kv.put(retentionKey, {
+					const retention = {
 						repository,
 						number,
 						expiresAt: now + UNMERGED_CLOSE_EVIDENCE_RETENTION_MS,
-					});
+					};
+					this.ctx.storage.kv.put(retentionKey, retention);
+					this.ctx.storage.kv.put(
+						evidenceRetentionExpiryKey(repository, number, retention.expiresAt),
+						retentionKey,
+					);
 				}
 			} else if (to === "open") {
-				// A reopen inside retention keeps the compared heads. After it, the same close/open
-				// ordering fence expires them here even if the alarm has not run yet.
+				// The signed webhook path forwards no repository field or sequence that can prove
+				// whether this reopen is newer than the latest close, so it cannot renew or clear the
+				// retention fence. Keeping the fence is monotonic and fail-closed: a prompt reopen can
+				// still reuse evidence before expiry, while redelivered open/closed events cannot clear
+				// or restart expiry. Lifting an expired fence needs explicit proof of lifecycle order,
+				// such as a provider reconciliation of the current state after the close.
 				this.#expirePullRequestEvidenceRetention(repository, number, now);
-				this.ctx.storage.kv.delete(retentionKey);
 			}
 			return recordPullRequest(this.#db, repository, number, to, now);
 		});
