@@ -11,6 +11,7 @@ import {
 	APPLICATION_STATES,
 	ASSET_KINDS,
 	KEYED_PROVIDERS,
+	type MailIngressPin,
 	type McpTool,
 	MEMORY_KINDS,
 	MEMORY_ORIGINS,
@@ -708,6 +709,7 @@ export const triggers = sqliteTable(
 		nextRunAt: integer("next_run_at"),
 		/** Whether it starts a review of each pull request an agent's run opened, as the run ends. */
 		pullRequest: integer("pull_request", { mode: "boolean" }).notNull().default(false),
+		mailIngress: text("mail_ingress", { mode: "json" }).$type<MailIngressPin>(),
 		createdBy: text("created_by").notNull(),
 		createdAt: integer("created_at").notNull(),
 		updatedAt: integer("updated_at").notNull(),
@@ -745,6 +747,18 @@ export const triggerDeliveries = sqliteTable(
 		index("trigger_deliveries_received_idx").on(table.triggerId, table.receivedAt),
 		index("trigger_deliveries_conversation_idx").on(table.conversationId),
 	],
+);
+
+/** Mail's admitted identities outlive trigger and run deletion for the replay window. */
+export const mailIngressReceipts = sqliteTable(
+	"mail_ingress_receipts",
+	{
+		id: text("id").primaryKey(),
+		attemptId: text("attempt_id"),
+		runId: text("run_id"),
+		expiresAt: integer("expires_at").notNull(),
+	},
+	(table) => [index("mail_ingress_receipts_expiry_idx").on(table.expiresAt)],
 );
 
 /** Permanent pilot release identity and its first accepted execution context. */

@@ -120,9 +120,9 @@ async function start(
 	return Response.json({ runId: outcome.runId }, { status: 202 });
 }
 
-/** The body as text; null once it is larger than a trigger takes, without reading the rest. */
-async function readBody(request: Request): Promise<string | null> {
-	if (!request.body) return "";
+/** The original body bytes; null once the body exceeds the delivery limit. */
+async function readBody(request: Request): Promise<Uint8Array | null> {
+	if (!request.body) return new Uint8Array();
 	const reader = request.body.getReader();
 	const chunks: Uint8Array[] = [];
 	let size = 0;
@@ -142,7 +142,7 @@ async function readBody(request: Request): Promise<string | null> {
 		bytes.set(chunk, offset);
 		offset += chunk.byteLength;
 	}
-	return new TextDecoder().decode(bytes);
+	return bytes;
 }
 
 function reply(status: number, error: string, headers: Record<string, string> = {}): Response {
