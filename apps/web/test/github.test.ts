@@ -1802,7 +1802,7 @@ describe("GitHub webhooks", () => {
 			await registry.moveThaw(token);
 			return frozen.manifest.keys;
 		};
-		const payload = (action: "closed" | "reopened", state: "open" | "closed") => ({
+		const payload = (action: "closed" | "reopened" | "synchronize", state: "open" | "closed") => ({
 			action,
 			installation: { id: 517 },
 			repository: { id: 56, full_name: "noether/ordering" },
@@ -1824,6 +1824,17 @@ describe("GitHub webhooks", () => {
 		pull.state = "open";
 		pull.updatedAt = "2025-01-01T00:04:00.000Z";
 		expect((await deliver("pull_request", payload("reopened", "open"))).status).toBe(202);
+		expect(await keyCount()).toBe(openOnly);
+
+		// A synchronize after a disconnected or missed reopen also reconciles the provider's
+		// current open state instead of trusting the stale close fence.
+		pull.state = "closed";
+		pull.updatedAt = "2025-01-01T00:05:00.000Z";
+		expect((await deliver("pull_request", payload("closed", "closed"))).status).toBe(202);
+		expect(await keyCount()).not.toBe(openOnly);
+		pull.state = "open";
+		pull.updatedAt = "2025-01-01T00:06:00.000Z";
+		expect((await deliver("pull_request", payload("synchronize", "open"))).status).toBe(202);
 		expect(await keyCount()).toBe(openOnly);
 
 		// With the fence gone, evidence is admitted again.

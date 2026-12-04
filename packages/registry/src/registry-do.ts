@@ -4538,9 +4538,32 @@ export class RegistryDO extends DurableObject {
 			if (token) this.ctx.storage.kv.put(scopeKey, { token, removed: false });
 			// A row can move directly between installations before the old inventory sees its
 			// departure. Its evidence must stay stale if the row later returns to the old one.
-			const ids = reconcileInstallation(this.#db, installation, data, Date.now(), (externalId) =>
+			const now = Date.now();
+			const ids = reconcileInstallation(this.#db, installation, data, now, (externalId) =>
 				this.#advanceRepositoryEvidenceEpoch(externalId),
 			);
+			// Synchronizing a repository back after disconnected time must not trust a lifecycle
+			// fence recorded before the gap. Queue its provider reconciliation atomically with the
+			// inventory that made the repository live again.
+			for (const [index, input] of data.entries()) {
+				const repositoryId = input.provider === "github" ? ids[index] : undefined;
+				if (!repositoryId) continue;
+				const prefix = `pull-request-lifecycle:${repositoryId}:`;
+				for (const [key] of this.ctx.storage.kv.list({ prefix })) {
+					const number = Number(key.slice(prefix.length));
+					if (!Number.isSafeInteger(number) || number < 1) continue;
+					const reconcileKey = pullRequestReconciliationKey(installation, input.externalId, number);
+					if (this.ctx.storage.kv.get(reconcileKey)) continue;
+					this.ctx.storage.kv.put(reconcileKey, {
+						installationId: installation,
+						externalId: input.externalId,
+						number,
+						attempts: 0,
+						nextAt: now,
+						version: crypto.randomUUID(),
+					} satisfies PullRequestReconciliation);
+				}
+			}
 			if (request) this.ctx.storage.kv.delete(`check-evidence-inventory:${installation}`);
 			return ids;
 		});
@@ -4562,33 +4585,6 @@ export class RegistryDO extends DurableObject {
 				(work.owner !== repository.owner || work.name !== repository.name)
 			)
 				this.#queueEvidenceStatus(work.externalId, work.head);
-		}
-		for (const input of data) {
-			const repositoryId = this.#liveRepositoryOf("github", input.externalId);
-			if (!repositoryId) continue;
-			const prefix = `pull-request-lifecycle:${repositoryId}:`;
-			for (const [key] of this.ctx.storage.kv.list({ prefix })) {
-				const number = Number(key.slice(prefix.length));
-				if (Number.isSafeInteger(number) && number > 0) {
-					this.#write(() => {
-						const reconcileKey = pullRequestReconciliationKey(
-							installation,
-							input.externalId,
-							number,
-						);
-						if (!this.ctx.storage.kv.get(reconcileKey)) {
-							this.ctx.storage.kv.put(reconcileKey, {
-								installationId: installation,
-								externalId: input.externalId,
-								number,
-								attempts: 0,
-								nextAt: Date.now(),
-								version: crypto.randomUUID(),
-							} satisfies PullRequestReconciliation);
-						}
-					});
-				}
-			}
 		}
 		await this.#scheduleAlarm();
 		return result;
@@ -4637,10 +4633,6 @@ export class RegistryDO extends DurableObject {
 			if (token) this.ctx.storage.kv.put(`check-evidence-retired:${installation}:${token}`, true);
 			if (token && scope && (scope.token !== token || scope.removed)) return;
 			removeInstallation(this.#db, installation, Date.now());
-			for (const [key] of this.ctx.storage.kv.list({
-				prefix: `${PULL_REQUEST_RECONCILIATION_PREFIX}${installation}:`,
-			}))
-				this.ctx.storage.kv.delete(key);
 			this.ctx.storage.kv.put(`check-evidence-installation:${installation}`, crypto.randomUUID());
 			if (token)
 				this.ctx.storage.kv.put(`check-evidence-connection:${installation}`, {
@@ -4868,7 +4860,7 @@ export class RegistryDO extends DurableObject {
 		return (await this.requestScans([repository])) > 0;
 	}
 
-	/** Queues a durable provider read for a close/reopen whose ordering is not yet proved. */
+	/** Queues a durable provider read for a lifecycle event whose ordering is not yet proved. */
 	async enqueuePullRequestReconciliation(
 		provider: string,
 		externalId: string,
@@ -4925,8 +4917,8 @@ export class RegistryDO extends DurableObject {
 		const retry = () => {
 			const current = pullRequestReconciliation.safeParse(this.ctx.storage.kv.get(key));
 			if (!current.success || current.data.version !== work.version) return;
-			// Ambiguous lifecycle order must not be lost after a fixed number of transient reads.
-			// The scoped row retries with capped backoff until a reconciling answer or removal.
+			// Ambiguous lifecycle order must not be lost after transient reads. The scoped row
+			// retries with capped backoff until a reconciling provider answer arrives.
 			this.ctx.storage.kv.put(key, {
 				...work,
 				attempts: work.attempts + 1,

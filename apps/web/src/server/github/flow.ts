@@ -362,8 +362,9 @@ async function handleEvent(
 				await convertPullRequestToDraft(token, current.nodeId);
 				return new Response(null, { status: 204 });
 			}
-			// Only whether it is open matters, so the other actions are not worth a registry call.
-			if (action !== "closed" && action !== "reopened") {
+			// Close, reopen and synchronize can each be the first event after a missed lifecycle
+			// change, so the other actions are not worth a registry call.
+			if (action !== "closed" && action !== "reopened" && action !== "synchronize") {
 				return new Response(null, { status: evidenceSynced ? 204 : 202 });
 			}
 			// A signed merge is terminal, so it is safe even when the provider cannot be read.
@@ -375,7 +376,7 @@ async function handleEvent(
 					"merged",
 					Date.now(),
 				);
-				return new Response(null, { status: known ? 204 : 202 });
+				return new Response(null, { status: known || evidenceSynced ? 204 : 202 });
 			}
 			// The signed event says something changed, but only the provider's current object orders
 			// close and reopen redeliveries. Without its update time there is no ordering proof.
@@ -416,7 +417,7 @@ async function handleEvent(
 				current.state,
 				current.updatedAt,
 			);
-			return new Response(null, { status: known ? 204 : 202 });
+			return new Response(null, { status: known || evidenceSynced ? 204 : 202 });
 		}
 		case "merge_group": {
 			const group = payload.merge_group;
