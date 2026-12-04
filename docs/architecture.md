@@ -2012,6 +2012,14 @@ many runs it may start a day.
   run and starts nothing. A retry while its run is starting gets `409` with `Retry-After`, since
   that run may yet fail to begin. One that was over a limit or could not begin is taken again;
   one left starting for a minute, as when the Worker stopped in between, too.
+- **Pinned Mail receiver.** Internal trigger creation can pin one receiver per Agents workspace to
+  a Mail workspace, mailbox and arrival cutoff. It starts paused. Leave it paused until the matching
+  Worker version and mailbox-scoped draft credential have been verified. This receiver verifies the
+  original request bytes, then checks for a `message.received` event from its pinned source with a
+  matching arrival timestamp at or after the cutoff and at most 24 hours old. Its fixed prompt carries
+  only the workspace, mailbox and message IDs. The delivery row is keyed by those IDs, so a change
+  of transport ID cannot start another run while the event is eligible. A replacement receiver needs
+  a new cutoff because deleting a trigger removes its delivery rows.
 - **Limits.** A trigger starts at most 10 runs a minute and its own number a day (50 unless set,
   up to 1,000), counting the runs that began and those about to, in the write that admits the
   delivery. Past either, the sender gets `429` with `Retry-After`. A workspace has at most 50

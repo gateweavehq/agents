@@ -11,6 +11,7 @@ import {
 	APPLICATION_STATES,
 	ASSET_KINDS,
 	KEYED_PROVIDERS,
+	type MailIngressPin,
 	type McpTool,
 	MEMORY_KINDS,
 	MEMORY_ORIGINS,
@@ -708,6 +709,7 @@ export const triggers = sqliteTable(
 		nextRunAt: integer("next_run_at"),
 		/** Whether it starts a review of each pull request an agent's run opened, as the run ends. */
 		pullRequest: integer("pull_request", { mode: "boolean" }).notNull().default(false),
+		mailIngress: text("mail_ingress", { mode: "json" }).$type<MailIngressPin>(),
 		createdBy: text("created_by").notNull(),
 		createdAt: integer("created_at").notNull(),
 		updatedAt: integer("updated_at").notNull(),

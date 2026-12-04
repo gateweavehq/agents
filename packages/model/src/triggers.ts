@@ -119,6 +119,8 @@ export interface Trigger {
 	 * deliveries are made by the registry (`pull-request-review.ts`).
 	 */
 	pullRequest: boolean;
+	/** When present, only this Mail inbox may start this webhook trigger. */
+	mailIngress?: MailIngressPin;
 	/** The start of its secret, to tell secrets apart. */
 	secretStart: string;
 	createdAt: number;
@@ -126,7 +128,7 @@ export interface Trigger {
 }
 
 export interface TriggerDelivery {
-	/** The sender's `webhook-id`, the same on every retry of one event. */
+	/** The sender's `webhook-id` or a pinned Mail event's semantic key. */
 	id: string;
 	triggerId: string;
 	status: TriggerDeliveryStatus;
@@ -160,6 +162,14 @@ export interface TriggerHeaders {
 	timestamp: string;
 	signature: string;
 }
+
+/** An immutable source pin for an opt-in Mail receiver. The cutoff is Unix milliseconds. */
+export const mailIngressPin = z.strictObject({
+	workspaceId: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/),
+	mailboxId: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/),
+	notBefore: z.number().int().nonnegative(),
+});
+export type MailIngressPin = z.infer<typeof mailIngressPin>;
 
 /** One server-owned, complete scope for the private synthetic release pilot. */
 export const releasePilotScope = z.strictObject({

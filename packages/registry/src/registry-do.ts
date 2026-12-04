@@ -49,6 +49,7 @@ import {
 	libraryEditInput,
 	libraryTarget,
 	MAX_WORKSPACE_SANDBOXES,
+	type MailIngressPin,
 	type McpCheck,
 	type McpCheckResult,
 	type McpServerEditInput,
@@ -65,6 +66,7 @@ import {
 	type ModelKeyCapPassed,
 	type ModelKeyCaps,
 	type ModelKeyCapsInput,
+	mailIngressPin,
 	mcpCheckResult,
 	mcpServerEditInput,
 	mcpServerInput,
@@ -290,6 +292,7 @@ import {
 } from "./gitlab/connections";
 import { configuredJurisdiction, objectsIn } from "./jurisdiction";
 import { addToLibrary, createLibraryAsset, editLibraryAsset, removeFromLibrary } from "./library";
+import { projectMailIngress } from "./mail-ingress";
 import {
 	beginOAuth,
 	forgetOAuth,
@@ -3665,6 +3668,8 @@ export class RegistryDO extends DurableObject {
 	async createTrigger(
 		input: TriggerInput,
 		createdBy: string,
+		// Internal opt-in. The ordinary web form never supplies a pin.
+		mailIngress?: MailIngressPin,
 	): Promise<{ trigger: Trigger; secret: string } | TriggerRefusal> {
 		const data = triggerInput.parse(input);
 		if (data.pullRequest) {
@@ -3673,6 +3678,8 @@ export class RegistryDO extends DurableObject {
 		if (data.schedule !== null) {
 			return refused("A scheduled trigger is made with createScheduledTrigger: it has no secret");
 		}
+		const pin = mailIngressPin.optional().safeParse(mailIngress);
+		if (!pin.success) return refused("The Mail receiver needs a valid source pin and cutoff");
 		const member = id.parse(createdBy);
 		const sealer = await this.#sealerOf();
 		if ("unavailable" in sealer) return refused(sealer.unavailable);
@@ -3682,7 +3689,14 @@ export class RegistryDO extends DurableObject {
 		const made = this.#write(() =>
 			insertTrigger(
 				this.#db,
-				{ id: triggerId, ...data, sealed, secretStart: secretStartOf(secret), createdBy: member },
+				{
+					id: triggerId,
+					...data,
+					...(pin.data && { mailIngress: pin.data }),
+					sealed,
+					secretStart: secretStartOf(secret),
+					createdBy: member,
+				},
 				Date.now(),
 			),
 		);
@@ -3824,7 +3838,7 @@ export class RegistryDO extends DurableObject {
 	async receiveTrigger(
 		triggerId: string,
 		headers: TriggerHeaders,
-		body: string,
+		body: string | Uint8Array,
 		runsPage: string | null = null,
 		pilot?: ReleasePilotScope,
 	): Promise<TriggerReceipt> {
@@ -3832,7 +3846,10 @@ export class RegistryDO extends DurableObject {
 			.object({
 				triggerId: id,
 				headers: triggerHeaders,
-				body: z.string().max(TRIGGER_LIMITS.bodyBytes),
+				body: z.union([
+					z.string().max(TRIGGER_LIMITS.bodyBytes),
+					z.instanceof(Uint8Array).refine((bytes) => bytes.byteLength <= TRIGGER_LIMITS.bodyBytes),
+				]),
 			})
 			.safeParse({ triggerId, headers, body });
 		if (!parsed.success) return { status: "unauthorized" };
@@ -3853,13 +3870,23 @@ export class RegistryDO extends DurableObject {
 				message: "The trigger's secret cannot be opened on this server; replace it",
 			};
 		}
-		if (!(await verifyDelivery(secret, delivery.headers, delivery.body, Date.now()))) {
+		// Generic triggers retain their text decoding. Mail verifies the original bytes before parsing.
+		const genericBody =
+			trigger.mailIngress !== null
+				? null
+				: typeof delivery.body === "string"
+					? delivery.body
+					: new TextDecoder().decode(delivery.body);
+		const receivedAt = Date.now();
+		if (
+			!(await verifyDelivery(secret, delivery.headers, genericBody ?? delivery.body, receivedAt))
+		) {
 			return { status: "unauthorized" };
 		}
 		const scope = pilot === undefined ? null : releasePilotScope.safeParse(pilot);
 		if (scope && !scope.success)
 			return { status: "refused", message: "Invalid release pilot scope" };
-		const evidence = await releaseEvidence(delivery.body);
+		const evidence = genericBody === null ? null : await releaseEvidence(genericBody);
 		if (scope?.success && (!evidence || scope.data.triggerId !== trigger.id)) {
 			return { status: "refused", message: "The event is outside the release pilot" };
 		}
@@ -3872,6 +3899,14 @@ export class RegistryDO extends DurableObject {
 				return { status: "not_found" };
 			}
 			if (current.sealed !== trigger.sealed) return { status: "unauthorized" };
+			if (current.mailIngress !== null) {
+				if (genericBody !== null) return { status: "unauthorized" };
+				const projected = projectMailIngress(delivery.body, current.mailIngress, receivedAt);
+				if (!projected) return { status: "skipped" };
+				const admitted = admitDelivery(this.#db, current, projected, receivedAt);
+				return admitted.status === "start" ? { ...admitted, text: projected.text } : admitted;
+			}
+			if (genericBody === null) return { status: "unauthorized" };
 			if (scope?.success && scope.data.workspaceId !== this.ctx.id.name) {
 				return { status: "refused", message: "The release pilot workspace changed" };
 			}
@@ -3892,7 +3927,7 @@ export class RegistryDO extends DurableObject {
 				return admitRelease(
 					this.#db,
 					current,
-					{ id: delivery.headers.id, body: delivery.body },
+					{ id: delivery.headers.id, body: genericBody },
 					scope.data,
 					evidence,
 					now,
@@ -3904,7 +3939,7 @@ export class RegistryDO extends DurableObject {
 			const admitted = admitDelivery(
 				this.#db,
 				current,
-				{ id: delivery.headers.id, body: delivery.body },
+				{ id: delivery.headers.id, body: genericBody },
 				now,
 				this.standInTurns()
 					? undefined
@@ -3916,7 +3951,7 @@ export class RegistryDO extends DurableObject {
 						},
 			);
 			if (admitted.status !== "start") return admitted;
-			return { ...admitted, text: triggerMessage(current.prompt, delivery.body) };
+			return { ...admitted, text: triggerMessage(current.prompt, genericBody) };
 		});
 		this.#publishTrackReports(report);
 		return receipt;

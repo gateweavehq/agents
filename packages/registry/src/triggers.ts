@@ -16,6 +16,7 @@ import {
 	eventType,
 	issueOfEvent,
 	labelSkip,
+	type MailIngressPin,
 	nextScheduledRun,
 	type ReleasePilotScope,
 	SCHEDULE_EVENT,
@@ -39,6 +40,7 @@ import {
 	gt,
 	gte,
 	inArray,
+	isNotNull,
 	isNull,
 	lt,
 	lte,
@@ -62,6 +64,7 @@ import {
 } from "./db/schema";
 import { agentRepository, agentSnapshot } from "./definitions";
 import { pinnedEnvironment, secretBinding } from "./environment";
+import { MAIL_INGRESS_PROMPT, MAIL_RECEIVED } from "./mail-ingress";
 import { connectedBindingFor } from "./mcp-oauth";
 import { agentServers, serverVariables } from "./mcp-servers";
 import { releaseReviews } from "./review-triggers";
@@ -483,7 +486,7 @@ export function secretStartOf(secret: string): string {
 export async function verifyDelivery(
 	secret: string,
 	headers: TriggerHeaders,
-	body: string,
+	body: string | Uint8Array,
 	now: number,
 ): Promise<boolean> {
 	if (!/^\d{1,12}$/.test(headers.timestamp)) return false;
@@ -495,7 +498,12 @@ export async function verifyDelivery(
 	const key = await crypto.subtle.importKey("raw", raw, { name: "HMAC", hash: "SHA-256" }, false, [
 		"verify",
 	]);
-	const signed = new TextEncoder().encode(`${headers.id}.${headers.timestamp}.${body}`);
+	const encoder = new TextEncoder();
+	const prefix = encoder.encode(`${headers.id}.${headers.timestamp}.`);
+	const payload = typeof body === "string" ? encoder.encode(body) : body;
+	const signed = new Uint8Array(prefix.length + payload.length);
+	signed.set(prefix);
+	signed.set(payload, prefix.length);
 	const candidates = headers.signature.split(" ").slice(0, MAX_SIGNATURES);
 	for (const candidate of candidates) {
 		const [version, signature] = candidate.split(",");
@@ -602,6 +610,7 @@ export function insertTrigger(
 		perIssue: boolean;
 		schedule: TriggerSchedule | null;
 		pullRequest?: boolean;
+		mailIngress?: MailIngressPin;
 		sealed: string;
 		secretStart: string;
 		createdBy: string;
@@ -610,6 +619,13 @@ export function insertTrigger(
 ): Trigger | { refused: string } {
 	const full = triggerCapRefusal(db);
 	if (full) return { refused: full };
+	const mail = row.mailIngress !== undefined;
+	if (
+		mail &&
+		db.select({ id: triggers.id }).from(triggers).where(isNotNull(triggers.mailIngress)).get()
+	) {
+		return { refused: "This workspace already has a Mail receiver" };
+	}
 	const refusal =
 		targetRefusal(db, row.target) ??
 		(row.pullRequest === true ? reviewTargetRefusal(db, row.target) : null);
@@ -622,14 +638,16 @@ export function insertTrigger(
 			...rest,
 			agentId: target.kind === "agent" ? target.agentId : null,
 			teamId: target.kind === "team" ? target.teamId : null,
-			active: true,
+			active: !mail,
+			prompt: mail ? MAIL_INGRESS_PROMPT : rest.prompt,
 			// A scheduled trigger has no label or assignee, as it has no event types, and its runs are
 			// about no issue.
-			label: row.schedule || pullRequest ? null : row.label,
-			assignee: row.schedule || pullRequest ? null : row.assignee,
-			assigneeName: row.schedule || pullRequest || row.assignee === null ? null : row.assigneeName,
-			events: pullRequest ? null : row.events,
-			perIssue: row.schedule || pullRequest ? false : row.perIssue,
+			label: row.schedule || pullRequest || mail ? null : row.label,
+			assignee: row.schedule || pullRequest || mail ? null : row.assignee,
+			assigneeName:
+				row.schedule || pullRequest || mail || row.assignee === null ? null : row.assigneeName,
+			events: mail ? [MAIL_RECEIVED] : pullRequest ? null : row.events,
+			perIssue: row.schedule || pullRequest || mail ? false : row.perIssue,
 			schedule: pullRequest ? null : row.schedule,
 			pullRequest,
 			nextRunAt: !pullRequest && row.schedule ? nextScheduledRun(row.schedule, now) : null,
@@ -665,6 +683,7 @@ export function updateTrigger(
 			active: triggers.active,
 			assignee: triggers.assignee,
 			pullRequest: triggers.pullRequest,
+			mailIngress: triggers.mailIngress,
 		})
 		.from(triggers)
 		.where(eq(triggers.id, id))
@@ -680,11 +699,13 @@ export function updateTrigger(
 				? { assigneeName: patch.assigneeName ?? null }
 				: {};
 	// A pull request trigger has no schedule to give it.
-	const schedule = current.pullRequest
-		? null
-		: patch.schedule === undefined
-			? current.schedule
-			: patch.schedule;
+	const mail = current.mailIngress !== null;
+	const schedule =
+		current.pullRequest || mail
+			? null
+			: patch.schedule === undefined
+				? current.schedule
+				: patch.schedule;
 	const active = patch.active ?? current.active;
 	// A schedule given, changed or resumed counts from now: a resumed one does not run at once for
 	// a time it missed while paused.
@@ -695,8 +716,14 @@ export function updateTrigger(
 	// A schedule's runs all start the same way, so it has no event types, label or assignee, and
 	// they are about no issue.
 	const webhookOnly =
-		schedule || current.pullRequest
-			? { events: null, label: null, assignee: null, assigneeName: null, perIssue: false }
+		schedule || current.pullRequest || mail
+			? {
+					events: mail ? [MAIL_RECEIVED] : null,
+					label: null,
+					assignee: null,
+					assigneeName: null,
+					perIssue: false,
+				}
 			: {};
 	db.update(triggers)
 		.set({
@@ -704,7 +731,8 @@ export function updateTrigger(
 			...renamed,
 			...timing,
 			...webhookOnly,
-			...(current.pullRequest ? { schedule: null } : {}),
+			...(current.pullRequest || mail ? { schedule: null } : {}),
+			...(mail ? { prompt: MAIL_INGRESS_PROMPT } : {}),
 			updatedAt: now,
 		})
 		.where(eq(triggers.id, id))
@@ -1304,12 +1332,12 @@ function toTrigger({
 	agentRemovedAt: number | null;
 	teamName: string | null;
 }): Trigger {
-	const { agentId, teamId, sealed: _, createdBy: __, ...rest } = trigger;
+	const { agentId, teamId, sealed: _, createdBy: __, mailIngress, ...rest } = trigger;
 	const target: TriggerTarget = teamId
 		? { kind: "team", teamId }
 		: { kind: "agent", agentId: agentId ?? "" };
 	const targetName = teamId ? teamName : agentRemovedAt === null ? agentName : null;
-	return { ...rest, target, targetName };
+	return { ...rest, target, targetName, ...(mailIngress && { mailIngress }) };
 }
 
 /** Standard or URL-safe base64, padded or not; null when it is not base64. */
