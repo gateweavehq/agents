@@ -6,6 +6,8 @@
  */
 import {
 	type AgentSnapshot,
+	canSaveEvaluationDraft,
+	type EvaluationDraft,
 	KEYED_PROVIDERS,
 	RUN_TIMEOUT_MS,
 	RUNS_PER_PAGE,
@@ -41,7 +43,7 @@ import {
 	sql,
 	sum,
 } from "drizzle-orm";
-import { agents, runs, triggers } from "./db/schema";
+import { agents, evaluationDrafts, runs, triggers } from "./db/schema";
 import type { Db } from "./state";
 import type { TrackRunAssociation } from "./track-reports";
 
@@ -459,6 +461,29 @@ export function listRuns(
 export function getRun(db: Db, id: string, idleMinutes?: number): TotaledRun | null {
 	const row = selectRuns(db).where(eq(runs.id, id)).get();
 	return row ? (withTotals(db, [toRun(row, idleMinutes)], idleMinutes)[0] ?? null) : null;
+}
+
+export function getEvaluationDraft(db: Db, runId: string): EvaluationDraft | null {
+	return db.select().from(evaluationDrafts).where(eq(evaluationDrafts.runId, runId)).get() ?? null;
+}
+
+export function saveEvaluationDraft(db: Db, runId: string, now: number): EvaluationDraft | null {
+	const source = db
+		.select({
+			parentRunId: runs.parentRunId,
+			status: runs.status,
+			hasPullRequest: sql<boolean>`${runs.pullRequest} is not null`.mapWith(Boolean),
+		})
+		.from(runs)
+		.where(eq(runs.id, runId))
+		.get();
+	if (!source || !canSaveEvaluationDraft(source)) return null;
+	db.insert(evaluationDrafts).values({ runId, createdAt: now }).onConflictDoNothing().run();
+	return getEvaluationDraft(db, runId);
+}
+
+export function removeEvaluationDraft(db: Db, runId: string): void {
+	db.delete(evaluationDrafts).where(eq(evaluationDrafts.runId, runId)).run();
 }
 
 /** The runs one run called over its team's edges, in the order it called them. */

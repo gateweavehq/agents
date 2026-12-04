@@ -9,6 +9,7 @@
  * owners and admins read its words on the run instead.
  */
 import {
+	type EvaluationDraft,
 	RUNS_PER_PAGE,
 	type Run,
 	type RunSpan,
@@ -114,22 +115,26 @@ export const getRun = createServerFn({ method: "GET" })
 			transcript: string | null;
 			replayable: boolean;
 			replays: RunEntry[];
+			evaluationDraft?: EvaluationDraft | null;
 		} | null> => {
 			const viewer = await viewerOf(data.slug);
 			if (!viewer) return null;
 			const run = await viewer.registry.getRun(data.runId);
 			if (!run || (!viewer.everyone && run.startedBy !== viewer.userId)) return null;
+			const { demoEnabled } = await import("#/server/demo/mode");
+			const canManageDraft = viewer.everyone && !demoEnabled();
 			const { conversationId } = run;
 			const conversation =
 				conversationId === null ? null : await conversationOf(viewer.workspace, conversationId);
 			const triggered = run.triggerId !== null && run.parentRunId === null;
-			const [names, trace, nested, transcript, replays] = await Promise.all([
+			const [names, trace, nested, transcript, replays, evaluationDraft] = await Promise.all([
 				viewer.names(),
 				conversation?.runTrace(run.id) ?? null,
 				// Only a team's turns call others.
 				run.teamPath === null ? [] : viewer.registry.listNestedRuns(run.id),
 				triggered ? (conversation?.transcript() ?? null) : null,
 				viewer.registry.listReplays(run.id),
+				canManageDraft ? viewer.registry.getEvaluationDraft(run.id) : undefined,
 			]);
 			return {
 				run: named(run, names),
@@ -138,6 +143,7 @@ export const getRun = createServerFn({ method: "GET" })
 				conversation:
 					run.startedBy === viewer.userId && run.parentRunId === null ? conversationId : null,
 				transcript,
+				...(canManageDraft ? { evaluationDraft: evaluationDraft ?? null } : {}),
 				// The registry decides again; this only says whether to offer it.
 				replayable:
 					conversation !== null &&
@@ -150,6 +156,29 @@ export const getRun = createServerFn({ method: "GET" })
 			};
 		},
 	);
+
+export const setRunEvaluationDraft = createServerFn({ method: "POST" })
+	.validator(
+		z.strictObject({
+			slug: z.string().min(1),
+			runId: z.string().min(1).max(64),
+			saved: z.boolean(),
+		}),
+	)
+	.handler(async ({ data }): Promise<EvaluationDraft | null> => {
+		const viewer = await viewerOf(data.slug);
+		if (!viewer) throw new Error("Workspace not found");
+		if (!viewer.everyone) throw new Error("Only owners and admins can manage evaluation drafts");
+		const { demoEnabled, OFF_IN_DEMO } = await import("#/server/demo/mode");
+		if (demoEnabled()) throw new Error(OFF_IN_DEMO);
+		if (!data.saved) {
+			await viewer.registry.removeEvaluationDraft(data.runId);
+			return null;
+		}
+		const draft = await viewer.registry.saveEvaluationDraft(data.runId);
+		if (!draft) throw new Error("This run cannot be saved as an evaluation draft");
+		return draft;
+	});
 
 /**
  * What a reply's run used, for the line under it in Chat; null when the caller may not

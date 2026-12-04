@@ -18,6 +18,7 @@ import type {
 	EnvSetEditInput,
 	EnvSetEntry,
 	EnvSetInput,
+	EvaluationDraft,
 	GitLabConnection,
 	GitLabConnectionInput,
 	LibraryEditInput,
@@ -243,6 +244,7 @@ export interface RegistryStub {
 	finishRun(runId: string, finish: RunFinish): Promise<boolean>;
 	listRuns(options?: { startedBy?: string; before?: RunCursor }): Promise<TotaledRun[]>;
 	getRun(runId: string): Promise<TotaledRun | null>;
+	getEvaluationDraft(runId: string): Promise<EvaluationDraft | null>;
 	listNestedRuns(runId: string): Promise<TotaledRun[]>;
 	runUsage(since: number): Promise<RunUsage>;
 	createTrigger(

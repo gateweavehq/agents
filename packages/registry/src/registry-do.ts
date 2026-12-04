@@ -464,6 +464,7 @@ import {
 	detachRuns,
 	expireRuns,
 	finishRun,
+	getEvaluationDraft,
 	getRun,
 	hasRuns,
 	keyedProviderCost,
@@ -476,11 +477,13 @@ import {
 	providerReserved,
 	recordRunPullRequest,
 	refuseRun,
+	removeEvaluationDraft,
 	runHadSandbox,
 	runningRuns,
 	runUsage,
 	sandboxesInUse,
 	sandboxSeconds,
+	saveEvaluationDraft,
 } from "./runs";
 import { importSample, type SampleInput } from "./sample";
 import {
@@ -3442,6 +3445,22 @@ export class RegistryDO extends DurableObject {
 	getRun(runId: string): TotaledRun | null {
 		const run = id.parse(runId);
 		return this.#withExpiredRuns(() => getRun(this.#db, run, this.#idleMinutes()));
+	}
+
+	getEvaluationDraft(runId: string) {
+		const run = id.parse(runId);
+		if (forgottenMove(this.ctx.storage)) return null;
+		return getEvaluationDraft(this.#db, run);
+	}
+
+	saveEvaluationDraft(runId: string) {
+		const run = id.parse(runId);
+		return this.#write(() => saveEvaluationDraft(this.#db, run, Date.now()));
+	}
+
+	removeEvaluationDraft(runId: string): void {
+		const run = id.parse(runId);
+		this.#write(() => removeEvaluationDraft(this.#db, run));
 	}
 
 	/**

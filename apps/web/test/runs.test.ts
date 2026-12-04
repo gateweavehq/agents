@@ -3,6 +3,7 @@ import { createWorkspace, signUp } from "./accounts";
 import { type RegistryStub, startAgents } from "./agents-worker";
 import { ask } from "./chat-socket";
 import { FakeModels } from "./fake-models";
+import { callServerFn, decodeServerFn, serverFnRequest } from "./server-fn";
 
 const origin = "https://agents.test";
 const KEY = "sk-ant-api03-correct-horse-battery";
@@ -12,7 +13,11 @@ const models = new FakeModels({ [KEY]: { provider: "anthropic", models: ["claude
 let agents: Awaited<ReturnType<typeof startAgents>>;
 
 beforeAll(async () => {
-	agents = await startAgents(origin, { models });
+	agents = await startAgents(origin, {
+		models,
+		isolates: 2,
+		isolateSettings: [{}, { AGENTS_DEMO: "1" }],
+	});
 });
 
 afterAll(async () => {
@@ -87,6 +92,7 @@ it("records each answer as a run, with its trace and estimated cost", async () =
 	expect(run).toContain("Model request 1");
 	expect(run).toContain("Answered");
 	expect(run).toContain("Open the conversation");
+	expect(run).not.toContain("Save as evaluation draft");
 	// A trace is timing and usage: the conversation's words and the key stay out of it.
 	expect(run).not.toContain("Review my change");
 	expect(run).not.toContain("correct-horse");
@@ -203,4 +209,128 @@ it("shows members their own runs, admins everyone's, and outsiders nothing", asy
 		headers: { cookie: eve.headers.cookie },
 	});
 	expect(detail.status).toBe(404);
+});
+
+it("allows only current owners and admins to manage evaluation drafts from run detail", async () => {
+	const slug = "runs-evaluation";
+	const { owner, workspaceId, registry, agentId } = await workspace(slug);
+	const addMember = async (role: "admin" | "member") => {
+		const person = await signUp(agents, origin, `${role}-evaluation`);
+		await agents.db
+			.prepare(
+				"INSERT INTO member (id, organization_id, user_id, role, created_at) VALUES (?, ?, ?, ?, ?)",
+			)
+			.bind(crypto.randomUUID(), workspaceId, person.userId, role, Date.now())
+			.run();
+		return person;
+	};
+	const admin = await addMember("admin");
+	const member = await addMember("member");
+	const outsider = await signUp(agents, origin, "outsider-evaluation");
+	await createWorkspace(agents, origin, outsider.headers, "runs-elsewhere");
+	const conversation = await registry.startConversation(agentId, member.userId);
+	const turn = await registry.beginTurn(conversation?.id ?? "", "A private task for the reviewer");
+	if ("status" in turn) throw new Error(turn.message);
+	const { runId } = turn;
+	await registry.finishRun(runId, {
+		status: "failed",
+		error: null,
+		steps: 0,
+		inputTokens: 0,
+		outputTokens: 0,
+		cachedInputTokens: 0,
+		cost: null,
+		endedAt: Date.now(),
+	});
+
+	const action = "setRunEvaluationDraft";
+	const path = `/${slug}/runs/${runId}`;
+	const data = { slug, runId };
+	const call = (
+		person: typeof owner,
+		name: string,
+		input: Record<string, unknown>,
+		method?: "GET" | "POST",
+	) =>
+		callServerFn(agents, origin, name, {
+			data: input,
+			cookie: person.headers.cookie,
+			client: person.headers["cf-connecting-ip"],
+			method,
+		});
+	const set = (person: typeof owner, saved: boolean) => call(person, action, { ...data, saved });
+
+	const before = await page(path, owner.headers.cookie);
+	expect(before).toContain("Save as evaluation draft");
+	expect(before).toContain("awaits a pinned input and a verifier");
+	expect(before).not.toContain("Remove evaluation draft");
+	expect((await set(member, true)).text).toContain("Only owners and admins");
+	const anonymous = { ...owner, headers: { ...owner.headers, cookie: "" } };
+	expect((await set(anonymous, true)).text).toContain("Workspace not found");
+	expect((await set(outsider, true)).text).toContain("Workspace not found");
+	expect(
+		(await call(outsider, action, { ...data, slug: "runs-elsewhere", saved: true })).failed,
+	).toBe(true);
+	expect(
+		(
+			await call(member, action, {
+				...data,
+				saved: true,
+				role: "owner",
+				workspaceId,
+				status: "failed",
+			})
+		).failed,
+	).toBe(true);
+	expect((await call(owner, action, { ...data, saved: true }, "GET")).response.status).toBe(405);
+	expect(await registry.getEvaluationDraft(runId)).toBeNull();
+
+	const saved = await set(admin, true);
+	expect(saved.failed, saved.text).toBe(false);
+	const draft = await registry.getEvaluationDraft(runId);
+	expect(draft).toEqual({ runId, createdAt: expect.any(Number) });
+	expect(decodeServerFn(JSON.parse(saved.text))).toEqual({ result: draft });
+	expect(saved.text).not.toContain("A private task");
+
+	const after = await page(path, owner.headers.cookie);
+	expect(after).toContain("Evaluation draft saved");
+	expect(after).toContain("Remove evaluation draft");
+	expect(after).not.toContain("Save as evaluation draft");
+	const memberPage = await page(path, member.headers.cookie);
+	expect(memberPage).not.toContain("evaluation draft");
+	expect(memberPage).not.toContain("evaluationDraft");
+	expect((await call(member, "getRun", data, "GET")).text).not.toContain("evaluationDraft");
+	expect((await call(outsider, "getRun", data, "GET")).text).not.toContain("evaluationDraft");
+	expect((await set(member, false)).text).toContain("Only owners and admins");
+	expect((await set(outsider, false)).text).toContain("Workspace not found");
+
+	const demo = await agents.fetchIn(1, `${origin}${path}`, {
+		headers: { cookie: owner.headers.cookie },
+	});
+	expect(demo.status).toBe(200);
+	const demoPage = await demo.text();
+	expect(demoPage).toContain("Reviewer");
+	expect(demoPage).not.toContain("evaluationDraft");
+	expect(demoPage).not.toContain("Remove evaluation draft");
+	for (const saved of [false, true]) {
+		const response = await agents.fetchIn(
+			1,
+			serverFnRequest(origin, action, {
+				data: { ...data, saved },
+				headers: { ...owner.headers, origin: "https://agents-2.test" },
+			}),
+		);
+		expect(await response.text()).toContain("This is off in the demo.");
+	}
+
+	await agents.db
+		.prepare("UPDATE member SET role = 'member' WHERE organization_id = ? AND user_id = ?")
+		.bind(workspaceId, admin.userId)
+		.run();
+	expect((await set(admin, false)).text).toContain("Only owners and admins");
+	expect(await registry.getEvaluationDraft(runId)).toEqual(draft);
+	expect((await set(owner, false)).failed).toBe(false);
+	expect(await registry.getEvaluationDraft(runId)).toBeNull();
+	expect(await page(path, owner.headers.cookie)).toContain("Save as evaluation draft");
+	expect((await set(owner, true)).failed).toBe(false);
 });

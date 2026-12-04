@@ -663,6 +663,14 @@ export const runs = sqliteTable(
 	],
 );
 
+export const evaluationDrafts = sqliteTable("evaluation_drafts", {
+	runId: text("run_id")
+		.primaryKey()
+		.notNull()
+		.references(() => runs.id, { onDelete: "cascade" }),
+	createdAt: integer("created_at").notNull(),
+});
+
 /**
  * Inbound webhooks that start a run of an agent or a team (`../triggers.ts`). The secret is sealed
  * (see `secrets.ts`) and opened only to check a delivery's signature.
