@@ -54,6 +54,7 @@ import {
 	agentDefinitions,
 	agents,
 	conversations,
+	mailIngressReceipts,
 	releaseReceipts,
 	releaseTransportIds,
 	runs,
@@ -64,7 +65,7 @@ import {
 } from "./db/schema";
 import { agentRepository, agentSnapshot } from "./definitions";
 import { pinnedEnvironment, secretBinding } from "./environment";
-import { MAIL_INGRESS_PROMPT, MAIL_RECEIVED } from "./mail-ingress";
+import { MAIL_INGRESS_PROMPT, MAIL_INGRESS_WINDOW_MS, MAIL_RECEIVED } from "./mail-ingress";
 import { connectedBindingFor } from "./mcp-oauth";
 import { agentServers, serverVariables } from "./mcp-servers";
 import { releaseReviews } from "./review-triggers";
@@ -860,6 +861,72 @@ export type Admission =
 	| { status: "skipped" }
 	| { status: "limited"; retryAfter: number; message: string }
 	| { status: "refused"; message: string };
+
+/** Called in the same transaction that opens Mail's delivery and its conversation. */
+export function admitMailDelivery(
+	db: Db,
+	trigger: NonNullable<ReturnType<typeof triggerRow>>,
+	delivery: { id: string; body: string },
+	now: number,
+): Admission {
+	db.delete(mailIngressReceipts).where(lt(mailIngressReceipts.expiresAt, now)).run();
+	const before = db
+		.select()
+		.from(mailIngressReceipts)
+		.where(eq(mailIngressReceipts.id, delivery.id))
+		.get();
+	if (before?.attemptId === null) {
+		const run =
+			before.runId !== null
+				? db.select({ id: runs.id }).from(runs).where(eq(runs.id, before.runId)).get()
+				: null;
+		return { status: "duplicate", runId: run?.id ?? null };
+	}
+	const admitted = admitDelivery(db, trigger, delivery, now);
+	if (admitted.status === "start" || admitted.status === "skipped") {
+		const attemptId = admitted.status === "start" ? admitted.attemptId : null;
+		db.insert(mailIngressReceipts)
+			.values({ id: delivery.id, attemptId, expiresAt: now + MAIL_INGRESS_WINDOW_MS })
+			.onConflictDoUpdate({ target: mailIngressReceipts.id, set: { attemptId } })
+			.run();
+	}
+	return admitted;
+}
+
+/** A superseded or expired reservation cannot begin a run. */
+export function currentMailReservation(db: Db, delivery: TriggerDeliveryRow, now: number): boolean {
+	return (
+		delivery.attemptId !== null &&
+		db
+			.select({ id: mailIngressReceipts.id })
+			.from(mailIngressReceipts)
+			.where(
+				and(
+					eq(mailIngressReceipts.id, delivery.id),
+					eq(mailIngressReceipts.attemptId, delivery.attemptId),
+					gte(mailIngressReceipts.expiresAt, now),
+				),
+			)
+			.get() !== undefined
+	);
+}
+
+/** The receipt and run commit together, even though neither owns the other's lifetime. */
+export function settleMailReservation(db: Db, delivery: TriggerDeliveryRow, runId: string): void {
+	if (delivery.attemptId === null) throw new Error("The Mail admission has no attempt");
+	const settled = db
+		.update(mailIngressReceipts)
+		.set({ runId, attemptId: null })
+		.where(
+			and(
+				eq(mailIngressReceipts.id, delivery.id),
+				eq(mailIngressReceipts.attemptId, delivery.attemptId),
+			),
+		)
+		.returning({ id: mailIngressReceipts.id })
+		.get();
+	if (!settled) throw new Error("The Mail admission could not be settled");
+}
 
 /**
  * Decides what a signed delivery does, and records it under its `webhook-id`. A retry of one that

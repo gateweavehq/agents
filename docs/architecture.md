@@ -2017,9 +2017,10 @@ many runs it may start a day.
   Worker version and mailbox-scoped draft credential have been verified. This receiver verifies the
   original request bytes, then checks for a `message.received` event from its pinned source with a
   matching arrival timestamp at or after the cutoff and at most 24 hours old. Its fixed prompt carries
-  only the workspace, mailbox and message IDs. The delivery row is keyed by those IDs, so a change
-  of transport ID cannot start another run while the event is eligible. A replacement receiver needs
-  a new cutoff because deleting a trigger removes its delivery rows.
+  only the workspace, mailbox and message IDs. A Registry receipt keyed by those IDs stays for
+  24 hours from admission, independently of trigger or run deletion. A retry or replacement receiver
+  acknowledges the prior run while it exists. If it was removed, the receipt still acknowledges the
+  duplicate without starting another run.
 - **Limits.** A trigger starts at most 10 runs a minute and its own number a day (50 unless set,
   up to 1,000), counting the runs that began and those about to, in the write that admits the
   delivery. Past either, the sender gets `429` with `Retry-After`. A workspace has at most 50

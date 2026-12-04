@@ -3,8 +3,9 @@ import { z } from "zod";
 
 export const MAIL_RECEIVED = "message.received";
 export const MAIL_INGRESS_PROMPT = "Review the incoming Gateweave Mail message identified below.";
-// Mail's scheduled retries fit within a day. Deliveries are deduplicated for seven days.
-const MAX_ARRIVAL_AGE_MS = 24 * 60 * 60 * 1000;
+// Mail's scheduled retries fit within a day. A receipt outlives that window from admission.
+export const MAIL_INGRESS_WINDOW_MS = 24 * 60 * 60 * 1000;
+export const MAIL_INGRESS_KEY_PREFIX = "mail-received:";
 const arrival = z.iso.datetime({ precision: 3 });
 const incoming = z.object({
 	type: z.literal(MAIL_RECEIVED),
@@ -40,7 +41,7 @@ export function projectMailIngress(raw: string | Uint8Array, pin: MailIngressPin
 		data.mailbox.id !== pin.mailboxId ||
 		timestamp !== data.message.arrivedAt ||
 		!Number.isFinite(arrivedAt) ||
-		arrivedAt < Math.max(pin.notBefore, now - MAX_ARRIVAL_AGE_MS) ||
+		arrivedAt < Math.max(pin.notBefore, now - MAIL_INGRESS_WINDOW_MS) ||
 		arrivedAt > now
 	)
 		return null;
@@ -48,7 +49,7 @@ export function projectMailIngress(raw: string | Uint8Array, pin: MailIngressPin
 	const messageId = data.message.id;
 	const identifiers = { workspaceId: pin.workspaceId, mailboxId: pin.mailboxId, messageId };
 	return {
-		id: `mail-received:${pin.workspaceId}:${pin.mailboxId}:${messageId}`,
+		id: `${MAIL_INGRESS_KEY_PREFIX}${pin.workspaceId}:${pin.mailboxId}:${messageId}`,
 		body: JSON.stringify({ type: MAIL_RECEIVED, data: identifiers }),
 		text: `${MAIL_INGRESS_PROMPT}\n\n${JSON.stringify(identifiers)}`,
 	};

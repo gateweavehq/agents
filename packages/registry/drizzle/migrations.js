@@ -64,6 +64,7 @@ import m0062 from "./0062_review_admission_claim.sql";
 import m0063 from "./0063_evaluation_drafts.sql";
 import m0064 from "./0064_sudden_madame_web.sql";
 import m0065 from "./0065_mail_ingress.sql";
+import m0066 from "./0066_mail_ingress_receipts.sql";
 import journal from "./meta/_journal.json";
 
 export default {
@@ -135,5 +136,6 @@ export default {
 		m0063,
 		m0064,
 		m0065,
+		m0066,
 	},
 };

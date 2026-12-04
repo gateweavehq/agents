@@ -749,6 +749,18 @@ export const triggerDeliveries = sqliteTable(
 	],
 );
 
+/** Mail's admitted identities outlive trigger and run deletion for the replay window. */
+export const mailIngressReceipts = sqliteTable(
+	"mail_ingress_receipts",
+	{
+		id: text("id").primaryKey(),
+		attemptId: text("attempt_id"),
+		runId: text("run_id"),
+		expiresAt: integer("expires_at").notNull(),
+	},
+	(table) => [index("mail_ingress_receipts_expiry_idx").on(table.expiresAt)],
+);
+
 /** Permanent pilot release identity and its first accepted execution context. */
 export const releaseReceipts = sqliteTable(
 	"release_receipts",

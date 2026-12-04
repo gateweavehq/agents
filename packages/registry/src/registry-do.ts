@@ -292,7 +292,7 @@ import {
 } from "./gitlab/connections";
 import { configuredJurisdiction, objectsIn } from "./jurisdiction";
 import { addToLibrary, createLibraryAsset, editLibraryAsset, removeFromLibrary } from "./library";
-import { projectMailIngress } from "./mail-ingress";
+import { MAIL_INGRESS_KEY_PREFIX, projectMailIngress } from "./mail-ingress";
 import {
 	beginOAuth,
 	forgetOAuth,
@@ -569,8 +569,10 @@ import { setUpTrackTriage, type TrackTriageMade } from "./track-triage";
 import { setUpTrackWork, type TrackWorkMade } from "./track-work";
 import {
 	admitDelivery,
+	admitMailDelivery,
 	admitRelease,
 	admitScheduledRun,
+	currentMailReservation,
 	deleteTeamTriggers,
 	deleteTrigger,
 	deliveryOf,
@@ -588,6 +590,7 @@ import {
 	replaceSecret,
 	secretStartOf,
 	settleDelivery,
+	settleMailReservation,
 	trackQueuedReport,
 	trackRefusalReport,
 	triggerCapRefusal,
@@ -2309,15 +2312,20 @@ export class RegistryDO extends DurableObject {
 		const delivery = deliveryOf(this.#db, conversation, attempt);
 		const gone = refused("This delivery has had its run already");
 		if (!delivery) return gone;
+		const mail =
+			delivery.id.startsWith(MAIL_INGRESS_KEY_PREFIX) &&
+			triggerRow(this.#db, delivery.triggerId)?.mailIngress != null;
 		const release = releaseReservation(this.#db, delivery.triggerId, delivery.id);
 		const current = () => {
 			const active = deliveryOf(this.#db, conversation, delivery.attemptId);
 			return (
 				active?.id === delivery.id &&
 				active.receivedAt === delivery.receivedAt &&
-				active.attemptId === delivery.attemptId
+				active.attemptId === delivery.attemptId &&
+				(!mail || currentMailReservation(this.#db, delivery, Date.now()))
 			);
 		};
+		if (mail && !current()) return gone;
 		let reservation = delivery.trackReport;
 		let queued: PendingTrackReport | undefined;
 		let report: PendingTrackReport | undefined;
@@ -2450,6 +2458,7 @@ export class RegistryDO extends DurableObject {
 			);
 			this.ctx.storage.kv.delete(admissionKey(runId));
 			settleDelivery(this.#db, { ...delivery, trackReport: reservation }, { runId });
+			if (mail) settleMailReservation(this.#db, delivery, runId);
 			if (release) {
 				const settings = this.#releaseLinkSettings();
 				const workspace = this.ctx.id.name;
@@ -3903,7 +3912,7 @@ export class RegistryDO extends DurableObject {
 				if (genericBody !== null) return { status: "unauthorized" };
 				const projected = projectMailIngress(delivery.body, current.mailIngress, receivedAt);
 				if (!projected) return { status: "skipped" };
-				const admitted = admitDelivery(this.#db, current, projected, receivedAt);
+				const admitted = admitMailDelivery(this.#db, current, projected, receivedAt);
 				return admitted.status === "start" ? { ...admitted, text: projected.text } : admitted;
 			}
 			if (genericBody === null) return { status: "unauthorized" };

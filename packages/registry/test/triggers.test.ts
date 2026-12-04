@@ -9,6 +9,7 @@ import {
 	type TriggerInput,
 } from "@gateweave/agents-model";
 import { describe, expect, it, vi } from "vitest";
+import migrations from "../drizzle/migrations.js";
 import type { RegistryDO } from "../src";
 import { METER_NAME, moveWorkspace } from "../src";
 import { saveAgent } from "./agent-update";
@@ -1822,6 +1823,110 @@ describe("triggers", () => {
 			{ id: `mail-received:${pin.workspaceId}:${pin.mailboxId}:${messageId}`, runId: run.runId },
 		]);
 		expect(await stub.listRuns()).toHaveLength(1);
+
+		const receipts = () =>
+			runInDurableObject(stub, (_instance, state) =>
+				state.storage.sql.exec("SELECT expires_at, run_id FROM mail_ingress_receipts").toArray(),
+			);
+		const retained = await receipts();
+		expect(retained).toEqual([{ run_id: run.runId, expires_at: expect.any(Number) }]);
+		expect(Number(retained[0]?.expires_at)).toBeGreaterThanOrEqual(now + day);
+		// Apply the new migration to the old delivery row to check its backfill.
+		const migration = migrations.migrations.m0066;
+		if (!migration) throw new Error("Missing the Mail receipt migration");
+		await runInDurableObject(stub, (_instance, state) => {
+			state.storage.transactionSync(() => {
+				state.storage.sql.exec("DROP TABLE mail_ingress_receipts");
+				for (const statement of migration.split("--> statement-breakpoint")) {
+					state.storage.sql.exec(statement);
+				}
+			});
+		});
+		expect(await receipts()).toEqual(retained);
+
+		expect(await stub.deleteTrigger(trigger.id)).toBe(true);
+		const replacement = await stub.createTrigger(input, ADA, pin);
+		if ("status" in replacement) throw new Error(replacement.message);
+		await stub.updateTrigger(replacement.trigger.id, { active: true });
+		expect(
+			await deliver(stub, replacement.trigger.id, replacement.secret, {
+				id: "replacement-transport",
+				body: retry,
+			}),
+		).toEqual({ status: "duplicate", runId: run.runId });
+		expect(await receipts()).toEqual(retained);
+		expect((await stub.listTriggers())[0]?.deliveries).toEqual([]);
+		expect(await stub.listRuns()).toHaveLength(1);
+	});
+
+	it("keeps a Mail receipt when its target and run are removed and acknowledges a redelivery", async () => {
+		const stub = registry();
+		await stub.holdAlarms();
+		await stub.saveProviderKey({ provider: "anthropic", key: KEY }, ADA);
+		const lead = await withAgent(stub);
+		const team = await stub.createTeam({ name: "Mail drafts", description: null, lead });
+		const arrivedAt = new Date(Date.now() - 1000).toISOString();
+		const pin = { workspaceId: "mail-workspace", mailboxId: "inbound-box", notBefore: 0 };
+		const messageId = "550e8400-e29b-41d4-a716-446655440000";
+		const body = JSON.stringify({
+			type: "message.received",
+			timestamp: arrivedAt,
+			data: {
+				workspace: { id: pin.workspaceId },
+				mailbox: { id: pin.mailboxId },
+				message: { id: messageId, arrivedAt },
+			},
+		});
+		const make = async (target: TriggerInput["target"]) => {
+			const made = await stub.createTrigger({ name: "Mail", prompt: "Review", target }, ADA, pin);
+			if ("status" in made) throw new Error(made.message);
+			await stub.updateTrigger(made.trigger.id, { active: true });
+			return made;
+		};
+		const first = await make({ kind: "team", teamId: team.id });
+		const accepted = await deliver(stub, first.trigger.id, first.secret, { id: "first", body });
+		if (accepted.status !== "start") throw new Error(accepted.status);
+		const start = [accepted.conversationId, accepted.text, accepted.attemptId] as const;
+		await runInDurableObject(stub, async (instance, state) => {
+			state.storage.sql.exec(
+				"CREATE TRIGGER fail_mail_settle BEFORE UPDATE OF run_id ON mail_ingress_receipts BEGIN SELECT RAISE(ABORT, 'fixture rollback'); END",
+			);
+			try {
+				await expect(instance.beginTriggerTurn(...start)).rejects.toThrow(/fixture rollback/);
+				expect(state.storage.sql.exec("SELECT count(*) AS n FROM runs").one()).toEqual({ n: 0 });
+				expect(
+					state.storage.sql.exec("SELECT attempt_id, run_id FROM mail_ingress_receipts").one(),
+				).toEqual({ attempt_id: accepted.attemptId, run_id: null });
+			} finally {
+				state.storage.sql.exec("DROP TRIGGER fail_mail_settle");
+			}
+		});
+		const run = await stub.beginTriggerTurn(...start);
+		if ("status" in run) throw new Error(run.message);
+		expect(await stub.deleteTeam(team.id)).toBe(true);
+		expect(await stub.listTriggers()).toEqual([]);
+		await runInDurableObject(stub, (_instance, state) => {
+			state.storage.sql.exec("DELETE FROM runs WHERE id = ?", run.runId);
+			state.storage.sql.exec(
+				"INSERT INTO mail_ingress_receipts (id, expires_at) VALUES ('old-fixture', 1)",
+			);
+		});
+		expect(await stub.getRun(run.runId)).toBeNull();
+		const replacement = await make({ kind: "agent", agentId: lead });
+		await evictDurableObject(stub);
+		expect(
+			await deliver(stub, replacement.trigger.id, replacement.secret, {
+				id: "different-transport",
+				body,
+			}),
+		).toEqual({ status: "duplicate", runId: null });
+		expect((await stub.listTriggers())[0]?.deliveries).toEqual([]);
+		expect(await stub.listRuns()).toEqual([]);
+		expect(
+			await runInDurableObject(stub, (_instance, state) =>
+				state.storage.sql.exec("SELECT run_id FROM mail_ingress_receipts").toArray(),
+			),
+		).toEqual([{ run_id: run.runId }]);
 	});
 
 	it("skips Mail arrivals before the configured start even with a recent delivery signature", async () => {
