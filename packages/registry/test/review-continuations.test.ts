@@ -843,6 +843,35 @@ describe("a signed review delivery's receipt", () => {
 				reason: "lifetime_changed",
 			});
 
+			// Repository changed: scope and epoch are plausibly live, but the receipt was
+			// recorded under another internal repository row than the signed identity resolves to.
+			const rebound = registry();
+			await owningRun(rebound);
+			await rebound.recordPullRequestReview(
+				"github",
+				"7",
+				"100",
+				12,
+				COMMIT,
+				"9001",
+				"4182",
+				"nonce-1",
+				null,
+			);
+			await runInDurableObject(rebound, async (instance) => {
+				const exposed = instance as unknown as {
+					ctx: { storage: { sql: { exec(sql: string, ...args: unknown[]): void } } };
+				};
+				exposed.ctx.storage.sql.exec(
+					"UPDATE review_receipts SET repository_id = ? WHERE review_id = '9001'",
+					crypto.randomUUID(),
+				);
+			});
+			expect(await rebound.reviewContinuationEvidence(input)).toMatchObject({
+				eligible: false,
+				reason: "repository_changed",
+			});
+
 			// Moving: the workspace freeze refuses the read entirely.
 			const moving = registry();
 			await owningRun(moving);

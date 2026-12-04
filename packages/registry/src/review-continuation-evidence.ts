@@ -76,7 +76,8 @@ export type ReviewContinuationEvidence =
 				| "installation_removed"
 				| "installation_replaced"
 				| "installation_reconnecting"
-				| "lifetime_changed";
+				| "lifetime_changed"
+				| "repository_changed";
 	  };
 
 /**
@@ -137,6 +138,11 @@ export function readReviewContinuationEvidence(
 	// confirm, is deduplication only: it can never ground a continuation.
 	if (!receipt.installationConnection || !receipt.repositoryId || receipt.evidenceEpoch === null)
 		return { eligible: false, reason: "provenance_unknown" };
+	// The receipt's binding is to this very workspace repository row, not merely to a live
+	// scope and epoch: a row the signed identity resolves to that is not the recorded one is
+	// another reachability lifetime's, whatever the scope says.
+	if (receipt.repositoryId !== repository.id)
+		return { eligible: false, reason: "repository_changed" };
 
 	// A pull-request trigger is the existing owner-configured automation that applies to this
 	// repository. Whether admission may use it is a later slice; without that opt-in there is none.
