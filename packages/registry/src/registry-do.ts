@@ -3886,9 +3886,8 @@ export class RegistryDO extends DurableObject {
 				: typeof delivery.body === "string"
 					? delivery.body
 					: new TextDecoder().decode(delivery.body);
-		const receivedAt = Date.now();
 		if (
-			!(await verifyDelivery(secret, delivery.headers, genericBody ?? delivery.body, receivedAt))
+			!(await verifyDelivery(secret, delivery.headers, genericBody ?? delivery.body, Date.now()))
 		) {
 			return { status: "unauthorized" };
 		}
@@ -3910,9 +3909,11 @@ export class RegistryDO extends DurableObject {
 			if (current.sealed !== trigger.sealed) return { status: "unauthorized" };
 			if (current.mailIngress !== null) {
 				if (genericBody !== null) return { status: "unauthorized" };
-				const projected = projectMailIngress(delivery.body, current.mailIngress, receivedAt);
+				// Check eligibility at the same instant that admission prunes old receipts.
+				const now = Date.now();
+				const projected = projectMailIngress(delivery.body, current.mailIngress, now);
 				if (!projected) return { status: "skipped" };
-				const admitted = admitMailDelivery(this.#db, current, projected, receivedAt);
+				const admitted = admitMailDelivery(this.#db, current, projected, now);
 				return admitted.status === "start" ? { ...admitted, text: projected.text } : admitted;
 			}
 			if (genericBody === null) return { status: "unauthorized" };

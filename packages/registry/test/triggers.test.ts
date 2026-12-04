@@ -1859,6 +1859,55 @@ describe("triggers", () => {
 		expect(await stub.listRuns()).toHaveLength(1);
 	});
 
+	it("checks the Mail arrival window again after awaiting signature verification", async () => {
+		const stub = registry();
+		await stub.holdAlarms();
+		await stub.saveProviderKey({ provider: "anthropic", key: KEY }, ADA);
+		const agentId = await withAgent(stub);
+		const pin = { workspaceId: "mail-workspace", mailboxId: "inbound-box", notBefore: 0 };
+		const made = await stub.createTrigger(
+			{ name: "Mail", prompt: "Review", target: { kind: "agent", agentId } },
+			ADA,
+			pin,
+		);
+		if ("status" in made) throw new Error(made.message);
+		await stub.updateTrigger(made.trigger.id, { active: true });
+
+		const receivedAt = Date.now();
+		const arrivedAt = new Date(receivedAt - 24 * 60 * 60_000 + 1).toISOString();
+		const body = JSON.stringify({
+			type: "message.received",
+			timestamp: arrivedAt,
+			data: {
+				workspace: { id: pin.workspaceId },
+				mailbox: { id: pin.mailboxId },
+				message: { id: crypto.randomUUID(), arrivedAt },
+			},
+		});
+		const id = "signature-crosses-age-cutoff";
+		const timestamp = String(Math.floor(receivedAt / 1000));
+		const signature = await sign(made.secret, id, timestamp, body);
+		await inside(stub, async (instance) => {
+			const clock = vi.spyOn(Date, "now").mockReturnValue(receivedAt);
+			const verify = crypto.subtle.verify.bind(crypto.subtle);
+			const verification = vi.spyOn(crypto.subtle, "verify").mockImplementation(async (...args) => {
+				const valid = await verify(...args);
+				clock.mockReturnValue(receivedAt + 2);
+				return valid;
+			});
+			try {
+				expect(
+					await instance.receiveTrigger(made.trigger.id, { id, timestamp, signature }, body),
+				).toEqual({ status: "skipped" });
+				expect(verification).toHaveBeenCalledOnce();
+			} finally {
+				verification.mockRestore();
+				clock.mockRestore();
+			}
+		});
+		expect((await stub.listTriggers())[0]?.deliveries).toEqual([]);
+	});
+
 	it("keeps a Mail receipt when its target and run are removed and acknowledges a redelivery", async () => {
 		const stub = registry();
 		await stub.holdAlarms();
