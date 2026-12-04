@@ -25,6 +25,8 @@ import type {
 
 type LocalReason = Extract<ReviewContinuationEvidence, { eligible: false }>["reason"];
 type ProviderReason = Extract<ReviewAdmissionOutcome, { eligible: false }>["reason"];
+type ClaimReason = "claim_missing" | "claim_changed";
+type TimingReason = "observation_invalid" | "observation_stale" | "post_provider_delay";
 
 export type ReviewContinuationRefusal =
 	| LocalReason
@@ -38,6 +40,31 @@ export type ReviewContinuationRefusal =
 	| "evidence_changed"
 	| "provider_unreachable";
 
+export type TimedReviewContinuationAdmission =
+	| (Extract<ReviewContinuationAdmission, { eligible: true }> & {
+			/** Server-internal identity of the claim and linking observed during this call. */
+			scope: {
+				workspaceId: string;
+				receiptId: string;
+				installationId: string;
+				connection: string;
+				repositoryId: string;
+				repositoryEpoch: string;
+				policyRevision: string;
+				consentedAt: number;
+				submittedAt: number;
+				firstReceivedAt: number;
+			};
+			providerElapsedMs: number;
+			postProviderElapsedMs: number;
+	  })
+	| { eligible: false; reason: ReviewContinuationRefusal | ClaimReason | TimingReason };
+
+export interface ReviewObservationPolicy {
+	maxProviderAgeMs: number;
+	maxPostProviderMs: number;
+}
+
 export type ReviewContinuationAdmission =
 	| {
 			eligible: true;
@@ -47,7 +74,7 @@ export type ReviewContinuationAdmission =
 	  }
 	| { eligible: false; reason: ReviewContinuationRefusal };
 
-function refuse(reason: ReviewContinuationRefusal): ReviewContinuationAdmission {
+function refuse(reason: ReviewContinuationRefusal | ClaimReason): TimedReviewContinuationAdmission {
 	return { eligible: false, reason };
 }
 
@@ -74,6 +101,17 @@ export interface ReviewContinuationDeps {
 	providerToken(installationId: string, repositoryId: string): Promise<string>;
 	checkProvider(token: string, expected: ReviewAdmissionExpected): Promise<ReviewAdmissionOutcome>;
 }
+
+export interface TimedReviewContinuationDeps extends ReviewContinuationDeps {
+	readClaimEvidence(
+		workspaceId: string,
+		input: ReviewContinuationInput,
+	): Promise<ReviewContinuationEvidence | { eligible: false; reason: ClaimReason }>;
+}
+
+type InternalDeps = Omit<ReviewContinuationDeps, "readEvidence"> & {
+	readEvidence: TimedReviewContinuationDeps["readClaimEvidence"];
+};
 
 function sameTuple(
 	a: Extract<ReviewContinuationEvidence, { eligible: true }>,
@@ -102,10 +140,27 @@ function sameTuple(
 	);
 }
 
-export async function reviewContinuationAdmission(
-	deps: ReviewContinuationDeps,
+async function evaluate(
+	deps: InternalDeps,
 	input: ReviewContinuationInput,
-): Promise<ReviewContinuationAdmission> {
+	timing?: { clock: () => number; policy: ReviewObservationPolicy },
+): Promise<TimedReviewContinuationAdmission | ReviewContinuationAdmission> {
+	let maxProviderAgeMs = 0;
+	let maxPostProviderMs = 0;
+	if (timing) {
+		try {
+			({ maxProviderAgeMs, maxPostProviderMs } = timing.policy);
+		} catch {
+			return { eligible: false, reason: "observation_invalid" };
+		}
+		if (
+			!Number.isFinite(maxProviderAgeMs) ||
+			maxProviderAgeMs <= 0 ||
+			!Number.isFinite(maxPostProviderMs) ||
+			maxPostProviderMs <= 0
+		)
+			return { eligible: false, reason: "observation_invalid" };
+	}
 	let linked: { workspaceId: string; connection: string } | undefined;
 	try {
 		linked = await deps.linkedConnection(input.installationId);
@@ -114,7 +169,7 @@ export async function reviewContinuationAdmission(
 	}
 	if (!linked) return refuse("installation_missing");
 
-	let before: ReviewContinuationEvidence;
+	let before: Awaited<ReturnType<InternalDeps["readEvidence"]>>;
 	try {
 		before = await deps.readEvidence(linked.workspaceId, input);
 	} catch {
@@ -122,6 +177,16 @@ export async function reviewContinuationAdmission(
 	}
 	if (!before.eligible) return refuse(before.reason);
 	if (before.provenance.connection !== linked.connection) return refuse("installation_changed");
+	let providerStarted = 0;
+	if (timing) {
+		try {
+			providerStarted = timing.clock();
+		} catch {
+			return { eligible: false, reason: "observation_invalid" };
+		}
+		if (!Number.isFinite(providerStarted) || providerStarted < 0)
+			return { eligible: false, reason: "observation_invalid" };
+	}
 
 	let live: { id: string; suspendedAt: string | null; suspendedAtDeclared: boolean };
 	try {
@@ -145,10 +210,20 @@ export async function reviewContinuationAdmission(
 	}
 	if (!outcome.eligible) return refuse(outcome.reason);
 	if (outcome.verified.submittedAt !== expected.submittedAt) return refuse("reviews");
+	let providerFinished = 0;
+	if (timing) {
+		try {
+			providerFinished = timing.clock();
+		} catch {
+			return { eligible: false, reason: "observation_invalid" };
+		}
+		if (!Number.isFinite(providerFinished) || providerFinished < providerStarted)
+			return { eligible: false, reason: "observation_invalid" };
+	}
 
 	// The registry read is the long pole, so the linking nonce is checked after it: the window
 	// left unprotected is the fast D1 read, not the cross-store round trip.
-	let after: ReviewContinuationEvidence;
+	let after: Awaited<ReturnType<InternalDeps["readEvidence"]>>;
 	try {
 		after = await deps.readEvidence(linked.workspaceId, input);
 	} catch {
@@ -169,10 +244,71 @@ export async function reviewContinuationAdmission(
 	)
 		return refuse("installation_changed");
 
-	return {
+	let elapsed: { providerElapsedMs: number; postProviderElapsedMs: number } | undefined;
+	if (timing) {
+		let finished: number;
+		try {
+			finished = timing.clock();
+		} catch {
+			return { eligible: false, reason: "observation_invalid" };
+		}
+		if (!Number.isFinite(finished) || finished < providerFinished)
+			return { eligible: false, reason: "observation_invalid" };
+		const providerElapsedMs = finished - providerStarted;
+		const postProviderElapsedMs = finished - providerFinished;
+		if (!Number.isFinite(providerElapsedMs) || !Number.isFinite(postProviderElapsedMs))
+			return { eligible: false, reason: "observation_invalid" };
+		if (providerElapsedMs > maxProviderAgeMs)
+			return { eligible: false, reason: "observation_stale" };
+		if (postProviderElapsedMs > maxPostProviderMs)
+			return { eligible: false, reason: "post_provider_delay" };
+		elapsed = { providerElapsedMs, postProviderElapsedMs };
+	}
+	const admission = {
 		eligible: true,
 		expected,
 		conversationId: after.conversationId,
 		runId: after.runId,
+	} as const;
+	if (!elapsed) return admission;
+	return {
+		...admission,
+		...elapsed,
+		scope: {
+			workspaceId: relinked.workspaceId,
+			receiptId: after.receiptId,
+			installationId: after.installationId,
+			connection: relinked.connection,
+			repositoryId: after.provenance.repositoryId,
+			repositoryEpoch: after.provenance.epoch,
+			policyRevision: after.policyRevision,
+			consentedAt: after.consentedAt,
+			submittedAt: after.provenance.submittedAt,
+			firstReceivedAt: after.provenance.receivedAt,
+		},
 	};
+}
+
+export async function reviewContinuationAdmission(
+	deps: ReviewContinuationDeps,
+	input: ReviewContinuationInput,
+): Promise<ReviewContinuationAdmission> {
+	return evaluate(deps, input) as Promise<ReviewContinuationAdmission>;
+}
+
+/**
+ * One fresh observation of the named scope, from the first provider read through the final
+ * local rereads. GitHub, Registry and D1 can change between reads or after the call. The
+ * result identifies observed facts about an account and cannot authorize a later action.
+ */
+export async function observeReviewContinuation(
+	deps: TimedReviewContinuationDeps,
+	input: ReviewContinuationInput,
+	policy: ReviewObservationPolicy,
+	clock: () => number,
+): Promise<TimedReviewContinuationAdmission> {
+	return evaluate({ ...deps, readEvidence: deps.readClaimEvidence }, input, {
+		policy,
+		clock,
+	}) as Promise<TimedReviewContinuationAdmission>;
 }

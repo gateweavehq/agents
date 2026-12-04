@@ -4,7 +4,12 @@ import type {
 	ReviewContinuationInput,
 } from "@gateweave/agents-registry";
 import { describe, expect, it } from "vitest";
-import { type ReviewContinuationDeps, reviewContinuationAdmission } from "./review-continuation";
+import {
+	observeReviewContinuation,
+	type ReviewContinuationDeps,
+	reviewContinuationAdmission,
+	type TimedReviewContinuationDeps,
+} from "./review-continuation";
 
 const input: ReviewContinuationInput = {
 	provider: "github",
@@ -422,4 +427,211 @@ describe("review continuation admission", () => {
 			reason: "installation_unavailable",
 		});
 	});
+});
+
+describe("claimed review observation", () => {
+	const policy = { maxProviderAgeMs: 20, maxPostProviderMs: 5 };
+	function claimed(overrides: Partial<ReviewContinuationDeps> = {}) {
+		const fixture = harness(overrides);
+		const deps: TimedReviewContinuationDeps = {
+			...fixture.deps,
+			readClaimEvidence: fixture.deps.readEvidence,
+		};
+		return {
+			...fixture,
+			deps,
+		};
+	}
+
+	it("accepts exact limits and zero elapsed without carrying a clock result forward", async () => {
+		const { deps } = claimed();
+		const clock = [10, 25, 30];
+		expect(
+			await observeReviewContinuation(deps, input, policy, () => clock.shift() ?? NaN),
+		).toMatchObject({
+			eligible: true,
+			providerElapsedMs: 20,
+			postProviderElapsedMs: 5,
+			scope: {
+				workspaceId: "workspace-1",
+				receiptId: eligibleEvidence.receiptId,
+				installationId: input.installationId,
+				connection: eligibleEvidence.provenance.connection,
+				repositoryId: eligibleEvidence.provenance.repositoryId,
+				repositoryEpoch: eligibleEvidence.provenance.epoch,
+				policyRevision: eligibleEvidence.policyRevision,
+				consentedAt: eligibleEvidence.consentedAt,
+				submittedAt: expected.submittedAt,
+				firstReceivedAt: eligibleEvidence.provenance.receivedAt,
+			},
+		});
+		expect(await observeReviewContinuation(deps, input, policy, () => 0)).toMatchObject({
+			eligible: true,
+			providerElapsedMs: 0,
+			postProviderElapsedMs: 0,
+		});
+		expect(await observeReviewContinuation(deps, input, policy, () => NaN)).toEqual({
+			eligible: false,
+			reason: "observation_invalid",
+		});
+	});
+
+	it.each([NaN, Infinity, 0, -1])(
+		"rejects invalid policy %s before provider I/O",
+		async (bound) => {
+			const { deps, calls } = claimed();
+			expect(
+				await observeReviewContinuation(
+					deps,
+					input,
+					{ ...policy, maxProviderAgeMs: bound },
+					() => 0,
+				),
+			).toEqual({ eligible: false, reason: "observation_invalid" });
+			expect(calls.live).toBe(0);
+		},
+	);
+
+	it("reads each timing bound once and enforces the validated values", async () => {
+		const { deps } = claimed();
+		let providerAgeReads = 0;
+		let postProviderReads = 0;
+		const changingPolicy = {
+			get maxProviderAgeMs() {
+				providerAgeReads += 1;
+				return providerAgeReads === 1 ? 20 : NaN;
+			},
+			get maxPostProviderMs() {
+				postProviderReads += 1;
+				return postProviderReads === 1 ? 5 : NaN;
+			},
+		};
+		const ticks = [0, 21, 21];
+		expect(
+			await observeReviewContinuation(deps, input, changingPolicy, () => ticks.shift() ?? NaN),
+		).toEqual({ eligible: false, reason: "observation_stale" });
+		expect([providerAgeReads, postProviderReads]).toEqual([1, 1]);
+	});
+
+	it("refuses an unreadable timing policy before any I/O", async () => {
+		const { deps, calls } = claimed();
+		const unreadablePolicy = {
+			...policy,
+			get maxPostProviderMs(): number {
+				throw new Error("policy unavailable");
+			},
+		};
+		expect(await observeReviewContinuation(deps, input, unreadablePolicy, () => 0)).toEqual({
+			eligible: false,
+			reason: "observation_invalid",
+		});
+		expect(calls).toEqual({ evidence: 0, token: 0, check: 0, live: 0, link: 0 });
+	});
+
+	it("includes the first installation request despite a recent last provider reply", async () => {
+		let currentTime = 0;
+		const { deps } = claimed({
+			liveInstallation: async () => {
+				currentTime += 11;
+				return { id: input.installationId, suspendedAt: null, suspendedAtDeclared: true };
+			},
+			checkProvider: async (_token, verified) => {
+				currentTime += 10;
+				return { eligible: true, verified };
+			},
+		});
+		expect(await observeReviewContinuation(deps, input, policy, () => currentTime)).toEqual({
+			eligible: false,
+			reason: "observation_stale",
+		});
+	});
+
+	it.each(["Registry", "D1"])(
+		"includes a slow final %s reread in the post-provider delay",
+		async (store) => {
+			const { deps } = claimed();
+			let currentTime = 0;
+			let evidenceReads = 0;
+			let linkReads = 0;
+			const readClaimEvidence = deps.readClaimEvidence;
+			const linkedConnection = deps.linkedConnection;
+			deps.readClaimEvidence = async (...args) => {
+				const evidence = await readClaimEvidence(...args);
+				if (++evidenceReads === 2 && store === "Registry") currentTime += 6;
+				return evidence;
+			};
+			deps.linkedConnection = async (...args) => {
+				const linking = await linkedConnection(...args);
+				if (++linkReads === 2 && store === "D1") currentTime += 6;
+				return linking;
+			};
+			expect(await observeReviewContinuation(deps, input, policy, () => currentTime)).toEqual({
+				eligible: false,
+				reason: "post_provider_delay",
+			});
+		},
+	);
+
+	it.each([
+		[[0, -1, 0], "observation_invalid"],
+		[[0, Infinity, Infinity], "observation_invalid"],
+		[[0, 1, 0], "observation_invalid"],
+	] as const)("refuses invalid or stale clock sequence %j", async (samples, reason) => {
+		const { deps } = claimed();
+		const ticks: number[] = [...samples];
+		expect(
+			await observeReviewContinuation(deps, input, policy, () => ticks.shift() ?? NaN),
+		).toEqual({
+			eligible: false,
+			reason,
+		});
+	});
+
+	it("requires a claim again on each local read and a fresh provider check on each call", async () => {
+		const { deps, calls } = claimed();
+		let reads = 0;
+		deps.readClaimEvidence = async () => {
+			reads += 1;
+			return reads === 2 ? { eligible: false, reason: "claim_changed" } : eligibleEvidence;
+		};
+		expect(await observeReviewContinuation(deps, input, policy, () => 0)).toEqual({
+			eligible: false,
+			reason: "evidence_changed",
+		});
+		expect(await observeReviewContinuation(deps, input, policy, () => 0)).toMatchObject({
+			eligible: true,
+		});
+		expect(calls.check).toBe(2);
+	});
+
+	it("stops before provider calls when the claim is absent", async () => {
+		const { deps, calls } = claimed();
+		deps.readClaimEvidence = async () => ({ eligible: false, reason: "claim_missing" });
+		expect(await observeReviewContinuation(deps, input, policy, () => 0)).toEqual({
+			eligible: false,
+			reason: "claim_missing",
+		});
+		expect(calls.live).toBe(0);
+	});
+
+	it("stops before provider calls when the first clock sample throws", async () => {
+		const { deps, calls } = claimed();
+		expect(
+			await observeReviewContinuation(deps, input, policy, () => {
+				throw new Error("clock unavailable");
+			}),
+		).toEqual({ eligible: false, reason: "observation_invalid" });
+		expect(calls.live).toBe(0);
+	});
+
+	it.each(["pull_request", "reviews", "permission"] as const)(
+		"keeps the provider's %s refusal in the timed flow",
+		async (reason) => {
+			const { deps } = claimed({ checkProvider: async () => ({ eligible: false, reason }) });
+			expect(await observeReviewContinuation(deps, input, policy, () => 0)).toEqual({
+				eligible: false,
+				reason,
+			});
+		},
+	);
 });

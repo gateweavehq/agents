@@ -716,6 +716,32 @@ describe("a signed review delivery's receipt", () => {
 
 		const refused = { status: "refused", reason: "evidence_changed" };
 
+		it("resolves only a claim matching current local evidence", async () => {
+			const { stub, observed, consent } = await admittedFixture();
+			expect(await stub.reviewContinuationClaimEvidence(evidenceInput)).toEqual({
+				eligible: false,
+				reason: "claim_missing",
+			});
+			expect(await stub.claimReviewContinuation(observed)).toMatchObject({ status: "claimed" });
+			expect(await stub.reviewContinuationClaimEvidence(evidenceInput)).toEqual(observed);
+			expect(
+				await stub.reviewContinuationClaimEvidence({ ...evidenceInput, installationId: "other" }),
+			).not.toMatchObject({ eligible: true });
+			await runInDurableObject(stub, (_instance, { storage }) => {
+				storage.sql.exec(
+					"UPDATE runs SET pull_request = json_set(pull_request, '$.branch', 'fix/new')",
+				);
+			});
+			expect(await stub.reviewContinuationClaimEvidence(evidenceInput)).toEqual({
+				eligible: false,
+				reason: "claim_changed",
+			});
+			await consent([], receivedAt + 100);
+			expect(await stub.reviewContinuationClaimEvidence(evidenceInput)).toMatchObject({
+				eligible: false,
+			});
+		});
+
 		async function expectUnchangedRefusal(
 			stub: ReturnType<typeof registry>,
 			observed: ReturnType<typeof snapshot>,
@@ -854,7 +880,14 @@ describe("a signed review delivery's receipt", () => {
 			await source.moveSeal(token, "eu");
 			await target.moveStart("");
 			expect(await source.claimReviewContinuation(observed)).toEqual(refused);
+			expect(await source.reviewContinuationClaimEvidence(evidenceInput)).not.toMatchObject({
+				eligible: true,
+			});
 			expect(await target.reviewContinuationEvidence(evidenceInput)).toEqual({
+				eligible: false,
+				reason: "opt_in_missing",
+			});
+			expect(await target.reviewContinuationClaimEvidence(evidenceInput)).toEqual({
 				eligible: false,
 				reason: "opt_in_missing",
 			});

@@ -4726,6 +4726,23 @@ export class RegistryDO extends DurableObject {
 		);
 	}
 
+	/** Resolves committed history against today's eligible evidence without changing the receipt. */
+	reviewContinuationClaimEvidence(input: ReviewContinuationInput) {
+		const current = this.reviewContinuationEvidence(input);
+		if (!current.eligible) return current;
+		const claim = readReviewReceipt(this.#db, input)?.admissionClaim;
+		if (!claim) return { eligible: false, reason: "claim_missing" } as const;
+		const parsed = reviewContinuationSnapshot.safeParse(claim.evidence);
+		const snapshot = reviewContinuationSnapshot.safeParse(current);
+		if (
+			!parsed.success ||
+			!snapshot.success ||
+			JSON.stringify(parsed.data) !== JSON.stringify(snapshot.data)
+		)
+			return { eligible: false, reason: "claim_changed" } as const;
+		return snapshot.data;
+	}
+
 	/** Internal compare-and-write for a trusted caller's previously matched local observation. */
 	claimReviewContinuation(observed: ReviewContinuationSnapshot): ReviewContinuationClaimResult {
 		const refused = { status: "refused", reason: "evidence_changed" } as const;
