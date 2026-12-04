@@ -8,26 +8,30 @@ workspace's GitHub settings say that GitHub is not set up.
 
 ## What the app asks for
 
-| Permission                 | Access         | Why                                                                  |
-| -------------------------- | -------------- | -------------------------------------------------------------------- |
-| Repository → Metadata      | Read           | Required by GitHub. Lists the repositories the app reaches           |
-| Repository → Contents      | Read and write | Reads the files that configure agents; commits a setup's to a branch |
-| Repository → Pull requests | Read and write | Opens the pull request that applies a setup, and follows its state   |
-| Organization → Members     | Read           | Checks that the person connecting an organization is an admin of it  |
+| Permission                   | Access         | Why                                                                  |
+| ---------------------------- | -------------- | -------------------------------------------------------------------- |
+| Repository → Metadata        | Read           | Required by GitHub. Lists the repositories the app reaches           |
+| Repository → Contents        | Read and write | Reads the files that configure agents; commits a setup's to a branch |
+| Repository → Pull requests   | Read and write | Opens the pull request that applies a setup, and follows its state   |
+| Repository → Commit statuses | Read and write | Writes the trusted check-edit evidence status on the exact head      |
+| Repository → Merge queues    | Read           | Receives merge-group webhooks when a repository uses a merge queue   |
+| Organization → Members       | Read           | Checks that the person connecting an organization is an admin of it  |
 
 No account permissions. Writing is only ever a new branch named `gateweave/…` and a pull request
 from it: the app never writes to a default branch, and a commit changes only the files the setup
 writes (see [Applying a setup](#applying-a-setup)). Reviews it posts on pull requests are comments
-only, never approvals or requests for changes. It subscribes to three events, **Push** (to
-read a default branch again when it changes), **Repository** (renames and default branch changes)
-and **Pull request** (to follow setups and restore draft status for a reviewed head that Gateweave
-recorded as missing evidence). Draft restoration runs when GitHub delivers the event. GitHub sends
-installation events to every app without a subscription.
+only, never approvals or requests for changes. It subscribes to four events, **Push** (to
+read a default branch again when it changes), **Repository** (renames and default branch changes),
+**Pull request** (to follow setups, write evidence statuses and restore draft status for a
+reviewed head that Gateweave recorded as missing evidence) and **Merge group** (to write the same
+status on the exact commit a merge queue would merge). Draft restoration runs when GitHub delivers
+the event. GitHub sends installation events to every app without a subscription.
 
-An app created before setups could be applied has only read access. Add the two write
+An app created before setups could be applied has only read access. Add the write
 permissions and the **Pull request** event on its settings page; each account that installed it
 then accepts the new permissions on GitHub before setups can be applied there. Reading goes on
-working in the meantime.
+working in the meantime. For the required evidence status, also add **Commit statuses: write**,
+**Merge queues: read** and the **Merge group** event before requiring the status in a ruleset.
 
 An app created before connecting checked organization admins lacks **Organization → Members:
 Read**. Add it on the app's settings page; each organization that installed the app then accepts
@@ -53,10 +57,13 @@ https://github.com/organizations/ORGANIZATION/settings/apps/new?name=Gateweave%2
   &metadata=read
   &contents=write
   &pull_requests=write
+  &statuses=write
+  &merge_queues=read
   &members=read
   &events[]=push
   &events[]=repository
   &events[]=pull_request
+  &events[]=merge_group
 ```
 
 The line breaks are for reading; remove them before you open it. GitHub fills in the form from

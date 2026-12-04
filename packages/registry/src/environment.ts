@@ -17,7 +17,15 @@ import {
 } from "@gateweave/agents-model";
 import { and, asc, eq, isNull } from "drizzle-orm";
 import type { z } from "zod";
-import { agentDefinitions, agents, assets, assetVersions, blobs, envSecrets } from "./db/schema";
+import {
+	agentDefinitions,
+	agents,
+	assets,
+	assetVersions,
+	blobs,
+	envSecretGenerations,
+	envSecrets,
+} from "./db/schema";
 import { assetHash } from "./hash";
 import { libraryKey } from "./library";
 import { MAX_KEPT_FILE_BYTES, storeFile } from "./scans";
@@ -227,17 +235,51 @@ export function storeEnvSecret(
 		.values(row)
 		.onConflictDoUpdate({ target: [envSecrets.assetId, envSecrets.name], set: row })
 		.run();
+	bumpSecretGeneration(db, secret.assetId, secret.name);
 }
 
 /** Removes a stored value, whether or not the name is still a secret. False when none was stored. */
 export function removeEnvSecret(db: Db, assetId: string, name: string): boolean {
-	return (
+	const removed =
 		db
 			.delete(envSecrets)
 			.where(and(eq(envSecrets.assetId, assetId), eq(envSecrets.name, name)))
 			.returning({ name: envSecrets.name })
-			.get() !== undefined
-	);
+			.get() !== undefined;
+	if (removed) bumpSecretGeneration(db, assetId, name);
+	return removed;
+}
+
+function bumpSecretGeneration(db: Db, assetId: string, name: string): void {
+	const row = { assetId, name, generation: crypto.randomUUID() };
+	db.insert(envSecretGenerations)
+		.values(row)
+		.onConflictDoUpdate({
+			target: [envSecretGenerations.assetId, envSecretGenerations.name],
+			set: row,
+		})
+		.run();
+}
+
+/** Identity only; no value, seal, timestamp, or origin enters a release receipt. */
+export function secretBinding(
+	db: Db,
+	assetId: string,
+	name: string,
+): { present: boolean; generation: string | null } {
+	const present =
+		db
+			.select({ name: envSecrets.name })
+			.from(envSecrets)
+			.where(and(eq(envSecrets.assetId, assetId), eq(envSecrets.name, name)))
+			.get() !== undefined;
+	const generation =
+		db
+			.select({ generation: envSecretGenerations.generation })
+			.from(envSecretGenerations)
+			.where(and(eq(envSecretGenerations.assetId, assetId), eq(envSecretGenerations.name, name)))
+			.get()?.generation ?? null;
+	return { present, generation };
 }
 
 /** Whether `name` is a secret of the set's current version, for refusing early, before sealing. */

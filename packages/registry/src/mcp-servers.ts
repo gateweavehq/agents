@@ -214,6 +214,7 @@ export function agentServers(
 	agentId: string,
 ): {
 	assetId: string;
+	version?: number;
 	name: string;
 	reading: { server: StoredServer } | { problem: string };
 	tools: string[] | null;
@@ -232,6 +233,7 @@ export function agentServers(
 		.all()
 		.map(({ id, name, version, tools }) => ({
 			assetId: id,
+			version,
 			name,
 			tools,
 			reading: storedServer(getAssetVersion(db, id, version)?.files ?? []),

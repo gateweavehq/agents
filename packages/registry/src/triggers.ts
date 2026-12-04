@@ -17,6 +17,7 @@ import {
 	issueOfEvent,
 	labelSkip,
 	nextScheduledRun,
+	type ReleasePilotScope,
 	SCHEDULE_EVENT,
 	scheduleEvent,
 	TRIGGER_LIMITS,
@@ -30,21 +31,43 @@ import {
 	triggerMessage,
 	triggerStarter,
 } from "@gateweave/agents-model";
-import { and, count, desc, eq, gt, gte, inArray, isNull, lt, lte, min, ne, or } from "drizzle-orm";
+import {
+	and,
+	count,
+	desc,
+	eq,
+	gt,
+	gte,
+	inArray,
+	isNull,
+	lt,
+	lte,
+	min,
+	ne,
+	notExists,
+	or,
+} from "drizzle-orm";
+import { z } from "zod";
 import {
 	agentDefinitions,
 	agents,
 	conversations,
+	releaseReceipts,
+	releaseTransportIds,
 	runs,
 	type TriggerDeliveryRow,
 	teams,
 	triggerDeliveries,
 	triggers,
 } from "./db/schema";
+import { agentRepository, agentSnapshot } from "./definitions";
+import { pinnedEnvironment, secretBinding } from "./environment";
+import { connectedBindingFor } from "./mcp-oauth";
+import { agentServers, serverVariables } from "./mcp-servers";
 import { releaseReviews } from "./review-triggers";
 import { RUN_TIMEOUT } from "./runs";
 import type { Db } from "./state";
-import { teamLead } from "./teams";
+import { followEdge, type TeamPosition, teamLead, turnEdges } from "./teams";
 import {
 	sameTrackIssue,
 	type TrackRefusal,
@@ -64,6 +87,361 @@ export const DELIVERY_RETENTION = 7 * DAY;
  * again on a retry after this long.
  */
 export const ACCEPT_TIMEOUT = MINUTE;
+
+const releaseEvent = z.strictObject({
+	type: z.literal("release.published"),
+	data: z.strictObject({
+		repo: z.literal("gateweave-fixture/mmo-71"),
+		tag: z.string().regex(/^v0\.0\.0-[a-z0-9-]{1,80}$/),
+		product: z.string().min(1).max(80),
+		url: z.string().max(300).url(),
+		image: z.string().max(300).url().startsWith("https://"),
+		changelog: z
+			.string()
+			.min(1)
+			.refine((value) => new TextEncoder().encode(value).length <= 2000),
+	}),
+});
+
+/** Validate only the producer's bounded source fields before taking a release identity. */
+export async function releaseEvidence(
+	body: string,
+): Promise<{ version: string; digest: string } | null> {
+	let parsed: unknown;
+	try {
+		parsed = JSON.parse(body);
+	} catch {
+		return null;
+	}
+	const event = releaseEvent.safeParse(parsed);
+	if (!event.success) return null;
+	const { repo, tag, product, url, image, changelog } = event.data.data;
+	if (url !== `https://github.com/${repo}/releases/tag/${tag}`) return null;
+	const bytes = new TextEncoder().encode(
+		JSON.stringify({ repo, tag, product, url, image, changelog }),
+	);
+	const digest = await crypto.subtle.digest("SHA-256", bytes);
+	return {
+		version: tag,
+		digest: Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join(
+			"",
+		),
+	};
+}
+
+/** Non-secret identities of one direct release turn. Callable team edges are unsupported. */
+export function releaseExecutionContext(
+	db: Db,
+	agentId: string,
+	position: TeamPosition | null,
+): string | null {
+	const snapshot = agentSnapshot(db, agentId);
+	const definition = db
+		.select()
+		.from(agentDefinitions)
+		.where(eq(agentDefinitions.agentId, agentId))
+		.get();
+	if (!snapshot || !definition) return null;
+	const { instructions: _instructions, updatedAt: _updatedAt, ...agent } = snapshot;
+	if (agent.allowedTargets) agent.allowedTargets = agent.allowedTargets.toSorted();
+	const repository = agent.sandbox || agent.files ? agentRepository(db, agentId) : null;
+	const edges = position ? turnEdges(db, position) : [];
+	// This pilot admits a direct turn only. A delegate resolves its own runtime context at dispatch.
+	if (edges.length > 0) return null;
+	const environment = pinnedEnvironment(db, agentId);
+	const environmentId = environment?.assetId;
+	const secretNames = new Set(environment?.secrets.map(({ name }) => name) ?? []);
+	const servers = agentServers(db, agentId).map(({ assetId, version, name, tools, reading }) => ({
+		assetId,
+		version,
+		name,
+		tools: tools?.toSorted() ?? null,
+		binding:
+			"problem" in reading
+				? { available: false }
+				: {
+						transport: reading.server.transport,
+						variables: serverVariables(reading.server),
+						secrets:
+							environmentId && reading.server.transport !== "stdio"
+								? serverVariables(reading.server)
+										.filter((variable) => secretNames.has(variable))
+										.map((variable) => ({
+											name: variable,
+											...secretBinding(db, environmentId, variable),
+										}))
+								: [],
+						oauth:
+							reading.server.transport === "stdio"
+								? null
+								: connectedBindingFor(db, assetId, reading.server.url),
+					},
+	}));
+	return JSON.stringify({
+		agent,
+		definition: {
+			instructionsAssetId: definition.instructionsAssetId,
+			instructionsVersion: definition.instructionsVersion,
+			envSetAssetId: definition.envSetAssetId,
+			envSetVersion: definition.envSetVersion,
+			repositoryId: definition.repositoryId,
+		},
+		position: position?.path ?? null,
+		repository,
+		edges: edges
+			.map(({ kind, team, to, name, description, lead }) => ({
+				kind,
+				team,
+				to,
+				name,
+				description,
+				lead,
+				target: position ? followEdge(db, position, { kind, team, to }) : null,
+			}))
+			.toSorted((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))),
+		servers: servers.toSorted((a, b) => a.assetId.localeCompare(b.assetId)),
+	});
+}
+
+export function releaseTarget(trigger: { teamId: string | null; agentId: string | null }): string {
+	return JSON.stringify({ teamId: trigger.teamId, agentId: trigger.agentId });
+}
+
+/** Atomic with the ordinary admission, and permanent across delivery pruning and moves. */
+export function admitRelease(
+	db: Db,
+	trigger: NonNullable<ReturnType<typeof triggerRow>>,
+	delivery: { id: string; body: string },
+	scope: ReleasePilotScope,
+	evidence: { version: string; digest: string },
+	now: number,
+): import("@gateweave/agents-model").TriggerReceipt {
+	const key = and(
+		eq(releaseReceipts.repository, scope.repository),
+		eq(releaseReceipts.version, evidence.version),
+	);
+	const transport = db
+		.select()
+		.from(releaseTransportIds)
+		.where(eq(releaseTransportIds.id, delivery.id))
+		.get();
+	if (
+		transport &&
+		(transport.triggerId !== trigger.id ||
+			transport.repository !== scope.repository ||
+			transport.version !== evidence.version)
+	) {
+		return { status: "refused", message: "This signed delivery ID belongs to another release" };
+	}
+	const receipt = db.select().from(releaseReceipts).where(key).get();
+	if (receipt) {
+		if (
+			receipt.triggerId !== trigger.id ||
+			receipt.sourceDigest !== evidence.digest ||
+			receipt.flowRevision !== scope.flowRevision
+		) {
+			return {
+				status: "refused",
+				message: "This release has conflicting source or flow configuration",
+			};
+		}
+		if (
+			!transport &&
+			(db
+				.select({ n: count() })
+				.from(releaseTransportIds)
+				.where(
+					and(
+						eq(releaseTransportIds.repository, scope.repository),
+						eq(releaseTransportIds.version, evidence.version),
+					),
+				)
+				.get()?.n ?? 0) >= 32
+		) {
+			return { status: "refused", message: "This release has too many signed delivery IDs" };
+		}
+		if (
+			!transport &&
+			db
+				.select({ id: triggerDeliveries.id })
+				.from(triggerDeliveries)
+				.where(eq(triggerDeliveries.id, delivery.id))
+				.get()
+		) {
+			return { status: "refused", message: "This delivery ID was already used" };
+		}
+		if (!transport)
+			bindReleaseTransport(db, trigger.id, delivery.id, scope.repository, evidence.version);
+		if (receipt.runId) return { status: "duplicate", runId: receipt.runId };
+		if (!trigger.active) return { status: "refused", message: "The release trigger is paused" };
+		const owner = db
+			.select()
+			.from(triggerDeliveries)
+			.where(
+				and(
+					eq(triggerDeliveries.triggerId, trigger.id),
+					eq(triggerDeliveries.id, receipt.deliveryId),
+				),
+			)
+			.get();
+		if (!owner) return { status: "refused", message: "The release reservation has no delivery" };
+		const admission = admitDelivery(
+			db,
+			trigger,
+			{ id: receipt.deliveryId, body: delivery.body },
+			now,
+			undefined,
+			true,
+			true,
+		);
+		return admission.status === "start" ? { ...admission, text: receipt.text } : admission;
+	}
+	const enrollment = releaseEnrollment(db, trigger.id);
+	if (enrollment && !enrollment.execution) {
+		return { status: "refused", message: "The enrolled release has no execution context" };
+	}
+	if (
+		enrollment &&
+		(enrollment.repository !== scope.repository ||
+			enrollment.flowRevision !== scope.flowRevision ||
+			enrollment.execution?.prompt !== trigger.prompt ||
+			enrollment.execution?.target !== releaseTarget(trigger))
+	) {
+		return { status: "refused", message: "The enrolled release flow changed" };
+	}
+	if (
+		(db
+			.select({ n: count() })
+			.from(releaseReceipts)
+			.where(eq(releaseReceipts.triggerId, trigger.id))
+			.get()?.n ?? 0) >= 32
+	) {
+		return { status: "refused", message: "The release pilot reached its fixture limit" };
+	}
+	const rootId = trigger.teamId ? teamLead(db, trigger.teamId)?.leadAgentId : trigger.agentId;
+	const rootContext = rootId
+		? releaseExecutionContext(
+				db,
+				rootId,
+				trigger.teamId ? { path: [trigger.teamId], agentId: rootId } : null,
+			)
+		: null;
+	if (!rootContext) {
+		return { status: "refused", message: "The release pilot requires a direct destination" };
+	}
+	if (enrollment?.execution) {
+		if (
+			rootId !== enrollment.execution.agentId ||
+			rootContext !== enrollment.execution.definition
+		) {
+			return { status: "refused", message: "The enrolled release destination changed" };
+		}
+	}
+	// An ordinary delivery may already own this raw ID before this trigger was enrolled.
+	if (
+		db
+			.select({ id: triggerDeliveries.id })
+			.from(triggerDeliveries)
+			.where(eq(triggerDeliveries.id, delivery.id))
+			.get()
+	) {
+		return { status: "refused", message: "This delivery ID was already used" };
+	}
+	const admission = admitDelivery(db, trigger, delivery, now, undefined, true);
+	if (admission.status !== "start") return admission;
+	const conversation = db
+		.select({ agentId: conversations.agentId })
+		.from(conversations)
+		.where(eq(conversations.id, admission.conversationId))
+		.get();
+	const definition =
+		conversation &&
+		releaseExecutionContext(
+			db,
+			conversation.agentId,
+			trigger.teamId ? { path: [trigger.teamId], agentId: conversation.agentId } : null,
+		);
+	if (!conversation || !definition) throw new Error("The accepted release lost its destination");
+	const text = triggerMessage(trigger.prompt, delivery.body);
+	bindReleaseTransport(db, trigger.id, delivery.id, scope.repository, evidence.version);
+	db.insert(releaseReceipts)
+		.values({
+			repository: scope.repository,
+			version: evidence.version,
+			triggerId: trigger.id,
+			deliveryId: delivery.id,
+			sourceDigest: evidence.digest,
+			flowRevision: scope.flowRevision,
+			text,
+			execution: {
+				agentId: conversation.agentId,
+				target: releaseTarget(trigger),
+				prompt: trigger.prompt,
+				definition,
+			},
+			runId: null,
+		})
+		.run();
+	return { ...admission, text };
+}
+
+function bindReleaseTransport(
+	db: Db,
+	triggerId: string,
+	id: string,
+	repository: string,
+	version: string,
+): void {
+	db.insert(releaseTransportIds).values({ triggerId, id, repository, version }).run();
+}
+
+/** A receipt is the durable enrollment fence, independent of the Worker's present setting. */
+export function releaseEnrollment(db: Db, triggerId: string) {
+	return (
+		db.select().from(releaseReceipts).where(eq(releaseReceipts.triggerId, triggerId)).get() ?? null
+	);
+}
+
+export function releaseReservation(db: Db, triggerId: string, deliveryId: string) {
+	return (
+		db
+			.select()
+			.from(releaseReceipts)
+			.where(
+				and(eq(releaseReceipts.triggerId, triggerId), eq(releaseReceipts.deliveryId, deliveryId)),
+			)
+			.get() ?? null
+	);
+}
+
+/** An ordinary route cannot replay a canonical fixture or signed alias already bound here. */
+export function releaseOrdinaryFence(
+	db: Db,
+	deliveryId: string,
+	evidence: { version: string } | null,
+): boolean {
+	if (
+		db
+			.select({ id: releaseTransportIds.id })
+			.from(releaseTransportIds)
+			.where(eq(releaseTransportIds.id, deliveryId))
+			.get()
+	)
+		return true;
+	return (
+		evidence !== null &&
+		db
+			.select({ version: releaseReceipts.version })
+			.from(releaseReceipts)
+			.where(
+				and(
+					eq(releaseReceipts.repository, "gateweave-fixture/mmo-71"),
+					eq(releaseReceipts.version, evidence.version),
+				),
+			)
+			.get() !== undefined
+	);
+}
 
 // A null attempt ID belongs to a delivery accepted before attempt IDs were introduced.
 const SUPERSEDED_ATTEMPT = "";
@@ -468,12 +846,25 @@ export function admitDelivery(
 	delivery: { id: string; body: string },
 	now: number,
 	reporting?: { runsPage: string | null; collect: (report: TrackReport) => void },
+	preserveConversation = false,
+	recovery = false,
 ): Admission {
 	db.delete(triggerDeliveries)
 		.where(
 			and(
 				eq(triggerDeliveries.triggerId, trigger.id),
 				lt(triggerDeliveries.receivedAt, now - DELIVERY_RETENTION),
+				notExists(
+					db
+						.select({ id: releaseReceipts.deliveryId })
+						.from(releaseReceipts)
+						.where(
+							and(
+								eq(releaseReceipts.triggerId, triggerDeliveries.triggerId),
+								eq(releaseReceipts.deliveryId, triggerDeliveries.id),
+							),
+						),
+				),
 			),
 		)
 		.run();
@@ -482,6 +873,7 @@ export function admitDelivery(
 		.from(triggerDeliveries)
 		.where(and(eq(triggerDeliveries.triggerId, trigger.id), eq(triggerDeliveries.id, delivery.id)))
 		.get();
+	const recoveringRelease = recovery && earlier !== undefined;
 	if (earlier) {
 		if (earlier.status === "started" || earlier.status === "skipped") {
 			return { status: "duplicate", runId: earlier.runId };
@@ -496,6 +888,7 @@ export function admitDelivery(
 		// per-issue trigger kept, with runs of earlier deliveries, stays.
 		const pending = earlier.conversationId && deliveryOf(db, earlier.conversationId);
 		if (
+			!preserveConversation &&
 			earlier.conversationId !== null &&
 			earlier.runId === null &&
 			(!pending || pending.id === earlier.id) &&
@@ -534,11 +927,11 @@ export function admitDelivery(
 			.run();
 	};
 
-	if (!trigger.active) {
+	if (!recoveringRelease && !trigger.active) {
 		record("skipped", { error: "The trigger was paused" });
 		return { status: "skipped" };
 	}
-	if (trigger.events && !(event && trigger.events.includes(event))) {
+	if (!recoveringRelease && trigger.events && !(event && trigger.events.includes(event))) {
 		const wanted = trigger.events.join(", ");
 		record("skipped", {
 			error: event
@@ -547,13 +940,16 @@ export function admitDelivery(
 		});
 		return { status: "skipped" };
 	}
-	const unlabeled = trigger.label === null ? null : labelSkip(trigger.label, delivery.body);
+	const unlabeled =
+		recoveringRelease || trigger.label === null ? null : labelSkip(trigger.label, delivery.body);
 	if (unlabeled) {
 		record("skipped", { error: unlabeled });
 		return { status: "skipped" };
 	}
 	const unassigned =
-		trigger.assignee === null ? null : assigneeSkip(trigger.assignee, delivery.body);
+		recoveringRelease || trigger.assignee === null
+			? null
+			: assigneeSkip(trigger.assignee, delivery.body);
 	if (unassigned) {
 		record("skipped", { error: unassigned });
 		return { status: "skipped" };
@@ -581,7 +977,11 @@ export function admitDelivery(
 				),
 			);
 		}
-		record(status, { error, trackReport: reservation && { ...reservation, refused: true } });
+		record(status, {
+			error,
+			conversationId: preserveConversation ? (earlier?.conversationId ?? undefined) : undefined,
+			trackReport: reservation && { ...reservation, refused: true },
+		});
 	};
 	const accept = (conversationId: string): Admission => {
 		const attemptId = crypto.randomUUID();
@@ -602,7 +1002,7 @@ export function admitDelivery(
 		}
 		return { status: "start", conversationId, attemptId };
 	};
-	const limited = limitOf(db, trigger, now);
+	const limited = limitOf(db, trigger, now, recoveringRelease ? delivery.id : undefined);
 	if (limited) {
 		const { reason, ...receipt } = limited;
 		decline("limited", receipt.message, reason);
@@ -629,6 +1029,9 @@ export function admitDelivery(
 		}
 		db.update(conversations).set({ updatedAt: now }).where(eq(conversations.id, kept)).run();
 		return accept(kept);
+	}
+	if (preserveConversation && earlier?.conversationId && !hasRuns(db, earlier.conversationId)) {
+		return accept(earlier.conversationId);
 	}
 	const conversationId = crypto.randomUUID();
 	db.insert(conversations)
@@ -762,6 +1165,18 @@ export function settleDelivery(
 			),
 		)
 		.run();
+	if ("runId" in outcome) {
+		db.update(releaseReceipts)
+			.set({ runId: outcome.runId })
+			.where(
+				and(
+					eq(releaseReceipts.triggerId, delivery.triggerId),
+					eq(releaseReceipts.deliveryId, delivery.id),
+					isNull(releaseReceipts.runId),
+				),
+			)
+			.run();
+	}
 }
 
 export function trackQueuedReport(reservation: TrackReservation): TrackReport {
@@ -795,6 +1210,7 @@ function limitOf(
 	db: Db,
 	trigger: { id: string; perDay: number },
 	now: number,
+	excludeId?: string,
 ): { retryAfter: number; message: string; reason: TrackRefusal } | null {
 	const counted = (since: number) =>
 		db
@@ -805,6 +1221,7 @@ function limitOf(
 					eq(triggerDeliveries.triggerId, trigger.id),
 					inArray(triggerDeliveries.status, ["accepted", "started"]),
 					gte(triggerDeliveries.receivedAt, since),
+					excludeId === undefined ? undefined : ne(triggerDeliveries.id, excludeId),
 				),
 			)
 			.get();

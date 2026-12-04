@@ -212,9 +212,18 @@ after updating.
 | `TARGET_RULE`                 | `log` (the default) or `enforce` for destinations the agent learned only from outside content. See [below](#tool-destinations).                                                                                                                                                                                                                       |
 | `FILES_ONLY_RUNS`             | `1` lets through turns of agents set to work on a repository's files without a sandbox. Unset everywhere for now.                                                                                                                                                                                                                                     |
 | `AGENTS_DEMO`                 | Never for self-hosting. `1` is Gateweave's public demo switch, set by the demo environment.                                                                                                                                                                                                                                                           |
+| `AGENTS_RELEASE_PILOT`        | Private synthetic Flows staging pilot only. One JSON scope with `workspaceId`, `triggerId`, repository `gateweave-fixture/mmo-71`, and an exact `flowRevision` (1–128 letters, digits, dots, underscores, colons or hyphens). Leave unset in normal deployments.                                                                                      |
 | `REVIEW_GATE_UNPASSED`        | `1` closes the pull request review gate on this server: **Review pull requests** is not offered and setting it up is refused, naming this setting. Only the exact value `1` counts; any other value, or none, leaves the recorded gate in charge. It exists so the closed-gate refusal can be tested, and it can never open the gate. Leave it unset. |
 | `INVITATION_CONTACT`          | Where a workspace asks for an invitation to Workers AI or sandboxes: an email address or an https URL. Settings > Models links to it. Keep an address as a secret.                                                                                                                                                                                    |
 | `DURABLE_OBJECT_JURISDICTION` | Keeps workspaces in a jurisdiction, such as `eu`. See [above](#keeping-data-in-one-jurisdiction).                                                                                                                                                                                                                                                     |
+
+The fixed release pilot admits one direct agent turn, or a team lead with no callable edges.
+Its permanent receipt pins the accepted route, prompt, root agent configuration, repository,
+referenced MCP server identities, OAuth connection identity, and opaque generations of only the
+environment secrets those servers reference. The registry checks that context at admission,
+preparation, and the final start. A team with callable edges is refused because a delegate's own
+runtime configuration is resolved later at dispatch and is outside this receipt's contract.
+Ordinary team workflows are unaffected. The receipt contains no credential values or headers.
 
 Leave `AGENTS_DEMO` unset. It turns a deployment into Gateweave's public demo, where anyone gets a
 sandbox of made-up data that is deleted after a day, agents answer from a script, and nobody can

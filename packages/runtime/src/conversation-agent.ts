@@ -1709,15 +1709,16 @@ ${runPageNote(runs, turn.runId)}`
 	): Promise<void> {
 		await this.#evidenceDelivery.send(work, async () => {
 			if (!isCheckEvidenceCurrent(this.#sql, work)) return;
-			const github = this.#pullRequests(work.repository);
-			if (!github) throw new Error("GitHub is not set up on this server");
 			await registry.recordPullRequestEvidence(
 				work.repository.externalId,
 				work.number,
 				work.head,
 				work.missingWhy,
 			);
+			if (!isCheckEvidenceCurrent(this.#sql, work)) return;
 			if (work.missingWhy && isCheckEvidenceCurrent(this.#sql, work)) {
+				const github = this.#pullRequests(work.repository);
+				if (!github) throw new Error("GitHub is not set up on this server");
 				await github.convertIfReady?.(work.number, work.head);
 			}
 		});
