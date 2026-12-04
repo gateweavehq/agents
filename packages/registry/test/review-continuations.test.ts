@@ -629,6 +629,7 @@ describe("a signed review delivery's receipt", () => {
 		async function owningRun(stub: ReturnType<typeof registry>, branch = "feature/fix") {
 			await stub.saveProviderKey({ provider: "anthropic", key: "sk-ant-api03-abcdefgh" }, "Ada");
 			await stub.syncRepositories([github("7", "site")]);
+			await seedLiveScope(stub, "100", "nonce-1");
 			const agent = await stub.createAgent({
 				name: "Builder",
 				description: null,
@@ -689,6 +690,211 @@ describe("a signed review delivery's receipt", () => {
 				},
 				conversationId: conversation,
 				runId: begun.runId,
+				provenance: {
+					connection: "nonce-1",
+					repositoryId: expect.any(String),
+					epoch: "",
+					submittedAt: null,
+				},
+			});
+		});
+
+		it("refuses a receipt whose provenance was never confirmed, as dedup-only evidence", async () => {
+			const stub = registry();
+			const { begun, conversation } = await owningRun(stub);
+			void begun;
+			void conversation;
+			// No live scope: the receipt records, but its provenance stays unknown.
+			await runInDurableObject(stub, async (instance) => {
+				const exposed = instance as unknown as {
+					ctx: { storage: { kv: { delete(key: string): void } } };
+				};
+				exposed.ctx.storage.kv.delete("check-evidence-connection:100");
+			});
+			// owningRun seeded a live scope; delete it and re-record without confirmation.
+			await runInDurableObject(stub, async (instance) => {
+				const exposed = instance as unknown as {
+					ctx: { storage: { sql: { exec(sql: string): void } } };
+				};
+				exposed.ctx.storage.sql.exec("DELETE FROM review_receipts");
+			});
+			await stub.recordPullRequestReview(
+				"github",
+				"7",
+				"100",
+				12,
+				COMMIT,
+				"9001",
+				"4182",
+				"nonce-1",
+				null,
+			);
+			expect(await stub.reviewContinuationEvidence(evidenceInput)).toEqual({
+				eligible: false,
+				reason: "provenance_unknown",
+			});
+		});
+
+		it("refuses retired, removed, replaced, epoch-shifted and moving provenance", async () => {
+			const input = evidenceInput;
+			// Retired: the receipt's own connection lifetime was retired by a relink.
+			const retired = registry();
+			await owningRun(retired);
+			await retired.recordPullRequestReview(
+				"github",
+				"7",
+				"100",
+				12,
+				COMMIT,
+				"9001",
+				"4182",
+				"nonce-1",
+				null,
+			);
+			await runInDurableObject(retired, async (instance) => {
+				const exposed = instance as unknown as {
+					ctx: { storage: { kv: { put(key: string, value: unknown): void } } };
+				};
+				exposed.ctx.storage.kv.put("check-evidence-retired:100:nonce-1", true);
+			});
+			expect((await retired.reviewContinuationEvidence(input)).eligible).toBe(false);
+			expect(await retired.reviewContinuationEvidence(input)).toMatchObject({
+				reason: "installation_retired",
+			});
+
+			// Removed: the live scope records this very token's removal.
+			const removed = registry();
+			await owningRun(removed);
+			await removed.recordPullRequestReview(
+				"github",
+				"7",
+				"100",
+				12,
+				COMMIT,
+				"9001",
+				"4182",
+				"nonce-1",
+				null,
+			);
+			await runInDurableObject(removed, async (instance) => {
+				const exposed = instance as unknown as {
+					ctx: { storage: { kv: { put(key: string, value: unknown): void } } };
+				};
+				exposed.ctx.storage.kv.put("check-evidence-connection:100", {
+					token: "nonce-1",
+					removed: true,
+				});
+			});
+			expect(await removed.reviewContinuationEvidence(input)).toMatchObject({
+				eligible: false,
+				reason: "installation_removed",
+			});
+
+			// Replaced: a relinked live scope names a different token.
+			const replaced = registry();
+			await owningRun(replaced);
+			await replaced.recordPullRequestReview(
+				"github",
+				"7",
+				"100",
+				12,
+				COMMIT,
+				"9001",
+				"4182",
+				"nonce-1",
+				null,
+			);
+			await runInDurableObject(replaced, async (instance) => {
+				const exposed = instance as unknown as {
+					ctx: { storage: { kv: { put(key: string, value: unknown): void } } };
+				};
+				exposed.ctx.storage.kv.put("check-evidence-connection:100", {
+					token: "nonce-2",
+					removed: false,
+				});
+			});
+			expect(await replaced.reviewContinuationEvidence(input)).toMatchObject({
+				eligible: false,
+				reason: "installation_replaced",
+			});
+
+			// Lifetime changed: same connection, but the repository's reachability epoch turned.
+			const shifted = registry();
+			await owningRun(shifted);
+			await shifted.recordPullRequestReview(
+				"github",
+				"7",
+				"100",
+				12,
+				COMMIT,
+				"9001",
+				"4182",
+				"nonce-1",
+				null,
+			);
+			await runInDurableObject(shifted, async (instance) => {
+				const exposed = instance as unknown as {
+					ctx: { storage: { kv: { put(key: string, value: unknown): void } } };
+				};
+				exposed.ctx.storage.kv.put("check-evidence-installation:100", "inst-2");
+			});
+			expect(await shifted.reviewContinuationEvidence(input)).toMatchObject({
+				eligible: false,
+				reason: "lifetime_changed",
+			});
+
+			// Repository changed: scope and epoch are plausibly live, but the receipt was
+			// recorded under another internal repository row than the signed identity resolves to.
+			const rebound = registry();
+			await owningRun(rebound);
+			await rebound.recordPullRequestReview(
+				"github",
+				"7",
+				"100",
+				12,
+				COMMIT,
+				"9001",
+				"4182",
+				"nonce-1",
+				null,
+			);
+			await runInDurableObject(rebound, async (instance) => {
+				const exposed = instance as unknown as {
+					ctx: { storage: { sql: { exec(sql: string, ...args: unknown[]): void } } };
+				};
+				exposed.ctx.storage.sql.exec(
+					"UPDATE review_receipts SET repository_id = ? WHERE review_id = '9001'",
+					crypto.randomUUID(),
+				);
+			});
+			expect(await rebound.reviewContinuationEvidence(input)).toMatchObject({
+				eligible: false,
+				reason: "repository_changed",
+			});
+
+			// Moving: the workspace freeze refuses the read entirely.
+			const moving = registry();
+			await owningRun(moving);
+			await moving.recordPullRequestReview(
+				"github",
+				"7",
+				"100",
+				12,
+				COMMIT,
+				"9001",
+				"4182",
+				"nonce-1",
+				null,
+			);
+			await runInDurableObject(moving, async (instance) => {
+				const exposed = instance as unknown as {
+					ctx: { storage: { kv: { put(key: string, value: unknown): void } } };
+				};
+				exposed.ctx.storage.kv.put("move.freeze", { token: "t", until: Date.now() + 60000 });
+			});
+			expect(await moving.reviewContinuationEvidence(input)).toMatchObject({
+				eligible: false,
+				reason: "workspace_moving",
 			});
 		});
 
@@ -712,6 +918,7 @@ describe("a signed review delivery's receipt", () => {
 				"Ada",
 			);
 			await noTrigger.syncRepositories([github("7", "site")]);
+			await seedLiveScope(noTrigger, "100", "nonce-1");
 			const agent = await noTrigger.createAgent({
 				name: "Builder",
 				description: null,
@@ -750,6 +957,7 @@ describe("a signed review delivery's receipt", () => {
 				"Ada",
 			);
 			await incomplete.syncRepositories([github("7", "site")]);
+			await seedLiveScope(incomplete, "100", "nonce-1");
 			const incompleteAgent = await incomplete.createAgent({
 				name: "Builder",
 				description: null,

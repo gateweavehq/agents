@@ -32,6 +32,12 @@ const eligibleEvidence: ReviewContinuationEvidence = {
 	expected,
 	conversationId: "conversation-1",
 	runId: "run-1",
+	provenance: {
+		connection: "nonce-1",
+		repositoryId: "repo-internal-1",
+		epoch: "inst-1:repo-1",
+		submittedAt: null,
+	},
 };
 
 function deferred<T>() {
@@ -155,6 +161,33 @@ describe("review continuation admission", () => {
 		await new Promise((resolve) => setTimeout(resolve, 10));
 		gate.resolve(undefined);
 		expect(await pending).toEqual({ eligible: false, reason: "evidence_changed" });
+	});
+
+	it("passes a stale binding's fixed provenance refusal through, and a mid-flight relink is evidence_changed", async () => {
+		// A relink landing during the provider I/O: the first read is eligible, the read after
+		// it is the registry's fixed provenance refusal, and the answer is exactly that - never
+		// the earlier eligible observation.
+		const reads: ReviewContinuationEvidence[] = [
+			eligibleEvidence,
+			{ eligible: false, reason: "installation_replaced" },
+		];
+		// Already stale at entry: the first read's fixed refusal is the answer, unchanged.
+		const stale = harness({
+			readEvidence: async () => ({ eligible: false, reason: "installation_replaced" }),
+		});
+		expect(await reviewContinuationAdmission(stale.deps, input)).toEqual({
+			eligible: false,
+			reason: "installation_replaced",
+		});
+		// Landing during the provider I/O: the drift is evidence_changed, never the earlier read.
+		const { deps } = harness({
+			readEvidence: async () =>
+				reads.shift() ?? { eligible: false, reason: "installation_replaced" },
+		});
+		expect(await reviewContinuationAdmission(deps, input)).toEqual({
+			eligible: false,
+			reason: "evidence_changed",
+		});
 	});
 
 	it("refuses when the exact tuple drifts even though both reads are eligible", async () => {
