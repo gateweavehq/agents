@@ -39,13 +39,19 @@ function runDuration(run: Pick<Run, "status" | "startedAt" | "endedAt">, now: nu
 }
 
 /**
- * A run's duration, in an element of its own. A run still going is timed by the clock, which reads
- * later in the browser than it did on the server, so the two never agree on the text. React takes
- * such a difference for a broken page and renders all of it again, and a click that lands meanwhile
- * is lost. The words here may differ, and the next refresh brings the browser's.
+ * A run's duration, in an element of its own. Without a shared clock, a running duration can
+ * differ during hydration. Allow that text to differ so React keeps the server-rendered page.
  */
-export function RunDuration({ run }: { run: Pick<Run, "status" | "startedAt" | "endedAt"> }) {
-	return <span suppressHydrationWarning>{runDuration(run, Date.now())}</span>;
+export function RunDuration({
+	run,
+	now,
+}: {
+	run: Pick<Run, "status" | "startedAt" | "endedAt">;
+	now?: number;
+}) {
+	return (
+		<span suppressHydrationWarning={now === undefined}>{runDuration(run, now ?? Date.now())}</span>
+	);
 }
 
 /** "1.2K in · 300 out". */
