@@ -15,6 +15,17 @@ export interface ReviewReceiptInput {
 	reviewId: string;
 	reviewerId: string;
 	now: number;
+	/**
+	 * The installation connection lifetime at intake, or null when the registry could not
+	 * confirm it as the current one. Immutable once written.
+	 */
+	installationConnection: string | null;
+	/** The workspace repository a confirmed binding named at intake; null when unconfirmed. */
+	repositoryId: string | null;
+	/** The signed submission time as epoch milliseconds, or null when the delivery carried none. */
+	submittedAt: number | null;
+	/** The registry's evidence epoch of the repository's reachability lifetime, or null. */
+	evidenceEpoch: string | null;
 }
 
 /**
@@ -33,6 +44,10 @@ export function recordReviewReceipt(db: Db, input: ReviewReceiptInput): boolean 
 			reviewId: input.reviewId,
 			reviewerId: input.reviewerId,
 			receivedAt: input.now,
+			installationConnection: input.installationConnection,
+			repositoryId: input.repositoryId,
+			submittedAt: input.submittedAt,
+			evidenceEpoch: input.evidenceEpoch,
 		})
 		.onConflictDoNothing()
 		.returning({ id: reviewReceipts.id })

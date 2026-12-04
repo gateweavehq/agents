@@ -612,6 +612,7 @@ describe("GitHub webhooks", () => {
 				id: 88_001,
 				commit_id: commit,
 				state: "changes_requested",
+				submitted_at: "2026-01-02T03:04:05Z",
 				user: { id: 41_207, type: "User" },
 				...review,
 			},

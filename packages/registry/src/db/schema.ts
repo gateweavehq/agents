@@ -1157,6 +1157,22 @@ export const reviewReceipts = sqliteTable(
 		/** The reviewer's numeric user id at the provider. */
 		reviewerId: text("reviewer_id").notNull(),
 		receivedAt: integer("received_at").notNull(),
+		/**
+		 * The installation connection lifetime the receipt was recorded under, as the linking's
+		 * nonce named it then. Null on rows from before this evidence existed: unknown, never
+		 * guessed.
+		 */
+		installationConnection: text("installation_connection"),
+		/** The workspace repository the binding named at intake, or null when unknown. */
+		repositoryId: text("repository_id"),
+		/** The signed submission time the provider carried, or null when it carried none. */
+		submittedAt: integer("submitted_at"),
+		/**
+		 * The registry's evidence epoch of the repository's reachability lifetime at intake,
+		 * so a remove and re-add can never pass one lifetime's receipt for another's. Null on
+		 * rows whose provenance the registry could not confirm, or that predate the evidence.
+		 */
+		evidenceEpoch: text("evidence_epoch"),
 	},
 	(table) => [
 		uniqueIndex("review_receipts_once").on(

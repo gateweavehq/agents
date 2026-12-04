@@ -71,6 +71,7 @@ export const webhookPayload = z.object({
 				.regex(/^[0-9a-f]{40}$/)
 				.optional(),
 			state: z.string().optional(),
+			submitted_at: z.iso.datetime().optional(),
 			user: z
 				.object({
 					id,

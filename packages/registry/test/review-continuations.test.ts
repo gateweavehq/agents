@@ -28,6 +28,30 @@ async function pullTrigger(stub: ReturnType<typeof registry>, agentId: string) {
 }
 
 const COMMIT = "c".repeat(40);
+
+async function seedLiveScope(
+	stub: ReturnType<typeof registry>,
+	installation: string,
+	token: string,
+	epochs: { installation?: string; repository?: string } = {},
+) {
+	await runInDurableObject(stub, async (instance) => {
+		const exposed = instance as unknown as {
+			ctx: { storage: { kv: { put(key: string, value: unknown): void } } };
+		};
+		exposed.ctx.storage.kv.put(`check-evidence-connection:${installation}`, {
+			token,
+			removed: false,
+		});
+		if (epochs.installation)
+			exposed.ctx.storage.kv.put(
+				`check-evidence-installation:${installation}`,
+				epochs.installation,
+			);
+		if (epochs.repository)
+			exposed.ctx.storage.kv.put("check-evidence-repository:7", epochs.repository);
+	});
+}
 const github = (externalId: string, name: string): RepositoryInput => ({
 	provider: "github",
 	externalId,
@@ -43,18 +67,58 @@ describe("a signed review delivery's receipt", () => {
 		const stub = registry();
 		await stub.syncRepositories([github("7", "site")]);
 		expect(
-			await stub.recordPullRequestReview("github", "7", "100", 12, COMMIT, "9001", "4182"),
+			await stub.recordPullRequestReview(
+				"github",
+				"7",
+				"100",
+				12,
+				COMMIT,
+				"9001",
+				"4182",
+				"nonce-1",
+				null,
+			),
 		).toBe(true);
 		// A duplicate delivery of the same review changes nothing.
 		expect(
-			await stub.recordPullRequestReview("github", "7", "100", 12, COMMIT, "9001", "4182"),
+			await stub.recordPullRequestReview(
+				"github",
+				"7",
+				"100",
+				12,
+				COMMIT,
+				"9001",
+				"4182",
+				"nonce-1",
+				null,
+			),
 		).toBe(false);
 		// A different review, or the same review on another commit, is its own receipt.
 		expect(
-			await stub.recordPullRequestReview("github", "7", "100", 12, COMMIT, "9002", "4182"),
+			await stub.recordPullRequestReview(
+				"github",
+				"7",
+				"100",
+				12,
+				COMMIT,
+				"9002",
+				"4182",
+				"nonce-1",
+				null,
+			),
 		).toBe(true);
 		expect(
-			await stub.recordPullRequestReview("github", "7", "100", 12, "d".repeat(40), "9001", "4182"),
+			await stub.recordPullRequestReview(
+				"github",
+				"7",
+				"100",
+				12,
+				"d".repeat(40),
+				"9001",
+				"4182",
+				"nonce-1",
+				null,
+			),
 		).toBe(true);
 	});
 
@@ -63,15 +127,45 @@ describe("a signed review delivery's receipt", () => {
 		await stub.syncRepositories([github("7", "site")]);
 		for (const bad of ["0", "007", "abc", "x!"]) {
 			expect(
-				await stub.recordPullRequestReview("github", "7", "100", 12, COMMIT, bad, "4182"),
+				await stub.recordPullRequestReview(
+					"github",
+					"7",
+					"100",
+					12,
+					COMMIT,
+					bad,
+					"4182",
+					"nonce-1",
+					null,
+				),
 			).toBe(false);
 			expect(
-				await stub.recordPullRequestReview("github", "7", "100", 12, COMMIT, "9001", bad),
+				await stub.recordPullRequestReview(
+					"github",
+					"7",
+					"100",
+					12,
+					COMMIT,
+					"9001",
+					bad,
+					"nonce-1",
+					null,
+				),
 			).toBe(false);
 		}
 		// Nothing of the malformed deliveries was inserted: the well-formed one is still new.
 		expect(
-			await stub.recordPullRequestReview("github", "7", "100", 12, COMMIT, "9001", "4182"),
+			await stub.recordPullRequestReview(
+				"github",
+				"7",
+				"100",
+				12,
+				COMMIT,
+				"9001",
+				"4182",
+				"nonce-1",
+				null,
+			),
 		).toBe(true);
 	});
 
@@ -79,10 +173,30 @@ describe("a signed review delivery's receipt", () => {
 		const stub = registry();
 		await stub.syncRepositories([github("7", "site")]);
 		expect(
-			await stub.recordPullRequestReview("github", "7", "999", 12, COMMIT, "9001", "4182"),
+			await stub.recordPullRequestReview(
+				"github",
+				"7",
+				"999",
+				12,
+				COMMIT,
+				"9001",
+				"4182",
+				"nonce-1",
+				null,
+			),
 		).toBe(false);
 		expect(
-			await stub.recordPullRequestReview("github", "7", "100", 12, COMMIT, "9001", "4182"),
+			await stub.recordPullRequestReview(
+				"github",
+				"7",
+				"100",
+				12,
+				COMMIT,
+				"9001",
+				"4182",
+				"nonce-1",
+				null,
+			),
 		).toBe(true);
 	});
 
@@ -90,8 +204,419 @@ describe("a signed review delivery's receipt", () => {
 		const stub = registry();
 		await stub.syncRepositories([github("7", "site")]);
 		expect(
-			await stub.recordPullRequestReview("github", "8", "100", 12, COMMIT, "9001", "4182"),
+			await stub.recordPullRequestReview(
+				"github",
+				"8",
+				"100",
+				12,
+				COMMIT,
+				"9001",
+				"4182",
+				"nonce-1",
+				null,
+			),
 		).toBe(false);
+	});
+
+	it("carries the confirmed connection lifetime, the repository and the signed time", async () => {
+		const stub = registry();
+		await stub.syncRepositories([github("7", "site")]);
+		await seedLiveScope(stub, "100", "nonce-1", {
+			installation: "inst-epoch-1",
+			repository: "repo-epoch-1",
+		});
+		const submitted = Date.parse("2026-01-02T03:04:05Z");
+		expect(
+			await stub.recordPullRequestReview(
+				"github",
+				"7",
+				"100",
+				12,
+				COMMIT,
+				"9001",
+				"4182",
+				"nonce-1",
+				submitted,
+			),
+		).toBe(true);
+		const rows = await runInDurableObject(stub, async (instance) => {
+			const exposed = instance as unknown as {
+				ctx: { storage: { sql: { exec(sql: string): { toArray(): unknown[] } } } };
+			};
+			return exposed.ctx.storage.sql
+				.exec(
+					"SELECT installation_connection, repository_id, submitted_at, received_at, evidence_epoch FROM review_receipts",
+				)
+				.toArray() as {
+				installation_connection: string;
+				repository_id: string;
+				submitted_at: number;
+				received_at: number;
+			}[];
+		});
+		expect(rows).toHaveLength(1);
+		const row = rows[0];
+		if (!row) throw new Error("missing receipt row");
+		expect(row.installation_connection).toBe("nonce-1");
+		expect(row.repository_id).toBeTruthy();
+		expect((row as unknown as { evidence_epoch?: string }).evidence_epoch).toBe(
+			"inst-epoch-1:repo-epoch-1",
+		);
+		expect(row.submitted_at).toBe(submitted);
+		expect(row.received_at).toBeGreaterThan(0);
+	});
+
+	it("records an unconfirmable binding with its provenance unknown, still deduplicated", async () => {
+		const stub = registry();
+		await stub.syncRepositories([github("7", "site")]);
+		// No connection scope exists yet: the registry cannot confirm the token is current.
+		expect(
+			await stub.recordPullRequestReview(
+				"github",
+				"7",
+				"100",
+				12,
+				COMMIT,
+				"9001",
+				"4182",
+				"nonce-1",
+				null,
+			),
+		).toBe(true);
+		// The exact delivery is still the duplicate it is.
+		expect(
+			await stub.recordPullRequestReview(
+				"github",
+				"7",
+				"100",
+				12,
+				COMMIT,
+				"9001",
+				"4182",
+				"nonce-1",
+				null,
+			),
+		).toBe(false);
+		const rows = await runInDurableObject(stub, async (instance) => {
+			const exposed = instance as unknown as {
+				ctx: { storage: { sql: { exec(sql: string): { toArray(): unknown[] } } } };
+			};
+			return exposed.ctx.storage.sql
+				.exec("SELECT installation_connection, repository_id, evidence_epoch FROM review_receipts")
+				.toArray() as {
+				installation_connection: string | null;
+				repository_id: string | null;
+				evidence_epoch: string | null;
+			}[];
+		});
+		expect(rows).toHaveLength(1);
+		expect(rows[0]?.installation_connection).toBeNull();
+		expect(rows[0]?.repository_id).toBeNull();
+		expect(rows[0]?.evidence_epoch).toBeNull();
+	});
+
+	it("leaves the arrival and the linkage of a delivery without a submission time unknown", async () => {
+		const stub = registry();
+		await stub.syncRepositories([github("7", "site")]);
+		expect(
+			await stub.recordPullRequestReview(
+				"github",
+				"7",
+				"100",
+				12,
+				COMMIT,
+				"9001",
+				"4182",
+				"nonce-1",
+				null,
+			),
+		).toBe(true);
+		const rows = await runInDurableObject(stub, async (instance) => {
+			const exposed = instance as unknown as {
+				ctx: { storage: { sql: { exec(sql: string): { toArray(): unknown[] } } } };
+			};
+			return exposed.ctx.storage.sql
+				.exec("SELECT submitted_at, received_at FROM review_receipts")
+				.toArray() as { submitted_at: number | null; received_at: number }[];
+		});
+		expect(rows[0]?.submitted_at).toBeNull();
+		expect(rows[0]?.received_at).toBeGreaterThan(0);
+	});
+
+	it("refuses a binding of a retired or replaced connection lifetime without touching rows", async () => {
+		const stub = registry();
+		await stub.syncRepositories([github("7", "site")]);
+		// A live binding of the current lifetime is recorded.
+		expect(
+			await stub.recordPullRequestReview(
+				"github",
+				"7",
+				"100",
+				12,
+				COMMIT,
+				"9001",
+				"4182",
+				"nonce-1",
+				null,
+			),
+		).toBe(true);
+		// A relink retires the first lifetime and the registry's live scope names the new one.
+		await runInDurableObject(stub, async (instance) => {
+			const exposed = instance as unknown as {
+				ctx: { storage: { kv: { put(key: string, value: unknown): void } } };
+			};
+			exposed.ctx.storage.kv.put("check-evidence-retired:100:nonce-1", true);
+			exposed.ctx.storage.kv.put("check-evidence-connection:100", {
+				token: "nonce-2",
+				removed: false,
+			});
+		});
+		// A further delivery under the retired lifetime is refused, even for a new review.
+		expect(
+			await stub.recordPullRequestReview(
+				"github",
+				"7",
+				"100",
+				12,
+				COMMIT,
+				"9002",
+				"4182",
+				"nonce-1",
+				null,
+			),
+		).toBe(false);
+		// One that only mismatches the distinct live token is refused the same way.
+		expect(
+			await stub.recordPullRequestReview(
+				"github",
+				"7",
+				"100",
+				12,
+				COMMIT,
+				"9002",
+				"4182",
+				"nonce-3",
+				null,
+			),
+		).toBe(false);
+		// The current lifetime's own delivery is recorded with confirmed provenance.
+		expect(
+			await stub.recordPullRequestReview(
+				"github",
+				"7",
+				"100",
+				12,
+				COMMIT,
+				"9002",
+				"4182",
+				"nonce-2",
+				null,
+			),
+		).toBe(true);
+		// And the first receipt is untouched: it still blocks its exact duplicate.
+		const rows = await runInDurableObject(stub, async (instance) => {
+			const exposed = instance as unknown as {
+				ctx: { storage: { sql: { exec(sql: string): { toArray(): unknown[] } } } };
+			};
+			return exposed.ctx.storage.sql
+				.exec("SELECT installation_connection FROM review_receipts ORDER BY rowid")
+				.toArray() as { installation_connection: string }[];
+		});
+		expect(rows).toHaveLength(2);
+		expect(rows[0]?.installation_connection).toBeNull();
+		expect(rows[1]?.installation_connection).toBe("nonce-2");
+	});
+
+	it("refuses a delivery while a removal is recorded for the connection", async () => {
+		const stub = registry();
+		await stub.syncRepositories([github("7", "site")]);
+		await runInDurableObject(stub, async (instance) => {
+			const exposed = instance as unknown as {
+				ctx: { storage: { kv: { put(key: string, value: unknown): void } } };
+			};
+			exposed.ctx.storage.kv.put("check-evidence-connection:100", {
+				token: "nonce-1",
+				removed: true,
+			});
+		});
+		expect(
+			await stub.recordPullRequestReview(
+				"github",
+				"7",
+				"100",
+				12,
+				COMMIT,
+				"9001",
+				"4182",
+				"nonce-1",
+				null,
+			),
+		).toBe(false);
+	});
+
+	it("distinguishes the reachability lifetimes of a remove and re-add by epoch", async () => {
+		const stub = registry();
+		await stub.syncRepositories([github("7", "site")]);
+		// First lifetime: confirmed under epoch inst-1:repo-1.
+		await seedLiveScope(stub, "100", "nonce-1", { installation: "inst-1", repository: "repo-1" });
+		expect(
+			await stub.recordPullRequestReview(
+				"github",
+				"7",
+				"100",
+				12,
+				COMMIT,
+				"9001",
+				"4182",
+				"nonce-1",
+				null,
+			),
+		).toBe(true);
+		// The removal retires nonce-1 and turns both epochs; the re-add lives under nonce-2.
+		await runInDurableObject(stub, async (instance) => {
+			const exposed = instance as unknown as {
+				ctx: { storage: { kv: { put(key: string, value: unknown): void } } };
+			};
+			exposed.ctx.storage.kv.put("check-evidence-retired:100:nonce-1", true);
+			exposed.ctx.storage.kv.put("check-evidence-installation:100", "inst-2");
+			exposed.ctx.storage.kv.put("check-evidence-repository:7", "repo-2");
+			exposed.ctx.storage.kv.put("check-evidence-connection:100", {
+				token: "nonce-2",
+				removed: false,
+			});
+		});
+		expect(
+			await stub.recordPullRequestReview(
+				"github",
+				"7",
+				"100",
+				12,
+				"d".repeat(40),
+				"9001",
+				"4182",
+				"nonce-2",
+				null,
+			),
+		).toBe(true);
+		const rows = await runInDurableObject(stub, async (instance) => {
+			const exposed = instance as unknown as {
+				ctx: { storage: { sql: { exec(sql: string): { toArray(): unknown[] } } } };
+			};
+			return exposed.ctx.storage.sql
+				.exec("SELECT evidence_epoch FROM review_receipts ORDER BY rowid")
+				.toArray() as { evidence_epoch: string | null }[];
+		});
+		expect(rows).toHaveLength(2);
+		expect(rows[0]?.evidence_epoch).toBe("inst-1:repo-1");
+		expect(rows[1]?.evidence_epoch).toBe("inst-2:repo-2");
+		expect(rows[0]?.evidence_epoch).not.toBe(rows[1]?.evidence_epoch);
+	});
+
+	it("is refused for a repository the connection no longer reaches", async () => {
+		const stub = registry();
+		await stub.syncRepositories([github("7", "site")]);
+		await runInDurableObject(stub, async (instance) => {
+			const exposed = instance as unknown as {
+				ctx: { storage: { sql: { exec(sql: string, ...args: unknown[]): void } } };
+			};
+			exposed.ctx.storage.sql.exec(
+				"UPDATE repositories SET removed_at = 1 WHERE external_id = '7'",
+			);
+		});
+		expect(
+			await stub.recordPullRequestReview(
+				"github",
+				"7",
+				"100",
+				12,
+				COMMIT,
+				"9001",
+				"4182",
+				"nonce-1",
+				null,
+			),
+		).toBe(false);
+	});
+
+	it("is refused while the workspace is moving", async () => {
+		const stub = registry();
+		await stub.syncRepositories([github("7", "site")]);
+		await runInDurableObject(stub, async (instance) => {
+			const exposed = instance as unknown as {
+				ctx: { storage: { kv: { put(key: string, value: unknown): void } } };
+			};
+			exposed.ctx.storage.kv.put("move.freeze", {
+				token: "t",
+				until: Date.now() + 60000,
+			});
+		});
+		expect(
+			await stub.recordPullRequestReview(
+				"github",
+				"7",
+				"100",
+				12,
+				COMMIT,
+				"9001",
+				"4182",
+				"nonce-1",
+				null,
+			),
+		).toBe(false);
+	});
+
+	it("keeps rows written before the linkage evidence existed, with both unknown", async () => {
+		const stub = registry();
+		await stub.syncRepositories([github("7", "site")]);
+		// A row of the old shape: no connection, no repository, no submission time.
+		await runInDurableObject(stub, async (instance) => {
+			const exposed = instance as unknown as {
+				ctx: { storage: { sql: { exec(sql: string, ...args: unknown[]): void } } };
+			};
+			exposed.ctx.storage.sql.exec(
+				"INSERT INTO review_receipts (id, provider, repository_external_id, pull_number, review_commit, review_id, reviewer_id, received_at) VALUES (?, 'github', '7', 12, ?, '9001', '4182', 1)",
+				crypto.randomUUID(),
+				COMMIT,
+			);
+		});
+		// Its exact delivery is still the duplicate it was, and a new one writes beside it.
+		expect(
+			await stub.recordPullRequestReview(
+				"github",
+				"7",
+				"100",
+				12,
+				COMMIT,
+				"9001",
+				"4182",
+				"nonce-1",
+				null,
+			),
+		).toBe(false);
+		expect(
+			await stub.recordPullRequestReview(
+				"github",
+				"7",
+				"100",
+				12,
+				COMMIT,
+				"9002",
+				"4182",
+				"nonce-1",
+				null,
+			),
+		).toBe(true);
+		const rows = await runInDurableObject(stub, async (instance) => {
+			const exposed = instance as unknown as {
+				ctx: { storage: { sql: { exec(sql: string): { toArray(): unknown[] } } } };
+			};
+			return exposed.ctx.storage.sql
+				.exec("SELECT installation_connection, submitted_at FROM review_receipts ORDER BY rowid")
+				.toArray() as { installation_connection: string | null; submitted_at: number | null }[];
+		});
+		expect(rows).toHaveLength(2);
+		expect(rows[0]?.installation_connection).toBeNull();
+		expect(rows[0]?.submitted_at).toBeNull();
 	});
 
 	describe("local review-continuation evidence", () => {
@@ -138,7 +663,17 @@ describe("a signed review delivery's receipt", () => {
 			const stub = registry();
 			const { begun, conversation } = await owningRun(stub);
 			expect(
-				await stub.recordPullRequestReview("github", "7", "100", 12, COMMIT, "9001", "4182"),
+				await stub.recordPullRequestReview(
+					"github",
+					"7",
+					"100",
+					12,
+					COMMIT,
+					"9001",
+					"4182",
+					"nonce-1",
+					null,
+				),
 			).toBe(true);
 			expect(await stub.reviewContinuationEvidence(evidenceInput)).toEqual({
 				eligible: true,
@@ -193,7 +728,17 @@ describe("a signed review delivery's receipt", () => {
 				head: COMMIT,
 				branch: "feature/fix",
 			});
-			await noTrigger.recordPullRequestReview("github", "7", "100", 12, COMMIT, "9001", "4182");
+			await noTrigger.recordPullRequestReview(
+				"github",
+				"7",
+				"100",
+				12,
+				COMMIT,
+				"9001",
+				"4182",
+				"nonce-1",
+				null,
+			);
 			expect(await noTrigger.reviewContinuationEvidence(evidenceInput)).toEqual({
 				eligible: false,
 				reason: "opt_in_missing",
@@ -219,7 +764,17 @@ describe("a signed review delivery's receipt", () => {
 			const oldBegun = await incomplete.beginTurn(oldConversation, "Build it");
 			if ("status" in oldBegun) throw new Error(oldBegun.message);
 			await incomplete.recordRunPullRequest(oldBegun.runId, { ...PULL, head: COMMIT });
-			await incomplete.recordPullRequestReview("github", "7", "100", 12, COMMIT, "9001", "4182");
+			await incomplete.recordPullRequestReview(
+				"github",
+				"7",
+				"100",
+				12,
+				COMMIT,
+				"9001",
+				"4182",
+				"nonce-1",
+				null,
+			);
 			expect(await incomplete.reviewContinuationEvidence(evidenceInput)).toEqual({
 				eligible: false,
 				reason: "ownership_incomplete",
