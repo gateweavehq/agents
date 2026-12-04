@@ -5,8 +5,11 @@ import { findRegistry } from "../registry";
 import { github } from "./config";
 import { connectionToken, findInstallation } from "./installations";
 import {
+	observeReviewContinuation,
 	type ReviewContinuationAdmission,
+	type ReviewObservationPolicy,
 	reviewContinuationAdmission,
+	type TimedReviewContinuationAdmission,
 } from "./review-continuation";
 
 /**
@@ -33,5 +36,34 @@ export async function readReviewContinuationAdmission(
 			checkProvider: (token, expected) => checkReviewAdmission(token, expected),
 		},
 		input,
+	);
+}
+
+/** Internal, policy supplied observation of a previously claimed receipt. */
+export async function observeClaimedReviewContinuation(
+	input: ReviewContinuationInput,
+	policy: ReviewObservationPolicy,
+	clock: () => number,
+): Promise<TimedReviewContinuationAdmission> {
+	const config = github();
+	if (!config) return { eligible: false, reason: "github_unconfigured" };
+	return observeReviewContinuation(
+		{
+			linkedConnection: async (installationId) => {
+				const row = await findInstallation(installationId);
+				return row ? { workspaceId: row.workspaceId, connection: connectionToken(row) } : undefined;
+			},
+			readEvidence: async (workspaceId, evidenceInput) =>
+				(await findRegistry(db, workspaceId)).reviewContinuationEvidence(evidenceInput),
+			readClaimEvidence: async (workspaceId, evidenceInput) =>
+				(await findRegistry(db, workspaceId)).reviewContinuationClaimEvidence(evidenceInput),
+			liveInstallation: (installationId) => config.app.installation(installationId),
+			providerToken: (installationId, repositoryId) =>
+				config.app.repositoryToken(installationId, repositoryId, { pull_requests: "read" }),
+			checkProvider: (token, expected) => checkReviewAdmission(token, expected),
+		},
+		input,
+		policy,
+		clock,
 	);
 }
