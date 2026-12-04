@@ -174,6 +174,41 @@ describe("evaluation drafts", () => {
 });
 
 describe("runs", () => {
+	it("does not read starting revisions from a sealed registry on the older schema", async () => {
+		const { stub, runId } = await turn();
+		await stub.finishRun(runId, { ...finished, status: "failed" });
+		await runInDurableObject(stub, (_instance, { storage }) => {
+			storage.sql.exec("ALTER TABLE runs DROP COLUMN starting_revision");
+		});
+		const token = crypto.randomUUID();
+		expect(await stub.moveOut(token, "eu")).toMatchObject({ frozen: true });
+		await stub.moveSeal(token, "eu");
+		expect(await stub.getRunStartingRevision(runId)).toBeNull();
+	});
+
+	const latest = migrations.journal.entries.at(-1);
+	it.runIf(latest?.tag === "0064_sudden_madame_web")(
+		"adds the starting revision column without backfilling existing runs or drafts",
+		async () => {
+			const { stub, runId } = await turn();
+			await stub.finishRun(runId, { ...finished, status: "failed" });
+			const before = await stub.getRun(runId);
+			const draft = await stub.saveEvaluationDraft(runId);
+			await runInDurableObject(stub, (_instance, { storage }) => {
+				storage.sql.exec("ALTER TABLE runs DROP COLUMN starting_revision");
+				storage.sql.exec(
+					"DELETE FROM __drizzle_migrations WHERE created_at = ?",
+					latest?.when ?? 0,
+				);
+			});
+			await runInDurableObject(stub, (_instance, state) => state.abort("restart")).catch(() => {});
+			const fresh = env.REGISTRY.get(stub.id);
+			expect(await fresh.getRun(runId)).toEqual(before);
+			expect(await fresh.getEvaluationDraft(runId)).toEqual(draft);
+			expect(await fresh.getRunStartingRevision(runId)).toBeNull();
+		},
+	);
+
 	it("keeps a reserved estimate when the final cost is unknown, before and after expiry", async () => {
 		const stub = registry();
 		await runInDurableObject(stub, (instance) => {

@@ -22,6 +22,7 @@ import {
 	REPOSITORY_PROVIDERS,
 	RUN_STATUSES,
 	type RunPullRequestInput,
+	type RunStartingRevision,
 	type ScanProblem,
 	type SetupRuntime,
 	TEAM_EDGE_KINDS,
@@ -641,6 +642,8 @@ export const runs = sqliteTable(
 		pullRequest: text("pull_request", { mode: "json" }).$type<RunPullRequestInput>(),
 		/** The run this one replays from one of its steps; null for any other. */
 		replayOf: text("replay_of"),
+		/** A trusted initial checkout receipt, when this run has one. */
+		startingRevision: text("starting_revision", { mode: "json" }).$type<RunStartingRevision>(),
 		/** The approved Track issue and report timing captured when the webhook run began. */
 		trackReport: text("track_report", { mode: "json" }).$type<TrackRunAssociation>(),
 		/**

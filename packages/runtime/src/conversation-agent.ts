@@ -27,6 +27,7 @@ import {
 	type TriggerTurnOutcome,
 	TURN_PROGRESS_PART,
 	type TurnEdge,
+	type TurnMcpServer,
 	type TurnVia,
 	type WorkersAiSettings,
 } from "@gateweave/agents-model";
@@ -1048,16 +1049,19 @@ ${runPageNote(runs, turn.runId)}`
 					let sandboxTouched = false;
 					const checkedOut =
 						sandbox && repository && !review
-							? withCheckout(
-									sandbox,
-									repository,
-									branch,
-									(waiting) => progress(waiting ? "Checking out the repository" : null),
-									async () => {
+							? withCheckout(sandbox, repository, branch, {
+									onWait: (waiting) => progress(waiting ? "Checking out the repository" : null),
+									onStartingRevision: this.#startingRevisionRecorder(
+										registry,
+										runId,
+										repository,
+										mcpServers,
+									),
+									onSettled: async () => {
 										sandboxTouched = true;
 										await captureChangesBase();
 									},
-								)
+								})
 							: null;
 					const filesOnly = turn.files === true && !review;
 					const uncheckedFiles = filesOnly && repository ? this.#fileStore() : null;
@@ -1372,7 +1376,16 @@ ${runPageNote(runs, turn.runId)}`
 				};
 				if (repository) progress("Checking out the repository");
 				else if (mcpServers.length > 0) progress("Connecting tools");
-				const checkedOut = repository ? withCheckout(sandbox, repository, branch) : null;
+				const checkedOut = repository
+					? withCheckout(sandbox, repository, branch, {
+							onStartingRevision: this.#startingRevisionRecorder(
+								registry,
+								runId,
+								repository,
+								mcpServers,
+							),
+						})
+					: null;
 				const [problem, toolbox, author] = await Promise.all([
 					checkedOut ? checkedOut.ready() : null,
 					connectTools(mcpServers, run, signal, sandbox, this.#oauth(registry)),
@@ -1908,6 +1921,29 @@ ${runPageNote(runs, turn.runId)}`
 		// The workspace's objects are all where this one is (`move.ts` in the registry package).
 		const registry = objectsIn(env.REGISTRY, this.ctx.id.jurisdiction).getByName(workspaceId);
 		return { workspaceId, conversationId, registry };
+	}
+
+	#startingRevisionRecorder(
+		registry: DurableObjectStub<RegistryDO>,
+		runId: string,
+		repository: SandboxRepository,
+		mcpServers: TurnMcpServer[],
+	): ((commit: string) => Promise<void>) | undefined {
+		// A local MCP process can touch this sandbox before the checkout completes.
+		if (mcpServers.some((server) => "transport" in server && server.transport === "stdio")) return;
+		return async (commit) => {
+			try {
+				await registry.recordRunStartingRevision(runId, {
+					repositoryId: repository.externalId,
+					commit,
+				});
+			} catch (error) {
+				console.error("A run's starting revision was not recorded", {
+					runId,
+					...failureForLogs(error),
+				});
+			}
+		};
 	}
 
 	/** Tells the registry how a run ended. A failure to tell it is logged; the turn goes on. */
