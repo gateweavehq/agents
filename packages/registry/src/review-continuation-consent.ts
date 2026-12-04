@@ -2,6 +2,7 @@ import {
 	canonicalGitHubId,
 	registryId,
 	reviewContinuationReviewers,
+	reviewTimestamp,
 } from "@gateweave/agents-model";
 import { z } from "zod";
 
@@ -28,7 +29,7 @@ export const storedReviewContinuationConsent = reviewContinuationRepositoryBindi
 	revision: z.uuid(),
 	reviewers: reviewContinuationReviewers,
 	by: registryId,
-	at: z.number().int().positive(),
+	at: reviewTimestamp,
 });
 export type ReviewContinuationConsent = z.infer<typeof storedReviewContinuationConsent>;
 

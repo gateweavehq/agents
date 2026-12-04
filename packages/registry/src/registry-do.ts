@@ -119,6 +119,7 @@ import {
 	reviewContinuationReviewers,
 	reviewCounts,
 	reviewSetupPlan,
+	reviewTimestamp,
 	runCursor,
 	runFinish,
 	runPullRequest,
@@ -444,8 +445,8 @@ import {
 	storedReviewContinuationConsent,
 } from "./review-continuation-consent";
 import {
+	type ReviewContinuationBinding,
 	type ReviewContinuationInput,
-	type ReviewContinuationProvenance,
 	type ReviewContinuationRefusal,
 	readReviewContinuationEvidence,
 } from "./review-continuation-evidence";
@@ -4576,7 +4577,7 @@ export class RegistryDO extends DurableObject {
 		const reviewer = canonicalGitHubId.safeParse(reviewerId);
 		if (!review.success || !reviewer.success) return false;
 		const token = z.string().min(1).max(100).parse(connection);
-		const submitted = submittedAt === null ? null : z.number().int().positive().parse(submittedAt);
+		const submitted = reviewTimestamp.nullable().parse(submittedAt);
 		return this.#write(() => {
 			if (moveStateNow(this.ctx.storage, Date.now()) || this.workspaceIsDeleted()) return false;
 			const repository = this.#db
@@ -4720,8 +4721,8 @@ export class RegistryDO extends DurableObject {
 
 	#reviewContinuationConsent(
 		input: ReviewContinuationInput,
-		{ connection, epoch, repositoryId }: ReviewContinuationProvenance,
-	): ReviewContinuationRefusal | { policyRevision: string } {
+		{ connection, epoch, repositoryId }: ReviewContinuationBinding,
+	): ReviewContinuationRefusal | { policyRevision: string; consentedAt: number } {
 		if (moveStateNow(this.ctx.storage, Date.now())) {
 			return { eligible: false, reason: "workspace_moving" };
 		}
@@ -4744,7 +4745,7 @@ export class RegistryDO extends DurableObject {
 		if (!policy?.reviewers.length) return { eligible: false, reason: "opt_in_missing" };
 		if (!policy.reviewers.includes(reviewerId))
 			return { eligible: false, reason: "reviewer_not_allowed" };
-		return { policyRevision: policy.revision };
+		return { policyRevision: policy.revision, consentedAt: policy.at };
 	}
 
 	#reviewContinuationConnectionRefusal(

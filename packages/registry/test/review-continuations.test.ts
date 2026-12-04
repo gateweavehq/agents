@@ -6,7 +6,7 @@
 import { runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import type { RepositoryInput } from "@gateweave/agents-model";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { REVIEW_CONTINUATION_CONSENT } from "../src/review-continuation-consent";
 import { saveAgent } from "./agent-update";
 
@@ -605,6 +605,9 @@ describe("a signed review delivery's receipt", () => {
 	});
 
 	describe("local review-continuation evidence", () => {
+		const consentedAt = Date.parse("2025-01-02T03:04:04.250Z");
+		const submittedAt = Date.parse("2025-01-02T03:04:05Z");
+		const receivedAt = submittedAt + 500;
 		const evidenceInput = {
 			provider: "github",
 			repositoryExternalId: "7",
@@ -624,22 +627,29 @@ describe("a signed review delivery's receipt", () => {
 			files: true,
 		} as const;
 
-		function record(
+		async function record(
 			stub: ReturnType<typeof registry>,
 			{ reviewId, reviewerId }: { reviewId: string; reviewerId: string } = evidenceInput,
-			connection = "nonce-1",
+			submission: number | null = submittedAt,
+			receiptTime = receivedAt,
+			externalId = "7",
 		) {
-			return stub.recordPullRequestReview(
-				"github",
-				"7",
-				"100",
-				12,
-				COMMIT,
-				reviewId,
-				reviewerId,
-				connection,
-				null,
-			);
+			const clock = vi.spyOn(Date, "now").mockReturnValue(receiptTime);
+			try {
+				return await stub.recordPullRequestReview(
+					"github",
+					externalId,
+					"100",
+					12,
+					COMMIT,
+					reviewId,
+					reviewerId,
+					"nonce-1",
+					submission,
+				);
+			} finally {
+				clock.mockRestore();
+			}
 		}
 
 		async function fixture(branch: string | null = "feature/fix", proof: string | null = "7") {
@@ -673,13 +683,18 @@ describe("a signed review delivery's receipt", () => {
 					JSON.stringify(pull),
 				);
 			});
-			const consent = async (reviewers = ["4182"]) => {
+			const consent = async (reviewers = ["4182"], at = consentedAt) => {
 				const current = await stub.reviewContinuationRepository(binding.repositoryId);
-				return stub.setReviewContinuationConsent(
-					{ ...binding, policyRevision: current?.policyRevision ?? null },
-					reviewers,
-					"owner",
-				);
+				const clock = vi.spyOn(Date, "now").mockReturnValue(at);
+				try {
+					return await stub.setReviewContinuationConsent(
+						{ ...binding, policyRevision: current?.policyRevision ?? null },
+						reviewers,
+						"owner",
+					);
+				} finally {
+					clock.mockRestore();
+				}
 			};
 			const read = () => stub.reviewContinuationEvidence(evidenceInput);
 			return { stub, binding, agent, conversation, runId, consent, read };
@@ -702,9 +717,8 @@ describe("a signed review delivery's receipt", () => {
 					made.trigger.id,
 				);
 			});
-			expect(await record(stub)).toBe(true);
-			expect(await read()).toEqual({ eligible: false, reason: "opt_in_missing" });
 			expect(await consent(["4182", "10", "2", "4182"])).toBe(true);
+			expect(await record(stub)).toBe(true);
 			const storedPolicy = () =>
 				runInDurableObject(stub, (_instance, { storage }) =>
 					storage.kv.get(REVIEW_CONTINUATION_CONSENT + binding.repositoryId),
@@ -731,14 +745,16 @@ describe("a signed review delivery's receipt", () => {
 					connection: "nonce-1",
 					repositoryId: binding.repositoryId,
 					epoch: "",
-					submittedAt: null,
+					submittedAt,
+					receivedAt,
 				},
 				policyRevision: expect.any(String),
+				consentedAt,
 			});
 			expect(await storedPolicy()).toEqual(before);
 			expect(await stub.moveDigest()).toEqual(digest);
 
-			expect(await consent(["2", "4182", "10"])).toBe(true);
+			expect(await consent(["2", "4182", "10"], receivedAt + 100)).toBe(true);
 			expect(await read()).toEqual(eligible);
 			const wrongReviewer = { ...evidenceInput, reviewId: "9002", reviewerId: "4183" };
 			expect(await record(stub, wrongReviewer)).toBe(true);
@@ -747,14 +763,70 @@ describe("a signed review delivery's receipt", () => {
 				reason: "reviewer_not_allowed",
 			});
 			expect(await read()).toEqual(eligible);
-			expect(await record(stub)).toBe(false);
-			expect(await consent([])).toBe(true);
+			expect(await record(stub, evidenceInput, submittedAt + 1, receivedAt + 1000)).toBe(false);
+			expect(await read()).toEqual(eligible);
+		});
+
+		it("requires a new review after revocation and regrant to the same reviewer", async () => {
+			const { stub, consent, read } = await fixture();
+			expect(await consent()).toBe(true);
+			expect(await record(stub)).toBe(true);
+			const original = await read();
+			expect(original).toMatchObject({ eligible: true });
+			expect(await consent([], receivedAt + 100)).toBe(true);
 			expect(await read()).toEqual({ eligible: false, reason: "opt_in_missing" });
-			expect(await consent(["2", "4182", "10"])).toBe(true);
-			const restored = await read();
-			expect(restored.eligible).toBe(true);
-			if (!eligible.eligible || !restored.eligible) throw new Error("Expected eligible evidence");
-			expect(restored.policyRevision).not.toEqual(eligible.policyRevision);
+			expect(await consent(["4182"], receivedAt + 200)).toBe(true);
+			expect(await read()).toEqual({ eligible: false, reason: "submission_time" });
+
+			const later = receivedAt + 500;
+			expect(await record(stub, evidenceInput, later, later)).toBe(false);
+			expect(await read()).toEqual({ eligible: false, reason: "submission_time" });
+			const fresh = { ...evidenceInput, reviewId: "9002" };
+			expect(await record(stub, fresh, later, later)).toBe(true);
+			const renewed = await stub.reviewContinuationEvidence(fresh);
+			expect(renewed).toMatchObject({
+				eligible: true,
+				consentedAt: receivedAt + 200,
+				provenance: { submittedAt: later, receivedAt: later },
+			});
+			if (!original.eligible || !renewed.eligible) throw new Error("Expected eligible evidence");
+			expect(renewed.policyRevision).not.toBe(original.policyRevision);
+		});
+
+		it.each([
+			["missing", null],
+			["before consent", consentedAt - 1],
+			["equal to consent", consentedAt],
+			["in consent's second at GitHub precision", consentedAt - 250],
+			["after first receipt", receivedAt + 1],
+		] as const)("refuses a submission time that is %s", async (_name, time) => {
+			const { stub, consent, read } = await fixture();
+			expect(await consent()).toBe(true);
+			expect(await record(stub, evidenceInput, time)).toBe(true);
+			expect(await read()).toEqual({ eligible: false, reason: "submission_time" });
+			expect(await record(stub, evidenceInput, submittedAt, receivedAt + 1000)).toBe(false);
+			expect(await read()).toEqual({ eligible: false, reason: "submission_time" });
+		});
+
+		it("fails closed on malformed stored submission time", async () => {
+			const { stub, consent, read } = await fixture();
+			expect(await consent()).toBe(true);
+			expect(await record(stub)).toBe(true);
+			await runInDurableObject(stub, (_instance, { storage }) => {
+				storage.sql.exec("UPDATE review_receipts SET submitted_at = 'invalid'");
+			});
+			expect(await read()).toEqual({ eligible: false, reason: "submission_time" });
+		});
+
+		it("refuses a malformed review identifier", async () => {
+			const { stub, consent } = await fixture();
+			expect(await consent()).toBe(true);
+			const malformed = { ...evidenceInput, reviewId: "09001" };
+			expect(await record(stub, malformed)).toBe(false);
+			expect(await stub.reviewContinuationEvidence(malformed)).toEqual({
+				eligible: false,
+				reason: "invalid_input",
+			});
 		});
 
 		it("refuses legacy provenance even after an owner grants consent", async () => {
@@ -770,26 +842,26 @@ describe("a signed review delivery's receipt", () => {
 
 		it("keeps a revocation when a previously observed grant arrives later", async () => {
 			const { stub, binding, consent, read } = await fixture();
-			expect(await record(stub)).toBe(true);
 			expect(await consent([])).toBe(true);
 			expect(await stub.setReviewContinuationConsent(binding, ["4182"], "owner")).toBe(false);
+			expect(await record(stub)).toBe(true);
 			expect(await read()).toEqual({ eligible: false, reason: "opt_in_missing" });
-			expect(await consent()).toBe(true);
-			expect(await read()).toMatchObject({ eligible: true });
+			expect(await consent(["4182"], receivedAt + 1)).toBe(true);
+			expect(await read()).toEqual({ eligible: false, reason: "submission_time" });
 		});
 
 		it("refuses a malformed saved policy and lets the owner replace it", async () => {
 			const { stub, binding, consent, read } = await fixture();
-			expect(await record(stub)).toBe(true);
 			expect(await consent()).toBe(true);
+			expect(await record(stub)).toBe(true);
 			await runInDurableObject(stub, (_instance, { storage }) => {
 				const key = REVIEW_CONTINUATION_CONSENT + binding.repositoryId;
 				const policy = storage.kv.get<Record<string, unknown>>(key);
 				storage.kv.put(key, { ...policy, reviewers: "4182" });
 			});
 			expect(await read()).toEqual({ eligible: false, reason: "opt_in_missing" });
-			expect(await consent()).toBe(true);
-			expect(await read()).toMatchObject({ eligible: true });
+			expect(await consent(["4182"], receivedAt + 1)).toBe(true);
+			expect(await read()).toEqual({ eligible: false, reason: "submission_time" });
 		});
 
 		it.each([
@@ -808,8 +880,8 @@ describe("a signed review delivery's receipt", () => {
 			["workspace_moving", "move.freeze", { token: "t", until: Date.now() + 60_000 }],
 		] as const)("refuses stale writes and evidence for %s", async (reason, key, value) => {
 			const { stub, consent, read } = await fixture();
-			expect(await record(stub)).toBe(true);
 			expect(await consent()).toBe(true);
+			expect(await record(stub)).toBe(true);
 			expect(await read()).toMatchObject({ eligible: true });
 			await runInDurableObject(stub, (_instance, { storage }) => {
 				storage.kv.put(key, value);
@@ -821,8 +893,8 @@ describe("a signed review delivery's receipt", () => {
 
 		it("refuses writes and evidence from a deleted registry", async () => {
 			const { stub, consent, read } = await fixture();
-			expect(await record(stub)).toBe(true);
 			expect(await consent()).toBe(true);
+			expect(await record(stub)).toBe(true);
 			await stub.markWorkspaceDeleted();
 			expect(await consent()).toBe(false);
 			expect(await read()).toEqual({ eligible: false, reason: "workspace_deleted" });
@@ -830,8 +902,8 @@ describe("a signed review delivery's receipt", () => {
 
 		it("refuses writes and evidence while the live installation is disconnecting", async () => {
 			const { stub, binding, consent, read } = await fixture();
-			expect(await record(stub)).toBe(true);
 			expect(await consent()).toBe(true);
+			expect(await record(stub)).toBe(true);
 			expect(await read()).toMatchObject({ eligible: true });
 			await runInDurableObject(stub, async (instance) => {
 				const removal = instance.removeInstallation("100", "nonce-1");
@@ -850,8 +922,8 @@ describe("a signed review delivery's receipt", () => {
 
 		it("refuses stale receipts and grants after repository removal and reappearance", async () => {
 			const { stub, binding, consent, read } = await fixture();
-			expect(await record(stub)).toBe(true);
 			expect(await consent()).toBe(true);
+			expect(await record(stub)).toBe(true);
 			expect(await read()).toMatchObject({ eligible: true });
 			await stub.reconcileInstallation("100", [], "nonce-1");
 			expect(await consent()).toBe(false);
@@ -868,15 +940,26 @@ describe("a signed review delivery's receipt", () => {
 			});
 			const live = await stub.reviewContinuationRepository(binding.repositoryId);
 			if (!live) throw new Error("Expected a renewed repository binding");
-			expect(await stub.setReviewContinuationConsent(live, ["4182"], "owner")).toBe(true);
-			expect(await stub.reviewContinuationEvidence(fresh)).toMatchObject({ eligible: true });
+			const clock = vi.spyOn(Date, "now").mockReturnValue(receivedAt + 100);
+			try {
+				expect(await stub.setReviewContinuationConsent(live, ["4182"], "owner")).toBe(true);
+			} finally {
+				clock.mockRestore();
+			}
+			expect(await stub.reviewContinuationEvidence(fresh)).toEqual({
+				eligible: false,
+				reason: "submission_time",
+			});
+			const afterGrant = { ...fresh, reviewId: "9003" };
+			expect(await record(stub, afterGrant, receivedAt + 200, receivedAt + 200)).toBe(true);
+			expect(await stub.reviewContinuationEvidence(afterGrant)).toMatchObject({ eligible: true });
 			expect(await read()).toEqual({ eligible: false, reason: "lifetime_changed" });
 		});
 
 		it("refuses a binding after a direct transfer away and back between live installations", async () => {
 			const { stub, binding, consent, read } = await fixture();
-			expect(await record(stub)).toBe(true);
 			expect(await consent()).toBe(true);
+			expect(await record(stub)).toBe(true);
 			expect(await read()).toMatchObject({ eligible: true });
 			await stub.reconcileInstallation(
 				"200",
@@ -900,8 +983,8 @@ describe("a signed review delivery's receipt", () => {
 
 		it("refuses a receipt recorded under another internal repository ID", async () => {
 			const { stub, consent, read } = await fixture();
-			expect(await record(stub)).toBe(true);
 			expect(await consent()).toBe(true);
+			expect(await record(stub)).toBe(true);
 			await runInDurableObject(stub, (_instance, { storage }) => {
 				storage.sql.exec("UPDATE review_receipts SET repository_id = ?", crypto.randomUUID());
 			});
@@ -922,8 +1005,8 @@ describe("a signed review delivery's receipt", () => {
 
 		it("can display a legacy run but cannot use it as proof", async () => {
 			const { stub, runId, consent, read } = await fixture("feature/fix", null);
-			expect(await record(stub)).toBe(true);
 			expect(await consent()).toBe(true);
+			expect(await record(stub)).toBe(true);
 			expect((await stub.getRun(runId))?.pullRequest).toEqual({
 				repository: "acme/site",
 				number: 12,
@@ -936,8 +1019,8 @@ describe("a signed review delivery's receipt", () => {
 
 		it("uses the current name of the repository with the same immutable id", async () => {
 			const { stub, runId, consent, read } = await fixture();
-			expect(await record(stub)).toBe(true);
 			expect(await consent()).toBe(true);
+			expect(await record(stub)).toBe(true);
 			await stub.syncRepositories([github("7", "new-name"), github("8", "site")]);
 			expect(await read()).toMatchObject({
 				eligible: true,
@@ -948,8 +1031,8 @@ describe("a signed review delivery's receipt", () => {
 
 		it("refuses both a binding change and a receipt for a different repository with the same name", async () => {
 			const { stub, agent, consent, read } = await fixture();
-			expect(await record(stub)).toBe(true);
 			expect(await consent()).toBe(true);
+			expect(await record(stub)).toBe(true);
 			expect(await read()).toMatchObject({ eligible: true });
 
 			const [repositoryId = ""] = await stub.syncRepositories([github("8", "site")]);
@@ -958,20 +1041,13 @@ describe("a signed review delivery's receipt", () => {
 
 			const binding = await stub.reviewContinuationRepository(repositoryId);
 			if (!binding) throw new Error("Expected a live repository binding");
-			expect(await stub.setReviewContinuationConsent(binding, ["4182"], "owner")).toBe(true);
-			expect(
-				await stub.recordPullRequestReview(
-					"github",
-					"8",
-					"100",
-					12,
-					COMMIT,
-					"9001",
-					"4182",
-					"nonce-1",
-					null,
-				),
-			).toBe(true);
+			const clock = vi.spyOn(Date, "now").mockReturnValue(consentedAt);
+			try {
+				expect(await stub.setReviewContinuationConsent(binding, ["4182"], "owner")).toBe(true);
+			} finally {
+				clock.mockRestore();
+			}
+			expect(await record(stub, evidenceInput, submittedAt, receivedAt, "8")).toBe(true);
 			expect(
 				await stub.reviewContinuationEvidence({ ...evidenceInput, repositoryExternalId: "8" }),
 			).toEqual({ eligible: false, reason: "ownership_missing" });
@@ -979,8 +1055,8 @@ describe("a signed review delivery's receipt", () => {
 
 		it("refuses otherwise matching evidence with two owning conversations", async () => {
 			const { stub, agent, runId, consent, read } = await fixture();
-			expect(await record(stub)).toBe(true);
 			expect(await consent()).toBe(true);
+			expect(await record(stub)).toBe(true);
 			expect(await read()).toMatchObject({ eligible: true });
 			const other = await stub.startConversation(agent.id, "Ada");
 			if (!other) throw new Error("Expected a second conversation");
@@ -1004,8 +1080,8 @@ describe("a signed review delivery's receipt", () => {
 			["deleted owning trigger", "UPDATE conversations SET trigger_id = 'gone'"],
 		])("excludes a %s even with consent", async (_why, mutation) => {
 			const { stub, consent, read } = await fixture();
-			expect(await record(stub)).toBe(true);
 			expect(await consent()).toBe(true);
+			expect(await record(stub)).toBe(true);
 			expect(await read()).toMatchObject({ eligible: true });
 			await runInDurableObject(stub, (_instance, { storage }) => {
 				storage.sql.exec(mutation);
@@ -1015,8 +1091,8 @@ describe("a signed review delivery's receipt", () => {
 
 		it("respects the owning agent's pause", async () => {
 			const { stub, agent, consent, read } = await fixture();
-			expect(await record(stub)).toBe(true);
 			expect(await consent()).toBe(true);
+			expect(await record(stub)).toBe(true);
 			expect(await read()).toMatchObject({ eligible: true });
 			expect(await stub.pauseAgent(agent.id, "owner")).toBeTruthy();
 			expect(await read()).toEqual({ eligible: false, reason: "conversation_ineligible" });
@@ -1024,8 +1100,8 @@ describe("a signed review delivery's receipt", () => {
 
 		it("refuses a run whose owning agent was removed after consent", async () => {
 			const { stub, agent, consent, read } = await fixture();
-			expect(await record(stub)).toBe(true);
 			expect(await consent()).toBe(true);
+			expect(await record(stub)).toBe(true);
 			expect(await read()).toMatchObject({ eligible: true });
 			expect(await stub.removeAgent(agent.id)).toBe(true);
 			expect(await read()).toEqual({ eligible: false, reason: "conversation_ineligible" });
@@ -1041,8 +1117,8 @@ describe("a signed review delivery's receipt", () => {
 					conversation.id,
 				);
 			});
-			expect(await record(stub)).toBe(true);
 			expect(await consent()).toBe(true);
+			expect(await record(stub)).toBe(true);
 			expect(await read()).toMatchObject({ eligible: true });
 			const successor = await stub.createAgent({
 				name: "Successor",
@@ -1064,8 +1140,8 @@ describe("a signed review delivery's receipt", () => {
 
 		it("excludes an independent review and respects the owning trigger's pause", async () => {
 			const { stub, binding, agent, conversation, runId, consent, read } = await fixture();
-			expect(await record(stub)).toBe(true);
 			expect(await consent()).toBe(true);
+			expect(await record(stub)).toBe(true);
 			const made = await stub.createTrigger(
 				{ name: "Origin", prompt: "Build", target: { kind: "agent", agentId: agent.id } },
 				"Ada",

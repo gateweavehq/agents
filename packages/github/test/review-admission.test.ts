@@ -12,6 +12,7 @@ const expected: ReviewAdmissionExpected = {
 	branchRef: "fix/topic",
 	reviewId: "90",
 	reviewerId: "7",
+	submittedAt: Date.parse("2025-01-02T03:04:05Z"),
 };
 const pull = {
 	number: 12,
@@ -93,6 +94,17 @@ describe("review admission facts", () => {
 		);
 	});
 
+	it("matches equivalent second and millisecond timestamps", async () => {
+		fake({ pages: [[{ ...review, submitted_at: "2025-01-02T03:04:05.000Z" }]] });
+		expect(await check()).toEqual({ eligible: true, verified: expected });
+	});
+
+	it("refuses a live submission time that disagrees with the signed receipt", async () => {
+		const asked = fake({ pages: [[{ ...review, submitted_at: "2025-01-02T03:04:06Z" }]] });
+		expect(await check()).toEqual({ eligible: false, reason: "reviews" });
+		expect(asked).toHaveLength(2);
+	});
+
 	it("refuses a noncanonical receipt ID or unsafe name segment before fetching", async () => {
 		const asked = fake({});
 		for (const changed of [{ reviewId: "090" }, { repo: ".." }]) {
@@ -126,6 +138,8 @@ describe("review admission facts", () => {
 		["bot", [{ ...review, user: { ...review.user, type: "Bot" } }]],
 		["invalid login", [{ ...review, user: { ...review.user, login: ".." } }]],
 		["missing submission", [{ ...review, submitted_at: null }]],
+		["malformed submission", [{ ...review, submitted_at: "2025-02-30T03:04:05Z" }]],
+		["sub-millisecond submission", [{ ...review, submitted_at: "2025-01-02T03:04:05.0001Z" }]],
 		["unsupported decision", [{ ...review, state: "UNKNOWN" }]],
 		["later approval", [review, { ...review, id: 91, state: "APPROVED" }]],
 		["later dismissal", [review, { ...review, id: 91, state: "DISMISSED" }]],

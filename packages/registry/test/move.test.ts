@@ -83,7 +83,10 @@ describe("moving a registry", () => {
 		} as const;
 		const disabled = { eligible: false, reason: "opt_in_missing" };
 		const consentedWithoutRun = { eligible: false, reason: "ownership_missing" };
+		const beforeMove = Date.now() - 1000;
+		const clock = vi.spyOn(Date, "now").mockReturnValue(beforeMove);
 		expect(await source.setReviewContinuationConsent(binding, ["4182"], "owner")).toBe(true);
+		clock.mockReturnValue(beforeMove + 1);
 		expect(
 			await source.recordPullRequestReview(
 				"github",
@@ -94,9 +97,10 @@ describe("moving a registry", () => {
 				"9001",
 				"4182",
 				"nonce-1",
-				null,
+				beforeMove + 1,
 			),
 		).toBe(true);
+		clock.mockRestore();
 		expect(await source.reviewContinuationEvidence(input)).toEqual(consentedWithoutRun);
 		const key = REVIEW_CONTINUATION_CONSENT + repositoryId;
 		const original = await runInDurableObject(source, (instance, { storage }) => {
@@ -130,7 +134,10 @@ describe("moving a registry", () => {
 		expect(await destination.setReviewContinuationConsent(movedBinding, ["4182"], "owner")).toBe(
 			true,
 		);
-		expect(await destination.reviewContinuationEvidence(input)).toEqual(consentedWithoutRun);
+		expect(await destination.reviewContinuationEvidence(input)).toEqual({
+			eligible: false,
+			reason: "submission_time",
+		});
 		const grantedBinding = await destination.reviewContinuationRepository(repositoryId);
 		if (!grantedBinding) throw new Error("Expected a granted repository binding");
 		expect(await destination.setReviewContinuationConsent(grantedBinding, [], "owner")).toBe(true);

@@ -5,7 +5,7 @@
  * after provider I/O and treat any change as a skip.
  */
 
-import { canonicalGitHubId } from "@gateweave/agents-model";
+import { canonicalGitHubId, reviewTimestamp } from "@gateweave/agents-model";
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import {
@@ -32,12 +32,16 @@ const inputSchema = z.object({
 });
 export type ReviewContinuationInput = z.input<typeof inputSchema>;
 
-/** The signed receipt's immutable intake provenance. Submission time only records presence. */
-export interface ReviewContinuationProvenance {
+/** The signed receipt's immutable repository binding at intake. */
+export interface ReviewContinuationBinding {
 	connection: string;
 	repositoryId: string;
 	epoch: string;
-	submittedAt: number | null;
+}
+
+export interface ReviewContinuationProvenance extends ReviewContinuationBinding {
+	submittedAt: number;
+	receivedAt: number;
 }
 
 export type ReviewContinuationRefusal = Extract<ReviewContinuationEvidence, { eligible: false }>;
@@ -59,6 +63,7 @@ export type ReviewContinuationEvidence =
 			runId: string;
 			provenance: ReviewContinuationProvenance;
 			policyRevision: string;
+			consentedAt: number;
 	  }
 	| {
 			eligible: false;
@@ -69,6 +74,7 @@ export type ReviewContinuationEvidence =
 				| "repository_missing"
 				| "opt_in_missing"
 				| "reviewer_not_allowed"
+				| "submission_time"
 				| "ownership_missing"
 				| "ownership_incomplete"
 				| "ownership_ambiguous"
@@ -94,8 +100,8 @@ export function readReviewContinuationEvidence(
 	input: ReviewContinuationInput,
 	authorize: (
 		input: ReviewContinuationInput,
-		provenance: ReviewContinuationProvenance,
-	) => ReviewContinuationRefusal | { policyRevision: string },
+		binding: ReviewContinuationBinding,
+	) => ReviewContinuationRefusal | { policyRevision: string; consentedAt: number },
 ): ReviewContinuationEvidence {
 	const parsed = inputSchema.safeParse(input);
 	if (!parsed.success) return { eligible: false, reason: "invalid_input" };
@@ -127,6 +133,7 @@ export function readReviewContinuationEvidence(
 			repositoryId: reviewReceipts.repositoryId,
 			evidenceEpoch: reviewReceipts.evidenceEpoch,
 			submittedAt: reviewReceipts.submittedAt,
+			receivedAt: reviewReceipts.receivedAt,
 		})
 		.from(reviewReceipts)
 		.where(
@@ -151,14 +158,22 @@ export function readReviewContinuationEvidence(
 	if (receipt.repositoryId !== repository.id)
 		return { eligible: false, reason: "repository_changed" };
 
-	const provenance = {
+	const receiptBinding = {
 		connection: receipt.installationConnection,
 		repositoryId: receipt.repositoryId,
 		epoch: receipt.evidenceEpoch,
-		submittedAt: receipt.submittedAt,
 	};
-	const consent = authorize(receiptInput, provenance);
+	const consent = authorize(receiptInput, receiptBinding);
 	if ("eligible" in consent) return consent;
+	const { submittedAt, receivedAt } = receipt;
+	if (
+		submittedAt === null ||
+		!reviewTimestamp.safeParse(submittedAt).success ||
+		!reviewTimestamp.safeParse(receivedAt).success ||
+		submittedAt <= consent.consentedAt ||
+		submittedAt > receivedAt
+	)
+		return { eligible: false, reason: "submission_time" };
 
 	const rows = db
 		.select({
@@ -264,7 +279,7 @@ export function readReviewContinuationEvidence(
 		},
 		conversationId,
 		runId: latest.runId,
-		provenance,
-		policyRevision: consent.policyRevision,
+		provenance: { ...receiptBinding, submittedAt, receivedAt },
+		...consent,
 	};
 }

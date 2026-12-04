@@ -84,7 +84,6 @@ it("lets only an authenticated owner grant and revoke configured review consent"
 			method,
 		});
 	const disabled = { eligible: false, reason: "opt_in_missing" };
-	const authorizedWithoutRun = { eligible: false, reason: "ownership_missing" };
 	expect(await read()).toEqual(disabled);
 
 	const anonymous = await post({ ...owner, headers: { ...owner.headers, cookie: "" } });
@@ -141,7 +140,7 @@ it("lets only an authenticated owner grant and revoke configured review consent"
 
 	const enabled = await post(owner);
 	expect(enabled.failed, enabled.text).toBe(false);
-	expect(await read()).toEqual(authorizedWithoutRun);
+	expect(await read()).toEqual({ eligible: false, reason: "submission_time" });
 	const revoked = await post(owner, { ...grant, reviewers: [] });
 	expect(revoked.failed, revoked.text).toBe(false);
 	expect(await read()).toEqual(disabled);

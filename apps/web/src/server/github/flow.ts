@@ -33,6 +33,7 @@ import {
 	type WebhookPayload,
 	webhookPayload,
 } from "@gateweave/agents-github";
+import { canonicalGitHubId, githubReviewSubmissionTime } from "@gateweave/agents-model";
 import { isAdmin } from "#/lib/roles";
 import { db, getAuth } from "../auth";
 import { findRegistry } from "../registry";
@@ -496,10 +497,13 @@ async function handleEvent(
 				return new Response(null, { status: 202 });
 			}
 			// Malformed provider ids are no evidence: drop rather than fail downstream.
-			const numeric = /^[1-9]\d{0,19}$/;
-			if (!numeric.test(review.id) || !numeric.test(review.user.id)) {
+			if (
+				!canonicalGitHubId.safeParse(review.id).success ||
+				!canonicalGitHubId.safeParse(review.user.id).success
+			) {
 				return new Response(null, { status: 202 });
 			}
+			const submission = githubReviewSubmissionTime.safeParse(review.submitted_at);
 			const recorded = await (await findRegistry(db, linked.workspaceId)).recordPullRequestReview(
 				"github",
 				repository.id,
@@ -509,7 +513,7 @@ async function handleEvent(
 				review.id,
 				review.user.id,
 				connectionToken(linked),
-				review.submitted_at ? Date.parse(review.submitted_at) : null,
+				submission.success ? submission.data : null,
 			);
 			return new Response(null, { status: recorded ? 204 : 202 });
 		}
