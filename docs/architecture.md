@@ -1441,6 +1441,10 @@ until their operator opts in. Cloud offers them only to the workspaces it invite
     not be required on a queue-protected branch until the app has the merge-queue event and that
     path has been qualified against a test repository.
     A pull request that failed its checks still stays as it is.
+    Disconnecting a GitHub installation waits for status POSTs already dispatched for that
+    installation before its registry scope is removed. Full workspace deletion has a separate
+    limit: it releases the D1 installation link before an already dispatched status POST drains,
+    so that deletion does not guarantee the POST has finished.
   - **A script is named by its words, not by what a shell would do with it.** The tool reads
     every `package.json` of the base commit (one recursive tree read at the merge base, and the
     commit the comparison saw for the branch's side). A file that existed at the base and that

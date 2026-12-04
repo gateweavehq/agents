@@ -1,5 +1,5 @@
 // biome-ignore-all lint/suspicious/noTemplateCurlyInString: "${VAR}" references are what is under test
-import { runInDurableObject } from "cloudflare:test";
+import { runDurableObjectAlarm, runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { getAgentByName } from "agents";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -115,6 +115,26 @@ function pullRequestGitHub(
 		}
 		if (url.pathname.includes("/compare/")) {
 			return Response.json({ merge_base_commit: { sha: "e".repeat(40) }, files: [] });
+		}
+		if (
+			request.method === "GET" &&
+			url.searchParams.get("state") === "open" &&
+			url.searchParams.get("per_page") === "100"
+		) {
+			const opened = github.find((entry) => entry.route === "POST /repos/acme/site/pulls")?.body as
+				| { head?: string }
+				| undefined;
+			return Response.json(
+				opened?.head
+					? [
+							{
+								number: 12,
+								state: "open",
+								head: { sha: branchHead, ref: opened.head, repo: { id: 7 } },
+							},
+						]
+					: [],
+			);
 		}
 		if (request.method === "GET") return Response.json([]);
 		return Response.json(
@@ -360,65 +380,62 @@ describe("a conversation with a sandbox", () => {
 				},
 			],
 		});
-		expect(github).toEqual([
-			{ route: "GET /app", body: null },
-			{ route: "POST /app/installations/99/access_tokens", body: null },
-			{ route: "GET /users/gateweave-agents%5Bbot%5D", body: null },
-			{
-				route: "POST /app/installations/99/access_tokens",
-				body: { repository_ids: [7], permissions: { contents: "read" } },
-			},
-			{
-				route: `GET /repos/acme/site/git/ref/heads/${branch}`,
-				body: null,
-			},
-			{
-				route: `GET /repos/acme/site/compare/main...${"1".repeat(40)}?per_page=1&page=1`,
-				body: null,
-			},
-			{
-				route: "POST /app/installations/99/access_tokens",
-				body: {
-					repository_ids: [7],
-					permissions: { contents: "read", pull_requests: "write" },
+		await runDurableObjectAlarm(registry);
+		await vi.waitFor(() =>
+			expect(github).toEqual([
+				{ route: "GET /app", body: null },
+				{ route: "POST /app/installations/99/access_tokens", body: null },
+				{ route: "GET /users/gateweave-agents%5Bbot%5D", body: null },
+				{
+					route: "POST /app/installations/99/access_tokens",
+					body: { repository_ids: [7], permissions: { contents: "read" } },
 				},
-			},
-			{
-				route: `GET /repos/acme/site/pulls?head=acme%3Agateweave%2F${conversationId}&state=open&per_page=1`,
-				body: null,
-			},
-			{
-				route: "POST /repos/acme/site/pulls",
-				body: {
-					title: "Fix the cart",
-					body: "It ignored codes.\n\nWritten and opened by `Builder`, an AI agent in Gateweave Agents.\n<!-- AI-Disclosure: mode=machine-generated -->",
-					head: branch,
-					base: "main",
+				{
+					route: `GET /repos/acme/site/git/ref/heads/${branch}`,
+					body: null,
 				},
-			},
-			{
-				route: "POST /app/installations/99/access_tokens",
-				body: { repository_ids: [7], permissions: { statuses: "write" } },
-			},
-			{
-				route: `POST /repos/acme/site/statuses/${"1".repeat(40)}`,
-				body: {
-					state: "pending",
-					description: "Gateweave is still recording check-edit evidence",
-					target_url: "https://github.com/acme/site/pull/12",
-					context: "gateweave/check-evidence",
+				{
+					route: `GET /repos/acme/site/compare/main...${"1".repeat(40)}?per_page=1&page=1`,
+					body: null,
 				},
-			},
-			{
-				route: `POST /repos/acme/site/statuses/${"1".repeat(40)}`,
-				body: {
-					state: "success",
-					description: "Gateweave recorded the check-edit evidence",
-					target_url: "https://github.com/acme/site/pull/12",
-					context: "gateweave/check-evidence",
+				{
+					route: "POST /app/installations/99/access_tokens",
+					body: {
+						repository_ids: [7],
+						permissions: { contents: "read", pull_requests: "write" },
+					},
 				},
-			},
-		]);
+				{
+					route: `GET /repos/acme/site/pulls?head=acme%3Agateweave%2F${conversationId}&state=open&per_page=1`,
+					body: null,
+				},
+				{
+					route: "POST /repos/acme/site/pulls",
+					body: {
+						title: "Fix the cart",
+						body: "It ignored codes.\n\nWritten and opened by `Builder`, an AI agent in Gateweave Agents.\n<!-- AI-Disclosure: mode=machine-generated -->",
+						head: branch,
+						base: "main",
+					},
+				},
+				{
+					route: "POST /app/installations/99/access_tokens",
+					body: { repository_ids: [7], permissions: { pull_requests: "read", statuses: "write" } },
+				},
+				{
+					route: "GET /repos/acme/site/pulls?state=open&per_page=100&page=1",
+					body: null,
+				},
+				{
+					route: `POST /repos/acme/site/statuses/${"1".repeat(40)}`,
+					body: {
+						state: "success",
+						description: "Gateweave recorded the check-edit evidence",
+						context: "gateweave/check-evidence",
+					},
+				},
+			]),
+		);
 		expect(JSON.stringify(requests[1]?.body.messages)).toContain(
 			"https://github.com/acme/site/pull/12",
 		);
@@ -505,10 +522,14 @@ describe("a conversation with a sandbox", () => {
 		expect(JSON.stringify(requests[0]?.body)).not.toContain("pnpm check");
 		expect(JSON.stringify(requests[0]?.body)).not.toContain("pnpm test");
 		// The pull request GitHub was asked to open ends with the disclosure after the checks.
-		expect(pulls()).toEqual([
-			`GET /repos/acme/site/pulls?head=acme%3Agateweave%2F${conversationId}&state=open&per_page=1`,
-			"POST /repos/acme/site/pulls",
-		]);
+		await runDurableObjectAlarm(registry);
+		await vi.waitFor(() =>
+			expect(pulls()).toEqual([
+				`GET /repos/acme/site/pulls?head=acme%3Agateweave%2F${conversationId}&state=open&per_page=1`,
+				"POST /repos/acme/site/pulls",
+				"GET /repos/acme/site/pulls?state=open&per_page=100&page=1",
+			]),
+		);
 		const opened = github.find((entry) => entry.route === "POST /repos/acme/site/pulls")?.body as {
 			body: string;
 			draft?: boolean;
@@ -590,17 +611,28 @@ describe("a conversation with a sandbox", () => {
 		expect(JSON.stringify(run)).not.toContain(SECRET_TEXT);
 		expect(JSON.stringify(run)).not.toContain("pnpm test");
 		// The first two rounds reached GitHub with nothing; the third pushed the third commit.
+		await runDurableObjectAlarm(registry);
+		await vi.waitFor(() =>
+			expect(github.filter(({ route }) => route.includes("/repos/acme/site/pulls"))).toHaveLength(
+				3,
+			),
+		);
 		const pulls = github.filter(({ route }) => route.includes("/repos/acme/site/pulls"));
 		expect(pulls.map(({ route }) => route)).toEqual([
 			`GET /repos/acme/site/pulls?head=acme%3Agateweave%2F${conversationId}&state=open&per_page=1`,
 			"POST /repos/acme/site/pulls",
+			"GET /repos/acme/site/pulls?state=open&per_page=100&page=1",
 		]);
 		expect((await machine.seen()).commitPushes).toEqual([
 			{ branch: `gateweave/${conversationId}`, head: "3".repeat(40) },
 		]);
 		// R4: the draft's description ends with the tool's section, in place of the model's copy,
 		// and holds nothing a command printed.
-		const opened = pulls.at(-1)?.body as { body: string; draft?: boolean };
+		const opened = pulls.find(({ route }) => route === "POST /repos/acme/site/pulls")?.body as {
+			body: string;
+			draft?: boolean;
+			title: string;
+		};
 		expect(opened).toMatchObject({ title: "Fix the cart", draft: true });
 		expect(opened.body).toMatch(
 			/^Done\.\n\n## Checks run by Gateweave\n\nGateweave Agents ran these commands in the agent's sandbox on commit 3333333, before pushing it\.\n\n- `pnpm check`: passed, exit code 0, \d+\.\d s\n- `pnpm test`: failed, exit code 1, \d+\.\d s\n\nThe checks failed in 3 rounds of this run, so Gateweave opens the pull request as a draft\. One that was open already stays as it was\.\n\nThe commands are set on the repository's page in Gateweave Agents\. Gateweave wrote this section, not the agent: it is always the last one, and what stands above it is the agent's\.\n\nWritten and opened by `Builder`, an AI agent in Gateweave Agents\.\n<!-- AI-Disclosure: mode=machine-generated -->$/,

@@ -1709,18 +1709,6 @@ ${runPageNote(runs, turn.runId)}`
 	): Promise<void> {
 		await this.#evidenceDelivery.send(work, async () => {
 			if (!isCheckEvidenceCurrent(this.#sql, work)) return;
-			const github = this.#pullRequests(work.repository);
-			if (!github) throw new Error("GitHub is not set up on this server");
-			// A crash after this point leaves a visible pending status rather than a silent absence.
-			// The final write below is the one whose failure keeps the outbox row alive.
-			try {
-				await github.writeEvidenceStatus?.(work.number, work.head, "pending");
-			} catch (error) {
-				console.error(
-					"A pull request's pending evidence status was not written",
-					failureForLogs(error),
-				);
-			}
 			await registry.recordPullRequestEvidence(
 				work.repository.externalId,
 				work.number,
@@ -1728,12 +1716,9 @@ ${runPageNote(runs, turn.runId)}`
 				work.missingWhy,
 			);
 			if (!isCheckEvidenceCurrent(this.#sql, work)) return;
-			await github.writeEvidenceStatus?.(
-				work.number,
-				work.head,
-				work.missingWhy ? "failure" : "success",
-			);
 			if (work.missingWhy && isCheckEvidenceCurrent(this.#sql, work)) {
+				const github = this.#pullRequests(work.repository);
+				if (!github) throw new Error("GitHub is not set up on this server");
 				await github.convertIfReady?.(work.number, work.head);
 			}
 		});

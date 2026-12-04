@@ -28,6 +28,8 @@ export interface FakePull {
 	state: "open" | "closed";
 	merged: boolean;
 	draft?: boolean;
+	headSha?: string;
+	headRepoId?: number | null;
 }
 
 /** `git hash-object` of this text. */
@@ -106,6 +108,7 @@ export class FakeGitHub {
 	readonly draftConversions: string[] = [];
 	/** Every commit status written through the API, in order. */
 	readonly statuses: {
+		repository: string;
 		commit: string;
 		state: string;
 		description: string;
@@ -120,6 +123,12 @@ export class FakeGitHub {
 	readonly branches = new Map<string, Map<string, string>>();
 	/** Pull requests, by `owner/name`, numbered from 1. */
 	readonly pulls = new Map<string, FakePull[]>();
+	/** Deliberately incomplete open-list responses for census tests; direct reads still find the PR. */
+	readonly omittedOpenPulls = new Set<string>();
+	onOpenPullList?: (repository: string) => Promise<void>;
+	onStatusPost?: (repository: string, commit: string) => Promise<void>;
+	onStatusAccepted?: (repository: string, commit: string) => Promise<void>;
+	onInstallationRepositories?: () => Promise<void>;
 	/** Trees and commits made through the API, by id: every file each holds. */
 	readonly #trees = new Map<string, Record<string, FakeFile>>();
 	readonly #commits = new Map<
@@ -329,16 +338,15 @@ export class FakeGitHub {
 			case "GET api.github.com/installation/repositories": {
 				const installation = this.installations.get(this.#tokens.get(bearer) ?? "");
 				if (!installation) return Response.json({ message: "Bad credentials" }, { status: 401 });
-				return Response.json({
-					total_count: installation.repositories.length,
-					repositories: installation.repositories.map((repository) => ({
-						id: repository.id,
-						name: repository.name,
-						owner: { login: repository.owner },
-						default_branch: repository.defaultBranch ?? "main",
-						private: repository.private ?? true,
-					})),
-				});
+				const repositories = installation.repositories.map((repository) => ({
+					id: repository.id,
+					name: repository.name,
+					owner: { login: repository.owner },
+					default_branch: repository.defaultBranch ?? "main",
+					private: repository.private ?? true,
+				}));
+				await this.onInstallationRepositories?.();
+				return Response.json({ total_count: repositories.length, repositories });
 			}
 			case "POST github.com/login/oauth/access_token": {
 				const body = (await request.json()) as Record<string, string>;
@@ -433,7 +441,11 @@ export class FakeGitHub {
 			state: pull.state,
 			merged: pull.merged,
 			merged_at: pull.merged ? new Date().toISOString() : null,
-			head: { ref: pull.head, sha: branches.get(pull.head) ?? "0".repeat(40) },
+			head: {
+				ref: pull.head,
+				sha: pull.headSha ?? branches.get(pull.head) ?? "0".repeat(40),
+				repo: pull.headRepoId === null ? null : { id: pull.headRepoId ?? repository.id },
+			},
 			base: { ref: pull.base },
 			node_id: `PR_${repository.id}_${pull.number}`,
 			draft: pull.draft ?? false,
@@ -510,7 +522,9 @@ export class FakeGitHub {
 		}
 		const status = resource.match(/^statuses\/([0-9a-f]{40})$/);
 		if (method === "POST" && status) {
+			await this.onStatusPost?.(keyOf(repository), status[1] ?? "");
 			const written = {
+				repository: keyOf(repository),
 				commit: status[1] ?? "",
 				state: String(body.state),
 				description: String(body.description ?? ""),
@@ -518,6 +532,7 @@ export class FakeGitHub {
 				context: String(body.context ?? ""),
 			};
 			this.statuses.push(written);
+			await this.onStatusAccepted?.(keyOf(repository), status[1] ?? "");
 			return Response.json(
 				{
 					state: written.state,
@@ -544,6 +559,18 @@ export class FakeGitHub {
 			};
 			pulls.push(pull);
 			return Response.json(pullJson(pull), { status: 201 });
+		}
+		if (method === "GET" && resource === "pulls") {
+			await this.onOpenPullList?.(keyOf(repository));
+			const url = new URL(request.url);
+			const page = Number(url.searchParams.get("page") ?? "1");
+			const size = Number(url.searchParams.get("per_page") ?? "30");
+			const open = pulls.filter(
+				(pull) =>
+					pull.state === "open" &&
+					!this.omittedOpenPulls.has(`${keyOf(repository)}:${pull.number}`),
+			);
+			return Response.json(open.slice((page - 1) * size, page * size).map(pullJson));
 		}
 		const number = resource.match(/^pulls\/(\d+)$/)?.[1];
 		const pull = pulls.find((candidate) => String(candidate.number) === number);

@@ -19,10 +19,8 @@
  */
 import {
 	branchCommit,
-	CHECK_EVIDENCE_STATUS_CONTEXT,
 	changedFiles,
 	convertPullRequestToDraft,
-	createCommitStatus,
 	type GitHubApp,
 	GitHubError,
 	openPullRequest,
@@ -131,12 +129,6 @@ export interface PullRequestPort {
 	review?(branch: string, expectedHead?: string): Promise<OracleReview>;
 	/** Makes this exact head a draft when the live pull request is open and ready. */
 	convertIfReady?(number: number, expectedHead: string): Promise<void>;
-	/** Writes the trusted evidence status of this exact head. */
-	writeEvidenceStatus?(
-		number: number,
-		head: string,
-		state: "pending" | "success" | "failure",
-	): Promise<void>;
 }
 
 /** Pull requests made on GitHub with the workspace's GitHub App. */
@@ -193,22 +185,6 @@ export function gitHubPullRequests(app: GitHubApp, repository: SandboxRepository
 				pull_requests: "write",
 			});
 			await convertExact(token, number, expectedHead);
-		},
-		async writeEvidenceStatus(number, head, state) {
-			const token = await app.repositoryToken(repository.installationId, repository.externalId, {
-				statuses: "write",
-			});
-			const description = {
-				pending: "Gateweave is still recording check-edit evidence",
-				success: "Gateweave recorded the check-edit evidence",
-				failure: "Gateweave is missing the check-edit evidence's why",
-			}[state];
-			await createCommitStatus(token, name, head, {
-				state,
-				description,
-				targetUrl: `https://github.com/${encodeURIComponent(repository.owner)}/${encodeURIComponent(repository.name)}/pull/${number}`,
-				context: CHECK_EVIDENCE_STATUS_CONTEXT,
-			});
 		},
 		async review(branch, expectedHead) {
 			try {

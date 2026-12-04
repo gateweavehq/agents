@@ -106,7 +106,14 @@ export interface SentEmail {
  * these Node tests do not load.
  */
 export interface RegistryStub {
+	reconcileInstallation(
+		installationId: string,
+		inputs: RepositoryInput[],
+		connection?: string,
+	): Promise<string[]>;
+	removeInstallation(installationId: string, connection?: string): Promise<void>;
 	moveOut(token: string, to: string): Promise<unknown>;
+	moveThaw(token: string): Promise<unknown>;
 	moveSeal(token: string | null, to: string): Promise<void>;
 	moveDigest(): Promise<Record<string, string>>;
 	moveForget(): Promise<string>;
@@ -125,6 +132,16 @@ export interface RegistryStub {
 		head: string,
 		missingWhy: boolean,
 	): Promise<void>;
+	enqueueEvidenceStatus(
+		externalId: string,
+		head: string,
+		number?: number,
+	): Promise<"accepted" | "skipped" | "moving">;
+	publishEvidenceStatus(
+		externalId: string,
+		head: string,
+		number?: number,
+	): Promise<"accepted" | "skipped" | "moving">;
 	pullRequestNeedingEvidence(
 		externalId: string,
 		number: number,

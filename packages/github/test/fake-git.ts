@@ -473,7 +473,7 @@ export class FakeGit {
 			state: "open",
 			merged: false,
 			merged_at: null,
-			head: { sha: this.branches.get(pull.head), ref: pull.head },
+			head: { sha: this.branches.get(pull.head), ref: pull.head, repo: { id: 7 } },
 			base: { ref: pull.base },
 			body: pull.body,
 			...(counted ? { additions: 2, deletions: 1, changed_files: 1 } : {}),
@@ -482,9 +482,12 @@ export class FakeGit {
 		if (method === "GET" && resource === "pulls") {
 			const head = url.searchParams.get("head");
 			const wanted = head?.includes(":") ? head.slice(head.indexOf(":") + 1) : head;
+			const page = Number(url.searchParams.get("page") ?? "1");
+			const size = Number(url.searchParams.get("per_page") ?? "30");
 			return Response.json(
 				this.pulls
 					.filter((pull) => (wanted ? pull.head === wanted : true))
+					.slice((page - 1) * size, page * size)
 					.map((pull) => asPull(pull, false)),
 			);
 		}

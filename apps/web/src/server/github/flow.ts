@@ -63,86 +63,48 @@ interface EvidenceTarget {
 	missingWhy: boolean | null;
 }
 
-function evidenceStatus(missingWhy: boolean | null, gated: boolean) {
-	if (!gated) {
-		return {
-			state: "success" as const,
-			description: "No Gateweave check-edit evidence is required",
-		};
-	}
-	if (missingWhy === null) {
-		return {
-			state: "pending" as const,
-			description: "Gateweave is still recording check-edit evidence",
-		};
-	}
-	return missingWhy
-		? {
-				state: "failure" as const,
-				description: "Gateweave is missing the check-edit evidence's why",
-			}
-		: {
-				state: "success" as const,
-				description: "Gateweave recorded the check-edit evidence",
-			};
-}
-
+// Merge-group statuses describe a different commit and retain their two-parent qualification.
 async function writeEvidenceStatus(
 	config: NonNullable<ReturnType<typeof github>>,
 	linked: LinkedInstallation,
 	target: EvidenceTarget,
-	input: {
-		repositoryId: string;
-		number: number;
-		commit: string;
-		branch: string;
-	},
+	input: { repositoryId: string; number: number; commit: string; branch: string },
 ): Promise<void> {
 	const token = await config.app.repositoryToken(linked.id, input.repositoryId, {
 		statuses: "write",
 	});
-	const status = evidenceStatus(target.missingWhy, CONVERSATION_BRANCH.test(input.branch));
+	const gated = CONVERSATION_BRANCH.test(input.branch);
+	const state = !gated
+		? "success"
+		: target.missingWhy === null
+			? "pending"
+			: target.missingWhy
+				? "failure"
+				: "success";
+	const description = !gated
+		? "No Gateweave check-edit evidence is required"
+		: target.missingWhy === null
+			? "Gateweave is still recording check-edit evidence"
+			: target.missingWhy
+				? "Gateweave is missing the check-edit evidence's why"
+				: "Gateweave recorded the check-edit evidence";
 	await createCommitStatus(token, target, input.commit, {
-		...status,
+		state,
+		description,
 		targetUrl: `https://github.com/${encodeURIComponent(target.owner)}/${encodeURIComponent(target.name)}/pull/${input.number}`,
 		context: CHECK_EVIDENCE_STATUS_CONTEXT,
 	});
 }
-
 async function syncPullRequestEvidenceStatus(
 	registry: Awaited<ReturnType<typeof findRegistry>>,
-	config: NonNullable<ReturnType<typeof github>>,
-	linked: LinkedInstallation,
 	repository: { id: string; full_name?: string | undefined },
 	pull: NonNullable<WebhookPayload["pull_request"]>,
 ): Promise<boolean> {
-	if (!pull.head?.sha || !pull.head.ref) return false;
-	const target = await registry.pullRequestEvidence(repository.id, pull.number, pull.head.sha);
-	if (!target) return false;
-	const sameRepository =
-		!pull.head.repo?.full_name ||
-		!repository.full_name ||
-		pull.head.repo.full_name === repository.full_name;
-	// Gateweave creates only same-repository conversation branches. Everything else is outside
-	// this gate and gets a success so a repository-wide required status does not block people.
-	const branch = sameRepository ? pull.head.ref : "external/pull-request";
-	try {
-		await writeEvidenceStatus(config, linked, target, {
-			repositoryId: repository.id,
-			number: pull.number,
-			commit: pull.head.sha,
-			branch,
-		});
-		return true;
-	} catch (error) {
-		// Older installations may not have accepted the statuses permission yet. A missing
-		// required status still fails closed; it must not disable draft restoration meanwhile.
-		console.error(
-			"A pull request's evidence status was not written",
-			error instanceof Error ? error.message : error,
-		);
-		return false;
-	}
+	if (!pull.head?.sha || !pull.head.ref?.trim()) return false;
+	const result = await registry.publishEvidenceStatus(repository.id, pull.head.sha, pull.number);
+	if (result === "moving")
+		throw new Error("The workspace is moving; redeliver this webhook after relocation");
+	return result === "accepted";
 }
 
 async function writeUnverifiableMergeGroupStatus(
@@ -355,15 +317,26 @@ async function handleEvent(
 				action === "opened" ||
 				action === "reopened" ||
 				action === "synchronize" ||
-				action === "ready_for_review"
+				action === "ready_for_review" ||
+				action === "closed"
 			) {
-				evidenceSynced = await syncPullRequestEvidenceStatus(
-					registry,
-					config,
-					linked,
-					repository,
-					pull,
-				);
+				evidenceSynced = await syncPullRequestEvidenceStatus(registry, repository, pull);
+				if (
+					action === "synchronize" &&
+					pull.head?.ref?.trim() &&
+					payload.before &&
+					/^[0-9a-f]{40}$/.test(payload.before) &&
+					payload.before !== NO_COMMIT &&
+					payload.before !== pull.head?.sha
+				) {
+					const old = await registry.enqueueEvidenceStatus(
+						repository.id,
+						payload.before,
+						pull.number,
+					);
+					if (old === "moving")
+						throw new Error("The workspace is moving; redeliver this webhook after relocation");
+				}
 			}
 			if (action === "ready_for_review") {
 				if (pull.draft !== false || !pull.head) return new Response(null, { status: 202 });

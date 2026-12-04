@@ -1,11 +1,19 @@
 import type { Installation } from "@gateweave/agents-github";
-import { eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { db } from "../auth";
 import { schema } from "../db";
 import { findRegistry } from "../registry";
 import { github } from "./config";
 
 export type LinkedInstallation = typeof schema.githubInstallation.$inferSelect;
+
+function connectionToken(installation: LinkedInstallation): string {
+	return installation.connectionNonce ?? installation.createdAt.toISOString();
+}
+
+function sameConnection(a: LinkedInstallation | undefined, b: LinkedInstallation): boolean {
+	return a?.workspaceId === b.workspaceId && connectionToken(a) === connectionToken(b);
+}
 
 export async function findInstallation(installationId: string) {
 	return db
@@ -46,7 +54,14 @@ export async function linkInstallation(
 	};
 	await db
 		.insert(schema.githubInstallation)
-		.values({ id: installation.id, workspaceId, linkedBy: userId, createdAt: now, ...fields })
+		.values({
+			id: installation.id,
+			workspaceId,
+			linkedBy: userId,
+			connectionNonce: crypto.randomUUID(),
+			createdAt: now,
+			...fields,
+		})
 		.onConflictDoUpdate({ target: schema.githubInstallation.id, set: fields })
 		.run();
 	return existing ? "relinked" : "linked";
@@ -56,16 +71,41 @@ export async function linkInstallation(
 export async function syncInstallation(installation: LinkedInstallation): Promise<void> {
 	const config = github();
 	if (!config) return;
-	const repositories = await config.app.repositories(installation.id);
 	const registry = await findRegistry(db, installation.workspaceId);
-	await registry.reconcileInstallation(installation.id, repositories);
+	const generation = await registry.reserveInstallationInventory(
+		installation.id,
+		connectionToken(installation),
+	);
+	if (!generation) return;
+	const repositories = await config.app.repositories(installation.id);
+	const current = await findInstallation(installation.id);
+	if (!sameConnection(current, installation)) return;
+	await registry.reconcileInstallation(
+		installation.id,
+		repositories,
+		connectionToken(installation),
+		generation,
+	);
 }
 
 /** Forgets the installation and its repositories. On GitHub, the app stays installed. */
 export async function unlinkInstallation(installation: LinkedInstallation): Promise<void> {
-	await (await findRegistry(db, installation.workspaceId)).removeInstallation(installation.id);
+	const current = await findInstallation(installation.id);
+	if (!sameConnection(current, installation)) return;
+	await (await findRegistry(db, installation.workspaceId)).removeInstallation(
+		installation.id,
+		connectionToken(installation),
+	);
 	await db
 		.delete(schema.githubInstallation)
-		.where(eq(schema.githubInstallation.id, installation.id))
+		.where(
+			and(
+				eq(schema.githubInstallation.id, installation.id),
+				eq(schema.githubInstallation.workspaceId, installation.workspaceId),
+				installation.connectionNonce === null
+					? isNull(schema.githubInstallation.connectionNonce)
+					: eq(schema.githubInstallation.connectionNonce, installation.connectionNonce),
+			),
+		)
 		.run();
 }

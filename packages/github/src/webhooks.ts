@@ -30,6 +30,7 @@ export const webhookPayload = z.object({
 	installation: z.object({ id }).optional(),
 	ref: z.string().optional(),
 	after: z.string().optional(),
+	before: z.string().optional(),
 	repository: z
 		.object({
 			id,
