@@ -1,6 +1,7 @@
 import type {
 	MemoryAgentEvent,
 	ModelKeyCapPassed,
+	ReleasePilotScope,
 	ReviewPullState,
 	SandboxBudgetPassed,
 	SandboxMinutesPassed,
@@ -44,6 +45,44 @@ const PULLS_READ_KEY = "test:live-pulls-read";
  * would have emailed about the sandbox budget.
  */
 export class RegistryDO extends Registry {
+	#testReleaseScope: ReleasePilotScope | null | undefined;
+	#holdTriggerStart = false;
+	#triggerStartEntered = false;
+	#releaseTriggerStart: (() => void) | undefined;
+
+	setTestReleaseScope(scope: ReleasePilotScope | null): void {
+		this.#testReleaseScope = scope;
+	}
+
+	protected override currentReleaseScope(): ReleasePilotScope | null {
+		return this.#testReleaseScope === undefined
+			? super.currentReleaseScope()
+			: this.#testReleaseScope;
+	}
+
+	holdTriggerStart(): void {
+		this.#holdTriggerStart = true;
+		this.#triggerStartEntered = false;
+	}
+
+	triggerStartEntered(): boolean {
+		return this.#triggerStartEntered;
+	}
+
+	releaseTriggerStart(): void {
+		this.#holdTriggerStart = false;
+		this.#releaseTriggerStart?.();
+		this.#releaseTriggerStart = undefined;
+	}
+
+	protected override async beforeTriggerStart(): Promise<void> {
+		if (!this.#holdTriggerStart) return;
+		this.#triggerStartEntered = true;
+		await new Promise<void>((resolve) => {
+			this.#releaseTriggerStart = resolve;
+		});
+	}
+
 	protected override async startTriggerTurn(
 		conversationId: string,
 		text: string,

@@ -48,6 +48,7 @@ export const OPTIONAL_SECRETS = [
 	"SANDBOX_TURN_SECONDS",
 	"TARGET_RULE",
 	"AGENTS_DEMO",
+	"AGENTS_RELEASE_PILOT",
 ] as const;
 
 /** What local dev loads from .dev.vars: the required secrets, and the optional ones it sets. */

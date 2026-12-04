@@ -1,0 +1,1 @@
+ALTER TABLE `release_receipts` ADD `execution` text;

@@ -158,6 +158,23 @@ describe("moving a registry", () => {
 		const to = crypto.randomUUID();
 		const source = env.REGISTRY.getByName(from);
 		await source.saveProviderKey({ provider: "openai", key: KEY }, "Ada");
+		const environment = await source.createEnvSet({
+			name: "Release environment",
+			variables: {},
+			secrets: ["TOKEN"],
+		});
+		await source.setEnvSecret({ assetId: environment, name: "TOKEN", value: "synthetic" }, "Ada");
+		await source.removeEnvSecret(environment, "TOKEN");
+		const generation = await runInDurableObject(
+			source,
+			(_instance: RegistryDO, state) =>
+				state.storage.sql
+					.exec<{ generation: string }>(
+						"SELECT generation FROM env_secret_generations WHERE asset_id = ? AND name = 'TOKEN'",
+						environment,
+					)
+					.one().generation,
+		);
 		await source.createLibraryAsset({ kind: "instructions", name: "rules", text: "Be brief.\n" });
 		// A full-text index, which is copied by its content: its shadow tables are not.
 		await source.addMemory({ text: "Deploys go out on Tuesdays.", kind: "decision" }, "user-ada");
@@ -188,8 +205,23 @@ describe("moving a registry", () => {
 		expect(recorded).toEqual([to]);
 
 		const target = env.REGISTRY.getByName(to);
+		expect(
+			await runInDurableObject(
+				target,
+				(_instance: RegistryDO, state) =>
+					state.storage.sql
+						.exec<{ generation: string }>(
+							"SELECT generation FROM env_secret_generations WHERE asset_id = ? AND name = 'TOKEN'",
+							environment,
+						)
+						.one().generation,
+			),
+		).toBe(generation);
 		expect(await target.listProviderKeys()).toEqual(await source.listProviderKeys());
-		expect((await target.listLibrary()).map((entry) => entry.asset.name)).toEqual(["rules"]);
+		expect((await target.listLibrary()).map((entry) => entry.asset.name)).toEqual([
+			"Release environment",
+			"rules",
+		]);
 		const copied = await runInDurableObject(target, (_instance: RegistryDO, state) => ({
 			notes: state.storage.sql
 				.exec<{ topic: string; line: number }>("SELECT topic, line FROM notes ORDER BY line")

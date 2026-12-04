@@ -86,6 +86,7 @@ import {
 	REVIEW_MESSAGE_LIMIT,
 	type RecallInput,
 	type RecallOutcome,
+	type ReleasePilotScope,
 	type RememberInput,
 	type RememberOutcome,
 	type Repository,
@@ -103,6 +104,7 @@ import {
 	type RunPullRequestInput,
 	type RunUsage,
 	recallInput,
+	releasePilotScope,
 	rememberInput,
 	repositoryChecksInput,
 	repositoryInput,
@@ -510,6 +512,7 @@ import { setUpTrackTriage, type TrackTriageMade } from "./track-triage";
 import { setUpTrackWork, type TrackWorkMade } from "./track-work";
 import {
 	admitDelivery,
+	admitRelease,
 	admitScheduledRun,
 	deleteTeamTriggers,
 	deleteTrigger,
@@ -519,6 +522,12 @@ import {
 	listTriggers,
 	newTriggerSecret,
 	nextScheduleAt,
+	releaseEnrollment,
+	releaseEvidence,
+	releaseExecutionContext,
+	releaseOrdinaryFence,
+	releaseReservation,
+	releaseTarget,
 	replaceSecret,
 	secretStartOf,
 	settleDelivery,
@@ -1818,6 +1827,7 @@ export class RegistryDO extends DurableObject {
 		const delivery = deliveryOf(this.#db, conversation, attempt);
 		const gone = refused("This delivery has had its run already");
 		if (!delivery) return gone;
+		const release = releaseReservation(this.#db, delivery.triggerId, delivery.id);
 		const current = () => {
 			const active = deliveryOf(this.#db, conversation, delivery.attemptId);
 			return (
@@ -1850,8 +1860,54 @@ export class RegistryDO extends DurableObject {
 			this.#publishTrackReports(report);
 			return result;
 		};
+		const pilotRefusal = (): TurnRefusal | null => {
+			if (!release) return null;
+			const scope = this.currentReleaseScope();
+			const trigger = triggerRow(this.#db, delivery.triggerId);
+			if (
+				!scope ||
+				scope.workspaceId !== this.ctx.id.name ||
+				scope.triggerId !== delivery.triggerId ||
+				scope.repository !== release.repository ||
+				scope.flowRevision !== release.flowRevision
+			) {
+				return refused("The release pilot configuration changed");
+			}
+			if (!trigger?.active) return refused("The release trigger is paused");
+			if (trigger.schedule !== null || trigger.pullRequest) {
+				return refused("The accepted release route changed");
+			}
+			const route =
+				trigger.teamId === parties.teamId &&
+				(trigger.teamId !== null || trigger.agentId === parties.agentId);
+			const live = route
+				? this.#planTurn({
+						agentId: trigger.agentId ?? parties.agentId,
+						teamId: trigger.teamId,
+					})
+				: null;
+			if (
+				!release.execution ||
+				trigger.prompt !== release.execution.prompt ||
+				releaseTarget(trigger) !== release.execution.target ||
+				message !== release.text ||
+				!route ||
+				!live ||
+				"status" in live ||
+				live.agent.agentId !== release.execution.agentId ||
+				releaseExecutionContext(this.#db, live.agent.agentId, live.position) !==
+					release.execution.definition
+			) {
+				return refused("The accepted release execution changed");
+			}
+			return null;
+		};
+		const before = pilotRefusal();
+		if (before) return settle(before);
 		const plan = this.#planTurn(parties);
 		if ("status" in plan) return settle(plan);
+		const changed = pilotRefusal();
+		if (changed) return settle(changed);
 		// A retry that may run needs its new key before admission: the meter hold, marker, run and
 		// settlement all use it. The terminal report of the refusal is still left alone unless the
 		// run begins.
@@ -1863,12 +1919,16 @@ export class RegistryDO extends DurableObject {
 			true,
 			undefined,
 			retryKey ?? reservation?.key,
+			release?.execution?.definition,
 		);
 		if ("status" in prepared) return settle(prepared);
+		if (release) await this.beforeTriggerStart();
 		const { startedBy, triggerId } = parties;
 		const result = this.#write((): ConversationTurn | ProviderRefusal => {
 			// A retry or another delivery about this issue may have taken the turn while we awaited.
 			if (!current()) return gone;
+			const changed = pilotRefusal();
+			if (changed) return decline(changed);
 			if (this.workspaceIsDeleted()) return decline(refused("This workspace was deleted"));
 			if (agentPause(this.#db, plan.agent.agentId)) return decline(refused(PAUSED_AGENT));
 			const cap = this.#providerAdmissionRefusal(plan.agent);
@@ -1921,13 +1981,13 @@ export class RegistryDO extends DurableObject {
 			}
 			return publicTurn(prepared, runId, {
 				origin: "trigger",
-				triggerPrompt: triggerRow(this.#db, triggerId)?.prompt,
+				triggerPrompt: release?.execution?.prompt ?? triggerRow(this.#db, triggerId)?.prompt,
 			});
 		});
 		this.#publishTrackReports(queued, report);
 		// A retried delivery's replacement key belongs to this attempt alone, so a refusal in the
 		// write can release its hold at once; a person's retry instead reuses its key idempotently.
-		if ("status" in result && retryKey !== undefined && prepared.admission) {
+		if ("status" in result && (retryKey !== undefined || release !== null) && prepared.admission) {
 			this.ctx.waitUntil(
 				this.#releaseSandboxAdmission(prepared.admission.key, prepared.admission.month).catch(
 					(error: unknown) => {
@@ -1938,6 +1998,19 @@ export class RegistryDO extends DurableObject {
 		}
 		if (!("status" in result)) await this.#scheduleAlarm();
 		return result;
+	}
+
+	/** Test harnesses may hold a prepared callback here; the write still decides against live state. */
+	protected async beforeTriggerStart(): Promise<void> {}
+
+	protected currentReleaseScope(): ReleasePilotScope | null {
+		try {
+			const setting = (this.env as Cloudflare.Env & { AGENTS_RELEASE_PILOT?: string })
+				.AGENTS_RELEASE_PILOT;
+			return releasePilotScope.parse(JSON.parse(setting ?? "null"));
+		} catch {
+			return null;
+		}
 	}
 
 	/**
@@ -2286,9 +2359,16 @@ export class RegistryDO extends DurableObject {
 		tools: boolean,
 		review?: SandboxRepository,
 		preferredRunId?: string,
+		expectedReleaseContext?: string,
 	): Promise<PreparedTurn | TurnRefusal> {
 		await this.#reconcileSandboxAdmissions();
 		this.#sweepExpiredRuns();
+		if (
+			expectedReleaseContext !== undefined &&
+			releaseExecutionContext(this.#db, agent.agentId, position) !== expectedReleaseContext
+		) {
+			return refused("The accepted release execution changed");
+		}
 		const { provider } = agent;
 		const standIn = this.standInTurns();
 		// The runtime's stand-in answers a stand-in turn, so it needs no provider's key or offer.
@@ -2362,6 +2442,12 @@ export class RegistryDO extends DurableObject {
 				: [],
 		);
 		const mcpServers = this.#write(() => turnServers(this.#db, servers, environment, sandbox));
+		if (
+			expectedReleaseContext !== undefined &&
+			releaseExecutionContext(this.#db, agent.agentId, position) !== expectedReleaseContext
+		) {
+			return refused("The accepted release execution changed");
+		}
 		const preparedRunId = preferredRunId ?? crypto.randomUUID();
 		let admission: PreparedTurn["admission"];
 		if (sandbox && limits.monthlyBudget !== null) {
@@ -3195,6 +3281,7 @@ export class RegistryDO extends DurableObject {
 		headers: TriggerHeaders,
 		body: string,
 		runsPage: string | null = null,
+		pilot?: ReleasePilotScope,
 	): Promise<TriggerReceipt> {
 		const parsed = z
 			.object({
@@ -3224,6 +3311,13 @@ export class RegistryDO extends DurableObject {
 		if (!(await verifyDelivery(secret, delivery.headers, delivery.body, Date.now()))) {
 			return { status: "unauthorized" };
 		}
+		const scope = pilot === undefined ? null : releasePilotScope.safeParse(pilot);
+		if (scope && !scope.success)
+			return { status: "refused", message: "Invalid release pilot scope" };
+		const evidence = await releaseEvidence(delivery.body);
+		if (scope?.success && (!evidence || scope.data.triggerId !== trigger.id)) {
+			return { status: "refused", message: "The event is outside the release pilot" };
+		}
 		let report: PendingTrackReport | undefined;
 		const receipt = this.#write((): TriggerReceipt => {
 			if (this.workspaceIsDeleted()) return { status: "not_found" };
@@ -3233,7 +3327,35 @@ export class RegistryDO extends DurableObject {
 				return { status: "not_found" };
 			}
 			if (current.sealed !== trigger.sealed) return { status: "unauthorized" };
+			if (scope?.success && scope.data.workspaceId !== this.ctx.id.name) {
+				return { status: "refused", message: "The release pilot workspace changed" };
+			}
+			const enrollment = releaseEnrollment(this.#db, trigger.id);
+			if (enrollment && !scope?.success) {
+				return { status: "refused", message: "The release pilot configuration is absent" };
+			}
+			if (
+				scope?.success &&
+				enrollment &&
+				(enrollment.repository !== scope.data.repository ||
+					enrollment.flowRevision !== scope.data.flowRevision)
+			) {
+				return { status: "refused", message: "The enrolled release flow changed" };
+			}
 			const now = Date.now();
+			if (scope?.success && evidence) {
+				return admitRelease(
+					this.#db,
+					current,
+					{ id: delivery.headers.id, body: delivery.body },
+					scope.data,
+					evidence,
+					now,
+				);
+			}
+			if (releaseOrdinaryFence(this.#db, delivery.headers.id, evidence)) {
+				return { status: "refused", message: "This release already has a receipt" };
+			}
 			const admitted = admitDelivery(
 				this.#db,
 				current,

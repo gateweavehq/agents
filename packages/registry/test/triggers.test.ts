@@ -1,8 +1,17 @@
+// biome-ignore-all lint/suspicious/noTemplateCurlyInString: MCP variable references are literal fixtures.
 import { runDurableObjectAlarm, runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
-import { nextScheduledRun, TRIGGER_LIMITS, type TriggerInput } from "@gateweave/agents-model";
+import {
+	nextScheduledRun,
+	type ReleasePilotScope,
+	SANDBOX_SECOND_PRICE,
+	TRIGGER_LIMITS,
+	type TriggerInput,
+} from "@gateweave/agents-model";
 import { describe, expect, it } from "vitest";
 import type { RegistryDO } from "../src";
+import { METER_NAME, moveWorkspace } from "../src";
+import { saveAgent } from "./agent-update";
 
 const registry = () => env.REGISTRY.getByName(crypto.randomUUID());
 type Stub = ReturnType<typeof registry>;
@@ -69,11 +78,32 @@ async function deliver(
 	stub: Stub,
 	triggerId: string,
 	secret: string,
-	{ id = crypto.randomUUID(), body = EVENT, at = Date.now() } = {},
+	{
+		id = crypto.randomUUID(),
+		body = EVENT,
+		at = Date.now(),
+		pilot,
+	}: { id?: string; body?: string; at?: number; pilot?: ReleasePilotScope } = {},
 ) {
 	const timestamp = String(Math.floor(at / 1000));
 	const signature = await sign(secret, id, timestamp, body);
-	return stub.receiveTrigger(triggerId, { id, timestamp, signature }, body);
+	return stub.receiveTrigger(triggerId, { id, timestamp, signature }, body, null, pilot);
+}
+
+const RELEASE_REPO = "gateweave-fixture/mmo-71" as const;
+const FLOW_REVISION = "a".repeat(40);
+function release(tag: string, changelog = "Synthetic release") {
+	return JSON.stringify({
+		type: "release.published",
+		data: {
+			repo: RELEASE_REPO,
+			tag,
+			product: "Gateweave Agents",
+			url: `https://github.com/${RELEASE_REPO}/releases/tag/${tag}`,
+			image: "https://gateweave.com/og/agents.png",
+			changelog,
+		},
+	});
 }
 
 /** Delivers an event and begins its run, as the gateway and the runtime do. */
@@ -86,6 +116,1197 @@ async function run(stub: Stub, triggerId: string, secret: string, id?: string) {
 }
 
 describe("triggers", () => {
+	it("reserves a synthetic release once across signed IDs and settles its receipt with the run", async () => {
+		const stub = registry();
+		await stub.saveProviderKey({ provider: "anthropic", key: KEY }, "Ada");
+		const agentId = await withAgent(stub);
+		const { trigger, secret } = await create(stub, {
+			name: "Releases",
+			prompt: "Announce {{data.tag}}",
+			target: { kind: "agent", agentId },
+		});
+		const pilot = {
+			workspaceId: stub.id.name ?? "",
+			triggerId: trigger.id,
+			repository: RELEASE_REPO,
+			flowRevision: FLOW_REVISION,
+		};
+		await stub.setTestReleaseScope(pilot);
+		const body = release("v0.0.0-trk208-a-lost-ack");
+		const id = crypto.randomUUID();
+		const [first, second] = await Promise.all([
+			deliver(stub, trigger.id, secret, { id, body, pilot }),
+			deliver(stub, trigger.id, secret, { body, pilot }),
+		]);
+		const started = [first, second].find((answer) => answer.status === "start");
+		expect(started?.status).toBe("start");
+		expect([first.status, second.status].sort()).toEqual(["start", "starting"]);
+		if (started?.status !== "start") throw new Error("No release admission");
+		const different = await deliver(stub, trigger.id, secret, {
+			body: release("v0.0.0-trk208-b"),
+			pilot,
+		});
+		expect(different.status).toBe("start");
+		const conflicting = await deliver(stub, trigger.id, secret, {
+			body: release("v0.0.0-trk208-a-lost-ack", "Changed"),
+			pilot,
+		});
+		expect(conflicting.status).toBe("refused");
+		const reused = await deliver(stub, trigger.id, secret, {
+			id,
+			body: release("v0.0.0-trk208-c"),
+			pilot,
+		});
+		expect(reused.status).toBe("refused");
+		const changedFlow = await deliver(stub, trigger.id, secret, {
+			body,
+			pilot: { ...pilot, flowRevision: "b".repeat(40) },
+		});
+		expect(changedFlow.status).toBe("refused");
+		const outOfScope = await deliver(stub, trigger.id, secret, { body: EVENT, pilot });
+		expect(outOfScope.status).toBe("refused");
+		const wrongRepository = await deliver(stub, trigger.id, secret, {
+			body: body.replaceAll(RELEASE_REPO, "gateweavehq/agents"),
+			pilot,
+		});
+		expect(wrongRepository.status).toBe("refused");
+		expect(
+			await deliver(stub, trigger.id, `whsec_${btoa("x".repeat(32))}`, { body, pilot }),
+		).toEqual({ status: "unauthorized" });
+		const turn = await stub.beginTriggerTurn(
+			started.conversationId,
+			started.text,
+			started.attemptId,
+		);
+		if ("status" in turn) throw new Error(turn.message);
+		const retry = await deliver(stub, trigger.id, secret, { body, pilot });
+		expect(retry).toEqual({ status: "duplicate", runId: turn.runId });
+		const rows = await runInDurableObject(
+			stub,
+			(_instance, state) =>
+				state.storage.sql
+					.exec(
+						"SELECT count(*) AS n FROM release_receipts WHERE version = ? AND run_id = ?",
+						"v0.0.0-trk208-a-lost-ack",
+						turn.runId,
+					)
+					.one().n,
+		);
+		expect(rows).toBe(1);
+		const identityColumns = await runInDurableObject(stub, (_instance, state) =>
+			state.storage.sql
+				.exec<{ name: string; pk: number }>("PRAGMA table_info(release_receipts)")
+				.toArray()
+				.filter(({ pk }) => pk > 0)
+				.map(({ name, pk }) => [name, pk]),
+		);
+		expect(identityColumns).toEqual([
+			["repository", 1],
+			["version", 2],
+		]);
+		const transportKey = await runInDurableObject(stub, (_instance, state) =>
+			state.storage.sql
+				.exec<{ name: string; pk: number }>("PRAGMA table_info(release_transport_ids)")
+				.toArray()
+				.filter(({ pk }) => pk > 0)
+				.map(({ name }) => name),
+		);
+		expect(transportKey).toEqual(["id"]);
+		const nextTrigger = await create(stub, {
+			name: "Revised flow",
+			prompt: "Announce",
+			target: { kind: "agent", agentId },
+		});
+		expect(
+			await deliver(stub, nextTrigger.trigger.id, nextTrigger.secret, {
+				id,
+				body: release("v0.0.0-trk208-new-flow"),
+				pilot: { ...pilot, triggerId: nextTrigger.trigger.id },
+			}),
+		).toMatchObject({ status: "refused" });
+		const otherWorkspace = registry();
+		await otherWorkspace.saveProviderKey({ provider: "anthropic", key: KEY }, "Ada");
+		const otherAgent = await withAgent(otherWorkspace);
+		const otherTrigger = await create(otherWorkspace, {
+			name: "Releases",
+			prompt: "Announce",
+			target: { kind: "agent", agentId: otherAgent },
+		});
+		expect(
+			await deliver(otherWorkspace, otherTrigger.trigger.id, otherTrigger.secret, {
+				body,
+				pilot: {
+					...pilot,
+					workspaceId: otherWorkspace.id.name ?? "",
+					triggerId: otherTrigger.trigger.id,
+				},
+			}),
+		).toMatchObject({ status: "start" });
+	});
+
+	it("keeps pilot receipts while pruning ordinary deliveries", async () => {
+		const stub = registry();
+		const agentId = await withAgent(stub);
+		const { trigger, secret } = await create(stub, {
+			name: "Releases",
+			prompt: "Announce",
+			target: { kind: "agent", agentId },
+		});
+		const pilot = {
+			workspaceId: stub.id.name ?? "",
+			triggerId: trigger.id,
+			repository: RELEASE_REPO,
+			flowRevision: FLOW_REVISION,
+		};
+		await stub.setTestReleaseScope(pilot);
+		const body = release("v0.0.0-trk208-retained");
+		const pilotId = crypto.randomUUID();
+		const ordinaryId = crypto.randomUUID();
+		expect(await deliver(stub, trigger.id, secret, { id: pilotId, body, pilot })).toMatchObject({
+			status: "start",
+		});
+		const ordinary = await create(stub, {
+			name: "Ordinary",
+			prompt: "Announce",
+			target: { kind: "agent", agentId },
+		});
+		expect(
+			await deliver(stub, ordinary.trigger.id, ordinary.secret, { id: ordinaryId, body: EVENT }),
+		).toMatchObject({
+			status: "start",
+		});
+		await runInDurableObject(stub, (_instance, state) =>
+			state.storage.sql.exec(
+				"UPDATE trigger_deliveries SET received_at = received_at - 691200000 WHERE trigger_id = ?",
+				trigger.id,
+			),
+		);
+		await deliver(stub, trigger.id, secret, { body: release("v0.0.0-trk208-next"), pilot });
+		const rows = await runInDurableObject(stub, (_instance, state) =>
+			state.storage.sql
+				.exec<{ id: string }>("SELECT id FROM trigger_deliveries WHERE trigger_id = ?", trigger.id)
+				.toArray()
+				.map(({ id }) => id),
+		);
+		expect(rows).toContain(pilotId);
+		expect(rows).not.toContain(ordinaryId);
+	});
+
+	it("recovers a reservation after a crash and fences the old start", async () => {
+		const stub = registry();
+		await stub.saveProviderKey({ provider: "anthropic", key: KEY }, "Ada");
+		const agentId = await withAgent(stub);
+		const { trigger, secret } = await create(stub, {
+			name: "Releases",
+			prompt: "Announce",
+			target: { kind: "agent", agentId },
+		});
+		const pilot = {
+			workspaceId: stub.id.name ?? "",
+			triggerId: trigger.id,
+			repository: RELEASE_REPO,
+			flowRevision: FLOW_REVISION,
+		};
+		await stub.setTestReleaseScope(pilot);
+		const body = release("v0.0.0-trk208-recover");
+		const first = await deliver(stub, trigger.id, secret, { body, pilot });
+		if (first.status !== "start") throw new Error(first.status);
+		await runInDurableObject(stub, (_instance, state) =>
+			state.storage.sql.exec(
+				"UPDATE trigger_deliveries SET received_at = received_at - 61000 WHERE trigger_id = ?",
+				trigger.id,
+			),
+		);
+		await stub.updateTrigger(trigger.id, { active: false });
+		expect(await deliver(stub, trigger.id, secret, { body, pilot })).toMatchObject({
+			status: "refused",
+		});
+		await stub.updateTrigger(trigger.id, { active: true });
+		const retry = await deliver(stub, trigger.id, secret, { body, pilot });
+		if (retry.status !== "start") throw new Error(retry.status);
+		expect(retry.conversationId).toBe(first.conversationId);
+		expect(retry.attemptId).not.toBe(first.attemptId);
+		const stale = await stub.beginTriggerTurn(first.conversationId, first.text, first.attemptId);
+		expect(stale).toMatchObject({ status: "refused" });
+		const turn = await stub.beginTriggerTurn(retry.conversationId, retry.text, retry.attemptId);
+		if ("status" in turn) throw new Error(turn.message);
+		expect(await deliver(stub, trigger.id, secret, { body, pilot })).toEqual({
+			status: "duplicate",
+			runId: turn.runId,
+		});
+	});
+
+	it("keeps a release's own daily slot and conversation through timeout and refusal", async () => {
+		const stub = registry();
+		const agentId = await withAgent(stub);
+		const { trigger, secret } = await create(stub, {
+			name: "Releases",
+			prompt: "Announce",
+			target: { kind: "agent", agentId },
+			perDay: 1,
+		});
+		const pilot = {
+			workspaceId: stub.id.name ?? "",
+			triggerId: trigger.id,
+			repository: RELEASE_REPO,
+			flowRevision: FLOW_REVISION,
+		};
+		await stub.setTestReleaseScope(pilot);
+		const body = release("v0.0.0-trk208-self-limit");
+		const first = await deliver(stub, trigger.id, secret, { body, pilot });
+		if (first.status !== "start") throw new Error(first.status);
+		await runInDurableObject(stub, (_instance, state) =>
+			state.storage.sql.exec(
+				"UPDATE trigger_deliveries SET received_at = received_at - 61000 WHERE trigger_id = ?",
+				trigger.id,
+			),
+		);
+		const retried = await deliver(stub, trigger.id, secret, { body, pilot });
+		if (retried.status !== "start") throw new Error(retried.status);
+		expect(retried.conversationId).toBe(first.conversationId);
+		const refused = await stub.beginTriggerTurn(
+			retried.conversationId,
+			retried.text,
+			retried.attemptId,
+		);
+		expect(refused).toMatchObject({ status: "refused" });
+		await stub.saveProviderKey({ provider: "anthropic", key: KEY }, "Ada");
+		const recovery = await deliver(stub, trigger.id, secret, { body, pilot });
+		if (recovery.status !== "start") throw new Error(recovery.status);
+		expect(recovery.conversationId).toBe(first.conversationId);
+		const turn = await stub.beginTriggerTurn(
+			recovery.conversationId,
+			recovery.text,
+			recovery.attemptId,
+		);
+		if ("status" in turn) throw new Error(turn.message);
+		expect(await stub.listRuns()).toHaveLength(1);
+	});
+
+	it("fences accepted callbacks across setting, pause, and prompt changes", async () => {
+		for (const change of ["removed", "revised", "paused", "prompt"] as const) {
+			const stub = registry();
+			await stub.saveProviderKey({ provider: "anthropic", key: KEY }, "Ada");
+			const agentId = await withAgent(stub);
+			const { trigger, secret } = await create(stub, {
+				name: "Releases",
+				prompt: "Announce",
+				target: { kind: "agent", agentId },
+			});
+			const pilot = {
+				workspaceId: stub.id.name ?? "",
+				triggerId: trigger.id,
+				repository: RELEASE_REPO,
+				flowRevision: FLOW_REVISION,
+			};
+			await stub.setTestReleaseScope(pilot);
+			const body = release(`v0.0.0-trk208-${change}`);
+			const first = await deliver(stub, trigger.id, secret, { body, pilot });
+			if (first.status !== "start") throw new Error(first.status);
+			if (change === "removed") await stub.setTestReleaseScope(null);
+			if (change === "revised")
+				await stub.setTestReleaseScope({ ...pilot, flowRevision: "b".repeat(40) });
+			if (change === "paused") await stub.updateTrigger(trigger.id, { active: false });
+			if (change === "prompt") await stub.updateTrigger(trigger.id, { prompt: "Changed" });
+			expect(
+				await stub.beginTriggerTurn(first.conversationId, first.text, first.attemptId),
+			).toMatchObject({ status: "refused" });
+			expect(await stub.listRuns()).toHaveLength(0);
+			if (change === "removed" || change === "revised") await stub.setTestReleaseScope(pilot);
+			if (change === "paused") await stub.updateTrigger(trigger.id, { active: true });
+			if (change === "prompt") await stub.updateTrigger(trigger.id, { prompt: "Announce" });
+			const retry = await deliver(stub, trigger.id, secret, { body, pilot });
+			if (retry.status !== "start") throw new Error(retry.status);
+			expect(retry.conversationId).toBe(first.conversationId);
+			const turn = await stub.beginTriggerTurn(retry.conversationId, retry.text, retry.attemptId);
+			if ("status" in turn) throw new Error(turn.message);
+			expect(await stub.listRuns()).toHaveLength(1);
+		}
+	});
+
+	it("rechecks an accepted release after asynchronous preparation", async () => {
+		const schedule = { cron: "30 18 * * 5", timeZone: "UTC" };
+		for (const change of ["removed", "moved", "revised", "paused", "scheduled"] as const) {
+			const stub = registry();
+			await stub.saveProviderKey({ provider: "anthropic", key: KEY }, "Ada");
+			const agentId = await withAgent(stub);
+			const { trigger, secret } = await create(stub, {
+				name: "Releases",
+				prompt: "Announce",
+				target: { kind: "agent", agentId },
+			});
+			const pilot = {
+				workspaceId: stub.id.name ?? "",
+				triggerId: trigger.id,
+				repository: RELEASE_REPO,
+				flowRevision: FLOW_REVISION,
+			};
+			await stub.setTestReleaseScope(pilot);
+			const body = release(`v0.0.0-trk208-held-${change}`);
+			const first = await deliver(stub, trigger.id, secret, { body, pilot });
+			if (first.status !== "start") throw new Error(first.status);
+			await stub.holdTriggerStart();
+			const pending = stub.beginTriggerTurn(first.conversationId, first.text, first.attemptId);
+			let entered = false;
+			for (let i = 0; i < 100; i++) {
+				if (await stub.triggerStartEntered()) {
+					entered = true;
+					break;
+				}
+				await new Promise((resolve) => setTimeout(resolve, 10));
+			}
+			expect(entered).toBe(true);
+			if (change === "removed") await stub.setTestReleaseScope(null);
+			if (change === "moved")
+				await stub.setTestReleaseScope({ ...pilot, workspaceId: crypto.randomUUID() });
+			if (change === "revised")
+				await stub.setTestReleaseScope({ ...pilot, flowRevision: "b".repeat(40) });
+			if (change === "paused") await stub.updateTrigger(trigger.id, { active: false });
+			if (change === "scheduled")
+				expect(await stub.updateTrigger(trigger.id, { schedule })).toMatchObject({
+					schedule,
+				});
+			await stub.releaseTriggerStart();
+			expect(await pending).toMatchObject({ status: "refused" });
+			expect(await stub.listRuns()).toHaveLength(0);
+			await stub.setTestReleaseScope(pilot);
+			if (change === "paused") await stub.updateTrigger(trigger.id, { active: true });
+			if (change === "scheduled") await stub.updateTrigger(trigger.id, { schedule: null });
+			const retry = await deliver(stub, trigger.id, secret, { body, pilot });
+			if (retry.status !== "start") throw new Error(retry.status);
+			const turn = await stub.beginTriggerTurn(retry.conversationId, retry.text, retry.attemptId);
+			if ("status" in turn) throw new Error(turn.message);
+			expect(await stub.listRuns()).toHaveLength(1);
+		}
+	});
+
+	it("refuses an alias that was an ordinary delivery before enrollment", async () => {
+		const stub = registry();
+		const agentId = await withAgent(stub);
+		const { trigger, secret } = await create(stub, {
+			name: "Releases",
+			prompt: "Announce",
+			target: { kind: "agent", agentId },
+		});
+		const oldId = crypto.randomUUID();
+		expect(await deliver(stub, trigger.id, secret, { id: oldId })).toMatchObject({
+			status: "start",
+		});
+		const pilot = {
+			workspaceId: stub.id.name ?? "",
+			triggerId: trigger.id,
+			repository: RELEASE_REPO,
+			flowRevision: FLOW_REVISION,
+		};
+		await stub.setTestReleaseScope(pilot);
+		const body = release("v0.0.0-trk208-collision");
+		expect(await deliver(stub, trigger.id, secret, { id: oldId, body, pilot })).toMatchObject({
+			status: "refused",
+		});
+		const owner = await deliver(stub, trigger.id, secret, { body, pilot });
+		expect(owner).toMatchObject({ status: "start" });
+		expect(await deliver(stub, trigger.id, secret, { id: oldId, body, pilot })).toMatchObject({
+			status: "refused",
+		});
+		expect(await deliver(stub, trigger.id, secret, { id: oldId, body })).toMatchObject({
+			status: "refused",
+		});
+	});
+
+	it("bounds the fixed pilot's receipts and signed transport bindings", async () => {
+		const stub = registry();
+		const agentId = await withAgent(stub);
+		const { trigger, secret } = await create(stub, {
+			name: "Releases",
+			prompt: "Announce",
+			target: { kind: "agent", agentId },
+		});
+		const pilot = {
+			workspaceId: stub.id.name ?? "",
+			triggerId: trigger.id,
+			repository: RELEASE_REPO,
+			flowRevision: FLOW_REVISION,
+		};
+		const body = release("v0.0.0-trk208-bound-0");
+		expect(await deliver(stub, trigger.id, secret, { body, pilot })).toMatchObject({
+			status: "start",
+		});
+		for (let i = 1; i < 32; i++) {
+			expect(await deliver(stub, trigger.id, secret, { body, pilot })).toMatchObject({
+				status: "starting",
+			});
+		}
+		expect(await deliver(stub, trigger.id, secret, { body, pilot })).toMatchObject({
+			status: "refused",
+		});
+		await runInDurableObject(stub, (_instance, state) =>
+			state.storage.sql.exec(
+				"UPDATE trigger_deliveries SET status = 'failed' WHERE trigger_id = ?",
+				trigger.id,
+			),
+		);
+		for (let i = 1; i < 32; i++) {
+			expect(
+				await deliver(stub, trigger.id, secret, {
+					body: release(`v0.0.0-trk208-bound-${i}`),
+					pilot,
+				}),
+			).toMatchObject({ status: "start" });
+			await runInDurableObject(stub, (_instance, state) =>
+				state.storage.sql.exec(
+					"UPDATE trigger_deliveries SET status = 'failed' WHERE trigger_id = ?",
+					trigger.id,
+				),
+			);
+		}
+		expect(
+			await deliver(stub, trigger.id, secret, {
+				body: release("v0.0.0-trk208-bound-32"),
+				pilot,
+			}),
+		).toMatchObject({ status: "refused" });
+		const counts = await runInDurableObject(stub, (_instance, state) => ({
+			receipts: state.storage.sql
+				.exec<{ n: number }>("SELECT count(*) AS n FROM release_receipts")
+				.one().n,
+			bindings: state.storage.sql
+				.exec<{ n: number }>("SELECT count(*) AS n FROM release_transport_ids")
+				.one().n,
+		}));
+		expect(counts).toEqual({ receipts: 32, bindings: 63 });
+	});
+
+	it("does not redirect a reserved team release to a changed lead", async () => {
+		const stub = registry();
+		await stub.saveProviderKey({ provider: "anthropic", key: KEY }, "Ada");
+		const lead = await withAgent(stub, "Lead");
+		const second = await withAgent(stub, "Second");
+		const teamId = (await stub.createTeam({ name: "Team", description: null, lead })).id;
+		const graph = (next: string) => ({
+			lead: next,
+			members: [
+				{ kind: "agent" as const, id: lead },
+				{ kind: "agent" as const, id: second },
+			],
+			edges: [],
+		});
+		await stub.setTeamGraph(teamId, graph(lead));
+		const { trigger, secret } = await create(stub, {
+			name: "Releases",
+			prompt: "Announce",
+			target: { kind: "team", teamId },
+		});
+		const pilot = {
+			workspaceId: stub.id.name ?? "",
+			triggerId: trigger.id,
+			repository: RELEASE_REPO,
+			flowRevision: FLOW_REVISION,
+		};
+		await stub.setTestReleaseScope(pilot);
+		const body = release("v0.0.0-trk208-lead");
+		const first = await deliver(stub, trigger.id, secret, { body, pilot });
+		if (first.status !== "start") throw new Error(first.status);
+		await stub.setTeamGraph(teamId, graph(second));
+		expect(
+			await stub.beginTriggerTurn(first.conversationId, first.text, first.attemptId),
+		).toMatchObject({ status: "refused" });
+		expect(await stub.listRuns()).toHaveLength(0);
+		await stub.setTeamGraph(teamId, graph(lead));
+		const retry = await deliver(stub, trigger.id, secret, { body, pilot });
+		if (retry.status !== "start") throw new Error(retry.status);
+		const turn = await stub.beginTriggerTurn(retry.conversationId, retry.text, retry.attemptId);
+		if ("status" in turn) throw new Error(turn.message);
+		expect(await stub.listRuns()).toHaveLength(1);
+	});
+
+	it("rechecks the current team lead after preparing a reserved release", async () => {
+		const stub = registry();
+		await stub.saveProviderKey({ provider: "anthropic", key: KEY }, "Ada");
+		const lead = await withAgent(stub, "Lead");
+		const replacement = await withAgent(stub, "Replacement");
+		const teamId = (await stub.createTeam({ name: "Team", description: null, lead })).id;
+		const members = [
+			{ kind: "agent" as const, id: lead },
+			{ kind: "agent" as const, id: replacement },
+		];
+		await stub.setTeamGraph(teamId, { lead, members, edges: [] });
+		const { trigger, secret } = await create(stub, {
+			name: "Releases",
+			prompt: "Announce",
+			target: { kind: "team", teamId },
+		});
+		const pilot = {
+			workspaceId: stub.id.name ?? "",
+			triggerId: trigger.id,
+			repository: RELEASE_REPO,
+			flowRevision: FLOW_REVISION,
+		};
+		await stub.setTestReleaseScope(pilot);
+		const body = release("v0.0.0-trk208-held-team-lead");
+		const delivery = await deliver(stub, trigger.id, secret, { body, pilot });
+		if (delivery.status !== "start") throw new Error(delivery.status);
+		await stub.holdTriggerStart();
+		const pending = stub.beginTriggerTurn(
+			delivery.conversationId,
+			delivery.text,
+			delivery.attemptId,
+		);
+		try {
+			await expect.poll(() => stub.triggerStartEntered()).toBe(true);
+			await stub.setTeamGraph(teamId, { lead: replacement, members, edges: [] });
+		} finally {
+			await stub.releaseTriggerStart();
+		}
+		expect(await pending).toMatchObject({ status: "refused" });
+		expect(await stub.listRuns()).toHaveLength(0);
+		await stub.setTeamGraph(teamId, { lead, members, edges: [] });
+		const retry = await deliver(stub, trigger.id, secret, { body, pilot });
+		if (retry.status !== "start") throw new Error(retry.status);
+		expect(retry.conversationId).toBe(delivery.conversationId);
+		const turn = await stub.beginTriggerTurn(retry.conversationId, retry.text, retry.attemptId);
+		if ("status" in turn) throw new Error(turn.message);
+		expect(await stub.listRuns()).toHaveLength(1);
+	});
+
+	it("keeps the accepted team edges through preparation and recovery", async () => {
+		const stub = registry();
+		await stub.saveProviderKey({ provider: "anthropic", key: KEY }, "Ada");
+		const lead = await withAgent(stub, "Lead");
+		const helper = await withAgent(stub, "Helper");
+		const teamId = (await stub.createTeam({ name: "Team", description: null, lead })).id;
+		const members = [
+			{ kind: "agent" as const, id: lead },
+			{ kind: "agent" as const, id: helper },
+		];
+		const graph = (edges: { from: string; to: string; kind: "delegate" }[]) => ({
+			lead,
+			members,
+			edges,
+		});
+		await stub.setTeamGraph(teamId, graph([{ from: lead, to: helper, kind: "delegate" }]));
+		const { trigger, secret } = await create(stub, {
+			name: "Releases",
+			prompt: "Announce",
+			target: { kind: "team", teamId },
+		});
+		const pilot = {
+			workspaceId: stub.id.name ?? "",
+			triggerId: trigger.id,
+			repository: RELEASE_REPO,
+			flowRevision: FLOW_REVISION,
+		};
+		await stub.setTestReleaseScope(pilot);
+		const body = release("v0.0.0-trk208-held-edges");
+		expect(await deliver(stub, trigger.id, secret, { body, pilot })).toMatchObject({
+			status: "refused",
+		});
+		await stub.setTeamGraph(teamId, graph([]));
+		const first = await deliver(stub, trigger.id, secret, { body, pilot });
+		if (first.status !== "start") throw new Error(first.status);
+		await stub.holdTriggerStart();
+		const pending = stub.beginTriggerTurn(first.conversationId, first.text, first.attemptId);
+		try {
+			await expect.poll(() => stub.triggerStartEntered()).toBe(true);
+			await stub.setTeamGraph(teamId, graph([{ from: lead, to: helper, kind: "delegate" }]));
+		} finally {
+			await stub.releaseTriggerStart();
+		}
+		expect(await pending).toMatchObject({ status: "refused" });
+		expect(await stub.listRuns()).toHaveLength(0);
+		await stub.setTeamGraph(teamId, graph([]));
+		const retry = await deliver(stub, trigger.id, secret, { body, pilot });
+		if (retry.status !== "start") throw new Error(retry.status);
+		expect(retry.conversationId).toBe(first.conversationId);
+		const turn = await stub.beginTriggerTurn(retry.conversationId, retry.text, retry.attemptId);
+		if ("status" in turn) throw new Error(turn.message);
+		expect(turn.edges).toHaveLength(0);
+	});
+
+	it("pins MCP bindings without persisting credential material", async () => {
+		const stub = registry();
+		await stub.saveProviderKey({ provider: "anthropic", key: KEY }, "Ada");
+		const server = await stub.createMcpServer({
+			name: "Tools",
+			transport: "http",
+			url: "https://mcp.example.test/mcp",
+			headers: [{ name: "Authorization", value: "Bearer ${TOKEN}" }],
+		});
+		const environment = await stub.createEnvSet({
+			name: "Release environment",
+			variables: { PUBLIC_LABEL: "raw-environment-value" },
+			secrets: ["TOKEN"],
+		});
+		await stub.setEnvSecret(
+			{ assetId: environment, name: "TOKEN", value: "raw-secret-value" },
+			"Ada",
+		);
+		const base = {
+			name: "Lead",
+			description: null,
+			provider: "anthropic" as const,
+			model: "claude-sonnet-5-5",
+			instructions: null,
+		};
+		const agent = await stub.createAgent({
+			...base,
+			environment: { assetId: environment, version: 1 },
+			mcpServers: [{ assetId: server, version: 1, tools: null }],
+		});
+		const { trigger, secret } = await create(stub, {
+			name: "Releases",
+			prompt: "Announce",
+			target: { kind: "agent", agentId: agent.id },
+		});
+		const pilot = {
+			workspaceId: stub.id.name ?? "",
+			triggerId: trigger.id,
+			repository: RELEASE_REPO,
+			flowRevision: FLOW_REVISION,
+		};
+		await stub.setTestReleaseScope(pilot);
+		const body = release("v0.0.0-trk208-mcp-bindings");
+		const first = await deliver(stub, trigger.id, secret, { body, pilot });
+		if (first.status !== "start") throw new Error(first.status);
+		const stored = await runInDurableObject(
+			stub,
+			(_instance, state) =>
+				state.storage.sql
+					.exec<{ execution: string }>("SELECT execution FROM release_receipts")
+					.one().execution,
+		);
+		expect(stored).not.toContain(KEY);
+		expect(stored).not.toContain("Bearer");
+		expect(stored).not.toContain("${TOKEN}");
+		expect(stored).not.toContain("raw-environment-value");
+		expect(stored).not.toContain("raw-secret-value");
+		await saveAgent(stub, agent.id, {
+			...base,
+			environment: { assetId: environment, version: 1 },
+			mcpServers: [],
+		});
+		expect(
+			await stub.beginTriggerTurn(first.conversationId, first.text, first.attemptId),
+		).toMatchObject({ status: "refused" });
+		expect(await stub.listRuns()).toHaveLength(0);
+		await saveAgent(stub, agent.id, {
+			...base,
+			environment: { assetId: environment, version: 1 },
+			mcpServers: [{ assetId: server, version: 1, tools: null }],
+		});
+		const retry = await deliver(stub, trigger.id, secret, { body, pilot });
+		if (retry.status !== "start") throw new Error(retry.status);
+		expect(retry.conversationId).toBe(first.conversationId);
+		await stub.saveProviderKey({ provider: "anthropic", key: "sk-ant-api03-ijklmnop" }, "Ada");
+		const turn = await stub.beginTriggerTurn(retry.conversationId, retry.text, retry.attemptId);
+		if ("status" in turn) throw new Error(turn.message);
+		expect(await stub.listRuns()).toHaveLength(1);
+	});
+
+	it("rechecks a referenced environment secret after preparing an accepted release", async () => {
+		const stub = registry();
+		await stub.saveProviderKey({ provider: "anthropic", key: KEY }, "Ada");
+		await inside(stub, (instance) => {
+			const { env: settings } = instance as unknown as { env: Record<string, unknown> };
+			Object.assign(settings, {
+				SANDBOX: {},
+				SANDBOX_MONTHLY_BUDGET: String(600 * SANDBOX_SECOND_PRICE),
+				SANDBOX_TURN_SECONDS: "300",
+			});
+		});
+		const server = await stub.createMcpServer({
+			name: "Tools",
+			transport: "http",
+			url: "https://mcp.example.test/mcp",
+			headers: [{ name: "Authorization", value: "Bearer ${TOKEN}" }],
+		});
+		const environment = await stub.createEnvSet({
+			name: "Release environment",
+			variables: {},
+			secrets: ["TOKEN"],
+		});
+		await stub.setEnvSecret({ assetId: environment, name: "TOKEN", value: "fixture-first" }, ADA);
+		const agent = await stub.createAgent({
+			name: "Lead",
+			description: null,
+			provider: "anthropic",
+			model: "claude-sonnet-5-5",
+			instructions: null,
+			sandbox: true,
+			environment: { assetId: environment, version: 1 },
+			mcpServers: [{ assetId: server, version: 1, tools: null }],
+		});
+		const { trigger, secret } = await create(stub, {
+			name: "Releases",
+			prompt: "Announce",
+			target: { kind: "agent", agentId: agent.id },
+		});
+		const pilot = {
+			workspaceId: stub.id.name ?? "",
+			triggerId: trigger.id,
+			repository: RELEASE_REPO,
+			flowRevision: FLOW_REVISION,
+		};
+		await stub.setTestReleaseScope(pilot);
+		const first = await deliver(stub, trigger.id, secret, {
+			body: release("v0.0.0-trk208-held-secret"),
+			pilot,
+		});
+		if (first.status !== "start") throw new Error(first.status);
+		await stub.holdTriggerStart();
+		const pending = stub.beginTriggerTurn(first.conversationId, first.text, first.attemptId);
+		try {
+			await expect.poll(() => stub.triggerStartEntered()).toBe(true);
+			expect(
+				await stub.setEnvSecret(
+					{ assetId: environment, name: "TOKEN", value: "fixture-second" },
+					ADA,
+				),
+			).toMatchObject({ name: "TOKEN" });
+		} finally {
+			await stub.releaseTriggerStart();
+		}
+		const turn = await pending;
+		expect("status" in turn && turn.status).toBe("refused");
+		expect(await stub.listRuns()).toHaveLength(0);
+		const meter = env.SANDBOX_METER.getByName(METER_NAME);
+		const month = new Date().toISOString().slice(0, 7);
+		await expect
+			.poll(async () => {
+				const reservations = (await meter.readings()).find(
+					([key]) => key === `reservations:${month}`,
+				)?.[1];
+				return reservations instanceof Map
+					? [...reservations.values()].filter(
+							(entry) =>
+								typeof entry === "object" &&
+								entry !== null &&
+								"workspace" in entry &&
+								entry.workspace === stub.id.name,
+						).length
+					: 0;
+			})
+			.toBe(0);
+	});
+
+	it("fences a referenced secret before preparation but ignores unused secrets", async () => {
+		const stub = registry();
+		await stub.saveProviderKey({ provider: "anthropic", key: KEY }, "Ada");
+		const server = await stub.createMcpServer({
+			name: "Tools",
+			transport: "http",
+			url: "https://mcp.example.test/mcp",
+			headers: [{ name: "Authorization", value: "Bearer ${TOKEN}" }],
+		});
+		const environment = await stub.createEnvSet({
+			name: "Release environment",
+			variables: {},
+			secrets: ["TOKEN", "UNUSED"],
+		});
+		await stub.setEnvSecret({ assetId: environment, name: "TOKEN", value: "fixture-first" }, ADA);
+		const agent = await stub.createAgent({
+			name: "Lead",
+			description: null,
+			provider: "anthropic",
+			model: "claude-sonnet-5-5",
+			instructions: null,
+			environment: { assetId: environment, version: 1 },
+			mcpServers: [{ assetId: server, version: 1, tools: null }],
+		});
+		const { trigger, secret } = await create(stub, {
+			name: "Releases",
+			prompt: "Announce",
+			target: { kind: "agent", agentId: agent.id },
+		});
+		const pilot = {
+			workspaceId: stub.id.name ?? "",
+			triggerId: trigger.id,
+			repository: RELEASE_REPO,
+			flowRevision: FLOW_REVISION,
+		};
+		await stub.setTestReleaseScope(pilot);
+		const first = await deliver(stub, trigger.id, secret, {
+			body: release("v0.0.0-trk208-before-secret"),
+			pilot,
+		});
+		if (first.status !== "start") throw new Error(first.status);
+		await stub.setEnvSecret({ assetId: environment, name: "UNUSED", value: "unused-value" }, ADA);
+		await stub.removeEnvSecret(environment, "UNUSED");
+		const stored = await runInDurableObject(
+			stub,
+			(_instance, state) =>
+				state.storage.sql
+					.exec<{ execution: string }>("SELECT execution FROM release_receipts")
+					.one().execution,
+		);
+		expect(stored).not.toContain("fixture-first");
+		expect(stored).not.toContain("unused-value");
+		expect(stored).not.toContain("Bearer");
+		const firstTurn = await stub.beginTriggerTurn(
+			first.conversationId,
+			first.text,
+			first.attemptId,
+		);
+		if ("status" in firstTurn) throw new Error(firstTurn.message);
+		const next = await deliver(stub, trigger.id, secret, {
+			body: release("v0.0.0-trk208-before-secret-next"),
+			pilot,
+		});
+		if (next.status !== "start") throw new Error(next.status);
+		await stub.setEnvSecret({ assetId: environment, name: "TOKEN", value: "fixture-second" }, ADA);
+		expect(await stub.removeEnvSecret(environment, "TOKEN")).toBe(true);
+		await stub.setEnvSecret({ assetId: environment, name: "TOKEN", value: "fixture-first" }, ADA);
+		expect(
+			await stub.beginTriggerTurn(next.conversationId, next.text, next.attemptId),
+		).toMatchObject({ status: "refused" });
+		expect(await stub.listRuns()).toHaveLength(1);
+	});
+
+	it("fences an absent referenced secret after a set and remove", async () => {
+		const stub = registry();
+		const server = await stub.createMcpServer({
+			name: "Tools",
+			transport: "http",
+			url: "https://mcp.example.test/mcp",
+			headers: [{ name: "Authorization", value: "Bearer ${TOKEN}" }],
+		});
+		const environment = await stub.createEnvSet({
+			name: "Release environment",
+			variables: {},
+			secrets: ["TOKEN"],
+		});
+		const agent = await stub.createAgent({
+			name: "Lead",
+			description: null,
+			provider: "anthropic",
+			model: "claude-sonnet-5-5",
+			instructions: null,
+			environment: { assetId: environment, version: 1 },
+			mcpServers: [{ assetId: server, version: 1, tools: null }],
+		});
+		const { trigger, secret } = await create(stub, {
+			name: "Releases",
+			prompt: "Announce",
+			target: { kind: "agent", agentId: agent.id },
+		});
+		const pilot = {
+			workspaceId: stub.id.name ?? "",
+			triggerId: trigger.id,
+			repository: RELEASE_REPO,
+			flowRevision: FLOW_REVISION,
+		};
+		await stub.setTestReleaseScope(pilot);
+		const first = await deliver(stub, trigger.id, secret, {
+			body: release("v0.0.0-trk208-absent-secret"),
+			pilot,
+		});
+		if (first.status !== "start") throw new Error(first.status);
+		await stub.setEnvSecret({ assetId: environment, name: "TOKEN", value: "synthetic" }, ADA);
+		expect(await stub.removeEnvSecret(environment, "TOKEN")).toBe(true);
+		expect(
+			await stub.beginTriggerTurn(first.conversationId, first.text, first.attemptId),
+		).toMatchObject({ status: "refused" });
+		expect(await stub.listRuns()).toHaveLength(0);
+	});
+
+	it("pins the resolved repository branch for a sandbox release", async () => {
+		const stub = registry();
+		const repository = {
+			provider: "github" as const,
+			externalId: "91",
+			installationId: "109",
+			owner: "fixture",
+			name: "source",
+			defaultBranch: "main",
+			private: true,
+		};
+		const [repositoryId = ""] = await stub.syncRepositories([repository]);
+		const agent = await stub.createAgent({
+			name: "Builder",
+			description: null,
+			provider: "anthropic",
+			model: "claude-sonnet-5-5",
+			instructions: null,
+			sandbox: true,
+			repositoryId,
+		});
+		const { trigger, secret } = await create(stub, {
+			name: "Pilot",
+			prompt: "Announce",
+			target: { kind: "agent", agentId: agent.id },
+		});
+		const pilot = {
+			workspaceId: stub.id.name ?? "",
+			triggerId: trigger.id,
+			repository: RELEASE_REPO,
+			flowRevision: FLOW_REVISION,
+		};
+		await stub.setTestReleaseScope(pilot);
+		const body = release("v0.0.0-trk208-repository-route");
+		const first = await deliver(stub, trigger.id, secret, { body, pilot });
+		if (first.status !== "start") throw new Error(first.status);
+		await stub.syncRepositories([{ ...repository, defaultBranch: "stable" }]);
+		expect(
+			await stub.beginTriggerTurn(first.conversationId, first.text, first.attemptId),
+		).toMatchObject({ status: "refused" });
+		expect(await stub.listRuns()).toHaveLength(0);
+		await stub.syncRepositories([repository]);
+		const retry = await deliver(stub, trigger.id, secret, { body, pilot });
+		if (retry.status !== "start") throw new Error(retry.status);
+		expect(retry.conversationId).toBe(first.conversationId);
+	});
+
+	it("releases a metered hold after a final-write refusal and recovers exactly", async () => {
+		const stub = registry();
+		await stub.saveProviderKey({ provider: "anthropic", key: KEY }, "Ada");
+		const agent = await stub.createAgent({
+			name: "Builder",
+			description: null,
+			provider: "anthropic",
+			model: "claude-sonnet-5-5",
+			instructions: null,
+			sandbox: true,
+		});
+		const { trigger, secret } = await create(stub, {
+			name: "Pilot",
+			prompt: "Announce",
+			target: { kind: "agent", agentId: agent.id },
+		});
+		const pilot = {
+			workspaceId: stub.id.name ?? "",
+			triggerId: trigger.id,
+			repository: RELEASE_REPO,
+			flowRevision: FLOW_REVISION,
+		};
+		await stub.setTestReleaseScope(pilot);
+		await inside(stub, (instance) => {
+			const { env: settings } = instance as unknown as { env: Record<string, unknown> };
+			Object.assign(settings, {
+				SANDBOX: {},
+				SANDBOX_MONTHLY_BUDGET: String(600 * SANDBOX_SECOND_PRICE),
+				SANDBOX_TURN_SECONDS: "300",
+			});
+		});
+		const body = release("v0.0.0-trk208-metered-recovery");
+		const first = await deliver(stub, trigger.id, secret, { body, pilot });
+		if (first.status !== "start") throw new Error(first.status);
+		await stub.holdTriggerStart();
+		const pending = stub.beginTriggerTurn(first.conversationId, first.text, first.attemptId);
+		try {
+			await expect.poll(() => stub.triggerStartEntered()).toBe(true);
+			await stub.updateTrigger(trigger.id, { schedule: { cron: "30 18 * * 5", timeZone: "UTC" } });
+		} finally {
+			await stub.releaseTriggerStart();
+		}
+		expect(await pending).toMatchObject({ status: "refused" });
+		expect(await stub.listRuns()).toHaveLength(0);
+		const meter = env.SANDBOX_METER.getByName(METER_NAME);
+		const month = new Date().toISOString().slice(0, 7);
+		await expect
+			.poll(async () => {
+				const reservations = (await meter.readings()).find(
+					([key]) => key === `reservations:${month}`,
+				)?.[1];
+				return reservations instanceof Map
+					? [...reservations.values()].filter(
+							(entry) =>
+								typeof entry === "object" &&
+								entry !== null &&
+								"workspace" in entry &&
+								entry.workspace === stub.id.name,
+						).length
+					: 0;
+			})
+			.toBe(0);
+		await stub.updateTrigger(trigger.id, { schedule: null });
+		const retry = await deliver(stub, trigger.id, secret, { body, pilot });
+		if (retry.status !== "start") throw new Error(retry.status);
+		expect(retry.conversationId).toBe(first.conversationId);
+		const turn = await stub.beginTriggerTurn(retry.conversationId, retry.text, retry.attemptId);
+		if ("status" in turn) throw new Error(turn.message);
+		expect(await stub.listRuns()).toHaveLength(1);
+	});
+
+	it("fences a receipted fixture and its alias across ordinary trigger routes", async () => {
+		const stub = registry();
+		const agentId = await withAgent(stub);
+		const first = await create(stub, {
+			name: "Pilot",
+			prompt: "Announce",
+			target: { kind: "agent", agentId },
+		});
+		const other = await create(stub, {
+			name: "Ordinary",
+			prompt: "Announce",
+			target: { kind: "agent", agentId },
+		});
+		const pilot = {
+			workspaceId: stub.id.name ?? "",
+			triggerId: first.trigger.id,
+			repository: RELEASE_REPO,
+			flowRevision: FLOW_REVISION,
+		};
+		const body = release("v0.0.0-trk208-cross-route");
+		const owner = await deliver(stub, first.trigger.id, first.secret, { body, pilot });
+		expect(owner).toMatchObject({ status: "start" });
+		const alias = crypto.randomUUID();
+		expect(
+			await deliver(stub, first.trigger.id, first.secret, { id: alias, body, pilot }),
+		).toMatchObject({ status: "starting" });
+		expect(await deliver(stub, other.trigger.id, other.secret, { body })).toMatchObject({
+			status: "refused",
+		});
+		expect(
+			await deliver(stub, other.trigger.id, other.secret, { id: alias, body: EVENT }),
+		).toMatchObject({ status: "refused" });
+		expect(await deliver(stub, other.trigger.id, other.secret, { body: EVENT })).toMatchObject({
+			status: "start",
+		});
+	});
+
+	it("keeps an unreceipted fixture ordinary and refuses legacy execution without losing settled lookup", async () => {
+		const stub = registry();
+		const agentId = await withAgent(stub);
+		const ordinary = await create(stub, {
+			name: "Ordinary",
+			prompt: "Announce",
+			target: { kind: "agent", agentId },
+		});
+		expect(
+			await deliver(stub, ordinary.trigger.id, ordinary.secret, {
+				body: release("v0.0.0-trk208-unreceipted"),
+			}),
+		).toMatchObject({ status: "start" });
+		await stub.saveProviderKey({ provider: "anthropic", key: KEY }, "Ada");
+		const pilotTrigger = await create(stub, {
+			name: "Pilot",
+			prompt: "Announce",
+			target: { kind: "agent", agentId },
+		});
+		const pilot = {
+			workspaceId: stub.id.name ?? "",
+			triggerId: pilotTrigger.trigger.id,
+			repository: RELEASE_REPO,
+			flowRevision: FLOW_REVISION,
+		};
+		await stub.setTestReleaseScope(pilot);
+		const pendingBody = release("v0.0.0-trk208-legacy-pending");
+		const pending = await deliver(stub, pilotTrigger.trigger.id, pilotTrigger.secret, {
+			body: pendingBody,
+			pilot,
+		});
+		if (pending.status !== "start") throw new Error(pending.status);
+		const settledBody = release("v0.0.0-trk208-legacy-settled");
+		const settled = await deliver(stub, pilotTrigger.trigger.id, pilotTrigger.secret, {
+			body: settledBody,
+			pilot,
+		});
+		if (settled.status !== "start") throw new Error(settled.status);
+		const turn = await stub.beginTriggerTurn(
+			settled.conversationId,
+			settled.text,
+			settled.attemptId,
+		);
+		if ("status" in turn) throw new Error(turn.message);
+		await runInDurableObject(stub, (_instance, state) =>
+			state.storage.sql.exec(
+				"UPDATE release_receipts SET execution = NULL WHERE version = ?",
+				"v0.0.0-trk208-legacy-pending",
+			),
+		);
+		expect(
+			await stub.beginTriggerTurn(pending.conversationId, pending.text, pending.attemptId),
+		).toMatchObject({ status: "refused" });
+		expect(await stub.listRuns()).toHaveLength(1);
+		await runInDurableObject(stub, (_instance, state) =>
+			state.storage.sql.exec(
+				"UPDATE release_receipts SET execution = NULL WHERE version = ?",
+				"v0.0.0-trk208-legacy-settled",
+			),
+		);
+		expect(
+			await deliver(stub, pilotTrigger.trigger.id, pilotTrigger.secret, {
+				body: settledBody,
+				pilot,
+			}),
+		).toEqual({ status: "duplicate", runId: turn.runId });
+	});
+
+	it("keeps release receipts and signed bindings through a workspace move", async () => {
+		const from = crypto.randomUUID();
+		const to = crypto.randomUUID();
+		const source = env.REGISTRY.getByName(from);
+		const target = env.REGISTRY.getByName(to);
+		await source.saveProviderKey({ provider: "anthropic", key: KEY }, "Ada");
+		const agentId = await withAgent(source);
+		const { trigger, secret } = await create(source, {
+			name: "Releases",
+			prompt: "Announce",
+			target: { kind: "agent", agentId },
+		});
+		const pilot = {
+			workspaceId: from,
+			triggerId: trigger.id,
+			repository: RELEASE_REPO,
+			flowRevision: FLOW_REVISION,
+		};
+		await source.setTestReleaseScope(pilot);
+		const body = release("v0.0.0-trk208-moved");
+		const ownerId = crypto.randomUUID();
+		const aliasId = crypto.randomUUID();
+		const first = await deliver(source, trigger.id, secret, { id: ownerId, body, pilot });
+		if (first.status !== "start") throw new Error(first.status);
+		expect(await deliver(source, trigger.id, secret, { id: aliasId, body, pilot })).toMatchObject({
+			status: "starting",
+		});
+		const turn = await source.beginTriggerTurn(first.conversationId, first.text, first.attemptId);
+		if ("status" in turn) throw new Error(turn.message);
+		await source.finishRun(turn.runId, { ...FINISHED, endedAt: Date.now() });
+		// The local move fixture uses another name to stand in for the same name in a new jurisdiction.
+		const manifest = { tables: [], keys: 0, alarm: null };
+		const conversation = {
+			from: {
+				moveOut: async () => ({ frozen: true as const, manifest }),
+				moveRead: async () => ({ tables: [], next: null }),
+				moveReadKeys: async () => ({ entries: [], next: null }),
+				moveDigest: async () => ({}),
+				moveSeal: async () => {},
+				moveThaw: async () => "thawed" as const,
+			},
+			to: {
+				moveIn: async () => {},
+				moveWrite: async () => {},
+				moveWriteKeys: async () => {},
+				moveCheck: async () => {},
+				moveDigest: async () => ({}),
+				moveStart: async () => {},
+			},
+		};
+		expect(
+			await moveWorkspace(
+				{
+					registry: { from: source, to: target },
+					conversation: () => conversation,
+					from: "",
+					to: "eu",
+					record: async () => {},
+				},
+				{ retryMs: 1 },
+			),
+		).toMatchObject({ moved: true, conversations: 1 });
+		const movedPilot = { ...pilot, workspaceId: to };
+		await target.setTestReleaseScope(movedPilot);
+		for (const id of [ownerId, aliasId, crypto.randomUUID()]) {
+			expect(await deliver(target, trigger.id, secret, { id, body, pilot: movedPilot })).toEqual({
+				status: "duplicate",
+				runId: turn.runId,
+			});
+		}
+		const next = await deliver(target, trigger.id, secret, {
+			body: release("v0.0.0-trk208-after-move"),
+			pilot: movedPilot,
+		});
+		expect(next).toMatchObject({ status: "start" });
+	});
 	it("start a run of their agent for each event, once", async () => {
 		const stub = registry();
 		await stub.saveProviderKey({ provider: "anthropic", key: KEY }, "Ada");

@@ -103,6 +103,9 @@ BETTER_AUTH_SECRET=
 # DURABLE_OBJECT_JURISDICTION=
 # Never set in a self-hosted deployment: the public demo environment's own switch.
 # AGENTS_DEMO=
+# Private synthetic Flows staging pilot only. JSON with workspaceId, triggerId,
+# repository "gateweave-fixture/mmo-71", and an exact flowRevision.
+# AGENTS_RELEASE_PILOT=
 
 # Enables the staging-only read-only external MCP facade locally.
 # EXTERNAL_MCP=1

@@ -125,10 +125,26 @@ export function forgetOAuth(db: Db, assetId: string): boolean {
  * tokens, and the connection was made for this URL.
  */
 export function connectedFor(db: Db, assetId: string, serverUrl: string): boolean {
+	return connectedBindingFor(db, assetId, serverUrl) !== null;
+}
+
+/** Stable identity of the OAuth connection; token refresh does not change it. */
+export function connectedBindingFor(
+	db: Db,
+	assetId: string,
+	serverUrl: string,
+): { by: string | null; at: number | null } | null {
 	const row = db
-		.select({ tokens: mcpOAuth.sealedTokens, url: mcpOAuth.serverUrl })
+		.select({
+			tokens: mcpOAuth.sealedTokens,
+			url: mcpOAuth.serverUrl,
+			by: mcpOAuth.connectedBy,
+			at: mcpOAuth.connectedAt,
+		})
 		.from(mcpOAuth)
 		.where(and(eq(mcpOAuth.assetId, assetId)))
 		.get();
-	return row !== undefined && row.tokens !== null && row.url === serverUrl;
+	return row !== undefined && row.tokens !== null && row.url === serverUrl
+		? { by: row.by, at: row.at }
+		: null;
 }

@@ -10,6 +10,20 @@ import { fromWorkerOn, whileJunkGoesOn } from "./workers";
 const origin = "https://agents.test";
 const KEY = "sk-ant-api03-correct-horse-battery";
 const EVENT = JSON.stringify({ type: "issue.created", data: { title: "Login fails" } });
+const RELEASE_REPO = "gateweave-fixture/mmo-71";
+function release(tag: string) {
+	return JSON.stringify({
+		type: "release.published",
+		data: {
+			repo: RELEASE_REPO,
+			tag,
+			product: "Gateweave Agents",
+			url: `https://github.com/${RELEASE_REPO}/releases/tag/${tag}`,
+			image: "https://gateweave.com/og/agents.png",
+			changelog: "Synthetic release",
+		},
+	});
+}
 
 const models = new FakeModels({ [KEY]: { provider: "anthropic", models: ["claude-sonnet-5-5"] } });
 
@@ -120,6 +134,67 @@ it("starts a run of the agent for each signed event, once", async () => {
 	expect(agent).toContain("New issues");
 	expect(agent).toContain(url);
 	expect(agent).not.toContain(secret);
+});
+
+it("keeps an enrolled release fenced across Worker configuration changes", async () => {
+	const { workspaceId, url, trigger, secret } = await workspace("triggers-release-pilot");
+	const other = await workspace("triggers-release-other");
+	const ordinary = await workspace("triggers-release-ordinary");
+	const body = release("v0.0.0-trk208-web");
+	const disabled = await Promise.all([
+		post(other.url, other.secret, { body }),
+		post(other.url, other.secret, { body }),
+	]);
+	expect(disabled.map((response) => response.status)).toEqual([202, 202]);
+	await agents.restartWith({ AGENTS_RELEASE_PILOT: '{"workspaceId":"incomplete"}' });
+	const invalid = await Promise.all([
+		post(other.url, other.secret, { body: release("v0.0.0-trk208-invalid") }),
+		post(other.url, other.secret, { body: release("v0.0.0-trk208-invalid") }),
+	]);
+	expect(invalid.map((response) => response.status)).toEqual([202, 202]);
+	const scope = {
+		workspaceId,
+		triggerId: trigger.id,
+		repository: RELEASE_REPO,
+		flowRevision: "a".repeat(40),
+	};
+	await agents.restartWith({ AGENTS_RELEASE_PILOT: JSON.stringify(scope) });
+	try {
+		const ownerId = crypto.randomUUID();
+		const aliasId = crypto.randomUUID();
+		const accepted = release("v0.0.0-trk208-web-enabled");
+		const first = await post(url, secret, { id: ownerId, body: accepted });
+		expect(first.status).toBe(202);
+		const runId = ((await first.json()) as { runId: string }).runId;
+		const duplicate = await post(url, secret, { id: aliasId, body: accepted });
+		expect(duplicate.status).toBe(202);
+		expect(await duplicate.json()).toEqual({ runId, duplicate: true });
+		const wrongEvent = await post(url, secret, { body: EVENT });
+		expect(wrongEvent.status).toBe(409);
+		const unsigned = await agents.fetch(url, { method: "POST", body });
+		expect(unsigned.status).toBe(401);
+		const outsideWorkspace = await post(other.url, other.secret, { body });
+		expect(outsideWorkspace.status).toBe(202);
+		for (const changed of [
+			null,
+			'{"workspaceId":"incomplete"}',
+			JSON.stringify({ ...scope, workspaceId: other.workspaceId, triggerId: other.trigger.id }),
+		]) {
+			await agents.restartWith({ AGENTS_RELEASE_PILOT: changed });
+			for (const id of [ownerId, aliasId, crypto.randomUUID()]) {
+				expect((await post(url, secret, { id, body: accepted })).status).toBe(409);
+			}
+			expect(await (await agents.registry(workspaceId)).listRuns()).toHaveLength(1);
+			expect((await post(ordinary.url, ordinary.secret)).status).toBe(202);
+		}
+		await agents.restartWith({ AGENTS_RELEASE_PILOT: JSON.stringify(scope) });
+		const resumed = await post(url, secret, { id: aliasId, body: accepted });
+		expect(resumed.status).toBe(202);
+		expect(await resumed.json()).toEqual({ runId, duplicate: true });
+		expect(await (await agents.registry(workspaceId)).listRuns()).toHaveLength(1);
+	} finally {
+		await agents.restartWith({ AGENTS_RELEASE_PILOT: null });
+	}
 });
 
 it("turns away events that are not signed with the secret, or not for a trigger", async () => {
