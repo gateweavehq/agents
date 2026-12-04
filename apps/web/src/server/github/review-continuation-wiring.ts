@@ -28,7 +28,8 @@ export async function readReviewContinuationAdmission(
 			readEvidence: async (workspaceId, evidenceInput) =>
 				(await findRegistry(db, workspaceId)).reviewContinuationEvidence(evidenceInput),
 			liveInstallation: (installationId) => config.app.installation(installationId),
-			providerToken: (installationId) => config.app.installationToken(installationId),
+			providerToken: (installationId, repositoryId) =>
+				config.app.repositoryToken(installationId, repositoryId, { pull_requests: "read" }),
 			checkProvider: (token, expected) => checkReviewAdmission(token, expected),
 		},
 		input,

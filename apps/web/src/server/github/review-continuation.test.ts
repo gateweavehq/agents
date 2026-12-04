@@ -43,21 +43,26 @@ function deferred<T>() {
 }
 
 function harness(overrides: Partial<ReviewContinuationDeps> = {}) {
-	const calls = { evidence: 0, token: 0, check: 0, live: 0 };
+	const calls = { evidence: 0, token: 0, check: 0, live: 0, link: 0 };
+	let tokenRepository: string | undefined;
 	const checked: ReviewAdmissionExpected[] = [];
 	const gate = deferred<undefined>();
 	const deps: ReviewContinuationDeps = {
-		linkedConnection: async () => ({ workspaceId: "workspace-1", connection: "nonce-1" }),
+		linkedConnection: async () => {
+			calls.link += 1;
+			return { workspaceId: "workspace-1", connection: "nonce-1" };
+		},
 		readEvidence: async () => {
 			calls.evidence += 1;
 			return eligibleEvidence;
 		},
 		liveInstallation: async () => {
 			calls.live += 1;
-			return { suspendedAt: null };
+			return { id: input.installationId, suspendedAt: null, suspendedAtDeclared: true };
 		},
-		providerToken: async () => {
+		providerToken: async (_installationId, repositoryId) => {
 			calls.token += 1;
+			tokenRepository = repositoryId;
 			return "synthetic-token";
 		},
 		checkProvider: async (_token, coordinates) => {
@@ -74,7 +79,7 @@ function harness(overrides: Partial<ReviewContinuationDeps> = {}) {
 		await gate.promise;
 		return { eligible: true, verified: coordinates };
 	};
-	return { calls, checked, deps, gate, slowCheck };
+	return { calls, checked, deps, gate, slowCheck, tokenRepository: () => tokenRepository };
 }
 
 describe("review continuation admission", () => {
@@ -92,9 +97,19 @@ describe("review continuation admission", () => {
 		expect(checked).toEqual([expected]);
 	});
 
+	it("scopes the provider token to exactly the repository the evidence verified", async () => {
+		const { deps, tokenRepository } = harness();
+		await reviewContinuationAdmission(deps, input);
+		expect(tokenRepository()).toBe(expected.repositoryId);
+	});
+
 	it("refuses a suspended installation without asking the provider's checker", async () => {
 		const { deps, calls } = harness({
-			liveInstallation: async () => ({ suspendedAt: "2025-01-02T03:04:05Z" }),
+			liveInstallation: async () => ({
+				id: input.installationId,
+				suspendedAt: "2025-01-02T03:04:05Z",
+				suspendedAtDeclared: true,
+			}),
 		});
 		expect(await reviewContinuationAdmission(deps, input)).toEqual({
 			eligible: false,
@@ -157,7 +172,11 @@ describe("review continuation admission", () => {
 		expect(await pending).toEqual({ eligible: false, reason: "evidence_changed" });
 	});
 
-	it("refuses when the installation is relinked during the provider window", async () => {
+	// The nonce stands for one linking lifetime: a same-workspace OAuth update keeps it by design
+	// (and is not observed here — correctly, since nothing about the connection's authority
+	// changed), while unlinking and linking again begins a new lifetime with a new nonce, which is
+	// exactly what this test flips mid-flight.
+	it("refuses when the linking lifetime changes during the provider window", async () => {
 		const linkings = [
 			{ workspaceId: "workspace-1", connection: "nonce-1" },
 			{ workspaceId: "workspace-1", connection: "nonce-2" },
@@ -169,6 +188,111 @@ describe("review continuation admission", () => {
 		const pending = reviewContinuationAdmission(deps, input);
 		await new Promise((resolve) => setTimeout(resolve, 10));
 		gate.resolve(undefined);
+		expect(await pending).toEqual({ eligible: false, reason: "installation_changed" });
+	});
+
+	it("refuses a provider answer about a different installation id", async () => {
+		const { deps, calls } = harness({
+			liveInstallation: async () => ({
+				id: "78",
+				suspendedAt: null,
+				suspendedAtDeclared: true,
+			}),
+		});
+		expect(await reviewContinuationAdmission(deps, input)).toEqual({
+			eligible: false,
+			reason: "installation_unavailable",
+		});
+		expect(calls.check).toBe(0);
+	});
+
+	it("refuses when the provider omits the suspension field instead of answering null", async () => {
+		const { deps, calls } = harness({
+			liveInstallation: async () => ({
+				id: input.installationId,
+				suspendedAt: null,
+				suspendedAtDeclared: false,
+			}),
+		});
+		expect(await reviewContinuationAdmission(deps, input)).toEqual({
+			eligible: false,
+			reason: "installation_unavailable",
+		});
+		expect(calls.check).toBe(0);
+	});
+
+	it("fails closed when the linking row read fails in either pass", async () => {
+		const first = harness({
+			linkedConnection: async () => {
+				throw new Error("D1 offline");
+			},
+		});
+		expect(await reviewContinuationAdmission(first.deps, input)).toEqual({
+			eligible: false,
+			reason: "installation_unavailable",
+		});
+
+		// The first pass answers; the post-I/O pass fails. No payload escapes either way.
+		const linkings = [{ workspaceId: "workspace-1", connection: "nonce-1" }];
+		const second = harness({
+			linkedConnection: async () => {
+				const row = linkings.shift();
+				if (!row) throw new Error("D1 offline");
+				return row;
+			},
+		});
+		const outcome = await reviewContinuationAdmission(second.deps, input);
+		expect(outcome).toEqual({ eligible: false, reason: "installation_unavailable" });
+		expect(outcome).not.toHaveProperty("error");
+	});
+
+	it("fails closed when the registry evidence read fails in either pass", async () => {
+		const first = harness({
+			readEvidence: async () => {
+				throw new Error("registry offline");
+			},
+		});
+		expect(await reviewContinuationAdmission(first.deps, input)).toEqual({
+			eligible: false,
+			reason: "evidence_unavailable",
+		});
+
+		const reads: (ReviewContinuationEvidence | "fail")[] = [eligibleEvidence, "fail"];
+		const second = harness({
+			readEvidence: async () => {
+				const next = reads.shift();
+				if (next === "fail" || next === undefined) throw new Error("registry offline");
+				return next;
+			},
+		});
+		expect(await reviewContinuationAdmission(second.deps, input)).toEqual({
+			eligible: false,
+			reason: "evidence_unavailable",
+		});
+	});
+
+	it("refuses a relinked lifetime that flips during the final registry await", async () => {
+		// Deterministic arrival gate: the last registry read is held open, the linking row is
+		// replaced underneath it, and only then is the read released. The nonce check runs after
+		// that read, so the changed lifetime is always seen.
+		const reads: ReviewContinuationEvidence[] = [eligibleEvidence];
+		const evidenceGate = deferred<undefined>();
+		const linkings = [
+			{ workspaceId: "workspace-1", connection: "nonce-1" },
+			{ workspaceId: "workspace-1", connection: "nonce-2" },
+		];
+		const { deps } = harness({
+			linkedConnection: async () => linkings.shift(),
+			readEvidence: async () => {
+				const held = reads.shift();
+				if (held) return held;
+				await evidenceGate.promise;
+				return eligibleEvidence;
+			},
+		});
+		const pending = reviewContinuationAdmission(deps, input);
+		await new Promise((resolve) => setTimeout(resolve, 10));
+		evidenceGate.resolve(undefined);
 		expect(await pending).toEqual({ eligible: false, reason: "installation_changed" });
 	});
 

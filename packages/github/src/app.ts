@@ -26,6 +26,8 @@ export interface Installation {
 	account: { login: string; type: string };
 	/** When the owner suspended the installation at GitHub, or null while it is live. */
 	suspendedAt: string | null;
+	/** Whether the provider answered the suspension field at all; an omission is not proof of null. */
+	suspendedAtDeclared: boolean;
 }
 
 const installationSchema = z.object({
@@ -82,6 +84,7 @@ export class GitHubApp {
 			id: String(found.id),
 			account: found.account,
 			suspendedAt: found.suspended_at ?? null,
+			suspendedAtDeclared: found.suspended_at !== undefined,
 		};
 	}
 
