@@ -7,25 +7,9 @@ import { runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import type { RepositoryInput } from "@gateweave/agents-model";
 import { describe, expect, it } from "vitest";
+import { REVIEW_CONTINUATION_CONSENT } from "../src/review-continuation-consent";
 
 const registry = () => env.REGISTRY.getByName(crypto.randomUUID());
-
-async function pullTrigger(stub: ReturnType<typeof registry>, agentId: string) {
-	const made = await stub.createTrigger(
-		{ name: "Review pull requests", prompt: "Review it", target: { kind: "agent", agentId } },
-		"Ada",
-	);
-	if ("status" in made) throw new Error(made.message);
-	await runInDurableObject(stub, async (instance) => {
-		const exposed = instance as unknown as {
-			ctx: { storage: { sql: { exec(sql: string, ...args: unknown[]): void } } };
-		};
-		exposed.ctx.storage.sql.exec(
-			"UPDATE triggers SET pull_request = 1 WHERE id = ?",
-			made.trigger.id,
-		);
-	});
-}
 
 const COMMIT = "c".repeat(40);
 
@@ -620,36 +604,6 @@ describe("a signed review delivery's receipt", () => {
 	});
 
 	describe("local review-continuation evidence", () => {
-		const PULL = {
-			repository: "acme/site",
-			number: 12,
-			url: "https://github.com/acme/site/pull/12",
-		};
-
-		async function owningRun(stub: ReturnType<typeof registry>, branch = "feature/fix") {
-			await stub.saveProviderKey({ provider: "anthropic", key: "sk-ant-api03-abcdefgh" }, "Ada");
-			await stub.syncRepositories([github("7", "site")]);
-			await seedLiveScope(stub, "100", "nonce-1");
-			const agent = await stub.createAgent({
-				name: "Builder",
-				description: null,
-				provider: "anthropic",
-				model: "claude-sonnet-5-5",
-				instructions: null,
-				sandbox: false,
-			});
-			await pullTrigger(stub, agent.id);
-			const conversation = (await stub.startConversation(agent.id, "Ada"))?.id ?? "";
-			const begun = await stub.beginTurn(conversation, "Build it");
-			if ("status" in begun) throw new Error(begun.message);
-			await stub.recordRunPullRequest(begun.runId, {
-				...PULL,
-				head: COMMIT,
-				branch,
-			});
-			return { begun, conversation };
-		}
-
 		const evidenceInput = {
 			provider: "github",
 			repositoryExternalId: "7",
@@ -660,23 +614,99 @@ describe("a signed review delivery's receipt", () => {
 			reviewerId: "4182",
 		} as const;
 
-		it("returns exact bounded coordinates for one recorded owning conversation", async () => {
+		function record(
+			stub: ReturnType<typeof registry>,
+			{ reviewId, reviewerId }: { reviewId: string; reviewerId: string } = evidenceInput,
+			connection = "nonce-1",
+		) {
+			return stub.recordPullRequestReview(
+				"github",
+				"7",
+				"100",
+				12,
+				COMMIT,
+				reviewId,
+				reviewerId,
+				connection,
+				null,
+			);
+		}
+
+		async function fixture(branch: string | null = "feature/fix") {
 			const stub = registry();
-			const { begun, conversation } = await owningRun(stub);
-			expect(
-				await stub.recordPullRequestReview(
-					"github",
-					"7",
-					"100",
-					12,
-					COMMIT,
-					"9001",
-					"4182",
-					"nonce-1",
-					null,
-				),
-			).toBe(true);
-			expect(await stub.reviewContinuationEvidence(evidenceInput)).toEqual({
+			const [repositoryId = ""] = await stub.syncRepositories([github("7", "site")]);
+			await seedLiveScope(stub, "100", "nonce-1");
+			const binding = await stub.reviewContinuationRepository(repositoryId);
+			if (!binding) throw new Error("Expected a live repository binding");
+			const agent = await stub.createAgent({
+				name: "Builder",
+				description: null,
+				provider: "anthropic",
+				model: "claude-sonnet-5-5",
+				instructions: null,
+				sandbox: false,
+			});
+			const conversation = await stub.startConversation(agent.id, "Ada");
+			if (!conversation) throw new Error("Expected a conversation");
+			const runId = crypto.randomUUID();
+			const pull = {
+				repository: "acme/site",
+				number: 12,
+				url: "https://github.com/acme/site/pull/12",
+				head: COMMIT,
+				...(branch === null ? {} : { branch }),
+			};
+			// Seed a completed historical run without starting a turn.
+			await runInDurableObject(stub, (_instance, { storage }) => {
+				storage.sql.exec(
+					"INSERT INTO runs (id, agent_id, conversation_id, started_by, provider, model, status, started_at, ended_at, pull_request) VALUES (?, ?, ?, 'Ada', 'anthropic', 'claude-sonnet-5-5', 'succeeded', 1, 2, ?)",
+					runId,
+					agent.id,
+					conversation.id,
+					JSON.stringify(pull),
+				);
+			});
+			const consent = async (reviewers = ["4182"]) => {
+				const current = await stub.reviewContinuationRepository(binding.repositoryId);
+				return stub.setReviewContinuationConsent(
+					{ ...binding, policyRevision: current?.policyRevision ?? null },
+					reviewers,
+					"owner",
+				);
+			};
+			const read = () => stub.reviewContinuationEvidence(evidenceInput);
+			return { stub, binding, agent, conversation, runId, consent, read };
+		}
+
+		it("requires explicit consent even with a paused independent reviewer trigger", async () => {
+			const { stub, binding, agent, conversation, runId, read, consent } = await fixture();
+			const made = await stub.createTrigger(
+				{
+					name: "Independent reviewer",
+					prompt: "Review",
+					target: { kind: "agent", agentId: agent.id },
+				},
+				"Ada",
+			);
+			if ("status" in made) throw new Error(made.message);
+			await runInDurableObject(stub, (_instance, { storage }) => {
+				storage.sql.exec(
+					"UPDATE triggers SET pull_request = 1, active = 0 WHERE id = ?",
+					made.trigger.id,
+				);
+			});
+			expect(await record(stub)).toBe(true);
+			expect(await read()).toEqual({ eligible: false, reason: "opt_in_missing" });
+			expect(await consent(["4182", "10", "2", "4182"])).toBe(true);
+			const storedPolicy = () =>
+				runInDurableObject(stub, (_instance, { storage }) =>
+					storage.kv.get(REVIEW_CONTINUATION_CONSENT + binding.repositoryId),
+				);
+			const before = await storedPolicy();
+			expect(before).toMatchObject({ reviewers: ["2", "10", "4182"], by: "owner" });
+			const digest = await stub.moveDigest();
+			const eligible = await read();
+			expect(eligible).toEqual({
 				eligible: true,
 				expected: {
 					owner: "acme",
@@ -688,305 +718,325 @@ describe("a signed review delivery's receipt", () => {
 					reviewId: "9001",
 					reviewerId: "4182",
 				},
-				conversationId: conversation,
-				runId: begun.runId,
+				conversationId: conversation.id,
+				runId,
 				provenance: {
 					connection: "nonce-1",
-					repositoryId: expect.any(String),
+					repositoryId: binding.repositoryId,
 					epoch: "",
 					submittedAt: null,
 				},
+				policyRevision: expect.any(String),
 			});
+			expect(await storedPolicy()).toEqual(before);
+			expect(await stub.moveDigest()).toEqual(digest);
+
+			expect(await consent(["2", "4182", "10"])).toBe(true);
+			expect(await read()).toEqual(eligible);
+			const wrongReviewer = { ...evidenceInput, reviewId: "9002", reviewerId: "4183" };
+			expect(await record(stub, wrongReviewer)).toBe(true);
+			expect(await stub.reviewContinuationEvidence(wrongReviewer)).toEqual({
+				eligible: false,
+				reason: "reviewer_not_allowed",
+			});
+			expect(await read()).toEqual(eligible);
+			expect(await record(stub)).toBe(false);
+			expect(await consent([])).toBe(true);
+			expect(await read()).toEqual({ eligible: false, reason: "opt_in_missing" });
+			expect(await consent(["2", "4182", "10"])).toBe(true);
+			const restored = await read();
+			expect(restored.eligible).toBe(true);
+			if (!eligible.eligible || !restored.eligible) throw new Error("Expected eligible evidence");
+			expect(restored.policyRevision).not.toEqual(eligible.policyRevision);
 		});
 
-		it("refuses a receipt whose provenance was never confirmed, as dedup-only evidence", async () => {
-			const stub = registry();
-			const { begun, conversation } = await owningRun(stub);
-			void begun;
-			void conversation;
-			// No live scope: the receipt records, but its provenance stays unknown.
+		it("refuses legacy provenance even after an owner grants consent", async () => {
+			const { stub, consent, read } = await fixture();
+			await runInDurableObject(stub, (_instance, { storage }) => {
+				storage.kv.delete("check-evidence-connection:100");
+			});
+			expect(await record(stub)).toBe(true);
+			await seedLiveScope(stub, "100", "nonce-1");
+			expect(await consent()).toBe(true);
+			expect(await read()).toEqual({ eligible: false, reason: "provenance_unknown" });
+		});
+
+		it("keeps a revocation when a previously observed grant arrives later", async () => {
+			const { stub, binding, consent, read } = await fixture();
+			expect(await record(stub)).toBe(true);
+			expect(await consent([])).toBe(true);
+			expect(await stub.setReviewContinuationConsent(binding, ["4182"], "owner")).toBe(false);
+			expect(await read()).toEqual({ eligible: false, reason: "opt_in_missing" });
+			expect(await consent()).toBe(true);
+			expect(await read()).toMatchObject({ eligible: true });
+		});
+
+		it("refuses a malformed saved policy and lets the owner replace it", async () => {
+			const { stub, binding, consent, read } = await fixture();
+			expect(await record(stub)).toBe(true);
+			expect(await consent()).toBe(true);
+			await runInDurableObject(stub, (_instance, { storage }) => {
+				const key = REVIEW_CONTINUATION_CONSENT + binding.repositoryId;
+				const policy = storage.kv.get<Record<string, unknown>>(key);
+				storage.kv.put(key, { ...policy, reviewers: "4182" });
+			});
+			expect(await read()).toEqual({ eligible: false, reason: "opt_in_missing" });
+			expect(await consent()).toBe(true);
+			expect(await read()).toMatchObject({ eligible: true });
+		});
+
+		it.each([
+			["installation_retired", "check-evidence-retired:100:nonce-1", true],
+			[
+				"installation_removed",
+				"check-evidence-connection:100",
+				{ token: "nonce-1", removed: true },
+			],
+			[
+				"installation_replaced",
+				"check-evidence-connection:100",
+				{ token: "nonce-2", removed: false },
+			],
+			["lifetime_changed", "check-evidence-installation:100", "inst-2"],
+			["workspace_moving", "move.freeze", { token: "t", until: Date.now() + 60_000 }],
+		] as const)("refuses stale writes and evidence for %s", async (reason, key, value) => {
+			const { stub, consent, read } = await fixture();
+			expect(await record(stub)).toBe(true);
+			expect(await consent()).toBe(true);
+			expect(await read()).toMatchObject({ eligible: true });
+			await runInDurableObject(stub, (_instance, { storage }) => {
+				storage.kv.put(key, value);
+			});
+			expect(await consent(["8"])).toBe(false);
+			expect(await consent([])).toBe(false);
+			expect(await read()).toEqual({ eligible: false, reason });
+		});
+
+		it("refuses writes and evidence from a deleted registry", async () => {
+			const { stub, consent, read } = await fixture();
+			expect(await record(stub)).toBe(true);
+			expect(await consent()).toBe(true);
+			await stub.markWorkspaceDeleted();
+			expect(await consent()).toBe(false);
+			expect(await read()).toEqual({ eligible: false, reason: "workspace_deleted" });
+		});
+
+		it("refuses writes and evidence while the live installation is disconnecting", async () => {
+			const { stub, binding, consent, read } = await fixture();
+			expect(await record(stub)).toBe(true);
+			expect(await consent()).toBe(true);
+			expect(await read()).toMatchObject({ eligible: true });
 			await runInDurableObject(stub, async (instance) => {
-				const exposed = instance as unknown as {
-					ctx: { storage: { kv: { delete(key: string): void } } };
-				};
-				exposed.ctx.storage.kv.delete("check-evidence-connection:100");
+				const removal = instance.removeInstallation("100", "nonce-1");
+				try {
+					expect(instance.setReviewContinuationConsent(binding, ["4182"], "owner")).toBe(false);
+					expect(instance.reviewContinuationEvidence(evidenceInput)).toEqual({
+						eligible: false,
+						reason: "installation_reconnecting",
+					});
+				} finally {
+					await removal;
+				}
 			});
-			// owningRun seeded a live scope; delete it and re-record without confirmation.
-			await runInDurableObject(stub, async (instance) => {
-				const exposed = instance as unknown as {
-					ctx: { storage: { sql: { exec(sql: string): void } } };
-				};
-				exposed.ctx.storage.sql.exec("DELETE FROM review_receipts");
-			});
-			await stub.recordPullRequestReview(
-				"github",
-				"7",
-				"100",
-				12,
-				COMMIT,
-				"9001",
-				"4182",
-				"nonce-1",
-				null,
-			);
-			expect(await stub.reviewContinuationEvidence(evidenceInput)).toEqual({
-				eligible: false,
-				reason: "provenance_unknown",
-			});
+			expect(await consent()).toBe(false);
 		});
 
-		it("refuses retired, removed, replaced, epoch-shifted and moving provenance", async () => {
-			const input = evidenceInput;
-			// Retired: the receipt's own connection lifetime was retired by a relink.
-			const retired = registry();
-			await owningRun(retired);
-			await retired.recordPullRequestReview(
-				"github",
-				"7",
-				"100",
-				12,
-				COMMIT,
-				"9001",
-				"4182",
-				"nonce-1",
-				null,
-			);
-			await runInDurableObject(retired, async (instance) => {
-				const exposed = instance as unknown as {
-					ctx: { storage: { kv: { put(key: string, value: unknown): void } } };
-				};
-				exposed.ctx.storage.kv.put("check-evidence-retired:100:nonce-1", true);
-			});
-			expect((await retired.reviewContinuationEvidence(input)).eligible).toBe(false);
-			expect(await retired.reviewContinuationEvidence(input)).toMatchObject({
-				reason: "installation_retired",
-			});
+		it("refuses stale receipts and grants after repository removal and reappearance", async () => {
+			const { stub, binding, consent, read } = await fixture();
+			expect(await record(stub)).toBe(true);
+			expect(await consent()).toBe(true);
+			expect(await read()).toMatchObject({ eligible: true });
+			await stub.reconcileInstallation("100", [], "nonce-1");
+			expect(await consent()).toBe(false);
+			expect(await read()).toEqual({ eligible: false, reason: "repository_missing" });
+			await stub.reconcileInstallation("100", [github("7", "site")], "nonce-1");
+			expect(await consent()).toBe(false);
+			expect(await read()).toEqual({ eligible: false, reason: "lifetime_changed" });
 
-			// Removed: the live scope records this very token's removal.
-			const removed = registry();
-			await owningRun(removed);
-			await removed.recordPullRequestReview(
-				"github",
-				"7",
-				"100",
-				12,
-				COMMIT,
-				"9001",
-				"4182",
-				"nonce-1",
-				null,
-			);
-			await runInDurableObject(removed, async (instance) => {
-				const exposed = instance as unknown as {
-					ctx: { storage: { kv: { put(key: string, value: unknown): void } } };
-				};
-				exposed.ctx.storage.kv.put("check-evidence-connection:100", {
-					token: "nonce-1",
-					removed: true,
-				});
-			});
-			expect(await removed.reviewContinuationEvidence(input)).toMatchObject({
-				eligible: false,
-				reason: "installation_removed",
-			});
-
-			// Replaced: a relinked live scope names a different token.
-			const replaced = registry();
-			await owningRun(replaced);
-			await replaced.recordPullRequestReview(
-				"github",
-				"7",
-				"100",
-				12,
-				COMMIT,
-				"9001",
-				"4182",
-				"nonce-1",
-				null,
-			);
-			await runInDurableObject(replaced, async (instance) => {
-				const exposed = instance as unknown as {
-					ctx: { storage: { kv: { put(key: string, value: unknown): void } } };
-				};
-				exposed.ctx.storage.kv.put("check-evidence-connection:100", {
-					token: "nonce-2",
-					removed: false,
-				});
-			});
-			expect(await replaced.reviewContinuationEvidence(input)).toMatchObject({
-				eligible: false,
-				reason: "installation_replaced",
-			});
-
-			// Lifetime changed: same connection, but the repository's reachability epoch turned.
-			const shifted = registry();
-			await owningRun(shifted);
-			await shifted.recordPullRequestReview(
-				"github",
-				"7",
-				"100",
-				12,
-				COMMIT,
-				"9001",
-				"4182",
-				"nonce-1",
-				null,
-			);
-			await runInDurableObject(shifted, async (instance) => {
-				const exposed = instance as unknown as {
-					ctx: { storage: { kv: { put(key: string, value: unknown): void } } };
-				};
-				exposed.ctx.storage.kv.put("check-evidence-installation:100", "inst-2");
-			});
-			expect(await shifted.reviewContinuationEvidence(input)).toMatchObject({
-				eligible: false,
-				reason: "lifetime_changed",
-			});
-
-			// Repository changed: scope and epoch are plausibly live, but the receipt was
-			// recorded under another internal repository row than the signed identity resolves to.
-			const rebound = registry();
-			await owningRun(rebound);
-			await rebound.recordPullRequestReview(
-				"github",
-				"7",
-				"100",
-				12,
-				COMMIT,
-				"9001",
-				"4182",
-				"nonce-1",
-				null,
-			);
-			await runInDurableObject(rebound, async (instance) => {
-				const exposed = instance as unknown as {
-					ctx: { storage: { sql: { exec(sql: string, ...args: unknown[]): void } } };
-				};
-				exposed.ctx.storage.sql.exec(
-					"UPDATE review_receipts SET repository_id = ? WHERE review_id = '9001'",
-					crypto.randomUUID(),
-				);
-			});
-			expect(await rebound.reviewContinuationEvidence(input)).toMatchObject({
-				eligible: false,
-				reason: "repository_changed",
-			});
-
-			// Moving: the workspace freeze refuses the read entirely.
-			const moving = registry();
-			await owningRun(moving);
-			await moving.recordPullRequestReview(
-				"github",
-				"7",
-				"100",
-				12,
-				COMMIT,
-				"9001",
-				"4182",
-				"nonce-1",
-				null,
-			);
-			await runInDurableObject(moving, async (instance) => {
-				const exposed = instance as unknown as {
-					ctx: { storage: { kv: { put(key: string, value: unknown): void } } };
-				};
-				exposed.ctx.storage.kv.put("move.freeze", { token: "t", until: Date.now() + 60000 });
-			});
-			expect(await moving.reviewContinuationEvidence(input)).toMatchObject({
-				eligible: false,
-				reason: "workspace_moving",
-			});
-		});
-
-		it("fails closed without a receipt, trigger, branch, or unambiguous owner", async () => {
-			const missing = registry();
-			expect(await missing.reviewContinuationEvidence(evidenceInput)).toEqual({
-				eligible: false,
-				reason: "repository_missing",
-			});
-
-			const noReceipt = registry();
-			await owningRun(noReceipt);
-			expect(await noReceipt.reviewContinuationEvidence(evidenceInput)).toEqual({
-				eligible: false,
-				reason: "missing_receipt",
-			});
-
-			const noTrigger = registry();
-			await noTrigger.saveProviderKey(
-				{ provider: "anthropic", key: "sk-ant-api03-abcdefgh" },
-				"Ada",
-			);
-			await noTrigger.syncRepositories([github("7", "site")]);
-			await seedLiveScope(noTrigger, "100", "nonce-1");
-			const agent = await noTrigger.createAgent({
-				name: "Builder",
-				description: null,
-				provider: "anthropic",
-				model: "claude-sonnet-5-5",
-				instructions: null,
-				sandbox: false,
-			});
-			const conversation = (await noTrigger.startConversation(agent.id, "Ada"))?.id ?? "";
-			const begun = await noTrigger.beginTurn(conversation, "Build it");
-			if ("status" in begun) throw new Error(begun.message);
-			await noTrigger.recordRunPullRequest(begun.runId, {
-				...PULL,
-				head: COMMIT,
-				branch: "feature/fix",
-			});
-			await noTrigger.recordPullRequestReview(
-				"github",
-				"7",
-				"100",
-				12,
-				COMMIT,
-				"9001",
-				"4182",
-				"nonce-1",
-				null,
-			);
-			expect(await noTrigger.reviewContinuationEvidence(evidenceInput)).toEqual({
+			const fresh = { ...evidenceInput, reviewId: "9002" };
+			expect(await record(stub, fresh)).toBe(true);
+			expect(await stub.reviewContinuationEvidence(fresh)).toEqual({
 				eligible: false,
 				reason: "opt_in_missing",
 			});
+			const live = await stub.reviewContinuationRepository(binding.repositoryId);
+			if (!live) throw new Error("Expected a renewed repository binding");
+			expect(await stub.setReviewContinuationConsent(live, ["4182"], "owner")).toBe(true);
+			expect(await stub.reviewContinuationEvidence(fresh)).toMatchObject({ eligible: true });
+			expect(await read()).toEqual({ eligible: false, reason: "lifetime_changed" });
+		});
 
-			const incomplete = registry();
-			await incomplete.saveProviderKey(
-				{ provider: "anthropic", key: "sk-ant-api03-abcdefgh" },
-				"Ada",
+		it("refuses a binding after a direct transfer away and back between live installations", async () => {
+			const { stub, binding, consent, read } = await fixture();
+			expect(await record(stub)).toBe(true);
+			expect(await consent()).toBe(true);
+			expect(await read()).toMatchObject({ eligible: true });
+			await stub.reconcileInstallation(
+				"200",
+				[{ ...github("7", "site"), installationId: "200" }],
+				"nonce-2",
 			);
-			await incomplete.syncRepositories([github("7", "site")]);
-			await seedLiveScope(incomplete, "100", "nonce-1");
-			const incompleteAgent = await incomplete.createAgent({
-				name: "Builder",
+			expect(await consent()).toBe(false);
+			await stub.reconcileInstallation("100", [github("7", "site")], "nonce-1");
+			const live = await stub.reviewContinuationRepository(binding.repositoryId);
+			expect(live).toMatchObject({ installationId: "100", connection: "nonce-1" });
+			expect(live?.epoch).not.toEqual(binding.epoch);
+			expect(await consent()).toBe(false);
+			expect(await read()).toEqual({ eligible: false, reason: "lifetime_changed" });
+			const fresh = { ...evidenceInput, reviewId: "9002" };
+			expect(await record(stub, fresh)).toBe(true);
+			expect(await stub.reviewContinuationEvidence(fresh)).toEqual({
+				eligible: false,
+				reason: "opt_in_missing",
+			});
+		});
+
+		it("refuses a receipt recorded under another internal repository ID", async () => {
+			const { stub, consent, read } = await fixture();
+			expect(await record(stub)).toBe(true);
+			expect(await consent()).toBe(true);
+			await runInDurableObject(stub, (_instance, { storage }) => {
+				storage.sql.exec("UPDATE review_receipts SET repository_id = ?", crypto.randomUUID());
+			});
+			expect(await read()).toEqual({ eligible: false, reason: "repository_changed" });
+		});
+
+		it("fails closed without a repository, receipt, or recorded branch", async () => {
+			expect(await registry().reviewContinuationEvidence(evidenceInput)).toEqual({
+				eligible: false,
+				reason: "repository_missing",
+			});
+			const { stub, consent, read } = await fixture(null);
+			expect(await consent()).toBe(true);
+			expect(await read()).toEqual({ eligible: false, reason: "missing_receipt" });
+			expect(await record(stub)).toBe(true);
+			expect(await read()).toEqual({ eligible: false, reason: "ownership_incomplete" });
+		});
+
+		it("refuses otherwise matching evidence with two owning conversations", async () => {
+			const { stub, agent, runId, consent, read } = await fixture();
+			expect(await record(stub)).toBe(true);
+			expect(await consent()).toBe(true);
+			expect(await read()).toMatchObject({ eligible: true });
+			const other = await stub.startConversation(agent.id, "Ada");
+			if (!other) throw new Error("Expected a second conversation");
+			await runInDurableObject(stub, (_instance, { storage }) => {
+				storage.sql.exec(
+					"INSERT INTO runs (id, agent_id, conversation_id, started_by, provider, model, status, started_at, ended_at, pull_request) SELECT ?, agent_id, ?, started_by, provider, model, status, started_at, ended_at, pull_request FROM runs WHERE id = ?",
+					crypto.randomUUID(),
+					other.id,
+					runId,
+				);
+			});
+			expect(await read()).toEqual({ eligible: false, reason: "ownership_ambiguous" });
+		});
+
+		it.each([
+			["child conversation", "UPDATE conversations SET root_id = 'root'"],
+			["replay conversation", "UPDATE conversations SET replay_of = 'original'"],
+			["child run", "UPDATE runs SET parent_run_id = 'parent'"],
+			["replay run", "UPDATE runs SET replay_of = 'original'"],
+			["stopped run", "UPDATE runs SET status = 'stopped'"],
+			["deleted owning trigger", "UPDATE conversations SET trigger_id = 'gone'"],
+		])("excludes a %s even with consent", async (_why, mutation) => {
+			const { stub, consent, read } = await fixture();
+			expect(await record(stub)).toBe(true);
+			expect(await consent()).toBe(true);
+			expect(await read()).toMatchObject({ eligible: true });
+			await runInDurableObject(stub, (_instance, { storage }) => {
+				storage.sql.exec(mutation);
+			});
+			expect(await read()).toEqual({ eligible: false, reason: "conversation_ineligible" });
+		});
+
+		it("respects the owning agent's pause", async () => {
+			const { stub, agent, consent, read } = await fixture();
+			expect(await record(stub)).toBe(true);
+			expect(await consent()).toBe(true);
+			expect(await read()).toMatchObject({ eligible: true });
+			expect(await stub.pauseAgent(agent.id, "owner")).toBeTruthy();
+			expect(await read()).toEqual({ eligible: false, reason: "conversation_ineligible" });
+		});
+
+		it("refuses a run whose owning agent was removed after consent", async () => {
+			const { stub, agent, consent, read } = await fixture();
+			expect(await record(stub)).toBe(true);
+			expect(await consent()).toBe(true);
+			expect(await read()).toMatchObject({ eligible: true });
+			expect(await stub.removeAgent(agent.id)).toBe(true);
+			expect(await read()).toEqual({ eligible: false, reason: "conversation_ineligible" });
+		});
+
+		it("refuses a recorded run after the conversation's team changes its responder", async () => {
+			const { stub, agent, conversation, consent, read } = await fixture();
+			const team = await stub.createTeam({ name: "Builders", description: null, lead: agent.id });
+			await runInDurableObject(stub, (_instance, { storage }) => {
+				storage.sql.exec(
+					"UPDATE conversations SET team_id = ? WHERE id = ?",
+					team.id,
+					conversation.id,
+				);
+			});
+			expect(await record(stub)).toBe(true);
+			expect(await consent()).toBe(true);
+			expect(await read()).toMatchObject({ eligible: true });
+			const successor = await stub.createAgent({
+				name: "Successor",
 				description: null,
 				provider: "anthropic",
 				model: "claude-sonnet-5-5",
 				instructions: null,
-				sandbox: false,
 			});
-			await pullTrigger(incomplete, incompleteAgent.id);
-			const oldConversation =
-				(await incomplete.startConversation(incompleteAgent.id, "Ada"))?.id ?? "";
-			const oldBegun = await incomplete.beginTurn(oldConversation, "Build it");
-			if ("status" in oldBegun) throw new Error(oldBegun.message);
-			await incomplete.recordRunPullRequest(oldBegun.runId, { ...PULL, head: COMMIT });
-			await incomplete.recordPullRequestReview(
-				"github",
-				"7",
-				"100",
-				12,
-				COMMIT,
-				"9001",
-				"4182",
-				"nonce-1",
-				null,
+			await stub.setTeamGraph(team.id, {
+				lead: successor.id,
+				members: [
+					{ kind: "agent", id: agent.id },
+					{ kind: "agent", id: successor.id },
+				],
+				edges: [],
+			});
+			expect(await read()).toEqual({ eligible: false, reason: "conversation_ineligible" });
+		});
+
+		it("excludes an independent review and respects the owning trigger's pause", async () => {
+			const { stub, binding, agent, conversation, runId, consent, read } = await fixture();
+			expect(await record(stub)).toBe(true);
+			expect(await consent()).toBe(true);
+			const made = await stub.createTrigger(
+				{ name: "Origin", prompt: "Build", target: { kind: "agent", agentId: agent.id } },
+				"Ada",
 			);
-			expect(await incomplete.reviewContinuationEvidence(evidenceInput)).toEqual({
-				eligible: false,
-				reason: "ownership_incomplete",
+			if ("status" in made) throw new Error(made.message);
+			await runInDurableObject(stub, (_instance, { storage }) => {
+				storage.sql.exec(
+					"UPDATE conversations SET trigger_id = ? WHERE id = ?",
+					made.trigger.id,
+					conversation.id,
+				);
 			});
+			expect(await read()).toMatchObject({ eligible: true });
+			await runInDurableObject(stub, (_instance, { storage }) => {
+				storage.sql.exec("UPDATE triggers SET active = 0 WHERE id = ?", made.trigger.id);
+			});
+			expect(await read()).toEqual({ eligible: false, reason: "conversation_ineligible" });
+			await runInDurableObject(stub, (_instance, { storage }) => {
+				storage.sql.exec(
+					"UPDATE triggers SET active = 1, pull_request = 1 WHERE id = ?",
+					made.trigger.id,
+				);
+			});
+			expect(await read()).toEqual({ eligible: false, reason: "conversation_ineligible" });
+			await runInDurableObject(stub, (_instance, { storage }) => {
+				storage.sql.exec("UPDATE conversations SET trigger_id = NULL");
+				storage.sql.exec(
+					"INSERT INTO pull_request_reviews (id, repository_id, repository, number, head, source_run_id, conversation_id, status, created_at, updated_at) VALUES ('review', ?, 'acme/site', 12, ?, ?, ?, 'posted', 1, 2)",
+					binding.repositoryId,
+					COMMIT,
+					runId,
+					conversation.id,
+				);
+			});
+			expect(await read()).toEqual({ eligible: false, reason: "conversation_ineligible" });
 		});
 	});
 });

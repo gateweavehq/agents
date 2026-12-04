@@ -132,6 +132,26 @@ export interface RegistryStub {
 		head: string,
 		missingWhy: boolean,
 	): Promise<void>;
+	recordPullRequestReview(
+		provider: string,
+		externalId: string,
+		installationId: string,
+		number: number,
+		commit: string,
+		reviewId: string,
+		reviewerId: string,
+		connection: string,
+		submittedAt: number | null,
+	): Promise<boolean>;
+	reviewContinuationEvidence(input: {
+		provider: "github";
+		repositoryExternalId: string;
+		installationId: string;
+		pullNumber: number;
+		reviewCommit: string;
+		reviewId: string;
+		reviewerId: string;
+	}): Promise<{ eligible: true } | { eligible: false; reason: string }>;
 	enqueueEvidenceStatus(
 		externalId: string,
 		head: string,

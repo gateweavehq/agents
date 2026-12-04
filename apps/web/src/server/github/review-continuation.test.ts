@@ -27,11 +27,12 @@ const expected: ReviewAdmissionExpected = {
 	reviewerId: "7",
 };
 
-const eligibleEvidence: ReviewContinuationEvidence = {
+const eligibleEvidence: Extract<ReviewContinuationEvidence, { eligible: true }> = {
 	eligible: true,
 	expected,
 	conversationId: "conversation-1",
 	runId: "run-1",
+	policyRevision: "revision-1",
 	provenance: {
 		connection: "nonce-1",
 		repositoryId: "repo-internal-1",
@@ -53,6 +54,7 @@ function harness(overrides: Partial<ReviewContinuationDeps> = {}) {
 	let tokenRepository: string | undefined;
 	const checked: ReviewAdmissionExpected[] = [];
 	const gate = deferred<undefined>();
+	const entered = deferred<undefined>();
 	const deps: ReviewContinuationDeps = {
 		linkedConnection: async () => {
 			calls.link += 1;
@@ -82,10 +84,11 @@ function harness(overrides: Partial<ReviewContinuationDeps> = {}) {
 	const slowCheck: ReviewContinuationDeps["checkProvider"] = async (_token, coordinates) => {
 		calls.check += 1;
 		checked.push(structuredClone(coordinates));
+		entered.resolve(undefined);
 		await gate.promise;
 		return { eligible: true, verified: coordinates };
 	};
-	return { calls, checked, deps, gate, slowCheck, tokenRepository: () => tokenRepository };
+	return { calls, checked, deps, gate, entered, slowCheck, tokenRepository: () => tokenRepository };
 }
 
 describe("review continuation admission", () => {
@@ -135,6 +138,18 @@ describe("review continuation admission", () => {
 		expect(calls.live).toBe(0);
 	});
 
+	it("refuses a Registry connection that disagrees with the linked D1 connection before provider I/O", async () => {
+		const { deps, calls } = harness({
+			linkedConnection: async () => ({ workspaceId: "workspace-1", connection: "nonce-2" }),
+		});
+		expect(await reviewContinuationAdmission(deps, input)).toEqual({
+			eligible: false,
+			reason: "installation_changed",
+		});
+		expect(calls.live).toBe(0);
+		expect(calls.token).toBe(0);
+	});
+
 	it("passes the local evidence's fixed reason through and stops there", async () => {
 		const { deps, calls } = harness({
 			readEvidence: async () => ({ eligible: false, reason: "ownership_ambiguous" }),
@@ -152,13 +167,13 @@ describe("review continuation admission", () => {
 			eligibleEvidence,
 			{ eligible: false, reason: "ownership_missing" },
 		];
-		const { deps, gate, slowCheck } = harness({
+		const { deps, gate, entered, slowCheck } = harness({
 			readEvidence: async () => reads.shift() ?? eligibleEvidence,
 		});
 		deps.checkProvider = slowCheck;
 		const pending = reviewContinuationAdmission(deps, input);
 		// The provider is slow; the local owner finishes its run and its rows meanwhile.
-		await new Promise((resolve) => setTimeout(resolve, 10));
+		await entered.promise;
 		gate.resolve(undefined);
 		expect(await pending).toEqual({ eligible: false, reason: "evidence_changed" });
 	});
@@ -190,17 +205,27 @@ describe("review continuation admission", () => {
 		});
 	});
 
-	it("refuses when the exact tuple drifts even though both reads are eligible", async () => {
-		const reads: ReviewContinuationEvidence[] = [
-			eligibleEvidence,
-			{ ...eligibleEvidence, runId: "run-2" },
-		];
-		const { deps, gate, slowCheck } = harness({
-			readEvidence: async () => reads.shift() ?? eligibleEvidence,
+	it.each([
+		["owning run", { runId: "run-2" }],
+		["policy after revoke and regrant", { policyRevision: "revision-2" }],
+		[
+			"receipt's connection",
+			{ provenance: { ...eligibleEvidence.provenance, connection: "nonce-2" } },
+		],
+		[
+			"receipt's repository",
+			{ provenance: { ...eligibleEvidence.provenance, repositoryId: "repo-2" } },
+		],
+		["receipt's epoch", { provenance: { ...eligibleEvidence.provenance, epoch: "epoch-2" } }],
+	])("refuses a changed %s even though both reads are eligible", async (_field, change) => {
+		let evidence = eligibleEvidence;
+		const { deps, gate, entered, slowCheck } = harness({
+			readEvidence: async () => evidence,
 		});
 		deps.checkProvider = slowCheck;
 		const pending = reviewContinuationAdmission(deps, input);
-		await new Promise((resolve) => setTimeout(resolve, 10));
+		await entered.promise;
+		evidence = { ...eligibleEvidence, ...change };
 		gate.resolve(undefined);
 		expect(await pending).toEqual({ eligible: false, reason: "evidence_changed" });
 	});
@@ -210,16 +235,14 @@ describe("review continuation admission", () => {
 	// changed), while unlinking and linking again begins a new lifetime with a new nonce, which is
 	// exactly what this test flips mid-flight.
 	it("refuses when the linking lifetime changes during the provider window", async () => {
-		const linkings = [
-			{ workspaceId: "workspace-1", connection: "nonce-1" },
-			{ workspaceId: "workspace-1", connection: "nonce-2" },
-		];
-		const { deps, gate, slowCheck } = harness({
-			linkedConnection: async () => linkings.shift(),
+		let connection = "nonce-1";
+		const { deps, gate, entered, slowCheck } = harness({
+			linkedConnection: async () => ({ workspaceId: "workspace-1", connection }),
 		});
 		deps.checkProvider = slowCheck;
 		const pending = reviewContinuationAdmission(deps, input);
-		await new Promise((resolve) => setTimeout(resolve, 10));
+		await entered.promise;
+		connection = "nonce-2";
 		gate.resolve(undefined);
 		expect(await pending).toEqual({ eligible: false, reason: "installation_changed" });
 	});

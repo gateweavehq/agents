@@ -20,6 +20,8 @@
  *    ones start, each with its old one's alarm, and the app records where the workspace is.
  */
 
+import { REVIEW_CONTINUATION_CONSENT } from "./review-continuation-consent";
+
 /** How long a freeze holds. A move takes seconds; this only bounds one that died half way. */
 export const MOVE_FREEZE_MS = 10 * 60 * 1000;
 
@@ -218,19 +220,20 @@ function count(storage: DurableObjectStorage, table: string): number {
 	return storage.sql.exec<{ n: number }>(`SELECT count(*) AS n FROM ${quoteName(table)}`).one().n;
 }
 
-/** The object's key-value pairs, besides a move's own. */
-function* ownEntries(
-	storage: DurableObjectStorage,
-	options: SyncKvListOptions = {},
-): Generator<[string, unknown]> {
-	for (const [key, value] of storage.kv.list(options)) {
-		if (!MOVE_KEYS.includes(key)) yield [key, value];
+// Consent belongs to the registry that received it. Every destination starts without it.
+function copyKey(key: string): boolean {
+	return !MOVE_KEYS.includes(key) && !key.startsWith(REVIEW_CONTINUATION_CONSENT);
+}
+
+function* copiedEntries(storage: DurableObjectStorage): Generator<[string, unknown]> {
+	for (const [key, value] of storage.kv.list()) {
+		if (copyKey(key)) yield [key, value];
 	}
 }
 
 function keyCount(storage: DurableObjectStorage): number {
 	let keys = 0;
-	for (const _ of ownEntries(storage)) keys++;
+	for (const _ of copiedEntries(storage)) keys++;
 	return keys;
 }
 
@@ -407,7 +410,7 @@ export function readKeysForMove(
 	const listed = [...storage.kv.list(after === null ? { limit } : { startAfter: after, limit })];
 	for (const [key, value] of listed.slice(0, KEYS_PER_PAGE)) {
 		last = key;
-		if (!MOVE_KEYS.includes(key)) entries.push([key, value]);
+		if (copyKey(key)) entries.push([key, value]);
 	}
 	return { entries, next: listed.length > KEYS_PER_PAGE ? last : null };
 }
@@ -565,7 +568,7 @@ export async function beginImport(
 	}
 	storage.transactionSync(() => {
 		for (const name of own.keys()) storage.sql.exec(`DELETE FROM ${quoteName(name)}`);
-		for (const [key] of [...ownEntries(storage)]) storage.kv.delete(key);
+		for (const [key] of storage.kv.list()) if (!MOVE_KEYS.includes(key)) storage.kv.delete(key);
 		storage.kv.delete(SEALED);
 		storage.kv.delete(FROM);
 		storage.kv.put(IMPORT, { token, alarm: manifest.alarm } satisfies Import);
@@ -613,6 +616,7 @@ export function writeKeysForMove(
 	storage.transactionSync(() => {
 		for (const [key, value] of entries) {
 			if (MOVE_KEYS.includes(key)) throw new Error(`The key ${key} is a move's own.`);
+			if (!copyKey(key)) throw new Error(`The key ${key} cannot be moved.`);
 			storage.kv.put(key, value);
 		}
 	});
@@ -714,7 +718,7 @@ export async function digestForMove(
 		digests[table.name] = await hash.end();
 	}
 	const keys = new ChainedHash();
-	for (const [key, value] of ownEntries(storage)) await keys.add(`${key}=${describe(value)}`);
+	for (const [key, value] of copiedEntries(storage)) await keys.add(`${key}=${describe(value)}`);
 	digests[KEYS_DIGEST] = await keys.end();
 	return digests;
 }

@@ -1,10 +1,11 @@
 /**
- * The local half of admission after a signed human changes-requested review: which repository,
+ * The local half of admission after a signed changes-requested review: which repository,
  * branch, pull request and owning conversation the durable receipt can mean. This module only
  * reads. It does not call GitHub, claim the receipt, or start anything; a caller must re-read it
  * after provider I/O and treat any change as a skip.
  */
 
+import { canonicalGitHubId } from "@gateweave/agents-model";
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import {
@@ -15,20 +16,31 @@ import {
 	runs,
 	triggers,
 } from "./db/schema";
-import { reviewTrigger } from "./review-triggers";
+import { agentSnapshot } from "./definitions";
+import { agentPauseById } from "./queries";
 import type { Db } from "./state";
+import { teamTurnPlan } from "./team-turns";
 
-const canonicalId = z.string().regex(/^[1-9]\d{0,19}$/);
 const inputSchema = z.object({
 	provider: z.literal("github"),
-	repositoryExternalId: canonicalId,
+	repositoryExternalId: canonicalGitHubId,
 	installationId: z.string().min(1).max(100),
 	pullNumber: z.number().int().positive(),
 	reviewCommit: z.string().regex(/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/),
-	reviewId: canonicalId,
-	reviewerId: canonicalId,
+	reviewId: canonicalGitHubId,
+	reviewerId: canonicalGitHubId,
 });
 export type ReviewContinuationInput = z.input<typeof inputSchema>;
+
+/** The signed receipt's immutable intake provenance. Submission time only records presence. */
+export interface ReviewContinuationProvenance {
+	connection: string;
+	repositoryId: string;
+	epoch: string;
+	submittedAt: number | null;
+}
+
+export type ReviewContinuationRefusal = Extract<ReviewContinuationEvidence, { eligible: false }>;
 
 export type ReviewContinuationEvidence =
 	| {
@@ -45,18 +57,8 @@ export type ReviewContinuationEvidence =
 			};
 			conversationId: string;
 			runId: string;
-			/**
-			 * The receipt's immutable intake provenance: the connection lifetime token it was
-			 * recorded under, the workspace repository and the evidence epoch. Present only on
-			 * confirmed receipts; the signed submission time, when the delivery carried one, is
-			 * evidence of presence alone - never a freshness or an authority.
-			 */
-			provenance: {
-				connection: string;
-				repositoryId: string;
-				epoch: string;
-				submittedAt: number | null;
-			};
+			provenance: ReviewContinuationProvenance;
+			policyRevision: string;
 	  }
 	| {
 			eligible: false;
@@ -66,6 +68,7 @@ export type ReviewContinuationEvidence =
 				| "provenance_unknown"
 				| "repository_missing"
 				| "opt_in_missing"
+				| "reviewer_not_allowed"
 				| "ownership_missing"
 				| "ownership_incomplete"
 				| "ownership_ambiguous"
@@ -89,6 +92,10 @@ export type ReviewContinuationEvidence =
 export function readReviewContinuationEvidence(
 	db: Db,
 	input: ReviewContinuationInput,
+	authorize: (
+		input: ReviewContinuationInput,
+		provenance: ReviewContinuationProvenance,
+	) => ReviewContinuationRefusal | { policyRevision: string },
 ): ReviewContinuationEvidence {
 	const parsed = inputSchema.safeParse(input);
 	if (!parsed.success) return { eligible: false, reason: "invalid_input" };
@@ -144,18 +151,30 @@ export function readReviewContinuationEvidence(
 	if (receipt.repositoryId !== repository.id)
 		return { eligible: false, reason: "repository_changed" };
 
-	// A pull-request trigger is the existing owner-configured automation that applies to this
-	// repository. Whether admission may use it is a later slice; without that opt-in there is none.
-	if (!reviewTrigger(db, [], repository.id)) return { eligible: false, reason: "opt_in_missing" };
+	const provenance = {
+		connection: receipt.installationConnection,
+		repositoryId: receipt.repositoryId,
+		epoch: receipt.evidenceEpoch,
+		submittedAt: receipt.submittedAt,
+	};
+	const consent = authorize(receiptInput, provenance);
+	if ("eligible" in consent) return consent;
 
 	const fullName = `${repository.owner}/${repository.name}`.toLowerCase();
 	const rows = db
 		.select({
 			runId: runs.id,
+			runAgentId: runs.agentId,
+			runTriggerId: runs.triggerId,
+			runParentId: runs.parentRunId,
+			runReplayOf: runs.replayOf,
+			runStatus: runs.status,
 			conversationId: runs.conversationId,
 			pullRequest: runs.pullRequest,
 			startedAt: runs.startedAt,
 			conversationTriggerId: conversations.triggerId,
+			conversationAgentId: conversations.agentId,
+			teamId: conversations.teamId,
 			conversationRootId: conversations.rootId,
 			conversationReplayOf: conversations.replayOf,
 		})
@@ -183,34 +202,47 @@ export function readReviewContinuationEvidence(
 	const branch = complete[0]?.pullRequest?.branch;
 	if (!conversationId || !branch) return { eligible: false, reason: "ownership_incomplete" };
 
-	const owning = complete.find(
-		(row) =>
-			row.conversationRootId === null &&
-			row.conversationReplayOf === null &&
-			row.conversationId === conversationId,
-	);
-	if (!owning) return { eligible: false, reason: "conversation_ineligible" };
-	const independent = db
-		.select({ id: pullRequestReviews.id })
-		.from(pullRequestReviews)
-		.where(eq(pullRequestReviews.conversationId, conversationId))
-		.get();
-	if (independent) return { eligible: false, reason: "conversation_ineligible" };
-	if (owning.conversationTriggerId) {
-		const trigger = db
-			.select({ pullRequest: triggers.pullRequest })
-			.from(triggers)
-			.where(eq(triggers.id, owning.conversationTriggerId))
-			.get();
-		if (trigger?.pullRequest) return { eligible: false, reason: "conversation_ineligible" };
-	}
-
 	const latest = complete.reduce((chosen, row) =>
 		row.startedAt > chosen.startedAt ||
 		(row.startedAt === chosen.startedAt && row.runId > chosen.runId)
 			? row
 			: chosen,
 	);
+	if (
+		latest.conversationRootId !== null ||
+		latest.conversationReplayOf !== null ||
+		latest.runParentId !== null ||
+		latest.runReplayOf !== null ||
+		latest.runStatus === "stopped" ||
+		!latest.conversationAgentId
+	)
+		return { eligible: false, reason: "conversation_ineligible" };
+	const plan = latest.teamId
+		? teamTurnPlan(db, latest.teamId)
+		: { agent: agentSnapshot(db, latest.conversationAgentId) };
+	if (
+		"refused" in plan ||
+		plan.agent?.agentId !== latest.runAgentId ||
+		agentPauseById(db, latest.runAgentId)
+	)
+		return { eligible: false, reason: "conversation_ineligible" };
+	const independent = db
+		.select({ id: pullRequestReviews.id })
+		.from(pullRequestReviews)
+		.where(eq(pullRequestReviews.conversationId, conversationId))
+		.get();
+	if (independent) return { eligible: false, reason: "conversation_ineligible" };
+	for (const triggerId of new Set([latest.conversationTriggerId, latest.runTriggerId])) {
+		if (!triggerId) continue;
+		const trigger = db
+			.select({ pullRequest: triggers.pullRequest, active: triggers.active })
+			.from(triggers)
+			.where(eq(triggers.id, triggerId))
+			.get();
+		if (!trigger?.active || trigger.pullRequest)
+			return { eligible: false, reason: "conversation_ineligible" };
+	}
+
 	return {
 		eligible: true,
 		expected: {
@@ -225,11 +257,7 @@ export function readReviewContinuationEvidence(
 		},
 		conversationId,
 		runId: latest.runId,
-		provenance: {
-			connection: receipt.installationConnection,
-			repositoryId: receipt.repositoryId,
-			epoch: receipt.evidenceEpoch,
-			submittedAt: receipt.submittedAt,
-		},
+		provenance,
+		policyRevision: consent.policyRevision,
 	};
 }
