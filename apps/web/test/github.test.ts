@@ -1830,6 +1830,100 @@ describe("GitHub webhooks", () => {
 		await registry.recordPullRequestEvidence("56", 1, reopenHead, true);
 		expect(await registry.pullRequestNeedingEvidence("56", 1, reopenHead)).not.toBeNull();
 	});
+
+	it("durably reconciles a close when the provider answer has no ordering proof", async () => {
+		const repository = { id: 57, name: "retrying", owner: "noether" };
+		github.installations.set("518", {
+			account: { login: "noether", type: "User" },
+			repositories: [repository],
+		});
+		github.people.set("noether", new Set(["518"]));
+		const { headers } = await signUp(agents, origin, "noether-retry");
+		const workspaceId = await createWorkspace(agents, origin, headers, "retrying");
+		expect(await connect(headers.cookie, "retrying", "518", "noether")).toContain(
+			"github=connected",
+		);
+		await scansDone(workspaceId, 1);
+
+		const pull: FakePull = {
+			number: 1,
+			title: "Retrying",
+			body: "",
+			head: "retrying",
+			base: "main",
+			state: "closed",
+			merged: false,
+			updatedAt: "2025-01-01T00:05:00.000Z",
+		};
+		github.pulls.set("noether/retrying", [pull]);
+		github.missingPullUpdateOnce.add("noether/retrying:1");
+		const registry = await agents.registry(workspaceId);
+		const keyCount = async () => {
+			const token = crypto.randomUUID();
+			const frozen = (await registry.moveOut(token, "eu")) as {
+				frozen: true;
+				manifest: { keys: number };
+			};
+			await registry.moveThaw(token);
+			return frozen.manifest.keys;
+		};
+		const before = await keyCount();
+		const reads = github.pullReads.filter((key) => key === "noether/retrying:1").length;
+
+		// The first provider answer has no `updated_at`, so the signed close cannot be ordered.
+		// It is not lost: the scoped registry retry reads the provider again and arms retention.
+		expect(
+			(
+				await deliver("pull_request", {
+					action: "closed",
+					installation: { id: 518 },
+					repository: { id: 57, full_name: "noether/retrying" },
+					pull_request: { number: 1, state: "closed", merged: false },
+				})
+			).status,
+		).toBe(202);
+		await vi.waitFor(
+			async () => {
+				expect(await keyCount()).toBe(before + 3);
+			},
+			{ timeout: 5_000 },
+		);
+		expect(github.pullReads.filter((key) => key === "noether/retrying:1").length).toBeGreaterThan(
+			reads,
+		);
+	});
+
+	it("processes a terminal signed merge even when the provider cannot answer", async () => {
+		const repository = { id: 58, name: "terminal", owner: "noether" };
+		github.installations.set("519", {
+			account: { login: "noether", type: "User" },
+			repositories: [repository],
+		});
+		github.people.set("noether", new Set(["519"]));
+		const { headers } = await signUp(agents, origin, "noether-terminal");
+		const workspaceId = await createWorkspace(agents, origin, headers, "terminal");
+		expect(await connect(headers.cookie, "terminal", "519", "noether")).toContain(
+			"github=connected",
+		);
+		await scansDone(workspaceId, 1);
+		const registry = await agents.registry(workspaceId);
+
+		// There is intentionally no provider pull object behind this signed merge. Being terminal,
+		// it does not need a reconciling read and still suppresses late evidence for the merged PR.
+		expect(
+			(
+				await deliver("pull_request", {
+					action: "closed",
+					installation: { id: 519 },
+					repository: { id: 58, full_name: "noether/terminal" },
+					pull_request: { number: 9, state: "closed", merged: true },
+				})
+			).status,
+		).toBe(202);
+		expect(github.pullReads).not.toContain("noether/terminal:9");
+		await registry.recordPullRequestEvidence("58", 9, "8".repeat(40), true);
+		expect(await registry.pullRequestNeedingEvidence("58", 9, "8".repeat(40))).toBeNull();
+	});
 });
 
 describe("scanning", () => {

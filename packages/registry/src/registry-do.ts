@@ -4,6 +4,7 @@ import {
 	createCommitStatus,
 	observedPullRequest,
 	openPullRequestsForHead,
+	pullRequest,
 	sharedApp,
 } from "@gateweave/agents-github";
 import {
@@ -676,6 +677,31 @@ function orderedLifecycle(
 	if (incoming.observedAt > current.observedAt) return incoming;
 	if (incoming.observedAt < current.observedAt) return current;
 	return lifecycleRank(incoming.state) > lifecycleRank(current.state) ? incoming : current;
+}
+
+const pullRequestReconciliation = z.object({
+	installationId: z.string().min(1),
+	externalId: z.string().min(1),
+	number: evidencePullNumber,
+	attempts: z.number().int().nonnegative(),
+	nextAt: z.number().int().positive(),
+	version: z.string().uuid(),
+});
+type PullRequestReconciliation = z.infer<typeof pullRequestReconciliation>;
+
+const PULL_REQUEST_RECONCILIATION_PREFIX = "pull-request-lifecycle-reconcile:";
+const PULL_REQUEST_RECONCILIATIONS_PER_ALARM = 4;
+
+function pullRequestReconciliationKey(
+	installationId: string,
+	externalId: string,
+	number: number,
+): string {
+	return `${PULL_REQUEST_RECONCILIATION_PREFIX}${installationId}:${externalId}:${evidencePullNumber.parse(number)}`;
+}
+
+function pullRequestReconciliationDelay(attempts: number): number {
+	return Math.min(30_000 * 4 ** attempts, 3_600_000);
 }
 
 const EVIDENCE_RETENTION_PREFIX = "pull-request-evidence-retention:";
@@ -3509,6 +3535,15 @@ export class RegistryDO extends DurableObject {
 		});
 	}
 
+	/** The next due lifecycle reconciliation, or null when none is waiting. */
+	#nextPullRequestReconciliationAt(): number | null {
+		let next: number | null = null;
+		for (const [, work] of this.#pullRequestReconciliations()) {
+			next = next === null ? work.nextAt : Math.min(next, work.nextAt);
+		}
+		return next;
+	}
+
 	/** The next unswept close-retention expiry, or null when none is waiting. */
 	#nextPullRequestEvidenceRetentionAt(): number | null {
 		for (const [key] of this.ctx.storage.kv.list({
@@ -3531,16 +3566,31 @@ export class RegistryDO extends DurableObject {
 		if (!repository) throw new Error("The pull request's repository is no longer connected");
 		const key = evidenceKey(repository, number, head);
 		const missing = z.boolean().parse(missingWhy);
+		let draining = false;
 		this.#write(() => {
 			const now = Date.now();
 			if (moveStateNow(this.ctx.storage, now)) throw new Error(MOVING_MESSAGE);
-			if (this.#expirePullRequestEvidenceRetention(repository, number, now)) return;
+			if (this.#expirePullRequestEvidenceRetention(repository, number, now)) {
+				const retention = this.#pullRequestEvidenceRetention(repository, number);
+				if (retention) {
+					const lifecycle = pullRequestLifecycle.safeParse(
+						this.ctx.storage.kv.get(pullRequestLifecycleKey(repository, number)),
+					);
+					// A reopened pull request whose expired tail is still draining must not have its
+					// first fresh comparison acknowledged and dropped: the runtime outbox retries this.
+					// The deletions above must still commit, so the retry signal is raised only after
+					// this synchronous transaction finishes.
+					if (lifecycle.success && lifecycle.data.state === "open") draining = true;
+					return;
+				}
+			}
 			if (this.ctx.storage.kv.get(mergedEvidenceKey(repository, number)) === true) return;
 			// False is evidence too: it separates a head Gateweave compared and cleared from one
 			// whose evidence has not reached the registry yet.
 			this.ctx.storage.kv.put(key, missing);
 			if (githubSetUp(this.env as SourceEnv)) this.#queueEvidenceStatus(externalId, head, number);
 		});
+		if (draining) throw new Error("Pull request evidence retention is still draining; retry");
 		if (!githubSetUp(this.env as SourceEnv)) return Promise.resolve();
 		return this.#scheduleAlarm();
 	}
@@ -4453,6 +4503,33 @@ export class RegistryDO extends DurableObject {
 			)
 				this.#queueEvidenceStatus(work.externalId, work.head);
 		}
+		for (const input of data) {
+			const repositoryId = this.#liveRepositoryOf("github", input.externalId);
+			if (!repositoryId) continue;
+			const prefix = `pull-request-lifecycle:${repositoryId}:`;
+			for (const [key] of this.ctx.storage.kv.list({ prefix })) {
+				const number = Number(key.slice(prefix.length));
+				if (Number.isSafeInteger(number) && number > 0) {
+					this.#write(() => {
+						const reconcileKey = pullRequestReconciliationKey(
+							installation,
+							input.externalId,
+							number,
+						);
+						if (!this.ctx.storage.kv.get(reconcileKey)) {
+							this.ctx.storage.kv.put(reconcileKey, {
+								installationId: installation,
+								externalId: input.externalId,
+								number,
+								attempts: 0,
+								nextAt: Date.now(),
+								version: crypto.randomUUID(),
+							} satisfies PullRequestReconciliation);
+						}
+					});
+				}
+			}
+		}
 		await this.#scheduleAlarm();
 		return result;
 	}
@@ -4500,6 +4577,10 @@ export class RegistryDO extends DurableObject {
 			if (token) this.ctx.storage.kv.put(`check-evidence-retired:${installation}:${token}`, true);
 			if (token && scope && (scope.token !== token || scope.removed)) return;
 			removeInstallation(this.#db, installation, Date.now());
+			for (const [key] of this.ctx.storage.kv.list({
+				prefix: `${PULL_REQUEST_RECONCILIATION_PREFIX}${installation}:`,
+			}))
+				this.ctx.storage.kv.delete(key);
 			this.ctx.storage.kv.put(`check-evidence-installation:${installation}`, crypto.randomUUID());
 			if (token)
 				this.ctx.storage.kv.put(`check-evidence-connection:${installation}`, {
@@ -4725,6 +4806,118 @@ export class RegistryDO extends DurableObject {
 		const repository = this.#liveRepositoryOf(provider, externalId);
 		if (!repository) return false;
 		return (await this.requestScans([repository])) > 0;
+	}
+
+	/** Queues a durable provider read for a close/reopen whose ordering is not yet proved. */
+	async enqueuePullRequestReconciliation(
+		provider: string,
+		externalId: string,
+		installationId: string,
+		pullNumber: number,
+	): Promise<boolean> {
+		if (provider !== "github") return false;
+		const installation = id.parse(installationId);
+		const external = z.string().min(1).parse(externalId);
+		const number = z.number().int().positive().parse(pullNumber);
+		this.#write(() => {
+			if (moveStateNow(this.ctx.storage, Date.now())) throw new Error(MOVING_MESSAGE);
+			const key = pullRequestReconciliationKey(installation, external, number);
+			const previous = pullRequestReconciliation.safeParse(this.ctx.storage.kv.get(key));
+			this.ctx.storage.kv.put(key, {
+				installationId: installation,
+				externalId: external,
+				number,
+				attempts: previous.success ? previous.data.attempts : 0,
+				nextAt: Date.now(),
+				version: crypto.randomUUID(),
+			} satisfies PullRequestReconciliation);
+		});
+		await this.#scheduleAlarm();
+		return true;
+	}
+
+	#pullRequestReconciliations() {
+		return this.ctx.storage.kv.list<PullRequestReconciliation>({
+			prefix: PULL_REQUEST_RECONCILIATION_PREFIX,
+		});
+	}
+
+	async #flushPullRequestReconciliations(now: number): Promise<void> {
+		const due: [string, PullRequestReconciliation][] = [];
+		for (const [key, work] of this.#pullRequestReconciliations()) {
+			if (work.nextAt <= now) due.push([key, work]);
+			if (due.length === PULL_REQUEST_RECONCILIATIONS_PER_ALARM) break;
+		}
+		for (const [key, work] of due) {
+			try {
+				await this.#flushPullRequestReconciliation(key, work, now);
+			} catch (error) {
+				console.error("A pull request lifecycle was not reconciled", error);
+			}
+		}
+	}
+
+	async #flushPullRequestReconciliation(
+		key: string,
+		work: PullRequestReconciliation,
+		now: number,
+	): Promise<void> {
+		const retry = () => {
+			const current = pullRequestReconciliation.safeParse(this.ctx.storage.kv.get(key));
+			if (!current.success || current.data.version !== work.version) return;
+			// Ambiguous lifecycle order must not be lost after a fixed number of transient reads.
+			// The scoped row retries with capped backoff until a reconciling answer or removal.
+			this.ctx.storage.kv.put(key, {
+				...work,
+				attempts: work.attempts + 1,
+				nextAt: now + pullRequestReconciliationDelay(work.attempts),
+			});
+		};
+		const repositoryId = this.#liveRepositoryOf("github", work.externalId);
+		const repository = repositoryId
+			? this.#db
+					.select()
+					.from(schema.repositories)
+					.where(eq(schema.repositories.id, repositoryId))
+					.get()
+			: undefined;
+		const { GITHUB_APP_ID: appId, GITHUB_APP_PRIVATE_KEY: privateKey } = this.env as SourceEnv;
+		if (
+			!repository?.installationId ||
+			repository.installationId !== work.installationId ||
+			!appId ||
+			!privateKey
+		) {
+			retry();
+			return;
+		}
+		let current: Awaited<ReturnType<typeof pullRequest>> = null;
+		try {
+			const app = sharedApp({ appId, privateKey });
+			const token = await app.repositoryToken(repository.installationId, work.externalId, {
+				pull_requests: "read",
+			});
+			current = await pullRequest(
+				token,
+				{ owner: repository.owner, name: repository.name },
+				work.number,
+			);
+		} catch {
+			current = null;
+		}
+		if (!current || current.updatedAt === undefined) {
+			retry();
+			return;
+		}
+		await this.recordPullRequest(
+			"github",
+			work.externalId,
+			work.number,
+			current.state,
+			current.updatedAt,
+		);
+		const latest = pullRequestReconciliation.safeParse(this.ctx.storage.kv.get(key));
+		if (latest.success && latest.data.version === work.version) this.ctx.storage.kv.delete(key);
 	}
 
 	/**
@@ -5363,6 +5556,7 @@ export class RegistryDO extends DurableObject {
 		}
 		await Promise.all([
 			this.#maintainRegistry(),
+			this.#flushPullRequestReconciliations(Date.now()),
 			pending.length === 0 ? undefined : this.#deliverTrackReports(pending),
 			links.length === 0 ? undefined : this.#deliverReleaseLinks(links),
 			...dueEvidence.map(async (key) => {
@@ -5684,6 +5878,7 @@ export class RegistryDO extends DurableObject {
 			nextTrackReportAt(this.#db),
 			nextReleaseLinkAt(this.#db),
 			this.#nextPullRequestEvidenceRetentionAt(),
+			this.#nextPullRequestReconciliationAt(),
 			this.#nextSandboxMaintenanceAt(now),
 		].filter((at) => at !== null);
 		let earliest = due.length > 0 ? Math.min(...due) : null;

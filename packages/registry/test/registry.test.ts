@@ -1425,6 +1425,62 @@ describe("pull request check evidence", () => {
 		expect(await stub.pullRequestEvidence("7", 5, COMMIT_A)).toMatchObject({ missingWhy: true });
 	});
 
+	it("queues lifecycle reconciliation for tracked pull requests when a repository reconnects", async () => {
+		const stub = registry();
+		await stub.reconcileInstallation("100", [github("7", "site")]);
+		await stub.recordPullRequest("github", "7", 5, "closed", 1_000);
+
+		// The repository disappears while disconnected, then the next provider inventory brings it
+		// back. Synchronizing it queues a scoped reconciliation instead of trusting the stale fence.
+		await stub.reconcileInstallation("100", []);
+		await stub.reconcileInstallation("100", [github("7", "site")]);
+		expect(await keysWithPrefix(stub, "pull-request-lifecycle-reconcile:")).toEqual([
+			"pull-request-lifecycle-reconcile:100:7:5",
+		]);
+	});
+
+	it("preserves the first fresh evidence write after a reopen drains a 101-row tail", async () => {
+		const stub = registry();
+		await stub.syncRepositories([github("7", "site")]);
+		for (let index = 0; index < 101; index += 1) {
+			await stub.recordPullRequestEvidence("7", 5, index.toString(16).padStart(40, "0"), true);
+		}
+		await stub.recordPullRequest("github", "7", 5, "closed", 1_000);
+		await expireCloseRetention(stub);
+
+		// The ordered reopen starts the bounded drain. The first fresh write finishes the one-row
+		// remainder and is kept rather than being acknowledged and dropped with the old tail.
+		await stub.recordPullRequest("github", "7", 5, "open", 2_000);
+		expect(await keysWithPrefix(stub, "pull-request-evidence:")).toHaveLength(1);
+		await stub.recordPullRequestEvidence("7", 5, COMMIT_A, true);
+		expect(await stub.pullRequestEvidence("7", 5, COMMIT_A)).toMatchObject({ missingWhy: true });
+		expect(await keysWithPrefix(stub, "pull-request-evidence:")).toEqual([
+			`pull-request-evidence:${(await stub.listRepositories())[0]?.id}:5:${COMMIT_A}`,
+		]);
+		expect(await keysWithPrefix(stub, "pull-request-evidence-retention:")).toEqual([]);
+	});
+
+	it("makes a fresh evidence write retriable while a longer reopen tail drains", async () => {
+		const stub = registry();
+		await stub.syncRepositories([github("7", "site")]);
+		for (let index = 0; index < 201; index += 1) {
+			await stub.recordPullRequestEvidence("7", 5, index.toString(16).padStart(40, "0"), true);
+		}
+		await stub.recordPullRequest("github", "7", 5, "closed", 1_000);
+		await expireCloseRetention(stub);
+		await stub.recordPullRequest("github", "7", 5, "open", 2_000);
+
+		await inside(stub, (instance) => {
+			expect(() => instance.recordPullRequestEvidence("7", 5, COMMIT_A, true)).toThrow(
+				"still draining",
+			);
+		});
+		expect(await keysWithPrefix(stub, "pull-request-evidence:")).toHaveLength(1);
+		await stub.recordPullRequestEvidence("7", 5, COMMIT_A, true);
+		expect(await stub.pullRequestEvidence("7", 5, COMMIT_A)).toMatchObject({ missingWhy: true });
+		expect(await keysWithPrefix(stub, "pull-request-evidence:")).toHaveLength(1);
+	});
+
 	it("bounds each retention sweep and finishes a long evidence tail on a later alarm", async () => {
 		const stub = registry();
 		await stub.syncRepositories([github("7", "site")]);
