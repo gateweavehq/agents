@@ -292,7 +292,7 @@ import {
 } from "./gitlab/connections";
 import { configuredJurisdiction, objectsIn } from "./jurisdiction";
 import { addToLibrary, createLibraryAsset, editLibraryAsset, removeFromLibrary } from "./library";
-import { MAIL_INGRESS_KEY_PREFIX, projectMailIngress } from "./mail-ingress";
+import { mailDraftScope, projectMailIngress } from "./mail-ingress";
 import {
 	beginOAuth,
 	forgetOAuth,
@@ -2312,9 +2312,10 @@ export class RegistryDO extends DurableObject {
 		const delivery = deliveryOf(this.#db, conversation, attempt);
 		const gone = refused("This delivery has had its run already");
 		if (!delivery) return gone;
-		const mail =
-			delivery.id.startsWith(MAIL_INGRESS_KEY_PREFIX) &&
-			triggerRow(this.#db, delivery.triggerId)?.mailIngress != null;
+		const mailPin = triggerRow(this.#db, delivery.triggerId)?.mailIngress;
+		const mail = mailPin != null;
+		const mailDrafts = mailPin && mailDraftScope(delivery.id, mailPin);
+		if (mail && !mailDrafts) return gone;
 		const release = releaseReservation(this.#db, delivery.triggerId, delivery.id);
 		const current = () => {
 			const active = deliveryOf(this.#db, conversation, delivery.attemptId);
@@ -2494,7 +2495,7 @@ export class RegistryDO extends DurableObject {
 			}
 			return publicTurn(prepared, runId, {
 				origin: "trigger",
-				...(mail && { mailDrafts: true }),
+				...(mailDrafts && { mailDrafts }),
 				triggerPrompt: release?.execution?.prompt ?? triggerRow(this.#db, triggerId)?.prompt,
 			});
 		});

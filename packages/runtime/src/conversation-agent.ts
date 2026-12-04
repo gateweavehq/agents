@@ -1019,7 +1019,7 @@ ${runPageNote(runs, turn.runId)}`
 						options?.abortSignal,
 						sandbox,
 						this.#oauth(registry),
-						turn.mailDrafts ? ["read_email", "reply"] : undefined,
+						turn.mailDrafts,
 					);
 					if (turn.mailDrafts && Object.keys(toolbox.tools).length !== 2) {
 						const message = "Mail drafts need a connection with the exact draft-replies grant.";

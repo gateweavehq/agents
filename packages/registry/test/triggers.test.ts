@@ -1862,6 +1862,41 @@ describe("triggers", () => {
 		expect(await stub.listRuns()).toHaveLength(1);
 	});
 
+	it("requires an explicit sender secret on Mail receivers from before the upgrade", async () => {
+		const stub = registry();
+		await stub.holdAlarms();
+		const agentId = await withAgent(stub);
+		const input = { name: "Inbox", prompt: "Review", target: { kind: "agent", agentId } } as const;
+		const ordinary = await create(stub, input);
+		const made = await stub.createTrigger(input, ADA, {
+			workspaceId: "mail-workspace",
+			mailboxId: "inbound-box",
+			notBefore: 0,
+		});
+		if ("status" in made) throw new Error(made.message);
+		const migration = migrations.migrations.m0067;
+		if (!migration) throw new Error("Missing the Mail sender migration");
+		await runInDurableObject(stub, async (instance, state) => {
+			state.storage.sql.exec(
+				"UPDATE triggers SET active = 1, secret_start = 'whsec_oldx' WHERE id = ?",
+				made.trigger.id,
+			);
+			state.storage.sql.exec(migration);
+			await expect(instance.updateTrigger(made.trigger.id, { active: true })).rejects.toThrow(
+				"Install the Mail sender secret",
+			);
+		});
+		const rows = await stub.listTriggers();
+		expect(rows.find((row) => row.id === made.trigger.id)).toMatchObject({
+			active: false,
+			secretStart: "",
+		});
+		expect(rows.find((row) => row.id === ordinary.trigger.id)).toMatchObject({
+			active: true,
+			secretStart: ordinary.trigger.secretStart,
+		});
+	});
+
 	it("checks the Mail arrival window again after awaiting signature verification", async () => {
 		const stub = registry();
 		await stub.holdAlarms();

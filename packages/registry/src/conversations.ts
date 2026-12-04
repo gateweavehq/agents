@@ -14,6 +14,7 @@
 import type {
 	AgentSnapshot,
 	Conversation,
+	MailDraftScope,
 	SandboxRepository,
 	TurnEdge,
 	TurnMcpServer,
@@ -70,7 +71,7 @@ export interface ConversationTurn {
 	files?: true;
 	origin?: "person" | "trigger" | "replay" | "edge";
 	/** A signed Mail delivery may use only the two tools of its draft-replies credential. */
-	mailDrafts?: true;
+	mailDrafts?: MailDraftScope;
 	/**
 	 * Set when the turn reviews a pull request at a head: it has the sandbox's tools and
 	 * `submit_review`, and its sandbox is on that head.

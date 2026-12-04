@@ -364,6 +364,8 @@ HTTPS origin of the Gateweave Mail deployment, with no trailing slash. Use a ded
 agent with no sandbox, file tools or memory. Give it only that deployment's `/mcp` connection and
 one mailbox's draft-replies credential. A Mail run checks the configured origin and the actual
 tool inventory before making a model request. It stops if the connection grants any other tools.
+Both tools are bound to the signed mailbox and message. Previously provisioned Mail receivers
+pause on upgrade and need their sender secret reinstalled before an admin can turn them on again.
 
 Agents sends email through [Cloudflare Email Service](https://developers.cloudflare.com/email-service/).
 Onboard the sender's domain once with `pnpm wrangler email sending enable example.com`, then set
