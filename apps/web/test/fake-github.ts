@@ -28,6 +28,8 @@ export interface FakePull {
 	state: "open" | "closed";
 	merged: boolean;
 	draft?: boolean;
+	headSha?: string;
+	headRepoId?: number | null;
 }
 
 /** `git hash-object` of this text. */
@@ -104,6 +106,15 @@ export class FakeGitHub {
 	readonly blobRequests: string[] = [];
 	/** Every pull request node id a GraphQL mutation made a draft, in order. */
 	readonly draftConversions: string[] = [];
+	/** Every commit status written through the API, in order. */
+	readonly statuses: {
+		repository: string;
+		commit: string;
+		state: string;
+		description: string;
+		targetUrl?: string;
+		context: string;
+	}[] = [];
 	/** Repositories whose reads fail, by `owner/name`, with the status GitHub answers. */
 	readonly failing = new Map<string, number>();
 	/** Installations whose app may only read, as one without write permissions. */
@@ -112,6 +123,12 @@ export class FakeGitHub {
 	readonly branches = new Map<string, Map<string, string>>();
 	/** Pull requests, by `owner/name`, numbered from 1. */
 	readonly pulls = new Map<string, FakePull[]>();
+	/** Deliberately incomplete open-list responses for census tests; direct reads still find the PR. */
+	readonly omittedOpenPulls = new Set<string>();
+	onOpenPullList?: (repository: string) => Promise<void>;
+	onStatusPost?: (repository: string, commit: string) => Promise<void>;
+	onStatusAccepted?: (repository: string, commit: string) => Promise<void>;
+	onInstallationRepositories?: () => Promise<void>;
 	/** Trees and commits made through the API, by id: every file each holds. */
 	readonly #trees = new Map<string, Record<string, FakeFile>>();
 	readonly #commits = new Map<
@@ -121,6 +138,11 @@ export class FakeGitHub {
 
 	commitMessage(sha: string): string | undefined {
 		return this.#commits.get(sha)?.message;
+	}
+
+	/** Adds a commit directly, for webhook fixtures that need a shape the API cannot make. */
+	makeCommit(files: Record<string, FakeFile>, parents: string[], message?: string): string {
+		return this.#commit(files, parents, message);
 	}
 	#objects = 0;
 
@@ -208,12 +230,16 @@ export class FakeGitHub {
 			const failing = this.failing.get(`${owner}/${name}`);
 			if (failing) return Response.json({ message: "Something broke" }, { status: failing });
 			if (kind === "branches") {
-				if (decodeURIComponent(rest) !== (repository.defaultBranch ?? "main")) {
-					return Response.json({ message: "Branch not found" }, { status: 404 });
-				}
+				const branch = decodeURIComponent(rest);
+				const defaultBranch = repository.defaultBranch ?? "main";
+				const commit =
+					branch === defaultBranch
+						? headOf(repository)
+						: this.branches.get(keyOf(repository))?.get(branch);
+				if (!commit) return Response.json({ message: "Branch not found" }, { status: 404 });
 				const tree = fakeCommit(repository, "tree");
 				return Response.json({
-					commit: { sha: headOf(repository), commit: { tree: { sha: tree } } },
+					commit: { sha: commit, commit: { tree: { sha: tree } } },
 				});
 			}
 			if (rest !== fakeCommit(repository, "tree") || url.searchParams.get("recursive") !== "1") {
@@ -233,7 +259,7 @@ export class FakeGitHub {
 		}
 
 		const write = url.pathname.match(
-			/^\/repos\/([^/]+)\/([^/]+)\/(git\/trees|git\/commits|git\/refs?(?:\/.*)?|pulls(?:\/\d+)?)$/,
+			/^\/repos\/([^/]+)\/([^/]+)\/(git\/trees|git\/commits(?:\/[0-9a-f]{40})?|git\/refs?(?:\/.*)?|pulls(?:\/\d+)?|statuses\/[0-9a-f]{40})$/,
 		);
 		if (url.host === "api.github.com" && write) {
 			const [, owner = "", name = "", resource = ""] = write;
@@ -312,16 +338,15 @@ export class FakeGitHub {
 			case "GET api.github.com/installation/repositories": {
 				const installation = this.installations.get(this.#tokens.get(bearer) ?? "");
 				if (!installation) return Response.json({ message: "Bad credentials" }, { status: 401 });
-				return Response.json({
-					total_count: installation.repositories.length,
-					repositories: installation.repositories.map((repository) => ({
-						id: repository.id,
-						name: repository.name,
-						owner: { login: repository.owner },
-						default_branch: repository.defaultBranch ?? "main",
-						private: repository.private ?? true,
-					})),
-				});
+				const repositories = installation.repositories.map((repository) => ({
+					id: repository.id,
+					name: repository.name,
+					owner: { login: repository.owner },
+					default_branch: repository.defaultBranch ?? "main",
+					private: repository.private ?? true,
+				}));
+				await this.onInstallationRepositories?.();
+				return Response.json({ total_count: repositories.length, repositories });
 			}
 			case "POST github.com/login/oauth/access_token": {
 				const body = (await request.json()) as Record<string, string>;
@@ -416,7 +441,12 @@ export class FakeGitHub {
 			state: pull.state,
 			merged: pull.merged,
 			merged_at: pull.merged ? new Date().toISOString() : null,
-			head: { ref: pull.head, sha: branches.get(pull.head) ?? "0".repeat(40) },
+			head: {
+				ref: pull.head,
+				sha: pull.headSha ?? branches.get(pull.head) ?? "0".repeat(40),
+				repo: pull.headRepoId === null ? null : { id: pull.headRepoId ?? repository.id },
+			},
+			base: { ref: pull.base },
 			node_id: `PR_${repository.id}_${pull.number}`,
 			draft: pull.draft ?? false,
 			additions: 3,
@@ -438,6 +468,17 @@ export class FakeGitHub {
 			const sha = this.#objectId("tree");
 			this.#trees.set(sha, files);
 			return Response.json({ sha, truncated: false, tree: [] }, { status: 201 });
+		}
+		const readCommit = resource.match(/^git\/commits\/([0-9a-f]{40})$/);
+		if (method === "GET" && readCommit) {
+			const commit = this.#commits.get(readCommit[1] ?? "");
+			return commit
+				? Response.json({
+						sha: readCommit[1],
+						tree: { sha: "0".repeat(40) },
+						parents: commit.parents.map((sha) => ({ sha })),
+					})
+				: Response.json({ message: "Not Found" }, { status: 404 });
 		}
 		if (method === "POST" && resource === "git/commits") {
 			const files = this.#trees.get(String(body.tree));
@@ -479,6 +520,29 @@ export class FakeGitHub {
 				return Response.json({ ref: `refs/heads/${branch}`, object: { sha: body.sha } });
 			}
 		}
+		const status = resource.match(/^statuses\/([0-9a-f]{40})$/);
+		if (method === "POST" && status) {
+			await this.onStatusPost?.(keyOf(repository), status[1] ?? "");
+			const written = {
+				repository: keyOf(repository),
+				commit: status[1] ?? "",
+				state: String(body.state),
+				description: String(body.description ?? ""),
+				...(typeof body.target_url === "string" ? { targetUrl: body.target_url } : {}),
+				context: String(body.context ?? ""),
+			};
+			this.statuses.push(written);
+			await this.onStatusAccepted?.(keyOf(repository), status[1] ?? "");
+			return Response.json(
+				{
+					state: written.state,
+					description: written.description,
+					target_url: written.targetUrl ?? null,
+					context: written.context,
+				},
+				{ status: 201 },
+			);
+		}
 		if (method === "POST" && resource === "pulls") {
 			if (!branches.has(String(body.head)) || body.base !== defaultBranch) {
 				return refused("Invalid head or base");
@@ -495,6 +559,18 @@ export class FakeGitHub {
 			};
 			pulls.push(pull);
 			return Response.json(pullJson(pull), { status: 201 });
+		}
+		if (method === "GET" && resource === "pulls") {
+			await this.onOpenPullList?.(keyOf(repository));
+			const url = new URL(request.url);
+			const page = Number(url.searchParams.get("page") ?? "1");
+			const size = Number(url.searchParams.get("per_page") ?? "30");
+			const open = pulls.filter(
+				(pull) =>
+					pull.state === "open" &&
+					!this.omittedOpenPulls.has(`${keyOf(repository)}:${pull.number}`),
+			);
+			return Response.json(open.slice((page - 1) * size, page * size).map(pullJson));
 		}
 		const number = resource.match(/^pulls\/(\d+)$/)?.[1];
 		const pull = pulls.find((candidate) => String(candidate.number) === number);

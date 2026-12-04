@@ -696,6 +696,18 @@ describe("an agent whose engine is Claude Code", () => {
 
 	it("R8/R9: Claude Code proposes with the configured model and the same bot identity it runs with", async () => {
 		const github: string[] = [];
+		let pullOpened = false;
+		const proposed = {
+			number: 12,
+			html_url: "https://github.com/acme/site/pull/12",
+			title: "Fix the cart",
+			state: "open",
+			merged_at: null,
+			head: { sha: "2".repeat(40), ref: "gateweave/conversation-1", repo: { id: 7 } },
+			additions: 10,
+			deletions: 3,
+			changed_files: 2,
+		};
 		fakeModel(() => new Response(null, { status: 500 }), {
 			"api.github.com": async (request) => {
 				const url = new URL(request.url);
@@ -708,21 +720,14 @@ describe("an agent whose engine is Claude Code", () => {
 					const expiresAt = new Date(Date.now() + 3_600_000).toISOString();
 					return Response.json({ token: "ghs_pulls", expires_at: expiresAt }, { status: 201 });
 				}
-				if (request.method === "GET") return Response.json([]);
-				return Response.json(
-					{
-						number: 12,
-						html_url: "https://github.com/acme/site/pull/12",
-						title: "Fix the cart",
-						state: "open",
-						merged_at: null,
-						head: { sha: "2".repeat(40), ref: "gateweave/conversation-1" },
-						additions: 10,
-						deletions: 3,
-						changed_files: 2,
-					},
-					{ status: 201 },
-				);
+				if (request.method === "GET") {
+					if (url.pathname.endsWith("/pulls/12")) return Response.json(proposed);
+					if (url.searchParams.get("state") === "open" && pullOpened)
+						return Response.json([proposed]);
+					return Response.json([]);
+				}
+				pullOpened = true;
+				return Response.json(proposed, { status: 201 });
 			},
 		});
 		const { registry, stub, machine, conversationId } = await conversation({ repository: true });
@@ -782,12 +787,18 @@ describe("an agent whose engine is Claude Code", () => {
 		expect(seen.commitPushes).toEqual([
 			{ branch: `gateweave/${conversationId}`, head: "2".repeat(40) },
 		]);
-		expect(github.filter((route) => route.includes("/pulls"))).toEqual([
+		await vi.waitFor(() =>
+			expect(github.filter((route) => route.includes("/pulls"))).toHaveLength(4),
+		);
+		const pullCalls = github.filter((route) => route.includes("/pulls"));
+		expect(pullCalls.slice(0, 2)).toEqual([
 			"GET /repos/acme/site/pulls",
 			"POST /repos/acme/site/pulls",
-			// The comparison cannot be read here, so the exact head is re-read before restoring the draft.
-			"GET /repos/acme/site/pulls/12",
 		]);
+		// Reconciliation runs on the registry alarm, independently of exact-head draft restoration.
+		expect(pullCalls.slice(2).sort()).toEqual(
+			["GET /repos/acme/site/pulls", "GET /repos/acme/site/pulls/12"].sort(),
+		);
 		await client.close();
 		socket.send(JSON.stringify({ type: "cf_agent_chat_request_cancel", id }));
 		await turn;

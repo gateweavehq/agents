@@ -17,6 +17,8 @@ export const githubInstallation = sqliteTable(
 		/** "User" or "Organization". */
 		accountType: text("account_type").notNull(),
 		linkedBy: text("linked_by").references(() => user.id, { onDelete: "set null" }),
+		/** Distinguishes a new link from a previous lifetime of the same installation. */
+		connectionNonce: text("connection_nonce"),
 		createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
 		updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
 	},
