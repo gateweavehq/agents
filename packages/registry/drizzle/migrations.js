@@ -61,6 +61,7 @@ import m0059 from "./0059_confused_jack_murdock.sql";
 import m0060 from "./0060_release_links.sql";
 import m0061 from "./0061_review_intake_evidence.sql";
 import m0062 from "./0062_review_admission_claim.sql";
+import m0063 from "./0063_evaluation_drafts.sql";
 import journal from "./meta/_journal.json";
 
 export default {
@@ -129,5 +130,6 @@ export default {
 		m0060,
 		m0061,
 		m0062,
+		m0063,
 	},
 };

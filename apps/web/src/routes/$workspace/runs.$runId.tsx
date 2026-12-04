@@ -1,10 +1,12 @@
 import {
+	canSaveEvaluationDraft,
+	type EvaluationDraft,
 	MODEL_PROVIDER_NAMES,
 	type RunSpan,
 	sandboxCost,
 	type TeamEdgeKind,
 } from "@gateweave/agents-model";
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
 import type { UIMessage } from "ai";
 import {
 	ChevronRight,
@@ -29,7 +31,7 @@ import { useWorkspace } from "#/components/workspace/context";
 import { Notice } from "#/components/workspace/notice";
 import { formatDateTime } from "#/lib/dates";
 import { useRefreshWhile } from "#/lib/refresh";
-import { getRun, type RunEntry, replayRun } from "#/lib/runs";
+import { getRun, type RunEntry, replayRun, setRunEvaluationDraft } from "#/lib/runs";
 import { useDocumentTitle } from "#/lib/title";
 import { edgeCallTitle, MEMBER_GONE } from "#/lib/trace-text";
 import { formatBytes, formatCost, formatDuration, formatTokens } from "#/lib/usage";
@@ -141,6 +143,9 @@ function RunPage() {
 				</p>
 			)}
 			<Summary run={run} />
+			{data.evaluationDraft !== undefined && (
+				<EvaluationDraftControl key={run.id} slug={slug} run={run} draft={data.evaluationDraft} />
+			)}
 			{run.total.runs > 1 && (
 				<p className="text-sm text-muted-foreground">
 					With the {run.total.runs === 2 ? "run" : `${run.total.runs - 1} runs`} it led to over its
@@ -192,6 +197,57 @@ function RunPage() {
 				<TriggerTranscript transcript={transcript} run={run} nested={nested} />
 			)}
 		</div>
+	);
+}
+
+function EvaluationDraftControl({
+	slug,
+	run,
+	draft,
+}: {
+	slug: string;
+	run: RunEntry;
+	draft: EvaluationDraft | null;
+}) {
+	const router = useRouter();
+	const [pending, setPending] = useState(false);
+	const isSaved = draft !== null;
+	const eligible = canSaveEvaluationDraft({
+		parentRunId: run.parentRunId,
+		status: run.status,
+		hasPullRequest: run.pullRequest !== null,
+	});
+	if (!isSaved && !eligible) return null;
+
+	async function toggle() {
+		setPending(true);
+		try {
+			const updated = await setRunEvaluationDraft({
+				data: { slug, runId: run.id, saved: !isSaved },
+			});
+			await router.invalidate({ filter: (match) => match.routeId === Route.id, sync: true });
+			toast.success(updated ? "Evaluation draft saved" : "Evaluation draft removed");
+		} catch (failure) {
+			toast.error(failure instanceof Error ? failure.message : "Something went wrong");
+		} finally {
+			setPending(false);
+		}
+	}
+
+	return (
+		<section className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4">
+			<div className="space-y-1">
+				<h2 className="text-sm font-medium">
+					{isSaved ? "Evaluation draft saved" : "Evaluation draft"}
+				</h2>
+				<p className="text-xs text-muted-foreground">
+					A draft references this run and awaits a pinned input and a verifier.
+				</p>
+			</div>
+			<Button size="sm" variant="outline" disabled={pending} onClick={toggle}>
+				{isSaved ? "Remove evaluation draft" : "Save as evaluation draft"}
+			</Button>
+		</section>
 	);
 }
 

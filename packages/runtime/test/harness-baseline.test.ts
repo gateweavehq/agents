@@ -24,10 +24,14 @@ const TRIAGE = "FIXTURE-7 is urgent. Route it to Payments.";
 const EDIT_PROMPT = "In settings.txt, change batch_size from 2 to 3. Leave every other file alone.";
 const EDIT_REPLY = "Changed batch_size to 3 in settings.txt.";
 const FILE = "/workspace/settings.txt";
+const UNRELATED_FILE = "/workspace/untouched.txt";
 const SEED_FILES = {
 	[FILE]: "batch_size=2\nregion=test\n",
-	"/workspace/untouched.txt": "Keep this file.\n",
+	[UNRELATED_FILE]: "Keep this file.\n",
 };
+const EXPECTED_PATCH = [
+	{ path: FILE, before: "batch_size=2\nregion=test\n", after: "batch_size=3\nregion=test\n" },
+];
 
 const LOOKUP: FakeTool = {
 	name: "get_issue",
@@ -41,6 +45,14 @@ const LOOKUP: FakeTool = {
 const WRITE_TOOL: FakeTool = { ...LOOKUP, name: "update_issue", description: "Updates an issue" };
 
 afterEach(() => vi.restoreAllMocks());
+
+function verifyBoundedEdit(before: Record<string, string>, after: Record<string, string>) {
+	const paths = new Set([...Object.keys(before), ...Object.keys(after)]);
+	const diff = [...paths]
+		.filter((path) => before[path] !== after[path])
+		.map((path) => ({ path, before: before[path], after: after[path] }));
+	expect(diff).toEqual(EXPECTED_PATCH);
+}
 
 async function baselineConversation(sandbox: boolean) {
 	const workspaceId = crypto.randomUUID();
@@ -157,7 +169,12 @@ describe("synthetic run baseline", () => {
 	it.each([
 		{ name: "makes exactly one bounded file edit on the first attempt", disconnect: false },
 		{ name: "resumes a lost reply on the same run without repeating the edit", disconnect: true },
-	])("$name", async ({ disconnect }) => {
+		{
+			name: "rejects an unrelated file edit despite a successful reply and run",
+			disconnect: false,
+			unexpectedEdit: true,
+		},
+	])("$name", async ({ disconnect, unexpectedEdit }) => {
 		const { registry, stub, machine } = await baselineConversation(true);
 		for (const [path, content] of Object.entries(SEED_FILES))
 			await machine.writeFile(path, content);
@@ -167,6 +184,13 @@ describe("synthetic run baseline", () => {
 		const requests = fakeModel(async (call, request) => {
 			expect(request.url).toBe(MODEL_URL);
 			if (call === 0) {
+				if (unexpectedEdit) {
+					return anthropicToolCall("edit_file", {
+						path: "untouched.txt",
+						old_text: "Keep this file.",
+						new_text: "Changed this file.",
+					});
+				}
 				return anthropicToolCall("edit_file", {
 					path: "settings.txt",
 					old_text: "batch_size=2",
@@ -203,15 +227,11 @@ describe("synthetic run baseline", () => {
 		}
 
 		expect(requests).toHaveLength(2);
-		expect(JSON.stringify(requests[1]?.body.messages)).toContain(`Replaced 1 place in ${FILE}`);
+		const editedFile = unexpectedEdit ? UNRELATED_FILE : FILE;
+		expect(JSON.stringify(requests[1]?.body.messages)).toContain(
+			`Replaced 1 place in ${editedFile}`,
+		);
 		const sandbox = await machine.seen();
-		const paths = new Set([...Object.keys(before), ...Object.keys(sandbox.files)]);
-		const diff = [...paths]
-			.filter((path) => before[path] !== sandbox.files[path])
-			.map((path) => ({ path, before: before[path], after: sandbox.files[path] }));
-		expect(diff).toEqual([
-			{ path: FILE, before: "batch_size=2\nregion=test\n", after: "batch_size=3\nregion=test\n" },
-		]);
 		expect(sandbox).toMatchObject({
 			commands: [],
 			checkouts: [],
@@ -226,5 +246,14 @@ describe("synthetic run baseline", () => {
 		expect(trace.filter(({ kind }) => kind === "tool")).toMatchObject([
 			{ step: 0, server: "sandbox", tool: "edit_file", status: "ok" },
 		]);
+		if (unexpectedEdit) {
+			expect(sandbox.files[UNRELATED_FILE]).toBe("Changed this file.\n");
+			expect(sandbox.files[FILE]).toBe(before[FILE]);
+			expect(() => verifyBoundedEdit(before, sandbox.files)).toThrow(
+				expect.objectContaining({ expected: EXPECTED_PATCH }),
+			);
+		} else {
+			verifyBoundedEdit(before, sandbox.files);
+		}
 	});
 });

@@ -4,7 +4,7 @@ import { agentDefinitionInput } from "@gateweave/agents-model";
 import { drizzle } from "drizzle-orm/durable-sqlite";
 import { describe, expect, it, vi } from "vitest";
 import migrations from "../drizzle/migrations.js";
-import type { RegistryDO } from "../src";
+import { MOVING_MESSAGE, moveWorkspace, type RegistryDO } from "../src";
 import * as schema from "../src/db/schema";
 import {
 	keyedProviderCost,
@@ -46,6 +46,132 @@ const finished = {
 	cost: 5_200,
 	endedAt: Date.now() + 1_000,
 };
+
+describe("evaluation drafts", () => {
+	it("saves one reference per run, scoped to its workspace, until removed or the run is deleted", async () => {
+		const { stub, runId, conversation } = await turn();
+		await stub.finishRun(runId, { ...finished, status: "failed" });
+		expect(await stub.getEvaluationDraft(runId)).toBeNull();
+		const draft = await stub.saveEvaluationDraft(runId);
+		expect(draft).toEqual({ runId, createdAt: expect.any(Number) });
+		const clock = vi.spyOn(Date, "now").mockReturnValue(Date.now() + 10_000);
+		try {
+			expect(await stub.saveEvaluationDraft(runId)).toEqual(draft);
+		} finally {
+			clock.mockRestore();
+		}
+		const elsewhere = registry();
+		expect(await elsewhere.saveEvaluationDraft(runId)).toBeNull();
+		await elsewhere.removeEvaluationDraft(runId);
+		expect(await elsewhere.getEvaluationDraft(runId)).toBeNull();
+		expect(await stub.getEvaluationDraft(runId)).toEqual(draft);
+
+		await stub.removeEvaluationDraft(runId);
+		await stub.removeEvaluationDraft(runId);
+		expect(await stub.getEvaluationDraft(runId)).toBeNull();
+		const savedAgain = await stub.saveEvaluationDraft(runId);
+		expect(savedAgain).toEqual({ runId, createdAt: expect.any(Number) });
+		await stub.removeConversation(conversation, ADA);
+		expect(await stub.getEvaluationDraft(runId)).toEqual(savedAgain);
+
+		// Conversation deletion only detaches runs. Delete the actual source row to exercise its FK.
+		await runInDurableObject(stub, (_instance, { storage }) => {
+			storage.sql.exec("DELETE FROM runs WHERE id = ?", runId);
+		});
+		expect(await stub.getEvaluationDraft(runId)).toBeNull();
+		expect(await stub.saveEvaluationDraft(runId)).toBeNull();
+		await stub.removeEvaluationDraft(runId);
+	});
+
+	it.each([
+		["running", false],
+		["succeeded", false],
+		["stopped", false],
+		["refused", false],
+		["failed", true],
+		["interrupted", true],
+		["step-limit", true],
+	] as const)("checks eligibility for a %s run", async (status, eligible) => {
+		const { stub, runId } = await turn();
+		if (status !== "running")
+			expect(await stub.finishRun(runId, { ...finished, status })).toBe(true);
+		expect(await stub.saveEvaluationDraft(runId)).toEqual(
+			eligible ? { runId, createdAt: expect.any(Number) } : null,
+		);
+	});
+
+	it("accepts a successful run with a recorded pull request", async () => {
+		const { stub, runId } = await turn();
+		await stub.recordRunPullRequest(runId, {
+			repository: "acme/site",
+			number: 12,
+			url: "https://github.com/acme/site/pull/12",
+			branch: "gateweave/conversation-1",
+		});
+		expect(await stub.saveEvaluationDraft(runId)).toBeNull();
+		await stub.finishRun(runId, finished);
+		expect(await stub.saveEvaluationDraft(runId)).toEqual({ runId, createdAt: expect.any(Number) });
+	});
+
+	it("freezes draft writes and carries saved drafts with a move", async () => {
+		const { stub, runId, conversation } = await turn();
+		await stub.finishRun(runId, { ...finished, status: "interrupted" });
+		await stub.removeConversation(conversation, ADA);
+		const draft = await stub.saveEvaluationDraft(runId);
+		expect(draft).toEqual({ runId, createdAt: expect.any(Number) });
+
+		const token = crypto.randomUUID();
+		expect(await stub.moveOut(token, "eu")).toMatchObject({ frozen: true });
+		await runInDurableObject(stub, (instance) => {
+			expect(() => instance.saveEvaluationDraft(runId)).toThrow(MOVING_MESSAGE);
+			expect(() => instance.removeEvaluationDraft(runId)).toThrow(MOVING_MESSAGE);
+		});
+		expect(await stub.getEvaluationDraft(runId)).toEqual(draft);
+		expect(await stub.moveThaw(token)).toBe("thawed");
+
+		const destination = registry();
+		expect(
+			await moveWorkspace(
+				{
+					registry: { from: stub, to: destination },
+					conversation: () => {
+						throw new Error("Expected no conversations to move");
+					},
+					from: "",
+					to: "eu",
+					record: async () => {},
+				},
+				{ retryMs: 1 },
+			),
+		).toMatchObject({ moved: true });
+		expect(await destination.getEvaluationDraft(runId)).toEqual(draft);
+	});
+
+	const migration = migrations.journal.entries.at(-1);
+	it.runIf(migration?.tag === "0063_evaluation_drafts")(
+		"migrates a workspace with preexisting runs without backfilling",
+		async () => {
+			const { stub, runId } = await turn();
+			await stub.finishRun(runId, { ...finished, status: "failed" });
+			const before = await stub.getRun(runId);
+			await runInDurableObject(stub, (_instance, { storage }) => {
+				storage.sql.exec("DROP TABLE evaluation_drafts");
+				storage.sql.exec(
+					"DELETE FROM __drizzle_migrations WHERE created_at = ?",
+					migration?.when ?? 0,
+				);
+			});
+			await runInDurableObject(stub, (_instance, state) => state.abort("restart")).catch(() => {});
+			const fresh = env.REGISTRY.get(stub.id);
+			expect(await fresh.getRun(runId)).toEqual(before);
+			expect(await fresh.getEvaluationDraft(runId)).toBeNull();
+			expect(await fresh.saveEvaluationDraft(runId)).toEqual({
+				runId,
+				createdAt: expect.any(Number),
+			});
+		},
+	);
+});
 
 describe("runs", () => {
 	it("keeps a reserved estimate when the final cost is unknown, before and after expiry", async () => {
