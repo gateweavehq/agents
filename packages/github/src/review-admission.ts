@@ -1,9 +1,8 @@
 import { z } from "zod";
 import { send } from "./app";
+import { positiveNumber, providerId, providerRepository } from "./provider-id";
 
-const positiveNumber = z.number().int().positive().safe();
 const receiptId = z.string().regex(/^[1-9]\d{0,19}$/);
-const providerId = positiveNumber.transform(String);
 const segment = z
 	.string()
 	.regex(/^[A-Za-z0-9_.-]+$/)
@@ -31,8 +30,8 @@ const pullSchema = z.object({
 	number: positiveNumber,
 	state: z.literal("open"),
 	draft: z.literal(false),
-	head: z.object({ sha: commitSha, ref: z.string(), repo: z.object({ id: providerId }) }),
-	base: z.object({ repo: z.object({ id: providerId }) }),
+	head: z.object({ sha: commitSha, ref: z.string(), repo: providerRepository }),
+	base: z.object({ repo: providerRepository }),
 });
 
 const reviewSchema = z.object({

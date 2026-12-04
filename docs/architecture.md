@@ -2187,11 +2187,14 @@ including when it returns to an earlier installation.
 
 A signed changes-requested receipt supplies the reviewer ID. The allowlist identifies accounts
 the owner designated. GitHub may report a machine account as a user, so this cannot establish
-who wrote a particular review. The read-only evaluator requires the current responder to match
-the owning run's agent and checks stop and pause state. It compares the
-consent revision, connection, epoch, and exact pull request coordinates on both sides of the
-provider read. D1 and the Registry are observed separately. Before any caller can act on the
-result, it needs immutable repository identity in the owning run, a submission-time cutoff,
+who wrote a particular review. The owning run records immutable repository identity when a
+GitHub create or update response confirms the repository on both sides of the pull request and
+matches the pushed head and branch. An update must also confirm the selected pull request number.
+The read-only evaluator requires that identity, a signed receipt for the same head, and a current
+agent binding to that repository. It checks stop and pause state and requires the current
+responder to match the owning run's agent. It compares the consent revision, connection, epoch,
+and exact pull request coordinates on both sides of the provider read. D1 and the Registry are
+observed separately. Before any caller can act on the result, it needs a submission-time cutoff
 and a fresh once-only claim. The application currently has no caller for this evaluator.
 
 Workspace moves omit consent, and imports clear the destination's prior copy. A new Registry

@@ -6,6 +6,7 @@ import { GitHubError, request, send } from "./app";
 import { gitBlobId, type RepositoryName, TREE_MODES, type TreeItem } from "./contents";
 import { encoder } from "./encoding";
 import { repositoryPathProblem, WORKFLOWS_FOLDER } from "./paths";
+import { providerRepository } from "./provider-id";
 
 export interface FileChange {
 	path: string;
@@ -110,6 +111,11 @@ export interface PullRequest {
 	changedFiles?: number;
 }
 
+interface WrittenPullRequest extends PullRequest {
+	/** The immutable repository id when GitHub confirms the same id on both sides. */
+	repositoryId?: string;
+}
+
 const objectId = z.string().regex(/^[0-9a-f]{40}$/);
 const shaSchema = z.object({ sha: objectId });
 const refSchema = z.object({ object: z.object({ sha: objectId }) });
@@ -131,6 +137,11 @@ const pullSchema = z.object({
 	additions: z.number().int().nonnegative().optional(),
 	deletions: z.number().int().nonnegative().optional(),
 	changed_files: z.number().int().nonnegative().optional(),
+});
+
+const pullRepositories = z.object({
+	head: z.object({ repo: providerRepository }),
+	base: z.object({ repo: providerRepository }),
 });
 
 function repositoryPath({ owner, name }: RepositoryName) {
@@ -169,6 +180,14 @@ function toPullRequest(found: z.infer<typeof pullSchema>): PullRequest {
 		...(found.node_id === undefined ? {} : { nodeId: found.node_id }),
 		...counted,
 	};
+}
+
+function toWrittenPullRequest(response: unknown, expectedNumber?: number): WrittenPullRequest {
+	const pull = toPullRequest(pullSchema.parse(response));
+	if (expectedNumber !== undefined && pull.number !== expectedNumber) return pull;
+	const identity = pullRepositories.safeParse(response);
+	if (!identity.success || identity.data.head.repo.id !== identity.data.base.repo.id) return pull;
+	return { ...pull, repositoryId: identity.data.head.repo.id };
 }
 
 /** Commits the files on top of `parent` and returns the new commit. No branch moves yet. */
@@ -528,14 +547,12 @@ export async function openPullRequest(
 	token: string,
 	repository: RepositoryName,
 	input: { title: string; body: string; head: string; base: string; draft?: boolean },
-): Promise<PullRequest> {
-	return toPullRequest(
-		pullSchema.parse(
-			await request(`${repositoryPath(repository)}/pulls`, token, {
-				method: "POST",
-				body: JSON.stringify(input),
-			}),
-		),
+): Promise<WrittenPullRequest> {
+	return toWrittenPullRequest(
+		await request(`${repositoryPath(repository)}/pulls`, token, {
+			method: "POST",
+			body: JSON.stringify(input),
+		}),
 	);
 }
 
@@ -794,14 +811,13 @@ export async function updatePullRequest(
 	repository: RepositoryName,
 	number: number,
 	input: { title: string; body: string },
-): Promise<PullRequest> {
-	return toPullRequest(
-		pullSchema.parse(
-			await request(`${repositoryPath(repository)}/pulls/${number}`, token, {
-				method: "PATCH",
-				body: JSON.stringify(input),
-			}),
-		),
+): Promise<WrittenPullRequest> {
+	return toWrittenPullRequest(
+		await request(`${repositoryPath(repository)}/pulls/${number}`, token, {
+			method: "PATCH",
+			body: JSON.stringify(input),
+		}),
+		number,
 	);
 }
 

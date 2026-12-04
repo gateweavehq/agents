@@ -5,6 +5,7 @@
  */
 import { z } from "zod";
 import { FILES_WITH_SANDBOX } from "./files";
+import { canonicalGitHubId } from "./review-continuation";
 import { normalizeAllowedTarget } from "./targets";
 import {
 	AGENT_ENGINES,
@@ -930,6 +931,8 @@ export const runPullRequest = z
 				const [owner = "", name = "", ...rest] = value.split("/");
 				return rest.length === 0 && repositorySegment.test(owner) && repositorySegment.test(name);
 			}, "Not a repository's owner/name"),
+		// For continuation admission only, from a confirmed GitHub write response for this head.
+		repositoryExternalId: canonicalGitHubId.optional(),
 		number: z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
 		url: z.string().max(400),
 		// What a review of the run's work needs: the commit the run left, and whether and why the
