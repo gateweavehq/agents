@@ -2,6 +2,8 @@
 // wrangler.jsonc, which is what `wrangler types` generates the rest of `Cloudflare.Env` from.
 declare namespace Cloudflare {
 	interface Env {
+		/** Opt-in fixed Flows staging release pilot scope; absent in deployment configuration. */
+		AGENTS_RELEASE_PILOT?: string;
 		EXTERNAL_MCP?: string;
 		/**
 		 * Tests-only: the wall-clock millisecond time external MCP quota tests pin the limiter

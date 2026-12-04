@@ -1,4 +1,5 @@
-import { TRIGGER_LIMITS, type TriggerReceipt } from "@gateweave/agents-model";
+import { env } from "cloudflare:workers";
+import { releasePilotScope, TRIGGER_LIMITS, type TriggerReceipt } from "@gateweave/agents-model";
 import type { TriggerTurnOutcome } from "@gateweave/agents-runtime";
 import { eq } from "drizzle-orm";
 import { db } from "./auth";
@@ -51,11 +52,21 @@ export async function receiveTrigger(
 		.get();
 	if (!workspace) return reply(404, "Trigger not found");
 	const ref = await findWorkspaceRef(db, workspaceId);
+	let pilot: ReturnType<typeof releasePilotScope.parse> | undefined;
+	if (env.AGENTS_RELEASE_PILOT) {
+		try {
+			const scope = releasePilotScope.parse(JSON.parse(env.AGENTS_RELEASE_PILOT));
+			if (scope.workspaceId === workspaceId && scope.triggerId === triggerId) pilot = scope;
+		} catch {
+			// An incomplete or malformed setting never enables the pilot.
+		}
+	}
 	const receipt = await registryFor(ref).receiveTrigger(
 		triggerId,
 		{ id, timestamp, signature },
 		body,
 		runsPage(workspace.slug),
+		pilot,
 	);
 	const runs = runsPage(workspace.slug, new URL(request.url).origin);
 	return answer(ref, runs, receipt);

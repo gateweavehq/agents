@@ -161,6 +161,15 @@ export interface TriggerHeaders {
 	signature: string;
 }
 
+/** One server-owned, complete scope for the private synthetic release pilot. */
+export const releasePilotScope = z.strictObject({
+	workspaceId: z.string().regex(/^[\w-]{1,64}$/),
+	triggerId: z.string().uuid(),
+	repository: z.literal("gateweave-fixture/mmo-71"),
+	flowRevision: z.string().regex(/^[A-Za-z0-9._:-]{1,128}$/),
+});
+export type ReleasePilotScope = z.infer<typeof releasePilotScope>;
+
 /** What the registry made of a delivery, which the gateway answers the sender by. */
 export type TriggerReceipt =
 	/**

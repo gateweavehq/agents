@@ -55,6 +55,9 @@ import m0053 from "./0053_running_run_expiry.sql";
 import m0054 from "./0054_hashed_flow_states.sql";
 import m0055 from "./0055_real_red_wolf.sql";
 import m0056 from "./0056_massive_outlaw_kid.sql";
+import m0057 from "./0057_flaky_tomorrow_man.sql";
+import m0058 from "./0058_charming_whistler.sql";
+import m0059 from "./0059_confused_jack_murdock.sql";
 import journal from "./meta/_journal.json";
 
 export default {
@@ -117,5 +120,8 @@ export default {
 		m0054,
 		m0055,
 		m0056,
+		m0057,
+		m0058,
+		m0059,
 	},
 };

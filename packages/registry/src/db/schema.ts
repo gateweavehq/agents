@@ -511,6 +511,19 @@ export const envSecrets = sqliteTable(
 	(table) => [primaryKey({ columns: [table.assetId, table.name] })],
 );
 
+/** An opaque generation survives deletion, so absence after a remove differs from prior absence. */
+export const envSecretGenerations = sqliteTable(
+	"env_secret_generations",
+	{
+		assetId: text("asset_id")
+			.notNull()
+			.references(() => assets.id),
+		name: text("name").notNull(),
+		generation: text("generation").notNull(),
+	},
+	(table) => [primaryKey({ columns: [table.assetId, table.name] })],
+);
+
 /**
  * One-time passes over a workspace's own data that a SQL migration cannot express, by name, with
  * when each ran and whether it failed, so each runs once (see `passes.ts`).
@@ -721,6 +734,41 @@ export const triggerDeliveries = sqliteTable(
 		index("trigger_deliveries_conversation_idx").on(table.conversationId),
 	],
 );
+
+/** Permanent pilot release identity and its first accepted execution context. */
+export const releaseReceipts = sqliteTable(
+	"release_receipts",
+	{
+		repository: text("repository").notNull(),
+		version: text("version").notNull(),
+		triggerId: text("trigger_id").notNull(),
+		deliveryId: text("delivery_id").notNull(),
+		sourceDigest: text("source_digest").notNull(),
+		flowRevision: text("flow_revision").notNull(),
+		text: text("text").notNull(),
+		/**
+		 * The accepted direct turn only: destination, prompt, root configuration and opaque
+		 * generations of referenced environment secrets. Callable team edges are refused; this
+		 * receipt does not freeze any delegate's runtime configuration.
+		 */
+		execution: text("execution", { mode: "json" }).$type<{
+			agentId: string;
+			target: string;
+			prompt: string;
+			definition: string;
+		}>(),
+		runId: text("run_id"),
+	},
+	(table) => [primaryKey({ columns: [table.repository, table.version] })],
+);
+
+/** Every signed transport ID seen by the pilot, even when another ID owns its release. */
+export const releaseTransportIds = sqliteTable("release_transport_ids", {
+	triggerId: text("trigger_id").notNull(),
+	id: text("id").primaryKey(),
+	repository: text("repository").notNull(),
+	version: text("version").notNull(),
+});
 
 /**
  * The review of one head of a pull request an agent opened, one row for each repository, pull
