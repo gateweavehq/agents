@@ -272,27 +272,29 @@ describe("review continuation admission", () => {
 	});
 
 	it("refuses a relinked lifetime that flips during the final registry await", async () => {
-		// Deterministic arrival gate: the last registry read is held open, the linking row is
-		// replaced underneath it, and only then is the read released. The nonce check runs after
-		// that read, so the changed lifetime is always seen.
-		const reads: ReviewContinuationEvidence[] = [eligibleEvidence];
-		const evidenceGate = deferred<undefined>();
-		const linkings = [
-			{ workspaceId: "workspace-1", connection: "nonce-1" },
-			{ workspaceId: "workspace-1", connection: "nonce-2" },
-		];
+		// One mutable nonce, read fresh at every linking lookup. The final registry read signals
+		// when it has STARTED; only then does the lifetime flip underneath it, and the read is
+		// released. With the nonce check correctly ordered after that read, the flip is always
+		// seen — preloading the answers would not prove it, since the wrong order would read the
+		// same preload.
+		let connection = "nonce-1";
+		const firstRead: ReviewContinuationEvidence[] = [eligibleEvidence];
+		const entered = deferred<undefined>();
+		const release = deferred<undefined>();
 		const { deps } = harness({
-			linkedConnection: async () => linkings.shift(),
+			linkedConnection: async () => ({ workspaceId: "workspace-1", connection }),
 			readEvidence: async () => {
-				const held = reads.shift();
-				if (held) return held;
-				await evidenceGate.promise;
+				const first = firstRead.shift();
+				if (first) return first;
+				entered.resolve(undefined);
+				await release.promise;
 				return eligibleEvidence;
 			},
 		});
 		const pending = reviewContinuationAdmission(deps, input);
-		await new Promise((resolve) => setTimeout(resolve, 10));
-		evidenceGate.resolve(undefined);
+		await entered.promise;
+		connection = "nonce-2";
+		release.resolve(undefined);
 		expect(await pending).toEqual({ eligible: false, reason: "installation_changed" });
 	});
 
