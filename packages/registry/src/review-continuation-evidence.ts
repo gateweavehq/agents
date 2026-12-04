@@ -45,18 +45,38 @@ export type ReviewContinuationEvidence =
 			};
 			conversationId: string;
 			runId: string;
+			/**
+			 * The receipt's immutable intake provenance: the connection lifetime token it was
+			 * recorded under, the workspace repository and the evidence epoch. Present only on
+			 * confirmed receipts; the signed submission time, when the delivery carried one, is
+			 * evidence of presence alone - never a freshness or an authority.
+			 */
+			provenance: {
+				connection: string;
+				repositoryId: string;
+				epoch: string;
+				submittedAt: number | null;
+			};
 	  }
 	| {
 			eligible: false;
 			reason:
 				| "invalid_input"
 				| "missing_receipt"
+				| "provenance_unknown"
 				| "repository_missing"
 				| "opt_in_missing"
 				| "ownership_missing"
 				| "ownership_incomplete"
 				| "ownership_ambiguous"
-				| "conversation_ineligible";
+				| "conversation_ineligible"
+				| "workspace_moving"
+				| "workspace_deleted"
+				| "installation_retired"
+				| "installation_removed"
+				| "installation_replaced"
+				| "installation_reconnecting"
+				| "lifetime_changed";
 	  };
 
 /**
@@ -93,7 +113,13 @@ export function readReviewContinuationEvidence(
 	if (!repository) return { eligible: false, reason: "repository_missing" };
 
 	const receipt = db
-		.select({ id: reviewReceipts.id })
+		.select({
+			id: reviewReceipts.id,
+			installationConnection: reviewReceipts.installationConnection,
+			repositoryId: reviewReceipts.repositoryId,
+			evidenceEpoch: reviewReceipts.evidenceEpoch,
+			submittedAt: reviewReceipts.submittedAt,
+		})
 		.from(reviewReceipts)
 		.where(
 			and(
@@ -107,6 +133,10 @@ export function readReviewContinuationEvidence(
 		)
 		.get();
 	if (!receipt) return { eligible: false, reason: "missing_receipt" };
+	// A receipt from before the provenance evidence existed, or one the registry could not
+	// confirm, is deduplication only: it can never ground a continuation.
+	if (!receipt.installationConnection || !receipt.repositoryId || receipt.evidenceEpoch === null)
+		return { eligible: false, reason: "provenance_unknown" };
 
 	// A pull-request trigger is the existing owner-configured automation that applies to this
 	// repository. Whether admission may use it is a later slice; without that opt-in there is none.
@@ -189,5 +219,11 @@ export function readReviewContinuationEvidence(
 		},
 		conversationId,
 		runId: latest.runId,
+		provenance: {
+			connection: receipt.installationConnection,
+			repositoryId: receipt.repositoryId,
+			epoch: receipt.evidenceEpoch,
+			submittedAt: receipt.submittedAt,
+		},
 	};
 }

@@ -4606,7 +4606,38 @@ export class RegistryDO extends DurableObject {
 	 * claims the receipt nor starts a turn, and callers must read it again after provider I/O.
 	 */
 	reviewContinuationEvidence(input: ReviewContinuationInput) {
-		return readReviewContinuationEvidence(this.#db, input);
+		const evidence = readReviewContinuationEvidence(this.#db, input);
+		if (!evidence.eligible) return evidence;
+		// The receipt's immutable provenance against the registry's own live state, re-read on
+		// every call so a caller repeating this after provider I/O observes any drift as a
+		// refusal. The comparisons mirror the intake write's exactly.
+		if (moveStateNow(this.ctx.storage, Date.now())) {
+			return { eligible: false as const, reason: "workspace_moving" as const };
+		}
+		if (this.workspaceIsDeleted()) {
+			return { eligible: false as const, reason: "workspace_deleted" as const };
+		}
+		const { connection, epoch } = evidence.provenance;
+		const installation = input.installationId;
+		if (this.ctx.storage.kv.get(`check-evidence-retired:${installation}:${connection}`)) {
+			return { eligible: false as const, reason: "installation_retired" as const };
+		}
+		if (this.#evidenceDisconnecting.has(installation)) {
+			return { eligible: false as const, reason: "installation_reconnecting" as const };
+		}
+		const scope = this.ctx.storage.kv.get<{ token: string; removed: boolean }>(
+			`check-evidence-connection:${installation}`,
+		);
+		if (scope && !scope.removed && scope.token !== connection) {
+			return { eligible: false as const, reason: "installation_replaced" as const };
+		}
+		if (!scope || scope.removed) {
+			return { eligible: false as const, reason: "installation_removed" as const };
+		}
+		if (epoch !== this.#evidenceLifetime(installation, input.repositoryExternalId)) {
+			return { eligible: false as const, reason: "lifetime_changed" as const };
+		}
+		return evidence;
 	}
 
 	applyScan(repositoryId: string, scan: ScanResult): ScanOutcome {
