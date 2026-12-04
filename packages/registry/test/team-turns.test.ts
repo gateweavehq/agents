@@ -133,6 +133,31 @@ describe("a conversation with a team", () => {
 });
 
 describe("nested turns", () => {
+	it("cannot be saved as evaluation drafts after they finish", async () => {
+		const { stub, coder, builders } = await workspace();
+		const { turn: root } = await message(stub, builders);
+		const nested = await begin(
+			stub,
+			"nested-coder",
+			"Write the form",
+			via(root.runId, "delegate", builders, coder),
+		);
+		expect(
+			await stub.finishRun(nested.runId, {
+				status: "failed",
+				error: null,
+				steps: 0,
+				inputTokens: 0,
+				outputTokens: 0,
+				cachedInputTokens: 0,
+				cost: null,
+				endedAt: Date.now(),
+			}),
+		).toBe(true);
+		expect(await stub.saveEvaluationDraft(nested.runId)).toBeNull();
+		expect(await stub.getEvaluationDraft(nested.runId)).toBeNull();
+	});
+
 	it("follow the team's edges, each with a run under the caller's", async () => {
 		const { stub, planner, coder, tester, fuzzer, qa, builders } = await workspace();
 		const { conversation, turn: root } = await message(stub, builders);
