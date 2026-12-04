@@ -1,6 +1,6 @@
 import { GitHubError } from "@gateweave/agents-github";
 import type { PullRequestOutcome } from "@gateweave/agents-model";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { repositoryNote, withCheckout } from "../src/checkout";
 import {
 	checkPush,
@@ -541,6 +541,32 @@ describe("a repository in the sandbox", () => {
 		]);
 	});
 
+	it("records a fresh commit once before concurrent tools reach the checkout", async () => {
+		const sandbox = new MemorySandbox();
+		const commit = "1".repeat(40);
+		sandbox.checkoutAnswers.push({ checkedOut: true, startingRevision: commit });
+		const reached = Promise.withResolvers<string>();
+		const release = Promise.withResolvers<void>();
+		const record = vi.fn(async (head: string) => {
+			reached.resolve(head);
+			await release.promise;
+		});
+		const checkout = withCheckout(sandbox, repository, BRANCH, { onStartingRevision: record });
+		const write = checkout.writeFile("/workspace/repo/a.txt", "a");
+		const command = checkout.run("git log -1", "/workspace/repo", 120);
+		try {
+			expect(await reached.promise).toBe(commit);
+			expect(sandbox.commands).toEqual([]);
+			expect(sandbox.files.has("/workspace/repo/a.txt")).toBe(false);
+		} finally {
+			release.resolve();
+		}
+		await Promise.all([write, command]);
+		expect(record).toHaveBeenCalledExactlyOnceWith(commit);
+		expect(sandbox.commands).toHaveLength(1);
+		expect(sandbox.files.get("/workspace/repo/a.txt")).toBe("a");
+	});
+
 	it("forwards native command capture through checkout", async () => {
 		const sandbox = new MemorySandbox();
 		const port = withCheckout(sandbox, repository, BRANCH);
@@ -574,9 +600,9 @@ describe("a repository in the sandbox", () => {
 			events.push("run");
 			return run(command, cwd, timeoutSeconds);
 		};
-		const port = withCheckout(sandbox, repository, BRANCH, (waiting) =>
-			events.push(waiting ? "wait" : "ready"),
-		);
+		const port = withCheckout(sandbox, repository, BRANCH, {
+			onWait: (waiting) => events.push(waiting ? "wait" : "ready"),
+		});
 		await port.run("ls", "/workspace", 120);
 		expect(events).toEqual(["wait", "ready", "run"]);
 	});
@@ -585,7 +611,9 @@ describe("a repository in the sandbox", () => {
 		const sandbox = new MemorySandbox();
 		sandbox.checkoutAnswers.push({ error: "acme/site could not be checked out." });
 		const waits: boolean[] = [];
-		const port = withCheckout(sandbox, repository, BRANCH, (waiting) => waits.push(waiting));
+		const port = withCheckout(sandbox, repository, BRANCH, {
+			onWait: (waiting) => waits.push(waiting),
+		});
 		await port.run("ls", "/workspace", 120);
 		await port.run("ls", "/workspace", 120);
 		expect(waits).toEqual([true, false, true, false]);

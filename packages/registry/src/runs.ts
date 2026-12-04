@@ -15,6 +15,7 @@ import {
 	type RunCursor,
 	type RunFinish,
 	type RunPullRequestInput,
+	type RunStartingRevision,
 	type RunTotal,
 	type RunUsage,
 	SANDBOX_IDLE_MINUTES,
@@ -39,6 +40,7 @@ import {
 	lt,
 	lte,
 	min,
+	ne,
 	or,
 	sql,
 	sum,
@@ -486,6 +488,51 @@ export function removeEvaluationDraft(db: Db, runId: string): void {
 	db.delete(evaluationDrafts).where(eq(evaluationDrafts.runId, runId)).run();
 }
 
+export function getRunStartingRevision(db: Db, runId: string): RunStartingRevision | null {
+	return (
+		db
+			.select({ revision: runs.startingRevision })
+			.from(runs)
+			.where(and(eq(runs.id, runId), isNotNull(runs.conversationId)))
+			.get()?.revision ?? null
+	);
+}
+
+export function recordRunStartingRevision(
+	db: Db,
+	runId: string,
+	revision: RunStartingRevision,
+): void {
+	const run = db
+		.select({ conversationId: runs.conversationId })
+		.from(runs)
+		.where(
+			and(
+				eq(runs.id, runId),
+				eq(runs.status, "running"),
+				eq(runs.sandbox, true),
+				isNull(runs.startingRevision),
+				isNull(runs.parentRunId),
+				isNull(runs.replayOf),
+			),
+		)
+		.get();
+	if (!run?.conversationId) return;
+	const otherRun = db
+		.select({ id: runs.id })
+		.from(runs)
+		.where(
+			and(
+				eq(runs.conversationId, run.conversationId),
+				ne(runs.id, runId),
+				ne(runs.status, "refused"),
+			),
+		)
+		.get();
+	if (!otherRun)
+		db.update(runs).set({ startingRevision: revision }).where(eq(runs.id, runId)).run();
+}
+
 /** The runs one run called over its team's edges, in the order it called them. */
 export function listNestedRuns(db: Db, parentRunId: string, idleMinutes?: number): TotaledRun[] {
 	const nested = selectRuns(db)
@@ -637,7 +684,7 @@ export function runUsage(db: Db, since: number): RunUsage {
 /** The runs of a conversation that is being deleted lose their link to it, and nothing else. */
 export function detachRuns(db: Db, conversationId: string): void {
 	db.update(runs)
-		.set({ conversationId: null })
+		.set({ conversationId: null, startingRevision: null })
 		.where(and(isNotNull(runs.conversationId), eq(runs.conversationId, conversationId)))
 		.run();
 }
@@ -724,7 +771,7 @@ function toRun(
 	},
 	idleMinutes = SANDBOX_IDLE_MINUTES,
 ): Run {
-	const { trackReport: _, ...visible } = run;
+	const { trackReport: _, startingRevision: _startingRevision, ...visible } = run;
 	if (visible.pullRequest) {
 		const { repositoryExternalId: _, ...card } = visible.pullRequest;
 		visible.pullRequest = card;

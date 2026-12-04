@@ -1,0 +1,1 @@
+ALTER TABLE `runs` ADD `starting_revision` text;
