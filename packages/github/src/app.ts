@@ -24,11 +24,14 @@ export interface GitHubAppConfig {
 export interface Installation {
 	id: string;
 	account: { login: string; type: string };
+	/** When the owner suspended the installation at GitHub, or null while it is live. */
+	suspendedAt: string | null;
 }
 
 const installationSchema = z.object({
 	id: z.number().int(),
 	account: z.object({ login: z.string(), type: z.string() }),
+	suspended_at: z.string().nullish(),
 });
 
 const repositorySchema = z.object({
@@ -75,7 +78,11 @@ export class GitHubApp {
 		const found = installationSchema.parse(
 			await request(`/app/installations/${encodeURIComponent(installationId)}`, jwt),
 		);
-		return { id: String(found.id), account: found.account };
+		return {
+			id: String(found.id),
+			account: found.account,
+			suspendedAt: found.suspended_at ?? null,
+		};
 	}
 
 	/** Every repository the installation reaches, as the registry takes them. */
