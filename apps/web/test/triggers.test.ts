@@ -416,6 +416,70 @@ it("starts the lead of a team, with the team's edges", async () => {
 	expect(sent?.body).toContain("delegate");
 });
 
+it("lets only an administrator create a paused receiver for one Mail inbox", async () => {
+	const slug = "triggers-mail-setup";
+	const { owner, workspaceId, registry, agentId } = await workspace(slug);
+	const stranger = await signUp(agents, origin, "unrelated-mail-setup");
+	const call = (
+		name: string,
+		data: Record<string, unknown>,
+		person = owner,
+		method = "POST" as "POST" | "GET",
+	) =>
+		callServerFn(agents, origin, name, {
+			data: { slug, ...data },
+			cookie: person.headers.cookie,
+			client: person.headers["cf-connecting-ip"],
+			method,
+		});
+	const pin = { workspaceId: "mail-workspace", mailboxId: "inbox-one" };
+	const input = { agentId, name: "Inbox drafts", perDay: 4, mail: pin };
+	expect((await call("createMailTrigger", input, stranger)).failed).toBe(true);
+	expect((await call("createMailTrigger", { ...input, active: true })).failed).toBe(true);
+	expect(
+		(await call("createMailTrigger", { ...input, mail: { ...pin, notBefore: 1 } })).failed,
+	).toBe(true);
+
+	const start = Date.now();
+	const created = await call("createMailTrigger", input);
+	expect(created.failed).toBe(false);
+	const fullSecret = /whsec_[A-Za-z0-9+/]{43}=/;
+	expect(created.text).not.toMatch(fullSecret);
+	const receiver = (await registry.listTriggers()).find((entry) => entry.mailIngress);
+	if (!receiver) throw new Error("Missing paused Mail receiver");
+	expect(receiver).toMatchObject({
+		name: "Inbox drafts",
+		active: false,
+		perDay: 4,
+		mailIngress: { ...pin, notBefore: expect.any(Number) },
+		events: ["message.received"],
+	});
+	expect(receiver.mailIngress?.notBefore).toBeGreaterThanOrEqual(start);
+	const url = `${origin}/api/triggers/${workspaceId}/${receiver.id}`;
+	expect(created.text).toContain(url);
+	const secret = `whsec_${Buffer.alloc(32, 7).toString("base64")}`;
+	expect((await call("replaceTriggerSecret", { triggerId: receiver.id, secret })).failed).toBe(
+		false,
+	);
+	expect(
+		(await call("getTriggers", { target: { kind: "agent", agentId } }, owner, "GET")).text,
+	).not.toMatch(fullSecret);
+	expect(await page(`/${slug}/agents/${agentId}`, owner.headers.cookie)).toContain("Inbox drafts");
+
+	const arrivedAt = new Date().toISOString();
+	const body = JSON.stringify({
+		type: "message.received",
+		timestamp: arrivedAt,
+		data: {
+			workspace: { id: pin.workspaceId },
+			mailbox: { id: pin.mailboxId },
+			message: { id: crypto.randomUUID(), arrivedAt },
+		},
+	});
+	expect(await (await post(url, secret, { body })).json()).toEqual({ skipped: true });
+	expect(await registry.listRuns()).toEqual([]);
+});
+
 it("makes and manages a review trigger with no URL and no secret", async () => {
 	const slug = "triggers-review";
 	const { owner, workspaceId, registry, agentId, url, secret } = await workspace(slug);

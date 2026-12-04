@@ -5,6 +5,8 @@
  * replaced.
  */
 import {
+	mailIngressPin,
+	TRIGGER_LIMITS,
 	type Trigger,
 	type TriggerEntry,
 	triggerInput,
@@ -25,6 +27,9 @@ export interface TriggerSecretShown {
 	trigger: Trigger & { url: string };
 	secret: string;
 }
+
+/** Gateweave Mail generates its own webhook secret, so only the URL is handed off. */
+export type MailReceiverMade = Pick<TriggerSecretShown, "trigger">;
 
 /** A trigger just made that takes no webhooks: it has no URL and no secret to show once. */
 export interface CredentiallessTriggerMade {
@@ -115,6 +120,37 @@ export const createTrigger = createServerFn({ method: "POST" })
 			detail: { for: made.trigger.targetName },
 		});
 		return { trigger: { ...made.trigger, url: found.urlOf(made.trigger.id) }, secret: made.secret };
+	});
+
+export const createMailTrigger = createServerFn({ method: "POST" })
+	.validator(
+		z.strictObject({
+			slug: z.string().min(1),
+			agentId: id,
+			name: z.string().trim().min(1).max(80),
+			perDay: z.number().int().min(1).max(TRIGGER_LIMITS.maxPerDay),
+			mail: mailIngressPin.pick({ workspaceId: true, mailboxId: true }),
+		}),
+	)
+	.handler(async ({ data }): Promise<MailReceiverMade> => {
+		const found = await requireAdmin(data.slug);
+		const made = await found.registry.createTrigger(
+			{
+				name: data.name,
+				prompt: "Review the incoming Gateweave Mail message.",
+				target: { kind: "agent", agentId: data.agentId },
+				perDay: data.perDay,
+			},
+			found.member.user.id,
+			{ ...data.mail, notBefore: Date.now() },
+		);
+		if ("status" in made) throw new Error(made.message);
+		await found.audit({
+			action: "trigger.created",
+			target: triggerTarget(made.trigger),
+			detail: { for: made.trigger.targetName, kind: "mail" },
+		});
+		return { trigger: { ...made.trigger, url: found.urlOf(made.trigger.id) } };
 	});
 
 export const updateTrigger = createServerFn({ method: "POST" })

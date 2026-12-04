@@ -35,8 +35,10 @@ import { ConfirmDialog } from "#/components/workspace/confirm-dialog";
 import { useWorkspace } from "#/components/workspace/context";
 import { formatDateTime, formatInZone, formatRelative } from "#/lib/dates";
 import {
+	createMailTrigger,
 	createTrigger,
 	deleteTrigger,
+	type MailReceiverMade,
 	replaceTriggerSecret,
 	type TriggerSecretShown,
 	type TriggerView,
@@ -73,8 +75,8 @@ export function Triggers({
 }) {
 	const { slug } = useWorkspace();
 	const router = useRouter();
-	const [creating, setCreating] = useState(false);
-	const [shown, setShown] = useState<TriggerSecretShown | null>(null);
+	const [creating, setCreating] = useState<"ordinary" | "mail" | null>(null);
+	const [shown, setShown] = useState<TriggerSecretShown | MailReceiverMade | null>(null);
 
 	return (
 		<section aria-labelledby="triggers-heading" className="space-y-3">
@@ -82,10 +84,17 @@ export function Triggers({
 				<h2 id="triggers-heading" className="text-sm font-medium">
 					{triggers.length === 0 ? "Triggers" : `Triggers · ${triggers.length}`}
 				</h2>
-				<Button variant="outline" size="sm" onClick={() => setCreating(true)}>
-					<Plus />
-					New trigger
-				</Button>
+				<div className="flex flex-wrap gap-2">
+					{target.kind === "agent" && (
+						<Button variant="outline" size="sm" onClick={() => setCreating("mail")}>
+							Connect Mail
+						</Button>
+					)}
+					<Button variant="outline" size="sm" onClick={() => setCreating("ordinary")}>
+						<Plus />
+						New trigger
+					</Button>
+				</div>
 			</div>
 			{triggers.length === 0 ? (
 				<p className="rounded-lg border p-6 text-sm text-muted-foreground">
@@ -104,7 +113,7 @@ export function Triggers({
 			<p className="text-xs text-muted-foreground">
 				Only owners and admins see triggers and the runs they start.
 			</p>
-			{creating && (
+			{creating === "ordinary" && (
 				<TriggerDialog
 					targetName={targetName}
 					reviews={target.kind === "agent"}
@@ -118,11 +127,131 @@ export function Triggers({
 						} else setShown(made);
 						await router.invalidate();
 					}}
-					onClose={() => setCreating(false)}
+					onClose={() => setCreating(null)}
+				/>
+			)}
+			{creating === "mail" && target.kind === "agent" && (
+				<NewMailTriggerDialog
+					onSave={async (input) => {
+						const made = await createMailTrigger({
+							data: { ...input, slug, agentId: target.agentId },
+						});
+						setShown(made);
+						await router.invalidate();
+					}}
+					onClose={() => setCreating(null)}
 				/>
 			)}
 			{shown && <SecretShownDialog shown={shown} onClose={() => setShown(null)} />}
 		</section>
+	);
+}
+
+function NewMailTriggerDialog({
+	onSave,
+	onClose,
+}: {
+	onSave: (input: {
+		name: string;
+		perDay: number;
+		mail: { workspaceId: string; mailboxId: string };
+	}) => Promise<void>;
+	onClose: () => void;
+}) {
+	const [pending, setPending] = useState(false);
+	const [error, setError] = useState<string | null>(null);
+
+	async function submit(event: FormEvent<HTMLFormElement>) {
+		event.preventDefault();
+		setPending(true);
+		setError(null);
+		const form = new FormData(event.currentTarget);
+		try {
+			await onSave({
+				name: String(form.get("name") ?? "").trim(),
+				perDay: Number(form.get("perDay")),
+				mail: {
+					workspaceId: String(form.get("workspaceId") ?? "").trim(),
+					mailboxId: String(form.get("mailboxId") ?? "").trim(),
+				},
+			});
+			onClose();
+		} catch (error) {
+			setError(message(error));
+		} finally {
+			setPending(false);
+		}
+	}
+
+	return (
+		<Dialog open onOpenChange={(open) => !open && !pending && onClose()}>
+			<DialogContent>
+				<form onSubmit={submit} className="space-y-4">
+					<DialogHeader>
+						<DialogTitle>Connect a Gateweave Mail inbox</DialogTitle>
+						<DialogDescription>
+							Create a paused receiver for one inbox. Set up its Mail webhook and draft-replies key
+							before turning it on.
+						</DialogDescription>
+					</DialogHeader>
+					<div className="space-y-2">
+						<Label htmlFor="mail-trigger-name">Name</Label>
+						<Input
+							id="mail-trigger-name"
+							name="name"
+							defaultValue="Mail drafts"
+							maxLength={80}
+							required
+						/>
+					</div>
+					<div className="space-y-2">
+						<Label htmlFor="mail-trigger-workspace">Mail workspace ID</Label>
+						<Input
+							id="mail-trigger-workspace"
+							name="workspaceId"
+							autoComplete="off"
+							maxLength={64}
+							required
+						/>
+					</div>
+					<div className="space-y-2">
+						<Label htmlFor="mail-trigger-mailbox">Mail mailbox ID</Label>
+						<Input
+							id="mail-trigger-mailbox"
+							name="mailboxId"
+							autoComplete="off"
+							maxLength={64}
+							required
+						/>
+					</div>
+					<div className="space-y-2">
+						<Label htmlFor="mail-trigger-limit">Maximum runs per day</Label>
+						<Input
+							id="mail-trigger-limit"
+							name="perDay"
+							type="number"
+							defaultValue={5}
+							min={1}
+							max={TRIGGER_LIMITS.maxPerDay}
+							required
+						/>
+					</div>
+					{error && (
+						<p role="alert" className="text-sm text-destructive">
+							{error}
+						</p>
+					)}
+					<DialogFooter>
+						<Button type="button" variant="outline" disabled={pending} onClick={onClose}>
+							Cancel
+						</Button>
+						<Button type="submit" disabled={pending}>
+							Create paused receiver
+						</Button>
+					</DialogFooter>
+				</form>
+			</DialogContent>
+		</Dialog>
 	);
 }
 
@@ -135,7 +264,9 @@ function TriggerRow({
 }) {
 	const { slug } = useWorkspace();
 	const router = useRouter();
-	const [open, setOpen] = useState<"edit" | "rotate" | "paste" | "delete" | null>(null);
+	const [open, setOpen] = useState<"edit" | "rotate" | "paste" | "delete" | "enableMail" | null>(
+		null,
+	);
 	const close = () => setOpen(null);
 	const { schedule } = trigger;
 	// A review trigger starts on the pull requests the workspace's agents open: it has no URL and
@@ -226,14 +357,23 @@ function TriggerRow({
 						</Button>
 					</DropdownMenuTrigger>
 					<DropdownMenuContent align="end">
-						<DropdownMenuItem onSelect={() => setOpen("edit")}>Edit</DropdownMenuItem>
-						<DropdownMenuItem onSelect={() => setActive(!trigger.active)}>
+						{!trigger.mailIngress && (
+							<DropdownMenuItem onSelect={() => setOpen("edit")}>Edit</DropdownMenuItem>
+						)}
+						<DropdownMenuItem
+							onSelect={() => {
+								if (trigger.mailIngress && !trigger.active) setOpen("enableMail");
+								else void setActive(!trigger.active);
+							}}
+						>
 							{trigger.active ? "Pause" : "Turn on"}
 						</DropdownMenuItem>
 						<DropdownMenuSeparator />
 						{!schedule && !review && (
 							<>
-								<DropdownMenuItem onSelect={() => setOpen("rotate")}>New secret</DropdownMenuItem>
+								{!trigger.mailIngress && (
+									<DropdownMenuItem onSelect={() => setOpen("rotate")}>New secret</DropdownMenuItem>
+								)}
 								<DropdownMenuItem onSelect={() => setOpen("paste")}>
 									Use the sender's secret
 								</DropdownMenuItem>
@@ -249,6 +389,12 @@ function TriggerRow({
 					</DropdownMenuContent>
 				</DropdownMenu>
 			</div>
+			{trigger.mailIngress && (
+				<p className="break-all text-xs text-muted-foreground">
+					Mail workspace <code>{trigger.mailIngress.workspaceId}</code>, inbox{" "}
+					<code>{trigger.mailIngress.mailboxId}</code>
+				</p>
+			)}
 			{review ? (
 				<p className="text-xs text-muted-foreground">
 					{trigger.active
@@ -312,6 +458,17 @@ function TriggerRow({
 				>
 					Deliveries signed with the secret it has now are refused from then on, until the sender
 					has the new one.
+				</ConfirmDialog>
+			)}
+			{open === "enableMail" && (
+				<ConfirmDialog
+					title="Turn on Mail drafts?"
+					confirmLabel="Turn on receiver"
+					onConfirm={() => setActive(true)}
+					onClose={close}
+				>
+					Confirm that the webhook is scoped to this inbox and that this agent has only its matching
+					Mail draft-replies key.
 				</ConfirmDialog>
 			)}
 			{open === "paste" && (
@@ -776,19 +933,27 @@ function TriggerDialog({
 }
 
 /** The URL and the secret for the sender, shown once. */
-function SecretShownDialog({ shown, onClose }: { shown: TriggerSecretShown; onClose: () => void }) {
+function SecretShownDialog({
+	shown,
+	onClose,
+}: {
+	shown: TriggerSecretShown | MailReceiverMade;
+	onClose: () => void;
+}) {
+	const secret = "secret" in shown ? shown.secret : null;
 	return (
 		<Dialog open onOpenChange={(open) => !open && onClose()}>
 			<DialogContent className="max-w-lg">
 				<DialogHeader>
-					<DialogTitle>Copy the secret now</DialogTitle>
+					<DialogTitle>{secret ? "Copy the secret now" : "Copy the Mail receiver URL"}</DialogTitle>
 					<DialogDescription>
-						Give the sender this URL and secret, which it signs each event with, as Standard
-						Webhooks do. The secret is not shown again; you can always make a new one.
+						{secret
+							? "Give the sender this URL and secret. It signs each event with the secret, which is not shown again."
+							: "In Mail, add a webhook for new messages in the selected inbox. Return here and choose Use the sender's secret to enter the secret Mail gives you."}
 					</DialogDescription>
 				</DialogHeader>
 				<CopyField id="trigger-url" label="URL" value={shown.trigger.url} />
-				<CopyField id="trigger-secret" label="Secret" value={shown.secret} />
+				{secret && <CopyField id="trigger-secret" label="Secret" value={secret} />}
 				<DialogFooter>
 					<Button onClick={onClose}>Done</Button>
 				</DialogFooter>
