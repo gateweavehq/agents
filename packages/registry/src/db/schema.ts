@@ -1167,6 +1167,12 @@ export const reviewReceipts = sqliteTable(
 		repositoryId: text("repository_id"),
 		/** The signed submission time the provider carried, or null when it carried none. */
 		submittedAt: integer("submitted_at"),
+		/**
+		 * The registry's evidence epoch of the repository's reachability lifetime at intake,
+		 * so a remove and re-add can never pass one lifetime's receipt for another's. Null on
+		 * rows whose provenance the registry could not confirm, or that predate the evidence.
+		 */
+		evidenceEpoch: text("evidence_epoch"),
 	},
 	(table) => [
 		uniqueIndex("review_receipts_once").on(

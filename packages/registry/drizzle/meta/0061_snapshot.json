@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "8883ad2a-f246-4fed-8003-b6f76ba76634",
+  "id": "71d2517f-e341-416b-9e8e-28b5715894f7",
   "prevId": "2d58b384-1945-4213-94a8-d489e9b9934c",
   "tables": {
     "agent_assets": {
@@ -2607,6 +2607,13 @@
         "submitted_at": {
           "name": "submitted_at",
           "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "evidence_epoch": {
+          "name": "evidence_epoch",
+          "type": "text",
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false

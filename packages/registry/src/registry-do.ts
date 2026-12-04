@@ -4571,15 +4571,19 @@ export class RegistryDO extends DurableObject {
 				)
 				.get()?.id;
 			if (!repository) return false;
-			// The binding must be of the current connection lifetime: a retired token, a removed
-			// one, or one a newer linking replaced is stale, exactly as the inventory reservation
-			// reads it.
+			// A stale binding is refused outright: a retired token, a removed one, a live scope
+			// held by a newer token, or the wait of a removal that has not recorded its retirement
+			// yet. What the registry simply cannot confirm — no scope yet, or only another token's
+			// removal — is still recorded for the deduplication it is, but its provenance stays
+			// unknown rather than trusted from the caller.
 			if (this.ctx.storage.kv.get(`check-evidence-retired:${installation}:${token}`)) return false;
+			if (this.#evidenceDisconnecting.has(installation)) return false;
 			const scope = this.ctx.storage.kv.get<{ token: string; removed: boolean }>(
 				`check-evidence-connection:${installation}`,
 			);
 			if (scope && !scope.removed && scope.token !== token) return false;
 			if (scope?.token === token && scope.removed) return false;
+			const confirmed = scope !== undefined && !scope.removed && scope.token === token;
 			return recordReviewReceipt(this.#db, {
 				id: crypto.randomUUID(),
 				provider,
@@ -4589,9 +4593,10 @@ export class RegistryDO extends DurableObject {
 				reviewId: review.data,
 				reviewerId: reviewer.data,
 				now: Date.now(),
-				installationConnection: token,
-				repositoryId: repository,
+				installationConnection: confirmed ? token : null,
+				repositoryId: confirmed ? repository : null,
 				submittedAt: submitted,
+				evidenceEpoch: confirmed ? this.#evidenceLifetime(installation, external) : null,
 			});
 		});
 	}
