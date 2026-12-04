@@ -1704,6 +1704,18 @@ describe("GitHub webhooks", () => {
 		);
 		await scansDone(workspaceId, 1);
 
+		const pullOne: FakePull = {
+			number: 1,
+			title: "One",
+			body: "",
+			head: "one",
+			base: "main",
+			state: "open",
+			merged: false,
+			updatedAt: "2025-01-01T00:00:00.000Z",
+		};
+		const pullTwo: FakePull = { ...pullOne, number: 2, title: "Two", head: "two" };
+		github.pulls.set("grassmann/lattice", [pullOne, pullTwo]);
 		const registry = await agents.registry(workspaceId);
 		const first = "3".repeat(40);
 		const replaced = "4".repeat(40);
@@ -1726,6 +1738,8 @@ describe("GitHub webhooks", () => {
 		});
 		// A plain close keeps the evidence: the pull request can reopen, and its head is then
 		// current again with nothing left to rebuild what the close would have dropped.
+		pullOne.state = "closed";
+		pullOne.updatedAt = "2025-01-01T00:01:00.000Z";
 		expect((await deliver("pull_request", closing(1, replaced, false))).status).toBe(202);
 		expect(await registry.pullRequestNeedingEvidence("55", 1, replaced)).not.toBeNull();
 		expect(await registry.pullRequestNeedingEvidence("55", 2, other)).not.toBeNull();
@@ -1737,14 +1751,84 @@ describe("GitHub webhooks", () => {
 			repository: { id: 55 },
 			pull_request: { number, state: "open", merged: false, draft: false, head: { sha } },
 		});
+		pullOne.state = "open";
+		pullOne.updatedAt = "2025-01-01T00:02:00.000Z";
 		expect((await deliver("pull_request", reopening(1, replaced))).status).toBe(202);
 		expect(await registry.pullRequestNeedingEvidence("55", 1, replaced)).not.toBeNull();
 
 		// Only a merge retires the keys for good.
+		pullTwo.state = "closed";
+		pullTwo.merged = true;
+		pullTwo.updatedAt = "2025-01-01T00:03:00.000Z";
 		expect((await deliver("pull_request", closing(2, other, true))).status).toBe(202);
 		expect(await registry.pullRequestNeedingEvidence("55", 2, other)).toBeNull();
 		await registry.recordPullRequestEvidence("55", 2, other, true);
 		expect(await registry.pullRequestNeedingEvidence("55", 2, other)).toBeNull();
+	});
+
+	it("reconciles webhook close and reopen redeliveries with the provider's current pull request", async () => {
+		const repository = { id: 56, name: "ordering", owner: "noether" };
+		github.installations.set("517", {
+			account: { login: "noether", type: "User" },
+			repositories: [repository],
+		});
+		github.people.set("noether", new Set(["517"]));
+		const { headers } = await signUp(agents, origin, "noether-order");
+		const workspaceId = await createWorkspace(agents, origin, headers, "ordering");
+		expect(await connect(headers.cookie, "ordering", "517", "noether")).toContain(
+			"github=connected",
+		);
+		await scansDone(workspaceId, 1);
+
+		const reopenHead = "7".repeat(40);
+		const pull: FakePull = {
+			number: 1,
+			title: "Ordering",
+			body: "",
+			head: "ordering",
+			base: "main",
+			state: "open",
+			merged: false,
+			updatedAt: "2025-01-01T00:02:00.000Z",
+		};
+		github.pulls.set("noether/ordering", [pull]);
+		const registry = await agents.registry(workspaceId);
+		const keyCount = async () => {
+			const token = crypto.randomUUID();
+			const frozen = (await registry.moveOut(token, "eu")) as {
+				frozen: true;
+				manifest: { keys: number };
+			};
+			await registry.moveThaw(token);
+			return frozen.manifest.keys;
+		};
+		const payload = (action: "closed" | "reopened", state: "open" | "closed") => ({
+			action,
+			installation: { id: 517 },
+			repository: { id: 56, full_name: "noether/ordering" },
+			pull_request: { number: 1, state, merged: false },
+		});
+
+		// A delayed close delivery cannot arm expiry while the provider's newer object says open.
+		expect((await deliver("pull_request", payload("reopened", "open"))).status).toBe(202);
+		expect(github.pullReads).toContain("noether/ordering:1");
+		const openOnly = await keyCount();
+		expect((await deliver("pull_request", payload("closed", "closed"))).status).toBe(202);
+		expect(await keyCount()).toBe(openOnly);
+
+		// The provider's newer close arms retention, and its newer reopen clears that fence again.
+		pull.state = "closed";
+		pull.updatedAt = "2025-01-01T00:03:00.000Z";
+		expect((await deliver("pull_request", payload("closed", "closed"))).status).toBe(202);
+		expect(await keyCount()).not.toBe(openOnly);
+		pull.state = "open";
+		pull.updatedAt = "2025-01-01T00:04:00.000Z";
+		expect((await deliver("pull_request", payload("reopened", "open"))).status).toBe(202);
+		expect(await keyCount()).toBe(openOnly);
+
+		// With the fence gone, evidence is admitted again.
+		await registry.recordPullRequestEvidence("56", 1, reopenHead, true);
+		expect(await registry.pullRequestNeedingEvidence("56", 1, reopenHead)).not.toBeNull();
 	});
 });
 

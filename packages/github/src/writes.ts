@@ -102,6 +102,8 @@ export interface PullRequest {
 	body?: string;
 	/** GitHub's GraphQL id, which only an answer about the pull request carries. */
 	nodeId?: string;
+	/** GitHub's update time in milliseconds, when the answer carries it. */
+	updatedAt?: number;
 	/**
 	 * The change's size. Only an answer about one pull request counts it; the list endpoint
 	 * leaves these out, and a card draws without them then.
@@ -133,6 +135,7 @@ const pullSchema = z.object({
 	draft: z.boolean().optional(),
 	body: z.string().nullable().optional(),
 	node_id: z.string().optional(),
+	updated_at: z.iso.datetime().optional(),
 	// Only an answer about one pull request counts changes; the list leaves them out.
 	additions: z.number().int().nonnegative().optional(),
 	deletions: z.number().int().nonnegative().optional(),
@@ -178,6 +181,7 @@ function toPullRequest(found: z.infer<typeof pullSchema>): PullRequest {
 		...(found.draft === undefined ? {} : { draft: found.draft }),
 		...(found.body === undefined ? {} : { body: found.body ?? "" }),
 		...(found.node_id === undefined ? {} : { nodeId: found.node_id }),
+		...(found.updated_at === undefined ? {} : { updatedAt: Date.parse(found.updated_at) }),
 		...counted,
 	};
 }

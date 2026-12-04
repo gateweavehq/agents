@@ -645,6 +645,39 @@ const evidenceRetention = z.object({
 });
 type EvidenceRetention = z.infer<typeof evidenceRetention>;
 
+const pullRequestLifecycle = z.object({
+	repository: z.string().min(1),
+	number: evidencePullNumber,
+	state: z.enum(APPLICATION_STATES),
+	observedAt: z.number().int().positive(),
+});
+type PullRequestLifecycle = z.infer<typeof pullRequestLifecycle>;
+
+function pullRequestLifecycleKey(repository: string, number: number): string {
+	return `pull-request-lifecycle:${repository}:${evidencePullNumber.parse(number)}`;
+}
+
+function lifecycleRank(state: PullRequestLifecycle["state"]): number {
+	return state === "merged" ? 3 : state === "closed" ? 2 : 1;
+}
+
+/**
+ * Orders two provider observations. Merged is final. Otherwise a strictly newer observation wins;
+ * at the same provider timestamp closed wins over open, because GitHub exposes no sequence inside
+ * the timestamp and losing a close would resurrect evidence.
+ */
+function orderedLifecycle(
+	current: PullRequestLifecycle | null,
+	incoming: PullRequestLifecycle,
+): PullRequestLifecycle {
+	if (!current) return incoming;
+	if (current.state === "merged") return current;
+	if (incoming.state === "merged") return incoming;
+	if (incoming.observedAt > current.observedAt) return incoming;
+	if (incoming.observedAt < current.observedAt) return current;
+	return lifecycleRank(incoming.state) > lifecycleRank(current.state) ? incoming : current;
+}
+
 const EVIDENCE_RETENTION_PREFIX = "pull-request-evidence-retention:";
 const EVIDENCE_RETENTION_EXPIRY_PREFIX = "pull-request-evidence-retention-expiry:";
 const UNMERGED_CLOSE_EVIDENCE_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
@@ -3419,16 +3452,27 @@ export class RegistryDO extends DurableObject {
 			number,
 			EVIDENCE_DELETIONS_PER_ALARM,
 		);
-		if (!deleted.remaining) {
-			this.ctx.storage.kv.put(evidenceRetentionKey(repository, number), {
-				...retention,
-				sweptAt: now,
-			});
-			this.ctx.storage.kv.delete(
-				evidenceRetentionExpiryKey(repository, number, retention.expiresAt),
-			);
-		}
+		if (!deleted.remaining) this.#completePullRequestEvidenceSweep(retention, now);
 		return true;
+	}
+
+	/**
+	 * Finishes a bounded expired-close deletion. An authoritative open lifts the fence once the old
+	 * evidence is gone; anything else keeps the swept close as a fence against late writes.
+	 */
+	#completePullRequestEvidenceSweep(retention: EvidenceRetention, now: number): void {
+		const key = evidenceRetentionKey(retention.repository, retention.number);
+		this.ctx.storage.kv.delete(
+			evidenceRetentionExpiryKey(retention.repository, retention.number, retention.expiresAt),
+		);
+		const lifecycle = pullRequestLifecycle.safeParse(
+			this.ctx.storage.kv.get(pullRequestLifecycleKey(retention.repository, retention.number)),
+		);
+		if (lifecycle.success && lifecycle.data.state === "open") {
+			this.ctx.storage.kv.delete(key);
+			return;
+		}
+		this.ctx.storage.kv.put(key, { ...retention, sweptAt: now });
 	}
 
 	/** Sweeps lapsed unmerged-close retentions with bounded key enumeration and deletion. */
@@ -3459,10 +3503,7 @@ export class RegistryDO extends DurableObject {
 					deletionsLeft,
 				);
 				deletionsLeft -= deleted.deleted;
-				if (!deleted.remaining) {
-					this.ctx.storage.kv.put(retentionKey, { ...retention.data, sweptAt: now });
-					this.ctx.storage.kv.delete(indexKey);
-				}
+				if (!deleted.remaining) this.#completePullRequestEvidenceSweep(retention.data, now);
 				if (deletionsLeft <= 0) break;
 			}
 		});
@@ -4695,16 +4736,28 @@ export class RegistryDO extends DurableObject {
 		externalId: string,
 		pullNumber: number,
 		state: string,
+		observedAt: number,
 	): Promise<boolean> {
 		const repository = this.#liveRepositoryOf(provider, externalId);
 		if (!repository) return false;
 		const number = z.number().int().positive().parse(pullNumber);
 		const to = z.enum(APPLICATION_STATES).parse(state);
+		const observed = z.number().int().positive().parse(observedAt);
 		const known = this.#write(() => {
 			const now = Date.now();
 			if (moveStateNow(this.ctx.storage, now)) throw new Error(MOVING_MESSAGE);
+			const lifecycleKey = pullRequestLifecycleKey(repository, number);
+			const current = pullRequestLifecycle.safeParse(this.ctx.storage.kv.get(lifecycleKey));
+			const lifecycle = orderedLifecycle(current.success ? current.data : null, {
+				repository,
+				number,
+				state: to,
+				observedAt: observed,
+			});
+			this.ctx.storage.kv.put(lifecycleKey, lifecycle);
+			const effective = lifecycle.state;
 			const retentionKey = evidenceRetentionKey(repository, number);
-			if (to === "merged") {
+			if (effective === "merged") {
 				// Only a merge retires the evidence at once: a closed pull request can reopen, and its
 				// head is then current again with no event to rebuild what a plain close would drop.
 				const retention = this.#pullRequestEvidenceRetention(repository, number);
@@ -4716,7 +4769,7 @@ export class RegistryDO extends DurableObject {
 					);
 				for (const stale of evidenceKeys(this.ctx.storage, repository, number))
 					this.ctx.storage.kv.delete(stale);
-			} else if (to === "closed") {
+			} else if (effective === "closed") {
 				if (this.ctx.storage.kv.get(mergedEvidenceKey(repository, number)) === true) {
 					const retention = this.#pullRequestEvidenceRetention(repository, number);
 					this.ctx.storage.kv.delete(retentionKey);
@@ -4736,16 +4789,23 @@ export class RegistryDO extends DurableObject {
 						retentionKey,
 					);
 				}
-			} else if (to === "open") {
-				// The signed webhook path forwards no repository field or sequence that can prove
-				// whether this reopen is newer than the latest close, so it cannot renew or clear the
-				// retention fence. Keeping the fence is monotonic and fail-closed: a prompt reopen can
-				// still reuse evidence before expiry, while redelivered open/closed events cannot clear
-				// or restart expiry. Lifting an expired fence needs explicit proof of lifecycle order,
-				// such as a provider reconciliation of the current state after the close.
-				this.#expirePullRequestEvidenceRetention(repository, number, now);
+			} else if (effective === "open") {
+				// A provider-ordered open lifts an unexpired close retention at once. After expiry the
+				// old evidence is still deleted first; only when that bounded deletion has finished does
+				// the open lift the fence, so a reopen never resurrects evidence whose retention lapsed.
+				const retention = this.#pullRequestEvidenceRetention(repository, number);
+				if (!retention || retention.expiresAt > now || retention.sweptAt !== undefined) {
+					this.ctx.storage.kv.delete(retentionKey);
+					if (retention) {
+						this.ctx.storage.kv.delete(
+							evidenceRetentionExpiryKey(repository, number, retention.expiresAt),
+						);
+					}
+				} else {
+					this.#expirePullRequestEvidenceRetention(repository, number, now);
+				}
 			}
-			return recordPullRequest(this.#db, repository, number, to, now);
+			return recordPullRequest(this.#db, repository, number, effective, now);
 		});
 		// A merge queues a scan of the repository, for drift.
 		await this.#scheduleAlarm();

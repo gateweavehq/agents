@@ -30,6 +30,8 @@ export interface FakePull {
 	draft?: boolean;
 	headSha?: string;
 	headRepoId?: number | null;
+	/** The `updated_at` GitHub would report, mutable so redelivery tests control ordering. */
+	updatedAt?: string;
 }
 
 /** `git hash-object` of this text. */
@@ -107,6 +109,8 @@ export class FakeGitHub {
 	/** Every pull request node id a GraphQL mutation made a draft, in order. */
 	readonly draftConversions: string[] = [];
 	/** Every commit status written through the API, in order. */
+	/** Every direct pull request read, in order. */
+	readonly pullReads: string[] = [];
 	readonly statuses: {
 		repository: string;
 		commit: string;
@@ -404,6 +408,7 @@ export class FakeGitHub {
 		repository.files = { ...this.filesAt(repository, pull.head) };
 		pull.state = "closed";
 		pull.merged = true;
+		pull.updatedAt = new Date().toISOString();
 	}
 
 	/** Closes a pull request without merging it. No webhook is sent. */
@@ -448,6 +453,7 @@ export class FakeGitHub {
 			},
 			base: { ref: pull.base },
 			node_id: `PR_${repository.id}_${pull.number}`,
+			updated_at: pull.updatedAt ?? "2024-01-01T00:00:00.000Z",
 			draft: pull.draft ?? false,
 			additions: 3,
 			deletions: 1,
@@ -574,10 +580,14 @@ export class FakeGitHub {
 		}
 		const number = resource.match(/^pulls\/(\d+)$/)?.[1];
 		const pull = pulls.find((candidate) => String(candidate.number) === number);
-		if (pull && method === "GET") return Response.json(pullJson(pull));
+		if (pull && method === "GET") {
+			this.pullReads.push(`${keyOf(repository)}:${pull.number}`);
+			return Response.json(pullJson(pull));
+		}
 		if (pull && method === "PATCH") {
 			if (typeof body.title === "string") pull.title = body.title;
 			if (typeof body.body === "string") pull.body = body.body;
+			pull.updatedAt = new Date().toISOString();
 			return Response.json(pullJson(pull));
 		}
 		return Response.json({ message: "Not Found" }, { status: 404 });

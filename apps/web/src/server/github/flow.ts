@@ -366,8 +366,31 @@ async function handleEvent(
 			if (action !== "closed" && action !== "reopened") {
 				return new Response(null, { status: evidenceSynced ? 204 : 202 });
 			}
-			const state = pull.state === "open" ? "open" : pull.merged ? "merged" : "closed";
-			const known = await registry.recordPullRequest("github", repository.id, pull.number, state);
+			// The signed event says something changed, but only the provider's current object orders
+			// close and reopen redeliveries. Without its update time there is no ordering proof.
+			let targetName: { owner: string; name: string } | null = null;
+			const [owner, name] = repository.full_name?.split("/") ?? [];
+			if (owner && name) targetName = { owner, name };
+			if (!targetName) {
+				const knownRepository = (await registry.listRepositories()).find(
+					(found) => found.provider === "github" && found.externalId === repository.id,
+				);
+				if (knownRepository)
+					targetName = { owner: knownRepository.owner, name: knownRepository.name };
+			}
+			if (!targetName) return new Response(null, { status: 202 });
+			const token = await config.app.repositoryToken(linked.id, repository.id, {
+				pull_requests: "read",
+			});
+			const current = await pullRequest(token, targetName, pull.number);
+			if (!current || current.updatedAt === undefined) return new Response(null, { status: 202 });
+			const known = await registry.recordPullRequest(
+				"github",
+				repository.id,
+				pull.number,
+				current.state,
+				current.updatedAt,
+			);
 			return new Response(null, { status: known ? 204 : 202 });
 		}
 		case "merge_group": {
