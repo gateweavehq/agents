@@ -964,9 +964,10 @@ ${runPageNote(runs, turn.runId)}`
 		this.#failure = null;
 		const turn = begun ?? (await registry.beginTurn(conversationId, lastUserText(this.messages)));
 		if ("status" in turn) return failed(turn.message);
+		// Keep the transcript but omit the replay source even for older web servers.
+		if (turn.scriptedRelease) return this.#scriptedReleaseTurn(turn, options?.abortSignal);
 		const { agent, key, mcpServers, edges, repository, runId } = turn;
 		recordRunMessage(this.#sql, runId, this.messages);
-		if (turn.scriptedRelease) return this.#scriptedReleaseTurn(turn, options?.abortSignal);
 		const sandbox = turn.sandbox ? this.#sandbox() : null;
 		const branch = conversationBranch(conversationId);
 		const run = new RunRecorder(this.#sql, runId, agent);

@@ -1,5 +1,5 @@
 import { env } from "cloudflare:workers";
-import type { AgentSnapshot } from "@gateweave/agents-model";
+import { type AgentSnapshot, RELEASE_SCRIPT_MODEL } from "@gateweave/agents-model";
 import { getAgentByName } from "agents";
 import { APICallError, generateText } from "ai";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -272,6 +272,19 @@ describe("the Workers AI model", () => {
 		expect(request?.url).toBe(COMPLETIONS);
 		expect(request?.headers.get("authorization")).toBe(`Bearer ${TOKEN}`);
 		expect(request?.headers.has("cf-aig-metadata")).toBe(false);
+	});
+
+	it("refuses the scripted release wire model without a key when Workers AI is available", () => {
+		const requests = fakeModel(() => new Response("{}", { status: 400 }));
+		expect(() =>
+			languageModel(
+				{ provider: "anthropic", model: RELEASE_SCRIPT_MODEL },
+				null,
+				settings,
+				metadata,
+			),
+		).toThrow("The workspace has no Anthropic key, so no agent can answer");
+		expect(requests).toEqual([]);
 	});
 
 	it("keeps to that URL through the server's gateway, naming the gateway in a header", async () => {

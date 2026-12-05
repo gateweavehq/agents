@@ -3,15 +3,20 @@ import { evictDurableObject, runDurableObjectAlarm, runInDurableObject } from "c
 import { env } from "cloudflare:workers";
 import {
 	nextScheduledRun,
+	RELEASE_SCRIPT_MODEL,
+	RELEASE_SCRIPT_PROVIDER,
 	type ReleasePilotScope,
 	SANDBOX_SECOND_PRICE,
 	TRIGGER_LIMITS,
 	type TriggerInput,
 } from "@gateweave/agents-model";
+import { drizzle } from "drizzle-orm/durable-sqlite";
 import { describe, expect, it, vi } from "vitest";
 import migrations from "../drizzle/migrations.js";
 import type { RegistryDO } from "../src";
 import { AGENTS_STAGING, METER_NAME, moveWorkspace } from "../src";
+import * as schema from "../src/db/schema";
+import { releaseExecutionContext } from "../src/triggers";
 import { saveAgent } from "./agent-update";
 
 const registry = () => env.REGISTRY.getByName(crypto.randomUUID());
@@ -128,7 +133,14 @@ const linkKey = (tag: string) => `release:${RELEASE_REPO}@${tag}:linkedin`;
 it("rechecks scripted release provenance after admission defers and after it commits", async () => {
 	const stub = env.REGISTRY_STAGING.getByName(crypto.randomUUID());
 	await stub.holdAlarms();
-	const agentId = await withAgent(stub);
+	const agent = {
+		name: "Triager",
+		description: null,
+		provider: "workers-ai" as const,
+		model: "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+		instructions: null,
+	};
+	const { id: agentId } = await stub.createAgent(agent);
 	const { trigger, secret } = await create(stub, {
 		name: "Scripted release",
 		prompt: "Announce",
@@ -139,13 +151,6 @@ it("rechecks scripted release provenance after admission defers and after it com
 		triggerId: trigger.id,
 		repository: RELEASE_REPO,
 		flowRevision: FLOW_REVISION,
-	};
-	const agent = {
-		name: "Triager",
-		description: null,
-		provider: "anthropic" as const,
-		model: "claude-sonnet-5-5",
-		instructions: null,
 	};
 	const body = release("v0.0.0-agt273-held");
 	const receive = async () => {
@@ -164,6 +169,17 @@ it("rechecks scripted release provenance after admission defers and after it com
 		await saveAgent(stub, agentId, agent);
 		const first = await receive();
 		if (first.status !== "start") throw new Error(first.status);
+		await runInDurableObject(stub, (_instance, state) => {
+			const db = drizzle(state.storage, { schema });
+			const ordinary = releaseExecutionContext(db, agentId, null);
+			const execution = db.select().from(schema.releaseReceipts).get()?.execution;
+			if (ordinary === null || !execution) throw new Error("Missing release execution context");
+			// The predecessor's ordinary context equality must fail on an otherwise identical snapshot.
+			expect(execution.definition).not.toBe(ordinary);
+			expect(execution.definition).toBe(
+				JSON.stringify({ ...JSON.parse(ordinary), protocol: "staging-release-script/v1" }),
+			);
+		});
 		await stub.holdTriggerStart();
 		const pending = stub.beginTriggerTurn(first.conversationId, first.text, first.attemptId);
 		try {
@@ -184,6 +200,7 @@ it("rechecks scripted release provenance after admission defers and after it com
 		const turn = await stub.beginTriggerTurn(retry.conversationId, retry.text, retry.attemptId);
 		if ("status" in turn) throw new Error(turn.message);
 		expect(turn).toMatchObject({
+			agent: { agentId, provider: "anthropic", model: RELEASE_SCRIPT_MODEL },
 			scriptedRelease: true,
 			key: null,
 			mcpServers: [],
@@ -193,6 +210,14 @@ it("rechecks scripted release provenance after admission defers and after it com
 			repository: null,
 		});
 		expect(turn).not.toHaveProperty("reservation");
+		expect(await stub.getRun(turn.runId)).toMatchObject({
+			provider: RELEASE_SCRIPT_PROVIDER,
+			model: RELEASE_SCRIPT_MODEL,
+		});
+		expect(await stub.replayRun(turn.runId, 0, ADA, true)).toEqual({
+			status: "refused",
+			message: "Scripted releases cannot be replayed",
+		});
 		const proof = () => stub.scriptedReleaseScopeForRun(turn.runId, retry.conversationId, agentId);
 		expect(await proof()).toEqual(pilot);
 		expect(

@@ -231,6 +231,13 @@ Ordinary team workflows are unaffected. The receipt contains no credential value
 Agents staging admits a recognized synthetic fixture release only through the verified scripted
 scope, including on a trigger that has never received a fixture.
 
+Before rolling back to a build without scripted releases, stop fixture delivery and pause the
+exact enrolled trigger and its target agent. Keep both paused across the rollback. Drain all
+accepted fixture deliveries and check that each scripted run has ended. In each fixture
+conversation, check for no `running` row in `trace_runs` and no fixture entry in `otel_outbox`.
+An older Runtime can close and export an interrupted trace on restart without recognizing its
+local-only marker. Roll back only after these checks pass.
+
 #### Committed release links in staging
 
 The optional Agents producer requires `BETTER_AUTH_URL=https://agents-staging.gateweave.com`

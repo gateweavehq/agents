@@ -318,6 +318,9 @@ it("runs the authenticated staging release script and keeps its enrollment acros
 			).status,
 		).toBe(409);
 		expect((await post(target, secret, { body: incomplete })).status).toBe(409);
+		const historicalReplay = await post(target, secret, { body: historical });
+		expect(historicalReplay.status).toBe(202);
+		expect(await historicalReplay.json()).toEqual({ runId: historicalId, duplicate: true });
 		expect(await (await registry()).listRuns()).toHaveLength(1);
 
 		const runId = await responseRun(await post(target, secret, { id: deliveryId, body }));
@@ -339,6 +342,7 @@ it("runs the authenticated staging release script and keeps its enrollment acros
 				"The authenticated staging release fixture completed.",
 			),
 		);
+		expect(await conversation.replaySource(runId, 0)).toBeNull();
 		expect(await conversation.runTrace(runId)).toEqual([
 			expect.objectContaining({
 				kind: "model",

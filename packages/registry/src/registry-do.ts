@@ -2636,7 +2636,8 @@ export class RegistryDO extends DurableObject {
 		const retryKey = reservation?.refused ? crypto.randomUUID() : undefined;
 		const prepared: PreparedTurn | TurnRefusal = scripted
 			? {
-					agent: plan.agent,
+					// An older Runtime rejects a keyed provider with no key before model dispatch.
+					agent: { ...plan.agent, provider: "anthropic", model: RELEASE_SCRIPT_MODEL },
 					key: null,
 					mcpServers: [],
 					edges: [],

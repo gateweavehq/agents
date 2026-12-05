@@ -224,6 +224,8 @@ export function releaseExecutionContext(
 			}))
 			.toSorted((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))),
 		servers: servers.toSorted((a, b) => a.assetId.localeCompare(b.assetId)),
+		// An older Registry must fail its ordinary context comparison for this receipt.
+		...(scripted && { protocol: "staging-release-script/v1" }),
 	});
 }
 
@@ -237,20 +239,30 @@ export function matchesScriptedExecution(
 	db: Db,
 	trigger: ReturnType<typeof triggerRow>,
 	receipt: ReleaseReceipt,
+	allowSettledOrdinary = false,
 ): boolean {
+	const execution = receipt.execution;
+	if (
+		!trigger ||
+		trigger.id !== receipt.triggerId ||
+		trigger.teamId !== null ||
+		trigger.schedule !== null ||
+		trigger.pullRequest ||
+		trigger.mailIngress !== null ||
+		!execution ||
+		trigger.agentId !== execution.agentId ||
+		trigger.prompt !== execution.prompt ||
+		releaseTarget(trigger) !== execution.target
+	)
+		return false;
+	const definition = releaseExecutionContext(db, execution.agentId, null, true);
 	return (
-		!!trigger &&
-		trigger.id === receipt.triggerId &&
-		trigger.teamId === null &&
-		trigger.schedule === null &&
-		!trigger.pullRequest &&
-		trigger.mailIngress === null &&
-		!!receipt.execution &&
-		trigger.agentId === receipt.execution.agentId &&
-		trigger.prompt === receipt.execution.prompt &&
-		releaseTarget(trigger) === receipt.execution.target &&
-		releaseExecutionContext(db, receipt.execution.agentId, null, true) ===
-			receipt.execution.definition
+		definition !== null &&
+		(execution.scripted
+			? execution.definition === definition
+			: allowSettledOrdinary &&
+				receipt.runId !== null &&
+				execution.definition === releaseExecutionContext(db, execution.agentId, null))
 	);
 }
 
@@ -296,7 +308,7 @@ export function admitRelease(
 		if (scripted && !receipt.execution?.scripted && !receipt.runId) {
 			return { status: "refused", message: "Scripted enrollment needs a fresh release tag" };
 		}
-		if (scripted && !matchesScriptedExecution(db, trigger, receipt)) {
+		if (scripted && !matchesScriptedExecution(db, trigger, receipt, true)) {
 			return { status: "refused", message: "The accepted release execution changed" };
 		}
 		if (
@@ -390,7 +402,11 @@ export function admitRelease(
 	if (enrollment?.execution) {
 		if (
 			rootId !== enrollment.execution.agentId ||
-			rootContext !== enrollment.execution.definition
+			enrollment.execution.definition !==
+				// Fresh scripted releases can enroll on an unchanged ordinary destination.
+				(scripted && !enrollment.execution.scripted
+					? releaseExecutionContext(db, rootId, null)
+					: rootContext)
 		) {
 			return { status: "refused", message: "The enrolled release destination changed" };
 		}
