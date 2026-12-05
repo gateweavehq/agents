@@ -91,6 +91,8 @@ import {
 	projectPatch,
 	providerKeyInput,
 	providerMissing,
+	RELEASE_SCRIPT_MODEL,
+	RELEASE_SCRIPT_PROVIDER,
 	REPOSITORY_PROVIDERS,
 	REVIEW_MESSAGE_LIMIT,
 	type RecallInput,
@@ -418,6 +420,7 @@ import {
 import { dueScans, finishScan, nextScanAt, requestScans, retryScan } from "./queue";
 import { RegistryMemory } from "./registry-memory";
 import {
+	AGENTS_STAGING,
 	claimReleaseLinks,
 	mappedRelease,
 	nextReleaseLinkAt,
@@ -429,6 +432,9 @@ import {
 	releaseLinkOf,
 	releaseLinkSecret,
 	releaseLinkSettings,
+	releaseStagingConfigured,
+	sameReleaseScope,
+	scriptedReleaseMode,
 	sendReleaseLink,
 	settleReleaseLink,
 } from "./release-links";
@@ -568,6 +574,7 @@ import {
 	dueSchedules,
 	insertTrigger,
 	listTriggers,
+	matchesScriptedExecution,
 	newTriggerSecret,
 	nextScheduleAt,
 	releaseEnrollment,
@@ -2510,6 +2517,7 @@ export class RegistryDO extends DurableObject {
 		const mailDrafts = mailPin && mailDraftScope(delivery.id, mailPin);
 		if (mail && !mailDrafts) return gone;
 		const release = releaseReservation(this.#db, delivery.triggerId, delivery.id);
+		const scripted = release?.execution?.scripted === true;
 		const current = () => {
 			const active = deliveryOf(this.#db, conversation, delivery.attemptId);
 			return (
@@ -2548,16 +2556,33 @@ export class RegistryDO extends DurableObject {
 			return settle(refused("The Mail receiver is paused"));
 		}
 		const pilotRefusal = (): TurnRefusal | null => {
-			if (!release) return null;
 			const scope = this.currentReleaseScope();
-			const trigger = triggerRow(this.#db, delivery.triggerId);
+			const mode = this.#scriptedReleaseMode(delivery.triggerId, scope);
+			if (scripted) {
+				const trigger = triggerRow(this.#db, delivery.triggerId);
+				if (mode !== "scripted" || !this.#scopeOwnsRelease(scope, release))
+					return refused("The scripted release configuration changed");
+				if (!trigger?.active) return refused("The release trigger is paused");
+				const live = conversationParties(this.#db, conversation);
+				if (
+					live?.triggerId !== delivery.triggerId ||
+					live.teamId !== null ||
+					live.agentId !== release.execution?.agentId ||
+					message !== release.text ||
+					!matchesScriptedExecution(this.#db, trigger, release)
+				)
+					return refused("The accepted release execution changed");
+				return null;
+			}
 			if (
-				!scope ||
-				scope.workspaceId !== this.ctx.id.name ||
-				scope.triggerId !== delivery.triggerId ||
-				scope.repository !== release.repository ||
-				scope.flowRevision !== release.flowRevision
+				mode !== "ordinary" ||
+				releaseEnrollment(this.#db, delivery.triggerId)?.execution?.scripted
 			) {
+				return refused("This trigger requires a signed scripted release");
+			}
+			if (!release) return null;
+			const trigger = triggerRow(this.#db, delivery.triggerId);
+			if (!this.#scopeOwnsRelease(scope, release)) {
 				return refused("The release pilot configuration changed");
 			}
 			if (!trigger?.active) return refused("The release trigger is paused");
@@ -2609,10 +2634,23 @@ export class RegistryDO extends DurableObject {
 		// settlement all use it. The terminal report of the refusal is still left alone unless the
 		// run begins.
 		const retryKey = reservation?.refused ? crypto.randomUUID() : undefined;
-		const prepared = await this.#prepareTurn(conversation, plan.agent, plan.position, true, {
-			preferredRunId: retryKey ?? reservation?.key,
-			expectedReleaseContext: release?.execution?.definition,
-		});
+		const prepared: PreparedTurn | TurnRefusal = scripted
+			? {
+					// An older Runtime rejects a keyed provider with no key before model dispatch.
+					agent: { ...plan.agent, provider: "anthropic", model: RELEASE_SCRIPT_MODEL },
+					key: null,
+					mcpServers: [],
+					edges: [],
+					sandbox: false,
+					repository: null,
+					memory: false,
+					scriptedRelease: true,
+					preparedRunId: crypto.randomUUID(),
+				}
+			: await this.#prepareTurn(conversation, plan.agent, plan.position, true, {
+					preferredRunId: retryKey ?? reservation?.key,
+					expectedReleaseContext: release?.execution?.definition,
+				});
 		if ("status" in prepared) return settle(prepared);
 		if (release) await this.beforeTriggerStart();
 		const { startedBy, triggerId } = parties;
@@ -2626,7 +2664,7 @@ export class RegistryDO extends DurableObject {
 			if (changed) return decline(changed);
 			if (this.workspaceIsDeleted()) return decline(refused("This workspace was deleted"));
 			if (agentPause(this.#db, plan.agent.agentId)) return decline(refused(PAUSED_AGENT));
-			const cap = this.#budget.providerAdmissionRefusal(plan.agent);
+			const cap = scripted ? null : this.#budget.providerAdmissionRefusal(plan.agent);
 			if (cap) return decline(cap);
 			const over = prepared.sandbox
 				? this.#budget.sandboxLimitRefusal(conversation, plan.agent)
@@ -2660,6 +2698,7 @@ export class RegistryDO extends DurableObject {
 					runId: reservation?.key ?? prepared.preparedRunId,
 					trackReport,
 					reservation: prepared.reservation,
+					scriptedRelease: scripted,
 				},
 				now,
 			);
@@ -2711,6 +2750,68 @@ export class RegistryDO extends DurableObject {
 
 	protected currentReleaseScope(): ReleasePilotScope | null {
 		return readReleaseScope((this.env as ReleaseLinkEnv).AGENTS_RELEASE_PILOT);
+	}
+
+	#scriptedReleaseMode(triggerId: string, scope = this.currentReleaseScope()) {
+		return scriptedReleaseMode(this.env as ReleaseLinkEnv, scope, this.ctx.id.name, triggerId);
+	}
+
+	#scopeOwnsRelease(
+		scope: ReleasePilotScope | null,
+		release: typeof schema.releaseReceipts.$inferSelect,
+	) {
+		return (
+			!!scope &&
+			scope.workspaceId === this.ctx.id.name &&
+			scope.triggerId === release.triggerId &&
+			scope.repository === release.repository &&
+			scope.flowRevision === release.flowRevision
+		);
+	}
+
+	/** Read-only proof for the Runtime, after the trigger's run and receipt commit together. */
+	scriptedReleaseScopeForRun(
+		runId: string,
+		conversationId: string,
+		agentId: string,
+	): ReleasePilotScope | null {
+		const { runs, releaseReceipts } = schema;
+		const release = this.#db
+			.select({ receipt: releaseReceipts })
+			.from(releaseReceipts)
+			.innerJoin(
+				runs,
+				and(eq(runs.id, releaseReceipts.runId), eq(runs.triggerId, releaseReceipts.triggerId)),
+			)
+			.where(
+				and(
+					eq(runs.id, id.parse(runId)),
+					eq(runs.conversationId, id.parse(conversationId)),
+					eq(runs.agentId, id.parse(agentId)),
+					eq(runs.status, "running"),
+					eq(runs.provider, RELEASE_SCRIPT_PROVIDER),
+					eq(runs.model, RELEASE_SCRIPT_MODEL),
+				),
+			)
+			.get()?.receipt;
+		if (!release?.execution?.scripted || release.execution.agentId !== agentId) return null;
+		const scope = this.currentReleaseScope();
+		if (
+			this.workspaceIsDeleted() ||
+			this.#scriptedReleaseMode(release.triggerId, scope) !== "scripted" ||
+			!this.#scopeOwnsRelease(scope, release) ||
+			agentPause(this.#db, agentId)
+		)
+			return null;
+		const parties = conversationParties(this.#db, conversationId);
+		if (
+			parties?.triggerId !== release.triggerId ||
+			parties.teamId !== null ||
+			parties.agentId !== agentId
+		)
+			return null;
+		const trigger = triggerRow(this.#db, release.triggerId);
+		return trigger?.active && matchesScriptedExecution(this.#db, trigger, release) ? scope : null;
 	}
 
 	#releaseLinkSettings() {
@@ -3311,7 +3412,11 @@ export class RegistryDO extends DurableObject {
 				.from(schema.runs)
 				.where(eq(schema.runs.id, run))
 				.get();
-			if (finished && isKeyedProvider(finished.provider)) {
+			if (
+				finished &&
+				finished.provider !== RELEASE_SCRIPT_PROVIDER &&
+				isKeyedProvider(finished.provider)
+			) {
 				capPassed = this.#modelKeyCapAlerts(reporting?.startedAt ?? Date.now());
 			}
 			return true;
@@ -3811,6 +3916,8 @@ export class RegistryDO extends DurableObject {
 		if (!run || (run.startedBy !== by && !(admin === true && run.triggerId !== null))) {
 			return refused("Only whoever started a run can replay it, and owners and admins a trigger's");
 		}
+		if (run.provider === RELEASE_SCRIPT_PROVIDER)
+			return refused("Scripted releases cannot be replayed");
 		if (run.parentRunId !== null) {
 			return refused("This run was a turn a team's edge asked for: replay the run at the top");
 		}
@@ -4165,6 +4272,7 @@ export class RegistryDO extends DurableObject {
 		body: string | Uint8Array,
 		runsPage: string | null = null,
 		pilot?: ReleasePilotScope,
+		gateway?: { origin: string; mode: "ordinary" | "scripted" | "refused" },
 	): Promise<TriggerReceipt> {
 		const parsed = z
 			.object({
@@ -4194,16 +4302,18 @@ export class RegistryDO extends DurableObject {
 				message: "The trigger's secret cannot be opened on this server; replace it",
 			};
 		}
-		// Generic triggers retain their text decoding. Mail verifies the original bytes before parsing.
+		// Generic triggers retain their text decoding. Mail and the private script verify wire bytes.
 		const genericBody =
 			trigger.mailIngress !== null
 				? null
 				: typeof delivery.body === "string"
 					? delivery.body
 					: new TextDecoder().decode(delivery.body);
-		if (
-			!(await verifyDelivery(secret, delivery.headers, genericBody ?? delivery.body, Date.now()))
-		) {
+		const signedBody =
+			this.#scriptedReleaseMode(trigger.id) !== "ordinary" || gateway?.mode === "scripted"
+				? delivery.body
+				: (genericBody ?? delivery.body);
+		if (!(await verifyDelivery(secret, delivery.headers, signedBody, Date.now()))) {
 			return { status: "unauthorized" };
 		}
 		const scope = pilot === undefined ? null : releasePilotScope.safeParse(pilot);
@@ -4222,6 +4332,33 @@ export class RegistryDO extends DurableObject {
 				return { status: "not_found" };
 			}
 			if (current.sealed !== trigger.sealed) return { status: "unauthorized" };
+			const liveScope = this.currentReleaseScope();
+			const mode = this.#scriptedReleaseMode(trigger.id, liveScope);
+			const enrollment = releaseEnrollment(this.#db, trigger.id);
+			// The gateway can restrict admission. Only the Registry can authorize it with its
+			// current bindings, the verified signature and the receipt it writes below.
+			const scripted =
+				mode === "scripted" &&
+				gateway?.mode === "scripted" &&
+				gateway.origin === AGENTS_STAGING &&
+				scope?.success === true &&
+				liveScope !== null &&
+				sameReleaseScope(scope.data, liveScope) &&
+				current.mailIngress === null;
+			const stagingFixture =
+				evidence !== null &&
+				(gateway?.origin === AGENTS_STAGING ||
+					releaseStagingConfigured(this.env as ReleaseLinkEnv));
+			if (
+				mode === "refused" ||
+				gateway?.mode === "refused" ||
+				(!scripted &&
+					(stagingFixture ||
+						mode === "scripted" ||
+						gateway?.mode === "scripted" ||
+						enrollment?.execution?.scripted))
+			)
+				return { status: "refused", message: "The scripted release configuration is unavailable" };
 			if (current.mailIngress !== null) {
 				if (genericBody !== null) return { status: "unauthorized" };
 				// Check eligibility at the same instant that admission prunes old receipts.
@@ -4235,7 +4372,6 @@ export class RegistryDO extends DurableObject {
 			if (scope?.success && scope.data.workspaceId !== this.ctx.id.name) {
 				return { status: "refused", message: "The release pilot workspace changed" };
 			}
-			const enrollment = releaseEnrollment(this.#db, trigger.id);
 			if (enrollment && !scope?.success) {
 				return { status: "refused", message: "The release pilot configuration is absent" };
 			}
@@ -4256,6 +4392,7 @@ export class RegistryDO extends DurableObject {
 					scope.data,
 					evidence,
 					now,
+					scripted,
 				);
 			}
 			if (releaseOrdinaryFence(this.#db, delivery.headers.id, evidence)) {

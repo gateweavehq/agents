@@ -41,7 +41,14 @@ export {
 	writeKeysForMove,
 } from "./move";
 export { RegistryDO } from "./registry-do";
-export { mappedRelease, readReleaseScope, releaseLinkSettings } from "./release-links";
+export {
+	AGENTS_STAGING,
+	mappedRelease,
+	readReleaseScope,
+	releaseLinkSettings,
+	sameReleaseScope,
+	scriptedReleaseMode,
+} from "./release-links";
 export type {
 	ReviewContinuationEvidence,
 	ReviewContinuationInput,

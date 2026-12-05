@@ -15,7 +15,7 @@
 		"WORKERS_AI_TOKEN": "workers-ai-test-token-not-a-real-one",
 		"CLOUDFLARE_ACCOUNT_ID": "0123456789abcdef0123456789abcdef",
 		"SANDBOX_TURN_COST": "0.01",
-		"BETTER_AUTH_URL": "https://agents-staging.gateweave.com",
+		"BETTER_AUTH_URL": "http://localhost:4720",
 		"AGENTS_RELEASE_LINKS": "[{\"tag\":\"v0.0.0-agt257-a\",\"sourceId\":\"source-a\",\"secretSlot\":\"a\"},{\"tag\":\"v0.0.0-agt257-b\",\"sourceId\":\"source-b\",\"secretSlot\":\"b\"}]",
 		"AGENTS_RELEASE_LINK_KEY_A": "gws_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
 		"AGENTS_RELEASE_LINK_KEY_B": "gws_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
@@ -23,6 +23,7 @@
 	"durable_objects": {
 		"bindings": [
 			{ "name": "REGISTRY", "class_name": "RegistryDO" },
+			{ "name": "REGISTRY_STAGING", "class_name": "RegistryStaging" },
 			// The same registry on a server without a SECRETS_KEY (test/worker.ts).
 			{ "name": "REGISTRY_WITHOUT_KEY", "class_name": "RegistryWithoutKey" },
 			{ "name": "SANDBOX_METER", "class_name": "SandboxMeterDO" }
@@ -32,6 +33,7 @@
 	"analytics_engine_datasets": [{ "binding": "USAGE", "dataset": "agents_registry_test_usage" }],
 	"exports": {
 		"RegistryDO": { "type": "durable-object", "storage": "sqlite" },
+		"RegistryStaging": { "type": "durable-object", "storage": "sqlite" },
 		"RegistryWithoutKey": { "type": "durable-object", "storage": "sqlite" },
 		"SandboxMeterDO": { "type": "durable-object", "storage": "sqlite" }
 	}
