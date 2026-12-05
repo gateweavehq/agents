@@ -139,9 +139,6 @@ import {
 	sandboxLimits,
 	sandboxOfferTo,
 	scanResult,
-	setupImportInput,
-	setupInput,
-	setupPins,
 	type Team,
 	type TeamDetail,
 	type TeamEntry,
@@ -397,11 +394,9 @@ import {
 	getAsset,
 	getAssetVersion,
 	getRepository,
-	getSetup,
 	listAgents,
 	listRepositories,
 	listRunnableAgents,
-	listSetups,
 	PAUSED_AGENT,
 	pauseAgent,
 	readOverview,
@@ -411,6 +406,7 @@ import { RegistryChecks } from "./registry-checks";
 import { RegistryLibrary } from "./registry-library";
 import { RegistryMemory } from "./registry-memory";
 import { RegistryProjects } from "./registry-projects";
+import { RegistrySetups } from "./registry-setups";
 import {
 	AGENTS_STAGING,
 	claimReleaseLinks,
@@ -506,7 +502,6 @@ import {
 	sealerFor,
 	secretsProblem,
 } from "./secrets";
-import { createSetup, deleteSetup, importSetup, setSetupAssets, updateSetup } from "./setups";
 import {
 	GITHUB_NOT_SET_UP,
 	githubSetUp,
@@ -873,6 +868,7 @@ export class RegistryDO extends DurableObject {
 	readonly #library: RegistryLibrary;
 	readonly #checks: RegistryChecks;
 	readonly #projects: RegistryProjects;
+	readonly #setups: RegistrySetups;
 	readonly #mcpHealth = new Map<
 		string,
 		{
@@ -1348,6 +1344,7 @@ export class RegistryDO extends DurableObject {
 		this.#library = new RegistryLibrary({ db: this.#db, write: (fn) => this.#write(fn) });
 		this.#checks = new RegistryChecks({ db: this.#db, write: (fn) => this.#write(fn) });
 		this.#projects = new RegistryProjects({ db: this.#db, write: (fn) => this.#write(fn) });
+		this.#setups = new RegistrySetups({ db: this.#db, write: (fn) => this.#write(fn) });
 		void ctx.blockConcurrencyWhile(async () => {
 			// A registry sealed by a move runs nothing. Its tables may be older than the code,
 			// or gone once the daily run has forgotten it.
@@ -1503,16 +1500,15 @@ export class RegistryDO extends DurableObject {
 	// Setups, which people manage.
 
 	listSetups(): SetupEntry[] {
-		return listSetups(this.#db);
+		return this.#setups.list();
 	}
 
 	getSetup(setupId: string): SetupDetail | null {
-		return getSetup(this.#db, id.parse(setupId));
+		return this.#setups.get(setupId);
 	}
 
 	createSetup(input: SetupInput): Setup {
-		const data = setupInput.parse(input);
-		return this.#write(() => createSetup(this.#db, data, Date.now()));
+		return this.#setups.create(input);
 	}
 
 	/**
@@ -1520,23 +1516,19 @@ export class RegistryDO extends DurableObject {
 	 * library already has these files, and pinned. Returns the setup's id.
 	 */
 	importSetup(input: SetupImportInput): string {
-		const data = setupImportInput.parse(input);
-		return this.#write(() => importSetup(this.#db, data, Date.now()).id);
+		return this.#setups.import(input);
 	}
 
 	updateSetup(setupId: string, input: SetupInput): Setup | null {
-		const data = setupInput.parse(input);
-		return this.#write(() => updateSetup(this.#db, id.parse(setupId), data, Date.now()));
+		return this.#setups.update(setupId, input);
 	}
 
 	deleteSetup(setupId: string): boolean {
-		return this.#write(() => deleteSetup(this.#db, id.parse(setupId)));
+		return this.#setups.delete(setupId);
 	}
 
 	setSetupAssets(setupId: string, pins: SetupPins): Setup | null {
-		const setup = id.parse(setupId);
-		const data = setupPins.parse(pins);
-		return this.#write(() => setSetupAssets(this.#db, setup, data, Date.now()));
+		return this.#setups.setAssets(setupId, pins);
 	}
 
 	/**
