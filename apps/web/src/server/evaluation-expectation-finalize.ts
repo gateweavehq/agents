@@ -40,7 +40,7 @@ export async function finalizeEvaluationExpectation({
 	const { installationId, connection, epoch } = source;
 	const binding = { installationId, connection, epoch };
 	if (!(await registry.checkEvaluationInstallation(source.repositoryId, binding))) {
-		throw new Error(EVALUATION_DRAFT_STALE);
+		throw new Error(EVALUATION_FILE_RETRY);
 	}
 	if (!("hashes" in observed) || observed.hashes.beforeHash === observed.hashes.expectedHash) {
 		const current = await registry.getEvaluationExpectationSource(runId, editRevision);
@@ -54,7 +54,7 @@ export async function finalizeEvaluationExpectation({
 			current.commit !== source.commit ||
 			current.setupDigest !== source.setupDigest
 		)
-			throw new Error(EVALUATION_DRAFT_STALE);
+			throw new Error(EVALUATION_FILE_RETRY);
 		if ("validationError" in observed) throw new Error(observed.validationError);
 		throw new Error(EVALUATION_FILE_RETRY);
 	}
@@ -68,6 +68,7 @@ export async function finalizeEvaluationExpectation({
 		path,
 		...observed.hashes,
 	});
-	if (!stored) throw new Error(EVALUATION_DRAFT_STALE);
+	// All post-observation Registry refusals have the same externally visible result.
+	if (!stored) throw new Error(EVALUATION_FILE_RETRY);
 	return { configured: true };
 }

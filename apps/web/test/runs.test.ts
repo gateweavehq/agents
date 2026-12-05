@@ -634,7 +634,7 @@ it("defines a private expected edit from the pinned file and rechecks draft and 
 			expect((await rpc("setRunEvaluationDraft", { saved: false })).failed).toBe(false);
 			await draft();
 		};
-		expect((await save(first)).text).toContain("draft changed");
+		expect((await save(first)).text).toBe(retryResult);
 		const replacement = await editState();
 		if (!replacement?.editRevision) throw new Error("Expected a replacement draft");
 		expect(replacement).toMatchObject({ configured: false });
@@ -654,8 +654,7 @@ it("defines a private expected edit from the pinned file and rechecks draft and 
 			await connected();
 		};
 		const replaced = await save(replacement.editRevision, { expected: before });
-		expect(replaced.text).toContain("draft changed");
-		expect(replaced.text).not.toContain("Could not verify the expected edit");
+		expect(replaced.text).toBe(retryResult);
 		expect((await editState())?.configured).toBe(false);
 		afterBlob = undefined;
 		const saved = await save(replacement.editRevision);

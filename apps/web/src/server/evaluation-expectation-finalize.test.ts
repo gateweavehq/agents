@@ -1,5 +1,8 @@
 import { expect, it, vi } from "vitest";
-import { finalizeEvaluationExpectation } from "./evaluation-expectation-finalize";
+import {
+	EVALUATION_FILE_RETRY,
+	finalizeEvaluationExpectation,
+} from "./evaluation-expectation-finalize";
 
 const source = {
 	owner: "example",
@@ -17,7 +20,7 @@ const beforeHash = "c".repeat(64);
 const changedHash = "d".repeat(64);
 const unauthorized = "Only owners and admins can configure an evaluation";
 
-function fixture(demoteOn: "installation" | "draft") {
+function fixture(demoteOn: "installation" | "draft" | null) {
 	let isAdmin = true;
 	const calls: string[] = [];
 	const registry = {
@@ -81,5 +84,27 @@ it.each([
 		await expect(result).rejects.toThrow(unauthorized);
 		expect(calls).toEqual(["installation", "draft", "authority"]);
 		expect(registry.setEvaluationExpectation).not.toHaveBeenCalled();
+	},
+);
+
+it.each([beforeHash, changedHash])(
+	"uses the same verification error when the Registry no longer permits the edit",
+	async (expectedHash) => {
+		const { registry, assertAuthority } = fixture(null);
+		assertAuthority.mockImplementation(async () => {
+			await Promise.resolve();
+			registry.setEvaluationExpectation.mockResolvedValue(false);
+		});
+		const result = finalizeEvaluationExpectation({
+			registry,
+			source,
+			runId: "run",
+			editRevision: source.editRevision,
+			path: "test.txt",
+			observed: { hashes: { beforeHash, expectedHash } },
+			assertAuthority,
+		});
+		await expect(result).rejects.toThrow(EVALUATION_FILE_RETRY);
+		expect(assertAuthority).toHaveBeenCalledOnce();
 	},
 );
