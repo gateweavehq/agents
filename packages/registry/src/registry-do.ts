@@ -19,9 +19,6 @@ import {
 	type ApplyRefusal,
 	type AssetDetail,
 	type AssetVersion,
-	agentDefinitionInput,
-	agentDefinitionUpdate,
-	agentPinInput,
 	type Conversation,
 	canonicalGitHubId,
 	type EnvRefusal,
@@ -73,7 +70,6 @@ import {
 	mcpServerInput,
 	modelKeyCapsInput,
 	type NewTeamInput,
-	newTeamInput,
 	OUTSIDE_TASK_TEXT_MAX,
 	type Overview,
 	type Project,
@@ -168,8 +164,6 @@ import {
 	type TriggerTurnOutcome,
 	type TurnMcpServer,
 	type TurnVia,
-	teamGraphInput,
-	teamInput,
 	telemetryExportResult,
 	telemetryInput,
 	trackPendingInput,
@@ -194,7 +188,7 @@ import {
 	wikiStartInput,
 	wouldRefuseCounts,
 } from "@gateweave/agents-model";
-import { and, eq, isNull, or } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/durable-sqlite";
 import { migrate } from "drizzle-orm/durable-sqlite/migrator";
 import { z } from "zod";
@@ -227,11 +221,7 @@ import {
 	agentRepository,
 	agentSnapshot,
 	checkSandboxChoices,
-	createAgent,
 	type MovedPin,
-	moveAgentPin,
-	removeAgent,
-	updateAgent,
 } from "./definitions";
 import {
 	checkEnvSecretName,
@@ -390,24 +380,22 @@ import {
 } from "./pull-request-reviews";
 import {
 	agentPause,
-	agentPauseById,
 	getAgent,
 	getAsset,
 	getAssetVersion,
 	getRepository,
-	listAgents,
 	listRepositories,
-	listRunnableAgents,
 	PAUSED_AGENT,
-	pauseAgent,
 	readOverview,
 } from "./queries";
 import { dueScans, finishScan, nextScanAt, requestScans, retryScan } from "./queue";
+import { RegistryAgents } from "./registry-agents";
 import { RegistryChecks } from "./registry-checks";
 import { RegistryLibrary } from "./registry-library";
 import { RegistryMemory } from "./registry-memory";
 import { RegistryProjects } from "./registry-projects";
 import { RegistrySetups } from "./registry-setups";
+import { RegistryTeams } from "./registry-teams";
 import {
 	AGENTS_STAGING,
 	claimReleaseLinks,
@@ -513,16 +501,7 @@ import {
 } from "./sources";
 import { type Db, toApplication } from "./state";
 import { nestedTurnPlan, teamTurnPlan } from "./team-turns";
-import {
-	createTeam,
-	deleteTeam,
-	getTeam,
-	listTeams,
-	setTeamGraph,
-	type TeamPosition,
-	turnEdges,
-	updateTeam,
-} from "./teams";
+import { type TeamPosition, turnEdges } from "./teams";
 import {
 	getTelemetry,
 	recordTelemetryExport,
@@ -556,7 +535,6 @@ import {
 	admitRelease,
 	admitScheduledRun,
 	currentMailReservation,
-	deleteTeamTriggers,
 	deleteTrigger,
 	deliveryOf,
 	dueSchedules,
@@ -868,8 +846,10 @@ export class RegistryDO extends DurableObject {
 	readonly #memory: RegistryMemory;
 	readonly #library: RegistryLibrary;
 	readonly #checks: RegistryChecks;
+	readonly #agents: RegistryAgents;
 	readonly #projects: RegistryProjects;
 	readonly #setups: RegistrySetups;
+	readonly #teams: RegistryTeams;
 	readonly #mcpHealth = new Map<
 		string,
 		{
@@ -1344,8 +1324,14 @@ export class RegistryDO extends DurableObject {
 		});
 		this.#library = new RegistryLibrary({ db: this.#db, write: (fn) => this.#write(fn) });
 		this.#checks = new RegistryChecks({ db: this.#db, write: (fn) => this.#write(fn) });
+		this.#agents = new RegistryAgents({
+			db: this.#db,
+			write: (fn) => this.#write(fn),
+			clearMcpHealth: () => this.#clearAllMcpHealth(),
+		});
 		this.#projects = new RegistryProjects({ db: this.#db, write: (fn) => this.#write(fn) });
 		this.#setups = new RegistrySetups({ db: this.#db, write: (fn) => this.#write(fn) });
+		this.#teams = new RegistryTeams({ db: this.#db, write: (fn) => this.#write(fn) });
 		void ctx.blockConcurrencyWhile(async () => {
 			// A registry sealed by a move runs nothing. Its tables may be older than the code,
 			// or gone once the daily run has forgotten it.
@@ -1415,34 +1401,29 @@ export class RegistryDO extends DurableObject {
 	}
 
 	listAgents(): Agent[] {
-		return listAgents(this.#db);
+		return this.#agents.list();
 	}
 
 	/** The chat list's agents in one read: the live Gateweave agents with their provider and model. */
 	listRunnableAgents(): RunnableAgent[] {
-		return listRunnableAgents(this.#db);
+		return this.#agents.listRunnable();
 	}
 
 	pauseAgent(agentId: string, by: string) {
-		return this.#write(() => pauseAgent(this.#db, id.parse(agentId), id.parse(by)));
+		return this.#agents.pause(agentId, by);
 	}
 
 	resumeAgent(agentId: string): boolean {
-		const agent = id.parse(agentId);
-		return this.#write(() => {
-			if (!agentPause(this.#db, agent)) return false;
-			this.#db.delete(schema.agentPauses).where(eq(schema.agentPauses.agentId, agent)).run();
-			return true;
-		});
+		return this.#agents.resume(agentId);
 	}
 
 	/** The runtime's read: by id, so a removed agent's run under way still sees its pause. */
 	agentPause(agentId: string) {
-		return agentPauseById(this.#db, id.parse(agentId));
+		return this.#agents.pauseState(agentId);
 	}
 
 	getAgent(agentId: string): AgentDetail | null {
-		return getAgent(this.#db, id.parse(agentId));
+		return this.#agents.get(agentId);
 	}
 
 	getAsset(assetId: string, version?: number): AssetDetail | null {
@@ -1573,8 +1554,7 @@ export class RegistryDO extends DurableObject {
 	// Agents run by Gateweave, which owners and admins define.
 
 	createAgent(input: AgentDefinitionInput): Agent {
-		const data = agentDefinitionInput.parse(input);
-		return this.#write(() => createAgent(this.#db, data, Date.now()));
+		return this.#agents.create(input);
 	}
 
 	updateAgent(
@@ -1582,86 +1562,49 @@ export class RegistryDO extends DurableObject {
 		input: AgentDefinitionUpdate,
 		expectedRevision: number,
 	): Agent | null {
-		const data = agentDefinitionUpdate.parse(input);
-		const revision = z.number().int().nonnegative().parse(expectedRevision);
-		const updated = this.#write(() => {
-			const agent = id.parse(agentId);
-			if (data.memory === true) {
-				const review = this.#db
-					.select({ id: schema.triggers.id })
-					.from(schema.triggers)
-					.leftJoin(schema.teams, eq(schema.teams.id, schema.triggers.teamId))
-					.where(
-						and(
-							eq(schema.triggers.pullRequest, true),
-							or(eq(schema.triggers.agentId, agent), eq(schema.teams.leadAgentId, agent)),
-						),
-					)
-					.get();
-				if (review) {
-					throw new AgentError(
-						"An agent with a pull request trigger cannot use memory: review runs stay confined to the pull request",
-					);
-				}
-			}
-			return updateAgent(this.#db, agent, data, revision, Date.now());
-		});
-		if (updated) this.#clearAllMcpHealth();
-		return updated;
+		return this.#agents.update(agentId, input, expectedRevision);
 	}
 
 	/** Moves one pin to another version of its asset; the rest of the agent stays as it is. */
 	moveAgentPin(agentId: string, pin: AgentPinInput): MovedPin | null {
-		const data = agentPinInput.parse(pin);
-		const moved = this.#write(() => moveAgentPin(this.#db, id.parse(agentId), data, Date.now()));
-		if (moved) this.#clearAllMcpHealth();
-		return moved;
+		return this.#agents.movePin(agentId, pin);
 	}
 
 	removeAgent(agentId: string): boolean {
-		return this.#write(() => removeAgent(this.#db, id.parse(agentId), Date.now()));
+		return this.#agents.remove(agentId);
 	}
 
 	/** What the runtime reads at the start of a turn: the whole definition, in one read. */
 	agentSnapshot(agentId: string): AgentSnapshot | null {
-		return agentSnapshot(this.#db, id.parse(agentId));
+		return this.#agents.snapshot(agentId);
 	}
 
 	// Teams of agents run by Gateweave, which owners and admins arrange.
 
 	listTeams(): TeamEntry[] {
-		return listTeams(this.#db);
+		return this.#teams.list();
 	}
 
 	getTeam(teamId: string): TeamDetail | null {
-		return getTeam(this.#db, id.parse(teamId));
+		return this.#teams.get(teamId);
 	}
 
 	createTeam(input: NewTeamInput): Team {
-		const data = newTeamInput.parse(input);
-		return this.#write(() => createTeam(this.#db, data, Date.now()));
+		return this.#teams.create(input);
 	}
 
 	updateTeam(teamId: string, input: TeamInput): Team | null {
-		const data = teamInput.parse(input);
-		return this.#write(() => updateTeam(this.#db, id.parse(teamId), data, Date.now()));
+		return this.#teams.update(teamId, input);
 	}
 
 	/** Deletes a team with its triggers. */
 	deleteTeam(teamId: string): boolean {
-		const team = id.parse(teamId);
-		return this.#write(() => {
-			const deleted = deleteTeam(this.#db, team);
-			if (deleted) deleteTeamTriggers(this.#db, team);
-			return deleted;
-		});
+		return this.#teams.delete(teamId);
 	}
 
 	/** Gives a team these members, edges and lead, checked against the rules in `teams.ts`. */
 	setTeamGraph(teamId: string, graph: TeamGraphInput): Team | null {
-		const team = id.parse(teamId);
-		const data = teamGraphInput.parse(graph);
-		return this.#write(() => setTeamGraph(this.#db, team, data, Date.now()));
+		return this.#teams.setGraph(teamId, graph);
 	}
 
 	// Environment sets, which owners and admins manage. Secret values go in and never come out:
