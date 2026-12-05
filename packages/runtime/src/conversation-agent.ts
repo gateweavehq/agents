@@ -1077,6 +1077,7 @@ ${runPageNote(runs, turn.runId)}`
 										runId,
 										repository,
 										mcpServers,
+										run.targets.mode,
 									),
 									onSettled: async () => {
 										sandboxTouched = true;
@@ -1949,15 +1950,17 @@ ${runPageNote(runs, turn.runId)}`
 		runId: string,
 		repository: SandboxRepository,
 		mcpServers: TurnMcpServer[],
+		targetMode?: "log" | "enforce",
 	): ((commit: string) => Promise<void>) | undefined {
 		// A local MCP process can touch this sandbox before the checkout completes.
 		if (mcpServers.some((server) => "transport" in server && server.transport === "stdio")) return;
 		return async (commit) => {
 			try {
-				await registry.recordRunStartingRevision(runId, {
-					repositoryId: repository.externalId,
-					commit,
-				});
+				await registry.recordRunStartingRevision(
+					runId,
+					{ repositoryId: repository.externalId, commit },
+					targetMode,
+				);
 			} catch (error) {
 				console.error("A run's starting revision was not recorded", {
 					runId,

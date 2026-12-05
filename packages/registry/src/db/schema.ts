@@ -44,6 +44,7 @@ import {
 	uniqueIndex,
 } from "drizzle-orm/sqlite-core";
 
+import type { RunEvaluationSetup } from "../evaluation-setup";
 import type { ReviewContinuationClaim } from "../review-continuations";
 import type { TrackReport, TrackReservation, TrackRunAssociation } from "../track-reports";
 
@@ -645,6 +646,8 @@ export const runs = sqliteTable(
 		replayOf: text("replay_of"),
 		/** A trusted initial checkout receipt, when this run has one. */
 		startingRevision: text("starting_revision", { mode: "json" }).$type<RunStartingRevision>(),
+		/** Private evidence captured when an evaluation candidate was admitted. */
+		evaluationSetup: text("evaluation_setup", { mode: "json" }).$type<RunEvaluationSetup>(),
 		/** The approved Track issue and report timing captured when the webhook run began. */
 		trackReport: text("track_report", { mode: "json" }).$type<TrackRunAssociation>(),
 		/**

@@ -1,6 +1,8 @@
 import {
 	canSaveEvaluationDraft,
 	type EvaluationDraft,
+	type EvaluationSetupBlock,
+	type EvaluationSetupPreview,
 	MODEL_PROVIDER_NAMES,
 	type RunSpan,
 	sandboxCost,
@@ -144,7 +146,13 @@ function RunPage() {
 			)}
 			<Summary run={run} />
 			{data.evaluationDraft !== undefined && (
-				<EvaluationDraftControl key={run.id} slug={slug} run={run} draft={data.evaluationDraft} />
+				<EvaluationDraftControl
+					key={run.id}
+					slug={slug}
+					run={run}
+					draft={data.evaluationDraft}
+					setup={data.evaluationSetup}
+				/>
 			)}
 			{run.total.runs > 1 && (
 				<p className="text-sm text-muted-foreground">
@@ -200,14 +208,35 @@ function RunPage() {
 	);
 }
 
+const evaluationSetupReason: Record<EvaluationSetupBlock, string> = {
+	historical: "This run predates evaluation setup capture.",
+	"unsupported-turn": "This kind of run is outside the supported evaluation profile.",
+	"not-first-turn": "Only the first admitted turn in a fresh conversation can supply a setup.",
+	"stand-in": "The run used a scripted model.",
+	"sandbox-repository-required": "The run needs a repository in a Gateweave sandbox.",
+	"mutable-memory": "The agent had memory enabled.",
+	"environment-set": "The agent had an environment set configured.",
+	"configured-mcp": "The agent had an MCP server configured.",
+	"target-override": "The agent had a tool target override configured.",
+	"instructions-unavailable": "The immutable instruction version is missing or incomplete.",
+	"definition-changed": "The agent definition or repository changed while the run was starting.",
+	"capture-unavailable": "The run could not capture its setup.",
+	"policy-mismatch": "The recorded tool or runner policy is unsupported.",
+	"checkout-missing": "The run has no trusted clean starting checkout.",
+	"checkout-mismatch": "The starting checkout belongs to a different repository.",
+	"conversation-removed": "The run's conversation was deleted.",
+};
+
 function EvaluationDraftControl({
 	slug,
 	run,
 	draft,
+	setup,
 }: {
 	slug: string;
 	run: RunEntry;
 	draft: EvaluationDraft | null;
+	setup?: EvaluationSetupPreview;
 }) {
 	const router = useRouter();
 	const [pending, setPending] = useState(false);
@@ -241,9 +270,37 @@ function EvaluationDraftControl({
 					{isSaved ? "Evaluation draft saved" : "Evaluation draft"}
 				</h2>
 				<p className="text-xs text-muted-foreground">
-					A draft references this run and awaits a pinned input and a verifier.
+					{isSaved
+						? "Fixture and verifier pending."
+						: "A draft references this run and awaits a pinned input and a verifier."}
 				</p>
 			</div>
+			{isSaved && setup?.status === "blocked" && (
+				<p className="w-full text-sm text-muted-foreground">
+					{evaluationSetupReason[setup.reason]}
+				</p>
+			)}
+			{isSaved && setup?.status === "pinnable" && (
+				<dl className="grid w-full gap-1 break-all text-sm sm:grid-cols-[auto_1fr] sm:gap-x-4">
+					<dt>Starting commit</dt>
+					<dd className="font-mono">{setup.startingRevision.commit}</dd>
+					<dt>Engine and model</dt>
+					<dd>
+						{setup.manifest.engine} · {MODEL_PROVIDER_NAMES[setup.manifest.provider]} ·{" "}
+						{setup.manifest.model}
+					</dd>
+					<dt>Instruction version</dt>
+					<dd>
+						{setup.manifest.instructions.assetId} · v{setup.manifest.instructions.version}
+					</dd>
+					<dt>Tool policy</dt>
+					<dd>{setup.manifest.toolPolicy}</dd>
+					<dt>Runner policy</dt>
+					<dd>{setup.manifest.runnerPolicy}</dd>
+					<dt>Setup digest</dt>
+					<dd className="font-mono">{setup.manifest.digest}</dd>
+				</dl>
+			)}
 			<Button size="sm" variant="outline" disabled={pending} onClick={toggle}>
 				{isSaved ? "Remove evaluation draft" : "Save as evaluation draft"}
 			</Button>

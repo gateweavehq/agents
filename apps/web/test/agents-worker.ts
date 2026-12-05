@@ -47,6 +47,7 @@ import type {
 	ReviewSetupPlan,
 	RunCursor,
 	RunFinish,
+	RunStartingRevision,
 	RunUsage,
 	ScanResult,
 	Setup,
@@ -241,6 +242,11 @@ export interface RegistryStub {
 	removeConversation(conversationId: string, startedBy: string): Promise<string[]>;
 	conversationIds(): Promise<string[]>;
 	beginTurn(conversationId: string, text: string): Promise<{ runId: string } | ProviderRefusal>;
+	recordRunStartingRevision(
+		runId: string,
+		revision: RunStartingRevision,
+		targetMode?: "log" | "enforce",
+	): Promise<void>;
 	finishRun(runId: string, finish: RunFinish): Promise<boolean>;
 	listRuns(options?: { startedBy?: string; before?: RunCursor }): Promise<TotaledRun[]>;
 	getRun(runId: string): Promise<TotaledRun | null>;

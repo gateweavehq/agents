@@ -1915,6 +1915,32 @@ conversation's Durable Object keeps its trace (`packages/runtime/src/trace.ts`).
   usage across workspaces, for charts and billing, without asking each registry; docs/self-hosting.md
   has the fields and a query.
 
+### Evaluation draft setup
+
+An owner or admin sees the setup on a saved evaluation draft once the run has a trusted
+initial clean checkout for the repository prepared at admission. Fixture and verifier are
+still pending. Saving a draft and reading its setup are Registry operations.
+
+Registry captures v1 for the first admitted turn in a fresh direct Gateweave coding
+conversation with a sandbox and repository. Refused attempts have no model or checkout and do
+not count. The profile excludes teams, replays, reviews, deliveries, scripted models, files-only
+turns, mutable memory, environment sets, additional MCP servers and target overrides. The
+definition and its immutable instruction pin must agree with the snapshot as tools are
+prepared and again inside the run's admission transaction. Old runs carry no manifest.
+Removing the pinned instruction version or detaching the conversation makes the setup
+unavailable.
+
+The manifest digest is lowercase SHA-256 of the UTF-8 bytes of a compact JSON array. Its
+elements, in order, are the schema version, engine, provider, model ID, instruction asset ID,
+integer version, native instruction content hash, built-in tool policy ID and built-in runner
+policy ID. The repository identity used to match the checkout receipt and the run's timestamps
+are outside this digest. The v1 tool policy is `gateweave-sandbox-tools-log-v1`. A setup is
+pinnable only when the runtime that recorded the checkout attests to the target rule in log mode.
+The runner policy `gateweave-coding-runner-v1`
+identifies Gateweave's coding loop and sandbox application policy. Change the relevant policy
+ID when that policy changes. Image and package versions, provider model weights and exact tool
+replay are outside the claim.
+
 ### Synthetic run baseline
 
 From the repository root, run
