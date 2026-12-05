@@ -1852,6 +1852,78 @@ describe("GitHub webhooks", () => {
 		expect(await registry.pullRequestNeedingEvidence("56", 1, reopenHead)).not.toBeNull();
 	});
 
+	it("persists an alarmed first-install reconciliation before an interrupted read ends", async () => {
+		const repository = { id: 63, name: "interrupted", owner: "noether" };
+		github.installations.set("524", {
+			account: { login: "noether", type: "User" },
+			repositories: [repository],
+		});
+		github.people.set("noether", new Set(["524"]));
+		const { headers } = await signUp(agents, origin, "noether-interrupted");
+		const workspaceId = await createWorkspace(agents, origin, headers, "interrupted");
+		expect(await connect(headers.cookie, "interrupted", "524", "noether")).toContain(
+			"github=connected",
+		);
+		await scansDone(workspaceId, 1);
+
+		github.pulls.set("noether/interrupted", [
+			{
+				number: 1,
+				title: "Interrupted",
+				body: "",
+				head: "interrupted",
+				base: "main",
+				state: "open",
+				merged: false,
+				updatedAt: "2025-01-01T00:50:00.000Z",
+			},
+		]);
+		let firstRead = true;
+		github.onPullRead = async (key) => {
+			if (key !== "noether/interrupted:1" || !firstRead) return;
+			firstRead = false;
+			await new Promise(() => {});
+		};
+		const payload = {
+			action: "synchronize",
+			installation: { id: 524 },
+			repository: { id: 63, full_name: "noether/interrupted" },
+			pull_request: { number: 1, state: "open", merged: false },
+		};
+		const body = JSON.stringify(payload);
+		const answer = await agents.fetchAndStopWaiting(`${origin}/api/github/webhooks`, {
+			method: "POST",
+			headers: {
+				"content-type": "application/json",
+				"x-github-event": "pull_request",
+				"x-hub-signature-256": github.sign(body),
+			},
+			body,
+		});
+		expect(answer.status).toBe(504);
+		github.onPullRead = undefined;
+
+		const registry = await agents.registry(workspaceId);
+		const token = crypto.randomUUID();
+		const frozen = (await registry.moveOut(token, "eu")) as {
+			frozen: true;
+			manifest: { alarm: number | null };
+		};
+		expect(frozen.frozen).toBe(true);
+		const { entries } = await registry.moveReadKeys(token, null);
+		await registry.moveThaw(token);
+		const work = entries.find(
+			([key]) => key === "pull-request-lifecycle-reconcile:524:63:1",
+		)?.[1] as { nextAt: number; lifetime?: string; observationVersion?: number } | undefined;
+		expect(work?.lifetime).toBe("");
+		expect(work?.observationVersion).toBe(1);
+		expect(entries).toContainEqual([
+			`pull-request-lifecycle-reconcile-due:${String(work?.nextAt).padStart(16, "0")}:524:63:1`,
+			"pull-request-lifecycle-reconcile:524:63:1",
+		]);
+		expect(frozen.manifest.alarm).toBe(work?.nextAt);
+	});
+
 	it("reconciles a first-install reopen through the alarm after a malformed read", async () => {
 		const repository = { id: 61, name: "firstlife", owner: "noether" };
 		github.installations.set("522", {

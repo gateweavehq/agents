@@ -116,6 +116,10 @@ export interface RegistryStub {
 	): Promise<string[]>;
 	removeInstallation(installationId: string, connection?: string): Promise<void>;
 	moveOut(token: string, to: string): Promise<unknown>;
+	moveReadKeys(
+		token: string,
+		after: string | null,
+	): Promise<{ entries: [string, unknown][]; next: string | null }>;
 	moveThaw(token: string): Promise<unknown>;
 	moveSeal(token: string | null, to: string): Promise<void>;
 	moveDigest(): Promise<Record<string, string>>;
