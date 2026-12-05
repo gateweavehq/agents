@@ -200,20 +200,15 @@ import {
 	runApplication,
 	saveApplication,
 } from "./apply";
-import { type BackupRow, readForBackup } from "./backup";
+import type { BackupRow } from "./backup";
 import { type BudgetSettings, RegistryBudget } from "./budget";
 import type { ChecksSet } from "./checks";
 import {
 	type ConversationTurn,
 	conversationParties,
-	getConversation,
-	listConversations,
 	noteTurn,
-	removeConversation,
-	startConversation,
 	startNestedConversation,
 	startReplay,
-	startTeamConversation,
 } from "./conversations";
 import * as schema from "./db/schema";
 import {
@@ -390,6 +385,7 @@ import {
 import { dueScans, finishScan, nextScanAt, requestScans, retryScan } from "./queue";
 import { RegistryAgents } from "./registry-agents";
 import { RegistryChecks } from "./registry-checks";
+import { RegistryConversations } from "./registry-conversations";
 import { RegistryLibrary } from "./registry-library";
 import { RegistryMemory } from "./registry-memory";
 import { RegistryProjects } from "./registry-projects";
@@ -441,7 +437,6 @@ import {
 import {
 	activeRuns,
 	beginRun,
-	detachRuns,
 	expireRuns,
 	finishRun,
 	getEvaluationDraft,
@@ -845,6 +840,7 @@ export class RegistryDO extends DurableObject {
 	readonly #memory: RegistryMemory;
 	readonly #library: RegistryLibrary;
 	readonly #checks: RegistryChecks;
+	readonly #conversations: RegistryConversations;
 	readonly #agents: RegistryAgents;
 	readonly #projects: RegistryProjects;
 	readonly #setups: RegistrySetups;
@@ -1323,6 +1319,11 @@ export class RegistryDO extends DurableObject {
 		});
 		this.#library = new RegistryLibrary({ db: this.#db, write: (fn) => this.#write(fn) });
 		this.#checks = new RegistryChecks({ db: this.#db, write: (fn) => this.#write(fn) });
+		this.#conversations = new RegistryConversations({
+			db: this.#db,
+			write: (fn) => this.#write(fn),
+			storage: ctx.storage,
+		});
 		this.#agents = new RegistryAgents({
 			db: this.#db,
 			write: (fn) => this.#write(fn),
@@ -2135,25 +2136,21 @@ export class RegistryDO extends DurableObject {
 
 	/** Null when there is no such agent to talk to. */
 	startConversation(agentId: string, startedBy: string): Conversation | null {
-		const agent = id.parse(agentId);
-		const member = id.parse(startedBy);
-		return this.#write(() => startConversation(this.#db, agent, member, Date.now()));
+		return this.#conversations.start(agentId, startedBy);
 	}
 
 	/** Null when there is no such team, or its lead was removed. */
 	startTeamConversation(teamId: string, startedBy: string): Conversation | null {
-		const team = id.parse(teamId);
-		const member = id.parse(startedBy);
-		return this.#write(() => startTeamConversation(this.#db, team, member, Date.now()));
+		return this.#conversations.startTeam(teamId, startedBy);
 	}
 
 	listConversations(startedBy: string, agentId?: string): Conversation[] {
-		return listConversations(this.#db, id.parse(startedBy), id.optional().parse(agentId));
+		return this.#conversations.list(startedBy, agentId);
 	}
 
 	/** Reads for Gateweave Backup, run together and rolled back (`./backup.ts`). */
 	backupRead(statements: unknown): BackupRow[][] {
-		return readForBackup(this.ctx.storage, statements);
+		return this.#conversations.backupRead(statements);
 	}
 
 	/**
@@ -2162,28 +2159,16 @@ export class RegistryDO extends DurableObject {
 	 * which were deleted. Ids only: whose they are stays here.
 	 */
 	backupConversations(): string[] {
-		return this.#db
-			.select({ id: schema.conversations.id })
-			.from(schema.conversations)
-			.orderBy(schema.conversations.id)
-			.all()
-			.map((row) => row.id);
+		return this.#conversations.backupConversations();
 	}
 
 	/** Whether a conversation is in the index, so a backup never wakes one that isn't. */
 	backupHasConversation(conversationId: unknown): boolean {
-		const parsed = id.safeParse(conversationId);
-		if (!parsed.success) return false;
-		const row = this.#db
-			.select({ id: schema.conversations.id })
-			.from(schema.conversations)
-			.where(eq(schema.conversations.id, parsed.data))
-			.get();
-		return row !== undefined;
+		return this.#conversations.backupHasConversation(conversationId);
 	}
 
 	getConversation(conversationId: string, startedBy: string): Conversation | null {
-		return getConversation(this.#db, id.parse(conversationId), id.parse(startedBy));
+		return this.#conversations.get(conversationId, startedBy);
 	}
 
 	/**
@@ -2192,13 +2177,7 @@ export class RegistryDO extends DurableObject {
 	 * the workspace's usage stays counted.
 	 */
 	removeConversation(conversationId: string, startedBy: string): string[] {
-		const conversation = id.parse(conversationId);
-		const member = id.parse(startedBy);
-		return this.#write(() => {
-			const removed = removeConversation(this.#db, conversation, member);
-			for (const gone of removed) detachRuns(this.#db, gone);
-			return removed;
-		});
+		return this.#conversations.remove(conversationId, startedBy);
 	}
 
 	/**
