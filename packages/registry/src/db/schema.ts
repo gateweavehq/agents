@@ -20,6 +20,7 @@ import {
 	MODEL_PROVIDERS,
 	OUTSIDE_TASK_STATUSES,
 	PULL_REQUEST_REVIEW_STATUSES,
+	RELEASE_SCRIPT_PROVIDER,
 	REPOSITORY_PROVIDERS,
 	RUN_STATUSES,
 	type RunPullRequestInput,
@@ -44,6 +45,7 @@ import {
 	uniqueIndex,
 } from "drizzle-orm/sqlite-core";
 
+import type { RunEvaluationExpectation } from "../evaluation-expectation";
 import type { RunEvaluationSetup } from "../evaluation-setup";
 import type { ReviewContinuationClaim } from "../review-continuations";
 import type { TrackReport, TrackReservation, TrackRunAssociation } from "../track-reports";
@@ -613,7 +615,7 @@ export const runs = sqliteTable(
 		conversationId: text("conversation_id"),
 		/** The user id of the member whose message started it. */
 		startedBy: text("started_by").notNull(),
-		provider: text("provider", { enum: MODEL_PROVIDERS }).notNull(),
+		provider: text("provider", { enum: [...MODEL_PROVIDERS, RELEASE_SCRIPT_PROVIDER] }).notNull(),
 		model: text("model").notNull(),
 		status: text("status", { enum: RUN_STATUSES }).notNull(),
 		error: text("error"),
@@ -676,6 +678,8 @@ export const evaluationDrafts = sqliteTable("evaluation_drafts", {
 		.notNull()
 		.references(() => runs.id, { onDelete: "cascade" }),
 	createdAt: integer("created_at").notNull(),
+	editRevision: text("edit_revision"),
+	expectation: text("expectation", { mode: "json" }).$type<RunEvaluationExpectation>(),
 });
 
 /**
@@ -785,6 +789,7 @@ export const releaseReceipts = sqliteTable(
 			target: string;
 			prompt: string;
 			definition: string;
+			scripted?: true;
 		}>(),
 		runId: text("run_id"),
 	},

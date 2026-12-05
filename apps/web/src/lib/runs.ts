@@ -10,7 +10,9 @@
  */
 import {
 	type EvaluationDraft,
+	type EvaluationExpectationStatus,
 	type EvaluationSetupPreview,
+	RELEASE_SCRIPT_PROVIDER,
 	RUNS_PER_PAGE,
 	type Run,
 	type RunSpan,
@@ -20,6 +22,7 @@ import {
 } from "@gateweave/agents-model";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { MAX_EVALUATION_FILE_BYTES } from "./evaluation-file";
 
 /** What a reply's run used, for the line under it in Chat. */
 export interface RunSummary {
@@ -118,6 +121,7 @@ export const getRun = createServerFn({ method: "GET" })
 			replays: RunEntry[];
 			evaluationDraft?: EvaluationDraft | null;
 			evaluationSetup?: EvaluationSetupPreview;
+			evaluationExpectation?: EvaluationExpectationStatus;
 		} | null> => {
 			const viewer = await viewerOf(data.slug);
 			if (!viewer) return null;
@@ -129,7 +133,7 @@ export const getRun = createServerFn({ method: "GET" })
 			const conversation =
 				conversationId === null ? null : await conversationOf(viewer.workspace, conversationId);
 			const triggered = run.triggerId !== null && run.parentRunId === null;
-			const [names, trace, nested, transcript, replays, evaluationDraft, evaluationSetup] =
+			const [names, trace, nested, transcript, replays, evaluationDraft, evaluationDefinition] =
 				await Promise.all([
 					viewer.names(),
 					conversation?.runTrace(run.id) ?? null,
@@ -138,7 +142,7 @@ export const getRun = createServerFn({ method: "GET" })
 					triggered ? (conversation?.transcript() ?? null) : null,
 					viewer.registry.listReplays(run.id),
 					canManageDraft ? viewer.registry.getEvaluationDraft(run.id) : undefined,
-					canManageDraft ? viewer.registry.getEvaluationSetup(run.id) : undefined,
+					canManageDraft ? viewer.registry.getEvaluationDefinition(run.id) : undefined,
 				]);
 			return {
 				run: named(run, names),
@@ -148,10 +152,16 @@ export const getRun = createServerFn({ method: "GET" })
 					run.startedBy === viewer.userId && run.parentRunId === null ? conversationId : null,
 				transcript,
 				...(canManageDraft ? { evaluationDraft: evaluationDraft ?? null } : {}),
-				...(evaluationDraft && evaluationSetup ? { evaluationSetup } : {}),
+				...(evaluationDraft && evaluationDefinition
+					? { evaluationSetup: evaluationDefinition.setup }
+					: {}),
+				...(evaluationDraft && evaluationDefinition?.expectation
+					? { evaluationExpectation: evaluationDefinition.expectation }
+					: {}),
 				// The registry decides again; this only says whether to offer it.
 				replayable:
 					conversation !== null &&
+					run.provider !== RELEASE_SCRIPT_PROVIDER &&
 					run.parentRunId === null &&
 					run.status !== "running" &&
 					(run.startedBy === viewer.userId || (viewer.everyone && triggered)),
@@ -183,6 +193,86 @@ export const setRunEvaluationDraft = createServerFn({ method: "POST" })
 		const draft = await viewer.registry.saveEvaluationDraft(data.runId);
 		if (!draft) throw new Error("This run cannot be saved as an evaluation draft");
 		return draft;
+	});
+
+export const setRunEvaluationExpectation = createServerFn({ method: "POST" })
+	.validator(
+		z.strictObject({
+			slug: z.string().min(1),
+			runId: z.string().min(1).max(64),
+			editRevision: z.string().regex(/^[0-9a-f]{32}$/),
+			path: z.string().min(1).max(4096),
+			expected: z.string().max(MAX_EVALUATION_FILE_BYTES),
+		}),
+	)
+	.handler(async ({ data }) => {
+		const viewer = await viewerOf(data.slug);
+		if (!viewer) throw new Error("Workspace not found");
+		if (!viewer.everyone) throw new Error("Only owners and admins can configure an evaluation");
+		const { demoEnabled, OFF_IN_DEMO } = await import("#/server/demo/mode");
+		if (demoEnabled()) throw new Error(OFF_IN_DEMO);
+		const { EVALUATION_DRAFT_STALE: stale, finalizeEvaluationExpectation } = await import(
+			"#/server/evaluation-expectation-finalize"
+		);
+		const source = await viewer.registry.getEvaluationExpectationSource(
+			data.runId,
+			data.editRevision,
+		);
+		if (!source) throw new Error(stale);
+		const { connectionToken, findInstallation, findInstallationMember } = await import(
+			"#/server/github/installations"
+		);
+		const { isAdmin } = await import("./roles");
+		const binding = {
+			installationId: source.installationId,
+			connection: source.connection,
+			epoch: source.epoch,
+		};
+		const assertLinked = async () => {
+			const linked = await findInstallation(binding.installationId);
+			if (
+				linked?.workspaceId !== viewer.workspaceId ||
+				connectionToken(linked) !== binding.connection ||
+				!(await viewer.registry.checkEvaluationInstallation(source.repositoryId, binding))
+			) {
+				throw new Error(stale);
+			}
+		};
+		await assertLinked();
+		const { evaluationEditInput, expectedEditHashes } = await import(
+			"#/server/evaluation-expectation"
+		);
+		const input = evaluationEditInput(data.path, data.expected);
+		const observed = input.bytes
+			? await expectedEditHashes(source, data.path, input.bytes, assertLinked).then(
+					(hashes) => ({ hashes }) as const,
+					(failure: unknown) => ({ failure }) as const,
+				)
+			: input;
+		return finalizeEvaluationExpectation({
+			registry: viewer.registry,
+			source,
+			runId: data.runId,
+			editRevision: data.editRevision,
+			path: data.path,
+			observed,
+			assertAuthority: async () => {
+				const member = await findInstallationMember(
+					viewer.workspaceId,
+					viewer.userId,
+					binding.installationId,
+				);
+				if (!member) throw new Error("Workspace not found");
+				if (!isAdmin(member.role))
+					throw new Error("Only owners and admins can configure an evaluation");
+				if (
+					member.createdAt === null ||
+					connectionToken({ ...member, createdAt: member.createdAt }) !== binding.connection
+				) {
+					throw new Error(stale);
+				}
+			},
+		});
 	});
 
 /**

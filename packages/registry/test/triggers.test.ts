@@ -3,15 +3,21 @@ import { evictDurableObject, runDurableObjectAlarm, runInDurableObject } from "c
 import { env } from "cloudflare:workers";
 import {
 	nextScheduledRun,
+	RELEASE_SCRIPT_MODEL,
+	RELEASE_SCRIPT_PROVIDER,
 	type ReleasePilotScope,
 	SANDBOX_SECOND_PRICE,
 	TRIGGER_LIMITS,
 	type TriggerInput,
 } from "@gateweave/agents-model";
+import { drizzle } from "drizzle-orm/durable-sqlite";
 import { describe, expect, it, vi } from "vitest";
 import migrations from "../drizzle/migrations.js";
 import type { RegistryDO } from "../src";
-import { METER_NAME, moveWorkspace } from "../src";
+import { AGENTS_STAGING, METER_NAME, moveWorkspace } from "../src";
+import * as schema from "../src/db/schema";
+import { releaseStagingConfigured } from "../src/release-links";
+import { releaseExecutionContext } from "../src/triggers";
 import { saveAgent } from "./agent-update";
 
 const registry = () => env.REGISTRY.getByName(crypto.randomUUID());
@@ -84,11 +90,25 @@ async function deliver(
 		body = EVENT,
 		at = Date.now(),
 		pilot,
-	}: { id?: string; body?: string; at?: number; pilot?: ReleasePilotScope } = {},
+		scripted = false,
+	}: {
+		id?: string;
+		body?: string;
+		at?: number;
+		pilot?: ReleasePilotScope;
+		scripted?: boolean;
+	} = {},
 ) {
 	const timestamp = String(Math.floor(at / 1000));
 	const signature = await sign(secret, id, timestamp, body);
-	return stub.receiveTrigger(triggerId, { id, timestamp, signature }, body, null, pilot);
+	return stub.receiveTrigger(
+		triggerId,
+		{ id, timestamp, signature },
+		body,
+		null,
+		pilot,
+		scripted ? { origin: AGENTS_STAGING, mode: "scripted" } : undefined,
+	);
 }
 
 const RELEASE_REPO = "gateweave-fixture/mmo-71" as const;
@@ -111,10 +131,147 @@ const LINK_TAG_A = "v0.0.0-agt257-a";
 const LINK_TAG_B = "v0.0.0-agt257-b";
 const linkKey = (tag: string) => `release:${RELEASE_REPO}@${tag}:linkedin`;
 
+it("recognizes canonical staging origins with only the raw root path", () => {
+	for (const url of [
+		AGENTS_STAGING,
+		`${AGENTS_STAGING}/`,
+		`${AGENTS_STAGING}:443/`,
+		AGENTS_STAGING.toUpperCase(),
+	]) {
+		expect(releaseStagingConfigured({ BETTER_AUTH_URL: url }), url).toBe(true);
+	}
+	for (const url of [
+		undefined,
+		`${AGENTS_STAGING}:444`,
+		`${AGENTS_STAGING}/api`,
+		`${AGENTS_STAGING}//`,
+		`${AGENTS_STAGING}/.`,
+		`${AGENTS_STAGING}/%2e`,
+		`${AGENTS_STAGING}/?`,
+		`${AGENTS_STAGING}#`,
+		`${AGENTS_STAGING}?setting=yes`,
+		`${AGENTS_STAGING}/#fragment`,
+		`${AGENTS_STAGING}\\`,
+		`${AGENTS_STAGING}\n`,
+		AGENTS_STAGING.replace("//", "//user:password@"),
+		AGENTS_STAGING.replace("//", "//@"),
+		AGENTS_STAGING.replace("https:", "http:"),
+	]) {
+		expect(releaseStagingConfigured({ BETTER_AUTH_URL: url }), String(url)).toBe(false);
+	}
+});
+
+it("rechecks scripted release provenance after admission defers and after it commits", async () => {
+	const stub = env.REGISTRY_STAGING.getByName(crypto.randomUUID());
+	await stub.holdAlarms();
+	const agent = {
+		name: "Triager",
+		description: null,
+		provider: "workers-ai" as const,
+		model: "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+		instructions: null,
+	};
+	const { id: agentId } = await stub.createAgent(agent);
+	const { trigger, secret } = await create(stub, {
+		name: "Scripted release",
+		prompt: "Announce",
+		target: { kind: "agent", agentId },
+	});
+	const pilot = {
+		workspaceId: stub.id.name ?? "",
+		triggerId: trigger.id,
+		repository: RELEASE_REPO,
+		flowRevision: FLOW_REVISION,
+	};
+	const body = release("v0.0.0-agt273-held");
+	const receive = async () => {
+		const id = crypto.randomUUID();
+		const timestamp = String(Math.floor(Date.now() / 1000));
+		const signature = await sign(secret, id, timestamp, body);
+		return stub.receiveTrigger(trigger.id, { id, timestamp, signature }, body, null, pilot, {
+			origin: AGENTS_STAGING,
+			mode: "scripted",
+		});
+	};
+	try {
+		await stub.setTestScriptedRelease(pilot);
+		await saveAgent(stub, agentId, { ...agent, memory: true });
+		expect(await receive()).toMatchObject({ status: "refused" });
+		await saveAgent(stub, agentId, agent);
+		const first = await receive();
+		if (first.status !== "start") throw new Error(first.status);
+		await runInDurableObject(stub, (_instance, state) => {
+			const db = drizzle(state.storage, { schema });
+			const ordinary = releaseExecutionContext(db, agentId, null);
+			const execution = db.select().from(schema.releaseReceipts).get()?.execution;
+			if (ordinary === null || !execution) throw new Error("Missing release execution context");
+			// The predecessor's ordinary context equality must fail on an otherwise identical snapshot.
+			expect(execution.definition).not.toBe(ordinary);
+			expect(execution.definition).toBe(
+				JSON.stringify({ ...JSON.parse(ordinary), protocol: "staging-release-script/v1" }),
+			);
+		});
+		await stub.holdTriggerStart();
+		const pending = stub.beginTriggerTurn(first.conversationId, first.text, first.attemptId);
+		try {
+			await expect.poll(() => stub.triggerStartEntered()).toBe(true);
+			await stub.updateTrigger(trigger.id, { prompt: "Changed while held" });
+		} finally {
+			await stub.releaseTriggerStart();
+		}
+		expect(await pending).toEqual({
+			status: "refused",
+			message: "The accepted release execution changed",
+		});
+		expect(await stub.listRuns()).toEqual([]);
+		await stub.updateTrigger(trigger.id, { prompt: "Announce" });
+		const retry = await receive();
+		if (retry.status !== "start") throw new Error(retry.status);
+		expect(retry.conversationId).toBe(first.conversationId);
+		const turn = await stub.beginTriggerTurn(retry.conversationId, retry.text, retry.attemptId);
+		if ("status" in turn) throw new Error(turn.message);
+		expect(turn).toMatchObject({
+			agent: { agentId, provider: "anthropic", model: RELEASE_SCRIPT_MODEL },
+			scriptedRelease: true,
+			key: null,
+			mcpServers: [],
+			edges: [],
+			sandbox: false,
+			memory: false,
+			repository: null,
+		});
+		expect(turn).not.toHaveProperty("reservation");
+		expect(await stub.getRun(turn.runId)).toMatchObject({
+			provider: RELEASE_SCRIPT_PROVIDER,
+			model: RELEASE_SCRIPT_MODEL,
+		});
+		expect(await stub.replayRun(turn.runId, 0, ADA, true)).toEqual({
+			status: "refused",
+			message: "Scripted releases cannot be replayed",
+		});
+		const proof = () => stub.scriptedReleaseScopeForRun(turn.runId, retry.conversationId, agentId);
+		expect(await proof()).toEqual(pilot);
+		expect(
+			await stub.scriptedReleaseScopeForRun(turn.runId, crypto.randomUUID(), agentId),
+		).toBeNull();
+		expect(
+			await stub.scriptedReleaseScopeForRun(crypto.randomUUID(), retry.conversationId, agentId),
+		).toBeNull();
+		await saveAgent(stub, agentId, { ...agent, sandbox: true });
+		expect(await proof()).toBeNull();
+		await saveAgent(stub, agentId, agent);
+		expect(await proof()).toEqual(pilot);
+		await stub.setTestScriptedRelease(null);
+		expect(await proof()).toBeNull();
+		expect(await stub.listRuns()).toHaveLength(1);
+	} finally {
+		await stub.setTestScriptedRelease(null);
+	}
+});
+
 async function releaseLinkFixture({ holdAlarms = true } = {}) {
-	const stub = registry();
+	const stub = env.REGISTRY_STAGING.getByName(crypto.randomUUID());
 	if (holdAlarms) await stub.holdAlarms();
-	await stub.saveProviderKey({ provider: "anthropic", key: KEY }, "Ada");
 	const agentId = await withAgent(stub);
 	const { trigger, secret } = await create(stub, {
 		name: "Release links",
@@ -128,13 +285,17 @@ async function releaseLinkFixture({ holdAlarms = true } = {}) {
 		repository: RELEASE_REPO,
 		flowRevision: FLOW_REVISION,
 	};
-	await stub.setTestReleaseScope(pilot);
+	await stub.setTestScriptedRelease(pilot);
 	return {
 		stub,
 		workspaceId,
 		pilot,
 		async reserve(tag: string) {
-			const result = await deliver(stub, trigger.id, secret, { body: release(tag), pilot });
+			const result = await deliver(stub, trigger.id, secret, {
+				body: release(tag),
+				pilot,
+				scripted: true,
+			});
 			if (result.status !== "start") throw new Error(result.status);
 			return [result.conversationId, result.text, result.attemptId] as const;
 		},
@@ -242,7 +403,7 @@ it.each(["lost response", "HTTP 408"] as const)(
 			);
 			await evictDurableObject(stub);
 			// Restore the signed-fixture scope supplied by the test harness on the reopened instance.
-			await stub.setTestReleaseScope(pilot);
+			await stub.setTestScriptedRelease(pilot);
 			now += 5_000;
 			await stub.alarmNow();
 			expect(posts).toEqual([JSON.stringify(body), JSON.stringify(body)]);
@@ -1495,10 +1656,9 @@ describe("triggers", () => {
 	it("keeps release receipts, signed bindings and pending links through a workspace move", async () => {
 		const from = crypto.randomUUID();
 		const to = crypto.randomUUID();
-		const source = env.REGISTRY.getByName(from);
-		const target = env.REGISTRY.getByName(to);
+		const source = env.REGISTRY_STAGING.getByName(from);
+		const target = env.REGISTRY_STAGING.getByName(to);
 		await source.holdAlarms();
-		await source.saveProviderKey({ provider: "anthropic", key: KEY }, "Ada");
 		const agentId = await withAgent(source);
 		const { trigger, secret } = await create(source, {
 			name: "Releases",
@@ -1511,13 +1671,20 @@ describe("triggers", () => {
 			repository: RELEASE_REPO,
 			flowRevision: FLOW_REVISION,
 		};
-		await source.setTestReleaseScope(pilot);
+		await source.setTestScriptedRelease(pilot);
 		const body = release(LINK_TAG_A);
 		const ownerId = crypto.randomUUID();
 		const aliasId = crypto.randomUUID();
-		const first = await deliver(source, trigger.id, secret, { id: ownerId, body, pilot });
+		const first = await deliver(source, trigger.id, secret, {
+			id: ownerId,
+			body,
+			pilot,
+			scripted: true,
+		});
 		if (first.status !== "start") throw new Error(first.status);
-		expect(await deliver(source, trigger.id, secret, { id: aliasId, body, pilot })).toMatchObject({
+		expect(
+			await deliver(source, trigger.id, secret, { id: aliasId, body, pilot, scripted: true }),
+		).toMatchObject({
 			status: "starting",
 		});
 		const turn = await source.beginTriggerTurn(first.conversationId, first.text, first.attemptId);
@@ -1565,9 +1732,11 @@ describe("triggers", () => {
 		).toMatchObject({ moved: true, conversations: 1 });
 		expect(await links(target)).toEqual(pending);
 		const movedPilot = { ...pilot, workspaceId: to };
-		await target.setTestReleaseScope(movedPilot);
+		await target.setTestScriptedRelease(movedPilot);
 		for (const id of [ownerId, aliasId, crypto.randomUUID()]) {
-			expect(await deliver(target, trigger.id, secret, { id, body, pilot: movedPilot })).toEqual({
+			expect(
+				await deliver(target, trigger.id, secret, { id, body, pilot: movedPilot, scripted: true }),
+			).toEqual({
 				status: "duplicate",
 				runId: turn.runId,
 			});
@@ -1575,6 +1744,7 @@ describe("triggers", () => {
 		const next = await deliver(target, trigger.id, secret, {
 			body: release("v0.0.0-trk208-after-move"),
 			pilot: movedPilot,
+			scripted: true,
 		});
 		expect(next).toMatchObject({ status: "start" });
 	});

@@ -6,6 +6,16 @@ export interface EvaluationDraft {
 	createdAt: number;
 }
 
+export const evaluationExpectationStatus = z.strictObject({
+	configured: z.boolean(),
+	editRevision: z
+		.string()
+		.regex(/^[0-9a-f]{32}$/)
+		.nullable(),
+});
+
+export type EvaluationExpectationStatus = z.infer<typeof evaluationExpectationStatus>;
+
 export const runStartingRevision = z.object({
 	repositoryId: z.string().min(1).max(100),
 	commit: z.string().regex(/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/),
