@@ -115,6 +115,7 @@ function MemoryView({ data, filter }: { data: MemoryList; filter: MemorySearch }
 	// Which listing the pages belong to: a page asked for before a change is of the one before.
 	const listing = useRef(0);
 	const memories = older ? [...data.memories, ...older.memories] : data.memories;
+	const chain = new Map(memories.map((entry) => [entry.id, entry.text]));
 	const next = older ? older.next : data.next;
 	// A change may have taken a memory out of a page loaded before, so the pages start afresh.
 	const changed = async () => {
@@ -173,6 +174,7 @@ function MemoryView({ data, filter }: { data: MemoryList; filter: MemorySearch }
 			{adding && data.targets && (
 				<MemoryDialog
 					targets={data.targets}
+					candidates={memories}
 					onSave={async (memory) => {
 						await addMemory({ data: { slug, memory } });
 						toast.success("The memory was added");
@@ -267,6 +269,7 @@ function MemoryView({ data, filter }: { data: MemoryList; filter: MemorySearch }
 						<MemoryRow
 							key={memory.id}
 							memory={memory}
+							chain={chain}
 							admin={admin}
 							targets={data.targets}
 							onChanged={changed}
@@ -285,13 +288,26 @@ function MemoryView({ data, filter }: { data: MemoryList; filter: MemorySearch }
 	);
 }
 
+function ChainLink({ id, chain }: { id: string; chain: Map<string, string> }) {
+	const text = chain.get(id);
+	if (text === undefined) return <span className="text-foreground">a memory not on this page</span>;
+	const excerpt = text.length > 50 ? `${text.slice(0, 50)}…` : text;
+	return (
+		<a href={`#memory-${id}`} className="text-foreground underline-offset-4 hover:underline">
+			“{excerpt}”
+		</a>
+	);
+}
+
 function MemoryRow({
 	memory,
+	chain,
 	admin,
 	targets,
 	onChanged,
 }: {
 	memory: MemoryEntry;
+	chain: Map<string, string>;
 	admin: boolean;
 	targets: MemoryTargets | null;
 	/** Reads the list again, once a memory has changed. */
@@ -319,7 +335,7 @@ function MemoryRow({
 	}
 
 	return (
-		<li className="space-y-2 p-4">
+		<li id={`memory-${memory.id}`} className="space-y-2 p-4 scroll-mt-20">
 			<p className="text-sm break-words whitespace-pre-wrap">{memory.text}</p>
 			<div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
 				<span className="rounded-md border px-1.5 py-0.5">{MEMORY_KIND_NAMES[memory.kind]}</span>
@@ -335,6 +351,28 @@ function MemoryRow({
 						? "the workspace"
 						: `${MEMORY_SCOPE_NAMES[memory.scope].toLowerCase()} ${memory.aboutName ?? "(removed)"}`}
 				</span>
+				{memory.topicKey && (
+					<>
+						<span aria-hidden>·</span>
+						<span>Topic {memory.topicKey}</span>
+					</>
+				)}
+				{memory.supersedes && (
+					<>
+						<span aria-hidden>·</span>
+						<span>
+							Replaces <ChainLink id={memory.supersedes} chain={chain} />
+						</span>
+					</>
+				)}
+				{memory.replacedBy && (
+					<>
+						<span aria-hidden>·</span>
+						<span>
+							Replaced by <ChainLink id={memory.replacedBy} chain={chain} />
+						</span>
+					</>
+				)}
 				<span aria-hidden>·</span>
 				<span>
 					{memory.author.kind === "agent" ? "Written by the agent " : "Written by "}

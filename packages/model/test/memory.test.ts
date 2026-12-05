@@ -95,6 +95,8 @@ it("takes a memory of up to 2,000 characters about the workspace or one named th
 		sourceLabel: null,
 		sourceUrl: null,
 		expiresAt: null,
+		topicKey: null,
+		supersedes: null,
 	});
 	const refused = (input: unknown) => memoryInput.safeParse(input).success === false;
 	expect(refused({ text: "   ", kind: "fact" })).toBe(true);
@@ -115,7 +117,23 @@ it("takes a memory of up to 2,000 characters about the workspace or one named th
 });
 
 it("gives an agent's note its own scope unless it names another, and memory to no agent unasked", () => {
-	expect(rememberInput.parse({ text: "x", kind: "fact" }).scope).toBe("agent");
+	expect(rememberInput.parse({ text: "x", kind: "fact" })).toMatchObject({
+		scope: "agent",
+		expiresAt: null,
+		topicKey: null,
+		supersedes: null,
+	});
+	expect(
+		rememberInput.parse({ text: "x", kind: "fact", expiresAt: 1_800_000_000_000 }),
+	).toMatchObject({
+		expiresAt: 1_800_000_000_000,
+	});
+	expect(memoryInput.safeParse({ text: "x", kind: "fact", topicKey: "Bad Key" }).success).toBe(
+		false,
+	);
+	expect(memoryInput.safeParse({ text: "x", kind: "fact", topicKey: "staging-url" }).success).toBe(
+		true,
+	);
 	expect(recallInput.parse({ query: "" })).toEqual({
 		query: "",
 		scope: null,
