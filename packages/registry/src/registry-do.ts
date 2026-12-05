@@ -30,10 +30,12 @@ import {
 	type EnvSetEditInput,
 	type EnvSetEntry,
 	type EnvSetInput,
+	type EvaluationSetupManifest,
 	envName,
 	envSecretInput,
 	envSetEditInput,
 	envSetInput,
+	evaluationRuntimePolicy,
 	FILES_NOT_OFFERED,
 	type FilesSettings,
 	filesOffered,
@@ -262,6 +264,12 @@ import {
 	secretPlace,
 	storeEnvSecret,
 } from "./environment";
+import {
+	evaluationCandidate,
+	getEvaluationSetup,
+	type RunEvaluationSetup,
+	sealEvaluationSetup,
+} from "./evaluation-setup";
 import {
 	dueConversations,
 	nextDestroyAt,
@@ -2419,8 +2427,61 @@ export class RegistryDO extends DurableObject {
 		if (agentPause(this.#db, agent.agentId)) {
 			return this.#write(() => decline(refused(PAUSED_AGENT)));
 		}
-		const prepared = await this.#prepareTurn(conversation, agent, position, true);
+		const candidate = (verifiedPin?: EvaluationSetupManifest["instructions"]) => {
+			try {
+				// Later turns need only the ordinary snapshot. The write below checks again for races.
+				if (!verifiedPin && hasRuns(this.#db, conversation, true)) return "not-first-turn";
+				if (
+					parties.teamId !== null ||
+					position !== null ||
+					parties.replayOf !== null ||
+					reviewOfConversation(this.#db, conversation) ||
+					outsideTaskOf(this.#db, conversation)
+				)
+					return "unsupported-turn";
+				if (this.standInTurns()) return "stand-in";
+				if ((this.env as { TARGET_RULE?: string }).TARGET_RULE === "enforce")
+					return "policy-mismatch";
+				return evaluationCandidate(this.#db, agent, verifiedPin);
+			} catch {
+				return "capture-unavailable";
+			}
+		};
+		const plannedSetup = candidate();
+		let matchesPrepared = false;
+		const prepared = await this.#prepareTurn(conversation, agent, position, true, {
+			observeSetup:
+				typeof plannedSetup === "string"
+					? undefined
+					: () => {
+							const current = candidate(plannedSetup.manifest.instructions);
+							matchesPrepared = typeof current !== "string" && current.stamp === plannedSetup.stamp;
+						},
+		});
 		if ("status" in prepared) return this.#write(() => decline(prepared));
+		const evaluate = (): RunEvaluationSetup => {
+			try {
+				if (hasRuns(this.#db, conversation, true)) return { reason: "not-first-turn" };
+				if (typeof plannedSetup === "string") return { reason: plannedSetup };
+				const current = candidate(plannedSetup.manifest.instructions);
+				if (typeof current === "string") return { reason: current };
+				if (
+					!matchesPrepared ||
+					current.stamp !== plannedSetup.stamp ||
+					!conversationParties(this.#db, conversation) ||
+					!prepared.sandbox ||
+					prepared.files ||
+					prepared.memory ||
+					prepared.mcpServers.length ||
+					prepared.edges.length ||
+					JSON.stringify(prepared.repository) !== JSON.stringify(plannedSetup.repository)
+				)
+					return { reason: "definition-changed" };
+				return sealEvaluationSetup(plannedSetup);
+			} catch {
+				return { reason: "capture-unavailable" };
+			}
+		};
 		// The limits decide again as the run begins: other turns may have begun while this one
 		// awaited.
 		const turn = this.#write((): ConversationTurn | ProviderRefusal => {
@@ -2442,6 +2503,7 @@ export class RegistryDO extends DurableObject {
 					replayOf,
 					runId: prepared.preparedRunId,
 					reservation: prepared.reservation,
+					evaluationSetup: evaluate(),
 				},
 				Date.now(),
 			);
@@ -2579,15 +2641,10 @@ export class RegistryDO extends DurableObject {
 		// settlement all use it. The terminal report of the refusal is still left alone unless the
 		// run begins.
 		const retryKey = reservation?.refused ? crypto.randomUUID() : undefined;
-		const prepared = await this.#prepareTurn(
-			conversation,
-			plan.agent,
-			plan.position,
-			true,
-			undefined,
-			retryKey ?? reservation?.key,
-			release?.execution?.definition,
-		);
+		const prepared = await this.#prepareTurn(conversation, plan.agent, plan.position, true, {
+			preferredRunId: retryKey ?? reservation?.key,
+			expectedReleaseContext: release?.execution?.definition,
+		});
 		if ("status" in prepared) return settle(prepared);
 		if (release) await this.beforeTriggerStart();
 		const { startedBy, triggerId } = parties;
@@ -2827,7 +2884,9 @@ export class RegistryDO extends DurableObject {
 		}
 		const repository = reviewRepository(this.#db, review);
 		if ("problem" in repository) return settle(refused(repository.problem, "needs-mapping"));
-		const prepared = await this.#prepareTurn(conversation, agent, null, true, repository);
+		const prepared = await this.#prepareTurn(conversation, agent, null, true, {
+			review: repository,
+		});
 		if ("status" in prepared) return settle(prepared);
 		let report: PendingTrackReport | undefined;
 		const turn = this.#write((): ConversationTurn | ProviderRefusal => {
@@ -3053,9 +3112,17 @@ export class RegistryDO extends DurableObject {
 		agent: AgentSnapshot,
 		position: TeamPosition | null,
 		tools: boolean,
-		review?: SandboxRepository,
-		preferredRunId?: string,
-		expectedReleaseContext?: string,
+		{
+			review,
+			preferredRunId,
+			expectedReleaseContext,
+			observeSetup,
+		}: {
+			review?: SandboxRepository;
+			preferredRunId?: string;
+			expectedReleaseContext?: string;
+			observeSetup?: () => void;
+		} = {},
 	): Promise<PreparedTurn | TurnRefusal> {
 		await this.#reconcileSandboxAdmissions();
 		this.#sweepExpiredRuns();
@@ -3125,6 +3192,8 @@ export class RegistryDO extends DurableObject {
 		// A review has the sandbox's tools and `submit_review` only: no servers, edges or memory.
 		const servers = tools && !standIn && !review ? agentServers(this.#db, agent.agentId) : [];
 		const edges = tools && position ? turnEdges(this.#db, position) : [];
+		// Observe the bindings in the same synchronous segment as tool and repository selection.
+		observeSetup?.();
 		const [opened, environment] = await Promise.all([
 			// Workers AI has no key of the workspace's: the runtime uses the deployment's token, which
 			// never passes through here.
@@ -3811,6 +3880,12 @@ export class RegistryDO extends DurableObject {
 		return getEvaluationDraft(this.#db, run);
 	}
 
+	getEvaluationSetup(runId: string) {
+		const run = id.parse(runId);
+		if (moveStateNow(this.ctx.storage, Date.now()) || forgottenMove(this.ctx.storage)) return null;
+		return getEvaluationSetup(this.#db, run);
+	}
+
 	saveEvaluationDraft(runId: string) {
 		const run = id.parse(runId);
 		return this.#write(() => saveEvaluationDraft(this.#db, run, Date.now()));
@@ -3827,10 +3902,13 @@ export class RegistryDO extends DurableObject {
 		return getRunStartingRevision(this.#db, run);
 	}
 
-	recordRunStartingRevision(runId: string, revision: unknown): void {
+	recordRunStartingRevision(runId: string, revision: unknown, runtimePolicy?: unknown): void {
 		const run = id.parse(runId);
 		const start = runStartingRevision.parse(revision);
-		this.#write(() => recordRunStartingRevision(this.#db, run, start));
+		const policy = evaluationRuntimePolicy.safeParse(runtimePolicy);
+		this.#write(() =>
+			recordRunStartingRevision(this.#db, run, start, policy.success ? policy.data : undefined),
+		);
 	}
 
 	/**

@@ -1,7 +1,9 @@
+import { EVALUATION_RUNNER_POLICY, EVALUATION_TOOL_POLICY } from "@gateweave/agents-model";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { createWorkspace, signUp } from "./accounts";
 import { type RegistryStub, startAgents } from "./agents-worker";
 import { ask } from "./chat-socket";
+import { FakeGitHub } from "./fake-github";
 import { FakeModels } from "./fake-models";
 import { callServerFn, decodeServerFn, serverFnRequest } from "./server-fn";
 
@@ -15,6 +17,8 @@ let agents: Awaited<ReturnType<typeof startAgents>>;
 beforeAll(async () => {
 	agents = await startAgents(origin, {
 		models,
+		github: new FakeGitHub(),
+		withSandbox: true,
 		isolates: 2,
 		isolateSettings: [{}, { AGENTS_DEMO: "1" }],
 	});
@@ -25,16 +29,41 @@ afterAll(async () => {
 });
 
 /** A workspace with an agent, Reviewer, and a key for its provider. */
-async function workspace(slug: string) {
+async function workspace(slug: string, sandbox = false) {
 	const owner = await signUp(agents, origin, `ada-${slug}`);
 	const workspaceId = await createWorkspace(agents, origin, owner.headers, slug);
 	const registry = await agents.registry(workspaceId);
+	const [repositoryId = null] = sandbox
+		? await registry.syncRepositories([
+				{
+					provider: "github",
+					externalId: "7",
+					installationId: "99",
+					owner: "test-only",
+					name: "private-checkout",
+					defaultBranch: "main",
+					private: true,
+				},
+			])
+		: [];
+	const instructions = sandbox
+		? {
+				assetId: await registry.createLibraryAsset({
+					kind: "instructions",
+					name: "Review rules",
+					text: "Private instruction text",
+				}),
+				version: 1,
+			}
+		: null;
 	const agent = await registry.createAgent({
 		name: "Reviewer",
 		description: null,
 		provider: "anthropic",
 		model: "claude-sonnet-5-5",
-		instructions: null,
+		instructions,
+		sandbox,
+		repositoryId,
 	});
 	await registry.saveProviderKey({ provider: "anthropic", key: KEY }, "Ada");
 	return { owner, workspaceId, registry, agentId: agent.id };
@@ -213,7 +242,7 @@ it("shows members their own runs, admins everyone's, and outsiders nothing", asy
 
 it("allows only current owners and admins to manage evaluation drafts from run detail", async () => {
 	const slug = "runs-evaluation";
-	const { owner, workspaceId, registry, agentId } = await workspace(slug);
+	const { owner, workspaceId, registry, agentId } = await workspace(slug, true);
 	const addMember = async (role: "admin" | "member") => {
 		const person = await signUp(agents, origin, `${role}-evaluation`);
 		await agents.db
@@ -232,6 +261,13 @@ it("allows only current owners and admins to manage evaluation drafts from run d
 	const turn = await registry.beginTurn(conversation?.id ?? "", "A private task for the reviewer");
 	if ("status" in turn) throw new Error(turn.message);
 	const { runId } = turn;
+	const commit = "7".repeat(40);
+	// Only the runtime-side RPC can supply a receipt. The runtime fixture covers its source.
+	await registry.recordRunStartingRevision(
+		runId,
+		{ repositoryId: "7", commit },
+		{ toolPolicy: EVALUATION_TOOL_POLICY, runnerPolicy: EVALUATION_RUNNER_POLICY },
+	);
 	await registry.finishRun(runId, {
 		status: "failed",
 		error: null,
@@ -261,6 +297,8 @@ it("allows only current owners and admins to manage evaluation drafts from run d
 	const set = (person: typeof owner, saved: boolean) => call(person, action, { ...data, saved });
 
 	const before = await page(path, owner.headers.cookie);
+	const outbound = [...agents.outbound];
+	expect(before).not.toContain("evaluationSetup");
 	expect(before).toContain("Save as evaluation draft");
 	expect(before).toContain("awaits a pinned input and a verifier");
 	expect(before).not.toContain("Remove evaluation draft");
@@ -294,13 +332,36 @@ it("allows only current owners and admins to manage evaluation drafts from run d
 
 	const after = await page(path, owner.headers.cookie);
 	expect(after).toContain("Evaluation draft saved");
+	expect(after).toContain("Fixture and verifier pending");
+	expect(after).toContain("Starting commit");
+	expect(after).toContain(commit);
+	expect(after).toContain("gateweave-coding-runner-v1");
+	expect(after).not.toContain("Private instruction text");
+	expect(after).not.toContain("private-checkout");
+	expect(after).not.toContain("correct-horse");
 	expect(after).toContain("Remove evaluation draft");
+	for (const person of [owner, admin]) {
+		const detail = await call(person, "getRun", data, "GET");
+		expect(decodeServerFn(JSON.parse(detail.text))).toMatchObject({
+			result: {
+				evaluationSetup: {
+					status: "pinnable",
+					manifest: { digest: expect.stringMatching(/^[0-9a-f]{64}$/) },
+				},
+			},
+		});
+	}
+	expect(await page(`/${slug}/runs`, owner.headers.cookie)).not.toContain("evaluationSetup");
 	expect(after).not.toContain("Save as evaluation draft");
 	const memberPage = await page(path, member.headers.cookie);
 	expect(memberPage).not.toContain("evaluation draft");
 	expect(memberPage).not.toContain("evaluationDraft");
-	expect((await call(member, "getRun", data, "GET")).text).not.toContain("evaluationDraft");
-	expect((await call(outsider, "getRun", data, "GET")).text).not.toContain("evaluationDraft");
+	for (const person of [member, outsider, anonymous]) {
+		const detail = await call(person, "getRun", data, "GET");
+		expect(detail.text).not.toContain("evaluationDraft");
+		expect(detail.text).not.toContain("evaluationSetup");
+		expect(detail.text).not.toContain(commit);
+	}
 	expect((await set(member, false)).text).toContain("Only owners and admins");
 	expect((await set(outsider, false)).text).toContain("Workspace not found");
 
@@ -311,6 +372,8 @@ it("allows only current owners and admins to manage evaluation drafts from run d
 	const demoPage = await demo.text();
 	expect(demoPage).toContain("Reviewer");
 	expect(demoPage).not.toContain("evaluationDraft");
+	expect(demoPage).not.toContain("evaluationSetup");
+	expect(demoPage).not.toContain(commit);
 	expect(demoPage).not.toContain("Remove evaluation draft");
 	for (const saved of [false, true]) {
 		const response = await agents.fetchIn(
@@ -333,4 +396,6 @@ it("allows only current owners and admins to manage evaluation drafts from run d
 	expect(await registry.getEvaluationDraft(runId)).toBeNull();
 	expect(await page(path, owner.headers.cookie)).toContain("Save as evaluation draft");
 	expect((await set(owner, true)).failed).toBe(false);
+	expect((await registry.listRuns()).map((run) => run.id)).toEqual([runId]);
+	expect(agents.outbound).toEqual(outbound);
 });

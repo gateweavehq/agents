@@ -10,6 +10,7 @@
  */
 import {
 	type EvaluationDraft,
+	type EvaluationSetupPreview,
 	RUNS_PER_PAGE,
 	type Run,
 	type RunSpan,
@@ -116,6 +117,7 @@ export const getRun = createServerFn({ method: "GET" })
 			replayable: boolean;
 			replays: RunEntry[];
 			evaluationDraft?: EvaluationDraft | null;
+			evaluationSetup?: EvaluationSetupPreview;
 		} | null> => {
 			const viewer = await viewerOf(data.slug);
 			if (!viewer) return null;
@@ -127,15 +129,17 @@ export const getRun = createServerFn({ method: "GET" })
 			const conversation =
 				conversationId === null ? null : await conversationOf(viewer.workspace, conversationId);
 			const triggered = run.triggerId !== null && run.parentRunId === null;
-			const [names, trace, nested, transcript, replays, evaluationDraft] = await Promise.all([
-				viewer.names(),
-				conversation?.runTrace(run.id) ?? null,
-				// Only a team's turns call others.
-				run.teamPath === null ? [] : viewer.registry.listNestedRuns(run.id),
-				triggered ? (conversation?.transcript() ?? null) : null,
-				viewer.registry.listReplays(run.id),
-				canManageDraft ? viewer.registry.getEvaluationDraft(run.id) : undefined,
-			]);
+			const [names, trace, nested, transcript, replays, evaluationDraft, evaluationSetup] =
+				await Promise.all([
+					viewer.names(),
+					conversation?.runTrace(run.id) ?? null,
+					// Only a team's turns call others.
+					run.teamPath === null ? [] : viewer.registry.listNestedRuns(run.id),
+					triggered ? (conversation?.transcript() ?? null) : null,
+					viewer.registry.listReplays(run.id),
+					canManageDraft ? viewer.registry.getEvaluationDraft(run.id) : undefined,
+					canManageDraft ? viewer.registry.getEvaluationSetup(run.id) : undefined,
+				]);
 			return {
 				run: named(run, names),
 				trace,
@@ -144,6 +148,7 @@ export const getRun = createServerFn({ method: "GET" })
 					run.startedBy === viewer.userId && run.parentRunId === null ? conversationId : null,
 				transcript,
 				...(canManageDraft ? { evaluationDraft: evaluationDraft ?? null } : {}),
+				...(evaluationDraft && evaluationSetup ? { evaluationSetup } : {}),
 				// The registry decides again; this only says whether to offer it.
 				replayable:
 					conversation !== null &&

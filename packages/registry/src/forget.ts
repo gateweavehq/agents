@@ -28,7 +28,7 @@ export function queueConversationsOf(db: Db, person: string, now: number): void 
 		.run();
 	const queued = db.select({ id: conversationsToDestroy.id }).from(conversationsToDestroy);
 	db.update(runs)
-		.set({ conversationId: null, startingRevision: null })
+		.set({ conversationId: null, startingRevision: null, evaluationSetup: null })
 		.where(sql`${runs.conversationId} IN ${queued}`)
 		.run();
 	db.delete(conversations).where(sql`${conversations.id} IN ${queued}`).run();

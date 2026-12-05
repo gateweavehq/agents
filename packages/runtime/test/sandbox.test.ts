@@ -1,14 +1,22 @@
 // biome-ignore-all lint/suspicious/noTemplateCurlyInString: "${VAR}" references are what is under test
 import { runDurableObjectAlarm, runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
-import { RegistryDO as BaseRegistryDO } from "@gateweave/agents-registry";
+import { RegistryDO as BaseRegistryDO, moveWorkspace } from "@gateweave/agents-registry";
 import { getAgentByName } from "agents";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { conversationName } from "../src";
+import { conversationName, MOVED_IN } from "../src";
 import { REPOSITORY_KEY } from "../src/kept-keys";
 import { commitEnvironment } from "../src/sandbox";
 import type { FakeSandbox } from "./fake-sandbox";
-import { anthropicStream, anthropicToolCall, ask, connect, fakeModel, KEY } from "./support";
+import {
+	anthropicStream,
+	anthropicToolCall,
+	ask,
+	connect,
+	enforceTargets,
+	fakeModel,
+	KEY,
+} from "./support";
 
 const SECRET_TEXT = "what the file says, which the trace must not";
 
@@ -35,11 +43,13 @@ async function conversation({
 	repository = false,
 	installationId = SITE.installationId,
 	localServers = {},
+	withEnvironment = true,
 }: {
 	sandbox: boolean;
 	repository?: boolean;
 	installationId?: string;
 	localServers?: Record<string, object>;
+	withEnvironment?: boolean;
 }) {
 	const workspaceId = crypto.randomUUID();
 	const registry = env.REGISTRY.getByName(workspaceId);
@@ -49,7 +59,7 @@ async function conversation({
 		: [];
 	const mcpServers = await libraryServers(registry, localServers);
 	const environment =
-		mcpServers.length > 0
+		mcpServers.length > 0 && withEnvironment
 			? {
 					assetId: await registry.createEnvSet({
 						name: "prod",
@@ -310,19 +320,19 @@ describe("a conversation with a sandbox", () => {
 			{ checkedOut: true, startingRevision: first },
 			{ checkedOut: true, startingRevision: later },
 		]);
-		fakeModel((call) =>
-			call % 2 === 0
-				? anthropicToolCall("run_command", { command: "git log -1", cwd: "repo" })
-				: anthropicStream("Read the log."),
-		);
+		fakeModel((call) => {
+			if (call % 2 === 0)
+				return anthropicToolCall("run_command", { command: "git log -1", cwd: "repo" });
+			return Response.json({ error: { message: "Test model refused" } }, { status: 400 });
+		});
 		const socket = await connect(stub);
 		try {
 			await registry.pauseAgent(agentId, "user-ada");
 			const refused = await ask(socket, "Try to read the log while paused");
 			expect(refused.error).not.toBeNull();
 			await registry.resumeAgent(agentId);
-			expect(await ask(socket, "Read the latest log")).toMatchObject({ error: null });
-			expect(await ask(socket, "Read it again")).toMatchObject({ error: null });
+			expect((await ask(socket, "Read the latest log")).error).not.toBeNull();
+			expect((await ask(socket, "Read it again")).error).not.toBeNull();
 		} finally {
 			socket.close();
 		}
@@ -335,11 +345,114 @@ describe("a conversation with a sandbox", () => {
 			repositoryId: SITE.externalId,
 			commit: first,
 		});
-		await registry.removeConversation(conversationId, "user-ada");
-		const detached = await registry.getRun(firstRun.id);
+		expect(await registry.saveEvaluationDraft(firstRun.id)).not.toBeNull();
+		const preview = await registry.getEvaluationSetup(firstRun.id);
+		expect(preview).toMatchObject({
+			status: "pinnable",
+			startingRevision: { repositoryId: SITE.externalId, commit: first },
+		});
+		expect(await registry.saveEvaluationDraft(secondRun.id)).not.toBeNull();
+		expect(await registry.getEvaluationSetup(secondRun.id)).toEqual({
+			status: "blocked",
+			reason: "not-first-turn",
+		});
+		const moved = crypto.randomUUID();
+		const destination = env.REGISTRY.getByName(moved);
+		const target = env.CONVERSATIONS.getByName(conversationName(moved, conversationId));
+		expect(
+			await moveWorkspace(
+				{
+					registry: { from: registry, to: destination },
+					conversation: () => ({
+						from: stub,
+						to: {
+							moveIn: (...args) => target.moveIn(...args),
+							moveWrite: (...args) => target.moveWrite(...args),
+							moveWriteKeys: (...args) => target.moveWriteKeys(...args),
+							moveCheck: (...args) => target.moveCheck(...args),
+							moveDigest: () => target.moveDigest(),
+							moveStart: (...args) => target.moveStart(...args),
+							async moveRestart() {
+								try {
+									await target.moveRestart();
+								} catch (error) {
+									if (!(error instanceof Error) || error.message !== MOVED_IN) throw error;
+								}
+							},
+						},
+					}),
+					from: "",
+					to: "eu",
+					record: async () => {},
+				},
+				{ retryMs: 1 },
+			),
+		).toMatchObject({ moved: true });
+		expect(await registry.getEvaluationSetup(firstRun.id)).toBeNull();
+		expect(await destination.getEvaluationSetup(firstRun.id)).toEqual(preview);
+		await destination.removeConversation(conversationId, "user-ada");
+		const detached = await destination.getRun(firstRun.id);
 		expect(detached).toMatchObject({ conversationId: null });
 		expect(detached).not.toHaveProperty("startingRevision");
-		expect(await registry.getRunStartingRevision(firstRun.id)).toBeNull();
+		expect(await destination.getRunStartingRevision(firstRun.id)).toBeNull();
+	});
+
+	it("does not pin a setup with a local stdio server, even on the first repository turn", async () => {
+		const { registry, stub, machine } = await conversation({
+			sandbox: true,
+			repository: true,
+			localServers: { local: { command: "missing" } },
+			withEnvironment: false,
+		});
+		await machine.answerCheckouts([{ checkedOut: true, startingRevision: "2".repeat(40) }]);
+		fakeModel((call) =>
+			call === 0
+				? anthropicToolCall("run_command", { command: "git log -1", cwd: "repo" })
+				: Response.json({ error: { message: "Test model refused" } }, { status: 400 }),
+		);
+		const socket = await connect(stub);
+		try {
+			expect((await ask(socket, "Read the log")).error).not.toBeNull();
+		} finally {
+			socket.close();
+		}
+		const [run] = await registry.listRuns();
+		if (!run) throw new Error("No run");
+		expect(await registry.getRunStartingRevision(run.id)).toBeNull();
+		expect(await registry.saveEvaluationDraft(run.id)).not.toBeNull();
+		expect(await registry.getEvaluationSetup(run.id)).toEqual({
+			status: "blocked",
+			reason: "configured-mcp",
+		});
+	});
+
+	it("keeps the checkout but does not pin log policy when the runtime enforces targets", async () => {
+		const { registry, stub, machine } = await conversation({ sandbox: true, repository: true });
+		await runInDurableObject(stub, enforceTargets);
+		const commit = "3".repeat(40);
+		await machine.answerCheckouts([{ checkedOut: true, startingRevision: commit }]);
+		fakeModel((call) =>
+			call === 0
+				? anthropicToolCall("run_command", { command: "git log -1", cwd: "repo" })
+				: Response.json({ error: { message: "Test model refused" } }, { status: 400 }),
+		);
+		const socket = await connect(stub);
+		try {
+			expect((await ask(socket, "Read the log")).error).not.toBeNull();
+		} finally {
+			socket.close();
+		}
+		const [run] = await registry.listRuns();
+		if (!run) throw new Error("No run");
+		expect(await registry.getRunStartingRevision(run.id)).toEqual({
+			repositoryId: SITE.externalId,
+			commit,
+		});
+		expect(await registry.saveEvaluationDraft(run.id)).not.toBeNull();
+		expect(await registry.getEvaluationSetup(run.id)).toEqual({
+			status: "blocked",
+			reason: "policy-mismatch",
+		});
 	});
 
 	it("still allows repository work if it cannot persist the starting revision", async () => {
