@@ -3,7 +3,7 @@ import { afterAll, beforeAll, expect, it } from "vitest";
 import { createWorkspace, signUp } from "./accounts";
 import { type RegistryStub, startAgents } from "./agents-worker";
 import { ask } from "./chat-socket";
-import { FakeGitHub } from "./fake-github";
+import { FakeGitHub, gitBlobId } from "./fake-github";
 import { FakeModels } from "./fake-models";
 import { callServerFn, decodeServerFn, serverFnRequest } from "./server-fn";
 
@@ -11,13 +11,14 @@ const origin = "https://agents.test";
 const KEY = "sk-ant-api03-correct-horse-battery";
 
 const models = new FakeModels({ [KEY]: { provider: "anthropic", models: ["claude-sonnet-5-5"] } });
+const github = new FakeGitHub();
 
 let agents: Awaited<ReturnType<typeof startAgents>>;
 
 beforeAll(async () => {
 	agents = await startAgents(origin, {
 		models,
-		github: new FakeGitHub(),
+		github,
 		withSandbox: true,
 		isolates: 2,
 		isolateSettings: [{}, { AGENTS_DEMO: "1" }],
@@ -398,4 +399,291 @@ it("allows only current owners and admins to manage evaluation drafts from run d
 	expect((await set(owner, true)).failed).toBe(false);
 	expect((await registry.listRuns()).map((run) => run.id)).toEqual([runId]);
 	expect(agents.outbound).toEqual(outbound);
+});
+
+it("defines a private expected edit from the pinned file and rechecks draft and role after GitHub", async () => {
+	const slug = "runs-expected-edit";
+	const { owner, workspaceId, registry, agentId } = await workspace(slug, true);
+	const admin = await signUp(agents, origin, "admin-expected-edit");
+	await agents.db
+		.prepare(
+			"INSERT INTO member (id, organization_id, user_id, role, created_at) VALUES (?, ?, ?, 'admin', ?)",
+		)
+		.bind(crypto.randomUUID(), workspaceId, admin.userId, Date.now())
+		.run();
+	const outsider = await signUp(agents, origin, "outsider-expected-edit");
+	const elsewhere = await createWorkspace(agents, origin, outsider.headers, "other-expected-edit");
+	const conversation = await registry.startConversation(agentId, admin.userId);
+	if (!conversation) throw new Error("No conversation");
+	const turn = await registry.beginTurn(conversation.id, "Fixture request");
+	if ("status" in turn) throw new Error(turn.message);
+	const { runId } = turn;
+	const commit = "1".repeat(40);
+	const tree = "2".repeat(40);
+	const before = "\uFEFFprivate-starting-bytes\r\n";
+	const expected = "\uFEFFprivate-expected-bytes\r\n";
+	const blob = gitBlobId(before);
+	const binary = "binary\x00fixture";
+	const binaryBlob = gitBlobId(binary);
+	const tracked = "docs/edit.txt";
+	const treeEntry = (path: string, value: string, mode = "100644", type = "blob") => ({
+		path,
+		mode,
+		type,
+		sha: gitBlobId(value),
+		size: Buffer.byteLength(value),
+	});
+	let truncated = false;
+	let networkFailure = false;
+	let afterBlob: (() => Promise<void>) | undefined;
+	const requests: string[] = [];
+	github.installations.set("99", {
+		account: { login: "test-only", type: "User" },
+		repositories: [
+			{
+				id: 7,
+				owner: "test-only",
+				name: "private-checkout",
+				files: { [tracked]: "different on the default branch" },
+			},
+		],
+	});
+	github.people.set("test-only", new Set(["99"]));
+	const connected = async () => {
+		const cookie = owner.headers.cookie;
+		const install = await agents.fetch(`${origin}/api/github/install?workspace=${slug}`, {
+			headers: { cookie },
+		});
+		expect(install.status).toBe(302);
+		const state = new URL(install.headers.get("location") ?? "").searchParams.get("state") ?? "";
+		const query = new URLSearchParams({ installation_id: "99", setup_action: "install", state });
+		const setup = await agents.fetch(`${origin}/api/github/setup?${query}`, {
+			headers: { cookie },
+		});
+		expect(setup.status).toBe(302);
+		const callback = github.authorize(setup.headers.get("location") ?? "", "test-only");
+		const pkce = setup.headers
+			.getSetCookie()
+			.map((part) => part.split(";")[0])
+			.join("; ");
+		const result = await agents.fetch(callback, { headers: { cookie: `${cookie}; ${pkce}` } });
+		expect(result.headers.get("location")).toContain("github=connected");
+	};
+	github.onRepositoryRead = async (request, repository) => {
+		expect(repository.id).toBe(7);
+		const url = new URL(request.url);
+		const path = url.pathname;
+		requests.push(path);
+		if (path.endsWith(`/git/commits/${commit}`))
+			return Response.json({ sha: commit, tree: { sha: tree }, parents: [] });
+		if (path.endsWith(`/git/trees/${tree}`) && url.searchParams.get("recursive") === "1") {
+			if (networkFailure) throw new Error("private provider failure");
+			return Response.json({
+				sha: tree,
+				truncated,
+				tree: [
+					treeEntry(tracked, before),
+					treeEntry("symlink.txt", tracked, "120000"),
+					treeEntry("submodule", "placeholder", "160000", "commit"),
+					treeEntry("binary.txt", binary),
+					treeEntry("large.txt", "L".repeat(64 * 1024 + 1)),
+					treeEntry("unverified.txt", "expected source"),
+				],
+			});
+		}
+		if (path.endsWith(`/git/blobs/${blob}`)) {
+			expect(request.headers.get("accept")).toBe("application/vnd.github.raw+json");
+			await afterBlob?.();
+			return new Response(before);
+		}
+		if (path.endsWith(`/git/blobs/${binaryBlob}`)) return new Response(binary);
+		return new Response("synthetic unrelated content");
+	};
+	try {
+		await registry.recordRunStartingRevision(
+			runId,
+			{ repositoryId: "7", commit },
+			{
+				toolPolicy: EVALUATION_TOOL_POLICY,
+				runnerPolicy: EVALUATION_RUNNER_POLICY,
+			},
+		);
+		await registry.finishRun(runId, {
+			status: "failed",
+			error: null,
+			steps: 0,
+			inputTokens: 0,
+			outputTokens: 0,
+			cachedInputTokens: 0,
+			cost: null,
+			endedAt: Date.now(),
+		});
+		const data = { slug, runId };
+		const path = `/${slug}/runs/${runId}`;
+		const rpc = (
+			name: string,
+			body: Record<string, unknown>,
+			person = owner,
+			method: "GET" | "POST" = "POST",
+		) =>
+			callServerFn(agents, origin, name, {
+				data: { ...data, ...body },
+				cookie: person.headers.cookie,
+				client: person.headers["cf-connecting-ip"],
+				method,
+			});
+		const editState = async () => {
+			const detail = await rpc("getRun", {}, owner, "GET");
+			return (
+				decodeServerFn(JSON.parse(detail.text)) as {
+					result: { evaluationExpectation?: { configured: boolean; editRevision: string | null } };
+				}
+			).result.evaluationExpectation;
+		};
+		const save = (
+			editRevision: string,
+			input: { path?: string; expected?: string; slug?: string } = {},
+			person = owner,
+		) =>
+			rpc(
+				"setRunEvaluationExpectation",
+				{ editRevision, path: tracked, expected, ...input },
+				person,
+			);
+		const draft = async () => {
+			expect((await rpc("setRunEvaluationDraft", { saved: true })).failed).toBe(false);
+			const state = await editState();
+			if (!state) throw new Error("Expected a pinnable draft");
+			if (!state.editRevision) throw new Error("Expected an editable draft");
+			return state.editRevision;
+		};
+		await connected();
+		const first = await draft();
+		const editable = await page(path, owner.headers.cookie);
+		expect(editable).toContain("Expected result file");
+		expect(editable).toContain("readable regular UTF-8 file up to 64 KiB");
+		expect(editable).toContain("different UTF-8 content up to 64 KiB");
+		expect(editable).toContain("Repository checkout size may limit verification");
+		expect((await save(first, {}, outsider)).text).toContain("Workspace not found");
+		expect((await save(first, { slug: "other-expected-edit" }, outsider)).failed).toBe(true);
+		const installationSql =
+			"SELECT workspace_id, linked_by, connection_nonce, created_at, updated_at FROM github_installation WHERE id = '99'";
+		const originalLink = await agents.db.prepare(installationSql).first<{
+			workspace_id: string;
+			linked_by: string;
+			connection_nonce: string;
+			created_at: number;
+			updated_at: number;
+		}>();
+		if (!originalLink) throw new Error("Expected the fixture's authorized GitHub connection");
+		// Isolate the D1 workspace check while the Registry still has a confirmed inventory.
+		const assertedCheckoutRequests = () =>
+			requests.filter(
+				(url) => url.endsWith(commit) || url.endsWith(tree) || url.includes("/git/blobs/"),
+			);
+		await agents.db
+			.prepare("UPDATE github_installation SET workspace_id = ? WHERE id = '99'")
+			.bind(elsewhere)
+			.run();
+		expect((await save(first)).text).toContain("draft changed");
+		await agents.db.prepare("DELETE FROM github_installation WHERE id = '99'").run();
+		expect((await save(first)).text).toContain("draft changed");
+		expect(assertedCheckoutRequests()).toEqual([]);
+		await agents.db
+			.prepare(
+				"INSERT INTO github_installation (id, workspace_id, linked_by, connection_nonce, created_at, updated_at, account_login, account_type) VALUES ('99', ?, ?, ?, ?, ?, 'test-only', 'User')",
+			)
+			.bind(
+				originalLink.workspace_id,
+				originalLink.linked_by,
+				originalLink.connection_nonce,
+				originalLink.created_at,
+				originalLink.updated_at,
+			)
+			.run();
+		expect((await save(first, { path: "../private.txt" })).text).toContain(
+			"safe repository file path",
+		);
+		expect(assertedCheckoutRequests()).toEqual([]);
+		let retryResult: string | undefined;
+		for (const path of [
+			"missing.txt",
+			"symlink.txt",
+			"submodule",
+			"binary.txt",
+			"large.txt",
+			"unverified.txt",
+		]) {
+			const failure = await save(first, { path });
+			retryResult ??= failure.text;
+			expect(failure.text).toBe(retryResult);
+			expect(failure.text).toContain("Could not verify the expected edit");
+			expect(failure.text).toContain("Refresh the run, check the file requirements, and try again");
+			expect(failure.text).not.toContain(expected.trim());
+		}
+		truncated = true;
+		expect((await save(first)).text).toBe(retryResult);
+		truncated = false;
+		networkFailure = true;
+		expect((await save(first)).text).toBe(retryResult);
+		networkFailure = false;
+		expect((await save(first, { expected: before })).text).toBe(retryResult);
+		expect((await editState())?.configured).toBe(false);
+
+		afterBlob = async () => {
+			expect((await rpc("setRunEvaluationDraft", { saved: false })).failed).toBe(false);
+			await draft();
+		};
+		expect((await save(first)).text).toBe(retryResult);
+		const replacement = await editState();
+		if (!replacement?.editRevision) throw new Error("Expected a replacement draft");
+		expect(replacement).toMatchObject({ configured: false });
+		expect(replacement.editRevision).not.toBe(first);
+		afterBlob = async () => {
+			await agents.db
+				.prepare("UPDATE member SET role = 'member' WHERE organization_id = ? AND user_id = ?")
+				.bind(workspaceId, admin.userId)
+				.run();
+		};
+		const demoted = await save(replacement.editRevision, { expected: before }, admin);
+		expect(demoted.text).toContain("Only owners and admins");
+		expect(demoted.text).not.toContain("Could not verify the expected edit");
+		afterBlob = async () => {
+			const disconnected = await rpc("disconnectGitHub", { installationId: "99" });
+			expect(disconnected.failed, disconnected.text).toBe(false);
+			await connected();
+		};
+		const replaced = await save(replacement.editRevision, { expected: before });
+		expect(replaced.text).toBe(retryResult);
+		expect((await editState())?.configured).toBe(false);
+		afterBlob = undefined;
+		const saved = await save(replacement.editRevision);
+		expect(saved.failed, saved.text).toBe(false);
+		expect(decodeServerFn(JSON.parse(saved.text))).toEqual({ result: { configured: true } });
+		const rendered = await page(path, owner.headers.cookie);
+		expect(rendered).toContain("Configured / awaiting evaluation");
+		expect((await rpc("disconnectGitHub", { installationId: "99" })).failed).toBe(false);
+		const unavailable = await page(path, owner.headers.cookie);
+		expect(unavailable).toContain("Configured / awaiting evaluation");
+		expect(unavailable).toContain("Restore access to the repository and its GitHub connection");
+		expect(unavailable).not.toContain("Expected result file");
+		await connected();
+		expect(await page(path, owner.headers.cookie)).toContain("Expected result file");
+		for (const privateValue of [before.trim(), expected.trim(), tracked]) {
+			expect(rendered).not.toContain(privateValue);
+			expect(saved.text).not.toContain(privateValue);
+			expect(JSON.stringify(agents.logs)).not.toContain(privateValue);
+		}
+		expect((await rpc("getRun", {}, admin, "GET")).text).not.toContain("evaluationExpectation");
+		expect(
+			(await rpc("getRun", { slug: "other-expected-edit" }, outsider, "GET")).text,
+		).not.toContain("evaluationExpectation");
+		expect((await registry.listRuns()).map((run) => run.id)).toEqual([runId]);
+		await registry.removeConversation(conversation.id, admin.userId);
+		expect(await editState()).toBeUndefined();
+	} finally {
+		github.onRepositoryRead = undefined;
+		github.installations.delete("99");
+		github.people.delete("test-only");
+	}
 });

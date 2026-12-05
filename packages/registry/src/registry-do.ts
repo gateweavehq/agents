@@ -30,6 +30,7 @@ import {
 	type EnvSetEditInput,
 	type EnvSetEntry,
 	type EnvSetInput,
+	type EvaluationExpectationStatus,
 	type EvaluationSetupManifest,
 	envName,
 	envSecretInput,
@@ -250,6 +251,14 @@ import {
 	secretPlace,
 	storeEnvSecret,
 } from "./environment";
+import {
+	evaluationEditRevision,
+	evaluationExpectationTarget,
+	evaluationInstallationBinding,
+	runEvaluationExpectation,
+	sameEvaluationInstallation,
+	writeEvaluationExpectation,
+} from "./evaluation-expectation";
 import {
 	evaluationCandidate,
 	getEvaluationSetup,
@@ -3668,6 +3677,96 @@ export class RegistryDO extends DurableObject {
 		return getEvaluationSetup(this.#db, run);
 	}
 
+	getEvaluationDefinition(runId: string) {
+		const run = id.parse(runId);
+		if (moveStateNow(this.ctx.storage, Date.now()) || forgottenMove(this.ctx.storage)) return null;
+		const setup = getEvaluationSetup(this.#db, run);
+		if (!setup) return null;
+		const target = evaluationExpectationTarget(this.#db, run, setup);
+		const expectation: EvaluationExpectationStatus | null = target && {
+			configured: target.configured,
+			editRevision: this.#evaluationExpectationSource(run, target)?.editRevision ?? null,
+		};
+		return {
+			setup,
+			expectation,
+		};
+	}
+
+	getEvaluationExpectationSource(runId: string, editRevision: string) {
+		const run = id.parse(runId);
+		const edit = evaluationEditRevision.parse(editRevision);
+		if (moveStateNow(this.ctx.storage, Date.now()) || forgottenMove(this.ctx.storage)) return null;
+		const source = this.#evaluationExpectationSource(run);
+		return source?.editRevision === edit ? source : null;
+	}
+
+	checkEvaluationInstallation(externalId: string, binding: unknown): boolean {
+		const external = canonicalGitHubId.parse(externalId);
+		const expected = evaluationInstallationBinding.parse(binding);
+		if (forgottenMove(this.ctx.storage)) return false;
+		const row = this.#liveRepositoryOf("github", external);
+		return (
+			row !== undefined &&
+			sameEvaluationInstallation(this.#connectedGitHubRepository(row), expected)
+		);
+	}
+
+	setEvaluationExpectation(
+		runId: string,
+		editRevision: string,
+		binding: unknown,
+		expectation: unknown,
+	) {
+		const run = id.parse(runId);
+		const edit = evaluationEditRevision.parse(editRevision);
+		const installation = evaluationInstallationBinding.parse(binding);
+		const data = runEvaluationExpectation.parse(expectation);
+		return this.#write(() => {
+			if (moveStateNow(this.ctx.storage, Date.now())) return false;
+			const source = this.#evaluationExpectationSource(run);
+			if (
+				!source ||
+				source.editRevision !== edit ||
+				!sameEvaluationInstallation(source, installation) ||
+				source.repositoryId !== data.repositoryId ||
+				source.commit !== data.commit ||
+				source.setupDigest !== data.setupDigest
+			)
+				return false;
+			writeEvaluationExpectation(this.#db, run, data);
+			return true;
+		});
+	}
+
+	#evaluationExpectationSource(
+		runId: string,
+		target = evaluationExpectationTarget(this.#db, runId),
+	) {
+		if (!target) return null;
+		const repositoryId = this.#liveRepositoryOf("github", target.repositoryId);
+		if (!repositoryId) return null;
+		const binding = this.#connectedGitHubRepository(repositoryId);
+		if (!binding) return null;
+		const repository = this.#db
+			.select({
+				owner: schema.repositories.owner,
+				name: schema.repositories.name,
+			})
+			.from(schema.repositories)
+			.where(eq(schema.repositories.id, repositoryId))
+			.get();
+		return (
+			repository && {
+				...target,
+				...repository,
+				installationId: binding.installationId,
+				connection: binding.connection,
+				epoch: binding.epoch,
+			}
+		);
+	}
+
 	saveEvaluationDraft(runId: string) {
 		const run = id.parse(runId);
 		return this.#write(() => saveEvaluationDraft(this.#db, run, Date.now()));
@@ -5451,7 +5550,7 @@ export class RegistryDO extends DurableObject {
 
 	/** A repository binding the owner action can compare with D1 before submitting its write. */
 	reviewContinuationRepository(repositoryId: string): ReviewContinuationObservation | null {
-		const binding = this.#reviewContinuationRepository(id.parse(repositoryId));
+		const binding = this.#connectedGitHubRepository(id.parse(repositoryId));
 		if (!binding) return null;
 		return {
 			...binding,
@@ -5459,7 +5558,7 @@ export class RegistryDO extends DurableObject {
 		};
 	}
 
-	#reviewContinuationRepository(repositoryId: string): ReviewContinuationRepositoryBinding | null {
+	#connectedGitHubRepository(repositoryId: string): ReviewContinuationRepositoryBinding | null {
 		if (moveStateNow(this.ctx.storage, Date.now()) || this.workspaceIsDeleted()) return null;
 		const repository = this.#db
 			.select({
@@ -5502,7 +5601,7 @@ export class RegistryDO extends DurableObject {
 		const reviewers = reviewContinuationReviewers.parse(reviewerIds);
 		const actor = id.parse(by);
 		return this.#write(() => {
-			const live = this.#reviewContinuationRepository(expected.repositoryId);
+			const live = this.#connectedGitHubRepository(expected.repositoryId);
 			if (!live || !sameReviewContinuationBinding(live, expected)) return false;
 			const current = this.#storedReviewContinuationConsent(live);
 			if ((current?.revision ?? null) !== expected.policyRevision) return false;

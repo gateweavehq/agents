@@ -138,6 +138,10 @@ export class FakeGitHub {
 	onStatusPost?: (repository: string, commit: string) => Promise<void>;
 	onStatusAccepted?: (repository: string, commit: string) => Promise<void>;
 	onInstallationRepositories?: () => Promise<void>;
+	onRepositoryRead?: (
+		request: Request,
+		repository: FakeRepository,
+	) => Promise<Response | undefined>;
 	/** Trees and commits made through the API, by id: every file each holds. */
 	readonly #trees = new Map<string, Record<string, FakeFile>>();
 	readonly #commits = new Map<
@@ -214,6 +218,22 @@ export class FakeGitHub {
 		const url = new URL(request.url);
 		const route = `${request.method} ${url.host}${url.pathname}`;
 		const bearer = request.headers.get("authorization")?.replace(/^Bearer /, "") ?? "";
+		const gitObject = url.pathname.match(
+			/^\/repos\/([^/]+)\/([^/]+)\/git\/(?:commits|trees|blobs)\/[0-9a-f]{40}$/,
+		);
+		if (
+			this.onRepositoryRead &&
+			url.host === "api.github.com" &&
+			request.method === "GET" &&
+			gitObject
+		) {
+			const [, owner = "", name = ""] = gitObject;
+			const repository = this.#reachable(bearer, owner, name);
+			if (repository) {
+				const response = await this.onRepositoryRead(request, repository);
+				if (response) return response;
+			}
+		}
 
 		const installationPath = url.pathname.match(/^\/app\/installations\/(\d+)(\/access_tokens)?$/);
 		if (url.host === "api.github.com" && installationPath) {

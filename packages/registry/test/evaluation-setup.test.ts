@@ -398,9 +398,13 @@ it("migrates historical drafts without reconstructing settings from the live age
 	const migration = migrations.journal.entries.find(({ tag }) => tag === "0068_evaluation_setup");
 	if (!migration) throw new Error("Missing migration");
 	await runInDurableObject(stub, (_instance, { storage }) => {
+		storage.sql.exec("DROP TRIGGER runs_clear_evaluation_expectation_on_detach");
+		storage.sql.exec("DROP TRIGGER evaluation_drafts_set_edit_revision");
+		storage.sql.exec("ALTER TABLE evaluation_drafts DROP COLUMN expectation");
+		storage.sql.exec("ALTER TABLE evaluation_drafts DROP COLUMN edit_revision");
 		storage.sql.exec("DROP TRIGGER runs_clear_evaluation_setup_on_detach");
 		storage.sql.exec("ALTER TABLE runs DROP COLUMN evaluation_setup");
-		storage.sql.exec("DELETE FROM __drizzle_migrations WHERE created_at = ?", migration.when);
+		storage.sql.exec("DELETE FROM __drizzle_migrations WHERE created_at >= ?", migration.when);
 	});
 	await runInDurableObject(stub, (_instance, state) => state.abort("restart")).catch(() => {});
 	const fresh = env.REGISTRY.get(stub.id);
@@ -410,6 +414,201 @@ it("migrates historical drafts without reconstructing settings from the live age
 		status: "blocked",
 		reason: "historical",
 	});
+});
+
+it("replays the expectation guards over old drafts and preserves legacy writers", async () => {
+	const stub = registry();
+	const { conversation } = await prepare(stub, await definition(stub));
+	const { runId } = await begin(stub, conversation);
+	await stub.recordRunStartingRevision(runId, revision, runtimePolicy);
+	await save(stub, runId);
+	const sql = migrations.migrations.m0070;
+	if (!sql) throw new Error("Missing the expectation guards migration");
+	await runInDurableObject(stub, (_instance, { storage }) => {
+		const db = storage.sql;
+		db.exec("DROP TRIGGER evaluation_drafts_set_edit_revision");
+		db.exec("DROP TRIGGER runs_clear_evaluation_expectation_on_detach");
+		db.exec("UPDATE evaluation_drafts SET edit_revision = NULL WHERE run_id = ?", runId);
+		for (const statement of sql.split("--> statement-breakpoint")) {
+			if (statement.trim()) db.exec(statement);
+		}
+		const saved = db
+			.exec<{ edit_revision: string }>(
+				"SELECT edit_revision FROM evaluation_drafts WHERE run_id = ?",
+				runId,
+			)
+			.one();
+		expect(saved.edit_revision).toMatch(/^[0-9a-f]{32}$/);
+		db.exec("DELETE FROM evaluation_drafts WHERE run_id = ?", runId);
+		db.exec("INSERT INTO evaluation_drafts(run_id, created_at) VALUES (?, 1)", runId);
+		const inserted = db
+			.exec<{ edit_revision: string }>(
+				"SELECT edit_revision FROM evaluation_drafts WHERE run_id = ?",
+				runId,
+			)
+			.one();
+		expect(inserted.edit_revision).toMatch(/^[0-9a-f]{32}$/);
+		db.exec("UPDATE evaluation_drafts SET expectation = '{}' WHERE run_id = ?", runId);
+		db.exec("UPDATE runs SET conversation_id = NULL WHERE id = ?", runId);
+		expect(
+			db
+				.exec<{ expectation: string | null }>(
+					"SELECT expectation FROM evaluation_drafts WHERE run_id = ?",
+					runId,
+				)
+				.one().expectation,
+		).toBeNull();
+	});
+});
+
+it("keeps expectation metadata private, compares exact draft generations, and erases on legacy detach", async () => {
+	const stub = registry();
+	const { conversation } = await prepare(stub, await definition(stub));
+	const repository = [
+		{
+			provider: "github",
+			externalId: revision.repositoryId,
+			installationId: "99",
+			owner: "acme",
+			name: "evaluation-site",
+			defaultBranch: "main",
+			private: true,
+		},
+	] as const;
+	const reconcile = async (connection: string) => {
+		const generation = await stub.reserveInstallationInventory("99", connection);
+		if (!generation) throw new Error("Expected a live installation inventory");
+		await stub.reconcileInstallation("99", [...repository], connection, generation);
+	};
+	await reconcile("first-fixture-connection");
+	const { runId } = await begin(stub, conversation);
+	await stub.recordRunStartingRevision(runId, revision, runtimePolicy);
+	const preview = await save(stub, runId);
+	if (preview?.status !== "pinnable") throw new Error("Expected a pinnable setup");
+	const draft = await stub.getEvaluationDraft(runId);
+	const first = (await stub.getEvaluationDefinition(runId))?.expectation;
+	if (!draft || !first?.editRevision) throw new Error("Expected an editable draft");
+	const bindingOf = async (editRevision: string) => {
+		const source = await stub.getEvaluationExpectationSource(runId, editRevision);
+		if (!source) throw new Error("Expected an authorized evaluation source");
+		const { installationId, connection, epoch } = source;
+		return { installationId, connection, epoch };
+	};
+	const binding = await bindingOf(first.editRevision);
+	const expectation = {
+		verifierVersion: 1,
+		...revision,
+		setupDigest: preview.manifest.digest,
+		path: "notes/fixture.md",
+		beforeHash: "a".repeat(64),
+		expectedHash: "c".repeat(64),
+	};
+	// Legacy writers may replace a draft in the same millisecond without setting an edit revision.
+	await runInDurableObject(stub, (_instance, { storage }) => {
+		storage.sql.exec("DELETE FROM evaluation_drafts WHERE run_id = ?", runId);
+		storage.sql.exec(
+			"INSERT INTO evaluation_drafts(run_id, created_at) VALUES (?, ?)",
+			runId,
+			draft.createdAt,
+		);
+	});
+	expect(await stub.getEvaluationDraft(runId)).toEqual(draft);
+	expect(await stub.getEvaluationExpectationSource(runId, first.editRevision)).toBeNull();
+	expect(await stub.setEvaluationExpectation(runId, first.editRevision, binding, expectation)).toBe(
+		false,
+	);
+	const replacement = (await stub.getEvaluationDefinition(runId))?.expectation;
+	if (!replacement?.editRevision) throw new Error("Expected the replacement draft");
+	expect(
+		await stub.setEvaluationExpectation(runId, replacement.editRevision, binding, {
+			...expectation,
+			commit: "3".repeat(40),
+		}),
+	).toBe(false);
+	expect(
+		await stub.setEvaluationExpectation(runId, replacement.editRevision, binding, {
+			...expectation,
+			setupDigest: "4".repeat(64),
+		}),
+	).toBe(false);
+	expect(
+		await stub.setEvaluationExpectation(
+			runId,
+			replacement.editRevision,
+			{ ...binding, installationId: "100" },
+			expectation,
+		),
+	).toBe(false);
+	await stub.removeInstallation("99", binding.connection);
+	await reconcile("replacement-fixture-connection");
+	const reconnected = await bindingOf(replacement.editRevision);
+	expect(reconnected.epoch).not.toBe(binding.epoch);
+	expect(
+		await stub.setEvaluationExpectation(runId, replacement.editRevision, binding, expectation),
+	).toBe(false);
+	expect(
+		await stub.setEvaluationExpectation(
+			runId,
+			replacement.editRevision,
+			{ ...reconnected, epoch: binding.epoch },
+			expectation,
+		),
+	).toBe(false);
+	expect(
+		await stub.setEvaluationExpectation(runId, replacement.editRevision, reconnected, expectation),
+	).toBe(true);
+	expect(
+		await stub.setEvaluationExpectation(runId, replacement.editRevision, reconnected, expectation),
+	).toBe(false);
+	expect(await stub.getEvaluationDraft(runId)).toEqual(draft);
+	expect((await stub.getEvaluationDefinition(runId))?.expectation).toEqual({
+		configured: true,
+		editRevision: expect.stringMatching(/^[0-9a-f]{32}$/),
+	});
+	await stub.removeInstallation("99", reconnected.connection);
+	expect((await stub.getEvaluationDefinition(runId))?.expectation).toEqual({
+		configured: true,
+		editRevision: null,
+	});
+	await reconcile("restored-fixture-connection");
+	expect((await stub.getEvaluationDefinition(runId))?.expectation).toEqual({
+		configured: true,
+		editRevision: expect.stringMatching(/^[0-9a-f]{32}$/),
+	});
+	const missingGeneration = await stub.reserveInstallationInventory(
+		"99",
+		"restored-fixture-connection",
+	);
+	if (!missingGeneration) throw new Error("Expected a live installation inventory");
+	await stub.reconcileInstallation("99", [], "restored-fixture-connection", missingGeneration);
+	expect((await stub.getEvaluationDefinition(runId))?.expectation).toEqual({
+		configured: true,
+		editRevision: null,
+	});
+	await reconcile("restored-fixture-connection");
+	expect((await stub.getEvaluationDefinition(runId))?.expectation).toEqual({
+		configured: true,
+		editRevision: expect.stringMatching(/^[0-9a-f]{32}$/),
+	});
+	await runInDurableObject(stub, (_instance, { storage }) => {
+		const row = storage.sql
+			.exec<{ expectation: string }>(
+				"SELECT expectation FROM evaluation_drafts WHERE run_id = ?",
+				runId,
+			)
+			.one();
+		expect(JSON.parse(row.expectation)).toEqual(expectation);
+		storage.sql.exec(
+			"UPDATE runs SET conversation_id = NULL, starting_revision = NULL WHERE conversation_id = ?",
+			conversation,
+		);
+		expect(
+			storage.sql.exec("SELECT expectation FROM evaluation_drafts WHERE run_id = ?", runId).one(),
+		).toEqual({ expectation: null });
+	});
+	expect((await stub.getEvaluationDefinition(runId))?.expectation).toBeNull();
+	await stub.removeEvaluationDraft(runId);
+	expect(await stub.getEvaluationDefinition(runId)).toBeNull();
 });
 
 it("fails closed on an unrecognized recorded policy", async () => {

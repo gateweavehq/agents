@@ -1,6 +1,7 @@
 import {
 	canSaveEvaluationDraft,
 	type EvaluationDraft,
+	type EvaluationExpectationStatus,
 	type EvaluationSetupBlock,
 	type EvaluationSetupPreview,
 	MODEL_PROVIDER_NAMES,
@@ -17,7 +18,7 @@ import {
 	RotateCcw,
 	Webhook,
 } from "lucide-react";
-import { type ReactNode, useEffect, useMemo, useState } from "react";
+import { type FormEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Transcript } from "#/components/chat/conversation-view";
 import {
@@ -29,11 +30,19 @@ import {
 } from "#/components/runs/run-labels";
 import { RunTrace } from "#/components/runs/run-trace";
 import { Button } from "#/components/ui/button";
+import { Input } from "#/components/ui/input";
 import { useWorkspace } from "#/components/workspace/context";
 import { Notice } from "#/components/workspace/notice";
 import { formatDateTime } from "#/lib/dates";
+import { readExpectedEvaluationFile } from "#/lib/evaluation-file";
 import { useRefreshWhile } from "#/lib/refresh";
-import { getRun, type RunEntry, replayRun, setRunEvaluationDraft } from "#/lib/runs";
+import {
+	getRun,
+	type RunEntry,
+	replayRun,
+	setRunEvaluationDraft,
+	setRunEvaluationExpectation,
+} from "#/lib/runs";
 import { useDocumentTitle } from "#/lib/title";
 import { edgeCallTitle, MEMBER_GONE } from "#/lib/trace-text";
 import { formatBytes, formatCost, formatDuration, formatTokens } from "#/lib/usage";
@@ -152,6 +161,7 @@ function RunPage() {
 					run={run}
 					draft={data.evaluationDraft}
 					setup={data.evaluationSetup}
+					expectation={data.evaluationExpectation}
 				/>
 			)}
 			{run.total.runs > 1 && (
@@ -232,14 +242,18 @@ function EvaluationDraftControl({
 	run,
 	draft,
 	setup,
+	expectation,
 }: {
 	slug: string;
 	run: RunEntry;
 	draft: EvaluationDraft | null;
 	setup?: EvaluationSetupPreview;
+	expectation?: EvaluationExpectationStatus;
 }) {
 	const router = useRouter();
 	const [pending, setPending] = useState(false);
+	const filePath = useRef<HTMLInputElement>(null);
+	const expectedFile = useRef<HTMLInputElement>(null);
 	const isSaved = draft !== null;
 	const eligible = canSaveEvaluationDraft({
 		parentRunId: run.parentRunId,
@@ -247,6 +261,8 @@ function EvaluationDraftControl({
 		hasPullRequest: run.pullRequest !== null,
 	});
 	if (!isSaved && !eligible) return null;
+	const refresh = () =>
+		router.invalidate({ filter: (match) => match.routeId === Route.id, sync: true });
 
 	async function toggle() {
 		setPending(true);
@@ -254,8 +270,36 @@ function EvaluationDraftControl({
 			const updated = await setRunEvaluationDraft({
 				data: { slug, runId: run.id, saved: !isSaved },
 			});
-			await router.invalidate({ filter: (match) => match.routeId === Route.id, sync: true });
+			await refresh();
 			toast.success(updated ? "Evaluation draft saved" : "Evaluation draft removed");
+		} catch (failure) {
+			toast.error(failure instanceof Error ? failure.message : "Something went wrong");
+		} finally {
+			setPending(false);
+		}
+	}
+
+	async function configure(event: FormEvent<HTMLFormElement>) {
+		event.preventDefault();
+		const path = filePath.current?.value;
+		const file = expectedFile.current?.files?.[0];
+		if (pending || !expectation?.editRevision || !path || !file) return;
+		const form = event.currentTarget;
+		setPending(true);
+		try {
+			const expected = await readExpectedEvaluationFile(file);
+			await setRunEvaluationExpectation({
+				data: {
+					slug,
+					runId: run.id,
+					editRevision: expectation.editRevision,
+					path,
+					expected,
+				},
+			});
+			form.reset();
+			await refresh();
+			toast.success("Expected edit saved");
 		} catch (failure) {
 			toast.error(failure instanceof Error ? failure.message : "Something went wrong");
 		} finally {
@@ -271,7 +315,9 @@ function EvaluationDraftControl({
 				</h2>
 				<p className="text-xs text-muted-foreground">
 					{isSaved
-						? "Fixture and verifier pending."
+						? expectation?.configured
+							? "Configured / awaiting evaluation"
+							: "Fixture and verifier pending."
 						: "A draft references this run and awaits a pinned input and a verifier."}
 				</p>
 			</div>
@@ -300,6 +346,48 @@ function EvaluationDraftControl({
 					<dt>Setup digest</dt>
 					<dd className="font-mono">{setup.manifest.digest}</dd>
 				</dl>
+			)}
+			{isSaved && expectation && !expectation.editRevision && (
+				<p className="w-full text-sm text-muted-foreground">
+					Restore access to the repository and its GitHub connection to edit the expected result.
+				</p>
+			)}
+			{isSaved && expectation?.editRevision && (
+				<form
+					key={expectation.editRevision}
+					method="post"
+					onSubmit={configure}
+					aria-describedby="evaluation-file-requirements"
+					className="w-full space-y-3"
+				>
+					<p id="evaluation-file-requirements" className="text-sm text-muted-foreground">
+						Choose a readable regular UTF-8 file up to 64 KiB from the starting checkout. Upload
+						different UTF-8 content up to 64 KiB. Repository checkout size may limit verification.
+					</p>
+					<label htmlFor="evaluation-file-path" className="block space-y-1 text-sm">
+						<span>Repository file path</span>
+						<Input
+							id="evaluation-file-path"
+							ref={filePath}
+							required
+							maxLength={4096}
+							disabled={pending}
+						/>
+					</label>
+					<label htmlFor="evaluation-expected-file" className="block space-y-1 text-sm">
+						<span>Expected result file</span>
+						<Input
+							id="evaluation-expected-file"
+							ref={expectedFile}
+							type="file"
+							required
+							disabled={pending}
+						/>
+					</label>
+					<Button type="submit" size="sm" disabled={pending}>
+						{expectation.configured ? "Replace expected edit" : "Save expected edit"}
+					</Button>
+				</form>
 			)}
 			<Button size="sm" variant="outline" disabled={pending} onClick={toggle}>
 				{isSaved ? "Remove evaluation draft" : "Save as evaluation draft"}
