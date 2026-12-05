@@ -50,8 +50,6 @@ import {
 	type LibraryEditInput,
 	type LibraryEntry,
 	type LibraryTarget,
-	libraryEditInput,
-	libraryTarget,
 	type MailIngressPin,
 	type McpCheck,
 	type McpCheckResult,
@@ -201,7 +199,6 @@ import {
 	type WrittenAssetInput,
 	wikiStartInput,
 	wouldRefuseCounts,
-	writtenAssetInput,
 } from "@gateweave/agents-model";
 import { and, eq, isNull, or } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/durable-sqlite";
@@ -297,7 +294,6 @@ import {
 	recordSync,
 } from "./gitlab/connections";
 import { configuredJurisdiction, objectsIn } from "./jurisdiction";
-import { addToLibrary, createLibraryAsset, editLibraryAsset, removeFromLibrary } from "./library";
 import { mailDraftScope, projectMailIngress } from "./mail-ingress";
 import {
 	beginOAuth,
@@ -408,7 +404,6 @@ import {
 	getRepository,
 	getSetup,
 	listAgents,
-	listLibrary,
 	listProjects,
 	listRepositories,
 	listRunnableAgents,
@@ -418,6 +413,7 @@ import {
 	readOverview,
 } from "./queries";
 import { dueScans, finishScan, nextScanAt, requestScans, retryScan } from "./queue";
+import { RegistryLibrary } from "./registry-library";
 import { RegistryMemory } from "./registry-memory";
 import {
 	AGENTS_STAGING,
@@ -878,6 +874,7 @@ export class RegistryDO extends DurableObject {
 	readonly #db: Db;
 	readonly #budget: RegistryBudget;
 	readonly #memory: RegistryMemory;
+	readonly #library: RegistryLibrary;
 	readonly #mcpHealth = new Map<
 		string,
 		{
@@ -1350,6 +1347,7 @@ export class RegistryDO extends DurableObject {
 			waitUntil: (promise) => ctx.waitUntil(promise),
 			changed: (event) => this.memoryChanged(event),
 		});
+		this.#library = new RegistryLibrary({ db: this.#db, write: (fn) => this.#write(fn) });
 		void ctx.blockConcurrencyWhile(async () => {
 			// A registry sealed by a move runs nothing. Its tables may be older than the code,
 			// or gone once the daily run has forgotten it.
@@ -1486,30 +1484,26 @@ export class RegistryDO extends DurableObject {
 	// The library, which people manage.
 
 	listLibrary(): LibraryEntry[] {
-		return listLibrary(this.#db);
+		return this.#library.list();
 	}
 
 	/** Copies a repository asset into the library. Returns the library asset's id. */
 	addToLibrary(sourceAssetId: string, target: LibraryTarget): string {
-		const source = id.parse(sourceAssetId);
-		const into = libraryTarget.parse(target);
-		return this.#write(() => addToLibrary(this.#db, source, into, Date.now()));
+		return this.#library.add(sourceAssetId, target);
 	}
 
 	/** Creates a library asset from text typed in the app. Returns its id. */
 	createLibraryAsset(input: WrittenAssetInput): string {
-		const data = writtenAssetInput.parse(input);
-		return this.#write(() => createLibraryAsset(this.#db, data, Date.now()));
+		return this.#library.create(input);
 	}
 
 	/** Saves new text for a library asset's files. Returns the asset's current version. */
 	editLibraryAsset(input: LibraryEditInput): number {
-		const data = libraryEditInput.parse(input);
-		return this.#write(() => editLibraryAsset(this.#db, data, Date.now()));
+		return this.#library.edit(input);
 	}
 
 	removeFromLibrary(assetId: string): boolean {
-		return this.#write(() => removeFromLibrary(this.#db, id.parse(assetId), Date.now()));
+		return this.#library.remove(assetId);
 	}
 
 	// Setups, which people manage.
