@@ -8,6 +8,27 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/agents/releases) carries the same
 notes. Publishing a release deploys it to Gateweave Cloud.
 
+## [0.37.0] - 2026-12-05
+
+Gateweave Agents adds repository-scoped review for agent pull requests, optional budgets for your own model keys, and a paused connection for drafting replies from Gateweave Mail.
+
+### Added
+
+- **Review pull requests opened by your workspace's agents.** An owner or admin can configure a reviewer per repository. It reads the exact pull request head and leaves a GitHub comment. People still decide when to merge. Runs use the configured model key and sandbox budget. The published evaluation covers Claude Code with Claude Sonnet 5.5. [Setup and evaluation](https://github.com/gateweavehq/agents/blob/main/docs/pull-request-review.md)
+- **Optional budgets for your own model keys.** Set daily or monthly caps, see refusals and usage, and compare the reported cost of successful runs where pricing is known. Optional per-turn sandbox reservations are controlled independently. [#371](https://github.com/gateweavehq/agents/pull/371), [#393](https://github.com/gateweavehq/agents/pull/393)
+- **See GitHub checks on pull request cards.** Cards show draft state and check outcomes. Reconciliation can publish advisory check evidence for an exact pull request revision. Before making that check required, validate the merge-queue path and grant the GitHub App the documented permissions. [#452](https://github.com/gateweavehq/agents/pull/452), [#459](https://github.com/gateweavehq/agents/pull/459)
+- **Prepare a Gateweave Mail drafting receiver.** Connect one inbox to a dedicated agent using a scoped Mail key and signed webhook. The receiver starts paused. After explicit activation it accepts new messages from that inbox and can create replies for human review. It rejects old and duplicate events. [#479](https://github.com/gateweavehq/agents/pull/479), [#480](https://github.com/gateweavehq/agents/pull/480)
+- **Save an eligible run as an evaluation draft.** Workspace owners and admins can keep a removable reference to a finished top-level run. This records the case without replaying it or judging its result. Coding runs can also record the revision seen on a fresh checkout. [#478](https://github.com/gateweavehq/agents/pull/478)
+- Copy a Chat reply as Markdown. [#410](https://github.com/gateweavehq/agents/pull/410), thanks to [@Smitpvt](https://github.com/Smitpvt).
+
+### Fixed
+
+- Password reset and workspace invitation handoffs are isolated. Review evidence is bound to the current repository, connection and consent. The review continuation and external read-only MCP facade remain staged capabilities.
+
+### Upgrade
+
+This version adds five D1 migrations and eighteen Registry migrations. Finish workspace moves before deploying. Outstanding plaintext reset links and incomplete Track or MCP sign-in handshakes must be restarted. Completed connections retain their stored credentials. Existing Mail-specific receivers are paused and require their sender secret again. Before reverting to a release without the Mail receiver guard, stop the matching Mail webhooks, pause the receivers and drain admitted work. Prefer a forward fix when MCP permissions have been revoked or narrowed since the upgrade.
+
 ## [0.36.0] - 2026-11-27
 
 A server can now cap each workspace's sandbox minutes per UTC month with an optional
