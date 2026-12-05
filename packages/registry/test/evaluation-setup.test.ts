@@ -398,9 +398,13 @@ it("migrates historical drafts without reconstructing settings from the live age
 	const migration = migrations.journal.entries.find(({ tag }) => tag === "0068_evaluation_setup");
 	if (!migration) throw new Error("Missing migration");
 	await runInDurableObject(stub, (_instance, { storage }) => {
+		storage.sql.exec("DROP TRIGGER runs_clear_evaluation_expectation_on_detach");
+		storage.sql.exec("DROP TRIGGER evaluation_drafts_set_edit_revision");
+		storage.sql.exec("ALTER TABLE evaluation_drafts DROP COLUMN expectation");
+		storage.sql.exec("ALTER TABLE evaluation_drafts DROP COLUMN edit_revision");
 		storage.sql.exec("DROP TRIGGER runs_clear_evaluation_setup_on_detach");
 		storage.sql.exec("ALTER TABLE runs DROP COLUMN evaluation_setup");
-		storage.sql.exec("DELETE FROM __drizzle_migrations WHERE created_at = ?", migration.when);
+		storage.sql.exec("DELETE FROM __drizzle_migrations WHERE created_at >= ?", migration.when);
 	});
 	await runInDurableObject(stub, (_instance, state) => state.abort("restart")).catch(() => {});
 	const fresh = env.REGISTRY.get(stub.id);
@@ -410,6 +414,87 @@ it("migrates historical drafts without reconstructing settings from the live age
 		status: "blocked",
 		reason: "historical",
 	});
+});
+
+it("keeps expectation metadata private, compares exact draft generations, and erases on legacy detach", async () => {
+	const stub = registry();
+	const { conversation } = await prepare(stub, await definition(stub));
+	const { runId } = await begin(stub, conversation);
+	await stub.recordRunStartingRevision(runId, revision, runtimePolicy);
+	const preview = await save(stub, runId);
+	if (preview?.status !== "pinnable") throw new Error("Expected a pinnable setup");
+	const draft = await stub.getEvaluationDraft(runId);
+	const first = (await stub.getEvaluationDefinition(runId))?.expectation;
+	if (!draft || !first) throw new Error("Expected an editable draft");
+	const expectation = {
+		verifierVersion: 1,
+		...revision,
+		setupDigest: preview.manifest.digest,
+		path: "notes/fixture.md",
+		beforeHash: "a".repeat(64),
+		expectedHash: "c".repeat(64),
+	};
+	// Legacy writers may replace a draft in the same millisecond without setting an edit revision.
+	await runInDurableObject(stub, (_instance, { storage }) => {
+		storage.sql.exec("DELETE FROM evaluation_drafts WHERE run_id = ?", runId);
+		storage.sql.exec(
+			"INSERT INTO evaluation_drafts(run_id, created_at) VALUES (?, ?)",
+			runId,
+			draft.createdAt,
+		);
+	});
+	expect(await stub.getEvaluationDraft(runId)).toEqual(draft);
+	expect(await stub.getEvaluationExpectationSource(runId, first.editRevision)).toBeNull();
+	expect(await stub.setEvaluationExpectation(runId, first.editRevision, "99", expectation)).toBe(
+		false,
+	);
+	const replacement = (await stub.getEvaluationDefinition(runId))?.expectation;
+	if (!replacement) throw new Error("Expected the replacement draft");
+	expect(
+		await stub.setEvaluationExpectation(runId, replacement.editRevision, "99", {
+			...expectation,
+			commit: "3".repeat(40),
+		}),
+	).toBe(false);
+	expect(
+		await stub.setEvaluationExpectation(runId, replacement.editRevision, "99", {
+			...expectation,
+			setupDigest: "4".repeat(64),
+		}),
+	).toBe(false);
+	expect(
+		await stub.setEvaluationExpectation(runId, replacement.editRevision, "100", expectation),
+	).toBe(false);
+	expect(
+		await stub.setEvaluationExpectation(runId, replacement.editRevision, "99", expectation),
+	).toBe(true);
+	expect(
+		await stub.setEvaluationExpectation(runId, replacement.editRevision, "99", expectation),
+	).toBe(false);
+	expect(await stub.getEvaluationDraft(runId)).toEqual(draft);
+	expect((await stub.getEvaluationDefinition(runId))?.expectation).toEqual({
+		configured: true,
+		editRevision: expect.stringMatching(/^[0-9a-f]{32}$/),
+	});
+	await runInDurableObject(stub, (_instance, { storage }) => {
+		const row = storage.sql
+			.exec<{ expectation: string }>(
+				"SELECT expectation FROM evaluation_drafts WHERE run_id = ?",
+				runId,
+			)
+			.one();
+		expect(JSON.parse(row.expectation)).toEqual(expectation);
+		storage.sql.exec(
+			"UPDATE runs SET conversation_id = NULL, starting_revision = NULL WHERE conversation_id = ?",
+			conversation,
+		);
+		expect(
+			storage.sql.exec("SELECT expectation FROM evaluation_drafts WHERE run_id = ?", runId).one(),
+		).toEqual({ expectation: null });
+	});
+	expect((await stub.getEvaluationDefinition(runId))?.expectation).toBeNull();
+	await stub.removeEvaluationDraft(runId);
+	expect(await stub.getEvaluationDefinition(runId)).toBeNull();
 });
 
 it("fails closed on an unrecognized recorded policy", async () => {

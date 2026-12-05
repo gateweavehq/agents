@@ -40,6 +40,7 @@ const FORMER_MEMBER = "A former member";
 
 /** What a trigger is called on its runs once it was deleted. */
 const DELETED_TRIGGER = "A deleted trigger";
+const MAX_EXPECTED_EDIT_BYTES = 64 * 1024;
 
 async function viewerOf(slug: string) {
 	const { currentMember } = await import("#/server/access");
@@ -118,6 +119,7 @@ export const getRun = createServerFn({ method: "GET" })
 			replays: RunEntry[];
 			evaluationDraft?: EvaluationDraft | null;
 			evaluationSetup?: EvaluationSetupPreview;
+			evaluationExpectation?: { configured: boolean; editRevision: string };
 		} | null> => {
 			const viewer = await viewerOf(data.slug);
 			if (!viewer) return null;
@@ -129,7 +131,7 @@ export const getRun = createServerFn({ method: "GET" })
 			const conversation =
 				conversationId === null ? null : await conversationOf(viewer.workspace, conversationId);
 			const triggered = run.triggerId !== null && run.parentRunId === null;
-			const [names, trace, nested, transcript, replays, evaluationDraft, evaluationSetup] =
+			const [names, trace, nested, transcript, replays, evaluationDraft, evaluationDefinition] =
 				await Promise.all([
 					viewer.names(),
 					conversation?.runTrace(run.id) ?? null,
@@ -138,7 +140,7 @@ export const getRun = createServerFn({ method: "GET" })
 					triggered ? (conversation?.transcript() ?? null) : null,
 					viewer.registry.listReplays(run.id),
 					canManageDraft ? viewer.registry.getEvaluationDraft(run.id) : undefined,
-					canManageDraft ? viewer.registry.getEvaluationSetup(run.id) : undefined,
+					canManageDraft ? viewer.registry.getEvaluationDefinition(run.id) : undefined,
 				]);
 			return {
 				run: named(run, names),
@@ -148,7 +150,12 @@ export const getRun = createServerFn({ method: "GET" })
 					run.startedBy === viewer.userId && run.parentRunId === null ? conversationId : null,
 				transcript,
 				...(canManageDraft ? { evaluationDraft: evaluationDraft ?? null } : {}),
-				...(evaluationDraft && evaluationSetup ? { evaluationSetup } : {}),
+				...(evaluationDraft && evaluationDefinition
+					? { evaluationSetup: evaluationDefinition.setup }
+					: {}),
+				...(evaluationDraft && evaluationDefinition?.expectation
+					? { evaluationExpectation: evaluationDefinition.expectation }
+					: {}),
 				// The registry decides again; this only says whether to offer it.
 				replayable:
 					conversation !== null &&
@@ -183,6 +190,57 @@ export const setRunEvaluationDraft = createServerFn({ method: "POST" })
 		const draft = await viewer.registry.saveEvaluationDraft(data.runId);
 		if (!draft) throw new Error("This run cannot be saved as an evaluation draft");
 		return draft;
+	});
+
+export const setRunEvaluationExpectation = createServerFn({ method: "POST" })
+	.validator(
+		z.strictObject({
+			slug: z.string().min(1),
+			runId: z.string().min(1).max(64),
+			editRevision: z.string().regex(/^[0-9a-f]{32}$/),
+			path: z.string().min(1).max(4096),
+			expected: z.string().max(MAX_EXPECTED_EDIT_BYTES),
+		}),
+	)
+	.handler(async ({ data }) => {
+		const viewer = await viewerOf(data.slug);
+		if (!viewer) throw new Error("Workspace not found");
+		if (!viewer.everyone) throw new Error("Only owners and admins can configure an evaluation");
+		const { demoEnabled, OFF_IN_DEMO } = await import("#/server/demo/mode");
+		if (demoEnabled()) throw new Error(OFF_IN_DEMO);
+		const stale = "The evaluation draft changed or is unavailable. Refresh the run and try again.";
+		const source = await viewer.registry.getEvaluationExpectationSource(
+			data.runId,
+			data.editRevision,
+		);
+		if (!source) throw new Error(stale);
+		const { expectedEditHashes } = await import("#/server/evaluation-expectation");
+		const hashes = await expectedEditHashes(
+			source,
+			data.path,
+			data.expected,
+			MAX_EXPECTED_EDIT_BYTES,
+		);
+		const current = await viewerOf(data.slug);
+		if (current?.workspaceId !== viewer.workspaceId || current.userId !== viewer.userId) {
+			throw new Error("Workspace not found");
+		}
+		if (!current.everyone) throw new Error("Only owners and admins can configure an evaluation");
+		const stored = await current.registry.setEvaluationExpectation(
+			data.runId,
+			data.editRevision,
+			source.installationId,
+			{
+				verifierVersion: 1,
+				repositoryId: source.repositoryId,
+				commit: source.commit,
+				setupDigest: source.setupDigest,
+				path: data.path,
+				...hashes,
+			},
+		);
+		if (!stored) throw new Error(stale);
+		return { configured: true };
 	});
 
 /**

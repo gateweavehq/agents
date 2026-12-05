@@ -479,7 +479,13 @@ export function getRun(db: Db, id: string, idleMinutes?: number): TotaledRun | n
 }
 
 export function getEvaluationDraft(db: Db, runId: string): EvaluationDraft | null {
-	return db.select().from(evaluationDrafts).where(eq(evaluationDrafts.runId, runId)).get() ?? null;
+	return (
+		db
+			.select({ runId: evaluationDrafts.runId, createdAt: evaluationDrafts.createdAt })
+			.from(evaluationDrafts)
+			.where(eq(evaluationDrafts.runId, runId))
+			.get() ?? null
+	);
 }
 
 export function saveEvaluationDraft(db: Db, runId: string, now: number): EvaluationDraft | null {

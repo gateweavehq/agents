@@ -251,6 +251,12 @@ import {
 	storeEnvSecret,
 } from "./environment";
 import {
+	evaluationEditRevision,
+	evaluationExpectationTarget,
+	runEvaluationExpectation,
+	writeEvaluationExpectation,
+} from "./evaluation-expectation";
+import {
 	evaluationCandidate,
 	getEvaluationSetup,
 	type RunEvaluationSetup,
@@ -3666,6 +3672,71 @@ export class RegistryDO extends DurableObject {
 		const run = id.parse(runId);
 		if (moveStateNow(this.ctx.storage, Date.now()) || forgottenMove(this.ctx.storage)) return null;
 		return getEvaluationSetup(this.#db, run);
+	}
+
+	getEvaluationDefinition(runId: string) {
+		const run = id.parse(runId);
+		if (moveStateNow(this.ctx.storage, Date.now()) || forgottenMove(this.ctx.storage)) return null;
+		const setup = getEvaluationSetup(this.#db, run);
+		if (!setup) return null;
+		const target = evaluationExpectationTarget(this.#db, run, setup);
+		return {
+			setup,
+			expectation: target && { configured: target.configured, editRevision: target.editRevision },
+		};
+	}
+
+	getEvaluationExpectationSource(runId: string, editRevision: string) {
+		const run = id.parse(runId);
+		const edit = evaluationEditRevision.parse(editRevision);
+		if (moveStateNow(this.ctx.storage, Date.now()) || forgottenMove(this.ctx.storage)) return null;
+		const source = this.#evaluationExpectationSource(run);
+		return source?.editRevision === edit ? source : null;
+	}
+
+	setEvaluationExpectation(
+		runId: string,
+		editRevision: string,
+		installationId: string,
+		expectation: unknown,
+	) {
+		const run = id.parse(runId);
+		const edit = evaluationEditRevision.parse(editRevision);
+		const installation = id.parse(installationId);
+		const data = runEvaluationExpectation.parse(expectation);
+		return this.#write(() => {
+			if (moveStateNow(this.ctx.storage, Date.now())) return false;
+			const source = this.#evaluationExpectationSource(run);
+			if (
+				!source ||
+				source.editRevision !== edit ||
+				source.installationId !== installation ||
+				source.repositoryId !== data.repositoryId ||
+				source.commit !== data.commit ||
+				source.setupDigest !== data.setupDigest
+			)
+				return false;
+			writeEvaluationExpectation(this.#db, run, data);
+			return true;
+		});
+	}
+
+	#evaluationExpectationSource(runId: string) {
+		const target = evaluationExpectationTarget(this.#db, runId);
+		if (!target) return null;
+		const repositoryId = this.#liveRepositoryOf("github", target.repositoryId);
+		if (!repositoryId) return null;
+		const repository = this.#db
+			.select({
+				owner: schema.repositories.owner,
+				name: schema.repositories.name,
+				installationId: schema.repositories.installationId,
+			})
+			.from(schema.repositories)
+			.where(eq(schema.repositories.id, repositoryId))
+			.get();
+		if (!repository?.installationId) return null;
+		return { ...target, ...repository, installationId: repository.installationId };
 	}
 
 	saveEvaluationDraft(runId: string) {

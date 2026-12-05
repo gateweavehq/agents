@@ -44,6 +44,7 @@ import {
 	uniqueIndex,
 } from "drizzle-orm/sqlite-core";
 
+import type { RunEvaluationExpectation } from "../evaluation-expectation";
 import type { RunEvaluationSetup } from "../evaluation-setup";
 import type { ReviewContinuationClaim } from "../review-continuations";
 import type { TrackReport, TrackReservation, TrackRunAssociation } from "../track-reports";
@@ -676,6 +677,8 @@ export const evaluationDrafts = sqliteTable("evaluation_drafts", {
 		.notNull()
 		.references(() => runs.id, { onDelete: "cascade" }),
 	createdAt: integer("created_at").notNull(),
+	editRevision: text("edit_revision"),
+	expectation: text("expectation", { mode: "json" }).$type<RunEvaluationExpectation>(),
 });
 
 /**
