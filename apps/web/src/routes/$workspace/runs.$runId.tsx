@@ -43,6 +43,7 @@ import {
 	replayRun,
 	setRunEvaluationDraft,
 	setRunEvaluationExpectation,
+	verifyRunEvaluationOutcome,
 } from "#/lib/runs";
 import { useDocumentTitle } from "#/lib/title";
 import { edgeCallTitle, MEMBER_GONE } from "#/lib/trace-text";
@@ -219,6 +220,13 @@ function RunPage() {
 	);
 }
 
+const evaluationOutcomeText: Record<"pass" | "fail" | "invalid" | "blocked", string> = {
+	pass: "The recorded pull-request result matches the expected file.",
+	fail: "The recorded pull-request result does not match the expected file.",
+	invalid: "The recorded pull-request result is outside the verifier's file boundary.",
+	blocked: "The recorded pull-request result cannot be verified right now.",
+};
+
 const evaluationSetupReason: Record<EvaluationSetupBlock, string> = {
 	historical: "This run predates evaluation setup capture.",
 	"unsupported-turn": "This kind of run is outside the supported evaluation profile.",
@@ -253,6 +261,7 @@ function EvaluationDraftControl({
 }) {
 	const router = useRouter();
 	const [pending, setPending] = useState(false);
+	const [outcome, setOutcome] = useState<"pass" | "fail" | "invalid" | "blocked" | null>(null);
 	const filePath = useRef<HTMLInputElement>(null);
 	const expectedFile = useRef<HTMLInputElement>(null);
 	const isSaved = draft !== null;
@@ -267,6 +276,7 @@ function EvaluationDraftControl({
 
 	async function toggle() {
 		setPending(true);
+		setOutcome(null);
 		try {
 			const updated = await setRunEvaluationDraft({
 				data: { slug, runId: run.id, saved: !isSaved },
@@ -287,6 +297,7 @@ function EvaluationDraftControl({
 		if (pending || !expectation?.editRevision || !path || !file) return;
 		const form = event.currentTarget;
 		setPending(true);
+		setOutcome(null);
 		try {
 			const expected = await readExpectedEvaluationFile(file);
 			await setRunEvaluationExpectation({
@@ -302,6 +313,22 @@ function EvaluationDraftControl({
 			await refresh();
 			toast.success("Expected edit saved");
 		} catch (failure) {
+			toast.error(failure instanceof Error ? failure.message : "Something went wrong");
+		} finally {
+			setPending(false);
+		}
+	}
+
+	async function verify() {
+		if (pending || !expectation?.editRevision) return;
+		setPending(true);
+		try {
+			const result = await verifyRunEvaluationOutcome({
+				data: { slug, runId: run.id, editRevision: expectation.editRevision },
+			});
+			setOutcome(result.status);
+		} catch (failure) {
+			setOutcome(null);
 			toast.error(failure instanceof Error ? failure.message : "Something went wrong");
 		} finally {
 			setPending(false);
@@ -390,6 +417,20 @@ function EvaluationDraftControl({
 					</Button>
 				</form>
 			)}
+			{isSaved &&
+				expectation?.configured &&
+				expectation.editRevision &&
+				run.pullRequest?.head &&
+				/^[0-9a-f]{40}$/.test(run.pullRequest.head) && (
+					<div className="w-full space-y-2">
+						<Button type="button" size="sm" variant="outline" disabled={pending} onClick={verify}>
+							Verify recorded result
+						</Button>
+						{outcome && (
+							<p className="text-sm text-muted-foreground">{evaluationOutcomeText[outcome]}</p>
+						)}
+					</div>
+				)}
 			<Button size="sm" variant="outline" disabled={pending} onClick={toggle}>
 				{isSaved ? "Remove evaluation draft" : "Save as evaluation draft"}
 			</Button>
