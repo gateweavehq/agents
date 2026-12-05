@@ -20,6 +20,16 @@ export const EVALUATION_DRAFT_STALE =
 export const EVALUATION_FILE_RETRY =
 	"Could not verify the expected edit. Refresh the run, check the file requirements, and try again.";
 
+// Registry transport and move refusals share the same result as a refused comparison.
+// The final write can have committed before its reply was lost, so do not repeat it here.
+async function registryResult<T>(call: () => Promise<T>): Promise<T | null> {
+	try {
+		return await call();
+	} catch {
+		return null;
+	}
+}
+
 export async function finalizeEvaluationExpectation({
 	registry,
 	source,
@@ -39,11 +49,17 @@ export async function finalizeEvaluationExpectation({
 }): Promise<{ configured: true }> {
 	const { installationId, connection, epoch } = source;
 	const binding = { installationId, connection, epoch };
-	if (!(await registry.checkEvaluationInstallation(source.repositoryId, binding))) {
+	if (
+		!(await registryResult(() =>
+			registry.checkEvaluationInstallation(source.repositoryId, binding),
+		))
+	) {
 		throw new Error(EVALUATION_FILE_RETRY);
 	}
 	if (!("hashes" in observed) || observed.hashes.beforeHash === observed.hashes.expectedHash) {
-		const current = await registry.getEvaluationExpectationSource(runId, editRevision);
+		const current = await registryResult(() =>
+			registry.getEvaluationExpectationSource(runId, editRevision),
+		);
 		// No Registry or provider await may intervene between this check and the result.
 		await assertAuthority();
 		if (
@@ -59,15 +75,18 @@ export async function finalizeEvaluationExpectation({
 		throw new Error(EVALUATION_FILE_RETRY);
 	}
 	// D1 authorizes dispatch; the Registry transaction compares the binding and draft again.
+	const { hashes } = observed;
 	await assertAuthority();
-	const stored = await registry.setEvaluationExpectation(runId, editRevision, binding, {
-		verifierVersion: 1,
-		repositoryId: source.repositoryId,
-		commit: source.commit,
-		setupDigest: source.setupDigest,
-		path,
-		...observed.hashes,
-	});
+	const stored = await registryResult(() =>
+		registry.setEvaluationExpectation(runId, editRevision, binding, {
+			verifierVersion: 1,
+			repositoryId: source.repositoryId,
+			commit: source.commit,
+			setupDigest: source.setupDigest,
+			path,
+			...hashes,
+		}),
+	);
 	// All post-observation Registry refusals have the same externally visible result.
 	if (!stored) throw new Error(EVALUATION_FILE_RETRY);
 	return { configured: true };

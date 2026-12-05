@@ -87,13 +87,22 @@ it.each([
 	},
 );
 
-it.each([beforeHash, changedHash])(
+it.each([
+	[beforeHash, false],
+	[changedHash, false],
+	[beforeHash, true],
+	[changedHash, true],
+])(
 	"uses the same verification error when the Registry no longer permits the edit",
-	async (expectedHash) => {
+	async (expectedHash, rejectWrite) => {
 		const { registry, assertAuthority } = fixture(null);
 		assertAuthority.mockImplementation(async () => {
 			await Promise.resolve();
-			registry.setEvaluationExpectation.mockResolvedValue(false);
+			if (rejectWrite) {
+				registry.setEvaluationExpectation.mockRejectedValue(new Error("Fixture move refusal"));
+			} else {
+				registry.setEvaluationExpectation.mockResolvedValue(false);
+			}
 		});
 		const result = finalizeEvaluationExpectation({
 			registry,
@@ -106,5 +115,8 @@ it.each([beforeHash, changedHash])(
 		});
 		await expect(result).rejects.toThrow(EVALUATION_FILE_RETRY);
 		expect(assertAuthority).toHaveBeenCalledOnce();
+		expect(registry.setEvaluationExpectation).toHaveBeenCalledTimes(
+			expectedHash === beforeHash ? 0 : 1,
+		);
 	},
 );
