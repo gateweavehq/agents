@@ -8,6 +8,7 @@ import {
 	type AgentSnapshot,
 	canSaveEvaluationDraft,
 	type EvaluationDraft,
+	type EvaluationRuntimePolicy,
 	KEYED_PROVIDERS,
 	RUN_TIMEOUT_MS,
 	RUNS_PER_PAGE,
@@ -46,6 +47,7 @@ import {
 	sum,
 } from "drizzle-orm";
 import { agents, evaluationDrafts, runs, triggers } from "./db/schema";
+import type { RunEvaluationSetup } from "./evaluation-setup";
 import type { Db } from "./state";
 import type { TrackRunAssociation } from "./track-reports";
 
@@ -74,6 +76,7 @@ export function beginRun(
 		runId = crypto.randomUUID(),
 		trackReport = null,
 		reservation = null,
+		evaluationSetup = { reason: "unsupported-turn" },
 	}: {
 		agent: AgentSnapshot;
 		conversationId: string;
@@ -85,6 +88,7 @@ export function beginRun(
 		replayOf?: string | null;
 		runId?: string;
 		trackReport?: TrackRunAssociation | null;
+		evaluationSetup?: RunEvaluationSetup;
 		/** What the run reserves until it ends: cost in millionths of a dollar, sandbox seconds. */
 		reservation?: { costMicros: number | null; seconds: number | null } | null;
 	},
@@ -106,6 +110,7 @@ export function beginRun(
 			sandbox,
 			replayOf,
 			trackReport,
+			evaluationSetup,
 			reservedCost: reservation?.costMicros ?? null,
 			reservedSeconds: reservation?.seconds ?? null,
 			...parent,
@@ -177,10 +182,18 @@ export function keyedProviderCost(db: Db, from: number, to: number): number {
 }
 
 /** Whether a conversation has had a run: the first run of a replay's conversation is the replay. */
-export function hasRuns(db: Db, conversationId: string): boolean {
+export function hasRuns(db: Db, conversationId: string, admittedOnly = false): boolean {
 	return (
-		db.select({ id: runs.id }).from(runs).where(eq(runs.conversationId, conversationId)).get() !==
-		undefined
+		db
+			.select({ id: runs.id })
+			.from(runs)
+			.where(
+				and(
+					eq(runs.conversationId, conversationId),
+					admittedOnly ? ne(runs.status, "refused") : undefined,
+				),
+			)
+			.get() !== undefined
 	);
 }
 
@@ -502,9 +515,10 @@ export function recordRunStartingRevision(
 	db: Db,
 	runId: string,
 	revision: RunStartingRevision,
+	runtimePolicy?: EvaluationRuntimePolicy,
 ): void {
 	const run = db
-		.select({ conversationId: runs.conversationId })
+		.select({ conversationId: runs.conversationId, setup: runs.evaluationSetup })
 		.from(runs)
 		.where(
 			and(
@@ -529,8 +543,20 @@ export function recordRunStartingRevision(
 			),
 		)
 		.get();
-	if (!otherRun)
-		db.update(runs).set({ startingRevision: revision }).where(eq(runs.id, runId)).run();
+	if (otherRun) return;
+	// An older runtime still records its checkout. Its own policy must match both pins.
+	let evaluationSetup: RunEvaluationSetup | undefined;
+	if (run.setup && "manifest" in run.setup) {
+		evaluationSetup =
+			runtimePolicy?.toolPolicy === run.setup.manifest.toolPolicy &&
+			runtimePolicy.runnerPolicy === run.setup.manifest.runnerPolicy
+				? { ...run.setup, runtimePolicy }
+				: { reason: "policy-mismatch" };
+	}
+	db.update(runs)
+		.set({ startingRevision: revision, evaluationSetup })
+		.where(eq(runs.id, runId))
+		.run();
 }
 
 /** The runs one run called over its team's edges, in the order it called them. */
@@ -684,7 +710,7 @@ export function runUsage(db: Db, since: number): RunUsage {
 /** The runs of a conversation that is being deleted lose their link to it, and nothing else. */
 export function detachRuns(db: Db, conversationId: string): void {
 	db.update(runs)
-		.set({ conversationId: null, startingRevision: null })
+		.set({ conversationId: null, startingRevision: null, evaluationSetup: null })
 		.where(and(isNotNull(runs.conversationId), eq(runs.conversationId, conversationId)))
 		.run();
 }
@@ -771,7 +797,12 @@ function toRun(
 	},
 	idleMinutes = SANDBOX_IDLE_MINUTES,
 ): Run {
-	const { trackReport: _, startingRevision: _startingRevision, ...visible } = run;
+	const {
+		trackReport: _,
+		startingRevision: _startingRevision,
+		evaluationSetup: _evaluationSetup,
+		...visible
+	} = run;
 	if (visible.pullRequest) {
 		const { repositoryExternalId: _, ...card } = visible.pullRequest;
 		visible.pullRequest = card;

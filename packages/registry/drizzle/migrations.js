@@ -66,6 +66,7 @@ import m0064 from "./0064_sudden_madame_web.sql";
 import m0065 from "./0065_mail_ingress.sql";
 import m0066 from "./0066_mail_ingress_receipts.sql";
 import m0067 from "./0067_mail_sender_reinstall.sql";
+import m0068 from "./0068_evaluation_setup.sql";
 import journal from "./meta/_journal.json";
 
 export default {
@@ -139,5 +140,6 @@ export default {
 		m0065,
 		m0066,
 		m0067,
+		m0068,
 	},
 };
