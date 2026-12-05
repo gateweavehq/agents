@@ -399,6 +399,67 @@ it("runs the authenticated staging release script and keeps its enrollment acros
 	}
 });
 
+it("keeps recognized staging fixtures off fresh provider-backed triggers without scripted scope", async () => {
+	const staging = "https://agents-staging.gateweave.com";
+	const { workspaceId, url, trigger, secret } = await workspace("triggers-unscoped-fixture");
+	const target = url.replace(origin, staging);
+	const registry = () => agents.registry(workspaceId);
+	const scope = {
+		workspaceId,
+		triggerId: trigger.id,
+		repository: RELEASE_REPO,
+		flowRevision: "agt273.r1",
+	};
+	const unrelatedScope = JSON.stringify({ ...scope, workspaceId: "another-workspace" });
+	const body = release("v0.0.0-agt273-unscoped");
+	const modelCalls = models.requests.length;
+	const cases: { destination: string; settings: Record<string, string | null> }[] = [
+		{ destination: target, settings: { BETTER_AUTH_URL: origin } },
+		{
+			destination: target,
+			settings: {
+				BETTER_AUTH_URL: staging,
+				AGENTS_RELEASE_PILOT: "{",
+				AGENTS_RELEASE_PILOT_SCRIPTED: "{",
+			},
+		},
+		{
+			destination: target,
+			settings: {
+				BETTER_AUTH_URL: staging,
+				AGENTS_RELEASE_PILOT: unrelatedScope,
+				AGENTS_RELEASE_PILOT_SCRIPTED: unrelatedScope,
+			},
+		},
+		{
+			destination: url,
+			settings: { BETTER_AUTH_URL: `${staging}/`, AGENTS_RELEASE_PILOT: JSON.stringify(scope) },
+		},
+	];
+	try {
+		for (const { destination, settings } of cases) {
+			await agents.restartWith(settings);
+			expect((await post(destination, secret, { body })).status).toBe(409);
+			expect(await (await registry()).listRuns()).toEqual([]);
+		}
+		expect(models.requests).toHaveLength(modelCalls);
+
+		await agents.restartWith({ BETTER_AUTH_URL: staging });
+		const generic = await post(target, secret);
+		expect(generic.status).toBe(202);
+		const { runId } = (await generic.json()) as { runId: string };
+		expect(await settled(await registry(), runId)).toMatchObject({
+			status: "succeeded",
+			provider: "anthropic",
+		});
+		expect(models.requests.slice(modelCalls)).toEqual([
+			expect.objectContaining({ body: expect.stringContaining("Triage this issue: Login fails") }),
+		]);
+	} finally {
+		await agents.restartWith({});
+	}
+});
+
 it("exposes only exact acknowledged fixture links through the private binding", async () => {
 	const { workspaceId, url, trigger, secret } = await workspace("triggers-release-links");
 	const scope = {
@@ -416,10 +477,12 @@ it("exposes only exact acknowledged fixture links through the private binding", 
 	const settings = {
 		BETTER_AUTH_URL: "https://agents-staging.gateweave.com",
 		AGENTS_RELEASE_PILOT: JSON.stringify(scope),
+		AGENTS_RELEASE_PILOT_SCRIPTED: JSON.stringify(scope),
 		AGENTS_RELEASE_LINKS: JSON.stringify([a, b]),
 		AGENTS_RELEASE_LINK_KEY_A: secretA,
 		AGENTS_RELEASE_LINK_KEY_B: secretB,
 	};
+	const target = url.replace(origin, settings.BETTER_AUTH_URL);
 	const requests: {
 		url: string;
 		method: string;
@@ -445,6 +508,7 @@ it("exposes only exact acknowledged fixture links through the private binding", 
 		await agents.restartWith({
 			...settings,
 			BETTER_AUTH_URL: origin,
+			AGENTS_RELEASE_PILOT_SCRIPTED: null,
 			AGENTS_RELEASE_LINKS: JSON.stringify([disabled, b]),
 		});
 		expect((await post(url, secret, { body: release(disabled.tag) })).status).toBe(202);
@@ -452,10 +516,10 @@ it("exposes only exact acknowledged fixture links through the private binding", 
 		expect(await acknowledged(keyOf(disabled))).toEqual({ result: false });
 		await agents.restartWith(settings);
 		expect(await acknowledged(keyOf(a))).toEqual({ result: false });
-		expect((await post(url, secret, { body: release(a.tag) })).status).toBe(202);
+		expect((await post(target, secret, { body: release(a.tag) })).status).toBe(202);
 		await vi.waitFor(async () => expect(await acknowledged(keyOf(a))).toEqual({ result: true }));
 
-		expect((await post(url, secret, { body: release(b.tag) })).status).toBe(202);
+		expect((await post(target, secret, { body: release(b.tag) })).status).toBe(202);
 		await vi.waitFor(() => expect(requests).toHaveLength(2));
 		expect(await acknowledged(keyOf(b))).toEqual({ result: false });
 		expect(await acknowledged(keyOf(a), "another-workspace")).toEqual({ result: false });

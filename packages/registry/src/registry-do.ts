@@ -432,6 +432,7 @@ import {
 	releaseLinkOf,
 	releaseLinkSecret,
 	releaseLinkSettings,
+	releaseStagingConfigured,
 	sameReleaseScope,
 	scriptedReleaseMode,
 	sendReleaseLink,
@@ -4343,11 +4344,18 @@ export class RegistryDO extends DurableObject {
 				liveScope !== null &&
 				sameReleaseScope(scope.data, liveScope) &&
 				current.mailIngress === null;
+			const stagingFixture =
+				evidence !== null &&
+				(gateway?.origin === AGENTS_STAGING ||
+					releaseStagingConfigured(this.env as ReleaseLinkEnv));
 			if (
 				mode === "refused" ||
 				gateway?.mode === "refused" ||
 				(!scripted &&
-					(mode === "scripted" || gateway?.mode === "scripted" || enrollment?.execution?.scripted))
+					(stagingFixture ||
+						mode === "scripted" ||
+						gateway?.mode === "scripted" ||
+						enrollment?.execution?.scripted))
 			)
 				return { status: "refused", message: "The scripted release configuration is unavailable" };
 			if (current.mailIngress !== null) {

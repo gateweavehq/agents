@@ -65,7 +65,7 @@ export function sameReleaseScope(a: ReleasePilotScope, b: ReleasePilotScope): bo
 	);
 }
 
-function staging(env: ReleaseLinkEnv): boolean {
+export function releaseStagingConfigured(env: ReleaseLinkEnv): boolean {
 	return env.BETTER_AUTH_URL === AGENTS_STAGING || env.BETTER_AUTH_URL === `${AGENTS_STAGING}/`;
 }
 
@@ -84,7 +84,7 @@ export function scriptedReleaseMode(
 	return pilot &&
 		scripted &&
 		sameReleaseScope(pilot, scripted) &&
-		staging(env) &&
+		releaseStagingConfigured(env) &&
 		env.AGENTS_DEMO !== "1"
 		? "scripted"
 		: "refused";
@@ -96,7 +96,7 @@ export function releaseLinkSettings(
 ): Settings | null {
 	const raw = env.AGENTS_RELEASE_LINKS;
 	if (
-		!staging(env) ||
+		!releaseStagingConfigured(env) ||
 		env.AGENTS_DEMO === "1" ||
 		!scope ||
 		!opaque.max(128).safeParse(scope.workspaceId).success ||

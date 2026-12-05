@@ -8,7 +8,8 @@ import type {
 	SandboxRepository,
 	TriggerTurnOutcome,
 } from "@gateweave/agents-model";
-import { RegistryDO as Registry } from "../src";
+import { AGENTS_STAGING, RegistryDO as Registry } from "../src";
+import type { ReleaseLinkEnv } from "../src/release-links";
 
 export { SandboxMeterDO } from "../src";
 
@@ -319,6 +320,20 @@ export class RegistryDO extends Registry {
 	/** The shares of monthly sandbox minutes this registry told the workspace's owners about. */
 	minutesPassed(): SandboxMinutesPassed[] {
 		return this.ctx.storage.kv.get<SandboxMinutesPassed[]>(MINUTES_KEY) ?? [];
+	}
+}
+
+/** Registry fixture with staging's verified URL and an isolated set of runtime settings. */
+export class RegistryStaging extends RegistryDO {
+	constructor(ctx: DurableObjectState, env: Cloudflare.Env) {
+		super(ctx, { ...env, BETTER_AUTH_URL: AGENTS_STAGING } as unknown as Cloudflare.Env);
+	}
+
+	setTestScriptedRelease(scope: ReleasePilotScope | null): void {
+		this.setTestReleaseScope(scope);
+		const settings = this.env as ReleaseLinkEnv;
+		if (scope) settings.AGENTS_RELEASE_PILOT_SCRIPTED = JSON.stringify(scope);
+		else delete settings.AGENTS_RELEASE_PILOT_SCRIPTED;
 	}
 }
 

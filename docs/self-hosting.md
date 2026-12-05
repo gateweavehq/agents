@@ -228,6 +228,8 @@ environment secrets those servers reference. The registry checks that context at
 preparation, and the final start. A team with callable edges is refused because a delegate's own
 runtime configuration is resolved later at dispatch and is outside this receipt's contract.
 Ordinary team workflows are unaffected. The receipt contains no credential values or headers.
+Agents staging admits a recognized synthetic fixture release only through the verified scripted
+scope, including on a trigger that has never received a fixture.
 
 #### Committed release links in staging
 
