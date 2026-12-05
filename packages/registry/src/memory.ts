@@ -44,7 +44,20 @@ import {
 	type rememberInput,
 	triggerOf,
 } from "@gateweave/agents-model";
-import { and, asc, count, desc, eq, gt, isNotNull, isNull, or, type SQL, sql } from "drizzle-orm";
+import {
+	and,
+	asc,
+	count,
+	desc,
+	eq,
+	gt,
+	isNotNull,
+	isNull,
+	ne,
+	or,
+	type SQL,
+	sql,
+} from "drizzle-orm";
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 import type { z } from "zod";
 import {
@@ -135,6 +148,31 @@ function findMemory(db: Db, id: string): MemoryRow | undefined {
 	return db.select().from(memories).where(eq(memories.id, id)).get();
 }
 
+/** The rows of a replacement chain, tip first, following links that still exist. */
+function replacementChain(db: Db, tip: string): MemoryRow[] {
+	const rows: MemoryRow[] = [];
+	const seen = new Set<string>();
+	let id: string | null = tip;
+	while (id !== null && !seen.has(id)) {
+		seen.add(id);
+		const row = findMemory(db, id);
+		if (!row) break;
+		rows.push(row);
+		id = row.supersedes;
+	}
+	return rows;
+}
+
+/** Whether following `from` upwards through what it replaces reaches `sought`. */
+function chainIncludes(db: Db, from: string, sought: string): boolean {
+	return replacementChain(db, from).some((row) => row.id === sought);
+}
+
+/** Whether two rows are linked through replacement in either direction. */
+function sameReplacementChain(db: Db, a: string, b: string): boolean {
+	return chainIncludes(db, a, b) || chainIncludes(db, b, a);
+}
+
 /** The memory as the page shows it, with the names its ids have now. */
 function toMemory(db: Db, row: MemoryRow): Memory {
 	const agentName = (id: string) =>
@@ -187,7 +225,13 @@ function toMemory(db: Db, row: MemoryRow): Memory {
 			db
 				.select({ id: memories.id })
 				.from(memories)
-				.where(and(eq(memories.supersedes, row.id), isNull(memories.forgottenAt)))
+				.where(
+					and(
+						eq(memories.supersedes, row.id),
+						isNull(memories.forgottenAt),
+						or(isNull(memories.expiresAt), gt(memories.expiresAt, Date.now())),
+					),
+				)
 				.orderBy(desc(memories.createdAt), desc(memories.seq))
 				.limit(1)
 				.get()?.id ?? null,
@@ -298,7 +342,13 @@ function replacementTarget(
 		const replaced = db
 			.select({ id: memories.id })
 			.from(memories)
-			.where(and(eq(memories.supersedes, target.id), isNull(memories.forgottenAt)))
+			.where(
+				and(
+					eq(memories.supersedes, target.id),
+					isNull(memories.forgottenAt),
+					or(isNull(memories.expiresAt), gt(memories.expiresAt, now)),
+				),
+			)
 			.limit(1)
 			.get();
 		if (replaced)
@@ -395,6 +445,31 @@ export function editMemory(
 	if (current.forgottenAt !== null) {
 		return refused("This memory was forgotten by the agent that wrote it, so it cannot be edited");
 	}
+	const wasExpired = current.expiresAt !== null && current.expiresAt <= now;
+	const willExpire = input.expiresAt !== null && input.expiresAt <= now;
+	if (wasExpired && !willExpire && current.topicKey !== null) {
+		const others = db
+			.select({ id: memories.id })
+			.from(memories)
+			.where(
+				and(
+					ne(memories.id, current.id),
+					eq(memories.scope, current.scope),
+					current.scopeId === null
+						? isNull(memories.scopeId)
+						: eq(memories.scopeId, current.scopeId),
+					eq(memories.topicKey, current.topicKey),
+					isNull(memories.forgottenAt),
+					or(isNull(memories.expiresAt), gt(memories.expiresAt, now)),
+				),
+			)
+			.all();
+		if (others.some((other) => !sameReplacementChain(db, current.id, other.id))) {
+			return refused(
+				"Another memory already uses that topic key here; extend its replacement chain instead of reviving this note",
+			);
+		}
+	}
 	const row = db
 		.update(memories)
 		.set({
@@ -436,13 +511,22 @@ export function approveMemory(
 	return toMemory(db, row);
 }
 
+/** Removes one row, moving its direct replacements to what it replaced so the chain still reaches its ancestors. */
+function removeMemoryRow(db: Db, row: MemoryRow): void {
+	db.update(memories)
+		.set({ supersedes: row.supersedes })
+		.where(eq(memories.supersedes, row.id))
+		.run();
+	db.delete(memories).where(eq(memories.seq, row.seq)).run();
+	unindexMemory(db, row.seq);
+}
+
 /** Removes a memory and its row in the index. Returns it as it was; null when there was none. */
 export function deleteMemory(db: Db, id: string): Memory | null {
 	const current = findMemory(db, id);
 	if (!current) return null;
 	const memory = toMemory(db, current);
-	db.delete(memories).where(eq(memories.seq, current.seq)).run();
-	unindexMemory(db, current.seq);
+	removeMemoryRow(db, current);
 	mergeIndex(db);
 	return memory;
 }
@@ -469,10 +553,12 @@ export function forgetMemoriesOf(db: Db, person: string): void {
 		and(eq(memories.scope, "person"), eq(memories.scopeId, person)),
 		and(eq(memories.authorKind, "agent"), sql`${memories.runId} IN ${theirRuns}`),
 	);
-	const rows = db.select({ seq: memories.seq }).from(memories).where(theirs).all();
+	const rows = db.select({ id: memories.id }).from(memories).where(theirs).all();
 	if (rows.length === 0) return;
-	for (const { seq } of rows) unindexMemory(db, seq);
-	db.delete(memories).where(theirs).run();
+	for (const { id } of rows) {
+		const row = findMemory(db, id);
+		if (row) removeMemoryRow(db, row);
+	}
 	mergeIndex(db);
 }
 
@@ -655,7 +741,13 @@ export function rememberInRun(
 	if ("status" in replacement) return replacement;
 	const over = runLimitRefusal(db, run, "remember");
 	if (over) return over;
-	const trusted = run.origin === "person" && MEMORY_OWN_SCOPES.includes(input.scope);
+	const replacesAnotherWriter =
+		input.supersedes !== null &&
+		replacementChain(db, input.supersedes).some(
+			(row) => row.authorKind !== "agent" || row.authorId !== run.agentId,
+		);
+	const trusted =
+		run.origin === "person" && MEMORY_OWN_SCOPES.includes(input.scope) && !replacesAnotherWriter;
 	const full = fullRefusal(db, trusted);
 	if (full) return full;
 	const row = db
@@ -707,6 +799,7 @@ export function recallInRun(
 		with recursive replaced(id) as (
 			select supersedes from memories
 			where trusted = 1 and forgotten_at is null and supersedes is not null
+				and (expires_at is null or expires_at > ${now})
 			union
 			select older.supersedes from memories older
 			join replaced on older.id = replaced.id
@@ -843,16 +936,13 @@ function dropOldestForgotten(db: Db): void {
 	const extra = memoryCounts(db).forgotten - MEMORY_LIMITS.forgotten;
 	if (extra <= 0) return;
 	const over = db
-		.select({ seq: memories.seq })
+		.select()
 		.from(memories)
 		.where(forgotten)
 		.orderBy(asc(memories.forgottenAt), asc(memories.seq))
 		.limit(extra)
 		.all();
-	for (const { seq } of over) {
-		db.delete(memories).where(eq(memories.seq, seq)).run();
-		unindexMemory(db, seq);
-	}
+	for (const row of over) removeMemoryRow(db, row);
 }
 
 function agentEvent(

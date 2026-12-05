@@ -95,11 +95,15 @@ Owners and admins also:
 - **Add** a note, about the workspace or about one agent, repository or person, with an optional
   source (a label and an https link), an optional last day on which it is recalled, and an
   optional topic key or note it replaces. A replacement keeps the replaced note's topic key unless
-  that note had none.
+  that note had none. When a replacement's last day passes, the note before it can be recalled
+  again; when the whole chain has ended, a new note may use the topic key as a fresh start.
 - **Edit** a note's text, kind, source and last day. Who wrote it stays, and the note says who
-  edited it.
+  edited it. An ended note cannot be brought back while a separate newer note already owns its
+  topic key; replace the newer note instead.
 - **Delete** a note. It is removed from the memory and from its search, and no agent recalls it
-  again. Two things stay, and the page says so before you confirm:
+  again. If it stood between two replacements, the newer one is linked to what the deleted note
+  replaced, so the newest approved replacement still decides what agents recall. Two things stay,
+  and the page says so before you confirm:
   - the audit log keeps the first 80 characters of the note from when it was added or remembered,
     unless the note is about a person, until that entry is a year old;
   - what an agent already recalled is part of the conversation it recalled it in, and stays in

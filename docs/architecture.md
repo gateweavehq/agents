@@ -2465,17 +2465,22 @@ slice: keyword recall in the registry. Vectors come once recall needs them.
   deletion) also merges the index (`optimize`), because FTS5 otherwise keeps a deleted row's
   words in its pages until a merge. A merge rewrites the whole index, so nothing an agent calls
   runs one: when the oldest forgotten memories are dropped, their words go with the next merge.
-- **Replacement chains.** A topic key is a stable lowercase subject key in one scope. A writer who
-  uses it again must name the current chain tip in `supersedes`, and the refusal names that
-  memory's id. A replacement must point
-  at an unforgotten memory in the same scope, may not fork one that already has an unforgotten
-  replacement, and inherits the target's topic key when it names none. Since links are written
-  only when the replacement row is inserted and are never edited, a cycle cannot be written. Approval never
-  carries across a link: the existing trust rule decides the replacement on its own. Recall hides
-  a trusted memory when a newer replacement in its chain is itself trusted and unforgotten, so a
-  waiting replacement leaves the newest older trusted note visible. Forgetting the newest
-  replacement lets the note before it be recalled again, while forgetting a middle note does not
-  bring back what its own replacement replaced.
+- **Replacement chains.** A topic key is a stable lowercase subject key in one scope, with one
+  unexpired head at a time. A writer who uses it again must name that head in `supersedes`, and
+  the refusal names that memory's id. A replacement must point at an unforgotten memory in the
+  same scope, may not fork one that already has an unforgotten and unexpired replacement, and
+  inherits the target's topic key when it names none. An expired replacement no longer owns the
+  topic: the newest unexpired note before it becomes the head again, or a new root may start when
+  none is left. Extending an expired note's end date is refused when an unrelated unexpired root
+  already owns the topic, so two roots cannot both return to recall. Links otherwise never change,
+  except that removing a row moves each direct replacement to what the removed row replaced; this
+  keeps the transitive chain intact through manual deletion, account cleanup and pruning, and
+  still cannot write a cycle. Approval never carries across a link: the existing trust rule
+  decides the replacement on its own. Recall hides a trusted memory when a newer replacement in
+  its chain is itself trusted, unforgotten and unexpired, so a waiting or expired replacement
+  leaves the newest older trusted note visible. Forgetting the newest replacement lets the note
+  before it be recalled again, while forgetting or removing a middle note does not bring back
+  what its own replacement replaced.
 - **The trust rule.** A memory is recalled by every later run that can see it, so one written from
   an outsider's text would steer runs long after the run that read it: prompt injection that
   stays. An agent reads outsiders' text in any run: a trigger's event, and in a person's chat an
@@ -2487,7 +2492,10 @@ slice: keyword recall in the registry. Vectors come once recall needs them.
     a person lets it in;
   - what an agent writes about **itself or the person whose message started the run**, in a run a
     person's chat message started, is trusted at once: only that agent recalls the first, and
-    agents recall the second only in that person's runs;
+    agents recall the second only in that person's runs. A replacement is the exception when any
+    memory still linked behind it was written by a person or another agent: hiding that author's
+    fact needs explicit owner or admin approval, so the replacement waits even in a member-started
+    run. A chain written only by the same agent keeps the ordinary immediate trust;
   - what an agent writes in a run a trigger started (a webhook, a schedule), in a replay of one,
     or in a run whose start cannot be read, is stored not trusted, whatever it is about.
 
