@@ -16,6 +16,7 @@ import migrations from "../drizzle/migrations.js";
 import type { RegistryDO } from "../src";
 import { AGENTS_STAGING, METER_NAME, moveWorkspace } from "../src";
 import * as schema from "../src/db/schema";
+import { releaseStagingConfigured } from "../src/release-links";
 import { releaseExecutionContext } from "../src/triggers";
 import { saveAgent } from "./agent-update";
 
@@ -129,6 +130,36 @@ function release(tag: string, changelog = "Synthetic release") {
 const LINK_TAG_A = "v0.0.0-agt257-a";
 const LINK_TAG_B = "v0.0.0-agt257-b";
 const linkKey = (tag: string) => `release:${RELEASE_REPO}@${tag}:linkedin`;
+
+it("recognizes canonical staging origins with only the raw root path", () => {
+	for (const url of [
+		AGENTS_STAGING,
+		`${AGENTS_STAGING}/`,
+		`${AGENTS_STAGING}:443/`,
+		AGENTS_STAGING.toUpperCase(),
+	]) {
+		expect(releaseStagingConfigured({ BETTER_AUTH_URL: url }), url).toBe(true);
+	}
+	for (const url of [
+		undefined,
+		`${AGENTS_STAGING}:444`,
+		`${AGENTS_STAGING}/api`,
+		`${AGENTS_STAGING}//`,
+		`${AGENTS_STAGING}/.`,
+		`${AGENTS_STAGING}/%2e`,
+		`${AGENTS_STAGING}/?`,
+		`${AGENTS_STAGING}#`,
+		`${AGENTS_STAGING}?setting=yes`,
+		`${AGENTS_STAGING}/#fragment`,
+		`${AGENTS_STAGING}\\`,
+		`${AGENTS_STAGING}\n`,
+		AGENTS_STAGING.replace("//", "//user:password@"),
+		AGENTS_STAGING.replace("//", "//@"),
+		AGENTS_STAGING.replace("https:", "http:"),
+	]) {
+		expect(releaseStagingConfigured({ BETTER_AUTH_URL: url }), String(url)).toBe(false);
+	}
+});
 
 it("rechecks scripted release provenance after admission defers and after it commits", async () => {
 	const stub = env.REGISTRY_STAGING.getByName(crypto.randomUUID());

@@ -221,7 +221,7 @@ after updating.
 | `INVITATION_CONTACT`            | Where a workspace asks for an invitation to Workers AI or sandboxes: an email address or an https URL. Settings > Models links to it. Keep an address as a secret.                                                                                                                                                                                    |
 | `DURABLE_OBJECT_JURISDICTION`   | Keeps workspaces in a jurisdiction, such as `eu`. See [above](#keeping-data-in-one-jurisdiction).                                                                                                                                                                                                                                                     |
 
-The fixed release pilot admits one direct agent turn, or a team lead with no callable edges.
+The ordinary release pilot admits one direct agent turn, or a team lead with no callable edges.
 Its permanent receipt pins the accepted route, prompt, root agent configuration, repository,
 referenced MCP server identities, OAuth connection identity, and opaque generations of only the
 environment secrets those servers reference. The registry checks that context at admission,
@@ -229,7 +229,10 @@ preparation, and the final start. A team with callable edges is refused because 
 runtime configuration is resolved later at dispatch and is outside this receipt's contract.
 Ordinary team workflows are unaffected. The receipt contains no credential values or headers.
 Agents staging admits a recognized synthetic fixture release only through the verified scripted
-scope, including on a trigger that has never received a fixture.
+scope, including on a trigger that has never received a fixture. The scripted trigger must target
+a single Gateweave agent. Teams, sandbox, files, memory, environment sets, and MCP are unsupported.
+Use a fresh signed release tag. The scripted pilot refuses every tag previously reserved by the
+ordinary pilot, including completed runs.
 
 Before rolling back to a build without scripted releases, stop fixture delivery and pause the
 exact enrolled trigger and its target agent. Keep both paused across the rollback. Drain all
@@ -240,8 +243,10 @@ local-only marker. Roll back only after these checks pass.
 
 #### Committed release links in staging
 
-The optional Agents producer requires `BETTER_AUTH_URL=https://agents-staging.gateweave.com`
-(with or without a final slash), demo mode off, and the complete `AGENTS_RELEASE_PILOT` scope.
+The optional Agents producer requires the staging origin `https://agents-staging.gateweave.com` in
+`BETTER_AUTH_URL`, demo mode off, and the complete `AGENTS_RELEASE_PILOT` scope. The URL accepts the
+default port `:443` and a final slash. Supply the origin without credentials, a path, a query, or a
+fragment.
 Set `AGENTS_RELEASE_LINKS` to a JSON array of exactly two mappings. For example:
 
 ```json

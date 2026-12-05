@@ -66,7 +66,14 @@ export function sameReleaseScope(a: ReleasePilotScope, b: ReleasePilotScope): bo
 }
 
 export function releaseStagingConfigured(env: ReleaseLinkEnv): boolean {
-	return env.BETTER_AUTH_URL === AGENTS_STAGING || env.BETTER_AUTH_URL === `${AGENTS_STAGING}/`;
+	const raw = env.BETTER_AUTH_URL;
+	// Check the raw URL before parsing can erase a path, delimiter, or empty credentials.
+	if (!raw || raw.trim() !== raw || !/^https:\/\/[^/?#@\\\s]+\/?$/i.test(raw)) return false;
+	try {
+		return new URL(raw).origin === AGENTS_STAGING;
+	} catch {
+		return false;
+	}
 }
 
 /** The private flag can restrict its named target or the ordinary pilot's pinned target. */

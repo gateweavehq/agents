@@ -254,7 +254,7 @@ it("runs the authenticated staging release script and keeps its enrollment acros
 	const pilot = { ...provider, AGENTS_RELEASE_PILOT: JSON.stringify(scope) };
 	const settings = {
 		...pilot,
-		BETTER_AUTH_URL: `${staging}/`,
+		BETTER_AUTH_URL: `${staging}:443/`,
 		AGENTS_RELEASE_PILOT_SCRIPTED: JSON.stringify(scope),
 		AGENTS_RELEASE_LINKS: JSON.stringify([
 			{ tag, sourceId: "track-source-scripted", secretSlot: "a" },
@@ -285,6 +285,9 @@ it("runs the authenticated staging release script and keeps its enrollment acros
 		expect(models.requests.slice(controlCalls)).toEqual([
 			expect.objectContaining({ body: expect.stringContaining("v0.0.0-agt273-historical") }),
 		]);
+		const legacyReplay = await post(url, secret, { body: historical });
+		expect(legacyReplay.status).toBe(202);
+		expect(await legacyReplay.json()).toEqual({ runId: historicalId, duplicate: true });
 		await agents.restartWith({ ...pilot, WORKERS_AI_DAILY_DOLLARS: "0" });
 		expect((await post(url, secret, { body: incomplete })).status).toBe(409);
 		await (await registry()).setTelemetry(
@@ -317,10 +320,14 @@ it("runs the authenticated staging release script and keeps its enrollment acros
 				})
 			).status,
 		).toBe(409);
-		expect((await post(target, secret, { body: incomplete })).status).toBe(409);
-		const historicalReplay = await post(target, secret, { body: historical });
-		expect(historicalReplay.status).toBe(202);
-		expect(await historicalReplay.json()).toEqual({ runId: historicalId, duplicate: true });
+		for (const ordinaryRelease of [incomplete, historical]) {
+			const rejected = await post(target, secret, { body: ordinaryRelease });
+			expect(rejected.status).toBe(409);
+			expect(await rejected.json()).toEqual({
+				error:
+					"This release was reserved by the ordinary pilot. Use a fresh release tag for the scripted pilot.",
+			});
+		}
 		expect(await (await registry()).listRuns()).toHaveLength(1);
 
 		const runId = await responseRun(await post(target, secret, { id: deliveryId, body }));
@@ -437,7 +444,7 @@ it("keeps recognized staging fixtures off fresh provider-backed triggers without
 		},
 		{
 			destination: url,
-			settings: { BETTER_AUTH_URL: `${staging}/`, AGENTS_RELEASE_PILOT: JSON.stringify(scope) },
+			settings: { BETTER_AUTH_URL: `${staging}:443`, AGENTS_RELEASE_PILOT: JSON.stringify(scope) },
 		},
 	];
 	try {
@@ -448,8 +455,8 @@ it("keeps recognized staging fixtures off fresh provider-backed triggers without
 		}
 		expect(models.requests).toHaveLength(modelCalls);
 
-		await agents.restartWith({ BETTER_AUTH_URL: staging });
-		const generic = await post(target, secret);
+		await agents.restartWith({ BETTER_AUTH_URL: `${staging}:443` });
+		const generic = await post(url, secret);
 		expect(generic.status).toBe(202);
 		const { runId } = (await generic.json()) as { runId: string };
 		expect(await settled(await registry(), runId)).toMatchObject({

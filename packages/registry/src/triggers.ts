@@ -239,7 +239,6 @@ export function matchesScriptedExecution(
 	db: Db,
 	trigger: ReturnType<typeof triggerRow>,
 	receipt: ReleaseReceipt,
-	allowSettledOrdinary = false,
 ): boolean {
 	const execution = receipt.execution;
 	if (
@@ -249,21 +248,13 @@ export function matchesScriptedExecution(
 		trigger.schedule !== null ||
 		trigger.pullRequest ||
 		trigger.mailIngress !== null ||
-		!execution ||
+		!execution?.scripted ||
 		trigger.agentId !== execution.agentId ||
 		trigger.prompt !== execution.prompt ||
 		releaseTarget(trigger) !== execution.target
 	)
 		return false;
-	const definition = releaseExecutionContext(db, execution.agentId, null, true);
-	return (
-		definition !== null &&
-		(execution.scripted
-			? execution.definition === definition
-			: allowSettledOrdinary &&
-				receipt.runId !== null &&
-				execution.definition === releaseExecutionContext(db, execution.agentId, null))
-	);
+	return releaseExecutionContext(db, execution.agentId, null, true) === execution.definition;
 }
 
 /** Atomic with the ordinary admission, and permanent across delivery pruning and moves. */
@@ -305,10 +296,14 @@ export function admitRelease(
 				message: "This release has conflicting source or flow configuration",
 			};
 		}
-		if (scripted && !receipt.execution?.scripted && !receipt.runId) {
-			return { status: "refused", message: "Scripted enrollment needs a fresh release tag" };
+		if (scripted && !receipt.execution?.scripted) {
+			return {
+				status: "refused",
+				message:
+					"This release was reserved by the ordinary pilot. Use a fresh release tag for the scripted pilot.",
+			};
 		}
-		if (scripted && !matchesScriptedExecution(db, trigger, receipt, true)) {
+		if (scripted && !matchesScriptedExecution(db, trigger, receipt)) {
 			return { status: "refused", message: "The accepted release execution changed" };
 		}
 		if (
