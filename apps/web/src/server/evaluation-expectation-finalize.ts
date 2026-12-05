@@ -1,0 +1,67 @@
+import type { RegistryDO } from "@gateweave/agents-registry";
+
+type RegistryMethod =
+	| "checkEvaluationInstallation"
+	| "getEvaluationExpectationSource"
+	| "setEvaluationExpectation";
+type Registry = {
+	[Method in RegistryMethod]: (
+		...args: Parameters<RegistryDO[Method]>
+	) => Promise<ReturnType<RegistryDO[Method]>>;
+};
+type ExpectationSource = NonNullable<ReturnType<RegistryDO["getEvaluationExpectationSource"]>>;
+type ObservedFile = { hashes: { beforeHash: string; expectedHash: string } } | { failure: unknown };
+
+export const EVALUATION_DRAFT_STALE =
+	"The evaluation draft changed or is unavailable. Refresh the run and try again.";
+
+export async function finalizeEvaluationExpectation({
+	registry,
+	source,
+	runId,
+	editRevision,
+	path,
+	observed,
+	assertAuthority,
+}: {
+	registry: Registry;
+	source: ExpectationSource;
+	runId: string;
+	editRevision: string;
+	path: string;
+	observed: ObservedFile;
+	assertAuthority: () => Promise<void>;
+}): Promise<{ configured: true }> {
+	const { installationId, connection, epoch } = source;
+	const binding = { installationId, connection, epoch };
+	if (!(await registry.checkEvaluationInstallation(source.repositoryId, binding))) {
+		throw new Error(EVALUATION_DRAFT_STALE);
+	}
+	if ("failure" in observed || observed.hashes.beforeHash === observed.hashes.expectedHash) {
+		const current = await registry.getEvaluationExpectationSource(runId, editRevision);
+		await assertAuthority();
+		if (
+			current?.installationId !== installationId ||
+			current.connection !== connection ||
+			current.epoch !== epoch ||
+			current.repositoryId !== source.repositoryId ||
+			current.commit !== source.commit ||
+			current.setupDigest !== source.setupDigest
+		)
+			throw new Error(EVALUATION_DRAFT_STALE);
+		if ("failure" in observed) throw observed.failure;
+		throw new Error("Expected content must differ from the starting file.");
+	}
+	// D1 authorizes dispatch; the Registry transaction compares the binding and draft again.
+	await assertAuthority();
+	const stored = await registry.setEvaluationExpectation(runId, editRevision, binding, {
+		verifierVersion: 1,
+		repositoryId: source.repositoryId,
+		commit: source.commit,
+		setupDigest: source.setupDigest,
+		path,
+		...observed.hashes,
+	});
+	if (!stored) throw new Error(EVALUATION_DRAFT_STALE);
+	return { configured: true };
+}

@@ -208,13 +208,18 @@ export const setRunEvaluationExpectation = createServerFn({ method: "POST" })
 		if (!viewer.everyone) throw new Error("Only owners and admins can configure an evaluation");
 		const { demoEnabled, OFF_IN_DEMO } = await import("#/server/demo/mode");
 		if (demoEnabled()) throw new Error(OFF_IN_DEMO);
-		const stale = "The evaluation draft changed or is unavailable. Refresh the run and try again.";
+		const { EVALUATION_DRAFT_STALE: stale, finalizeEvaluationExpectation } = await import(
+			"#/server/evaluation-expectation-finalize"
+		);
 		const source = await viewer.registry.getEvaluationExpectationSource(
 			data.runId,
 			data.editRevision,
 		);
 		if (!source) throw new Error(stale);
-		const { connectionToken, findInstallation } = await import("#/server/github/installations");
+		const { connectionToken, findInstallation, findInstallationMember } = await import(
+			"#/server/github/installations"
+		);
+		const { isAdmin } = await import("./roles");
 		const binding = {
 			installationId: source.installationId,
 			connection: source.connection,
@@ -236,44 +241,30 @@ export const setRunEvaluationExpectation = createServerFn({ method: "POST" })
 			(hashes) => ({ hashes }) as const,
 			(failure: unknown) => ({ failure }) as const,
 		);
-		const current = await viewerOf(data.slug);
-		if (current?.workspaceId !== viewer.workspaceId || current.userId !== viewer.userId) {
-			throw new Error("Workspace not found");
-		}
-		if (!current.everyone) throw new Error("Only owners and admins can configure an evaluation");
-		await assertLinked();
-		if ("failure" in observed || observed.hashes.beforeHash === observed.hashes.expectedHash) {
-			const stillCurrent = await current.registry.getEvaluationExpectationSource(
-				data.runId,
-				data.editRevision,
-			);
-			if (
-				stillCurrent?.installationId !== binding.installationId ||
-				stillCurrent.connection !== binding.connection ||
-				stillCurrent.epoch !== binding.epoch ||
-				stillCurrent.repositoryId !== source.repositoryId ||
-				stillCurrent.commit !== source.commit ||
-				stillCurrent.setupDigest !== source.setupDigest
-			)
-				throw new Error(stale);
-			if ("failure" in observed) throw observed.failure;
-			throw new Error("Expected content must differ from the starting file.");
-		}
-		const stored = await current.registry.setEvaluationExpectation(
-			data.runId,
-			data.editRevision,
-			binding,
-			{
-				verifierVersion: 1,
-				repositoryId: source.repositoryId,
-				commit: source.commit,
-				setupDigest: source.setupDigest,
-				path: data.path,
-				...observed.hashes,
+		return finalizeEvaluationExpectation({
+			registry: viewer.registry,
+			source,
+			runId: data.runId,
+			editRevision: data.editRevision,
+			path: data.path,
+			observed,
+			assertAuthority: async () => {
+				const member = await findInstallationMember(
+					viewer.workspaceId,
+					viewer.userId,
+					binding.installationId,
+				);
+				if (!member) throw new Error("Workspace not found");
+				if (!isAdmin(member.role))
+					throw new Error("Only owners and admins can configure an evaluation");
+				if (
+					member.createdAt === null ||
+					connectionToken({ ...member, createdAt: member.createdAt }) !== binding.connection
+				) {
+					throw new Error(stale);
+				}
 			},
-		);
-		if (!stored) throw new Error(stale);
-		return { configured: true };
+		});
 	});
 
 /**

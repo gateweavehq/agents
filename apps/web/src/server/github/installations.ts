@@ -8,7 +8,9 @@ import { github } from "./config";
 export type LinkedInstallation = typeof schema.githubInstallation.$inferSelect;
 
 /** Stands for one linking of the installation: relinking or unlinking it ends the token's meaning. */
-export function connectionToken(installation: LinkedInstallation): string {
+export function connectionToken(
+	installation: Pick<LinkedInstallation, "connectionNonce" | "createdAt">,
+): string {
 	return installation.connectionNonce ?? installation.createdAt.toISOString();
 }
 
@@ -21,6 +23,30 @@ export async function findInstallation(installationId: string) {
 		.select()
 		.from(schema.githubInstallation)
 		.where(eq(schema.githubInstallation.id, installationId))
+		.get();
+}
+
+/** Observes the member and this workspace's exact installation from one D1 snapshot. */
+export async function findInstallationMember(
+	workspaceId: string,
+	userId: string,
+	installationId: string,
+) {
+	return db
+		.select({
+			role: schema.member.role,
+			connectionNonce: schema.githubInstallation.connectionNonce,
+			createdAt: schema.githubInstallation.createdAt,
+		})
+		.from(schema.member)
+		.leftJoin(
+			schema.githubInstallation,
+			and(
+				eq(schema.githubInstallation.workspaceId, schema.member.organizationId),
+				eq(schema.githubInstallation.id, installationId),
+			),
+		)
+		.where(and(eq(schema.member.organizationId, workspaceId), eq(schema.member.userId, userId)))
 		.get();
 }
 
