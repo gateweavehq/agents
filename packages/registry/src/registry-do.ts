@@ -72,9 +72,6 @@ import {
 	mcpCheckResult,
 	mcpServerEditInput,
 	mcpServerInput,
-	memoryEditInput,
-	memoryFilter,
-	memoryInput,
 	modelKeyCapsInput,
 	type NewTeamInput,
 	newTeamInput,
@@ -114,9 +111,7 @@ import {
 	type RunnableAgent,
 	type RunPullRequestInput,
 	type RunUsage,
-	recallInput,
 	releasePilotScope,
-	rememberInput,
 	repositoryChecksInput,
 	repositoryInput,
 	reviewContinuationReviewers,
@@ -316,18 +311,7 @@ import {
 	remoteLibraryServer,
 	turnServers,
 } from "./mcp-servers";
-import {
-	addMemory,
-	approveMemory,
-	deleteMemory,
-	dismissMemory,
-	editMemory,
-	forgetInRun,
-	forgetMemoriesOf,
-	listMemories,
-	recallInRun,
-	rememberInRun,
-} from "./memory";
+import { forgetMemoriesOf } from "./memory";
 import {
 	beginImport,
 	checkCopy,
@@ -423,6 +407,7 @@ import {
 	readOverview,
 } from "./queries";
 import { dueScans, finishScan, nextScanAt, requestScans, retryScan } from "./queue";
+import { RegistryMemory } from "./registry-memory";
 import {
 	claimReleaseLinks,
 	mappedRelease,
@@ -876,6 +861,7 @@ const SANDBOX_SETTLEMENT_RETRY_MS = 60_000;
 export class RegistryDO extends DurableObject {
 	readonly #db: Db;
 	readonly #budget: RegistryBudget;
+	readonly #memory: RegistryMemory;
 	readonly #mcpHealth = new Map<
 		string,
 		{
@@ -1341,6 +1327,12 @@ export class RegistryDO extends DurableObject {
 			env: () => this.env as BudgetSettings,
 			workspaceName: ctx.id.name ?? "",
 			standInTurns: () => this.standInTurns(),
+		});
+		this.#memory = new RegistryMemory({
+			db: this.#db,
+			write: (fn) => this.#write(fn),
+			waitUntil: (promise) => ctx.waitUntil(promise),
+			changed: (event) => this.memoryChanged(event),
 		});
 		void ctx.blockConcurrencyWhile(async () => {
 			// A registry sealed by a move runs nothing. Its tables may be older than the code,
@@ -2285,7 +2277,7 @@ export class RegistryDO extends DurableObject {
 
 	/** A page of the workspace's memory in one state, for the Memory page (`./memory.ts`). */
 	listMemories(filter: MemoryFilter): MemoryPage {
-		return listMemories(this.#db, memoryFilter.parse(filter));
+		return this.#memory.list(filter);
 	}
 
 	/**
@@ -2293,35 +2285,27 @@ export class RegistryDO extends DurableObject {
 	 * function names it after checking that they are an owner or admin, as for the calls below.
 	 */
 	addMemory(input: MemoryInput, by: string): Memory | MemoryRefusal {
-		const data = memoryInput.parse(input);
-		const member = id.parse(by);
-		return this.#write(() => addMemory(this.#db, data, member, Date.now()));
+		return this.#memory.add(input, by);
 	}
 
 	/** Null when there is no such memory. Editing one that waits does not approve it. */
 	editMemory(input: MemoryEditInput, by: string): Memory | MemoryRefusal | null {
-		const data = memoryEditInput.parse(input);
-		const member = id.parse(by);
-		return this.#write(() => editMemory(this.#db, data, member, Date.now()));
+		return this.#memory.edit(input, by);
 	}
 
 	/** Makes a memory that waits trusted, so agents recall it. Null when there is none. */
 	approveMemory(memoryId: string, by: string): Memory | MemoryRefusal | null {
-		const memory = id.parse(memoryId);
-		const member = id.parse(by);
-		return this.#write(() => approveMemory(this.#db, memory, member, Date.now()));
+		return this.#memory.approve(memoryId, by);
 	}
 
 	/** Removes a memory that waits. Null when there is none. */
 	dismissMemory(memoryId: string): Memory | MemoryRefusal | null {
-		const memory = id.parse(memoryId);
-		return this.#write(() => dismissMemory(this.#db, memory));
+		return this.#memory.dismiss(memoryId);
 	}
 
 	/** Removes a memory, from the index too. Returns it as it was; null when there was none. */
 	deleteMemory(memoryId: string): Memory | null {
-		const memory = id.parse(memoryId);
-		return this.#write(() => deleteMemory(this.#db, memory));
+		return this.#memory.delete(memoryId);
 	}
 
 	/**
@@ -2331,36 +2315,17 @@ export class RegistryDO extends DurableObject {
 	 * admin: a caller cannot say.
 	 */
 	rememberInRun(runId: string, input: RememberInput): RememberOutcome | MemoryRefusal {
-		const run = id.parse(runId);
-		const data = rememberInput.parse(input);
-		const written = this.#write(() => rememberInRun(this.#db, run, data, Date.now()));
-		if ("status" in written) return written;
-		this.#noteMemory(written.event);
-		return written.outcome;
+		return this.#memory.remember(runId, input);
 	}
 
 	/** An agent's `recall`, for the runtime alone: trusted memories its run's agent may see. */
 	recallInRun(runId: string, input: RecallInput): RecallOutcome | MemoryRefusal {
-		return recallInRun(this.#db, id.parse(runId), recallInput.parse(input), Date.now());
+		return this.#memory.recall(runId, input);
 	}
 
 	/** An agent's `forget`, for the runtime alone: only what its run's agent wrote itself. */
 	forgetInRun(runId: string, memoryId: string): { forgotten: true } | MemoryRefusal {
-		const run = id.parse(runId);
-		const memory = id.parse(memoryId);
-		const taken = this.#write(() => forgetInRun(this.#db, run, memory, Date.now()));
-		if ("status" in taken) return taken;
-		this.#noteMemory(taken.event);
-		return { forgotten: true };
-	}
-
-	/** Passes an agent's write on to the audit log. The write stands whether or not that works. */
-	#noteMemory(event: MemoryAgentEvent): void {
-		this.ctx.waitUntil(
-			this.memoryChanged(event).catch((error: unknown) => {
-				console.error(`registry: a memory's ${event.action} was not audited`, error);
-			}),
-		);
+		return this.#memory.forget(runId, memoryId);
 	}
 
 	/**
