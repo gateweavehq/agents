@@ -85,8 +85,6 @@ import {
 	type ProviderModel,
 	type ProviderRefusal,
 	type PullRequestReview,
-	projectInput,
-	projectPatch,
 	providerKeyInput,
 	providerMissing,
 	RELEASE_SCRIPT_MODEL,
@@ -357,7 +355,6 @@ import {
 	settleOutsideTask,
 } from "./outside-tasks";
 import { passFailedAt, runPassOnce } from "./passes";
-import { createProject, deleteProject, setProjectRepositories, updateProject } from "./projects";
 import {
 	keyPlace,
 	listProviderKeys,
@@ -400,11 +397,9 @@ import {
 	getAgent,
 	getAsset,
 	getAssetVersion,
-	getProject,
 	getRepository,
 	getSetup,
 	listAgents,
-	listProjects,
 	listRepositories,
 	listRunnableAgents,
 	listSetups,
@@ -416,6 +411,7 @@ import { dueScans, finishScan, nextScanAt, requestScans, retryScan } from "./que
 import { RegistryChecks } from "./registry-checks";
 import { RegistryLibrary } from "./registry-library";
 import { RegistryMemory } from "./registry-memory";
+import { RegistryProjects } from "./registry-projects";
 import {
 	AGENTS_STAGING,
 	claimReleaseLinks,
@@ -877,6 +873,7 @@ export class RegistryDO extends DurableObject {
 	readonly #memory: RegistryMemory;
 	readonly #library: RegistryLibrary;
 	readonly #checks: RegistryChecks;
+	readonly #projects: RegistryProjects;
 	readonly #mcpHealth = new Map<
 		string,
 		{
@@ -1351,6 +1348,7 @@ export class RegistryDO extends DurableObject {
 		});
 		this.#library = new RegistryLibrary({ db: this.#db, write: (fn) => this.#write(fn) });
 		this.#checks = new RegistryChecks({ db: this.#db, write: (fn) => this.#write(fn) });
+		this.#projects = new RegistryProjects({ db: this.#db, write: (fn) => this.#write(fn) });
 		void ctx.blockConcurrencyWhile(async () => {
 			// A registry sealed by a move runs nothing. Its tables may be older than the code,
 			// or gone once the daily run has forgotten it.
@@ -1386,11 +1384,11 @@ export class RegistryDO extends DurableObject {
 	}
 
 	listProjects(): Project[] {
-		return listProjects(this.#db);
+		return this.#projects.list();
 	}
 
 	getProject(projectId: string): ProjectDetail | null {
-		return getProject(this.#db, id.parse(projectId));
+		return this.#projects.get(projectId);
 	}
 
 	listRepositories(): Repository[] {
@@ -1463,23 +1461,19 @@ export class RegistryDO extends DurableObject {
 	// Projects, which people manage.
 
 	createProject(input: ProjectInput): Project {
-		const data = projectInput.parse(input);
-		return this.#write(() => createProject(this.#db, data, Date.now()));
+		return this.#projects.create(input);
 	}
 
 	updateProject(projectId: string, patch: ProjectPatch): Project | null {
-		const data = projectPatch.parse(patch);
-		return this.#write(() => updateProject(this.#db, id.parse(projectId), data, Date.now()));
+		return this.#projects.update(projectId, patch);
 	}
 
 	deleteProject(projectId: string): boolean {
-		return this.#write(() => deleteProject(this.#db, id.parse(projectId)));
+		return this.#projects.delete(projectId);
 	}
 
 	setProjectRepositories(projectId: string, repositoryIds: string[]): Project | null {
-		const project = id.parse(projectId);
-		const repositories = ids.parse(repositoryIds);
-		return this.#write(() => setProjectRepositories(this.#db, project, repositories, Date.now()));
+		return this.#projects.setRepositories(projectId, repositoryIds);
 	}
 
 	// The library, which people manage.
