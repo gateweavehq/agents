@@ -5017,12 +5017,12 @@ export class RegistryDO extends DurableObject {
 	}
 
 	/** Serializes admission of a provider read for one pull request lifecycle. */
-	beginPullRequestObservation(
+	async beginPullRequestObservation(
 		provider: string,
 		externalId: string,
 		pullNumber: number,
 		connection?: string,
-	): number | null {
+	): Promise<number | null> {
 		const repository = this.#liveRepositoryOf(provider, externalId);
 		if (!repository) return null;
 		const repositoryRow = this.#db
@@ -5033,7 +5033,7 @@ export class RegistryDO extends DurableObject {
 		const number = z.number().int().positive().parse(pullNumber);
 		const token =
 			connection === undefined ? undefined : z.string().min(1).max(100).parse(connection);
-		return this.#write(() => {
+		const admitted = this.#write(() => {
 			if (moveStateNow(this.ctx.storage, Date.now())) throw new Error(MOVING_MESSAGE);
 			const key = pullRequestObservationVersionKey(repository, number);
 			const previous = pullRequestObservation.safeParse(this.ctx.storage.kv.get(key));
@@ -5075,6 +5075,8 @@ export class RegistryDO extends DurableObject {
 			}
 			return version;
 		});
+		if (admitted !== null && token !== undefined) await this.#scheduleAlarm();
+		return admitted;
 	}
 
 	/** Queues a durable provider read for a lifecycle event whose ordering is not yet proved. */
@@ -5083,15 +5085,30 @@ export class RegistryDO extends DurableObject {
 		externalId: string,
 		installationId: string,
 		pullNumber: number,
+		connection?: string,
+		observationVersion?: number,
 	): Promise<boolean> {
 		if (provider !== "github") return false;
 		const installation = id.parse(installationId);
 		const external = z.string().min(1).parse(externalId);
 		const number = z.number().int().positive().parse(pullNumber);
-		this.#write(() => {
+		const scopedObservation =
+			observationVersion === undefined
+				? undefined
+				: z.number().int().positive().parse(observationVersion);
+		const scopedConnection =
+			connection === undefined ? undefined : z.string().min(1).max(100).parse(connection);
+		const queued = this.#write(() => {
 			if (moveStateNow(this.ctx.storage, Date.now())) throw new Error(MOVING_MESSAGE);
 			const key = pullRequestReconciliationKey(installation, external, number);
 			const previous = pullRequestReconciliation.safeParse(this.ctx.storage.kv.get(key));
+			if (
+				scopedObservation !== undefined &&
+				(!previous.success ||
+					previous.data.observationVersion !== scopedObservation ||
+					previous.data.connection !== scopedConnection)
+			)
+				return false;
 			const work: PullRequestReconciliation = previous.success
 				? {
 						...previous.data,
@@ -5109,7 +5126,9 @@ export class RegistryDO extends DurableObject {
 					};
 			delete work.suspendedAt;
 			this.#writePullRequestReconciliation(key, work);
+			return true;
 		});
+		if (!queued) return false;
 		await this.#scheduleAlarm();
 		return true;
 	}
@@ -5222,7 +5241,7 @@ export class RegistryDO extends DurableObject {
 				installationId: work.installationId,
 				externalId: work.externalId,
 				...(work.connection ? { connection: work.connection } : {}),
-				...(work.lifetime ? { lifetime: work.lifetime } : {}),
+				...(work.lifetime !== undefined ? { lifetime: work.lifetime } : {}),
 			} satisfies PullRequestObservation);
 			this.#writePullRequestReconciliation(key, { ...work, observationVersion: version });
 			return version;

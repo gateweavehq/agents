@@ -1459,6 +1459,62 @@ describe("pull request check evidence", () => {
 		expect(await stub.pullRequestEvidence("7", 5, COMMIT_B)).toMatchObject({ missingWhy: true });
 	});
 
+	it("arms the durable alarm when a scoped provider observation is admitted", async () => {
+		const stub = registry();
+		const generation = await stub.reserveInstallationInventory("100", "connection-one");
+		await stub.reconcileInstallation(
+			"100",
+			[github("7", "site")],
+			"connection-one",
+			generation ?? "",
+		);
+
+		await runInDurableObject(stub, async (instance: RegistryDO, state) => {
+			state.storage.sql.exec("DELETE FROM scan_requests");
+			await state.storage.deleteAlarm();
+			const observation = await instance.beginPullRequestObservation(
+				"github",
+				"7",
+				5,
+				"connection-one",
+			);
+			expect(observation).toBe(1);
+			const work = state.storage.kv.get<{ nextAt: number; observationVersion?: number }>(
+				"pull-request-lifecycle-reconcile:100:7:5",
+			);
+			expect(work?.observationVersion).toBe(observation);
+			expect(await state.storage.getAlarm()).toBe(work?.nextAt);
+		});
+	});
+
+	it("does not recreate reconciliation after its admitted observation already resolved", async () => {
+		const stub = registry();
+		const generation = await stub.reserveInstallationInventory("100", "connection-one");
+		await stub.reconcileInstallation(
+			"100",
+			[github("7", "site")],
+			"connection-one",
+			generation ?? "",
+		);
+		const observation = await stub.beginPullRequestObservation("github", "7", 5, "connection-one");
+		expect(observation).toBe(1);
+		await stub.recordPullRequest("github", "7", 5, "open", 1_000, observation ?? undefined);
+		expect(await keysWithPrefix(stub, "pull-request-lifecycle-reconcile:")).toEqual([]);
+
+		expect(
+			await stub.enqueuePullRequestReconciliation(
+				"github",
+				"7",
+				"100",
+				5,
+				"connection-one",
+				observation ?? 0,
+			),
+		).toBe(false);
+		expect(await keysWithPrefix(stub, "pull-request-lifecycle-reconcile:")).toEqual([]);
+		expect(await keysWithPrefix(stub, "pull-request-lifecycle-reconcile-due:")).toEqual([]);
+	});
+
 	it("queues lifecycle reconciliation for tracked pull requests when a repository reconnects", async () => {
 		const stub = registry();
 		await stub.reconcileInstallation("100", [github("7", "site")]);

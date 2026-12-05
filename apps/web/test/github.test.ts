@@ -1852,6 +1852,136 @@ describe("GitHub webhooks", () => {
 		expect(await registry.pullRequestNeedingEvidence("56", 1, reopenHead)).not.toBeNull();
 	});
 
+	it("reconciles a first-install reopen through the alarm after a malformed read", async () => {
+		const repository = { id: 61, name: "firstlife", owner: "noether" };
+		github.installations.set("522", {
+			account: { login: "noether", type: "User" },
+			repositories: [repository],
+		});
+		github.people.set("noether", new Set(["522"]));
+		const { headers } = await signUp(agents, origin, "noether-firstlife");
+		const workspaceId = await createWorkspace(agents, origin, headers, "firstlife");
+		expect(await connect(headers.cookie, "firstlife", "522", "noether")).toContain(
+			"github=connected",
+		);
+		await scansDone(workspaceId, 1);
+
+		const pull: FakePull = {
+			number: 1,
+			title: "First lifetime",
+			body: "",
+			head: "firstlife",
+			base: "main",
+			state: "closed",
+			merged: false,
+			updatedAt: "2025-01-01T00:30:00.000Z",
+		};
+		github.pulls.set("noether/firstlife", [pull]);
+		const registry = await agents.registry(workspaceId);
+		const payload = (action: "closed" | "reopened", state: "open" | "closed") => ({
+			action,
+			installation: { id: 522 },
+			repository: { id: 61, full_name: "noether/firstlife" },
+			pull_request: { number: 1, state, merged: false },
+		});
+		expect((await deliver("pull_request", payload("closed", "closed"))).status).toBe(202);
+		expect(await registry.testExpirePullRequestEvidenceRetention("61", 1)).toBe(true);
+
+		pull.state = "open";
+		pull.updatedAt = "2025-01-01T00:31:00.000Z";
+		github.missingPullUpdateOnce.add("noether/firstlife:1");
+		expect((await deliver("pull_request", payload("reopened", "open"))).status).toBe(202);
+		const reads = () => github.pullReads.filter((key) => key === "noether/firstlife:1").length;
+		const admitted = reads();
+		await vi.waitFor(
+			() => {
+				expect(reads()).toBeGreaterThan(admitted);
+			},
+			{ timeout: 7_000, interval: 50 },
+		);
+
+		// The first installation's valid empty lifetime is preserved through the alarm reservation:
+		// the open applies, the expired fence drains, and fresh evidence reaches its normal result.
+		const fresh = "c".repeat(40);
+		await registry.recordPullRequestEvidence("61", 1, fresh, true);
+		expect(await registry.pullRequestNeedingEvidence("61", 1, fresh)).not.toBeNull();
+	});
+
+	it("does not recreate scoped reconciliation when a stale read fails after fresh success", async () => {
+		const repository = { id: 62, name: "stalefail", owner: "noether" };
+		github.installations.set("523", {
+			account: { login: "noether", type: "User" },
+			repositories: [repository],
+		});
+		github.people.set("noether", new Set(["523"]));
+		const { headers } = await signUp(agents, origin, "noether-stalefail");
+		const workspaceId = await createWorkspace(agents, origin, headers, "stalefail");
+		expect(await connect(headers.cookie, "stalefail", "523", "noether")).toContain(
+			"github=connected",
+		);
+		await scansDone(workspaceId, 1);
+
+		const pull: FakePull = {
+			number: 1,
+			title: "Stale failure",
+			body: "",
+			head: "stalefail",
+			base: "main",
+			state: "open",
+			merged: false,
+			updatedAt: "2025-01-01T00:40:00.000Z",
+		};
+		github.pulls.set("noether/stalefail", [pull]);
+		const registry = await agents.registry(workspaceId);
+		const keyCount = async () => {
+			const token = crypto.randomUUID();
+			const frozen = (await registry.moveOut(token, "eu")) as {
+				frozen: true;
+				manifest: { keys: number };
+			};
+			await registry.moveThaw(token);
+			return frozen.manifest.keys;
+		};
+		const payload = {
+			action: "synchronize",
+			installation: { id: 523 },
+			repository: { id: 62, full_name: "noether/stalefail" },
+			pull_request: { number: 1, state: "open", merged: false },
+		};
+
+		let entered!: () => void;
+		let release!: () => void;
+		const waiting = new Promise<void>((resolve) => {
+			entered = resolve;
+		});
+		const held = new Promise<void>((resolve) => {
+			release = resolve;
+		});
+		let firstRead = true;
+		let failFirstRead = false;
+		github.onPullRead = async (key) => {
+			if (key !== "noether/stalefail:1" || !firstRead) return;
+			firstRead = false;
+			entered();
+			await held;
+			if (failFirstRead) throw new Error("The stale provider read failed");
+		};
+
+		const stale = deliver("pull_request", payload);
+		await waiting;
+		expect((await deliver("pull_request", payload)).status).toBe(202);
+		const resolved = await keyCount();
+		failFirstRead = true;
+		release();
+		expect((await stale).status).toBe(202);
+		expect(await keyCount()).toBe(resolved);
+		github.onPullRead = undefined;
+
+		const fresh = "d".repeat(40);
+		await registry.recordPullRequestEvidence("62", 1, fresh, true);
+		expect(await registry.pullRequestNeedingEvidence("62", 1, fresh)).not.toBeNull();
+	});
+
 	it("keeps fresh evidence retryable while the first reopen provider read is outstanding", async () => {
 		const repository = { id: 59, name: "outstanding", owner: "noether" };
 		github.installations.set("520", {

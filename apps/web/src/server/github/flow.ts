@@ -414,6 +414,8 @@ async function handleEvent(
 					repository.id,
 					linked.id,
 					pull.number,
+					connectionToken(linked),
+					observation,
 				);
 				return new Response(null, { status: 202 });
 			}
