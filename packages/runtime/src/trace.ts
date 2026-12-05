@@ -7,13 +7,14 @@
  * conversation is deleted.
  */
 import {
-	type AgentSnapshot,
 	type ConnectSpan,
 	countWouldRefuse,
 	type EdgeSpan,
 	type ModelSpan,
+	RELEASE_SCRIPT_PROVIDER,
 	type RequestTokens,
 	type RunFinish,
+	type RunProvider,
 	type RunSpan,
 	type RunStatus,
 	requestCost,
@@ -97,7 +98,7 @@ interface TurnTargets {
 /** Records one run as it happens. Each method writes at once, so a restart loses nothing. */
 export class RunRecorder {
 	readonly #sql: Sql;
-	readonly #agent: AgentSnapshot;
+	readonly #model: { provider: RunProvider; model: string };
 	readonly runId: string;
 	/**
 	 * One random opaque value for the run, never its internal id. A configured MCP server the
@@ -117,9 +118,14 @@ export class RunRecorder {
 	#metered = 0;
 	#finished = false;
 
-	constructor(sql: Sql, runId: string, agent: AgentSnapshot, now = Date.now()) {
+	constructor(
+		sql: Sql,
+		runId: string,
+		model: { provider: RunProvider; model: string },
+		now = Date.now(),
+	) {
 		this.#sql = sql;
-		this.#agent = agent;
+		this.#model = model;
 		this.runId = runId;
 		this.correlation = crypto.randomUUID();
 		sql`INSERT INTO trace_runs (id, status, started_at) VALUES (${runId}, 'running', ${now})`;
@@ -128,7 +134,7 @@ export class RunRecorder {
 	stepStarted(step: number, now = Date.now()): void {
 		this.#step = step;
 		const attributes: ModelAttributes = {
-			model: this.#agent.model,
+			model: this.#model.model,
 			inputTokens: 0,
 			outputTokens: 0,
 			cachedInputTokens: 0,
@@ -146,7 +152,7 @@ export class RunRecorder {
 		this.requestEnded(
 			result.stepNumber,
 			{
-				model: result.response.modelId || this.#agent.model,
+				model: result.response.modelId || this.#model.model,
 				tokens: {
 					input: usage.inputTokens ?? 0,
 					output: usage.outputTokens ?? 0,
@@ -170,7 +176,7 @@ export class RunRecorder {
 	 */
 	requestEnded(step: number, request: EndedRequest, now = Date.now()): void {
 		const { model, tokens } = request;
-		const { provider } = this.#agent;
+		const { provider } = this.#model;
 		const attributes: ModelAttributes = {
 			model,
 			inputTokens: tokens.input,
@@ -178,8 +184,10 @@ export class RunRecorder {
 			cachedInputTokens: tokens.cacheRead,
 			cacheWriteInputTokens: tokens.cacheWrite,
 			cost:
-				requestCost(provider, model, tokens, now, request.summed) ??
-				requestCost(provider, this.#agent.model, tokens, now, request.summed),
+				provider === RELEASE_SCRIPT_PROVIDER
+					? 0
+					: (requestCost(provider, model, tokens, now, request.summed) ??
+						requestCost(provider, this.#model.model, tokens, now, request.summed)),
 			finishReason: request.finishReason,
 			firstTokenMs: request.firstTokenMs,
 			gatewayLogId: request.gatewayLogId,
@@ -206,7 +214,7 @@ export class RunRecorder {
 	/** The end of a request `meteredStarted` began, with what its answer reported. */
 	meteredEnded(step: number, request: MeteredRequest, now = Date.now()): void {
 		const ended: EndedRequest = {
-			model: request.model ?? this.#agent.model,
+			model: request.model ?? this.#model.model,
 			tokens: request.tokens,
 			finishReason: request.finishReason,
 			firstTokenMs: request.firstTokenMs,

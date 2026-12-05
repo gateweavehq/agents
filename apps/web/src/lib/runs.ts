@@ -12,6 +12,7 @@ import {
 	type EvaluationDraft,
 	type EvaluationExpectationStatus,
 	type EvaluationSetupPreview,
+	RELEASE_SCRIPT_PROVIDER,
 	RUNS_PER_PAGE,
 	type Run,
 	type RunSpan,
@@ -160,6 +161,7 @@ export const getRun = createServerFn({ method: "GET" })
 				// The registry decides again; this only says whether to offer it.
 				replayable:
 					conversation !== null &&
+					run.provider !== RELEASE_SCRIPT_PROVIDER &&
 					run.parentRunId === null &&
 					run.status !== "running" &&
 					(run.startedBy === viewer.userId || (viewer.everyone && triggered)),

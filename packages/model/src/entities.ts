@@ -10,6 +10,7 @@ import type {
 	KeyedProvider,
 	ModelProvider,
 	RepositoryProvider,
+	RunProvider,
 	RunStatus,
 	SetupRuntime,
 	TeamEdgeKind,
@@ -610,7 +611,7 @@ export interface Run {
 	conversationId: string | null;
 	/** The user id of the member whose message started it. */
 	startedBy: string;
-	provider: ModelProvider;
+	provider: RunProvider;
 	model: string;
 	status: RunStatus;
 	/** Why it failed, in the app's words. */

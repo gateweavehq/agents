@@ -5,6 +5,7 @@ import {
 	type EvaluationSetupBlock,
 	type EvaluationSetupPreview,
 	MODEL_PROVIDER_NAMES,
+	RELEASE_SCRIPT_PROVIDER,
 	type RunSpan,
 	sandboxCost,
 	type TeamEdgeKind,
@@ -484,7 +485,10 @@ function Summary({ run }: { run: RunEntry }) {
 					},
 				]),
 		{
-			label: MODEL_PROVIDER_NAMES[run.provider],
+			label:
+				run.provider === RELEASE_SCRIPT_PROVIDER
+					? "Release script"
+					: MODEL_PROVIDER_NAMES[run.provider],
 			value: <span className="font-mono text-sm font-normal">{run.model}</span>,
 		},
 	];

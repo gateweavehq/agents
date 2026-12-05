@@ -52,6 +52,7 @@ import {
 import { z } from "zod";
 import {
 	agentDefinitions,
+	agentMcpServers,
 	agents,
 	conversations,
 	mailIngressReceipts,
@@ -140,6 +141,7 @@ export function releaseExecutionContext(
 	db: Db,
 	agentId: string,
 	position: TeamPosition | null,
+	scripted = false,
 ): string | null {
 	const snapshot = agentSnapshot(db, agentId);
 	const definition = db
@@ -148,16 +150,32 @@ export function releaseExecutionContext(
 		.where(eq(agentDefinitions.agentId, agentId))
 		.get();
 	if (!snapshot || !definition) return null;
+	if (
+		scripted &&
+		(position ||
+			snapshot.engine !== "gateweave" ||
+			snapshot.sandbox ||
+			snapshot.files ||
+			snapshot.memory ||
+			definition.envSetAssetId !== null ||
+			db
+				.select({ id: agentMcpServers.assetId })
+				.from(agentMcpServers)
+				.where(eq(agentMcpServers.agentId, agentId))
+				.get())
+	)
+		return null;
 	const { instructions: _instructions, updatedAt: _updatedAt, ...agent } = snapshot;
 	if (agent.allowedTargets) agent.allowedTargets = agent.allowedTargets.toSorted();
 	const repository = agent.sandbox || agent.files ? agentRepository(db, agentId) : null;
 	const edges = position ? turnEdges(db, position) : [];
 	// This pilot admits a direct turn only. A delegate resolves its own runtime context at dispatch.
 	if (edges.length > 0) return null;
-	const environment = pinnedEnvironment(db, agentId);
+	const environment = scripted ? null : pinnedEnvironment(db, agentId);
 	const environmentId = environment?.assetId;
 	const secretNames = new Set(environment?.secrets.map(({ name }) => name) ?? []);
-	const servers = agentServers(db, agentId).map(({ assetId, version, name, tools, reading }) => ({
+	const pinnedServers = scripted ? [] : agentServers(db, agentId);
+	const servers = pinnedServers.map(({ assetId, version, name, tools, reading }) => ({
 		assetId,
 		version,
 		name,
@@ -213,6 +231,29 @@ export function releaseTarget(trigger: { teamId: string | null; agentId: string 
 	return JSON.stringify({ teamId: trigger.teamId, agentId: trigger.agentId });
 }
 
+type ReleaseReceipt = typeof releaseReceipts.$inferSelect;
+
+export function matchesScriptedExecution(
+	db: Db,
+	trigger: ReturnType<typeof triggerRow>,
+	receipt: ReleaseReceipt,
+): boolean {
+	return (
+		!!trigger &&
+		trigger.id === receipt.triggerId &&
+		trigger.teamId === null &&
+		trigger.schedule === null &&
+		!trigger.pullRequest &&
+		trigger.mailIngress === null &&
+		!!receipt.execution &&
+		trigger.agentId === receipt.execution.agentId &&
+		trigger.prompt === receipt.execution.prompt &&
+		releaseTarget(trigger) === receipt.execution.target &&
+		releaseExecutionContext(db, receipt.execution.agentId, null, true) ===
+			receipt.execution.definition
+	);
+}
+
 /** Atomic with the ordinary admission, and permanent across delivery pruning and moves. */
 export function admitRelease(
 	db: Db,
@@ -221,6 +262,7 @@ export function admitRelease(
 	scope: ReleasePilotScope,
 	evidence: { version: string; digest: string },
 	now: number,
+	scripted = false,
 ): import("@gateweave/agents-model").TriggerReceipt {
 	const key = and(
 		eq(releaseReceipts.repository, scope.repository),
@@ -250,6 +292,12 @@ export function admitRelease(
 				status: "refused",
 				message: "This release has conflicting source or flow configuration",
 			};
+		}
+		if (scripted && !receipt.execution?.scripted && !receipt.runId) {
+			return { status: "refused", message: "Scripted enrollment needs a fresh release tag" };
+		}
+		if (scripted && !matchesScriptedExecution(db, trigger, receipt)) {
+			return { status: "refused", message: "The accepted release execution changed" };
 		}
 		if (
 			!transport &&
@@ -324,12 +372,16 @@ export function admitRelease(
 	) {
 		return { status: "refused", message: "The release pilot reached its fixture limit" };
 	}
+	if (scripted && trigger.teamId !== null) {
+		return { status: "refused", message: "The scripted release requires a direct agent" };
+	}
 	const rootId = trigger.teamId ? teamLead(db, trigger.teamId)?.leadAgentId : trigger.agentId;
 	const rootContext = rootId
 		? releaseExecutionContext(
 				db,
 				rootId,
 				trigger.teamId ? { path: [trigger.teamId], agentId: rootId } : null,
+				scripted,
 			)
 		: null;
 	if (!rootContext) {
@@ -366,6 +418,7 @@ export function admitRelease(
 			db,
 			conversation.agentId,
 			trigger.teamId ? { path: [trigger.teamId], agentId: conversation.agentId } : null,
+			scripted,
 		);
 	if (!conversation || !definition) throw new Error("The accepted release lost its destination");
 	const text = triggerMessage(trigger.prompt, delivery.body);
@@ -384,6 +437,7 @@ export function admitRelease(
 				target: releaseTarget(trigger),
 				prompt: trigger.prompt,
 				definition,
+				...(scripted && { scripted: true as const }),
 			},
 			runId: null,
 		})
@@ -403,9 +457,12 @@ function bindReleaseTransport(
 
 /** A receipt is the durable enrollment fence, independent of the Worker's present setting. */
 export function releaseEnrollment(db: Db, triggerId: string) {
-	return (
-		db.select().from(releaseReceipts).where(eq(releaseReceipts.triggerId, triggerId)).get() ?? null
-	);
+	const receipts = db
+		.select()
+		.from(releaseReceipts)
+		.where(eq(releaseReceipts.triggerId, triggerId))
+		.all();
+	return receipts.find(({ execution }) => execution?.scripted) ?? receipts[0] ?? null;
 }
 
 export function releaseReservation(db: Db, triggerId: string, deliveryId: string) {

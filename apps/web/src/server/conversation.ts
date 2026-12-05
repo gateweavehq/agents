@@ -1,4 +1,9 @@
-import type { AgentSnapshot } from "@gateweave/agents-model";
+import type { AgentSnapshot, ReleasePilotScope } from "@gateweave/agents-model";
+import {
+	readReleaseScope,
+	sameReleaseScope,
+	scriptedReleaseMode,
+} from "@gateweave/agents-registry";
 import {
 	type ChatSession,
 	createTraceTables,
@@ -13,6 +18,7 @@ import { schema } from "./db";
 import { assertDemo, demoEnabled } from "./demo/mode";
 import type { PastConversation } from "./demo/sample";
 import { scriptedModel } from "./demo/scripted-model";
+import { releaseScriptedModel } from "./release-scripted-model";
 
 /**
  * Conversations as this app runs them. A chat socket stops taking messages once its session is
@@ -60,6 +66,15 @@ export class ConversationAgent extends RuntimeConversationAgent {
 
 	protected override modelFor(agent: AgentSnapshot, key: string | null, metadata: GatewayMetadata) {
 		return demoEnabled() ? scriptedModel(agent) : super.modelFor(agent, key, metadata);
+	}
+
+	protected override scriptedReleaseModelFor(scope: ReleasePilotScope) {
+		const configured = readReleaseScope(this.env.AGENTS_RELEASE_PILOT);
+		return configured &&
+			sameReleaseScope(configured, scope) &&
+			scriptedReleaseMode(this.env, configured, scope.workspaceId, scope.triggerId) === "scripted"
+			? releaseScriptedModel
+			: null;
 	}
 
 	/**

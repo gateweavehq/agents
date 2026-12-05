@@ -133,6 +133,11 @@ export type KeyedProvider = (typeof KEYED_PROVIDERS)[number];
 export const MODEL_PROVIDERS = [...KEYED_PROVIDERS, "workers-ai"] as const;
 export type ModelProvider = (typeof MODEL_PROVIDERS)[number];
 
+/** Run attribution for the private script. It is never a selectable agent provider. */
+export const RELEASE_SCRIPT_PROVIDER = "release-script";
+export const RELEASE_SCRIPT_MODEL = "staging-release-pilot";
+export type RunProvider = ModelProvider | typeof RELEASE_SCRIPT_PROVIDER;
+
 export const MODEL_PROVIDER_NAMES: Record<ModelProvider, string> = {
 	anthropic: "Anthropic",
 	openai: "OpenAI",

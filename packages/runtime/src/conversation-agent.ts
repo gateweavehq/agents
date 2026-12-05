@@ -1,3 +1,4 @@
+import type { LanguageModelV4 } from "@ai-sdk/provider";
 import { AIChatAgent, type OnChatMessageOptions } from "@cloudflare/ai-chat";
 import { sharedApp } from "@gateweave/agents-github";
 import {
@@ -14,7 +15,10 @@ import {
 	OUTSIDE_TASK_MESSAGE_METADATA,
 	PULL_REQUEST_TOOL,
 	providerMissing,
+	RELEASE_SCRIPT_MODEL,
+	RELEASE_SCRIPT_PROVIDER,
 	REVIEW_SKIPPED,
+	type ReleasePilotScope,
 	type ReviewOutcome,
 	RUN_PART,
 	type RunSpan,
@@ -387,6 +391,11 @@ export class ConversationAgent extends AIChatAgent<Cloudflare.Env> {
 	 */
 	protected modelFor(agent: AgentSnapshot, key: string | null, metadata: GatewayMetadata) {
 		return languageModel(agent, key, this.env as unknown as RuntimeEnv, metadata);
+	}
+
+	/** Only an app with matching staging settings may supply a model for a verified release. */
+	protected scriptedReleaseModelFor(_scope: ReleasePilotScope): LanguageModelV4 | null {
+		return null;
 	}
 
 	async #sessionEnded(connection: Connection): Promise<boolean> {
@@ -957,6 +966,7 @@ ${runPageNote(runs, turn.runId)}`
 		if ("status" in turn) return failed(turn.message);
 		const { agent, key, mcpServers, edges, repository, runId } = turn;
 		recordRunMessage(this.#sql, runId, this.messages);
+		if (turn.scriptedRelease) return this.#scriptedReleaseTurn(turn, options?.abortSignal);
 		const sandbox = turn.sandbox ? this.#sandbox() : null;
 		const branch = conversationBranch(conversationId);
 		const run = new RunRecorder(this.#sql, runId, agent);
@@ -1347,6 +1357,66 @@ ${runPageNote(runs, turn.runId)}`
 			onError: (error) => {
 				console.error("A turn failed", { agent: agent.agentId, ...failureForLogs(error) });
 				return describeFailure(agent, error);
+			},
+		});
+		return createUIMessageStreamResponse({ stream });
+	}
+
+	#scriptedReleaseTurn(turn: ConversationTurn, abortSignal?: AbortSignal): Response {
+		const { registry, conversationId, workspaceId } = this.#parties();
+		const { runId, agent } = turn;
+		// Interrupted fixture traces stay local too. The Registry receipt still controls dispatch.
+		this.ctx.storage.kv.put(`scripted-release-trace:${runId}`, true);
+		const run = new RunRecorder(this.#sql, runId, {
+			provider: RELEASE_SCRIPT_PROVIDER,
+			model: RELEASE_SCRIPT_MODEL,
+		});
+		const stream = createUIMessageStream({
+			execute: async ({ writer }) => {
+				writer.write({ type: "start" });
+				writer.write({ type: RUN_PART, data: { runId } });
+				const unavailable = "The scripted release could not be verified";
+				const end = async (
+					status: "succeeded" | "failed" | "stopped",
+					error: string | null = null,
+				) => {
+					const finish = run.finish(status, error);
+					if (finish) await this.#report(registry, runId, finish);
+				};
+				try {
+					const scope = await registry.scriptedReleaseScopeForRun(
+						runId,
+						conversationId,
+						agent.agentId,
+					);
+					const model =
+						scope?.workspaceId === workspaceId ? this.scriptedReleaseModelFor(scope) : null;
+					if (!model) throw new Error(unavailable);
+					const result = streamText({
+						model,
+						prompt: "Run the authenticated staging release fixture.",
+						maxRetries: 0,
+						abortSignal,
+						onStepStart: ({ stepNumber }) => run.stepStarted(stepNumber),
+						onStepEnd: (step) => run.stepEnded(step),
+						onStepError: ({ stepNumber }) => run.stepFailed(stepNumber, unavailable),
+						onEnd: ({ finishReason }) =>
+							finishReason === "stop" ? end("succeeded") : end("failed", unavailable),
+						onAbort: () => end("stopped"),
+						onError: () => end("failed", unavailable),
+					});
+					const ui = toUIMessageStream({
+						stream: result.stream,
+						sendStart: false,
+						sendFinish: false,
+						onError: () => unavailable,
+					});
+					for await (const chunk of ui) writer.write(chunk);
+					writer.write({ type: "finish" });
+				} catch {
+					await end("failed", unavailable);
+					writer.write({ type: "error", errorText: unavailable });
+				}
 			},
 		});
 		return createUIMessageStreamResponse({ stream });
@@ -1989,8 +2059,10 @@ ${runPageNote(runs, turn.runId)}`
 		} catch (error) {
 			console.error("A run's end was not recorded", { runId, ...failureForLogs(error) });
 		}
-		queueExport(this.#sql, runId);
-		this.ctx.waitUntil(this.exportTraces());
+		if (!this.ctx.storage.kv.get<boolean>(`scripted-release-trace:${runId}`)) {
+			queueExport(this.#sql, runId);
+			this.ctx.waitUntil(this.exportTraces());
+		}
 	}
 
 	/**

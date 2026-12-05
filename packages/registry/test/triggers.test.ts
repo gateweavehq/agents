@@ -11,7 +11,7 @@ import {
 import { describe, expect, it, vi } from "vitest";
 import migrations from "../drizzle/migrations.js";
 import type { RegistryDO } from "../src";
-import { METER_NAME, moveWorkspace } from "../src";
+import { AGENTS_STAGING, METER_NAME, moveWorkspace } from "../src";
 import { saveAgent } from "./agent-update";
 
 const registry = () => env.REGISTRY.getByName(crypto.randomUUID());
@@ -110,6 +110,103 @@ function release(tag: string, changelog = "Synthetic release") {
 const LINK_TAG_A = "v0.0.0-agt257-a";
 const LINK_TAG_B = "v0.0.0-agt257-b";
 const linkKey = (tag: string) => `release:${RELEASE_REPO}@${tag}:linkedin`;
+
+it("rechecks scripted release provenance after admission defers and after it commits", async () => {
+	const stub = registry();
+	await stub.holdAlarms();
+	const agentId = await withAgent(stub);
+	const { trigger, secret } = await create(stub, {
+		name: "Scripted release",
+		prompt: "Announce",
+		target: { kind: "agent", agentId },
+	});
+	const pilot = {
+		workspaceId: stub.id.name ?? "",
+		triggerId: trigger.id,
+		repository: RELEASE_REPO,
+		flowRevision: FLOW_REVISION,
+	};
+	const configure = (value: string | undefined) =>
+		inside(stub, (instance) => {
+			const { env: settings } = instance as unknown as {
+				env: { AGENTS_RELEASE_PILOT_SCRIPTED?: string };
+			};
+			if (value === undefined) delete settings.AGENTS_RELEASE_PILOT_SCRIPTED;
+			else settings.AGENTS_RELEASE_PILOT_SCRIPTED = value;
+		});
+	const agent = {
+		name: "Triager",
+		description: null,
+		provider: "anthropic" as const,
+		model: "claude-sonnet-5-5",
+		instructions: null,
+	};
+	const body = release("v0.0.0-agt273-held");
+	const receive = async () => {
+		const id = crypto.randomUUID();
+		const timestamp = String(Math.floor(Date.now() / 1000));
+		const signature = await sign(secret, id, timestamp, body);
+		return stub.receiveTrigger(trigger.id, { id, timestamp, signature }, body, null, pilot, {
+			origin: AGENTS_STAGING,
+			mode: "scripted",
+		});
+	};
+	try {
+		await configure(JSON.stringify(pilot));
+		await stub.setTestReleaseScope(pilot);
+		await saveAgent(stub, agentId, { ...agent, memory: true });
+		expect(await receive()).toMatchObject({ status: "refused" });
+		await saveAgent(stub, agentId, agent);
+		const first = await receive();
+		if (first.status !== "start") throw new Error(first.status);
+		await stub.holdTriggerStart();
+		const pending = stub.beginTriggerTurn(first.conversationId, first.text, first.attemptId);
+		try {
+			await expect.poll(() => stub.triggerStartEntered()).toBe(true);
+			await stub.updateTrigger(trigger.id, { prompt: "Changed while held" });
+		} finally {
+			await stub.releaseTriggerStart();
+		}
+		expect(await pending).toEqual({
+			status: "refused",
+			message: "The accepted release execution changed",
+		});
+		expect(await stub.listRuns()).toEqual([]);
+		await stub.updateTrigger(trigger.id, { prompt: "Announce" });
+		const retry = await receive();
+		if (retry.status !== "start") throw new Error(retry.status);
+		expect(retry.conversationId).toBe(first.conversationId);
+		const turn = await stub.beginTriggerTurn(retry.conversationId, retry.text, retry.attemptId);
+		if ("status" in turn) throw new Error(turn.message);
+		expect(turn).toMatchObject({
+			scriptedRelease: true,
+			key: null,
+			mcpServers: [],
+			edges: [],
+			sandbox: false,
+			memory: false,
+			repository: null,
+		});
+		expect(turn).not.toHaveProperty("reservation");
+		const proof = () => stub.scriptedReleaseScopeForRun(turn.runId, retry.conversationId, agentId);
+		expect(await proof()).toEqual(pilot);
+		expect(
+			await stub.scriptedReleaseScopeForRun(turn.runId, crypto.randomUUID(), agentId),
+		).toBeNull();
+		expect(
+			await stub.scriptedReleaseScopeForRun(crypto.randomUUID(), retry.conversationId, agentId),
+		).toBeNull();
+		await saveAgent(stub, agentId, { ...agent, sandbox: true });
+		expect(await proof()).toBeNull();
+		await saveAgent(stub, agentId, agent);
+		expect(await proof()).toEqual(pilot);
+		await configure(undefined);
+		expect(await proof()).toBeNull();
+		expect(await stub.listRuns()).toHaveLength(1);
+	} finally {
+		await configure(undefined);
+	}
+});
 
 async function releaseLinkFixture({ holdAlarms = true } = {}) {
 	const stub = registry();

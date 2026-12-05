@@ -20,6 +20,7 @@ import {
 	MODEL_PROVIDERS,
 	OUTSIDE_TASK_STATUSES,
 	PULL_REQUEST_REVIEW_STATUSES,
+	RELEASE_SCRIPT_PROVIDER,
 	REPOSITORY_PROVIDERS,
 	RUN_STATUSES,
 	type RunPullRequestInput,
@@ -614,7 +615,7 @@ export const runs = sqliteTable(
 		conversationId: text("conversation_id"),
 		/** The user id of the member whose message started it. */
 		startedBy: text("started_by").notNull(),
-		provider: text("provider", { enum: MODEL_PROVIDERS }).notNull(),
+		provider: text("provider", { enum: [...MODEL_PROVIDERS, RELEASE_SCRIPT_PROVIDER] }).notNull(),
 		model: text("model").notNull(),
 		status: text("status", { enum: RUN_STATUSES }).notNull(),
 		error: text("error"),
@@ -788,6 +789,7 @@ export const releaseReceipts = sqliteTable(
 			target: string;
 			prompt: string;
 			definition: string;
+			scripted?: true;
 		}>(),
 		runId: text("run_id"),
 	},

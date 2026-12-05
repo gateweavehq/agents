@@ -5,7 +5,7 @@ import { releaseLinks, type releaseReceipts } from "./db/schema";
 import type { Db } from "./state";
 import { releaseFixtureTag, releaseReservation, triggerRow } from "./triggers";
 
-const AGENTS_STAGING = "https://agents-staging.gateweave.com";
+export const AGENTS_STAGING = "https://agents-staging.gateweave.com";
 const TRACK_INGEST = "https://track-staging.gateweave.com/api/flows-pilot/ingest";
 const LEASE_MS = 30_000;
 const RECHECK_MS = 5 * 60_000;
@@ -37,6 +37,7 @@ export interface ReleaseLinkEnv {
 	BETTER_AUTH_URL?: string;
 	AGENTS_DEMO?: string;
 	AGENTS_RELEASE_PILOT?: string;
+	AGENTS_RELEASE_PILOT_SCRIPTED?: string;
 	AGENTS_RELEASE_LINKS?: string;
 	AGENTS_RELEASE_LINK_KEY_A?: string;
 	AGENTS_RELEASE_LINK_KEY_B?: string;
@@ -55,13 +56,47 @@ export function readReleaseScope(setting: string | undefined): ReleasePilotScope
 	}
 }
 
+export function sameReleaseScope(a: ReleasePilotScope, b: ReleasePilotScope): boolean {
+	return (
+		a.workspaceId === b.workspaceId &&
+		a.triggerId === b.triggerId &&
+		a.repository === b.repository &&
+		a.flowRevision === b.flowRevision
+	);
+}
+
+function staging(env: ReleaseLinkEnv): boolean {
+	return env.BETTER_AUTH_URL === AGENTS_STAGING || env.BETTER_AUTH_URL === `${AGENTS_STAGING}/`;
+}
+
+/** The private flag can restrict its named target or the ordinary pilot's pinned target. */
+export function scriptedReleaseMode(
+	env: ReleaseLinkEnv,
+	pilot: ReleasePilotScope | null,
+	workspaceId: string | undefined,
+	triggerId: string,
+): "ordinary" | "scripted" | "refused" {
+	if (env.AGENTS_RELEASE_PILOT_SCRIPTED === undefined) return "ordinary";
+	const scripted = readReleaseScope(env.AGENTS_RELEASE_PILOT_SCRIPTED);
+	const targets = (scope: ReleasePilotScope | null) =>
+		scope?.workspaceId === workspaceId && scope?.triggerId === triggerId;
+	if (!targets(pilot) && !targets(scripted)) return "ordinary";
+	return pilot &&
+		scripted &&
+		sameReleaseScope(pilot, scripted) &&
+		staging(env) &&
+		env.AGENTS_DEMO !== "1"
+		? "scripted"
+		: "refused";
+}
+
 export function releaseLinkSettings(
 	env: ReleaseLinkEnv,
 	scope: ReleasePilotScope | null,
 ): Settings | null {
 	const raw = env.AGENTS_RELEASE_LINKS;
 	if (
-		(env.BETTER_AUTH_URL !== AGENTS_STAGING && env.BETTER_AUTH_URL !== `${AGENTS_STAGING}/`) ||
+		!staging(env) ||
 		env.AGENTS_DEMO === "1" ||
 		!scope ||
 		!opaque.max(128).safeParse(scope.workspaceId).success ||
