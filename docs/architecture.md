@@ -2466,21 +2466,22 @@ slice: keyword recall in the registry. Vectors come once recall needs them.
   words in its pages until a merge. A merge rewrites the whole index, so nothing an agent calls
   runs one: when the oldest forgotten memories are dropped, their words go with the next merge.
 - **Replacement chains.** A topic key is a stable lowercase subject key in one scope, with one
-  unexpired head at a time. A writer who uses it again must name that head in `supersedes`, and
-  the refusal names that memory's id. A replacement must point at an unforgotten memory in the
-  same scope, may not fork one that already has an unforgotten and unexpired replacement, and
-  inherits the target's topic key when it names none. An expired replacement no longer owns the
-  topic: the newest unexpired note before it becomes the head again, or a new root may start when
-  none is left. Extending an expired note's end date is refused when an unrelated unexpired root
-  already owns the topic, so two roots cannot both return to recall. Links otherwise never change,
-  except that removing a row moves each direct replacement to what the removed row replaced; this
-  keeps the transitive chain intact through manual deletion, account cleanup and pruning, and
-  still cannot write a cycle. Approval never carries across a link: the existing trust rule
-  decides the replacement on its own. Recall hides a trusted memory when a newer replacement in
-  its chain is itself trusted, unforgotten and unexpired, so a waiting or expired replacement
-  leaves the newest older trusted note visible. Forgetting the newest replacement lets the note
-  before it be recalled again, while forgetting or removing a middle note does not bring back
-  what its own replacement replaced.
+  unforgotten logical head at a time, whether or not that head has expired. A writer who uses it
+  again must name that head in `supersedes`, and the refusal names that memory's id. A replacement
+  must point at an unforgotten memory in the same scope, may not fork any memory with an
+  unforgotten descendant anywhere in its replacement graph, and inherits the target's topic key
+  when it names none. Expiry ends recall of the expired note, never the supersession: an expired
+  logical tip remains the head to replace, and until then recall has no current fact for the
+  chain. Extending an expired note's end date is refused when an unrelated unexpired root already
+  owns the topic, so two roots cannot both return to recall. Links otherwise never change, except
+  that removing a row moves each direct replacement to what the removed row replaced; this keeps
+  the transitive chain intact through manual deletion, account cleanup and pruning, and still
+  cannot write a cycle. Approval never carries across a link: the existing trust rule decides the
+  replacement on its own. Recall hides a trusted memory when a newer replacement in its chain is
+  itself trusted and unforgotten, regardless of the replacement's expiry, so only a waiting
+  replacement leaves the newest older trusted note visible. Forgetting the newest replacement lets
+  the note before it be recalled again, while forgetting or removing a middle note does not bring
+  back what its own replacement replaced.
 - **The trust rule.** A memory is recalled by every later run that can see it, so one written from
   an outsider's text would steer runs long after the run that read it: prompt injection that
   stays. An agent reads outsiders' text in any run: a trigger's event, and in a person's chat an

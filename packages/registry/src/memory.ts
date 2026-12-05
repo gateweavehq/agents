@@ -173,6 +173,46 @@ function sameReplacementChain(db: Db, a: string, b: string): boolean {
 	return chainIncludes(db, a, b) || chainIncludes(db, b, a);
 }
 
+/** The newest unforgotten descendant of a memory, following the whole replacement graph. */
+function liveReplacementDescendant(db: Db, targetId: string) {
+	const rows = db
+		.select({
+			id: memories.id,
+			supersedes: memories.supersedes,
+			forgottenAt: memories.forgottenAt,
+			createdAt: memories.createdAt,
+			seq: memories.seq,
+		})
+		.from(memories)
+		.where(isNotNull(memories.supersedes))
+		.all();
+	const children = new Map<string, typeof rows>();
+	for (const row of rows) {
+		if (row.supersedes === null) continue;
+		children.set(row.supersedes, [...(children.get(row.supersedes) ?? []), row]);
+	}
+	const seen = new Set([targetId]);
+	const stack = [targetId];
+	let newest: (typeof rows)[number] | undefined;
+	while (stack.length > 0) {
+		const id = stack.pop() ?? "";
+		for (const child of children.get(id) ?? []) {
+			if (seen.has(child.id)) continue;
+			seen.add(child.id);
+			stack.push(child.id);
+			if (child.forgottenAt !== null) continue;
+			if (
+				!newest ||
+				child.createdAt > newest.createdAt ||
+				(child.createdAt === newest.createdAt && child.seq > newest.seq)
+			) {
+				newest = child;
+			}
+		}
+	}
+	return newest;
+}
+
 /** The memory as the page shows it, with the names its ids have now. */
 function toMemory(db: Db, row: MemoryRow): Memory {
 	const agentName = (id: string) =>
@@ -225,13 +265,7 @@ function toMemory(db: Db, row: MemoryRow): Memory {
 			db
 				.select({ id: memories.id })
 				.from(memories)
-				.where(
-					and(
-						eq(memories.supersedes, row.id),
-						isNull(memories.forgottenAt),
-						or(isNull(memories.expiresAt), gt(memories.expiresAt, Date.now())),
-					),
-				)
+				.where(and(eq(memories.supersedes, row.id), isNull(memories.forgottenAt)))
 				.orderBy(desc(memories.createdAt), desc(memories.seq))
 				.limit(1)
 				.get()?.id ?? null,
@@ -327,7 +361,6 @@ function replacementTarget(
 	scopeId: string | null,
 	topicKey: string | null,
 	supersedes: string | null,
-	now: number,
 ): { topicKey: string | null } | MemoryRefusal {
 	const target = supersedes === null ? undefined : findMemory(db, supersedes);
 	if (supersedes !== null && !target)
@@ -339,19 +372,7 @@ function replacementTarget(
 				"A memory can replace only one about the same workspace, agent, repository or person",
 			);
 		}
-		const replaced = db
-			.select({ id: memories.id })
-			.from(memories)
-			.where(
-				and(
-					eq(memories.supersedes, target.id),
-					isNull(memories.forgottenAt),
-					or(isNull(memories.expiresAt), gt(memories.expiresAt, now)),
-				),
-			)
-			.limit(1)
-			.get();
-		if (replaced)
+		if (liveReplacementDescendant(db, target.id))
 			return refused(
 				"That memory already has a replacement; replace its newest replacement instead",
 			);
@@ -370,7 +391,6 @@ function replacementTarget(
 					scopeId === null ? isNull(memories.scopeId) : eq(memories.scopeId, scopeId),
 					eq(memories.topicKey, topicKey),
 					isNull(memories.forgottenAt),
-					or(isNull(memories.expiresAt), gt(memories.expiresAt, now)),
 				),
 			)
 			.orderBy(desc(memories.createdAt), desc(memories.seq))
@@ -400,7 +420,6 @@ export function addMemory(
 		input.scopeId,
 		input.topicKey,
 		input.supersedes,
-		now,
 	);
 	if ("status" in replacement) return replacement;
 	const full = fullRefusal(db, true);
@@ -730,14 +749,7 @@ export function rememberInRun(
 		}
 		scopeId = run.person;
 	}
-	const replacement = replacementTarget(
-		db,
-		input.scope,
-		scopeId,
-		input.topicKey,
-		input.supersedes,
-		now,
-	);
+	const replacement = replacementTarget(db, input.scope, scopeId, input.topicKey, input.supersedes);
 	if ("status" in replacement) return replacement;
 	const over = runLimitRefusal(db, run, "remember");
 	if (over) return over;
@@ -799,7 +811,6 @@ export function recallInRun(
 		with recursive replaced(id) as (
 			select supersedes from memories
 			where trusted = 1 and forgotten_at is null and supersedes is not null
-				and (expires_at is null or expires_at > ${now})
 			union
 			select older.supersedes from memories older
 			join replaced on older.id = replaced.id
@@ -936,13 +947,16 @@ function dropOldestForgotten(db: Db): void {
 	const extra = memoryCounts(db).forgotten - MEMORY_LIMITS.forgotten;
 	if (extra <= 0) return;
 	const over = db
-		.select()
+		.select({ id: memories.id })
 		.from(memories)
 		.where(forgotten)
 		.orderBy(asc(memories.forgottenAt), asc(memories.seq))
 		.limit(extra)
 		.all();
-	for (const row of over) removeMemoryRow(db, row);
+	for (const { id } of over) {
+		const row = findMemory(db, id);
+		if (row) removeMemoryRow(db, row);
+	}
 }
 
 function agentEvent(

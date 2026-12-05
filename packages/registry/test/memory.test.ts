@@ -422,7 +422,7 @@ describe("memory on the Memory page", () => {
 		]);
 	});
 
-	it("lets an expired topic key start afresh without replacing the expired note", async () => {
+	it("keeps an expired topic tip as the logical head", async () => {
 		const stub = registry();
 		const expired = await stub.addMemory(
 			{
@@ -434,15 +434,25 @@ describe("memory on the Memory page", () => {
 			ADA,
 		);
 		if ("status" in expired) throw new Error(expired.message);
-		const fresh = await stub.addMemory(
-			{ text: "The new window opens on Monday.", kind: "fact", topicKey: "launch-window" },
+		expect(
+			refusal(
+				await stub.addMemory(
+					{ text: "The new window opens on Monday.", kind: "fact", topicKey: "launch-window" },
+					ADA,
+				),
+			),
+		).toBe(
+			`A memory already uses that topic key here; write the replacement with supersedes ${expired.id}`,
+		);
+		const replacement = await stub.addMemory(
+			{ text: "The new window opens on Monday.", kind: "fact", supersedes: expired.id },
 			ADA,
 		);
-		if ("status" in fresh) throw new Error(fresh.message);
-		expect(fresh).toMatchObject({ topicKey: "launch-window", supersedes: null });
+		if ("status" in replacement) throw new Error(replacement.message);
+		expect(replacement).toMatchObject({ topicKey: "launch-window", supersedes: expired.id });
 	});
 
-	it("keeps one topic head when a replacement expires", async () => {
+	it("keeps supersession permanent when a replacement expires", async () => {
 		const stub = await workspace();
 		const scout = await agent(stub);
 		const runId = await chatRun(stub, scout);
@@ -461,9 +471,7 @@ describe("memory on the Memory page", () => {
 			ADA,
 		);
 		if ("status" in expired) throw new Error(expired.message);
-		expect((await recall(stub, runId, "release branch")).map((memory) => memory.id)).toEqual([
-			first.id,
-		]);
+		expect(await recall(stub, runId, "release branch")).toEqual([]);
 
 		expect(
 			refusal(
@@ -473,23 +481,81 @@ describe("memory on the Memory page", () => {
 				),
 			),
 		).toBe(
-			`A memory already uses that topic key here; write the replacement with supersedes ${first.id}`,
+			`A memory already uses that topic key here; write the replacement with supersedes ${expired.id}`,
 		);
+		expect(
+			refusal(
+				await stub.addMemory(
+					{ text: "The release branch is release/stable.", kind: "fact", supersedes: first.id },
+					ADA,
+				),
+			),
+		).toBe("That memory already has a replacement; replace its newest replacement instead");
 		const replacement = await stub.addMemory(
-			{ text: "The release branch is release/stable.", kind: "fact", supersedes: first.id },
+			{ text: "The release branch is release/stable.", kind: "fact", supersedes: expired.id },
 			ADA,
 		);
 		if ("status" in replacement) throw new Error(replacement.message);
-		expect(replacement).toMatchObject({ topicKey: "release-branch", supersedes: first.id });
+		expect(replacement).toMatchObject({ topicKey: "release-branch", supersedes: expired.id });
 		const page = await stub.listMemories({});
-		expect(page.memories.find((memory) => memory.id === first.id)?.replacedBy).toBe(replacement.id);
-		expect(page.memories.find((memory) => memory.id === expired.id)?.replacedBy).toBeNull();
+		expect(page.memories.find((memory) => memory.id === first.id)?.replacedBy).toBe(expired.id);
+		expect(page.memories.find((memory) => memory.id === expired.id)?.replacedBy).toBe(
+			replacement.id,
+		);
 		expect((await recall(stub, runId, "release branch")).map((memory) => memory.id)).toEqual([
 			replacement.id,
 		]);
 	});
 
-	it("refuses to revive an expired topic root over a newer root", async () => {
+	it("resolves the full logical chain before admitting a replacement", async () => {
+		const stub = registry();
+		const first = await stub.addMemory(
+			{ text: "The rollout starts on Monday.", kind: "fact" },
+			ADA,
+		);
+		if ("status" in first) throw new Error(first.message);
+		const middle = await stub.addMemory(
+			{
+				text: "The rollout starts on Tuesday.",
+				kind: "fact",
+				supersedes: first.id,
+				expiresAt: Date.now() - 1_000,
+			},
+			ADA,
+		);
+		if ("status" in middle) throw new Error(middle.message);
+		const tip = await stub.addMemory(
+			{ text: "The rollout starts on Wednesday.", kind: "fact", supersedes: middle.id },
+			ADA,
+		);
+		if ("status" in tip) throw new Error(tip.message);
+
+		const fork = "That memory already has a replacement; replace its newest replacement instead";
+		expect(
+			refusal(
+				await stub.addMemory(
+					{ text: "The rollout starts on Thursday.", kind: "fact", supersedes: first.id },
+					ADA,
+				),
+			),
+		).toBe(fork);
+		expect(
+			refusal(
+				await stub.addMemory(
+					{ text: "The rollout starts on Thursday.", kind: "fact", supersedes: middle.id },
+					ADA,
+				),
+			),
+		).toBe(fork);
+		const replacement = await stub.addMemory(
+			{ text: "The rollout starts on Thursday.", kind: "fact", supersedes: tip.id },
+			ADA,
+		);
+		if ("status" in replacement) throw new Error(replacement.message);
+		expect(replacement.supersedes).toBe(tip.id);
+	});
+
+	it("refuses to revive an expired topic root over a separate newer root", async () => {
 		const stub = registry();
 		const old = await stub.addMemory(
 			{
@@ -502,10 +568,17 @@ describe("memory on the Memory page", () => {
 		);
 		if ("status" in old) throw new Error(old.message);
 		const fresh = await stub.addMemory(
-			{ text: "The new window opens on Monday.", kind: "fact", topicKey: "launch-window" },
+			{ text: "The new window opens on Monday.", kind: "fact" },
 			ADA,
 		);
 		if ("status" in fresh) throw new Error(fresh.message);
+		// Mixed versions could already have written two roots for one topic; expiry edits must not add recall ambiguity.
+		await runInDurableObject(stub, (_instance: RegistryDO, state) => {
+			state.storage.sql.exec(
+				"UPDATE memories SET topic_key = 'launch-window' WHERE id = ?",
+				fresh.id,
+			);
+		});
 
 		expect(
 			refusal(
@@ -622,6 +695,49 @@ describe("memory on the Memory page", () => {
 		expect(page.memories.find((memory) => memory.id === third.id)?.supersedes).toBe(first.id);
 		expect((await recall(stub, runId, "rollout starts")).map((memory) => memory.id)).toEqual([
 			third.id,
+		]);
+	});
+
+	it("bridges replacement links when pruning removes adjacent intermediate memories", async () => {
+		const stub = await workspace();
+		const scout = await agent(stub);
+		const runId = await chatRun(stub, scout);
+		await fill(stub, MEMORY_LIMITS.forgotten - 1, { forgotten: true });
+		const first = await remember(stub, runId, "The rollout starts on Monday.");
+		const second = await stub.rememberInRun(runId, {
+			text: "The rollout starts on Tuesday.",
+			kind: "fact",
+			supersedes: first.id,
+		});
+		if ("status" in second) throw new Error(second.message);
+		const third = await stub.rememberInRun(runId, {
+			text: "The rollout starts on Wednesday.",
+			kind: "fact",
+			supersedes: second.id,
+		});
+		if ("status" in third) throw new Error(third.message);
+		const fourth = await stub.rememberInRun(runId, {
+			text: "The rollout starts on Thursday.",
+			kind: "fact",
+			supersedes: third.id,
+		});
+		if ("status" in fourth) throw new Error(fourth.message);
+		await runInDurableObject(stub, (_instance: RegistryDO, state) => {
+			state.storage.sql.exec(
+				"UPDATE memories SET forgotten_at = 0 WHERE id IN (?, ?)",
+				second.id,
+				third.id,
+			);
+		});
+		const extra = await remember(stub, runId, "A note that makes room.");
+		expect(await stub.forgetInRun(runId, extra.id)).toEqual({ forgotten: true });
+
+		const page = await stub.listMemories({});
+		expect(page.memories.find((memory) => memory.id === second.id)).toBeUndefined();
+		expect(page.memories.find((memory) => memory.id === third.id)).toBeUndefined();
+		expect(page.memories.find((memory) => memory.id === fourth.id)?.supersedes).toBe(first.id);
+		expect((await recall(stub, runId, "rollout starts")).map((memory) => memory.id)).toEqual([
+			fourth.id,
 		]);
 	});
 

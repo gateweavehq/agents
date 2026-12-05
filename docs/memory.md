@@ -95,8 +95,8 @@ Owners and admins also:
 - **Add** a note, about the workspace or about one agent, repository or person, with an optional
   source (a label and an https link), an optional last day on which it is recalled, and an
   optional topic key or note it replaces. A replacement keeps the replaced note's topic key unless
-  that note had none. When a replacement's last day passes, the note before it can be recalled
-  again; when the whole chain has ended, a new note may use the topic key as a fresh start.
+  that note had none. When a replacement's last day passes, agents recall no current fact for that
+  chain until the ended replacement itself is replaced; the note before it does not return.
 - **Edit** a note's text, kind, source and last day. Who wrote it stays, and the note says who
   edited it. An ended note cannot be brought back while a separate newer note already owns its
   topic key; replace the newer note instead.
