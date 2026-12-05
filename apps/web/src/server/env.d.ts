@@ -4,6 +4,7 @@ declare namespace Cloudflare {
 	interface Env {
 		/** Opt-in fixed Flows staging release pilot scope; absent in deployment configuration. */
 		AGENTS_RELEASE_PILOT?: string;
+		AGENTS_RELEASE_PILOT_SCRIPTED?: string;
 		AGENTS_RELEASE_LINKS?: string;
 		AGENTS_RELEASE_LINK_KEY_A?: string;
 		AGENTS_RELEASE_LINK_KEY_B?: string;

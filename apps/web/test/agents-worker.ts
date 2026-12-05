@@ -48,6 +48,7 @@ import type {
 	ReviewSetupPlan,
 	RunCursor,
 	RunFinish,
+	RunSpan,
 	RunStartingRevision,
 	RunUsage,
 	ScanResult,
@@ -640,6 +641,8 @@ export async function startAgents(
 			const namespace = (await mf.getDurableObjectNamespace("CONVERSATIONS")) as unknown as {
 				getByName(name: string): {
 					transcript(): Promise<string>;
+					runTrace(runId: string): Promise<RunSpan[]>;
+					replaySource(runId: string, step: number): Promise<string | null>;
 					fetch(url: string): Promise<Response>;
 					moveOut(token: string, to: string): Promise<unknown>;
 					moveSeal(token: string, to: string): Promise<void>;

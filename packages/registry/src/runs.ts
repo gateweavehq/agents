@@ -10,6 +10,8 @@ import {
 	type EvaluationDraft,
 	type EvaluationRuntimePolicy,
 	KEYED_PROVIDERS,
+	RELEASE_SCRIPT_MODEL,
+	RELEASE_SCRIPT_PROVIDER,
 	RUN_TIMEOUT_MS,
 	RUNS_PER_PAGE,
 	type Run,
@@ -75,6 +77,7 @@ export function beginRun(
 		replayOf = null,
 		runId = crypto.randomUUID(),
 		trackReport = null,
+		scriptedRelease = false,
 		reservation = null,
 		evaluationSetup = { reason: "unsupported-turn" },
 	}: {
@@ -88,6 +91,7 @@ export function beginRun(
 		replayOf?: string | null;
 		runId?: string;
 		trackReport?: TrackRunAssociation | null;
+		scriptedRelease?: boolean;
 		evaluationSetup?: RunEvaluationSetup;
 		/** What the run reserves until it ends: cost in millionths of a dollar, sandbox seconds. */
 		reservation?: { costMicros: number | null; seconds: number | null } | null;
@@ -100,8 +104,8 @@ export function beginRun(
 			agentId: agent.agentId,
 			conversationId,
 			startedBy,
-			provider: agent.provider,
-			model: agent.model,
+			provider: scriptedRelease ? RELEASE_SCRIPT_PROVIDER : agent.provider,
+			model: scriptedRelease ? RELEASE_SCRIPT_MODEL : agent.model,
 			status: "running",
 			startedAt: now,
 			teamPath,
