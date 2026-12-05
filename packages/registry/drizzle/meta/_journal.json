@@ -498,6 +498,13 @@
       "when": 1796443122357,
       "tag": "0070_evaluation_expectation_guards",
       "breakpoints": true
+    },
+    {
+      "idx": 71,
+      "version": "6",
+      "when": 1796445809428,
+      "tag": "0071_memory_replacement",
+      "breakpoints": true
     }
   ]
 }

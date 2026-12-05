@@ -404,6 +404,10 @@ it("migrates historical drafts without reconstructing settings from the live age
 		storage.sql.exec("ALTER TABLE evaluation_drafts DROP COLUMN edit_revision");
 		storage.sql.exec("DROP TRIGGER runs_clear_evaluation_setup_on_detach");
 		storage.sql.exec("ALTER TABLE runs DROP COLUMN evaluation_setup");
+		storage.sql.exec("DROP INDEX memories_topic_idx");
+		storage.sql.exec("DROP INDEX memories_supersedes_idx");
+		storage.sql.exec("ALTER TABLE memories DROP COLUMN topic_key");
+		storage.sql.exec("ALTER TABLE memories DROP COLUMN supersedes");
 		storage.sql.exec("DELETE FROM __drizzle_migrations WHERE created_at >= ?", migration.when);
 	});
 	await runInDurableObject(stub, (_instance, state) => state.abort("restart")).catch(() => {});

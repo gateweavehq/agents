@@ -1126,6 +1126,10 @@ export const memories = sqliteTable(
 		/** Where a person says it came from: a label, and a link to open. */
 		sourceLabel: text("source_label"),
 		sourceUrl: text("source_url"),
+		/** A stable subject key shared by a replaceable series of notes. */
+		topicKey: text("topic_key"),
+		/** The memory this one directly replaces. No foreign key: deleted rows leave history. */
+		supersedes: text("supersedes"),
 		trusted: integer("trusted", { mode: "boolean" }).notNull(),
 		/** The owner or admin who approved one that waited. */
 		approvedBy: text("approved_by"),
@@ -1144,6 +1148,8 @@ export const memories = sqliteTable(
 		uniqueIndex("memories_id_idx").on(table.id),
 		index("memories_state_idx").on(table.forgottenAt, table.trusted, table.createdAt),
 		index("memories_scope_idx").on(table.scope, table.scopeId),
+		index("memories_topic_idx").on(table.scope, table.scopeId, table.topicKey),
+		index("memories_supersedes_idx").on(table.supersedes),
 		// A run's limits count what it wrote and took back, and an account's deletion finds its runs'.
 		index("memories_run_idx").on(table.runId),
 		index("memories_forgotten_run_idx").on(table.forgottenRunId),

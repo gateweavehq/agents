@@ -8,6 +8,7 @@ import {
 	type RepositoryInput,
 } from "@gateweave/agents-model";
 import { describe, expect, it } from "vitest";
+import migrations from "../drizzle/migrations.js";
 import type { RegistryDO } from "./worker";
 
 const registry = () => env.REGISTRY.getByName(crypto.randomUUID());
@@ -188,6 +189,357 @@ describe("memory on the Memory page", () => {
 		expect((await stub.listMemories({ kind: "fact" })).memories).toHaveLength(1);
 		expect((await stub.listMemories({ scope: "agent" })).memories).toEqual([]);
 		expect((await stub.listMemories({ state: "waiting" })).memories).toEqual([]);
+	});
+
+	it("replays the replacement migration over existing memories", async () => {
+		const stub = registry();
+		const existing = await stub.addMemory(
+			{ text: "The release branch is main.", kind: "fact" },
+			ADA,
+		);
+		if ("status" in existing) throw new Error(existing.message);
+		const migration = migrations.journal.entries.find(
+			({ tag }) => tag === "0071_memory_replacement",
+		);
+		if (!migration) throw new Error("Missing migration");
+		await runInDurableObject(stub, (_instance, { storage }) => {
+			storage.sql.exec("DROP INDEX memories_topic_idx");
+			storage.sql.exec("DROP INDEX memories_supersedes_idx");
+			storage.sql.exec("ALTER TABLE memories DROP COLUMN topic_key");
+			storage.sql.exec("ALTER TABLE memories DROP COLUMN supersedes");
+			storage.sql.exec("DELETE FROM __drizzle_migrations WHERE created_at = ?", migration.when);
+		});
+		await runInDurableObject(stub, (_instance, state) => state.abort("restart")).catch(() => {});
+		const fresh = env.REGISTRY.get(stub.id);
+
+		const page = await fresh.listMemories({});
+		expect(page.memories.find((memory) => memory.id === existing.id)).toMatchObject({
+			text: "The release branch is main.",
+			topicKey: null,
+			supersedes: null,
+		});
+		const replacement = await fresh.addMemory(
+			{ text: "The release branch is stable.", kind: "fact", supersedes: existing.id },
+			ADA,
+		);
+		expect(replacement).toMatchObject({ supersedes: existing.id });
+	});
+
+	it("keeps only the newest trusted replacement in recall, with the chain on the page", async () => {
+		const stub = await workspace();
+		const scout = await agent(stub);
+		const runId = await chatRun(stub, scout);
+		const first = await stub.addMemory(
+			{
+				text: "The staging URL is https://old.example.com.",
+				kind: "fact",
+				topicKey: "staging-url",
+			},
+			ADA,
+		);
+		if ("status" in first) throw new Error(first.message);
+		const second = await stub.addMemory(
+			{
+				text: "The staging URL is https://new.example.com.",
+				kind: "fact",
+				supersedes: first.id,
+			},
+			GRACE,
+		);
+		if ("status" in second) throw new Error(second.message);
+
+		expect(second).toMatchObject({
+			topicKey: "staging-url",
+			supersedes: first.id,
+			trusted: true,
+		});
+		const page = await stub.listMemories({});
+		expect(page.memories.find((memory) => memory.id === first.id)).toMatchObject({
+			replacedBy: second.id,
+		});
+		expect(page.memories.find((memory) => memory.id === second.id)).toMatchObject({
+			supersedes: first.id,
+			replacedBy: null,
+		});
+
+		const recalled = await recall(stub, runId, "staging URL");
+		expect(recalled.map((memory) => memory.id)).toEqual([second.id]);
+		expect(recalled[0]?.text).toContain("new.example.com");
+
+		const third = await stub.addMemory(
+			{
+				text: "The staging URL is https://newest.example.com.",
+				kind: "fact",
+				supersedes: second.id,
+			},
+			ADA,
+		);
+		if ("status" in third) throw new Error(third.message);
+		expect((await recall(stub, runId, "staging URL")).map((memory) => memory.id)).toEqual([
+			third.id,
+		]);
+	});
+
+	it("keeps recalling the old note while its replacement waits, and never inherits trust", async () => {
+		const stub = await workspace();
+		const scout = await agent(stub);
+		const runId = await chatRun(stub, scout);
+		const first = await stub.addMemory(
+			{
+				text: "Deploys require two approvals.",
+				kind: "fact",
+				scope: "workspace",
+				topicKey: "deploy-approvals",
+			},
+			ADA,
+		);
+		if ("status" in first) throw new Error(first.message);
+		const replacement = await stub.rememberInRun(runId, {
+			text: "Deploys require one approval.",
+			kind: "fact",
+			scope: "workspace",
+			supersedes: first.id,
+		});
+		expect(replacement).toEqual({ id: expect.any(String), waiting: true });
+		if ("status" in replacement) throw new Error(replacement.message);
+
+		// The replacement waits even though the old note is trusted: trust is never inherited.
+		expect(await recall(stub, runId, "deploy approvals")).toMatchObject([
+			{ id: first.id, text: "Deploys require two approvals." },
+		]);
+		const waitingPage = await stub.listMemories({ state: "waiting" });
+		expect(waitingPage.memories.find((memory) => memory.id === replacement.id)).toMatchObject({
+			topicKey: "deploy-approvals",
+			supersedes: first.id,
+			trusted: false,
+		});
+
+		await stub.approveMemory(replacement.id, ADA);
+		expect(await recall(stub, runId, "deploy approvals")).toMatchObject([
+			{ id: replacement.id, text: "Deploys require one approval." },
+		]);
+	});
+
+	it("lets an agent set an end date on its own note", async () => {
+		const stub = await workspace();
+		const scout = await agent(stub);
+		const runId = await chatRun(stub, scout);
+		const liveUntil = Date.now() + 60_000;
+		const live = await stub.rememberInRun(runId, {
+			text: "The migration window ends on Friday.",
+			kind: "fact",
+			expiresAt: liveUntil,
+		});
+		if ("status" in live) throw new Error(live.message);
+		const ended = await stub.rememberInRun(runId, {
+			text: "The old migration window has ended.",
+			kind: "fact",
+			expiresAt: Date.now() - 1,
+		});
+		if ("status" in ended) throw new Error(ended.message);
+
+		const page = await stub.listMemories({});
+		expect(page.memories.find((memory) => memory.id === live.id)).toMatchObject({
+			expiresAt: liveUntil,
+		});
+		expect(page.memories.find((memory) => memory.id === ended.id)?.expiresAt).toBeLessThan(
+			Date.now(),
+		);
+		expect((await recall(stub, runId, "migration window")).map((memory) => memory.id)).toEqual([
+			live.id,
+		]);
+	});
+
+	it("recalls the older trusted note again when its replacement is forgotten", async () => {
+		const stub = await workspace();
+		const scout = await agent(stub);
+		const runId = await chatRun(stub, scout);
+		const first = await stub.rememberInRun(runId, {
+			text: "The release branch is main.",
+			kind: "fact",
+			topicKey: "release-branch",
+		});
+		if ("status" in first) throw new Error(first.message);
+		const second = await stub.rememberInRun(runId, {
+			text: "The release branch is stable.",
+			kind: "fact",
+			supersedes: first.id,
+		});
+		if ("status" in second) throw new Error(second.message);
+		expect(await recall(stub, runId, "release branch")).toMatchObject([
+			{ id: second.id, text: "The release branch is stable." },
+		]);
+
+		expect(await stub.forgetInRun(runId, second.id)).toEqual({ forgotten: true });
+		expect(await recall(stub, runId, "release branch")).toMatchObject([
+			{ id: first.id, text: "The release branch is main." },
+		]);
+		const page = await stub.listMemories({});
+		expect(page.memories.find((memory) => memory.id === first.id)?.replacedBy).toBeNull();
+		const third = await stub.rememberInRun(runId, {
+			text: "The release branch is release/stable.",
+			kind: "fact",
+			supersedes: first.id,
+		});
+		if ("status" in third) throw new Error(third.message);
+		expect(
+			(await stub.listMemories({})).memories.find((memory) => memory.id === third.id),
+		).toMatchObject({
+			topicKey: "release-branch",
+			supersedes: first.id,
+		});
+		expect(await recall(stub, runId, "release branch")).toMatchObject([
+			{ id: third.id, text: "The release branch is release/stable." },
+		]);
+	});
+
+	it("keeps recalling the newest trusted descendant when a middle note is forgotten", async () => {
+		const stub = await workspace();
+		const scout = await agent(stub);
+		const runId = await chatRun(stub, scout);
+		const first = await stub.rememberInRun(runId, {
+			text: "The rollout starts on Monday.",
+			kind: "fact",
+			topicKey: "rollout-start",
+		});
+		if ("status" in first) throw new Error(first.message);
+		const second = await stub.rememberInRun(runId, {
+			text: "The rollout starts on Tuesday.",
+			kind: "fact",
+			supersedes: first.id,
+		});
+		if ("status" in second) throw new Error(second.message);
+		const third = await stub.rememberInRun(runId, {
+			text: "The rollout starts on Wednesday.",
+			kind: "fact",
+			supersedes: second.id,
+		});
+		if ("status" in third) throw new Error(third.message);
+
+		expect(await stub.forgetInRun(runId, second.id)).toEqual({ forgotten: true });
+		expect(await recall(stub, runId, "rollout starts")).toMatchObject([
+			{ id: third.id, text: "The rollout starts on Wednesday." },
+		]);
+	});
+
+	it("lets an expired topic key start afresh without replacing the expired note", async () => {
+		const stub = registry();
+		const expired = await stub.addMemory(
+			{
+				text: "The old window has ended.",
+				kind: "fact",
+				topicKey: "launch-window",
+				expiresAt: Date.now() - 1_000,
+			},
+			ADA,
+		);
+		if ("status" in expired) throw new Error(expired.message);
+		const fresh = await stub.addMemory(
+			{ text: "The new window opens on Monday.", kind: "fact", topicKey: "launch-window" },
+			ADA,
+		);
+		if ("status" in fresh) throw new Error(fresh.message);
+		expect(fresh).toMatchObject({ topicKey: "launch-window", supersedes: null });
+	});
+
+	it("refuses to replace a forgotten note", async () => {
+		const stub = await workspace();
+		const scout = await agent(stub);
+		const runId = await chatRun(stub, scout);
+		const target = await stub.rememberInRun(runId, {
+			text: "The old fact is gone.",
+			kind: "fact",
+		});
+		if ("status" in target) throw new Error(target.message);
+		expect(await stub.forgetInRun(runId, target.id)).toEqual({ forgotten: true });
+		const replacement = await stub.rememberInRun(runId, {
+			text: "The new fact stands.",
+			kind: "fact",
+			supersedes: target.id,
+		});
+		expect(refusal(replacement)).toBe("A forgotten memory cannot be replaced");
+	});
+
+	it("rejects duplicate topics, replacement forks and wrong-scope replacement", async () => {
+		const stub = registry();
+		const first = await stub.addMemory(
+			{ text: "The runbook is first.", kind: "fact", topicKey: "runbook" },
+			ADA,
+		);
+		if ("status" in first) throw new Error(first.message);
+		expect(
+			refusal(
+				await stub.addMemory(
+					{ text: "The runbook is duplicate.", kind: "fact", topicKey: "runbook" },
+					ADA,
+				),
+			),
+		).toBe(
+			`A memory already uses that topic key here; write the replacement with supersedes ${first.id}`,
+		);
+		expect(
+			refusal(
+				await stub.addMemory(
+					{ text: "The runbook is elsewhere.", kind: "fact", supersedes: "no-such-memory" },
+					ADA,
+				),
+			),
+		).toBe("The memory this one replaces is not in the workspace");
+		expect(
+			refusal(
+				await stub.addMemory(
+					{
+						text: "The runbook changes topic.",
+						kind: "fact",
+						topicKey: "other-topic",
+						supersedes: first.id,
+					},
+					ADA,
+				),
+			),
+		).toBe("A replacement keeps the topic key of the memory it replaces");
+		expect(
+			refusal(
+				await stub.addMemory(
+					{
+						text: "The runbook is personal.",
+						kind: "fact",
+						scope: "person",
+						scopeId: ADA,
+						supersedes: first.id,
+					},
+					ADA,
+				),
+			),
+		).toBe("A memory can replace only one about the same workspace, agent, repository or person");
+
+		const otherScope = await stub.addMemory(
+			{
+				text: "Ada has her own runbook note.",
+				kind: "fact",
+				scope: "person",
+				scopeId: ADA,
+				topicKey: "runbook",
+			},
+			ADA,
+		);
+		if ("status" in otherScope) throw new Error(otherScope.message);
+		expect(otherScope.topicKey).toBe("runbook");
+
+		const second = await stub.addMemory(
+			{ text: "The runbook is second.", kind: "fact", supersedes: first.id },
+			ADA,
+		);
+		if ("status" in second) throw new Error(second.message);
+		expect(second.topicKey).toBe("runbook");
+		expect(
+			refusal(
+				await stub.addMemory(
+					{ text: "The runbook forks.", kind: "fact", supersedes: first.id },
+					ADA,
+				),
+			),
+		).toBe("That memory already has a replacement; replace its newest replacement instead");
 	});
 
 	it("is about an agent or a repository of the workspace, and nothing else", async () => {

@@ -2449,8 +2449,9 @@ slice: keyword recall in the registry. Vectors come once recall needs them.
   repository or person by id), who wrote it (`author_kind` and `author_id`: a person's user id or
   an agent's id), the run and conversation an agent wrote it in and what started that run
   (`origin`, read when the memory is written, since the conversations it is read from may be gone
-  later), a person's label and https link for its source, whether it is `trusted`, who approved
-  and who last edited it, when it was made and changed, when it stops being recalled
+  later), a person's label and https link for its source, an optional normalized topic key
+  (`topic_key`) and the memory it directly replaces (`supersedes`), whether it is `trusted`, who
+  approved and who last edited it, when it was made and changed, when it stops being recalled
   (`expires_at`), and when and in which run its agent took it back (`forgotten_at`,
   `forgotten_run_id`). People are ids here, as everywhere in the registry; the app names them.
 - **Full text.** An FTS5 table, `memory_search`, holds each memory's text under the memory's `seq`,
@@ -2464,6 +2465,17 @@ slice: keyword recall in the registry. Vectors come once recall needs them.
   deletion) also merges the index (`optimize`), because FTS5 otherwise keeps a deleted row's
   words in its pages until a merge. A merge rewrites the whole index, so nothing an agent calls
   runs one: when the oldest forgotten memories are dropped, their words go with the next merge.
+- **Replacement chains.** A topic key is a stable lowercase subject key in one scope. A writer who
+  uses it again must name the current chain tip in `supersedes`, and the refusal names that
+  memory's id. A replacement must point
+  at an unforgotten memory in the same scope, may not fork one that already has an unforgotten
+  replacement, and inherits the target's topic key when it names none. Since links are written
+  only when the replacement row is inserted and are never edited, a cycle cannot be written. Approval never
+  carries across a link: the existing trust rule decides the replacement on its own. Recall hides
+  a trusted memory when a newer replacement in its chain is itself trusted and unforgotten, so a
+  waiting replacement leaves the newest older trusted note visible. Forgetting the newest
+  replacement lets the note before it be recalled again, while forgetting a middle note does not
+  bring back what its own replacement replaced.
 - **The trust rule.** A memory is recalled by every later run that can see it, so one written from
   an outsider's text would steer runs long after the run that read it: prompt injection that
   stays. An agent reads outsiders' text in any run: a trigger's event, and in a person's chat an
@@ -2504,14 +2516,16 @@ slice: keyword recall in the registry. Vectors come once recall needs them.
   agent's form, as the sandbox is, so agents made before memory have none; a turn without tools
   (an `ask`) has none either, and nor has an engine in the sandbox (`ConversationTurn.memory`).
   The form says that every member of the workspace can read what the agent notes.
-  - `remember({ text, kind, scope? })` answers `{ id, waiting }`. The scope is `agent` (this
-    agent alone, when none is given), `workspace`, `repository` (the one the agent works in) or
-    `person` (whoever's message started the run); the registry fills in the id, and refuses a
-    scope the run has nothing for. The description tells the model which notes wait and what
-    `waiting: true` means, and to use `person` for anything about the person it is talking to.
+  - `remember({ text, kind, scope?, expiresAt?, topicKey?, supersedes? })` answers
+    `{ id, waiting }`. The scope is `agent` (this agent alone, when none is given), `workspace`,
+    `repository` (the one the agent works in) or `person` (whoever's message started the run);
+    the registry fills in the id, and refuses a scope the run has nothing for. The description
+    tells the model which notes wait and what `waiting: true` means, and to use `person` for
+    anything about the person it is talking to.
   - `recall({ query, scope?, limit? })` answers `{ notice, memories }`: the trusted memories that
-    are not forgotten or expired and that this agent may see, which are the workspace's, its own,
-    its repository's, and those about the person whose message started the run. Each has its
+    are not forgotten, expired or replaced through their chain by a newer trusted memory and that
+    this agent may see, which are the workspace's, its own, its repository's, and those about the
+    person whose message started the run. Each has its
     text, kind, scope, who wrote it, its source and its date. Who wrote it is "the agent Scout"
     or "a person", with ", edited by a person" for an agent's memory a person changed, and for
     one that waited where it came from and that a person approved it: "in a run a trigger
@@ -2547,7 +2561,8 @@ slice: keyword recall in the registry. Vectors come once recall needs them.
 - **The Memory page** (`apps/web/src/lib/memory.ts`). Members read it. Owners and admins add,
   edit, approve, dismiss and delete; a delete removes the row and its index row. The registry is
   told who by the server function, which checked the role, and takes a memory about a person only
-  after the server function has checked that the person is a member. A conversation is its
+  after the server function has checked that the person is a member. Rows show their topic key and
+  direct replacement links, so a chain can be read without a graph. A conversation is its
   member's alone while memory is the workspace's, so every member reads what an agent noted in
   someone's chat; what they are not told is whose. The server function sends a run's id and who
   started it only to someone who may open that run (owners and admins, and the member who started

@@ -69,6 +69,8 @@ export const MEMORY_LIMITS = {
 	/** Characters of a memory's text the audit log keeps. */
 	excerpt: 80,
 	sourceLabel: 200,
+	/** Characters of a topic key. */
+	topicKey: 120,
 } as const;
 
 /** The tools an agent with memory has, by the names the model calls them. */
@@ -106,6 +108,27 @@ const sourceUrl = z
 /** When it stops being recalled, in milliseconds; null for never. */
 const expiresAt = z.number().int().positive().nullable().default(null);
 
+/** A stable lowercase subject key, when a memory is one in a replaceable series. */
+const topicKey = z
+	.string()
+	.trim()
+	.min(1)
+	.max(MEMORY_LIMITS.topicKey)
+	.transform((key) => key.toLowerCase())
+	.pipe(
+		z
+			.string()
+			.regex(
+				/^[a-z0-9][a-z0-9._:-]*$/,
+				"A topic key uses letters, numbers, dot, colon, dash or underscore",
+			),
+	)
+	.nullable()
+	.default(null);
+
+/** The memory this one replaces; null for a new chain. */
+const supersedes = memoryId.nullable().default(null);
+
 /** A memory a person adds on the Memory page. */
 export const memoryInput = z
 	.object({
@@ -117,6 +140,8 @@ export const memoryInput = z
 		sourceLabel,
 		sourceUrl,
 		expiresAt,
+		topicKey,
+		supersedes,
 	})
 	.refine((memory) => (memory.scope === "workspace") === (memory.scopeId === null), {
 		message: "Choose what the memory is about",
@@ -150,6 +175,9 @@ export const rememberInput = z.object({
 	text: memoryText,
 	kind: z.enum(MEMORY_KINDS),
 	scope: z.enum(MEMORY_SCOPES).default("agent"),
+	expiresAt,
+	topicKey,
+	supersedes,
 });
 export type RememberInput = z.input<typeof rememberInput>;
 
@@ -184,6 +212,11 @@ export interface Memory {
 		origin: MemoryOrigin;
 	} | null;
 	source: { label: string | null; url: string | null };
+	/** The stable subject key, and the memory this one directly replaces, when it has them. */
+	topicKey: string | null;
+	supersedes: string | null;
+	/** The newest direct replacement of this memory, when one exists. */
+	replacedBy: string | null;
 	/** False while it waits for an owner or admin: no agent recalls it. */
 	trusted: boolean;
 	/** The owner or admin who approved it, for one that waited. */
