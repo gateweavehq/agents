@@ -163,6 +163,7 @@ export interface RegistryStub {
 		head: string,
 		number?: number,
 	): Promise<"accepted" | "skipped" | "moving">;
+	testExpirePullRequestEvidenceRetention(externalId: string, pullNumber: number): Promise<boolean>;
 	pullRequestNeedingEvidence(
 		externalId: string,
 		number: number,

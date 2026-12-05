@@ -1852,6 +1852,170 @@ describe("GitHub webhooks", () => {
 		expect(await registry.pullRequestNeedingEvidence("56", 1, reopenHead)).not.toBeNull();
 	});
 
+	it("keeps fresh evidence retryable while the first reopen provider read is outstanding", async () => {
+		const repository = { id: 59, name: "outstanding", owner: "noether" };
+		github.installations.set("520", {
+			account: { login: "noether", type: "User" },
+			repositories: [repository],
+		});
+		github.people.set("noether", new Set(["520"]));
+		const { headers } = await signUp(agents, origin, "noether-outstanding");
+		const workspaceId = await createWorkspace(agents, origin, headers, "outstanding");
+		expect(await connect(headers.cookie, "outstanding", "520", "noether")).toContain(
+			"github=connected",
+		);
+		await scansDone(workspaceId, 1);
+
+		const pull: FakePull = {
+			number: 1,
+			title: "Outstanding",
+			body: "",
+			head: "outstanding",
+			base: "main",
+			state: "closed",
+			merged: false,
+			updatedAt: "2025-01-01T00:10:00.000Z",
+		};
+		github.pulls.set("noether/outstanding", [pull]);
+		const registry = await agents.registry(workspaceId);
+		const payload = (action: "closed" | "reopened", state: "open" | "closed") => ({
+			action,
+			installation: { id: 520 },
+			repository: { id: 59, full_name: "noether/outstanding" },
+			pull_request: { number: 1, state, merged: false },
+		});
+		expect((await deliver("pull_request", payload("closed", "closed"))).status).toBe(202);
+		expect(await registry.testExpirePullRequestEvidenceRetention("59", 1)).toBe(true);
+
+		let entered!: () => void;
+		let release!: () => void;
+		const waiting = new Promise<void>((resolve) => {
+			entered = resolve;
+		});
+		const held = new Promise<void>((resolve) => {
+			release = resolve;
+		});
+		github.onPullRead = async (key) => {
+			if (key !== "noether/outstanding:1") return;
+			github.onPullRead = undefined;
+			entered();
+			await held;
+		};
+		pull.state = "open";
+		pull.updatedAt = "2025-01-01T00:11:00.000Z";
+		const reopening = deliver("pull_request", payload("reopened", "open"));
+		await waiting;
+
+		// At this point the signed reopen has been admitted, but its provider read is still
+		// awaiting fake GitHub. The unresolved row already exists, so this first fresh comparison
+		// is rejected for the Runtime outbox rather than acknowledged and lost behind the fence.
+		const fresh = "9".repeat(40);
+		await expect(registry.recordPullRequestEvidence("59", 1, fresh, true)).rejects.toThrow();
+		expect(await registry.pullRequestNeedingEvidence("59", 1, fresh)).toBeNull();
+
+		release();
+		expect((await reopening).status).toBe(202);
+		await registry.recordPullRequestEvidence("59", 1, fresh, true);
+		expect(await registry.pullRequestNeedingEvidence("59", 1, fresh)).not.toBeNull();
+	});
+
+	it("rejects a held provider read after removal and relink, then converges freshly", async () => {
+		const repository = { id: 60, name: "relinking", owner: "noether" };
+		github.installations.set("521", {
+			account: { login: "noether", type: "User" },
+			repositories: [repository],
+		});
+		github.people.set("noether", new Set(["521"]));
+		const { headers } = await signUp(agents, origin, "noether-relinking");
+		const workspaceId = await createWorkspace(agents, origin, headers, "relinking");
+		expect(await connect(headers.cookie, "relinking", "521", "noether")).toContain(
+			"github=connected",
+		);
+		await scansDone(workspaceId, 1);
+
+		const pull: FakePull = {
+			number: 1,
+			title: "Relinking",
+			body: "",
+			head: "relinking",
+			base: "main",
+			state: "open",
+			merged: false,
+			updatedAt: "2025-01-01T00:20:00.000Z",
+		};
+		github.pulls.set("noether/relinking", [pull]);
+		const registry = await agents.registry(workspaceId);
+		const retiredHead = "a".repeat(40);
+		await registry.recordPullRequestEvidence("60", 1, retiredHead, true);
+		expect(await registry.pullRequestNeedingEvidence("60", 1, retiredHead)).not.toBeNull();
+		const payload = (action: "closed" | "reopened" | "synchronize", state: "open" | "closed") => ({
+			action,
+			installation: { id: 521 },
+			repository: { id: 60, full_name: "noether/relinking" },
+			pull_request: { number: 1, state, merged: false },
+		});
+
+		// Close normally, then make its retention expired in the test harness. The evidence row
+		// itself remains until an authoritative open drains that expired tail.
+		pull.state = "closed";
+		pull.updatedAt = "2025-01-01T00:21:00.000Z";
+		expect((await deliver("pull_request", payload("closed", "closed"))).status).toBe(202);
+		expect(await registry.testExpirePullRequestEvidenceRetention("60", 1)).toBe(true);
+
+		// Capture a provider answer for the old connection, hold the read, remove and relink the
+		// installation, then release it. Its captured open must not drain evidence under the new
+		// connection lifetime.
+		let entered!: () => void;
+		let release!: () => void;
+		const waiting = new Promise<void>((resolve) => {
+			entered = resolve;
+		});
+		const held = new Promise<void>((resolve) => {
+			release = resolve;
+		});
+		let firstRead = true;
+		let blockEarlyReconciliation = true;
+		github.onPullRead = async (key) => {
+			if (key !== "noether/relinking:1") return;
+			if (firstRead) {
+				firstRead = false;
+				entered();
+				await held;
+				return;
+			}
+			// The relink may queue its own reconciliation before the held read finishes. Keep that
+			// fresher read from converging early so the stale release is tested before it.
+			if (blockEarlyReconciliation)
+				throw new Error("Reconciliation is held for the stale-read test");
+		};
+		pull.state = "open";
+		pull.updatedAt = "2025-01-01T00:22:00.000Z";
+		const staleReopen = deliver("pull_request", payload("reopened", "open"));
+		await waiting;
+		expect(
+			(await deliver("installation", { action: "deleted", installation: { id: 521 } })).status,
+		).toBe(204);
+		expect(await connect(headers.cookie, "relinking", "521", "noether")).toContain(
+			"github=connected",
+		);
+		await scansDone(workspaceId, 1);
+		const probeHead = "b".repeat(40);
+		release();
+		expect((await staleReopen).status).toBe(202);
+		await expect(registry.recordPullRequestEvidence("60", 1, probeHead, true)).rejects.toThrow();
+		expect(await registry.pullRequestNeedingEvidence("60", 1, probeHead)).toBeNull();
+
+		blockEarlyReconciliation = false;
+		// A fresh read under the new connection is authoritative: it lifts the expired fence only
+		// after its bounded drain. The probe written while the retired read was in flight was not
+		// retained, but its replay is admitted once the fresh open has converged.
+		expect((await deliver("pull_request", payload("synchronize", "open"))).status).toBe(202);
+		expect(await registry.pullRequestNeedingEvidence("60", 1, probeHead)).toBeNull();
+		await registry.recordPullRequestEvidence("60", 1, probeHead, true);
+		expect(await registry.pullRequestNeedingEvidence("60", 1, probeHead)).not.toBeNull();
+		github.onPullRead = undefined;
+	});
+
 	it("durably reconciles a close when the provider answer has no ordering proof", async () => {
 		const repository = { id: 57, name: "retrying", owner: "noether" };
 		github.installations.set("518", {

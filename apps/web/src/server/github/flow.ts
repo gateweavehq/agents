@@ -394,6 +394,7 @@ async function handleEvent(
 				"github",
 				repository.id,
 				pull.number,
+				connectionToken(linked),
 			);
 			let current: Awaited<ReturnType<typeof pullRequest>> | undefined;
 			if (targetName && observation !== null) {
@@ -406,6 +407,7 @@ async function handleEvent(
 					current = undefined;
 				}
 			}
+			if (observation === null) return new Response(null, { status: 202 });
 			if (!current || current.updatedAt === undefined) {
 				await registry.enqueuePullRequestReconciliation(
 					"github",

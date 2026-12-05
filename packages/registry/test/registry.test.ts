@@ -1535,6 +1535,48 @@ describe("pull request check evidence", () => {
 		expect(await stub.pullRequestEvidence("7", 5, COMMIT_B)).toMatchObject({ missingWhy: true });
 	});
 
+	it("retains a suspended reconciliation as unresolved while allowing a signed event to resume it", async () => {
+		const stub = registry();
+		await stub.syncRepositories([github("7", "site")]);
+		await stub.recordPullRequest("github", "7", 5, "closed", 1_000);
+		await expireCloseRetention(stub);
+		await stub.enqueuePullRequestReconciliation("github", "7", "100", 5);
+		const key = "pull-request-lifecycle-reconcile:100:7:5";
+		await runInDurableObject(stub, (_instance: RegistryDO, state) => {
+			const work = state.storage.kv.get<{
+				attempts: number;
+				nextAt: number;
+				version: string;
+				suspendedAt?: number;
+			}>(key);
+			if (!work) throw new Error("Expected reconciliation work");
+			state.storage.kv.delete(
+				`pull-request-lifecycle-reconcile-due:${String(work.nextAt).padStart(16, "0")}:100:7:5`,
+			);
+			state.storage.kv.put(key, { ...work, attempts: 5, suspendedAt: Date.now() });
+		});
+
+		// Retry suspension stops provider work, but must not erase the unresolved lifecycle fact:
+		// fresh evidence behind the expired close remains retriable rather than acknowledged.
+		await inside(stub, (instance) => {
+			expect(() => instance.recordPullRequestEvidence("7", 5, COMMIT_B, true)).toThrow(
+				"still draining",
+			);
+		});
+		expect(await stub.pullRequestEvidence("7", 5, COMMIT_B)).toMatchObject({ missingWhy: null });
+
+		// A fresh signed event can resume the same scoped uncertainty without losing its connection
+		// to the expired fence.
+		await stub.enqueuePullRequestReconciliation("github", "7", "100", 5);
+		await runInDurableObject(stub, (_instance: RegistryDO, state) => {
+			const work = state.storage.kv.get<{ suspendedAt?: number }>(key);
+			expect(work?.suspendedAt).toBeUndefined();
+			expect([
+				...state.storage.kv.list({ prefix: "pull-request-lifecycle-reconcile-due:" }),
+			]).toHaveLength(1);
+		});
+	});
+
 	it("preserves the first fresh evidence write after a reopen drains a 101-row tail", async () => {
 		const stub = registry();
 		await stub.syncRepositories([github("7", "site")]);

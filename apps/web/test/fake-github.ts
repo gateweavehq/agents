@@ -114,6 +114,8 @@ export class FakeGitHub {
 
 	/** Direct pull reads whose first answer omits `updated_at`, as a transient malformed answer. */
 	readonly missingPullUpdateOnce = new Set<string>();
+	/** Test hook for holding or observing one direct pull read after its state is captured. */
+	onPullRead?: (key: string) => void | Promise<void>;
 	readonly statuses: {
 		repository: string;
 		commit: string;
@@ -590,6 +592,7 @@ export class FakeGitHub {
 			this.pullReads.push(key);
 			const json = pullJson(pull);
 			if (this.missingPullUpdateOnce.delete(key)) delete json.updated_at;
+			await this.onPullRead?.(key);
 			return Response.json(json);
 		}
 		if (pull && method === "PATCH") {
