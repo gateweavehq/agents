@@ -25,6 +25,23 @@ export const runEvaluationExpectation = z
 export type RunEvaluationExpectation = z.infer<typeof runEvaluationExpectation>;
 
 export const evaluationEditRevision = z.string().regex(/^[0-9a-f]{32}$/);
+export const evaluationInstallationBinding = z.strictObject({
+	installationId: z.string().min(1).max(64),
+	connection: z.string().min(1).max(100),
+	epoch: z.string().max(100),
+});
+type EvaluationInstallationBinding = z.infer<typeof evaluationInstallationBinding>;
+
+export function sameEvaluationInstallation(
+	live: EvaluationInstallationBinding | null | undefined,
+	observed: EvaluationInstallationBinding,
+): boolean {
+	return (
+		live?.installationId === observed.installationId &&
+		live.connection === observed.connection &&
+		live.epoch === observed.epoch
+	);
+}
 
 export function evaluationExpectationTarget(
 	db: Db,

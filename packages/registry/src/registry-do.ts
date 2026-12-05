@@ -253,7 +253,9 @@ import {
 import {
 	evaluationEditRevision,
 	evaluationExpectationTarget,
+	evaluationInstallationBinding,
 	runEvaluationExpectation,
+	sameEvaluationInstallation,
 	writeEvaluationExpectation,
 } from "./evaluation-expectation";
 import {
@@ -3694,15 +3696,26 @@ export class RegistryDO extends DurableObject {
 		return source?.editRevision === edit ? source : null;
 	}
 
+	checkEvaluationInstallation(externalId: string, binding: unknown): boolean {
+		const external = canonicalGitHubId.parse(externalId);
+		const expected = evaluationInstallationBinding.parse(binding);
+		if (forgottenMove(this.ctx.storage)) return false;
+		const row = this.#liveRepositoryOf("github", external);
+		return (
+			row !== undefined &&
+			sameEvaluationInstallation(this.#connectedGitHubRepository(row), expected)
+		);
+	}
+
 	setEvaluationExpectation(
 		runId: string,
 		editRevision: string,
-		installationId: string,
+		binding: unknown,
 		expectation: unknown,
 	) {
 		const run = id.parse(runId);
 		const edit = evaluationEditRevision.parse(editRevision);
-		const installation = id.parse(installationId);
+		const installation = evaluationInstallationBinding.parse(binding);
 		const data = runEvaluationExpectation.parse(expectation);
 		return this.#write(() => {
 			if (moveStateNow(this.ctx.storage, Date.now())) return false;
@@ -3710,7 +3723,7 @@ export class RegistryDO extends DurableObject {
 			if (
 				!source ||
 				source.editRevision !== edit ||
-				source.installationId !== installation ||
+				!sameEvaluationInstallation(source, installation) ||
 				source.repositoryId !== data.repositoryId ||
 				source.commit !== data.commit ||
 				source.setupDigest !== data.setupDigest
@@ -3726,17 +3739,25 @@ export class RegistryDO extends DurableObject {
 		if (!target) return null;
 		const repositoryId = this.#liveRepositoryOf("github", target.repositoryId);
 		if (!repositoryId) return null;
+		const binding = this.#connectedGitHubRepository(repositoryId);
+		if (!binding) return null;
 		const repository = this.#db
 			.select({
 				owner: schema.repositories.owner,
 				name: schema.repositories.name,
-				installationId: schema.repositories.installationId,
 			})
 			.from(schema.repositories)
 			.where(eq(schema.repositories.id, repositoryId))
 			.get();
-		if (!repository?.installationId) return null;
-		return { ...target, ...repository, installationId: repository.installationId };
+		return (
+			repository && {
+				...target,
+				...repository,
+				installationId: binding.installationId,
+				connection: binding.connection,
+				epoch: binding.epoch,
+			}
+		);
 	}
 
 	saveEvaluationDraft(runId: string) {
@@ -5522,7 +5543,7 @@ export class RegistryDO extends DurableObject {
 
 	/** A repository binding the owner action can compare with D1 before submitting its write. */
 	reviewContinuationRepository(repositoryId: string): ReviewContinuationObservation | null {
-		const binding = this.#reviewContinuationRepository(id.parse(repositoryId));
+		const binding = this.#connectedGitHubRepository(id.parse(repositoryId));
 		if (!binding) return null;
 		return {
 			...binding,
@@ -5530,7 +5551,7 @@ export class RegistryDO extends DurableObject {
 		};
 	}
 
-	#reviewContinuationRepository(repositoryId: string): ReviewContinuationRepositoryBinding | null {
+	#connectedGitHubRepository(repositoryId: string): ReviewContinuationRepositoryBinding | null {
 		if (moveStateNow(this.ctx.storage, Date.now()) || this.workspaceIsDeleted()) return null;
 		const repository = this.#db
 			.select({
@@ -5573,7 +5594,7 @@ export class RegistryDO extends DurableObject {
 		const reviewers = reviewContinuationReviewers.parse(reviewerIds);
 		const actor = id.parse(by);
 		return this.#write(() => {
-			const live = this.#reviewContinuationRepository(expected.repositoryId);
+			const live = this.#connectedGitHubRepository(expected.repositoryId);
 			if (!live || !sameReviewContinuationBinding(live, expected)) return false;
 			const current = this.#storedReviewContinuationConsent(live);
 			if ((current?.revision ?? null) !== expected.policyRevision) return false;

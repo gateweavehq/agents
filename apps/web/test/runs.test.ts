@@ -412,7 +412,7 @@ it("defines a private expected edit from the pinned file and rechecks draft and 
 		.bind(crypto.randomUUID(), workspaceId, admin.userId, Date.now())
 		.run();
 	const outsider = await signUp(agents, origin, "outsider-expected-edit");
-	await createWorkspace(agents, origin, outsider.headers, "other-expected-edit");
+	const elsewhere = await createWorkspace(agents, origin, outsider.headers, "other-expected-edit");
 	const conversation = await registry.startConversation(agentId, admin.userId);
 	if (!conversation) throw new Error("No conversation");
 	const turn = await registry.beginTurn(conversation.id, "Fixture request");
@@ -420,8 +420,8 @@ it("defines a private expected edit from the pinned file and rechecks draft and 
 	const { runId } = turn;
 	const commit = "1".repeat(40);
 	const tree = "2".repeat(40);
-	const before = "private-starting-bytes\r\n";
-	const expected = "private-expected-bytes\n";
+	const before = "\uFEFFprivate-starting-bytes\r\n";
+	const expected = "\uFEFFprivate-expected-bytes\r\n";
 	const blob = gitBlobId(before);
 	const binary = "binary\x00fixture";
 	const binaryBlob = gitBlobId(binary);
@@ -437,7 +437,7 @@ it("defines a private expected edit from the pinned file and rechecks draft and 
 	let afterBlob: (() => Promise<void>) | undefined;
 	const requests: string[] = [];
 	github.installations.set("99", {
-		account: { login: "test-only", type: "Organization" },
+		account: { login: "test-only", type: "User" },
 		repositories: [
 			{
 				id: 7,
@@ -447,6 +447,27 @@ it("defines a private expected edit from the pinned file and rechecks draft and 
 			},
 		],
 	});
+	github.people.set("test-only", new Set(["99"]));
+	const connected = async () => {
+		const cookie = owner.headers.cookie;
+		const install = await agents.fetch(`${origin}/api/github/install?workspace=${slug}`, {
+			headers: { cookie },
+		});
+		expect(install.status).toBe(302);
+		const state = new URL(install.headers.get("location") ?? "").searchParams.get("state") ?? "";
+		const query = new URLSearchParams({ installation_id: "99", setup_action: "install", state });
+		const setup = await agents.fetch(`${origin}/api/github/setup?${query}`, {
+			headers: { cookie },
+		});
+		expect(setup.status).toBe(302);
+		const callback = github.authorize(setup.headers.get("location") ?? "", "test-only");
+		const pkce = setup.headers
+			.getSetCookie()
+			.map((part) => part.split(";")[0])
+			.join("; ");
+		const result = await agents.fetch(callback, { headers: { cookie: `${cookie}; ${pkce}` } });
+		expect(result.headers.get("location")).toContain("github=connected");
+	};
 	github.onRepositoryRead = async (request, repository) => {
 		expect(repository.id).toBe(7);
 		const url = new URL(request.url);
@@ -534,13 +555,49 @@ it("defines a private expected edit from the pinned file and rechecks draft and 
 			return state.editRevision;
 		};
 		const first = await draft();
-		expect(await page(path, owner.headers.cookie)).toContain("Expected final text");
+		await connected();
+		expect(await page(path, owner.headers.cookie)).toContain("Expected result file");
 		expect((await save(first, {}, outsider)).text).toContain("Workspace not found");
 		expect((await save(first, { slug: "other-expected-edit" }, outsider)).failed).toBe(true);
+		const installationSql =
+			"SELECT workspace_id, linked_by, connection_nonce, created_at, updated_at FROM github_installation WHERE id = '99'";
+		const originalLink = await agents.db.prepare(installationSql).first<{
+			workspace_id: string;
+			linked_by: string;
+			connection_nonce: string;
+			created_at: number;
+			updated_at: number;
+		}>();
+		if (!originalLink) throw new Error("Expected the fixture's authorized GitHub connection");
+		// Isolate the D1 workspace check while the Registry still has a confirmed inventory.
+		const assertedCheckoutRequests = () =>
+			requests.filter(
+				(url) => url.endsWith(commit) || url.endsWith(tree) || url.includes("/git/blobs/"),
+			);
+		await agents.db
+			.prepare("UPDATE github_installation SET workspace_id = ? WHERE id = '99'")
+			.bind(elsewhere)
+			.run();
+		expect((await save(first)).text).toContain("draft changed");
+		await agents.db.prepare("DELETE FROM github_installation WHERE id = '99'").run();
+		expect((await save(first)).text).toContain("draft changed");
+		expect(assertedCheckoutRequests()).toEqual([]);
+		await agents.db
+			.prepare(
+				"INSERT INTO github_installation (id, workspace_id, linked_by, connection_nonce, created_at, updated_at, account_login, account_type) VALUES ('99', ?, ?, ?, ?, ?, 'test-only', 'User')",
+			)
+			.bind(
+				originalLink.workspace_id,
+				originalLink.linked_by,
+				originalLink.connection_nonce,
+				originalLink.created_at,
+				originalLink.updated_at,
+			)
+			.run();
 		expect((await save(first, { path: "../private.txt" })).text).toContain(
 			"safe repository file path",
 		);
-		expect(requests).toEqual([]);
+		expect(assertedCheckoutRequests()).toEqual([]);
 		for (const path of [
 			"missing.txt",
 			"symlink.txt",
@@ -574,9 +631,18 @@ it("defines a private expected edit from the pinned file and rechecks draft and 
 				.bind(workspaceId, admin.userId)
 				.run();
 		};
-		expect((await save(replacement.editRevision, {}, admin)).text).toContain(
-			"Only owners and admins",
-		);
+		const demoted = await save(replacement.editRevision, { expected: before }, admin);
+		expect(demoted.text).toContain("Only owners and admins");
+		expect(demoted.text).not.toContain("must differ");
+		afterBlob = async () => {
+			const disconnected = await rpc("disconnectGitHub", { installationId: "99" });
+			expect(disconnected.failed, disconnected.text).toBe(false);
+			await connected();
+		};
+		const replaced = await save(replacement.editRevision, { expected: before });
+		expect(replaced.text).toContain("draft changed");
+		expect(replaced.text).not.toContain("must differ");
+		expect((await editState())?.configured).toBe(false);
 		afterBlob = undefined;
 		const saved = await save(replacement.editRevision);
 		expect(saved.failed, saved.text).toBe(false);
@@ -598,5 +664,6 @@ it("defines a private expected edit from the pinned file and rechecks draft and 
 	} finally {
 		github.onRepositoryRead = undefined;
 		github.installations.delete("99");
+		github.people.delete("test-only");
 	}
 });

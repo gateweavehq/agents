@@ -20,6 +20,7 @@ import {
 } from "@gateweave/agents-model";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { MAX_EVALUATION_FILE_BYTES } from "./evaluation-file";
 
 /** What a reply's run used, for the line under it in Chat. */
 export interface RunSummary {
@@ -40,7 +41,6 @@ const FORMER_MEMBER = "A former member";
 
 /** What a trigger is called on its runs once it was deleted. */
 const DELETED_TRIGGER = "A deleted trigger";
-const MAX_EXPECTED_EDIT_BYTES = 64 * 1024;
 
 async function viewerOf(slug: string) {
 	const { currentMember } = await import("#/server/access");
@@ -199,7 +199,7 @@ export const setRunEvaluationExpectation = createServerFn({ method: "POST" })
 			runId: z.string().min(1).max(64),
 			editRevision: z.string().regex(/^[0-9a-f]{32}$/),
 			path: z.string().min(1).max(4096),
-			expected: z.string().max(MAX_EXPECTED_EDIT_BYTES),
+			expected: z.string().max(MAX_EVALUATION_FILE_BYTES),
 		}),
 	)
 	.handler(async ({ data }) => {
@@ -214,29 +214,62 @@ export const setRunEvaluationExpectation = createServerFn({ method: "POST" })
 			data.editRevision,
 		);
 		if (!source) throw new Error(stale);
+		const { connectionToken, findInstallation } = await import("#/server/github/installations");
+		const binding = {
+			installationId: source.installationId,
+			connection: source.connection,
+			epoch: source.epoch,
+		};
+		const assertLinked = async () => {
+			const linked = await findInstallation(binding.installationId);
+			if (
+				linked?.workspaceId !== viewer.workspaceId ||
+				connectionToken(linked) !== binding.connection ||
+				!(await viewer.registry.checkEvaluationInstallation(source.repositoryId, binding))
+			) {
+				throw new Error(stale);
+			}
+		};
+		await assertLinked();
 		const { expectedEditHashes } = await import("#/server/evaluation-expectation");
-		const hashes = await expectedEditHashes(
-			source,
-			data.path,
-			data.expected,
-			MAX_EXPECTED_EDIT_BYTES,
+		const observed = await expectedEditHashes(source, data.path, data.expected, assertLinked).then(
+			(hashes) => ({ hashes }) as const,
+			(failure: unknown) => ({ failure }) as const,
 		);
 		const current = await viewerOf(data.slug);
 		if (current?.workspaceId !== viewer.workspaceId || current.userId !== viewer.userId) {
 			throw new Error("Workspace not found");
 		}
 		if (!current.everyone) throw new Error("Only owners and admins can configure an evaluation");
+		await assertLinked();
+		if ("failure" in observed || observed.hashes.beforeHash === observed.hashes.expectedHash) {
+			const stillCurrent = await current.registry.getEvaluationExpectationSource(
+				data.runId,
+				data.editRevision,
+			);
+			if (
+				stillCurrent?.installationId !== binding.installationId ||
+				stillCurrent.connection !== binding.connection ||
+				stillCurrent.epoch !== binding.epoch ||
+				stillCurrent.repositoryId !== source.repositoryId ||
+				stillCurrent.commit !== source.commit ||
+				stillCurrent.setupDigest !== source.setupDigest
+			)
+				throw new Error(stale);
+			if ("failure" in observed) throw observed.failure;
+			throw new Error("Expected content must differ from the starting file.");
+		}
 		const stored = await current.registry.setEvaluationExpectation(
 			data.runId,
 			data.editRevision,
-			source.installationId,
+			binding,
 			{
 				verifierVersion: 1,
 				repositoryId: source.repositoryId,
 				commit: source.commit,
 				setupDigest: source.setupDigest,
 				path: data.path,
-				...hashes,
+				...observed.hashes,
 			},
 		);
 		if (!stored) throw new Error(stale);

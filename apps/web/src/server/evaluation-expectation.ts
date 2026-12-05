@@ -7,6 +7,7 @@ import {
 	repositoryPathProblem,
 	TREE_MODES,
 } from "@gateweave/agents-github";
+import { decodeEvaluationText, MAX_EVALUATION_FILE_BYTES } from "#/lib/evaluation-file";
 import { github } from "./github/config";
 
 type PinnedRepository = RepositoryName & {
@@ -15,25 +16,18 @@ type PinnedRepository = RepositoryName & {
 	commit: string;
 };
 
-// Match the sandbox's repository text boundary and keep BOM and line endings in the hashed bytes.
-function decodeText(bytes: Uint8Array): string | null {
-	if (bytes.includes(0)) return null;
-	try {
-		return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes);
-	} catch {
-		return null;
-	}
-}
-
 export async function expectedEditHashes(
 	source: PinnedRepository,
 	path: string,
 	expected: string,
-	maxBytes: number,
+	assertLinked: () => Promise<void>,
 ): Promise<{ beforeHash: string; expectedHash: string }> {
 	if (repositoryPathProblem(path)) throw new Error("Enter a safe repository file path.");
 	const expectedBytes = new TextEncoder().encode(expected);
-	if (expectedBytes.length > maxBytes || decodeText(expectedBytes) !== expected) {
+	if (
+		expectedBytes.length > MAX_EVALUATION_FILE_BYTES ||
+		decodeEvaluationText(expectedBytes) !== expected
+	) {
 		throw new Error("Expected content must be UTF-8 text up to 64 KiB.");
 	}
 	const app = github()?.app;
@@ -44,20 +38,23 @@ export async function expectedEditHashes(
 		const token = await app.repositoryToken(source.installationId, source.repositoryId, {
 			contents: "read",
 		});
+		await assertLinked();
 		const { tree } = await readCommit(token, repository, source.commit);
+		await assertLinked();
 		const { entries, truncated } = await readTreeEntries(token, repository, tree);
 		const [entry, duplicate] = entries.filter((item) => item.path === path);
 		if (
 			truncated ||
 			!entry ||
 			duplicate ||
-			entry.size > maxBytes ||
+			entry.size > MAX_EVALUATION_FILE_BYTES ||
 			(entry.mode !== TREE_MODES.file && entry.mode !== TREE_MODES.executable) ||
 			entries.some((item) => path.startsWith(`${item.path}/`))
 		)
 			throw new Error();
-		const blob = await readBlob(token, repository, entry.id, maxBytes);
-		if (!blob.read || blob.size !== entry.size || decodeText(blob.bytes) === null)
+		await assertLinked();
+		const blob = await readBlob(token, repository, entry.id, MAX_EVALUATION_FILE_BYTES);
+		if (!blob.read || blob.size !== entry.size || decodeEvaluationText(blob.bytes) === null)
 			throw new Error();
 		before = blob.bytes;
 	} catch {
@@ -67,7 +64,5 @@ export async function expectedEditHashes(
 	}
 	const beforeHash = createHash("sha256").update(before).digest("hex");
 	const expectedHash = createHash("sha256").update(expectedBytes).digest("hex");
-	if (beforeHash === expectedHash)
-		throw new Error("Expected content must differ from the starting file.");
 	return { beforeHash, expectedHash };
 }

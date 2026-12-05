@@ -419,6 +419,23 @@ it("migrates historical drafts without reconstructing settings from the live age
 it("keeps expectation metadata private, compares exact draft generations, and erases on legacy detach", async () => {
 	const stub = registry();
 	const { conversation } = await prepare(stub, await definition(stub));
+	const repository = [
+		{
+			provider: "github",
+			externalId: revision.repositoryId,
+			installationId: "99",
+			owner: "acme",
+			name: "evaluation-site",
+			defaultBranch: "main",
+			private: true,
+		},
+	] as const;
+	const reconcile = async (connection: string) => {
+		const generation = await stub.reserveInstallationInventory("99", connection);
+		if (!generation) throw new Error("Expected a live installation inventory");
+		await stub.reconcileInstallation("99", [...repository], connection, generation);
+	};
+	await reconcile("first-fixture-connection");
 	const { runId } = await begin(stub, conversation);
 	await stub.recordRunStartingRevision(runId, revision, runtimePolicy);
 	const preview = await save(stub, runId);
@@ -426,6 +443,13 @@ it("keeps expectation metadata private, compares exact draft generations, and er
 	const draft = await stub.getEvaluationDraft(runId);
 	const first = (await stub.getEvaluationDefinition(runId))?.expectation;
 	if (!draft || !first) throw new Error("Expected an editable draft");
+	const bindingOf = async (editRevision: string) => {
+		const source = await stub.getEvaluationExpectationSource(runId, editRevision);
+		if (!source) throw new Error("Expected an authorized evaluation source");
+		const { installationId, connection, epoch } = source;
+		return { installationId, connection, epoch };
+	};
+	const binding = await bindingOf(first.editRevision);
 	const expectation = {
 		verifierVersion: 1,
 		...revision,
@@ -445,31 +469,51 @@ it("keeps expectation metadata private, compares exact draft generations, and er
 	});
 	expect(await stub.getEvaluationDraft(runId)).toEqual(draft);
 	expect(await stub.getEvaluationExpectationSource(runId, first.editRevision)).toBeNull();
-	expect(await stub.setEvaluationExpectation(runId, first.editRevision, "99", expectation)).toBe(
+	expect(await stub.setEvaluationExpectation(runId, first.editRevision, binding, expectation)).toBe(
 		false,
 	);
 	const replacement = (await stub.getEvaluationDefinition(runId))?.expectation;
 	if (!replacement) throw new Error("Expected the replacement draft");
 	expect(
-		await stub.setEvaluationExpectation(runId, replacement.editRevision, "99", {
+		await stub.setEvaluationExpectation(runId, replacement.editRevision, binding, {
 			...expectation,
 			commit: "3".repeat(40),
 		}),
 	).toBe(false);
 	expect(
-		await stub.setEvaluationExpectation(runId, replacement.editRevision, "99", {
+		await stub.setEvaluationExpectation(runId, replacement.editRevision, binding, {
 			...expectation,
 			setupDigest: "4".repeat(64),
 		}),
 	).toBe(false);
 	expect(
-		await stub.setEvaluationExpectation(runId, replacement.editRevision, "100", expectation),
+		await stub.setEvaluationExpectation(
+			runId,
+			replacement.editRevision,
+			{ ...binding, installationId: "100" },
+			expectation,
+		),
+	).toBe(false);
+	await stub.removeInstallation("99", binding.connection);
+	await reconcile("replacement-fixture-connection");
+	const reconnected = await bindingOf(replacement.editRevision);
+	expect(reconnected.epoch).not.toBe(binding.epoch);
+	expect(
+		await stub.setEvaluationExpectation(runId, replacement.editRevision, binding, expectation),
 	).toBe(false);
 	expect(
-		await stub.setEvaluationExpectation(runId, replacement.editRevision, "99", expectation),
+		await stub.setEvaluationExpectation(
+			runId,
+			replacement.editRevision,
+			{ ...reconnected, epoch: binding.epoch },
+			expectation,
+		),
+	).toBe(false);
+	expect(
+		await stub.setEvaluationExpectation(runId, replacement.editRevision, reconnected, expectation),
 	).toBe(true);
 	expect(
-		await stub.setEvaluationExpectation(runId, replacement.editRevision, "99", expectation),
+		await stub.setEvaluationExpectation(runId, replacement.editRevision, reconnected, expectation),
 	).toBe(false);
 	expect(await stub.getEvaluationDraft(runId)).toEqual(draft);
 	expect((await stub.getEvaluationDefinition(runId))?.expectation).toEqual({

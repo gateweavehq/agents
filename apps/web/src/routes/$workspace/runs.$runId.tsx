@@ -30,10 +30,10 @@ import {
 import { RunTrace } from "#/components/runs/run-trace";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
-import { Textarea } from "#/components/ui/textarea";
 import { useWorkspace } from "#/components/workspace/context";
 import { Notice } from "#/components/workspace/notice";
 import { formatDateTime } from "#/lib/dates";
+import { readExpectedEvaluationFile } from "#/lib/evaluation-file";
 import { useRefreshWhile } from "#/lib/refresh";
 import {
 	getRun,
@@ -252,7 +252,7 @@ function EvaluationDraftControl({
 	const router = useRouter();
 	const [pending, setPending] = useState(false);
 	const filePath = useRef<HTMLInputElement>(null);
-	const expectedText = useRef<HTMLTextAreaElement>(null);
+	const expectedFile = useRef<HTMLInputElement>(null);
 	const isSaved = draft !== null;
 	const eligible = canSaveEvaluationDraft({
 		parentRunId: run.parentRunId,
@@ -280,17 +280,20 @@ function EvaluationDraftControl({
 
 	async function configure(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();
-		if (pending || !expectation || !filePath.current || !expectedText.current) return;
+		const path = filePath.current?.value;
+		const file = expectedFile.current?.files?.[0];
+		if (pending || !expectation || !path || !file) return;
 		const form = event.currentTarget;
 		setPending(true);
 		try {
+			const expected = await readExpectedEvaluationFile(file);
 			await setRunEvaluationExpectation({
 				data: {
 					slug,
 					runId: run.id,
 					editRevision: expectation.editRevision,
-					path: filePath.current.value,
-					expected: expectedText.current.value,
+					path,
+					expected,
 				},
 			});
 			form.reset();
@@ -360,15 +363,14 @@ function EvaluationDraftControl({
 							disabled={pending}
 						/>
 					</label>
-					<label htmlFor="evaluation-expected-text" className="block space-y-1 text-sm">
-						<span>Expected final text</span>
-						<Textarea
-							id="evaluation-expected-text"
-							ref={expectedText}
-							maxLength={64 * 1024}
+					<label htmlFor="evaluation-expected-file" className="block space-y-1 text-sm">
+						<span>Expected result file</span>
+						<Input
+							id="evaluation-expected-file"
+							ref={expectedFile}
+							type="file"
+							required
 							disabled={pending}
-							spellCheck={false}
-							autoComplete="off"
 						/>
 					</label>
 					<Button type="submit" size="sm" disabled={pending}>
