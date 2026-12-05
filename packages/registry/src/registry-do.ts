@@ -113,7 +113,6 @@ import {
 	type RunPullRequestInput,
 	type RunUsage,
 	releasePilotScope,
-	repositoryChecksInput,
 	repositoryInput,
 	reviewContinuationReviewers,
 	reviewCounts,
@@ -214,7 +213,7 @@ import {
 } from "./apply";
 import { type BackupRow, readForBackup } from "./backup";
 import { type BudgetSettings, RegistryBudget } from "./budget";
-import { type ChecksSet, checksOfRepository, setRepositoryChecks } from "./checks";
+import type { ChecksSet } from "./checks";
 import {
 	type ConversationTurn,
 	conversationParties,
@@ -414,6 +413,7 @@ import {
 	readOverview,
 } from "./queries";
 import { dueScans, finishScan, nextScanAt, requestScans, retryScan } from "./queue";
+import { RegistryChecks } from "./registry-checks";
 import { RegistryLibrary } from "./registry-library";
 import { RegistryMemory } from "./registry-memory";
 import {
@@ -876,6 +876,7 @@ export class RegistryDO extends DurableObject {
 	readonly #budget: RegistryBudget;
 	readonly #memory: RegistryMemory;
 	readonly #library: RegistryLibrary;
+	readonly #checks: RegistryChecks;
 	readonly #mcpHealth = new Map<
 		string,
 		{
@@ -1349,6 +1350,7 @@ export class RegistryDO extends DurableObject {
 			changed: (event) => this.memoryChanged(event),
 		});
 		this.#library = new RegistryLibrary({ db: this.#db, write: (fn) => this.#write(fn) });
+		this.#checks = new RegistryChecks({ db: this.#db, write: (fn) => this.#write(fn) });
 		void ctx.blockConcurrencyWhile(async () => {
 			// A registry sealed by a move runs nothing. Its tables may be older than the code,
 			// or gone once the daily run has forgotten it.
@@ -1405,9 +1407,7 @@ export class RegistryDO extends DurableObject {
 	 * repository had before and has now, or null when the workspace has no such repository.
 	 */
 	setRepositoryChecks(repositoryId: string, checks: RepositoryChecksInput): ChecksSet | null {
-		const repository = id.parse(repositoryId);
-		const data = repositoryChecksInput.parse(checks);
-		return this.#write(() => setRepositoryChecks(this.#db, repository, data, Date.now()));
+		return this.#checks.set(repositoryId, checks);
 	}
 
 	/**
@@ -1416,7 +1416,7 @@ export class RegistryDO extends DurableObject {
 	 * the commands never come from the turn, the sandbox or the model.
 	 */
 	repositoryChecks(externalId: string): string[] {
-		return checksOfRepository(this.#db, z.string().min(1).max(100).parse(externalId));
+		return this.#checks.ofExternal(externalId);
 	}
 
 	listAgents(): Agent[] {
