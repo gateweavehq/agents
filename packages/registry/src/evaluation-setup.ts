@@ -28,7 +28,11 @@ import type { Db } from "./state";
 /** Repository ID binds the checkout receipt. It is outside the manifest and its digest. */
 export type RunEvaluationSetup =
 	| { reason: EvaluationSetupBlock }
-	| { manifest: EvaluationSetupManifest; repositoryId: string };
+	| {
+			manifest: EvaluationSetupManifest;
+			repositoryId: string;
+			runtimeToolPolicy?: typeof EVALUATION_TOOL_POLICY;
+	  };
 
 type Candidate = {
 	stamp: string;
@@ -193,5 +197,6 @@ export function getEvaluationSetup(db: Db, runId: string): EvaluationSetupPrevie
 	const revision = runStartingRevision.safeParse(row.revision);
 	if (!revision.success) return blocked("checkout-missing");
 	if (row.setup.repositoryId !== revision.data.repositoryId) return blocked("checkout-mismatch");
+	if (row.setup.runtimeToolPolicy !== parsed.data.toolPolicy) return blocked("policy-mismatch");
 	return { status: "pinnable", manifest: parsed.data, startingRevision: revision.data };
 }

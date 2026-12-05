@@ -282,6 +282,30 @@ it("keeps a sandbox checkout without a target mode out of a runnable setup", asy
 	expect(await save(stub, runId)).toEqual({ status: "blocked", reason: "policy-mismatch" });
 });
 
+it("keeps a checkout written by a rolled-back Registry out of a runnable setup", async () => {
+	const stub = registry();
+	const { conversation } = await prepare(stub, await definition(stub));
+	const { runId } = await begin(stub, conversation);
+	await runInDurableObject(stub, (_instance, { storage }) => {
+		expect(
+			storage.sql
+				.exec(
+					"SELECT json_type(evaluation_setup, '$.manifest') AS manifest FROM runs WHERE id = ?",
+					runId,
+				)
+				.one(),
+		).toEqual({ manifest: "object" });
+		// A Registry from before evaluation capture can only write the checkout column.
+		storage.sql.exec(
+			"UPDATE runs SET starting_revision = ? WHERE id = ?",
+			JSON.stringify(revision),
+			runId,
+		);
+	});
+	expect(await save(stub, runId)).toEqual({ status: "blocked", reason: "policy-mismatch" });
+	expect(await stub.getRunStartingRevision(runId)).toEqual(revision);
+});
+
 it("guards evidence during a move and clears it with either kind of identity detachment", async () => {
 	for (const forget of [false, true]) {
 		const stub = registry();
