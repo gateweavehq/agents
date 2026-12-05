@@ -10,10 +10,15 @@ type Registry = {
 	) => Promise<ReturnType<RegistryDO[Method]>>;
 };
 type ExpectationSource = NonNullable<ReturnType<RegistryDO["getEvaluationExpectationSource"]>>;
-type ObservedFile = { hashes: { beforeHash: string; expectedHash: string } } | { failure: unknown };
+type ObservedFile =
+	| { hashes: { beforeHash: string; expectedHash: string } }
+	| { failure: unknown }
+	| { validationError: string };
 
 export const EVALUATION_DRAFT_STALE =
 	"The evaluation draft changed or is unavailable. Refresh the run and try again.";
+export const EVALUATION_FILE_RETRY =
+	"Could not verify the expected edit. Refresh the run, check the file requirements, and try again.";
 
 export async function finalizeEvaluationExpectation({
 	registry,
@@ -37,8 +42,9 @@ export async function finalizeEvaluationExpectation({
 	if (!(await registry.checkEvaluationInstallation(source.repositoryId, binding))) {
 		throw new Error(EVALUATION_DRAFT_STALE);
 	}
-	if ("failure" in observed || observed.hashes.beforeHash === observed.hashes.expectedHash) {
+	if (!("hashes" in observed) || observed.hashes.beforeHash === observed.hashes.expectedHash) {
 		const current = await registry.getEvaluationExpectationSource(runId, editRevision);
+		// No Registry or provider await may intervene between this check and the result.
 		await assertAuthority();
 		if (
 			current?.installationId !== installationId ||
@@ -49,8 +55,8 @@ export async function finalizeEvaluationExpectation({
 			current.setupDigest !== source.setupDigest
 		)
 			throw new Error(EVALUATION_DRAFT_STALE);
-		if ("failure" in observed) throw observed.failure;
-		throw new Error("Expected content must differ from the starting file.");
+		if ("validationError" in observed) throw new Error(observed.validationError);
+		throw new Error(EVALUATION_FILE_RETRY);
 	}
 	// D1 authorizes dispatch; the Registry transaction compares the binding and draft again.
 	await assertAuthority();

@@ -30,6 +30,7 @@ import {
 	type EnvSetEditInput,
 	type EnvSetEntry,
 	type EnvSetInput,
+	type EvaluationExpectationStatus,
 	type EvaluationSetupManifest,
 	envName,
 	envSecretInput,
@@ -3682,9 +3683,13 @@ export class RegistryDO extends DurableObject {
 		const setup = getEvaluationSetup(this.#db, run);
 		if (!setup) return null;
 		const target = evaluationExpectationTarget(this.#db, run, setup);
+		const expectation: EvaluationExpectationStatus | null = target && {
+			configured: target.configured,
+			editRevision: this.#evaluationExpectationSource(run, target)?.editRevision ?? null,
+		};
 		return {
 			setup,
-			expectation: target && { configured: target.configured, editRevision: target.editRevision },
+			expectation,
 		};
 	}
 
@@ -3734,8 +3739,10 @@ export class RegistryDO extends DurableObject {
 		});
 	}
 
-	#evaluationExpectationSource(runId: string) {
-		const target = evaluationExpectationTarget(this.#db, runId);
+	#evaluationExpectationSource(
+		runId: string,
+		target = evaluationExpectationTarget(this.#db, runId),
+	) {
 		if (!target) return null;
 		const repositoryId = this.#liveRepositoryOf("github", target.repositoryId);
 		if (!repositoryId) return null;

@@ -434,6 +434,7 @@ it("defines a private expected edit from the pinned file and rechecks draft and 
 		size: Buffer.byteLength(value),
 	});
 	let truncated = false;
+	let networkFailure = false;
 	let afterBlob: (() => Promise<void>) | undefined;
 	const requests: string[] = [];
 	github.installations.set("99", {
@@ -476,6 +477,7 @@ it("defines a private expected edit from the pinned file and rechecks draft and 
 		if (path.endsWith(`/git/commits/${commit}`))
 			return Response.json({ sha: commit, tree: { sha: tree }, parents: [] });
 		if (path.endsWith(`/git/trees/${tree}`) && url.searchParams.get("recursive") === "1") {
+			if (networkFailure) throw new Error("private provider failure");
 			return Response.json({
 				sha: tree,
 				truncated,
@@ -534,7 +536,7 @@ it("defines a private expected edit from the pinned file and rechecks draft and 
 			const detail = await rpc("getRun", {}, owner, "GET");
 			return (
 				decodeServerFn(JSON.parse(detail.text)) as {
-					result: { evaluationExpectation?: { configured: boolean; editRevision: string } };
+					result: { evaluationExpectation?: { configured: boolean; editRevision: string | null } };
 				}
 			).result.evaluationExpectation;
 		};
@@ -552,11 +554,16 @@ it("defines a private expected edit from the pinned file and rechecks draft and 
 			expect((await rpc("setRunEvaluationDraft", { saved: true })).failed).toBe(false);
 			const state = await editState();
 			if (!state) throw new Error("Expected a pinnable draft");
+			if (!state.editRevision) throw new Error("Expected an editable draft");
 			return state.editRevision;
 		};
-		const first = await draft();
 		await connected();
-		expect(await page(path, owner.headers.cookie)).toContain("Expected result file");
+		const first = await draft();
+		const editable = await page(path, owner.headers.cookie);
+		expect(editable).toContain("Expected result file");
+		expect(editable).toContain("readable regular UTF-8 file up to 64 KiB");
+		expect(editable).toContain("different UTF-8 content up to 64 KiB");
+		expect(editable).toContain("Repository checkout size may limit verification");
 		expect((await save(first, {}, outsider)).text).toContain("Workspace not found");
 		expect((await save(first, { slug: "other-expected-edit" }, outsider)).failed).toBe(true);
 		const installationSql =
@@ -598,6 +605,7 @@ it("defines a private expected edit from the pinned file and rechecks draft and 
 			"safe repository file path",
 		);
 		expect(assertedCheckoutRequests()).toEqual([]);
+		let retryResult: string | undefined;
 		for (const path of [
 			"missing.txt",
 			"symlink.txt",
@@ -607,13 +615,19 @@ it("defines a private expected edit from the pinned file and rechecks draft and 
 			"unverified.txt",
 		]) {
 			const failure = await save(first, { path });
-			expect(failure.text).toContain("regular UTF-8 file");
+			retryResult ??= failure.text;
+			expect(failure.text).toBe(retryResult);
+			expect(failure.text).toContain("Could not verify the expected edit");
+			expect(failure.text).toContain("Refresh the run, check the file requirements, and try again");
 			expect(failure.text).not.toContain(expected.trim());
 		}
 		truncated = true;
-		expect((await save(first)).text).toContain("regular UTF-8 file");
+		expect((await save(first)).text).toBe(retryResult);
 		truncated = false;
-		expect((await save(first, { expected: before })).text).toContain("must differ");
+		networkFailure = true;
+		expect((await save(first)).text).toBe(retryResult);
+		networkFailure = false;
+		expect((await save(first, { expected: before })).text).toBe(retryResult);
 		expect((await editState())?.configured).toBe(false);
 
 		afterBlob = async () => {
@@ -622,7 +636,7 @@ it("defines a private expected edit from the pinned file and rechecks draft and 
 		};
 		expect((await save(first)).text).toContain("draft changed");
 		const replacement = await editState();
-		if (!replacement) throw new Error("Expected a replacement draft");
+		if (!replacement?.editRevision) throw new Error("Expected a replacement draft");
 		expect(replacement).toMatchObject({ configured: false });
 		expect(replacement.editRevision).not.toBe(first);
 		afterBlob = async () => {
@@ -633,7 +647,7 @@ it("defines a private expected edit from the pinned file and rechecks draft and 
 		};
 		const demoted = await save(replacement.editRevision, { expected: before }, admin);
 		expect(demoted.text).toContain("Only owners and admins");
-		expect(demoted.text).not.toContain("must differ");
+		expect(demoted.text).not.toContain("Could not verify the expected edit");
 		afterBlob = async () => {
 			const disconnected = await rpc("disconnectGitHub", { installationId: "99" });
 			expect(disconnected.failed, disconnected.text).toBe(false);
@@ -641,7 +655,7 @@ it("defines a private expected edit from the pinned file and rechecks draft and 
 		};
 		const replaced = await save(replacement.editRevision, { expected: before });
 		expect(replaced.text).toContain("draft changed");
-		expect(replaced.text).not.toContain("must differ");
+		expect(replaced.text).not.toContain("Could not verify the expected edit");
 		expect((await editState())?.configured).toBe(false);
 		afterBlob = undefined;
 		const saved = await save(replacement.editRevision);
@@ -649,6 +663,13 @@ it("defines a private expected edit from the pinned file and rechecks draft and 
 		expect(decodeServerFn(JSON.parse(saved.text))).toEqual({ result: { configured: true } });
 		const rendered = await page(path, owner.headers.cookie);
 		expect(rendered).toContain("Configured / awaiting evaluation");
+		expect((await rpc("disconnectGitHub", { installationId: "99" })).failed).toBe(false);
+		const unavailable = await page(path, owner.headers.cookie);
+		expect(unavailable).toContain("Configured / awaiting evaluation");
+		expect(unavailable).toContain("Restore access to the repository and its GitHub connection");
+		expect(unavailable).not.toContain("Expected result file");
+		await connected();
+		expect(await page(path, owner.headers.cookie)).toContain("Expected result file");
 		for (const privateValue of [before.trim(), expected.trim(), tracked]) {
 			expect(rendered).not.toContain(privateValue);
 			expect(saved.text).not.toContain(privateValue);

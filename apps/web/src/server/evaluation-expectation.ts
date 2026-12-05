@@ -19,17 +19,9 @@ type PinnedRepository = RepositoryName & {
 export async function expectedEditHashes(
 	source: PinnedRepository,
 	path: string,
-	expected: string,
+	expectedBytes: Uint8Array,
 	assertLinked: () => Promise<void>,
 ): Promise<{ beforeHash: string; expectedHash: string }> {
-	if (repositoryPathProblem(path)) throw new Error("Enter a safe repository file path.");
-	const expectedBytes = new TextEncoder().encode(expected);
-	if (
-		expectedBytes.length > MAX_EVALUATION_FILE_BYTES ||
-		decodeEvaluationText(expectedBytes) !== expected
-	) {
-		throw new Error("Expected content must be UTF-8 text up to 64 KiB.");
-	}
 	const app = github()?.app;
 	if (!app) throw new Error("The pinned GitHub repository is unavailable.");
 	let before: Uint8Array;
@@ -65,4 +57,13 @@ export async function expectedEditHashes(
 	const beforeHash = createHash("sha256").update(before).digest("hex");
 	const expectedHash = createHash("sha256").update(expectedBytes).digest("hex");
 	return { beforeHash, expectedHash };
+}
+
+export function evaluationEditInput(path: string, expected: string) {
+	if (repositoryPathProblem(path)) return { validationError: "Enter a safe repository file path." };
+	const bytes = new TextEncoder().encode(expected);
+	if (bytes.length > MAX_EVALUATION_FILE_BYTES || decodeEvaluationText(bytes) !== expected) {
+		return { validationError: "Expected content must be UTF-8 text up to 64 KiB." };
+	}
+	return { bytes };
 }

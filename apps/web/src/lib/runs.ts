@@ -10,6 +10,7 @@
  */
 import {
 	type EvaluationDraft,
+	type EvaluationExpectationStatus,
 	type EvaluationSetupPreview,
 	RUNS_PER_PAGE,
 	type Run,
@@ -119,7 +120,7 @@ export const getRun = createServerFn({ method: "GET" })
 			replays: RunEntry[];
 			evaluationDraft?: EvaluationDraft | null;
 			evaluationSetup?: EvaluationSetupPreview;
-			evaluationExpectation?: { configured: boolean; editRevision: string };
+			evaluationExpectation?: EvaluationExpectationStatus;
 		} | null> => {
 			const viewer = await viewerOf(data.slug);
 			if (!viewer) return null;
@@ -236,11 +237,16 @@ export const setRunEvaluationExpectation = createServerFn({ method: "POST" })
 			}
 		};
 		await assertLinked();
-		const { expectedEditHashes } = await import("#/server/evaluation-expectation");
-		const observed = await expectedEditHashes(source, data.path, data.expected, assertLinked).then(
-			(hashes) => ({ hashes }) as const,
-			(failure: unknown) => ({ failure }) as const,
+		const { evaluationEditInput, expectedEditHashes } = await import(
+			"#/server/evaluation-expectation"
 		);
+		const input = evaluationEditInput(data.path, data.expected);
+		const observed = input.bytes
+			? await expectedEditHashes(source, data.path, input.bytes, assertLinked).then(
+					(hashes) => ({ hashes }) as const,
+					(failure: unknown) => ({ failure }) as const,
+				)
+			: input;
 		return finalizeEvaluationExpectation({
 			registry: viewer.registry,
 			source,

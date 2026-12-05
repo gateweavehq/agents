@@ -64,8 +64,9 @@ it("rechecks the actor after the last Registry installation check before dispatc
 it.each([
 	{ hashes: { beforeHash, expectedHash: beforeHash } },
 	{ failure: new Error("Synthetic error dependent on source content") },
+	{ validationError: "Enter a safe repository file path." },
 ])(
-	"rechecks the actor after the final draft read before revealing a content-dependent error",
+	"rechecks the actor after the final draft read before returning an edit error",
 	async (observed) => {
 		const { registry, calls, assertAuthority } = fixture("draft");
 		const result = finalizeEvaluationExpectation({

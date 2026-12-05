@@ -1,6 +1,7 @@
 import {
 	canSaveEvaluationDraft,
 	type EvaluationDraft,
+	type EvaluationExpectationStatus,
 	type EvaluationSetupBlock,
 	type EvaluationSetupPreview,
 	MODEL_PROVIDER_NAMES,
@@ -247,7 +248,7 @@ function EvaluationDraftControl({
 	run: RunEntry;
 	draft: EvaluationDraft | null;
 	setup?: EvaluationSetupPreview;
-	expectation?: { configured: boolean; editRevision: string };
+	expectation?: EvaluationExpectationStatus;
 }) {
 	const router = useRouter();
 	const [pending, setPending] = useState(false);
@@ -282,7 +283,7 @@ function EvaluationDraftControl({
 		event.preventDefault();
 		const path = filePath.current?.value;
 		const file = expectedFile.current?.files?.[0];
-		if (pending || !expectation || !path || !file) return;
+		if (pending || !expectation?.editRevision || !path || !file) return;
 		const form = event.currentTarget;
 		setPending(true);
 		try {
@@ -346,13 +347,23 @@ function EvaluationDraftControl({
 					<dd className="font-mono">{setup.manifest.digest}</dd>
 				</dl>
 			)}
-			{isSaved && expectation && (
+			{isSaved && expectation && !expectation.editRevision && (
+				<p className="w-full text-sm text-muted-foreground">
+					Restore access to the repository and its GitHub connection to edit the expected result.
+				</p>
+			)}
+			{isSaved && expectation?.editRevision && (
 				<form
 					key={expectation.editRevision}
 					method="post"
 					onSubmit={configure}
+					aria-describedby="evaluation-file-requirements"
 					className="w-full space-y-3"
 				>
+					<p id="evaluation-file-requirements" className="text-sm text-muted-foreground">
+						Choose a readable regular UTF-8 file up to 64 KiB from the starting checkout. Upload
+						different UTF-8 content up to 64 KiB. Repository checkout size may limit verification.
+					</p>
 					<label htmlFor="evaluation-file-path" className="block space-y-1 text-sm">
 						<span>Repository file path</span>
 						<Input
