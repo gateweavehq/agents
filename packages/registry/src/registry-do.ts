@@ -384,6 +384,7 @@ import {
 } from "./queries";
 import { dueScans, finishScan, nextScanAt, requestScans, retryScan } from "./queue";
 import { RegistryAgents } from "./registry-agents";
+import { RegistryBackup } from "./registry-backup";
 import { RegistryChecks } from "./registry-checks";
 import { RegistryConversations } from "./registry-conversations";
 import { RegistryLibrary } from "./registry-library";
@@ -841,6 +842,7 @@ export class RegistryDO extends DurableObject {
 	readonly #library: RegistryLibrary;
 	readonly #checks: RegistryChecks;
 	readonly #conversations: RegistryConversations;
+	readonly #backup: RegistryBackup;
 	readonly #agents: RegistryAgents;
 	readonly #projects: RegistryProjects;
 	readonly #setups: RegistrySetups;
@@ -1322,8 +1324,8 @@ export class RegistryDO extends DurableObject {
 		this.#conversations = new RegistryConversations({
 			db: this.#db,
 			write: (fn) => this.#write(fn),
-			storage: ctx.storage,
 		});
+		this.#backup = new RegistryBackup({ db: this.#db, storage: ctx.storage });
 		this.#agents = new RegistryAgents({
 			db: this.#db,
 			write: (fn) => this.#write(fn),
@@ -2150,7 +2152,7 @@ export class RegistryDO extends DurableObject {
 
 	/** Reads for Gateweave Backup, run together and rolled back (`./backup.ts`). */
 	backupRead(statements: unknown): BackupRow[][] {
-		return this.#conversations.backupRead(statements);
+		return this.#backup.read(statements);
 	}
 
 	/**
@@ -2159,12 +2161,12 @@ export class RegistryDO extends DurableObject {
 	 * which were deleted. Ids only: whose they are stays here.
 	 */
 	backupConversations(): string[] {
-		return this.#conversations.backupConversations();
+		return this.#backup.conversationIds();
 	}
 
 	/** Whether a conversation is in the index, so a backup never wakes one that isn't. */
 	backupHasConversation(conversationId: unknown): boolean {
-		return this.#conversations.backupHasConversation(conversationId);
+		return this.#backup.hasConversation(conversationId);
 	}
 
 	getConversation(conversationId: string, startedBy: string): Conversation | null {
