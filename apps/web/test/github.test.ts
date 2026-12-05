@@ -1704,6 +1704,18 @@ describe("GitHub webhooks", () => {
 		);
 		await scansDone(workspaceId, 1);
 
+		const pullOne: FakePull = {
+			number: 1,
+			title: "One",
+			body: "",
+			head: "one",
+			base: "main",
+			state: "open",
+			merged: false,
+			updatedAt: "2025-01-01T00:00:00.000Z",
+		};
+		const pullTwo: FakePull = { ...pullOne, number: 2, title: "Two", head: "two" };
+		github.pulls.set("grassmann/lattice", [pullOne, pullTwo]);
 		const registry = await agents.registry(workspaceId);
 		const first = "3".repeat(40);
 		const replaced = "4".repeat(40);
@@ -1726,6 +1738,8 @@ describe("GitHub webhooks", () => {
 		});
 		// A plain close keeps the evidence: the pull request can reopen, and its head is then
 		// current again with nothing left to rebuild what the close would have dropped.
+		pullOne.state = "closed";
+		pullOne.updatedAt = "2025-01-01T00:01:00.000Z";
 		expect((await deliver("pull_request", closing(1, replaced, false))).status).toBe(202);
 		expect(await registry.pullRequestNeedingEvidence("55", 1, replaced)).not.toBeNull();
 		expect(await registry.pullRequestNeedingEvidence("55", 2, other)).not.toBeNull();
@@ -1737,14 +1751,565 @@ describe("GitHub webhooks", () => {
 			repository: { id: 55 },
 			pull_request: { number, state: "open", merged: false, draft: false, head: { sha } },
 		});
+		pullOne.state = "open";
+		pullOne.updatedAt = "2025-01-01T00:02:00.000Z";
 		expect((await deliver("pull_request", reopening(1, replaced))).status).toBe(202);
 		expect(await registry.pullRequestNeedingEvidence("55", 1, replaced)).not.toBeNull();
 
 		// Only a merge retires the keys for good.
+		pullTwo.state = "closed";
+		pullTwo.merged = true;
+		pullTwo.updatedAt = "2025-01-01T00:03:00.000Z";
 		expect((await deliver("pull_request", closing(2, other, true))).status).toBe(202);
 		expect(await registry.pullRequestNeedingEvidence("55", 2, other)).toBeNull();
 		await registry.recordPullRequestEvidence("55", 2, other, true);
 		expect(await registry.pullRequestNeedingEvidence("55", 2, other)).toBeNull();
+	});
+
+	it("reconciles webhook close and reopen redeliveries with the provider's current pull request", async () => {
+		const repository = { id: 56, name: "ordering", owner: "noether" };
+		github.installations.set("517", {
+			account: { login: "noether", type: "User" },
+			repositories: [repository],
+		});
+		github.people.set("noether", new Set(["517"]));
+		const { headers } = await signUp(agents, origin, "noether-order");
+		const workspaceId = await createWorkspace(agents, origin, headers, "ordering");
+		expect(await connect(headers.cookie, "ordering", "517", "noether")).toContain(
+			"github=connected",
+		);
+		await scansDone(workspaceId, 1);
+
+		const reopenHead = "7".repeat(40);
+		const pull: FakePull = {
+			number: 1,
+			title: "Ordering",
+			body: "",
+			head: "ordering",
+			base: "main",
+			state: "open",
+			merged: false,
+			updatedAt: "2025-01-01T00:02:00.000Z",
+		};
+		github.pulls.set("noether/ordering", [pull]);
+		const registry = await agents.registry(workspaceId);
+		const keyCount = async () => {
+			const token = crypto.randomUUID();
+			const frozen = (await registry.moveOut(token, "eu")) as {
+				frozen: true;
+				manifest: { keys: number };
+			};
+			await registry.moveThaw(token);
+			return frozen.manifest.keys;
+		};
+		const payload = (action: "closed" | "reopened" | "synchronize", state: "open" | "closed") => ({
+			action,
+			installation: { id: 517 },
+			repository: { id: 56, full_name: "noether/ordering" },
+			pull_request: { number: 1, state, merged: false },
+		});
+
+		// A delayed close delivery cannot arm expiry while the provider's newer object says open.
+		expect((await deliver("pull_request", payload("reopened", "open"))).status).toBe(202);
+		expect(github.pullReads).toContain("noether/ordering:1");
+		const openOnly = await keyCount();
+		expect((await deliver("pull_request", payload("closed", "closed"))).status).toBe(202);
+		expect(await keyCount()).toBe(openOnly);
+
+		// The provider's newer close arms retention, and its newer reopen clears that fence again.
+		pull.state = "closed";
+		pull.updatedAt = "2025-01-01T00:03:00.000Z";
+		expect((await deliver("pull_request", payload("closed", "closed"))).status).toBe(202);
+		expect(await keyCount()).not.toBe(openOnly);
+		pull.state = "open";
+		pull.updatedAt = "2025-01-01T00:04:00.000Z";
+		expect((await deliver("pull_request", payload("reopened", "open"))).status).toBe(202);
+		expect(await keyCount()).toBe(openOnly);
+
+		// Close and reopen can share one provider timestamp second. Serialized provider-read
+		// admission lets the fresher open read converge instead of closed winning the tie forever.
+		pull.state = "closed";
+		pull.updatedAt = "2025-01-01T00:05:00.000Z";
+		expect((await deliver("pull_request", payload("closed", "closed"))).status).toBe(202);
+		expect(await keyCount()).not.toBe(openOnly);
+		pull.state = "open";
+		expect((await deliver("pull_request", payload("reopened", "open"))).status).toBe(202);
+		expect(await keyCount()).toBe(openOnly);
+
+		// A synchronize after a disconnected or missed reopen also reconciles the provider's
+		// current open state instead of trusting the stale close fence.
+		pull.state = "closed";
+		pull.updatedAt = "2025-01-01T00:06:00.000Z";
+		expect((await deliver("pull_request", payload("closed", "closed"))).status).toBe(202);
+		expect(await keyCount()).not.toBe(openOnly);
+		pull.state = "open";
+		pull.updatedAt = "2025-01-01T00:07:00.000Z";
+		expect((await deliver("pull_request", payload("synchronize", "open"))).status).toBe(202);
+		expect(await keyCount()).toBe(openOnly);
+
+		// With the fence gone, evidence is admitted again.
+		await registry.recordPullRequestEvidence("56", 1, reopenHead, true);
+		expect(await registry.pullRequestNeedingEvidence("56", 1, reopenHead)).not.toBeNull();
+	});
+
+	it("persists an alarmed first-install reconciliation before an interrupted read ends", async () => {
+		const repository = { id: 63, name: "interrupted", owner: "noether" };
+		github.installations.set("524", {
+			account: { login: "noether", type: "User" },
+			repositories: [repository],
+		});
+		github.people.set("noether", new Set(["524"]));
+		const { headers } = await signUp(agents, origin, "noether-interrupted");
+		const workspaceId = await createWorkspace(agents, origin, headers, "interrupted");
+		expect(await connect(headers.cookie, "interrupted", "524", "noether")).toContain(
+			"github=connected",
+		);
+		await scansDone(workspaceId, 1);
+
+		github.pulls.set("noether/interrupted", [
+			{
+				number: 1,
+				title: "Interrupted",
+				body: "",
+				head: "interrupted",
+				base: "main",
+				state: "open",
+				merged: false,
+				updatedAt: "2025-01-01T00:50:00.000Z",
+			},
+		]);
+		let firstRead = true;
+		github.onPullRead = async (key) => {
+			if (key !== "noether/interrupted:1" || !firstRead) return;
+			firstRead = false;
+			await new Promise(() => {});
+		};
+		const payload = {
+			action: "synchronize",
+			installation: { id: 524 },
+			repository: { id: 63, full_name: "noether/interrupted" },
+			pull_request: { number: 1, state: "open", merged: false },
+		};
+		const body = JSON.stringify(payload);
+		const answer = await agents.fetchAndStopWaiting(`${origin}/api/github/webhooks`, {
+			method: "POST",
+			headers: {
+				"content-type": "application/json",
+				"x-github-event": "pull_request",
+				"x-hub-signature-256": github.sign(body),
+			},
+			body,
+		});
+		expect(answer.status).toBe(504);
+		github.onPullRead = undefined;
+
+		const registry = await agents.registry(workspaceId);
+		const token = crypto.randomUUID();
+		const frozen = (await registry.moveOut(token, "eu")) as {
+			frozen: true;
+			manifest: { alarm: number | null };
+		};
+		expect(frozen.frozen).toBe(true);
+		const { entries } = await registry.moveReadKeys(token, null);
+		await registry.moveThaw(token);
+		const work = entries.find(
+			([key]) => key === "pull-request-lifecycle-reconcile:524:63:1",
+		)?.[1] as { nextAt: number; lifetime?: string; observationVersion?: number } | undefined;
+		expect(work?.lifetime).toBe("");
+		expect(work?.observationVersion).toBe(1);
+		expect(entries).toContainEqual([
+			`pull-request-lifecycle-reconcile-due:${String(work?.nextAt).padStart(16, "0")}:524:63:1`,
+			"pull-request-lifecycle-reconcile:524:63:1",
+		]);
+		expect(frozen.manifest.alarm).toBe(work?.nextAt);
+	});
+
+	it("reconciles a first-install reopen through the alarm after a malformed read", async () => {
+		const repository = { id: 61, name: "firstlife", owner: "noether" };
+		github.installations.set("522", {
+			account: { login: "noether", type: "User" },
+			repositories: [repository],
+		});
+		github.people.set("noether", new Set(["522"]));
+		const { headers } = await signUp(agents, origin, "noether-firstlife");
+		const workspaceId = await createWorkspace(agents, origin, headers, "firstlife");
+		expect(await connect(headers.cookie, "firstlife", "522", "noether")).toContain(
+			"github=connected",
+		);
+		await scansDone(workspaceId, 1);
+
+		const pull: FakePull = {
+			number: 1,
+			title: "First lifetime",
+			body: "",
+			head: "firstlife",
+			base: "main",
+			state: "closed",
+			merged: false,
+			updatedAt: "2025-01-01T00:30:00.000Z",
+		};
+		github.pulls.set("noether/firstlife", [pull]);
+		const registry = await agents.registry(workspaceId);
+		const payload = (action: "closed" | "reopened", state: "open" | "closed") => ({
+			action,
+			installation: { id: 522 },
+			repository: { id: 61, full_name: "noether/firstlife" },
+			pull_request: { number: 1, state, merged: false },
+		});
+		expect((await deliver("pull_request", payload("closed", "closed"))).status).toBe(202);
+		expect(await registry.testExpirePullRequestEvidenceRetention("61", 1)).toBe(true);
+
+		pull.state = "open";
+		pull.updatedAt = "2025-01-01T00:31:00.000Z";
+		github.missingPullUpdateOnce.add("noether/firstlife:1");
+		expect((await deliver("pull_request", payload("reopened", "open"))).status).toBe(202);
+		const reads = () => github.pullReads.filter((key) => key === "noether/firstlife:1").length;
+		const admitted = reads();
+		await vi.waitFor(
+			() => {
+				expect(reads()).toBeGreaterThan(admitted);
+			},
+			{ timeout: 7_000, interval: 50 },
+		);
+
+		// The first installation's valid empty lifetime is preserved through the alarm reservation:
+		// the open applies, the expired fence drains, and fresh evidence reaches its normal result.
+		const fresh = "c".repeat(40);
+		await registry.recordPullRequestEvidence("61", 1, fresh, true);
+		expect(await registry.pullRequestNeedingEvidence("61", 1, fresh)).not.toBeNull();
+	});
+
+	it("does not recreate scoped reconciliation when a stale read fails after fresh success", async () => {
+		const repository = { id: 62, name: "stalefail", owner: "noether" };
+		github.installations.set("523", {
+			account: { login: "noether", type: "User" },
+			repositories: [repository],
+		});
+		github.people.set("noether", new Set(["523"]));
+		const { headers } = await signUp(agents, origin, "noether-stalefail");
+		const workspaceId = await createWorkspace(agents, origin, headers, "stalefail");
+		expect(await connect(headers.cookie, "stalefail", "523", "noether")).toContain(
+			"github=connected",
+		);
+		await scansDone(workspaceId, 1);
+
+		const pull: FakePull = {
+			number: 1,
+			title: "Stale failure",
+			body: "",
+			head: "stalefail",
+			base: "main",
+			state: "open",
+			merged: false,
+			updatedAt: "2025-01-01T00:40:00.000Z",
+		};
+		github.pulls.set("noether/stalefail", [pull]);
+		const registry = await agents.registry(workspaceId);
+		const keyCount = async () => {
+			const token = crypto.randomUUID();
+			const frozen = (await registry.moveOut(token, "eu")) as {
+				frozen: true;
+				manifest: { keys: number };
+			};
+			await registry.moveThaw(token);
+			return frozen.manifest.keys;
+		};
+		const payload = {
+			action: "synchronize",
+			installation: { id: 523 },
+			repository: { id: 62, full_name: "noether/stalefail" },
+			pull_request: { number: 1, state: "open", merged: false },
+		};
+
+		let entered!: () => void;
+		let release!: () => void;
+		const waiting = new Promise<void>((resolve) => {
+			entered = resolve;
+		});
+		const held = new Promise<void>((resolve) => {
+			release = resolve;
+		});
+		let firstRead = true;
+		let failFirstRead = false;
+		github.onPullRead = async (key) => {
+			if (key !== "noether/stalefail:1" || !firstRead) return;
+			firstRead = false;
+			entered();
+			await held;
+			if (failFirstRead) throw new Error("The stale provider read failed");
+		};
+
+		const stale = deliver("pull_request", payload);
+		await waiting;
+		expect((await deliver("pull_request", payload)).status).toBe(202);
+		const resolved = await keyCount();
+		failFirstRead = true;
+		release();
+		expect((await stale).status).toBe(202);
+		expect(await keyCount()).toBe(resolved);
+		github.onPullRead = undefined;
+
+		const fresh = "d".repeat(40);
+		await registry.recordPullRequestEvidence("62", 1, fresh, true);
+		expect(await registry.pullRequestNeedingEvidence("62", 1, fresh)).not.toBeNull();
+	});
+
+	it("keeps fresh evidence retryable while the first reopen provider read is outstanding", async () => {
+		const repository = { id: 59, name: "outstanding", owner: "noether" };
+		github.installations.set("520", {
+			account: { login: "noether", type: "User" },
+			repositories: [repository],
+		});
+		github.people.set("noether", new Set(["520"]));
+		const { headers } = await signUp(agents, origin, "noether-outstanding");
+		const workspaceId = await createWorkspace(agents, origin, headers, "outstanding");
+		expect(await connect(headers.cookie, "outstanding", "520", "noether")).toContain(
+			"github=connected",
+		);
+		await scansDone(workspaceId, 1);
+
+		const pull: FakePull = {
+			number: 1,
+			title: "Outstanding",
+			body: "",
+			head: "outstanding",
+			base: "main",
+			state: "closed",
+			merged: false,
+			updatedAt: "2025-01-01T00:10:00.000Z",
+		};
+		github.pulls.set("noether/outstanding", [pull]);
+		const registry = await agents.registry(workspaceId);
+		const payload = (action: "closed" | "reopened", state: "open" | "closed") => ({
+			action,
+			installation: { id: 520 },
+			repository: { id: 59, full_name: "noether/outstanding" },
+			pull_request: { number: 1, state, merged: false },
+		});
+		expect((await deliver("pull_request", payload("closed", "closed"))).status).toBe(202);
+		expect(await registry.testExpirePullRequestEvidenceRetention("59", 1)).toBe(true);
+
+		let entered!: () => void;
+		let release!: () => void;
+		const waiting = new Promise<void>((resolve) => {
+			entered = resolve;
+		});
+		const held = new Promise<void>((resolve) => {
+			release = resolve;
+		});
+		github.onPullRead = async (key) => {
+			if (key !== "noether/outstanding:1") return;
+			github.onPullRead = undefined;
+			entered();
+			await held;
+		};
+		pull.state = "open";
+		pull.updatedAt = "2025-01-01T00:11:00.000Z";
+		const reopening = deliver("pull_request", payload("reopened", "open"));
+		await waiting;
+
+		// At this point the signed reopen has been admitted, but its provider read is still
+		// awaiting fake GitHub. The unresolved row already exists, so this first fresh comparison
+		// is rejected for the Runtime outbox rather than acknowledged and lost behind the fence.
+		const fresh = "9".repeat(40);
+		await expect(registry.recordPullRequestEvidence("59", 1, fresh, true)).rejects.toThrow();
+		expect(await registry.pullRequestNeedingEvidence("59", 1, fresh)).toBeNull();
+
+		release();
+		expect((await reopening).status).toBe(202);
+		await registry.recordPullRequestEvidence("59", 1, fresh, true);
+		expect(await registry.pullRequestNeedingEvidence("59", 1, fresh)).not.toBeNull();
+	});
+
+	it("rejects a held provider read after removal and relink, then converges freshly", async () => {
+		const repository = { id: 60, name: "relinking", owner: "noether" };
+		github.installations.set("521", {
+			account: { login: "noether", type: "User" },
+			repositories: [repository],
+		});
+		github.people.set("noether", new Set(["521"]));
+		const { headers } = await signUp(agents, origin, "noether-relinking");
+		const workspaceId = await createWorkspace(agents, origin, headers, "relinking");
+		expect(await connect(headers.cookie, "relinking", "521", "noether")).toContain(
+			"github=connected",
+		);
+		await scansDone(workspaceId, 1);
+
+		const pull: FakePull = {
+			number: 1,
+			title: "Relinking",
+			body: "",
+			head: "relinking",
+			base: "main",
+			state: "open",
+			merged: false,
+			updatedAt: "2025-01-01T00:20:00.000Z",
+		};
+		github.pulls.set("noether/relinking", [pull]);
+		const registry = await agents.registry(workspaceId);
+		const retiredHead = "a".repeat(40);
+		await registry.recordPullRequestEvidence("60", 1, retiredHead, true);
+		expect(await registry.pullRequestNeedingEvidence("60", 1, retiredHead)).not.toBeNull();
+		const payload = (action: "closed" | "reopened" | "synchronize", state: "open" | "closed") => ({
+			action,
+			installation: { id: 521 },
+			repository: { id: 60, full_name: "noether/relinking" },
+			pull_request: { number: 1, state, merged: false },
+		});
+
+		// Close normally, then make its retention expired in the test harness. The evidence row
+		// itself remains until an authoritative open drains that expired tail.
+		pull.state = "closed";
+		pull.updatedAt = "2025-01-01T00:21:00.000Z";
+		expect((await deliver("pull_request", payload("closed", "closed"))).status).toBe(202);
+		expect(await registry.testExpirePullRequestEvidenceRetention("60", 1)).toBe(true);
+
+		// Capture a provider answer for the old connection, hold the read, remove and relink the
+		// installation, then release it. Its captured open must not drain evidence under the new
+		// connection lifetime.
+		let entered!: () => void;
+		let release!: () => void;
+		const waiting = new Promise<void>((resolve) => {
+			entered = resolve;
+		});
+		const held = new Promise<void>((resolve) => {
+			release = resolve;
+		});
+		let firstRead = true;
+		let blockEarlyReconciliation = true;
+		github.onPullRead = async (key) => {
+			if (key !== "noether/relinking:1") return;
+			if (firstRead) {
+				firstRead = false;
+				entered();
+				await held;
+				return;
+			}
+			// The relink may queue its own reconciliation before the held read finishes. Keep that
+			// fresher read from converging early so the stale release is tested before it.
+			if (blockEarlyReconciliation)
+				throw new Error("Reconciliation is held for the stale-read test");
+		};
+		pull.state = "open";
+		pull.updatedAt = "2025-01-01T00:22:00.000Z";
+		const staleReopen = deliver("pull_request", payload("reopened", "open"));
+		await waiting;
+		expect(
+			(await deliver("installation", { action: "deleted", installation: { id: 521 } })).status,
+		).toBe(204);
+		expect(await connect(headers.cookie, "relinking", "521", "noether")).toContain(
+			"github=connected",
+		);
+		await scansDone(workspaceId, 1);
+		const probeHead = "b".repeat(40);
+		release();
+		expect((await staleReopen).status).toBe(202);
+		await expect(registry.recordPullRequestEvidence("60", 1, probeHead, true)).rejects.toThrow();
+		expect(await registry.pullRequestNeedingEvidence("60", 1, probeHead)).toBeNull();
+
+		blockEarlyReconciliation = false;
+		// A fresh read under the new connection is authoritative: it lifts the expired fence only
+		// after its bounded drain. The probe written while the retired read was in flight was not
+		// retained, but its replay is admitted once the fresh open has converged.
+		expect((await deliver("pull_request", payload("synchronize", "open"))).status).toBe(202);
+		expect(await registry.pullRequestNeedingEvidence("60", 1, probeHead)).toBeNull();
+		await registry.recordPullRequestEvidence("60", 1, probeHead, true);
+		expect(await registry.pullRequestNeedingEvidence("60", 1, probeHead)).not.toBeNull();
+		github.onPullRead = undefined;
+	});
+
+	it("durably reconciles a close when the provider answer has no ordering proof", async () => {
+		const repository = { id: 57, name: "retrying", owner: "noether" };
+		github.installations.set("518", {
+			account: { login: "noether", type: "User" },
+			repositories: [repository],
+		});
+		github.people.set("noether", new Set(["518"]));
+		const { headers } = await signUp(agents, origin, "noether-retry");
+		const workspaceId = await createWorkspace(agents, origin, headers, "retrying");
+		expect(await connect(headers.cookie, "retrying", "518", "noether")).toContain(
+			"github=connected",
+		);
+		await scansDone(workspaceId, 1);
+
+		const pull: FakePull = {
+			number: 1,
+			title: "Retrying",
+			body: "",
+			head: "retrying",
+			base: "main",
+			state: "closed",
+			merged: false,
+			updatedAt: "2025-01-01T00:05:00.000Z",
+		};
+		github.pulls.set("noether/retrying", [pull]);
+		github.missingPullUpdateOnce.add("noether/retrying:1");
+		const registry = await agents.registry(workspaceId);
+		const keyCount = async () => {
+			const token = crypto.randomUUID();
+			const frozen = (await registry.moveOut(token, "eu")) as {
+				frozen: true;
+				manifest: { keys: number };
+			};
+			await registry.moveThaw(token);
+			return frozen.manifest.keys;
+		};
+		const before = await keyCount();
+		const reads = github.pullReads.filter((key) => key === "noether/retrying:1").length;
+
+		// The first provider answer has no `updated_at`, so the signed close cannot be ordered.
+		// It is not lost: the scoped registry retry reads the provider again and arms retention.
+		expect(
+			(
+				await deliver("pull_request", {
+					action: "closed",
+					installation: { id: 518 },
+					repository: { id: 57, full_name: "noether/retrying" },
+					pull_request: { number: 1, state: "closed", merged: false },
+				})
+			).status,
+		).toBe(202);
+		await vi.waitFor(
+			async () => {
+				expect(await keyCount()).toBe(before + 3);
+			},
+			{ timeout: 5_000 },
+		);
+		expect(github.pullReads.filter((key) => key === "noether/retrying:1").length).toBeGreaterThan(
+			reads,
+		);
+	});
+
+	it("processes a terminal signed merge even when the provider cannot answer", async () => {
+		const repository = { id: 58, name: "terminal", owner: "noether" };
+		github.installations.set("519", {
+			account: { login: "noether", type: "User" },
+			repositories: [repository],
+		});
+		github.people.set("noether", new Set(["519"]));
+		const { headers } = await signUp(agents, origin, "noether-terminal");
+		const workspaceId = await createWorkspace(agents, origin, headers, "terminal");
+		expect(await connect(headers.cookie, "terminal", "519", "noether")).toContain(
+			"github=connected",
+		);
+		await scansDone(workspaceId, 1);
+		const registry = await agents.registry(workspaceId);
+
+		// There is intentionally no provider pull object behind this signed merge. Being terminal,
+		// it does not need a reconciling read and still suppresses late evidence for the merged PR.
+		expect(
+			(
+				await deliver("pull_request", {
+					action: "closed",
+					installation: { id: 519 },
+					repository: { id: 58, full_name: "noether/terminal" },
+					pull_request: { number: 9, state: "closed", merged: true },
+				})
+			).status,
+		).toBe(202);
+		expect(github.pullReads).not.toContain("noether/terminal:9");
+		await registry.recordPullRequestEvidence("58", 9, "8".repeat(40), true);
+		expect(await registry.pullRequestNeedingEvidence("58", 9, "8".repeat(40))).toBeNull();
 	});
 });
 

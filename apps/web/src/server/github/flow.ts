@@ -362,13 +362,72 @@ async function handleEvent(
 				await convertPullRequestToDraft(token, current.nodeId);
 				return new Response(null, { status: 204 });
 			}
-			// Only whether it is open matters, so the other actions are not worth a registry call.
-			if (action !== "closed" && action !== "reopened") {
+			// Close, reopen and synchronize can each be the first event after a missed lifecycle
+			// change, so the other actions are not worth a registry call.
+			if (action !== "closed" && action !== "reopened" && action !== "synchronize") {
 				return new Response(null, { status: evidenceSynced ? 204 : 202 });
 			}
-			const state = pull.state === "open" ? "open" : pull.merged ? "merged" : "closed";
-			const known = await registry.recordPullRequest("github", repository.id, pull.number, state);
-			return new Response(null, { status: known ? 204 : 202 });
+			// A signed merge is terminal, so it is safe even when the provider cannot be read.
+			if (action === "closed" && pull.merged === true) {
+				const known = await registry.recordPullRequest(
+					"github",
+					repository.id,
+					pull.number,
+					"merged",
+					Date.now(),
+				);
+				return new Response(null, { status: known || evidenceSynced ? 204 : 202 });
+			}
+			// The signed event says something changed, but only the provider's current object orders
+			// close and reopen redeliveries. Without its update time there is no ordering proof.
+			let targetName: { owner: string; name: string } | null = null;
+			const [owner, name] = repository.full_name?.split("/") ?? [];
+			if (owner && name) targetName = { owner, name };
+			if (!targetName) {
+				const knownRepository = (await registry.listRepositories()).find(
+					(found) => found.provider === "github" && found.externalId === repository.id,
+				);
+				if (knownRepository)
+					targetName = { owner: knownRepository.owner, name: knownRepository.name };
+			}
+			const observation = await registry.beginPullRequestObservation(
+				"github",
+				repository.id,
+				pull.number,
+				connectionToken(linked),
+			);
+			let current: Awaited<ReturnType<typeof pullRequest>> | undefined;
+			if (targetName && observation !== null) {
+				try {
+					const token = await config.app.repositoryToken(linked.id, repository.id, {
+						pull_requests: "read",
+					});
+					current = await pullRequest(token, targetName, pull.number);
+				} catch {
+					current = undefined;
+				}
+			}
+			if (observation === null) return new Response(null, { status: 202 });
+			if (!current || current.updatedAt === undefined) {
+				await registry.enqueuePullRequestReconciliation(
+					"github",
+					repository.id,
+					linked.id,
+					pull.number,
+					connectionToken(linked),
+					observation,
+				);
+				return new Response(null, { status: 202 });
+			}
+			const known = await registry.recordPullRequest(
+				"github",
+				repository.id,
+				pull.number,
+				current.state,
+				current.updatedAt,
+				observation ?? undefined,
+			);
+			return new Response(null, { status: known || evidenceSynced ? 204 : 202 });
 		}
 		case "merge_group": {
 			const group = payload.merge_group;
