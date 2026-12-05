@@ -1,0 +1,31 @@
+import {
+	registryId as id,
+	type RepositoryChecksInput,
+	repositoryChecksInput,
+} from "@gateweave/agents-model";
+import { z } from "zod";
+import { type ChecksSet, checksOfRepository, setRepositoryChecks } from "./checks";
+import type { Db } from "./state";
+
+type Write = <T>(fn: () => T) => T;
+
+/** The repository-checks RPC area of one registry: validation and synchronous writes. */
+export class RegistryChecks {
+	readonly #db: Db;
+	readonly #write: Write;
+
+	constructor({ db, write }: { db: Db; write: Write }) {
+		this.#db = db;
+		this.#write = write;
+	}
+
+	set(repositoryId: string, checks: RepositoryChecksInput): ChecksSet | null {
+		const repository = id.parse(repositoryId);
+		const data = repositoryChecksInput.parse(checks);
+		return this.#write(() => setRepositoryChecks(this.#db, repository, data, Date.now()));
+	}
+
+	ofExternal(externalId: string): string[] {
+		return checksOfRepository(this.#db, z.string().min(1).max(100).parse(externalId));
+	}
+}
