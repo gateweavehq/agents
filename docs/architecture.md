@@ -1927,19 +1927,21 @@ not count. The profile excludes teams, replays, reviews, deliveries, scripted mo
 turns, mutable memory, environment sets, additional MCP servers and target overrides. The
 definition and its immutable instruction pin must agree with the snapshot as tools are
 prepared and again inside the run's admission transaction. Old runs carry no manifest.
-Removing the pinned instruction version or detaching the conversation makes the setup
-unavailable.
+Removing the pinned instruction version makes the setup unavailable. Detaching the conversation
+clears the private evidence at the database layer, including when a previous Registry version
+writes the detachment after rollback.
 
-The manifest digest is lowercase SHA-256 of the UTF-8 bytes of a compact JSON array. Its
-elements, in order, are the schema version, engine, provider, model ID, instruction asset ID,
+The manifest digest is lowercase SHA-256 of the UTF-8 bytes emitted by ECMAScript `JSON.stringify`
+without a replacer or indentation. Verifiers must produce the same bytes. The array contains,
+in order, the schema version, engine, provider, model ID, instruction asset ID,
 integer version, native instruction content hash, built-in tool policy ID and built-in runner
 policy ID. The repository identity used to match the checkout receipt and the run's timestamps
-are outside this digest. The v1 tool policy is `gateweave-sandbox-tools-log-v1`. A setup is
-pinnable only when the runtime that recorded the checkout attests to the target rule in log mode.
-The runner policy `gateweave-coding-runner-v1`
-identifies Gateweave's coding loop and sandbox application policy. Change the relevant policy
-ID when that policy changes. Image and package versions, provider model weights and exact tool
-replay are outside the claim.
+are outside this digest. The v1 tool policy is `gateweave-sandbox-tools-log-v1`. The runtime only
+attests to it when its effective target rule is in log mode. A setup is pinnable when the checkout
+includes matching tool and runner policy IDs from the runtime build. The runner policy
+`gateweave-coding-runner-v1` identifies Gateweave's coding loop and sandbox application policy.
+Change the relevant ID when its policy changes. Image and package versions, provider model weights
+and exact tool replay are outside the claim.
 
 ### Synthetic run baseline
 

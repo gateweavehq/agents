@@ -19,6 +19,7 @@ import type {
 	EnvSetEntry,
 	EnvSetInput,
 	EvaluationDraft,
+	EvaluationRuntimePolicy,
 	GitLabConnection,
 	GitLabConnectionInput,
 	LibraryEditInput,
@@ -245,7 +246,7 @@ export interface RegistryStub {
 	recordRunStartingRevision(
 		runId: string,
 		revision: RunStartingRevision,
-		targetMode?: "log" | "enforce",
+		runtimePolicy?: EvaluationRuntimePolicy,
 	): Promise<void>;
 	finishRun(runId: string, finish: RunFinish): Promise<boolean>;
 	listRuns(options?: { startedBy?: string; before?: RunCursor }): Promise<TotaledRun[]>;

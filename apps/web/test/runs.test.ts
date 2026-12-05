@@ -1,3 +1,4 @@
+import { EVALUATION_RUNNER_POLICY, EVALUATION_TOOL_POLICY } from "@gateweave/agents-model";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { createWorkspace, signUp } from "./accounts";
 import { type RegistryStub, startAgents } from "./agents-worker";
@@ -262,7 +263,11 @@ it("allows only current owners and admins to manage evaluation drafts from run d
 	const { runId } = turn;
 	const commit = "7".repeat(40);
 	// Only the runtime-side RPC can supply a receipt. The runtime fixture covers its source.
-	await registry.recordRunStartingRevision(runId, { repositoryId: "7", commit }, "log");
+	await registry.recordRunStartingRevision(
+		runId,
+		{ repositoryId: "7", commit },
+		{ toolPolicy: EVALUATION_TOOL_POLICY, runnerPolicy: EVALUATION_RUNNER_POLICY },
+	);
 	await registry.finishRun(runId, {
 		status: "failed",
 		error: null,

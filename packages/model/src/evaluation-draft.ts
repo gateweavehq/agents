@@ -31,6 +31,13 @@ export function canSaveEvaluationDraft(run: {
 export const EVALUATION_TOOL_POLICY = "gateweave-sandbox-tools-log-v1";
 export const EVALUATION_RUNNER_POLICY = "gateweave-coding-runner-v1";
 
+export const evaluationRuntimePolicy = z.strictObject({
+	toolPolicy: z.string().min(1).max(100),
+	runnerPolicy: z.string().min(1).max(100),
+});
+
+export type EvaluationRuntimePolicy = z.infer<typeof evaluationRuntimePolicy>;
+
 const sha256 = z.string().regex(/^[0-9a-f]{64}$/);
 export const evaluationSetupManifest = z.strictObject({
 	version: z.literal(1),

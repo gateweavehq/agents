@@ -5,6 +5,8 @@ import {
 	type AgentDefinitionInput,
 	agentDefinitionInput,
 	canonicalEvaluationSetup,
+	EVALUATION_RUNNER_POLICY,
+	EVALUATION_TOOL_POLICY,
 	type EvaluationSetupBlock,
 } from "@gateweave/agents-model";
 import { expect, it } from "vitest";
@@ -13,6 +15,10 @@ import type { RegistryDO } from "../src";
 
 const member = "user-ada";
 const revision = { repositoryId: "7", commit: "b".repeat(40) };
+const runtimePolicy = {
+	toolPolicy: EVALUATION_TOOL_POLICY,
+	runnerPolicy: EVALUATION_RUNNER_POLICY,
+};
 const registry = () => env.REGISTRY.getByName(crypto.randomUUID());
 type Stub = ReturnType<typeof registry>;
 
@@ -111,7 +117,7 @@ it("pins the admitted instruction identity through later edits and key rotation"
 	const { assetId } = input.instructions;
 	const { agent, conversation } = await prepare(stub, input);
 	const { runId } = await begin(stub, conversation);
-	await stub.recordRunStartingRevision(runId, revision, "log");
+	await stub.recordRunStartingRevision(runId, revision, runtimePolicy);
 	const preview = await save(stub, runId);
 	expect(preview).toEqual({
 		status: "pinnable",
@@ -182,7 +188,7 @@ it("declines capture when the instruction pin moves while the turn is preparing"
 		expect(instance.moveAgentPin(agent.id, { assetId, version: 3 })).not.toBeNull();
 	});
 	expect(turn.agent.instructions).toBe("Private instruction text");
-	await stub.recordRunStartingRevision(turn.runId, revision, "log");
+	await stub.recordRunStartingRevision(turn.runId, revision, runtimePolicy);
 	expect(await save(stub, turn.runId)).toEqual({ status: "blocked", reason: "definition-changed" });
 });
 
@@ -207,7 +213,7 @@ it.each(["changed hash", "missing version", "removed asset"])(
 			}
 		});
 		expect(turn.agent.instructions).toBe("Private instruction text");
-		await stub.recordRunStartingRevision(turn.runId, revision, "log");
+		await stub.recordRunStartingRevision(turn.runId, revision, runtimePolicy);
 		expect(await save(stub, turn.runId)).toEqual({
 			status: "blocked",
 			reason: "instructions-unavailable",
@@ -227,7 +233,7 @@ it.each([
 		const input = await definition(stub);
 		const { conversation } = await prepare(stub, { ...input, ...patch });
 		const { runId } = await begin(stub, conversation);
-		await stub.recordRunStartingRevision(runId, revision, "log");
+		await stub.recordRunStartingRevision(runId, revision, runtimePolicy);
 		expect(await save(stub, runId)).toEqual({ status: "blocked", reason });
 	},
 );
@@ -264,16 +270,20 @@ it("blocks a mismatched receipt and later turns", async () => {
 	const stub = registry();
 	const { conversation } = await prepare(stub, await definition(stub));
 	const first = await begin(stub, conversation);
-	await stub.recordRunStartingRevision(first.runId, { ...revision, repositoryId: "8" }, "log");
+	await stub.recordRunStartingRevision(
+		first.runId,
+		{ ...revision, repositoryId: "8" },
+		runtimePolicy,
+	);
 	expect(await save(stub, first.runId)).toEqual({ status: "blocked", reason: "checkout-mismatch" });
 
 	const later = await begin(stub, conversation);
-	await stub.recordRunStartingRevision(later.runId, revision, "log");
+	await stub.recordRunStartingRevision(later.runId, revision, runtimePolicy);
 	expect(await stub.getRunStartingRevision(later.runId)).toBeNull();
 	expect(await save(stub, later.runId)).toEqual({ status: "blocked", reason: "not-first-turn" });
 });
 
-it("keeps a sandbox checkout without a target mode out of a runnable setup", async () => {
+it("keeps a sandbox checkout without runtime policy evidence out of a pinnable setup", async () => {
 	const stub = registry();
 	const { conversation } = await prepare(stub, await definition(stub));
 	const { runId } = await begin(stub, conversation);
@@ -281,6 +291,21 @@ it("keeps a sandbox checkout without a target mode out of a runnable setup", asy
 	expect(await stub.getRunStartingRevision(runId)).toEqual(revision);
 	expect(await save(stub, runId)).toEqual({ status: "blocked", reason: "policy-mismatch" });
 });
+
+it.each(["toolPolicy", "runnerPolicy"] as const)(
+	"keeps a checkout with a different runtime %s out of a pinnable setup",
+	async (field) => {
+		const stub = registry();
+		const { conversation } = await prepare(stub, await definition(stub));
+		const { runId } = await begin(stub, conversation);
+		await stub.recordRunStartingRevision(runId, revision, {
+			...runtimePolicy,
+			[field]: "previous-runtime-policy",
+		});
+		expect(await stub.getRunStartingRevision(runId)).toEqual(revision);
+		expect(await save(stub, runId)).toEqual({ status: "blocked", reason: "policy-mismatch" });
+	},
+);
 
 it("keeps a checkout written by a rolled-back Registry out of a runnable setup", async () => {
 	const stub = registry();
@@ -311,7 +336,7 @@ it("guards evidence during a move and clears it with either kind of identity det
 		const stub = registry();
 		const { conversation } = await prepare(stub, await definition(stub));
 		const { runId } = await begin(stub, conversation);
-		await stub.recordRunStartingRevision(runId, revision, "log");
+		await stub.recordRunStartingRevision(runId, revision, runtimePolicy);
 		const preview = await save(stub, runId);
 		expect(preview?.status).toBe("pinnable");
 		const token = crypto.randomUUID();
@@ -334,16 +359,46 @@ it("guards evidence during a move and clears it with either kind of identity det
 	}
 });
 
+it("erases private evaluation evidence when a legacy Registry detaches its conversation", async () => {
+	const stub = registry();
+	const { conversation } = await prepare(stub, await definition(stub));
+	const { runId } = await begin(stub, conversation);
+	await save(stub, runId);
+	await runInDurableObject(stub, (_instance, { storage }) => {
+		expect(
+			storage.sql
+				.exec(
+					"SELECT json_type(evaluation_setup, '$.manifest') AS manifest FROM runs WHERE id = ?",
+					runId,
+				)
+				.one(),
+		).toEqual({ manifest: "object" });
+		// Both pre-migration erasure paths detach runs and clear the checkout without knowing the setup column.
+		storage.sql.exec(
+			"UPDATE runs SET conversation_id = NULL, starting_revision = NULL WHERE conversation_id = ?",
+			conversation,
+		);
+		expect(storage.sql.exec("SELECT evaluation_setup FROM runs WHERE id = ?", runId).one()).toEqual(
+			{ evaluation_setup: null },
+		);
+	});
+	expect(await stub.getEvaluationSetup(runId)).toEqual({
+		status: "blocked",
+		reason: "conversation-removed",
+	});
+});
+
 it("migrates historical drafts without reconstructing settings from the live agent", async () => {
 	const stub = registry();
 	const { conversation } = await prepare(stub, await definition(stub));
 	const { runId } = await begin(stub, conversation);
-	await stub.recordRunStartingRevision(runId, revision, "log");
+	await stub.recordRunStartingRevision(runId, revision, runtimePolicy);
 	await save(stub, runId);
 	const draft = await stub.getEvaluationDraft(runId);
 	const migration = migrations.journal.entries.find(({ tag }) => tag === "0068_evaluation_setup");
 	if (!migration) throw new Error("Missing migration");
 	await runInDurableObject(stub, (_instance, { storage }) => {
+		storage.sql.exec("DROP TRIGGER runs_clear_evaluation_setup_on_detach");
 		storage.sql.exec("ALTER TABLE runs DROP COLUMN evaluation_setup");
 		storage.sql.exec("DELETE FROM __drizzle_migrations WHERE created_at = ?", migration.when);
 	});
@@ -361,7 +416,7 @@ it("fails closed on an unrecognized recorded policy", async () => {
 	const stub = registry();
 	const { conversation } = await prepare(stub, await definition(stub));
 	const { runId } = await begin(stub, conversation);
-	await stub.recordRunStartingRevision(runId, revision, "log");
+	await stub.recordRunStartingRevision(runId, revision, runtimePolicy);
 	expect((await save(stub, runId))?.status).toBe("pinnable");
 	await runInDurableObject(stub, (_instance, { storage }) => {
 		storage.sql.exec(

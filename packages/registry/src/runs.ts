@@ -7,8 +7,8 @@
 import {
 	type AgentSnapshot,
 	canSaveEvaluationDraft,
-	EVALUATION_TOOL_POLICY,
 	type EvaluationDraft,
+	type EvaluationRuntimePolicy,
 	KEYED_PROVIDERS,
 	RUN_TIMEOUT_MS,
 	RUNS_PER_PAGE,
@@ -515,7 +515,7 @@ export function recordRunStartingRevision(
 	db: Db,
 	runId: string,
 	revision: RunStartingRevision,
-	targetMode?: "log" | "enforce",
+	runtimePolicy?: EvaluationRuntimePolicy,
 ): void {
 	const run = db
 		.select({ conversationId: runs.conversationId, setup: runs.evaluationSetup })
@@ -544,13 +544,13 @@ export function recordRunStartingRevision(
 		)
 		.get();
 	if (otherRun) return;
-	// An older runtime still records its checkout. Only a runtime that observed log mode
-	// can attest to the tool policy of a new evaluation setup.
+	// An older runtime still records its checkout. Its own policy must match both pins.
 	let evaluationSetup: RunEvaluationSetup | undefined;
 	if (run.setup && "manifest" in run.setup) {
 		evaluationSetup =
-			targetMode === "log"
-				? { ...run.setup, runtimeToolPolicy: EVALUATION_TOOL_POLICY }
+			runtimePolicy?.toolPolicy === run.setup.manifest.toolPolicy &&
+			runtimePolicy.runnerPolicy === run.setup.manifest.runnerPolicy
+				? { ...run.setup, runtimePolicy }
 				: { reason: "policy-mismatch" };
 	}
 	db.update(runs)

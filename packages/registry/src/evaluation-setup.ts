@@ -3,6 +3,7 @@ import {
 	canonicalEvaluationSetup,
 	EVALUATION_RUNNER_POLICY,
 	EVALUATION_TOOL_POLICY,
+	type EvaluationRuntimePolicy,
 	type EvaluationSetupBlock,
 	type EvaluationSetupManifest,
 	type EvaluationSetupPreview,
@@ -31,7 +32,7 @@ export type RunEvaluationSetup =
 	| {
 			manifest: EvaluationSetupManifest;
 			repositoryId: string;
-			runtimeToolPolicy?: typeof EVALUATION_TOOL_POLICY;
+			runtimePolicy?: EvaluationRuntimePolicy;
 	  };
 
 type Candidate = {
@@ -197,6 +198,10 @@ export function getEvaluationSetup(db: Db, runId: string): EvaluationSetupPrevie
 	const revision = runStartingRevision.safeParse(row.revision);
 	if (!revision.success) return blocked("checkout-missing");
 	if (row.setup.repositoryId !== revision.data.repositoryId) return blocked("checkout-mismatch");
-	if (row.setup.runtimeToolPolicy !== parsed.data.toolPolicy) return blocked("policy-mismatch");
+	if (
+		row.setup.runtimePolicy?.toolPolicy !== parsed.data.toolPolicy ||
+		row.setup.runtimePolicy?.runnerPolicy !== parsed.data.runnerPolicy
+	)
+		return blocked("policy-mismatch");
 	return { status: "pinnable", manifest: parsed.data, startingRevision: revision.data };
 }

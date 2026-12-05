@@ -34,6 +34,7 @@ import {
 	envSecretInput,
 	envSetEditInput,
 	envSetInput,
+	evaluationRuntimePolicy,
 	FILES_NOT_OFFERED,
 	type FilesSettings,
 	filesOffered,
@@ -3576,15 +3577,13 @@ export class RegistryDO extends DurableObject {
 		return getRunStartingRevision(this.#db, run);
 	}
 
-	recordRunStartingRevision(
-		runId: string,
-		revision: unknown,
-		targetMode?: "log" | "enforce",
-	): void {
+	recordRunStartingRevision(runId: string, revision: unknown, runtimePolicy?: unknown): void {
 		const run = id.parse(runId);
 		const start = runStartingRevision.parse(revision);
-		const mode = z.enum(["log", "enforce"]).optional().parse(targetMode);
-		this.#write(() => recordRunStartingRevision(this.#db, run, start, mode));
+		const policy = evaluationRuntimePolicy.safeParse(runtimePolicy);
+		this.#write(() =>
+			recordRunStartingRevision(this.#db, run, start, policy.success ? policy.data : undefined),
+		);
 	}
 
 	/**

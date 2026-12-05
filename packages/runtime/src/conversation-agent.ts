@@ -6,6 +6,9 @@ import {
 	conversationBranch,
 	EDGE_PART,
 	ENGINE_NAMES,
+	EVALUATION_RUNNER_POLICY,
+	EVALUATION_TOOL_POLICY,
+	type EvaluationRuntimePolicy,
 	MAX_SANDBOX_STEPS,
 	MAX_STEPS,
 	OUTSIDE_TASK_MESSAGE_METADATA,
@@ -1077,7 +1080,12 @@ ${runPageNote(runs, turn.runId)}`
 										runId,
 										repository,
 										mcpServers,
-										run.targets.mode,
+										run.targets.mode === "log"
+											? {
+													toolPolicy: EVALUATION_TOOL_POLICY,
+													runnerPolicy: EVALUATION_RUNNER_POLICY,
+												}
+											: undefined,
 									),
 									onSettled: async () => {
 										sandboxTouched = true;
@@ -1950,7 +1958,7 @@ ${runPageNote(runs, turn.runId)}`
 		runId: string,
 		repository: SandboxRepository,
 		mcpServers: TurnMcpServer[],
-		targetMode?: "log" | "enforce",
+		runtimePolicy?: EvaluationRuntimePolicy,
 	): ((commit: string) => Promise<void>) | undefined {
 		// A local MCP process can touch this sandbox before the checkout completes.
 		if (mcpServers.some((server) => "transport" in server && server.transport === "stdio")) return;
@@ -1959,7 +1967,7 @@ ${runPageNote(runs, turn.runId)}`
 				await registry.recordRunStartingRevision(
 					runId,
 					{ repositoryId: repository.externalId, commit },
-					targetMode,
+					runtimePolicy,
 				);
 			} catch (error) {
 				console.error("A run's starting revision was not recorded", {
