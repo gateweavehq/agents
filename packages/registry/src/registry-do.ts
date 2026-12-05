@@ -73,7 +73,6 @@ import {
 	mcpServerInput,
 	modelKeyCapsInput,
 	type NewTeamInput,
-	newTeamInput,
 	OUTSIDE_TASK_TEXT_MAX,
 	type Overview,
 	type Project,
@@ -168,8 +167,6 @@ import {
 	type TriggerTurnOutcome,
 	type TurnMcpServer,
 	type TurnVia,
-	teamGraphInput,
-	teamInput,
 	telemetryExportResult,
 	telemetryInput,
 	trackPendingInput,
@@ -407,6 +404,7 @@ import { RegistryLibrary } from "./registry-library";
 import { RegistryMemory } from "./registry-memory";
 import { RegistryProjects } from "./registry-projects";
 import { RegistrySetups } from "./registry-setups";
+import { RegistryTeams } from "./registry-teams";
 import {
 	AGENTS_STAGING,
 	claimReleaseLinks,
@@ -512,16 +510,7 @@ import {
 } from "./sources";
 import { type Db, toApplication } from "./state";
 import { nestedTurnPlan, teamTurnPlan } from "./team-turns";
-import {
-	createTeam,
-	deleteTeam,
-	getTeam,
-	listTeams,
-	setTeamGraph,
-	type TeamPosition,
-	turnEdges,
-	updateTeam,
-} from "./teams";
+import { type TeamPosition, turnEdges } from "./teams";
 import {
 	getTelemetry,
 	recordTelemetryExport,
@@ -555,7 +544,6 @@ import {
 	admitRelease,
 	admitScheduledRun,
 	currentMailReservation,
-	deleteTeamTriggers,
 	deleteTrigger,
 	deliveryOf,
 	dueSchedules,
@@ -869,6 +857,7 @@ export class RegistryDO extends DurableObject {
 	readonly #checks: RegistryChecks;
 	readonly #projects: RegistryProjects;
 	readonly #setups: RegistrySetups;
+	readonly #teams: RegistryTeams;
 	readonly #mcpHealth = new Map<
 		string,
 		{
@@ -1345,6 +1334,7 @@ export class RegistryDO extends DurableObject {
 		this.#checks = new RegistryChecks({ db: this.#db, write: (fn) => this.#write(fn) });
 		this.#projects = new RegistryProjects({ db: this.#db, write: (fn) => this.#write(fn) });
 		this.#setups = new RegistrySetups({ db: this.#db, write: (fn) => this.#write(fn) });
+		this.#teams = new RegistryTeams({ db: this.#db, write: (fn) => this.#write(fn) });
 		void ctx.blockConcurrencyWhile(async () => {
 			// A registry sealed by a move runs nothing. Its tables may be older than the code,
 			// or gone once the daily run has forgotten it.
@@ -1629,38 +1619,29 @@ export class RegistryDO extends DurableObject {
 	// Teams of agents run by Gateweave, which owners and admins arrange.
 
 	listTeams(): TeamEntry[] {
-		return listTeams(this.#db);
+		return this.#teams.list();
 	}
 
 	getTeam(teamId: string): TeamDetail | null {
-		return getTeam(this.#db, id.parse(teamId));
+		return this.#teams.get(teamId);
 	}
 
 	createTeam(input: NewTeamInput): Team {
-		const data = newTeamInput.parse(input);
-		return this.#write(() => createTeam(this.#db, data, Date.now()));
+		return this.#teams.create(input);
 	}
 
 	updateTeam(teamId: string, input: TeamInput): Team | null {
-		const data = teamInput.parse(input);
-		return this.#write(() => updateTeam(this.#db, id.parse(teamId), data, Date.now()));
+		return this.#teams.update(teamId, input);
 	}
 
 	/** Deletes a team with its triggers. */
 	deleteTeam(teamId: string): boolean {
-		const team = id.parse(teamId);
-		return this.#write(() => {
-			const deleted = deleteTeam(this.#db, team);
-			if (deleted) deleteTeamTriggers(this.#db, team);
-			return deleted;
-		});
+		return this.#teams.delete(teamId);
 	}
 
 	/** Gives a team these members, edges and lead, checked against the rules in `teams.ts`. */
 	setTeamGraph(teamId: string, graph: TeamGraphInput): Team | null {
-		const team = id.parse(teamId);
-		const data = teamGraphInput.parse(graph);
-		return this.#write(() => setTeamGraph(this.#db, team, data, Date.now()));
+		return this.#teams.setGraph(teamId, graph);
 	}
 
 	// Environment sets, which owners and admins manage. Secret values go in and never come out:
