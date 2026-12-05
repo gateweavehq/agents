@@ -19,9 +19,6 @@ import {
 	type ApplyRefusal,
 	type AssetDetail,
 	type AssetVersion,
-	agentDefinitionInput,
-	agentDefinitionUpdate,
-	agentPinInput,
 	type Conversation,
 	canonicalGitHubId,
 	type EnvRefusal,
@@ -191,7 +188,7 @@ import {
 	wikiStartInput,
 	wouldRefuseCounts,
 } from "@gateweave/agents-model";
-import { and, eq, isNull, or } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/durable-sqlite";
 import { migrate } from "drizzle-orm/durable-sqlite/migrator";
 import { z } from "zod";
@@ -224,11 +221,7 @@ import {
 	agentRepository,
 	agentSnapshot,
 	checkSandboxChoices,
-	createAgent,
 	type MovedPin,
-	moveAgentPin,
-	removeAgent,
-	updateAgent,
 } from "./definitions";
 import {
 	checkEnvSecretName,
@@ -386,19 +379,16 @@ import {
 } from "./pull-request-reviews";
 import {
 	agentPause,
-	agentPauseById,
 	getAgent,
 	getAsset,
 	getAssetVersion,
 	getRepository,
-	listAgents,
 	listRepositories,
-	listRunnableAgents,
 	PAUSED_AGENT,
-	pauseAgent,
 	readOverview,
 } from "./queries";
 import { dueScans, finishScan, nextScanAt, requestScans, retryScan } from "./queue";
+import { RegistryAgents } from "./registry-agents";
 import { RegistryChecks } from "./registry-checks";
 import { RegistryLibrary } from "./registry-library";
 import { RegistryMemory } from "./registry-memory";
@@ -855,6 +845,7 @@ export class RegistryDO extends DurableObject {
 	readonly #memory: RegistryMemory;
 	readonly #library: RegistryLibrary;
 	readonly #checks: RegistryChecks;
+	readonly #agents: RegistryAgents;
 	readonly #projects: RegistryProjects;
 	readonly #setups: RegistrySetups;
 	readonly #teams: RegistryTeams;
@@ -1332,6 +1323,11 @@ export class RegistryDO extends DurableObject {
 		});
 		this.#library = new RegistryLibrary({ db: this.#db, write: (fn) => this.#write(fn) });
 		this.#checks = new RegistryChecks({ db: this.#db, write: (fn) => this.#write(fn) });
+		this.#agents = new RegistryAgents({
+			db: this.#db,
+			write: (fn) => this.#write(fn),
+			clearMcpHealth: () => this.#clearAllMcpHealth(),
+		});
 		this.#projects = new RegistryProjects({ db: this.#db, write: (fn) => this.#write(fn) });
 		this.#setups = new RegistrySetups({ db: this.#db, write: (fn) => this.#write(fn) });
 		this.#teams = new RegistryTeams({ db: this.#db, write: (fn) => this.#write(fn) });
@@ -1404,34 +1400,29 @@ export class RegistryDO extends DurableObject {
 	}
 
 	listAgents(): Agent[] {
-		return listAgents(this.#db);
+		return this.#agents.list();
 	}
 
 	/** The chat list's agents in one read: the live Gateweave agents with their provider and model. */
 	listRunnableAgents(): RunnableAgent[] {
-		return listRunnableAgents(this.#db);
+		return this.#agents.listRunnable();
 	}
 
 	pauseAgent(agentId: string, by: string) {
-		return this.#write(() => pauseAgent(this.#db, id.parse(agentId), id.parse(by)));
+		return this.#agents.pause(agentId, by);
 	}
 
 	resumeAgent(agentId: string): boolean {
-		const agent = id.parse(agentId);
-		return this.#write(() => {
-			if (!agentPause(this.#db, agent)) return false;
-			this.#db.delete(schema.agentPauses).where(eq(schema.agentPauses.agentId, agent)).run();
-			return true;
-		});
+		return this.#agents.resume(agentId);
 	}
 
 	/** The runtime's read: by id, so a removed agent's run under way still sees its pause. */
 	agentPause(agentId: string) {
-		return agentPauseById(this.#db, id.parse(agentId));
+		return this.#agents.pauseState(agentId);
 	}
 
 	getAgent(agentId: string): AgentDetail | null {
-		return getAgent(this.#db, id.parse(agentId));
+		return this.#agents.get(agentId);
 	}
 
 	getAsset(assetId: string, version?: number): AssetDetail | null {
@@ -1562,8 +1553,7 @@ export class RegistryDO extends DurableObject {
 	// Agents run by Gateweave, which owners and admins define.
 
 	createAgent(input: AgentDefinitionInput): Agent {
-		const data = agentDefinitionInput.parse(input);
-		return this.#write(() => createAgent(this.#db, data, Date.now()));
+		return this.#agents.create(input);
 	}
 
 	updateAgent(
@@ -1571,49 +1561,21 @@ export class RegistryDO extends DurableObject {
 		input: AgentDefinitionUpdate,
 		expectedRevision: number,
 	): Agent | null {
-		const data = agentDefinitionUpdate.parse(input);
-		const revision = z.number().int().nonnegative().parse(expectedRevision);
-		const updated = this.#write(() => {
-			const agent = id.parse(agentId);
-			if (data.memory === true) {
-				const review = this.#db
-					.select({ id: schema.triggers.id })
-					.from(schema.triggers)
-					.leftJoin(schema.teams, eq(schema.teams.id, schema.triggers.teamId))
-					.where(
-						and(
-							eq(schema.triggers.pullRequest, true),
-							or(eq(schema.triggers.agentId, agent), eq(schema.teams.leadAgentId, agent)),
-						),
-					)
-					.get();
-				if (review) {
-					throw new AgentError(
-						"An agent with a pull request trigger cannot use memory: review runs stay confined to the pull request",
-					);
-				}
-			}
-			return updateAgent(this.#db, agent, data, revision, Date.now());
-		});
-		if (updated) this.#clearAllMcpHealth();
-		return updated;
+		return this.#agents.update(agentId, input, expectedRevision);
 	}
 
 	/** Moves one pin to another version of its asset; the rest of the agent stays as it is. */
 	moveAgentPin(agentId: string, pin: AgentPinInput): MovedPin | null {
-		const data = agentPinInput.parse(pin);
-		const moved = this.#write(() => moveAgentPin(this.#db, id.parse(agentId), data, Date.now()));
-		if (moved) this.#clearAllMcpHealth();
-		return moved;
+		return this.#agents.movePin(agentId, pin);
 	}
 
 	removeAgent(agentId: string): boolean {
-		return this.#write(() => removeAgent(this.#db, id.parse(agentId), Date.now()));
+		return this.#agents.remove(agentId);
 	}
 
 	/** What the runtime reads at the start of a turn: the whole definition, in one read. */
 	agentSnapshot(agentId: string): AgentSnapshot | null {
-		return agentSnapshot(this.#db, id.parse(agentId));
+		return this.#agents.snapshot(agentId);
 	}
 
 	// Teams of agents run by Gateweave, which owners and admins arrange.
