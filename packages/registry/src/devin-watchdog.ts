@@ -7,13 +7,14 @@ export const DEVIN_WATCHDOG_POLL_MS = 60_000;
 const DEVIN_WATCHDOG_LEASE_MS = 30_000;
 const DEVIN_WATCHDOG_RETRY_MS = 5_000;
 const DEVIN_WATCHDOG_MAX_RETRY_MS = 15 * 60_000;
-const DEVIN_API = "https://api.devin.ai/v1";
+const DEVIN_API = "https://api.devin.ai/v3";
 
 const bindingId = z.string().regex(/^[a-z][a-z0-9-]{0,31}$/);
 const sessionId = z.string().regex(/^devin-[A-Za-z0-9][A-Za-z0-9-]{8,127}$/);
 const binding = z.strictObject({ bindingId, sessionId });
 const watchdogConfig = z.strictObject({
 	workspaceId: z.string().min(1).max(128),
+	orgId: z.string().regex(/^org-[A-Za-z0-9][A-Za-z0-9-]{8,127}$/),
 	sessions: z.array(binding).length(2),
 });
 
@@ -62,33 +63,33 @@ export function devinWatchdogConfigFor(
 const message = z.looseObject({
 	event_id: z.unknown().optional(),
 	message: z.unknown().optional(),
-	type: z.unknown().optional(),
+	source: z.unknown().optional(),
+});
+const sessionDetails = z.looseObject({
+	status: z.unknown().optional(),
+	status_detail: z.unknown().optional(),
 });
 const readback = z.looseObject({
-	status: z.unknown().optional(),
-	status_enum: z.unknown().optional(),
+	session: sessionDetails,
 	messages: z.array(message).optional(),
 });
 export type DevinSessionReadback = z.infer<typeof readback>;
 
-const ACTIVE_STATUSES = new Set([
-	"working",
-	"resumed",
-	"resume_requested",
-	"resume_requested_frontend",
-	"resuming",
-	"running",
-	"new",
-	"claimed",
-]);
-const WAITING_STATUSES = new Set([
-	"blocked",
-	"expired",
+const ACTIVE_STATUSES = new Set(["new", "claimed", "running", "resuming"]);
+const WAITING_DETAILS = new Set(["waiting_for_user", "inactivity"]);
+const BLOCKED_DETAILS = new Set(["waiting_for_approval", "user_request"]);
+const TERMINAL_STATUSES = new Set(["exit", "error"]);
+const TERMINAL_DETAILS = new Set([
 	"finished",
-	"suspended",
-	"suspend_requested",
-	"suspend_requested_frontend",
-	"exit",
+	"usage_limit_exceeded",
+	"out_of_credits",
+	"out_of_quota",
+	"no_quota_allocation",
+	"payment_declined",
+	"org_usage_limit_exceeded",
+	"user_usage_limit_exceeded",
+	"total_session_limit_exceeded",
+	"contract_expired",
 	"error",
 ]);
 const HANDOFF = /^GW-HANDOFF (READY|BLOCKED) ([a-z0-9][a-z0-9-]{0,79})\s*$/m;
@@ -103,7 +104,7 @@ function latestReady(messages: z.infer<typeof message>[] | undefined) {
 		const handoffKey = found[2];
 		if (
 			found[1] !== "READY" ||
-			row.type !== "devin_message" ||
+			row.source !== "devin" ||
 			!handoffKey ||
 			typeof row.event_id !== "string" ||
 			row.event_id.length > 128
@@ -115,28 +116,39 @@ function latestReady(messages: z.infer<typeof message>[] | undefined) {
 }
 
 export type DevinWatchdogObservation =
-	| { state: "working" | "watching" }
+	| { state: "working" | "blocked" | "terminal" | "unknown" }
 	| { state: "waiting"; handoffKey: string; evidenceId: string; episodeKey: string };
 
-/** Classifies one readback deterministically; no model and no session transcript is retained. */
+/** Classifies one v3 readback deterministically; no model and no session transcript is retained. */
 export function observeDevinSession(
 	readbackInput: unknown,
 	binding: DevinWatchdogBinding,
 ): DevinWatchdogObservation {
 	const parsed = readback.safeParse(readbackInput);
-	if (!parsed.success) return { state: "watching" };
-	const status = [parsed.data.status_enum, parsed.data.status].find(
-		(value): value is string => typeof value === "string",
-	);
-	if (status && ACTIVE_STATUSES.has(status)) return { state: "working" };
-	const ready = latestReady(parsed.data.messages);
-	if (status && WAITING_STATUSES.has(status) && ready) {
-		const episodeKey = `${binding.bindingId}:${ready.handoffKey}:${ready.evidenceId}`;
-		if (episodeKeySchema.safeParse(episodeKey).success) {
-			return { state: "waiting", ...ready, episodeKey };
+	if (!parsed.success) return { state: "unknown" };
+	const status = parsed.data.session.status;
+	const detail = parsed.data.session.status_detail;
+	if (detail === "working") return { state: "working" };
+	if (
+		(typeof status === "string" && TERMINAL_STATUSES.has(status)) ||
+		(typeof detail === "string" && TERMINAL_DETAILS.has(detail))
+	)
+		return { state: "terminal" };
+	if (typeof detail === "string" && BLOCKED_DETAILS.has(detail)) return { state: "blocked" };
+	const waiting =
+		(typeof detail === "string" && WAITING_DETAILS.has(detail)) || status === "suspended";
+	if (waiting) {
+		const ready = latestReady(parsed.data.messages);
+		if (ready) {
+			const episodeKey = `${binding.bindingId}:${ready.handoffKey}:${ready.evidenceId}`;
+			if (episodeKeySchema.safeParse(episodeKey).success) {
+				return { state: "waiting", ...ready, episodeKey };
+			}
 		}
+		return { state: "blocked" };
 	}
-	return { state: "watching" };
+	if (typeof status === "string" && ACTIVE_STATUSES.has(status)) return { state: "working" };
+	return { state: "unknown" };
 }
 
 export type DevinWatchdogOutcome =
@@ -169,25 +181,52 @@ export async function observeDevinSessions(
 	return new Map(entries);
 }
 
-/** The server-only provider reader. It deliberately omits ids and response bodies from errors. */
+/** The server-only v3 provider reader. It deliberately omits ids and response bodies from errors. */
 export async function readDevinSession(
 	binding: DevinWatchdogBinding,
 	token: string,
+	orgId: string,
 ): Promise<unknown> {
-	const response = await fetch(`${DEVIN_API}/sessions/${encodeURIComponent(binding.sessionId)}`, {
-		headers: { authorization: `Bearer ${token}`, accept: "application/json" },
-		redirect: "manual",
-		signal: AbortSignal.timeout(5_000),
-	});
-	if (!response.ok) {
-		await response.body?.cancel().catch(() => {});
-		throw new Error("Devin session read failed");
+	const base = `${DEVIN_API}/organizations/${encodeURIComponent(orgId)}/sessions/${encodeURIComponent(binding.sessionId)}`;
+	const readJson = async (url: string): Promise<unknown> => {
+		const response = await fetch(url, {
+			headers: { authorization: `Bearer ${token}`, accept: "application/json" },
+			redirect: "manual",
+			signal: AbortSignal.timeout(5_000),
+		});
+		if (!response.ok) {
+			await response.body?.cancel().catch(() => {});
+			throw new Error("Devin session read failed");
+		}
+		try {
+			return await response.json();
+		} catch {
+			throw new Error("Devin session read failed");
+		}
+	};
+	const session = await readJson(base);
+	const messages: unknown[] = [];
+	let after: string | null = null;
+	for (let page = 0; page < 10; page++) {
+		const url = new URL(`${base}/messages`);
+		url.searchParams.set("first", "200");
+		if (after) url.searchParams.set("after", after);
+		const chunk = z
+			.looseObject({
+				items: z.array(z.unknown()),
+				end_cursor: z.unknown().optional(),
+				has_next_page: z.unknown().optional(),
+			})
+			.safeParse(await readJson(url.toString()));
+		if (!chunk.success) throw new Error("Devin session read failed");
+		messages.push(...chunk.data.items);
+		if (chunk.data.has_next_page !== true) return { session, messages };
+		if (typeof chunk.data.end_cursor !== "string" || chunk.data.end_cursor.length === 0) {
+			throw new Error("Devin session read failed");
+		}
+		after = chunk.data.end_cursor;
 	}
-	try {
-		return await response.json();
-	} catch {
-		throw new Error("Devin session read failed");
-	}
+	throw new Error("Devin session read failed");
 }
 
 /** Reconciles configured pins without persisting their session ids. */

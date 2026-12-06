@@ -4488,13 +4488,17 @@ export class RegistryDO extends DurableObject {
 			claims.map(async (claim) => {
 				const binding = bindings.get(claim.bindingId);
 				let outcome: Parameters<typeof settleDevinWatchdog>[2];
-				if (!binding || !token) {
+				const orgId = config?.orgId;
+				if (!binding || !token || !orgId) {
 					outcome = { kind: "failure", error: "watchdog unconfigured" };
 				} else {
 					try {
 						outcome = {
 							kind: "observed",
-							observation: observeDevinSession(await readDevinSession(binding, token), binding),
+							observation: observeDevinSession(
+								await readDevinSession(binding, token, orgId),
+								binding,
+							),
 						};
 					} catch {
 						outcome = { kind: "failure", error: "provider read failed" };

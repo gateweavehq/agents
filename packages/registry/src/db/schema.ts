@@ -828,7 +828,7 @@ export const releaseLinks = sqliteTable("release_links", {
 export const devinWatchdogSessions = sqliteTable("devin_watchdog_sessions", {
 	bindingId: text("binding_id").primaryKey(),
 	state: text("state", {
-		enum: ["pending", "working", "watching", "waiting", "unavailable"],
+		enum: ["pending", "working", "blocked", "waiting", "terminal", "unknown", "unavailable"],
 	}).notNull(),
 	handoffKey: text("handoff_key"),
 	evidenceId: text("evidence_id"),
