@@ -19,6 +19,7 @@ import {
 
 const NOW = 1_800_000_000_000;
 const FRESHNESS = 5_000;
+const AFTER_PROVIDER_ACCEPTANCE = NOW + 600;
 const MAX_AGE = 60_000;
 const orgId = "org-integration123";
 const readToken = "fixture-read-token";
@@ -621,12 +622,14 @@ describe("AGT-275 synthetic observer-policy-claim-transport integration", () => 
 			fromTrustedProviderRead: false,
 			entries: h.provider.history().entries,
 		} as unknown as ReturnType<FakeDevinProvider["history"]>;
-		expect(h.store.reconcileAndSettle(lookupFor(a, first.binding), null, NOW + 2)).toMatchObject({
+		expect(
+			h.store.reconcileAndSettle(lookupFor(a, first.binding), null, AFTER_PROVIDER_ACCEPTANCE),
+		).toMatchObject({
 			transition: "rejected",
 			reason: "evidence-unavailable-hold",
 		});
 		expect(
-			h.store.reconcileAndSettle(lookupFor(a, first.binding), untrusted, NOW + 2),
+			h.store.reconcileAndSettle(lookupFor(a, first.binding), untrusted, AFTER_PROVIDER_ACCEPTANCE),
 		).toMatchObject({ transition: "rejected", reason: "evidence-unavailable-hold" });
 		expect(h.store.read(first.binding)?.state).toBe("ambiguous");
 
@@ -638,7 +641,11 @@ describe("AGT-275 synthetic observer-policy-claim-transport integration", () => 
 		});
 		expect(JSON.stringify(independent)).not.toContain(a.sessionId);
 		expect(
-			h.store.reconcileAndSettle(lookupFor(a, first.binding), independent, NOW + 2).transition,
+			h.store.reconcileAndSettle(
+				lookupFor(a, first.binding),
+				independent,
+				AFTER_PROVIDER_ACCEPTANCE,
+			).transition,
 		).toBe("applied");
 		expect(h.store.read(first.binding)?.state).toBe("delivered");
 		expect(h.provider.posts).toHaveLength(1);
@@ -651,7 +658,7 @@ describe("AGT-275 synthetic observer-policy-claim-transport integration", () => 
 			absent.h.store.reconcileAndSettle(
 				lookupFor(absent.a, absent.first.binding),
 				absent.h.provider.history(),
-				NOW + 2,
+				AFTER_PROVIDER_ACCEPTANCE,
 			),
 		).toMatchObject({ transition: "rejected", reason: "not-found-hold" });
 		expect(absent.h.store.read(absent.first.binding)?.state).toBe("ambiguous");
@@ -662,7 +669,7 @@ describe("AGT-275 synthetic observer-policy-claim-transport integration", () => 
 			wrong.h.store.reconcileAndSettle(
 				lookupFor(wrong.a, wrong.first.binding),
 				wrong.h.provider.history(),
-				NOW + 2,
+				AFTER_PROVIDER_ACCEPTANCE,
 			),
 		).toMatchObject({ transition: "rejected", reason: "not-found-hold" });
 		expect(wrong.h.store.read(wrong.first.binding)?.state).toBe("ambiguous");
