@@ -853,6 +853,10 @@ export const devinWatchdogSessions = sqliteTable("devin_watchdog_sessions", {
 	leaseId: text("lease_id"),
 	attempts: integer("attempts").notNull().default(0),
 	lastObservedAt: integer("last_observed_at"),
+	lastPollAt: integer("last_poll_at"),
+	lastPollOutcome: text("last_poll_outcome", {
+		enum: ["observed", "degraded", "retry_scheduled"],
+	}),
 	lastError: text("last_error"),
 	createdAt: integer("created_at").notNull(),
 	updatedAt: integer("updated_at").notNull(),

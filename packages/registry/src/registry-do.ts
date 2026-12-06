@@ -214,12 +214,14 @@ import {
 	claimDueDevinWatchdogs,
 	type DevinWatchdogEnv,
 	devinWatchdogActiveConfigFor,
+	devinWatchdogConfigFor,
 	devinWatchdogScanState,
 	nextDevinWatchdogAt,
 	observeDevinWorker,
 	type PendingDevinWatchdog,
 	readDevinSessionDetails,
 	readDevinSessionMessagesPage,
+	readDevinWatchdogLanes,
 	reconcileDevinWatchdogBindings,
 	settleDevinWatchdog,
 } from "./devin-watchdog";
@@ -4475,6 +4477,21 @@ export class RegistryDO extends DurableObject {
 				});
 			}),
 		);
+	}
+
+	/**
+	 * The staging operator's redacted readback. It uses the pinned configuration without opening or
+	 * returning its provider token, session ids, messages or cursors.
+	 */
+	devinWatchdogReadback() {
+		const config = devinWatchdogConfigFor(this.env as DevinWatchdogEnv, this.ctx.id.name);
+		return config
+			? readDevinWatchdogLanes(
+					this.#db,
+					config,
+					devinWatchdogActiveConfigFor(this.env as DevinWatchdogEnv, this.ctx.id.name) !== null,
+				)
+			: null;
 	}
 
 	async #observeDevinWatchdogs(claims: PendingDevinWatchdog[]): Promise<void> {

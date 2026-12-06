@@ -1,4 +1,4 @@
-import { runInDurableObject } from "cloudflare:test";
+import { runDurableObjectAlarm, runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { drizzle } from "drizzle-orm/durable-sqlite";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -19,6 +19,7 @@ import {
 	observeDevinWorker,
 	readDevinSessionDetails,
 	readDevinSessionMessagesPage,
+	readDevinWatchdogLanes,
 	reconcileDevinWatchdogBindings,
 	settleDevinWatchdog,
 } from "../src/devin-watchdog";
@@ -391,6 +392,22 @@ describe("the observe-only Devin watchdog adapter", () => {
 		const stub = registry();
 		await runInDurableObject(stub, (_instance, state) => {
 			const db = drizzle(state.storage, { schema });
+			expect(readDevinWatchdogLanes(db, config, false)).toEqual([
+				{
+					alias: "worker-one",
+					state: "pending",
+					lastPollAt: null,
+					lastOutcome: "disabled",
+					nextPollAt: null,
+				},
+				{
+					alias: "worker-two",
+					state: "pending",
+					lastPollAt: null,
+					lastOutcome: "disabled",
+					nextPollAt: null,
+				},
+			]);
 			reconcileDevinWatchdogBindings(
 				db,
 				devinWatchdogActiveConfigFor(activeEnv, "workspace-fixture"),
@@ -459,8 +476,44 @@ describe("the observe-only Devin watchdog adapter", () => {
 			expect(rows.find((row) => row.bindingId === "worker-two")).toMatchObject({
 				scanRevokedEvidenceId: "evt-ready",
 			});
+			const removed = readDevinWatchdogLanes(db, config);
+			expect(removed).toEqual([
+				{
+					alias: "worker-one",
+					state: "unavailable",
+					lastPollAt: null,
+					lastOutcome: "disabled",
+					nextPollAt: null,
+				},
+				{
+					alias: "worker-two",
+					state: "unavailable",
+					lastPollAt: 1_500,
+					lastOutcome: "observed",
+					nextPollAt: null,
+				},
+			]);
 			expect(nextDevinWatchdogAt(db)).toBeNull();
 			expect(claimDueDevinWatchdogs(db, 3_000)).toHaveLength(0);
+
+			reconcileDevinWatchdogBindings(
+				db,
+				devinWatchdogActiveConfigFor(activeEnv, "workspace-fixture"),
+				2_500,
+			);
+			expect(readDevinWatchdogLanes(db, config)).toEqual([
+				{ ...removed[0], lastOutcome: "pending", nextPollAt: 2_500 },
+				{ ...removed[1], nextPollAt: 2_500 },
+			]);
+			reconcileDevinWatchdogBindings(
+				db,
+				devinWatchdogActiveConfigFor(activeEnv, "workspace-fixture"),
+				3_000,
+			);
+			expect(readDevinWatchdogLanes(db, config)).toEqual([
+				{ ...removed[0], lastOutcome: "pending", nextPollAt: 2_500 },
+				{ ...removed[1], nextPollAt: 2_500 },
+			]);
 		});
 	});
 
@@ -826,5 +879,78 @@ describe("the observe-only Devin watchdog adapter", () => {
 			});
 			expect(JSON.stringify(rows)).not.toContain("devin-");
 		});
+	});
+
+	it("proves the first staging alarm and two later durable observations through redacted readback", async () => {
+		const start = 1_800_000_000_000;
+		let now = start;
+		const clock = vi.spyOn(Date, "now").mockImplementation(() => now);
+		let messageReads = 0;
+		vi.stubGlobal(
+			"fetch",
+			vi.fn(async (input: RequestInfo | URL) => {
+				const url = String(input);
+				if (url.includes("/messages")) {
+					messageReads += 1;
+					if (messageReads === 3) return new Response("scan failure", { status: 503 });
+					return Response.json({
+						items: [devinMessage("evt-readback-progress", "ordinary progress")],
+						end_cursor: null,
+						has_next_page: false,
+					});
+				}
+				if (url.includes("devin-a")) return Response.json(details("running", "working"));
+				if (url.includes("devin-b")) {
+					return Response.json(details("running", "waiting_for_user"));
+				}
+				return new Response("unknown fixture", { status: 404 });
+			}),
+		);
+
+		try {
+			const stub = env.REGISTRY_STAGING.getByName("watchdog-readback-fixture");
+			const expected = (at: number) => [
+				{
+					alias: "worker-one",
+					state: "working",
+					lastPollAt: at,
+					lastOutcome: "observed",
+					nextPollAt: at + DEVIN_WATCHDOG_POLL_MS,
+				},
+				{
+					alias: "worker-two",
+					state: "waiting_no_ready",
+					lastPollAt: at,
+					lastOutcome: "observed",
+					nextPollAt: at + DEVIN_WATCHDOG_POLL_MS,
+				},
+			];
+
+			await runDurableObjectAlarm(stub);
+			const first = await stub.devinWatchdogReadback();
+			expect(first).toEqual(expected(start));
+
+			now = start + DEVIN_WATCHDOG_POLL_MS;
+			await runDurableObjectAlarm(stub);
+			expect(await stub.devinWatchdogReadback()).toEqual(expected(now));
+
+			now = start + DEVIN_WATCHDOG_POLL_MS * 2;
+			await runDurableObjectAlarm(stub);
+			const third = await stub.devinWatchdogReadback();
+			const degraded = expected(now);
+			if (!degraded[1]) throw new Error("fixture lane missing");
+			degraded[1] = { ...degraded[1], lastOutcome: "degraded" };
+			expect(third).toEqual(degraded);
+			expect(messageReads).toBe(3);
+
+			const serialized = JSON.stringify(third);
+			expect(serialized).not.toContain("devin-");
+			expect(serialized).not.toContain("evt-readback-progress");
+			expect(serialized).not.toContain("end_cursor");
+			expect(serialized).not.toContain("cursor-");
+			expect(serialized).not.toContain("ordinary progress");
+		} finally {
+			clock.mockRestore();
+		}
 	});
 });
