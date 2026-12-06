@@ -392,6 +392,22 @@ describe("the observe-only Devin watchdog adapter", () => {
 		const stub = registry();
 		await runInDurableObject(stub, (_instance, state) => {
 			const db = drizzle(state.storage, { schema });
+			expect(readDevinWatchdogLanes(db, config, false)).toEqual([
+				{
+					alias: "worker-one",
+					state: "pending",
+					lastPollAt: null,
+					lastOutcome: "disabled",
+					nextPollAt: null,
+				},
+				{
+					alias: "worker-two",
+					state: "pending",
+					lastPollAt: null,
+					lastOutcome: "disabled",
+					nextPollAt: null,
+				},
+			]);
 			reconcileDevinWatchdogBindings(
 				db,
 				devinWatchdogActiveConfigFor(activeEnv, "workspace-fixture"),

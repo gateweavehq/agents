@@ -68,15 +68,37 @@ describe("the staging Devin watchdog readback", () => {
 		});
 		expect(unconfigured.status).toBe(404);
 
+		const watchdog = JSON.stringify({
+			workspaceId,
+			orgId: "org-fixture123456",
+			sessions: [
+				{ bindingId: "worker-one", sessionId: sessionOne },
+				{ bindingId: "worker-two", sessionId: sessionTwo },
+			],
+		});
+		await agents.restartWith({ AGENTS_DEVIN_WATCHDOG: watchdog });
+		const credentialFree = await agents.fetch(path, { headers: owner.headers });
+		expect(credentialFree.status).toBe(200);
+		const disabled = (await credentialFree.json()) as { lanes: Record<string, unknown>[] };
+		expect(disabled.lanes).toEqual([
+			{
+				alias: "worker-one",
+				state: "pending",
+				lastPollAt: null,
+				lastOutcome: "disabled",
+				nextPollAt: null,
+			},
+			{
+				alias: "worker-two",
+				state: "pending",
+				lastPollAt: null,
+				lastOutcome: "disabled",
+				nextPollAt: null,
+			},
+		]);
+
 		await agents.restartWith({
-			AGENTS_DEVIN_WATCHDOG: JSON.stringify({
-				workspaceId,
-				orgId: "org-fixture123456",
-				sessions: [
-					{ bindingId: "worker-one", sessionId: sessionOne },
-					{ bindingId: "worker-two", sessionId: sessionTwo },
-				],
-			}),
+			AGENTS_DEVIN_WATCHDOG: watchdog,
 			AGENTS_DEVIN_WATCHDOG_TOKEN: token,
 		});
 

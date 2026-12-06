@@ -117,6 +117,7 @@ export interface DevinWatchdogLaneReadback {
 export function readDevinWatchdogLanes(
 	db: Db,
 	config: DevinWatchdogConfig,
+	active = true,
 ): DevinWatchdogLaneReadback[] {
 	return config.sessions.map(({ bindingId: alias }) => {
 		const row = db
@@ -131,11 +132,13 @@ export function readDevinWatchdogLanes(
 			.get();
 		const lastOutcome =
 			row?.lastPollOutcome ??
-			(!row || row.state === "pending"
-				? "pending"
-				: row.state === "unavailable" && row.nextPollAt === null
-					? "disabled"
-					: "pending");
+			(!active
+				? "disabled"
+				: !row || row.state === "pending"
+					? "pending"
+					: row.state === "unavailable" && row.nextPollAt === null
+						? "disabled"
+						: "pending");
 		return {
 			alias,
 			state: row?.state ?? "pending",

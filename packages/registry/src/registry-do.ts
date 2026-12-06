@@ -4485,7 +4485,13 @@ export class RegistryDO extends DurableObject {
 	 */
 	devinWatchdogReadback() {
 		const config = devinWatchdogConfigFor(this.env as DevinWatchdogEnv, this.ctx.id.name);
-		return config ? readDevinWatchdogLanes(this.#db, config) : null;
+		return config
+			? readDevinWatchdogLanes(
+					this.#db,
+					config,
+					devinWatchdogActiveConfigFor(this.env as DevinWatchdogEnv, this.ctx.id.name) !== null,
+				)
+			: null;
 	}
 
 	async #observeDevinWatchdogs(claims: PendingDevinWatchdog[]): Promise<void> {
