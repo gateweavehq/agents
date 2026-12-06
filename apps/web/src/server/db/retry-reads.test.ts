@@ -288,3 +288,125 @@ describe("the waits between attempts", () => {
 		expect(await failingTwice(() => drawn.shift() ?? 0)).toEqual([15, 140]);
 	});
 });
+
+describe("a busy write", () => {
+	const BUSY_ERROR = "D1_ERROR, SQLITE_BUSY";
+
+	it("is sent again, since the lock was never taken and nothing of it ran", async () => {
+		const { database, state } = faulty(real);
+		const d1 = retryingReads(database, { random: () => 0 });
+		state.failures = 1;
+		state.message = BUSY_ERROR;
+
+		await d1
+			.prepare(
+				"insert into user (id, name, email, email_verified, created_at, updated_at) values (?, ?, ?, ?, ?, ?)",
+			)
+			.bind("w1", "Wren", "wren@example.com", 0, 0, 0)
+			.run();
+
+		expect(state.sent).toHaveLength(2);
+		expect(logged()).toBe("d1: a write failed (busy) and is sent again (attempt 1)");
+		const row = await d1
+			.prepare("select name from user where id = ?")
+			.bind("w1")
+			.first<{ name: string }>();
+		expect(row?.name).toBe("Wren");
+	});
+
+	it("keeps a failing session update from losing the answer better-auth was promised", async () => {
+		const { database, state } = faulty(real);
+		const { auth, cookie } = await signedUp(database, "busy@example.com");
+
+		state.sent.length = 0;
+		state.failures = 1;
+		state.message = BUSY_ERROR;
+		const found = await auth.api.getSession({ headers: new Headers({ cookie }) });
+
+		expect(found?.user.email).toBe("busy@example.com");
+	});
+
+	it("is given up on after the attempts, and the next write answers", async () => {
+		const { database, state } = faulty(real);
+		const d1 = retryingReads(database, { random: () => 0 });
+		state.failures = READ_ATTEMPTS;
+		state.message = BUSY_ERROR;
+
+		await expect(
+			d1
+				.prepare(
+					"insert into user (id, name, email, email_verified, created_at, updated_at) values (?, ?, ?, ?, ?, ?)",
+				)
+				.bind("w2", "Wren", "wren2@example.com", 0, 0, 0)
+				.run(),
+		).rejects.toThrow("SQLITE_BUSY");
+		expect(state.sent).toHaveLength(READ_ATTEMPTS);
+
+		state.failures = 0;
+		await d1
+			.prepare(
+				"insert into user (id, name, email, email_verified, created_at, updated_at) values (?, ?, ?, ?, ?, ?)",
+			)
+			.bind("w2", "Wren", "wren2@example.com", 0, 0, 0)
+			.run();
+		const row = await d1
+			.prepare("select name from user where id = ?")
+			.bind("w2")
+			.first<{ name: string }>();
+		expect(row?.name).toBe("Wren");
+	});
+
+	it("is never sent twice when it succeeded: the retry only fires before execution", async () => {
+		const { database, state } = faulty(real);
+		const d1 = retryingReads(database, { random: () => 0 });
+		state.failures = 0;
+
+		await d1
+			.prepare(
+				"insert into user (id, name, email, email_verified, created_at, updated_at) values (?, ?, ?, ?, ?, ?)",
+			)
+			.bind("w3", "Wren", "wren3@example.com", 0, 0, 0)
+			.run();
+		expect(state.sent).toHaveLength(1);
+	});
+});
+
+describe("a write that fails any other way", () => {
+	it.each([
+		["connection lost after it may have run", "D1_ERROR: Network connection lost."],
+		[
+			"storage reset after it may have run",
+			"D1_ERROR: Internal error in D1 DB storage caused object to be reset.",
+		],
+		["the local commit-token failure", LOCAL],
+	])("is thrown at once: %s", async (_what, message) => {
+		const { database, state } = faulty(real);
+		const d1 = retryingReads(database, { random: () => 0 });
+		state.failures = 1;
+		state.message = message;
+
+		await expect(
+			d1
+				.prepare(
+					"insert into user (id, name, email, email_verified, created_at, updated_at) values (?, ?, ?, ?, ?, ?)",
+				)
+				.bind("w4", "Wren", "wren4@example.com", 0, 0, 0)
+				.run(),
+		).rejects.toThrow(message);
+
+		expect(state.sent).toHaveLength(1);
+		expect(warned).not.toHaveBeenCalled();
+	});
+});
+
+describe("statements never sent again", () => {
+	it("a text of several statements is sent once, even when busy", async () => {
+		const { database, state } = faulty(real);
+		const d1 = retryingReads(database, { random: () => 0 });
+		state.failures = 1;
+		state.message = "D1_ERROR, SQLITE_BUSY";
+
+		await expect(d1.prepare("select 1; select 2").all()).rejects.toThrow("SQLITE_BUSY");
+		expect(state.sent).toHaveLength(1);
+	});
+});

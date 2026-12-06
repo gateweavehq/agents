@@ -8,13 +8,18 @@ export const READ_ATTEMPTS = 3;
 const WAITS = [25, 100];
 
 /**
- * A single `select`. The rule holds for single statements only: D1 runs every statement of a
- * text that holds several, and a later one may write, so a `;` with anything after it but
- * whitespace makes a statement that is sent once. A `;` inside a quoted value does too, which
- * errs the safe way.
+ * A single `select`. The single-statement rule holds for everything that is sent again: D1 runs
+ * every statement of a text that holds several, and a later one may write, so a `;` with anything
+ * after it but whitespace makes a statement that is sent once. A `;` inside a quoted value does
+ * too, which errs the safe way.
  */
 function isSingleSelect(query: string): boolean {
 	return /^\s*select\b/i.test(query) && !/;\s*\S/.test(query);
+}
+
+/** A statement sent alone: one statement only, whatever kind, for the reason isSingleSelect gives. */
+function isSingleStatement(query: string): boolean {
+	return !/;\s*\S/.test(query);
 }
 
 /** The four ways a statement is sent. `bind` only makes another statement. */
@@ -39,6 +44,18 @@ const PASSING: readonly (readonly [label: string, text: string])[] = [
 	["local-commit-token", "Failed to get session commit token"],
 ];
 
+/**
+ * The one failure a write can be sent again after: `SQLITE_BUSY` is answered before the
+ * statement runs — the lock was never taken, so nothing of it happened. Every other failure a
+ * write can meet is ambiguous the way the module's documentation says, and stays the caller's.
+ * The local runtime answers it under parallel writes, which is how the browser tests lost a
+ * session update and with it the page they were opening.
+ */
+const BUSY = "SQLITE_BUSY";
+export function busy(error: unknown): boolean {
+	return error instanceof Error && error.message.includes(BUSY);
+}
+
 /** The name of a failure that passes, or nothing for one that is thrown as it is. */
 export function passing(error: unknown): string | undefined {
 	if (!(error instanceof Error)) return undefined;
@@ -58,15 +75,19 @@ const pause = (milliseconds: number) =>
 async function sendAgain<Answer>(
 	send: () => Promise<Answer>,
 	{ random = Math.random, sleep = pause }: Waiting,
+	read = true,
 ) {
 	for (let attempt = 1; ; attempt++) {
 		try {
 			return await send();
 		} catch (error) {
-			const label = passing(error);
-			if (!label || attempt >= READ_ATTEMPTS) throw error;
+			const label = read ? passing(error) : undefined;
+			const named = label ?? (busy(error) ? "busy" : undefined);
+			if (!named || attempt >= READ_ATTEMPTS) throw error;
 			// Never D1's own words: `Failed to parse body as JSON, got: …` can carry what a row held.
-			console.warn(`d1: a read failed (${label}) and is sent again (attempt ${attempt})`);
+			console.warn(
+				`d1: a ${read ? "read" : "write"} failed (${named}) and is sent again (attempt ${attempt})`,
+			);
 			await sleep((WAITS[attempt - 1] ?? 100) * (0.5 + random()));
 		}
 	}
@@ -80,9 +101,11 @@ async function sendAgain<Answer>(
  * local runs, where nothing retries. After the last attempt the failure reaches the caller as it
  * would have.
  *
- * Only a single `select` is sent again, and only for a failure in `PASSING`. A write may have
- * happened although its answer was lost, and a batch may hold writes, so their failures stay the
- * caller's to handle. A session from `withSession` is wrapped the same way.
+ * A single `select` is sent again for a failure in `PASSING` or a busy one, and any other
+ * statement sent alone — a write — only for a busy one: `SQLITE_BUSY` is answered before the
+ * statement runs, so sending it again cannot apply it twice. Every other failure of a write is
+ * ambiguous — it may have happened although its answer was lost — and a batch may hold writes,
+ * so those stay the caller's to handle. A session from `withSession` is wrapped the same way.
  *
  */
 export function retryingReads(d1: D1Database, waiting: Waiting = {}): D1Database {
@@ -91,18 +114,25 @@ export function retryingReads(d1: D1Database, waiting: Waiting = {}): D1Database
 	// `batch` reads its statements' own fields, so it gets the ones D1 made.
 	const made = new WeakMap<object, D1PreparedStatement>();
 
-	function watched(statement: D1PreparedStatement, read: boolean): D1PreparedStatement {
+	function watched(
+		statement: D1PreparedStatement,
+		kind: "read" | "write" | "multi",
+	): D1PreparedStatement {
 		const proxy = new Proxy(statement, {
 			get(target, key) {
 				const value: unknown = Reflect.get(target, key, target);
 				if (typeof value !== "function") return value;
 				if (key === "bind") {
 					return (...values: unknown[]) =>
-						watched(Reflect.apply(value, target, values) as D1PreparedStatement, read);
+						watched(Reflect.apply(value, target, values) as D1PreparedStatement, kind);
 				}
-				if (read && SENDS.has(key)) {
+				if (kind !== "multi" && SENDS.has(key)) {
 					return (...args: unknown[]) =>
-						sendAgain(() => Reflect.apply(value, target, args) as Promise<unknown>, waiting);
+						sendAgain(
+							() => Reflect.apply(value, target, args) as Promise<unknown>,
+							waiting,
+							kind === "read",
+						);
 				}
 				return value.bind(target);
 			},
@@ -121,7 +151,7 @@ export function retryingReads(d1: D1Database, waiting: Waiting = {}): D1Database
 					return (query: string) =>
 						watched(
 							Reflect.apply(value, target, [query]) as D1PreparedStatement,
-							isSingleSelect(query),
+							isSingleSelect(query) ? "read" : isSingleStatement(query) ? "write" : "multi",
 						);
 				}
 				if (key === "batch") {
