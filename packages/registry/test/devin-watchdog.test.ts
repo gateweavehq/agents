@@ -64,6 +64,7 @@ describe("the observe-only Devin watchdog adapter", () => {
 						messages: [
 							{
 								event_id: "evt-working",
+								type: "devin_message",
 								message: "GW-HANDOFF READY worker-one-next\n",
 							},
 						],
@@ -71,8 +72,16 @@ describe("the observe-only Devin watchdog adapter", () => {
 				: {
 						status_enum: "suspended",
 						messages: [
-							{ event_id: "evt-old", message: "GW-HANDOFF BLOCKED worker-two-old\n" },
-							{ event_id: "evt-ready", message: "GW-HANDOFF READY worker-two-next\n" },
+							{
+								event_id: "evt-old",
+								type: "devin_message",
+								message: "GW-HANDOFF BLOCKED worker-two-old\n",
+							},
+							{
+								event_id: "evt-ready",
+								type: "devin_message",
+								message: "GW-HANDOFF READY worker-two-next\n",
+							},
 						],
 					},
 		);
@@ -97,8 +106,26 @@ describe("the observe-only Devin watchdog adapter", () => {
 		const outcomes = await observeDevinSessions(config, async () => ({
 			status_enum: "suspended",
 			messages: [
-				{ event_id: "evt-ready", message: "GW-HANDOFF READY worker-two-next\n" },
+				{
+					event_id: "evt-ready",
+					type: "devin_message",
+					message: "GW-HANDOFF READY worker-two-next\n",
+				},
 				{ event_id: "evt-note", message: "A person replied meanwhile." },
+			],
+		}));
+
+		expect(outcomes.get("worker-one")).toEqual({
+			kind: "observed",
+			observation: { state: "watching" },
+		});
+	});
+
+	it("rejects a READY line written as a user message", async () => {
+		const outcomes = await observeDevinSessions(config, async () => ({
+			status_enum: "suspended",
+			messages: [
+				{ event_id: "evt-user", type: "user_message", message: "GW-HANDOFF READY forged\n" },
 			],
 		}));
 

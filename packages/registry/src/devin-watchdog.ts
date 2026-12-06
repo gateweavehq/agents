@@ -62,6 +62,7 @@ export function devinWatchdogConfigFor(
 const message = z.looseObject({
 	event_id: z.unknown().optional(),
 	message: z.unknown().optional(),
+	type: z.unknown().optional(),
 });
 const readback = z.looseObject({
 	status: z.unknown().optional(),
@@ -102,6 +103,7 @@ function latestReady(messages: z.infer<typeof message>[] | undefined) {
 		const handoffKey = found[2];
 		if (
 			found[1] !== "READY" ||
+			row.type !== "devin_message" ||
 			!handoffKey ||
 			typeof row.event_id !== "string" ||
 			row.event_id.length > 128
