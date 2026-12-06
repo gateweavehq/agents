@@ -39,7 +39,6 @@ import {
 	filesOffered,
 	type GitLabConnection,
 	type GitLabConnectionInput,
-	gitlabConnectionInput,
 	registryId as id,
 	isKeyedProvider,
 	KEYED_PROVIDERS,
@@ -251,27 +250,6 @@ import {
 	queueConversationsOf,
 	queuedConversations,
 } from "./forget";
-import {
-	type GitLabAccess,
-	GitLabError,
-	gitlabBranchHead,
-	gitlabProjects,
-	gitlabTexts,
-	gitlabTree,
-	gitlabUser,
-} from "./gitlab/client";
-import {
-	connectionCount,
-	connectionRow,
-	forgetConnection,
-	gitlabExternalId,
-	gitlabPlace,
-	listConnections,
-	MAX_GITLAB_CONNECTIONS,
-	projectInputs,
-	recordDelivery,
-	recordSync,
-} from "./gitlab/connections";
 import { configuredJurisdiction, objectsIn } from "./jurisdiction";
 import { mailDraftScope, projectMailIngress } from "./mail-ingress";
 import {
@@ -387,6 +365,7 @@ import { RegistryAgents } from "./registry-agents";
 import { RegistryBackup } from "./registry-backup";
 import { RegistryChecks } from "./registry-checks";
 import { RegistryConversations } from "./registry-conversations";
+import { RegistryGitLab } from "./registry-gitlab";
 import { RegistryLibrary } from "./registry-library";
 import { RegistryMemory } from "./registry-memory";
 import { RegistryProjects } from "./registry-projects";
@@ -843,6 +822,7 @@ export class RegistryDO extends DurableObject {
 	readonly #checks: RegistryChecks;
 	readonly #conversations: RegistryConversations;
 	readonly #backup: RegistryBackup;
+	readonly #gitlab: RegistryGitLab;
 	readonly #agents: RegistryAgents;
 	readonly #projects: RegistryProjects;
 	readonly #setups: RegistrySetups;
@@ -1326,6 +1306,14 @@ export class RegistryDO extends DurableObject {
 			write: (fn) => this.#write(fn),
 		});
 		this.#backup = new RegistryBackup({ db: this.#db, storage: ctx.storage });
+		this.#gitlab = new RegistryGitLab({
+			db: this.#db,
+			write: (fn) => this.#write(fn),
+			sealerOf: () => this.#sealerOf(),
+			open: (sealer, place, sealed) => this.#open(sealer, place, sealed),
+			scheduleAlarm: () => this.#scheduleAlarm(),
+			requestScanOf: (provider, externalId) => this.requestScanOf(provider, externalId),
+		});
 		this.#agents = new RegistryAgents({
 			db: this.#db,
 			write: (fn) => this.#write(fn),
@@ -4785,123 +4773,33 @@ export class RegistryDO extends DurableObject {
 	// GitLab connections: a token an owner or admin pastes, kept sealed.
 
 	gitlabConnections(): GitLabConnection[] {
-		return listConnections(this.#db);
+		return this.#gitlab.connections();
 	}
 
 	/**
 	 * Connects a GitLab: the token is tried, and its projects become repositories, queued for a
 	 * scan. Returns the secret token for the push webhook, which is shown this once.
 	 */
-	async gitlabConnect(
+	gitlabConnect(
 		input: GitLabConnectionInput,
 		by: string,
 	): Promise<{ connection: GitLabConnection; webhookSecret: string } | ProviderRefusal> {
-		const { baseUrl, token } = gitlabConnectionInput.parse(input);
-		const creator = z.string().trim().min(1).max(200).parse(by);
-		if (connectionCount(this.#db) >= MAX_GITLAB_CONNECTIONS) {
-			return refused(`A workspace connects at most ${MAX_GITLAB_CONNECTIONS} GitLabs`);
-		}
-		const sealer = await this.#sealerOf();
-		if ("unavailable" in sealer) return refused(sealer.unavailable);
-		const access: GitLabAccess = { baseUrl, token };
-		let account: string;
-		let projects: Awaited<ReturnType<typeof gitlabProjects>>["projects"];
-		try {
-			account = await gitlabUser(access);
-			projects = (await gitlabProjects(access)).projects;
-		} catch (error) {
-			return refused(gitlabMessage(error));
-		}
-		const connectionId = crypto.randomUUID();
-		const webhookSecret = randomSecret();
-		const sealedToken = await sealer.seal(gitlabPlace(connectionId, "token"), token);
-		const sealedWebhookSecret = await sealer.seal(
-			gitlabPlace(connectionId, "webhook"),
-			webhookSecret,
-		);
-		const now = Date.now();
-		this.#write(() => {
-			this.#db
-				.insert(schema.gitlabConnections)
-				.values({
-					id: connectionId,
-					baseUrl,
-					account: account.slice(0, 255),
-					sealedToken,
-					tokenHint: token.slice(-4),
-					sealedWebhookSecret,
-					createdBy: creator,
-					createdAt: now,
-					syncedAt: now,
-				})
-				.run();
-			reconcileInstallation(
-				this.#db,
-				connectionId,
-				projectInputs(connectionId, baseUrl, projects),
-				now,
-			);
-		});
-		await this.#scheduleAlarm();
-		const connection = listConnections(this.#db).find((found) => found.id === connectionId);
-		if (!connection) return refused("The connection was not kept");
-		return { connection, webhookSecret };
+		return this.#gitlab.connect(input, by);
 	}
 
 	/** Lists the connection's projects again: new ones are scanned, gone ones removed. */
-	async gitlabSync(connectionId: string): Promise<GitLabConnection | ProviderRefusal> {
-		const connection = id.parse(connectionId);
-		const opened = await this.#gitlabAccess(connection);
-		if ("status" in opened) return opened;
-		const now = Date.now();
-		try {
-			const { projects } = await gitlabProjects(opened);
-			this.#write(() => {
-				reconcileInstallation(
-					this.#db,
-					connection,
-					projectInputs(connection, opened.baseUrl, projects),
-					now,
-				);
-				recordSync(this.#db, connection, { at: now, error: null });
-			});
-		} catch (error) {
-			const message = gitlabMessage(error);
-			this.#write(() => recordSync(this.#db, connection, { at: now, error: message }));
-			return refused(message);
-		}
-		await this.#scheduleAlarm();
-		return (
-			listConnections(this.#db).find((found) => found.id === connection) ??
-			refused("That GitLab is not connected")
-		);
+	gitlabSync(connectionId: string): Promise<GitLabConnection | ProviderRefusal> {
+		return this.#gitlab.sync(connectionId);
 	}
 
 	/** A new secret token for the push webhook, shown this once; the old one stops working. */
-	async gitlabNewWebhookSecret(connectionId: string): Promise<string | ProviderRefusal> {
-		const connection = id.parse(connectionId);
-		if (!connectionRow(this.#db, connection)) return refused("That GitLab is not connected");
-		const sealer = await this.#sealerOf();
-		if ("unavailable" in sealer) return refused(sealer.unavailable);
-		const secret = randomSecret();
-		const sealed = await sealer.seal(gitlabPlace(connection, "webhook"), secret);
-		this.#write(() =>
-			this.#db
-				.update(schema.gitlabConnections)
-				.set({ sealedWebhookSecret: sealed })
-				.where(eq(schema.gitlabConnections.id, connection))
-				.run(),
-		);
-		return secret;
+	gitlabNewWebhookSecret(connectionId: string): Promise<string | ProviderRefusal> {
+		return this.#gitlab.newWebhookSecret(connectionId);
 	}
 
 	/** Forgets the token. Its repositories are removed; what scans found stays for their return. */
 	gitlabDisconnect(connectionId: string): boolean {
-		const connection = id.parse(connectionId);
-		return this.#write(() => {
-			removeInstallation(this.#db, connection, Date.now());
-			return forgetConnection(this.#db, connection);
-		});
+		return this.#gitlab.disconnect(connectionId);
 	}
 
 	/**
@@ -4909,73 +4807,12 @@ export class RegistryDO extends DurableObject {
 	 * a push to a project's default branch then queues its scan. "unknown" and "unauthorized"
 	 * answer the same to the sender.
 	 */
-	async gitlabDelivery(
+	gitlabDelivery(
 		connectionId: string,
 		secretToken: string,
 		event: unknown,
 	): Promise<"unknown" | "unauthorized" | "ignored" | "queued"> {
-		const connection = z.string().min(1).max(100).safeParse(connectionId);
-		const row = connection.success ? connectionRow(this.#db, connection.data) : null;
-		if (!row) return "unknown";
-		const sealer = await this.#sealerOf();
-		if ("unavailable" in sealer) return "unauthorized";
-		let expected: string;
-		try {
-			expected = (await this.#open(sealer, gitlabPlace(row.id, "webhook"), row.sealedWebhookSecret))
-				.plaintext;
-		} catch {
-			return "unauthorized";
-		}
-		if (!(await sameSecret(expected, String(secretToken)))) return "unauthorized";
-		this.#write(() => recordDelivery(this.#db, row.id, Date.now()));
-		const push = gitlabPush.safeParse(event);
-		if (!push.success) return "ignored";
-		const { ref, after, project } = push.data;
-		// Only the default branch is scanned. A push that deletes the branch has nothing to read.
-		if (ref !== `refs/heads/${project.default_branch}` || /^0+$/.test(after)) return "ignored";
-		const queued = await this.requestScanOf(
-			"gitlab",
-			gitlabExternalId(row.baseUrl, String(project.id)),
-		);
-		return queued ? "queued" : "ignored";
-	}
-
-	/** The connection's address and opened token, for this request's memory only. */
-	async #gitlabAccess(connectionId: string): Promise<GitLabAccess | ProviderRefusal> {
-		const row = connectionRow(this.#db, connectionId);
-		if (!row) return refused("That GitLab is not connected");
-		const sealer = await this.#sealerOf();
-		if ("unavailable" in sealer) return refused(sealer.unavailable);
-		try {
-			const opened = await this.#open(sealer, gitlabPlace(row.id, "token"), row.sealedToken);
-			return { baseUrl: row.baseUrl, token: opened.plaintext };
-		} catch {
-			return refused("The GitLab token can no longer be opened; connect the GitLab again");
-		}
-	}
-
-	/** Where a scan reads a GitLab repository from, or why it cannot. */
-	async #gitlabSource(
-		repository: schema.RepositoryRow,
-	): Promise<RepositorySource | { unavailable: string }> {
-		if (repository.installationId === null) {
-			return { unavailable: "No GitLab connection reaches this repository" };
-		}
-		const access = await this.#gitlabAccess(repository.installationId);
-		if ("status" in access) return { unavailable: access.message };
-		const projectId = repository.externalId.slice(repository.externalId.lastIndexOf(":") + 1);
-		const wrap = async <T>(read: () => Promise<T>) => {
-			try {
-				return await read();
-			} catch (error) {
-				throw new Error(gitlabMessage(error));
-			}
-		};
-		return {
-			head: () => wrap(() => gitlabBranchHead(access, projectId, repository.defaultBranch)),
-			files: (tree) => wrap(() => gitlabTree(access, projectId, tree)),
-			texts: (blobIds) => wrap(() => gitlabTexts(access, projectId, blobIds)),
-		};
+		return this.#gitlab.delivery(connectionId, secretToken, event);
 	}
 
 	/**
@@ -6029,7 +5866,7 @@ export class RegistryDO extends DurableObject {
 		repository: schema.RepositoryRow,
 	): Promise<RepositorySource | { unavailable: string }> {
 		return repository.provider === "gitlab"
-			? this.#gitlabSource(repository)
+			? this.#gitlab.source(repository)
 			: sourceFor(this.env as SourceEnv, repository);
 	}
 
@@ -6319,7 +6156,7 @@ export class RegistryDO extends DurableObject {
 		}
 		const source =
 			repository.provider === "gitlab"
-				? await this.#gitlabSource(repository)
+				? await this.#gitlab.source(repository)
 				: sourceFor(this.env as SourceEnv, repository);
 		if ("unavailable" in source) {
 			// Trying again changes nothing until the server is set up differently.
@@ -7014,44 +6851,6 @@ const WORKSPACE_DELETED = "workspace-delete.deleted";
 
 // The registry records one-time passes on its first wake, even when there is nothing to migrate.
 const REGISTRY_STARTUP = { tables: ["registry_passes"] };
-
-/** The part of GitLab's push event a scan needs. */
-const gitlabPush = z.object({
-	object_kind: z.literal("push"),
-	ref: z.string(),
-	after: z.string(),
-	project: z.object({ id: z.number(), default_branch: z.string() }),
-});
-
-/** GitLab's own words where they help a person, and a plain failure otherwise. */
-function gitlabMessage(error: unknown): string {
-	if (error instanceof GitLabError) return error.message;
-	console.error("registry: GitLab answered unexpectedly", error);
-	return "GitLab answered with something the registry could not read";
-}
-
-/** A webhook's secret token: 32 random bytes, base64url. */
-function randomSecret(): string {
-	const bytes = crypto.getRandomValues(new Uint8Array(32));
-	return btoa(String.fromCharCode(...bytes))
-		.replace(/\+/g, "-")
-		.replace(/\//g, "_")
-		.replace(/=+$/, "");
-}
-
-/**
- * Compares two secrets in constant time, whatever their lengths: WebCrypto's HMAC `verify`
- * compares the given secret's MAC with the expected one's under a key made for this call.
- */
-async function sameSecret(expected: string, given: string): Promise<boolean> {
-	const encoder = new TextEncoder();
-	const key = (await crypto.subtle.generateKey({ name: "HMAC", hash: "SHA-256" }, false, [
-		"sign",
-		"verify",
-	])) as CryptoKey;
-	const mac = await crypto.subtle.sign("HMAC", key, encoder.encode(expected));
-	return crypto.subtle.verify("HMAC", key, mac, encoder.encode(given));
-}
 
 /** What the OAuth client kept for a server, opened for the app's provider. */
 const mcpOAuthJson = z.record(z.string(), z.json());
