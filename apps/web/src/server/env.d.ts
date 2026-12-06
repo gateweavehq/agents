@@ -18,6 +18,12 @@ declare namespace Cloudflare {
 		 * logged anywhere else. Never set it in a deployment.
 		 */
 		EXTERNAL_MCP_RATE_LIMIT_NOW?: string;
+		/**
+		 * Tests-only: the wall-clock millisecond time the in-isolate auth limiter is pinned to.
+		 * Honored only where AGENTS_TEST_HARNESS is also set, and ignored with an error logged
+		 * anywhere else. Never set it in a deployment.
+		 */
+		AUTH_RATE_LIMIT_NOW?: string;
 		/** Tests-only: marks the test harness's deployments, never set in a real one. */
 		AGENTS_TEST_HARNESS?: string;
 		/** `1` accepts OAuth Client ID Metadata Documents beside dynamic registration. */
