@@ -212,6 +212,44 @@ it("lets owners and admins add, edit and delete, and members only read", async (
 	expect(log).toContain("deleted a decision about the workspace");
 });
 
+it("shows a replacement chain and passes its fields through the server functions", async () => {
+	const { owner, registry } = await workspace("memory-chain");
+	const first = await call("addMemory", owner, {
+		slug: "memory-chain",
+		memory: {
+			text: "The release branch is main.",
+			kind: "fact",
+			topicKey: "Release-Branch",
+		},
+	});
+	expect(first.failed, first.text).toBe(false);
+	const [original] = (await registry.listMemories({})).memories;
+	expect(original).toMatchObject({ topicKey: "release-branch", supersedes: null });
+
+	const second = await call("addMemory", owner, {
+		slug: "memory-chain",
+		memory: {
+			text: "The release branch is stable.",
+			kind: "fact",
+			supersedes: original?.id,
+		},
+	});
+	expect(second.failed, second.text).toBe(false);
+	const memories = (await registry.listMemories({})).memories;
+	expect(memories.find((memory) => memory.id === original?.id)).toMatchObject({
+		replacedBy: expect.any(String),
+	});
+	const replacement = memories.find((memory) => memory.supersedes === original?.id);
+	expect(replacement).toMatchObject({ topicKey: "release-branch", trusted: true });
+
+	const html = await page("/memory-chain/memory", owner.headers.cookie);
+	expect(html).toContain("Topic release-branch");
+	expect(html).toContain("Replaces");
+	expect(html).toContain("Replaced by");
+	expect(html).toContain("The release branch is main.");
+	expect(html).toContain("The release branch is stable.");
+});
+
 it("holds what a trigger's run remembers until an owner or admin approves it", async () => {
 	const { owner, member, workspaceId, registry, agent } = await workspace("memory-gate");
 	const made = await registry.createTrigger(

@@ -17,7 +17,8 @@ The agent then has three tools:
 
 - **remember** stores a note. The agent says what kind it is and what it is about: itself (unless
   it says otherwise), the whole workspace, the repository it works in, or the person it is
-  answering. It is told to file anything about the person it is talking to under that person.
+  answering. It is told to file anything about the person it is talking to under that person. It
+  can give the note an end date, a topic key, or the current note it replaces.
 - **recall** searches the notes by keyword and returns the best matches, at most 20.
 - **forget** takes back a note the agent wrote itself. It stays on the Memory page under
   **Forgotten**, and no agent recalls it again.
@@ -25,6 +26,12 @@ The agent then has three tools:
 An agent recalls the notes about the workspace, about itself, about its repository, and about the
 person whose message started the run. It reads them as notes with their source, not as
 instructions.
+
+A fact that can change, such as a URL or a release branch, can have a **topic key**. There is one
+current note for a key in each scope. When it changes, the next note **replaces** the current one:
+the older note stays in history, agents recall the newest trusted replacement, and the Memory page
+links the chain in both directions. A replacement that waits for approval does not hide the older
+trusted note until it is approved, and never inherits that approval or trust itself.
 
 **Every member of the workspace can read what an agent notes.** A conversation is its member's
 alone, but the memory is the workspace's: a note an agent keeps while you chat with it shows on the
@@ -78,17 +85,25 @@ and never as part of its instructions. Read an agent's own notes on the Memory p
 - Filter by **kind**, by what a note is **about**, and by state: **Recalled**, **Waiting for
   approval** or **Forgotten**.
 - Each note shows its text, kind, what it is about, who or what wrote it, who edited it since, the
-  run it was written in, and when. The run is a link for those who may open it: owners and admins,
-  and the member who started it. Everyone else reads "a run", and is not told whose.
+  run it was written in, and when. A replaceable note also shows its topic key and links to the
+  note it replaces or the one that replaced it. The run is a link for those who may open it:
+  owners and admins, and the member who started it. Everyone else reads "a run", and is not told
+  whose.
 
 Owners and admins also:
 
 - **Add** a note, about the workspace or about one agent, repository or person, with an optional
-  source (a label and an https link) and an optional last day on which it is recalled.
+  source (a label and an https link), an optional last day on which it is recalled, and an
+  optional topic key or note it replaces. A replacement keeps the replaced note's topic key unless
+  that note had none. When a replacement's last day passes, agents recall no current fact for that
+  chain until the ended replacement itself is replaced; the note before it does not return.
 - **Edit** a note's text, kind, source and last day. Who wrote it stays, and the note says who
-  edited it.
+  edited it. An ended note cannot be brought back while a separate newer note already owns its
+  topic key; replace the newer note instead.
 - **Delete** a note. It is removed from the memory and from its search, and no agent recalls it
-  again. Two things stay, and the page says so before you confirm:
+  again. If it stood between two replacements, the newer one is linked to what the deleted note
+  replaced, so the newest approved replacement still decides what agents recall. Two things stay,
+  and the page says so before you confirm:
   - the audit log keeps the first 80 characters of the note from when it was added or remembered,
     unless the note is about a person, until that entry is a year old;
   - what an agent already recalled is part of the conversation it recalled it in, and stays in

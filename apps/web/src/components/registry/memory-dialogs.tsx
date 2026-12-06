@@ -38,20 +38,25 @@ export interface MemoryForm {
 	sourceLabel: string | null;
 	sourceUrl: string | null;
 	expiresAt: number | null;
+	topicKey: string | null;
+	supersedes: string | null;
 }
 
 /**
- * Adds a memory, or edits `memory`. What a memory is about is chosen once: an edit changes its
- * text, kind, source and end date, and leaves who wrote it as it was.
+ * Adds a memory, or edits `memory`. What a memory is about and what it replaces are chosen once:
+ * an edit changes its text, kind, source and end date, and leaves who wrote it as it was.
  */
 export function MemoryDialog({
 	memory,
 	targets,
+	candidates = [],
 	onSave,
 	onClose,
 }: {
 	memory?: MemoryEntry;
 	targets: MemoryTargets;
+	/** Memories already listed on the page, offered as replacement targets for a new one. */
+	candidates?: MemoryEntry[];
 	onSave: (form: MemoryForm) => Promise<void>;
 	onClose: () => void;
 }) {
@@ -62,6 +67,8 @@ export function MemoryDialog({
 	const [sourceLabel, setSourceLabel] = useState(memory?.source.label ?? "");
 	const [sourceUrl, setSourceUrl] = useState(memory?.source.url ?? "");
 	const [expires, setExpires] = useState(dayOf(memory?.expiresAt ?? null));
+	const [topicKey, setTopicKey] = useState(memory?.topicKey ?? "");
+	const [supersedes, setSupersedes] = useState(memory?.supersedes ?? "");
 	const [pending, setPending] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 	const choices = {
@@ -84,6 +91,8 @@ export function MemoryDialog({
 				sourceLabel: sourceLabel.trim() || null,
 				sourceUrl: sourceUrl.trim() || null,
 				expiresAt: expiryOf(expires, memory?.expiresAt ?? null),
+				topicKey: topicKey.trim() || null,
+				supersedes: supersedes || null,
 			});
 			onClose();
 		} catch (failure) {
@@ -155,6 +164,7 @@ export function MemoryDialog({
 									onChange={(event) => {
 										setScope(event.target.value as MemoryScope);
 										setScopeId("");
+										setSupersedes("");
 									}}
 								>
 									{MEMORY_SCOPES.map((option) => (
@@ -171,7 +181,10 @@ export function MemoryDialog({
 										id="memory-scope-id"
 										className={SELECT}
 										value={scopeId}
-										onChange={(event) => setScopeId(event.target.value)}
+										onChange={(event) => {
+											setScopeId(event.target.value);
+											setSupersedes("");
+										}}
 										required
 									>
 										<option value="">Choose…</option>
@@ -196,6 +209,54 @@ export function MemoryDialog({
 						}{" "}
 						Without a date, it is recalled until someone deletes it.
 					</p>
+					{!memory && (
+						<div className="grid gap-4 sm:grid-cols-2">
+							<div className="space-y-2">
+								<Label htmlFor="memory-topic">Topic key</Label>
+								<Input
+									id="memory-topic"
+									value={topicKey}
+									onChange={(event) => setTopicKey(event.target.value)}
+									maxLength={MEMORY_LIMITS.topicKey}
+									placeholder="staging-url"
+								/>
+								<p className="text-xs text-muted-foreground">
+									Optional lowercase key for a fact that may change. A second note with the same key
+									must replace the current one.
+								</p>
+							</div>
+							<div className="space-y-2">
+								<Label htmlFor="memory-supersedes">Replaces</Label>
+								<select
+									id="memory-supersedes"
+									className={SELECT}
+									value={supersedes}
+									onChange={(event) => setSupersedes(event.target.value)}
+								>
+									<option value="">Nothing</option>
+									{candidates
+										.filter(
+											(candidate) =>
+												candidate.forgottenAt === null &&
+												candidate.replacedBy === null &&
+												candidate.scope === scope &&
+												candidate.scopeId === (scope === "workspace" ? null : scopeId),
+										)
+										.map((candidate) => (
+											<option key={candidate.id} value={candidate.id}>
+												{candidate.text.length > 70
+													? `${candidate.text.slice(0, 70)}…`
+													: candidate.text}
+											</option>
+										))}
+								</select>
+								<p className="text-xs text-muted-foreground">
+									The older note stays in history. Without a topic key here, the replacement keeps
+									the replaced note's key.
+								</p>
+							</div>
+						</div>
+					)}
 					<div className="grid gap-4 sm:grid-cols-2">
 						<div className="space-y-2">
 							<Label htmlFor="memory-source">Source</Label>
