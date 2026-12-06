@@ -222,7 +222,10 @@ describe("the staging-only scheduled Devin dispatcher composition", () => {
 			expect(provider.posts.map((post) => JSON.stringify(post.body))).toContain(
 				JSON.stringify({ message: `GW-DISPATCH-RECEIPT ${lookup.dispatchId}` }),
 			);
-			expect(await stub.readDevinDispatcherClaim(lookup)).toMatchObject({ state: "delivered" });
+			const claim = await stub.readDevinDispatcherClaim(lookup);
+			expect(claim?.state).toBe("delivered");
+			const pinnedSession = index === 0 ? sessions[0] : sessions[1];
+			expect(JSON.stringify(claim)).not.toContain(pinnedSession.sessionId);
 		}
 	});
 
@@ -245,6 +248,39 @@ describe("the staging-only scheduled Devin dispatcher composition", () => {
 			const stub = env.REGISTRY_STAGING.getByName(workspaceId);
 			await runDurableObjectAlarm(stub);
 		}
+		const mismatchedOrgWorkspace = "dispatcher-sender-org-mismatch";
+		const mismatchedOrgStub = await prepare(mismatchedOrgWorkspace, [], {
+			"worker-one": {
+				track: trackEvidence(mismatchedOrgWorkspace, lanes[0], "TEST-1001", 7),
+				provider: providerEvidence(),
+			},
+		});
+		await mismatchedOrgStub.setDevinDispatcherSettings({
+			AGENTS_DEVIN_MESSAGE_SENDER: JSON.stringify({
+				enabled: true,
+				orgId: "org-other123456",
+				sessions,
+			}),
+		});
+		await runDurableObjectAlarm(mismatchedOrgStub);
+		const mismatchedPinWorkspace = "dispatcher-sender-pin-mismatch";
+		const mismatchedPinStub = await prepare(mismatchedPinWorkspace, [], {
+			"worker-one": {
+				track: trackEvidence(mismatchedPinWorkspace, lanes[0], "TEST-1001", 7),
+				provider: providerEvidence(),
+			},
+		});
+		await mismatchedPinStub.setDevinDispatcherSettings({
+			AGENTS_DEVIN_MESSAGE_SENDER: JSON.stringify({
+				enabled: true,
+				orgId: ORG,
+				sessions: [
+					{ ...sessions[0], sessionId: "devin-eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee" },
+					sessions[1],
+				],
+			}),
+		});
+		await runDurableObjectAlarm(mismatchedPinStub);
 		const missingTrackWorkspace = "dispatcher-missing-track";
 		await prepare(missingTrackWorkspace, [], {
 			"worker-one": { track: null, provider: providerEvidence() },

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { bindDispatchId, evaluateDispatch } from "./devin-dispatch-policy";
 import {
 	type DevinMessageSendOutcome,
+	devinDispatchReceiptLine,
 	readDevinMessageSenderConfig,
 	sendPreparedDevinMessage,
 } from "./devin-message-sender";
@@ -17,9 +18,7 @@ import { releaseStagingConfigured } from "./release-links";
 const opaque = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._:-]*$/);
 const laneName = z.string().regex(/^[a-z][a-z0-9-]{0,63}$/);
 const bindingId = z.string().regex(/^[a-z][a-z0-9-]{0,31}$/);
-const sessionHandle = z
-	.string()
-	.min(1)
+const sessionHandle = opaque
 	.max(128)
 	.refine((value) => !value.startsWith("devin-"), "raw provider session ids are not handles");
 const dispatcherLane = z.strictObject({
@@ -53,7 +52,7 @@ const trackEvidence = z.strictObject({
 	trackApprovalPositive: z.boolean(),
 	evidenceAt: z.number().finite(),
 	approvalExpiresAt: z.number().finite(),
-	holds: z.array(z.string().min(1).max(128)).max(16).optional(),
+	holds: z.array(opaque.max(128)).max(16).optional(),
 	standby: standbyEvidence.optional(),
 });
 const providerEvidence = z.strictObject({
@@ -126,13 +125,6 @@ export function devinDispatcherConfigFor(
 	return config?.workspaceId === workspaceId ? config : null;
 }
 
-export function devinDispatcherLaneFor(
-	config: DevinDispatcherConfig,
-	bindingIdValue: string,
-): DevinDispatcherLane | null {
-	return config.lanes.find((lane) => lane.bindingId === bindingIdValue) ?? null;
-}
-
 export type DevinDispatchRunResult =
 	| { kind: "inactive"; reason: string }
 	| { kind: "ingested"; observation: "waiting" | "not_waiting"; authorityWritten: boolean }
@@ -157,18 +149,29 @@ export type DevinTrackIngestResult =
 	| { kind: "inactive"; reason: string }
 	| { kind: "ingested"; track: DevinTrackAdmissionEvidence; authorityWritten: boolean };
 
-/** Validate authenticated admission evidence for this exact lane and write it before any send. */
-export function ingestDevinTrackEvidence(input: DevinTrackIngestInput): DevinTrackIngestResult {
-	const parsedTrack = trackEvidence.safeParse(input.trackInput);
+type ValidatedTrack =
+	| { kind: "inactive"; reason: string }
+	| { kind: "valid"; track: DevinTrackAdmissionEvidence };
+
+function validateTrackEvidence(
+	workspaceId: string,
+	lane: DevinDispatcherLane,
+	trackInput: unknown,
+): ValidatedTrack {
+	const parsedTrack = trackEvidence.safeParse(trackInput);
 	if (!parsedTrack.success) return { kind: "inactive", reason: "track-authorization-missing" };
 	const track = parsedTrack.data;
-	if (
-		track.workspaceId !== input.workspaceId ||
-		track.lane !== input.lane.lane ||
-		track.bindingId !== input.lane.bindingId
-	) {
-		return { kind: "inactive", reason: "track-scope-mismatch" };
-	}
+	return track.workspaceId === workspaceId &&
+		track.lane === lane.lane &&
+		track.bindingId === lane.bindingId
+		? { kind: "valid", track }
+		: { kind: "inactive", reason: "track-scope-mismatch" };
+}
+
+function writeTrackAuthority(
+	input: DevinTrackIngestInput,
+	track: DevinTrackAdmissionEvidence,
+): { written: boolean } {
 	const authority = input.store.writeAuthoritySnapshot(
 		{
 			workspaceId: input.workspaceId,
@@ -188,12 +191,25 @@ export function ingestDevinTrackEvidence(input: DevinTrackIngestInput): DevinTra
 		input.now,
 		input.freshnessMs,
 	);
-	return { kind: "ingested", track, authorityWritten: authority.written };
+	return { written: authority.written };
+}
+
+/** Validate authenticated admission evidence for this exact lane and write it before any send. */
+export function ingestDevinTrackEvidence(input: DevinTrackIngestInput): DevinTrackIngestResult {
+	const valid = validateTrackEvidence(input.workspaceId, input.lane, input.trackInput);
+	if (valid.kind === "inactive") return valid;
+	return {
+		kind: "ingested",
+		track: valid.track,
+		authorityWritten: writeTrackAuthority(input, valid.track).written,
+	};
 }
 
 export interface DevinDispatchRunInput {
 	store: DispatchClaimStore;
 	workspaceId: string;
+	orgId: string;
+	expectedSessions: readonly DevinWatchdogBinding[];
 	lane: DevinDispatcherLane;
 	binding: DevinWatchdogBinding;
 	observation: DevinWatchdogObservation;
@@ -254,7 +270,7 @@ export async function runDevinDispatch(
 			holds: track.holds ?? [],
 			providerEvidenceAt: provider.providerEvidenceAt,
 			trackEvidenceAt: track.evidenceAt,
-			tokenPresent: provider.tokenPresent && input.sendToken !== undefined,
+			tokenPresent: provider.tokenPresent && !!input.sendToken,
 			trackApprovalPositive: track.trackApprovalPositive,
 			trackTaskState: track.trackTaskState,
 			...(track.standby ? { standby: track.standby } : {}),
@@ -267,8 +283,16 @@ export async function runDevinDispatch(
 	const sender = readDevinMessageSenderConfig(input.senderSetting);
 	if (!sender) return { kind: "inactive", reason: "sender-config-missing" };
 	if (!input.sendToken) return { kind: "inactive", reason: "send-credential-missing" };
+	if (sender.orgId !== input.orgId) return { kind: "inactive", reason: "sender-scope-mismatch" };
+	const exactPins =
+		sender.sessions.length === input.expectedSessions.length &&
+		input.expectedSessions.every((expected) =>
+			sender.sessions.some(
+				(row) => row.bindingId === expected.bindingId && row.sessionId === expected.sessionId,
+			),
+		);
 	const senderBinding = sender.sessions.find((row) => row.bindingId === input.lane.bindingId);
-	if (!senderBinding || senderBinding.sessionId !== input.binding.sessionId) {
+	if (!exactPins || !senderBinding || senderBinding.sessionId !== input.binding.sessionId) {
 		return { kind: "inactive", reason: "sender-scope-mismatch" };
 	}
 	if (input.mayWrite && !input.mayWrite())
@@ -292,7 +316,8 @@ export async function runDevinDispatch(
 		};
 	}
 
-	const message = `GW-DISPATCH-RECEIPT ${dispatchId}`;
+	const message = devinDispatchReceiptLine(dispatchId);
+	if (!message) return { kind: "inactive", reason: "dispatch-receipt-invalid" };
 	const send = await sendPreparedDevinMessage(
 		{
 			orgId: sender.orgId,
@@ -307,12 +332,13 @@ export async function runDevinDispatch(
 	if (input.mayWrite && !input.mayWrite()) {
 		return { kind: "attempted", claim, send, settled: null };
 	}
+	const settledAt = Date.now();
 	const settled =
 		send.kind === "sent"
-			? input.store.settle(claim.claim.binding, "delivered", input.now)
+			? input.store.settle(claim.claim.binding, "delivered", settledAt)
 			: send.kind === "rejected" || send.kind === "refused"
-				? input.store.settle(claim.claim.binding, "refused", input.now)
-				: input.store.markAmbiguous(claim.claim.binding, input.now);
+				? input.store.settle(claim.claim.binding, "refused", settledAt)
+				: input.store.markAmbiguous(claim.claim.binding, settledAt);
 	return {
 		kind: "attempted",
 		claim,

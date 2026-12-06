@@ -20,7 +20,21 @@ export {
 	type StandbyObservation,
 	type TrustedProviderHistory,
 } from "./devin-dispatch-policy";
-export * from "./devin-dispatcher";
+export {
+	type DevinDispatcherConfig,
+	type DevinDispatcherEnv,
+	type DevinDispatcherLane,
+	type DevinDispatchRunInput,
+	type DevinDispatchRunResult,
+	type DevinProviderEvidence,
+	type DevinTrackAdmissionEvidence,
+	type DevinTrackIngestInput,
+	type DevinTrackIngestResult,
+	devinDispatcherConfigFor,
+	ingestDevinTrackEvidence,
+	readDevinDispatcherConfig,
+	runDevinDispatch,
+} from "./devin-dispatcher";
 export {
 	devinDispatchReceiptLine,
 	readDevinDispatchReceipt,

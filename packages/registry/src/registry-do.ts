@@ -4590,7 +4590,7 @@ export class RegistryDO extends DurableObject {
 			const observation = observed.find((row) => row.binding.bindingId === binding.bindingId);
 			return [{ binding, lane, observation: observation?.observation ?? null }];
 		});
-		if (rows.length === 0) return;
+		if (!watchdogConfig || rows.length !== config.lanes.length) return;
 		const withEvidence = await Promise.all(
 			rows.map(async (row) => ({
 				...row,
@@ -4621,6 +4621,8 @@ export class RegistryDO extends DurableObject {
 							runDevinDispatch({
 								store,
 								workspaceId,
+								orgId: watchdogConfig.orgId,
+								expectedSessions: watchdogConfig.sessions,
 								lane: row.lane,
 								binding: row.binding,
 								observation: row.observation,
