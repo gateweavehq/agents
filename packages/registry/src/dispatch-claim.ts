@@ -371,7 +371,8 @@ export class DispatchClaimStore {
 	 * attempt identity: a mismatched dispatch ID never touches the record. Terminal
 	 * receipts are immutable — a delayed conflicting ack or one carried by an old
 	 * token cannot erase them. Never transitions out of ambiguous: that path is
-	 * `settleReconciled` only.
+	 * `reconcileAndSettle` only, which derives every expectation
+	 * from the stored attempt.
 	 */
 	settle(binding: ClaimBinding, state: "delivered" | "refused", now: number): TransitionResult {
 		return this.storage.transactionSync(() => {
@@ -396,71 +397,6 @@ export class DispatchClaimStore {
 				};
 			}
 			const next = { ...claim, state, updatedAt: now };
-			this.storage.kv.put(key, next);
-			return { transition: "applied", claim: next };
-		});
-	}
-
-	/**
-	 * The only path ambiguous → delivered: verified reconciliation. The caller must
-	 * present the reconciliation proof shape from the pure policy (resolution
-	 * "delivered" against trusted provider evidence); the store checks the shape,
-	 * the exact attempt identity, and that the claim is still ambiguous.
-	 */
-	settleReconciled(
-		binding: ClaimBinding,
-		proof: {
-			resolution: "delivered";
-			entry: {
-				dispatchId: string;
-				deliveredAt: number;
-				workspaceId: string;
-				lane: string;
-				bindingId: string;
-				episodeId: string;
-				sender: string;
-				sessionId: string;
-				/**
-				 * Provenance brand carried from the trusted provider read. Constructed by
-				 * the runtime reconciler only — an adapter restamping scope onto another
-				 * receipt cannot mint it, because the runtime binds scope at verify time.
-				 */
-				provenanceTrustedProviderRead: true;
-			};
-		},
-		now: number,
-	): TransitionResult {
-		return this.storage.transactionSync(() => {
-			const key = attemptKey(binding);
-			const claim = this.storage.kv.get<DispatchClaim>(key);
-			if (!claim) return { transition: "rejected", reason: "attempt-absent" };
-			// The proof is scoped to the exact bound attempt: another lane or
-			// binding's proof is rejected even when it carries the same dispatch ID.
-			const e = proof.entry;
-			if (
-				claim.binding.dispatchId !== binding.dispatchId ||
-				e.dispatchId !== binding.dispatchId ||
-				e.workspaceId !== binding.workspaceId ||
-				e.lane !== binding.lane ||
-				e.bindingId !== binding.bindingId ||
-				e.episodeId !== binding.episodeId
-			) {
-				return { transition: "rejected", reason: "attempt-identity-mismatch", existing: claim };
-			}
-			if (claim.state !== "ambiguous") {
-				return { transition: "rejected", reason: `not-ambiguous:${claim.state}`, existing: claim };
-			}
-			if (e.provenanceTrustedProviderRead !== true) {
-				return {
-					transition: "rejected",
-					reason: "provenance-not-trusted-provider",
-					existing: claim,
-				};
-			}
-			if (!Number.isFinite(e.deliveredAt) || e.deliveredAt < claim.attemptedAt) {
-				return { transition: "rejected", reason: "receipt-predates-attempt", existing: claim };
-			}
-			const next = { ...claim, state: "delivered" as const, updatedAt: now };
 			this.storage.kv.put(key, next);
 			return { transition: "applied", claim: next };
 		});

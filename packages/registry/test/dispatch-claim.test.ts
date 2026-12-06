@@ -65,30 +65,6 @@ function evidence(overrides: Partial<Omit<TaskAuthority, "writtenAt">> = {}) {
 	};
 }
 
-function proofFor(
-	b: ClaimBinding,
-	deliveredAt: number,
-	overrides: Partial<
-		Pick<ClaimBinding, "dispatchId" | "lane" | "bindingId" | "episodeId" | "workspaceId">
-	> = {},
-) {
-	return {
-		resolution: "delivered" as const,
-		entry: {
-			dispatchId: b.dispatchId,
-			deliveredAt,
-			workspaceId: b.workspaceId,
-			lane: b.lane,
-			bindingId: b.bindingId,
-			episodeId: b.episodeId,
-			sender: "dispatcher-1",
-			sessionId: "session-free-1",
-			provenanceTrustedProviderRead: true as const,
-			...overrides,
-		},
-	};
-}
-
 /** Fresh evidence write plus the operator arming the lane at generation 1. */
 function arm(s: DispatchClaimStore, b: ClaimBinding = binding(), generation = 1) {
 	const w1 = s.writeAuthoritySnapshot(scopeOf(b), evidence(), NOW, 5_000);
@@ -433,33 +409,74 @@ describe("DispatchClaimStore (inactive, KV-only, no migration)", () => {
 		expect(s.read(binding())?.state).toBe("ambiguous");
 	});
 
-	it("ambiguous → delivered via verified reconciliation with a receipt at/after the attempt", () => {
+	it("ambiguous → delivered only via reconcileAndSettle deriving everything from the stored attempt", () => {
 		const { store: s } = store();
 		arm(s);
 		s.claim(binding(), REVISION, NOW);
 		s.markAmbiguous(binding(), NOW + 1);
-		const result = s.settleReconciled(binding(), proofFor(binding(), NOW + 500), NOW + 2);
+		const lookup = {
+			workspaceId: "ws-1",
+			lane: "cloud-dispatcher",
+			bindingId: "bind_opaque_1",
+			episodeId: "episode-abc",
+			taskKey: "CARD-210",
+		};
+		const receipt = {
+			dispatchId: "dsp_test",
+			deliveredAt: NOW + 500,
+			sender: "dispatcher-1",
+			sessionId: "session-handle-1",
+		};
+		const result = s.reconcileAndSettle(
+			lookup,
+			{ fromTrustedProviderRead: true, entries: [receipt] },
+			NOW + 2,
+		);
 		expect(result.transition).toBe("applied");
 		expect(s.read(binding())?.state).toBe("delivered");
 	});
 
-	it("reconciliation rejects a receipt that predates the attempt or names another dispatch ID", () => {
-		const { store: s } = store();
-		arm(s);
-		s.claim(binding(), REVISION, NOW);
-		s.markAmbiguous(binding(), NOW + 1);
-		expect(s.settleReconciled(binding(), proofFor(binding(), NOW - 1), NOW + 2)).toMatchObject({
-			transition: "rejected",
-			reason: "receipt-predates-attempt",
-		});
+	it("reconcileAndSettle rejects predated, crossed or untrusted receipts — and there is no other delivery path", () => {
+		const lookup = {
+			workspaceId: "ws-1",
+			lane: "cloud-dispatcher",
+			bindingId: "bind_opaque_1",
+			episodeId: "episode-abc",
+			taskKey: "CARD-210",
+		};
+		const good = {
+			dispatchId: "dsp_test",
+			deliveredAt: NOW + 500,
+			sender: "dispatcher-1",
+			sessionId: "session-handle-1",
+		};
+		for (const entry of [
+			{ ...good, deliveredAt: NOW - 1 }, // predates the attempt
+			{ ...good, sender: "dispatcher-2" }, // crossed sender
+			{ ...good, sessionId: "handle-other" }, // crossed session
+			{ ...good, dispatchId: "dsp_alien" }, // another dispatch ID
+		]) {
+			const { store: s } = store();
+			arm(s);
+			s.claim(binding(), REVISION, NOW);
+			s.markAmbiguous(binding(), NOW + 1);
+			expect(
+				s.reconcileAndSettle(lookup, { fromTrustedProviderRead: true, entries: [entry] }, NOW + 2),
+			).toMatchObject({ transition: "rejected", reason: "not-found-hold" });
+			expect(s.read(binding())?.state).toBe("ambiguous");
+		}
+		// An attempted-positive control: the genuine receipt does settle.
+		const { store: control } = store();
+		arm(control);
+		control.claim(binding(), REVISION, NOW);
+		control.markAmbiguous(binding(), NOW + 1);
 		expect(
-			s.settleReconciled(
-				binding(),
-				proofFor(binding(), NOW + 1, { dispatchId: "dsp_alien" }),
+			control.reconcileAndSettle(
+				lookup,
+				{ fromTrustedProviderRead: true, entries: [good] },
 				NOW + 2,
-			),
-		).toMatchObject({ transition: "rejected", reason: "attempt-identity-mismatch" });
-		expect(s.read(binding())?.state).toBe("ambiguous");
+			).transition,
+		).toBe("applied");
 	});
 
 	it("an ambiguous attempt is never released for automatic resend, even across a simulated restart", () => {
@@ -590,28 +607,40 @@ describe("DispatchClaimStore (inactive, KV-only, no migration)", () => {
 		}
 	});
 
-	it("another lane or binding's reconciliation proof is rejected even carrying the same dispatch ID", () => {
+	it("crossed lookup identities find no attempt — scope is derived from the stored record, never supplied", () => {
 		const { store: s } = store();
 		arm(s);
 		s.claim(binding(), REVISION, NOW);
 		s.markAmbiguous(binding(), NOW + 1);
-		for (const overrides of [
-			{ lane: "lane-b" },
-			{ bindingId: "bind_other" },
-			{ episodeId: "ep-other" },
-			{ workspaceId: "ws-2" },
+		const lookup = {
+			workspaceId: "ws-1",
+			lane: "cloud-dispatcher",
+			bindingId: "bind_opaque_1",
+			episodeId: "episode-abc",
+			taskKey: "CARD-210",
+		};
+		const receipt = {
+			dispatchId: "dsp_test",
+			deliveredAt: NOW + 500,
+			sender: "dispatcher-1",
+			sessionId: "session-handle-1",
+		};
+		const history = { fromTrustedProviderRead: true as const, entries: [receipt] };
+		// Every crossed identity misses the single stored attempt entirely.
+		for (const crossed of [
+			{ ...lookup, lane: "lane-b" },
+			{ ...lookup, bindingId: "bind_other" },
+			{ ...lookup, episodeId: "ep-other" },
+			{ ...lookup, workspaceId: "ws-2" },
 		]) {
-			expect(
-				s.settleReconciled(binding(), proofFor(binding(), NOW + 500, overrides), NOW + 2),
-			).toMatchObject({
+			expect(s.reconcileAndSettle(crossed, history, NOW + 2)).toMatchObject({
 				transition: "rejected",
-				reason: "attempt-identity-mismatch",
+				reason: "attempt-absent",
 			});
 		}
 		expect(s.read(binding())?.state).toBe("ambiguous");
-		// The exactly scoped proof still settles.
-		expect(s.settleReconciled(binding(), proofFor(binding(), NOW + 500), NOW + 2).transition).toBe(
-			"applied",
-		);
+		// The exact lookup settles through the derived expectations.
+		expect(s.reconcileAndSettle(lookup, history, NOW + 2).transition).toBe("applied");
+		expect(s.read(binding())?.state).toBe("delivered");
 	});
 });

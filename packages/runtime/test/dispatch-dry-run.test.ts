@@ -109,6 +109,21 @@ function makeSink() {
 	};
 }
 
+/**
+ * The ONLY source of operator arm/pause in this harness: explicit fixture
+ * commands, seeded outside ticks. Ticks never arm — a dispatcher observing
+ * evidence can never re-arm a lane the operator paused.
+ */
+function operator(h: Harness, lane: Lane, generation: number, armed: boolean, paused: boolean) {
+	const result = h.store.writeOperatorReceipt(
+		"ws-1",
+		lane.lane,
+		{ generation, armed, paused },
+		NOW,
+	);
+	expect(result).toEqual({ written: true });
+}
+
 interface Harness {
 	store: DispatchClaimStore;
 	sink: ReturnType<typeof makeSink>;
@@ -134,7 +149,7 @@ function scopeFor(lane: Lane, obs: ObservationV3): DispatchScope {
  * eligible record the evidence + arm the lane, claim durably, and deliver into
  * the fake sink. Returns what happened for assertions.
  */
-function tick(h: Harness, lane: Lane, obs: ObservationV3, generation = 1) {
+function tick(h: Harness, lane: Lane, obs: ObservationV3) {
 	const scope = scopeFor(lane, obs);
 	const eligibility = evaluateDispatch({
 		scope,
@@ -189,7 +204,6 @@ function tick(h: Harness, lane: Lane, obs: ObservationV3, generation = 1) {
 		NOW,
 		FRESHNESS,
 	);
-	h.store.writeOperatorReceipt("ws-1", lane.lane, { generation, armed: true, paused: false }, NOW);
 	if (ineligible) return { sent: false as const, eligibility };
 	const outcome = h.store.claim(binding, obs.taskRevision, NOW);
 	if (outcome.outcome !== "claimed") return { sent: false as const, eligibility, outcome };
@@ -208,6 +222,8 @@ function tick(h: Harness, lane: Lane, obs: ObservationV3, generation = 1) {
 describe("dispatch dry-run integration harness (no network, fake sink)", () => {
 	it("both lanes advance one distinct task each — exactly one delivery per lane", () => {
 		const h = harness();
+		operator(h, LANE_A, 1, true, false);
+		operator(h, LANE_B, 1, true, false);
 		const a = tick(h, LANE_A, v3({ taskKey: "CARD-210", episodeId: "ep-a" }));
 		const b = tick(h, LANE_B, v3({ taskKey: "CARD-999", taskRevision: 3, episodeId: "ep-b" }));
 		expect(a.sent).toBe(true);
@@ -221,6 +237,7 @@ describe("dispatch dry-run integration harness (no network, fake sink)", () => {
 
 	it("stale approvals send zero — policy blocks before any claim", () => {
 		const h = harness();
+		operator(h, LANE_A, 1, true, false);
 		const r = tick(h, LANE_A, v3({ trackApprovalPositive: false }));
 		expect(r.sent).toBe(false);
 		expect(r.eligibility).toMatchObject({ decision: "blocked" });
@@ -229,6 +246,8 @@ describe("dispatch dry-run integration harness (no network, fake sink)", () => {
 
 	it("policy and provider holds send zero", () => {
 		const h = harness();
+		operator(h, LANE_A, 1, true, false);
+		operator(h, LANE_B, 1, true, false);
 		expect(tick(h, LANE_A, v3({ holds: ["release-gate"] })).sent).toBe(false);
 		expect(tick(h, LANE_B, v3({ holds: ["provider-blocked"], episodeId: "ep-b" })).sent).toBe(
 			false,
@@ -238,6 +257,8 @@ describe("dispatch dry-run integration harness (no network, fake sink)", () => {
 
 	it("high overlap: both lanes racing one assignment deliver at most once", () => {
 		const h = harness();
+		operator(h, LANE_A, 1, true, false);
+		operator(h, LANE_B, 1, true, false);
 		const first = tick(h, LANE_A, v3());
 		expect(first.sent).toBe(true);
 		// Lane B shows the same task+revision assignment in its own episode.
@@ -254,6 +275,7 @@ describe("dispatch dry-run integration harness (no network, fake sink)", () => {
 
 	it("lost acknowledgment: delivered at most once even when the lane retries", () => {
 		const h = harness();
+		operator(h, LANE_A, 1, true, false);
 		const first = tick(h, LANE_A, v3());
 		expect(first.sent).toBe(true);
 		if (!first.sent || !("binding" in first)) throw new Error("setup");
@@ -261,12 +283,14 @@ describe("dispatch dry-run integration harness (no network, fake sink)", () => {
 		expect(h.store.markAmbiguous(first.binding, NOW + 1).transition).toBe("applied");
 		expect(h.store.releaseForAutomaticResend(first.binding).released).toBe(false);
 		// A retry tick hits the consumed episode/assignment — zero additional sends.
-		expect(tick(h, LANE_A, v3(), 2).sent).toBe(false);
+		expect(tick(h, LANE_A, v3()).sent).toBe(false);
 		expect(h.sink.deliveries).toHaveLength(1);
 	});
 
 	it("gap 1 closed: exact-episode distinct standby passes BOTH policy and claim end-to-end", () => {
 		const h = harness();
+		operator(h, LANE_A, 1, true, false);
+		operator(h, LANE_B, 1, true, false);
 		const standbyProof = {
 			primaryTaskKey: "CARD-210",
 			primaryEpisodeId: "ep-blocked",
@@ -316,28 +340,31 @@ describe("dispatch dry-run integration harness (no network, fake sink)", () => {
 		expect(h.sink.deliveries).toHaveLength(1);
 	});
 
-	it("gap 2 closed: one provenance-verified scope-bound receipt passes reconciliation AND settlement; B-for-A without restamping is rejected", () => {
+	it("gap 2 closed: runtime mints the provenance-verified record while settlement re-derives everything from the pinned attempt — no caller proof path exists", () => {
 		const h = harness();
+		operator(h, LANE_A, 1, true, false);
 		const first = tick(h, LANE_A, v3());
 		if (!first.sent || !("binding" in first)) throw new Error("setup");
 		h.store.markAmbiguous(first.binding, NOW + 1);
 
-		const history: TrustedProviderHistory = {
-			fromTrustedProviderRead: true,
-			entries: [
-				{
-					dispatchId: first.binding.dispatchId,
-					deliveredAt: NOW + 500,
-					sender: "dispatcher-1",
-					sessionId: LANE_A.sessionId,
-				},
-			],
+		// The pinned sender/session the claim recorded at claim time.
+		const pinnedSender = `dispatcher-${LANE_A.lane}`;
+		const pinnedSession = `handle-${LANE_A.sessionId}`;
+		const receipt = {
+			dispatchId: first.binding.dispatchId,
+			deliveredAt: NOW + 500,
+			sender: pinnedSender,
+			sessionId: pinnedSession,
 		};
+		const history: TrustedProviderHistory = { fromTrustedProviderRead: true, entries: [receipt] };
+
+		// The runtime reconciler still mints its provenance-verified proof shape for
+		// the audit record — scope bound at verify time, never adapter-stamped.
 		const reconciliation = reconcileAcknowledgment({
 			ack: { kind: "unknown", dispatchId: first.binding.dispatchId },
 			history,
-			expectedSender: "dispatcher-1",
-			expectedSessionId: LANE_A.sessionId,
+			expectedSender: pinnedSender,
+			expectedSessionId: pinnedSession,
 			expectedScope: {
 				workspaceId: "ws-1",
 				lane: LANE_A.lane,
@@ -348,17 +375,30 @@ describe("dispatch dry-run integration harness (no network, fake sink)", () => {
 		});
 		expect(reconciliation.resolution).toBe("delivered");
 		if (reconciliation.resolution !== "delivered") throw new Error("setup");
-		// The runtime-minted proof settles the store claim directly — same shape both sides.
+		expect(reconciliation.entry.provenanceTrustedProviderRead).toBe(true);
+
+		// Settlement accepts no proof argument at all: the store derives the same
+		// expectations from the single pinned attempt, so the minted proof is
+		// evidence for the audit trail, never an input an adapter could restamp.
 		expect(
-			h.store.settleReconciled(
-				first.binding,
-				{ resolution: "delivered", entry: reconciliation.entry },
+			h.store.reconcileAndSettle(
+				{
+					workspaceId: "ws-1",
+					lane: LANE_A.lane,
+					bindingId: LANE_A.bindingId,
+					episodeId: first.binding.episodeId,
+					taskKey: first.binding.taskKey,
+				},
+				history,
 				NOW + 2,
 			).transition,
 		).toBe("applied");
+		expect(h.store.read(first.binding)?.state).toBe("delivered");
 
-		// B's attempt reconciled with a proof naming A's scope must not settle B — no restamping.
+		// B-for-A without restamping: B's ambiguous attempt fed A's trusted history
+		// holds — there is no proof-carrying input to abuse in the first place.
 		const h2 = harness();
+		operator(h2, LANE_B, 1, true, false);
 		const bFirst = tick(
 			h2,
 			LANE_B,
@@ -366,19 +406,26 @@ describe("dispatch dry-run integration harness (no network, fake sink)", () => {
 		);
 		if (!bFirst.sent || !("binding" in bFirst)) throw new Error("setup");
 		h2.store.markAmbiguous(bFirst.binding, NOW + 1);
-		const foreignProof = {
-			resolution: "delivered" as const,
-			entry: { ...reconciliation.entry },
-		};
-		expect(h2.store.settleReconciled(bFirst.binding, foreignProof, NOW + 2)).toMatchObject({
-			transition: "rejected",
-			reason: "attempt-identity-mismatch",
-		});
+		expect(
+			h2.store.reconcileAndSettle(
+				{
+					workspaceId: "ws-1",
+					lane: LANE_B.lane,
+					bindingId: LANE_B.bindingId,
+					episodeId: bFirst.binding.episodeId,
+					taskKey: bFirst.binding.taskKey,
+				},
+				history,
+				NOW + 2,
+			),
+		).toMatchObject({ transition: "rejected", reason: "not-found-hold" });
 		expect(h2.store.read(bFirst.binding)?.state).toBe("ambiguous");
 	});
 
 	it("gap 3 closed: B's ineligible rev8 tick still ingests and invalidates A's still-fresh rev7 in its later tick", () => {
 		const h = harness();
+		operator(h, LANE_A, 1, true, false);
+		operator(h, LANE_B, 1, true, false);
 		// A ticks first at rev7 and delivers once.
 		const aFirst = tick(h, LANE_A, v3({ taskKey: "CARD-210", taskRevision: 7, episodeId: "ep-a" }));
 		expect(aFirst.sent).toBe(true);
@@ -400,7 +447,6 @@ describe("dispatch dry-run integration harness (no network, fake sink)", () => {
 			h,
 			LANE_A,
 			v3({ taskKey: "CARD-210", taskRevision: 7, episodeId: "ep-a2" }),
-			2,
 		);
 		expect(aLater.sent).toBe(false);
 		if (!aLater.sent && "outcome" in aLater && aLater.outcome) {
@@ -412,18 +458,14 @@ describe("dispatch dry-run integration harness (no network, fake sink)", () => {
 		expect(h.sink.deliveries).toHaveLength(1);
 
 		// B unheld at rev8 delivers exactly once more.
-		const bFree = tick(
-			h,
-			LANE_B,
-			v3({ taskKey: "CARD-210", taskRevision: 8, episodeId: "ep-b" }),
-			2,
-		);
+		const bFree = tick(h, LANE_B, v3({ taskKey: "CARD-210", taskRevision: 8, episodeId: "ep-b" }));
 		expect(bFree.sent).toBe(true);
 		expect(h.sink.deliveries).toHaveLength(2);
 	});
 
 	it("stored-attempt reconciliation: adversarial crossed sender/session/scope with the same dispatch ID never settles", () => {
 		const h = harness();
+		operator(h, LANE_A, 1, true, false);
 		const first = tick(h, LANE_A, v3());
 		if (!first.sent || !("binding" in first)) throw new Error("setup");
 		h.store.markAmbiguous(first.binding, NOW + 1);
@@ -458,6 +500,7 @@ describe("dispatch dry-run integration harness (no network, fake sink)", () => {
 			{ ...entry, sender: `dispatcher-${LANE_B.lane}`, sessionId: `handle-${LANE_B.sessionId}` },
 		]) {
 			const h2 = harness();
+			operator(h2, LANE_A, 1, true, false);
 			const f = tick(h2, LANE_A, v3());
 			if (!f.sent || !("binding" in f)) throw new Error("setup");
 			h2.store.markAmbiguous(f.binding, NOW + 1);
@@ -472,6 +515,7 @@ describe("dispatch dry-run integration harness (no network, fake sink)", () => {
 
 		// Self-reported (untrusted) history never reconciles at all.
 		const h3 = harness();
+		operator(h3, LANE_A, 1, true, false);
 		const f3 = tick(h3, LANE_A, v3());
 		if (!f3.sent || !("binding" in f3)) throw new Error("setup");
 		h3.store.markAmbiguous(f3.binding, NOW + 1);
@@ -486,5 +530,35 @@ describe("dispatch dry-run integration harness (no network, fake sink)", () => {
 			transition: "rejected",
 			reason: "evidence-unavailable-hold",
 		});
+	});
+
+	it("operator pause survives an ineligible tick AND the next eligible tick — no implicit re-arm anywhere", () => {
+		const h = harness();
+		operator(h, LANE_A, 1, true, false);
+		// Arm, deliver once, then the operator pauses at generation 2.
+		expect(tick(h, LANE_A, v3()).sent).toBe(true);
+		expect(h.sink.deliveries).toHaveLength(1);
+		operator(h, LANE_A, 2, true, true);
+
+		// An ineligible tick while paused: sends nothing and must not re-arm.
+		expect(
+			tick(h, LANE_A, v3({ episodeId: "ep-held", holds: ["release-gate"], taskRevision: 8 })).sent,
+		).toBe(false);
+		// A fully eligible tick while paused: still nothing — the pause held.
+		const eligibleWhilePaused = tick(h, LANE_A, v3({ episodeId: "ep-next", taskRevision: 8 }));
+		expect(eligibleWhilePaused.sent).toBe(false);
+		if (
+			!eligibleWhilePaused.sent &&
+			"outcome" in eligibleWhilePaused &&
+			eligibleWhilePaused.outcome
+		) {
+			expect(eligibleWhilePaused.outcome).toMatchObject({ outcome: "rejected", reason: "paused" });
+		}
+		expect(h.sink.deliveries).toHaveLength(1);
+
+		// Only an explicit newer operator command re-arms.
+		operator(h, LANE_A, 3, true, false);
+		expect(tick(h, LANE_A, v3({ episodeId: "ep-next", taskRevision: 8 })).sent).toBe(true);
+		expect(h.sink.deliveries).toHaveLength(2);
 	});
 });
