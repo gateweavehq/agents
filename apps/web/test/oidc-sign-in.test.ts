@@ -652,7 +652,12 @@ describe("signing out at the provider", () => {
 		provider = await standInProvider();
 		agents = await startAgents(origin, {
 			isolates: 2,
-			settings: OIDC_VARS,
+			// The in-isolate limiter's clock stays at one moment for these tests: no allowance
+			// ever refills, so a burst's overflow cannot depend on how the requests are paced,
+			// and a valid request's success cannot be a shared bucket having refilled. The other
+			// tests here give every request a fresh client address, so a frozen clock cannot
+			// starve them.
+			settings: { ...OIDC_VARS, AUTH_RATE_LIMIT_NOW: "1800000000000" },
 			hosts: providerHost(provider),
 		});
 	});
@@ -725,11 +730,18 @@ describe("signing out at the provider", () => {
 		const session = await signIn(agents, provider, { ...person, sid: "sid-junk" });
 		const token = await provider.logoutToken({ sub: person.sub, sid: "sid-junk" });
 
-		const { answer, statuses } = await whileJunkGoesOn(
-			() => fromWorker("junk.example", "logout_token=junk"),
-			110,
-			() => fromWorker("provider.example", new URLSearchParams({ logout_token: token }).toString()),
-		);
+		const junk = () => fromWorker("junk.example", "logout_token=junk");
+		const { answer, statuses } = await whileJunkGoesOn(junk, 110, async () => {
+			// The junk zone is still throttled while the valid logout is on its way — the
+			// protection has to hold during the sensitive exchange, not only in the first wave.
+			// With the clock frozen this cannot be a coincidence of pacing, and the valid
+			// answer below cannot be a shared bucket having refilled.
+			expect((await junk()).status).toBe(429);
+			return fromWorker(
+				"provider.example",
+				new URLSearchParams({ logout_token: token }).toString(),
+			);
+		});
 
 		expect(statuses).toContain(429);
 		expect(answer.status).toBe(200);
