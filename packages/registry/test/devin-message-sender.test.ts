@@ -1,18 +1,25 @@
 import { describe, expect, it } from "vitest";
 import {
+	type DevinMessageSenderConfig,
+	devinDispatchReceiptLine,
 	devinMessageSendIsUncertain,
+	readDevinDispatchReceipt,
 	readDevinMessageSenderConfig,
 	sendPreparedDevinMessage,
 } from "../src/devin-message-sender";
 
 const dispatchId = `dsp_${"a".repeat(32)}`;
+const otherDispatchId = `dsp_${"b".repeat(32)}`;
+const receiptLine = `GW-DISPATCH-RECEIPT ${dispatchId}`;
 const token = "fixture-send-token";
+const workerOneSession = `devin-${"a".repeat(32)}`;
+const workerTwoSession = `devin-${"b".repeat(32)}`;
 const configInput = {
 	enabled: true,
 	orgId: "org-fixture123456",
 	sessions: [
-		{ bindingId: "worker-one", sessionId: `devin-${"a".repeat(32)}` },
-		{ bindingId: "worker-two", sessionId: `devin-${"b".repeat(32)}` },
+		{ bindingId: "worker-one", sessionId: workerOneSession },
+		{ bindingId: "worker-two", sessionId: workerTwoSession },
 	],
 };
 const config = readDevinMessageSenderConfig(JSON.stringify(configInput));
@@ -22,8 +29,12 @@ const dispatch = {
 	orgId: configInput.orgId,
 	bindingId: "worker-one",
 	dispatchId,
-	message: `Continue the claimed task.\n\nGW-DISPATCH-RECEIPT ${dispatchId}`,
+	message: `Continue the claimed task.\n\n${receiptLine}`,
 };
+
+function acknowledgement(sessionId = workerOneSession, org = configInput.orgId) {
+	return Response.json({ session_id: sessionId, org_id: org, detail: "provider-detail" });
+}
 
 type FetchLike = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 
@@ -37,8 +48,14 @@ function fakeFetch(response: () => Promise<Response> | Response) {
 }
 
 describe("the scoped Devin message transport adapter", () => {
-	it("requires explicit opt-in and exactly two distinct allowlisted bindings", () => {
+	it("requires explicit opt-in and exactly two distinct immutable allowlisted bindings", () => {
 		expect(readDevinMessageSenderConfig(JSON.stringify(configInput))).toEqual(configInput);
+		expect(Object.isFrozen(config)).toBe(true);
+		expect(Object.isFrozen(config.sessions)).toBe(true);
+		expect(Object.isFrozen(config.sessions[0])).toBe(true);
+		expect(() => {
+			(config.sessions as unknown as unknown[]).push(config.sessions[0]);
+		}).toThrow();
 		for (const bad of [
 			{ ...configInput, enabled: false },
 			{ ...configInput, enabled: undefined },
@@ -52,6 +69,22 @@ describe("the scoped Devin message transport adapter", () => {
 		}
 	});
 
+	it("uses the canonical receipt line shared with provider history exactly once", () => {
+		expect(devinDispatchReceiptLine(dispatchId)).toBe(receiptLine);
+		expect(readDevinDispatchReceipt(dispatch.message)).toBe(dispatchId);
+		for (const message of [
+			dispatchId,
+			`${dispatch.message}\n${dispatchId}`,
+			`${dispatch.message}\n${receiptLine}`,
+			`${dispatch.message}\nGW-DISPATCH-RECEIPT ${otherDispatchId}`,
+			`${dispatch.message}\nGW-DISPATCH-RECEIPT malformed`,
+			`x${receiptLine}`,
+			`${dispatch.message}\nxx${dispatchId}yy`,
+		]) {
+			expect(readDevinDispatchReceipt(message), message).not.toBe(dispatchId);
+		}
+	});
+
 	it("makes no provider request when disabled, unauthenticated or outside the exact scope", async () => {
 		const cases: [string, typeof config | null, string | undefined, unknown][] = [
 			["disabled", null, token, dispatch],
@@ -59,24 +92,42 @@ describe("the scoped Devin message transport adapter", () => {
 			["wrong organization", config, token, { ...dispatch, orgId: "org-other123456" }],
 			["wrong binding", config, token, { ...dispatch, bindingId: "worker-three" }],
 			[
-				"missing dispatch id",
+				"missing receipt line",
 				config,
 				token,
 				{ ...dispatch, message: "Continue the claimed task." },
 			],
+			["incidental dispatch id", config, token, { ...dispatch, message: dispatchId }],
 			[
-				"repeated dispatch id",
+				"repeated canonical line",
+				config,
+				token,
+				{ ...dispatch, message: `${dispatch.message}\n${receiptLine}` },
+			],
+			[
+				"different canonical line",
+				config,
+				token,
+				{ ...dispatch, message: `${dispatch.message}\nGW-DISPATCH-RECEIPT ${otherDispatchId}` },
+			],
+			[
+				"incidental id beside receipt",
 				config,
 				token,
 				{ ...dispatch, message: `${dispatch.message}\n${dispatchId}` },
 			],
+			[
+				"embedded incidental id beside receipt",
+				config,
+				token,
+				{ ...dispatch, message: `${dispatch.message}\nxx${dispatchId}yy` },
+			],
 			["malformed dispatch id", config, token, { ...dispatch, dispatchId: "not-a-receipt" }],
 			["overlong dispatch id", config, token, { ...dispatch, dispatchId: `dsp_${"a".repeat(64)}` }],
 			["empty message", config, token, { ...dispatch, message: "" }],
-			["embedded dispatch id", config, token, { ...dispatch, message: `x${dispatchId}y` }],
 		];
 		for (const [name, candidateConfig, candidateToken, candidate] of cases) {
-			const { calls, fetcher } = fakeFetch(() => new Response("{}"));
+			const { calls, fetcher } = fakeFetch(() => acknowledgement());
 			const outcome = await sendPreparedDevinMessage(
 				candidate,
 				candidateConfig,
@@ -88,9 +139,28 @@ describe("the scoped Devin message transport adapter", () => {
 		}
 	});
 
+	it("revalidates exactly two pins at the exported network boundary", async () => {
+		const third = { bindingId: "worker-three", sessionId: `devin-${"c".repeat(32)}` };
+		for (const candidate of [
+			{ ...config, sessions: [config.sessions[0]] },
+			{ ...config, sessions: [...config.sessions, third] },
+		] as unknown as DevinMessageSenderConfig[]) {
+			const { calls, fetcher } = fakeFetch(() => acknowledgement());
+			const outcome = await sendPreparedDevinMessage(dispatch, candidate, token, fetcher);
+			expect(outcome).toEqual({ kind: "refused", reason: "disabled" });
+			expect(calls).toHaveLength(0);
+		}
+	});
+
 	it("uses one scoped v3 message POST with only the prepared message and no redirect", async () => {
 		const sensitiveProviderBody = "provider-internal-detail-must-not-leak";
-		const { calls, fetcher } = fakeFetch(() => Response.json({ secret: sensitiveProviderBody }));
+		const { calls, fetcher } = fakeFetch(() =>
+			Response.json({
+				session_id: workerOneSession,
+				org_id: configInput.orgId,
+				secret: sensitiveProviderBody,
+			}),
+		);
 		const outcome = await sendPreparedDevinMessage(dispatch, config, token, fetcher);
 
 		expect(outcome).toEqual({ kind: "sent", dispatchId });
@@ -113,6 +183,28 @@ describe("the scoped Devin message transport adapter", () => {
 		expect(serialized).not.toContain(token);
 		expect(serialized).not.toContain(sensitiveProviderBody);
 		expect(serialized).not.toContain(configInput.sessions[0]?.sessionId ?? "missing");
+	});
+
+	it("accepts only a bounded 200 acknowledgment for the exact session and organization", async () => {
+		const largeValidJson = JSON.stringify({
+			session_id: workerOneSession,
+			org_id: configInput.orgId,
+			padding: "x".repeat(70_000),
+		});
+		for (const [name, response] of [
+			["empty", () => new Response("", { status: 200 })],
+			["malformed", () => new Response("{", { status: 200 })],
+			["html", () => new Response("<html>ok</html>", { status: 200 })],
+			["missing target", () => Response.json({})],
+			["mismatched session", () => acknowledgement(workerTwoSession, configInput.orgId)],
+			["mismatched organization", () => acknowledgement(workerOneSession, "org-other123456")],
+			["oversized", () => new Response(largeValidJson, { status: 200 })],
+		] as const) {
+			const { calls, fetcher } = fakeFetch(response);
+			const outcome = await sendPreparedDevinMessage(dispatch, config, token, fetcher);
+			expect(outcome, name).toEqual({ kind: "ambiguous", reason: "unexpected_response" });
+			expect(calls, name).toHaveLength(1);
+		}
 	});
 
 	it("returns ambiguous outcomes after exactly one fetch and never retries uncertain transport", async () => {
