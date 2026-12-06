@@ -215,7 +215,8 @@ describe("the observe-only Devin watchdog adapter", () => {
 			}
 			messagePages.push(items);
 		}
-		messagePages[10]?.push(devinMessage("evt-final-ready", "GW-HANDOFF READY worker-one-next\n"));
+		if (messagePages[10])
+			messagePages[10][199] = devinMessage("evt-final-ready", "GW-HANDOFF READY worker-one-next\n");
 		const { readPage, afters } = paginatedMessages(messagePages);
 
 		let scan: DevinWatchdogScanState | null = null;
@@ -244,7 +245,7 @@ describe("the observe-only Devin watchdog adapter", () => {
 			scanHandoffKey: "worker-one-next",
 			scanEvidenceId: "evt-final-ready",
 			pagesRead: 1,
-			itemsRead: 201,
+			itemsRead: 200,
 		});
 		expect(
 			observationForDevinScan({ state: "waiting-candidate" }, scanState(result), binding),
