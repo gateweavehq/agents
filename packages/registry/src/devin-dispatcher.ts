@@ -1,0 +1,322 @@
+import { z } from "zod";
+import { bindDispatchId, evaluateDispatch } from "./devin-dispatch-policy";
+import {
+	type DevinMessageSendOutcome,
+	readDevinMessageSenderConfig,
+	sendPreparedDevinMessage,
+} from "./devin-message-sender";
+import type { DevinWatchdogBinding, DevinWatchdogObservation } from "./devin-watchdog";
+import type {
+	ClaimBinding,
+	ClaimOutcome,
+	DispatchClaim,
+	DispatchClaimStore,
+} from "./dispatch-claim";
+import { releaseStagingConfigured } from "./release-links";
+
+const opaque = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._:-]*$/);
+const laneName = z.string().regex(/^[a-z][a-z0-9-]{0,63}$/);
+const bindingId = z.string().regex(/^[a-z][a-z0-9-]{0,31}$/);
+const sessionHandle = z
+	.string()
+	.min(1)
+	.max(128)
+	.refine((value) => !value.startsWith("devin-"), "raw provider session ids are not handles");
+const dispatcherLane = z.strictObject({
+	bindingId,
+	lane: laneName,
+	sessionHandle,
+	dispatcherSender: opaque.max(128),
+});
+const dispatcherConfig = z.strictObject({
+	enabled: z.literal(true),
+	workspaceId: opaque.max(128),
+	lanes: z.array(dispatcherLane).length(2),
+});
+const standbyEvidence = z.strictObject({
+	primaryTaskKey: opaque.max(128),
+	primaryEpisodeId: z.string().min(1).max(256),
+	blockedBy: z.enum(["worker-authored", "provider", "policy", "unknown"]),
+	scanComplete: z.boolean(),
+	preapprovedPositive: z.boolean(),
+});
+const trackEvidence = z.strictObject({
+	authenticated: z.literal(true),
+	workspaceId: opaque.max(128),
+	lane: laneName,
+	bindingId,
+	ownerLane: laneName,
+	ownerBindingId: bindingId,
+	taskKey: opaque.max(128),
+	taskRevision: z.number().int().positive(),
+	trackTaskState: z.string().min(1).max(64),
+	trackApprovalPositive: z.boolean(),
+	evidenceAt: z.number().finite(),
+	approvalExpiresAt: z.number().finite(),
+	holds: z.array(z.string().min(1).max(128)).max(16).optional(),
+	standby: standbyEvidence.optional(),
+});
+const providerEvidence = z.strictObject({
+	billing: z.enum(["free", "paid", "unknown"]),
+	freeEligibilityConfirmed: z.boolean(),
+	providerEvidenceAt: z.number().finite(),
+	tokenPresent: z.boolean(),
+});
+
+export type DevinDispatcherLane = Readonly<z.infer<typeof dispatcherLane>>;
+export type DevinDispatcherConfig = Readonly<
+	Omit<z.infer<typeof dispatcherConfig>, "lanes"> & { lanes: readonly DevinDispatcherLane[] }
+>;
+export type DevinTrackAdmissionEvidence = z.infer<typeof trackEvidence>;
+export type DevinProviderEvidence = z.infer<typeof providerEvidence>;
+
+export interface DevinDispatcherEnv {
+	BETTER_AUTH_URL?: string;
+	AGENTS_DEMO?: string;
+	AGENTS_DEVIN_DISPATCHER?: string;
+	AGENTS_DEVIN_MESSAGE_SENDER?: string;
+	AGENTS_DEVIN_MESSAGE_SENDER_TOKEN?: string;
+}
+
+function distinctLanes(input: z.infer<typeof dispatcherConfig>): boolean {
+	const lanes = new Set<string>();
+	const bindings = new Set<string>();
+	const handles = new Set<string>();
+	for (const row of input.lanes) {
+		if (lanes.has(row.lane) || bindings.has(row.bindingId) || handles.has(row.sessionHandle)) {
+			return false;
+		}
+		lanes.add(row.lane);
+		bindings.add(row.bindingId);
+		handles.add(row.sessionHandle);
+	}
+	return true;
+}
+
+function immutableDispatcherConfig(input: unknown): DevinDispatcherConfig | null {
+	const parsed = dispatcherConfig.safeParse(input);
+	if (!parsed.success || !distinctLanes(parsed.data)) return null;
+	for (const row of parsed.data.lanes) Object.freeze(row);
+	Object.freeze(parsed.data.lanes);
+	return Object.freeze(parsed.data) as DevinDispatcherConfig;
+}
+
+/**
+ * Reads the explicit server-side opt-in. The setting names only opaque lane/session handles;
+ * credentials stay in the separate sender secret and are never part of this config.
+ */
+export function readDevinDispatcherConfig(
+	setting: string | undefined,
+): DevinDispatcherConfig | null {
+	if (!setting || setting.length > 2048) return null;
+	try {
+		return immutableDispatcherConfig(JSON.parse(setting));
+	} catch {
+		return null;
+	}
+}
+
+/** Staging-only dispatcher activation: exact staging origin, non-demo deployment and exact workspace. */
+export function devinDispatcherConfigFor(
+	env: DevinDispatcherEnv,
+	workspaceId: string | undefined,
+): DevinDispatcherConfig | null {
+	if (!workspaceId || env.AGENTS_DEMO === "1" || !releaseStagingConfigured(env)) return null;
+	const config = readDevinDispatcherConfig(env.AGENTS_DEVIN_DISPATCHER);
+	return config?.workspaceId === workspaceId ? config : null;
+}
+
+export function devinDispatcherLaneFor(
+	config: DevinDispatcherConfig,
+	bindingIdValue: string,
+): DevinDispatcherLane | null {
+	return config.lanes.find((lane) => lane.bindingId === bindingIdValue) ?? null;
+}
+
+export type DevinDispatchRunResult =
+	| { kind: "inactive"; reason: string }
+	| { kind: "ingested"; observation: "waiting" | "not_waiting"; authorityWritten: boolean }
+	| {
+			kind: "attempted";
+			claim: ClaimOutcome;
+			send: DevinMessageSendOutcome;
+			settled: DispatchClaim | null;
+	  }
+	| { kind: "blocked"; reasons: string[] };
+
+export interface DevinTrackIngestInput {
+	store: DispatchClaimStore;
+	workspaceId: string;
+	lane: DevinDispatcherLane;
+	trackInput: unknown;
+	now: number;
+	freshnessMs: number;
+}
+
+export type DevinTrackIngestResult =
+	| { kind: "inactive"; reason: string }
+	| { kind: "ingested"; track: DevinTrackAdmissionEvidence; authorityWritten: boolean };
+
+/** Validate authenticated admission evidence for this exact lane and write it before any send. */
+export function ingestDevinTrackEvidence(input: DevinTrackIngestInput): DevinTrackIngestResult {
+	const parsedTrack = trackEvidence.safeParse(input.trackInput);
+	if (!parsedTrack.success) return { kind: "inactive", reason: "track-authorization-missing" };
+	const track = parsedTrack.data;
+	if (
+		track.workspaceId !== input.workspaceId ||
+		track.lane !== input.lane.lane ||
+		track.bindingId !== input.lane.bindingId
+	) {
+		return { kind: "inactive", reason: "track-scope-mismatch" };
+	}
+	const authority = input.store.writeAuthoritySnapshot(
+		{
+			workspaceId: input.workspaceId,
+			lane: track.lane,
+			bindingId: track.bindingId,
+			taskKey: track.taskKey,
+		},
+		{
+			taskRevision: track.taskRevision,
+			approvalPositive: track.trackApprovalPositive,
+			approvalExpiresAt: track.approvalExpiresAt,
+			ownerLane: track.ownerLane,
+			ownerBindingId: track.ownerBindingId,
+			...(track.standby ? { standby: track.standby } : {}),
+			evidenceAt: track.evidenceAt,
+		},
+		input.now,
+		input.freshnessMs,
+	);
+	return { kind: "ingested", track, authorityWritten: authority.written };
+}
+
+export interface DevinDispatchRunInput {
+	store: DispatchClaimStore;
+	workspaceId: string;
+	lane: DevinDispatcherLane;
+	binding: DevinWatchdogBinding;
+	observation: DevinWatchdogObservation;
+	trackInput: unknown;
+	providerInput: unknown;
+	senderSetting: string | undefined;
+	sendToken: string | undefined;
+	now: number;
+	freshnessMs: number;
+	mayWrite?: () => boolean;
+	fetchImplementation?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+
+/**
+ * Compose admission, eligibility, the durable claim and the one-shot transport. All external
+ * reads happen before the synchronous claim; missing or unauthenticated evidence fails closed.
+ */
+export async function runDevinDispatch(
+	input: DevinDispatchRunInput,
+): Promise<DevinDispatchRunResult> {
+	const ingested = ingestDevinTrackEvidence({
+		store: input.store,
+		workspaceId: input.workspaceId,
+		lane: input.lane,
+		trackInput: input.trackInput,
+		now: input.now,
+		freshnessMs: input.freshnessMs,
+	});
+	if (ingested.kind === "inactive") return ingested;
+	const track = ingested.track;
+	const authorityWritten = ingested.authorityWritten;
+
+	if (input.observation.state !== "waiting") {
+		return { kind: "ingested", observation: "not_waiting", authorityWritten };
+	}
+	if (!input.observation.episodeKey) return { kind: "blocked", reasons: ["episode-missing"] };
+
+	const parsedProvider = providerEvidence.safeParse(input.providerInput);
+	if (!parsedProvider.success) return { kind: "inactive", reason: "billing-evidence-missing" };
+	const provider = parsedProvider.data;
+	const eligibility = evaluateDispatch({
+		scope: {
+			lane: input.lane.lane,
+			sessionId: input.binding.sessionId,
+			taskKey: track.taskKey,
+			taskRevision: track.taskRevision,
+			episodeId: input.observation.episodeKey,
+		},
+		observed: {
+			lane: track.lane,
+			sessionId: input.binding.sessionId,
+			taskKey: track.taskKey,
+			taskRevision: track.taskRevision,
+			episodeId: input.observation.episodeKey,
+			episodeState: "waiting-ready",
+			billing: provider.billing,
+			freeEligibilityConfirmed: provider.freeEligibilityConfirmed,
+			holds: track.holds ?? [],
+			providerEvidenceAt: provider.providerEvidenceAt,
+			trackEvidenceAt: track.evidenceAt,
+			tokenPresent: provider.tokenPresent && input.sendToken !== undefined,
+			trackApprovalPositive: track.trackApprovalPositive,
+			trackTaskState: track.trackTaskState,
+			...(track.standby ? { standby: track.standby } : {}),
+		},
+		now: input.now,
+		freshnessMs: input.freshnessMs,
+	});
+	if (eligibility.decision === "blocked") return { kind: "blocked", reasons: eligibility.reasons };
+
+	const sender = readDevinMessageSenderConfig(input.senderSetting);
+	if (!sender) return { kind: "inactive", reason: "sender-config-missing" };
+	if (!input.sendToken) return { kind: "inactive", reason: "send-credential-missing" };
+	const senderBinding = sender.sessions.find((row) => row.bindingId === input.lane.bindingId);
+	if (!senderBinding || senderBinding.sessionId !== input.binding.sessionId) {
+		return { kind: "inactive", reason: "sender-scope-mismatch" };
+	}
+	if (input.mayWrite && !input.mayWrite())
+		return { kind: "inactive", reason: "registry-unavailable" };
+	const dispatchId = bindDispatchId(track.taskKey, input.observation.episodeKey);
+	const claimBinding: ClaimBinding = {
+		workspaceId: input.workspaceId,
+		lane: input.lane.lane,
+		bindingId: input.lane.bindingId,
+		episodeId: input.observation.episodeKey,
+		taskKey: track.taskKey,
+		dispatchId,
+		dispatcherSender: input.lane.dispatcherSender,
+		sessionHandle: input.lane.sessionHandle,
+	};
+	const claim = input.store.claim(claimBinding, track.taskRevision, input.now);
+	if (claim.outcome !== "claimed") {
+		return {
+			kind: "blocked",
+			reasons: [claim.outcome === "rejected" ? claim.reason : claim.outcome],
+		};
+	}
+
+	const message = `GW-DISPATCH-RECEIPT ${dispatchId}`;
+	const send = await sendPreparedDevinMessage(
+		{
+			orgId: sender.orgId,
+			bindingId: input.lane.bindingId,
+			dispatchId,
+			message,
+		},
+		sender,
+		input.sendToken,
+		input.fetchImplementation,
+	);
+	if (input.mayWrite && !input.mayWrite()) {
+		return { kind: "attempted", claim, send, settled: null };
+	}
+	const settled =
+		send.kind === "sent"
+			? input.store.settle(claim.claim.binding, "delivered", input.now)
+			: send.kind === "rejected" || send.kind === "refused"
+				? input.store.settle(claim.claim.binding, "refused", input.now)
+				: input.store.markAmbiguous(claim.claim.binding, input.now);
+	return {
+		kind: "attempted",
+		claim,
+		send,
+		settled: settled.transition === "applied" ? settled.claim : null,
+	};
+}

@@ -9,6 +9,9 @@ import type {
 	TriggerTurnOutcome,
 } from "@gateweave/agents-model";
 import { AGENTS_STAGING, RegistryDO as Registry } from "../src";
+import type { DevinDispatcherLane } from "../src/devin-dispatcher";
+import type { DevinWatchdogBinding } from "../src/devin-watchdog";
+import { type ClaimBinding, type DispatchClaim, DispatchClaimStore } from "../src/dispatch-claim";
 import type { ReleaseLinkEnv } from "../src/release-links";
 
 export { SandboxMeterDO } from "../src";
@@ -39,6 +42,8 @@ const REVIEWS_KEY = "test:started-reviews";
 const PULLS_KEY = "test:live-pulls";
 const MESSAGE_KEY = "test:review-message";
 const PULLS_READ_KEY = "test:live-pulls-read";
+const DEVIN_DISPATCH_EVIDENCE = "test:devin-dispatch-evidence:";
+const DEVIN_DISPATCH_TEST_FRESHNESS_MS = 30_000;
 
 /**
  * The registry, beginning scheduled runs as the app's does, but with no runtime: the run begins in
@@ -295,6 +300,63 @@ export class RegistryDO extends Registry {
 		const written = this.ctx.storage.kv.get<AnalyticsEngineDataPoint[]>(USAGE_KEY) ?? [];
 		this.ctx.storage.kv.put(USAGE_KEY, [...written, point]);
 		super.recordUsage(point);
+	}
+
+	protected override async readDevinDispatcherTrackEvidence(
+		_lane: DevinDispatcherLane,
+		binding: DevinWatchdogBinding,
+	): Promise<unknown> {
+		return (
+			this.ctx.storage.kv.get<{ track: unknown; provider: unknown }>(
+				`${DEVIN_DISPATCH_EVIDENCE}${binding.bindingId}`,
+			)?.track ?? null
+		);
+	}
+
+	protected override async readDevinDispatcherProviderEvidence(
+		_lane: DevinDispatcherLane,
+		binding: DevinWatchdogBinding,
+	): Promise<unknown> {
+		return (
+			this.ctx.storage.kv.get<{ track: unknown; provider: unknown }>(
+				`${DEVIN_DISPATCH_EVIDENCE}${binding.bindingId}`,
+			)?.provider ?? null
+		);
+	}
+
+	/** Synthetic per-binding admission and billing evidence; nothing here reaches Track or Devin. */
+	setDevinDispatcherEvidence(bindingId: string, track: unknown, provider: unknown): void {
+		this.ctx.storage.kv.put(`${DEVIN_DISPATCH_EVIDENCE}${bindingId}`, { track, provider });
+	}
+
+	/** Test-only server setting override, isolated by this Durable Object's copied env. */
+	async setDevinDispatcherSettings(settings: Record<string, string | null>): Promise<void> {
+		const mutable = this.env as unknown as Record<string, string | undefined>;
+		for (const [key, value] of Object.entries(settings)) {
+			if (value === null) delete mutable[key];
+			else mutable[key] = value;
+		}
+		await this.ctx.storage.setAlarm(Date.now());
+	}
+
+	writeDevinDispatcherOperator(
+		workspaceId: string,
+		lane: string,
+		generation: number,
+		armed: boolean,
+		paused: boolean,
+	): { written: true } | { written: false; reason: string } {
+		return new DispatchClaimStore(
+			this.ctx.storage,
+			DEVIN_DISPATCH_TEST_FRESHNESS_MS,
+		).writeOperatorReceipt(workspaceId, lane, { generation, armed, paused }, Date.now());
+	}
+
+	readDevinDispatcherClaim(binding: ClaimBinding): DispatchClaim | null {
+		return (
+			new DispatchClaimStore(this.ctx.storage, DEVIN_DISPATCH_TEST_FRESHNESS_MS).read(binding) ??
+			null
+		);
 	}
 
 	protected override async memoryChanged(event: MemoryAgentEvent): Promise<void> {

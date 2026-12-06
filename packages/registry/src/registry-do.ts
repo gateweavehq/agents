@@ -211,8 +211,17 @@ import {
 	type MovedPin,
 } from "./definitions";
 import {
+	type DevinDispatcherEnv,
+	type DevinDispatcherLane,
+	devinDispatcherConfigFor,
+	ingestDevinTrackEvidence,
+	runDevinDispatch,
+} from "./devin-dispatcher";
+import {
 	claimDueDevinWatchdogs,
+	type DevinWatchdogBinding,
 	type DevinWatchdogEnv,
+	type DevinWatchdogObservation,
 	devinWatchdogActiveConfigFor,
 	devinWatchdogConfigFor,
 	devinWatchdogScanState,
@@ -225,6 +234,7 @@ import {
 	reconcileDevinWatchdogBindings,
 	settleDevinWatchdog,
 } from "./devin-watchdog";
+import { DispatchClaimStore } from "./dispatch-claim";
 import {
 	checkEnvSecretName,
 	closeUnsentSecrets,
@@ -785,6 +795,7 @@ function settlementKey(month: string, runId: string): string {
 /** Time an admitted turn has to reach its synchronous run write before reconciliation may clean up. */
 const SANDBOX_ADMISSION_WRITE_GRACE_MS = 30_000;
 const SANDBOX_SETTLEMENT_RETRY_MS = 60_000;
+const DEVIN_DISPATCH_EVIDENCE_FRESHNESS_MS = 30_000;
 
 /**
  * One instance per workspace, named by the workspace id. Holds the registry: projects,
@@ -4500,6 +4511,10 @@ export class RegistryDO extends DurableObject {
 		const config = devinWatchdogActiveConfigFor(this.env as DevinWatchdogEnv, this.ctx.id.name);
 		const token = (this.env as DevinWatchdogEnv).AGENTS_DEVIN_WATCHDOG_TOKEN;
 		const bindings = new Map(config?.sessions.map((binding) => [binding.bindingId, binding]));
+		const observed: {
+			binding: DevinWatchdogBinding;
+			observation: DevinWatchdogObservation | null;
+		}[] = [];
 		await Promise.all(
 			claims.map(async (claim) => {
 				const binding = bindings.get(claim.bindingId);
@@ -4521,8 +4536,106 @@ export class RegistryDO extends DurableObject {
 					}
 				}
 				if (moveStateNow(this.ctx.storage, Date.now()) || this.workspaceIsDeleted()) return;
-				this.#write(() => settleDevinWatchdog(this.#db, claim, outcome, Date.now()));
+				const settled = this.#write(() =>
+					settleDevinWatchdog(this.#db, claim, outcome, Date.now()),
+				);
+				if (binding && settled) {
+					observed.push({
+						binding,
+						observation: outcome.kind === "observed" ? outcome.observation : null,
+					});
+				}
 			}),
+		);
+		try {
+			await this.#dispatchDevinWorkers(observed);
+		} catch {
+			console.error("registry: a Devin dispatch attempt failed");
+		}
+	}
+
+	/**
+	 * The default admission and billing evidence sources are absent. A deployment-specific
+	 * subclass can provide authenticated evidence; without both, the composition fails closed.
+	 */
+	protected async readDevinDispatcherTrackEvidence(
+		_lane: DevinDispatcherLane,
+		_binding: DevinWatchdogBinding,
+	): Promise<unknown> {
+		return null;
+	}
+
+	protected async readDevinDispatcherProviderEvidence(
+		_lane: DevinDispatcherLane,
+		_binding: DevinWatchdogBinding,
+	): Promise<unknown> {
+		return null;
+	}
+
+	async #dispatchDevinWorkers(
+		observed: { binding: DevinWatchdogBinding; observation: DevinWatchdogObservation | null }[],
+	): Promise<void> {
+		if (observed.length === 0) return;
+		const workspaceId = this.ctx.id.name;
+		if (!workspaceId || moveStateNow(this.ctx.storage, Date.now()) || this.workspaceIsDeleted()) {
+			return;
+		}
+		const env = this.env as DevinDispatcherEnv;
+		const config = devinDispatcherConfigFor(env, workspaceId);
+		if (!config) return;
+		const watchdogConfig = devinWatchdogActiveConfigFor(this.env as DevinWatchdogEnv, workspaceId);
+		const rows = config.lanes.flatMap((lane) => {
+			const binding = watchdogConfig?.sessions.find((row) => row.bindingId === lane.bindingId);
+			if (!binding) return [];
+			const observation = observed.find((row) => row.binding.bindingId === binding.bindingId);
+			return [{ binding, lane, observation: observation?.observation ?? null }];
+		});
+		if (rows.length === 0) return;
+		const withEvidence = await Promise.all(
+			rows.map(async (row) => ({
+				...row,
+				trackInput: await this.readDevinDispatcherTrackEvidence(row.lane, row.binding),
+				providerInput: await this.readDevinDispatcherProviderEvidence(row.lane, row.binding),
+			})),
+		);
+		if (moveStateNow(this.ctx.storage, Date.now()) || this.workspaceIsDeleted()) return;
+		const store = new DispatchClaimStore(this.ctx.storage, DEVIN_DISPATCH_EVIDENCE_FRESHNESS_MS);
+		const now = Date.now();
+		// Every lane's admission evidence lands before any waiting lane may send, so a
+		// revocation or hold observed on a working lane is never raced by another lane's claim.
+		for (const row of withEvidence) {
+			ingestDevinTrackEvidence({
+				store,
+				workspaceId,
+				lane: row.lane,
+				trackInput: row.trackInput,
+				now,
+				freshnessMs: DEVIN_DISPATCH_EVIDENCE_FRESHNESS_MS,
+			});
+		}
+		if (moveStateNow(this.ctx.storage, Date.now()) || this.workspaceIsDeleted()) return;
+		await Promise.all(
+			withEvidence.flatMap((row) =>
+				row.observation?.state === "waiting"
+					? [
+							runDevinDispatch({
+								store,
+								workspaceId,
+								lane: row.lane,
+								binding: row.binding,
+								observation: row.observation,
+								trackInput: row.trackInput,
+								providerInput: row.providerInput,
+								senderSetting: env.AGENTS_DEVIN_MESSAGE_SENDER,
+								sendToken: env.AGENTS_DEVIN_MESSAGE_SENDER_TOKEN,
+								now,
+								freshnessMs: DEVIN_DISPATCH_EVIDENCE_FRESHNESS_MS,
+								mayWrite: () =>
+									!moveStateNow(this.ctx.storage, Date.now()) && !this.workspaceIsDeleted(),
+							}),
+						]
+					: [],
+			),
 		);
 	}
 

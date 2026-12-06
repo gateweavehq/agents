@@ -2,6 +2,26 @@ export { type BackupRow, readForBackup } from "./backup";
 export type { ChecksSet } from "./checks";
 export type { ConversationTurn } from "./conversations";
 export {
+	type AckOutcome,
+	type BillingMode,
+	bindDispatchId,
+	type DispatchObservation,
+	type DispatchScope,
+	type Eligibility,
+	type EligibilityInput,
+	episodeConsumptionKey,
+	evaluateDispatch,
+	mayResendAfterReconciliation,
+	type ProviderHistoryEntry,
+	type ReconcileInput,
+	type Reconciliation,
+	reconcileAcknowledgment,
+	type SettlementProofEntry,
+	type StandbyObservation,
+	type TrustedProviderHistory,
+} from "./devin-dispatch-policy";
+export * from "./devin-dispatcher";
+export {
 	devinDispatchReceiptLine,
 	readDevinDispatchReceipt,
 	sendPreparedDevinMessage,
