@@ -222,6 +222,7 @@ import {
 	type DevinWatchdogBinding,
 	type DevinWatchdogEnv,
 	type DevinWatchdogObservation,
+	type DevinWatchdogScanState,
 	devinWatchdogActiveConfigFor,
 	devinWatchdogConfigFor,
 	devinWatchdogScanState,
@@ -4529,6 +4530,7 @@ export class RegistryDO extends DurableObject {
 			binding: DevinWatchdogBinding;
 			observation: DevinWatchdogObservation | null;
 			observedAt: number;
+			scan: DevinWatchdogScanState | null;
 		}[] = [];
 		await Promise.all(
 			claims.map(async (claim) => {
@@ -4559,6 +4561,7 @@ export class RegistryDO extends DurableObject {
 						binding,
 						observation: outcome.kind === "observed" ? outcome.observation : null,
 						observedAt: Date.now(),
+						scan: outcome.kind === "observed" ? (outcome.scan ?? null) : null,
 					});
 				}
 			}),
@@ -4593,6 +4596,7 @@ export class RegistryDO extends DurableObject {
 			binding: DevinWatchdogBinding;
 			observation: DevinWatchdogObservation | null;
 			observedAt: number;
+			scan: DevinWatchdogScanState | null;
 		}[],
 	): Promise<void> {
 		if (observed.length === 0) return;
@@ -4614,6 +4618,7 @@ export class RegistryDO extends DurableObject {
 					lane,
 					observation: observation?.observation ?? null,
 					observedAt: observation?.observedAt ?? Number.NaN,
+					scan: observation?.scan ?? null,
 				},
 			];
 		});
@@ -4633,7 +4638,12 @@ export class RegistryDO extends DurableObject {
 		const now = Date.now();
 		// Every lane's admission evidence lands before any waiting lane may send, so a
 		// revocation or hold observed on a working lane is never raced by another lane's claim.
-		for (const row of withEvidence) {
+		// The ingest must succeed for every lane in this very cycle: evidence that is
+		// missing, invalid or refused by the durable ordering means the current hold and
+		// admission state is unknown for that lane, and unknown fails every claim closed.
+		// A refusal because the identical evidence is already durably recorded
+		// (`evidence-not-newer`) is the one success case that writes nothing.
+		const ingestResults = withEvidence.map((row) =>
 			ingestDevinTrackEvidence({
 				store,
 				workspaceId,
@@ -4641,8 +4651,14 @@ export class RegistryDO extends DurableObject {
 				trackInput: row.trackInput,
 				now,
 				freshnessMs: devinDispatchEvidenceFreshnessMs(this.env),
-			});
-		}
+			}),
+		);
+		const everyLaneIngested = ingestResults.every(
+			(result) =>
+				result.kind === "ingested" &&
+				(result.authorityWritten || result.writeReason === "evidence-not-newer"),
+		);
+		if (!everyLaneIngested) return;
 		if (moveStateNow(this.ctx.storage, Date.now()) || this.workspaceIsDeleted()) return;
 		const observerCredential = (this.env as DevinWatchdogEnv).AGENTS_DEVIN_WATCHDOG_TOKEN;
 		const requiredLanes = config.lanes.map((lane) => ({
@@ -4671,9 +4687,13 @@ export class RegistryDO extends DurableObject {
 								reverifyEpisode: async () => {
 									if (!observerCredential) return null;
 									try {
+										// Resume from the watchdog's completed scan: starting at a null
+										// cursor would re-read history from the beginning, and sessions
+										// with more history than one poll's page budget could never
+										// re-verify their current episode at all.
 										const poll = await observeDevinWorker(
 											row.binding,
-											null,
+											row.scan,
 											(session) =>
 												readDevinSessionDetails(session, observerCredential, watchdogConfig.orgId),
 											(after) =>

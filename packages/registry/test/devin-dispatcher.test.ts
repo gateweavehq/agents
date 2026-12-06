@@ -1,4 +1,4 @@
-import { runDurableObjectAlarm } from "cloudflare:test";
+import { runDurableObjectAlarm, runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -93,10 +93,18 @@ function eventFor(bindingId: string, handoff: string) {
 class FakeProvider {
 	posts: { sessionId: string; body: unknown }[] = [];
 	readonly sessionReads = new Map<string, number>();
+	/** Extra history pages before the READY item: each entry is one page of filler events. */
+	fillerPages = 0;
+	/** Milliseconds a session-details re-read (after the first) is delayed. */
+	rereadDelayMs = 0;
 	constructor(
-		private readonly states: Record<string, "waiting" | "working">,
+		readonly states: Record<string, "waiting" | "working">,
 		private readonly flip: Record<string, "working" | "rewait" | "gone"> = {},
 	) {}
+
+	setState(bindingId: string, state: "waiting" | "working"): void {
+		this.states[bindingId] = state;
+	}
 
 	private stateOf(bindingId: string): "waiting" | "working" {
 		const reads = this.sessionReads.get(bindingId) ?? 0;
@@ -121,23 +129,51 @@ class FakeProvider {
 			const reads = this.sessionReads.get(session.bindingId) ?? 0;
 			const rewaited = reads >= 2 && this.flip[session.bindingId] === "rewait";
 			const handoff = rewaited ? `${session.bindingId}-rewaited` : `${session.bindingId}-next`;
+			const readyItems =
+				state === "waiting"
+					? [
+							{
+								event_id: eventFor(session.bindingId, handoff),
+								source: "devin",
+								message: `GW-HANDOFF READY ${handoff}\n`,
+								created_at: 1_700_000_000,
+							},
+						]
+					: [];
+			if (this.fillerPages > 0) {
+				const pages: unknown[][] = [];
+				for (let page = 0; page < this.fillerPages; page++) {
+					pages.push([
+						{
+							event_id: `${session.bindingId}-filler-${page}`,
+							source: "devin",
+							message: `filler page ${page}`,
+							created_at: 1_699_000_000 + page,
+						},
+					]);
+				}
+				pages.push(readyItems);
+				const after = new URL(url).searchParams.get("after");
+				const index = after === null ? 0 : Number(after) + 1;
+				const items = index < pages.length ? pages[index] : [];
+				const hasNext = index + 1 < pages.length;
+				return Response.json({
+					items,
+					end_cursor: String(index),
+					has_next_page: hasNext,
+				});
+			}
 			return Response.json({
-				items:
-					state === "waiting"
-						? [
-								{
-									event_id: eventFor(session.bindingId, handoff),
-									source: "devin",
-									message: `GW-HANDOFF READY ${handoff}\n`,
-									created_at: 1_700_000_000,
-								},
-							]
-						: [],
+				items: readyItems,
 				end_cursor: null,
 				has_next_page: false,
 			});
 		}
 		this.sessionReads.set(session.bindingId, (this.sessionReads.get(session.bindingId) ?? 0) + 1);
+		const readsNow = this.sessionReads.get(session.bindingId) ?? 0;
+		if (readsNow >= 2 && this.rereadDelayMs > 0) {
+			await new Promise((resolve) => setTimeout(resolve, this.rereadDelayMs));
+		}
 		const state = this.stateOf(session.bindingId);
 		return Response.json({
 			status: "running",
@@ -180,6 +216,13 @@ async function prepare(
 		await stub.writeDevinDispatcherOperator(workspaceId, lane.lane, 1, true, false);
 	}
 	return stub;
+}
+
+/** Makes every watchdog lane due again at once, as a poll interval having elapsed would. */
+async function forceWatchdogsDue(stub: unknown): Promise<void> {
+	await runInDurableObject(stub as never, (_instance, state) => {
+		state.storage.sql.exec("UPDATE devin_watchdog_sessions SET next_poll_at = 0");
+	});
 }
 
 afterEach(() => {
@@ -571,6 +614,123 @@ describe("the staging-only scheduled Devin dispatcher composition", () => {
 			),
 		).toBeNull();
 	});
+
+	it("credentials carrying leading or trailing whitespace are rejected before any claim", async () => {
+		const provider = new FakeProvider({ "worker-one": "waiting", "worker-two": "working" });
+		vi.stubGlobal("fetch", provider.fetch);
+		for (const [index, override] of (
+			[
+				{ AGENTS_DEVIN_MESSAGE_SENDER_TOKEN: `${SEND_TOKEN} ` },
+				{ AGENTS_DEVIN_WATCHDOG_TOKEN: ` ${WATCHDOG_TOKEN}` },
+				{ AGENTS_DEVIN_MESSAGE_SENDER_TOKEN: `${WATCHDOG_TOKEN}\t` },
+			] as Record<string, string>[]
+		).entries()) {
+			const workspaceId = `dispatcher-whitespace-${index}`;
+			const stub = await prepare(workspaceId, [], {
+				"worker-one": {
+					track: trackEvidence(workspaceId, lanes[0], "TEST-1001", 7),
+					provider: providerEvidence(),
+				},
+				"worker-two": {
+					track: trackEvidence(workspaceId, lanes[1], "TEST-1002", 3),
+					provider: providerEvidence(),
+				},
+			});
+			await stub.setDevinDispatcherSettings(override);
+			await runDurableObjectAlarm(stub);
+			expect(
+				await stub.readDevinDispatcherClaim(
+					claimLookup(workspaceId, lanes[0], "TEST-1001", "worker-one-next", 7),
+				),
+			).toBeNull();
+		}
+		expect(provider.posts).toHaveLength(0);
+	});
+
+	it("a prior fresh empty hold record cannot authorize a claim when current evidence is missing", async () => {
+		const workspaceId = "dispatcher-stale-empty-holds";
+		const provider = new FakeProvider({ "worker-one": "working", "worker-two": "working" });
+		vi.stubGlobal("fetch", provider.fetch);
+		const stub = await prepare(workspaceId, [], {
+			"worker-one": {
+				track: trackEvidence(workspaceId, lanes[0], "TEST-1001", 7),
+				provider: providerEvidence(),
+			},
+			"worker-two": {
+				track: trackEvidence(workspaceId, lanes[1], "TEST-1002", 3),
+				provider: providerEvidence(),
+			},
+		});
+		// First cycle: both lanes ingest clean evidence while neither waits — the empty
+		// hold records land durably and stay inside their freshness window.
+		await runDurableObjectAlarm(stub);
+		expect(provider.posts).toHaveLength(0);
+
+		// Second cycle: worker-one waits, but worker-two's current evidence never arrives.
+		// Without a successful current ingest for every lane, the stale-but-in-window
+		// empty record must not authorize anything.
+		provider.setState("worker-one", "waiting");
+		await stub.setDevinDispatcherEvidence("worker-two", null, providerEvidence());
+		await forceWatchdogsDue(stub);
+		await runDurableObjectAlarm(stub);
+		expect(provider.posts).toHaveLength(0);
+		expect(
+			await stub.readDevinDispatcherClaim(
+				claimLookup(workspaceId, lanes[0], "TEST-1001", "worker-one-next", 7),
+			),
+		).toBeNull();
+	});
+
+	it("re-verification resumes the completed scan cursor, so an episode beyond one poll's pages still sends", async () => {
+		const workspaceId = "dispatcher-deep-history";
+		const provider = new FakeProvider({ "worker-one": "waiting", "worker-two": "working" });
+		provider.fillerPages = 3;
+		vi.stubGlobal("fetch", provider.fetch);
+		const stub = await prepare(workspaceId, [], {
+			"worker-one": {
+				track: trackEvidence(workspaceId, lanes[0], "TEST-1001", 7),
+				provider: providerEvidence(),
+			},
+			"worker-two": {
+				track: trackEvidence(workspaceId, lanes[1], "TEST-1002", 3),
+				provider: providerEvidence(),
+			},
+		});
+		// The scan catches up across polls: the first alarms read history two pages at a
+		// time, the last of them reaches the current READY. Re-verification must resume
+		// from that completed cursor — rescanning from the beginning could never reach
+		// the episode within one poll's budget.
+		for (let alarm = 0; alarm < 4; alarm++) {
+			await forceWatchdogsDue(stub);
+			await runDurableObjectAlarm(stub);
+		}
+		expect(provider.posts.length).toBe(1);
+	});
+
+	it("evidence aging out during the provider re-read yields zero POST", async () => {
+		const workspaceId = "dispatcher-expiry-in-await";
+		const provider = new FakeProvider({ "worker-one": "waiting", "worker-two": "working" });
+		provider.rereadDelayMs = 900;
+		vi.stubGlobal("fetch", provider.fetch);
+		const stub = await prepare(workspaceId, [], {
+			"worker-one": {
+				track: trackEvidence(workspaceId, lanes[0], "TEST-1001", 7),
+				provider: providerEvidence(),
+			},
+			"worker-two": {
+				track: trackEvidence(workspaceId, lanes[1], "TEST-1002", 3),
+				provider: providerEvidence(),
+			},
+		});
+		await stub.setDevinDispatcherSettings({ AGENTS_DEVIN_DISPATCH_FRESHNESS_MS: "500" });
+		await runDurableObjectAlarm(stub);
+		expect(provider.posts).toHaveLength(0);
+		expect(
+			await stub.readDevinDispatcherClaim(
+				claimLookup(workspaceId, lanes[0], "TEST-1001", "worker-one-next", 7),
+			),
+		).toBeNull();
+	});
 });
 
 describe("the dispatch payload's exact task binding", () => {
@@ -602,5 +762,155 @@ describe("the dispatch payload's exact task binding", () => {
 				trackOf("TEST-1001", 7),
 			),
 		).toBe(false);
+	});
+});
+
+describe("runDevinDispatch post-await rechecks", () => {
+	const unitLanes = [
+		{
+			bindingId: "worker-one",
+			lane: "lane-one",
+			sessionHandle: "opaque-handle-one",
+			dispatcherSender: "dispatcher-one",
+		},
+		{
+			bindingId: "worker-two",
+			lane: "lane-two",
+			sessionHandle: "opaque-handle-two",
+			dispatcherSender: "dispatcher-two",
+		},
+	] as const;
+
+	function memoryStore() {
+		const map = new Map<string, unknown>();
+		return {
+			kv: {
+				get: <T>(key: string) => map.get(key) as T | undefined,
+				put: (key: string, value: unknown) => void map.set(key, value),
+				delete: (key: string) => void map.delete(key),
+			},
+			transactionSync<T>(closure: () => T): T {
+				return closure();
+			},
+		};
+	}
+
+	async function unitSetup(options: { reverify: () => Promise<unknown>; mayWrite: () => boolean }) {
+		const { DispatchClaimStore } = await import("../src/dispatch-claim");
+		const { runDevinDispatch } = await import("../src/devin-dispatcher");
+		const storage = memoryStore();
+		const now = Date.now();
+		const store = new DispatchClaimStore(storage, 500);
+		const workspaceId = "unit-ws";
+		for (const [index, lane] of unitLanes.entries()) {
+			const taskKey = index === 0 ? "TEST-1001" : "TEST-1002";
+			const revision = index === 0 ? 7 : 3;
+			expect(
+				store.writeAuthoritySnapshot(
+					{ workspaceId, lane: lane.lane, bindingId: lane.bindingId, taskKey },
+					{
+						taskRevision: revision,
+						approvalPositive: true,
+						approvalExpiresAt: now + 60_000,
+						ownerLane: lane.lane,
+						ownerBindingId: lane.bindingId,
+						holds: [],
+						evidenceAt: now,
+					},
+					now,
+					500,
+				),
+			).toEqual({ written: true });
+			expect(
+				store.writeOperatorReceipt(
+					workspaceId,
+					lane.lane,
+					{ generation: 1, armed: true, paused: false },
+					now,
+				),
+			).toEqual({ written: true });
+		}
+		const episodeKey = "worker-one:worker-one-next:worker-one-worker-one-next";
+		const posts: unknown[] = [];
+		const fetchFake = async () => {
+			posts.push(1);
+			return Response.json({ session_id: sessions[0].sessionId, org_id: ORG });
+		};
+		const input = {
+			store,
+			workspaceId,
+			orgId: ORG,
+			expectedSessions: [...sessions],
+			lane: unitLanes[0],
+			binding: sessions[0],
+			observation: {
+				state: "waiting" as const,
+				handoffKey: "worker-one-next",
+				evidenceId: "worker-one-worker-one-next",
+				episodeKey,
+			},
+			observedAt: now,
+			trackInput: trackEvidence(workspaceId, unitLanes[0], "TEST-1001", 7),
+			providerInput: providerEvidence(),
+			senderSetting: JSON.stringify({ enabled: true, orgId: ORG, sessions }),
+			sendToken: SEND_TOKEN,
+			observerCredential: WATCHDOG_TOKEN,
+			requiredLanes: unitLanes.map((lane) => ({ lane: lane.lane, bindingId: lane.bindingId })),
+			reverifyEpisode: options.reverify as never,
+			now,
+			freshnessMs: 500,
+			mayWrite: options.mayWrite,
+			fetchImplementation: fetchFake as never,
+		};
+		return { runDevinDispatch, input, posts, store };
+	}
+
+	it("a move beginning during the provider re-read yields no claim and no POST", async () => {
+		let moved = false;
+		const episodeKey = "worker-one:worker-one-next:worker-one-worker-one-next";
+		const { runDevinDispatch, input, posts, store } = await unitSetup({
+			reverify: async () => {
+				moved = true;
+				return {
+					state: "waiting",
+					handoffKey: "worker-one-next",
+					evidenceId: "worker-one-worker-one-next",
+					episodeKey,
+				};
+			},
+			mayWrite: () => !moved,
+		});
+		const result = await runDevinDispatch(input);
+		expect(result.kind).not.toBe("attempted");
+		expect(posts).toHaveLength(0);
+		expect(
+			store.read({
+				workspaceId: input.workspaceId,
+				lane: "lane-one",
+				bindingId: "worker-one",
+				episodeId: episodeKey,
+				taskKey: "TEST-1001",
+				taskRevision: 7,
+				dispatchId: bindDispatchId("TEST-1001", episodeKey),
+				dispatcherSender: "dispatcher-one",
+				sessionHandle: "opaque-handle-one",
+			}),
+		).toBeUndefined();
+	});
+
+	it("a still-waiting re-read with write permission intact reaches exactly one POST", async () => {
+		const episodeKey = "worker-one:worker-one-next:worker-one-worker-one-next";
+		const { runDevinDispatch, input, posts } = await unitSetup({
+			reverify: async () => ({
+				state: "waiting",
+				handoffKey: "worker-one-next",
+				evidenceId: "worker-one-worker-one-next",
+				episodeKey,
+			}),
+			mayWrite: () => true,
+		});
+		const result = await runDevinDispatch(input);
+		expect(result.kind).toBe("attempted");
+		expect(posts).toHaveLength(1);
 	});
 });

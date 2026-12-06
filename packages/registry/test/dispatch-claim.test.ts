@@ -701,4 +701,46 @@ describe("DispatchClaimStore (inactive, KV-only, no migration)", () => {
 		expect(s.reconcileAndSettle(lookup, history, NOW + 2).transition).toBe("applied");
 		expect(s.read(binding())?.state).toBe("delivered");
 	});
+
+	it("a delayed older empty poll cannot erase a newer incident hold on the same lane", () => {
+		const { store: s } = store();
+		const lane = binding();
+		// Newer evidence for task B carries an active incident hold.
+		const taskB = { ...scopeOf(lane), taskKey: "CARD-999" };
+		expect(
+			s.writeAuthoritySnapshot(
+				taskB,
+				evidence({ holds: ["incident-response"], evidenceAt: NOW - 500 }),
+				NOW,
+				5_000,
+			),
+		).toEqual({ written: true });
+		// A delayed older poll about task A carries no holds; per-task ordering accepts it,
+		// but the lane-wide mirror must keep the newer hold.
+		expect(
+			s.writeAuthoritySnapshot(
+				scopeOf(lane),
+				evidence({ holds: [], evidenceAt: NOW - 2_000 }),
+				NOW,
+				5_000,
+			),
+		).toEqual({ written: true });
+		s.writeOperatorReceipt("ws-1", lane.lane, { generation: 1, armed: true, paused: false }, NOW);
+		expect(s.claim(lane, REVISION, NOW, lanesOf(lane))).toEqual({
+			outcome: "rejected",
+			reason: "lane-holds-active:cloud-dispatcher",
+		});
+		// Only strictly newer empty evidence may clear it.
+		expect(
+			s.writeAuthoritySnapshot(
+				scopeOf(lane),
+				evidence({ holds: [], evidenceAt: NOW - 100 }),
+				NOW,
+				5_000,
+			),
+		).toEqual({ written: true });
+		expect(s.claim(binding({ episodeId: "ep-fresh" }), REVISION, NOW, lanesOf(lane)).outcome).toBe(
+			"claimed",
+		);
+	});
 });

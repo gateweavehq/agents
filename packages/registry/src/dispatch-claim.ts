@@ -243,9 +243,15 @@ export class DispatchClaimStore {
 			this.storage.kv.put(key, { ...snapshot, writtenAt: now });
 			// The lane-scoped hold mirror, same evidence, same transaction: a claim
 			// requires every configured lane's current hold state without needing
-			// to know which task each lane is on.
-			const laneHolds: LaneHolds = { holds: snapshot.holds, evidenceAt, writtenAt: now };
-			this.storage.kv.put(laneHoldsKey(scope.workspaceId, scope.lane, scope.bindingId), laneHolds);
+			// to know which task each lane is on. The mirror is monotone on its own
+			// evidence timestamp, independent of any task's: a delayed older poll
+			// about one task can never erase a newer hold observed for another.
+			const mirrorKey = laneHoldsKey(scope.workspaceId, scope.lane, scope.bindingId);
+			const existingMirror = this.storage.kv.get<LaneHolds>(mirrorKey);
+			if (!existingMirror || evidenceAt > existingMirror.evidenceAt) {
+				const laneHolds: LaneHolds = { holds: snapshot.holds, evidenceAt, writtenAt: now };
+				this.storage.kv.put(mirrorKey, laneHolds);
+			}
 			// The workspace/task-authoritative latest revision+owner: whichever lane
 			// records the newer revision owns the task, and any still-fresh evidence
 			// at an older revision — or naming another owner — stops claiming at once.

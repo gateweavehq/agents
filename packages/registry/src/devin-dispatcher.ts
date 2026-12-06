@@ -168,7 +168,12 @@ export interface DevinTrackIngestInput {
 
 export type DevinTrackIngestResult =
 	| { kind: "inactive"; reason: string }
-	| { kind: "ingested"; track: DevinTrackAdmissionEvidence; authorityWritten: boolean };
+	| {
+			kind: "ingested";
+			track: DevinTrackAdmissionEvidence;
+			authorityWritten: boolean;
+			writeReason?: string;
+	  };
 
 type ValidatedTrack =
 	| { kind: "inactive"; reason: string }
@@ -192,8 +197,8 @@ function validateTrackEvidence(
 function writeTrackAuthority(
 	input: DevinTrackIngestInput,
 	track: DevinTrackAdmissionEvidence,
-): { written: boolean } {
-	const authority = input.store.writeAuthoritySnapshot(
+): { written: boolean; reason?: string } {
+	return input.store.writeAuthoritySnapshot(
 		{
 			workspaceId: input.workspaceId,
 			lane: track.lane,
@@ -213,17 +218,18 @@ function writeTrackAuthority(
 		input.now,
 		input.freshnessMs,
 	);
-	return { written: authority.written };
 }
 
 /** Validate authenticated admission evidence for this exact lane and write it before any send. */
 export function ingestDevinTrackEvidence(input: DevinTrackIngestInput): DevinTrackIngestResult {
 	const valid = validateTrackEvidence(input.workspaceId, input.lane, input.trackInput);
 	if (valid.kind === "inactive") return valid;
+	const write = writeTrackAuthority(input, valid.track);
 	return {
 		kind: "ingested",
 		track: valid.track,
-		authorityWritten: writeTrackAuthority(input, valid.track).written,
+		authorityWritten: write.written,
+		...(write.written ? {} : { writeReason: write.reason }),
 	};
 }
 
@@ -334,19 +340,28 @@ export async function runDevinDispatch(
 
 	// Observer and sender credentials must be distinct keys before any claim: one
 	// credential holding both read and send scope fails closed, with no claim or POST.
-	if (!input.observerCredential || input.observerCredential === input.sendToken) {
+	// Whitespace is rejected first: a transport may normalize it away, so a padded
+	// credential must never evade the equality check nor ride the wire at all.
+	if (
+		!input.observerCredential ||
+		input.observerCredential !== input.observerCredential.trim() ||
+		input.sendToken !== input.sendToken.trim()
+	) {
+		return { kind: "inactive", reason: "credential-malformed" };
+	}
+	if (input.observerCredential === input.sendToken) {
 		return { kind: "inactive", reason: "credentials-not-distinct" };
 	}
 
 	// The READY observation is bound to its timestamp and episode across every await:
 	// its age is rechecked against the moment of the claim, never the tick's start, so
 	// fresh Track/billing evidence can never authorize a stale READY.
-	const claimNow = Date.now();
-	const observationAge = claimNow - input.observedAt;
-	if (!Number.isFinite(input.observedAt) || observationAge < 0) {
+	const observationAgeOf = (at: number) => at - input.observedAt;
+	const preAwaitAge = observationAgeOf(Date.now());
+	if (!Number.isFinite(input.observedAt) || preAwaitAge < 0) {
 		return { kind: "blocked", reasons: ["ready-observation-clock-invalid"] };
 	}
-	if (observationAge > input.freshnessMs) {
+	if (preAwaitAge > input.freshnessMs) {
 		return { kind: "blocked", reasons: ["ready-observation-stale"] };
 	}
 
@@ -358,6 +373,52 @@ export async function runDevinDispatch(
 	if (current.state !== "waiting" || current.episodeKey !== input.observation.episodeKey) {
 		return { kind: "blocked", reasons: ["episode-no-longer-ready"] };
 	}
+
+	// Everything time- or permission-sensitive is rechecked after the final await, at
+	// the moment of the claim: the observation's age, the approval/billing/hold
+	// evidence freshness and the registry's write permission may all have turned
+	// while the provider re-read was in flight.
+	const claimNow = Date.now();
+	const postAwaitAge = observationAgeOf(claimNow);
+	if (!Number.isFinite(claimNow) || postAwaitAge < 0) {
+		return { kind: "blocked", reasons: ["ready-observation-clock-invalid"] };
+	}
+	if (postAwaitAge > input.freshnessMs) {
+		return { kind: "blocked", reasons: ["ready-observation-stale"] };
+	}
+	const postAwaitEligibility = evaluateDispatch({
+		scope: {
+			lane: input.lane.lane,
+			sessionId: input.binding.sessionId,
+			taskKey: track.taskKey,
+			taskRevision: track.taskRevision,
+			episodeId: input.observation.episodeKey,
+		},
+		observed: {
+			lane: track.lane,
+			sessionId: input.binding.sessionId,
+			taskKey: track.taskKey,
+			taskRevision: track.taskRevision,
+			episodeId: input.observation.episodeKey,
+			episodeState: "waiting-ready",
+			billing: provider.billing,
+			freeEligibilityConfirmed: provider.freeEligibilityConfirmed,
+			holds: track.holds ?? [],
+			providerEvidenceAt: provider.providerEvidenceAt,
+			trackEvidenceAt: track.evidenceAt,
+			tokenPresent: provider.tokenPresent && !!input.sendToken,
+			trackApprovalPositive: track.trackApprovalPositive,
+			trackTaskState: track.trackTaskState,
+			...(track.standby ? { standby: track.standby } : {}),
+		},
+		now: claimNow,
+		freshnessMs: input.freshnessMs,
+	});
+	if (postAwaitEligibility.decision === "blocked") {
+		return { kind: "blocked", reasons: postAwaitEligibility.reasons };
+	}
+	if (input.mayWrite && !input.mayWrite())
+		return { kind: "inactive", reason: "registry-unavailable" };
 
 	const dispatchId = bindDispatchId(track.taskKey, input.observation.episodeKey);
 	const claimBinding: ClaimBinding = {
