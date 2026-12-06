@@ -45,6 +45,21 @@ export interface DispatchScope {
 	episodeId: string;
 }
 
+/**
+ * Standby provenance observed for a waiting-blocked episode: the primary task's own
+ * worker authored a fully read BLOCKED on this exact episode, and a different,
+ * positively preapproved task may be dispatched in its place. Provider or policy
+ * blocks and incomplete scans never qualify, and the standby may never be the
+ * primary task itself.
+ */
+export interface StandbyObservation {
+	primaryTaskKey: string;
+	primaryEpisodeId: string;
+	blockedBy: "worker-authored" | "provider" | "policy" | "unknown";
+	scanComplete: boolean;
+	preapprovedPositive: boolean;
+}
+
 export interface DispatchObservation {
 	/** Lane of the waiting episode as observed from the provider. */
 	lane: string;
@@ -78,6 +93,8 @@ export interface DispatchObservation {
 	 * Only actionable states ("todo", "in_progress") may receive a dispatch.
 	 */
 	trackTaskState: string;
+	/** Present only when this dispatch would be a standby for a blocked primary. */
+	standby?: StandbyObservation;
 }
 
 export interface EligibilityInput {
@@ -115,8 +132,18 @@ export function evaluateDispatch(input: EligibilityInput): Eligibility {
 	if (observed.taskKey !== scope.taskKey) reasons.push("task-not-assigned");
 	if (observed.taskRevision !== scope.taskRevision) reasons.push("task-revision-stale");
 	if (observed.episodeId !== scope.episodeId) reasons.push("episode-mismatch");
-	if (observed.episodeState !== "waiting-ready")
-		reasons.push(`episode-not-ready:${observed.episodeState}`);
+	if (observed.episodeState !== "waiting-ready") {
+		const st = observed.standby;
+		const standbyAdmits =
+			observed.episodeState === "waiting-blocked" &&
+			st !== undefined &&
+			st.blockedBy === "worker-authored" &&
+			st.scanComplete &&
+			st.preapprovedPositive &&
+			st.primaryEpisodeId === scope.episodeId &&
+			st.primaryTaskKey !== scope.taskKey;
+		if (!standbyAdmits) reasons.push(`episode-not-ready:${observed.episodeState}`);
+	}
 	if (observed.billing === "paid") reasons.push("billing-paid");
 	if (observed.billing === "unknown") reasons.push("billing-unknown");
 	if (observed.billing === "free" && !observed.freeEligibilityConfirmed) {
@@ -191,10 +218,29 @@ export interface TrustedProviderHistory {
 }
 
 export type Reconciliation =
-	| { resolution: "delivered"; entry: ProviderHistoryEntry }
+	| { resolution: "delivered"; entry: SettlementProofEntry }
 	| { resolution: "not-found-hold" }
 	| { resolution: "evidence-unavailable-hold" }
 	| { resolution: "not-applicable" };
+
+/**
+ * The one shared settlement-proof shape, constructed ONLY by reconcileAcknowledgment
+ * from a verified trusted-provider entry plus the attempt's expected scope. Scope is
+ * bound at verify time, so an adapter cannot restamp target scope onto a different
+ * receipt: the entry the proof carries is the entry the trusted read verified, and
+ * the durable store re-checks every field against the exact bound attempt.
+ */
+export interface SettlementProofEntry {
+	dispatchId: string;
+	deliveredAt: number;
+	workspaceId: string;
+	lane: string;
+	bindingId: string;
+	episodeId: string;
+	sender: string;
+	sessionId: string;
+	provenanceTrustedProviderRead: true;
+}
 
 export interface ReconcileInput {
 	ack: AckOutcome;
@@ -204,6 +250,13 @@ export interface ReconcileInput {
 	expectedSender: string;
 	/** The session the attempt targeted. */
 	expectedSessionId: string;
+	/** The exact scope of the bound attempt the proof will name. */
+	expectedScope: {
+		workspaceId: string;
+		lane: string;
+		bindingId: string;
+		episodeId: string;
+	};
 	/** When the original attempt was recorded (ms). Receipts pre-dating it cannot be it. */
 	attemptedAt: number;
 }
@@ -233,7 +286,24 @@ export function reconcileAcknowledgment(input: ReconcileInput): Reconciliation {
 			Number.isFinite(candidate.deliveredAt) &&
 			candidate.deliveredAt >= input.attemptedAt,
 	);
-	if (entry) return { resolution: "delivered", entry };
+	if (entry) {
+		// Bind the exact attempt scope at verify time: the proof is minted here and
+		// only here, so downstream nothing can restamp another target onto this receipt.
+		return {
+			resolution: "delivered",
+			entry: {
+				dispatchId: entry.dispatchId,
+				deliveredAt: entry.deliveredAt,
+				workspaceId: input.expectedScope.workspaceId,
+				lane: input.expectedScope.lane,
+				bindingId: input.expectedScope.bindingId,
+				episodeId: input.expectedScope.episodeId,
+				sender: entry.sender,
+				sessionId: entry.sessionId,
+				provenanceTrustedProviderRead: true,
+			},
+		};
+	}
 	return { resolution: "not-found-hold" };
 }
 

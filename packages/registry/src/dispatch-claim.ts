@@ -64,6 +64,8 @@ export interface AuthorityScope {
  */
 export interface StandbyProof {
 	primaryTaskKey: string;
+	/** The exact episode the primary's worker authored its BLOCKED on. */
+	primaryEpisodeId: string;
 	blockedBy: "worker-authored" | "provider" | "policy" | "unknown";
 	scanComplete: boolean;
 	preapprovedPositive: boolean;
@@ -73,6 +75,9 @@ export interface TaskAuthority {
 	taskRevision: number;
 	approvalPositive: boolean;
 	approvalExpiresAt: number;
+	/** The lane/binding Track shows as the task's current owner in this evidence. */
+	ownerLane: string;
+	ownerBindingId: string;
 	/** Present only when this task is a positively preapproved standby for a blocked primary. */
 	standby?: StandbyProof;
 	/** When the external evidence was observed (ms epoch). */
@@ -91,6 +96,18 @@ export interface OperatorReceipt {
 	armed: boolean;
 	paused: boolean;
 	writtenAt: number;
+}
+
+/**
+ * The workspace/task-authoritative latest assignment: the newest Track revision
+ * observed for the task anywhere, plus the owner lane/binding that revision
+ * names. Written monotonically by evidence writes; read inside every claim.
+ */
+export interface LatestAssignment {
+	taskRevision: number;
+	ownerLane: string;
+	ownerBindingId: string;
+	evidenceAt: number;
 }
 
 export type ClaimState = "attempted" | "delivered" | "refused" | "ambiguous";
@@ -117,6 +134,10 @@ function authorityKey(scope: AuthorityScope): string {
 
 function operatorKey(workspaceId: string, lane: string): string {
 	return `dispatch:operator:${workspaceId}:${lane}`;
+}
+
+function latestKey(workspaceId: string, taskKey: string): string {
+	return `dispatch:latest:${workspaceId}:${taskKey}`;
 }
 
 function assignmentKey(workspaceId: string, taskKey: string, taskRevision: number): string {
@@ -192,6 +213,24 @@ export class DispatchClaimStore {
 				}
 			}
 			this.storage.kv.put(key, { ...snapshot, writtenAt: now });
+			// The workspace/task-authoritative latest revision+owner: whichever lane
+			// records the newer revision owns the task, and any still-fresh evidence
+			// at an older revision — or naming another owner — stops claiming at once.
+			const lKey = latestKey(scope.workspaceId, scope.taskKey);
+			const latest = this.storage.kv.get<LatestAssignment>(lKey);
+			if (
+				!latest ||
+				snapshot.taskRevision > latest.taskRevision ||
+				(snapshot.taskRevision === latest.taskRevision && evidenceAt >= latest.evidenceAt)
+			) {
+				const next: LatestAssignment = {
+					taskRevision: snapshot.taskRevision,
+					ownerLane: snapshot.ownerLane,
+					ownerBindingId: snapshot.ownerBindingId,
+					evidenceAt,
+				};
+				this.storage.kv.put(lKey, next);
+			}
 			return { written: true as const };
 		});
 	}
@@ -243,6 +282,18 @@ export class DispatchClaimStore {
 			if (authority.taskRevision !== expectedTaskRevision) {
 				return { outcome: "rejected", reason: "authority-revision-stale" };
 			}
+			// The workspace/task-authoritative latest revision+owner decides: once any
+			// lane records a newer revision, or the same revision naming another owner,
+			// this lane's still-fresh older evidence can no longer claim.
+			const latest = this.storage.kv.get<LatestAssignment>(
+				latestKey(binding.workspaceId, binding.taskKey),
+			);
+			if (!latest || latest.taskRevision !== expectedTaskRevision) {
+				return { outcome: "rejected", reason: "assignment-superseded" };
+			}
+			if (latest.ownerLane !== binding.lane || latest.ownerBindingId !== binding.bindingId) {
+				return { outcome: "rejected", reason: "ownership-moved" };
+			}
 			if (!authority.approvalPositive)
 				return { outcome: "rejected", reason: "approval-not-positive" };
 			if (!Number.isFinite(authority.approvalExpiresAt) || !Number.isFinite(authority.evidenceAt)) {
@@ -260,7 +311,13 @@ export class DispatchClaimStore {
 
 			if (authority.standby) {
 				const st = authority.standby;
-				if (st.blockedBy !== "worker-authored" || !st.scanComplete || !st.preapprovedPositive) {
+				if (
+					st.blockedBy !== "worker-authored" ||
+					!st.scanComplete ||
+					!st.preapprovedPositive ||
+					st.primaryEpisodeId !== binding.episodeId ||
+					st.primaryTaskKey === binding.taskKey
+				) {
 					return { outcome: "rejected", reason: "standby-not-eligible" };
 				}
 			}
@@ -353,6 +410,14 @@ export class DispatchClaimStore {
 				lane: string;
 				bindingId: string;
 				episodeId: string;
+				sender: string;
+				sessionId: string;
+				/**
+				 * Provenance brand carried from the trusted provider read. Constructed by
+				 * the runtime reconciler only — an adapter restamping scope onto another
+				 * receipt cannot mint it, because the runtime binds scope at verify time.
+				 */
+				provenanceTrustedProviderRead: true;
 			};
 		},
 		now: number,
@@ -377,10 +442,14 @@ export class DispatchClaimStore {
 			if (claim.state !== "ambiguous") {
 				return { transition: "rejected", reason: `not-ambiguous:${claim.state}`, existing: claim };
 			}
-			if (
-				!Number.isFinite(proof.entry.deliveredAt) ||
-				proof.entry.deliveredAt < claim.attemptedAt
-			) {
+			if (e.provenanceTrustedProviderRead !== true) {
+				return {
+					transition: "rejected",
+					reason: "provenance-not-trusted-provider",
+					existing: claim,
+				};
+			}
+			if (!Number.isFinite(e.deliveredAt) || e.deliveredAt < claim.attemptedAt) {
 				return { transition: "rejected", reason: "receipt-predates-attempt", existing: claim };
 			}
 			const next = { ...claim, state: "delivered" as const, updatedAt: now };

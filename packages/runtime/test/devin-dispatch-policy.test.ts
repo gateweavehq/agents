@@ -236,6 +236,12 @@ describe("reconcileAcknowledgment (lost ack)", () => {
 			history,
 			expectedSender: SENDER,
 			expectedSessionId: scope.sessionId,
+			expectedScope: {
+				workspaceId: "ws-1",
+				lane: scope.lane,
+				bindingId: "bind_opaque_1",
+				episodeId: scope.episodeId,
+			},
 			attemptedAt,
 			...overrides,
 		});
@@ -248,11 +254,28 @@ describe("reconcileAcknowledgment (lost ack)", () => {
 		sessionId: scope.sessionId,
 	};
 
+	const proofShape = (entry: typeof validEntry) => ({
+		...entry,
+		workspaceId: "ws-1",
+		lane: scope.lane,
+		bindingId: "bind_opaque_1",
+		episodeId: scope.episodeId,
+		provenanceTrustedProviderRead: true as const,
+	});
+
 	it("resolves delivered for a trusted receipt at/after the attempt from the expected sender/session", () => {
 		expect(reconcile(trusted([validEntry]))).toEqual({
 			resolution: "delivered",
-			entry: validEntry,
+			entry: proofShape(validEntry),
 		});
+	});
+
+	it("the proof is minted with the exact attempt scope bound at verify time, not adapter-stamped", () => {
+		const result = reconcile(trusted([validEntry]));
+		if (result.resolution !== "delivered") throw new Error("expected delivered");
+		expect(result.entry.provenanceTrustedProviderRead).toBe(true);
+		expect(result.entry.bindingId).toBe("bind_opaque_1");
+		expect(result.entry.episodeId).toBe(scope.episodeId);
 	});
 
 	it("accepts a receipt exactly at the attempt time (boundary)", () => {
@@ -300,7 +323,7 @@ describe("reconcileAcknowledgment (lost ack)", () => {
 
 	it("never permits a resend in any reconciliation state", () => {
 		for (const reconciliation of [
-			{ resolution: "delivered", entry: validEntry },
+			{ resolution: "delivered", entry: proofShape(validEntry) },
 			{ resolution: "not-found-hold" },
 			{ resolution: "evidence-unavailable-hold" },
 			{ resolution: "not-applicable" },

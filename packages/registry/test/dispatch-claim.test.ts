@@ -56,6 +56,8 @@ function evidence(overrides: Partial<Omit<TaskAuthority, "writtenAt">> = {}) {
 		taskRevision: REVISION,
 		approvalPositive: true,
 		approvalExpiresAt: NOW + 60_000,
+		ownerLane: "cloud-dispatcher",
+		ownerBindingId: "bind_opaque_1",
 		evidenceAt: NOW - 1_000,
 		...overrides,
 	};
@@ -77,6 +79,9 @@ function proofFor(
 			lane: b.lane,
 			bindingId: b.bindingId,
 			episodeId: b.episodeId,
+			sender: "dispatcher-1",
+			sessionId: "session-free-1",
+			provenanceTrustedProviderRead: true as const,
 			...overrides,
 		},
 	};
@@ -239,10 +244,10 @@ describe("DispatchClaimStore (inactive, KV-only, no migration)", () => {
 		const { store: s } = store();
 		const laneA = binding({ lane: "lane-a", taskKey: "CARD-210" });
 		const laneB = binding({ lane: "lane-b", taskKey: "CARD-999", dispatchId: "dsp_b" });
-		s.writeAuthoritySnapshot(scopeOf(laneA), evidence(), NOW, 5_000);
+		s.writeAuthoritySnapshot(scopeOf(laneA), evidence({ ownerLane: "lane-a" }), NOW, 5_000);
 		s.writeAuthoritySnapshot(
 			scopeOf(laneB),
-			evidence({ taskRevision: 3, approvalPositive: false }),
+			evidence({ taskRevision: 3, approvalPositive: false, ownerLane: "lane-b" }),
 			NOW,
 			5_000,
 		);
@@ -501,7 +506,12 @@ describe("DispatchClaimStore (inactive, KV-only, no migration)", () => {
 			episodeId: "ep-other",
 			dispatchId: "dsp_b",
 		});
-		s.writeAuthoritySnapshot(scopeOf(otherLane), evidence(), NOW, 5_000);
+		s.writeAuthoritySnapshot(
+			scopeOf(otherLane),
+			evidence({ ownerLane: "lane-b", ownerBindingId: "bind_other" }),
+			NOW,
+			5_000,
+		);
 		s.writeOperatorReceipt("ws-1", "lane-b", { generation: 1, armed: true, paused: false }, NOW);
 		expect(s.claim(otherLane, REVISION, NOW)).toEqual({
 			outcome: "rejected",
@@ -510,7 +520,12 @@ describe("DispatchClaimStore (inactive, KV-only, no migration)", () => {
 		// A different revision of the same task is a different assignment.
 		s.writeAuthoritySnapshot(
 			scopeOf(otherLane),
-			evidence({ taskRevision: REVISION + 1, evidenceAt: NOW }),
+			evidence({
+				taskRevision: REVISION + 1,
+				evidenceAt: NOW,
+				ownerLane: "lane-b",
+				ownerBindingId: "bind_other",
+			}),
 			NOW,
 			5_000,
 		);
@@ -522,6 +537,7 @@ describe("DispatchClaimStore (inactive, KV-only, no migration)", () => {
 		const standbyBinding = binding({ taskKey: "CARD-300", episodeId: "ep-standby" });
 		const workerBlocked = {
 			primaryTaskKey: "CARD-210",
+			primaryEpisodeId: "ep-standby",
 			blockedBy: "worker-authored" as const,
 			scanComplete: true,
 			preapprovedPositive: true,
@@ -553,7 +569,9 @@ describe("DispatchClaimStore (inactive, KV-only, no migration)", () => {
 			const standbyBinding = binding({ taskKey: "CARD-300" });
 			s.writeAuthoritySnapshot(
 				scopeOf(standbyBinding),
-				evidence({ standby: { primaryTaskKey: "CARD-210", ...bad } }),
+				evidence({
+					standby: { primaryTaskKey: "CARD-210", primaryEpisodeId: "episode-abc", ...bad },
+				}),
 				NOW,
 				5_000,
 			);

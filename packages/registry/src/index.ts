@@ -1,6 +1,7 @@
 export { type BackupRow, readForBackup } from "./backup";
 export type { ChecksSet } from "./checks";
 export type { ConversationTurn } from "./conversations";
+export * from "./dispatch-claim";
 export { configuredJurisdiction, objectsIn } from "./jurisdiction";
 export {
 	beginImport,
