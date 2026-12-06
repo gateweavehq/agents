@@ -3,13 +3,17 @@ import {
 	bindDispatchId,
 	type DispatchObservation,
 	type DispatchScope,
+	episodeConsumptionKey,
 	evaluateDispatch,
 	mayResendAfterReconciliation,
+	type ReconcileInput,
 	reconcileAcknowledgment,
+	type TrustedProviderHistory,
 } from "../src/devin-dispatch-policy";
 
 const NOW = 1_800_000_000_000;
 const FRESH = 60_000;
+const SENDER = "cloud-dispatcher-1";
 
 const scope: DispatchScope = {
 	lane: "cloud-dispatcher",
@@ -33,17 +37,14 @@ function readyObservation(overrides: Partial<DispatchObservation> = {}): Dispatc
 		providerEvidenceAt: NOW - 1_000,
 		trackEvidenceAt: NOW - 1_000,
 		tokenPresent: true,
+		trackApprovalPositive: true,
+		trackTaskState: "todo",
 		...overrides,
 	};
 }
 
-function eligible(overrides: Partial<DispatchObservation> = {}) {
-	return evaluateDispatch({
-		scope,
-		observed: readyObservation(overrides),
-		now: NOW,
-		freshnessMs: FRESH,
-	});
+function eligible(overrides: Partial<DispatchObservation> = {}, now = NOW, freshnessMs = FRESH) {
+	return evaluateDispatch({ scope, observed: readyObservation(overrides), now, freshnessMs });
 }
 
 function blocked(result: ReturnType<typeof evaluateDispatch>): string[] {
@@ -137,6 +138,44 @@ describe("evaluateDispatch eligibility gates", () => {
 		);
 	});
 
+	it("requires positive current Track approval — assignment alone is not approval", () => {
+		expect(blocked(eligible({ trackApprovalPositive: false }))).toContain(
+			"track-approval-not-positive",
+		);
+	});
+
+	it("requires an actionable Track state", () => {
+		expect(eligible({ trackTaskState: "in_progress" }).decision).toBe("eligible");
+		for (const trackTaskState of ["backlog", "in_review", "done", "canceled", "triage"]) {
+			expect(blocked(eligible({ trackTaskState }))).toContain(
+				`track-state-not-actionable:${trackTaskState}`,
+			);
+		}
+	});
+
+	it("rejects nonfinite evidence times, now and freshness", () => {
+		expect(blocked(eligible({ providerEvidenceAt: Number.NaN }))).toContain(
+			"evidence-clock-invalid",
+		);
+		expect(blocked(eligible({ trackEvidenceAt: Number.POSITIVE_INFINITY }))).toContain(
+			"evidence-clock-invalid",
+		);
+		expect(blocked(eligible({}, Number.NaN))).toContain("evidence-clock-invalid");
+		expect(blocked(eligible({}, NOW, Number.NaN))).toContain("evidence-clock-invalid");
+		expect(blocked(eligible({}, NOW, 0))).toContain("evidence-clock-invalid");
+		expect(blocked(eligible({}, NOW, -5))).toContain("evidence-clock-invalid");
+		expect(blocked(eligible({}, NOW, Number.POSITIVE_INFINITY))).toContain(
+			"evidence-clock-invalid",
+		);
+	});
+
+	it("a clock-invalid evaluation reports the clock, not misleading freshness arithmetic", () => {
+		const reasons = blocked(eligible({ providerEvidenceAt: Number.NaN }));
+		expect(reasons).toContain("evidence-clock-invalid");
+		expect(reasons).not.toContain("provider-evidence-stale");
+		expect(reasons).not.toContain("evidence-from-the-future");
+	});
+
 	it("collects multiple independent blocking reasons in one evaluation", () => {
 		const reasons = blocked(eligible({ lane: "other", billing: "paid", tokenPresent: false }));
 		expect(reasons).toContain("lane-mismatch");
@@ -145,39 +184,123 @@ describe("evaluateDispatch eligibility gates", () => {
 	});
 
 	it("simultaneous ticks on the same scope evaluate identically (no race in pure policy)", () => {
-		const first = eligible();
-		const second = eligible();
-		expect(first).toEqual(second);
+		expect(eligible()).toEqual(eligible());
 		expect(bindDispatchId(scope.taskKey, scope.episodeId)).toBe(
 			bindDispatchId(scope.taskKey, scope.episodeId),
 		);
+	});
+
+	it("two distinct tasks racing for one episode can both be eligible — evaluation performs no claim", () => {
+		const secondScope = { ...scope, taskKey: "CARD-999" };
+		const first = evaluateDispatch({
+			scope,
+			observed: readyObservation(),
+			now: NOW,
+			freshnessMs: FRESH,
+		});
+		const second = evaluateDispatch({
+			scope: secondScope,
+			observed: readyObservation({ taskKey: "CARD-999" }),
+			now: NOW,
+			freshnessMs: FRESH,
+		});
+		expect(first.decision).toBe("eligible");
+		expect(second.decision).toBe("eligible");
+		// The durable layer must decide with the consumption key; both share it here.
+		expect(episodeConsumptionKey(scope.episodeId)).toBe(episodeConsumptionKey(scope.episodeId));
+	});
+});
+
+describe("episodeConsumptionKey", () => {
+	it("is one key per waiting episode regardless of task", () => {
+		expect(episodeConsumptionKey("episode-abc")).toBe("episode-consume:episode-abc");
+		expect(episodeConsumptionKey("episode-abc")).toBe(episodeConsumptionKey("episode-abc"));
+		expect(episodeConsumptionKey("episode-def")).not.toBe(episodeConsumptionKey("episode-abc"));
 	});
 });
 
 describe("reconcileAcknowledgment (lost ack)", () => {
 	const dispatchId = bindDispatchId(scope.taskKey, scope.episodeId);
+	const attemptedAt = NOW - 2_000;
 
-	it("resolves delivered when provider history carries the dispatch id", () => {
-		const entry = { dispatchId, deliveredAt: NOW - 500 };
-		const result = reconcileAcknowledgment({ kind: "unknown", dispatchId }, [entry]);
-		expect(result).toEqual({ resolution: "delivered", entry });
+	function trusted(entries: TrustedProviderHistory["entries"]): TrustedProviderHistory {
+		return { fromTrustedProviderRead: true, entries };
+	}
+
+	function reconcile(
+		history: TrustedProviderHistory | null,
+		overrides: Partial<ReconcileInput> = {},
+	) {
+		return reconcileAcknowledgment({
+			ack: { kind: "unknown", dispatchId },
+			history,
+			expectedSender: SENDER,
+			expectedSessionId: scope.sessionId,
+			attemptedAt,
+			...overrides,
+		});
+	}
+
+	const validEntry = {
+		dispatchId,
+		deliveredAt: attemptedAt + 500,
+		sender: SENDER,
+		sessionId: scope.sessionId,
+	};
+
+	it("resolves delivered for a trusted receipt at/after the attempt from the expected sender/session", () => {
+		expect(reconcile(trusted([validEntry]))).toEqual({
+			resolution: "delivered",
+			entry: validEntry,
+		});
+	});
+
+	it("accepts a receipt exactly at the attempt time (boundary)", () => {
+		const atBoundary = { ...validEntry, deliveredAt: attemptedAt };
+		expect(reconcile(trusted([atBoundary])).resolution).toBe("delivered");
+	});
+
+	it("holds when the receipt predates the attempt — it cannot be this attempt's", () => {
+		const early = { ...validEntry, deliveredAt: attemptedAt - 1 };
+		expect(reconcile(trusted([early])).resolution).toBe("not-found-hold");
+	});
+
+	it("holds when the sender is wrong — an agent quoting its own dispatch id is not evidence", () => {
+		const selfQuoted = { ...validEntry, sender: "session-free-1" };
+		expect(reconcile(trusted([selfQuoted])).resolution).toBe("not-found-hold");
+	});
+
+	it("holds when the session is wrong", () => {
+		const wrongSession = { ...validEntry, sessionId: "session-free-2" };
+		expect(reconcile(trusted([wrongSession])).resolution).toBe("not-found-hold");
 	});
 
 	it("holds when the dispatch id is absent — never an automatic duplicate", () => {
-		const result = reconcileAcknowledgment({ kind: "unknown", dispatchId }, []);
+		const result = reconcile(trusted([]));
 		expect(result.resolution).toBe("not-found-hold");
 		expect(mayResendAfterReconciliation(result)).toBe(false);
 	});
 
 	it("holds when provider history itself cannot be read", () => {
-		const result = reconcileAcknowledgment({ kind: "unknown", dispatchId }, null);
+		const result = reconcile(null);
 		expect(result.resolution).toBe("evidence-unavailable-hold");
 		expect(mayResendAfterReconciliation(result)).toBe(false);
 	});
 
+	it("holds on a nonfinite attempt time rather than guessing", () => {
+		expect(reconcile(trusted([validEntry]), { attemptedAt: Number.NaN }).resolution).toBe(
+			"evidence-unavailable-hold",
+		);
+	});
+
+	it("ignores entries with nonfinite delivery times", () => {
+		const broken = { ...validEntry, deliveredAt: Number.NaN };
+		expect(reconcile(trusted([broken])).resolution).toBe("not-found-hold");
+	});
+
 	it("never permits a resend in any reconciliation state", () => {
 		for (const reconciliation of [
-			{ resolution: "delivered", entry: { dispatchId, deliveredAt: NOW } },
+			{ resolution: "delivered", entry: validEntry },
 			{ resolution: "not-found-hold" },
 			{ resolution: "evidence-unavailable-hold" },
 			{ resolution: "not-applicable" },
@@ -187,17 +310,21 @@ describe("reconcileAcknowledgment (lost ack)", () => {
 	});
 
 	it("does not reconcile acknowledged or refused outcomes", () => {
-		expect(reconcileAcknowledgment({ kind: "acknowledged", dispatchId }, []).resolution).toBe(
+		expect(reconcile(trusted([]), { ack: { kind: "acknowledged", dispatchId } }).resolution).toBe(
 			"not-applicable",
 		);
 		expect(
-			reconcileAcknowledgment({ kind: "refused", dispatchId, reason: "holds" }, []).resolution,
+			reconcile(trusted([]), { ack: { kind: "refused", dispatchId, reason: "holds" } }).resolution,
 		).toBe("not-applicable");
 	});
 
 	it("matches only the exact dispatch id in history", () => {
-		const other = { dispatchId: bindDispatchId("CARD-210", "episode-def"), deliveredAt: NOW - 100 };
-		const result = reconcileAcknowledgment({ kind: "unknown", dispatchId }, [other]);
-		expect(result.resolution).toBe("not-found-hold");
+		const other = {
+			dispatchId: bindDispatchId("CARD-210", "episode-def"),
+			deliveredAt: attemptedAt + 100,
+			sender: SENDER,
+			sessionId: scope.sessionId,
+		};
+		expect(reconcile(trusted([other])).resolution).toBe("not-found-hold");
 	});
 });

@@ -8,13 +8,26 @@ import { createHash } from "node:crypto";
  * the Registry schema, secrets or provider clients. The dispatcher (not built here)
  * evaluates `evaluateDispatch` at send time, binds exactly one durable attempt per
  * task/episode through `bindDispatchId`, and on an ambiguous acknowledgment runs
- * `reconcileAcknowledgment` against provider evidence instead of retrying.
+ * `reconcileAcknowledgment` against trusted provider evidence instead of retrying.
  *
- * Design rules encoded here, from the AGT-275 acceptance criteria:
+ * Design rules encoded here, from the AGT-275 acceptance criteria and the
+ * integrator preflight review:
  * - scope readiness to the exact lane, session, Track task, revision and waiting episode
+ * - assignment alone is not approval: positive current Track approval and an
+ *   actionable task state are hard gates
  * - verified Free mode is a hard gate; unknown billing is a stop, not an assumption
+ * - evidence times and freshness must be finite valid clock values
  * - one opaque dispatch identifier per task/episode, stable across reticks
- * - an unknown acknowledgment never produces an automatic duplicate
+ * - an unknown acknowledgment reconciles only against trusted provider evidence
+ *   from the expected sender/session at or after the recorded attempt — an agent
+ *   quoting its own dispatch identifier is never evidence — and never produces
+ *   an automatic duplicate
+ *
+ * CLAIM CONTRACT: pure evaluation never performs the durable claim. Two distinct
+ * tasks racing for the same waiting episode can both evaluate eligible in one tick;
+ * the eventual storage layer must consume a waiting episode at most once, keyed by
+ * `episodeConsumptionKey`, and a second claim attempt on the same key is a loss,
+ * not a retry.
  */
 
 export type BillingMode = "free" | "paid" | "unknown";
@@ -26,7 +39,7 @@ export interface DispatchScope {
 	sessionId: string;
 	/** Track issue key, e.g. "CARD-210". */
 	taskKey: string;
-	/** Track revision/episode revision the assignment was read at. */
+	/** Track revision the assignment was read at. */
 	taskRevision: number;
 	/** The waiting episode identifier the session is parked on. */
 	episodeId: string;
@@ -50,18 +63,28 @@ export interface DispatchObservation {
 	freeEligibilityConfirmed: boolean;
 	/** Active holds observed (release/incident), as opaque labels. */
 	holds: readonly string[];
-	/** Timestamps (ms) of the provider and Track evidence. */
+	/** Timestamps (ms) of the provider and Track evidence. Must be finite. */
 	providerEvidenceAt: number;
 	trackEvidenceAt: number;
 	/** True when the caller holds a valid auth token for the provider read/write path. */
 	tokenPresent: boolean;
+	/**
+	 * Positive, current Track approval: true only when explicit approval for this
+	 * exact task+revision is recorded in Track. Assignment alone is not approval.
+	 */
+	trackApprovalPositive: boolean;
+	/**
+	 * Current Track workflow state of the task, observed at trackEvidenceAt.
+	 * Only actionable states ("todo", "in_progress") may receive a dispatch.
+	 */
+	trackTaskState: string;
 }
 
 export interface EligibilityInput {
 	scope: DispatchScope;
 	observed: DispatchObservation;
 	now: number;
-	/** Maximum age of evidence in ms; stale evidence blocks. */
+	/** Maximum age of evidence in ms; must be finite and positive. */
 	freshnessMs: number;
 }
 
@@ -83,6 +106,10 @@ export function evaluateDispatch(input: EligibilityInput): Eligibility {
 	const { scope, observed } = input;
 
 	if (!observed.tokenPresent) reasons.push("provider-token-absent");
+	if (!observed.trackApprovalPositive) reasons.push("track-approval-not-positive");
+	if (observed.trackTaskState !== "todo" && observed.trackTaskState !== "in_progress") {
+		reasons.push(`track-state-not-actionable:${observed.trackTaskState}`);
+	}
 	if (observed.lane !== scope.lane) reasons.push("lane-mismatch");
 	if (observed.sessionId !== scope.sessionId) reasons.push("session-mismatch");
 	if (observed.taskKey !== scope.taskKey) reasons.push("task-not-assigned");
@@ -97,13 +124,36 @@ export function evaluateDispatch(input: EligibilityInput): Eligibility {
 	}
 	if (observed.holds.length > 0) reasons.push(`holds-active:${observed.holds.join(",")}`);
 
-	const providerAge = input.now - observed.providerEvidenceAt;
-	const trackAge = input.now - observed.trackEvidenceAt;
-	if (providerAge > input.freshnessMs) reasons.push("provider-evidence-stale");
-	if (trackAge > input.freshnessMs) reasons.push("track-evidence-stale");
-	if (providerAge < 0 || trackAge < 0) reasons.push("evidence-from-the-future");
+	const clockValues = [
+		input.now,
+		input.freshnessMs,
+		observed.providerEvidenceAt,
+		observed.trackEvidenceAt,
+	];
+	const clockValid =
+		clockValues.every((v) => Number.isFinite(v)) &&
+		input.freshnessMs > 0 &&
+		input.freshnessMs < Number.MAX_SAFE_INTEGER / 2;
+	if (!clockValid) {
+		reasons.push("evidence-clock-invalid");
+	} else {
+		const providerAge = input.now - observed.providerEvidenceAt;
+		const trackAge = input.now - observed.trackEvidenceAt;
+		if (providerAge > input.freshnessMs) reasons.push("provider-evidence-stale");
+		if (trackAge > input.freshnessMs) reasons.push("track-evidence-stale");
+		if (providerAge < 0 || trackAge < 0) reasons.push("evidence-from-the-future");
+	}
 
 	return reasons.length === 0 ? { decision: "eligible" } : { decision: "blocked", reasons };
+}
+
+/**
+ * The unique-consumption contract for the eventual durable claim layer. One waiting
+ * episode may be consumed at most once, no matter how many distinct tasks or
+ * dispatchers race for it. See the module header for the full contract.
+ */
+export function episodeConsumptionKey(episodeId: string): string {
+	return `episode-consume:${episodeId}`;
 }
 
 /**
@@ -111,8 +161,8 @@ export function evaluateDispatch(input: EligibilityInput): Eligibility {
  *
  * The dispatcher owns one durable attempt per task/episode before the outbound POST.
  * If the acknowledgment is ambiguous (timeout, 5xx-with-unknown-effect, connection drop),
- * it must reconcile against provider history keyed by the dispatch identifier, and it
- * must never send a duplicate automatically.
+ * it must reconcile against trusted provider history keyed by the dispatch identifier,
+ * and it must never send a duplicate automatically.
  */
 export type AckOutcome =
 	| { kind: "acknowledged"; dispatchId: string }
@@ -122,6 +172,22 @@ export type AckOutcome =
 export interface ProviderHistoryEntry {
 	dispatchId: string;
 	deliveredAt: number;
+	/** Provider sender identity of the delivery, as read from provider history. */
+	sender: string;
+	/** Provider session the delivery landed in, as read from provider history. */
+	sessionId: string;
+}
+
+/**
+ * Provider history is only meaningful when it comes from a trusted provider read.
+ * An agent quoting its own dispatch identifier — or any self-reported record —
+ * is never reconciliation evidence: the whole point of the lost-ack check is an
+ * independent provider-side receipt. Construct this type only from the provider
+ * read path, never from agent-supplied data.
+ */
+export interface TrustedProviderHistory {
+	readonly fromTrustedProviderRead: true;
+	readonly entries: readonly ProviderHistoryEntry[];
 }
 
 export type Reconciliation =
@@ -130,23 +196,43 @@ export type Reconciliation =
 	| { resolution: "evidence-unavailable-hold" }
 	| { resolution: "not-applicable" };
 
+export interface ReconcileInput {
+	ack: AckOutcome;
+	/** Trusted provider history, or null when the read itself failed. */
+	history: TrustedProviderHistory | null;
+	/** The dispatcher identity that must appear as sender on a valid receipt. */
+	expectedSender: string;
+	/** The session the attempt targeted. */
+	expectedSessionId: string;
+	/** When the original attempt was recorded (ms). Receipts pre-dating it cannot be it. */
+	attemptedAt: number;
+}
+
 /**
- * Reconcile an unknown acknowledgment. Even when the dispatch id is absent from
- * provider history, the resolution is a hold requiring evidence freshness — never
- * an automatic resend — because absence of evidence is not evidence of absence when
- * the history read itself may lag the write.
+ * Reconcile an unknown acknowledgment against trusted provider evidence.
+ * A receipt qualifies only when it is the exact dispatch id, sent by the expected
+ * trusted sender, into the expected session, at or after the recorded attempt.
+ * Everything else — including a matching string from the wrong sender or an
+ * agent quoting its own id — is a hold, never a delivery and never a duplicate.
  */
-export function reconcileAcknowledgment(
-	ack: AckOutcome,
-	providerHistory: readonly ProviderHistoryEntry[] | null,
-): Reconciliation {
-	if (ack.kind === "acknowledged" || ack.kind === "refused") {
+export function reconcileAcknowledgment(input: ReconcileInput): Reconciliation {
+	if (input.ack.kind === "acknowledged" || input.ack.kind === "refused") {
 		return { resolution: "not-applicable" };
 	}
-	if (providerHistory === null) {
+	if (input.history === null || input.history.fromTrustedProviderRead !== true) {
 		return { resolution: "evidence-unavailable-hold" };
 	}
-	const entry = providerHistory.find((candidate) => candidate.dispatchId === ack.dispatchId);
+	if (!Number.isFinite(input.attemptedAt)) {
+		return { resolution: "evidence-unavailable-hold" };
+	}
+	const entry = input.history.entries.find(
+		(candidate) =>
+			candidate.dispatchId === input.ack.dispatchId &&
+			candidate.sender === input.expectedSender &&
+			candidate.sessionId === input.expectedSessionId &&
+			Number.isFinite(candidate.deliveredAt) &&
+			candidate.deliveredAt >= input.attemptedAt,
+	);
 	if (entry) return { resolution: "delivered", entry };
 	return { resolution: "not-found-hold" };
 }
