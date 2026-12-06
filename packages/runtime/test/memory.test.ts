@@ -154,7 +154,13 @@ describe("an agent's memory tools", () => {
 	it("store what a person's turn remembers, trusted, and hand it back as a note", async () => {
 		const { workspaceId, registry, agent } = await workspace();
 		const requests = fakeModel((call) => {
-			if (call === 0) return anthropicToolCall("remember", { text: NOTE, kind: "fact" });
+			if (call === 0) {
+				return anthropicToolCall("remember", {
+					text: NOTE,
+					kind: "fact",
+					expiresAt: 2_000_000_000_000,
+				});
+			}
 			if (call === 2) return anthropicToolCall("recall", { query: "which database?" });
 			return anthropicStream("Done.");
 		});
@@ -170,6 +176,7 @@ describe("an agent's memory tools", () => {
 			scopeId: agent.id,
 			author: { kind: "agent", id: agent.id, name: "Scout" },
 			run: { startedBy: "user-ada", trigger: null },
+			expiresAt: 2_000_000_000_000,
 			trusted: true,
 		});
 		// The model heard the id and that nothing waits.

@@ -48,6 +48,7 @@ import type {
 	ReviewSetupPlan,
 	RunCursor,
 	RunFinish,
+	RunPullRequestInput,
 	RunSpan,
 	RunStartingRevision,
 	RunUsage,
@@ -254,6 +255,7 @@ export interface RegistryStub {
 		revision: RunStartingRevision,
 		runtimePolicy?: EvaluationRuntimePolicy,
 	): Promise<void>;
+	recordRunPullRequest(runId: string, pullRequest: RunPullRequestInput): Promise<boolean>;
 	finishRun(runId: string, finish: RunFinish): Promise<boolean>;
 	listRuns(options?: { startedBy?: string; before?: RunCursor }): Promise<TotaledRun[]>;
 	getRun(runId: string): Promise<TotaledRun | null>;

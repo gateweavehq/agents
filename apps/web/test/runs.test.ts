@@ -420,8 +420,11 @@ it("defines a private expected edit from the pinned file and rechecks draft and 
 	const { runId } = turn;
 	const commit = "1".repeat(40);
 	const tree = "2".repeat(40);
+	const artifactCommit = "3".repeat(40);
+	const artifactTree = "4".repeat(40);
 	const before = "\uFEFFprivate-starting-bytes\r\n";
 	const expected = "\uFEFFprivate-expected-bytes\r\n";
+	let artifactContent = expected;
 	const blob = gitBlobId(before);
 	const binary = "binary\x00fixture";
 	const binaryBlob = gitBlobId(binary);
@@ -476,6 +479,16 @@ it("defines a private expected edit from the pinned file and rechecks draft and 
 		requests.push(path);
 		if (path.endsWith(`/git/commits/${commit}`))
 			return Response.json({ sha: commit, tree: { sha: tree }, parents: [] });
+		if (path.endsWith(`/git/commits/${artifactCommit}`))
+			return Response.json({ sha: artifactCommit, tree: { sha: artifactTree }, parents: [] });
+		if (path.endsWith(`/git/trees/${artifactTree}`) && url.searchParams.get("recursive") === "1") {
+			if (networkFailure) throw new Error("private provider failure");
+			return Response.json({
+				sha: artifactTree,
+				truncated: false,
+				tree: [treeEntry(tracked, artifactContent)],
+			});
+		}
 		if (path.endsWith(`/git/trees/${tree}`) && url.searchParams.get("recursive") === "1") {
 			if (networkFailure) throw new Error("private provider failure");
 			return Response.json({
@@ -490,6 +503,10 @@ it("defines a private expected edit from the pinned file and rechecks draft and 
 					treeEntry("unverified.txt", "expected source"),
 				],
 			});
+		}
+		if (path.endsWith(`/git/blobs/${gitBlobId(artifactContent)}`)) {
+			expect(request.headers.get("accept")).toBe("application/vnd.github.raw+json");
+			return new Response(artifactContent);
 		}
 		if (path.endsWith(`/git/blobs/${blob}`)) {
 			expect(request.headers.get("accept")).toBe("application/vnd.github.raw+json");
@@ -508,6 +525,16 @@ it("defines a private expected edit from the pinned file and rechecks draft and 
 				runnerPolicy: EVALUATION_RUNNER_POLICY,
 			},
 		);
+		expect(
+			await registry.recordRunPullRequest(runId, {
+				repository: "test-only/private-checkout",
+				repositoryExternalId: "7",
+				number: 12,
+				url: "https://github.com/test-only/private-checkout/pull/12",
+				head: artifactCommit,
+				branch: "evaluation-fixture",
+			}),
+		).toBe(true);
 		await registry.finishRun(runId, {
 			status: "failed",
 			error: null,
@@ -550,6 +577,8 @@ it("defines a private expected edit from the pinned file and rechecks draft and 
 				{ editRevision, path: tracked, expected, ...input },
 				person,
 			);
+		const verify = (editRevision: string, person = owner) =>
+			rpc("verifyRunEvaluationOutcome", { editRevision }, person);
 		const draft = async () => {
 			expect((await rpc("setRunEvaluationDraft", { saved: true })).failed).toBe(false);
 			const state = await editState();
@@ -660,8 +689,33 @@ it("defines a private expected edit from the pinned file and rechecks draft and 
 		const saved = await save(replacement.editRevision);
 		expect(saved.failed, saved.text).toBe(false);
 		expect(decodeServerFn(JSON.parse(saved.text))).toEqual({ result: { configured: true } });
+		const configured = await editState();
+		if (!configured?.editRevision) throw new Error("Expected the configured draft's revision");
+		const revision = configured.editRevision;
+		expect((await verify(revision, outsider)).text).toContain("Workspace not found");
+		expect((await verify(first)).text).toContain("draft changed");
+		const outcome = async () => {
+			const response = await verify(revision);
+			expect(response.failed, response.text).toBe(false);
+			return (decodeServerFn(JSON.parse(response.text)) as { result: { status: string } }).result
+				.status;
+		};
+		expect(await outcome()).toBe("pass");
+		artifactContent = "a different valid result\n";
+		expect(await outcome()).toBe("fail");
+		artifactContent = "binary\x00result";
+		expect(await outcome()).toBe("invalid");
+		artifactContent = expected;
+		networkFailure = true;
+		expect(await outcome()).toBe("blocked");
+		networkFailure = false;
+		const verified = await verify(revision);
+		for (const privateValue of [before.trim(), expected.trim(), tracked]) {
+			expect(verified.text).not.toContain(privateValue);
+		}
 		const rendered = await page(path, owner.headers.cookie);
 		expect(rendered).toContain("Configured / awaiting evaluation");
+		expect(rendered).toContain("Verify recorded result");
 		expect((await rpc("disconnectGitHub", { installationId: "99" })).failed).toBe(false);
 		const unavailable = await page(path, owner.headers.cookie);
 		expect(unavailable).toContain("Configured / awaiting evaluation");

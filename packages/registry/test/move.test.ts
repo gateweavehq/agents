@@ -282,6 +282,16 @@ describe("moving a registry", () => {
 		await source.createLibraryAsset({ kind: "instructions", name: "rules", text: "Be brief.\n" });
 		// A full-text index, which is copied by its content: its shadow tables are not.
 		await source.addMemory({ text: "Deploys go out on Tuesdays.", kind: "decision" }, "user-ada");
+		const branch = await source.addMemory(
+			{ text: "The release branch is main.", kind: "fact", topicKey: "release-branch" },
+			"user-ada",
+		);
+		if ("status" in branch) throw new Error(branch.message);
+		const replacement = await source.addMemory(
+			{ text: "The release branch is stable.", kind: "fact", supersedes: branch.id },
+			"user-ada",
+		);
+		if ("status" in replacement) throw new Error(replacement.message);
 		// A table without rowids, read on by offset, and one the code made only here, which the copy
 		// makes from the source's own SQL, with its index.
 		await runInDurableObject(source, (_instance: RegistryDO, state) => {
@@ -339,6 +349,10 @@ describe("moving a registry", () => {
 		expect(copied.index).toBe(1);
 		// The memory is found by its words where it went, once, and the index takes new ones.
 		expect((await target.listMemories({ search: "deploys" })).memories).toHaveLength(1);
+		expect((await target.listMemories({ search: "release" })).memories).toMatchObject([
+			{ id: replacement.id, topicKey: "release-branch", supersedes: branch.id, replacedBy: null },
+			{ id: branch.id, topicKey: "release-branch", supersedes: null, replacedBy: replacement.id },
+		]);
 		await target.addMemory({ text: "Deploys need a review.", kind: "decision" }, "user-ada");
 		expect((await target.listMemories({ search: "deploys" })).memories).toHaveLength(2);
 
