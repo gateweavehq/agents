@@ -84,6 +84,38 @@ export function evaluationExpectationTarget(
 	};
 }
 
+/**
+ * The private target for checking the artifact a run recorded, while its exact draft is current.
+ * `expectation` stays inside the registry except for the path the app's server needs for the read.
+ */
+export function evaluationOutcomeTarget(
+	db: Db,
+	runId: string,
+	setup = getEvaluationSetup(db, runId),
+) {
+	const target = evaluationExpectationTarget(db, runId, setup);
+	if (!target?.configured) return null;
+	const draft = db
+		.select({
+			expectation: evaluationDrafts.expectation,
+			pullRequest: runs.pullRequest,
+		})
+		.from(evaluationDrafts)
+		.innerJoin(runs, eq(runs.id, evaluationDrafts.runId))
+		.where(eq(evaluationDrafts.runId, runId))
+		.get();
+	const expectation = runEvaluationExpectation.safeParse(draft?.expectation);
+	const artifactCommit = draft?.pullRequest?.head;
+	if (
+		!expectation.success ||
+		draft?.pullRequest?.repositoryExternalId !== target.repositoryId ||
+		artifactCommit === undefined ||
+		!/^[0-9a-f]{40}$/.test(artifactCommit)
+	)
+		return null;
+	return { ...target, expectation: expectation.data, artifactCommit };
+}
+
 export function writeEvaluationExpectation(
 	db: Db,
 	runId: string,
