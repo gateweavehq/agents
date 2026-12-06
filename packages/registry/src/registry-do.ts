@@ -162,8 +162,6 @@ import {
 	type TriggerTurnOutcome,
 	type TurnMcpServer,
 	type TurnVia,
-	telemetryExportResult,
-	telemetryInput,
 	trackPendingInput,
 	trackSourceLocator,
 	trackSourceSave,
@@ -212,6 +210,21 @@ import {
 	checkSandboxChoices,
 	type MovedPin,
 } from "./definitions";
+import {
+	claimDueDevinWatchdogs,
+	type DevinWatchdogEnv,
+	devinWatchdogActiveConfigFor,
+	devinWatchdogConfigFor,
+	devinWatchdogScanState,
+	nextDevinWatchdogAt,
+	observeDevinWorker,
+	type PendingDevinWatchdog,
+	readDevinSessionDetails,
+	readDevinSessionMessagesPage,
+	readDevinWatchdogLanes,
+	reconcileDevinWatchdogBindings,
+	settleDevinWatchdog,
+} from "./devin-watchdog";
 import {
 	checkEnvSecretName,
 	closeUnsentSecrets,
@@ -367,6 +380,7 @@ import { RegistryMemory } from "./registry-memory";
 import { RegistryProjects } from "./registry-projects";
 import { RegistrySetups } from "./registry-setups";
 import { RegistryTeams } from "./registry-teams";
+import { RegistryTelemetry } from "./registry-telemetry";
 import { RegistryWikis } from "./registry-wikis";
 import {
 	AGENTS_STAGING,
@@ -473,15 +487,6 @@ import {
 import { type Db, toApplication } from "./state";
 import { nestedTurnPlan, teamTurnPlan } from "./team-turns";
 import { type TeamPosition, turnEdges } from "./teams";
-import {
-	getTelemetry,
-	recordTelemetryExport,
-	removeTelemetry,
-	sealedTelemetry,
-	setTelemetry,
-	TELEMETRY_PLACE,
-	tracesUrl,
-} from "./telemetry";
 import { beginConnection, newVerifier, takeConnection, trackVerifierPlace } from "./track-connect";
 import {
 	nextTrackReportAt,
@@ -798,6 +803,7 @@ export class RegistryDO extends DurableObject {
 	readonly #conversations: RegistryConversations;
 	readonly #backup: RegistryBackup;
 	readonly #gitlab: RegistryGitLab;
+	readonly #telemetry: RegistryTelemetry;
 	readonly #agents: RegistryAgents;
 	readonly #projects: RegistryProjects;
 	readonly #setups: RegistrySetups;
@@ -1289,6 +1295,12 @@ export class RegistryDO extends DurableObject {
 			open: (sealer, place, sealed) => this.#open(sealer, place, sealed),
 			scheduleAlarm: () => this.#scheduleAlarm(),
 			requestScanOf: (provider, externalId) => this.requestScanOf(provider, externalId),
+		});
+		this.#telemetry = new RegistryTelemetry({
+			db: this.#db,
+			write: (fn) => this.#write(fn),
+			sealerOf: () => this.#sealerOf(),
+			open: (sealer, place, sealed) => this.#open(sealer, place, sealed),
 		});
 		this.#agents = new RegistryAgents({
 			db: this.#db,
@@ -4467,6 +4479,53 @@ export class RegistryDO extends DurableObject {
 		);
 	}
 
+	/**
+	 * The staging operator's redacted readback. It uses the pinned configuration without opening or
+	 * returning its provider token, session ids, messages or cursors.
+	 */
+	devinWatchdogReadback() {
+		const config = devinWatchdogConfigFor(this.env as DevinWatchdogEnv, this.ctx.id.name);
+		return config
+			? readDevinWatchdogLanes(
+					this.#db,
+					config,
+					devinWatchdogActiveConfigFor(this.env as DevinWatchdogEnv, this.ctx.id.name) !== null,
+				)
+			: null;
+	}
+
+	async #observeDevinWatchdogs(claims: PendingDevinWatchdog[]): Promise<void> {
+		// Lease recovery depends on an alarm surviving a fetch or isolate failure.
+		await this.#scheduleAlarm();
+		const config = devinWatchdogActiveConfigFor(this.env as DevinWatchdogEnv, this.ctx.id.name);
+		const token = (this.env as DevinWatchdogEnv).AGENTS_DEVIN_WATCHDOG_TOKEN;
+		const bindings = new Map(config?.sessions.map((binding) => [binding.bindingId, binding]));
+		await Promise.all(
+			claims.map(async (claim) => {
+				const binding = bindings.get(claim.bindingId);
+				let outcome: Parameters<typeof settleDevinWatchdog>[2];
+				const orgId = config?.orgId;
+				if (!binding || !token || !orgId) {
+					outcome = { kind: "disabled", error: "watchdog unconfigured" };
+				} else {
+					try {
+						const poll = await observeDevinWorker(
+							binding,
+							devinWatchdogScanState(claim),
+							(row) => readDevinSessionDetails(row, token, orgId),
+							(after) => readDevinSessionMessagesPage(binding, token, orgId, after),
+						);
+						outcome = { kind: "observed", ...poll };
+					} catch {
+						outcome = { kind: "failure", error: "provider read failed" };
+					}
+				}
+				if (moveStateNow(this.ctx.storage, Date.now()) || this.workspaceIsDeleted()) return;
+				this.#write(() => settleDevinWatchdog(this.#db, claim, outcome, Date.now()));
+			}),
+		);
+	}
+
 	// Model provider keys, which owners and admins manage. Keys go in and never come out: the
 	// pages see a hint, and only the runtime opens them.
 
@@ -4474,7 +4533,7 @@ export class RegistryDO extends DurableObject {
 
 	/** The settings as pages show them: the headers' names, never their values. */
 	getTelemetry(): TelemetrySettings | null {
-		return getTelemetry(this.#db);
+		return this.#telemetry.get();
 	}
 
 	/** Saves where traces go, with the headers sealed, in place of the earlier settings. */
@@ -4482,23 +4541,11 @@ export class RegistryDO extends DurableObject {
 		input: TelemetryInput,
 		setBy: string,
 	): Promise<TelemetrySettings | ProviderRefusal> {
-		const { endpoint, headers } = telemetryInput.parse(input);
-		const by = z.string().trim().min(1).max(200).parse(setBy);
-		let sealedHeaders: string | null = null;
-		if (headers.length > 0) {
-			const sealer = await this.#sealerOf();
-			if ("unavailable" in sealer) return { status: "refused", message: sealer.unavailable };
-			const values = Object.fromEntries(headers.map((header) => [header.name, header.value]));
-			sealedHeaders = await sealer.seal(TELEMETRY_PLACE, JSON.stringify(values));
-		}
-		const headerNames = headers.map((header) => header.name);
-		return this.#write(() =>
-			setTelemetry(this.#db, { endpoint, headerNames, sealedHeaders, setBy: by }, Date.now()),
-		);
+		return this.#telemetry.set(input, setBy);
 	}
 
 	removeTelemetry(): boolean {
-		return this.#write(() => removeTelemetry(this.#db));
+		return this.#telemetry.remove();
 	}
 
 	/**
@@ -4507,40 +4554,12 @@ export class RegistryDO extends DurableObject {
 	 * cannot be opened, which is recorded as the last export's failure.
 	 */
 	async telemetryTarget(): Promise<TelemetryTarget | null> {
-		const stored = sealedTelemetry(this.#db);
-		if (!stored) return null;
-		const url = tracesUrl(stored.endpoint);
-		if (stored.sealedHeaders === null) return { url, headers: {}, setAt: stored.setAt };
-		const sealer = await this.#sealerOf();
-		// Why the workspace keeps no secrets here, when that is the reason, rather than a request to
-		// enter headers that would be refused.
-		const unavailable = "unavailable" in sealer ? sealer.unavailable : null;
-		try {
-			if ("unavailable" in sealer) throw new Error(sealer.unavailable);
-			const opened = await this.#open(sealer, TELEMETRY_PLACE, stored.sealedHeaders);
-			const headers = z.record(z.string(), z.string()).parse(JSON.parse(opened.plaintext));
-			return { url, headers, setAt: stored.setAt };
-		} catch {
-			this.#write(() =>
-				recordTelemetryExport(
-					this.#db,
-					stored.setAt,
-					{
-						ok: false,
-						error: unavailable ?? "The headers could not be opened; enter them again",
-					},
-					Date.now(),
-				),
-			);
-			return null;
-		}
+		return this.#telemetry.target();
 	}
 
 	/** Keeps how exporting a trace went, for the settings page. */
 	recordTelemetryExport(setAt: number, result: TelemetryExportResult): boolean {
-		const version = z.number().int().nonnegative().parse(setAt);
-		const data = telemetryExportResult.parse(result);
-		return this.#write(() => recordTelemetryExport(this.#db, version, data, Date.now()));
+		return this.#telemetry.recordExport(setAt, result);
 	}
 
 	listProviderKeys(): ProviderKey[] {
@@ -5810,6 +5829,11 @@ export class RegistryDO extends DurableObject {
 			takeDueTrackReports(this.#db, Date.now(), TRACK_REPORTS_PER_ALARM),
 		);
 		const links = this.#write(() => claimReleaseLinks(this.#db, Date.now()));
+		const watchdog = this.#write(() => {
+			const config = devinWatchdogActiveConfigFor(this.env as DevinWatchdogEnv, this.ctx.id.name);
+			reconcileDevinWatchdogBindings(this.#db, config, Date.now());
+			return claimDueDevinWatchdogs(this.#db, Date.now());
+		});
 		const dueEvidence: string[] = [];
 		for (const [key, work] of this.#statusWork()) {
 			if (work.nextAt <= Date.now()) dueEvidence.push(key);
@@ -5820,6 +5844,7 @@ export class RegistryDO extends DurableObject {
 			this.#flushPullRequestReconciliations(Date.now()),
 			pending.length === 0 ? undefined : this.#deliverTrackReports(pending),
 			links.length === 0 ? undefined : this.#deliverReleaseLinks(links),
+			watchdog.length === 0 ? undefined : this.#observeDevinWatchdogs(watchdog),
 			...dueEvidence.map(async (key) => {
 				try {
 					await this.#flushEvidenceStatus(key);
@@ -6138,6 +6163,10 @@ export class RegistryDO extends DurableObject {
 			nextDestroyAt(this.#db),
 			nextTrackReportAt(this.#db),
 			nextReleaseLinkAt(this.#db),
+			nextDevinWatchdogAt(this.#db) ??
+				(devinWatchdogActiveConfigFor(this.env as DevinWatchdogEnv, this.ctx.id.name) === null
+					? null
+					: now),
 			this.#nextPullRequestEvidenceRetentionAt(),
 			this.#nextPullRequestReconciliationAt(),
 			this.#nextSandboxMaintenanceAt(now),

@@ -822,6 +822,47 @@ export const releaseLinks = sqliteTable("release_links", {
 });
 
 /**
+ * Observe-only state of the two pinned Devin workers. The session ids stay in the private
+ * deployment configuration; this row has only the opaque local binding id and handoff evidence.
+ */
+export const devinWatchdogSessions = sqliteTable("devin_watchdog_sessions", {
+	bindingId: text("binding_id").primaryKey(),
+	state: text("state", {
+		enum: [
+			"pending",
+			"working",
+			"blocked",
+			"waiting_no_ready",
+			"waiting",
+			"terminal",
+			"unknown",
+			"unavailable",
+		],
+	}).notNull(),
+	handoffKey: text("handoff_key"),
+	evidenceId: text("evidence_id"),
+	episodeKey: text("episode_key"),
+	messageCursor: text("message_cursor"),
+	messageScanComplete: integer("message_scan_complete", { mode: "boolean" })
+		.notNull()
+		.default(false),
+	scanHandoffKey: text("scan_handoff_key"),
+	scanEvidenceId: text("scan_evidence_id"),
+	scanRevokedEvidenceId: text("scan_revoked_evidence_id"),
+	nextPollAt: integer("next_poll_at"),
+	leaseId: text("lease_id"),
+	attempts: integer("attempts").notNull().default(0),
+	lastObservedAt: integer("last_observed_at"),
+	lastPollAt: integer("last_poll_at"),
+	lastPollOutcome: text("last_poll_outcome", {
+		enum: ["observed", "degraded", "retry_scheduled"],
+	}),
+	lastError: text("last_error"),
+	createdAt: integer("created_at").notNull(),
+	updatedAt: integer("updated_at").notNull(),
+});
+
+/**
  * The review of one head of a pull request an agent opened, one row for each repository, pull
  * request and head in the workspace, made for one of its `pull_request` triggers
  * (`../pull-request-reviews.ts`). The findings' text stays in the review conversation, as the

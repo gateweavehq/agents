@@ -18,7 +18,10 @@
 		"BETTER_AUTH_URL": "http://localhost:4720",
 		"AGENTS_RELEASE_LINKS": "[{\"tag\":\"v0.0.0-agt257-a\",\"sourceId\":\"source-a\",\"secretSlot\":\"a\"},{\"tag\":\"v0.0.0-agt257-b\",\"sourceId\":\"source-b\",\"secretSlot\":\"b\"}]",
 		"AGENTS_RELEASE_LINK_KEY_A": "gws_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-		"AGENTS_RELEASE_LINK_KEY_B": "gws_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+		"AGENTS_RELEASE_LINK_KEY_B": "gws_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+		// Synthetic two-lane watchdog settings for the staging readback fixture only.
+		"AGENTS_DEVIN_WATCHDOG": "{\"workspaceId\":\"watchdog-readback-fixture\",\"orgId\":\"org-fixture123456\",\"sessions\":[{\"bindingId\":\"worker-one\",\"sessionId\":\"devin-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"bindingId\":\"worker-two\",\"sessionId\":\"devin-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"}]}",
+		"AGENTS_DEVIN_WATCHDOG_TOKEN": "devin-watchdog-test-token-not-a-real-one"
 	},
 	"durable_objects": {
 		"bindings": [
