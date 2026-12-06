@@ -284,7 +284,6 @@ describe("AGT-275 synthetic observer-policy-claim-transport integration", () => 
 		expect(unknown.calls).toHaveLength(0);
 
 		const revoked = harness(() => new Response("unexpected", { status: 503 }));
-		const b = lane("lane-b", "worker-two", "b");
 		operator(revoked, a, 1, true, false);
 		expect(
 			revoked.store.writeAuthoritySnapshot(
@@ -304,7 +303,6 @@ describe("AGT-275 synthetic observer-policy-claim-transport integration", () => 
 		const moved = await dispatchLane(revoked, a, readyInput("CARD-210", 7, "revoked"));
 		expect(moved.posted).toBe(false);
 		expect(revoked.calls).toHaveLength(0);
-		void b;
 
 		const paused = harness(() => new Response("unexpected", { status: 503 }));
 		operator(paused, a, 1, true, true);

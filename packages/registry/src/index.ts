@@ -1,8 +1,13 @@
 export { type BackupRow, readForBackup } from "./backup";
 export type { ChecksSet } from "./checks";
 export type { ConversationTurn } from "./conversations";
-export * from "./devin-message-sender";
-export * from "./devin-watchdog";
+export { devinDispatchReceiptLine, sendPreparedDevinMessage } from "./devin-message-sender";
+export {
+	type DevinWatchdogBinding,
+	type DevinWatchdogLaneReadback,
+	type DevinWatchdogScanState,
+	observeDevinWorker,
+} from "./devin-watchdog";
 export * from "./dispatch-claim";
 export { configuredJurisdiction, objectsIn } from "./jurisdiction";
 export {
