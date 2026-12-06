@@ -211,6 +211,19 @@ import {
 	type MovedPin,
 } from "./definitions";
 import {
+	claimDueDevinWatchdogs,
+	type DevinWatchdogEnv,
+	devinWatchdogActiveConfigFor,
+	devinWatchdogScanState,
+	nextDevinWatchdogAt,
+	observeDevinWorker,
+	type PendingDevinWatchdog,
+	readDevinSessionDetails,
+	readDevinSessionMessagesPage,
+	reconcileDevinWatchdogBindings,
+	settleDevinWatchdog,
+} from "./devin-watchdog";
+import {
 	checkEnvSecretName,
 	closeUnsentSecrets,
 	createEnvSet,
@@ -4464,6 +4477,38 @@ export class RegistryDO extends DurableObject {
 		);
 	}
 
+	async #observeDevinWatchdogs(claims: PendingDevinWatchdog[]): Promise<void> {
+		// Lease recovery depends on an alarm surviving a fetch or isolate failure.
+		await this.#scheduleAlarm();
+		const config = devinWatchdogActiveConfigFor(this.env as DevinWatchdogEnv, this.ctx.id.name);
+		const token = (this.env as DevinWatchdogEnv).AGENTS_DEVIN_WATCHDOG_TOKEN;
+		const bindings = new Map(config?.sessions.map((binding) => [binding.bindingId, binding]));
+		await Promise.all(
+			claims.map(async (claim) => {
+				const binding = bindings.get(claim.bindingId);
+				let outcome: Parameters<typeof settleDevinWatchdog>[2];
+				const orgId = config?.orgId;
+				if (!binding || !token || !orgId) {
+					outcome = { kind: "disabled", error: "watchdog unconfigured" };
+				} else {
+					try {
+						const poll = await observeDevinWorker(
+							binding,
+							devinWatchdogScanState(claim),
+							(row) => readDevinSessionDetails(row, token, orgId),
+							(after) => readDevinSessionMessagesPage(binding, token, orgId, after),
+						);
+						outcome = { kind: "observed", ...poll };
+					} catch {
+						outcome = { kind: "failure", error: "provider read failed" };
+					}
+				}
+				if (moveStateNow(this.ctx.storage, Date.now()) || this.workspaceIsDeleted()) return;
+				this.#write(() => settleDevinWatchdog(this.#db, claim, outcome, Date.now()));
+			}),
+		);
+	}
+
 	// Model provider keys, which owners and admins manage. Keys go in and never come out: the
 	// pages see a hint, and only the runtime opens them.
 
@@ -5767,6 +5812,11 @@ export class RegistryDO extends DurableObject {
 			takeDueTrackReports(this.#db, Date.now(), TRACK_REPORTS_PER_ALARM),
 		);
 		const links = this.#write(() => claimReleaseLinks(this.#db, Date.now()));
+		const watchdog = this.#write(() => {
+			const config = devinWatchdogActiveConfigFor(this.env as DevinWatchdogEnv, this.ctx.id.name);
+			reconcileDevinWatchdogBindings(this.#db, config, Date.now());
+			return claimDueDevinWatchdogs(this.#db, Date.now());
+		});
 		const dueEvidence: string[] = [];
 		for (const [key, work] of this.#statusWork()) {
 			if (work.nextAt <= Date.now()) dueEvidence.push(key);
@@ -5777,6 +5827,7 @@ export class RegistryDO extends DurableObject {
 			this.#flushPullRequestReconciliations(Date.now()),
 			pending.length === 0 ? undefined : this.#deliverTrackReports(pending),
 			links.length === 0 ? undefined : this.#deliverReleaseLinks(links),
+			watchdog.length === 0 ? undefined : this.#observeDevinWatchdogs(watchdog),
 			...dueEvidence.map(async (key) => {
 				try {
 					await this.#flushEvidenceStatus(key);
@@ -6095,6 +6146,10 @@ export class RegistryDO extends DurableObject {
 			nextDestroyAt(this.#db),
 			nextTrackReportAt(this.#db),
 			nextReleaseLinkAt(this.#db),
+			nextDevinWatchdogAt(this.#db) ??
+				(devinWatchdogActiveConfigFor(this.env as DevinWatchdogEnv, this.ctx.id.name) === null
+					? null
+					: now),
 			this.#nextPullRequestEvidenceRetentionAt(),
 			this.#nextPullRequestReconciliationAt(),
 			this.#nextSandboxMaintenanceAt(now),

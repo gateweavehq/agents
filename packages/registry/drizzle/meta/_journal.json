@@ -505,6 +505,13 @@
       "when": 1796445809428,
       "tag": "0071_memory_replacement",
       "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "6",
+      "when": 1796558065746,
+      "tag": "0072_devin_watchdog",
+      "breakpoints": true
     }
   ]
 }
