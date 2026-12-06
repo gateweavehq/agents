@@ -14,6 +14,7 @@ const receiptLine = `GW-DISPATCH-RECEIPT ${dispatchId}`;
 const token = "fixture-send-token";
 const workerOneSession = `devin-${"a".repeat(32)}`;
 const workerTwoSession = `devin-${"b".repeat(32)}`;
+const workerThreeSession = `devin-${"c".repeat(32)}`;
 const configInput = {
 	enabled: true,
 	orgId: "org-fixture123456",
@@ -140,7 +141,7 @@ describe("the scoped Devin message transport adapter", () => {
 	});
 
 	it("revalidates exactly two pins at the exported network boundary", async () => {
-		const third = { bindingId: "worker-three", sessionId: `devin-${"c".repeat(32)}` };
+		const third = { bindingId: "worker-three", sessionId: workerThreeSession };
 		for (const candidate of [
 			{ ...config, sessions: [config.sessions[0]] },
 			{ ...config, sessions: [...config.sessions, third] },
@@ -149,6 +150,45 @@ describe("the scoped Devin message transport adapter", () => {
 			const outcome = await sendPreparedDevinMessage(dispatch, candidate, token, fetcher);
 			expect(outcome).toEqual({ kind: "refused", reason: "disabled" });
 			expect(calls).toHaveLength(0);
+		}
+	});
+
+	it("pins the exact request and acknowledgment identity before awaiting the provider", async () => {
+		const mutatedOrg = "org-mutated123456";
+		for (const [name, acknowledgment, expected] of [
+			[
+				"mutated target acknowledgment",
+				() => acknowledgement(workerThreeSession, mutatedOrg),
+				{ kind: "ambiguous", reason: "unexpected_response" },
+			],
+			[
+				"original target acknowledgment",
+				() => acknowledgement(workerOneSession, configInput.orgId),
+				{ kind: "sent", dispatchId },
+			],
+		] as const) {
+			const mutableConfig = JSON.parse(JSON.stringify(configInput)) as {
+				enabled: true;
+				orgId: string;
+				sessions: { bindingId: string; sessionId: string }[];
+			};
+			let resolveResponse: ((response: Response) => void) | undefined;
+			const pendingResponse = new Promise<Response>((resolve) => {
+				resolveResponse = resolve;
+			});
+			const { calls, fetcher } = fakeFetch(() => pendingResponse);
+			const pendingSend = sendPreparedDevinMessage(dispatch, mutableConfig, token, fetcher);
+			expect(calls, name).toHaveLength(1);
+			expect(calls[0]?.url, name).toContain(workerOneSession);
+
+			mutableConfig.orgId = mutatedOrg;
+			const first = mutableConfig.sessions[0];
+			if (!first) throw new Error("fixture binding missing");
+			first.sessionId = workerThreeSession;
+			resolveResponse?.(acknowledgment());
+
+			expect(await pendingSend, name).toEqual(expected);
+			expect(calls, name).toHaveLength(1);
 		}
 	});
 

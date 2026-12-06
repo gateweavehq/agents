@@ -46,9 +46,12 @@ function distinctPins(input: z.infer<typeof senderConfig>): boolean {
 	return true;
 }
 
-function validSenderConfig(input: unknown): input is DevinMessageSenderConfig {
+function immutableSenderConfig(input: unknown): DevinMessageSenderConfig | null {
 	const parsed = senderConfig.safeParse(input);
-	return parsed.success && distinctPins(parsed.data);
+	if (!parsed.success || !distinctPins(parsed.data)) return null;
+	for (const row of parsed.data.sessions) Object.freeze(row);
+	Object.freeze(parsed.data.sessions);
+	return Object.freeze(parsed.data) as DevinMessageSenderConfig;
 }
 
 /**
@@ -60,11 +63,7 @@ export function readDevinMessageSenderConfig(
 ): DevinMessageSenderConfig | null {
 	if (!setting || setting.length > 2048) return null;
 	try {
-		const parsed = senderConfig.safeParse(JSON.parse(setting));
-		if (!parsed.success || !distinctPins(parsed.data)) return null;
-		for (const row of parsed.data.sessions) Object.freeze(row);
-		Object.freeze(parsed.data.sessions);
-		return Object.freeze(parsed.data) as DevinMessageSenderConfig;
+		return immutableSenderConfig(JSON.parse(setting));
 	} catch {
 		return null;
 	}
@@ -167,20 +166,23 @@ export async function sendPreparedDevinMessage(
 	token: string | undefined,
 	fetchImplementation: FetchLike = fetch,
 ): Promise<DevinMessageSendOutcome> {
-	if (!config || !validSenderConfig(config)) return { kind: "refused", reason: "disabled" };
+	const sender = immutableSenderConfig(config);
+	if (!sender) return { kind: "refused", reason: "disabled" };
 	if (!token) return { kind: "refused", reason: "missing_credential" };
 	const parsed = preparedDispatch.safeParse(dispatchInput);
 	if (!parsed.success) return { kind: "refused", reason: "invalid_dispatch" };
 	const dispatch = parsed.data;
-	const binding = config.sessions.find((row) => row.bindingId === dispatch.bindingId);
-	if (dispatch.orgId !== config.orgId || !binding)
+	const binding = sender.sessions.find((row) => row.bindingId === dispatch.bindingId);
+	if (dispatch.orgId !== sender.orgId || !binding)
 		return { kind: "refused", reason: "out_of_scope" };
 	if (readDevinDispatchReceipt(dispatch.message) !== dispatch.dispatchId)
 		return { kind: "refused", reason: "invalid_dispatch" };
+	const requestOrgId = sender.orgId;
+	const requestSessionId = binding.sessionId;
 
 	let response: Response;
 	try {
-		response = await fetchImplementation(messageUrl(binding, config.orgId), {
+		response = await fetchImplementation(messageUrl(binding, requestOrgId), {
 			method: "POST",
 			headers: {
 				accept: "application/json",
@@ -196,7 +198,7 @@ export async function sendPreparedDevinMessage(
 	}
 	if (response.status === 200) {
 		const acknowledgment = await readBoundedAcknowledgment(response);
-		return acknowledgment?.sessionId === binding.sessionId && acknowledgment.orgId === config.orgId
+		return acknowledgment?.sessionId === requestSessionId && acknowledgment.orgId === requestOrgId
 			? { kind: "sent", dispatchId: dispatch.dispatchId }
 			: { kind: "ambiguous", reason: "unexpected_response" };
 	}
