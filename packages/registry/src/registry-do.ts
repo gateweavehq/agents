@@ -216,10 +216,12 @@ import {
 	claimDueDevinWatchdogs,
 	type DevinWatchdogEnv,
 	devinWatchdogConfigFor,
+	devinWatchdogScanState,
 	nextDevinWatchdogAt,
-	observeDevinSession,
+	observeDevinWorker,
 	type PendingDevinWatchdog,
-	readDevinSession,
+	readDevinSessionDetails,
+	readDevinSessionMessagesPage,
 	reconcileDevinWatchdogBindings,
 	settleDevinWatchdog,
 } from "./devin-watchdog";
@@ -4493,13 +4495,13 @@ export class RegistryDO extends DurableObject {
 					outcome = { kind: "failure", error: "watchdog unconfigured" };
 				} else {
 					try {
-						outcome = {
-							kind: "observed",
-							observation: observeDevinSession(
-								await readDevinSession(binding, token, orgId),
-								binding,
-							),
-						};
+						const poll = await observeDevinWorker(
+							binding,
+							devinWatchdogScanState(claim),
+							(row) => readDevinSessionDetails(row, token, orgId),
+							(after) => readDevinSessionMessagesPage(binding, token, orgId, after),
+						);
+						outcome = { kind: "observed", ...poll };
 					} catch {
 						outcome = { kind: "failure", error: "provider read failed" };
 					}

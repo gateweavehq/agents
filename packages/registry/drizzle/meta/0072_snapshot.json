@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "59c883a3-d851-40a1-a2cf-03ae24d522db",
+  "id": "224770b3-e75e-4b4e-8223-005d5b4f7527",
   "prevId": "4f878642-c2f4-40ed-8f37-efb39ace79f8",
   "tables": {
     "agent_assets": {
@@ -963,6 +963,35 @@
         },
         "episode_key": {
           "name": "episode_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "message_cursor": {
+          "name": "message_cursor",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "message_scan_complete": {
+          "name": "message_scan_complete",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "scan_handoff_key": {
+          "name": "scan_handoff_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "scan_evidence_id": {
+          "name": "scan_evidence_id",
           "type": "text",
           "primaryKey": false,
           "notNull": false,

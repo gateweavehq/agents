@@ -828,11 +828,26 @@ export const releaseLinks = sqliteTable("release_links", {
 export const devinWatchdogSessions = sqliteTable("devin_watchdog_sessions", {
 	bindingId: text("binding_id").primaryKey(),
 	state: text("state", {
-		enum: ["pending", "working", "blocked", "waiting", "terminal", "unknown", "unavailable"],
+		enum: [
+			"pending",
+			"working",
+			"blocked",
+			"waiting_no_ready",
+			"waiting",
+			"terminal",
+			"unknown",
+			"unavailable",
+		],
 	}).notNull(),
 	handoffKey: text("handoff_key"),
 	evidenceId: text("evidence_id"),
 	episodeKey: text("episode_key"),
+	messageCursor: text("message_cursor"),
+	messageScanComplete: integer("message_scan_complete", { mode: "boolean" })
+		.notNull()
+		.default(false),
+	scanHandoffKey: text("scan_handoff_key"),
+	scanEvidenceId: text("scan_evidence_id"),
 	nextPollAt: integer("next_poll_at"),
 	leaseId: text("lease_id"),
 	attempts: integer("attempts").notNull().default(0),

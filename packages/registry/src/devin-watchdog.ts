@@ -4,6 +4,7 @@ import { devinWatchdogSessions } from "./db/schema";
 import type { Db } from "./state";
 
 export const DEVIN_WATCHDOG_POLL_MS = 60_000;
+export const DEVIN_WATCHDOG_MESSAGE_PAGES_PER_POLL = 2;
 const DEVIN_WATCHDOG_LEASE_MS = 30_000;
 const DEVIN_WATCHDOG_RETRY_MS = 5_000;
 const DEVIN_WATCHDOG_MAX_RETRY_MS = 15 * 60_000;
@@ -69,11 +70,30 @@ const sessionDetails = z.looseObject({
 	status: z.unknown().optional(),
 	status_detail: z.unknown().optional(),
 });
-const readback = z.looseObject({
-	session: sessionDetails,
-	messages: z.array(message).optional(),
+const messagePage = z.looseObject({
+	items: z.array(message).max(200),
+	end_cursor: z.unknown().optional(),
+	has_next_page: z.unknown().optional(),
 });
-export type DevinSessionReadback = z.infer<typeof readback>;
+
+export interface DevinMessagePage {
+	items: z.infer<typeof message>[];
+	endCursor: string | null;
+	hasNextPage: boolean;
+}
+
+export interface DevinWatchdogScanState {
+	messageCursor: string | null;
+	messageScanComplete: boolean;
+	scanHandoffKey: string | null;
+	scanEvidenceId: string | null;
+}
+
+export interface DevinWatchdogScanResult extends DevinWatchdogScanState {
+	pagesRead: number;
+	itemsRead: number;
+	error?: string;
+}
 
 const ACTIVE_STATUSES = new Set(["new", "claimed", "running", "resuming"]);
 const WAITING_DETAILS = new Set(["waiting_for_user", "inactivity"]);
@@ -95,138 +115,256 @@ const TERMINAL_DETAILS = new Set([
 const HANDOFF = /^GW-HANDOFF (READY|BLOCKED) ([a-z0-9][a-z0-9-]{0,79})\s*$/m;
 const episodeKeySchema = z.string().min(1).max(180);
 
-function latestReady(messages: z.infer<typeof message>[] | undefined) {
-	for (const row of [...(messages ?? [])].reverse()) {
-		if (typeof row.message !== "string") continue;
-		// Only the latest textual state may qualify. A newer ordinary message makes an older READY stale.
-		const found = HANDOFF.exec(row.message);
-		if (!found) return null;
-		const handoffKey = found[2];
-		if (
-			found[1] !== "READY" ||
-			row.source !== "devin" ||
-			!handoffKey ||
-			typeof row.event_id !== "string" ||
-			row.event_id.length > 128
-		)
-			return null;
-		return { handoffKey, evidenceId: row.event_id };
-	}
-	return null;
-}
+export type DevinSessionAssessment =
+	| { state: "working" | "terminal" | "blocked" | "unknown" }
+	| { state: "waiting-candidate" };
 
-export type DevinWatchdogObservation =
-	| { state: "working" | "blocked" | "terminal" | "unknown" }
-	| { state: "waiting"; handoffKey: string; evidenceId: string; episodeKey: string };
-
-/** Classifies one v3 readback deterministically; no model and no session transcript is retained. */
-export function observeDevinSession(
-	readbackInput: unknown,
-	binding: DevinWatchdogBinding,
-): DevinWatchdogObservation {
-	const parsed = readback.safeParse(readbackInput);
+/** Classifies current v3 session details without reading or retaining messages. */
+export function classifyDevinSessionDetails(detailsInput: unknown): DevinSessionAssessment {
+	const parsed = sessionDetails.safeParse(detailsInput);
 	if (!parsed.success) return { state: "unknown" };
-	const status = parsed.data.session.status;
-	const detail = parsed.data.session.status_detail;
-	if (detail === "working") return { state: "working" };
+	const status = parsed.data.status;
+	const detail = parsed.data.status_detail;
 	if (
 		(typeof status === "string" && TERMINAL_STATUSES.has(status)) ||
 		(typeof detail === "string" && TERMINAL_DETAILS.has(detail))
 	)
 		return { state: "terminal" };
+	if (detail === "working") return { state: "working" };
 	if (typeof detail === "string" && BLOCKED_DETAILS.has(detail)) return { state: "blocked" };
 	const waiting =
 		(typeof detail === "string" && WAITING_DETAILS.has(detail)) || status === "suspended";
-	if (waiting) {
-		const ready = latestReady(parsed.data.messages);
-		if (ready) {
-			const episodeKey = `${binding.bindingId}:${ready.handoffKey}:${ready.evidenceId}`;
-			if (episodeKeySchema.safeParse(episodeKey).success) {
-				return { state: "waiting", ...ready, episodeKey };
-			}
-		}
-		return { state: "blocked" };
-	}
+	if (waiting) return { state: "waiting-candidate" };
 	if (typeof status === "string" && ACTIVE_STATUSES.has(status)) return { state: "working" };
 	return { state: "unknown" };
 }
 
-export type DevinWatchdogOutcome =
-	| { kind: "observed"; observation: DevinWatchdogObservation }
-	| { kind: "failure"; error: string };
-
-/** Observes exactly the configured pins. Provider failures are outcome data, never thrown ids. */
-export async function observeDevinSessions(
-	config: DevinWatchdogConfig,
-	readSession: (binding: DevinWatchdogBinding) => Promise<unknown>,
-): Promise<Map<string, DevinWatchdogOutcome>> {
-	const entries: [string, DevinWatchdogOutcome][] = await Promise.all(
-		config.sessions.map(async (session) => {
-			try {
-				return [
-					session.bindingId,
-					{
-						kind: "observed" as const,
-						observation: observeDevinSession(await readSession(session), session),
-					},
-				] as const;
-			} catch {
-				return [
-					session.bindingId,
-					{ kind: "failure" as const, error: "provider read failed" },
-				] as const;
-			}
-		}),
-	);
-	return new Map(entries);
+function emptyScanState(): DevinWatchdogScanState {
+	return {
+		messageCursor: null,
+		messageScanComplete: false,
+		scanHandoffKey: null,
+		scanEvidenceId: null,
+	};
 }
 
-/** The server-only v3 provider reader. It deliberately omits ids and response bodies from errors. */
-export async function readDevinSession(
+export function devinWatchdogScanState(row: PendingDevinWatchdog): DevinWatchdogScanState {
+	return {
+		messageCursor: row.messageCursor,
+		messageScanComplete: row.messageScanComplete,
+		scanHandoffKey: row.scanHandoffKey,
+		scanEvidenceId: row.scanEvidenceId,
+	};
+}
+
+function readyEvidence(
+	row: z.infer<typeof message>,
+	binding: DevinWatchdogBinding,
+): { handoffKey: string; evidenceId: string } | null {
+	if (typeof row.message !== "string") return null;
+	const found = HANDOFF.exec(row.message);
+	if (!found) return null;
+	const handoffKey = found[2];
+	if (
+		found[1] !== "READY" ||
+		row.source !== "devin" ||
+		!handoffKey ||
+		typeof row.event_id !== "string" ||
+		row.event_id.length > 128
+	)
+		return null;
+	const episodeKey = `${binding.bindingId}:${handoffKey}:${row.event_id}`;
+	return episodeKeySchema.safeParse(episodeKey).success
+		? { handoffKey, evidenceId: row.event_id }
+		: null;
+}
+
+/**
+ * Advances the chronological v3 cursor by a bounded number of pages. Only the latest textual
+ * classification is kept; an incomplete catch-up is never enough evidence for READY.
+ */
+export async function catchUpDevinMessages(
+	scanInput: DevinWatchdogScanState | null,
+	binding: DevinWatchdogBinding,
+	readPage: (after: string | null) => Promise<DevinMessagePage>,
+	maxPages = DEVIN_WATCHDOG_MESSAGE_PAGES_PER_POLL,
+): Promise<DevinWatchdogScanResult> {
+	const scan = scanInput ?? emptyScanState();
+	let cursor = scan.messageCursor;
+	let latestReady =
+		scan.scanHandoffKey && scan.scanEvidenceId
+			? { handoffKey: scan.scanHandoffKey, evidenceId: scan.scanEvidenceId }
+			: null;
+	let complete = scan.messageScanComplete;
+	let pagesRead = 0;
+	let itemsRead = 0;
+
+	const progress = (error?: string): DevinWatchdogScanResult => ({
+		messageCursor: cursor,
+		messageScanComplete: error ? false : complete,
+		scanHandoffKey: latestReady?.handoffKey ?? null,
+		scanEvidenceId: latestReady?.evidenceId ?? null,
+		pagesRead,
+		itemsRead,
+		...(error ? { error } : {}),
+	});
+
+	while (pagesRead < maxPages) {
+		let page: DevinMessagePage;
+		try {
+			page = await readPage(cursor);
+		} catch {
+			return progress("Devin message scan failed");
+		}
+		pagesRead += 1;
+		itemsRead += page.items.length;
+		for (const row of page.items) {
+			if (typeof row.message !== "string") continue;
+			latestReady = readyEvidence(row, binding);
+		}
+
+		const previous = cursor;
+		if (
+			typeof page.endCursor === "string" &&
+			page.endCursor.length > 0 &&
+			page.endCursor !== cursor
+		) {
+			cursor = page.endCursor;
+		}
+		if (!page.hasNextPage) {
+			complete = true;
+			return progress();
+		}
+		complete = false;
+		if (page.items.length === 0 || cursor === previous) {
+			return progress("Devin message scan did not advance");
+		}
+	}
+
+	return progress();
+}
+
+export type DevinWatchdogObservation =
+	| { state: "working" | "blocked" | "waiting_no_ready" | "terminal" | "unknown" }
+	| { state: "waiting"; handoffKey: string; evidenceId: string; episodeKey: string };
+
+/** Turns a completed scan into the only dispatchable observation; anything unverified is no-ready. */
+export function observationForDevinScan(
+	assessment: DevinSessionAssessment,
+	scan: DevinWatchdogScanState,
+	binding: DevinWatchdogBinding,
+): DevinWatchdogObservation {
+	if (assessment.state !== "waiting-candidate") return { state: assessment.state };
+	if (scan.messageScanComplete && scan.scanHandoffKey && scan.scanEvidenceId) {
+		const episodeKey = `${binding.bindingId}:${scan.scanHandoffKey}:${scan.scanEvidenceId}`;
+		if (episodeKeySchema.safeParse(episodeKey).success) {
+			return {
+				state: "waiting",
+				handoffKey: scan.scanHandoffKey,
+				evidenceId: scan.scanEvidenceId,
+				episodeKey,
+			};
+		}
+	}
+	return { state: "waiting_no_ready" };
+}
+
+export interface DevinWatchdogPoll {
+	observation: DevinWatchdogObservation;
+	scan?: DevinWatchdogScanState;
+	error?: string;
+}
+
+/** Reads session state first and touches message history only for a waiting candidate. */
+export async function observeDevinWorker(
+	binding: DevinWatchdogBinding,
+	scan: DevinWatchdogScanState | null,
+	readDetails: (binding: DevinWatchdogBinding) => Promise<unknown>,
+	readMessages: (after: string | null) => Promise<DevinMessagePage>,
+): Promise<DevinWatchdogPoll> {
+	const assessment = classifyDevinSessionDetails(await readDetails(binding));
+	if (assessment.state !== "waiting-candidate") {
+		return { observation: { state: assessment.state } };
+	}
+	const caughtUp = await catchUpDevinMessages(scan, binding, readMessages);
+	const scanUpdate: DevinWatchdogScanState = {
+		messageCursor: caughtUp.messageCursor,
+		messageScanComplete: caughtUp.messageScanComplete,
+		scanHandoffKey: caughtUp.scanHandoffKey,
+		scanEvidenceId: caughtUp.scanEvidenceId,
+	};
+	return {
+		observation: observationForDevinScan(assessment, scanUpdate, binding),
+		scan: scanUpdate,
+		...(caughtUp.error ? { error: caughtUp.error } : {}),
+	};
+}
+
+export type DevinWatchdogOutcome =
+	| {
+			kind: "observed";
+			observation: DevinWatchdogObservation;
+			scan?: DevinWatchdogScanState;
+			error?: string;
+	  }
+	| { kind: "failure"; error: string };
+
+async function readDevinJson(url: string, token: string): Promise<unknown> {
+	const response = await fetch(url, {
+		headers: { authorization: `Bearer ${token}`, accept: "application/json" },
+		redirect: "manual",
+		signal: AbortSignal.timeout(5_000),
+	});
+	if (!response.ok) {
+		await response.body?.cancel().catch(() => {});
+		throw new Error("Devin session read failed");
+	}
+	try {
+		return await response.json();
+	} catch {
+		throw new Error("Devin session read failed");
+	}
+}
+
+function devinSessionUrl(binding: DevinWatchdogBinding, orgId: string): string {
+	return `${DEVIN_API}/organizations/${encodeURIComponent(orgId)}/sessions/${encodeURIComponent(binding.sessionId)}`;
+}
+
+/** The server-only v3 Get Session read. It deliberately omits ids and response bodies from errors. */
+export async function readDevinSessionDetails(
 	binding: DevinWatchdogBinding,
 	token: string,
 	orgId: string,
 ): Promise<unknown> {
-	const base = `${DEVIN_API}/organizations/${encodeURIComponent(orgId)}/sessions/${encodeURIComponent(binding.sessionId)}`;
-	const readJson = async (url: string): Promise<unknown> => {
-		const response = await fetch(url, {
-			headers: { authorization: `Bearer ${token}`, accept: "application/json" },
-			redirect: "manual",
-			signal: AbortSignal.timeout(5_000),
-		});
-		if (!response.ok) {
-			await response.body?.cancel().catch(() => {});
-			throw new Error("Devin session read failed");
-		}
-		try {
-			return await response.json();
-		} catch {
-			throw new Error("Devin session read failed");
-		}
-	};
-	const session = await readJson(base);
-	const messages: unknown[] = [];
-	let after: string | null = null;
-	for (let page = 0; page < 10; page++) {
-		const url = new URL(`${base}/messages`);
-		url.searchParams.set("first", "200");
-		if (after) url.searchParams.set("after", after);
-		const chunk = z
-			.looseObject({
-				items: z.array(z.unknown()),
-				end_cursor: z.unknown().optional(),
-				has_next_page: z.unknown().optional(),
-			})
-			.safeParse(await readJson(url.toString()));
-		if (!chunk.success) throw new Error("Devin session read failed");
-		messages.push(...chunk.data.items);
-		if (chunk.data.has_next_page !== true) return { session, messages };
-		if (typeof chunk.data.end_cursor !== "string" || chunk.data.end_cursor.length === 0) {
-			throw new Error("Devin session read failed");
-		}
-		after = chunk.data.end_cursor;
+	return readDevinJson(devinSessionUrl(binding, orgId), token);
+}
+
+/** The server-only v3 List Session Messages read. It deliberately omits ids and response bodies from errors. */
+export async function readDevinSessionMessagesPage(
+	binding: DevinWatchdogBinding,
+	token: string,
+	orgId: string,
+	after: string | null,
+): Promise<DevinMessagePage> {
+	const url = new URL(`${devinSessionUrl(binding, orgId)}/messages`);
+	url.searchParams.set("first", "200");
+	if (after) url.searchParams.set("after", after);
+	const parsed = messagePage.safeParse(await readDevinJson(url.toString(), token));
+	if (!parsed.success || typeof parsed.data.has_next_page !== "boolean") {
+		throw new Error("Devin session read failed");
 	}
-	throw new Error("Devin session read failed");
+	if (
+		parsed.data.end_cursor !== undefined &&
+		parsed.data.end_cursor !== null &&
+		(typeof parsed.data.end_cursor !== "string" || parsed.data.end_cursor.length > 512)
+	) {
+		throw new Error("Devin session read failed");
+	}
+	return {
+		items: parsed.data.items,
+		endCursor: typeof parsed.data.end_cursor === "string" ? parsed.data.end_cursor : null,
+		hasNextPage: parsed.data.has_next_page,
+	};
 }
 
 /** Reconciles configured pins without persisting their session ids. */
@@ -350,10 +488,11 @@ export function settleDevinWatchdog(
 				attempts: 0,
 				nextPollAt: now + DEVIN_WATCHDOG_POLL_MS,
 				lastObservedAt: now,
-				lastError: null,
+				lastError: outcome.error ?? null,
 				handoffKey: waiting?.handoffKey ?? null,
 				evidenceId: waiting?.evidenceId ?? null,
 				episodeKey: waiting?.episodeKey ?? null,
+				...(outcome.scan ?? {}),
 			})
 			.where(current)
 			.returning({ bindingId: devinWatchdogSessions.bindingId })

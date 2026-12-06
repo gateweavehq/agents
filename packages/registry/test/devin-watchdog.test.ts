@@ -4,12 +4,19 @@ import { drizzle } from "drizzle-orm/durable-sqlite";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import * as schema from "../src/db/schema";
 import {
+	catchUpDevinMessages,
 	claimDueDevinWatchdogs,
 	DEVIN_WATCHDOG_POLL_MS,
+	type DevinMessagePage,
 	type DevinWatchdogConfig,
+	type DevinWatchdogScanResult,
+	type DevinWatchdogScanState,
 	devinWatchdogConfigFor,
-	observeDevinSessions,
-	readDevinSession,
+	devinWatchdogScanState,
+	observationForDevinScan,
+	observeDevinWorker,
+	readDevinSessionDetails,
+	readDevinSessionMessagesPage,
 	reconcileDevinWatchdogBindings,
 	settleDevinWatchdog,
 } from "../src/devin-watchdog";
@@ -25,6 +32,15 @@ const config: DevinWatchdogConfig = {
 	],
 };
 
+const firstBinding = () => {
+	const binding = config.sessions[0];
+	if (!binding) throw new Error("fixture binding missing");
+	return binding;
+};
+const details = (status: string, statusDetail: string | null) => ({
+	status,
+	status_detail: statusDetail,
+});
 const devinMessage = (eventId: string, message: string) => ({
 	event_id: eventId,
 	source: "devin",
@@ -37,10 +53,37 @@ const userMessage = (eventId: string, message: string) => ({
 	message,
 	created_at: 1_700_000_001,
 });
-const v3Readback = (status: string, statusDetail: string | null, messages: unknown[] = []) => ({
-	session: { status, status_detail: statusDetail },
-	messages,
+const page = (
+	items: unknown[],
+	endCursor: string | null,
+	hasNextPage: boolean,
+): DevinMessagePage => ({ items: items as DevinMessagePage["items"], endCursor, hasNextPage });
+const scanState = (scan: {
+	messageCursor: string | null;
+	messageScanComplete: boolean;
+	scanHandoffKey: string | null;
+	scanEvidenceId: string | null;
+}): DevinWatchdogScanState => ({
+	messageCursor: scan.messageCursor,
+	messageScanComplete: scan.messageScanComplete,
+	scanHandoffKey: scan.scanHandoffKey,
+	scanEvidenceId: scan.scanEvidenceId,
 });
+
+function paginatedMessages(messagePages: unknown[][]) {
+	const pages = messagePages.map((items, index) =>
+		page(items, `cursor-${index}`, index !== messagePages.length - 1),
+	);
+	const afters: (string | null)[] = [];
+	const readPage = async (after: string | null) => {
+		afters.push(after);
+		const index = after === null ? 0 : Number(after.replace("cursor-", "")) + 1;
+		const found = pages[index];
+		if (!found) throw new Error(`unexpected cursor ${after}`);
+		return found;
+	};
+	return { readPage, afters };
+}
 
 afterEach(() => {
 	vi.unstubAllGlobals();
@@ -79,110 +122,239 @@ describe("the observe-only Devin watchdog adapter", () => {
 		).toBeNull();
 	});
 
-	it("observes two pinned v3 sessions as working and waiting without retaining session ids", async () => {
-		const outcomes = await observeDevinSessions(config, async (binding) =>
-			binding.bindingId === "worker-one"
-				? v3Readback("running", "working", [
-						devinMessage("evt-working", "GW-HANDOFF READY worker-one-next\n"),
-					])
-				: v3Readback("running", "waiting_for_user", [
-						devinMessage("evt-old", "GW-HANDOFF BLOCKED worker-two-old\n"),
-						devinMessage("evt-ready", "GW-HANDOFF READY worker-two-next\n"),
-					]),
-		);
+	it("skips message reads for repeated working, terminal, blocked and unknown states", async () => {
+		const binding = firstBinding();
+		for (const [status, detail, expected] of [
+			["running", "working", "working"],
+			["exit", "finished", "terminal"],
+			["suspended", "user_request", "blocked"],
+			["mystery", "unlisted", "unknown"],
+		] as const) {
+			let messageReads = 0;
+			for (let repeat = 0; repeat < 2; repeat++) {
+				const poll = await observeDevinWorker(
+					binding,
+					null,
+					async () => details(status, detail),
+					async () => {
+						messageReads += 1;
+						throw new Error("messages must not be read");
+					},
+				);
+				expect(poll).toEqual({ observation: { state: expected } });
+			}
+			expect(messageReads).toBe(0);
+		}
+	});
 
-		expect(outcomes.get("worker-one")).toEqual({
-			kind: "observed",
-			observation: { state: "working" },
+	it("does not touch messages when the session details read fails", async () => {
+		let messageReads = 0;
+		await expect(
+			observeDevinWorker(
+				firstBinding(),
+				null,
+				async () => {
+					throw new Error("provider unavailable");
+				},
+				async () => {
+					messageReads += 1;
+					return page([], null, false);
+				},
+			),
+		).rejects.toThrow("provider unavailable");
+		expect(messageReads).toBe(0);
+	});
+
+	it("bounds initial catch-up and never reports READY before the newest state is verified", async () => {
+		const binding = firstBinding();
+		const { readPage, afters } = paginatedMessages([
+			[devinMessage("evt-ready-old", "GW-HANDOFF READY worker-one-next\n")],
+			[userMessage("evt-user", "still watching")],
+			[devinMessage("evt-note", "ordinary note")],
+		]);
+		let scan: DevinWatchdogScanState | null = null;
+		const readMessages = async (after: string | null) => readPage(after);
+
+		const first = await observeDevinWorker(
+			binding,
+			scan,
+			async () => details("running", "waiting_for_user"),
+			readMessages,
+		);
+		expect(first.observation).toEqual({ state: "waiting_no_ready" });
+		expect(first.scan).toMatchObject({
+			messageCursor: "cursor-1",
+			messageScanComplete: false,
 		});
-		expect(outcomes.get("worker-two")).toEqual({
-			kind: "observed",
-			observation: {
-				state: "waiting",
-				handoffKey: "worker-two-next",
-				evidenceId: "evt-ready",
-				episodeKey: "worker-two:worker-two-next:evt-ready",
+		expect(afters).toEqual([null, "cursor-0"]);
+
+		scan = first.scan ?? null;
+		const second = await observeDevinWorker(
+			binding,
+			scan,
+			async () => details("running", "waiting_for_user"),
+			readMessages,
+		);
+		expect(second.observation).toEqual({ state: "waiting_no_ready" });
+		expect(second.scan).toMatchObject({
+			messageCursor: "cursor-2",
+			messageScanComplete: true,
+			scanHandoffKey: null,
+			scanEvidenceId: null,
+		});
+		expect(afters).toEqual([null, "cursor-0", "cursor-1"]);
+	});
+
+	it("catches up more than 2,000 chronological messages incrementally", async () => {
+		const binding = firstBinding();
+		const messagePages: unknown[][] = [];
+		for (let pageIndex = 0; pageIndex < 11; pageIndex++) {
+			const items: unknown[] = [];
+			for (let item = 0; item < 200; item++) {
+				items.push(devinMessage(`evt-${pageIndex}-${item}`, "ordinary progress"));
+			}
+			messagePages.push(items);
+		}
+		messagePages[10]?.push(devinMessage("evt-final-ready", "GW-HANDOFF READY worker-one-next\n"));
+		const { readPage, afters } = paginatedMessages(messagePages);
+
+		let scan: DevinWatchdogScanState | null = null;
+		let result: DevinWatchdogScanResult;
+		do {
+			result = await catchUpDevinMessages(scan, binding, readPage);
+			scan = scanState(result);
+		} while (!result.messageScanComplete);
+
+		expect(afters).toEqual([
+			null,
+			"cursor-0",
+			"cursor-1",
+			"cursor-2",
+			"cursor-3",
+			"cursor-4",
+			"cursor-5",
+			"cursor-6",
+			"cursor-7",
+			"cursor-8",
+			"cursor-9",
+		]);
+		expect(result).toMatchObject({
+			messageCursor: "cursor-10",
+			messageScanComplete: true,
+			scanHandoffKey: "worker-one-next",
+			scanEvidenceId: "evt-final-ready",
+			pagesRead: 1,
+			itemsRead: 201,
+		});
+		expect(
+			observationForDevinScan({ state: "waiting-candidate" }, scanState(result), binding),
+		).toEqual({
+			state: "waiting",
+			handoffKey: "worker-one-next",
+			evidenceId: "evt-final-ready",
+			episodeKey: "worker-one:worker-one-next:evt-final-ready",
+		});
+	});
+
+	it("keeps bounded incremental catch-up fresh instead of reusing stale READY evidence", async () => {
+		const binding = firstBinding();
+		const initial: DevinWatchdogScanState = {
+			messageCursor: "cursor-10",
+			messageScanComplete: true,
+			scanHandoffKey: "worker-one-next",
+			scanEvidenceId: "evt-final-ready",
+		};
+		const ordinary = (start: number, count: number) =>
+			Array.from({ length: count }, (_, index) =>
+				devinMessage(`evt-new-${start + index}`, "ordinary progress"),
+			);
+		const queue = [
+			page(ordinary(0, 200), "cursor-11", true),
+			page(ordinary(200, 200), "cursor-12", true),
+			page(ordinary(400, 1), "cursor-13", false),
+		];
+		const readPage = async () => {
+			const next = queue.shift();
+			if (!next) throw new Error("unexpected extra page");
+			return next;
+		};
+
+		const partial = await catchUpDevinMessages(initial, binding, readPage);
+		expect(partial).toMatchObject({
+			messageCursor: "cursor-12",
+			messageScanComplete: false,
+			scanHandoffKey: null,
+			pagesRead: 2,
+			itemsRead: 400,
+		});
+		expect(
+			observationForDevinScan({ state: "waiting-candidate" }, scanState(partial), binding),
+		).toEqual({ state: "waiting_no_ready" });
+
+		const current = await catchUpDevinMessages(scanState(partial), binding, readPage);
+		expect(current).toMatchObject({
+			messageCursor: "cursor-13",
+			messageScanComplete: true,
+			scanHandoffKey: null,
+			scanEvidenceId: null,
+			pagesRead: 1,
+			itemsRead: 1,
+		});
+		expect(
+			observationForDevinScan({ state: "waiting-candidate" }, scanState(current), binding),
+		).toEqual({ state: "waiting_no_ready" });
+	});
+
+	it("uses only the newest applicable sender state and rejects user-forged READY lines", async () => {
+		const binding = firstBinding();
+		const stale = await catchUpDevinMessages(null, binding, async () =>
+			page(
+				[
+					devinMessage("evt-ready", "GW-HANDOFF READY worker-one-next\n"),
+					userMessage("evt-note", "A person replied meanwhile."),
+				],
+				"cursor-final",
+				false,
+			),
+		);
+		expect(stale.scanHandoffKey).toBeNull();
+
+		const forged = await catchUpDevinMessages(null, binding, async () =>
+			page([userMessage("evt-user", "GW-HANDOFF READY forged\n")], "cursor-final", false),
+		);
+		expect(forged.scanHandoffKey).toBeNull();
+	});
+
+	it("keeps waiting observable and preserves scan progress when a message read fails", async () => {
+		const binding = firstBinding();
+		let calls = 0;
+		const poll = await observeDevinWorker(
+			binding,
+			null,
+			async () => details("running", "waiting_for_user"),
+			async () => {
+				calls += 1;
+				if (calls === 1) {
+					return page([devinMessage("evt-progress", "ordinary progress")], "cursor-0", true);
+				}
+				throw new Error("provider unavailable");
 			},
-		});
-		expect(JSON.stringify(outcomes)).not.toContain("devin-");
-	});
-
-	it("distinguishes blocked no-ready, unknown and terminal states", async () => {
-		const outcomes = await observeDevinSessions(config, async (binding) => {
-			if (binding.bindingId === "worker-one") return v3Readback("running", "waiting_for_user");
-			return v3Readback("exit", "finished");
-		});
-		expect(outcomes.get("worker-one")).toEqual({
-			kind: "observed",
-			observation: { state: "blocked" },
-		});
-		expect(outcomes.get("worker-two")).toEqual({
-			kind: "observed",
-			observation: { state: "terminal" },
-		});
-
-		const userRequested = await observeDevinSessions(config, async () =>
-			v3Readback("suspended", "user_request", [
-				devinMessage("evt-ready", "GW-HANDOFF READY worker-one-next\n"),
-			]),
-		);
-		expect(userRequested.get("worker-one")).toEqual({
-			kind: "observed",
-			observation: { state: "blocked" },
-		});
-
-		const unknown = await observeDevinSessions(config, async () =>
-			v3Readback("mystery", "unlisted"),
-		);
-		expect(unknown.get("worker-one")).toEqual({
-			kind: "observed",
-			observation: { state: "unknown" },
-		});
-	});
-
-	it("does not reuse an older READY after a newer ordinary message", async () => {
-		const outcomes = await observeDevinSessions(config, async () =>
-			v3Readback("running", "waiting_for_user", [
-				devinMessage("evt-ready", "GW-HANDOFF READY worker-two-next\n"),
-				userMessage("evt-note", "A person replied meanwhile."),
-			]),
 		);
 
-		expect(outcomes.get("worker-one")).toEqual({
-			kind: "observed",
-			observation: { state: "blocked" },
+		expect(poll).toEqual({
+			observation: { state: "waiting_no_ready" },
+			scan: {
+				messageCursor: "cursor-0",
+				messageScanComplete: false,
+				scanHandoffKey: null,
+				scanEvidenceId: null,
+			},
+			error: "Devin message scan failed",
 		});
 	});
 
-	it("rejects a READY line written as a user message", async () => {
-		const outcomes = await observeDevinSessions(config, async () =>
-			v3Readback("running", "waiting_for_user", [
-				userMessage("evt-user", "GW-HANDOFF READY forged\n"),
-			]),
-		);
-
-		expect(outcomes.get("worker-one")).toEqual({
-			kind: "observed",
-			observation: { state: "blocked" },
-		});
-	});
-
-	it("turns provider failure into an outcome without exposing the binding", async () => {
-		const outcomes = await observeDevinSessions(config, async (binding) => {
-			if (binding.bindingId === "worker-one") throw new Error(`secret ${binding.sessionId}`);
-			return v3Readback("running", "working");
-		});
-
-		expect(outcomes.get("worker-one")).toEqual({
-			kind: "failure",
-			error: "provider read failed",
-		});
-		expect(JSON.stringify(outcomes.get("worker-one"))).not.toContain("devin-");
-	});
-
-	it("uses only organization-scoped v3 GET reads and paginates separate messages", async () => {
-		const binding = config.sessions[0];
-		if (!binding) throw new Error("fixture binding missing");
+	it("uses only organization-scoped v3 GET reads and explicit message cursors", async () => {
+		const binding = firstBinding();
 		const calls: { url: string; method: string; authorization: unknown }[] = [];
 		vi.stubGlobal(
 			"fetch",
@@ -201,17 +373,30 @@ describe("the observe-only Devin watchdog adapter", () => {
 								}
 							: {
 									items: [devinMessage("evt-two", "GW-HANDOFF READY worker-one-next\n")],
-									end_cursor: null,
+									end_cursor: "cursor-two",
 									has_next_page: false,
 								},
 					);
 				}
-				return Response.json({ status: "running", status_detail: "waiting_for_user" });
+				return Response.json(details("running", "waiting_for_user"));
 			}),
 		);
 
-		const readback = await readDevinSession(binding, "cog_fixture_token", config.orgId);
+		await readDevinSessionDetails(binding, "cog_fixture_token", config.orgId);
+		const first = await readDevinSessionMessagesPage(
+			binding,
+			"cog_fixture_token",
+			config.orgId,
+			null,
+		);
+		const second = await readDevinSessionMessagesPage(
+			binding,
+			"cog_fixture_token",
+			config.orgId,
+			first.endCursor,
+		);
 
+		expect(second.items[0]?.event_id).toBe("evt-two");
 		expect(calls).toHaveLength(3);
 		expect(calls.every((call) => call.method === "GET")).toBe(true);
 		expect(calls.every((call) => call.authorization === "Bearer cog_fixture_token")).toBe(true);
@@ -220,25 +405,23 @@ describe("the observe-only Devin watchdog adapter", () => {
 		);
 		expect(calls[1]?.url).toBe(`${calls[0]?.url}/messages?first=200`);
 		expect(calls[2]?.url).toBe(`${calls[0]?.url}/messages?first=200&after=cursor-one`);
-		expect(JSON.stringify(readback)).toContain("evt-two");
 		expect(JSON.stringify(calls)).not.toContain("POST");
 	});
 
 	it("fails closed on provider errors without exposing ids", async () => {
-		const binding = config.sessions[0];
-		if (!binding) throw new Error("fixture binding missing");
+		const binding = firstBinding();
 		vi.stubGlobal(
 			"fetch",
 			vi.fn(async () => new Response("provider unavailable", { status: 503 })),
 		);
 
-		await expect(readDevinSession(binding, "cog_fixture_token", config.orgId)).rejects.toThrow(
-			"Devin session read failed",
-		);
+		await expect(
+			readDevinSessionDetails(binding, "cog_fixture_token", config.orgId),
+		).rejects.toThrow("Devin session read failed");
 		expect(JSON.stringify(vi.mocked(fetch).mock.calls)).not.toContain("POST");
 	});
 
-	it("claims and settles durable observations with retry and lease fencing", async () => {
+	it("claims and settles durable observations with retry, scan state and lease fencing", async () => {
 		const stub = registry();
 		await runInDurableObject(stub, (_instance, state) => {
 			const db = drizzle(state.storage, { schema });
@@ -264,6 +447,12 @@ describe("the observe-only Devin watchdog adapter", () => {
 							evidenceId: "evt-ready",
 							episodeKey: "worker-two:worker-two-next:evt-ready",
 						},
+						scan: {
+							messageCursor: "cursor-final",
+							messageScanComplete: true,
+							scanHandoffKey: "worker-two-next",
+							scanEvidenceId: "evt-ready",
+						},
 					},
 					2_000,
 				),
@@ -286,6 +475,10 @@ describe("the observe-only Devin watchdog adapter", () => {
 			expect(waitingRow).toMatchObject({
 				state: "waiting",
 				episodeKey: "worker-two:worker-two-next:evt-ready",
+				messageCursor: "cursor-final",
+				messageScanComplete: true,
+				scanHandoffKey: "worker-two-next",
+				scanEvidenceId: "evt-ready",
 				nextPollAt: 2_000 + DEVIN_WATCHDOG_POLL_MS,
 				attempts: 0,
 				lastError: null,
@@ -293,9 +486,14 @@ describe("the observe-only Devin watchdog adapter", () => {
 			expect(failedRow).toMatchObject({
 				state: "unavailable",
 				episodeKey: null,
+				messageScanComplete: false,
 				nextPollAt: 7_000,
 				attempts: 1,
 				lastError: "provider read failed",
+			});
+			expect(waitingRow ? devinWatchdogScanState(waitingRow) : null).toMatchObject({
+				messageCursor: "cursor-final",
+				messageScanComplete: true,
 			});
 			expect(JSON.stringify(rows)).not.toContain("devin-");
 		});
