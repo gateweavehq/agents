@@ -4,20 +4,25 @@
  * in the Durable Object's KV space under its own key prefix, so no `db/schema.ts`
  * change and no SQL migration. Nothing here sends, holds credentials or deploys.
  *
- * Production-integration boundaries (integrator review on 837711d8):
+ * Production-integration boundaries (integrator reviews on 837711d8, ef3c116a):
  * - persisted keys and receipts carry the Registry's opaque local binding ID,
- *   never the raw provider session ID: nothing in this file accepts one
+ *   never a provider session ID: nothing in this file accepts one
  * - every state transition is fenced by the exact opaque attempt identity and
  *   ordered by monotone state: attempted → ambiguous is forward; delivered and
  *   refused are terminal. A delayed conflicting ack, an old token or a late
  *   ambiguous marker can never erase a definitive receipt, and ambiguous →
  *   delivered exists only through verified reconciliation, never through settle
- * - `claim` reads the authoritative local snapshot — exact Track revision and the
- *   current arm/pause receipt — synchronously from KV inside the transaction.
- *   Callers never pass approval booleans. External Track/provider observations
- *   are written into that snapshot BEFORE claim by `writeAuthoritySnapshot`
- *   (which is where freshness belongs); nothing external is fetched within a
- *   transaction, because Durable Object transactions are synchronous only.
+ * - authority is scoped per workspace/lane/binding/task — one lane's evidence can
+ *   never overwrite another's — and monotone in (evidenceAt, taskRevision): a
+ *   delayed older poll is refused, so it can never undo a newer revocation
+ * - the operator arm/pause receipt is a separate record with a strictly
+ *   increasing generation, never written by evidence polls. Claim reads its
+ *   current generation inside the transaction, so nothing observed can re-arm or
+ *   re-pause behind the operator's back
+ * - `claim` reads both records synchronously from KV inside the transaction and
+ *   rechecks the persisted evidence's freshness at claim time. No external I/O
+ *   ever happens inside a transaction — Durable Object transactions are
+ *   synchronous only.
  */
 
 /** The minimal storage slice the claim store needs — the KV half of DurableObjectStorage. */
@@ -40,19 +45,37 @@ export interface ClaimBinding {
 	dispatchId: string;
 }
 
-/**
- * The authoritative local snapshot: what the Registry last recorded from fresh
- * external evidence. Written before claim, read inside it. `arm` is the current
- * arm/pause receipt: the dispatcher must be armed and not paused.
- */
-export interface AuthoritySnapshot {
+/** Scope of one lane's evidence about one task on one binding. */
+export interface AuthorityScope {
+	workspaceId: string;
+	lane: string;
+	bindingId: string;
 	taskKey: string;
+}
+
+/**
+ * What one lane last recorded from fresh external evidence about one task.
+ * Monotone in (evidenceAt, taskRevision): a write with older evidence is refused.
+ */
+export interface TaskAuthority {
 	taskRevision: number;
 	approvalPositive: boolean;
+	approvalExpiresAt: number;
+	/** When the external evidence was observed (ms epoch). */
+	evidenceAt: number;
+	/** When this record was written locally (ms epoch). */
+	writtenAt: number;
+}
+
+/**
+ * The operator's arm/pause receipt for one lane. Separate from observed evidence
+ * and monotone in generation: only a strictly newer generation may replace it, so
+ * a delayed older write can never re-arm (or re-pause) behind the operator.
+ */
+export interface OperatorReceipt {
+	generation: number;
 	armed: boolean;
 	paused: boolean;
-	approvalExpiresAt: number;
-	/** When this snapshot was written from external evidence (ms epoch). */
 	writtenAt: number;
 }
 
@@ -74,7 +97,13 @@ export type TransitionResult =
 	| { transition: "applied"; claim: DispatchClaim }
 	| { transition: "rejected"; reason: string; existing?: DispatchClaim };
 
-const AUTHORITY_KEY = "dispatch:authority";
+function authorityKey(scope: AuthorityScope): string {
+	return `dispatch:authority:${scope.workspaceId}:${scope.lane}:${scope.bindingId}:${scope.taskKey}`;
+}
+
+function operatorKey(workspaceId: string, lane: string): string {
+	return `dispatch:operator:${workspaceId}:${lane}`;
+}
 
 function consumptionKey(binding: ClaimBinding): string {
 	return `dispatch:consume:${binding.workspaceId}:${binding.lane}:${binding.bindingId}:${binding.episodeId}`;
@@ -103,55 +132,117 @@ function terminal(state: ClaimState): boolean {
 }
 
 export class DispatchClaimStore {
-	constructor(private readonly storage: ClaimStorage) {}
+	/**
+	 * @param maxEvidenceAgeMs the freshest evidence a claim may act on. Rechecked
+	 * inside the claim transaction against the persisted `evidenceAt`, so evidence
+	 * that was fresh when written but has since aged out cannot arm a send.
+	 */
+	constructor(
+		private readonly storage: ClaimStorage,
+		private readonly maxEvidenceAgeMs: number,
+	) {}
 
 	/**
-	 * Record the authoritative snapshot from fresh external evidence. This is the
-	 * ONLY way approval/arm/pause facts enter the store, and it happens outside
-	 * any claim transaction. `freshnessMs` bounds how old the external evidence
-	 * may be; stale evidence is refused here, never inside a claim.
+	 * Record one lane's evidence about one task from fresh external observation.
+	 * Refuses stale/future/non-finite evidence at write time, and refuses any write
+	 * whose (evidenceAt, taskRevision) does not strictly advance the persisted
+	 * record — a delayed older poll can never undo a newer revocation.
 	 */
 	writeAuthoritySnapshot(
-		snapshot: Omit<AuthoritySnapshot, "writtenAt">,
-		evidenceAt: number,
+		scope: AuthorityScope,
+		snapshot: Omit<TaskAuthority, "writtenAt">,
 		now: number,
 		freshnessMs: number,
 	): { written: true } | { written: false; reason: string } {
+		const { evidenceAt } = snapshot;
 		if (![evidenceAt, now, freshnessMs].every((v) => Number.isFinite(v)) || freshnessMs <= 0) {
 			return { written: false, reason: "evidence-clock-invalid" };
 		}
 		if (now - evidenceAt > freshnessMs) return { written: false, reason: "evidence-stale" };
 		if (now - evidenceAt < 0) return { written: false, reason: "evidence-from-the-future" };
-		const record: AuthoritySnapshot = { ...snapshot, writtenAt: now };
-		this.storage.kv.put(AUTHORITY_KEY, record);
-		return { written: true };
+		return this.storage.transactionSync(() => {
+			const key = authorityKey(scope);
+			const existing = this.storage.kv.get<TaskAuthority>(key);
+			if (
+				existing &&
+				(evidenceAt < existing.evidenceAt ||
+					(evidenceAt === existing.evidenceAt && snapshot.taskRevision <= existing.taskRevision))
+			) {
+				return { written: false as const, reason: "evidence-not-newer" };
+			}
+			this.storage.kv.put(key, { ...snapshot, writtenAt: now });
+			return { written: true as const };
+		});
 	}
 
 	/**
-	 * Reserve the single attempt for an episode binding. Atomic: the authoritative
-	 * snapshot is read synchronously from KV inside the transaction and compared
-	 * with the exact task key/revision being claimed — nothing is trusted by value
-	 * from the caller.
+	 * Write the operator's arm/pause receipt for one lane. Separate from evidence:
+	 * polls never touch it, and only a strictly newer generation may replace it, so
+	 * a delayed older write cannot re-arm after the operator paused.
+	 */
+	writeOperatorReceipt(
+		workspaceId: string,
+		lane: string,
+		receipt: Omit<OperatorReceipt, "writtenAt">,
+		now: number,
+	): { written: true } | { written: false; reason: string } {
+		if (!Number.isFinite(now) || !Number.isInteger(receipt.generation) || receipt.generation < 1) {
+			return { written: false, reason: "receipt-invalid" };
+		}
+		return this.storage.transactionSync(() => {
+			const key = operatorKey(workspaceId, lane);
+			const existing = this.storage.kv.get<OperatorReceipt>(key);
+			if (existing && receipt.generation <= existing.generation) {
+				return { written: false as const, reason: "generation-not-newer" };
+			}
+			this.storage.kv.put(key, { ...receipt, writtenAt: now });
+			return { written: true as const };
+		});
+	}
+
+	/**
+	 * Reserve the single attempt for an episode binding. Atomic: the scoped task
+	 * authority and the lane's current operator receipt are read synchronously from
+	 * KV inside the transaction, compared with the exact task key/revision being
+	 * claimed, and the persisted evidence's freshness is rechecked against `now`.
+	 * Nothing is trusted by value from the caller.
 	 */
 	claim(binding: ClaimBinding, expectedTaskRevision: number, now: number): ClaimOutcome {
 		return this.storage.transactionSync(() => {
 			if (!Number.isFinite(now)) return { outcome: "rejected", reason: "evidence-clock-invalid" };
 
-			const snapshot = this.storage.kv.get<AuthoritySnapshot>(AUTHORITY_KEY);
-			if (!snapshot) return { outcome: "rejected", reason: "authority-snapshot-absent" };
-			if (snapshot.taskKey !== binding.taskKey)
-				return { outcome: "rejected", reason: "authority-task-mismatch" };
-			if (snapshot.taskRevision !== expectedTaskRevision) {
+			const scope: AuthorityScope = {
+				workspaceId: binding.workspaceId,
+				lane: binding.lane,
+				bindingId: binding.bindingId,
+				taskKey: binding.taskKey,
+			};
+			const authority = this.storage.kv.get<TaskAuthority>(authorityKey(scope));
+			if (!authority) return { outcome: "rejected", reason: "authority-snapshot-absent" };
+			if (authority.taskRevision !== expectedTaskRevision) {
 				return { outcome: "rejected", reason: "authority-revision-stale" };
 			}
-			if (!snapshot.approvalPositive)
+			if (!authority.approvalPositive)
 				return { outcome: "rejected", reason: "approval-not-positive" };
-			if (!snapshot.armed) return { outcome: "rejected", reason: "not-armed" };
-			if (snapshot.paused) return { outcome: "rejected", reason: "paused" };
-			if (!Number.isFinite(snapshot.approvalExpiresAt))
+			if (!Number.isFinite(authority.approvalExpiresAt) || !Number.isFinite(authority.evidenceAt)) {
 				return { outcome: "rejected", reason: "evidence-clock-invalid" };
-			if (now >= snapshot.approvalExpiresAt)
+			}
+			if (now >= authority.approvalExpiresAt)
 				return { outcome: "rejected", reason: "approval-expired" };
+			// Persisted evidence freshness, rechecked at claim time: evidence written
+			// fresh may have aged out while the episode waited.
+			if (now - authority.evidenceAt > this.maxEvidenceAgeMs) {
+				return { outcome: "rejected", reason: "evidence-aged-out" };
+			}
+			if (now - authority.evidenceAt < 0)
+				return { outcome: "rejected", reason: "evidence-clock-invalid" };
+
+			const operator = this.storage.kv.get<OperatorReceipt>(
+				operatorKey(binding.workspaceId, binding.lane),
+			);
+			if (!operator) return { outcome: "rejected", reason: "operator-receipt-absent" };
+			if (!operator.armed) return { outcome: "rejected", reason: "not-armed" };
+			if (operator.paused) return { outcome: "rejected", reason: "paused" };
 
 			const consume = consumptionKey(binding);
 			const existingKey = this.storage.kv.get<string>(consume);

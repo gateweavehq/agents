@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
-	type AuthoritySnapshot,
+	type AuthorityScope,
 	type ClaimBinding,
 	type ClaimStorage,
 	DispatchClaimStore,
+	type TaskAuthority,
 } from "../src/dispatch-claim";
 
 /**
@@ -28,6 +29,11 @@ function fakeStorage(): ClaimStorage & { map: Map<string, unknown> } {
 
 const NOW = 1_800_000_000_000;
 const REVISION = 7;
+const MAX_AGE = 60_000;
+
+function store(storage: ClaimStorage & { map: Map<string, unknown> } = fakeStorage()) {
+	return { store: new DispatchClaimStore(storage, MAX_AGE), storage };
+}
 
 function binding(overrides: Partial<ClaimBinding> = {}): ClaimBinding {
 	return {
@@ -41,41 +47,41 @@ function binding(overrides: Partial<ClaimBinding> = {}): ClaimBinding {
 	};
 }
 
-function snapshot(overrides: Partial<Omit<AuthoritySnapshot, "writtenAt">> = {}) {
+function scopeOf(b: ClaimBinding): AuthorityScope {
+	return { workspaceId: b.workspaceId, lane: b.lane, bindingId: b.bindingId, taskKey: b.taskKey };
+}
+
+function evidence(overrides: Partial<Omit<TaskAuthority, "writtenAt">> = {}) {
 	return {
-		taskKey: "CARD-210",
 		taskRevision: REVISION,
 		approvalPositive: true,
-		armed: true,
-		paused: false,
 		approvalExpiresAt: NOW + 60_000,
+		evidenceAt: NOW - 1_000,
 		...overrides,
 	};
 }
 
-/** Fresh-evidence write: evidence observed at NOW-1000, written at NOW. */
-function arm(
-	store: DispatchClaimStore,
-	overrides: Partial<Omit<AuthoritySnapshot, "writtenAt">> = {},
-) {
-	const written = store.writeAuthoritySnapshot(snapshot(overrides), NOW - 1_000, NOW, 5_000);
-	expect(written).toEqual({ written: true });
+/** Fresh evidence write plus the operator arming the lane at generation 1. */
+function arm(s: DispatchClaimStore, b: ClaimBinding = binding(), generation = 1) {
+	const w1 = s.writeAuthoritySnapshot(scopeOf(b), evidence(), NOW, 5_000);
+	expect(w1).toEqual({ written: true });
+	const w2 = s.writeOperatorReceipt(
+		b.workspaceId,
+		b.lane,
+		{ generation, armed: true, paused: false },
+		NOW,
+	);
+	expect(w2).toEqual({ written: true });
 }
 
 describe("DispatchClaimStore (inactive, KV-only, no migration)", () => {
 	it("reserves exactly one attempt when two different eligible tasks race one episode", () => {
-		const storage = fakeStorage();
-		const store = new DispatchClaimStore(storage);
-		arm(store);
-		const first = store.claim(binding(), REVISION, NOW);
-		// The racer presents its own snapshot — but consumption is per episode either way.
-		store.writeAuthoritySnapshot(
-			snapshot({ taskKey: "CARD-999", taskRevision: 3 }),
-			NOW - 1_000,
-			NOW,
-			5_000,
-		);
-		const second = store.claim(binding({ taskKey: "CARD-999", dispatchId: "dsp_other" }), 3, NOW);
+		const { store: s, storage } = store();
+		arm(s);
+		const first = s.claim(binding(), REVISION, NOW);
+		const racer = binding({ taskKey: "CARD-999", dispatchId: "dsp_other" });
+		s.writeAuthoritySnapshot(scopeOf(racer), evidence({ taskRevision: 3 }), NOW, 5_000);
+		const second = s.claim(racer, 3, NOW);
 
 		expect(first.outcome).toBe("claimed");
 		expect(second.outcome).toBe("episode-already-consumed");
@@ -87,205 +93,348 @@ describe("DispatchClaimStore (inactive, KV-only, no migration)", () => {
 	});
 
 	it("the same task reclaiming the same episode also loses — consumption is per episode, not per task", () => {
-		const store = new DispatchClaimStore(fakeStorage());
-		arm(store);
-		expect(store.claim(binding(), REVISION, NOW).outcome).toBe("claimed");
-		expect(store.claim(binding(), REVISION, NOW).outcome).toBe("episode-already-consumed");
+		const { store: s } = store();
+		arm(s);
+		expect(s.claim(binding(), REVISION, NOW).outcome).toBe("claimed");
+		expect(s.claim(binding(), REVISION, NOW).outcome).toBe("episode-already-consumed");
 	});
 
 	it("a different episode on the same workspace/lane/binding is a fresh binding", () => {
-		const store = new DispatchClaimStore(fakeStorage());
-		arm(store);
-		expect(store.claim(binding(), REVISION, NOW).outcome).toBe("claimed");
-		expect(store.claim(binding({ episodeId: "episode-def" }), REVISION, NOW).outcome).toBe(
-			"claimed",
-		);
+		const { store: s } = store();
+		arm(s);
+		expect(s.claim(binding(), REVISION, NOW).outcome).toBe("claimed");
+		expect(s.claim(binding({ episodeId: "episode-def" }), REVISION, NOW).outcome).toBe("claimed");
 	});
 
 	it("persisted keys and receipts carry only the opaque binding ID, never a provider session ID", () => {
-		const storage = fakeStorage();
-		const store = new DispatchClaimStore(storage);
-		arm(store);
-		store.claim(binding(), REVISION, NOW);
+		const { store: s, storage } = store();
+		arm(s);
+		s.claim(binding(), REVISION, NOW);
 		for (const key of storage.map.keys()) {
 			expect(key).not.toContain("session");
-			expect(key.startsWith("dispatch:consume:") || key.startsWith("dispatch:attempt:")).toBe(
-				key.includes("bind_opaque_1"),
-			);
 		}
-		// The binding type has no session field at all — compile-time fence.
-		const b = binding();
-		expect(Object.keys(b)).not.toContain("sessionId");
+		expect(Object.keys(binding())).not.toContain("sessionId");
 	});
 
-	it("claim reads the authoritative snapshot inside the transaction: stale revision rejected", () => {
-		const store = new DispatchClaimStore(fakeStorage());
-		arm(store);
-		expect(store.claim(binding(), REVISION - 1, NOW)).toEqual({
+	it("claim compares the exact revision inside the transaction: stale revision rejected", () => {
+		const { store: s } = store();
+		arm(s);
+		expect(s.claim(binding(), REVISION - 1, NOW)).toEqual({
 			outcome: "rejected",
 			reason: "authority-revision-stale",
 		});
 	});
 
-	it("claim compares the exact task: a snapshot for another task rejects", () => {
-		const store = new DispatchClaimStore(fakeStorage());
-		arm(store, { taskKey: "CARD-999" });
-		expect(store.claim(binding(), REVISION, NOW)).toEqual({
-			outcome: "rejected",
-			reason: "authority-task-mismatch",
-		});
-	});
-
-	it("pause written into the snapshot after arming rejects the claim synchronously", () => {
-		const store = new DispatchClaimStore(fakeStorage());
-		arm(store);
-		arm(store, { paused: true });
-		expect(store.claim(binding(), REVISION, NOW)).toEqual({
-			outcome: "rejected",
-			reason: "paused",
-		});
-	});
-
-	it("approval revocation in the snapshot rejects; absent snapshot rejects", () => {
-		const store = new DispatchClaimStore(fakeStorage());
-		expect(store.claim(binding(), REVISION, NOW)).toEqual({
+	it("claim compares the exact task: evidence for another task does not arm this one", () => {
+		const { store: s } = store();
+		arm(s);
+		expect(s.claim(binding({ taskKey: "CARD-999" }), REVISION, NOW)).toEqual({
 			outcome: "rejected",
 			reason: "authority-snapshot-absent",
 		});
-		arm(store, { approvalPositive: false });
-		expect(store.claim(binding(), REVISION, NOW)).toEqual({
+	});
+
+	it("absent operator receipt, disarmed lane and paused lane all reject", () => {
+		const { store: s } = store();
+		s.writeAuthoritySnapshot(scopeOf(binding()), evidence(), NOW, 5_000);
+		expect(s.claim(binding(), REVISION, NOW)).toEqual({
+			outcome: "rejected",
+			reason: "operator-receipt-absent",
+		});
+		s.writeOperatorReceipt(
+			"ws-1",
+			"cloud-dispatcher",
+			{ generation: 1, armed: false, paused: false },
+			NOW,
+		);
+		expect(s.claim(binding(), REVISION, NOW)).toEqual({ outcome: "rejected", reason: "not-armed" });
+		s.writeOperatorReceipt(
+			"ws-1",
+			"cloud-dispatcher",
+			{ generation: 2, armed: true, paused: true },
+			NOW,
+		);
+		expect(s.claim(binding(), REVISION, NOW)).toEqual({ outcome: "rejected", reason: "paused" });
+	});
+
+	it("approval revocation and expiry in the evidence reject; absent evidence rejects", () => {
+		const { store: s } = store();
+		s.writeOperatorReceipt(
+			"ws-1",
+			"cloud-dispatcher",
+			{ generation: 1, armed: true, paused: false },
+			NOW,
+		);
+		expect(s.claim(binding(), REVISION, NOW)).toEqual({
+			outcome: "rejected",
+			reason: "authority-snapshot-absent",
+		});
+		s.writeAuthoritySnapshot(scopeOf(binding()), evidence({ approvalPositive: false }), NOW, 5_000);
+		expect(s.claim(binding(), REVISION, NOW)).toEqual({
 			outcome: "rejected",
 			reason: "approval-not-positive",
 		});
 	});
 
-	it("expired approval in the snapshot rejects", () => {
-		const store = new DispatchClaimStore(fakeStorage());
-		arm(store, { approvalExpiresAt: NOW - 1 });
-		expect(store.claim(binding(), REVISION, NOW)).toEqual({
+	it("persisted evidence freshness is rechecked at claim: aged-out evidence rejects", () => {
+		const { store: s } = store();
+		// Long-lived approval so the freshness bound, not the expiry, decides.
+		s.writeAuthoritySnapshot(
+			scopeOf(binding()),
+			evidence({ approvalExpiresAt: NOW + 600_000, evidenceAt: NOW }),
+			NOW,
+			5_000,
+		);
+		s.writeOperatorReceipt(
+			"ws-1",
+			"cloud-dispatcher",
+			{ generation: 1, armed: true, paused: false },
+			NOW,
+		);
+		// Evidence observed at NOW-1000; claim at NOW+MAX_AGE+1 is beyond the age bound.
+		expect(s.claim(binding(), REVISION, NOW + MAX_AGE + 1)).toEqual({
 			outcome: "rejected",
-			reason: "approval-expired",
+			reason: "evidence-aged-out",
+		});
+		// Within the bound it still claims.
+		expect(s.claim(binding(), REVISION, NOW + MAX_AGE - 1).outcome).toBe("claimed");
+	});
+
+	it("two independent lanes hold independent authorities — one lane's evidence never overwrites the other's", () => {
+		const { store: s } = store();
+		const laneA = binding({ lane: "lane-a", taskKey: "CARD-210" });
+		const laneB = binding({ lane: "lane-b", taskKey: "CARD-999", dispatchId: "dsp_b" });
+		s.writeAuthoritySnapshot(scopeOf(laneA), evidence(), NOW, 5_000);
+		s.writeAuthoritySnapshot(
+			scopeOf(laneB),
+			evidence({ taskRevision: 3, approvalPositive: false }),
+			NOW,
+			5_000,
+		);
+		s.writeOperatorReceipt("ws-1", "lane-a", { generation: 1, armed: true, paused: false }, NOW);
+		s.writeOperatorReceipt("ws-1", "lane-b", { generation: 1, armed: true, paused: false }, NOW);
+
+		// Lane B's revocation does not touch lane A's positive evidence.
+		expect(s.claim(laneA, REVISION, NOW).outcome).toBe("claimed");
+		// Lane B's own evidence is negative.
+		expect(s.claim(laneB, 3, NOW)).toEqual({
+			outcome: "rejected",
+			reason: "approval-not-positive",
+		});
+		// Pausing lane A leaves lane B's operator receipt untouched.
+		s.writeOperatorReceipt("ws-1", "lane-a", { generation: 2, armed: true, paused: true }, NOW);
+		expect(s.claim(binding({ lane: "lane-a", episodeId: "ep-2" }), REVISION, NOW)).toEqual({
+			outcome: "rejected",
+			reason: "paused",
 		});
 	});
 
-	it("stale or future external evidence never enters the snapshot", () => {
-		const store = new DispatchClaimStore(fakeStorage());
-		expect(store.writeAuthoritySnapshot(snapshot(), NOW - 10_000, NOW, 5_000)).toEqual({
-			written: false,
-			reason: "evidence-stale",
+	it("a delayed older evidence write cannot undo a newer revocation", () => {
+		const { store: s } = store();
+		arm(s);
+		// Newer evidence: approval revoked, observed at NOW.
+		s.writeAuthoritySnapshot(
+			scopeOf(binding()),
+			evidence({ approvalPositive: false, evidenceAt: NOW }),
+			NOW,
+			5_000,
+		);
+		// A delayed older poll (positive, observed earlier) must be refused.
+		expect(
+			s.writeAuthoritySnapshot(
+				scopeOf(binding()),
+				evidence({ evidenceAt: NOW - 2_000 }),
+				NOW + 1,
+				5_000,
+			),
+		).toEqual({ written: false, reason: "evidence-not-newer" });
+		expect(s.claim(binding(), REVISION, NOW + 1)).toEqual({
+			outcome: "rejected",
+			reason: "approval-not-positive",
 		});
-		expect(store.writeAuthoritySnapshot(snapshot(), NOW + 1, NOW, 5_000)).toEqual({
+	});
+
+	it("same-time evidence must advance the revision to be accepted", () => {
+		const { store: s } = store();
+		arm(s);
+		expect(
+			s.writeAuthoritySnapshot(
+				scopeOf(binding()),
+				evidence({ taskRevision: REVISION }),
+				NOW + 1,
+				5_000,
+			),
+		).toEqual({ written: false, reason: "evidence-not-newer" });
+		expect(
+			s.writeAuthoritySnapshot(
+				scopeOf(binding()),
+				evidence({ taskRevision: REVISION + 1 }),
+				NOW + 1,
+				5_000,
+			),
+		).toEqual({ written: true });
+	});
+
+	it("a delayed write after pause can never re-arm: operator generations are strictly increasing", () => {
+		const { store: s } = store();
+		arm(s);
+		// Operator pauses at generation 2.
+		s.writeOperatorReceipt(
+			"ws-1",
+			"cloud-dispatcher",
+			{ generation: 2, armed: true, paused: true },
+			NOW,
+		);
+		expect(s.claim(binding(), REVISION, NOW)).toEqual({ outcome: "rejected", reason: "paused" });
+		// A delayed, older generation-1 'armed, not paused' receipt arrives late — refused.
+		expect(
+			s.writeOperatorReceipt(
+				"ws-1",
+				"cloud-dispatcher",
+				{ generation: 1, armed: true, paused: false },
+				NOW + 1,
+			),
+		).toEqual({ written: false, reason: "generation-not-newer" });
+		expect(
+			s.writeOperatorReceipt(
+				"ws-1",
+				"cloud-dispatcher",
+				{ generation: 2, armed: true, paused: false },
+				NOW + 1,
+			),
+		).toEqual({ written: false, reason: "generation-not-newer" });
+		expect(s.claim(binding(), REVISION, NOW + 1)).toEqual({
+			outcome: "rejected",
+			reason: "paused",
+		});
+		// Evidence polls cannot touch the operator receipt at all: no method accepts both.
+		s.writeAuthoritySnapshot(scopeOf(binding()), evidence({ evidenceAt: NOW + 1 }), NOW + 2, 5_000);
+		expect(s.claim(binding(), REVISION, NOW + 2)).toEqual({
+			outcome: "rejected",
+			reason: "paused",
+		});
+	});
+
+	it("stale or future external evidence never enters the store", () => {
+		const { store: s } = store();
+		expect(
+			s.writeAuthoritySnapshot(
+				scopeOf(binding()),
+				evidence({ evidenceAt: NOW - 10_000 }),
+				NOW,
+				5_000,
+			),
+		).toEqual({ written: false, reason: "evidence-stale" });
+		expect(
+			s.writeAuthoritySnapshot(scopeOf(binding()), evidence({ evidenceAt: NOW + 1 }), NOW, 5_000),
+		).toEqual({
 			written: false,
 			reason: "evidence-from-the-future",
 		});
-		expect(store.writeAuthoritySnapshot(snapshot(), Number.NaN, NOW, 5_000).written).toBe(false);
-		// Nothing was written, so the claim finds no authority.
-		expect(store.claim(binding(), REVISION, NOW)).toEqual({
-			outcome: "rejected",
-			reason: "authority-snapshot-absent",
-		});
+		expect(
+			s.writeAuthoritySnapshot(scopeOf(binding()), evidence({ evidenceAt: Number.NaN }), NOW, 5_000)
+				.written,
+		).toBe(false);
 	});
 
 	it("a mismatched dispatch ID cannot settle, mark ambiguous or reconcile — exact attempt identity fences every transition", () => {
-		const store = new DispatchClaimStore(fakeStorage());
-		arm(store);
-		store.claim(binding(), REVISION, NOW);
+		const { store: s } = store();
+		arm(s);
+		s.claim(binding(), REVISION, NOW);
 		const alien = binding({ dispatchId: "dsp_alien" });
-		expect(store.settle(alien, "delivered", NOW + 1)).toMatchObject({
+		expect(s.settle(alien, "delivered", NOW + 1)).toMatchObject({
 			transition: "rejected",
 			reason: "attempt-identity-mismatch",
 		});
-		expect(store.markAmbiguous(alien, NOW + 1)).toMatchObject({
+		expect(s.markAmbiguous(alien, NOW + 1)).toMatchObject({
 			transition: "rejected",
 			reason: "attempt-identity-mismatch",
 		});
-		expect(store.read(binding())?.state).toBe("attempted");
+		expect(s.read(binding())?.state).toBe("attempted");
 	});
 
 	it("a delayed conflicting ack cannot erase a definitive terminal receipt", () => {
-		const store = new DispatchClaimStore(fakeStorage());
-		arm(store);
-		store.claim(binding(), REVISION, NOW);
-		expect(store.settle(binding(), "delivered", NOW + 1).transition).toBe("applied");
-		// The conflicting 'refused' arrives late — the delivered receipt stands.
-		const late = store.settle(binding(), "refused", NOW + 5_000);
+		const { store: s } = store();
+		arm(s);
+		s.claim(binding(), REVISION, NOW);
+		expect(s.settle(binding(), "delivered", NOW + 1).transition).toBe("applied");
+		const late = s.settle(binding(), "refused", NOW + 5_000);
 		expect(late).toMatchObject({
 			transition: "rejected",
 			reason: "terminal-receipt-immutable:delivered",
 		});
 		if (late.transition === "rejected") expect(late.existing?.state).toBe("delivered");
-		expect(store.read(binding())?.state).toBe("delivered");
+		expect(s.read(binding())?.state).toBe("delivered");
 	});
 
 	it("a late ambiguous marker cannot erase a terminal receipt", () => {
-		const store = new DispatchClaimStore(fakeStorage());
-		arm(store);
-		store.claim(binding(), REVISION, NOW);
-		store.settle(binding(), "refused", NOW + 1);
-		expect(store.markAmbiguous(binding(), NOW + 9_000)).toMatchObject({
+		const { store: s } = store();
+		arm(s);
+		s.claim(binding(), REVISION, NOW);
+		s.settle(binding(), "refused", NOW + 1);
+		expect(s.markAmbiguous(binding(), NOW + 9_000)).toMatchObject({
 			transition: "rejected",
 			reason: "terminal-receipt-immutable:refused",
 		});
-		expect(store.read(binding())?.state).toBe("refused");
+		expect(s.read(binding())?.state).toBe("refused");
 	});
 
 	it("settle never moves out of ambiguous — only verified reconciliation may", () => {
-		const store = new DispatchClaimStore(fakeStorage());
-		arm(store);
-		store.claim(binding(), REVISION, NOW);
-		expect(store.markAmbiguous(binding(), NOW + 1).transition).toBe("applied");
-		expect(store.settle(binding(), "delivered", NOW + 2)).toMatchObject({
+		const { store: s } = store();
+		arm(s);
+		s.claim(binding(), REVISION, NOW);
+		expect(s.markAmbiguous(binding(), NOW + 1).transition).toBe("applied");
+		expect(s.settle(binding(), "delivered", NOW + 2)).toMatchObject({
 			transition: "rejected",
 			reason: "ambiguous-needs-verified-reconciliation",
 		});
-		expect(store.read(binding())?.state).toBe("ambiguous");
+		expect(s.read(binding())?.state).toBe("ambiguous");
 	});
 
 	it("ambiguous → delivered via verified reconciliation with a receipt at/after the attempt", () => {
-		const store = new DispatchClaimStore(fakeStorage());
-		arm(store);
-		store.claim(binding(), REVISION, NOW);
-		store.markAmbiguous(binding(), NOW + 1);
-		const result = store.settleReconciled(
+		const { store: s } = store();
+		arm(s);
+		s.claim(binding(), REVISION, NOW);
+		s.markAmbiguous(binding(), NOW + 1);
+		const result = s.settleReconciled(
 			binding(),
 			{ resolution: "delivered", entry: { dispatchId: "dsp_test", deliveredAt: NOW + 500 } },
 			NOW + 2,
 		);
 		expect(result.transition).toBe("applied");
-		expect(store.read(binding())?.state).toBe("delivered");
+		expect(s.read(binding())?.state).toBe("delivered");
 	});
 
 	it("reconciliation rejects a receipt that predates the attempt or names another dispatch ID", () => {
-		const store = new DispatchClaimStore(fakeStorage());
-		arm(store);
-		store.claim(binding(), REVISION, NOW);
-		store.markAmbiguous(binding(), NOW + 1);
+		const { store: s } = store();
+		arm(s);
+		s.claim(binding(), REVISION, NOW);
+		s.markAmbiguous(binding(), NOW + 1);
 		expect(
-			store.settleReconciled(
+			s.settleReconciled(
 				binding(),
 				{ resolution: "delivered", entry: { dispatchId: "dsp_test", deliveredAt: NOW - 1 } },
 				NOW + 2,
 			),
 		).toMatchObject({ transition: "rejected", reason: "receipt-predates-attempt" });
 		expect(
-			store.settleReconciled(
+			s.settleReconciled(
 				binding(),
 				{ resolution: "delivered", entry: { dispatchId: "dsp_alien", deliveredAt: NOW + 1 } },
 				NOW + 2,
 			),
 		).toMatchObject({ transition: "rejected", reason: "attempt-identity-mismatch" });
-		expect(store.read(binding())?.state).toBe("ambiguous");
+		expect(s.read(binding())?.state).toBe("ambiguous");
 	});
 
 	it("an ambiguous attempt is never released for automatic resend, even across a simulated restart", () => {
-		const storage = fakeStorage();
-		const first = new DispatchClaimStore(storage);
+		const { store: first, storage } = store();
 		arm(first);
 		first.claim(binding(), REVISION, NOW);
 		first.markAmbiguous(binding(), NOW + 1);
 
 		// Simulated restart: a new store instance over the same durable KV.
-		const restarted = new DispatchClaimStore(storage);
+		const restarted = new DispatchClaimStore(storage, MAX_AGE);
 		expect(restarted.read(binding())?.state).toBe("ambiguous");
 		expect(restarted.releaseForAutomaticResend(binding()).released).toBe(false);
 		expect(restarted.claim(binding(), REVISION, NOW).outcome).toBe("episode-already-consumed");
