@@ -105,6 +105,50 @@ export interface DevinWatchdogScanResult extends DevinWatchdogScanState {
 	error?: string;
 }
 
+export interface DevinWatchdogLaneReadback {
+	alias: string;
+	state: PendingDevinWatchdog["state"];
+	lastPollAt: number | null;
+	lastOutcome: "pending" | "observed" | "degraded" | "retry_scheduled" | "disabled";
+	nextPollAt: number | null;
+}
+
+/** The redacted operator readback: lane aliases and scheduling state, never provider ids or cursors. */
+export function readDevinWatchdogLanes(
+	db: Db,
+	config: DevinWatchdogConfig,
+): DevinWatchdogLaneReadback[] {
+	return config.sessions.map(({ bindingId: alias }) => {
+		const row = db
+			.select({
+				state: devinWatchdogSessions.state,
+				nextPollAt: devinWatchdogSessions.nextPollAt,
+				updatedAt: devinWatchdogSessions.updatedAt,
+				lastError: devinWatchdogSessions.lastError,
+			})
+			.from(devinWatchdogSessions)
+			.where(eq(devinWatchdogSessions.bindingId, alias))
+			.get();
+		const lastOutcome =
+			!row || row.state === "pending"
+				? "pending"
+				: row.state === "unavailable"
+					? row.nextPollAt === null
+						? "disabled"
+						: "retry_scheduled"
+					: row.lastError
+						? "degraded"
+						: "observed";
+		return {
+			alias,
+			state: row?.state ?? "pending",
+			lastPollAt: lastOutcome === "pending" ? null : (row?.updatedAt ?? null),
+			lastOutcome,
+			nextPollAt: row?.nextPollAt ?? null,
+		};
+	});
+}
+
 const ACTIVE_STATUSES = new Set(["new", "claimed", "running", "resuming"]);
 const BLOCKED_DETAILS = new Set(["waiting_for_approval", "user_request"]);
 const TERMINAL_STATUSES = new Set(["exit", "error"]);
