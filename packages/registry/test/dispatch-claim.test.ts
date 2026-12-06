@@ -61,6 +61,27 @@ function evidence(overrides: Partial<Omit<TaskAuthority, "writtenAt">> = {}) {
 	};
 }
 
+function proofFor(
+	b: ClaimBinding,
+	deliveredAt: number,
+	overrides: Partial<
+		Pick<ClaimBinding, "dispatchId" | "lane" | "bindingId" | "episodeId" | "workspaceId">
+	> = {},
+) {
+	return {
+		resolution: "delivered" as const,
+		entry: {
+			dispatchId: b.dispatchId,
+			deliveredAt,
+			workspaceId: b.workspaceId,
+			lane: b.lane,
+			bindingId: b.bindingId,
+			episodeId: b.episodeId,
+			...overrides,
+		},
+	};
+}
+
 /** Fresh evidence write plus the operator arming the lane at generation 1. */
 function arm(s: DispatchClaimStore, b: ClaimBinding = binding(), generation = 1) {
 	const w1 = s.writeAuthoritySnapshot(scopeOf(b), evidence(), NOW, 5_000);
@@ -99,11 +120,25 @@ describe("DispatchClaimStore (inactive, KV-only, no migration)", () => {
 		expect(s.claim(binding(), REVISION, NOW).outcome).toBe("episode-already-consumed");
 	});
 
-	it("a different episode on the same workspace/lane/binding is a fresh binding", () => {
+	it("a different episode is a fresh binding once its own assignment is unconsumed", () => {
 		const { store: s } = store();
 		arm(s);
 		expect(s.claim(binding(), REVISION, NOW).outcome).toBe("claimed");
-		expect(s.claim(binding({ episodeId: "episode-def" }), REVISION, NOW).outcome).toBe("claimed");
+		// Same task and revision on a new episode: the assignment is globally consumed.
+		expect(s.claim(binding({ episodeId: "episode-def" }), REVISION, NOW)).toEqual({
+			outcome: "rejected",
+			reason: "assignment-already-consumed",
+		});
+		// A new revision is a new assignment, so its episode binding claims fresh.
+		s.writeAuthoritySnapshot(
+			scopeOf(binding()),
+			evidence({ taskRevision: REVISION + 1, evidenceAt: NOW }),
+			NOW,
+			5_000,
+		);
+		expect(s.claim(binding({ episodeId: "episode-def" }), REVISION + 1, NOW).outcome).toBe(
+			"claimed",
+		);
 	});
 
 	it("persisted keys and receipts carry only the opaque binding ID, never a provider session ID", () => {
@@ -396,11 +431,7 @@ describe("DispatchClaimStore (inactive, KV-only, no migration)", () => {
 		arm(s);
 		s.claim(binding(), REVISION, NOW);
 		s.markAmbiguous(binding(), NOW + 1);
-		const result = s.settleReconciled(
-			binding(),
-			{ resolution: "delivered", entry: { dispatchId: "dsp_test", deliveredAt: NOW + 500 } },
-			NOW + 2,
-		);
+		const result = s.settleReconciled(binding(), proofFor(binding(), NOW + 500), NOW + 2);
 		expect(result.transition).toBe("applied");
 		expect(s.read(binding())?.state).toBe("delivered");
 	});
@@ -410,17 +441,14 @@ describe("DispatchClaimStore (inactive, KV-only, no migration)", () => {
 		arm(s);
 		s.claim(binding(), REVISION, NOW);
 		s.markAmbiguous(binding(), NOW + 1);
+		expect(s.settleReconciled(binding(), proofFor(binding(), NOW - 1), NOW + 2)).toMatchObject({
+			transition: "rejected",
+			reason: "receipt-predates-attempt",
+		});
 		expect(
 			s.settleReconciled(
 				binding(),
-				{ resolution: "delivered", entry: { dispatchId: "dsp_test", deliveredAt: NOW - 1 } },
-				NOW + 2,
-			),
-		).toMatchObject({ transition: "rejected", reason: "receipt-predates-attempt" });
-		expect(
-			s.settleReconciled(
-				binding(),
-				{ resolution: "delivered", entry: { dispatchId: "dsp_alien", deliveredAt: NOW + 1 } },
+				proofFor(binding(), NOW + 1, { dispatchId: "dsp_alien" }),
 				NOW + 2,
 			),
 		).toMatchObject({ transition: "rejected", reason: "attempt-identity-mismatch" });
@@ -438,5 +466,132 @@ describe("DispatchClaimStore (inactive, KV-only, no migration)", () => {
 		expect(restarted.read(binding())?.state).toBe("ambiguous");
 		expect(restarted.releaseForAutomaticResend(binding()).released).toBe(false);
 		expect(restarted.claim(binding(), REVISION, NOW).outcome).toBe("episode-already-consumed");
+	});
+
+	it("a lower Track revision is refused even when its stale observation has a later read clock", () => {
+		const { store: s } = store();
+		arm(s);
+		// Newer evidence at revision 8.
+		s.writeAuthoritySnapshot(
+			scopeOf(binding()),
+			evidence({ taskRevision: REVISION + 1, evidenceAt: NOW }),
+			NOW,
+			5_000,
+		);
+		// A delayed poll carrying the older revision 7 but a NEWER read time must not downgrade.
+		const stale = s.writeAuthoritySnapshot(
+			scopeOf(binding()),
+			evidence({ taskRevision: REVISION, evidenceAt: NOW + 500 }),
+			NOW + 600,
+			5_000,
+		);
+		expect(stale).toEqual({ written: false, reason: "revision-regression" });
+		// The revision-8 evidence still stands.
+		expect(s.claim(binding(), REVISION + 1, NOW + 600).outcome).toBe("claimed");
+	});
+
+	it("the exact Track assignment is consumed globally across lanes: one valid dispatch per task/revision", () => {
+		const { store: s } = store();
+		arm(s);
+		expect(s.claim(binding(), REVISION, NOW).outcome).toBe("claimed");
+		// Another lane, another binding, another episode — same workspace task/revision.
+		const otherLane = binding({
+			lane: "lane-b",
+			bindingId: "bind_other",
+			episodeId: "ep-other",
+			dispatchId: "dsp_b",
+		});
+		s.writeAuthoritySnapshot(scopeOf(otherLane), evidence(), NOW, 5_000);
+		s.writeOperatorReceipt("ws-1", "lane-b", { generation: 1, armed: true, paused: false }, NOW);
+		expect(s.claim(otherLane, REVISION, NOW)).toEqual({
+			outcome: "rejected",
+			reason: "assignment-already-consumed",
+		});
+		// A different revision of the same task is a different assignment.
+		s.writeAuthoritySnapshot(
+			scopeOf(otherLane),
+			evidence({ taskRevision: REVISION + 1, evidenceAt: NOW }),
+			NOW,
+			5_000,
+		);
+		expect(s.claim(otherLane, REVISION + 1, NOW).outcome).toBe("claimed");
+	});
+
+	it("a positively preapproved standby claims only for a fresh fully-read worker-authored BLOCKED", () => {
+		const { store: s } = store();
+		const standbyBinding = binding({ taskKey: "CARD-300", episodeId: "ep-standby" });
+		const workerBlocked = {
+			primaryTaskKey: "CARD-210",
+			blockedBy: "worker-authored" as const,
+			scanComplete: true,
+			preapprovedPositive: true,
+		};
+		s.writeAuthoritySnapshot(
+			scopeOf(standbyBinding),
+			evidence({ standby: workerBlocked }),
+			NOW,
+			5_000,
+		);
+		s.writeOperatorReceipt(
+			"ws-1",
+			"cloud-dispatcher",
+			{ generation: 1, armed: true, paused: false },
+			NOW,
+		);
+		expect(s.claim(standbyBinding, REVISION, NOW).outcome).toBe("claimed");
+	});
+
+	it("provider-blocked, policy-blocked, unknown or incomplete-scan standby never qualifies", () => {
+		for (const bad of [
+			{ blockedBy: "provider" as const, scanComplete: true, preapprovedPositive: true },
+			{ blockedBy: "policy" as const, scanComplete: true, preapprovedPositive: true },
+			{ blockedBy: "unknown" as const, scanComplete: true, preapprovedPositive: true },
+			{ blockedBy: "worker-authored" as const, scanComplete: false, preapprovedPositive: true },
+			{ blockedBy: "worker-authored" as const, scanComplete: true, preapprovedPositive: false },
+		]) {
+			const { store: s } = store();
+			const standbyBinding = binding({ taskKey: "CARD-300" });
+			s.writeAuthoritySnapshot(
+				scopeOf(standbyBinding),
+				evidence({ standby: { primaryTaskKey: "CARD-210", ...bad } }),
+				NOW,
+				5_000,
+			);
+			s.writeOperatorReceipt(
+				"ws-1",
+				"cloud-dispatcher",
+				{ generation: 1, armed: true, paused: false },
+				NOW,
+			);
+			expect(s.claim(standbyBinding, REVISION, NOW)).toEqual({
+				outcome: "rejected",
+				reason: "standby-not-eligible",
+			});
+		}
+	});
+
+	it("another lane or binding's reconciliation proof is rejected even carrying the same dispatch ID", () => {
+		const { store: s } = store();
+		arm(s);
+		s.claim(binding(), REVISION, NOW);
+		s.markAmbiguous(binding(), NOW + 1);
+		for (const overrides of [
+			{ lane: "lane-b" },
+			{ bindingId: "bind_other" },
+			{ episodeId: "ep-other" },
+			{ workspaceId: "ws-2" },
+		]) {
+			expect(
+				s.settleReconciled(binding(), proofFor(binding(), NOW + 500, overrides), NOW + 2),
+			).toMatchObject({
+				transition: "rejected",
+				reason: "attempt-identity-mismatch",
+			});
+		}
+		expect(s.read(binding())?.state).toBe("ambiguous");
+		// The exactly scoped proof still settles.
+		expect(s.settleReconciled(binding(), proofFor(binding(), NOW + 500), NOW + 2).transition).toBe(
+			"applied",
+		);
 	});
 });

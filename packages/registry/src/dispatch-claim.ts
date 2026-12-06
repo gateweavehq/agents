@@ -57,10 +57,24 @@ export interface AuthorityScope {
  * What one lane last recorded from fresh external evidence about one task.
  * Monotone in (evidenceAt, taskRevision): a write with older evidence is refused.
  */
+/**
+ * Provenance for a standby dispatch: the positively preapproved standby may be
+ * claimed only while the primary task's own worker authored a fully read BLOCKED
+ * reason. Provider or policy blocks and incomplete scans never qualify.
+ */
+export interface StandbyProof {
+	primaryTaskKey: string;
+	blockedBy: "worker-authored" | "provider" | "policy" | "unknown";
+	scanComplete: boolean;
+	preapprovedPositive: boolean;
+}
+
 export interface TaskAuthority {
 	taskRevision: number;
 	approvalPositive: boolean;
 	approvalExpiresAt: number;
+	/** Present only when this task is a positively preapproved standby for a blocked primary. */
+	standby?: StandbyProof;
 	/** When the external evidence was observed (ms epoch). */
 	evidenceAt: number;
 	/** When this record was written locally (ms epoch). */
@@ -103,6 +117,10 @@ function authorityKey(scope: AuthorityScope): string {
 
 function operatorKey(workspaceId: string, lane: string): string {
 	return `dispatch:operator:${workspaceId}:${lane}`;
+}
+
+function assignmentKey(workspaceId: string, taskKey: string, taskRevision: number): string {
+	return `dispatch:assignment:${workspaceId}:${taskKey}:${taskRevision}`;
 }
 
 function consumptionKey(binding: ClaimBinding): string {
@@ -163,12 +181,15 @@ export class DispatchClaimStore {
 		return this.storage.transactionSync(() => {
 			const key = authorityKey(scope);
 			const existing = this.storage.kv.get<TaskAuthority>(key);
-			if (
-				existing &&
-				(evidenceAt < existing.evidenceAt ||
-					(evidenceAt === existing.evidenceAt && snapshot.taskRevision <= existing.taskRevision))
-			) {
-				return { written: false as const, reason: "evidence-not-newer" };
+			if (existing) {
+				// Revision monotonicity is absolute: a lower Track revision is refused
+				// even when the stale observation carrying it has a later read clock.
+				if (snapshot.taskRevision < existing.taskRevision) {
+					return { written: false as const, reason: "revision-regression" };
+				}
+				if (snapshot.taskRevision === existing.taskRevision && evidenceAt <= existing.evidenceAt) {
+					return { written: false as const, reason: "evidence-not-newer" };
+				}
 			}
 			this.storage.kv.put(key, { ...snapshot, writtenAt: now });
 			return { written: true as const };
@@ -237,6 +258,13 @@ export class DispatchClaimStore {
 			if (now - authority.evidenceAt < 0)
 				return { outcome: "rejected", reason: "evidence-clock-invalid" };
 
+			if (authority.standby) {
+				const st = authority.standby;
+				if (st.blockedBy !== "worker-authored" || !st.scanComplete || !st.preapprovedPositive) {
+					return { outcome: "rejected", reason: "standby-not-eligible" };
+				}
+			}
+
 			const operator = this.storage.kv.get<OperatorReceipt>(
 				operatorKey(binding.workspaceId, binding.lane),
 			);
@@ -244,11 +272,19 @@ export class DispatchClaimStore {
 			if (!operator.armed) return { outcome: "rejected", reason: "not-armed" };
 			if (operator.paused) return { outcome: "rejected", reason: "paused" };
 
+			// Both resources are consumed atomically in this one transaction: the
+			// waiting episode on this binding, and the exact Track assignment
+			// (workspace + task + revision) across every lane. One valid dispatch
+			// globally per assignment.
 			const consume = consumptionKey(binding);
 			const existingKey = this.storage.kv.get<string>(consume);
 			if (existingKey !== undefined) {
 				const existing = this.storage.kv.get<DispatchClaim>(existingKey);
 				return { outcome: "episode-already-consumed", existing: existing as DispatchClaim };
+			}
+			const assignment = assignmentKey(binding.workspaceId, binding.taskKey, expectedTaskRevision);
+			if (this.storage.kv.get<string>(assignment) !== undefined) {
+				return { outcome: "rejected", reason: "assignment-already-consumed" };
 			}
 
 			const claim: DispatchClaim = {
@@ -260,6 +296,7 @@ export class DispatchClaimStore {
 			const key = attemptKey(binding);
 			this.storage.kv.put(key, claim);
 			this.storage.kv.put(consume, key);
+			this.storage.kv.put(assignment, key);
 			return { outcome: "claimed", claim };
 		});
 	}
@@ -307,16 +344,33 @@ export class DispatchClaimStore {
 	 */
 	settleReconciled(
 		binding: ClaimBinding,
-		proof: { resolution: "delivered"; entry: { dispatchId: string; deliveredAt: number } },
+		proof: {
+			resolution: "delivered";
+			entry: {
+				dispatchId: string;
+				deliveredAt: number;
+				workspaceId: string;
+				lane: string;
+				bindingId: string;
+				episodeId: string;
+			};
+		},
 		now: number,
 	): TransitionResult {
 		return this.storage.transactionSync(() => {
 			const key = attemptKey(binding);
 			const claim = this.storage.kv.get<DispatchClaim>(key);
 			if (!claim) return { transition: "rejected", reason: "attempt-absent" };
+			// The proof is scoped to the exact bound attempt: another lane or
+			// binding's proof is rejected even when it carries the same dispatch ID.
+			const e = proof.entry;
 			if (
 				claim.binding.dispatchId !== binding.dispatchId ||
-				proof.entry.dispatchId !== binding.dispatchId
+				e.dispatchId !== binding.dispatchId ||
+				e.workspaceId !== binding.workspaceId ||
+				e.lane !== binding.lane ||
+				e.bindingId !== binding.bindingId ||
+				e.episodeId !== binding.episodeId
 			) {
 				return { transition: "rejected", reason: "attempt-identity-mismatch", existing: claim };
 			}
