@@ -11,8 +11,10 @@ import {
 	type DevinWatchdogConfig,
 	type DevinWatchdogScanResult,
 	type DevinWatchdogScanState,
+	devinWatchdogActiveConfigFor,
 	devinWatchdogConfigFor,
 	devinWatchdogScanState,
+	nextDevinWatchdogAt,
 	observationForDevinScan,
 	observeDevinWorker,
 	readDevinSessionDetails,
@@ -141,7 +143,8 @@ describe("the observe-only Devin watchdog adapter", () => {
 						throw new Error("messages must not be read");
 					},
 				);
-				expect(poll).toEqual({ observation: { state: expected } });
+				expect(poll.observation).toEqual({ state: expected });
+				expect(poll.scan).toMatchObject({ scanHandoffKey: null, scanEvidenceId: null });
 			}
 			expect(messageReads).toBe(0);
 		}
@@ -163,6 +166,204 @@ describe("the observe-only Devin watchdog adapter", () => {
 			),
 		).rejects.toThrow("provider unavailable");
 		expect(messageReads).toBe(0);
+	});
+
+	it("does not reuse READY after a working transition with unchanged history", async () => {
+		const binding = firstBinding();
+		const approved: DevinWatchdogScanState = {
+			messageCursor: "cursor-final",
+			messageScanComplete: true,
+			scanHandoffKey: "worker-one-next",
+			scanEvidenceId: "evt-final-ready",
+		};
+		const working = await observeDevinWorker(
+			binding,
+			approved,
+			async () => details("running", "working"),
+			async () => {
+				throw new Error("messages must not be read while working");
+			},
+		);
+
+		expect(working.observation).toEqual({ state: "working" });
+		expect(working.scan).toEqual({
+			messageCursor: "cursor-final",
+			messageScanComplete: true,
+			scanHandoffKey: null,
+			scanEvidenceId: null,
+		});
+
+		let messageReads = 0;
+		const waiting = await observeDevinWorker(
+			binding,
+			working.scan ?? null,
+			async () => details("running", "waiting_for_user"),
+			async (after) => {
+				messageReads += 1;
+				expect(after).toBe("cursor-final");
+				return page([], "cursor-final", false);
+			},
+		);
+
+		expect(messageReads).toBe(1);
+		expect(waiting.observation).toEqual({ state: "waiting_no_ready" });
+		expect(waiting.scan).toMatchObject({
+			messageCursor: "cursor-final",
+			messageScanComplete: true,
+			scanHandoffKey: null,
+			scanEvidenceId: null,
+		});
+	});
+
+	it("invalidates stale READY when the newest message row is malformed", async () => {
+		const binding = firstBinding();
+		const approved: DevinWatchdogScanState = {
+			messageCursor: "cursor-before-malformed",
+			messageScanComplete: true,
+			scanHandoffKey: "worker-one-next",
+			scanEvidenceId: "evt-final-ready",
+		};
+		const malformed = {
+			event_id: "evt-null-message",
+			source: "user",
+			message: null,
+			created_at: 1_700_000_002,
+		};
+
+		const result = await catchUpDevinMessages(approved, binding, async () =>
+			page([malformed], "cursor-malformed", false),
+		);
+
+		expect(result).toMatchObject({
+			messageCursor: "cursor-malformed",
+			messageScanComplete: true,
+			scanHandoffKey: null,
+			scanEvidenceId: null,
+		});
+		expect(
+			observationForDevinScan({ state: "waiting-candidate" }, scanState(result), binding),
+		).toEqual({ state: "waiting_no_ready" });
+	});
+
+	it("uses only verified status and detail pairs for waiting readiness", async () => {
+		const binding = firstBinding();
+		for (const [status, detail] of [
+			["running", "waiting_for_user"],
+			["suspended", "inactivity"],
+		] as const) {
+			let messageReads = 0;
+			const poll = await observeDevinWorker(
+				binding,
+				null,
+				async () => details(status, detail),
+				async () => {
+					messageReads += 1;
+					return page([], "cursor-empty", false);
+				},
+			);
+			expect(poll.observation).toEqual({ state: "waiting_no_ready" });
+			expect(messageReads).toBe(1);
+		}
+
+		for (const [status, detail, expected] of [
+			["running", "inactivity", "working"],
+			["suspended", "waiting_for_user", "unknown"],
+		] as const) {
+			let messageReads = 0;
+			const poll = await observeDevinWorker(
+				binding,
+				null,
+				async () => details(status, detail),
+				async () => {
+					messageReads += 1;
+					throw new Error("unverified waiting pair must not read messages");
+				},
+			);
+			expect(poll.observation).toEqual({ state: expected });
+			expect(messageReads).toBe(0);
+		}
+	});
+
+	it("requires a provider token for activation and unschedules rows when it is removed", async () => {
+		const setting = JSON.stringify(config);
+		const activeEnv = {
+			AGENTS_DEVIN_WATCHDOG: setting,
+			AGENTS_DEVIN_WATCHDOG_TOKEN: "cog_fixture_token",
+		};
+		const inactiveEnv = { AGENTS_DEVIN_WATCHDOG: setting };
+		expect(devinWatchdogActiveConfigFor(activeEnv, "workspace-fixture")).toEqual(config);
+		expect(devinWatchdogActiveConfigFor(inactiveEnv, "workspace-fixture")).toBeNull();
+
+		const stub = registry();
+		await runInDurableObject(stub, (_instance, state) => {
+			const db = drizzle(state.storage, { schema });
+			reconcileDevinWatchdogBindings(
+				db,
+				devinWatchdogActiveConfigFor(activeEnv, "workspace-fixture"),
+				1_000,
+			);
+			expect(nextDevinWatchdogAt(db)).toBe(1_000);
+			const claims = claimDueDevinWatchdogs(db, 1_000);
+			const readyClaim = claims.find((claim) => claim.bindingId === "worker-two");
+			const disabledClaim = claims.find((claim) => claim.bindingId === "worker-one");
+			expect(readyClaim && disabledClaim).toBeTruthy();
+			if (!readyClaim || !disabledClaim) return;
+			expect(
+				settleDevinWatchdog(
+					db,
+					disabledClaim,
+					{ kind: "disabled", error: "watchdog unconfigured" },
+					1_500,
+				),
+			).toBe(true);
+			expect(
+				db
+					.select()
+					.from(schema.devinWatchdogSessions)
+					.all()
+					.find((row) => row.bindingId === "worker-one"),
+			).toMatchObject({ state: "unavailable", nextPollAt: null, scanHandoffKey: null });
+			settleDevinWatchdog(
+				db,
+				readyClaim,
+				{
+					kind: "observed",
+					observation: {
+						state: "waiting",
+						handoffKey: "worker-two-next",
+						evidenceId: "evt-ready",
+						episodeKey: "worker-two:worker-two-next:evt-ready",
+					},
+					scan: {
+						messageCursor: "cursor-final",
+						messageScanComplete: true,
+						scanHandoffKey: "worker-two-next",
+						scanEvidenceId: "evt-ready",
+					},
+				},
+				1_500,
+			);
+
+			reconcileDevinWatchdogBindings(
+				db,
+				devinWatchdogActiveConfigFor(inactiveEnv, "workspace-fixture"),
+				2_000,
+			);
+			const rows = db.select().from(schema.devinWatchdogSessions).all();
+			expect(rows).toHaveLength(2);
+			expect(
+				rows.every(
+					(row) =>
+						row.state === "unavailable" &&
+						row.nextPollAt === null &&
+						row.leaseId === null &&
+						row.handoffKey === null &&
+						row.scanHandoffKey === null,
+				),
+			).toBe(true);
+			expect(nextDevinWatchdogAt(db)).toBeNull();
+			expect(claimDueDevinWatchdogs(db, 3_000)).toHaveLength(0);
+		});
 	});
 
 	it("bounds initial catch-up and never reports READY before the newest state is verified", async () => {

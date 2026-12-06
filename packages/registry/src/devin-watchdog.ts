@@ -61,6 +61,15 @@ export function devinWatchdogConfigFor(
 	return workspaceId && config?.workspaceId === workspaceId ? config : null;
 }
 
+/** A pinned configuration without its provider token is inactive: nothing is scheduled or polled. */
+export function devinWatchdogActiveConfigFor(
+	env: DevinWatchdogEnv,
+	workspaceId: string | undefined,
+): DevinWatchdogConfig | null {
+	if (!env.AGENTS_DEVIN_WATCHDOG_TOKEN) return null;
+	return devinWatchdogConfigFor(env, workspaceId);
+}
+
 const message = z.looseObject({
 	event_id: z.unknown().optional(),
 	message: z.unknown().optional(),
@@ -96,7 +105,6 @@ export interface DevinWatchdogScanResult extends DevinWatchdogScanState {
 }
 
 const ACTIVE_STATUSES = new Set(["new", "claimed", "running", "resuming"]);
-const WAITING_DETAILS = new Set(["waiting_for_user", "inactivity"]);
 const BLOCKED_DETAILS = new Set(["waiting_for_approval", "user_request"]);
 const TERMINAL_STATUSES = new Set(["exit", "error"]);
 const TERMINAL_DETAILS = new Set([
@@ -133,7 +141,8 @@ export function classifyDevinSessionDetails(detailsInput: unknown): DevinSession
 	if (detail === "working") return { state: "working" };
 	if (typeof detail === "string" && BLOCKED_DETAILS.has(detail)) return { state: "blocked" };
 	const waiting =
-		(typeof detail === "string" && WAITING_DETAILS.has(detail)) || status === "suspended";
+		(status === "running" && detail === "waiting_for_user") ||
+		(status === "suspended" && detail === "inactivity");
 	if (waiting) return { state: "waiting-candidate" };
 	if (typeof status === "string" && ACTIVE_STATUSES.has(status)) return { state: "working" };
 	return { state: "unknown" };
@@ -219,7 +228,6 @@ export async function catchUpDevinMessages(
 		pagesRead += 1;
 		itemsRead += page.items.length;
 		for (const row of page.items) {
-			if (typeof row.message !== "string") continue;
 			latestReady = readyEvidence(row, binding);
 		}
 
@@ -269,6 +277,16 @@ export function observationForDevinScan(
 	return { state: "waiting_no_ready" };
 }
 
+function scanWithoutApproval(scanInput: DevinWatchdogScanState | null): DevinWatchdogScanState {
+	const scan = scanInput ?? emptyScanState();
+	return {
+		messageCursor: scan.messageCursor,
+		messageScanComplete: scan.messageScanComplete,
+		scanHandoffKey: null,
+		scanEvidenceId: null,
+	};
+}
+
 export interface DevinWatchdogPoll {
 	observation: DevinWatchdogObservation;
 	scan?: DevinWatchdogScanState;
@@ -284,7 +302,7 @@ export async function observeDevinWorker(
 ): Promise<DevinWatchdogPoll> {
 	const assessment = classifyDevinSessionDetails(await readDetails(binding));
 	if (assessment.state !== "waiting-candidate") {
-		return { observation: { state: assessment.state } };
+		return { observation: { state: assessment.state }, scan: scanWithoutApproval(scan) };
 	}
 	const caughtUp = await catchUpDevinMessages(scan, binding, readMessages);
 	const scanUpdate: DevinWatchdogScanState = {
@@ -307,7 +325,8 @@ export type DevinWatchdogOutcome =
 			scan?: DevinWatchdogScanState;
 			error?: string;
 	  }
-	| { kind: "failure"; error: string };
+	| { kind: "failure"; error: string }
+	| { kind: "disabled"; error: string };
 
 async function readDevinJson(url: string, token: string): Promise<unknown> {
 	const response = await fetch(url, {
@@ -410,7 +429,18 @@ export function reconcileDevinWatchdogBindings(
 	for (const row of rows) {
 		if (configured.has(row.bindingId)) continue;
 		db.update(devinWatchdogSessions)
-			.set({ nextPollAt: null, leaseId: null, lastError: "unconfigured", updatedAt: now })
+			.set({
+				state: "unavailable",
+				nextPollAt: null,
+				leaseId: null,
+				lastError: "unconfigured",
+				handoffKey: null,
+				evidenceId: null,
+				episodeKey: null,
+				scanHandoffKey: null,
+				scanEvidenceId: null,
+				updatedAt: now,
+			})
 			.where(eq(devinWatchdogSessions.bindingId, row.bindingId))
 			.run();
 	}
@@ -456,6 +486,26 @@ export function settleDevinWatchdog(
 		eq(devinWatchdogSessions.leaseId, claim.leaseId ?? ""),
 	);
 	const base = { leaseId: null, updatedAt: now };
+	if (outcome.kind === "disabled") {
+		return (
+			db
+				.update(devinWatchdogSessions)
+				.set({
+					...base,
+					state: "unavailable",
+					nextPollAt: null,
+					lastError: outcome.error,
+					handoffKey: null,
+					evidenceId: null,
+					episodeKey: null,
+					scanHandoffKey: null,
+					scanEvidenceId: null,
+				})
+				.where(current)
+				.returning({ bindingId: devinWatchdogSessions.bindingId })
+				.get() !== undefined
+		);
+	}
 	if (outcome.kind === "failure") {
 		const attempts = claim.attempts + 1;
 		const delay = Math.min(

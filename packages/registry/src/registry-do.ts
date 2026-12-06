@@ -215,7 +215,7 @@ import {
 import {
 	claimDueDevinWatchdogs,
 	type DevinWatchdogEnv,
-	devinWatchdogConfigFor,
+	devinWatchdogActiveConfigFor,
 	devinWatchdogScanState,
 	nextDevinWatchdogAt,
 	observeDevinWorker,
@@ -4483,7 +4483,7 @@ export class RegistryDO extends DurableObject {
 	async #observeDevinWatchdogs(claims: PendingDevinWatchdog[]): Promise<void> {
 		// Lease recovery depends on an alarm surviving a fetch or isolate failure.
 		await this.#scheduleAlarm();
-		const config = devinWatchdogConfigFor(this.env as DevinWatchdogEnv, this.ctx.id.name);
+		const config = devinWatchdogActiveConfigFor(this.env as DevinWatchdogEnv, this.ctx.id.name);
 		const token = (this.env as DevinWatchdogEnv).AGENTS_DEVIN_WATCHDOG_TOKEN;
 		const bindings = new Map(config?.sessions.map((binding) => [binding.bindingId, binding]));
 		await Promise.all(
@@ -4492,7 +4492,7 @@ export class RegistryDO extends DurableObject {
 				let outcome: Parameters<typeof settleDevinWatchdog>[2];
 				const orgId = config?.orgId;
 				if (!binding || !token || !orgId) {
-					outcome = { kind: "failure", error: "watchdog unconfigured" };
+					outcome = { kind: "disabled", error: "watchdog unconfigured" };
 				} else {
 					try {
 						const poll = await observeDevinWorker(
@@ -5856,7 +5856,7 @@ export class RegistryDO extends DurableObject {
 		);
 		const links = this.#write(() => claimReleaseLinks(this.#db, Date.now()));
 		const watchdog = this.#write(() => {
-			const config = devinWatchdogConfigFor(this.env as DevinWatchdogEnv, this.ctx.id.name);
+			const config = devinWatchdogActiveConfigFor(this.env as DevinWatchdogEnv, this.ctx.id.name);
 			reconcileDevinWatchdogBindings(this.#db, config, Date.now());
 			return claimDueDevinWatchdogs(this.#db, Date.now());
 		});
@@ -6190,7 +6190,7 @@ export class RegistryDO extends DurableObject {
 			nextTrackReportAt(this.#db),
 			nextReleaseLinkAt(this.#db),
 			nextDevinWatchdogAt(this.#db) ??
-				(devinWatchdogConfigFor(this.env as DevinWatchdogEnv, this.ctx.id.name) === null
+				(devinWatchdogActiveConfigFor(this.env as DevinWatchdogEnv, this.ctx.id.name) === null
 					? null
 					: now),
 			this.#nextPullRequestEvidenceRetentionAt(),
