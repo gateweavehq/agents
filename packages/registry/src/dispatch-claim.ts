@@ -43,6 +43,14 @@ export interface ClaimBinding {
 	episodeId: string;
 	taskKey: string;
 	dispatchId: string;
+	/**
+	 * The dispatcher identity and target session handle pinned at claim time.
+	 * Reconciliation derives its expectations from these stored values only —
+	 * a caller can never supply them independently. `sessionHandle` is the
+	 * Registry's opaque session handle, never a raw provider session ID in keys.
+	 */
+	dispatcherSender: string;
+	sessionHandle: string;
 }
 
 /** Scope of one lane's evidence about one task on one binding. */
@@ -482,6 +490,63 @@ export class DispatchClaimStore {
 				return { transition: "rejected", reason: "non-monotone-transition", existing: claim };
 			}
 			const next = { ...claim, state: "ambiguous" as const, updatedAt: now };
+			this.storage.kv.put(key, next);
+			return { transition: "applied", claim: next };
+		});
+	}
+
+	/**
+	 * Reconcile a lost acknowledgment and settle in one transaction, deriving every
+	 * expectation — exact scope, sender and session — from the single stored
+	 * attempt and its pinned binding. The caller supplies only the lookup identity
+	 * and the trusted provider history; it cannot cross one attempt's dispatch ID
+	 * with another's sender, session or scope, because none of those are arguments.
+	 */
+	reconcileAndSettle(
+		lookup: {
+			workspaceId: string;
+			lane: string;
+			bindingId: string;
+			episodeId: string;
+			taskKey: string;
+		},
+		history: {
+			readonly fromTrustedProviderRead: true;
+			readonly entries: readonly {
+				dispatchId: string;
+				deliveredAt: number;
+				sender: string;
+				sessionId: string;
+			}[];
+		} | null,
+		now: number,
+	): TransitionResult {
+		return this.storage.transactionSync(() => {
+			const key = attemptKey(lookup as ClaimBinding);
+			const claim = this.storage.kv.get<DispatchClaim>(key);
+			if (!claim) return { transition: "rejected", reason: "attempt-absent" };
+			if (claim.state !== "ambiguous") {
+				return { transition: "rejected", reason: `not-ambiguous:${claim.state}`, existing: claim };
+			}
+			if (history === null || history.fromTrustedProviderRead !== true) {
+				return { transition: "rejected", reason: "evidence-unavailable-hold", existing: claim };
+			}
+			if (!Number.isFinite(claim.attemptedAt)) {
+				return { transition: "rejected", reason: "evidence-unavailable-hold", existing: claim };
+			}
+			// Every expectation comes from the stored attempt: an adversarial caller
+			// cannot cross this dispatch ID with another lane's session or another
+			// attempt's scope, because those values are never arguments here.
+			const entry = history.entries.find(
+				(candidate) =>
+					candidate.dispatchId === claim.binding.dispatchId &&
+					candidate.sender === claim.binding.dispatcherSender &&
+					candidate.sessionId === claim.binding.sessionHandle &&
+					Number.isFinite(candidate.deliveredAt) &&
+					candidate.deliveredAt >= claim.attemptedAt,
+			);
+			if (!entry) return { transition: "rejected", reason: "not-found-hold", existing: claim };
+			const next = { ...claim, state: "delivered" as const, updatedAt: now };
 			this.storage.kv.put(key, next);
 			return { transition: "applied", claim: next };
 		});

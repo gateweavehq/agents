@@ -158,7 +158,7 @@ function tick(h: Harness, lane: Lane, obs: ObservationV3, generation = 1) {
 		now: NOW,
 		freshnessMs: FRESHNESS,
 	});
-	if (eligibility.decision !== "eligible") return { sent: false as const, eligibility };
+	const ineligible = eligibility.decision !== "eligible";
 
 	const binding = {
 		workspaceId: "ws-1",
@@ -167,6 +167,8 @@ function tick(h: Harness, lane: Lane, obs: ObservationV3, generation = 1) {
 		episodeId: obs.episodeId,
 		taskKey: obs.taskKey,
 		dispatchId: bindDispatchId(obs.taskKey, obs.episodeId),
+		dispatcherSender: `dispatcher-${lane.lane}`,
+		sessionHandle: `handle-${lane.sessionId}`,
 	};
 	h.store.writeAuthoritySnapshot(
 		{
@@ -188,6 +190,7 @@ function tick(h: Harness, lane: Lane, obs: ObservationV3, generation = 1) {
 		FRESHNESS,
 	);
 	h.store.writeOperatorReceipt("ws-1", lane.lane, { generation, armed: true, paused: false }, NOW);
+	if (ineligible) return { sent: false as const, eligibility };
 	const outcome = h.store.claim(binding, obs.taskRevision, NOW);
 	if (outcome.outcome !== "claimed") return { sent: false as const, eligibility, outcome };
 
@@ -374,69 +377,114 @@ describe("dispatch dry-run integration harness (no network, fake sink)", () => {
 		expect(h2.store.read(bFirst.binding)?.state).toBe("ambiguous");
 	});
 
-	it("gap 3 closed: owner B recording rev8 invalidates owner A's still-fresh rev7 before claim", () => {
+	it("gap 3 closed: B's ineligible rev8 tick still ingests and invalidates A's still-fresh rev7 in its later tick", () => {
 		const h = harness();
-		// A observes rev7, still perfectly fresh.
-		h.store.writeAuthoritySnapshot(
-			{ workspaceId: "ws-1", lane: LANE_A.lane, bindingId: LANE_A.bindingId, taskKey: "CARD-210" },
-			{
-				taskRevision: 7,
-				approvalPositive: true,
-				approvalExpiresAt: NOW + 60_000,
-				ownerLane: LANE_A.lane,
-				ownerBindingId: LANE_A.bindingId,
-				evidenceAt: NOW - 500,
-			},
-			NOW,
-			FRESHNESS,
-		);
-		// B — the new owner per Track — records rev8 for the same workspace task.
-		h.store.writeAuthoritySnapshot(
-			{ workspaceId: "ws-1", lane: LANE_B.lane, bindingId: LANE_B.bindingId, taskKey: "CARD-210" },
-			{
-				taskRevision: 8,
-				approvalPositive: true,
-				approvalExpiresAt: NOW + 60_000,
-				ownerLane: LANE_B.lane,
-				ownerBindingId: LANE_B.bindingId,
-				evidenceAt: NOW - 500,
-			},
-			NOW,
-			FRESHNESS,
-		);
-		h.store.writeOperatorReceipt(
-			"ws-1",
-			LANE_A.lane,
-			{ generation: 1, armed: true, paused: false },
-			NOW,
-		);
-		h.store.writeOperatorReceipt(
-			"ws-1",
-			LANE_B.lane,
-			{ generation: 1, armed: true, paused: false },
-			NOW,
-		);
+		// A ticks first at rev7 and delivers once.
+		const aFirst = tick(h, LANE_A, v3({ taskKey: "CARD-210", taskRevision: 7, episodeId: "ep-a" }));
+		expect(aFirst.sent).toBe(true);
+		expect(h.sink.deliveries).toHaveLength(1);
 
-		// A's rev7 is still fresh — but superseded, so zero sends.
-		const aBinding = {
+		// B — the new owner per Track — ticks at rev8 but is HELD: zero sends for B,
+		// yet its authenticated newer ownership/revision is still ingested.
+		const bHeld = tick(
+			h,
+			LANE_B,
+			v3({ taskKey: "CARD-210", taskRevision: 8, episodeId: "ep-b", holds: ["release-gate"] }),
+		);
+		expect(bHeld.sent).toBe(false);
+		expect(h.sink.deliveries).toHaveLength(1);
+
+		// A ticks again at rev7: evidence still fresh, but superseded — zero sends.
+		// A's policy evaluation may pass; the durable store rejects before any delivery.
+		const aLater = tick(
+			h,
+			LANE_A,
+			v3({ taskKey: "CARD-210", taskRevision: 7, episodeId: "ep-a2" }),
+			2,
+		);
+		expect(aLater.sent).toBe(false);
+		if (!aLater.sent && "outcome" in aLater && aLater.outcome) {
+			expect(aLater.outcome).toMatchObject({
+				outcome: "rejected",
+				reason: "assignment-superseded",
+			});
+		}
+		expect(h.sink.deliveries).toHaveLength(1);
+
+		// B unheld at rev8 delivers exactly once more.
+		const bFree = tick(
+			h,
+			LANE_B,
+			v3({ taskKey: "CARD-210", taskRevision: 8, episodeId: "ep-b" }),
+			2,
+		);
+		expect(bFree.sent).toBe(true);
+		expect(h.sink.deliveries).toHaveLength(2);
+	});
+
+	it("stored-attempt reconciliation: adversarial crossed sender/session/scope with the same dispatch ID never settles", () => {
+		const h = harness();
+		const first = tick(h, LANE_A, v3());
+		if (!first.sent || !("binding" in first)) throw new Error("setup");
+		h.store.markAmbiguous(first.binding, NOW + 1);
+
+		const lookup = {
 			workspaceId: "ws-1",
 			lane: LANE_A.lane,
 			bindingId: LANE_A.bindingId,
-			episodeId: "ep-a",
-			taskKey: "CARD-210",
-			dispatchId: bindDispatchId("CARD-210", "ep-a"),
+			episodeId: first.binding.episodeId,
+			taskKey: first.binding.taskKey,
 		};
-		expect(h.store.claim(aBinding, 7, NOW)).toEqual({
-			outcome: "rejected",
-			reason: "assignment-superseded",
+		const entry = {
+			dispatchId: first.binding.dispatchId,
+			deliveredAt: NOW + 500,
+			sender: `dispatcher-${LANE_A.lane}`,
+			sessionId: `handle-${LANE_A.sessionId}`,
+		};
+		// The genuine receipt settles through the derived expectations.
+		expect(
+			h.store.reconcileAndSettle(
+				lookup,
+				{ fromTrustedProviderRead: true, entries: [entry] },
+				NOW + 2,
+			).transition,
+		).toBe("applied");
+
+		// Adversarial crossings on a fresh ambiguous attempt: same dispatch ID but
+		// B's sender, B's session, or a crossed pair — none can settle.
+		for (const crossed of [
+			{ ...entry, sender: `dispatcher-${LANE_B.lane}` },
+			{ ...entry, sessionId: `handle-${LANE_B.sessionId}` },
+			{ ...entry, sender: `dispatcher-${LANE_B.lane}`, sessionId: `handle-${LANE_B.sessionId}` },
+		]) {
+			const h2 = harness();
+			const f = tick(h2, LANE_A, v3());
+			if (!f.sent || !("binding" in f)) throw new Error("setup");
+			h2.store.markAmbiguous(f.binding, NOW + 1);
+			const result = h2.store.reconcileAndSettle(
+				lookup,
+				{ fromTrustedProviderRead: true, entries: [crossed] },
+				NOW + 2,
+			);
+			expect(result).toMatchObject({ transition: "rejected", reason: "not-found-hold" });
+			expect(h2.store.read(f.binding)?.state).toBe("ambiguous");
+		}
+
+		// Self-reported (untrusted) history never reconciles at all.
+		const h3 = harness();
+		const f3 = tick(h3, LANE_A, v3());
+		if (!f3.sent || !("binding" in f3)) throw new Error("setup");
+		h3.store.markAmbiguous(f3.binding, NOW + 1);
+		expect(
+			h3.store.reconcileAndSettle(
+				lookup,
+				{ fromTrustedProviderRead: false, entries: [entry] } as never,
+				NOW + 2,
+			),
+		).toMatchObject({ transition: "rejected", reason: "evidence-unavailable-hold" });
+		expect(h3.store.reconcileAndSettle(lookup, null, NOW + 2)).toMatchObject({
+			transition: "rejected",
+			reason: "evidence-unavailable-hold",
 		});
-		// B at rev8 with ownership claims exactly once.
-		const bBinding = {
-			...aBinding,
-			lane: LANE_B.lane,
-			bindingId: LANE_B.bindingId,
-			episodeId: "ep-b",
-		};
-		expect(h.store.claim(bBinding, 8, NOW).outcome).toBe("claimed");
 	});
 });

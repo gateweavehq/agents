@@ -43,6 +43,8 @@ function binding(overrides: Partial<ClaimBinding> = {}): ClaimBinding {
 		episodeId: "episode-abc",
 		taskKey: "CARD-210",
 		dispatchId: "dsp_test",
+		dispatcherSender: "dispatcher-1",
+		sessionHandle: "session-handle-1",
 		...overrides,
 	};
 }
