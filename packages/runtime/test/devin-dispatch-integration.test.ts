@@ -5,9 +5,12 @@ import {
 	DispatchClaimStore,
 	devinDispatchReceiptLine,
 	observeDevinWorker,
+	readDevinDispatchReceipt,
+	readDevinSessionDetails,
+	readDevinSessionMessagesPage,
 	sendPreparedDevinMessage,
 } from "@gateweave/agents-registry";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
 	bindDispatchId,
 	type DispatchObservation,
@@ -18,8 +21,15 @@ const NOW = 1_800_000_000_000;
 const FRESHNESS = 5_000;
 const MAX_AGE = 60_000;
 const orgId = "org-integration123";
-const token = "fixture-send-token";
+const readToken = "fixture-read-token";
+const sendToken = "fixture-send-token";
+const wrongSendToken = "fixture-wrong-send-token";
 const dispatcherSender = "gateweave-dispatcher";
+const otherSender = "other-dispatcher";
+
+afterEach(() => {
+	vi.unstubAllGlobals();
+});
 
 function fakeStorage() {
 	const map = new Map<string, unknown>();
@@ -39,11 +49,18 @@ interface Lane {
 	name: string;
 	bindingId: string;
 	sessionId: string;
+	sessionHandle: string;
 	scan: DevinWatchdogScanState | null;
 }
 
 function lane(name: string, bindingId: string, sessionLetter: string): Lane {
-	return { name, bindingId, sessionId: `devin-${sessionLetter.repeat(32)}`, scan: null };
+	return {
+		name,
+		bindingId,
+		sessionId: `devin-${sessionLetter.repeat(32)}`,
+		sessionHandle: `opaque-${bindingId}`,
+		scan: null,
+	};
 }
 
 function watchdogBinding(lane: Lane): DevinWatchdogBinding {
@@ -60,6 +77,12 @@ const senderConfig = {
 };
 
 interface TrackEvidence {
+	authenticated: true;
+	workspaceId: string;
+	lane: string;
+	bindingId: string;
+	ownerLane: string;
+	ownerBindingId: string;
 	taskKey: string;
 	taskRevision: number;
 	trackTaskState: string;
@@ -68,8 +91,19 @@ interface TrackEvidence {
 	approvalExpiresAt: number;
 }
 
-function approvedTrack(taskKey: string, taskRevision: number): TrackEvidence {
+function approvedTrack(
+	evidenceLane: Lane,
+	taskKey: string,
+	taskRevision: number,
+	assignment = { lane: evidenceLane.name, bindingId: evidenceLane.bindingId },
+): TrackEvidence {
 	return {
+		authenticated: true,
+		workspaceId: "ws-1",
+		lane: evidenceLane.name,
+		bindingId: evidenceLane.bindingId,
+		ownerLane: assignment.lane,
+		ownerBindingId: assignment.bindingId,
 		taskKey,
 		taskRevision,
 		trackTaskState: "todo",
@@ -79,15 +113,138 @@ function approvedTrack(taskKey: string, taskRevision: number): TrackEvidence {
 	};
 }
 
-function fakeFetch(respond: (url: string) => Response | Promise<Response>) {
-	const calls: { url: string; init?: RequestInit }[] = [];
+interface ProviderEvidence {
+	billing: DispatchObservation["billing"];
+	freeEligibilityConfirmed: boolean;
+	providerEvidenceAt: number;
+	tokenPresent: boolean;
+}
+
+function freeProviderEvidence(): ProviderEvidence {
 	return {
-		calls,
-		fetcher: async (input: RequestInfo | URL, init?: RequestInit) => {
-			const url = String(input);
-			calls.push({ url, init });
-			return respond(url);
-		},
+		billing: "free",
+		freeEligibilityConfirmed: true,
+		providerEvidenceAt: NOW - 100,
+		tokenPresent: true,
+	};
+}
+
+interface MessagePageFixture {
+	items: {
+		event_id: string;
+		source: string;
+		message: string;
+	}[];
+	end_cursor: string | null;
+	has_next_page: boolean;
+}
+
+interface LaneScript {
+	details: unknown;
+	pages: MessagePageFixture[];
+}
+
+type PostMode = "ack" | "drop-after-accept" | "fail-before-accept";
+
+class FakeDevinProvider {
+	readonly calls: { url: string; method: string; authorization: string | null }[] = [];
+	readonly posts: { url: string; authorization: string | null; body: unknown }[] = [];
+	readonly accepted: {
+		dispatchId: string;
+		deliveredAt: number;
+		sender: string;
+		sessionId: string;
+	}[] = [];
+	postMode: PostMode = "ack";
+	private readonly scripts = new Map<string, LaneScript>();
+	private readonly lanesBySession = new Map<string, Lane>();
+
+	constructor(lanes: readonly Lane[]) {
+		for (const row of lanes) this.lanesBySession.set(row.sessionId, row);
+	}
+
+	setScript(lane: Lane, script: LaneScript): void {
+		this.scripts.set(lane.sessionId, script);
+	}
+
+	history() {
+		return {
+			fromTrustedProviderRead: true as const,
+			entries: this.accepted.map((entry) => ({ ...entry })),
+		};
+	}
+
+	readonly fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+		const url = new URL(String(input));
+		const method = init?.method ?? "GET";
+		const authorization = new Headers(init?.headers).get("authorization");
+		this.calls.push({ url: url.toString(), method, authorization });
+		const match = /^\/v3\/organizations\/([^/]+)\/sessions\/([^/]+)(\/messages)?$/.exec(
+			url.pathname,
+		);
+		if (!match || decodeURIComponent(match[1] ?? "") !== orgId) {
+			return new Response("not found", { status: 404 });
+		}
+		const lane = this.lanesBySession.get(decodeURIComponent(match[2] ?? ""));
+		if (!lane) return new Response("not found", { status: 404 });
+		const isMessages = match[3] === "/messages";
+
+		if (method === "GET" && !isMessages) {
+			if (authorization !== `Bearer ${readToken}`) return new Response("denied", { status: 401 });
+			return Response.json(
+				this.scripts.get(lane.sessionId)?.details ?? {
+					status: "running",
+					status_detail: "working",
+				},
+			);
+		}
+
+		if (method === "GET" && isMessages) {
+			if (authorization !== `Bearer ${readToken}`) return new Response("denied", { status: 401 });
+			const pages = this.scripts.get(lane.sessionId)?.pages ?? [];
+			const after = url.searchParams.get("after");
+			let index = 0;
+			if (after) {
+				const previous = pages.findIndex((page) => page.end_cursor === after);
+				index = previous + 1;
+			}
+			const page = pages[Math.min(index, Math.max(0, pages.length - 1))] ?? {
+				items: [],
+				end_cursor: null,
+				has_next_page: false,
+			};
+			return Response.json(page);
+		}
+
+		if (method === "POST" && isMessages) {
+			const sender =
+				authorization === `Bearer ${sendToken}`
+					? dispatcherSender
+					: authorization === `Bearer ${wrongSendToken}`
+						? otherSender
+						: null;
+			const body = typeof init?.body === "string" ? JSON.parse(init.body) : null;
+			this.posts.push({ url: url.toString(), authorization, body });
+			if (!sender) return new Response("denied", { status: 401 });
+			if (this.postMode === "fail-before-accept") {
+				return new Response("lost before acceptance", { status: 503 });
+			}
+			const message = body && typeof body.message === "string" ? body.message : "";
+			const dispatchId = readDevinDispatchReceipt(message);
+			if (!dispatchId) return new Response("missing receipt", { status: 422 });
+			this.accepted.push({
+				dispatchId,
+				deliveredAt: NOW + 500 + this.accepted.length,
+				sender,
+				sessionId: lane.sessionHandle,
+			});
+			if (this.postMode === "drop-after-accept") {
+				return new Response("acknowledgment lost", { status: 503 });
+			}
+			return Response.json({ session_id: lane.sessionId, org_id: orgId });
+		}
+
+		return new Response("method not allowed", { status: 405 });
 	};
 }
 
@@ -101,18 +258,51 @@ function readyRows(handoffKey: string, eventId: string) {
 	];
 }
 
+function waitingScript(handoffKey: string, eventId: string): LaneScript {
+	const cursor = `cursor-${eventId}`;
+	return {
+		details: { status: "running", status_detail: "waiting_for_user" },
+		pages: [
+			{
+				items: [
+					{
+						event_id: `${eventId}-noise`,
+						source: "devin",
+						message: "The worker is still reasoning.",
+					},
+				],
+				end_cursor: cursor,
+				has_next_page: true,
+			},
+			{
+				items: readyRows(handoffKey, eventId),
+				end_cursor: null,
+				has_next_page: false,
+			},
+		],
+	};
+}
+
+function workingScript(): LaneScript {
+	return {
+		details: { status: "running", status_detail: "working" },
+		pages: [],
+	};
+}
+
 interface Harness {
 	store: DispatchClaimStore;
-	calls: { url: string; init?: RequestInit }[];
+	provider: FakeDevinProvider;
 	fetcher: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 
-function harness(respond: (url: string) => Response | Promise<Response> = () => new Response()) {
-	const transport = fakeFetch(respond);
+function harness(...lanes: Lane[]): Harness {
+	const provider = new FakeDevinProvider(lanes);
+	vi.stubGlobal("fetch", provider.fetch);
 	return {
 		store: new DispatchClaimStore(fakeStorage(), MAX_AGE),
-		calls: transport.calls,
-		fetcher: transport.fetcher,
+		provider,
+		fetcher: provider.fetch,
 	};
 }
 
@@ -122,30 +312,51 @@ function operator(h: Harness, lane: Lane, generation: number, armed: boolean, pa
 	).toEqual({ written: true });
 }
 
+function ingestAuthenticatedTrackEvidence(h: Harness, evidence: TrackEvidence) {
+	if ((evidence as { authenticated: unknown }).authenticated !== true) {
+		throw new Error("unauthenticated assignment refused");
+	}
+	return h.store.writeAuthoritySnapshot(
+		{
+			workspaceId: evidence.workspaceId,
+			lane: evidence.lane,
+			bindingId: evidence.bindingId,
+			taskKey: evidence.taskKey,
+		},
+		{
+			taskRevision: evidence.taskRevision,
+			approvalPositive: evidence.trackApprovalPositive,
+			approvalExpiresAt: evidence.approvalExpiresAt,
+			ownerLane: evidence.ownerLane,
+			ownerBindingId: evidence.ownerBindingId,
+			evidenceAt: evidence.evidenceAt,
+		},
+		NOW,
+		FRESHNESS,
+	);
+}
+
 interface DispatchInput {
 	track: TrackEvidence;
-	billing?: DispatchObservation["billing"];
-	freeEligibilityConfirmed?: boolean;
+	provider?: ProviderEvidence;
 	holds?: readonly string[];
-	tokenPresent?: boolean;
 	handoffKey: string;
 	eventId: string;
+	sendToken?: string;
 }
 
 async function dispatchLane(h: Harness, lane: Lane, input: DispatchInput) {
+	const trackWrite = ingestAuthenticatedTrackEvidence(h, input.track);
+	const binding = watchdogBinding(lane);
 	const poll = await observeDevinWorker(
-		watchdogBinding(lane),
+		binding,
 		lane.scan,
-		async () => ({ status: "running", status_detail: "waiting_for_user" }),
-		async () => ({
-			items: readyRows(input.handoffKey, input.eventId),
-			endCursor: null,
-			hasNextPage: false,
-		}),
+		(current) => readDevinSessionDetails(current, readToken, orgId),
+		(after) => readDevinSessionMessagesPage(binding, readToken, orgId, after),
 	);
 	if (poll.scan) lane.scan = poll.scan;
 	const observation = poll.observation;
-	if (observation.state !== "waiting") return { posted: false as const, observation };
+	if (observation.state !== "waiting") return { posted: false as const, observation, trackWrite };
 
 	const scope = {
 		lane: lane.name,
@@ -154,7 +365,6 @@ async function dispatchLane(h: Harness, lane: Lane, input: DispatchInput) {
 		taskRevision: input.track.taskRevision,
 		episodeId: observation.episodeKey,
 	};
-	const providerEvidenceAt = NOW - 100;
 	const observed: DispatchObservation = {
 		lane: lane.name,
 		sessionId: lane.sessionId,
@@ -162,39 +372,21 @@ async function dispatchLane(h: Harness, lane: Lane, input: DispatchInput) {
 		taskRevision: input.track.taskRevision,
 		episodeId: observation.episodeKey,
 		episodeState: "waiting-ready",
-		billing: input.billing ?? "free",
-		freeEligibilityConfirmed: input.freeEligibilityConfirmed ?? true,
+		billing: input.provider?.billing ?? "unknown",
+		freeEligibilityConfirmed: input.provider?.freeEligibilityConfirmed ?? false,
 		holds: input.holds ?? [],
-		providerEvidenceAt,
+		providerEvidenceAt: input.provider?.providerEvidenceAt ?? NOW - 100,
 		trackEvidenceAt: input.track.evidenceAt,
-		tokenPresent: input.tokenPresent ?? true,
+		tokenPresent: input.provider?.tokenPresent ?? false,
 		trackApprovalPositive: input.track.trackApprovalPositive,
 		trackTaskState: input.track.trackTaskState,
 	};
 	const eligibility = evaluateDispatch({ scope, observed, now: NOW, freshnessMs: FRESHNESS });
+	if (eligibility.decision !== "eligible") {
+		return { posted: false as const, observation, trackWrite, eligibility };
+	}
 
-	h.store.writeAuthoritySnapshot(
-		{
-			workspaceId: "ws-1",
-			lane: lane.name,
-			bindingId: lane.bindingId,
-			taskKey: input.track.taskKey,
-		},
-		{
-			taskRevision: input.track.taskRevision,
-			approvalPositive: input.track.trackApprovalPositive,
-			approvalExpiresAt: input.track.approvalExpiresAt,
-			ownerLane: lane.name,
-			ownerBindingId: lane.bindingId,
-			evidenceAt: input.track.evidenceAt,
-		},
-		NOW,
-		FRESHNESS,
-	);
-	if (eligibility.decision !== "eligible")
-		return { posted: false as const, observation, eligibility };
-
-	const binding: ClaimBinding = {
+	const claimBinding: ClaimBinding = {
 		workspaceId: "ws-1",
 		lane: lane.name,
 		bindingId: lane.bindingId,
@@ -202,165 +394,279 @@ async function dispatchLane(h: Harness, lane: Lane, input: DispatchInput) {
 		taskKey: input.track.taskKey,
 		dispatchId: bindDispatchId(input.track.taskKey, observation.episodeKey),
 		dispatcherSender,
-		sessionHandle: `handle-${lane.sessionId}`,
+		sessionHandle: lane.sessionHandle,
 	};
-	const claim = h.store.claim(binding, input.track.taskRevision, NOW);
-	if (claim.outcome !== "claimed")
-		return { posted: false as const, observation, eligibility, claim };
+	const claim = h.store.claim(claimBinding, input.track.taskRevision, NOW);
+	if (claim.outcome !== "claimed") {
+		return { posted: false as const, observation, trackWrite, eligibility, claim };
+	}
 
-	const receipt = devinDispatchReceiptLine(binding.dispatchId);
+	const receipt = devinDispatchReceiptLine(claimBinding.dispatchId);
 	if (!receipt) throw new Error("fixture receipt invalid");
 	const adapterOutcome = await sendPreparedDevinMessage(
 		{
 			orgId,
 			bindingId: lane.bindingId,
-			dispatchId: binding.dispatchId,
+			dispatchId: claimBinding.dispatchId,
 			message: `Continue ${input.track.taskKey}.\n\n${receipt}`,
 		},
 		senderConfig,
-		input.tokenPresent === false ? undefined : token,
+		input.provider?.tokenPresent === false ? undefined : (input.sendToken ?? sendToken),
 		h.fetcher,
 	);
-	if (adapterOutcome.kind === "sent") h.store.settle(binding, "delivered", NOW + 1);
-	if (adapterOutcome.kind === "rejected") h.store.settle(binding, "refused", NOW + 1);
-	if (adapterOutcome.kind === "ambiguous") h.store.markAmbiguous(binding, NOW + 1);
-	return { posted: true as const, observation, eligibility, claim, binding, adapterOutcome };
+	if (adapterOutcome.kind === "sent") h.store.settle(claimBinding, "delivered", NOW + 1);
+	if (adapterOutcome.kind === "rejected") h.store.settle(claimBinding, "refused", NOW + 1);
+	if (adapterOutcome.kind === "ambiguous") h.store.markAmbiguous(claimBinding, NOW + 1);
+	return {
+		posted: true as const,
+		observation,
+		trackWrite,
+		eligibility,
+		claim,
+		binding: claimBinding,
+		adapterOutcome,
+	};
 }
 
-function readyInput(taskKey: string, revision: number, suffix: string): DispatchInput {
+function readyInput(owner: Lane, taskKey: string, revision: number, suffix: string): DispatchInput {
 	return {
-		track: approvedTrack(taskKey, revision),
+		track: approvedTrack(owner, taskKey, revision),
+		provider: freeProviderEvidence(),
 		handoffKey: `${taskKey.toLowerCase()}-${suffix}`,
 		eventId: `evt-${suffix}`,
 	};
 }
 
+function lookupFor(lane: Lane, binding: ClaimBinding) {
+	return {
+		workspaceId: "ws-1",
+		lane: lane.name,
+		bindingId: lane.bindingId,
+		episodeId: binding.episodeId,
+		taskKey: binding.taskKey,
+	};
+}
+
 describe("AGT-275 synthetic observer-policy-claim-transport integration", () => {
 	it("two authorized API-shaped lanes each produce one allowlisted POST and a durable settled receipt", async () => {
-		const h = harness((url) =>
-			Response.json({
-				session_id: url.includes("aaaa") ? `devin-${"a".repeat(32)}` : `devin-${"b".repeat(32)}`,
-				org_id: orgId,
-			}),
-		);
 		const a = lane("lane-a", "worker-one", "a");
 		const b = lane("lane-b", "worker-two", "b");
+		const h = harness(a, b);
+		const inputA = readyInput(a, "CARD-210", 7, "lane-a");
+		const inputB = readyInput(b, "CARD-999", 3, "lane-b");
+		h.provider.setScript(a, waitingScript(inputA.handoffKey, inputA.eventId));
+		h.provider.setScript(b, waitingScript(inputB.handoffKey, inputB.eventId));
 		operator(h, a, 1, true, false);
 		operator(h, b, 1, true, false);
 
-		const first = await dispatchLane(h, a, readyInput("CARD-210", 7, "lane-a"));
-		const second = await dispatchLane(h, b, readyInput("CARD-999", 3, "lane-b"));
+		const first = await dispatchLane(h, a, inputA);
+		const second = await dispatchLane(h, b, inputB);
 
 		expect(first.posted).toBe(true);
 		expect(second.posted).toBe(true);
 		if (!first.posted || !second.posted) throw new Error("setup");
 		expect(first.adapterOutcome.kind).toBe("sent");
 		expect(second.adapterOutcome.kind).toBe("sent");
-		expect(h.calls).toHaveLength(2);
-		expect(h.calls[0]?.url).toContain(`sessions/${a.sessionId}/messages`);
-		expect(h.calls[1]?.url).toContain(`sessions/${b.sessionId}/messages`);
+		expect(h.provider.posts).toHaveLength(2);
+		expect(h.provider.posts[0]?.url).toContain(`sessions/${a.sessionId}/messages`);
+		expect(h.provider.posts[1]?.url).toContain(`sessions/${b.sessionId}/messages`);
 		expect(h.store.read(first.binding)?.state).toBe("delivered");
 		expect(h.store.read(second.binding)?.state).toBe("delivered");
-		expect(String(h.calls[0]?.init?.body)).toContain(
+		expect(h.store.read(first.binding)?.binding.sessionHandle).toBe(a.sessionHandle);
+		expect(JSON.stringify(h.store.read(first.binding))).not.toContain(a.sessionId);
+		expect(JSON.stringify(h.provider.accepted)).not.toContain(a.sessionId);
+		expect(JSON.stringify(h.provider.posts[0]?.body)).toContain(
 			`GW-DISPATCH-RECEIPT ${first.binding.dispatchId}`,
+		);
+		expect(h.provider.calls.some((call) => call.url.includes("after=cursor-evt-lane-a"))).toBe(
+			true,
+		);
+		expect(h.provider.calls.some((call) => call.url.includes("after=cursor-evt-lane-b"))).toBe(
+			true,
+		);
+		expect(
+			h.provider.calls
+				.filter((call) => call.method === "GET")
+				.every((call) => call.authorization === `Bearer ${readToken}`),
+		).toBe(true);
+		expect(h.provider.posts.every((call) => call.authorization === `Bearer ${sendToken}`)).toBe(
+			true,
 		);
 	});
 
-	it("unknown billing, revoked assignment and operator pause produce no POST", async () => {
-		const unknown = harness(() => new Response("unexpected", { status: 503 }));
+	it("missing, unknown or unconfirmed Free evidence and operator pause produce no POST", async () => {
 		const a = lane("lane-a", "worker-one", "a");
-		operator(unknown, a, 1, true, false);
-		const billing = await dispatchLane(unknown, a, {
-			...readyInput("CARD-210", 7, "billing"),
-			billing: "unknown",
-		});
-		expect(billing.posted).toBe(false);
-		expect(unknown.calls).toHaveLength(0);
-		const unconfirmed = await dispatchLane(unknown, a, {
-			...readyInput("CARD-210", 7, "unconfirmed"),
-			freeEligibilityConfirmed: false,
-		});
-		expect(unconfirmed.posted).toBe(false);
-		expect(unknown.calls).toHaveLength(0);
+		const h = harness(a);
+		const input = readyInput(a, "CARD-210", 7, "billing");
+		h.provider.setScript(a, waitingScript(input.handoffKey, input.eventId));
+		operator(h, a, 1, true, false);
 
-		const revoked = harness(() => new Response("unexpected", { status: 503 }));
-		operator(revoked, a, 1, true, false);
-		expect(
-			revoked.store.writeAuthoritySnapshot(
-				{ workspaceId: "ws-1", lane: "lane-b", bindingId: "worker-two", taskKey: "CARD-210" },
-				{
-					taskRevision: 8,
-					approvalPositive: true,
-					approvalExpiresAt: NOW + 60_000,
-					ownerLane: "lane-b",
-					ownerBindingId: "worker-two",
-					evidenceAt: NOW - 50,
-				},
-				NOW,
-				FRESHNESS,
-			),
-		).toEqual({ written: true });
-		const moved = await dispatchLane(revoked, a, readyInput("CARD-210", 7, "revoked"));
-		expect(moved.posted).toBe(false);
-		expect(revoked.calls).toHaveLength(0);
+		for (const candidate of [
+			{ ...input, provider: undefined },
+			{ ...input, provider: { ...freeProviderEvidence(), billing: "unknown" as const } },
+			{
+				...input,
+				provider: { ...freeProviderEvidence(), freeEligibilityConfirmed: false },
+			},
+		]) {
+			const result = await dispatchLane(h, a, candidate);
+			expect(result.posted).toBe(false);
+		}
+		expect(h.provider.posts).toHaveLength(0);
 
-		const paused = harness(() => new Response("unexpected", { status: 503 }));
-		operator(paused, a, 1, true, true);
-		const stopped = await dispatchLane(paused, a, readyInput("CARD-210", 7, "paused"));
+		const held = await dispatchLane(h, a, { ...input, holds: ["release-gate"] });
+		expect(held.posted).toBe(false);
+		expect(h.provider.posts).toHaveLength(0);
+
+		operator(h, a, 2, true, true);
+		const stopped = await dispatchLane(h, a, input);
 		expect(stopped.posted).toBe(false);
-		expect(paused.calls).toHaveLength(0);
+		expect(h.provider.posts).toHaveLength(0);
+	});
+
+	it("refuses unauthenticated Track evidence before authority or transport", async () => {
+		const a = lane("lane-a", "worker-one", "a");
+		const h = harness(a);
+		const input = readyInput(a, "CARD-210", 7, "forged");
+		h.provider.setScript(a, waitingScript(input.handoffKey, input.eventId));
+		operator(h, a, 1, true, false);
+		const forged = {
+			...input,
+			track: { ...input.track, authenticated: false },
+		} as unknown as DispatchInput;
+		await expect(dispatchLane(h, a, forged)).rejects.toThrow("unauthenticated assignment refused");
+		expect(h.provider.posts).toHaveLength(0);
+	});
+
+	it("feeds reassignment through authenticated Track evidence while the new owner is working", async () => {
+		const a = lane("lane-a", "worker-one", "a");
+		const b = lane("lane-b", "worker-two", "b");
+		const h = harness(a, b);
+		h.provider.setScript(a, workingScript());
+		h.provider.setScript(b, workingScript());
+		operator(h, a, 1, true, false);
+		operator(h, b, 1, true, false);
+
+		const initial = readyInput(a, "CARD-210", 7, "initial-owner");
+		const beforeMove = await dispatchLane(h, a, initial);
+		expect(beforeMove.posted).toBe(false);
+		const reassigned = readyInput(b, "CARD-210", 8, "reassigned");
+		reassigned.track = approvedTrack(b, "CARD-210", 8, {
+			lane: "lane-b",
+			bindingId: "worker-two",
+		});
+		const move = await dispatchLane(h, b, reassigned);
+		expect(move.posted).toBe(false);
+		expect(h.provider.posts).toHaveLength(0);
+
+		const staleInput = readyInput(a, "CARD-210", 7, "stale-after-reassignment");
+		h.provider.setScript(a, waitingScript(staleInput.handoffKey, staleInput.eventId));
+		staleInput.track = { ...staleInput.track, evidenceAt: NOW };
+		const stale = await dispatchLane(h, a, staleInput);
+		expect(stale.posted).toBe(false);
+		expect("claim" in stale && stale.claim).toMatchObject({
+			outcome: "rejected",
+			reason: "assignment-superseded",
+		});
+		expect(h.provider.posts).toHaveLength(0);
 	});
 
 	it("duplicate and overlapping ticks never produce a duplicate POST", async () => {
-		const h = harness(() =>
-			Response.json({ session_id: `devin-${"a".repeat(32)}`, org_id: orgId }),
-		);
 		const a = lane("lane-a", "worker-one", "a");
+		const h = harness(a);
+		const input = readyInput(a, "CARD-210", 7, "overlap");
+		h.provider.setScript(a, waitingScript(input.handoffKey, input.eventId));
 		operator(h, a, 1, true, false);
-		const input = readyInput("CARD-210", 7, "overlap");
+
 		const [one, two] = await Promise.all([dispatchLane(h, a, input), dispatchLane(h, a, input)]);
 		expect([one.posted, two.posted].filter(Boolean)).toHaveLength(1);
-		expect(h.calls).toHaveLength(1);
+		expect(h.provider.posts).toHaveLength(1);
 		const again = await dispatchLane(h, a, input);
 		expect(again.posted).toBe(false);
-		expect(h.calls).toHaveLength(1);
+		expect(h.provider.posts).toHaveLength(1);
+		expect(h.provider.calls.some((call) => call.url.includes("after=cursor-evt-overlap"))).toBe(
+			true,
+		);
 	});
 
-	it("lost acknowledgment is durably reconciled without any automatic duplicate POST", async () => {
-		const h = harness(() => new Response("lost upstream", { status: 503 }));
+	async function lostAttempt(mode: PostMode, credential = sendToken) {
 		const a = lane("lane-a", "worker-one", "a");
+		const h = harness(a);
+		const input = { ...readyInput(a, "CARD-210", 7, "lost-ack"), sendToken: credential };
+		h.provider.setScript(a, waitingScript(input.handoffKey, input.eventId));
+		h.provider.postMode = mode;
 		operator(h, a, 1, true, false);
-		const input = readyInput("CARD-210", 7, "lost-ack");
 		const first = await dispatchLane(h, a, input);
 		if (!first.posted) throw new Error("setup");
 		expect(first.adapterOutcome.kind).toBe("ambiguous");
 		expect(h.store.read(first.binding)?.state).toBe("ambiguous");
+		return { h, a, first };
+	}
+
+	it("lost acknowledgment reconciles only independently recorded trusted provider evidence", async () => {
+		const { h, a, first } = await lostAttempt("drop-after-accept");
+		expect(h.provider.accepted).toHaveLength(1);
+		expect(h.provider.posts).toHaveLength(1);
 		expect(h.store.releaseForAutomaticResend(first.binding).released).toBe(false);
 
-		const retry = await dispatchLane(h, a, input);
+		const retry = await dispatchLane(h, a, {
+			...readyInput(a, "CARD-210", 7, "lost-ack-retry"),
+			eventId: "evt-lost-ack",
+			handoffKey: "card210-lost-ack",
+		});
 		expect(retry.posted).toBe(false);
-		expect(h.calls).toHaveLength(1);
+		expect(h.provider.posts).toHaveLength(1);
 
-		const receipt = {
-			dispatchId: first.binding.dispatchId,
-			deliveredAt: NOW + 500,
-			sender: dispatcherSender,
-			sessionId: first.binding.sessionHandle,
-		};
+		const untrusted = {
+			fromTrustedProviderRead: false,
+			entries: h.provider.history().entries,
+		} as unknown as ReturnType<FakeDevinProvider["history"]>;
+		expect(h.store.reconcileAndSettle(lookupFor(a, first.binding), null, NOW + 2)).toMatchObject({
+			transition: "rejected",
+			reason: "evidence-unavailable-hold",
+		});
 		expect(
-			h.store.reconcileAndSettle(
-				{
-					workspaceId: "ws-1",
-					lane: a.name,
-					bindingId: a.bindingId,
-					episodeId: first.binding.episodeId,
-					taskKey: first.binding.taskKey,
-				},
-				{ fromTrustedProviderRead: true, entries: [receipt] },
-				NOW + 2,
-			).transition,
+			h.store.reconcileAndSettle(lookupFor(a, first.binding), untrusted, NOW + 2),
+		).toMatchObject({ transition: "rejected", reason: "evidence-unavailable-hold" });
+		expect(h.store.read(first.binding)?.state).toBe("ambiguous");
+
+		const independent = h.provider.history();
+		expect(independent.entries[0]).toMatchObject({
+			dispatchId: first.binding.dispatchId,
+			sender: dispatcherSender,
+			sessionId: a.sessionHandle,
+		});
+		expect(JSON.stringify(independent)).not.toContain(a.sessionId);
+		expect(
+			h.store.reconcileAndSettle(lookupFor(a, first.binding), independent, NOW + 2).transition,
 		).toBe("applied");
 		expect(h.store.read(first.binding)?.state).toBe("delivered");
-		expect(h.calls).toHaveLength(1);
+		expect(h.provider.posts).toHaveLength(1);
+	});
+
+	it("absent and wrong-sender provider history keep the attempt ambiguous", async () => {
+		const absent = await lostAttempt("fail-before-accept");
+		expect(absent.h.provider.accepted).toHaveLength(0);
+		expect(
+			absent.h.store.reconcileAndSettle(
+				lookupFor(absent.a, absent.first.binding),
+				absent.h.provider.history(),
+				NOW + 2,
+			),
+		).toMatchObject({ transition: "rejected", reason: "not-found-hold" });
+		expect(absent.h.store.read(absent.first.binding)?.state).toBe("ambiguous");
+
+		const wrong = await lostAttempt("drop-after-accept", wrongSendToken);
+		expect(wrong.h.provider.accepted[0]?.sender).toBe(otherSender);
+		expect(
+			wrong.h.store.reconcileAndSettle(
+				lookupFor(wrong.a, wrong.first.binding),
+				wrong.h.provider.history(),
+				NOW + 2,
+			),
+		).toMatchObject({ transition: "rejected", reason: "not-found-hold" });
+		expect(wrong.h.store.read(wrong.first.binding)?.state).toBe("ambiguous");
+		expect(absent.h.provider.posts).toHaveLength(1);
+		expect(wrong.h.provider.posts).toHaveLength(1);
 	});
 });
