@@ -42,6 +42,8 @@ export interface ClaimBinding {
 	bindingId: string;
 	episodeId: string;
 	taskKey: string;
+	/** The exact approved Track revision the attempt is for. */
+	taskRevision: number;
 	dispatchId: string;
 	/**
 	 * The dispatcher identity and target session handle pinned at claim time.
@@ -86,11 +88,25 @@ export interface TaskAuthority {
 	/** The lane/binding Track shows as the task's current owner in this evidence. */
 	ownerLane: string;
 	ownerBindingId: string;
+	/** Active holds (release/incident) in this evidence; required, never defaulted. */
+	holds: readonly string[];
 	/** Present only when this task is a positively preapproved standby for a blocked primary. */
 	standby?: StandbyProof;
 	/** When the external evidence was observed (ms epoch). */
 	evidenceAt: number;
 	/** When this record was written locally (ms epoch). */
+	writtenAt: number;
+}
+
+/**
+ * One lane's current hold state, written in the same transaction as its task
+ * authority so a claim can require every configured lane's state without
+ * knowing which task each lane is on. Missing or aged-out means unknown, and
+ * unknown fails closed.
+ */
+export interface LaneHolds {
+	holds: readonly string[];
+	evidenceAt: number;
 	writtenAt: number;
 }
 
@@ -142,6 +158,10 @@ function authorityKey(scope: AuthorityScope): string {
 
 function operatorKey(workspaceId: string, lane: string): string {
 	return `dispatch:operator:${workspaceId}:${lane}`;
+}
+
+function laneHoldsKey(workspaceId: string, lane: string, bindingId: string): string {
+	return `dispatch:laneholds:${workspaceId}:${lane}:${bindingId}`;
 }
 
 function latestKey(workspaceId: string, taskKey: string): string {
@@ -221,6 +241,11 @@ export class DispatchClaimStore {
 				}
 			}
 			this.storage.kv.put(key, { ...snapshot, writtenAt: now });
+			// The lane-scoped hold mirror, same evidence, same transaction: a claim
+			// requires every configured lane's current hold state without needing
+			// to know which task each lane is on.
+			const laneHolds: LaneHolds = { holds: snapshot.holds, evidenceAt, writtenAt: now };
+			this.storage.kv.put(laneHoldsKey(scope.workspaceId, scope.lane, scope.bindingId), laneHolds);
 			// The workspace/task-authoritative latest revision+owner: whichever lane
 			// records the newer revision owns the task, and any still-fresh evidence
 			// at an older revision — or naming another owner — stops claiming at once.
@@ -275,7 +300,12 @@ export class DispatchClaimStore {
 	 * claimed, and the persisted evidence's freshness is rechecked against `now`.
 	 * Nothing is trusted by value from the caller.
 	 */
-	claim(binding: ClaimBinding, expectedTaskRevision: number, now: number): ClaimOutcome {
+	claim(
+		binding: ClaimBinding,
+		expectedTaskRevision: number,
+		now: number,
+		requiredLanes: readonly { lane: string; bindingId: string }[],
+	): ClaimOutcome {
 		return this.storage.transactionSync(() => {
 			if (!Number.isFinite(now)) return { outcome: "rejected", reason: "evidence-clock-invalid" };
 
@@ -289,6 +319,9 @@ export class DispatchClaimStore {
 			if (!authority) return { outcome: "rejected", reason: "authority-snapshot-absent" };
 			if (authority.taskRevision !== expectedTaskRevision) {
 				return { outcome: "rejected", reason: "authority-revision-stale" };
+			}
+			if (binding.taskRevision !== expectedTaskRevision) {
+				return { outcome: "rejected", reason: "attempt-revision-mismatch" };
 			}
 			// The workspace/task-authoritative latest revision+owner decides: once any
 			// lane records a newer revision, or the same revision naming another owner,
@@ -336,6 +369,28 @@ export class DispatchClaimStore {
 			if (!operator) return { outcome: "rejected", reason: "operator-receipt-absent" };
 			if (!operator.armed) return { outcome: "rejected", reason: "not-armed" };
 			if (operator.paused) return { outcome: "rejected", reason: "paused" };
+
+			// Every configured lane's current hold state is required before any
+			// claim: a missing record means the lane's status is unknown, and
+			// unknown fails closed, exactly like an active release/incident hold
+			// on any lane — including lanes that are working rather than waiting.
+			for (const lane of requiredLanes) {
+				const laneHolds = this.storage.kv.get<LaneHolds>(
+					laneHoldsKey(binding.workspaceId, lane.lane, lane.bindingId),
+				);
+				if (!laneHolds) {
+					return { outcome: "rejected", reason: `lane-holds-unknown:${lane.lane}` };
+				}
+				if (!Number.isFinite(laneHolds.evidenceAt) || now - laneHolds.evidenceAt < 0) {
+					return { outcome: "rejected", reason: "evidence-clock-invalid" };
+				}
+				if (now - laneHolds.evidenceAt > this.maxEvidenceAgeMs) {
+					return { outcome: "rejected", reason: `lane-holds-stale:${lane.lane}` };
+				}
+				if (laneHolds.holds.length > 0) {
+					return { outcome: "rejected", reason: `lane-holds-active:${lane.lane}` };
+				}
+			}
 
 			// Both resources are consumed atomically in this one transaction: the
 			// waiting episode on this binding, and the exact Track assignment

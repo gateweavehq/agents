@@ -1,7 +1,12 @@
 import { runDurableObjectAlarm } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AGENTS_STAGING, bindDispatchId, devinDispatcherConfigFor } from "../src";
+import {
+	AGENTS_STAGING,
+	bindDispatchId,
+	devinDispatcherConfigFor,
+	devinDispatchPayloadMatchesClaim,
+} from "../src";
 
 const ORG = "org-fixture123456";
 const WATCHDOG_TOKEN = "watchdog-fixture-token";
@@ -64,6 +69,7 @@ function trackEvidence(
 		taskRevision,
 		trackTaskState: "todo",
 		trackApprovalPositive: true,
+		holds: [],
 		evidenceAt: now,
 		approvalExpiresAt: now + 60_000,
 		...overrides,
@@ -86,7 +92,18 @@ function eventFor(bindingId: string, handoff: string) {
 
 class FakeProvider {
 	posts: { sessionId: string; body: unknown }[] = [];
-	constructor(private readonly states: Record<string, "waiting" | "working">) {}
+	readonly sessionReads = new Map<string, number>();
+	constructor(
+		private readonly states: Record<string, "waiting" | "working">,
+		private readonly flip: Record<string, "working" | "rewait" | "gone"> = {},
+	) {}
+
+	private stateOf(bindingId: string): "waiting" | "working" {
+		const reads = this.sessionReads.get(bindingId) ?? 0;
+		const flipped = this.flip[bindingId];
+		if (reads >= 2 && (flipped === "working" || flipped === "gone")) return "working";
+		return this.states[bindingId] ?? "working";
+	}
 
 	fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
 		const url = String(input);
@@ -100,8 +117,10 @@ class FakeProvider {
 			return Response.json({ session_id: session.sessionId, org_id: ORG });
 		}
 		if (url.includes("/messages")) {
-			const state = this.states[session.bindingId] ?? "working";
-			const handoff = `${session.bindingId}-next`;
+			const state = this.stateOf(session.bindingId);
+			const reads = this.sessionReads.get(session.bindingId) ?? 0;
+			const rewaited = reads >= 2 && this.flip[session.bindingId] === "rewait";
+			const handoff = rewaited ? `${session.bindingId}-rewaited` : `${session.bindingId}-next`;
 			return Response.json({
 				items:
 					state === "waiting"
@@ -118,7 +137,8 @@ class FakeProvider {
 				has_next_page: false,
 			});
 		}
-		const state = this.states[session.bindingId] ?? "working";
+		this.sessionReads.set(session.bindingId, (this.sessionReads.get(session.bindingId) ?? 0) + 1);
+		const state = this.stateOf(session.bindingId);
 		return Response.json({
 			status: "running",
 			status_detail: state === "waiting" ? "waiting_for_user" : "working",
@@ -131,6 +151,7 @@ function claimLookup(
 	lane: (typeof lanes)[number],
 	taskKey: string,
 	handoff: string,
+	taskRevision: number,
 ) {
 	const episodeId = `${lane.bindingId}:${handoff}:${eventFor(lane.bindingId, handoff)}`;
 	return {
@@ -139,6 +160,7 @@ function claimLookup(
 		bindingId: lane.bindingId,
 		episodeId,
 		taskKey,
+		taskRevision,
 		dispatchId: bindDispatchId(taskKey, episodeId),
 		dispatcherSender: lane.dispatcherSender,
 		sessionHandle: lane.sessionHandle,
@@ -218,9 +240,17 @@ describe("the staging-only scheduled Devin dispatcher composition", () => {
 		expect(provider.posts).toHaveLength(2);
 		for (const [index, lane] of lanes.entries()) {
 			const taskKey = index === 0 ? "TEST-1001" : "TEST-1002";
-			const lookup = claimLookup(workspaceId, lane, taskKey, `${lane.bindingId}-next`);
+			const lookup = claimLookup(
+				workspaceId,
+				lane,
+				taskKey,
+				`${lane.bindingId}-next`,
+				index === 0 ? 7 : 3,
+			);
 			expect(provider.posts.map((post) => JSON.stringify(post.body))).toContain(
-				JSON.stringify({ message: `GW-DISPATCH-RECEIPT ${lookup.dispatchId}` }),
+				JSON.stringify({
+					message: `GW-DISPATCH-RECEIPT ${lookup.dispatchId}\nGW-DISPATCH-TASK ${taskKey}@${index === 0 ? 7 : 3}`,
+				}),
 			);
 			const claim = await stub.readDevinDispatcherClaim(lookup);
 			expect(claim?.state).toBe("delivered");
@@ -306,7 +336,7 @@ describe("the staging-only scheduled Devin dispatcher composition", () => {
 			await runDurableObjectAlarm(stub);
 			expect(
 				await stub.readDevinDispatcherClaim(
-					claimLookup(workspaceId, lanes[0], "TEST-1001", "worker-one-next"),
+					claimLookup(workspaceId, lanes[0], "TEST-1001", "worker-one-next", 7),
 				),
 			).toBeNull();
 		}
@@ -332,7 +362,7 @@ describe("the staging-only scheduled Devin dispatcher composition", () => {
 		expect(provider.posts).toHaveLength(0);
 		expect(
 			await stub.readDevinDispatcherClaim(
-				claimLookup(workspaceId, lanes[0], "TEST-1001", "worker-one-next"),
+				claimLookup(workspaceId, lanes[0], "TEST-1001", "worker-one-next", 7),
 			),
 		).toBeNull();
 	});
@@ -349,6 +379,10 @@ describe("the staging-only scheduled Devin dispatcher composition", () => {
 					}),
 					provider: providerEvidence(),
 				},
+				"worker-two": {
+					track: trackEvidence(workspaceId, lanes[1], "TEST-1002", 3),
+					provider: providerEvidence(),
+				},
 			});
 			if (mode === "pause") {
 				expect(
@@ -361,10 +395,212 @@ describe("the staging-only scheduled Devin dispatcher composition", () => {
 			await runDurableObjectAlarm(stub);
 			expect(
 				await stub.readDevinDispatcherClaim(
-					claimLookup(workspaceId, lanes[0], "TEST-1001", "worker-one-next"),
+					claimLookup(workspaceId, lanes[0], "TEST-1001", "worker-one-next", 7),
 				),
 			).toBeNull();
 		}
 		expect(provider.posts).toHaveLength(0);
+	});
+
+	it("a working lane's active hold blocks the waiting lane before any claim or POST", async () => {
+		const workspaceId = "dispatcher-cross-lane-hold";
+		const provider = new FakeProvider({ "worker-one": "waiting", "worker-two": "working" });
+		vi.stubGlobal("fetch", provider.fetch);
+		const stub = await prepare(workspaceId, [], {
+			"worker-one": {
+				track: trackEvidence(workspaceId, lanes[0], "TEST-1001", 7),
+				provider: providerEvidence(),
+			},
+			"worker-two": {
+				track: trackEvidence(workspaceId, lanes[1], "TEST-1002", 3, {
+					holds: ["incident-response"],
+				}),
+				provider: providerEvidence(),
+			},
+		});
+		await runDurableObjectAlarm(stub);
+		expect(provider.posts).toHaveLength(0);
+		expect(
+			await stub.readDevinDispatcherClaim(
+				claimLookup(workspaceId, lanes[0], "TEST-1001", "worker-one-next", 7),
+			),
+		).toBeNull();
+	});
+
+	it("a lane whose evidence never lands fails the waiting lane closed as unknown", async () => {
+		const workspaceId = "dispatcher-lane-unknown";
+		const provider = new FakeProvider({ "worker-one": "waiting", "worker-two": "working" });
+		vi.stubGlobal("fetch", provider.fetch);
+		const stub = await prepare(workspaceId, [], {
+			"worker-one": {
+				track: trackEvidence(workspaceId, lanes[0], "TEST-1001", 7),
+				provider: providerEvidence(),
+			},
+		});
+		await runDurableObjectAlarm(stub);
+		expect(provider.posts).toHaveLength(0);
+		expect(
+			await stub.readDevinDispatcherClaim(
+				claimLookup(workspaceId, lanes[0], "TEST-1001", "worker-one-next", 7),
+			),
+		).toBeNull();
+	});
+
+	it("evidence missing its hold state is refused rather than defaulted empty", async () => {
+		const workspaceId = "dispatcher-holds-required";
+		const provider = new FakeProvider({ "worker-one": "waiting", "worker-two": "working" });
+		vi.stubGlobal("fetch", provider.fetch);
+		const withoutHolds = trackEvidence(workspaceId, lanes[0], "TEST-1001", 7) as Record<
+			string,
+			unknown
+		>;
+		delete withoutHolds.holds;
+		const stub = await prepare(workspaceId, [], {
+			"worker-one": { track: withoutHolds, provider: providerEvidence() },
+			"worker-two": {
+				track: trackEvidence(workspaceId, lanes[1], "TEST-1002", 3),
+				provider: providerEvidence(),
+			},
+		});
+		await runDurableObjectAlarm(stub);
+		expect(provider.posts).toHaveLength(0);
+		expect(
+			await stub.readDevinDispatcherClaim(
+				claimLookup(workspaceId, lanes[0], "TEST-1001", "worker-one-next", 7),
+			),
+		).toBeNull();
+	});
+
+	it("fresh evidence can never authorize a READY that aged out across slow evidence reads", async () => {
+		const workspaceId = "dispatcher-stale-ready";
+		const provider = new FakeProvider({ "worker-one": "waiting", "worker-two": "working" });
+		vi.stubGlobal("fetch", provider.fetch);
+		const stub = await prepare(workspaceId, [], {
+			"worker-one": {
+				track: trackEvidence(workspaceId, lanes[0], "TEST-1001", 7),
+				provider: providerEvidence(),
+			},
+			"worker-two": {
+				track: trackEvidence(workspaceId, lanes[1], "TEST-1002", 3),
+				provider: providerEvidence(),
+			},
+		});
+		await stub.setDevinDispatcherSettings({ AGENTS_DEVIN_DISPATCH_FRESHNESS_MS: "250" });
+		await stub.setDevinDispatcherEvidenceDelay("worker-one", 800);
+		await runDurableObjectAlarm(stub);
+		expect(provider.posts).toHaveLength(0);
+		expect(
+			await stub.readDevinDispatcherClaim(
+				claimLookup(workspaceId, lanes[0], "TEST-1001", "worker-one-next", 7),
+			),
+		).toBeNull();
+	});
+
+	it("a waiting-to-working transition before the claim yields zero POST", async () => {
+		const workspaceId = "dispatcher-flip-working";
+		const provider = new FakeProvider(
+			{ "worker-one": "waiting", "worker-two": "working" },
+			{ "worker-one": "working" },
+		);
+		vi.stubGlobal("fetch", provider.fetch);
+		const stub = await prepare(workspaceId, [], {
+			"worker-one": {
+				track: trackEvidence(workspaceId, lanes[0], "TEST-1001", 7),
+				provider: providerEvidence(),
+			},
+			"worker-two": {
+				track: trackEvidence(workspaceId, lanes[1], "TEST-1002", 3),
+				provider: providerEvidence(),
+			},
+		});
+		await runDurableObjectAlarm(stub);
+		expect(provider.posts).toHaveLength(0);
+		expect(
+			await stub.readDevinDispatcherClaim(
+				claimLookup(workspaceId, lanes[0], "TEST-1001", "worker-one-next", 7),
+			),
+		).toBeNull();
+	});
+
+	it("a re-waited newer episode before the claim yields zero POST for the stale episode", async () => {
+		const workspaceId = "dispatcher-rewaited";
+		const provider = new FakeProvider(
+			{ "worker-one": "waiting", "worker-two": "working" },
+			{ "worker-one": "rewait" },
+		);
+		vi.stubGlobal("fetch", provider.fetch);
+		const stub = await prepare(workspaceId, [], {
+			"worker-one": {
+				track: trackEvidence(workspaceId, lanes[0], "TEST-1001", 7),
+				provider: providerEvidence(),
+			},
+			"worker-two": {
+				track: trackEvidence(workspaceId, lanes[1], "TEST-1002", 3),
+				provider: providerEvidence(),
+			},
+		});
+		await runDurableObjectAlarm(stub);
+		expect(provider.posts).toHaveLength(0);
+		expect(
+			await stub.readDevinDispatcherClaim(
+				claimLookup(workspaceId, lanes[0], "TEST-1001", "worker-one-next", 7),
+			),
+		).toBeNull();
+	});
+
+	it("observer and sender credentials being the same key fails closed with no claim or POST", async () => {
+		const workspaceId = "dispatcher-same-credential";
+		const provider = new FakeProvider({ "worker-one": "waiting", "worker-two": "working" });
+		vi.stubGlobal("fetch", provider.fetch);
+		const stub = await prepare(workspaceId, [], {
+			"worker-one": {
+				track: trackEvidence(workspaceId, lanes[0], "TEST-1001", 7),
+				provider: providerEvidence(),
+			},
+			"worker-two": {
+				track: trackEvidence(workspaceId, lanes[1], "TEST-1002", 3),
+				provider: providerEvidence(),
+			},
+		});
+		await stub.setDevinDispatcherSettings({ AGENTS_DEVIN_MESSAGE_SENDER_TOKEN: WATCHDOG_TOKEN });
+		await runDurableObjectAlarm(stub);
+		expect(provider.posts).toHaveLength(0);
+		expect(
+			await stub.readDevinDispatcherClaim(
+				claimLookup(workspaceId, lanes[0], "TEST-1001", "worker-one-next", 7),
+			),
+		).toBeNull();
+	});
+});
+
+describe("the dispatch payload's exact task binding", () => {
+	it("passes only when the sent task key/revision matches the durable claim exactly", () => {
+		const message =
+			"GW-DISPATCH-RECEIPT dsp_0123456789abcdef0123456789abcdef\nGW-DISPATCH-TASK TEST-1001@7";
+		const claimOf = (taskKey: string, taskRevision: number) => ({
+			binding: { taskKey, taskRevision },
+		});
+		const trackOf = (taskKey: string, taskRevision: number) => ({ taskKey, taskRevision });
+		expect(
+			devinDispatchPayloadMatchesClaim(message, claimOf("TEST-1001", 7), trackOf("TEST-1001", 7)),
+		).toBe(true);
+		// a mismatched task — in the payload, in the claim or in the approved evidence — can never settle as delivered
+		expect(
+			devinDispatchPayloadMatchesClaim(message, claimOf("TEST-1002", 7), trackOf("TEST-1002", 7)),
+		).toBe(false);
+		expect(
+			devinDispatchPayloadMatchesClaim(message, claimOf("TEST-1001", 8), trackOf("TEST-1001", 8)),
+		).toBe(false);
+		expect(
+			devinDispatchPayloadMatchesClaim(message, claimOf("TEST-1001", 7), trackOf("TEST-1001", 8)),
+		).toBe(false);
+		const withoutTask = "GW-DISPATCH-RECEIPT dsp_0123456789abcdef0123456789abcdef";
+		expect(
+			devinDispatchPayloadMatchesClaim(
+				withoutTask,
+				claimOf("TEST-1001", 7),
+				trackOf("TEST-1001", 7),
+			),
+		).toBe(false);
 	});
 });

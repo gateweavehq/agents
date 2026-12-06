@@ -330,6 +330,7 @@ function ingestAuthenticatedTrackEvidence(h: Harness, evidence: TrackEvidence) {
 			approvalExpiresAt: evidence.approvalExpiresAt,
 			ownerLane: evidence.ownerLane,
 			ownerBindingId: evidence.ownerBindingId,
+			holds: [],
 			evidenceAt: evidence.evidenceAt,
 		},
 		NOW,
@@ -393,11 +394,14 @@ async function dispatchLane(h: Harness, lane: Lane, input: DispatchInput) {
 		bindingId: lane.bindingId,
 		episodeId: observation.episodeKey,
 		taskKey: input.track.taskKey,
+		taskRevision: input.track.taskRevision,
 		dispatchId: bindDispatchId(input.track.taskKey, observation.episodeKey),
 		dispatcherSender,
 		sessionHandle: lane.sessionHandle,
 	};
-	const claim = h.store.claim(claimBinding, input.track.taskRevision, NOW);
+	const claim = h.store.claim(claimBinding, input.track.taskRevision, NOW, [
+		{ lane: lane.name, bindingId: lane.bindingId },
+	]);
 	if (claim.outcome !== "claimed") {
 		return { posted: false as const, observation, trackWrite, eligibility, claim };
 	}

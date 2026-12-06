@@ -798,6 +798,20 @@ const SANDBOX_SETTLEMENT_RETRY_MS = 60_000;
 const DEVIN_DISPATCH_EVIDENCE_FRESHNESS_MS = 30_000;
 
 /**
+ * Evidence freshness window: 30 seconds by default. A deployment may only narrow it —
+ * never widen it — so the override cannot weaken any gate; it exists so tests can
+ * exercise aging deterministically.
+ */
+function devinDispatchEvidenceFreshnessMs(env: unknown): number {
+	const setting = (env as { AGENTS_DEVIN_DISPATCH_FRESHNESS_MS?: string })
+		.AGENTS_DEVIN_DISPATCH_FRESHNESS_MS;
+	if (!setting) return DEVIN_DISPATCH_EVIDENCE_FRESHNESS_MS;
+	const parsed = Number(setting);
+	if (!Number.isFinite(parsed) || parsed < 1) return DEVIN_DISPATCH_EVIDENCE_FRESHNESS_MS;
+	return Math.min(parsed, DEVIN_DISPATCH_EVIDENCE_FRESHNESS_MS);
+}
+
+/**
  * One instance per workspace, named by the workspace id. Holds the registry: projects,
  * repositories, the agents and assets found in them, the library, and setups with the pull
  * requests that apply them.
@@ -4514,6 +4528,7 @@ export class RegistryDO extends DurableObject {
 		const observed: {
 			binding: DevinWatchdogBinding;
 			observation: DevinWatchdogObservation | null;
+			observedAt: number;
 		}[] = [];
 		await Promise.all(
 			claims.map(async (claim) => {
@@ -4543,6 +4558,7 @@ export class RegistryDO extends DurableObject {
 					observed.push({
 						binding,
 						observation: outcome.kind === "observed" ? outcome.observation : null,
+						observedAt: Date.now(),
 					});
 				}
 			}),
@@ -4573,7 +4589,11 @@ export class RegistryDO extends DurableObject {
 	}
 
 	async #dispatchDevinWorkers(
-		observed: { binding: DevinWatchdogBinding; observation: DevinWatchdogObservation | null }[],
+		observed: {
+			binding: DevinWatchdogBinding;
+			observation: DevinWatchdogObservation | null;
+			observedAt: number;
+		}[],
 	): Promise<void> {
 		if (observed.length === 0) return;
 		const workspaceId = this.ctx.id.name;
@@ -4588,7 +4608,14 @@ export class RegistryDO extends DurableObject {
 			const binding = watchdogConfig?.sessions.find((row) => row.bindingId === lane.bindingId);
 			if (!binding) return [];
 			const observation = observed.find((row) => row.binding.bindingId === binding.bindingId);
-			return [{ binding, lane, observation: observation?.observation ?? null }];
+			return [
+				{
+					binding,
+					lane,
+					observation: observation?.observation ?? null,
+					observedAt: observation?.observedAt ?? Number.NaN,
+				},
+			];
 		});
 		if (!watchdogConfig || rows.length !== config.lanes.length) return;
 		const withEvidence = await Promise.all(
@@ -4599,7 +4626,10 @@ export class RegistryDO extends DurableObject {
 			})),
 		);
 		if (moveStateNow(this.ctx.storage, Date.now()) || this.workspaceIsDeleted()) return;
-		const store = new DispatchClaimStore(this.ctx.storage, DEVIN_DISPATCH_EVIDENCE_FRESHNESS_MS);
+		const store = new DispatchClaimStore(
+			this.ctx.storage,
+			devinDispatchEvidenceFreshnessMs(this.env),
+		);
 		const now = Date.now();
 		// Every lane's admission evidence lands before any waiting lane may send, so a
 		// revocation or hold observed on a working lane is never raced by another lane's claim.
@@ -4610,10 +4640,15 @@ export class RegistryDO extends DurableObject {
 				lane: row.lane,
 				trackInput: row.trackInput,
 				now,
-				freshnessMs: DEVIN_DISPATCH_EVIDENCE_FRESHNESS_MS,
+				freshnessMs: devinDispatchEvidenceFreshnessMs(this.env),
 			});
 		}
 		if (moveStateNow(this.ctx.storage, Date.now()) || this.workspaceIsDeleted()) return;
+		const observerCredential = (this.env as DevinWatchdogEnv).AGENTS_DEVIN_WATCHDOG_TOKEN;
+		const requiredLanes = config.lanes.map((lane) => ({
+			lane: lane.lane,
+			bindingId: lane.bindingId,
+		}));
 		await Promise.all(
 			withEvidence.flatMap((row) =>
 				row.observation?.state === "waiting"
@@ -4626,12 +4661,36 @@ export class RegistryDO extends DurableObject {
 								lane: row.lane,
 								binding: row.binding,
 								observation: row.observation,
+								observedAt: row.observedAt,
 								trackInput: row.trackInput,
 								providerInput: row.providerInput,
 								senderSetting: env.AGENTS_DEVIN_MESSAGE_SENDER,
 								sendToken: env.AGENTS_DEVIN_MESSAGE_SENDER_TOKEN,
+								observerCredential,
+								requiredLanes,
+								reverifyEpisode: async () => {
+									if (!observerCredential) return null;
+									try {
+										const poll = await observeDevinWorker(
+											row.binding,
+											null,
+											(session) =>
+												readDevinSessionDetails(session, observerCredential, watchdogConfig.orgId),
+											(after) =>
+												readDevinSessionMessagesPage(
+													row.binding,
+													observerCredential,
+													watchdogConfig.orgId,
+													after,
+												),
+										);
+										return poll.observation;
+									} catch {
+										return null;
+									}
+								},
 								now,
-								freshnessMs: DEVIN_DISPATCH_EVIDENCE_FRESHNESS_MS,
+								freshnessMs: devinDispatchEvidenceFreshnessMs(this.env),
 								mayWrite: () =>
 									!moveStateNow(this.ctx.storage, Date.now()) && !this.workspaceIsDeleted(),
 							}),

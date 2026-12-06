@@ -306,11 +306,20 @@ export class RegistryDO extends Registry {
 		_lane: DevinDispatcherLane,
 		binding: DevinWatchdogBinding,
 	): Promise<unknown> {
+		const delay = this.ctx.storage.kv.get<number>(
+			`${DEVIN_DISPATCH_EVIDENCE}delay:${binding.bindingId}`,
+		);
+		if (delay) await new Promise((resolve) => setTimeout(resolve, delay));
 		return (
 			this.ctx.storage.kv.get<{ track: unknown; provider: unknown }>(
 				`${DEVIN_DISPATCH_EVIDENCE}${binding.bindingId}`,
 			)?.track ?? null
 		);
+	}
+
+	/** Test-only evidence-read delay, for the stale-READY fixture. */
+	setDevinDispatcherEvidenceDelay(bindingId: string, ms: number): void {
+		this.ctx.storage.kv.put(`${DEVIN_DISPATCH_EVIDENCE}delay:${bindingId}`, ms);
 	}
 
 	protected override async readDevinDispatcherProviderEvidence(

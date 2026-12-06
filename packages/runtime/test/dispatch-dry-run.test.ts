@@ -181,6 +181,7 @@ function tick(h: Harness, lane: Lane, obs: ObservationV3) {
 		bindingId: lane.bindingId,
 		episodeId: obs.episodeId,
 		taskKey: obs.taskKey,
+		taskRevision: obs.taskRevision,
 		dispatchId: bindDispatchId(obs.taskKey, obs.episodeId),
 		dispatcherSender: `dispatcher-${lane.lane}`,
 		sessionHandle: `handle-${lane.sessionId}`,
@@ -198,6 +199,7 @@ function tick(h: Harness, lane: Lane, obs: ObservationV3) {
 			approvalExpiresAt: obs.approvalExpiresAt,
 			ownerLane: lane.lane,
 			ownerBindingId: lane.bindingId,
+			holds: [],
 			evidenceAt: obs.trackEvidenceAt,
 			...(obs.standby ? { standby: obs.standby } : {}),
 		},
@@ -205,7 +207,9 @@ function tick(h: Harness, lane: Lane, obs: ObservationV3) {
 		FRESHNESS,
 	);
 	if (ineligible) return { sent: false as const, eligibility };
-	const outcome = h.store.claim(binding, obs.taskRevision, NOW);
+	const outcome = h.store.claim(binding, obs.taskRevision, NOW, [
+		{ lane: lane.lane, bindingId: lane.bindingId },
+	]);
 	if (outcome.outcome !== "claimed") return { sent: false as const, eligibility, outcome };
 
 	h.sink.send({

@@ -3,6 +3,8 @@ import { bindDispatchId, evaluateDispatch } from "./devin-dispatch-policy";
 import {
 	type DevinMessageSendOutcome,
 	devinDispatchReceiptLine,
+	devinDispatchTaskLine,
+	readDevinDispatchTask,
 	readDevinMessageSenderConfig,
 	sendPreparedDevinMessage,
 } from "./devin-message-sender";
@@ -52,7 +54,7 @@ const trackEvidence = z.strictObject({
 	trackApprovalPositive: z.boolean(),
 	evidenceAt: z.number().finite(),
 	approvalExpiresAt: z.number().finite(),
-	holds: z.array(opaque.max(128)).max(16).optional(),
+	holds: z.array(opaque.max(128)).max(16),
 	standby: standbyEvidence.optional(),
 });
 const providerEvidence = z.strictObject({
@@ -125,6 +127,25 @@ export function devinDispatcherConfigFor(
 	return config?.workspaceId === workspaceId ? config : null;
 }
 
+/**
+ * Whether the payload actually sent names the exact task key/revision of the durable
+ * claim it would settle. A mismatched task must never consume an approved assignment
+ * as delivered: anything but an exact two-sided match fails closed.
+ */
+export function devinDispatchPayloadMatchesClaim(
+	message: string,
+	persisted: { binding: { taskKey: string; taskRevision: number } },
+	track: { taskKey: string; taskRevision: number },
+): boolean {
+	const sent = readDevinDispatchTask(message);
+	return (
+		persisted.binding.taskKey === track.taskKey &&
+		persisted.binding.taskRevision === track.taskRevision &&
+		sent?.taskKey === persisted.binding.taskKey &&
+		sent?.taskRevision === persisted.binding.taskRevision
+	);
+}
+
 export type DevinDispatchRunResult =
 	| { kind: "inactive"; reason: string }
 	| { kind: "ingested"; observation: "waiting" | "not_waiting"; authorityWritten: boolean }
@@ -185,6 +206,7 @@ function writeTrackAuthority(
 			approvalExpiresAt: track.approvalExpiresAt,
 			ownerLane: track.ownerLane,
 			ownerBindingId: track.ownerBindingId,
+			holds: track.holds,
 			...(track.standby ? { standby: track.standby } : {}),
 			evidenceAt: track.evidenceAt,
 		},
@@ -213,10 +235,22 @@ export interface DevinDispatchRunInput {
 	lane: DevinDispatcherLane;
 	binding: DevinWatchdogBinding;
 	observation: DevinWatchdogObservation;
+	/** When the observation's provider poll completed (ms epoch). */
+	observedAt: number;
 	trackInput: unknown;
 	providerInput: unknown;
 	senderSetting: string | undefined;
 	sendToken: string | undefined;
+	/** The watchdog's own read credential: it must be distinct from the send credential. */
+	observerCredential: string | undefined;
+	/** Every configured lane: each one's current hold state is required before any claim. */
+	requiredLanes: readonly { lane: string; bindingId: string }[];
+	/**
+	 * Re-polls the provider for this exact binding immediately before the claim, so a
+	 * READY that transitioned to working — or re-waited on a newer episode — since the
+	 * original observation can never be sent to. Returns null when the read fails.
+	 */
+	reverifyEpisode: () => Promise<DevinWatchdogObservation | null>;
 	now: number;
 	freshnessMs: number;
 	mayWrite?: () => boolean;
@@ -297,6 +331,34 @@ export async function runDevinDispatch(
 	}
 	if (input.mayWrite && !input.mayWrite())
 		return { kind: "inactive", reason: "registry-unavailable" };
+
+	// Observer and sender credentials must be distinct keys before any claim: one
+	// credential holding both read and send scope fails closed, with no claim or POST.
+	if (!input.observerCredential || input.observerCredential === input.sendToken) {
+		return { kind: "inactive", reason: "credentials-not-distinct" };
+	}
+
+	// The READY observation is bound to its timestamp and episode across every await:
+	// its age is rechecked against the moment of the claim, never the tick's start, so
+	// fresh Track/billing evidence can never authorize a stale READY.
+	const claimNow = Date.now();
+	const observationAge = claimNow - input.observedAt;
+	if (!Number.isFinite(input.observedAt) || observationAge < 0) {
+		return { kind: "blocked", reasons: ["ready-observation-clock-invalid"] };
+	}
+	if (observationAge > input.freshnessMs) {
+		return { kind: "blocked", reasons: ["ready-observation-stale"] };
+	}
+
+	// The episode is re-verified against the provider immediately before the claim: a
+	// session that went working, or re-waited on a newer episode, since the original
+	// observation yields zero POST. A failed re-read is unknown, and unknown is a stop.
+	const current = await input.reverifyEpisode();
+	if (!current) return { kind: "blocked", reasons: ["episode-reverification-unavailable"] };
+	if (current.state !== "waiting" || current.episodeKey !== input.observation.episodeKey) {
+		return { kind: "blocked", reasons: ["episode-no-longer-ready"] };
+	}
+
 	const dispatchId = bindDispatchId(track.taskKey, input.observation.episodeKey);
 	const claimBinding: ClaimBinding = {
 		workspaceId: input.workspaceId,
@@ -304,11 +366,12 @@ export async function runDevinDispatch(
 		bindingId: input.lane.bindingId,
 		episodeId: input.observation.episodeKey,
 		taskKey: track.taskKey,
+		taskRevision: track.taskRevision,
 		dispatchId,
 		dispatcherSender: input.lane.dispatcherSender,
 		sessionHandle: input.lane.sessionHandle,
 	};
-	const claim = input.store.claim(claimBinding, track.taskRevision, input.now);
+	const claim = input.store.claim(claimBinding, track.taskRevision, claimNow, input.requiredLanes);
 	if (claim.outcome !== "claimed") {
 		return {
 			kind: "blocked",
@@ -316,8 +379,10 @@ export async function runDevinDispatch(
 		};
 	}
 
-	const message = devinDispatchReceiptLine(dispatchId);
-	if (!message) return { kind: "inactive", reason: "dispatch-receipt-invalid" };
+	const receipt = devinDispatchReceiptLine(dispatchId);
+	const taskLineText = devinDispatchTaskLine(track.taskKey, track.taskRevision);
+	if (!receipt || !taskLineText) return { kind: "inactive", reason: "dispatch-receipt-invalid" };
+	const message = `${receipt}\n${taskLineText}`;
 	const send = await sendPreparedDevinMessage(
 		{
 			orgId: sender.orgId,
@@ -333,9 +398,21 @@ export async function runDevinDispatch(
 		return { kind: "attempted", claim, send, settled: null };
 	}
 	const settledAt = Date.now();
+	// A delivered receipt is settled only when the payload actually sent names the exact
+	// task key/revision of the durable claim it settles: a mismatched task can never
+	// consume an approved assignment as delivered.
+	const persisted = input.store.read(claim.claim.binding);
+	const payloadMatchesClaim =
+		persisted !== undefined &&
+		devinDispatchPayloadMatchesClaim(message, persisted, {
+			taskKey: track.taskKey,
+			taskRevision: track.taskRevision,
+		});
 	const settled =
 		send.kind === "sent"
-			? input.store.settle(claim.claim.binding, "delivered", settledAt)
+			? payloadMatchesClaim
+				? input.store.settle(claim.claim.binding, "delivered", settledAt)
+				: { transition: "rejected" as const, reason: "payload-task-mismatch", existing: persisted }
 			: send.kind === "rejected" || send.kind === "refused"
 				? input.store.settle(claim.claim.binding, "refused", settledAt)
 				: input.store.markAmbiguous(claim.claim.binding, settledAt);

@@ -31,13 +31,16 @@ export {
 	type DevinTrackIngestInput,
 	type DevinTrackIngestResult,
 	devinDispatcherConfigFor,
+	devinDispatchPayloadMatchesClaim,
 	ingestDevinTrackEvidence,
 	readDevinDispatcherConfig,
 	runDevinDispatch,
 } from "./devin-dispatcher";
 export {
 	devinDispatchReceiptLine,
+	devinDispatchTaskLine,
 	readDevinDispatchReceipt,
+	readDevinDispatchTask,
 	sendPreparedDevinMessage,
 } from "./devin-message-sender";
 export {
