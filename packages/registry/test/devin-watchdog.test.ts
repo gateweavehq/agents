@@ -224,6 +224,20 @@ describe("the observe-only Devin watchdog adapter", () => {
 		expect(JSON.stringify(calls)).not.toContain("POST");
 	});
 
+	it("fails closed on provider errors without exposing ids", async () => {
+		const binding = config.sessions[0];
+		if (!binding) throw new Error("fixture binding missing");
+		vi.stubGlobal(
+			"fetch",
+			vi.fn(async () => new Response("provider unavailable", { status: 503 })),
+		);
+
+		await expect(readDevinSession(binding, "cog_fixture_token", config.orgId)).rejects.toThrow(
+			"Devin session read failed",
+		);
+		expect(JSON.stringify(vi.mocked(fetch).mock.calls)).not.toContain("POST");
+	});
+
 	it("claims and settles durable observations with retry and lease fencing", async () => {
 		const stub = registry();
 		await runInDurableObject(stub, (_instance, state) => {
