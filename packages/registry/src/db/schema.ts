@@ -822,6 +822,27 @@ export const releaseLinks = sqliteTable("release_links", {
 });
 
 /**
+ * Observe-only state of the two pinned Devin workers. The session ids stay in the private
+ * deployment configuration; this row has only the opaque local binding id and handoff evidence.
+ */
+export const devinWatchdogSessions = sqliteTable("devin_watchdog_sessions", {
+	bindingId: text("binding_id").primaryKey(),
+	state: text("state", {
+		enum: ["pending", "working", "watching", "waiting", "unavailable"],
+	}).notNull(),
+	handoffKey: text("handoff_key"),
+	evidenceId: text("evidence_id"),
+	episodeKey: text("episode_key"),
+	nextPollAt: integer("next_poll_at"),
+	leaseId: text("lease_id"),
+	attempts: integer("attempts").notNull().default(0),
+	lastObservedAt: integer("last_observed_at"),
+	lastError: text("last_error"),
+	createdAt: integer("created_at").notNull(),
+	updatedAt: integer("updated_at").notNull(),
+});
+
+/**
  * The review of one head of a pull request an agent opened, one row for each repository, pull
  * request and head in the workspace, made for one of its `pull_request` triggers
  * (`../pull-request-reviews.ts`). The findings' text stays in the review conversation, as the

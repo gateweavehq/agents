@@ -8,6 +8,9 @@ declare namespace Cloudflare {
 		AGENTS_RELEASE_LINKS?: string;
 		AGENTS_RELEASE_LINK_KEY_A?: string;
 		AGENTS_RELEASE_LINK_KEY_B?: string;
+		/** Private two-session Devin observer pilot configuration and read token; deployment secrets. */
+		AGENTS_DEVIN_WATCHDOG?: string;
+		AGENTS_DEVIN_WATCHDOG_TOKEN?: string;
 		EXTERNAL_MCP?: string;
 		/**
 		 * Tests-only: the wall-clock millisecond time external MCP quota tests pin the limiter

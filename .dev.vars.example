@@ -113,6 +113,14 @@ BETTER_AUTH_SECRET=
 # AGENTS_RELEASE_LINK_KEY_A=
 # AGENTS_RELEASE_LINK_KEY_B=
 
+# Private two-session Devin observer pilot only. Both values are deployment secrets: never put
+# them in wrangler.jsonc vars, Track, prompts or logs. The JSON pins one workspaceId and exactly
+# two sessions. Binding ids are stable: use a new binding id rather than repointing one at another
+# session. The token is read only by the registry provider-read path. Observer code reads sessions
+# only and never sends a message.
+# AGENTS_DEVIN_WATCHDOG=
+# AGENTS_DEVIN_WATCHDOG_TOKEN=
+
 # Enables the staging-only read-only external MCP facade locally.
 # EXTERNAL_MCP=1
 
