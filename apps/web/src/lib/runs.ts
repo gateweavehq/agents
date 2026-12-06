@@ -275,6 +275,83 @@ export const setRunEvaluationExpectation = createServerFn({ method: "POST" })
 		});
 	});
 
+export const verifyRunEvaluationOutcome = createServerFn({ method: "POST" })
+	.validator(
+		z.strictObject({
+			slug: z.string().min(1),
+			runId: z.string().min(1).max(64),
+			editRevision: z.string().regex(/^[0-9a-f]{32}$/),
+		}),
+	)
+	.handler(async ({ data }): Promise<{ status: "pass" | "fail" | "invalid" | "blocked" }> => {
+		const viewer = await viewerOf(data.slug);
+		if (!viewer) throw new Error("Workspace not found");
+		if (!viewer.everyone) throw new Error("Only owners and admins can verify an evaluation");
+		const { demoEnabled, OFF_IN_DEMO } = await import("#/server/demo/mode");
+		if (demoEnabled()) throw new Error(OFF_IN_DEMO);
+		const { EVALUATION_DRAFT_STALE: stale } = await import(
+			"#/server/evaluation-expectation-finalize"
+		);
+		const target = await viewer.registry.getEvaluationOutcomeTarget(data.runId, data.editRevision);
+		if (!target) throw new Error(stale);
+		const { connectionToken, findInstallation, findInstallationMember } = await import(
+			"#/server/github/installations"
+		);
+		const { isAdmin } = await import("./roles");
+		const binding = {
+			installationId: target.installationId,
+			connection: target.connection,
+			epoch: target.epoch,
+		};
+		const assertLinked = async () => {
+			const linked = await findInstallation(binding.installationId);
+			if (
+				linked?.workspaceId !== viewer.workspaceId ||
+				connectionToken(linked) !== binding.connection ||
+				!(await viewer.registry.checkEvaluationInstallation(target.repositoryId, binding))
+			) {
+				throw new Error(stale);
+			}
+		};
+		const assertAuthority = async () => {
+			const member = await findInstallationMember(
+				viewer.workspaceId,
+				viewer.userId,
+				binding.installationId,
+			);
+			if (!member) throw new Error("Workspace not found");
+			if (!isAdmin(member.role)) throw new Error("Only owners and admins can verify an evaluation");
+			if (
+				member.createdAt === null ||
+				connectionToken({ ...member, createdAt: member.createdAt }) !== binding.connection
+			) {
+				throw new Error(stale);
+			}
+		};
+		await assertLinked();
+		await assertAuthority();
+		const { evaluationOutcomeFile } = await import("#/server/evaluation-outcome");
+		const observed = await evaluationOutcomeFile(target, target.path, assertLinked);
+		await assertAuthority();
+		if (observed.status !== "ok") {
+			const current = await viewer.registry.checkEvaluationOutcomeBinding(
+				data.runId,
+				data.editRevision,
+				binding,
+			);
+			if (!current) throw new Error(stale);
+			return { status: observed.status };
+		}
+		const outcome = await viewer.registry.checkEvaluationOutcome(
+			data.runId,
+			data.editRevision,
+			binding,
+			observed.observedHash,
+		);
+		if (outcome === "stale") throw new Error(stale);
+		return { status: outcome };
+	});
+
 /**
  * What a reply's run used, for the line under it in Chat; null when the caller may not
  * see the run, as `getRun` decides.

@@ -195,20 +195,15 @@ import {
 	runApplication,
 	saveApplication,
 } from "./apply";
-import { type BackupRow, readForBackup } from "./backup";
+import type { BackupRow } from "./backup";
 import { type BudgetSettings, RegistryBudget } from "./budget";
 import type { ChecksSet } from "./checks";
 import {
 	type ConversationTurn,
 	conversationParties,
-	getConversation,
-	listConversations,
 	noteTurn,
-	removeConversation,
-	startConversation,
 	startNestedConversation,
 	startReplay,
-	startTeamConversation,
 } from "./conversations";
 import * as schema from "./db/schema";
 import {
@@ -233,6 +228,7 @@ import {
 	evaluationEditRevision,
 	evaluationExpectationTarget,
 	evaluationInstallationBinding,
+	evaluationOutcomeTarget,
 	runEvaluationExpectation,
 	sameEvaluationInstallation,
 	writeEvaluationExpectation,
@@ -384,7 +380,9 @@ import {
 } from "./queries";
 import { dueScans, finishScan, nextScanAt, requestScans, retryScan } from "./queue";
 import { RegistryAgents } from "./registry-agents";
+import { RegistryBackup } from "./registry-backup";
 import { RegistryChecks } from "./registry-checks";
+import { RegistryConversations } from "./registry-conversations";
 import { RegistryLibrary } from "./registry-library";
 import { RegistryMemory } from "./registry-memory";
 import { RegistryProjects } from "./registry-projects";
@@ -437,7 +435,6 @@ import {
 import {
 	activeRuns,
 	beginRun,
-	detachRuns,
 	expireRuns,
 	finishRun,
 	getEvaluationDraft,
@@ -819,6 +816,8 @@ export class RegistryDO extends DurableObject {
 	readonly #memory: RegistryMemory;
 	readonly #library: RegistryLibrary;
 	readonly #checks: RegistryChecks;
+	readonly #conversations: RegistryConversations;
+	readonly #backup: RegistryBackup;
 	readonly #agents: RegistryAgents;
 	readonly #projects: RegistryProjects;
 	readonly #setups: RegistrySetups;
@@ -1298,6 +1297,11 @@ export class RegistryDO extends DurableObject {
 		});
 		this.#library = new RegistryLibrary({ db: this.#db, write: (fn) => this.#write(fn) });
 		this.#checks = new RegistryChecks({ db: this.#db, write: (fn) => this.#write(fn) });
+		this.#conversations = new RegistryConversations({
+			db: this.#db,
+			write: (fn) => this.#write(fn),
+		});
+		this.#backup = new RegistryBackup({ db: this.#db, storage: ctx.storage });
 		this.#agents = new RegistryAgents({
 			db: this.#db,
 			write: (fn) => this.#write(fn),
@@ -2118,25 +2122,21 @@ export class RegistryDO extends DurableObject {
 
 	/** Null when there is no such agent to talk to. */
 	startConversation(agentId: string, startedBy: string): Conversation | null {
-		const agent = id.parse(agentId);
-		const member = id.parse(startedBy);
-		return this.#write(() => startConversation(this.#db, agent, member, Date.now()));
+		return this.#conversations.start(agentId, startedBy);
 	}
 
 	/** Null when there is no such team, or its lead was removed. */
 	startTeamConversation(teamId: string, startedBy: string): Conversation | null {
-		const team = id.parse(teamId);
-		const member = id.parse(startedBy);
-		return this.#write(() => startTeamConversation(this.#db, team, member, Date.now()));
+		return this.#conversations.startTeam(teamId, startedBy);
 	}
 
 	listConversations(startedBy: string, agentId?: string): Conversation[] {
-		return listConversations(this.#db, id.parse(startedBy), id.optional().parse(agentId));
+		return this.#conversations.list(startedBy, agentId);
 	}
 
 	/** Reads for Gateweave Backup, run together and rolled back (`./backup.ts`). */
 	backupRead(statements: unknown): BackupRow[][] {
-		return readForBackup(this.ctx.storage, statements);
+		return this.#backup.read(statements);
 	}
 
 	/**
@@ -2145,28 +2145,16 @@ export class RegistryDO extends DurableObject {
 	 * which were deleted. Ids only: whose they are stays here.
 	 */
 	backupConversations(): string[] {
-		return this.#db
-			.select({ id: schema.conversations.id })
-			.from(schema.conversations)
-			.orderBy(schema.conversations.id)
-			.all()
-			.map((row) => row.id);
+		return this.#backup.conversationIds();
 	}
 
 	/** Whether a conversation is in the index, so a backup never wakes one that isn't. */
 	backupHasConversation(conversationId: unknown): boolean {
-		const parsed = id.safeParse(conversationId);
-		if (!parsed.success) return false;
-		const row = this.#db
-			.select({ id: schema.conversations.id })
-			.from(schema.conversations)
-			.where(eq(schema.conversations.id, parsed.data))
-			.get();
-		return row !== undefined;
+		return this.#backup.hasConversation(conversationId);
 	}
 
 	getConversation(conversationId: string, startedBy: string): Conversation | null {
-		return getConversation(this.#db, id.parse(conversationId), id.parse(startedBy));
+		return this.#conversations.get(conversationId, startedBy);
 	}
 
 	/**
@@ -2175,13 +2163,7 @@ export class RegistryDO extends DurableObject {
 	 * the workspace's usage stays counted.
 	 */
 	removeConversation(conversationId: string, startedBy: string): string[] {
-		const conversation = id.parse(conversationId);
-		const member = id.parse(startedBy);
-		return this.#write(() => {
-			const removed = removeConversation(this.#db, conversation, member);
-			for (const gone of removed) detachRuns(this.#db, gone);
-			return removed;
-		});
+		return this.#conversations.remove(conversationId, startedBy);
 	}
 
 	/**
@@ -3710,6 +3692,75 @@ export class RegistryDO extends DurableObject {
 		if (moveStateNow(this.ctx.storage, Date.now()) || forgottenMove(this.ctx.storage)) return null;
 		const source = this.#evaluationExpectationSource(run);
 		return source?.editRevision === edit ? source : null;
+	}
+
+	/**
+	 * The server-side target for one read-only outcome check. Its path is for the app's server only;
+	 * expectation hashes never leave the registry through this method.
+	 */
+	getEvaluationOutcomeTarget(runId: string, editRevision: string) {
+		const run = id.parse(runId);
+		const edit = evaluationEditRevision.parse(editRevision);
+		if (moveStateNow(this.ctx.storage, Date.now()) || forgottenMove(this.ctx.storage)) return null;
+		const outcome = evaluationOutcomeTarget(this.#db, run);
+		const source = this.#evaluationExpectationSource(run, outcome);
+		if (!outcome || !source || source.editRevision !== edit) return null;
+		const { expectation, ...target } = outcome;
+		return {
+			...target,
+			owner: source.owner,
+			name: source.name,
+			installationId: source.installationId,
+			connection: source.connection,
+			epoch: source.epoch,
+			path: expectation.path,
+		};
+	}
+
+	checkEvaluationOutcomeBinding(runId: string, editRevision: string, binding: unknown): boolean {
+		const run = id.parse(runId);
+		const edit = evaluationEditRevision.parse(editRevision);
+		const installation = evaluationInstallationBinding.parse(binding);
+		if (moveStateNow(this.ctx.storage, Date.now()) || forgottenMove(this.ctx.storage)) {
+			return false;
+		}
+		const outcome = evaluationOutcomeTarget(this.#db, run);
+		const source = this.#evaluationExpectationSource(run, outcome);
+		return (
+			outcome !== null &&
+			source !== null &&
+			source !== undefined &&
+			source.editRevision === edit &&
+			sameEvaluationInstallation(source, installation)
+		);
+	}
+
+	checkEvaluationOutcome(
+		runId: string,
+		editRevision: string,
+		binding: unknown,
+		observedHash: unknown,
+	): "pass" | "fail" | "stale" {
+		const run = id.parse(runId);
+		const edit = evaluationEditRevision.parse(editRevision);
+		const installation = evaluationInstallationBinding.parse(binding);
+		const observed = z
+			.string()
+			.regex(/^[0-9a-f]{64}$/)
+			.parse(observedHash);
+		if (moveStateNow(this.ctx.storage, Date.now()) || forgottenMove(this.ctx.storage)) {
+			return "stale";
+		}
+		const outcome = evaluationOutcomeTarget(this.#db, run);
+		const source = this.#evaluationExpectationSource(run, outcome);
+		if (
+			!outcome ||
+			!source ||
+			source.editRevision !== edit ||
+			!sameEvaluationInstallation(source, installation)
+		)
+			return "stale";
+		return outcome.expectation.expectedHash === observed ? "pass" : "fail";
 	}
 
 	checkEvaluationInstallation(externalId: string, binding: unknown): boolean {

@@ -68,6 +68,29 @@ export function memoryTools(memory: MemoryPort, run: RunRecorder): ToolSet {
 				.describe(
 					`What the note is about, and so who recalls it: ${SCOPE}. Without it, this agent alone.`,
 				),
+			expiresAt: z
+				.number()
+				.int()
+				.positive()
+				.optional()
+				.describe(
+					"Optional Unix time in milliseconds after which the note is no longer recalled. Use it for a fact with a known end date.",
+				),
+			topicKey: z
+				.string()
+				.max(MEMORY_LIMITS.topicKey)
+				.optional()
+				.describe(
+					"Optional stable lowercase subject key for a fact that may change, such as staging-url. If a current note already uses it, replace that note instead of adding a second one.",
+				),
+			supersedes: z
+				.string()
+				.min(1)
+				.max(64)
+				.optional()
+				.describe(
+					"Optional id of the current note this replaces. The replacement does not inherit trust or approval; while it waits, agents still recall the older trusted note.",
+				),
 		}),
 		execute: async (input): Promise<RememberOutcome> => answered(await memory.remember(input)),
 	});
