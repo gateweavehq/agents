@@ -8,6 +8,7 @@ CREATE TABLE IF NOT EXISTS `devin_watchdog_sessions` (
 	`message_scan_complete` integer DEFAULT false NOT NULL,
 	`scan_handoff_key` text,
 	`scan_evidence_id` text,
+	`scan_revoked_evidence_id` text,
 	`next_poll_at` integer,
 	`lease_id` text,
 	`attempts` integer DEFAULT 0 NOT NULL,

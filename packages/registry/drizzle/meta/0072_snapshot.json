@@ -997,6 +997,13 @@
           "notNull": false,
           "autoincrement": false
         },
+        "scan_revoked_evidence_id": {
+          "name": "scan_revoked_evidence_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
         "next_poll_at": {
           "name": "next_poll_at",
           "type": "integer",

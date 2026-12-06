@@ -65,11 +65,13 @@ const scanState = (scan: {
 	messageScanComplete: boolean;
 	scanHandoffKey: string | null;
 	scanEvidenceId: string | null;
+	scanRevokedEvidenceId: string | null;
 }): DevinWatchdogScanState => ({
 	messageCursor: scan.messageCursor,
 	messageScanComplete: scan.messageScanComplete,
 	scanHandoffKey: scan.scanHandoffKey,
 	scanEvidenceId: scan.scanEvidenceId,
+	scanRevokedEvidenceId: scan.scanRevokedEvidenceId,
 });
 
 function paginatedMessages(messagePages: unknown[][]) {
@@ -175,6 +177,7 @@ describe("the observe-only Devin watchdog adapter", () => {
 			messageScanComplete: true,
 			scanHandoffKey: "worker-one-next",
 			scanEvidenceId: "evt-final-ready",
+			scanRevokedEvidenceId: null,
 		};
 		const working = await observeDevinWorker(
 			binding,
@@ -191,6 +194,7 @@ describe("the observe-only Devin watchdog adapter", () => {
 			messageScanComplete: true,
 			scanHandoffKey: null,
 			scanEvidenceId: null,
+			scanRevokedEvidenceId: "evt-final-ready",
 		});
 
 		let messageReads = 0;
@@ -215,6 +219,94 @@ describe("the observe-only Devin watchdog adapter", () => {
 		});
 	});
 
+	it("rejects replayed revoked READY from a terminal null cursor and accepts fresh evidence", async () => {
+		const binding = firstBinding();
+		const readyA = devinMessage("evt-ready-a", "GW-HANDOFF READY worker-one-next\n");
+		const readyB = devinMessage("evt-ready-b", "GW-HANDOFF READY worker-one-fresh\n");
+		const initial = await catchUpDevinMessages(null, binding, async () =>
+			page([readyA], null, false),
+		);
+		expect(initial).toMatchObject({
+			messageCursor: null,
+			messageScanComplete: true,
+			scanHandoffKey: "worker-one-next",
+			scanEvidenceId: "evt-ready-a",
+			scanRevokedEvidenceId: null,
+		});
+
+		const working = await observeDevinWorker(
+			binding,
+			scanState(initial),
+			async () => details("running", "working"),
+			async () => {
+				throw new Error("messages must not be read while working");
+			},
+		);
+		expect(working.scan).toMatchObject({
+			messageCursor: null,
+			scanHandoffKey: null,
+			scanEvidenceId: null,
+			scanRevokedEvidenceId: "evt-ready-a",
+		});
+
+		const replay = await observeDevinWorker(
+			binding,
+			working.scan ?? null,
+			async () => details("running", "waiting_for_user"),
+			async (after) => {
+				expect(after).toBeNull();
+				return page([readyA], null, false);
+			},
+		);
+		expect(replay.observation).toEqual({ state: "waiting_no_ready" });
+		expect(replay.scan).toMatchObject({
+			messageCursor: null,
+			messageScanComplete: true,
+			scanHandoffKey: null,
+			scanEvidenceId: null,
+			scanRevokedEvidenceId: "evt-ready-a",
+		});
+
+		const fresh = await observeDevinWorker(
+			binding,
+			replay.scan ?? null,
+			async () => details("running", "waiting_for_user"),
+			async (after) => {
+				expect(after).toBeNull();
+				return page([readyA, readyB], null, false);
+			},
+		);
+		expect(fresh.observation).toEqual({
+			state: "waiting",
+			handoffKey: "worker-one-fresh",
+			evidenceId: "evt-ready-b",
+			episodeKey: "worker-one:worker-one-fresh:evt-ready-b",
+		});
+		expect(fresh.scan).toMatchObject({
+			messageCursor: null,
+			scanHandoffKey: "worker-one-fresh",
+			scanEvidenceId: "evt-ready-b",
+			scanRevokedEvidenceId: "evt-ready-a",
+		});
+
+		const reworked = await observeDevinWorker(
+			binding,
+			fresh.scan ?? null,
+			async () => details("running", "working"),
+			async () => {
+				throw new Error("messages must not be read while working");
+			},
+		);
+		expect(reworked.scan).toMatchObject({ scanRevokedEvidenceId: "evt-ready-b" });
+		const secondReplay = await observeDevinWorker(
+			binding,
+			reworked.scan ?? null,
+			async () => details("running", "waiting_for_user"),
+			async () => page([readyA, readyB], null, false),
+		);
+		expect(secondReplay.observation).toEqual({ state: "waiting_no_ready" });
+	});
+
 	it("invalidates stale READY when the newest message row is malformed", async () => {
 		const binding = firstBinding();
 		const approved: DevinWatchdogScanState = {
@@ -222,6 +314,7 @@ describe("the observe-only Devin watchdog adapter", () => {
 			messageScanComplete: true,
 			scanHandoffKey: "worker-one-next",
 			scanEvidenceId: "evt-final-ready",
+			scanRevokedEvidenceId: null,
 		};
 		const malformed = {
 			event_id: "evt-null-message",
@@ -239,6 +332,7 @@ describe("the observe-only Devin watchdog adapter", () => {
 			messageScanComplete: true,
 			scanHandoffKey: null,
 			scanEvidenceId: null,
+			scanRevokedEvidenceId: "evt-final-ready",
 		});
 		expect(
 			observationForDevinScan({ state: "waiting-candidate" }, scanState(result), binding),
@@ -339,6 +433,7 @@ describe("the observe-only Devin watchdog adapter", () => {
 						messageScanComplete: true,
 						scanHandoffKey: "worker-two-next",
 						scanEvidenceId: "evt-ready",
+						scanRevokedEvidenceId: null,
 					},
 				},
 				1_500,
@@ -361,6 +456,9 @@ describe("the observe-only Devin watchdog adapter", () => {
 						row.scanHandoffKey === null,
 				),
 			).toBe(true);
+			expect(rows.find((row) => row.bindingId === "worker-two")).toMatchObject({
+				scanRevokedEvidenceId: "evt-ready",
+			});
 			expect(nextDevinWatchdogAt(db)).toBeNull();
 			expect(claimDueDevinWatchdogs(db, 3_000)).toHaveLength(0);
 		});
@@ -465,6 +563,7 @@ describe("the observe-only Devin watchdog adapter", () => {
 			messageScanComplete: true,
 			scanHandoffKey: "worker-one-next",
 			scanEvidenceId: "evt-final-ready",
+			scanRevokedEvidenceId: null,
 		};
 		const ordinary = (start: number, count: number) =>
 			Array.from({ length: count }, (_, index) =>
@@ -550,6 +649,7 @@ describe("the observe-only Devin watchdog adapter", () => {
 				messageScanComplete: false,
 				scanHandoffKey: null,
 				scanEvidenceId: null,
+				scanRevokedEvidenceId: null,
 			},
 			error: "Devin message scan failed",
 		});
@@ -610,6 +710,32 @@ describe("the observe-only Devin watchdog adapter", () => {
 		expect(JSON.stringify(calls)).not.toContain("POST");
 	});
 
+	it("accepts the documented nullable end_cursor response shape", async () => {
+		const binding = firstBinding();
+		vi.stubGlobal(
+			"fetch",
+			vi.fn(async () =>
+				Response.json({
+					items: [devinMessage("evt-terminal-null", "terminal page")],
+					end_cursor: null,
+					has_next_page: false,
+				}),
+			),
+		);
+
+		const terminal = await readDevinSessionMessagesPage(
+			binding,
+			"cog_fixture_token",
+			config.orgId,
+			null,
+		);
+		expect(terminal).toMatchObject({
+			endCursor: null,
+			hasNextPage: false,
+		});
+		expect(terminal.items[0]?.event_id).toBe("evt-terminal-null");
+	});
+
 	it("fails closed on provider errors without exposing ids", async () => {
 		const binding = firstBinding();
 		vi.stubGlobal(
@@ -654,6 +780,7 @@ describe("the observe-only Devin watchdog adapter", () => {
 							messageScanComplete: true,
 							scanHandoffKey: "worker-two-next",
 							scanEvidenceId: "evt-ready",
+							scanRevokedEvidenceId: null,
 						},
 					},
 					2_000,

@@ -848,6 +848,7 @@ export const devinWatchdogSessions = sqliteTable("devin_watchdog_sessions", {
 		.default(false),
 	scanHandoffKey: text("scan_handoff_key"),
 	scanEvidenceId: text("scan_evidence_id"),
+	scanRevokedEvidenceId: text("scan_revoked_evidence_id"),
 	nextPollAt: integer("next_poll_at"),
 	leaseId: text("lease_id"),
 	attempts: integer("attempts").notNull().default(0),

@@ -96,6 +96,7 @@ export interface DevinWatchdogScanState {
 	messageScanComplete: boolean;
 	scanHandoffKey: string | null;
 	scanEvidenceId: string | null;
+	scanRevokedEvidenceId: string | null;
 }
 
 export interface DevinWatchdogScanResult extends DevinWatchdogScanState {
@@ -154,6 +155,7 @@ function emptyScanState(): DevinWatchdogScanState {
 		messageScanComplete: false,
 		scanHandoffKey: null,
 		scanEvidenceId: null,
+		scanRevokedEvidenceId: null,
 	};
 }
 
@@ -163,6 +165,7 @@ export function devinWatchdogScanState(row: PendingDevinWatchdog): DevinWatchdog
 		messageScanComplete: row.messageScanComplete,
 		scanHandoffKey: row.scanHandoffKey,
 		scanEvidenceId: row.scanEvidenceId,
+		scanRevokedEvidenceId: row.scanRevokedEvidenceId,
 	};
 }
 
@@ -199,11 +202,13 @@ export async function catchUpDevinMessages(
 	maxPages = DEVIN_WATCHDOG_MESSAGE_PAGES_PER_POLL,
 ): Promise<DevinWatchdogScanResult> {
 	const scan = scanInput ?? emptyScanState();
+	const initialEvidenceId = scan.scanHandoffKey && scan.scanEvidenceId ? scan.scanEvidenceId : null;
 	let cursor = scan.messageCursor;
 	let latestReady =
 		scan.scanHandoffKey && scan.scanEvidenceId
 			? { handoffKey: scan.scanHandoffKey, evidenceId: scan.scanEvidenceId }
 			: null;
+	const revokedEvidenceId = scan.scanRevokedEvidenceId;
 	let complete = scan.messageScanComplete;
 	let pagesRead = 0;
 	let itemsRead = 0;
@@ -213,6 +218,10 @@ export async function catchUpDevinMessages(
 		messageScanComplete: error ? false : complete,
 		scanHandoffKey: latestReady?.handoffKey ?? null,
 		scanEvidenceId: latestReady?.evidenceId ?? null,
+		scanRevokedEvidenceId:
+			initialEvidenceId && latestReady?.evidenceId !== initialEvidenceId
+				? initialEvidenceId
+				: revokedEvidenceId,
 		pagesRead,
 		itemsRead,
 		...(error ? { error } : {}),
@@ -228,7 +237,8 @@ export async function catchUpDevinMessages(
 		pagesRead += 1;
 		itemsRead += page.items.length;
 		for (const row of page.items) {
-			latestReady = readyEvidence(row, binding);
+			const evidence = readyEvidence(row, binding);
+			latestReady = evidence?.evidenceId === revokedEvidenceId ? null : evidence;
 		}
 
 		const previous = cursor;
@@ -284,6 +294,7 @@ function scanWithoutApproval(scanInput: DevinWatchdogScanState | null): DevinWat
 		messageScanComplete: scan.messageScanComplete,
 		scanHandoffKey: null,
 		scanEvidenceId: null,
+		scanRevokedEvidenceId: scan.scanEvidenceId ?? scan.scanRevokedEvidenceId,
 	};
 }
 
@@ -310,6 +321,7 @@ export async function observeDevinWorker(
 		messageScanComplete: caughtUp.messageScanComplete,
 		scanHandoffKey: caughtUp.scanHandoffKey,
 		scanEvidenceId: caughtUp.scanEvidenceId,
+		scanRevokedEvidenceId: caughtUp.scanRevokedEvidenceId,
 	};
 	return {
 		observation: observationForDevinScan(assessment, scanUpdate, binding),
@@ -423,7 +435,11 @@ export function reconcileDevinWatchdogBindings(
 			.run();
 	}
 	const rows = db
-		.select({ bindingId: devinWatchdogSessions.bindingId })
+		.select({
+			bindingId: devinWatchdogSessions.bindingId,
+			scanEvidenceId: devinWatchdogSessions.scanEvidenceId,
+			scanRevokedEvidenceId: devinWatchdogSessions.scanRevokedEvidenceId,
+		})
 		.from(devinWatchdogSessions)
 		.all();
 	for (const row of rows) {
@@ -439,6 +455,7 @@ export function reconcileDevinWatchdogBindings(
 				episodeKey: null,
 				scanHandoffKey: null,
 				scanEvidenceId: null,
+				scanRevokedEvidenceId: row.scanEvidenceId ?? row.scanRevokedEvidenceId,
 				updatedAt: now,
 			})
 			.where(eq(devinWatchdogSessions.bindingId, row.bindingId))
@@ -500,6 +517,7 @@ export function settleDevinWatchdog(
 					episodeKey: null,
 					scanHandoffKey: null,
 					scanEvidenceId: null,
+					scanRevokedEvidenceId: claim.scanEvidenceId ?? claim.scanRevokedEvidenceId,
 				})
 				.where(current)
 				.returning({ bindingId: devinWatchdogSessions.bindingId })
