@@ -4481,10 +4481,7 @@ export class RegistryDO extends DurableObject {
 	async #observeDevinWatchdogs(claims: PendingDevinWatchdog[]): Promise<void> {
 		// Lease recovery depends on an alarm surviving a fetch or isolate failure.
 		await this.#scheduleAlarm();
-		const config = devinWatchdogConfigFor(
-			(this.env as DevinWatchdogEnv).AGENTS_DEVIN_WATCHDOG,
-			this.ctx.id.name,
-		);
+		const config = devinWatchdogConfigFor(this.env as DevinWatchdogEnv, this.ctx.id.name);
 		const token = (this.env as DevinWatchdogEnv).AGENTS_DEVIN_WATCHDOG_TOKEN;
 		const bindings = new Map(config?.sessions.map((binding) => [binding.bindingId, binding]));
 		await Promise.all(
@@ -5853,10 +5850,7 @@ export class RegistryDO extends DurableObject {
 		);
 		const links = this.#write(() => claimReleaseLinks(this.#db, Date.now()));
 		const watchdog = this.#write(() => {
-			const config = devinWatchdogConfigFor(
-				(this.env as DevinWatchdogEnv).AGENTS_DEVIN_WATCHDOG,
-				this.ctx.id.name,
-			);
+			const config = devinWatchdogConfigFor(this.env as DevinWatchdogEnv, this.ctx.id.name);
 			reconcileDevinWatchdogBindings(this.#db, config, Date.now());
 			return claimDueDevinWatchdogs(this.#db, Date.now());
 		});
@@ -6190,10 +6184,7 @@ export class RegistryDO extends DurableObject {
 			nextTrackReportAt(this.#db),
 			nextReleaseLinkAt(this.#db),
 			nextDevinWatchdogAt(this.#db) ??
-				(devinWatchdogConfigFor(
-					(this.env as DevinWatchdogEnv).AGENTS_DEVIN_WATCHDOG,
-					this.ctx.id.name,
-				) === null
+				(devinWatchdogConfigFor(this.env as DevinWatchdogEnv, this.ctx.id.name) === null
 					? null
 					: now),
 			this.#nextPullRequestEvidenceRetentionAt(),

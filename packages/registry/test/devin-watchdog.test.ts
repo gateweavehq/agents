@@ -25,11 +25,32 @@ const config: DevinWatchdogConfig = {
 
 describe("the observe-only Devin watchdog adapter", () => {
 	it("pins exactly two sessions to one workspace", () => {
-		expect(devinWatchdogConfigFor(JSON.stringify(config), "workspace-fixture")).toEqual(config);
-		expect(devinWatchdogConfigFor(JSON.stringify(config), "another-workspace")).toBeNull();
 		expect(
 			devinWatchdogConfigFor(
-				JSON.stringify({ ...config, sessions: config.sessions.slice(0, 1) }),
+				{ AGENTS_DEVIN_WATCHDOG: JSON.stringify(config) },
+				"workspace-fixture",
+			),
+		).toEqual(config);
+		expect(
+			devinWatchdogConfigFor(
+				{ AGENTS_DEVIN_WATCHDOG: JSON.stringify(config) },
+				"another-workspace",
+			),
+		).toBeNull();
+		expect(
+			devinWatchdogConfigFor(
+				{ AGENTS_DEMO: "1", AGENTS_DEVIN_WATCHDOG: JSON.stringify(config) },
+				"workspace-fixture",
+			),
+		).toBeNull();
+		expect(
+			devinWatchdogConfigFor(
+				{
+					AGENTS_DEVIN_WATCHDOG: JSON.stringify({
+						...config,
+						sessions: config.sessions.slice(0, 1),
+					}),
+				},
 				"workspace-fixture",
 			),
 		).toBeNull();

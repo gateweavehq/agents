@@ -22,6 +22,7 @@ export type DevinWatchdogConfig = z.infer<typeof watchdogConfig>;
 export type PendingDevinWatchdog = typeof devinWatchdogSessions.$inferSelect;
 
 export interface DevinWatchdogEnv {
+	AGENTS_DEMO?: string;
 	AGENTS_DEVIN_WATCHDOG?: string;
 	AGENTS_DEVIN_WATCHDOG_TOKEN?: string;
 }
@@ -48,12 +49,13 @@ export function readDevinWatchdogConfig(setting: string | undefined): DevinWatch
 	}
 }
 
-/** The deployment-wide secret applies only to its pinned workspace registry. */
+/** The deployment-wide secret applies only to its pinned workspace registry, never to the public demo. */
 export function devinWatchdogConfigFor(
-	setting: string | undefined,
+	env: DevinWatchdogEnv,
 	workspaceId: string | undefined,
 ): DevinWatchdogConfig | null {
-	const config = readDevinWatchdogConfig(setting);
+	if (env.AGENTS_DEMO === "1") return null;
+	const config = readDevinWatchdogConfig(env.AGENTS_DEVIN_WATCHDOG);
 	return workspaceId && config?.workspaceId === workspaceId ? config : null;
 }
 
