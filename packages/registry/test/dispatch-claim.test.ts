@@ -304,7 +304,8 @@ describe("DispatchClaimStore (inactive, KV-only, no migration)", () => {
 			NOW,
 			5_000,
 		);
-		// A delayed older poll (positive, observed earlier) must be refused.
+		// A delayed older poll (positive, observed earlier) is refused; since its
+		// authority conflicts with the newer revocation, the refusal fails closed.
 		expect(
 			s.writeAuthoritySnapshot(
 				scopeOf(binding()),
@@ -312,7 +313,7 @@ describe("DispatchClaimStore (inactive, KV-only, no migration)", () => {
 				NOW + 1,
 				5_000,
 			),
-		).toEqual({ written: false, reason: "evidence-not-newer" });
+		).toEqual({ written: false, reason: "evidence-conflict" });
 		expect(s.claim(binding(), REVISION, NOW + 1, lanesOf(binding()))).toEqual({
 			outcome: "rejected",
 			reason: "approval-not-positive",
@@ -702,6 +703,49 @@ describe("DispatchClaimStore (inactive, KV-only, no migration)", () => {
 		expect(s.read(binding())?.state).toBe("delivered");
 	});
 
+	describe("conflicting evidence fails closed", () => {
+		it("accepts a byte-identical duplicate as evidence-not-newer but refuses any authority conflict", () => {
+			const { store: s } = store();
+			const lane = binding();
+			const scope = scopeOf(lane);
+			const snap = evidence({ evidenceAt: NOW - 100 });
+			expect(s.writeAuthoritySnapshot(scope, snap, NOW, 5_000)).toEqual({ written: true });
+			// identical re-write: harmless duplicate
+			expect(s.writeAuthoritySnapshot(scope, snap, NOW, 5_000)).toEqual({
+				written: false,
+				reason: "evidence-not-newer",
+			});
+			// same task, same revision, same timestamp - but the holds changed empty->incident
+			expect(
+				s.writeAuthoritySnapshot(scope, { ...snap, holds: ["incident-response"] }, NOW, 5_000),
+			).toEqual({ written: false, reason: "evidence-conflict" });
+			// and an owner flip at the same timestamp is a conflict too
+			expect(
+				s.writeAuthoritySnapshot(scope, { ...snap, ownerLane: "other-lane" }, NOW, 5_000),
+			).toEqual({ written: false, reason: "evidence-conflict" });
+		});
+
+		it("an equal-time incident from another task on the same lane is a lane-wide conflict, not an overwrite", () => {
+			const { store: s } = store();
+			const lane = binding();
+			const taskA = scopeOf(lane);
+			const taskB = { ...taskA, taskKey: "CARD-999" };
+			// task A on the lane: empty holds at T
+			expect(
+				s.writeAuthoritySnapshot(taskA, evidence({ holds: [], evidenceAt: NOW - 500 }), NOW, 5_000),
+			).toEqual({ written: true });
+			// task B on the same lane (the lane moved on): incident hold at the very same timestamp.
+			// There is no ordering to decide which one is true - the write is refused.
+			expect(
+				s.writeAuthoritySnapshot(
+					taskB,
+					evidence({ holds: ["incident-response"], evidenceAt: NOW - 500 }),
+					NOW,
+					5_000,
+				),
+			).toEqual({ written: false, reason: "lane-holds-conflict" });
+		});
+	});
 	it("a delayed older empty poll cannot erase a newer incident hold on the same lane", () => {
 		const { store: s } = store();
 		const lane = binding();

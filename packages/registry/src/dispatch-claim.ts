@@ -237,7 +237,26 @@ export class DispatchClaimStore {
 					return { written: false as const, reason: "revision-regression" };
 				}
 				if (snapshot.taskRevision === existing.taskRevision && evidenceAt <= existing.evidenceAt) {
-					return { written: false as const, reason: "evidence-not-newer" };
+					// A non-advancing write is a harmless duplicate only when every
+					// authority field — owner, approval, expiry, standby and the exact
+					// hold contents — matches what is already recorded. Any conflict at
+					// an equal or older timestamp means two evidence sources disagree
+					// about the present, and disagreement fails closed.
+					const sameHolds =
+						snapshot.holds.length === existing.holds.length &&
+						snapshot.holds.every((hold, index) => hold === existing.holds[index]);
+					const sameStandby =
+						JSON.stringify(snapshot.standby ?? null) === JSON.stringify(existing.standby ?? null);
+					const duplicate =
+						snapshot.approvalPositive === existing.approvalPositive &&
+						snapshot.approvalExpiresAt === existing.approvalExpiresAt &&
+						snapshot.ownerLane === existing.ownerLane &&
+						snapshot.ownerBindingId === existing.ownerBindingId &&
+						sameHolds &&
+						sameStandby;
+					return duplicate
+						? { written: false as const, reason: "evidence-not-newer" }
+						: { written: false as const, reason: "evidence-conflict" };
 				}
 			}
 			this.storage.kv.put(key, { ...snapshot, writtenAt: now });
@@ -248,6 +267,17 @@ export class DispatchClaimStore {
 			// about one task can never erase a newer hold observed for another.
 			const mirrorKey = laneHoldsKey(scope.workspaceId, scope.lane, scope.bindingId);
 			const existingMirror = this.storage.kv.get<LaneHolds>(mirrorKey);
+			if (
+				existingMirror &&
+				evidenceAt === existingMirror.evidenceAt &&
+				(snapshot.holds.length !== existingMirror.holds.length ||
+					snapshot.holds.some((hold, index) => hold !== existingMirror.holds[index]))
+			) {
+				// Two evidence writes at the same timestamp disagree about this lane's
+				// holds — possibly about different tasks. There is no ordering to break
+				// the tie, so the whole write is refused and every claim fails closed.
+				return { written: false as const, reason: "lane-holds-conflict" };
+			}
 			if (!existingMirror || evidenceAt > existingMirror.evidenceAt) {
 				const laneHolds: LaneHolds = { holds: snapshot.holds, evidenceAt, writtenAt: now };
 				this.storage.kv.put(mirrorKey, laneHolds);

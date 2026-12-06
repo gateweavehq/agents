@@ -4704,6 +4704,38 @@ export class RegistryDO extends DurableObject {
 													after,
 												),
 										);
+										// A re-verification that no longer sees the episode revokes it
+										// durably before returning: without this, the discarded scan
+										// would leave the old READY reusable if the session waits again
+										// before the next alarm without posting a new one. The write is
+										// fenced to the exact current episode — a scan that has already
+										// moved to a newer episode is never touched.
+										const revoked = poll.scan?.scanRevokedEvidenceId ?? null;
+										const attempted = row.observation?.state === "waiting" ? row.observation : null;
+										const stillReady =
+											attempted !== null &&
+											poll.observation.state === "waiting" &&
+											poll.observation.episodeKey === attempted.episodeKey;
+										if (!stillReady && revoked && attempted) {
+											this.#write(() => {
+												const updated = this.#db
+													.update(schema.devinWatchdogSessions)
+													.set({
+														scanHandoffKey: null,
+														scanEvidenceId: null,
+														scanRevokedEvidenceId: revoked,
+													})
+													.where(
+														and(
+															eq(schema.devinWatchdogSessions.bindingId, row.binding.bindingId),
+															eq(schema.devinWatchdogSessions.scanEvidenceId, revoked),
+														),
+													)
+													.returning({ bindingId: schema.devinWatchdogSessions.bindingId })
+													.get();
+												return updated !== undefined;
+											});
+										}
 										return poll.observation;
 									} catch {
 										return null;

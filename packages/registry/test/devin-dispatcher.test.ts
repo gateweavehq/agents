@@ -99,7 +99,7 @@ class FakeProvider {
 	rereadDelayMs = 0;
 	constructor(
 		readonly states: Record<string, "waiting" | "working">,
-		private readonly flip: Record<string, "working" | "rewait" | "gone"> = {},
+		public flip: Record<string, "working" | "rewait" | "gone"> = {},
 	) {}
 
 	setState(bindingId: string, state: "waiting" | "working"): void {
@@ -707,6 +707,82 @@ describe("the staging-only scheduled Devin dispatcher composition", () => {
 		expect(provider.posts.length).toBe(1);
 	});
 
+	it("conflicting current evidence in a later cycle blocks the waiting lane before any claim", async () => {
+		const workspaceId = "dispatcher-evidence-conflict";
+		const provider = new FakeProvider({ "worker-one": "working", "worker-two": "working" });
+		vi.stubGlobal("fetch", provider.fetch);
+		const pinned = Date.now();
+		const stub = await prepare(workspaceId, [], {
+			"worker-one": {
+				track: trackEvidence(workspaceId, lanes[0], "TEST-1001", 7, { evidenceAt: pinned }),
+				provider: providerEvidence(),
+			},
+			"worker-two": {
+				track: trackEvidence(workspaceId, lanes[1], "TEST-1002", 3, { evidenceAt: pinned }),
+				provider: providerEvidence(),
+			},
+		});
+		await runDurableObjectAlarm(stub);
+		expect(provider.posts).toHaveLength(0);
+
+		// The same task at the same revision and timestamp suddenly carries an incident
+		// hold: two evidence sources disagree about the present, so the ingest must fail
+		// closed rather than pass as a duplicate of the cached empty record.
+		provider.setState("worker-one", "waiting");
+		await stub.setDevinDispatcherEvidence(
+			"worker-two",
+			trackEvidence(workspaceId, lanes[1], "TEST-1002", 3, {
+				evidenceAt: pinned,
+				holds: ["incident-response"],
+			}),
+			providerEvidence(),
+		);
+		await forceWatchdogsDue(stub);
+		await runDurableObjectAlarm(stub);
+		expect(provider.posts).toHaveLength(0);
+		expect(
+			await stub.readDevinDispatcherClaim(
+				claimLookup(workspaceId, lanes[0], "TEST-1001", "worker-one-next", 7),
+			),
+		).toBeNull();
+	});
+
+	it("a READY revoked during re-verification stays revoked when the session re-waits without a new READY", async () => {
+		const workspaceId = "dispatcher-reverify-revocation";
+		const provider = new FakeProvider(
+			{ "worker-one": "waiting", "worker-two": "working" },
+			{ "worker-one": "working" },
+		);
+		vi.stubGlobal("fetch", provider.fetch);
+		const stub = await prepare(workspaceId, [], {
+			"worker-one": {
+				track: trackEvidence(workspaceId, lanes[0], "TEST-1001", 7),
+				provider: providerEvidence(),
+			},
+			"worker-two": {
+				track: trackEvidence(workspaceId, lanes[1], "TEST-1002", 3),
+				provider: providerEvidence(),
+			},
+		});
+		// First cycle: the original observation is waiting, but the re-read already sees
+		// the session working — nothing sends, and the episode's READY is durably revoked.
+		await runDurableObjectAlarm(stub);
+		expect(provider.posts).toHaveLength(0);
+
+		// The session waits again before the next alarm without posting a new READY:
+		// the old episode's evidence must stay revoked, so no scan resurrects it.
+		provider.flip = {};
+		provider.setState("worker-one", "waiting");
+		await forceWatchdogsDue(stub);
+		await runDurableObjectAlarm(stub);
+		expect(provider.posts).toHaveLength(0);
+		expect(
+			await stub.readDevinDispatcherClaim(
+				claimLookup(workspaceId, lanes[0], "TEST-1001", "worker-one-next", 7),
+			),
+		).toBeNull();
+	});
+
 	it("evidence aging out during the provider re-read yields zero POST", async () => {
 		const workspaceId = "dispatcher-expiry-in-await";
 		const provider = new FakeProvider({ "worker-one": "waiting", "worker-two": "working" });
@@ -805,22 +881,23 @@ describe("runDevinDispatch post-await rechecks", () => {
 		for (const [index, lane] of unitLanes.entries()) {
 			const taskKey = index === 0 ? "TEST-1001" : "TEST-1002";
 			const revision = index === 0 ? 7 : 3;
-			expect(
-				store.writeAuthoritySnapshot(
-					{ workspaceId, lane: lane.lane, bindingId: lane.bindingId, taskKey },
-					{
-						taskRevision: revision,
-						approvalPositive: true,
-						approvalExpiresAt: now + 60_000,
-						ownerLane: lane.lane,
-						ownerBindingId: lane.bindingId,
-						holds: [],
-						evidenceAt: now,
-					},
-					now,
-					500,
-				),
-			).toEqual({ written: true });
+			if (index !== 0)
+				expect(
+					store.writeAuthoritySnapshot(
+						{ workspaceId, lane: lane.lane, bindingId: lane.bindingId, taskKey },
+						{
+							taskRevision: revision,
+							approvalPositive: true,
+							approvalExpiresAt: now + 60_000,
+							ownerLane: lane.lane,
+							ownerBindingId: lane.bindingId,
+							holds: [],
+							evidenceAt: now,
+						},
+						now,
+						500,
+					),
+				).toEqual({ written: true });
 			expect(
 				store.writeOperatorReceipt(
 					workspaceId,
@@ -850,8 +927,8 @@ describe("runDevinDispatch post-await rechecks", () => {
 				episodeKey,
 			},
 			observedAt: now,
-			trackInput: trackEvidence(workspaceId, unitLanes[0], "TEST-1001", 7),
-			providerInput: providerEvidence(),
+			trackInput: trackEvidence(workspaceId, unitLanes[0], "TEST-1001", 7, { evidenceAt: now }),
+			providerInput: providerEvidence({ providerEvidenceAt: now }),
 			senderSetting: JSON.stringify({ enabled: true, orgId: ORG, sessions }),
 			sendToken: SEND_TOKEN,
 			observerCredential: WATCHDOG_TOKEN,
