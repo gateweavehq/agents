@@ -123,26 +123,23 @@ export function readDevinWatchdogLanes(
 			.select({
 				state: devinWatchdogSessions.state,
 				nextPollAt: devinWatchdogSessions.nextPollAt,
-				updatedAt: devinWatchdogSessions.updatedAt,
-				lastError: devinWatchdogSessions.lastError,
+				lastPollAt: devinWatchdogSessions.lastPollAt,
+				lastPollOutcome: devinWatchdogSessions.lastPollOutcome,
 			})
 			.from(devinWatchdogSessions)
 			.where(eq(devinWatchdogSessions.bindingId, alias))
 			.get();
 		const lastOutcome =
-			!row || row.state === "pending"
+			row?.lastPollOutcome ??
+			(!row || row.state === "pending"
 				? "pending"
-				: row.state === "unavailable"
-					? row.nextPollAt === null
-						? "disabled"
-						: "retry_scheduled"
-					: row.lastError
-						? "degraded"
-						: "observed";
+				: row.state === "unavailable" && row.nextPollAt === null
+					? "disabled"
+					: "pending");
 		return {
 			alias,
 			state: row?.state ?? "pending",
-			lastPollAt: lastOutcome === "pending" ? null : (row?.updatedAt ?? null),
+			lastPollAt: row?.lastPollAt ?? null,
 			lastOutcome,
 			nextPollAt: row?.nextPollAt ?? null,
 		};
@@ -582,6 +579,8 @@ export function settleDevinWatchdog(
 					state: "unavailable",
 					attempts,
 					nextPollAt: now + delay,
+					lastPollAt: now,
+					lastPollOutcome: "retry_scheduled",
 					lastError: outcome.error,
 				})
 				.where(current)
@@ -600,6 +599,8 @@ export function settleDevinWatchdog(
 				attempts: 0,
 				nextPollAt: now + DEVIN_WATCHDOG_POLL_MS,
 				lastObservedAt: now,
+				lastPollAt: now,
+				lastPollOutcome: outcome.error ? "degraded" : "observed",
 				lastError: outcome.error ?? null,
 				handoffKey: waiting?.handoffKey ?? null,
 				evidenceId: waiting?.evidenceId ?? null,

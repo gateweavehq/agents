@@ -19,6 +19,7 @@ import {
 	observeDevinWorker,
 	readDevinSessionDetails,
 	readDevinSessionMessagesPage,
+	readDevinWatchdogLanes,
 	reconcileDevinWatchdogBindings,
 	settleDevinWatchdog,
 } from "../src/devin-watchdog";
@@ -459,8 +460,44 @@ describe("the observe-only Devin watchdog adapter", () => {
 			expect(rows.find((row) => row.bindingId === "worker-two")).toMatchObject({
 				scanRevokedEvidenceId: "evt-ready",
 			});
+			const removed = readDevinWatchdogLanes(db, config);
+			expect(removed).toEqual([
+				{
+					alias: "worker-one",
+					state: "unavailable",
+					lastPollAt: null,
+					lastOutcome: "disabled",
+					nextPollAt: null,
+				},
+				{
+					alias: "worker-two",
+					state: "unavailable",
+					lastPollAt: 1_500,
+					lastOutcome: "observed",
+					nextPollAt: null,
+				},
+			]);
 			expect(nextDevinWatchdogAt(db)).toBeNull();
 			expect(claimDueDevinWatchdogs(db, 3_000)).toHaveLength(0);
+
+			reconcileDevinWatchdogBindings(
+				db,
+				devinWatchdogActiveConfigFor(activeEnv, "workspace-fixture"),
+				2_500,
+			);
+			expect(readDevinWatchdogLanes(db, config)).toEqual([
+				{ ...removed[0], lastOutcome: "pending", nextPollAt: 2_500 },
+				{ ...removed[1], nextPollAt: 2_500 },
+			]);
+			reconcileDevinWatchdogBindings(
+				db,
+				devinWatchdogActiveConfigFor(activeEnv, "workspace-fixture"),
+				3_000,
+			);
+			expect(readDevinWatchdogLanes(db, config)).toEqual([
+				{ ...removed[0], lastOutcome: "pending", nextPollAt: 2_500 },
+				{ ...removed[1], nextPollAt: 2_500 },
+			]);
 		});
 	});
 

@@ -71,6 +71,7 @@ import m0069 from "./0069_evaluation_expectation.sql";
 import m0070 from "./0070_evaluation_expectation_guards.sql";
 import m0071 from "./0071_memory_replacement.sql";
 import m0072 from "./0072_devin_watchdog.sql";
+import m0073 from "./0073_kind_drax.sql";
 import journal from "./meta/_journal.json";
 
 export default {
@@ -149,5 +150,6 @@ export default {
 		m0070,
 		m0071,
 		m0072,
+		m0073,
 	},
 };
