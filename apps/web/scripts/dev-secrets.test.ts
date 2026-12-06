@@ -37,7 +37,7 @@ it("keeps the self-hosted settings table and example aligned with the declared n
 	]);
 	// Tests-only settings, never set in a deployment: the harness marker and the quota tests'
 	// pinned clock, both honored only with the harness.
-	for (const managed of ["AGENTS_TEST_HARNESS", "EXTERNAL_MCP_RATE_LIMIT_NOW"])
+	for (const managed of ["AGENTS_TEST_HARNESS", "EXTERNAL_MCP_RATE_LIMIT_NOW", "AUTH_RATE_LIMIT_NOW"])
 		expect(names.delete(managed)).toBe(true);
 
 	const example = readFileSync(new URL(".dev.vars.example", root), "utf8");
