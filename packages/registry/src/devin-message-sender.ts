@@ -134,7 +134,12 @@ export function readDevinDispatchReceipt(message: string): string | null {
 export type DevinMessageSendOutcome =
 	| {
 			kind: "refused";
-			reason: "disabled" | "missing_credential" | "out_of_scope" | "invalid_dispatch";
+			reason:
+				| "disabled"
+				| "missing_credential"
+				| "out_of_scope"
+				| "invalid_dispatch"
+				| "episode-evidence-retired";
 	  }
 	| { kind: "sent"; dispatchId: string }
 	| { kind: "rejected"; status: number }

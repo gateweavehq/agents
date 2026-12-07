@@ -4756,6 +4756,32 @@ export class RegistryDO extends DurableObject {
 								freshnessMs: devinDispatchEvidenceFreshnessMs(this.env),
 								mayWrite: () =>
 									!moveStateNow(this.ctx.storage, Date.now()) && !this.workspaceIsDeleted(),
+								episodeStillDurable: () => {
+									// The episode's ground truth is the durable scan state, read
+									// synchronously at the instant of the claim and again of the
+									// send: an in-memory observation or re-verification from
+									// before a freeze is stale the moment the freeze retires
+									// every live episode. Exact evidence and handoff key must
+									// still be there, and never as the revoked marker.
+									const expectedEvidence = row.scan?.scanEvidenceId ?? null;
+									const expectedHandoff = row.scan?.scanHandoffKey ?? null;
+									if (!expectedEvidence || !expectedHandoff) return false;
+									const durable = this.#db
+										.select({
+											scanEvidenceId: schema.devinWatchdogSessions.scanEvidenceId,
+											scanHandoffKey: schema.devinWatchdogSessions.scanHandoffKey,
+											scanRevokedEvidenceId: schema.devinWatchdogSessions.scanRevokedEvidenceId,
+										})
+										.from(schema.devinWatchdogSessions)
+										.where(eq(schema.devinWatchdogSessions.bindingId, row.binding.bindingId))
+										.get();
+									return (
+										durable !== undefined &&
+										durable.scanEvidenceId === expectedEvidence &&
+										durable.scanHandoffKey === expectedHandoff &&
+										durable.scanRevokedEvidenceId !== expectedEvidence
+									);
+								},
 							}),
 						]
 					: [],
@@ -6222,6 +6248,14 @@ export class RegistryDO extends DurableObject {
 					scan_evidence_id = NULL,
 					scan_handoff_key = NULL
 				WHERE scan_evidence_id IS NOT NULL`,
+			);
+			// Outstanding poll leases die with the freeze too: a poll that started
+			// before it would otherwise settle pre-freeze observations after thaw —
+			// restoring the very evidence this transaction retires — because its
+			// settle fences on the lease still being there. With the lease gone the
+			// settle matches nothing, and the row simply becomes due again.
+			storage.sql.exec(
+				`UPDATE devin_watchdog_sessions SET lease_id = NULL WHERE lease_id IS NOT NULL`,
 			);
 		});
 		if (!out.frozen) return { ...out, conversations };

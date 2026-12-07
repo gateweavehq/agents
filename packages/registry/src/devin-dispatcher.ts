@@ -257,6 +257,15 @@ export interface DevinDispatchRunInput {
 	 * original observation can never be sent to. Returns null when the read fails.
 	 */
 	reverifyEpisode: () => Promise<DevinWatchdogObservation | null>;
+	/**
+	 * Synchronously reads whether the episode's READY evidence is still the durable
+	 * scan state: same evidence and handoff key, and never the revoked marker. The
+	 * observation this dispatch builds on may be in-memory from before a freeze —
+	 * which retires every live episode — so the durable state is consulted again
+	 * immediately before the claim and again immediately before the send. Anything
+	 * short of an exact match fails closed.
+	 */
+	episodeStillDurable?: () => boolean;
 	now: number;
 	freshnessMs: number;
 	mayWrite?: () => boolean;
@@ -420,6 +429,14 @@ export async function runDevinDispatch(
 	if (input.mayWrite && !input.mayWrite())
 		return { kind: "inactive", reason: "registry-unavailable" };
 
+	// The durable scan state is the episode's only ground truth: the observation and
+	// the re-verification above may both be in-memory continuations of a scan the
+	// freeze has since retired. Synchronously require the exact evidence and handoff
+	// key to still be the durable ones — and never the revoked marker — before the
+	// claim consumes anything.
+	if (input.episodeStillDurable && !input.episodeStillDurable()) {
+		return { kind: "blocked", reasons: ["episode-evidence-retired"] };
+	}
 	const dispatchId = bindDispatchId(track.taskKey, input.observation.episodeKey);
 	const claimBinding: ClaimBinding = {
 		workspaceId: input.workspaceId,
@@ -444,6 +461,17 @@ export async function runDevinDispatch(
 	const taskLineText = devinDispatchTaskLine(track.taskKey, track.taskRevision);
 	if (!receipt || !taskLineText) return { kind: "inactive", reason: "dispatch-receipt-invalid" };
 	const message = `${receipt}\n${taskLineText}`;
+	// And once more immediately before the wire: the claim is already consumed, but a
+	// retired episode must never reach the provider — an unconsumed attempt is
+	// conservative, a stale POST is not.
+	if (input.episodeStillDurable && !input.episodeStillDurable()) {
+		return {
+			kind: "attempted",
+			claim,
+			send: { kind: "refused", reason: "episode-evidence-retired" },
+			settled: null,
+		};
+	}
 	const send = await sendPreparedDevinMessage(
 		{
 			orgId: sender.orgId,

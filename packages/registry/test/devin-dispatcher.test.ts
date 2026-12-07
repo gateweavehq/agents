@@ -794,7 +794,7 @@ describe("the staging-only scheduled Devin dispatcher composition", () => {
 		// the session working — nothing sends, and the episode's READY is durably revoked.
 		await runDurableObjectAlarm(stub);
 		expect(provider.posts).toHaveLength(0);
-		const probeScan = await runInDurableObject(
+		await runInDurableObject(
 			stub as never,
 			(_instance, state) =>
 				[
@@ -824,9 +824,12 @@ describe("the staging-only scheduled Devin dispatcher composition", () => {
 
 	it("a move beginning during the provider re-verify prevents the revocation write", async () => {
 		const workspaceId = "dispatcher-reverify-freeze";
+		// The re-read still sees the session waiting: the post-thaw continuation's
+		// in-memory pre-freeze scan then passes episode re-verification, which is the
+		// exact race — only the durable-evidence fence may stop the dispatch.
 		const provider = new FakeProvider(
 			{ "worker-one": "waiting", "worker-two": "working" },
-			{ "worker-one": "working" },
+			{ "worker-one": "waiting" },
 		);
 		vi.stubGlobal("fetch", provider.fetch);
 		const stub = await prepare(workspaceId, [], {
@@ -851,6 +854,12 @@ describe("the staging-only scheduled Devin dispatcher composition", () => {
 		// atomically in its own transaction, exactly as a move beginning mid-reverify.
 		const move = await stub.moveOut("move-during-reverify", "elsewhere");
 		expect("frozen" in move && move.frozen).toBe(true);
+		// The move dies at once and the freeze thaws BEFORE the delayed provider answer
+		// is released: the re-verification's continuation then runs after thaw, exactly
+		// the race in which its in-memory pre-freeze scan must not authorize anything.
+		await runInDurableObject(stub as never, (_instance, state) => {
+			thaw(state.storage);
+		});
 		await alarm;
 		expect(provider.posts).toHaveLength(0);
 		const scan = await runInDurableObject(
@@ -865,17 +874,16 @@ describe("the staging-only scheduled Devin dispatcher composition", () => {
 					),
 				][0],
 		);
-		// The freeze itself retired the live episode evidence atomically: nothing the
-		// reverify dropped could survive, because nothing live remained to drop.
+		// The freeze itself retired the live episode evidence atomically, and nothing
+		// in the post-thaw continuation restored it: not the re-verification whose
+		// in-memory scan still held it, and not the poll whose lease died with the
+		// freeze.
 		expect(scan?.scan_evidence_id).toBeNull();
 		expect(scan?.scan_revoked_evidence_id).toBe("worker-one-worker-one-next");
 
-		// The move dies halfway and the freeze lapses. The session waits again without
-		// a new READY: the retired episode must not thaw back into a dispatch — the
-		// old READY can never be reused, however the scan reads the session now.
-		await runInDurableObject(stub as never, (_instance, state) => {
-			thaw(state.storage);
-		});
+		// The session waits again without a new READY: the retired episode must not
+		// thaw back into a dispatch — the old READY can never be reused, however the
+		// scan reads the session now.
 		provider.flip = {};
 		provider.setState("worker-one", "waiting");
 		await forceWatchdogsDue(stub);
