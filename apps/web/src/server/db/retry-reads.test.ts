@@ -2,7 +2,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { createAuth } from "../auth/config";
 import { createDb } from ".";
 import { faulty, LOCAL, migratedD1 } from "./faulty-d1";
-import { idempotentWrite, READ_ATTEMPTS, retryingReads } from "./retry-reads";
+import { READ_ATTEMPTS, retryingReads } from "./retry-reads";
 
 // A read of D1 that fails for a moment. Under load, the local runtime's D1 answered one
 // read of a session with the error below, and a signed-in person's page was a 500 that said
@@ -304,24 +304,23 @@ describe("a busy write", () => {
 		return { database, state };
 	}
 
-	it("is sent again when repeating it cannot apply it twice: a constant update", async () => {
+	it("is sent once even when its shape looks repeatable: a constant update", async () => {
 		const { database, state } = await withUser("w1");
 		const d1 = retryingReads(database, { random: () => 0 });
 		state.failures = 1;
 		state.message = BUSY_ERROR;
 
-		await d1
-			.prepare("update user set name = ?, updated_at = ? where id = ?")
-			.bind("Renn", 7, "w1")
-			.run();
+		// Constants or not: the failure is ambiguous, and the statement is never sent
+		// again — repeatable-looking or otherwise.
+		await expect(
+			d1
+				.prepare("update user set name = ?, updated_at = ? where id = ?")
+				.bind("Renn", 7, "w1")
+				.run(),
+		).rejects.toThrow("SQLITE_BUSY");
 
-		expect(state.sent).toHaveLength(2);
-		expect(logged()).toBe("d1: a write failed (busy) and is sent again (attempt 1)");
-		const row = await d1
-			.prepare("select name, updated_at from user where id = ?")
-			.bind("w1")
-			.first<{ name: string; updated_at: number }>();
-		expect(row).toEqual({ name: "Renn", updated_at: 7 });
+		expect(state.sent).toHaveLength(1);
+		expect(warned).not.toHaveBeenCalled();
 	});
 
 	it("a delete never is: destruction is not convergent, however the failure is worded", async () => {
@@ -449,38 +448,99 @@ describe("a busy write", () => {
 		expect(rows.results).toHaveLength(1);
 	});
 
-	it("and the same loss after an idempotent update still ends in exactly its state", async () => {
+	it("and the same loss after a constant update: one execution, however convergent it looks", async () => {
 		const { database, state } = await withUser("w6");
 		const d1 = retryingReads(database, { random: () => 0 });
 		state.failures = 1;
 		state.message = BUSY_ERROR;
 		state.post = true;
 
-		// The write commits, its answer is lost, and it is sent again: applying the same
-		// constants twice leaves the same row as once, which is the whole ground for retrying.
-		await d1
-			.prepare("update user set name = ?, updated_at = ? where id = ?")
-			.bind("Renn", 7, "w6")
-			.run();
+		// The write commits and its answer is lost. Convergent as constants may be, the
+		// wrapper cannot know it committed — so nothing is sent again, and what the one
+		// execution wrote is exactly what stands.
+		await expect(
+			d1
+				.prepare("update user set name = ?, updated_at = ? where id = ?")
+				.bind("Renn", 7, "w6")
+				.run(),
+		).rejects.toThrow("SQLITE_BUSY");
 
-		expect(state.sent).toHaveLength(2);
-		const row = await d1
+		expect(state.sent).toHaveLength(1);
+		const row = await real
 			.prepare("select name, updated_at from user where id = ?")
 			.bind("w6")
 			.first<{ name: string; updated_at: number }>();
 		expect(row).toEqual({ name: "Renn", updated_at: 7 });
 	});
 
-	it("is given up on after the attempts, and the next write answers", async () => {
+	it("and its replay would take a second row with it: one execution, the newer row untouched", async () => {
+		const { database, state } = faulty(real);
+		await database
+			.prepare(
+				"insert into user (id, name, email, email_verified, created_at, updated_at) values (?, ?, ?, ?, ?, ?)",
+			)
+			.bind("wu1", "Wren", "wu1@example.com", 0, 0, 0)
+			.run();
+		const writeWu2 = () =>
+			real
+				.prepare(
+					"insert into user (id, name, email, email_verified, created_at, updated_at) values (?, ?, ?, ?, ?, ?)",
+				)
+				.bind("wu2", "Wren", "wu2@example.com", 0, 0, 0)
+				.run();
+		// The retry's wait is the exact window a replay's where re-evaluates in: wu2
+		// becomes eligible inside it, the way a row drifts into the predicate between
+		// one execution and a second. If a replay ever happens, it takes wu2 with it.
+		const d1 = retryingReads(database, {
+			random: () => 0,
+			sleep: async () => {
+				await writeWu2();
+			},
+		});
+		state.sent.length = 0;
+		state.failures = 1;
+		state.message = BUSY_ERROR;
+		state.post = true;
+
+		// The update commits on every row still updated_at = 0 — just wu1 — and its answer
+		// is lost. Nothing is sent again, so the wait never runs and never inserts: the
+		// row that a replay would have taken arrives after, exactly as written.
+		try {
+			await d1.prepare("update user set name = ? where updated_at = ?").bind("Renn", 0).run();
+		} catch {
+			// the lost answer is the caller's failure, whatever it was
+		}
+		if (!(await real.prepare("select id from user where id = ?").bind("wu2").first())) {
+			await writeWu2();
+		}
+
+		expect(state.sent).toHaveLength(1);
+		expect(warned).not.toHaveBeenCalled();
+		const first = await real
+			.prepare("select name from user where id = ?")
+			.bind("wu1")
+			.first<{ name: string }>();
+		const second = await real
+			.prepare("select name from user where id = ?")
+			.bind("wu2")
+			.first<{ name: string }>();
+		expect(first?.name).toBe("Renn");
+		expect(second?.name).toBe("Wren");
+	});
+
+	it("fails its caller at once, and the next write answers", async () => {
 		const { database, state } = await withUser("w7");
 		const d1 = retryingReads(database, { random: () => 0 });
 		state.failures = READ_ATTEMPTS;
 		state.message = BUSY_ERROR;
 
+		// One execution is all a write ever gets: the failure is the caller's immediately,
+		// and a later statement is served on its own.
 		await expect(
 			d1.prepare("update user set name = ? where id = ?").bind("Renn", "w7").run(),
 		).rejects.toThrow("SQLITE_BUSY");
-		expect(state.sent).toHaveLength(READ_ATTEMPTS);
+		expect(state.sent).toHaveLength(1);
+		expect(warned).not.toHaveBeenCalled();
 
 		state.failures = 0;
 		await d1.prepare("update user set name = ? where id = ?").bind("Renn", "w7").run();
@@ -491,12 +551,14 @@ describe("a busy write", () => {
 		expect(row?.name).toBe("Renn");
 	});
 
-	it("keeps a failing session update from losing the answer better-auth was promised", async () => {
+	it("a failing session update is executed once and its failure is better-auth's own", async () => {
 		const { database, state } = faulty(real);
 		const { auth, cookie } = await signedUp(database, "busy@example.com");
 
 		// The session is nearly expired, so the read refreshes it: the first statement is the
-		// read, the second its update — and only the update is failed, by name.
+		// read, the second its update — and only the update is failed, by name. The update is
+		// never sent again: exactly one execution reaches the database, however the failure is
+		// worded, and what better-auth does with the failure is its own reconciliation.
 		const soon = Date.now() + 3600 * 1000;
 		await database
 			.prepare("update session set expires_at = ?, updated_at = ?")
@@ -506,21 +568,10 @@ describe("a busy write", () => {
 		state.failures = 1;
 		state.message = BUSY_ERROR;
 		state.only = /^\s*update/i;
-		const found = await auth.api.getSession({ headers: new Headers({ cookie }) });
+		await auth.api.getSession({ headers: new Headers({ cookie }) }).catch(() => null);
 
-		expect(found?.user.email).toBe("busy@example.com");
 		const updates = state.sent.filter((query) => /^\s*update/i.test(query));
-		expect(updates).toHaveLength(2);
-		// The exact state after: the refresh the first answer lost is the one the row holds.
-		const user = await database
-			.prepare("select id from user where email = ?")
-			.bind("busy@example.com")
-			.first<{ id: string }>();
-		const row = await database
-			.prepare("select expires_at from session where user_id = ?")
-			.bind(user?.id ?? "")
-			.first<{ expires_at: number }>();
-		expect(row?.expires_at ?? 0).toBeGreaterThan(soon + 24 * 3600 * 1000);
+		expect(updates).toHaveLength(1);
 	});
 });
 
@@ -586,30 +637,5 @@ describe("statements never sent again", () => {
 
 		await expect(d1.prepare("select 1; select 2").all()).rejects.toThrow("SQLITE_BUSY");
 		expect(state.sent).toHaveLength(1);
-	});
-});
-
-describe("idempotentWrite", () => {
-	it.each([
-		["a constant update", "update user set name = ?, updated_at = ? where id = ?", true],
-		[
-			"a quoted constant update",
-			'update "session" set "expires_at" = ? where "session"."token" = ? returning "id"',
-			true,
-		],
-		["a literal update", "update user set name = 'x', updated_at = 3 where id = 1", true],
-		["a delete", "delete from session where token = ?", false],
-		["an insert", "insert into user (id) values (?)", false],
-		["an insert or replace", "insert or replace into user (id) values (?)", false],
-		["a counting update", "update user set updated_at = updated_at + 1 where id = ?", false],
-		["a calling update", "update user set updated_at = datetime('now') where id = ?", false],
-		["a column-copying update", "update user set name = email where id = ?", false],
-		["a limited delete", "delete from session where token = ? limit 1", false],
-		["an ordered delete", "delete from session order by token", false],
-		["two statements", "update user set name = ? where id = ?; update user set name = ?", false],
-		["a keyword inside a string", "update user set name = 'where limit' where id = ?", true],
-		["a select", "select 1", false],
-	])("%s", async (_what, query, expected) => {
-		expect(idempotentWrite(query)).toBe(expected);
 	});
 });

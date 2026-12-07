@@ -17,11 +17,6 @@ function isSingleSelect(query: string): boolean {
 	return /^\s*select\b/i.test(query) && !/;\s*\S/.test(query);
 }
 
-/** A statement sent alone: one statement only, whatever kind, for the reason isSingleSelect gives. */
-function isSingleStatement(query: string): boolean {
-	return !/;\s*\S/.test(query);
-}
-
 /** The four ways a statement is sent. `bind` only makes another statement. */
 const SENDS: ReadonlySet<PropertyKey> = new Set(["all", "raw", "first", "run"]);
 
@@ -45,123 +40,24 @@ const PASSING: readonly (readonly [label: string, text: string])[] = [
 ];
 
 /**
- * The one failure a write can be sent again after — but only ever a write that is known
- * idempotent. `busy` says nothing about whether the statement ran: the error reaching a worker
- * is a fresh `Error` built from a text alone (the local runtime drops the cause across the RPC
- * boundary), so a genuine pre-execution refusal cannot be told from an ambiguous post-commit
- * one, or from an error whose text merely carries the token — a column's name, say. Cloudflare's
- * own guidance is to retry a write only when repeating it is safe, never on the error's words.
- * What makes repeating safe is the statement, not the failure: `idempotentWrite` below. The
- * token is only the hint that a second try is worth making at all. The local runtime answers it
- * under parallel writes, which is how the browser tests lost a session update and with it the
- * page they were opening.
+ * The busy token, which decides whether a failed read is worth sending again at all. It says
+ * nothing about whether the statement ran: the error reaching a worker is a fresh `Error`
+ * built from a text alone (the local runtime drops the cause across the RPC boundary), so a
+ * genuine pre-execution refusal cannot be told from an ambiguous post-commit one, or from an
+ * error whose text merely carries the token — a column's name, say. For a read that distinction
+ * costs nothing: reading twice changes nothing. A write is never sent again on any failure,
+ * because every write failure is ambiguous — it may have committed although its answer was
+ * lost — and no error text, statement shape or table of rules can prove otherwise for the
+ * general case: even a constant-assignment `update` re-evaluates its `where` against rows
+ * that changed since, so a replay can touch rows one execution never would. Cloudflare's own
+ * guidance is to retry a write only when repeating it is safe; safe means reconciling the
+ * operation's stable identity and exact prior result, which is the caller's knowledge, not
+ * this wrapper's. The local runtime answers busy under parallel writes, which is how the
+ * browser tests lost a session update and with it the page they were opening.
  */
 const BUSY = "SQLITE_BUSY";
 export function busy(error: unknown): boolean {
 	return error instanceof Error && error.message.includes(BUSY);
-}
-
-/**
- * The statement with everything inside strings, quoted names and comments blanked out, so that
- * a keyword inside one is never mistaken for the statement's own. Doubled quotes stay inside
- * their string, the way SQLite escapes them.
- */
-function blanked(sql: string): string {
-	const chars = [...sql];
-	let i = 0;
-	while (i < chars.length) {
-		const c = chars[i];
-		if (c === "'" || c === '"' || c === "`") {
-			let j = i + 1;
-			while (j < chars.length) {
-				if (chars[j] === c) {
-					if (chars[j + 1] === c) {
-						j += 2;
-						continue;
-					}
-					break;
-				}
-				j++;
-			}
-			for (let k = i + 1; k < Math.min(j, chars.length); k++) chars[k] = " ";
-			i = j + 1;
-		} else if (c === "-" && chars[i + 1] === "-") {
-			while (i < chars.length && chars[i] !== "\n") {
-				chars[i] = " ";
-				i++;
-			}
-		} else if (c === "/" && chars[i + 1] === "*") {
-			chars[i] = " ";
-			chars[i + 1] = " ";
-			i += 2;
-			while (i < chars.length && !(chars[i] === "*" && chars[i + 1] === "/")) {
-				chars[i] = " ";
-				i++;
-			}
-			if (i < chars.length) {
-				chars[i] = " ";
-				chars[i + 1] = " ";
-				i += 2;
-			}
-		} else {
-			i++;
-		}
-	}
-	return chars.join("");
-}
-
-/** One value a second application cannot change: a parameter or a literal, nothing more. */
-const CONSTANT =
-	/^(\?\d*|[:@$][a-zA-Z_]\w*|'[^']*'|x'[0-9a-f]*'|-?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?|null|true|false)$/i;
-
-/** A column's name, plain or double-quoted — the quoted one's inside is blank in a masked text. */
-const COLUMN = /^(?:[a-zA-Z_]\w*|"[^"]*")(?:\s*\.\s*(?:[a-zA-Z_]\w*|"[^"]*"))?$/;
-
-/**
- * Whether sending the statement twice can never change what sending it once did — the only
- * ground on which a write may be sent again, since no failure's text can prove the first one
- * never ran. An `update` qualifies when every value it sets is a parameter or a literal:
- * writing constants is convergent, so a second application after a lost answer lands the same
- * state the first one did, and `set count = count + 1` applied twice is not itself once —
- * anything not plainly constant (a column, a call, arithmetic) is out. A `delete` never
- * qualifies, limited or not: destruction is not convergent. The first pass may have committed
- * before its answer was lost, and rows written since — ones the first pass never saw — match
- * the predicate again, so the replay removes what the one execution was never meant to touch;
- * an exact replay of a lost response deletes both the original row and a newer one. An `insert`
- * never is either: without a unique key the second copy is a second row, and the statement's
- * text cannot say the key is there. Everything else, and anything this cannot parse with
- * certainty, is not — mistaking a write for repeatable costs more than a retry never made.
- */
-export function idempotentWrite(query: string): boolean {
-	const sql = blanked(query);
-	// One statement only: a later one may write differently. A `;` inside a quoted value is
-	// blank in the masked text, so it does not err either way.
-	if (/;\s*\S/.test(sql)) return false;
-	if (/\blimit\b|\border\s+by\b/i.test(sql)) return false;
-	if (!/^\s*update\b/i.test(sql)) return false;
-	const setKeyword = /\bset\b/i.exec(sql);
-	if (!setKeyword) return false;
-	// Before `set` there may be only the table it writes: anything else is not read with certainty.
-	if (
-		!/^\s*update\s+(?:or\s+(?:abort|fail|ignore|replace|rollback)\s+)?(?:"[^"]*"|[\w.]+)\s*$/i.test(
-			sql.slice(0, setKeyword.index),
-		)
-	)
-		return false;
-	const rest = sql.slice(setKeyword.index + setKeyword[0].length);
-	const whereKeyword = /\bwhere\b/i.exec(rest);
-	const region = whereKeyword ? rest.slice(0, whereKeyword.index) : rest;
-	if (!region.trim()) return false;
-	// No parentheses are met in a region of constants, so commas all separate assignments — and
-	// where the parsing is unsure, the answer is no.
-	if (/[()]/.test(region)) return false;
-	for (const part of region.split(",")) {
-		const assignment = /^\s*(\S(?:[^=]*\S)?)\s*=\s*([\s\S]+?)\s*$/.exec(part);
-		if (!assignment) return false;
-		if (!COLUMN.test(assignment[1] ?? "")) return false;
-		if (!CONSTANT.test(assignment[2] ?? "")) return false;
-	}
-	return true;
 }
 
 /** The name of a failure that passes, or nothing for one that is thrown as it is. */
@@ -183,19 +79,15 @@ const pause = (milliseconds: number) =>
 async function sendAgain<Answer>(
 	send: () => Promise<Answer>,
 	{ random = Math.random, sleep = pause }: Waiting,
-	read = true,
 ) {
 	for (let attempt = 1; ; attempt++) {
 		try {
 			return await send();
 		} catch (error) {
-			const label = read ? passing(error) : undefined;
-			const named = label ?? (busy(error) ? "busy" : undefined);
+			const named = passing(error) ?? (busy(error) ? "busy" : undefined);
 			if (!named || attempt >= READ_ATTEMPTS) throw error;
 			// Never D1's own words: `Failed to parse body as JSON, got: …` can carry what a row held.
-			console.warn(
-				`d1: a ${read ? "read" : "write"} failed (${named}) and is sent again (attempt ${attempt})`,
-			);
+			console.warn(`d1: a read failed (${named}) and is sent again (attempt ${attempt})`);
 			await sleep((WAITS[attempt - 1] ?? 100) * (0.5 + random()));
 		}
 	}
@@ -209,13 +101,14 @@ async function sendAgain<Answer>(
  * local runs, where nothing retries. After the last attempt the failure reaches the caller as it
  * would have.
  *
- * A single `select` is sent again for a failure in `PASSING` or a busy one, and a write only
- * when `idempotentWrite` knows repeating it safe — applying it twice is applying it once — and
- * the failure carries the busy token, which is no more than the hint that a second try is worth
- * making: the local runtime answers so under parallel writes, and nothing of the kind reaches a
- * production database. Every other failure of a write is ambiguous — it may have happened
- * although its answer was lost — and a batch may hold writes, so those stay the caller's to
- * handle. A session from `withSession` is wrapped the same way.
+ * A single `select` is sent again for a failure in `PASSING` or a busy one — reading twice
+ * changes nothing. A write is never sent again: every write failure is ambiguous, because the
+ * statement may have committed although its answer was lost, and replaying it re-evaluates the
+ * statement against rows that changed since — a second execution one never meant. Whatever the
+ * failure's text, whatever the statement's shape: an application that must retry a write has to
+ * reconcile a stable operation identity and the exact prior result itself. A batch may hold
+ * writes, so those stay the caller's to handle. A session from `withSession` is wrapped the
+ * same way.
  *
  */
 export function retryingReads(d1: D1Database, waiting: Waiting = {}): D1Database {
@@ -224,10 +117,7 @@ export function retryingReads(d1: D1Database, waiting: Waiting = {}): D1Database
 	// `batch` reads its statements' own fields, so it gets the ones D1 made.
 	const made = new WeakMap<object, D1PreparedStatement>();
 
-	function watched(
-		statement: D1PreparedStatement,
-		kind: "read" | "write" | "multi",
-	): D1PreparedStatement {
+	function watched(statement: D1PreparedStatement, kind: "read" | "multi"): D1PreparedStatement {
 		const proxy = new Proxy(statement, {
 			get(target, key) {
 				const value: unknown = Reflect.get(target, key, target);
@@ -236,13 +126,9 @@ export function retryingReads(d1: D1Database, waiting: Waiting = {}): D1Database
 					return (...values: unknown[]) =>
 						watched(Reflect.apply(value, target, values) as D1PreparedStatement, kind);
 				}
-				if (kind !== "multi" && SENDS.has(key)) {
+				if (kind === "read" && SENDS.has(key)) {
 					return (...args: unknown[]) =>
-						sendAgain(
-							() => Reflect.apply(value, target, args) as Promise<unknown>,
-							waiting,
-							kind === "read",
-						);
+						sendAgain(() => Reflect.apply(value, target, args) as Promise<unknown>, waiting);
 				}
 				return value.bind(target);
 			},
@@ -261,11 +147,7 @@ export function retryingReads(d1: D1Database, waiting: Waiting = {}): D1Database
 					return (query: string) =>
 						watched(
 							Reflect.apply(value, target, [query]) as D1PreparedStatement,
-							isSingleSelect(query)
-								? "read"
-								: isSingleStatement(query) && idempotentWrite(query)
-									? "write"
-									: "multi",
+							isSingleSelect(query) ? "read" : "multi",
 						);
 				}
 				if (key === "batch") {
