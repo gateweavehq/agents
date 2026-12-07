@@ -279,6 +279,24 @@ export class DispatchClaimStore {
 				// the tie, so the whole write is refused and every claim fails closed.
 				return { written: false as const, reason: "lane-holds-conflict" };
 			}
+			// The workspace/task-authoritative latest revision+owner is read up
+			// front for the same reason: two lanes writing the same task at the same
+			// revision and timestamp with conflicting owners have no ordering to
+			// break the tie — last-write-wins would make ownership depend on write
+			// order. A strictly newer timestamp naming another owner is a legitimate
+			// reassignment and advances; an exact tie is a conflict and the whole
+			// write is refused before anything is put.
+			const lKey = latestKey(scope.workspaceId, scope.taskKey);
+			const latest = this.storage.kv.get<LatestAssignment>(lKey);
+			if (
+				latest &&
+				snapshot.taskRevision === latest.taskRevision &&
+				evidenceAt === latest.evidenceAt &&
+				(latest.ownerLane !== snapshot.ownerLane ||
+					latest.ownerBindingId !== snapshot.ownerBindingId)
+			) {
+				return { written: false as const, reason: "assignment-conflict" };
+			}
 			this.storage.kv.put(key, { ...snapshot, writtenAt: now });
 			// The mirror is monotone on its own
 			// evidence timestamp, independent of any task's: a delayed older poll
@@ -290,8 +308,6 @@ export class DispatchClaimStore {
 			// The workspace/task-authoritative latest revision+owner: whichever lane
 			// records the newer revision owns the task, and any still-fresh evidence
 			// at an older revision — or naming another owner — stops claiming at once.
-			const lKey = latestKey(scope.workspaceId, scope.taskKey);
-			const latest = this.storage.kv.get<LatestAssignment>(lKey);
 			if (
 				!latest ||
 				snapshot.taskRevision > latest.taskRevision ||

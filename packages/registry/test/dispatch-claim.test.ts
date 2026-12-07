@@ -581,9 +581,11 @@ describe("DispatchClaimStore (inactive, KV-only, no migration)", () => {
 			episodeId: "ep-other",
 			dispatchId: "dsp_b",
 		});
+		// The second lane's evidence must be strictly newer: an exact-timestamp tie
+		// naming another owner is a conflict and never lands at all.
 		s.writeAuthoritySnapshot(
 			scopeOf(otherLane),
-			evidence({ ownerLane: "lane-b", ownerBindingId: "bind_other" }),
+			evidence({ ownerLane: "lane-b", ownerBindingId: "bind_other", evidenceAt: NOW - 500 }),
 			NOW,
 			5_000,
 		);
@@ -755,6 +757,60 @@ describe("DispatchClaimStore (inactive, KV-only, no migration)", () => {
 					5_000,
 				),
 			).toEqual({ written: false, reason: "lane-holds-conflict" });
+		});
+		it("two lanes writing the same task at the same revision and timestamp with conflicting owners conflict atomically", () => {
+			const { store: s, storage } = store();
+			const laneA = binding({ lane: "lane-a", bindingId: "bind_a" });
+			const laneB = binding({ lane: "lane-b", bindingId: "bind_b", dispatchId: "dsp_b" });
+			const scopeA = scopeOf(laneA);
+			const scopeB = { ...scopeOf(laneB), taskKey: scopeA.taskKey };
+			// Both lanes hold evidence for the same task at the same revision, written
+			// at the very same evidence timestamp — but each names itself the owner.
+			expect(
+				s.writeAuthoritySnapshot(
+					scopeA,
+					evidence({ ownerLane: "lane-a", ownerBindingId: "bind_a", evidenceAt: NOW - 500 }),
+					NOW,
+					5_000,
+				),
+			).toEqual({ written: true });
+			expect(
+				s.writeAuthoritySnapshot(
+					scopeB,
+					evidence({ ownerLane: "lane-b", ownerBindingId: "bind_b", evidenceAt: NOW - 500 }),
+					NOW,
+					5_000,
+				),
+			).toEqual({ written: false, reason: "assignment-conflict" });
+			// Nothing of the conflicting write may have landed: no task authority for
+			// lane B's binding on this task, no mirror write under lane B.
+			const keys = [...storage.map.keys()];
+			expect(keys.some((key) => key.includes("bind_b"))).toBe(false);
+			// Repeating the second lane's write stays a conflict — never a silent
+			// duplicate acceptance — and reversing the write order conflicts just the
+			// same, so ownership never depends on which lane wrote last.
+			expect(
+				s.writeAuthoritySnapshot(
+					scopeB,
+					evidence({ ownerLane: "lane-b", ownerBindingId: "bind_b", evidenceAt: NOW - 500 }),
+					NOW,
+					5_000,
+				),
+			).toEqual({ written: false, reason: "assignment-conflict" });
+			// A strictly newer timestamp naming another owner is a legitimate
+			// reassignment, though: it advances the latest record.
+			expect(
+				s.writeAuthoritySnapshot(
+					scopeB,
+					evidence({ ownerLane: "lane-b", ownerBindingId: "bind_b", evidenceAt: NOW - 100 }),
+					NOW,
+					5_000,
+				),
+			).toEqual({ written: true });
+			const latest = storage.map.get(`dispatch:latest:ws-1:${scopeA.taskKey}`) as
+				| { ownerLane: string }
+				| undefined;
+			expect(latest?.ownerLane).toBe("lane-b");
 		});
 		it("an equal-time incident from another task on the same lane is a lane-wide conflict, not an overwrite", () => {
 			const { store: s } = store();
