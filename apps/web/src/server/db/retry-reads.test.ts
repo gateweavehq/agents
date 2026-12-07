@@ -324,17 +324,56 @@ describe("a busy write", () => {
 		expect(row).toEqual({ name: "Renn", updated_at: 7 });
 	});
 
-	it("is sent again when repeating it cannot apply it twice: a delete", async () => {
+	it("a delete never is: destruction is not convergent, however the failure is worded", async () => {
 		const { database, state } = await withUser("wd");
 		const d1 = retryingReads(database, { random: () => 0 });
 		state.failures = 1;
 		state.message = BUSY_ERROR;
 
-		await d1.prepare("delete from user where id = ?").bind("wd").run();
+		await expect(d1.prepare("delete from user where id = ?").bind("wd").run()).rejects.toThrow(
+			"SQLITE_BUSY",
+		);
 
-		expect(state.sent).toHaveLength(2);
-		const row = await d1.prepare("select id from user where id = ?").bind("wd").first();
-		expect(row).toBeNull();
+		expect(state.sent).toHaveLength(1);
+		expect(warned).not.toHaveBeenCalled();
+	});
+
+	it("and the replay of it, row by row: the first row is gone, the newer one stands", async () => {
+		const { database, state } = faulty(real);
+		await database
+			.prepare(
+				"insert into user (id, name, email, email_verified, created_at, updated_at) values (?, ?, ?, ?, ?, ?)",
+			)
+			.bind("wd3", "Wren", "wd3@example.com", 0, 0, 0)
+			.run();
+		const d1 = retryingReads(database, { random: () => 0 });
+		state.sent.length = 0;
+		state.failures = 1;
+		state.message = BUSY_ERROR;
+		state.post = true;
+
+		// The delete commits on wd3, the answer is lost, and wd4 is written after — the row a
+		// replay would take with it. It stands, because the delete is never sent again.
+		const deleting = expect(
+			d1.prepare("delete from user where id = ?").bind("wd3").run(),
+		).rejects.toThrow("SQLITE_BUSY");
+		await deleting;
+		await real
+			.prepare(
+				"insert into user (id, name, email, email_verified, created_at, updated_at) values (?, ?, ?, ?, ?, ?)",
+			)
+			.bind("wd4", "Wren", "wd4@example.com", 0, 0, 0)
+			.run();
+
+		expect(state.sent).toHaveLength(1);
+		expect(warned).not.toHaveBeenCalled();
+		const gone = await real.prepare("select id from user where id = ?").bind("wd3").first();
+		const standing = await real
+			.prepare("select id from user where id = ?")
+			.bind("wd4")
+			.first<{ id: string }>();
+		expect(gone).toBeNull();
+		expect(standing?.id).toBe("wd4");
 	});
 
 	it("an insert never is: a second copy could be a second row", async () => {
@@ -559,7 +598,7 @@ describe("idempotentWrite", () => {
 			true,
 		],
 		["a literal update", "update user set name = 'x', updated_at = 3 where id = 1", true],
-		["a delete", "delete from session where token = ?", true],
+		["a delete", "delete from session where token = ?", false],
 		["an insert", "insert into user (id) values (?)", false],
 		["an insert or replace", "insert or replace into user (id) values (?)", false],
 		["a counting update", "update user set updated_at = updated_at + 1 where id = ?", false],

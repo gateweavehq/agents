@@ -120,13 +120,17 @@ const COLUMN = /^(?:[a-zA-Z_]\w*|"[^"]*")(?:\s*\.\s*(?:[a-zA-Z_]\w*|"[^"]*"))?$/
 /**
  * Whether sending the statement twice can never change what sending it once did — the only
  * ground on which a write may be sent again, since no failure's text can prove the first one
- * never ran. A `delete` is (the rows are gone either way), unless a `limit` or ordering could
- * make the second pass take different rows. An `update` is when every value it sets is a
- * parameter or a literal: `set count = count + 1` applied twice is not `set count = count + 1`
- * applied once, so anything that is not plainly constant — a column, a call, arithmetic — is
- * not. An `insert` never is: without a unique key the second copy is a second row, and the
- * statement's text cannot say the key is there. Everything else, and anything this cannot parse
- * with certainty, is not — mistaking a write for repeatable costs more than a retry never made.
+ * never ran. An `update` qualifies when every value it sets is a parameter or a literal:
+ * writing constants is convergent, so a second application after a lost answer lands the same
+ * state the first one did, and `set count = count + 1` applied twice is not itself once —
+ * anything not plainly constant (a column, a call, arithmetic) is out. A `delete` never
+ * qualifies, limited or not: destruction is not convergent. The first pass may have committed
+ * before its answer was lost, and rows written since — ones the first pass never saw — match
+ * the predicate again, so the replay removes what the one execution was never meant to touch;
+ * an exact replay of a lost response deletes both the original row and a newer one. An `insert`
+ * never is either: without a unique key the second copy is a second row, and the statement's
+ * text cannot say the key is there. Everything else, and anything this cannot parse with
+ * certainty, is not — mistaking a write for repeatable costs more than a retry never made.
  */
 export function idempotentWrite(query: string): boolean {
 	const sql = blanked(query);
@@ -134,7 +138,6 @@ export function idempotentWrite(query: string): boolean {
 	// blank in the masked text, so it does not err either way.
 	if (/;\s*\S/.test(sql)) return false;
 	if (/\blimit\b|\border\s+by\b/i.test(sql)) return false;
-	if (/^\s*delete\s+from\b/i.test(sql)) return true;
 	if (!/^\s*update\b/i.test(sql)) return false;
 	const setKeyword = /\bset\b/i.exec(sql);
 	if (!setKeyword) return false;
