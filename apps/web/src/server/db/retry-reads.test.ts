@@ -2,7 +2,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { createAuth } from "../auth/config";
 import { createDb } from ".";
 import { faulty, LOCAL, migratedD1 } from "./faulty-d1";
-import { READ_ATTEMPTS, retryingReads } from "./retry-reads";
+import { idempotentWrite, READ_ATTEMPTS, retryingReads } from "./retry-reads";
 
 // A read of D1 that fails for a moment. Under load, the local runtime's D1 answered one
 // read of a session with the error below, and a signed-in person's page was a 500 that said
@@ -292,44 +292,55 @@ describe("the waits between attempts", () => {
 describe("a busy write", () => {
 	const BUSY_ERROR = "D1_ERROR, SQLITE_BUSY";
 
-	it("is sent again, since the lock was never taken and nothing of it ran", async () => {
+	async function withUser(id: string) {
 		const { database, state } = faulty(real);
+		await database
+			.prepare(
+				"insert into user (id, name, email, email_verified, created_at, updated_at) values (?, ?, ?, ?, ?, ?)",
+			)
+			.bind(id, "Wren", `${id}@example.com`, 0, 0, 0)
+			.run();
+		state.sent.length = 0;
+		return { database, state };
+	}
+
+	it("is sent again when repeating it cannot apply it twice: a constant update", async () => {
+		const { database, state } = await withUser("w1");
 		const d1 = retryingReads(database, { random: () => 0 });
 		state.failures = 1;
 		state.message = BUSY_ERROR;
 
 		await d1
-			.prepare(
-				"insert into user (id, name, email, email_verified, created_at, updated_at) values (?, ?, ?, ?, ?, ?)",
-			)
-			.bind("w1", "Wren", "wren@example.com", 0, 0, 0)
+			.prepare("update user set name = ?, updated_at = ? where id = ?")
+			.bind("Renn", 7, "w1")
 			.run();
 
 		expect(state.sent).toHaveLength(2);
 		expect(logged()).toBe("d1: a write failed (busy) and is sent again (attempt 1)");
 		const row = await d1
-			.prepare("select name from user where id = ?")
+			.prepare("select name, updated_at from user where id = ?")
 			.bind("w1")
-			.first<{ name: string }>();
-		expect(row?.name).toBe("Wren");
+			.first<{ name: string; updated_at: number }>();
+		expect(row).toEqual({ name: "Renn", updated_at: 7 });
 	});
 
-	it("keeps a failing session update from losing the answer better-auth was promised", async () => {
-		const { database, state } = faulty(real);
-		const { auth, cookie } = await signedUp(database, "busy@example.com");
-
-		state.sent.length = 0;
+	it("is sent again when repeating it cannot apply it twice: a delete", async () => {
+		const { database, state } = await withUser("wd");
+		const d1 = retryingReads(database, { random: () => 0 });
 		state.failures = 1;
 		state.message = BUSY_ERROR;
-		const found = await auth.api.getSession({ headers: new Headers({ cookie }) });
 
-		expect(found?.user.email).toBe("busy@example.com");
+		await d1.prepare("delete from user where id = ?").bind("wd").run();
+
+		expect(state.sent).toHaveLength(2);
+		const row = await d1.prepare("select id from user where id = ?").bind("wd").first();
+		expect(row).toBeNull();
 	});
 
-	it("is given up on after the attempts, and the next write answers", async () => {
+	it("an insert never is: a second copy could be a second row", async () => {
 		const { database, state } = faulty(real);
 		const d1 = retryingReads(database, { random: () => 0 });
-		state.failures = READ_ATTEMPTS;
+		state.failures = 1;
 		state.message = BUSY_ERROR;
 
 		await expect(
@@ -340,34 +351,137 @@ describe("a busy write", () => {
 				.bind("w2", "Wren", "wren2@example.com", 0, 0, 0)
 				.run(),
 		).rejects.toThrow("SQLITE_BUSY");
+
+		expect(state.sent).toHaveLength(1);
+		expect(warned).not.toHaveBeenCalled();
+	});
+
+	it("nor an update that is not constant: applied twice, it is not itself once", async () => {
+		const { database, state } = await withUser("w3");
+		const d1 = retryingReads(database, { random: () => 0 });
+		state.failures = 1;
+		state.message = BUSY_ERROR;
+
+		await expect(
+			d1.prepare("update user set updated_at = updated_at + 1 where id = ?").bind("w3").run(),
+		).rejects.toThrow("SQLITE_BUSY");
+
+		expect(state.sent).toHaveLength(1);
+		expect(warned).not.toHaveBeenCalled();
+	});
+
+	it("nor for a failure whose text merely carries the token, however it is worded", async () => {
+		const { database, state } = faulty(real);
+		const d1 = retryingReads(database, { random: () => 0 });
+		state.failures = 1;
+		state.message = "D1_ERROR: no such column: SQLITE_BUSY";
+
+		await expect(
+			d1
+				.prepare(
+					"insert into user (id, name, email, email_verified, created_at, updated_at) values (?, ?, ?, ?, ?, ?)",
+				)
+				.bind("w4", "Wren", "wren4@example.com", 0, 0, 0)
+				.run(),
+		).rejects.toThrow("no such column");
+
+		expect(state.sent).toHaveLength(1);
+		expect(warned).not.toHaveBeenCalled();
+	});
+
+	it("committed once when its busy answer was lost after it ran, never twice", async () => {
+		const { database, state } = faulty(real);
+		const d1 = retryingReads(database, { random: () => 0 });
+		state.failures = 1;
+		state.message = BUSY_ERROR;
+		state.post = true;
+
+		await expect(
+			d1
+				.prepare(
+					"insert into user (id, name, email, email_verified, created_at, updated_at) values (?, ?, ?, ?, ?, ?)",
+				)
+				.bind("w5", "Wren", "wren5@example.com", 0, 0, 0)
+				.run(),
+		).rejects.toThrow("SQLITE_BUSY");
+
+		expect(state.sent).toHaveLength(1);
+		const rows = await d1.prepare("select id from user where id = ?").bind("w5").all();
+		expect(rows.results).toHaveLength(1);
+	});
+
+	it("and the same loss after an idempotent update still ends in exactly its state", async () => {
+		const { database, state } = await withUser("w6");
+		const d1 = retryingReads(database, { random: () => 0 });
+		state.failures = 1;
+		state.message = BUSY_ERROR;
+		state.post = true;
+
+		// The write commits, its answer is lost, and it is sent again: applying the same
+		// constants twice leaves the same row as once, which is the whole ground for retrying.
+		await d1
+			.prepare("update user set name = ?, updated_at = ? where id = ?")
+			.bind("Renn", 7, "w6")
+			.run();
+
+		expect(state.sent).toHaveLength(2);
+		const row = await d1
+			.prepare("select name, updated_at from user where id = ?")
+			.bind("w6")
+			.first<{ name: string; updated_at: number }>();
+		expect(row).toEqual({ name: "Renn", updated_at: 7 });
+	});
+
+	it("is given up on after the attempts, and the next write answers", async () => {
+		const { database, state } = await withUser("w7");
+		const d1 = retryingReads(database, { random: () => 0 });
+		state.failures = READ_ATTEMPTS;
+		state.message = BUSY_ERROR;
+
+		await expect(
+			d1.prepare("update user set name = ? where id = ?").bind("Renn", "w7").run(),
+		).rejects.toThrow("SQLITE_BUSY");
 		expect(state.sent).toHaveLength(READ_ATTEMPTS);
 
 		state.failures = 0;
-		await d1
-			.prepare(
-				"insert into user (id, name, email, email_verified, created_at, updated_at) values (?, ?, ?, ?, ?, ?)",
-			)
-			.bind("w2", "Wren", "wren2@example.com", 0, 0, 0)
-			.run();
+		await d1.prepare("update user set name = ? where id = ?").bind("Renn", "w7").run();
 		const row = await d1
 			.prepare("select name from user where id = ?")
-			.bind("w2")
+			.bind("w7")
 			.first<{ name: string }>();
-		expect(row?.name).toBe("Wren");
+		expect(row?.name).toBe("Renn");
 	});
 
-	it("is never sent twice when it succeeded: the retry only fires before execution", async () => {
+	it("keeps a failing session update from losing the answer better-auth was promised", async () => {
 		const { database, state } = faulty(real);
-		const d1 = retryingReads(database, { random: () => 0 });
-		state.failures = 0;
+		const { auth, cookie } = await signedUp(database, "busy@example.com");
 
-		await d1
-			.prepare(
-				"insert into user (id, name, email, email_verified, created_at, updated_at) values (?, ?, ?, ?, ?, ?)",
-			)
-			.bind("w3", "Wren", "wren3@example.com", 0, 0, 0)
+		// The session is nearly expired, so the read refreshes it: the first statement is the
+		// read, the second its update — and only the update is failed, by name.
+		const soon = Date.now() + 3600 * 1000;
+		await database
+			.prepare("update session set expires_at = ?, updated_at = ?")
+			.bind(soon, Date.now() - 6 * 24 * 3600 * 1000)
 			.run();
-		expect(state.sent).toHaveLength(1);
+		state.sent.length = 0;
+		state.failures = 1;
+		state.message = BUSY_ERROR;
+		state.only = /^\s*update/i;
+		const found = await auth.api.getSession({ headers: new Headers({ cookie }) });
+
+		expect(found?.user.email).toBe("busy@example.com");
+		const updates = state.sent.filter((query) => /^\s*update/i.test(query));
+		expect(updates).toHaveLength(2);
+		// The exact state after: the refresh the first answer lost is the one the row holds.
+		const user = await database
+			.prepare("select id from user where email = ?")
+			.bind("busy@example.com")
+			.first<{ id: string }>();
+		const row = await database
+			.prepare("select expires_at from session where user_id = ?")
+			.bind(user?.id ?? "")
+			.first<{ expires_at: number }>();
+		expect(row?.expires_at ?? 0).toBeGreaterThan(soon + 24 * 3600 * 1000);
 	});
 });
 
@@ -380,19 +494,44 @@ describe("a write that fails any other way", () => {
 		],
 		["the local commit-token failure", LOCAL],
 	])("is thrown at once: %s", async (_what, message) => {
-		const { database, state } = faulty(real);
+		const { database, state, id } = await withUserForOtherFailures();
 		const d1 = retryingReads(database, { random: () => 0 });
 		state.failures = 1;
 		state.message = message;
 
 		await expect(
-			d1
-				.prepare(
-					"insert into user (id, name, email, email_verified, created_at, updated_at) values (?, ?, ?, ?, ?, ?)",
-				)
-				.bind("w4", "Wren", "wren4@example.com", 0, 0, 0)
-				.run(),
+			d1.prepare("update user set name = ? where id = ?").bind("Renn", id).run(),
 		).rejects.toThrow(message);
+
+		expect(state.sent).toHaveLength(1);
+		expect(warned).not.toHaveBeenCalled();
+	});
+
+	let otherFailures = 0;
+	async function withUserForOtherFailures() {
+		const { database, state } = faulty(real);
+		otherFailures += 1;
+		const id = `w8-${otherFailures}`;
+		await database
+			.prepare(
+				"insert into user (id, name, email, email_verified, created_at, updated_at) values (?, ?, ?, ?, ?, ?)",
+			)
+			.bind(id, "Wren", `${id}@example.com`, 0, 0, 0)
+			.run();
+		state.sent.length = 0;
+		return { database, state, id };
+	}
+
+	it("even a constant update, whose answer the commit-token failure lost after it ran", async () => {
+		const { database, state, id } = await withUserForOtherFailures();
+		const d1 = retryingReads(database, { random: () => 0 });
+		state.failures = 1;
+		state.message = LOCAL;
+		state.post = true;
+
+		await expect(
+			d1.prepare("update user set name = ?, updated_at = ? where id = ?").bind("Renn", 9, id).run(),
+		).rejects.toThrow(LOCAL);
 
 		expect(state.sent).toHaveLength(1);
 		expect(warned).not.toHaveBeenCalled();
@@ -408,5 +547,30 @@ describe("statements never sent again", () => {
 
 		await expect(d1.prepare("select 1; select 2").all()).rejects.toThrow("SQLITE_BUSY");
 		expect(state.sent).toHaveLength(1);
+	});
+});
+
+describe("idempotentWrite", () => {
+	it.each([
+		["a constant update", "update user set name = ?, updated_at = ? where id = ?", true],
+		[
+			"a quoted constant update",
+			'update "session" set "expires_at" = ? where "session"."token" = ? returning "id"',
+			true,
+		],
+		["a literal update", "update user set name = 'x', updated_at = 3 where id = 1", true],
+		["a delete", "delete from session where token = ?", true],
+		["an insert", "insert into user (id) values (?)", false],
+		["an insert or replace", "insert or replace into user (id) values (?)", false],
+		["a counting update", "update user set updated_at = updated_at + 1 where id = ?", false],
+		["a calling update", "update user set updated_at = datetime('now') where id = ?", false],
+		["a column-copying update", "update user set name = email where id = ?", false],
+		["a limited delete", "delete from session where token = ? limit 1", false],
+		["an ordered delete", "delete from session order by token", false],
+		["two statements", "update user set name = ? where id = ?; update user set name = ?", false],
+		["a keyword inside a string", "update user set name = 'where limit' where id = ?", true],
+		["a select", "select 1", false],
+	])("%s", async (_what, query, expected) => {
+		expect(idempotentWrite(query)).toBe(expected);
 	});
 });
