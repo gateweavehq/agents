@@ -827,10 +827,7 @@ describe("the staging-only scheduled Devin dispatcher composition", () => {
 		// The re-read still sees the session waiting: the post-thaw continuation's
 		// in-memory pre-freeze scan then passes episode re-verification, which is the
 		// exact race — only the durable-evidence fence may stop the dispatch.
-		const provider = new FakeProvider(
-			{ "worker-one": "waiting", "worker-two": "working" },
-			{ "worker-one": "waiting" },
-		);
+		const provider = new FakeProvider({ "worker-one": "waiting", "worker-two": "working" });
 		vi.stubGlobal("fetch", provider.fetch);
 		const stub = await prepare(workspaceId, [], {
 			"worker-one": {
