@@ -725,6 +725,37 @@ describe("DispatchClaimStore (inactive, KV-only, no migration)", () => {
 			).toEqual({ written: false, reason: "evidence-conflict" });
 		});
 
+		it("a refused lane-holds-conflict writes nothing: repeating the incident stays a conflict", () => {
+			const { store: s, storage } = store();
+			const lane = binding();
+			const taskA = scopeOf(lane);
+			const taskB = { ...taskA, taskKey: "CARD-999" };
+			expect(
+				s.writeAuthoritySnapshot(taskA, evidence({ holds: [], evidenceAt: NOW - 500 }), NOW, 5_000),
+			).toEqual({ written: true });
+			// First incident write at the same timestamp: refused as a conflict.
+			expect(
+				s.writeAuthoritySnapshot(
+					taskB,
+					evidence({ holds: ["incident-response"], evidenceAt: NOW - 500 }),
+					NOW,
+					5_000,
+				),
+			).toEqual({ written: false, reason: "lane-holds-conflict" });
+			// Nothing of it may have landed: no task key, no mirror change. Before the
+			// atomicity fix the task key was already written when the conflict was found,
+			// and a repeat of the same incident passed as a harmless duplicate.
+			const keys = [...storage.map.keys()];
+			expect(keys.some((key) => key.includes("CARD-999"))).toBe(false);
+			expect(
+				s.writeAuthoritySnapshot(
+					taskB,
+					evidence({ holds: ["incident-response"], evidenceAt: NOW - 500 }),
+					NOW,
+					5_000,
+				),
+			).toEqual({ written: false, reason: "lane-holds-conflict" });
+		});
 		it("an equal-time incident from another task on the same lane is a lane-wide conflict, not an overwrite", () => {
 			const { store: s } = store();
 			const lane = binding();

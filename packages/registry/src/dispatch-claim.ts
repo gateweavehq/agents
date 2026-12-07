@@ -259,12 +259,13 @@ export class DispatchClaimStore {
 						: { written: false as const, reason: "evidence-conflict" };
 				}
 			}
-			this.storage.kv.put(key, { ...snapshot, writtenAt: now });
-			// The lane-scoped hold mirror, same evidence, same transaction: a claim
-			// requires every configured lane's current hold state without needing
-			// to know which task each lane is on. The mirror is monotone on its own
-			// evidence timestamp, independent of any task's: a delayed older poll
-			// about one task can never erase a newer hold observed for another.
+			// Every conflict check comes before the first mutation: a refusal returned
+			// part-way through the closure is not a rollback — neither the Durable
+			// Object's transactionSync nor a test's in-memory stand-in undoes what was
+			// already put — so nothing may be written before the write is known to be
+			// acceptable. The lane-scoped hold mirror, same evidence, same transaction:
+			// a claim requires every configured lane's current hold state without
+			// needing to know which task each lane is on.
 			const mirrorKey = laneHoldsKey(scope.workspaceId, scope.lane, scope.bindingId);
 			const existingMirror = this.storage.kv.get<LaneHolds>(mirrorKey);
 			if (
@@ -278,6 +279,10 @@ export class DispatchClaimStore {
 				// the tie, so the whole write is refused and every claim fails closed.
 				return { written: false as const, reason: "lane-holds-conflict" };
 			}
+			this.storage.kv.put(key, { ...snapshot, writtenAt: now });
+			// The mirror is monotone on its own
+			// evidence timestamp, independent of any task's: a delayed older poll
+			// about one task can never erase a newer hold observed for another.
 			if (!existingMirror || evidenceAt > existingMirror.evidenceAt) {
 				const laneHolds: LaneHolds = { holds: snapshot.holds, evidenceAt, writtenAt: now };
 				this.storage.kv.put(mirrorKey, laneHolds);

@@ -4716,7 +4716,18 @@ export class RegistryDO extends DurableObject {
 											attempted !== null &&
 											poll.observation.state === "waiting" &&
 											poll.observation.episodeKey === attempted.episodeKey;
-										if (!stillReady && revoked && attempted) {
+										// The revocation is a write like any other: the provider
+										// re-read above awaited the network, and a move or deletion
+										// beginning in that window freezes this workspace, so the
+										// same write-permission check the dispatcher writes use
+										// guards the mutation.
+										if (
+											!stillReady &&
+											revoked &&
+											attempted &&
+											!moveStateNow(this.ctx.storage, Date.now()) &&
+											!this.workspaceIsDeleted()
+										) {
 											this.#write(() => {
 												const updated = this.#db
 													.update(schema.devinWatchdogSessions)

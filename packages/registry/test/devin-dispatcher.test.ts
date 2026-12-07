@@ -97,6 +97,8 @@ class FakeProvider {
 	fillerPages = 0;
 	/** Milliseconds a session-details re-read (after the first) is delayed. */
 	rereadDelayMs = 0;
+	/** Hook run after a session-details read is counted, before it is answered. */
+	onSessionRead: ((bindingId: string, reads: number) => Promise<void>) | null = null;
 	constructor(
 		readonly states: Record<string, "waiting" | "working">,
 		public flip: Record<string, "working" | "rewait" | "gone"> = {},
@@ -171,6 +173,7 @@ class FakeProvider {
 		}
 		this.sessionReads.set(session.bindingId, (this.sessionReads.get(session.bindingId) ?? 0) + 1);
 		const readsNow = this.sessionReads.get(session.bindingId) ?? 0;
+		if (this.onSessionRead) await this.onSessionRead(session.bindingId, readsNow);
 		if (readsNow >= 2 && this.rereadDelayMs > 0) {
 			await new Promise((resolve) => setTimeout(resolve, this.rereadDelayMs));
 		}
@@ -745,6 +748,28 @@ describe("the staging-only scheduled Devin dispatcher composition", () => {
 				claimLookup(workspaceId, lanes[0], "TEST-1001", "worker-one-next", 7),
 			),
 		).toBeNull();
+
+		// A second consecutive cycle of the same incident: the refusal is atomic, so
+		// nothing of the first conflict landed and the repeat is a conflict again —
+		// never a harmless duplicate of a partial write. Before the atomicity fix the
+		// task key had landed in the first cycle and this repeat passed as a duplicate,
+		// letting the cached empty holds authorize a claim.
+		await stub.setDevinDispatcherEvidence(
+			"worker-two",
+			trackEvidence(workspaceId, lanes[1], "TEST-1002", 3, {
+				evidenceAt: pinned,
+				holds: ["incident-response"],
+			}),
+			providerEvidence(),
+		);
+		await forceWatchdogsDue(stub);
+		await runDurableObjectAlarm(stub);
+		expect(provider.posts).toHaveLength(0);
+		expect(
+			await stub.readDevinDispatcherClaim(
+				claimLookup(workspaceId, lanes[0], "TEST-1001", "worker-one-next", 7),
+			),
+		).toBeNull();
 	});
 
 	it("a READY revoked during re-verification stays revoked when the session re-waits without a new READY", async () => {
@@ -768,6 +793,19 @@ describe("the staging-only scheduled Devin dispatcher composition", () => {
 		// the session working — nothing sends, and the episode's READY is durably revoked.
 		await runDurableObjectAlarm(stub);
 		expect(provider.posts).toHaveLength(0);
+		const probeScan = await runInDurableObject(
+			stub as never,
+			(_instance, state) =>
+				[
+					...state.storage.sql.exec<{
+						scan_evidence_id: string | null;
+						scan_revoked_evidence_id: string | null;
+						scan_handoff_key: string | null;
+					}>(
+						"SELECT scan_evidence_id, scan_revoked_evidence_id, scan_handoff_key FROM devin_watchdog_sessions WHERE binding_id = 'worker-one'",
+					),
+				][0],
+		);
 
 		// The session waits again before the next alarm without posting a new READY:
 		// the old episode's evidence must stay revoked, so no scan resurrects it.
@@ -781,6 +819,57 @@ describe("the staging-only scheduled Devin dispatcher composition", () => {
 				claimLookup(workspaceId, lanes[0], "TEST-1001", "worker-one-next", 7),
 			),
 		).toBeNull();
+	});
+
+	it("a move beginning during the provider re-verify prevents the revocation write", async () => {
+		const workspaceId = "dispatcher-reverify-freeze";
+		const provider = new FakeProvider(
+			{ "worker-one": "waiting", "worker-two": "working" },
+			{ "worker-one": "working" },
+		);
+		vi.stubGlobal("fetch", provider.fetch);
+		const stub = await prepare(workspaceId, [], {
+			"worker-one": {
+				track: trackEvidence(workspaceId, lanes[0], "TEST-1001", 7),
+				provider: providerEvidence(),
+			},
+			"worker-two": {
+				track: trackEvidence(workspaceId, lanes[1], "TEST-1002", 3),
+				provider: providerEvidence(),
+			},
+		});
+		// The re-verification re-read is delayed, and the move freezes this object in
+		// that window — after the dispatch's own write-permission checks but before the
+		// revocation mutation the scan leads to. A nested entry would deadlock against
+		// the fetch the object is awaiting, so the freeze is a separate top-level entry
+		// racing the delay, as a real move's would.
+		provider.rereadDelayMs = 400;
+		const alarm = runDurableObjectAlarm(stub);
+		await new Promise((resolve) => setTimeout(resolve, 200));
+		await runInDurableObject(stub as never, (_instance, state) => {
+			state.storage.kv.put("move.freeze", {
+				token: "move-during-reverify",
+				until: Date.now() + 600_000,
+				to: "elsewhere",
+			});
+		});
+		await alarm;
+		expect(provider.posts).toHaveLength(0);
+		const scan = await runInDurableObject(
+			stub as never,
+			(_instance, state) =>
+				[
+					...state.storage.sql.exec<{
+						scan_evidence_id: string | null;
+						scan_revoked_evidence_id: string | null;
+					}>(
+						"SELECT scan_evidence_id, scan_revoked_evidence_id FROM devin_watchdog_sessions WHERE binding_id = 'worker-one'",
+					),
+				][0],
+		);
+		// Frozen before the mutation: the episode evidence is neither cleared nor revoked.
+		expect(scan?.scan_revoked_evidence_id).toBeNull();
+		expect(scan?.scan_evidence_id).toBe("worker-one-worker-one-next");
 	});
 
 	it("evidence aging out during the provider re-read yields zero POST", async () => {
