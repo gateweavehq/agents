@@ -276,6 +276,7 @@ export async function freezeForMove(
 	token: string,
 	to: string,
 	now: number,
+	onFreeze?: (storage: DurableObjectStorage) => void,
 ): Promise<MoveOut> {
 	const sealed = storage.kv.get<Sealed>(SEALED);
 	if (sealed) return { frozen: false, sealedTo: sealed.to };
@@ -285,6 +286,11 @@ export async function freezeForMove(
 	}
 	storage.transactionSync(() => {
 		dropBlocks(storage);
+		// What a freeze must invalidate atomically with itself, before the triggers
+		// below make every table refuse writes: after this point nothing can write
+		// the invalidation, and a freeze that lapses leaves no trace to rebuild it
+		// from — so it happens here, inside the freeze's own transaction, or never.
+		onFreeze?.(storage);
 		const message = MOVING_MESSAGE.replaceAll("'", "''");
 		for (const table of copiedTables(storage)) {
 			if (table.virtual) continue;

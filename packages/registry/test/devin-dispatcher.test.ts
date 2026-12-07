@@ -6,6 +6,7 @@ import {
 	bindDispatchId,
 	devinDispatcherConfigFor,
 	devinDispatchPayloadMatchesClaim,
+	thaw,
 } from "../src";
 
 const ORG = "org-fixture123456";
@@ -846,13 +847,10 @@ describe("the staging-only scheduled Devin dispatcher composition", () => {
 		provider.rereadDelayMs = 400;
 		const alarm = runDurableObjectAlarm(stub);
 		await new Promise((resolve) => setTimeout(resolve, 200));
-		await runInDurableObject(stub as never, (_instance, state) => {
-			state.storage.kv.put("move.freeze", {
-				token: "move-during-reverify",
-				until: Date.now() + 600_000,
-				to: "elsewhere",
-			});
-		});
+		// The real freeze path: moveOut's freeze carries the scan-episode invalidation
+		// atomically in its own transaction, exactly as a move beginning mid-reverify.
+		const move = await stub.moveOut("move-during-reverify", "elsewhere");
+		expect("frozen" in move && move.frozen).toBe(true);
 		await alarm;
 		expect(provider.posts).toHaveLength(0);
 		const scan = await runInDurableObject(
@@ -867,9 +865,27 @@ describe("the staging-only scheduled Devin dispatcher composition", () => {
 					),
 				][0],
 		);
-		// Frozen before the mutation: the episode evidence is neither cleared nor revoked.
-		expect(scan?.scan_revoked_evidence_id).toBeNull();
-		expect(scan?.scan_evidence_id).toBe("worker-one-worker-one-next");
+		// The freeze itself retired the live episode evidence atomically: nothing the
+		// reverify dropped could survive, because nothing live remained to drop.
+		expect(scan?.scan_evidence_id).toBeNull();
+		expect(scan?.scan_revoked_evidence_id).toBe("worker-one-worker-one-next");
+
+		// The move dies halfway and the freeze lapses. The session waits again without
+		// a new READY: the retired episode must not thaw back into a dispatch — the
+		// old READY can never be reused, however the scan reads the session now.
+		await runInDurableObject(stub as never, (_instance, state) => {
+			thaw(state.storage);
+		});
+		provider.flip = {};
+		provider.setState("worker-one", "waiting");
+		await forceWatchdogsDue(stub);
+		await runDurableObjectAlarm(stub);
+		expect(provider.posts).toHaveLength(0);
+		expect(
+			await stub.readDevinDispatcherClaim(
+				claimLookup(workspaceId, lanes[0], "TEST-1001", "worker-one-next", 7),
+			),
+		).toBeNull();
 	});
 
 	it("evidence aging out during the provider re-read yields zero POST", async () => {

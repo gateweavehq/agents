@@ -6206,7 +6206,24 @@ export class RegistryDO extends DurableObject {
 		}
 		// No await separates this final readiness decision from freezeForMove's synchronous freeze.
 		if (this.#evidencePublishing.size > 0) return { busy: this.#evidencePublishing.size };
-		const out = await freezeForMove(this.ctx.storage, token, to, now);
+		const out = await freezeForMove(this.ctx.storage, token, to, now, (storage) => {
+			// A freeze blinds the watchdog scan: a session going working inside the
+			// freeze window leaves no trace once it waits again, and the scan would
+			// resurrect the stale READY episode after thaw. The freeze's own
+			// transaction is the one write a move allows, so every live scan episode
+			// is revoked here atomically with the freeze itself — abort, lapse, seal
+			// or completion are all covered because the invalidation has already
+			// happened. The right-hand column reference reads the row's old value,
+			// so the revocation marker keeps the exact evidence it retires. After
+			// thaw only a fresh READY can dispatch.
+			storage.sql.exec(
+				`UPDATE devin_watchdog_sessions
+				SET scan_revoked_evidence_id = scan_evidence_id,
+					scan_evidence_id = NULL,
+					scan_handoff_key = NULL
+				WHERE scan_evidence_id IS NOT NULL`,
+			);
+		});
 		if (!out.frozen) return { ...out, conversations };
 		// The alarm's work waits for the move. If the move dies, the alarm ends the freeze.
 		const until = freezeEnds(this.ctx.storage);
