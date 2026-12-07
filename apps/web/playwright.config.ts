@@ -12,7 +12,12 @@ export default defineConfig({
 	fullyParallel: true,
 	forbidOnly: Boolean(process.env.CI),
 	retries: 0,
-	workers: process.env.CI ? 2 : undefined,
+	// One worker in CI: every test signs up at the same moment, and the one local D1 behind
+	// the shared preview server answers SQLITE_BUSY to writes racing for its lock — a fixture
+	// artifact of the local runtime, which production absorbs. Parallelism here is for speed
+	// alone and covers nothing, so CI serializes; a test that means to cover concurrency
+	// belongs in the unit suites, where the interleaving is the point.
+	workers: process.env.CI ? 1 : undefined,
 	reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
 	use: {
 		baseURL: `http://localhost:${PORT}`,
