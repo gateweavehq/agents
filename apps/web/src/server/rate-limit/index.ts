@@ -98,10 +98,29 @@ export function limitTriggerRequests(client: string): Decision {
  * isolate would give an attacker a fresh allowance. Everything else, mostly session checks,
  * keeps the default limit in this isolate, which costs nothing per request.
  */
+/**
+ * The wall-clock millisecond time a test pins the in-isolate limiter to, or undefined for real
+ * time. Tests-only like EXTERNAL_MCP_RATE_LIMIT_NOW: honored only where the harness marks the
+ * deployment, because a pinned past time would switch the limits off and a future one would
+ * lock clients out. With time frozen no allowance ever refills, so a limit's overflow is
+ * independent of how fast or slow the requests happen to be paced.
+ */
+function localPin(): number | undefined {
+	const settings = env as unknown as Record<string, string | undefined>;
+	const setting = settings.AUTH_RATE_LIMIT_NOW;
+	if (!setting) return undefined;
+	if (!settings.AGENTS_TEST_HARNESS) {
+		console.error("rate limit: AUTH_RATE_LIMIT_NOW is tests-only, ignoring it");
+		return undefined;
+	}
+	const pinned = Number(setting);
+	return Number.isFinite(pinned) ? pinned : undefined;
+}
+
 export const authRateLimits: NonNullable<BetterAuthRateLimitOptions["customStorage"]> = {
 	async consume(key, rule) {
 		if (rule.window === DEFAULT_AUTH_LIMIT.window && rule.max === DEFAULT_AUTH_LIMIT.max) {
-			return local.consume(key, [rule], Date.now());
+			return local.consume(key, [rule], localPin() ?? Date.now());
 		}
 		return consumeDurably(`auth:${key}`, [
 			rule,

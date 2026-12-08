@@ -1,14 +1,30 @@
-import type { McpCheck, McpServerEntry } from "@gateweave/agents-model";
+import {
+	canonicalJson,
+	type McpCheck,
+	type McpServerEntry,
+	type McpToolChange,
+	type McpToolPin,
+	type McpToolPolicy,
+	mcpToolChanges,
+} from "@gateweave/agents-model";
 import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { McpOAuthStatus, useMcpOAuthHealth } from "#/components/registry/mcp-oauth-health";
 import { Button } from "#/components/ui/button";
+import { Checkbox } from "#/components/ui/checkbox";
 import { isAdmin, useMyRole, useWorkspace } from "#/components/workspace/context";
 import { Notice } from "#/components/workspace/notice";
 import { formatDateTime, formatRelative } from "#/lib/dates";
-import { checkMcpServer, disconnectMcpServer, getMcpServers } from "#/lib/registry";
+import {
+	acceptMcpToolPin,
+	checkMcpServer,
+	disconnectMcpServer,
+	getMcpServers,
+	getMcpToolPolicy,
+	setMcpToolPolicy,
+} from "#/lib/registry";
 import { useDocumentTitle } from "#/lib/title";
 
 const OAUTH_RESULTS = ["connected", "denied", "failed", "forbidden", "expired"] as const;
@@ -24,7 +40,13 @@ const OAUTH_MESSAGES: Record<(typeof OAUTH_RESULTS)[number], [ok: boolean, text:
 
 export const Route = createFileRoute("/$workspace/mcp")({
 	validateSearch: z.object({ oauth: z.enum(OAUTH_RESULTS).optional().catch(undefined) }),
-	loader: ({ params }) => getMcpServers({ data: params.workspace }),
+	loader: async ({ params }) => {
+		const [servers, policy] = await Promise.all([
+			getMcpServers({ data: params.workspace }),
+			getMcpToolPolicy({ data: params.workspace }),
+		]);
+		return { servers, policy: policy as McpToolPolicy | null };
+	},
 	component: McpPage,
 });
 
@@ -33,7 +55,7 @@ function message(error: unknown) {
 }
 
 function McpPage() {
-	const servers = Route.useLoaderData();
+	const { servers, policy } = Route.useLoaderData();
 	const { slug } = useWorkspace();
 	const health = useMcpOAuthHealth(slug);
 	const { oauth } = Route.useSearch();
@@ -70,6 +92,7 @@ function McpPage() {
 					offers.
 				</p>
 			</header>
+			<ToolPolicy policy={policy} />
 			{servers.length === 0 ? (
 				<div className="space-y-1 rounded-lg border p-6 text-center">
 					<h2 className="text-base font-medium">No MCP servers yet</h2>
@@ -89,6 +112,56 @@ function McpPage() {
 				</ul>
 			)}
 		</div>
+	);
+}
+
+function ToolPolicy({ policy }: { policy: McpToolPolicy | null }) {
+	const { slug } = useWorkspace();
+	const router = useRouter();
+	const admin = isAdmin(useMyRole());
+	const [pending, setPending] = useState(false);
+	const autoAccept = policy?.autoAccept ?? false;
+
+	async function save(next: boolean) {
+		setPending(true);
+		try {
+			await setMcpToolPolicy({ data: { slug, autoAccept: next } });
+			toast.success(
+				next
+					? "Changed tools will be accepted automatically"
+					: "Changed tools will wait for review",
+			);
+			await router.invalidate();
+		} catch (failure) {
+			toast.error(message(failure));
+		} finally {
+			setPending(false);
+		}
+	}
+
+	return (
+		<section
+			className="flex items-start gap-3 rounded-lg border p-4"
+			aria-label="Tool pinning policy"
+		>
+			<Checkbox
+				id="mcp-auto-accept"
+				checked={autoAccept}
+				disabled={!admin || pending}
+				onCheckedChange={(value) => save(value === true)}
+				className="mt-1"
+			/>
+			<div className="space-y-1">
+				<label htmlFor="mcp-auto-accept" className="text-sm font-medium">
+					Accept tool definition changes automatically
+				</label>
+				<p className="text-sm text-muted-foreground">
+					Off is the safe default: a tool that appears, changes or disappears after its server was
+					trusted is held out of turns until an owner or admin accepts the difference here.
+					{policy?.setAt ? ` Set by ${policy.setBy} ${formatRelative(policy.setAt)}.` : ""}
+				</p>
+			</div>
+		</section>
 	);
 }
 
@@ -193,7 +266,199 @@ function ServerCard({
 					<p className="text-sm text-muted-foreground">Not checked yet.</p>
 				)}
 			</section>
+
+			<ToolPins server={server} />
 		</li>
+	);
+}
+
+function ToolPins({ server }: { server: McpServerEntry }) {
+	const relevant = server.toolPins.filter(
+		(pin) =>
+			pin.version === server.asset.version ||
+			pin.pending !== null ||
+			server.agents.some((agent) => agent.version === pin.version),
+	);
+	return (
+		<section aria-label={`Pinned tools of ${server.asset.name}`} className="space-y-2">
+			<h3 className="text-xs text-muted-foreground">Pinned tools</h3>
+			{relevant.length === 0 ? (
+				<p className="text-sm text-muted-foreground">
+					Not pinned yet. The first successful check or agent connection records the server's tool
+					definitions as the baseline.
+				</p>
+			) : (
+				<div className="space-y-3">
+					{relevant.map((pin) => (
+						<ToolPin key={pin.version} server={server} pin={pin} />
+					))}
+				</div>
+			)}
+		</section>
+	);
+}
+
+function ToolPin({ server, pin }: { server: McpServerEntry; pin: McpToolPin }) {
+	const { slug } = useWorkspace();
+	const router = useRouter();
+	const admin = isAdmin(useMyRole());
+	const [pending, setPending] = useState(false);
+	const changes = pin.pending ? mcpToolChanges(pin.tools, pin.pending.tools) : [];
+
+	async function accept() {
+		if (!pin.pending) return;
+		setPending(true);
+		try {
+			const canonical = new TextEncoder().encode(canonicalJson(pin.pending.tools));
+			const bytes = await crypto.subtle.digest("SHA-256", canonical);
+			const pendingDigest = [...new Uint8Array(bytes)]
+				.map((byte) => byte.toString(16).padStart(2, "0"))
+				.join("");
+			await acceptMcpToolPin({
+				data: { slug, assetId: server.asset.id, version: pin.version, pendingDigest },
+			});
+			toast.success(`${server.asset.name}'s changed tools are accepted`);
+			await router.invalidate();
+		} catch (failure) {
+			toast.error(message(failure));
+		} finally {
+			setPending(false);
+		}
+	}
+
+	return (
+		<div className="space-y-2 rounded-md border p-3">
+			<p className="text-sm">
+				<span className="font-medium">v{pin.version}</span> · {pin.tools.length}{" "}
+				{pin.tools.length === 1 ? "tool" : "tools"} accepted{" "}
+				<span className="text-muted-foreground" title={formatDateTime(pin.acceptedAt)}>
+					{formatRelative(pin.acceptedAt)}
+				</span>{" "}
+				{pin.acceptedBy ? `by ${pin.acceptedBy}` : "automatically"}.
+			</p>
+			{pin.pending && (
+				<div className="space-y-3 rounded-md border border-amber-300 bg-amber-50 p-3 dark:border-amber-900 dark:bg-amber-950/30">
+					<div className="flex flex-wrap items-center justify-between gap-2">
+						<p className="text-sm text-amber-900 dark:text-amber-200">
+							Observed{" "}
+							<span title={formatDateTime(pin.pending.checkedAt)}>
+								{formatRelative(pin.pending.checkedAt)}
+							</span>
+							: new, changed or removed tools are held out of turns until accepted.
+						</p>
+						{admin && (
+							<Button variant="outline" size="sm" onClick={accept} disabled={pending}>
+								{pending ? "Accepting…" : "Accept changes"}
+							</Button>
+						)}
+					</div>
+					<ToolDifferences changes={changes} />
+				</div>
+			)}
+		</div>
+	);
+}
+
+function ToolDifferences({ changes }: { changes: McpToolChange[] }) {
+	if (changes.length === 0) return null;
+	return (
+		<ul className="space-y-3 text-sm">
+			{changes.map((change) => (
+				<li key={`${change.kind}:${change.name}`} className="space-y-1">
+					<p>
+						<span className="font-mono text-xs">{change.name}</span>{" "}
+						<span className="text-xs text-muted-foreground">
+							{change.kind === "added"
+								? "appeared"
+								: change.kind === "removed"
+									? "was removed"
+									: "changed"}
+						</span>
+					</p>
+					{change.kind === "changed" && (
+						<div className="space-y-2 pl-3">
+							<p className="text-xs text-muted-foreground">Changed: {change.fields.join(", ")}</p>
+							{change.fields.includes("description") && (
+								<div className="grid gap-2 sm:grid-cols-2">
+									<BeforeAfter label="Was" text={change.before.description} />
+									<BeforeAfter label="Now" text={change.after.description} />
+								</div>
+							)}
+							{change.fields.includes("inputSchema") && (
+								<SchemaDifference
+									label="Input schema"
+									before={change.before.inputSchema}
+									after={change.after.inputSchema}
+								/>
+							)}
+							{change.fields.includes("outputSchema") && (
+								<SchemaDifference
+									label="Output schema"
+									before={change.before.outputSchema}
+									after={change.after.outputSchema}
+								/>
+							)}
+						</div>
+					)}
+					{change.kind === "added" && (
+						<div className="space-y-1 pl-3">
+							{change.after.description && (
+								<p className="text-xs text-muted-foreground">{change.after.description}</p>
+							)}
+							<SchemaText label="Input schema" text={change.after.inputSchema} />
+							{change.after.outputSchema && (
+								<SchemaText label="Output schema" text={change.after.outputSchema} />
+							)}
+						</div>
+					)}
+					{change.kind === "removed" && change.before.description && (
+						<p className="pl-3 text-xs text-muted-foreground">{change.before.description}</p>
+					)}
+				</li>
+			))}
+		</ul>
+	);
+}
+
+function BeforeAfter({ label, text }: { label: string; text: string }) {
+	return (
+		<div>
+			<p className="text-xs font-medium text-muted-foreground">{label}</p>
+			<p className="whitespace-pre-wrap break-words text-xs">{text || "No description."}</p>
+		</div>
+	);
+}
+
+function SchemaDifference({
+	label,
+	before,
+	after,
+}: {
+	label: string;
+	before: string | null;
+	after: string | null;
+}) {
+	return (
+		<div className="grid gap-2 sm:grid-cols-2">
+			<SchemaText label={`${label} before`} text={before} />
+			<SchemaText label={`${label} now`} text={after} />
+		</div>
+	);
+}
+
+function SchemaText({ label, text }: { label: string; text: string | null }) {
+	if (text === null) return <p className="text-xs text-muted-foreground">{label}: none.</p>;
+	let pretty = text;
+	try {
+		pretty = JSON.stringify(JSON.parse(text), null, 2);
+	} catch {
+		// The registry validates canonical JSON; falling back to the stored text is enough here.
+	}
+	return (
+		<details className="rounded border text-xs">
+			<summary className="cursor-pointer px-2 py-1 font-medium">{label}</summary>
+			<pre className="max-h-64 overflow-auto border-t p-2 whitespace-pre-wrap">{pretty}</pre>
+		</details>
 	);
 }
 
