@@ -127,6 +127,18 @@ async function page(path: string, cookie: string) {
 	return (await response.text()).replaceAll("<!-- -->", "");
 }
 
+/**
+ * Multi-restart fixture budget. The four heavy cases below restart the whole
+ * Miniflare runtime five to ten times (each `setOptions` is a full workerd
+ * teardown and rebuild) and settle several real runs; measured in isolation on a
+ * small cloud workspace they take 10-22s of the shared 30s budget, so under the
+ * CPU contention of a full verification run they have no headroom at all and
+ * time out without anything being wrong. Their workload is the point of the
+ * test — restart and persistence assertions are unchanged — so they carry an
+ * explicit budget instead of the project default.
+ */
+const RESTART_FIXTURE_BUDGET = 90_000;
+
 it("starts a run of the agent for each signed event, once", async () => {
 	const { owner, registry, url, trigger, secret, agentId } = await workspace("triggers-forge");
 	const id = crypto.randomUUID();
@@ -159,417 +171,447 @@ it("starts a run of the agent for each signed event, once", async () => {
 	expect(agent).not.toContain(secret);
 });
 
-it("keeps an enrolled release fenced across Worker configuration changes", async () => {
-	const { workspaceId, url, trigger, secret } = await workspace("triggers-release-pilot");
-	const other = await workspace("triggers-release-other");
-	const ordinary = await workspace("triggers-release-ordinary");
-	const body = release("v0.0.0-trk208-web");
-	const disabled = await Promise.all([
-		post(other.url, other.secret, { body }),
-		post(other.url, other.secret, { body }),
-	]);
-	expect(disabled.map((response) => response.status)).toEqual([202, 202]);
-	await agents.restartWith({ AGENTS_RELEASE_PILOT: '{"workspaceId":"incomplete"}' });
-	const invalid = await Promise.all([
-		post(other.url, other.secret, { body: release("v0.0.0-trk208-invalid") }),
-		post(other.url, other.secret, { body: release("v0.0.0-trk208-invalid") }),
-	]);
-	expect(invalid.map((response) => response.status)).toEqual([202, 202]);
-	const scope = {
-		workspaceId,
-		triggerId: trigger.id,
-		repository: RELEASE_REPO,
-		flowRevision: "a".repeat(40),
-	};
-	await agents.restartWith({ AGENTS_RELEASE_PILOT: JSON.stringify(scope) });
-	try {
-		const ownerId = crypto.randomUUID();
-		const aliasId = crypto.randomUUID();
-		const accepted = release("v0.0.0-trk208-web-enabled");
-		const first = await post(url, secret, { id: ownerId, body: accepted });
-		expect(first.status).toBe(202);
-		const runId = ((await first.json()) as { runId: string }).runId;
-		const duplicate = await post(url, secret, { id: aliasId, body: accepted });
-		expect(duplicate.status).toBe(202);
-		expect(await duplicate.json()).toEqual({ runId, duplicate: true });
-		const wrongEvent = await post(url, secret, { body: EVENT });
-		expect(wrongEvent.status).toBe(409);
-		const unsigned = await agents.fetch(url, { method: "POST", body });
-		expect(unsigned.status).toBe(401);
-		const outsideWorkspace = await post(other.url, other.secret, { body });
-		expect(outsideWorkspace.status).toBe(202);
-		for (const changed of [
-			null,
-			'{"workspaceId":"incomplete"}',
-			JSON.stringify({ ...scope, workspaceId: other.workspaceId, triggerId: other.trigger.id }),
-		]) {
-			await agents.restartWith({ AGENTS_RELEASE_PILOT: changed });
-			for (const id of [ownerId, aliasId, crypto.randomUUID()]) {
-				expect((await post(url, secret, { id, body: accepted })).status).toBe(409);
-			}
-			expect(await (await agents.registry(workspaceId)).listRuns()).toHaveLength(1);
-			expect((await post(ordinary.url, ordinary.secret)).status).toBe(202);
-		}
-		await agents.restartWith({ AGENTS_RELEASE_PILOT: JSON.stringify(scope) });
-		const resumed = await post(url, secret, { id: aliasId, body: accepted });
-		expect(resumed.status).toBe(202);
-		expect(await resumed.json()).toEqual({ runId, duplicate: true });
-		expect(await (await agents.registry(workspaceId)).listRuns()).toHaveLength(1);
-	} finally {
-		await agents.restartWith({ AGENTS_RELEASE_PILOT: null });
-	}
-});
-
-it("runs the authenticated staging release script and keeps its enrollment across restarts", async () => {
-	const staging = "https://agents-staging.gateweave.com";
-	const workerModel = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
-	const { workspaceId, url, trigger, secret, owner } = await workspace(
-		"triggers-scripted-release",
-		{ prompt: "Announce {{data.tag}}" },
-		workerModel,
-	);
-	const ordinary = await workspace("triggers-scripted-control");
-	const target = url.replace(origin, staging);
-	const registry = () => agents.registry(workspaceId);
-	const scope = {
-		workspaceId,
-		triggerId: trigger.id,
-		repository: RELEASE_REPO,
-		flowRevision: "agt273.r1",
-	};
-	const tag = "v0.0.0-agt273-scripted";
-	const body = release(tag);
-	const historical = release("v0.0.0-agt273-historical");
-	const incomplete = release("v0.0.0-agt273-incomplete");
-	const deliveryId = crypto.randomUUID();
-	const releaseKey = `release:${RELEASE_REPO}@${tag}:linkedin`;
-	const linkRequests: unknown[] = [];
-	const account = "agt273-test-account";
-	const token = "agt273-test-token";
-	const provider = {
-		WORKERS_AI_TOKEN: token,
-		CLOUDFLARE_ACCOUNT_ID: account,
-		WORKERS_AI_WORKSPACES: workspaceId,
-	};
-	const pilot = { ...provider, AGENTS_RELEASE_PILOT: JSON.stringify(scope) };
-	const settings = {
-		...pilot,
-		BETTER_AUTH_URL: `${staging}:443/`,
-		AGENTS_RELEASE_PILOT_SCRIPTED: JSON.stringify(scope),
-		AGENTS_RELEASE_LINKS: JSON.stringify([
-			{ tag, sourceId: "track-source-scripted", secretSlot: "a" },
-			{ tag: "v0.0.0-agt273-other-link", sourceId: "track-source-other", secretSlot: "b" },
-		]),
-		AGENTS_RELEASE_LINK_KEY_A: `gws_${"a".repeat(43)}`,
-		AGENTS_RELEASE_LINK_KEY_B: `gws_${"b".repeat(43)}`,
-	};
-	models.workersAi = { account, token, catalog: [{ name: workerModel, functionCalling: true }] };
-	trackReceiver = async (request) => {
-		linkRequests.push(await request.json());
-		return Response.json({ ok: true });
-	};
-	const responseRun = async (response: Response) => {
-		expect(response.status).toBe(202);
-		return ((await response.json()) as { runId: string }).runId;
-	};
-	try {
-		expect(await (await registry()).listProviderKeys()).toEqual([]);
-		// Historical pilot rows are ordinary. This completed control proves Workers AI is offered.
-		await agents.restartWith(pilot);
-		const controlCalls = models.requests.length;
-		const historicalId = await responseRun(await post(url, secret, { body: historical }));
-		expect(await settled(await registry(), historicalId)).toMatchObject({
-			status: "succeeded",
-			provider: "workers-ai",
-		});
-		expect(models.requests.slice(controlCalls)).toEqual([
-			expect.objectContaining({ body: expect.stringContaining("v0.0.0-agt273-historical") }),
+it(
+	"keeps an enrolled release fenced across Worker configuration changes",
+	async () => {
+		const { workspaceId, url, trigger, secret } = await workspace("triggers-release-pilot");
+		const other = await workspace("triggers-release-other");
+		const ordinary = await workspace("triggers-release-ordinary");
+		const body = release("v0.0.0-trk208-web");
+		const disabled = await Promise.all([
+			post(other.url, other.secret, { body }),
+			post(other.url, other.secret, { body }),
 		]);
-		const legacyReplay = await post(url, secret, { body: historical });
-		expect(legacyReplay.status).toBe(202);
-		expect(await legacyReplay.json()).toEqual({ runId: historicalId, duplicate: true });
-		await agents.restartWith({ ...pilot, WORKERS_AI_DAILY_DOLLARS: "0" });
-		expect((await post(url, secret, { body: incomplete })).status).toBe(409);
-		await (await registry()).setTelemetry(
-			{ endpoint: "https://telemetry.test", headers: [] },
-			owner.userId,
-		);
-
-		const outbound = agents.outbound.length;
-		const modelCalls = models.requests.length;
-		for (const changed of [
-			{ AGENTS_RELEASE_PILOT_SCRIPTED: "" },
-			{ AGENTS_RELEASE_PILOT_SCRIPTED: JSON.stringify({ ...scope, flowRevision: "wrong" }) },
-			{ BETTER_AUTH_URL: origin },
-		]) {
-			await agents.restartWith({ ...settings, ...changed });
-			expect((await post(target, secret, { body })).status).toBe(409);
-		}
-		await agents.restartWith(settings);
-		expect((await agents.fetch(target, { method: "POST", body })).status).toBe(401);
-		expect((await post(target, secret, { body, signature: "v1,invalid" })).status).toBe(401);
-		expect((await post(target, secret, { body, wireBody: `\uFEFF${body}` })).status).toBe(401);
-		expect(
-			(await post(url, secret, { body, headers: { "x-forwarded-host": new URL(staging).host } }))
-				.status,
-		).toBe(409);
-		expect(
-			(
-				await post(target, secret, {
-					body: body.replaceAll(RELEASE_REPO, "gateweave-fixture/wrong"),
-				})
-			).status,
-		).toBe(409);
-		for (const ordinaryRelease of [incomplete, historical]) {
-			const rejected = await post(target, secret, { body: ordinaryRelease });
-			expect(rejected.status).toBe(409);
-			expect(await rejected.json()).toEqual({
-				error:
-					"This release was reserved by the ordinary pilot. Use a fresh release tag for the scripted pilot.",
-			});
-		}
-		expect(await (await registry()).listRuns()).toHaveLength(1);
-
-		const runId = await responseRun(await post(target, secret, { id: deliveryId, body }));
-		const run = await settled(await registry(), runId);
-		expect(run).toMatchObject({
-			status: "succeeded",
-			provider: "release-script",
-			model: "staging-release-pilot",
+		expect(disabled.map((response) => response.status)).toEqual([202, 202]);
+		await agents.restartWith({ AGENTS_RELEASE_PILOT: '{"workspaceId":"incomplete"}' });
+		const invalid = await Promise.all([
+			post(other.url, other.secret, { body: release("v0.0.0-trk208-invalid") }),
+			post(other.url, other.secret, { body: release("v0.0.0-trk208-invalid") }),
+		]);
+		expect(invalid.map((response) => response.status)).toEqual([202, 202]);
+		const scope = {
+			workspaceId,
 			triggerId: trigger.id,
-			cost: 0,
-			steps: 1,
-			inputTokens: 0,
-			outputTokens: 0,
-			sandboxSeconds: null,
-		});
-		const conversation = await agents.conversation(workspaceId, run.conversationId ?? "");
-		await vi.waitFor(async () =>
-			expect(await conversation.transcript()).toContain(
-				"The authenticated staging release fixture completed.",
-			),
+			repository: RELEASE_REPO,
+			flowRevision: "a".repeat(40),
+		};
+		await agents.restartWith({ AGENTS_RELEASE_PILOT: JSON.stringify(scope) });
+		try {
+			const ownerId = crypto.randomUUID();
+			const aliasId = crypto.randomUUID();
+			const accepted = release("v0.0.0-trk208-web-enabled");
+			const first = await post(url, secret, { id: ownerId, body: accepted });
+			expect(first.status).toBe(202);
+			const runId = ((await first.json()) as { runId: string }).runId;
+			const duplicate = await post(url, secret, { id: aliasId, body: accepted });
+			expect(duplicate.status).toBe(202);
+			expect(await duplicate.json()).toEqual({ runId, duplicate: true });
+			const wrongEvent = await post(url, secret, { body: EVENT });
+			expect(wrongEvent.status).toBe(409);
+			const unsigned = await agents.fetch(url, { method: "POST", body });
+			expect(unsigned.status).toBe(401);
+			const outsideWorkspace = await post(other.url, other.secret, { body });
+			expect(outsideWorkspace.status).toBe(202);
+			for (const changed of [
+				null,
+				'{"workspaceId":"incomplete"}',
+				JSON.stringify({ ...scope, workspaceId: other.workspaceId, triggerId: other.trigger.id }),
+			]) {
+				await agents.restartWith({ AGENTS_RELEASE_PILOT: changed });
+				for (const id of [ownerId, aliasId, crypto.randomUUID()]) {
+					expect((await post(url, secret, { id, body: accepted })).status).toBe(409);
+				}
+				expect(await (await agents.registry(workspaceId)).listRuns()).toHaveLength(1);
+				expect((await post(ordinary.url, ordinary.secret)).status).toBe(202);
+			}
+			await agents.restartWith({ AGENTS_RELEASE_PILOT: JSON.stringify(scope) });
+			const resumed = await post(url, secret, { id: aliasId, body: accepted });
+			expect(resumed.status).toBe(202);
+			expect(await resumed.json()).toEqual({ runId, duplicate: true });
+			expect(await (await agents.registry(workspaceId)).listRuns()).toHaveLength(1);
+		} finally {
+			await agents.restartWith({ AGENTS_RELEASE_PILOT: null });
+		}
+	},
+	RESTART_FIXTURE_BUDGET,
+);
+
+it(
+	"runs the authenticated staging release script and keeps its enrollment across restarts",
+	async () => {
+		const staging = "https://agents-staging.gateweave.com";
+		const workerModel = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
+		const { workspaceId, url, trigger, secret, owner } = await workspace(
+			"triggers-scripted-release",
+			{ prompt: "Announce {{data.tag}}" },
+			workerModel,
 		);
-		expect(await conversation.replaySource(runId, 0)).toBeNull();
-		expect(await conversation.runTrace(runId)).toEqual([
-			expect.objectContaining({
-				kind: "model",
-				model: "staging-release-pilot",
-				status: "ok",
-				cost: 0,
-				gatewayLogId: null,
-			}),
-		]);
-		await vi.waitFor(async () => {
-			expect(await agents.releaseLinkAcknowledged(workspaceId, releaseKey)).toEqual({
-				result: true,
+		const ordinary = await workspace("triggers-scripted-control");
+		const target = url.replace(origin, staging);
+		const registry = () => agents.registry(workspaceId);
+		const scope = {
+			workspaceId,
+			triggerId: trigger.id,
+			repository: RELEASE_REPO,
+			flowRevision: "agt273.r1",
+		};
+		const tag = "v0.0.0-agt273-scripted";
+		const body = release(tag);
+		const historical = release("v0.0.0-agt273-historical");
+		const incomplete = release("v0.0.0-agt273-incomplete");
+		const deliveryId = crypto.randomUUID();
+		const releaseKey = `release:${RELEASE_REPO}@${tag}:linkedin`;
+		const linkRequests: unknown[] = [];
+		const account = "agt273-test-account";
+		const token = "agt273-test-token";
+		const provider = {
+			WORKERS_AI_TOKEN: token,
+			CLOUDFLARE_ACCOUNT_ID: account,
+			WORKERS_AI_WORKSPACES: workspaceId,
+		};
+		const pilot = { ...provider, AGENTS_RELEASE_PILOT: JSON.stringify(scope) };
+		const settings = {
+			...pilot,
+			BETTER_AUTH_URL: `${staging}:443/`,
+			AGENTS_RELEASE_PILOT_SCRIPTED: JSON.stringify(scope),
+			AGENTS_RELEASE_LINKS: JSON.stringify([
+				{ tag, sourceId: "track-source-scripted", secretSlot: "a" },
+				{ tag: "v0.0.0-agt273-other-link", sourceId: "track-source-other", secretSlot: "b" },
+			]),
+			AGENTS_RELEASE_LINK_KEY_A: `gws_${"a".repeat(43)}`,
+			AGENTS_RELEASE_LINK_KEY_B: `gws_${"b".repeat(43)}`,
+		};
+		models.workersAi = { account, token, catalog: [{ name: workerModel, functionCalling: true }] };
+		trackReceiver = async (request) => {
+			linkRequests.push(await request.json());
+			return Response.json({ ok: true });
+		};
+		const responseRun = async (response: Response) => {
+			expect(response.status).toBe(202);
+			return ((await response.json()) as { runId: string }).runId;
+		};
+		try {
+			expect(await (await registry()).listProviderKeys()).toEqual([]);
+			// Historical pilot rows are ordinary. This completed control proves Workers AI is offered.
+			await agents.restartWith(pilot);
+			const controlCalls = models.requests.length;
+			const historicalId = await responseRun(await post(url, secret, { body: historical }));
+			expect(await settled(await registry(), historicalId)).toMatchObject({
+				status: "succeeded",
+				provider: "workers-ai",
 			});
-		});
-		expect(linkRequests).toEqual([
-			expect.objectContaining({ releaseKey, agentsRunId: runId, flowRevision: scope.flowRevision }),
-		]);
-		await agents.restartWith(settings);
-		const dupe = await post(target, secret, { body });
-		expect(dupe.status).toBe(202);
-		expect(await dupe.json()).toEqual({ runId, duplicate: true });
-		expect(await (await registry()).listRuns()).toHaveLength(2);
-
-		// A real provider offer is still configured after the scripted flag is removed.
-		for (const changed of [
-			{ AGENTS_RELEASE_PILOT_SCRIPTED: null },
-			{ AGENTS_RELEASE_PILOT: null },
-			{ BETTER_AUTH_URL: origin },
-		]) {
-			await agents.restartWith({ ...settings, ...changed });
-			expect((await post(target, secret, { body, id: deliveryId })).status).toBe(409);
-			expect((await post(target, secret, { body: release("v0.0.0-agt273-fresh") })).status).toBe(
-				409,
+			expect(models.requests.slice(controlCalls)).toEqual([
+				expect.objectContaining({ body: expect.stringContaining("v0.0.0-agt273-historical") }),
+			]);
+			const legacyReplay = await post(url, secret, { body: historical });
+			expect(legacyReplay.status).toBe(202);
+			expect(await legacyReplay.json()).toEqual({ runId: historicalId, duplicate: true });
+			await agents.restartWith({ ...pilot, WORKERS_AI_DAILY_DOLLARS: "0" });
+			expect((await post(url, secret, { body: incomplete })).status).toBe(409);
+			await (await registry()).setTelemetry(
+				{ endpoint: "https://telemetry.test", headers: [] },
+				owner.userId,
 			);
-			expect(await (await registry()).listRuns()).toHaveLength(2);
-		}
-		await agents.restartWith({ ...settings, AGENTS_DEMO: "1" });
-		expect((await post(target, secret, { body })).status).toBe(404);
-		expect(await (await registry()).listRuns()).toHaveLength(2);
-		expect(models.requests).toHaveLength(modelCalls);
-		expect(agents.outbound.slice(outbound)).toEqual([
-			"https://track-staging.gateweave.com/api/flows-pilot/ingest",
-		]);
 
-		await agents.restartWith(settings);
-		const unrelated = await responseRun(await post(ordinary.url, ordinary.secret));
-		expect(await settled(await agents.registry(ordinary.workspaceId), unrelated)).toMatchObject({
-			status: "succeeded",
-			provider: "anthropic",
-		});
-		expect(models.requests.slice(modelCalls)).toEqual([
-			expect.objectContaining({ body: expect.stringContaining("Triage this issue: Login fails") }),
-		]);
-	} finally {
-		models.workersAi = undefined;
-		trackReceiver = undefined;
-		await agents.restartWith({});
-	}
-});
-
-it("keeps recognized staging fixtures off fresh provider-backed triggers without scripted scope", async () => {
-	const staging = "https://agents-staging.gateweave.com";
-	const { workspaceId, url, trigger, secret } = await workspace("triggers-unscoped-fixture");
-	const target = url.replace(origin, staging);
-	const registry = () => agents.registry(workspaceId);
-	const scope = {
-		workspaceId,
-		triggerId: trigger.id,
-		repository: RELEASE_REPO,
-		flowRevision: "agt273.r1",
-	};
-	const unrelatedScope = JSON.stringify({ ...scope, workspaceId: "another-workspace" });
-	const body = release("v0.0.0-agt273-unscoped");
-	const modelCalls = models.requests.length;
-	const cases: { destination: string; settings: Record<string, string | null> }[] = [
-		{ destination: target, settings: { BETTER_AUTH_URL: origin } },
-		{
-			destination: target,
-			settings: {
-				BETTER_AUTH_URL: staging,
-				AGENTS_RELEASE_PILOT: "{",
-				AGENTS_RELEASE_PILOT_SCRIPTED: "{",
-			},
-		},
-		{
-			destination: target,
-			settings: {
-				BETTER_AUTH_URL: staging,
-				AGENTS_RELEASE_PILOT: unrelatedScope,
-				AGENTS_RELEASE_PILOT_SCRIPTED: unrelatedScope,
-			},
-		},
-		{
-			destination: url,
-			settings: { BETTER_AUTH_URL: `${staging}:443`, AGENTS_RELEASE_PILOT: JSON.stringify(scope) },
-		},
-	];
-	try {
-		for (const { destination, settings } of cases) {
+			const outbound = agents.outbound.length;
+			const modelCalls = models.requests.length;
+			for (const changed of [
+				{ AGENTS_RELEASE_PILOT_SCRIPTED: "" },
+				{ AGENTS_RELEASE_PILOT_SCRIPTED: JSON.stringify({ ...scope, flowRevision: "wrong" }) },
+				{ BETTER_AUTH_URL: origin },
+			]) {
+				await agents.restartWith({ ...settings, ...changed });
+				expect((await post(target, secret, { body })).status).toBe(409);
+			}
 			await agents.restartWith(settings);
-			expect((await post(destination, secret, { body })).status).toBe(409);
-			expect(await (await registry()).listRuns()).toEqual([]);
+			expect((await agents.fetch(target, { method: "POST", body })).status).toBe(401);
+			expect((await post(target, secret, { body, signature: "v1,invalid" })).status).toBe(401);
+			expect((await post(target, secret, { body, wireBody: `\uFEFF${body}` })).status).toBe(401);
+			expect(
+				(await post(url, secret, { body, headers: { "x-forwarded-host": new URL(staging).host } }))
+					.status,
+			).toBe(409);
+			expect(
+				(
+					await post(target, secret, {
+						body: body.replaceAll(RELEASE_REPO, "gateweave-fixture/wrong"),
+					})
+				).status,
+			).toBe(409);
+			for (const ordinaryRelease of [incomplete, historical]) {
+				const rejected = await post(target, secret, { body: ordinaryRelease });
+				expect(rejected.status).toBe(409);
+				expect(await rejected.json()).toEqual({
+					error:
+						"This release was reserved by the ordinary pilot. Use a fresh release tag for the scripted pilot.",
+				});
+			}
+			expect(await (await registry()).listRuns()).toHaveLength(1);
+
+			const runId = await responseRun(await post(target, secret, { id: deliveryId, body }));
+			const run = await settled(await registry(), runId);
+			expect(run).toMatchObject({
+				status: "succeeded",
+				provider: "release-script",
+				model: "staging-release-pilot",
+				triggerId: trigger.id,
+				cost: 0,
+				steps: 1,
+				inputTokens: 0,
+				outputTokens: 0,
+				sandboxSeconds: null,
+			});
+			const conversation = await agents.conversation(workspaceId, run.conversationId ?? "");
+			await vi.waitFor(async () =>
+				expect(await conversation.transcript()).toContain(
+					"The authenticated staging release fixture completed.",
+				),
+			);
+			expect(await conversation.replaySource(runId, 0)).toBeNull();
+			expect(await conversation.runTrace(runId)).toEqual([
+				expect.objectContaining({
+					kind: "model",
+					model: "staging-release-pilot",
+					status: "ok",
+					cost: 0,
+					gatewayLogId: null,
+				}),
+			]);
+			await vi.waitFor(async () => {
+				expect(await agents.releaseLinkAcknowledged(workspaceId, releaseKey)).toEqual({
+					result: true,
+				});
+			});
+			expect(linkRequests).toEqual([
+				expect.objectContaining({
+					releaseKey,
+					agentsRunId: runId,
+					flowRevision: scope.flowRevision,
+				}),
+			]);
+			await agents.restartWith(settings);
+			const dupe = await post(target, secret, { body });
+			expect(dupe.status).toBe(202);
+			expect(await dupe.json()).toEqual({ runId, duplicate: true });
+			expect(await (await registry()).listRuns()).toHaveLength(2);
+
+			// A real provider offer is still configured after the scripted flag is removed.
+			for (const changed of [
+				{ AGENTS_RELEASE_PILOT_SCRIPTED: null },
+				{ AGENTS_RELEASE_PILOT: null },
+				{ BETTER_AUTH_URL: origin },
+			]) {
+				await agents.restartWith({ ...settings, ...changed });
+				expect((await post(target, secret, { body, id: deliveryId })).status).toBe(409);
+				expect((await post(target, secret, { body: release("v0.0.0-agt273-fresh") })).status).toBe(
+					409,
+				);
+				expect(await (await registry()).listRuns()).toHaveLength(2);
+			}
+			await agents.restartWith({ ...settings, AGENTS_DEMO: "1" });
+			expect((await post(target, secret, { body })).status).toBe(404);
+			expect(await (await registry()).listRuns()).toHaveLength(2);
+			expect(models.requests).toHaveLength(modelCalls);
+			expect(agents.outbound.slice(outbound)).toEqual([
+				"https://track-staging.gateweave.com/api/flows-pilot/ingest",
+			]);
+
+			await agents.restartWith(settings);
+			const unrelated = await responseRun(await post(ordinary.url, ordinary.secret));
+			expect(await settled(await agents.registry(ordinary.workspaceId), unrelated)).toMatchObject({
+				status: "succeeded",
+				provider: "anthropic",
+			});
+			expect(models.requests.slice(modelCalls)).toEqual([
+				expect.objectContaining({
+					body: expect.stringContaining("Triage this issue: Login fails"),
+				}),
+			]);
+		} finally {
+			models.workersAi = undefined;
+			trackReceiver = undefined;
+			await agents.restartWith({});
 		}
-		expect(models.requests).toHaveLength(modelCalls);
+	},
+	RESTART_FIXTURE_BUDGET,
+);
 
-		await agents.restartWith({ BETTER_AUTH_URL: `${staging}:443` });
-		const generic = await post(url, secret);
-		expect(generic.status).toBe(202);
-		const { runId } = (await generic.json()) as { runId: string };
-		expect(await settled(await registry(), runId)).toMatchObject({
-			status: "succeeded",
-			provider: "anthropic",
-		});
-		expect(models.requests.slice(modelCalls)).toEqual([
-			expect.objectContaining({ body: expect.stringContaining("Triage this issue: Login fails") }),
-		]);
-	} finally {
-		await agents.restartWith({});
-	}
-});
-
-it("exposes only exact acknowledged fixture links through the private binding", async () => {
-	const { workspaceId, url, trigger, secret } = await workspace("triggers-release-links");
-	const scope = {
-		workspaceId,
-		triggerId: trigger.id,
-		repository: RELEASE_REPO,
-		flowRevision: "agt257.r4",
-	};
-	const a = { tag: "v0.0.0-agt257-link-a", sourceId: "track-source-a", secretSlot: "a" };
-	const b = { tag: "v0.0.0-agt257-link-b", sourceId: "track-source-b", secretSlot: "b" };
-	const disabled = { ...a, tag: "v0.0.0-agt257-disabled" };
-	const keyOf = ({ tag }: { tag: string }) => `release:${RELEASE_REPO}@${tag}:linkedin`;
-	const secretA = `gws_${"a".repeat(43)}`;
-	const secretB = `gws_${"b".repeat(43)}`;
-	const settings = {
-		BETTER_AUTH_URL: "https://agents-staging.gateweave.com",
-		AGENTS_RELEASE_PILOT: JSON.stringify(scope),
-		AGENTS_RELEASE_PILOT_SCRIPTED: JSON.stringify(scope),
-		AGENTS_RELEASE_LINKS: JSON.stringify([a, b]),
-		AGENTS_RELEASE_LINK_KEY_A: secretA,
-		AGENTS_RELEASE_LINK_KEY_B: secretB,
-	};
-	const target = url.replace(origin, settings.BETTER_AUTH_URL);
-	const requests: {
-		url: string;
-		method: string;
-		authorization: string | null;
-		releaseKey: string;
-	}[] = [];
-	trackReceiver = async (request) => {
-		const { releaseKey } = (await request.json()) as { releaseKey: string };
-		requests.push({
-			url: request.url,
-			method: request.method,
-			authorization: request.headers.get("authorization"),
-			releaseKey,
-		});
-		if (releaseKey === keyOf(b)) {
-			return new Response(null, { status: 307, headers: { location: "https://redirect.test/" } });
-		}
-		return Response.json({ ok: true });
-	};
-	const acknowledged = (key: string, workspace = workspaceId) =>
-		agents.releaseLinkAcknowledged(workspace, key);
-	try {
-		await agents.restartWith({
-			...settings,
-			BETTER_AUTH_URL: origin,
-			AGENTS_RELEASE_PILOT_SCRIPTED: null,
-			AGENTS_RELEASE_LINKS: JSON.stringify([disabled, b]),
-		});
-		expect((await post(url, secret, { body: release(disabled.tag) })).status).toBe(202);
-		await agents.restartWith({ ...settings, AGENTS_RELEASE_LINKS: JSON.stringify([disabled, b]) });
-		expect(await acknowledged(keyOf(disabled))).toEqual({ result: false });
-		await agents.restartWith(settings);
-		expect(await acknowledged(keyOf(a))).toEqual({ result: false });
-		expect((await post(target, secret, { body: release(a.tag) })).status).toBe(202);
-		await vi.waitFor(async () => expect(await acknowledged(keyOf(a))).toEqual({ result: true }));
-
-		expect((await post(target, secret, { body: release(b.tag) })).status).toBe(202);
-		await vi.waitFor(() => expect(requests).toHaveLength(2));
-		expect(await acknowledged(keyOf(b))).toEqual({ result: false });
-		expect(await acknowledged(keyOf(a), "another-workspace")).toEqual({ result: false });
-		expect(await acknowledged(`${keyOf(a)}:extra`)).toEqual({ result: false });
-		expect(agents.outbound).not.toContain("https://redirect.test/");
-		expect(requests).toEqual([
+it(
+	"keeps recognized staging fixtures off fresh provider-backed triggers without scripted scope",
+	async () => {
+		const staging = "https://agents-staging.gateweave.com";
+		const { workspaceId, url, trigger, secret } = await workspace("triggers-unscoped-fixture");
+		const target = url.replace(origin, staging);
+		const registry = () => agents.registry(workspaceId);
+		const scope = {
+			workspaceId,
+			triggerId: trigger.id,
+			repository: RELEASE_REPO,
+			flowRevision: "agt273.r1",
+		};
+		const unrelatedScope = JSON.stringify({ ...scope, workspaceId: "another-workspace" });
+		const body = release("v0.0.0-agt273-unscoped");
+		const modelCalls = models.requests.length;
+		const cases: { destination: string; settings: Record<string, string | null> }[] = [
+			{ destination: target, settings: { BETTER_AUTH_URL: origin } },
 			{
-				url: "https://track-staging.gateweave.com/api/flows-pilot/ingest",
-				method: "POST",
-				authorization: `Bearer ${secretA}`,
-				releaseKey: keyOf(a),
+				destination: target,
+				settings: {
+					BETTER_AUTH_URL: staging,
+					AGENTS_RELEASE_PILOT: "{",
+					AGENTS_RELEASE_PILOT_SCRIPTED: "{",
+				},
 			},
 			{
-				url: "https://track-staging.gateweave.com/api/flows-pilot/ingest",
-				method: "POST",
-				authorization: `Bearer ${secretB}`,
-				releaseKey: keyOf(b),
+				destination: target,
+				settings: {
+					BETTER_AUTH_URL: staging,
+					AGENTS_RELEASE_PILOT: unrelatedScope,
+					AGENTS_RELEASE_PILOT_SCRIPTED: unrelatedScope,
+				},
 			},
-		]);
-		const changes: Record<string, string | null>[] = [
-			{ AGENTS_RELEASE_LINKS: null },
-			{ AGENTS_RELEASE_LINKS: JSON.stringify([a, { ...b, sourceId: a.sourceId }]) },
-			{ AGENTS_RELEASE_LINKS: JSON.stringify([{ ...a, sourceId: "wrong-source" }, b]) },
-			{ AGENTS_RELEASE_PILOT: JSON.stringify({ ...scope, flowRevision: "another-revision" }) },
-			{ AGENTS_DEMO: "1" },
+			{
+				destination: url,
+				settings: {
+					BETTER_AUTH_URL: `${staging}:443`,
+					AGENTS_RELEASE_PILOT: JSON.stringify(scope),
+				},
+			},
 		];
-		for (const changed of changes) {
-			await agents.restartWith({ ...settings, ...changed });
-			expect(await acknowledged(keyOf(a))).toEqual({ result: false });
+		try {
+			for (const { destination, settings } of cases) {
+				await agents.restartWith(settings);
+				expect((await post(destination, secret, { body })).status).toBe(409);
+				expect(await (await registry()).listRuns()).toEqual([]);
+			}
+			expect(models.requests).toHaveLength(modelCalls);
+
+			await agents.restartWith({ BETTER_AUTH_URL: `${staging}:443` });
+			const generic = await post(url, secret);
+			expect(generic.status).toBe(202);
+			const { runId } = (await generic.json()) as { runId: string };
+			expect(await settled(await registry(), runId)).toMatchObject({
+				status: "succeeded",
+				provider: "anthropic",
+			});
+			expect(models.requests.slice(modelCalls)).toEqual([
+				expect.objectContaining({
+					body: expect.stringContaining("Triage this issue: Login fails"),
+				}),
+			]);
+		} finally {
+			await agents.restartWith({});
 		}
-		await agents.restartWith(settings);
-		expect(await acknowledged(keyOf(a))).toEqual({ result: true });
-		expect(await acknowledged(keyOf(b))).toEqual({ result: false });
-		expect(requests).toHaveLength(2);
-	} finally {
-		trackReceiver = undefined;
-		await agents.restartWith({});
-	}
-});
+	},
+	RESTART_FIXTURE_BUDGET,
+);
+
+it(
+	"exposes only exact acknowledged fixture links through the private binding",
+	async () => {
+		const { workspaceId, url, trigger, secret } = await workspace("triggers-release-links");
+		const scope = {
+			workspaceId,
+			triggerId: trigger.id,
+			repository: RELEASE_REPO,
+			flowRevision: "agt257.r4",
+		};
+		const a = { tag: "v0.0.0-agt257-link-a", sourceId: "track-source-a", secretSlot: "a" };
+		const b = { tag: "v0.0.0-agt257-link-b", sourceId: "track-source-b", secretSlot: "b" };
+		const disabled = { ...a, tag: "v0.0.0-agt257-disabled" };
+		const keyOf = ({ tag }: { tag: string }) => `release:${RELEASE_REPO}@${tag}:linkedin`;
+		const secretA = `gws_${"a".repeat(43)}`;
+		const secretB = `gws_${"b".repeat(43)}`;
+		const settings = {
+			BETTER_AUTH_URL: "https://agents-staging.gateweave.com",
+			AGENTS_RELEASE_PILOT: JSON.stringify(scope),
+			AGENTS_RELEASE_PILOT_SCRIPTED: JSON.stringify(scope),
+			AGENTS_RELEASE_LINKS: JSON.stringify([a, b]),
+			AGENTS_RELEASE_LINK_KEY_A: secretA,
+			AGENTS_RELEASE_LINK_KEY_B: secretB,
+		};
+		const target = url.replace(origin, settings.BETTER_AUTH_URL);
+		const requests: {
+			url: string;
+			method: string;
+			authorization: string | null;
+			releaseKey: string;
+		}[] = [];
+		trackReceiver = async (request) => {
+			const { releaseKey } = (await request.json()) as { releaseKey: string };
+			requests.push({
+				url: request.url,
+				method: request.method,
+				authorization: request.headers.get("authorization"),
+				releaseKey,
+			});
+			if (releaseKey === keyOf(b)) {
+				return new Response(null, { status: 307, headers: { location: "https://redirect.test/" } });
+			}
+			return Response.json({ ok: true });
+		};
+		const acknowledged = (key: string, workspace = workspaceId) =>
+			agents.releaseLinkAcknowledged(workspace, key);
+		try {
+			await agents.restartWith({
+				...settings,
+				BETTER_AUTH_URL: origin,
+				AGENTS_RELEASE_PILOT_SCRIPTED: null,
+				AGENTS_RELEASE_LINKS: JSON.stringify([disabled, b]),
+			});
+			expect((await post(url, secret, { body: release(disabled.tag) })).status).toBe(202);
+			await agents.restartWith({
+				...settings,
+				AGENTS_RELEASE_LINKS: JSON.stringify([disabled, b]),
+			});
+			expect(await acknowledged(keyOf(disabled))).toEqual({ result: false });
+			await agents.restartWith(settings);
+			expect(await acknowledged(keyOf(a))).toEqual({ result: false });
+			expect((await post(target, secret, { body: release(a.tag) })).status).toBe(202);
+			await vi.waitFor(async () => expect(await acknowledged(keyOf(a))).toEqual({ result: true }));
+
+			expect((await post(target, secret, { body: release(b.tag) })).status).toBe(202);
+			await vi.waitFor(() => expect(requests).toHaveLength(2));
+			expect(await acknowledged(keyOf(b))).toEqual({ result: false });
+			expect(await acknowledged(keyOf(a), "another-workspace")).toEqual({ result: false });
+			expect(await acknowledged(`${keyOf(a)}:extra`)).toEqual({ result: false });
+			expect(agents.outbound).not.toContain("https://redirect.test/");
+			expect(requests).toEqual([
+				{
+					url: "https://track-staging.gateweave.com/api/flows-pilot/ingest",
+					method: "POST",
+					authorization: `Bearer ${secretA}`,
+					releaseKey: keyOf(a),
+				},
+				{
+					url: "https://track-staging.gateweave.com/api/flows-pilot/ingest",
+					method: "POST",
+					authorization: `Bearer ${secretB}`,
+					releaseKey: keyOf(b),
+				},
+			]);
+			const changes: Record<string, string | null>[] = [
+				{ AGENTS_RELEASE_LINKS: null },
+				{ AGENTS_RELEASE_LINKS: JSON.stringify([a, { ...b, sourceId: a.sourceId }]) },
+				{ AGENTS_RELEASE_LINKS: JSON.stringify([{ ...a, sourceId: "wrong-source" }, b]) },
+				{ AGENTS_RELEASE_PILOT: JSON.stringify({ ...scope, flowRevision: "another-revision" }) },
+				{ AGENTS_DEMO: "1" },
+			];
+			for (const changed of changes) {
+				await agents.restartWith({ ...settings, ...changed });
+				expect(await acknowledged(keyOf(a))).toEqual({ result: false });
+			}
+			await agents.restartWith(settings);
+			expect(await acknowledged(keyOf(a))).toEqual({ result: true });
+			expect(await acknowledged(keyOf(b))).toEqual({ result: false });
+			expect(requests).toHaveLength(2);
+		} finally {
+			trackReceiver = undefined;
+			await agents.restartWith({});
+		}
+	},
+	RESTART_FIXTURE_BUDGET,
+);
 
 it("turns away events that are not signed with the secret, or not for a trigger", async () => {
 	const { workspaceId, registry, url, secret } = await workspace("triggers-gate");
