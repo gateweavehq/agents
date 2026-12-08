@@ -32,4 +32,9 @@ describe("toolCallsCsv", () => {
 		expect(row).toContain("'@lookup");
 		expect(row).not.toContain("argumen");
 	});
+
+	it("quotes carriage returns so they cannot become spreadsheet rows", () => {
+		const csv = toolCallsCsv([call({ tool: "lookup\rdocument" })]);
+		expect(csv).toContain('"lookup\rdocument"');
+	});
 });

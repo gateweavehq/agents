@@ -93,5 +93,5 @@ export function toolCallsCsv(calls: ToolCall[]): string {
 function csvCell(value: string): string {
 	// A spreadsheet can read a leading formula marker in a user-controlled name as a formula.
 	const safe = /^[=+\-@]/.test(value) ? `'${value}` : value;
-	return /[",\n]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
+	return /[",\r\n]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
 }
