@@ -120,6 +120,11 @@ BETTER_AUTH_SECRET=
 # only and never sends a message.
 # AGENTS_DEVIN_WATCHDOG=
 # AGENTS_DEVIN_WATCHDOG_TOKEN=
+# Draft staging-only dispatcher opt-in. No live admission or billing evidence source is wired yet;
+# leave these unset. The sender JSON and token are separate deployment secrets from observer reads.
+# AGENTS_DEVIN_DISPATCHER=
+# AGENTS_DEVIN_MESSAGE_SENDER=
+# AGENTS_DEVIN_MESSAGE_SENDER_TOKEN=
 
 # Enables the staging-only read-only external MCP facade locally.
 # EXTERNAL_MCP=1

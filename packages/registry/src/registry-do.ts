@@ -200,8 +200,18 @@ import {
 import * as schema from "./db/schema";
 import { agentRepository, agentSnapshot, type MovedPin } from "./definitions";
 import {
+	type DevinDispatcherEnv,
+	type DevinDispatcherLane,
+	devinDispatcherConfigFor,
+	ingestDevinTrackEvidence,
+	runDevinDispatch,
+} from "./devin-dispatcher";
+import {
 	claimDueDevinWatchdogs,
+	type DevinWatchdogBinding,
 	type DevinWatchdogEnv,
+	type DevinWatchdogObservation,
+	type DevinWatchdogScanState,
 	devinWatchdogActiveConfigFor,
 	devinWatchdogConfigFor,
 	devinWatchdogScanState,
@@ -214,6 +224,7 @@ import {
 	reconcileDevinWatchdogBindings,
 	settleDevinWatchdog,
 } from "./devin-watchdog";
+import { DispatchClaimStore } from "./dispatch-claim";
 import { closeUnsentSecrets, secretPlace } from "./environment";
 import {
 	evaluationEditRevision,
@@ -771,6 +782,21 @@ function settlementKey(month: string, runId: string): string {
 /** Time an admitted turn has to reach its synchronous run write before reconciliation may clean up. */
 const SANDBOX_ADMISSION_WRITE_GRACE_MS = 30_000;
 const SANDBOX_SETTLEMENT_RETRY_MS = 60_000;
+const DEVIN_DISPATCH_EVIDENCE_FRESHNESS_MS = 30_000;
+
+/**
+ * Evidence freshness window: 30 seconds by default. A deployment may only narrow it —
+ * never widen it — so the override cannot weaken any gate; it exists so tests can
+ * exercise aging deterministically.
+ */
+function devinDispatchEvidenceFreshnessMs(env: unknown): number {
+	const setting = (env as { AGENTS_DEVIN_DISPATCH_FRESHNESS_MS?: string })
+		.AGENTS_DEVIN_DISPATCH_FRESHNESS_MS;
+	if (!setting) return DEVIN_DISPATCH_EVIDENCE_FRESHNESS_MS;
+	const parsed = Number(setting);
+	if (!Number.isFinite(parsed) || parsed < 1) return DEVIN_DISPATCH_EVIDENCE_FRESHNESS_MS;
+	return Math.min(parsed, DEVIN_DISPATCH_EVIDENCE_FRESHNESS_MS);
+}
 
 /**
  * One instance per workspace, named by the workspace id. Holds the registry: projects,
@@ -4065,6 +4091,12 @@ export class RegistryDO extends DurableObject {
 		const config = devinWatchdogActiveConfigFor(this.env as DevinWatchdogEnv, this.ctx.id.name);
 		const token = (this.env as DevinWatchdogEnv).AGENTS_DEVIN_WATCHDOG_TOKEN;
 		const bindings = new Map(config?.sessions.map((binding) => [binding.bindingId, binding]));
+		const observed: {
+			binding: DevinWatchdogBinding;
+			observation: DevinWatchdogObservation | null;
+			observedAt: number;
+			scan: DevinWatchdogScanState | null;
+		}[] = [];
 		await Promise.all(
 			claims.map(async (claim) => {
 				const binding = bindings.get(claim.bindingId);
@@ -4086,8 +4118,239 @@ export class RegistryDO extends DurableObject {
 					}
 				}
 				if (moveStateNow(this.ctx.storage, Date.now()) || this.workspaceIsDeleted()) return;
-				this.#write(() => settleDevinWatchdog(this.#db, claim, outcome, Date.now()));
+				const settled = this.#write(() =>
+					settleDevinWatchdog(this.#db, claim, outcome, Date.now()),
+				);
+				if (binding && settled) {
+					observed.push({
+						binding,
+						observation: outcome.kind === "observed" ? outcome.observation : null,
+						observedAt: Date.now(),
+						scan: outcome.kind === "observed" ? (outcome.scan ?? null) : null,
+					});
+				}
 			}),
+		);
+		try {
+			await this.#dispatchDevinWorkers(observed);
+		} catch {
+			console.error("registry: a Devin dispatch attempt failed");
+		}
+	}
+
+	/**
+	 * The default admission and billing evidence sources are absent. A deployment-specific
+	 * subclass can provide authenticated evidence; without both, the composition fails closed.
+	 */
+	protected async readDevinDispatcherTrackEvidence(
+		_lane: DevinDispatcherLane,
+		_binding: DevinWatchdogBinding,
+	): Promise<unknown> {
+		return null;
+	}
+
+	protected async readDevinDispatcherProviderEvidence(
+		_lane: DevinDispatcherLane,
+		_binding: DevinWatchdogBinding,
+	): Promise<unknown> {
+		return null;
+	}
+
+	async #dispatchDevinWorkers(
+		observed: {
+			binding: DevinWatchdogBinding;
+			observation: DevinWatchdogObservation | null;
+			observedAt: number;
+			scan: DevinWatchdogScanState | null;
+		}[],
+	): Promise<void> {
+		if (observed.length === 0) return;
+		const workspaceId = this.ctx.id.name;
+		if (!workspaceId || moveStateNow(this.ctx.storage, Date.now()) || this.workspaceIsDeleted()) {
+			return;
+		}
+		const env = this.env as DevinDispatcherEnv;
+		const config = devinDispatcherConfigFor(env, workspaceId);
+		if (!config) return;
+		const watchdogConfig = devinWatchdogActiveConfigFor(this.env as DevinWatchdogEnv, workspaceId);
+		const rows = config.lanes.flatMap((lane) => {
+			const binding = watchdogConfig?.sessions.find((row) => row.bindingId === lane.bindingId);
+			if (!binding) return [];
+			const observation = observed.find((row) => row.binding.bindingId === binding.bindingId);
+			return [
+				{
+					binding,
+					lane,
+					observation: observation?.observation ?? null,
+					observedAt: observation?.observedAt ?? Number.NaN,
+					scan: observation?.scan ?? null,
+				},
+			];
+		});
+		if (!watchdogConfig || rows.length !== config.lanes.length) return;
+		const withEvidence = await Promise.all(
+			rows.map(async (row) => ({
+				...row,
+				trackInput: await this.readDevinDispatcherTrackEvidence(row.lane, row.binding),
+				providerInput: await this.readDevinDispatcherProviderEvidence(row.lane, row.binding),
+			})),
+		);
+		if (moveStateNow(this.ctx.storage, Date.now()) || this.workspaceIsDeleted()) return;
+		const store = new DispatchClaimStore(
+			this.ctx.storage,
+			devinDispatchEvidenceFreshnessMs(this.env),
+		);
+		const now = Date.now();
+		// Every lane's admission evidence lands before any waiting lane may send, so a
+		// revocation or hold observed on a working lane is never raced by another lane's claim.
+		// The ingest must succeed for every lane in this very cycle: evidence that is
+		// missing, invalid or refused by the durable ordering means the current hold and
+		// admission state is unknown for that lane, and unknown fails every claim closed.
+		// A refusal because the identical evidence is already durably recorded
+		// (`evidence-not-newer`) is the one success case that writes nothing.
+		const ingestResults = withEvidence.map((row) =>
+			ingestDevinTrackEvidence({
+				store,
+				workspaceId,
+				lane: row.lane,
+				trackInput: row.trackInput,
+				now,
+				freshnessMs: devinDispatchEvidenceFreshnessMs(this.env),
+			}),
+		);
+		const everyLaneIngested = ingestResults.every(
+			(result) =>
+				result.kind === "ingested" &&
+				(result.authorityWritten || result.writeReason === "evidence-not-newer"),
+		);
+		if (!everyLaneIngested) return;
+		if (moveStateNow(this.ctx.storage, Date.now()) || this.workspaceIsDeleted()) return;
+		const observerCredential = (this.env as DevinWatchdogEnv).AGENTS_DEVIN_WATCHDOG_TOKEN;
+		const requiredLanes = config.lanes.map((lane) => ({
+			lane: lane.lane,
+			bindingId: lane.bindingId,
+		}));
+		await Promise.all(
+			withEvidence.flatMap((row) =>
+				row.observation?.state === "waiting"
+					? [
+							runDevinDispatch({
+								store,
+								workspaceId,
+								orgId: watchdogConfig.orgId,
+								expectedSessions: watchdogConfig.sessions,
+								lane: row.lane,
+								binding: row.binding,
+								observation: row.observation,
+								observedAt: row.observedAt,
+								trackInput: row.trackInput,
+								providerInput: row.providerInput,
+								senderSetting: env.AGENTS_DEVIN_MESSAGE_SENDER,
+								sendToken: env.AGENTS_DEVIN_MESSAGE_SENDER_TOKEN,
+								observerCredential,
+								requiredLanes,
+								reverifyEpisode: async () => {
+									if (!observerCredential) return null;
+									try {
+										// Resume from the watchdog's completed scan: starting at a null
+										// cursor would re-read history from the beginning, and sessions
+										// with more history than one poll's page budget could never
+										// re-verify their current episode at all.
+										const poll = await observeDevinWorker(
+											row.binding,
+											row.scan,
+											(session) =>
+												readDevinSessionDetails(session, observerCredential, watchdogConfig.orgId),
+											(after) =>
+												readDevinSessionMessagesPage(
+													row.binding,
+													observerCredential,
+													watchdogConfig.orgId,
+													after,
+												),
+										);
+										// A re-verification that no longer sees the episode revokes it
+										// durably before returning: without this, the discarded scan
+										// would leave the old READY reusable if the session waits again
+										// before the next alarm without posting a new one. The write is
+										// fenced to the exact current episode — a scan that has already
+										// moved to a newer episode is never touched.
+										const revoked = poll.scan?.scanRevokedEvidenceId ?? null;
+										const attempted = row.observation?.state === "waiting" ? row.observation : null;
+										const stillReady =
+											attempted !== null &&
+											poll.observation.state === "waiting" &&
+											poll.observation.episodeKey === attempted.episodeKey;
+										// The revocation is a write like any other: the provider
+										// re-read above awaited the network, and a move or deletion
+										// beginning in that window freezes this workspace, so the
+										// same write-permission check the dispatcher writes use
+										// guards the mutation.
+										if (
+											!stillReady &&
+											revoked &&
+											attempted &&
+											!moveStateNow(this.ctx.storage, Date.now()) &&
+											!this.workspaceIsDeleted()
+										) {
+											this.#write(() => {
+												const updated = this.#db
+													.update(schema.devinWatchdogSessions)
+													.set({
+														scanHandoffKey: null,
+														scanEvidenceId: null,
+														scanRevokedEvidenceId: revoked,
+													})
+													.where(
+														and(
+															eq(schema.devinWatchdogSessions.bindingId, row.binding.bindingId),
+															eq(schema.devinWatchdogSessions.scanEvidenceId, revoked),
+														),
+													)
+													.returning({ bindingId: schema.devinWatchdogSessions.bindingId })
+													.get();
+												return updated !== undefined;
+											});
+										}
+										return poll.observation;
+									} catch {
+										return null;
+									}
+								},
+								now,
+								freshnessMs: devinDispatchEvidenceFreshnessMs(this.env),
+								mayWrite: () =>
+									!moveStateNow(this.ctx.storage, Date.now()) && !this.workspaceIsDeleted(),
+								episodeStillDurable: () => {
+									// The episode's ground truth is the durable scan state, read
+									// synchronously at the instant of the claim and again of the
+									// send: an in-memory observation or re-verification from
+									// before a freeze is stale the moment the freeze retires
+									// every live episode. Exact evidence and handoff key must
+									// still be there, and never as the revoked marker.
+									const expectedEvidence = row.scan?.scanEvidenceId ?? null;
+									const expectedHandoff = row.scan?.scanHandoffKey ?? null;
+									if (!expectedEvidence || !expectedHandoff) return false;
+									const durable = this.#db
+										.select({
+											scanEvidenceId: schema.devinWatchdogSessions.scanEvidenceId,
+											scanHandoffKey: schema.devinWatchdogSessions.scanHandoffKey,
+											scanRevokedEvidenceId: schema.devinWatchdogSessions.scanRevokedEvidenceId,
+										})
+										.from(schema.devinWatchdogSessions)
+										.where(eq(schema.devinWatchdogSessions.bindingId, row.binding.bindingId))
+										.get();
+									return (
+										durable !== undefined &&
+										durable.scanEvidenceId === expectedEvidence &&
+										durable.scanHandoffKey === expectedHandoff &&
+										durable.scanRevokedEvidenceId !== expectedEvidence
+									);
+								},
+							}),
+						]
+					: [],
+			),
 		);
 	}
 
@@ -5534,7 +5797,32 @@ export class RegistryDO extends DurableObject {
 		}
 		// No await separates this final readiness decision from freezeForMove's synchronous freeze.
 		if (this.#evidencePublishing.size > 0) return { busy: this.#evidencePublishing.size };
-		const out = await freezeForMove(this.ctx.storage, token, to, now);
+		const out = await freezeForMove(this.ctx.storage, token, to, now, (storage) => {
+			// A freeze blinds the watchdog scan: a session going working inside the
+			// freeze window leaves no trace once it waits again, and the scan would
+			// resurrect the stale READY episode after thaw. The freeze's own
+			// transaction is the one write a move allows, so every live scan episode
+			// is revoked here atomically with the freeze itself — abort, lapse, seal
+			// or completion are all covered because the invalidation has already
+			// happened. The right-hand column reference reads the row's old value,
+			// so the revocation marker keeps the exact evidence it retires. After
+			// thaw only a fresh READY can dispatch.
+			storage.sql.exec(
+				`UPDATE devin_watchdog_sessions
+				SET scan_revoked_evidence_id = scan_evidence_id,
+					scan_evidence_id = NULL,
+					scan_handoff_key = NULL
+				WHERE scan_evidence_id IS NOT NULL`,
+			);
+			// Outstanding poll leases die with the freeze too: a poll that started
+			// before it would otherwise settle pre-freeze observations after thaw —
+			// restoring the very evidence this transaction retires — because its
+			// settle fences on the lease still being there. With the lease gone the
+			// settle matches nothing, and the row simply becomes due again.
+			storage.sql.exec(
+				`UPDATE devin_watchdog_sessions SET lease_id = NULL WHERE lease_id IS NOT NULL`,
+			);
+		});
 		if (!out.frozen) return { ...out, conversations };
 		// The alarm's work waits for the move. If the move dies, the alarm ends the freeze.
 		const until = freezeEnds(this.ctx.storage);
