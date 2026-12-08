@@ -36,6 +36,15 @@ describe("audit events in words", () => {
 		expect(say({ action: "agent.resumed", target })).toBe("resumed the agent Coder");
 		expect(
 			say({
+				action: "mcpServer.toolsHeld",
+				target: { type: "mcpServer", id: "mcp-1", label: "Acme" },
+			}),
+		).toBe("held changed tool definitions of the MCP server Acme");
+		expect(say({ action: "mcpServer.toolPolicySet", detail: { autoAccept: false } })).toBe(
+			"set changed MCP tool definitions to wait for review",
+		);
+		expect(
+			say({
 				action: "invitation.created",
 				target: { type: "invitation", id: "inv-1", label: null },
 				detail: { role: "member" },

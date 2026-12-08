@@ -6,6 +6,7 @@ export type * from "./entities";
 export * from "./evaluation-draft";
 export * from "./files";
 export * from "./inputs";
+export * from "./mcp-tools";
 export * from "./memory";
 export * from "./outside-tasks";
 export * from "./paths";

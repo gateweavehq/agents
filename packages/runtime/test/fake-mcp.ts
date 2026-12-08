@@ -24,10 +24,16 @@ export class FakeMcpServer {
 	readonly requests: { method: string; headers: Headers }[] = [];
 	readonly #tools: FakeTool[];
 	readonly #call: (name: string, input: unknown) => CallResult;
+	readonly #pageSize: number | null;
 
-	constructor(tools: FakeTool[], call: (name: string, input: unknown) => CallResult) {
+	constructor(
+		tools: FakeTool[],
+		call: (name: string, input: unknown) => CallResult,
+		pageSize: number | null = null,
+	) {
 		this.#tools = tools;
 		this.#call = call;
+		this.#pageSize = pageSize;
 	}
 
 	handle = async (request: Request): Promise<Response> => {
@@ -36,7 +42,7 @@ export class FakeMcpServer {
 		const message = (await request.json()) as {
 			id?: number | string;
 			method: string;
-			params?: { name?: string; arguments?: unknown };
+			params?: { name?: string; arguments?: unknown; cursor?: string };
 		};
 		this.requests.push({ method: message.method, headers: request.headers });
 		if (message.id === undefined) return new Response(null, { status: 202 });
@@ -49,8 +55,15 @@ export class FakeMcpServer {
 					capabilities: { tools: {} },
 					serverInfo: { name: "fake", version: "1.0.0" },
 				});
-			case "tools/list":
-				return result({ tools: this.#tools });
+			case "tools/list": {
+				if (this.#pageSize === null) return result({ tools: this.#tools });
+				const start = Number(message.params?.cursor ?? "0");
+				const end = start + this.#pageSize;
+				return result({
+					tools: this.#tools.slice(start, end),
+					...(end < this.#tools.length ? { nextCursor: String(end) } : {}),
+				});
+			}
 			case "tools/call":
 				return result(this.#call(message.params?.name ?? "", message.params?.arguments));
 			default:

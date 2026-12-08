@@ -519,6 +519,13 @@
       "when": 1796564080660,
       "tag": "0073_kind_drax",
       "breakpoints": true
+    },
+    {
+      "idx": 74,
+      "version": "6",
+      "when": 1796722422022,
+      "tag": "0074_mcp_tool_pins",
+      "breakpoints": true
     }
   ]
 }

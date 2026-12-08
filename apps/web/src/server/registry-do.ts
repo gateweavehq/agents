@@ -1,5 +1,6 @@
 import {
 	KEYED_PROVIDERS,
+	type McpToolPinEvent,
 	type MemoryAgentEvent,
 	MODEL_PROVIDERS,
 	type ModelKeyCapPassed,
@@ -255,6 +256,35 @@ export class RegistryDO extends Registry {
 		if (deliveries.some(({ status }) => status === "rejected")) {
 			throw new Error("A workspace's model-key cap alert could not be sent");
 		}
+	}
+
+	/** A pinned MCP tool definition change, in the workspace's audit log. */
+	protected override async mcpToolPinChanged(event: McpToolPinEvent): Promise<void> {
+		const workspaceId = this.ctx.id.name;
+		if (!workspaceId) {
+			console.error(
+				`registry: this object does not know its workspace, so the MCP tool pin ${event.assetId} ${event.action} is not in the audit log`,
+			);
+			return;
+		}
+		const action =
+			event.action === "pinned"
+				? "mcpServer.toolsPinned"
+				: event.action === "held"
+					? "mcpServer.toolsHeld"
+					: event.action === "accepted"
+						? "mcpServer.toolsAccepted"
+						: "mcpServer.toolsAutoAccepted";
+		await recordAudit(db, workspaceId, event.actorId, {
+			action,
+			target: { type: "mcpServer", id: event.assetId, label: event.serverName },
+			detail: {
+				version: event.version,
+				added: event.added,
+				changed: event.changed,
+				removed: event.removed,
+			},
+		});
 	}
 
 	/**

@@ -1,10 +1,17 @@
 import { env } from "cloudflare:workers";
+import { createHash } from "node:crypto";
 import { createMCPClient } from "@ai-sdk/mcp";
+import {
+	canonicalJson,
+	canonicalMcpToolDefinition,
+	MCP_CHECK_LIMITS,
+	MCP_TOOL_PIN_LIMITS,
+} from "@gateweave/agents-model";
 import { tool } from "ai";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { ENGINE_TOOLS_URL, serveEngineTools } from "../src/engine-tools";
-import { connectTools } from "../src/tools";
+import { checkMcpServer, connectTools } from "../src/tools";
 import type { RunRecorder } from "../src/trace";
 import { type CallResult, FakeMcpServer } from "./fake-mcp";
 import { answer, finding, MERGE_BASE, setup as reviewSetup } from "./review-fixture";
@@ -307,4 +314,261 @@ it("lists submit_review and returns the tool's proof over MCP", async () => {
 	} finally {
 		await client.close();
 	}
+});
+
+const pinDigest = (
+	name: string,
+	description: string,
+	inputSchema: unknown,
+	outputSchema: unknown = undefined,
+) => {
+	const pinned = {
+		name,
+		description,
+		inputSchema: canonicalJson(inputSchema),
+		outputSchema: outputSchema === undefined ? null : canonicalJson(outputSchema),
+	};
+	return {
+		definition: pinned,
+		digest: createHash("sha256").update(canonicalMcpToolDefinition(pinned)).digest("hex"),
+	};
+};
+
+const traceOnlyRun = () =>
+	({
+		serverConnecting: () => "server",
+		serverConnected: () => {},
+		serverFailed: () => {},
+		targets: { tainted: false },
+	}) as unknown as RunRecorder;
+
+async function pinnedConnection(pinTools: { name: string; digest: string }[] | null) {
+	const server = new FakeMcpServer([definition], () => ({
+		content: [{ type: "text", text: "ok" }],
+	}));
+	fakeModel(() => anthropicStream("unused"), { "mcp.acme.dev": server.handle });
+	const observed: { assetId: string; version: number; tools: unknown[] }[] = [];
+	const toolbox = await connectTools(
+		[
+			{
+				name: "acme",
+				transport: "http",
+				url: "https://mcp.acme.dev/mcp",
+				headers: {},
+				tools: null,
+				pin: { assetId: "asset-one", version: 1, tools: pinTools },
+			},
+		],
+		traceOnlyRun(),
+		undefined,
+		null,
+		null,
+		undefined,
+		async (observation) => {
+			observed.push(observation);
+			return { refs: pinTools ?? [] };
+		},
+	);
+	return { observed, toolbox };
+}
+
+it("reads every page of a server's tool list", async () => {
+	const second = { ...definition, name: "write", description: "Write" };
+	const server = new FakeMcpServer(
+		[definition, second],
+		() => ({ content: [{ type: "text", text: "ok" }] }),
+		1,
+	);
+	fakeModel(() => anthropicStream("unused"), { "mcp.acme.dev": server.handle });
+	const result = await checkMcpServer({
+		name: "acme",
+		transport: "http",
+		url: "https://mcp.acme.dev/mcp",
+		headers: {},
+		tools: null,
+	});
+	expect(result.ok, result.ok ? "" : result.error).toBe(true);
+	if (!result.ok) return;
+	expect(result.tools.map((tool) => tool.name)).toEqual(["search", "write"]);
+});
+
+describe("pinned MCP tool definitions in a turn", () => {
+	it("offers a tool whose live canonical definition matches its pin", async () => {
+		const { digest } = pinDigest(definition.name, definition.description, definition.inputSchema);
+		const { observed, toolbox } = await pinnedConnection([{ name: definition.name, digest }]);
+		try {
+			expect(Object.keys(toolbox.tools)).toEqual(["acme__search"]);
+			expect(observed).toHaveLength(1);
+			expect(observed[0]).toMatchObject({ assetId: "asset-one", version: 1 });
+			expect(observed[0]?.tools).toEqual([
+				{
+					name: "search",
+					description: "Search",
+					inputSchema: canonicalJson(definition.inputSchema),
+					outputSchema: null,
+				},
+			]);
+		} finally {
+			await toolbox.close();
+		}
+	});
+
+	it("holds a changed live definition out even when its name is pinned", async () => {
+		const wrongDigest = "0".repeat(64);
+		const { observed, toolbox } = await pinnedConnection([
+			{ name: definition.name, digest: wrongDigest },
+		]);
+		try {
+			expect(toolbox.tools).toEqual({});
+			expect(observed).toHaveLength(1);
+		} finally {
+			await toolbox.close();
+		}
+	});
+
+	it("fails closed when a schema is not an object", async () => {
+		const invalid = { ...definition, inputSchema: [] as unknown as typeof definition.inputSchema };
+		const server = new FakeMcpServer([invalid], () => ({
+			content: [{ type: "text", text: "ok" }],
+		}));
+		fakeModel(() => anthropicStream("unused"), { "mcp.acme.dev": server.handle });
+		let observations = 0;
+		const toolbox = await connectTools(
+			[
+				{
+					name: "acme",
+					transport: "http",
+					url: "https://mcp.acme.dev/mcp",
+					headers: {},
+					tools: null,
+					pin: { assetId: "asset-one", version: 1, tools: null },
+				},
+			],
+			traceOnlyRun(),
+			undefined,
+			null,
+			null,
+			undefined,
+			async () => {
+				observations += 1;
+				return { refs: [] };
+			},
+		);
+		try {
+			expect(toolbox.tools).toEqual({});
+			expect(observations).toBe(0);
+		} finally {
+			await toolbox.close();
+		}
+	});
+
+	it("fails closed when the whole tool list is too large to pin", async () => {
+		const many = Array.from({ length: 51 }, (_, index) => ({
+			...definition,
+			name: `tool_${index}`,
+			description: "x".repeat(MCP_TOOL_PIN_LIMITS.description),
+		}));
+		const server = new FakeMcpServer(many, () => ({
+			content: [{ type: "text", text: "ok" }],
+		}));
+		fakeModel(() => anthropicStream("unused"), { "mcp.acme.dev": server.handle });
+		let observations = 0;
+		const toolbox = await connectTools(
+			[
+				{
+					name: "acme",
+					transport: "http",
+					url: "https://mcp.acme.dev/mcp",
+					headers: {},
+					tools: null,
+					pin: { assetId: "asset-one", version: 1, tools: null },
+				},
+			],
+			traceOnlyRun(),
+			undefined,
+			null,
+			null,
+			undefined,
+			async () => {
+				observations += 1;
+				return { refs: [] };
+			},
+		);
+		try {
+			expect(toolbox.tools).toEqual({});
+			expect(observations).toBe(0);
+		} finally {
+			await toolbox.close();
+		}
+	});
+
+	it("pins only the bounded first tools of a long list", async () => {
+		const many = Array.from({ length: 201 }, (_, index) => ({
+			...definition,
+			name: `tool_${index}`,
+		}));
+		const server = new FakeMcpServer(many, () => ({
+			content: [{ type: "text", text: "ok" }],
+		}));
+		fakeModel(() => anthropicStream("unused"), { "mcp.acme.dev": server.handle });
+		let observedCount = 0;
+		const toolbox = await connectTools(
+			[
+				{
+					name: "acme",
+					transport: "http",
+					url: "https://mcp.acme.dev/mcp",
+					headers: {},
+					tools: null,
+					pin: { assetId: "asset-one", version: 1, tools: null },
+				},
+			],
+			traceOnlyRun(),
+			undefined,
+			null,
+			null,
+			undefined,
+			async (observation) => {
+				observedCount = observation.tools.length;
+				return { refs: [] };
+			},
+		);
+		try {
+			expect(toolbox.tools).toEqual({});
+			expect(observedCount).toBe(MCP_CHECK_LIMITS.tools);
+		} finally {
+			await toolbox.close();
+		}
+	});
+
+	it("uses the registry's newly accepted pin in the same connection", async () => {
+		const { digest } = pinDigest(definition.name, definition.description, definition.inputSchema);
+		const server = new FakeMcpServer([definition], () => ({
+			content: [{ type: "text", text: "ok" }],
+		}));
+		fakeModel(() => anthropicStream("unused"), { "mcp.acme.dev": server.handle });
+		const toolbox = await connectTools(
+			[
+				{
+					name: "acme",
+					transport: "http",
+					url: "https://mcp.acme.dev/mcp",
+					headers: {},
+					tools: null,
+					pin: { assetId: "asset-one", version: 1, tools: null },
+				},
+			],
+			traceOnlyRun(),
+			undefined,
+			null,
+			null,
+			undefined,
+			async () => ({ refs: [{ name: definition.name, digest }] }),
+		);
+		try {
+			expect(Object.keys(toolbox.tools)).toEqual(["acme__search"]);
+		} finally {
+			await toolbox.close();
+		}
+	});
 });

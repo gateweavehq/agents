@@ -145,6 +145,18 @@ export function auditSentence(event: AuditEvent, people: People): string {
 		}
 		case "mcpServer.edited":
 			return `edited the MCP server ${label}`;
+		case "mcpServer.toolsPinned":
+			return `pinned the tool definitions of the MCP server ${label}`;
+		case "mcpServer.toolsHeld":
+			return `held changed tool definitions of the MCP server ${label}`;
+		case "mcpServer.toolsAccepted":
+			return `accepted changed tool definitions of the MCP server ${label}`;
+		case "mcpServer.toolsAutoAccepted":
+			return `automatically accepted changed tool definitions of the MCP server ${label}`;
+		case "mcpServer.toolPolicySet":
+			return detail.autoAccept
+				? "set changed MCP tool definitions to be accepted automatically"
+				: "set changed MCP tool definitions to wait for review";
 		case "mcpServer.connected":
 			return `signed the MCP server ${label} in`;
 		case "mcpServer.disconnected":

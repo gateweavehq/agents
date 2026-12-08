@@ -8,11 +8,13 @@
 import { type McpConnection, readMcpConnection } from "@gateweave/agents-adapters";
 import {
 	type AgentMcpServer,
+	MCP_CHECK_LIMITS,
 	MCP_SERVER_FILE,
 	type McpCheck,
 	type McpCheckResult,
 	type McpServerConnection,
 	type McpServerEntry,
+	type McpToolPinEvent,
 	type Metadata,
 	type mcpServerEditInput,
 	type mcpServerInput,
@@ -36,6 +38,12 @@ import { bindSecret, contestSecret, type SecretSend, secretSends } from "./envir
 import { assetHash } from "./hash";
 import { libraryKey } from "./library";
 import { connectedFor, oauthRow } from "./mcp-oauth";
+import {
+	copyMcpToolPin,
+	listMcpToolPins,
+	observeMcpToolDefinitions,
+	turnMcpToolPin,
+} from "./mcp-tool-pins";
 import { getAssetVersion } from "./queries";
 import { MAX_KEPT_FILE_BYTES, storeFile } from "./scans";
 import { type Db, toAsset } from "./state";
@@ -130,6 +138,17 @@ export function editMcpServer(
 	const files = [fileOf(db, input)];
 	const hash = assetHash(files);
 	if (hash === asset.hash) return asset.version;
+	let sameServer = false;
+	try {
+		const before = storedServer(getAssetVersion(db, asset.id, asset.version)?.files ?? []);
+		sameServer =
+			!("problem" in before) &&
+			before.server.transport !== "stdio" &&
+			before.server.transport === input.transport &&
+			before.server.url === input.url;
+	} catch {
+		// A malformed earlier version cannot be shown to be the same server, so its pin is not copied.
+	}
 	const version = asset.version + 1;
 	db.insert(assetVersions)
 		.values({ assetId: asset.id, version, hash, commit: null, files, createdAt: now })
@@ -138,6 +157,8 @@ export function editMcpServer(
 		.set({ version, hash, metadata: metadataOf(input), updatedAt: now })
 		.where(eq(assets.id, asset.id))
 		.run();
+	// Headers may change without making it another server; the same transport and URL keep the pin.
+	if (sameServer) copyMcpToolPin(db, asset.id, asset.version, version);
 	return version;
 }
 
@@ -218,6 +239,7 @@ export function agentServers(
 	name: string;
 	reading: { server: StoredServer } | { problem: string };
 	tools: string[] | null;
+	pin?: ReturnType<typeof turnMcpToolPin>;
 }[] {
 	return db
 		.select({
@@ -237,6 +259,7 @@ export function agentServers(
 			name,
 			tools,
 			reading: storedServer(getAssetVersion(db, id, version)?.files ?? []),
+			pin: version === undefined ? undefined : turnMcpToolPin(db, id, version),
 		}));
 }
 
@@ -247,7 +270,7 @@ export function agentServers(
  * secrets cannot be opened on this server at all, which is then the reason given.
  */
 export function turnServer(
-	{ name, reading, tools }: ReturnType<typeof agentServers>[number],
+	{ name, reading, tools, pin }: ReturnType<typeof agentServers>[number],
 	environment: ResolvedEnvironment | null,
 	unavailable: string | null = null,
 ): TurnMcpServer {
@@ -267,8 +290,23 @@ export function turnServer(
 	}
 	if (missing.length === 0) {
 		return server.transport === "stdio"
-			? { name, transport: "stdio", command: server.command, args: server.args, env: filled, tools }
-			: { name, transport: server.transport, url: server.url, headers: filled, tools };
+			? {
+					name,
+					transport: "stdio",
+					command: server.command,
+					args: server.args,
+					env: filled,
+					tools,
+					...(pin ? { pin } : {}),
+				}
+			: {
+					name,
+					transport: server.transport,
+					url: server.url,
+					headers: filled,
+					tools,
+					...(pin ? { pin } : {}),
+				};
 	}
 	const names = [...new Set(missing)].sort(compare);
 	if (unavailable !== null) {
@@ -550,21 +588,42 @@ export function recordMcpCheck(
 	assetId: string,
 	result: McpCheckResult,
 	now: number,
-): McpCheck | null {
+	actorId: string | null = null,
+): { check: McpCheck; events: McpToolPinEvent[] } | null {
 	const asset = liveServer(db, assetId);
 	if (!asset) return null;
 	const check = {
 		version: asset.version,
 		checkedAt: now,
 		ok: result.ok,
-		tools: result.ok ? result.tools : [],
+		tools: result.ok
+			? result.tools.map(({ name, description }) => ({
+					name,
+					description: cutDescription(description),
+				}))
+			: [],
 		error: result.ok ? null : result.error,
 	};
 	db.insert(mcpChecks)
 		.values({ assetId, ...check })
 		.onConflictDoUpdate({ target: mcpChecks.assetId, set: check })
 		.run();
-	return check;
+	const observation = result.ok
+		? observeMcpToolDefinitions(
+				db,
+				{ assetId, version: asset.version, tools: result.tools },
+				now,
+				actorId,
+			)
+		: null;
+	return { check, events: observation?.events ?? [] };
+}
+
+function cutDescription(text: string): string {
+	const clean = text.trim();
+	return clean.length <= MCP_CHECK_LIMITS.description
+		? clean
+		: `${clean.slice(0, MCP_CHECK_LIMITS.description - 1)}…`;
 }
 
 /** Every live library MCP server for the MCP page: how it is reached, who pins it, its last check. */
@@ -595,6 +654,7 @@ export function listMcpServers(db: Db): McpServerEntry[] {
 			connection: "problem" in reading ? reading : serverConnection(reading.server),
 			variables: "problem" in reading ? [] : serverVariables(reading.server),
 			agents: pinners(db, row.id),
+			toolPins: listMcpToolPins(db, row.id),
 			check: check
 				? {
 						version: check.version,

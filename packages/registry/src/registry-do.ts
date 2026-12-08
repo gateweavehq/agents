@@ -45,6 +45,9 @@ import {
 	type McpServerEditInput,
 	type McpServerEntry,
 	type McpServerInput,
+	type McpToolObservationInput,
+	type McpToolPinEvent,
+	type McpToolPolicy,
 	type Memory,
 	type MemoryAgentEvent,
 	type MemoryEditInput,
@@ -60,6 +63,7 @@ import {
 	mcpCheckResult,
 	mcpServerEditInput,
 	mcpServerInput,
+	mcpToolObservation,
 	modelKeyCapsInput,
 	type NewTeamInput,
 	OUTSIDE_TASK_TEXT_MAX,
@@ -268,6 +272,13 @@ import {
 	remoteLibraryServer,
 	turnServers,
 } from "./mcp-servers";
+import {
+	acceptMcpToolPin,
+	getMcpToolPolicy,
+	type McpToolObservationOutcome,
+	observeMcpToolDefinitions,
+	setMcpToolPolicy,
+} from "./mcp-tool-pins";
 import { forgetMemoriesOf } from "./memory";
 import {
 	beginImport,
@@ -1583,12 +1594,57 @@ export class RegistryDO extends DurableObject {
 	}
 
 	/** Keeps how checking a server went as its last check. Null when it is not in the library. */
-	recordMcpCheck(assetId: string, result: McpCheckResult): McpCheck | null {
+	recordMcpCheck(assetId: string, result: McpCheckResult, actorId?: string): McpCheck | null {
 		const asset = id.parse(assetId);
 		const data = mcpCheckResult.parse(result);
-		const check = this.#write(() => recordMcpCheck(this.#db, asset, data, Date.now()));
-		if (check) this.#clearMcpHealth(asset);
-		return check;
+		const actor = actorId === undefined ? null : id.parse(actorId);
+		const recorded = this.#write(() => recordMcpCheck(this.#db, asset, data, Date.now(), actor));
+		if (recorded) {
+			this.#noteMcpToolPinEvents(recorded.events);
+			this.#clearMcpHealth(asset);
+		}
+		return recorded?.check ?? null;
+	}
+
+	/** The workspace's policy for changed MCP tool definitions. */
+	getMcpToolPolicy(): McpToolPolicy {
+		return getMcpToolPolicy(this.#db);
+	}
+
+	/** Saves the workspace's policy for changed MCP tool definitions. */
+	setMcpToolPolicy(autoAccept: boolean, setBy: string): McpToolPolicy {
+		const accept = z.boolean().parse(autoAccept);
+		const actor = id.parse(setBy);
+		return this.#write(() => setMcpToolPolicy(this.#db, accept, actor, Date.now()));
+	}
+
+	/**
+	 * Reconciles the definitions a turn observed with the server's pin, for the runtime alone.
+	 * Returns the accepted digests after the reconciliation, so an automatic acceptance takes
+	 * effect in the same turn while a held difference stays out of it.
+	 */
+	observeMcpTools(
+		input: McpToolObservationInput,
+	): Pick<McpToolObservationOutcome, "refs" | "state"> | null {
+		const data = mcpToolObservation.parse(input);
+		const observed = this.#write(() => observeMcpToolDefinitions(this.#db, data, Date.now()));
+		if (!observed) return null;
+		this.#noteMcpToolPinEvents(observed.events);
+		return { refs: observed.refs, state: observed.state };
+	}
+
+	/** Accepts a server version's waiting tool definitions. Null when none wait. */
+	acceptMcpToolPin(assetId: string, version: number, pendingDigest: string, acceptedBy: string) {
+		const asset = id.parse(assetId);
+		const actor = id.parse(acceptedBy);
+		const pinned = z.number().int().positive().parse(version);
+		const digest = z.string().length(64).parse(pendingDigest);
+		const accepted = this.#write(() =>
+			acceptMcpToolPin(this.#db, asset, pinned, digest, actor, Date.now()),
+		);
+		if (!accepted) return null;
+		this.#noteMcpToolPinEvents([accepted.event]);
+		return accepted.pin;
 	}
 
 	/** Stores a secret's value, sealed, in place of the earlier one. */
@@ -6006,6 +6062,24 @@ export class RegistryDO extends DurableObject {
 			});
 		}
 	}
+
+	/** Passes an MCP tool-pin event on to the audit log. The pin write stands whether or not that works. */
+	#noteMcpToolPinEvents(events: readonly McpToolPinEvent[]): void {
+		for (const event of events) {
+			this.ctx.waitUntil(
+				this.mcpToolPinChanged(event).catch((error: unknown) => {
+					console.error(`registry: an MCP tool pin's ${event.action} was not audited`, error);
+				}),
+			);
+		}
+	}
+
+	/**
+	 * An MCP server's tool definitions were pinned, held or accepted. The audit log is the app's,
+	 * in D1, which this package cannot reach: the app's Worker exports a `RegistryDO` that writes
+	 * it there (`apps/web/src/server/registry-do.ts`).
+	 */
+	protected async mcpToolPinChanged(_event: McpToolPinEvent): Promise<void> {}
 
 	/**
 	 * An agent remembered or forgot something. The audit log is the app's, in D1, which this
