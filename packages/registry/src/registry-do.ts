@@ -155,9 +155,6 @@ import {
 	type TriggerTurnOutcome,
 	type TurnMcpServer,
 	type TurnVia,
-	trackPendingInput,
-	trackSourceLocator,
-	trackSourceSave,
 	trackTriagePlan,
 	trackWorkPlan,
 	triggerInput,
@@ -196,13 +193,7 @@ import {
 	startReplay,
 } from "./conversations";
 import * as schema from "./db/schema";
-import {
-	AgentError,
-	agentRepository,
-	agentSnapshot,
-	checkSandboxChoices,
-	type MovedPin,
-} from "./definitions";
+import { agentRepository, agentSnapshot, type MovedPin } from "./definitions";
 import {
 	claimDueDevinWatchdogs,
 	type DevinWatchdogEnv,
@@ -375,6 +366,7 @@ import { RegistryProjects } from "./registry-projects";
 import { RegistrySetups } from "./registry-setups";
 import { RegistryTeams } from "./registry-teams";
 import { RegistryTelemetry } from "./registry-telemetry";
+import { RegistryTrackSources } from "./registry-track-sources";
 import { RegistryWikis } from "./registry-wikis";
 import {
 	AGENTS_STAGING,
@@ -481,7 +473,6 @@ import {
 import { type Db, toApplication } from "./state";
 import { nestedTurnPlan, teamTurnPlan } from "./team-turns";
 import { type TeamPosition, turnEdges } from "./teams";
-import { beginConnection, newVerifier, takeConnection, trackVerifierPlace } from "./track-connect";
 import {
 	nextTrackReportAt,
 	type PendingTrackReport,
@@ -496,7 +487,7 @@ import {
 	trackFinishReport,
 	trackReportBody,
 } from "./track-reports";
-import { listTrackSources, sourceAtTeam, trackSourceKeyPlace } from "./track-sources";
+import { trackSourceKeyPlace } from "./track-sources";
 import { setUpTrackTriage, type TrackTriageMade } from "./track-triage";
 import { setUpTrackWork, type TrackWorkMade } from "./track-work";
 import {
@@ -525,7 +516,6 @@ import {
 	settleMailReservation,
 	trackQueuedReport,
 	trackRefusalReport,
-	triggerCapRefusal,
 	triggerPlace,
 	triggerRow,
 	updateTrigger,
@@ -794,6 +784,7 @@ export class RegistryDO extends DurableObject {
 	readonly #gitlab: RegistryGitLab;
 	readonly #telemetry: RegistryTelemetry;
 	readonly #evidenceStatus: RegistryEvidenceStatus;
+	readonly #trackSources: RegistryTrackSources;
 	readonly #agents: RegistryAgents;
 	readonly #projects: RegistryProjects;
 	readonly #setups: RegistrySetups;
@@ -881,6 +872,13 @@ export class RegistryDO extends DurableObject {
 			disconnecting: this.#evidenceDisconnecting,
 			publishing: this.#evidencePublishing,
 			posts: this.#evidenceStatusPosts,
+		});
+		this.#trackSources = new RegistryTrackSources({
+			db: this.#db,
+			storage: ctx.storage,
+			write: (fn) => this.#write(fn),
+			sealerOf: () => this.#sealerOf(),
+			randomToken,
 		});
 		this.#budget = new RegistryBudget({
 			db: this.#db,
@@ -1319,35 +1317,7 @@ export class RegistryDO extends DurableObject {
 		input: TrackPendingInput,
 		by: string,
 	): Promise<{ state: string; verifier: string; triggerId: string } | ProviderRefusal> {
-		const choices = trackPendingInput.parse(input);
-		const member = id.parse(by);
-		const sealer = await this.#sealerOf();
-		if ("unavailable" in sealer) return refused(sealer.unavailable);
-		const state = randomToken();
-		const verifier = newVerifier();
-		const triggerId = crypto.randomUUID();
-		const sealedVerifier = await sealer.seal(trackVerifierPlace(state), verifier);
-		try {
-			const kept = this.#write(() => {
-				if (choices.purpose !== "source") {
-					if (choices.purpose === "work") checkSandboxChoices(this.#db, choices);
-					const full = triggerCapRefusal(this.#db);
-					if (full) return full;
-				}
-				return beginConnection(
-					this.#db,
-					{ state, startedBy: member, choices, targetId: triggerId, sealedVerifier },
-					Date.now(),
-				)
-					? null
-					: "Too many connections to Track are waiting to be approved. Try again in a few minutes.";
-			});
-			if (kept !== null) return refused(kept);
-		} catch (error) {
-			if (error instanceof AgentError) return refused(error.message);
-			throw error;
-		}
-		return { state, verifier, triggerId };
+		return this.#trackSources.trackConnectBegin(input, by);
 	}
 
 	/**
@@ -1358,80 +1328,27 @@ export class RegistryDO extends DurableObject {
 		state: string,
 		by: string,
 	): Promise<{ choices: TrackPendingChoices; triggerId: string; verifier: string } | null> {
-		const given = z.string().min(1).max(200).parse(state);
-		const member = id.parse(by);
-		const taken = this.#write(() => takeConnection(this.#db, given, member, Date.now()));
-		if (!taken) return null;
-		const sealer = await this.#sealerOf();
-		if ("unavailable" in sealer) return null;
-		try {
-			const verifier = await sealer.open(trackVerifierPlace(given), taken.sealedVerifier);
-			return { choices: taken.choices, triggerId: taken.targetId, verifier };
-		} catch {
-			return null;
-		}
+		return this.#trackSources.trackConnectTake(state, by);
 	}
 
 	listTrackSources() {
-		return listTrackSources(this.#db);
+		return this.#trackSources.listTrackSources();
 	}
 
 	/** Reconciles an interrupted save using only the immutable Track identity. */
 	hasTrackSource(input: TrackSourceLocator): boolean {
-		const locator = trackSourceLocator.parse(input);
-		// A copy being moved may be stale or incomplete.
-		if (moveStateNow(this.ctx.storage, Date.now()) || forgottenMove(this.ctx.storage)) {
-			throw new Error(MOVING_MESSAGE);
-		}
-		return sourceAtTeam(this.#db, locator)?.sourceId === locator.sourceId;
+		return this.#trackSources.hasTrackSource(input);
 	}
 
 	async saveTrackSource(
 		connectionId: string,
 		input: TrackSourceSave,
 	): Promise<"saved" | "duplicate" | "refused"> {
-		const localId = id.parse(connectionId);
-		const { trackOrigin, workspace, team, source, sourceKey } = trackSourceSave.parse(input);
-		const destination = {
-			id: localId,
-			trackOrigin,
-			workspaceId: workspace.id,
-			workspaceSlug: workspace.slug,
-			workspaceName: workspace.name,
-			teamId: team.id,
-			teamKey: team.key,
-			teamName: team.name,
-			sourceId: source.id,
-			sourceName: source.name,
-			sourceProduct: source.product,
-		};
-		const sealer = await this.#sealerOf();
-		const sealedKey =
-			"unavailable" in sealer
-				? null
-				: await sealer.seal(trackSourceKeyPlace(localId, trackOrigin), sourceKey);
-		return this.#write(() => {
-			const existing = sourceAtTeam(this.#db, destination);
-			if (existing) return existing.sourceId === source.id ? "saved" : "duplicate";
-			if (!sealedKey || moveStateNow(this.ctx.storage, Date.now())) return "refused";
-			this.#db
-				.insert(schema.trackSourceDestinations)
-				.values({ ...destination, sealedKey })
-				.run();
-			return "saved";
-		});
+		return this.#trackSources.saveTrackSource(connectionId, input);
 	}
 
 	removeTrackSource(connectionId: string): boolean {
-		const localId = id.parse(connectionId);
-		return this.#write(
-			() =>
-				this.#db
-					.delete(schema.trackSourceDestinations)
-					.where(eq(schema.trackSourceDestinations.id, localId))
-					.returning({ id: schema.trackSourceDestinations.id })
-					.get() !== undefined,
-		);
+		return this.#trackSources.removeTrackSource(connectionId);
 	}
 
 	/** A workspace-wide lease lets concurrent pages reuse one OAuth health check. */
