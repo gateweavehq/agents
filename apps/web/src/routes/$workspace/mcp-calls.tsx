@@ -58,6 +58,10 @@ function McpCallsPage() {
 
 	// Remount rather than reuse rows when navigation or membership visibility gives this page a
 	// different loader result; otherwise a previous workspace or broader role can leak into paging.
+	return <McpCallsLedgerScope slug={slug} loaded={loaded} />;
+}
+
+export function McpCallsLedgerScope({ slug, loaded }: { slug: string; loaded: LoadedMcpCalls }) {
 	return <McpCallsLedger key={mcpCallsLedgerKey(slug, loaded)} slug={slug} loaded={loaded} />;
 }
 
