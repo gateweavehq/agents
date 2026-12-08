@@ -244,11 +244,12 @@ export class DispatchClaimStore {
 					return { written: false as const, reason: "revision-regression" };
 				}
 				if (snapshot.taskRevision === existing.taskRevision && evidenceAt <= existing.evidenceAt) {
-					// A non-advancing write is a harmless duplicate only when every
-					// authority field — owner, approval, expiry, standby and the exact
-					// hold contents — matches what is already recorded. Any conflict at
-					// an equal or older timestamp means two evidence sources disagree
-					// about the present, and disagreement fails closed.
+					// A non-advancing write is a harmless duplicate only when it is
+					// byte-identical: the same evidence timestamp plus every authority
+					// field — state, owner, approval, expiry, standby and the exact hold
+					// contents — matching what is already recorded. Any conflict at an
+					// equal or older timestamp means two evidence sources disagree about
+					// the present, and disagreement fails closed.
 					const sameHolds =
 						snapshot.holds.length === existing.holds.length &&
 						snapshot.holds.every((hold, index) => hold === existing.holds[index]);
@@ -412,8 +413,7 @@ export class DispatchClaimStore {
 			}
 			if (!authority.approvalPositive)
 				return { outcome: "rejected", reason: "approval-not-positive" };
-			if (!latest.approvalPositive)
-				return { outcome: "rejected", reason: "approval-superseded" };
+			if (!latest.approvalPositive) return { outcome: "rejected", reason: "approval-superseded" };
 			if (
 				!Number.isFinite(authority.approvalExpiresAt) ||
 				!Number.isFinite(authority.evidenceAt) ||

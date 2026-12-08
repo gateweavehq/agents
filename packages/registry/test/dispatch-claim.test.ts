@@ -549,12 +549,13 @@ describe("DispatchClaimStore (inactive, KV-only, no migration)", () => {
 	it("task state is authority: same-time disagreement conflicts and the freshest completion blocks a claim", () => {
 		const { store: s } = store();
 		const scope = scopeOf(binding());
-		expect(
-			s.writeAuthoritySnapshot(scope, evidence({ taskState: "done" }), NOW, 5_000),
-		).toEqual({ written: true });
-		expect(
-			s.writeAuthoritySnapshot(scope, evidence({ taskState: "todo" }), NOW, 5_000),
-		).toEqual({ written: false, reason: "evidence-conflict" });
+		expect(s.writeAuthoritySnapshot(scope, evidence({ taskState: "done" }), NOW, 5_000)).toEqual({
+			written: true,
+		});
+		expect(s.writeAuthoritySnapshot(scope, evidence({ taskState: "todo" }), NOW, 5_000)).toEqual({
+			written: false,
+			reason: "evidence-conflict",
+		});
 
 		const { store: fresh } = store();
 		expect(
@@ -597,12 +598,7 @@ describe("DispatchClaimStore (inactive, KV-only, no migration)", () => {
 			dispatchId: "dsp_b",
 		});
 		expect(
-			s.writeAuthoritySnapshot(
-				scopeOf(laneA),
-				evidence({ evidenceAt: NOW - 2_000 }),
-				NOW,
-				5_000,
-			),
+			s.writeAuthoritySnapshot(scopeOf(laneA), evidence({ evidenceAt: NOW - 2_000 }), NOW, 5_000),
 		).toEqual({ written: true });
 		expect(
 			s.writeAuthoritySnapshot(
