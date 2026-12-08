@@ -37,4 +37,18 @@ describe("toolCallsCsv", () => {
 		const csv = toolCallsCsv([call({ tool: "lookup\rdocument" })]);
 		expect(csv).toContain('"lookup\rdocument"');
 	});
+
+	it.each([
+		["space", " =lookup"],
+		["tab", "\t+lookup"],
+		["control", "\u0000-lookup"],
+		["zero-width format", "\u200b@lookup"],
+	])("neutralizes a formula marker after leading %s characters", (_name, tool) => {
+		const row =
+			toolCallsCsv([call({ tool })])
+				.trimEnd()
+				.split("\n")[1] ?? "";
+		expect(row).toContain(`'${tool}`);
+		expect(row).not.toContain(`,${tool}`);
+	});
 });

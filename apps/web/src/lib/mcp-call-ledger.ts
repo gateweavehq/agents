@@ -91,7 +91,8 @@ export function toolCallsCsv(calls: ToolCall[]): string {
 }
 
 function csvCell(value: string): string {
-	// A spreadsheet can read a leading formula marker in a user-controlled name as a formula.
-	const safe = /^[=+\-@]/.test(value) ? `'${value}` : value;
+	// A spreadsheet can read a formula marker as a formula even after invisible or separating
+	// characters, so classify the first meaningful character before deciding how to quote the cell.
+	const safe = /^[\p{C}\p{Z}]*[=+\-@]/u.test(value) ? `'${value}` : value;
 	return /[",\r\n]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
 }
