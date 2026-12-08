@@ -6,6 +6,7 @@ import {
 	isWouldRefuse,
 	MAX_STEPS,
 	MCP_CHECK_LIMITS,
+	MCP_TOOL_PIN_LIMITS,
 	type McpServerInput,
 	mcpCheckResult,
 	normalizeHost,
@@ -794,11 +795,12 @@ describe("checkMcpServer", () => {
 
 		const result = await checkMcpServer(server);
 
+		const inputSchema = `{"properties":{"query":{"type":"string"}},"required":["query"],"type":"object"}`;
 		expect(result).toEqual({
 			ok: true,
 			tools: [
-				{ name: "search", description: "Searches the tracker" },
-				{ name: "bare", description: "" },
+				{ name: "search", description: "Searches the tracker", inputSchema, outputSchema: null },
+				{ name: "bare", description: "", inputSchema, outputSchema: null },
 			],
 		});
 		expect(acme.requests.length).toBeGreaterThan(0);
@@ -808,11 +810,11 @@ describe("checkMcpServer", () => {
 		expect(JSON.stringify(result)).not.toContain(TOKEN);
 	});
 
-	it("cuts long descriptions and long lists short", async () => {
+	it("cuts long lists short and refuses descriptions too long to pin", async () => {
 		const tools = Array.from({ length: MCP_CHECK_LIMITS.tools + 5 }, (_, index) => ({
 			...SEARCH,
 			name: `tool-${index}`,
-			description: "x".repeat(MCP_CHECK_LIMITS.description + 100),
+			description: "x",
 		}));
 		fakeModel(() => anthropicStream("unused"), {
 			"mcp.acme.dev": new FakeMcpServer(tools, () => ({ content: [] })).handle,
@@ -821,8 +823,20 @@ describe("checkMcpServer", () => {
 		const result = await checkMcpServer(server);
 
 		expect(result.ok && result.tools).toHaveLength(MCP_CHECK_LIMITS.tools);
-		expect(result.ok && result.tools[0]?.description).toHaveLength(MCP_CHECK_LIMITS.description);
+		expect(result.ok && result.tools[0]?.description).toBe("x");
 		expect(mcpCheckResult.safeParse(result).success).toBe(true);
+
+		fakeModel(() => anthropicStream("unused"), {
+			"mcp.acme.dev": new FakeMcpServer(
+				[{ ...SEARCH, description: "x".repeat(MCP_TOOL_PIN_LIMITS.description + 1) }],
+				() => ({ content: [] }),
+			).handle,
+		});
+		const oversized = await checkMcpServer(server);
+		expect(oversized).toEqual({
+			ok: false,
+			error: `The description of search is too long to pin`,
+		});
 	});
 
 	it("says in its own words why a server refused, never what the server said", async () => {
@@ -916,11 +930,17 @@ describe("checkTrackAgent", () => {
 		const { check, identity } = await checkTrackAgent(track);
 
 		expect(identity).toEqual({ workspace: "acme", memberId: "member-coder", name: "Coder" });
+		const inputSchema = `{"properties":{"query":{"type":"string"}},"required":["query"],"type":"object"}`;
 		expect(check).toEqual({
 			ok: true,
 			tools: [
-				{ name: "list_workspaces", description: "list_workspaces" },
-				{ name: "get_workspace", description: "get_workspace" },
+				{
+					name: "list_workspaces",
+					description: "list_workspaces",
+					inputSchema,
+					outputSchema: null,
+				},
+				{ name: "get_workspace", description: "get_workspace", inputSchema, outputSchema: null },
 			],
 		});
 		expect(calls).toEqual([

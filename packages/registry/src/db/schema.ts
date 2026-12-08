@@ -13,6 +13,7 @@ import {
 	KEYED_PROVIDERS,
 	type MailIngressPin,
 	type McpTool,
+	type McpToolDefinition,
 	MEMORY_KINDS,
 	MEMORY_ORIGINS,
 	MEMORY_SCOPES,
@@ -324,6 +325,37 @@ export const mcpChecks = sqliteTable("mcp_checks", {
 	ok: integer("ok", { mode: "boolean" }).notNull(),
 	tools: text("tools", { mode: "json" }).$type<McpTool[]>().notNull(),
 	error: text("error"),
+});
+
+/**
+ * The tool definitions trusted for one version of a library MCP server. A successful observation
+ * makes the first pin automatically; later additions and changes wait in `pending_tools` until an
+ * owner or admin accepts them, unless the workspace auto-accepts them. The full canonical schemas
+ * are here so the difference can be shown; turns receive only their digests.
+ */
+export const mcpToolPins = sqliteTable(
+	"mcp_tool_pins",
+	{
+		assetId: text("asset_id")
+			.notNull()
+			.references(() => assets.id),
+		version: integer("version").notNull(),
+		tools: text("tools", { mode: "json" }).$type<McpToolDefinition[]>().notNull(),
+		acceptedAt: integer("accepted_at").notNull(),
+		/** The user id of whoever accepted them; null for automatic acceptance. */
+		acceptedBy: text("accepted_by"),
+		pendingTools: text("pending_tools", { mode: "json" }).$type<McpToolDefinition[]>(),
+		pendingAt: integer("pending_at"),
+	},
+	(table) => [primaryKey({ columns: [table.assetId, table.version] })],
+);
+
+/** The workspace's policy for changed MCP tool definitions: one row, or none for the default. */
+export const mcpToolPolicy = sqliteTable("mcp_tool_policy", {
+	id: integer("id").primaryKey(),
+	autoAccept: integer("auto_accept", { mode: "boolean" }).notNull(),
+	setBy: text("set_by").notNull(),
+	setAt: integer("set_at").notNull(),
 });
 
 /** Teams of agents run by Gateweave, which can nest (see `teams.ts`). */

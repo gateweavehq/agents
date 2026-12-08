@@ -1,4 +1,6 @@
 // biome-ignore-all lint/suspicious/noTemplateCurlyInString: "${VAR}" references are what is under test
+import { createHash } from "node:crypto";
+import { canonicalJson } from "@gateweave/agents-model";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { createWorkspace, signUp } from "./accounts";
 import { startAgents } from "./agents-worker";
@@ -84,7 +86,7 @@ it("shows an agent's MCP servers, where it reaches them and the variables they s
 });
 
 it("lists the library's MCP servers for members, with the check only admins can run", async () => {
-	const { headers: ada } = await signUp(agents, origin, "ada-mcp-page");
+	const { userId: adaId, headers: ada } = await signUp(agents, origin, "ada-mcp-page");
 	const workspaceId = await createWorkspace(agents, origin, ada, "beacon");
 	const registry = await agents.registry(workspaceId);
 
@@ -114,10 +116,21 @@ it("lists the library's MCP servers for members, with the check only admins can 
 		environment: { assetId: prod, version: 1 },
 		mcpServers: [{ assetId: acme, version: 1 }],
 	});
-	await registry.recordMcpCheck(acme, {
-		ok: true,
-		tools: [{ name: "search_issues", description: "Searches the tracker" }],
-	});
+	await registry.recordMcpCheck(
+		acme,
+		{
+			ok: true,
+			tools: [
+				{
+					name: "search_issues",
+					description: "Searches the tracker",
+					inputSchema: "{}",
+					outputSchema: null,
+				},
+			],
+		},
+		adaId,
+	);
 
 	const admin = await page("/beacon/mcp", ada.cookie);
 	for (const text of [
@@ -128,12 +141,68 @@ it("lists the library's MCP servers for members, with the check only admins can 
 		"search_issues",
 		"Searches the tracker",
 		">Check<",
+		"Pinned tools",
+		"1 tool accepted",
+		"Accept tool definition changes automatically",
 	]) {
 		expect(admin).toContain(text);
 	}
 	expect(admin).toContain(`href="/beacon/assets/${acme}"`);
 	expect(admin).toContain(`href="/beacon/agents/${agent.id}">Reviewer</a>`);
 	expect(admin).toContain('href="/beacon/mcp"');
+
+	// A changed or new definition is shown as a difference and held until an admin accepts it.
+	const changedTools = [
+		{
+			name: "search_issues",
+			description: "Searches every tracker",
+			inputSchema: `{"type":"object"}`,
+			outputSchema: null,
+		},
+		{
+			name: "delete_issue",
+			description: "Deletes an issue",
+			inputSchema: `{"type":"object"}`,
+			outputSchema: null,
+		},
+	];
+	await registry.observeMcpTools({ assetId: acme, version: 1, tools: changedTools });
+	const held = await page("/beacon/mcp", ada.cookie);
+	for (const text of [
+		"new, changed or removed tools are held out of turns until accepted",
+		"delete_issue",
+		"appeared",
+		"search_issues",
+		"Changed: description, inputSchema",
+		"Accept changes",
+	]) {
+		expect(held).toContain(text);
+	}
+
+	const pendingDigest = createHash("sha256").update(canonicalJson(changedTools)).digest("hex");
+	await registry.acceptMcpToolPin(acme, 1, pendingDigest, adaId);
+	const accepted = await page("/beacon/mcp", ada.cookie);
+	expect(accepted).not.toContain(
+		"new, changed or removed tools are held out of turns until accepted",
+	);
+
+	let actions: string[] = [];
+	for (let attempt = 0; attempt < 20; attempt++) {
+		const { results } = await agents.db
+			.prepare(
+				"SELECT action FROM audit_event WHERE organization_id = ? AND target_id = ? ORDER BY id",
+			)
+			.bind(workspaceId, acme)
+			.all();
+		actions = (results as { action: string }[]).map((row) => row.action);
+		if (actions.includes("mcpServer.toolsAccepted")) break;
+		await new Promise((resolve) => setTimeout(resolve, 25));
+	}
+	expect(actions).toEqual([
+		"mcpServer.toolsPinned",
+		"mcpServer.toolsHeld",
+		"mcpServer.toolsAccepted",
+	]);
 
 	// A member sees the same page, without the means to check.
 	const { userId: grace, headers: graceHeaders } = await signUp(agents, origin, "grace-mcp-page");

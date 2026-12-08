@@ -13,6 +13,14 @@ const registry = () => env.REGISTRY.getByName(crypto.randomUUID());
 const inside = <T>(stub: ReturnType<typeof registry>, fn: (instance: RegistryDO) => T) =>
 	runInDurableObject(stub, (instance: RegistryDO) => fn(instance));
 
+const CHECK_SCHEMA = "{}";
+const checkTool = (name: string, description = "") => ({
+	name,
+	description,
+	inputSchema: CHECK_SCHEMA,
+	outputSchema: null,
+});
+
 const ACME: McpServerInput = {
 	name: "acme",
 	transport: "http",
@@ -388,6 +396,7 @@ describe("MCP servers", () => {
 				args: ["-y", "@acme/mcp"],
 				env: { ACME_REGION: "eu-west" },
 				tools: null,
+				pin: { assetId: local, version: 1, tools: null },
 			},
 		]);
 		expect(JSON.stringify(turn.mcpServers)).not.toContain("acme-secret");
@@ -510,11 +519,11 @@ describe("MCP servers", () => {
 			agents: [],
 		});
 
-		const tools = [{ name: "search", description: "Searches the tracker" }];
+		const tools = [checkTool("search", "Searches the tracker")];
 		expect(await stub.recordMcpCheck(acme, { ok: true, tools })).toMatchObject({
 			version: 1,
 			ok: true,
-			tools,
+			tools: [{ name: "search", description: "Searches the tracker" }],
 			error: null,
 		});
 		// A later check replaces the earlier one.
@@ -526,7 +535,7 @@ describe("MCP servers", () => {
 			expect(() =>
 				instance.recordMcpCheck(acme, {
 					ok: true,
-					tools: [{ name: "x".repeat(300), description: "" }],
+					tools: [checkTool("x".repeat(300))],
 				}),
 			).toThrow();
 		});
