@@ -11,6 +11,10 @@ declare namespace Cloudflare {
 		/** Private two-session Devin observer pilot configuration and read token; deployment secrets. */
 		AGENTS_DEVIN_WATCHDOG?: string;
 		AGENTS_DEVIN_WATCHDOG_TOKEN?: string;
+		/** Draft staging-only dispatcher opt-in and separate send credential; unset by default. */
+		AGENTS_DEVIN_DISPATCHER?: string;
+		AGENTS_DEVIN_MESSAGE_SENDER?: string;
+		AGENTS_DEVIN_MESSAGE_SENDER_TOKEN?: string;
 		EXTERNAL_MCP?: string;
 		/**
 		 * Tests-only: the wall-clock millisecond time external MCP quota tests pin the limiter

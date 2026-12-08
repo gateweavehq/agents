@@ -5,6 +5,7 @@
  */
 import { z } from "zod";
 import { FILES_WITH_SANDBOX } from "./files";
+import { canonicalJson, mcpToolDefinitionsSize } from "./mcp-tools";
 import { canonicalGitHubId } from "./review-continuation";
 import { normalizeAllowedTarget } from "./targets";
 import {
@@ -18,6 +19,7 @@ import {
 	SETUP_RUNTIMES,
 	TEAM_EDGE_KINDS,
 	TEAM_MEMBER_KINDS,
+	TOOL_CALL_STATUSES,
 } from "./vocabulary";
 
 /** A path inside a repository: relative, with forward slashes and no `.` or `..` segments. */
@@ -533,8 +535,57 @@ export const gitlabConnectionInput = z.object({
 });
 export type GitLabConnectionInput = z.input<typeof gitlabConnectionInput>;
 
-/** Most tools, and the longest name and description, a check of an MCP server keeps. */
+/** Most tools a check or pin keeps, and the longest tool name and check description kept. */
 export const MCP_CHECK_LIMITS = { tools: 200, name: 200, description: 500 };
+
+/** The longest pinned description and schema, and the most one observation may hold altogether. */
+export const MCP_TOOL_PIN_LIMITS = { description: 2000, schema: 10_000, total: 100_000 };
+
+/** Canonical JSON of one schema object, bounded so an untrusted server cannot fill the registry. */
+const mcpSchemaText = z
+	.string()
+	.min(2)
+	.max(MCP_TOOL_PIN_LIMITS.schema)
+	.refine((text) => {
+		try {
+			const parsed: unknown = JSON.parse(text);
+			return (
+				typeof parsed === "object" &&
+				parsed !== null &&
+				!Array.isArray(parsed) &&
+				canonicalJson(parsed) === text
+			);
+		} catch {
+			return false;
+		}
+	}, "A tool schema is not canonical JSON");
+
+/** A tool definition as the registry pins it. */
+export const mcpToolDefinition = z.object({
+	name: z.string().min(1).max(MCP_CHECK_LIMITS.name),
+	description: z.string().max(MCP_TOOL_PIN_LIMITS.description),
+	inputSchema: mcpSchemaText,
+	outputSchema: mcpSchemaText.nullable(),
+});
+export type McpToolDefinitionInput = z.infer<typeof mcpToolDefinition>;
+
+const uniqueToolNames = (tools: readonly { name: string }[]) =>
+	new Set(tools.map((tool) => tool.name)).size === tools.length;
+
+/** The tool definitions one observation of one server version carries. */
+export const mcpToolObservation = z.object({
+	assetId: z.string().min(1).max(64),
+	version: z.number().int().positive(),
+	tools: z
+		.array(mcpToolDefinition)
+		.max(MCP_CHECK_LIMITS.tools)
+		.refine(uniqueToolNames, "A tool is offered twice")
+		.refine(
+			(tools) => mcpToolDefinitionsSize(tools) <= MCP_TOOL_PIN_LIMITS.total,
+			"The tool definitions are too large to pin",
+		),
+});
+export type McpToolObservationInput = z.input<typeof mcpToolObservation>;
 
 /**
  * The tools of a pinned MCP server an agent may use, by the name the server gives them. Null is
@@ -901,6 +952,29 @@ export const wouldRefuseCounts = z.object({
 });
 export type WouldRefuseCounts = z.infer<typeof wouldRefuseCounts>;
 
+const byteCount = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER);
+
+/** How one gateway MCP tool call ended, as metadata only: never its input, output or error text. */
+export const toolCallReport = z.object({
+	/** The trace span's id, which makes a retried report idempotent. */
+	id: z.string().min(1).max(64),
+	server: z.string().min(1).max(200),
+	tool: z.string().min(1).max(200),
+	step: z.number().int().min(0).max(10_000),
+	status: z.enum(TOOL_CALL_STATUSES),
+	startedAt: z.number().int().positive(),
+	endedAt: z.number().int().positive().nullable(),
+	inputBytes: byteCount,
+	outputBytes: byteCount.nullable(),
+});
+export type ToolCallReport = z.input<typeof toolCallReport>;
+
+export const TOOL_CALL_REPORT_CHUNK = 100;
+
+/** One chunk of a run's tool-call report. Chunks stay small because a long run can make many calls. */
+export const toolCallReportBatch = z.array(toolCallReport).max(TOOL_CALL_REPORT_CHUNK);
+export type ToolCallReportBatch = z.input<typeof toolCallReportBatch>;
+
 /** How a run ended, as the runtime reports it to the registry. */
 export const runFinish = z.object({
 	status: z.enum(RUN_STATUSES).exclude(["running"]),
@@ -983,6 +1057,22 @@ export type RunPullRequestInput = z.input<typeof runPullRequest>;
 
 /** Most runs one page of the Runs list shows. */
 export const RUNS_PER_PAGE = 50;
+export const TOOL_CALLS_PER_PAGE = 50;
+export const TOOL_CALL_EXPORT_LIMIT = 5000;
+
+export const toolCallCursor = z.object({
+	startedAt: z.number().int().positive(),
+	id: z.string().min(1).max(64),
+});
+export type ToolCallCursor = z.input<typeof toolCallCursor>;
+
+/** Cross-run tool-call filters. `search` matches the agent, server or tool as contained text. */
+export const toolCallFilter = z.object({
+	search: z.string().trim().max(200).optional(),
+	status: z.enum(TOOL_CALL_STATUSES).optional(),
+	before: toolCallCursor.optional(),
+});
+export type ToolCallFilter = z.input<typeof toolCallFilter>;
 
 /** Where a page of runs starts: right after this run, in the list's order. */
 export const runCursor = z.object({
@@ -1016,13 +1106,13 @@ export const mcpCheckResult = z.discriminatedUnion("ok", [
 	z.object({
 		ok: z.literal(true),
 		tools: z
-			.array(
-				z.object({
-					name: z.string().max(MCP_CHECK_LIMITS.name),
-					description: z.string().max(MCP_CHECK_LIMITS.description),
-				}),
-			)
-			.max(MCP_CHECK_LIMITS.tools),
+			.array(mcpToolDefinition)
+			.max(MCP_CHECK_LIMITS.tools)
+			.refine(uniqueToolNames, "A tool is offered twice")
+			.refine(
+				(tools) => mcpToolDefinitionsSize(tools) <= MCP_TOOL_PIN_LIMITS.total,
+				"The tool definitions are too large to pin",
+			),
 	}),
 	z.object({ ok: z.literal(false), error: z.string().max(1000) }),
 ]);

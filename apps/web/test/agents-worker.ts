@@ -30,6 +30,9 @@ import type {
 	McpServerEditInput,
 	McpServerEntry,
 	McpServerInput,
+	McpToolObservationInput,
+	McpToolPin,
+	McpToolPinRef,
 	MemoryFilter,
 	MemoryPage,
 	ModelKeyCaps,
@@ -237,7 +240,21 @@ export interface RegistryStub {
 		assetId: string,
 		by: string,
 	): Promise<{ state: string; serverUrl: string } | ProviderRefusal>;
-	recordMcpCheck(assetId: string, result: McpCheckResult): Promise<McpCheck | null>;
+	recordMcpCheck(
+		assetId: string,
+		result: McpCheckResult,
+		actorId?: string,
+	): Promise<McpCheck | null>;
+	observeMcpTools(input: McpToolObservationInput): Promise<{
+		refs: McpToolPinRef[];
+		state: "pinned" | "unchanged" | "held" | "autoAccepted";
+	} | null>;
+	acceptMcpToolPin(
+		assetId: string,
+		version: number,
+		pendingDigest: string,
+		acceptedBy: string,
+	): Promise<McpToolPin | null>;
 	createEnvSet(input: EnvSetInput): Promise<string>;
 	editEnvSet(input: EnvSetEditInput): Promise<number>;
 	listEnvSets(): Promise<EnvSetEntry[]>;

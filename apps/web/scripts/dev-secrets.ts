@@ -56,6 +56,9 @@ export const OPTIONAL_SECRETS = [
 	"AGENTS_RELEASE_LINK_KEY_B",
 	"AGENTS_DEVIN_WATCHDOG",
 	"AGENTS_DEVIN_WATCHDOG_TOKEN",
+	"AGENTS_DEVIN_DISPATCHER",
+	"AGENTS_DEVIN_MESSAGE_SENDER",
+	"AGENTS_DEVIN_MESSAGE_SENDER_TOKEN",
 ] as const;
 
 /** What local dev loads from .dev.vars: the required secrets, and the optional ones it sets. */

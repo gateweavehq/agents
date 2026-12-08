@@ -1,11 +1,12 @@
 // biome-ignore-all lint/suspicious/noTemplateCurlyInString: "${VAR}" references are what is under test
-import { runInDurableObject } from "cloudflare:test";
+import { runDurableObjectAlarm, runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import {
 	countWouldRefuse,
 	isWouldRefuse,
 	MAX_STEPS,
 	MCP_CHECK_LIMITS,
+	MCP_TOOL_PIN_LIMITS,
 	type McpServerInput,
 	mcpCheckResult,
 	normalizeHost,
@@ -14,6 +15,7 @@ import { getAgentByName } from "agents";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { checkMcpServer, checkTrackAgent, conversationName } from "../src";
 import { runTraces } from "../src/otlp";
+import { TOOL_CALL_REPORT_PAGE_CHUNKS } from "../src/trace";
 import { FakeMcpServer } from "./fake-mcp";
 import {
 	anthropicStream,
@@ -88,7 +90,90 @@ async function conversation(
 		env.CONVERSATIONS,
 		conversationName(workspaceId, started?.id ?? ""),
 	);
-	return { registry, stub };
+	return { registry, stub, agent };
+}
+
+type TestConversation = Awaited<ReturnType<typeof conversation>>;
+
+function reportCall(index: number) {
+	return {
+		id: `span-${index}`,
+		server: "acme",
+		tool: "search",
+		step: 0,
+		status: "ok" as const,
+		startedAt: 1000 + index,
+		endedAt: 1010 + index,
+		inputBytes: 10,
+		outputBytes: 20,
+	};
+}
+
+async function insertOutboxChunks(stub: TestConversation["stub"], runId: string, count: number) {
+	await runInDurableObject(stub, (_instance, { storage }) => {
+		for (let index = 0; index < count; index += 1) {
+			storage.sql.exec(
+				"INSERT INTO trace_tool_call_outbox (run_id, chunk_index, calls) VALUES (?, ?, ?)",
+				runId,
+				index,
+				JSON.stringify([reportCall(index)]),
+			);
+		}
+	});
+}
+
+async function outboxCount(stub: TestConversation["stub"]): Promise<number> {
+	return runInDurableObject(
+		stub,
+		(_instance, { storage }) =>
+			storage.sql
+				.exec<{ count: number }>("SELECT COUNT(*) AS count FROM trace_tool_call_outbox")
+				.one().count,
+	);
+}
+
+async function retryJobPayloads(stub: TestConversation["stub"]): Promise<unknown[]> {
+	return runInDurableObject(stub, (_instance, { storage }) =>
+		storage.sql
+			.exec("SELECT payload FROM cf_agents_jobs WHERE fn = ?", "retryToolCallReports")
+			.toArray()
+			.map((row) => {
+				const stored = typeof row.payload === "string" ? JSON.parse(row.payload) : row.payload;
+				return stored && typeof stored === "object" && "payload" in stored
+					? stored.payload
+					: stored;
+			}),
+	);
+}
+
+async function insertRegistryRun(
+	registry: TestConversation["registry"],
+	agentId: string,
+	runId: string,
+): Promise<void> {
+	await runInDurableObject(registry, (_instance, { storage }) => {
+		storage.sql.exec(
+			"INSERT INTO runs (id, agent_id, started_by, provider, model, status, started_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+			runId,
+			agentId,
+			"user-ada",
+			"anthropic",
+			"claude-sonnet-5-5",
+			"succeeded",
+			1000,
+		);
+	});
+}
+
+async function runDueRetryAlarm(stub: TestConversation["stub"]): Promise<void> {
+	await runInDurableObject(stub, (_instance, { storage }) => {
+		storage.sql.exec(
+			"UPDATE cf_agents_jobs SET time = ? WHERE fn = ?",
+			Date.now() - 1,
+			"retryToolCallReports",
+		);
+	});
+	await runDurableObjectAlarm(stub);
 }
 
 describe("MCP servers", () => {
@@ -261,6 +346,9 @@ describe("MCP servers", () => {
 						}),
 			});
 			if (status === "ok") expect(span).not.toHaveProperty("target");
+			expect(await registry.listToolCalls({ filter: { search: "send" } })).toEqual([
+				expect.objectContaining({ server: "acme", tool: "send", status }),
+			]);
 			expect(JSON.stringify(trace)).not.toContain(address);
 			if (!run) throw new Error("Expected a completed run");
 			const exported = runTraces("workspace", run, trace);
@@ -606,9 +694,60 @@ describe("MCP servers", () => {
 				inputBytes: JSON.stringify({ query: QUERY }).length,
 				outputBytes: expect.any(Number),
 				error: null,
+				mcp: true,
 			},
 			{ kind: "model", step: 1, status: "ok", finishReason: "stop" },
 		]);
+		expect(await registry.listToolCalls()).toEqual([
+			expect.objectContaining({
+				runId: expect.any(String),
+				agentName: "Reviewer",
+				server: "acme",
+				tool: "search",
+				status: "ok",
+				inputBytes: JSON.stringify({ query: QUERY }).length,
+				outputBytes: expect.any(Number),
+			}),
+		]);
+
+		// A chunk left in the conversation's outbox, as an interrupted upload leaves it, retries into
+		// the same ledger and is then removed.
+		const [recorded] = await registry.listToolCalls();
+		if (!recorded || !run) throw new Error("Expected a recorded gateway call");
+		const retried = {
+			id: crypto.randomUUID(),
+			server: recorded.server,
+			tool: recorded.tool,
+			step: recorded.step,
+			status: recorded.status,
+			startedAt: recorded.startedAt,
+			endedAt: recorded.endedAt,
+			inputBytes: recorded.inputBytes,
+			outputBytes: recorded.outputBytes,
+		};
+		await runInDurableObject(stub, async (instance, { storage }) => {
+			storage.sql.exec(
+				"INSERT INTO trace_tool_call_outbox (run_id, chunk_index, calls) VALUES (?, ?, ?)",
+				run.id,
+				99,
+				JSON.stringify([retried]),
+			);
+			await (
+				instance as unknown as { retryToolCallReports(): Promise<void> }
+			).retryToolCallReports();
+			expect(
+				storage.sql
+					.exec<{ count: number }>("SELECT COUNT(*) AS count FROM trace_tool_call_outbox")
+					.one().count,
+			).toBe(0);
+		});
+		const calls = await registry.listToolCalls();
+		expect(calls).toHaveLength(2);
+		const ledger = JSON.stringify(calls);
+		expect(ledger).not.toContain(QUERY);
+		expect(ledger).not.toContain(FOUND);
+		expect(ledger).not.toContain(TOKEN);
+
 		const kept = JSON.stringify(trace);
 		for (const content of [QUERY, FOUND, TOKEN]) expect(kept).not.toContain(content);
 		if (!run) throw new Error("Expected a completed run");
@@ -775,6 +914,58 @@ describe("MCP servers", () => {
 			outputBytes: expect.any(Number),
 		});
 	});
+	it("keeps a retry alarm alive through repeated registry failures and drains after recovery", async () => {
+		const { registry, stub, agent } = await conversation([]);
+		const runId = crypto.randomUUID();
+		await insertOutboxChunks(stub, runId, 1);
+
+		await runInDurableObject(stub, async (instance) => {
+			await (
+				instance as unknown as { retryToolCallReports(): Promise<void> }
+			).retryToolCallReports();
+		});
+		expect(await retryJobPayloads(stub)).toEqual([{ after: "restart" }]);
+		expect(await outboxCount(stub)).toBe(1);
+
+		await runDueRetryAlarm(stub);
+		const firstRetry = await retryJobPayloads(stub);
+		expect(firstRetry).toHaveLength(1);
+		expect(firstRetry[0]).toMatchObject({ after: expect.any(String) });
+		expect(firstRetry[0]).not.toEqual({ after: "restart" });
+		expect(await outboxCount(stub)).toBe(1);
+
+		await runDueRetryAlarm(stub);
+		const secondRetry = await retryJobPayloads(stub);
+		expect(secondRetry).toHaveLength(1);
+		expect(secondRetry[0]).not.toEqual(firstRetry[0]);
+		expect(await outboxCount(stub)).toBe(1);
+
+		await insertRegistryRun(registry, agent.id, runId);
+		await runDueRetryAlarm(stub);
+		expect(await outboxCount(stub)).toBe(0);
+		expect(await retryJobPayloads(stub)).toEqual([]);
+		expect(await registry.listToolCalls()).toHaveLength(1);
+	});
+
+	it("drains a large tool-call outbox one bounded page at a time", async () => {
+		const { registry, stub, agent } = await conversation([]);
+		const runId = crypto.randomUUID();
+		await insertRegistryRun(registry, agent.id, runId);
+		await insertOutboxChunks(stub, runId, TOOL_CALL_REPORT_PAGE_CHUNKS + 1);
+
+		await runInDurableObject(stub, async (instance) => {
+			await (
+				instance as unknown as { retryToolCallReports(): Promise<void> }
+			).retryToolCallReports();
+		});
+		expect(await outboxCount(stub)).toBe(1);
+		expect(await retryJobPayloads(stub)).toEqual([{ after: "restart" }]);
+
+		await runDueRetryAlarm(stub);
+		expect(await outboxCount(stub)).toBe(0);
+		expect(await retryJobPayloads(stub)).toEqual([]);
+		expect(await registry.listToolCalls()).toHaveLength(TOOL_CALL_REPORT_PAGE_CHUNKS + 1);
+	});
 });
 
 describe("checkMcpServer", () => {
@@ -794,11 +985,12 @@ describe("checkMcpServer", () => {
 
 		const result = await checkMcpServer(server);
 
+		const inputSchema = `{"properties":{"query":{"type":"string"}},"required":["query"],"type":"object"}`;
 		expect(result).toEqual({
 			ok: true,
 			tools: [
-				{ name: "search", description: "Searches the tracker" },
-				{ name: "bare", description: "" },
+				{ name: "search", description: "Searches the tracker", inputSchema, outputSchema: null },
+				{ name: "bare", description: "", inputSchema, outputSchema: null },
 			],
 		});
 		expect(acme.requests.length).toBeGreaterThan(0);
@@ -808,11 +1000,11 @@ describe("checkMcpServer", () => {
 		expect(JSON.stringify(result)).not.toContain(TOKEN);
 	});
 
-	it("cuts long descriptions and long lists short", async () => {
+	it("cuts long lists short and refuses descriptions too long to pin", async () => {
 		const tools = Array.from({ length: MCP_CHECK_LIMITS.tools + 5 }, (_, index) => ({
 			...SEARCH,
 			name: `tool-${index}`,
-			description: "x".repeat(MCP_CHECK_LIMITS.description + 100),
+			description: "x",
 		}));
 		fakeModel(() => anthropicStream("unused"), {
 			"mcp.acme.dev": new FakeMcpServer(tools, () => ({ content: [] })).handle,
@@ -821,8 +1013,20 @@ describe("checkMcpServer", () => {
 		const result = await checkMcpServer(server);
 
 		expect(result.ok && result.tools).toHaveLength(MCP_CHECK_LIMITS.tools);
-		expect(result.ok && result.tools[0]?.description).toHaveLength(MCP_CHECK_LIMITS.description);
+		expect(result.ok && result.tools[0]?.description).toBe("x");
 		expect(mcpCheckResult.safeParse(result).success).toBe(true);
+
+		fakeModel(() => anthropicStream("unused"), {
+			"mcp.acme.dev": new FakeMcpServer(
+				[{ ...SEARCH, description: "x".repeat(MCP_TOOL_PIN_LIMITS.description + 1) }],
+				() => ({ content: [] }),
+			).handle,
+		});
+		const oversized = await checkMcpServer(server);
+		expect(oversized).toEqual({
+			ok: false,
+			error: `The description of search is too long to pin`,
+		});
 	});
 
 	it("says in its own words why a server refused, never what the server said", async () => {
@@ -916,11 +1120,17 @@ describe("checkTrackAgent", () => {
 		const { check, identity } = await checkTrackAgent(track);
 
 		expect(identity).toEqual({ workspace: "acme", memberId: "member-coder", name: "Coder" });
+		const inputSchema = `{"properties":{"query":{"type":"string"}},"required":["query"],"type":"object"}`;
 		expect(check).toEqual({
 			ok: true,
 			tools: [
-				{ name: "list_workspaces", description: "list_workspaces" },
-				{ name: "get_workspace", description: "get_workspace" },
+				{
+					name: "list_workspaces",
+					description: "list_workspaces",
+					inputSchema,
+					outputSchema: null,
+				},
+				{ name: "get_workspace", description: "get_workspace", inputSchema, outputSchema: null },
 			],
 		});
 		expect(calls).toEqual([

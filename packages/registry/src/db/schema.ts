@@ -13,6 +13,7 @@ import {
 	KEYED_PROVIDERS,
 	type MailIngressPin,
 	type McpTool,
+	type McpToolDefinition,
 	MEMORY_KINDS,
 	MEMORY_ORIGINS,
 	MEMORY_SCOPES,
@@ -29,6 +30,7 @@ import {
 	type SetupRuntime,
 	TEAM_EDGE_KINDS,
 	TEAM_MEMBER_KINDS,
+	TOOL_CALL_STATUSES,
 	TRIGGER_DELIVERY_STATUSES,
 	type TrackPendingChoices,
 	type TriggerSchedule,
@@ -324,6 +326,37 @@ export const mcpChecks = sqliteTable("mcp_checks", {
 	ok: integer("ok", { mode: "boolean" }).notNull(),
 	tools: text("tools", { mode: "json" }).$type<McpTool[]>().notNull(),
 	error: text("error"),
+});
+
+/**
+ * The tool definitions trusted for one version of a library MCP server. A successful observation
+ * makes the first pin automatically; later additions and changes wait in `pending_tools` until an
+ * owner or admin accepts them, unless the workspace auto-accepts them. The full canonical schemas
+ * are here so the difference can be shown; turns receive only their digests.
+ */
+export const mcpToolPins = sqliteTable(
+	"mcp_tool_pins",
+	{
+		assetId: text("asset_id")
+			.notNull()
+			.references(() => assets.id),
+		version: integer("version").notNull(),
+		tools: text("tools", { mode: "json" }).$type<McpToolDefinition[]>().notNull(),
+		acceptedAt: integer("accepted_at").notNull(),
+		/** The user id of whoever accepted them; null for automatic acceptance. */
+		acceptedBy: text("accepted_by"),
+		pendingTools: text("pending_tools", { mode: "json" }).$type<McpToolDefinition[]>(),
+		pendingAt: integer("pending_at"),
+	},
+	(table) => [primaryKey({ columns: [table.assetId, table.version] })],
+);
+
+/** The workspace's policy for changed MCP tool definitions: one row, or none for the default. */
+export const mcpToolPolicy = sqliteTable("mcp_tool_policy", {
+	id: integer("id").primaryKey(),
+	autoAccept: integer("auto_accept", { mode: "boolean" }).notNull(),
+	setBy: text("set_by").notNull(),
+	setAt: integer("set_at").notNull(),
 });
 
 /** Teams of agents run by Gateweave, which can nest (see `teams.ts`). */
@@ -669,6 +702,35 @@ export const runs = sqliteTable(
 		index("runs_parent_idx").on(table.parentRunId),
 		index("runs_root_idx").on(table.rootRunId),
 		index("runs_replay_idx").on(table.replayOf),
+	],
+);
+
+/**
+ * Metadata of each MCP gateway call in a finished run. Unlike the private trace in the
+ * conversation, this ledger outlives the conversation, as run usage does; unlike the trace, it
+ * never carries arguments, results or error text.
+ */
+export const toolCalls = sqliteTable(
+	"tool_calls",
+	{
+		/** The trace span's id, so a retried report is idempotent. */
+		id: text("id").primaryKey(),
+		runId: text("run_id")
+			.notNull()
+			.references(() => runs.id, { onDelete: "cascade" }),
+		server: text("server").notNull(),
+		tool: text("tool").notNull(),
+		step: integer("step").notNull(),
+		status: text("status", { enum: TOOL_CALL_STATUSES }).notNull(),
+		startedAt: integer("started_at").notNull(),
+		endedAt: integer("ended_at"),
+		inputBytes: integer("input_bytes").notNull(),
+		outputBytes: integer("output_bytes"),
+	},
+	(table) => [
+		index("tool_calls_started_at_idx").on(table.startedAt, table.id),
+		index("tool_calls_run_idx").on(table.runId),
+		index("tool_calls_server_tool_idx").on(table.server, table.tool, table.startedAt),
 	],
 );
 

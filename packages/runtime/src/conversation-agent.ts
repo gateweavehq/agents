@@ -165,11 +165,30 @@ import {
 import { deletingFileTools, SANDBOX_ROOT, sandboxTools } from "./sandbox-tools";
 import { type ParentTargets, startTargetRule } from "./target-rule";
 import { createOutbox, queueExport, sendDue } from "./telemetry-export";
-import { connectTools, isMailDraftConnection, type OAuthProviders } from "./tools";
-import { closeInterruptedRuns, createTraceTables, RunRecorder, readTrace, type Sql } from "./trace";
+import {
+	connectTools,
+	isMailDraftConnection,
+	type McpToolObserver,
+	type OAuthProviders,
+} from "./tools";
+import {
+	closeInterruptedRuns,
+	completeToolCallReport,
+	createTraceTables,
+	hasPendingToolCallReports,
+	pendingToolCallReports,
+	RunRecorder,
+	readTrace,
+	type Sql,
+} from "./trace";
 
 const PAUSE_STOP = "The agent was paused, so the run stopped before its next model request.";
 const BUDGET_STOP = "The run reached its cost limit, so it stopped before its next model request.";
+const TOOL_CALL_REPORT_RETRY_SECONDS = 30;
+
+interface ToolCallReportRetryPayload {
+	after: string;
+}
 
 interface RuntimeEnv extends GatewaySettings, WorkersAiSettings, SandboxSettings {
 	TARGET_RULE?: string;
@@ -413,11 +432,13 @@ export class ConversationAgent extends AIChatAgent<Cloudflare.Env> {
 		this.ctx.waitUntil(this.enforceCheckEvidence());
 		// A restart cut these runs short: they will not end on their own.
 		const interrupted = closeInterruptedRuns(this.#sql);
-		if (interrupted.length === 0) return;
-		const { registry } = this.#parties();
-		await Promise.all(
-			interrupted.map(({ runId, finish }) => this.#report(registry, runId, finish)),
-		);
+		if (interrupted.length > 0) {
+			const { registry } = this.#parties();
+			await Promise.all(
+				interrupted.map(({ runId, finish }) => this.#report(registry, runId, finish)),
+			);
+		}
+		await this.retryToolCallReports();
 	}
 
 	/**
@@ -1034,6 +1055,7 @@ ${runPageNote(runs, turn.runId)}`
 						sandbox,
 						this.#oauth(registry),
 						turn.mailDrafts,
+						this.#toolObserver(registry),
 					);
 					if (turn.mailDrafts && Object.keys(toolbox.tools).length !== 2) {
 						const message = "Mail drafts need a connection with the exact draft-replies grant.";
@@ -1489,7 +1511,15 @@ ${runPageNote(runs, turn.runId)}`
 					: null;
 				const [problem, toolbox, author] = await Promise.all([
 					checkedOut ? checkedOut.ready() : null,
-					connectTools(mcpServers, run, signal, sandbox, this.#oauth(registry)),
+					connectTools(
+						mcpServers,
+						run,
+						signal,
+						sandbox,
+						this.#oauth(registry),
+						undefined,
+						this.#toolObserver(registry),
+					),
 					repository
 						? this.#commitAuthor(agent.name, repository)()
 						: { name: agent.name, email: COMMIT_EMAIL },
@@ -2015,6 +2045,11 @@ ${runPageNote(runs, turn.runId)}`
 		return (assetId) => new RegistryOAuthProvider(registry, assetId, {});
 	}
 
+	/** Reports the tool definitions a connection offered, and receives the accepted pin after it. */
+	#toolObserver(registry: DurableObjectStub<RegistryDO>): McpToolObserver {
+		return async (observation) => await registry.observeMcpTools(observation);
+	}
+
 	/** The workspace and conversation this is, from its name, and the workspace's registry. */
 	#parties() {
 		const env = this.env as unknown as RuntimeEnv;
@@ -2060,9 +2095,58 @@ ${runPageNote(runs, turn.runId)}`
 		} catch (error) {
 			console.error("A run's end was not recorded", { runId, ...failureForLogs(error) });
 		}
+		await this.#deliverToolCallReports(registry, runId);
 		if (!this.ctx.storage.kv.get<boolean>(`scripted-release-trace:${runId}`)) {
 			queueExport(this.#sql, runId);
 			this.ctx.waitUntil(this.exportTraces());
+		}
+	}
+
+	/**
+	 * Uploads one bounded page of the run's durable tool-call chunks, deleting each only after the
+	 * registry takes it. A failure or remaining backlog is retried by alarm and on restart, so one
+	 * bad RPC cannot silently thin the ledger and a large one cannot exhaust this object's memory.
+	 */
+	async #deliverToolCallReports(
+		registry: DurableObjectStub<RegistryDO>,
+		runId?: string,
+		retryPayload: ToolCallReportRetryPayload = { after: "run-finish" },
+	): Promise<void> {
+		let failed = false;
+		for (const chunk of pendingToolCallReports(this.#sql, runId)) {
+			try {
+				if (!(await registry.recordToolCalls(chunk.runId, chunk.calls))) {
+					throw new Error("The run is not in the registry");
+				}
+				completeToolCallReport(this.#sql, chunk.runId, chunk.chunkIndex);
+			} catch (error) {
+				failed = true;
+				console.error("A run's tool calls were not all recorded", {
+					runId: chunk.runId,
+					...failureForLogs(error),
+				});
+				break;
+			}
+		}
+		if (failed || hasPendingToolCallReports(this.#sql)) {
+			await this.schedule(TOOL_CALL_REPORT_RETRY_SECONDS, "retryToolCallReports", retryPayload, {
+				idempotent: true,
+			});
+		}
+	}
+
+	/** The alarm entrypoint for chunks whose first upload failed, or whose object was evicted. */
+	async retryToolCallReports(_payload?: unknown, schedule?: { id: string }): Promise<void> {
+		try {
+			if (!hasPendingToolCallReports(this.#sql)) return;
+			// A one-shot can idempotently match the alarm currently executing it. Naming the next
+			// retry after that alarm gives it a different identity while duplicate callers still share
+			// one pending retry.
+			await this.#deliverToolCallReports(this.#parties().registry, undefined, {
+				after: schedule?.id ?? "restart",
+			});
+		} catch (error) {
+			console.error("Tool call reports were not retried", failureForLogs(error));
 		}
 	}
 

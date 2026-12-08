@@ -1,5 +1,6 @@
 /** What the registry returns. Times are milliseconds since the epoch. */
-import type { Metadata, ScanProblem } from "./inputs";
+import type { Metadata, ScanProblem, ToolCallReport } from "./inputs";
+import type { McpTool, McpToolPin, TurnMcpToolPin } from "./mcp-tools";
 import type {
 	AgentEngine,
 	AgentRuntime,
@@ -763,6 +764,15 @@ export interface ToolSpan extends DestinationSpan {
 	inputBytes: number;
 	/** Null until it answers, and when it failed. */
 	outputBytes: number | null;
+	/** Whether the call crossed the workspace's MCP gateway; absent in traces from before the marker. */
+	mcp?: boolean;
+}
+
+/** One gateway MCP tool call in the workspace's cross-run ledger. Metadata only: never arguments, results or error text. */
+export interface ToolCall extends ToolCallReport {
+	runId: string;
+	agentId: string;
+	agentName: string;
 }
 
 /** Connecting to one of the agent's MCP servers at the start of a turn. */
@@ -814,6 +824,8 @@ export type TurnMcpServer =
 			headers: Record<string, string>;
 			/** The tools the agent may use, by the server's names; null is all of them. */
 			tools: string[] | null;
+			/** The library pin this connection is checked against; absent outside the library flow. */
+			pin?: TurnMcpToolPin;
 			/**
 			 * The library server whose OAuth connection the turn signs in with, through
 			 * the registry, which keeps and refreshes its token; absent when it has none.
@@ -829,14 +841,10 @@ export type TurnMcpServer =
 			/** Its environment, from the agent's environment set: variables only, never a secret. */
 			env: Record<string, string>;
 			tools: string[] | null;
+			/** The library pin this connection is checked against; absent outside the library flow. */
+			pin?: TurnMcpToolPin;
 	  }
 	| { name: string; problem: string };
-
-/** A tool an MCP server offers, as a check listed it. */
-export interface McpTool {
-	name: string;
-	description: string;
-}
 
 /** The last check of an MCP server in the library. */
 export interface McpCheck {
@@ -861,6 +869,8 @@ export interface McpServerEntry {
 	/** The live agents run by Gateweave that pin it, and the version each pins. */
 	agents: { id: string; name: string; version: number }[];
 	check: McpCheck | null;
+	/** Accepted tool definitions by server version, with any later difference waiting. */
+	toolPins: McpToolPin[];
 	/**
 	 * The workspace's OAuth connection to it: who made it and when, and whether it is for
 	 * the URL the server has now, so turns send it. Null when it has none.

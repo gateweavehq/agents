@@ -5,11 +5,19 @@
  * the conversation's SQLite and keep the connection open. A server that runs as a local command
  * starts in the conversation's sandbox (`./local-servers.ts`).
  */
+
+import { createHash } from "node:crypto";
 import { createMCPClient, type MCPClient, MCPClientError, UnauthorizedError } from "@ai-sdk/mcp";
 import {
+	canonicalJson,
+	canonicalMcpToolDefinition,
 	type MailDraftScope,
 	MCP_CHECK_LIMITS,
+	MCP_TOOL_PIN_LIMITS,
 	type McpCheckResult,
+	type McpToolDefinition,
+	type McpToolPinRef,
+	mcpToolDefinitionsSize,
 	type TurnMcpServer,
 	trackAgentKey,
 } from "@gateweave/agents-model";
@@ -99,6 +107,60 @@ export function isMailDraftConnection(
 	);
 }
 
+/** What the registry answers when a turn reports the definitions it observed. */
+export type McpToolObserver = (observation: {
+	assetId: string;
+	version: number;
+	tools: McpToolDefinition[];
+}) => Promise<{ refs: McpToolPinRef[] } | null>;
+
+/** The SHA-256 digest of a canonical definition, exactly as the registry computes it. */
+function mcpToolDigest(tool: McpToolDefinition): string {
+	return createHash("sha256").update(canonicalMcpToolDefinition(tool)).digest("hex");
+}
+
+/** A definition outside the bounds the registry can pin exactly. */
+class ToolPinningError extends Error {}
+
+function isCanonicalObject(text: string): boolean {
+	const parsed: unknown = JSON.parse(text);
+	return typeof parsed === "object" && parsed !== null && !Array.isArray(parsed);
+}
+
+/** A live definition in the bounded canonical form the registry can pin. */
+function pinnedToolDefinition(tool: {
+	name: string;
+	description?: string;
+	inputSchema: unknown;
+	outputSchema?: unknown;
+}): McpToolDefinition {
+	if (tool.name.length === 0 || tool.name.length > MCP_CHECK_LIMITS.name)
+		throw new ToolPinningError("A tool's name is too long to pin");
+	const description = tool.description ?? "";
+	if (description.length > MCP_TOOL_PIN_LIMITS.description)
+		throw new ToolPinningError(`The description of ${tool.name} is too long to pin`);
+	const inputSchema = canonicalJson(tool.inputSchema);
+	if (!isCanonicalObject(inputSchema))
+		throw new ToolPinningError(`The input schema of ${tool.name} is not an object`);
+	if (inputSchema.length > MCP_TOOL_PIN_LIMITS.schema)
+		throw new ToolPinningError(`The input schema of ${tool.name} is too large to pin`);
+	const outputSchema = tool.outputSchema === undefined ? null : canonicalJson(tool.outputSchema);
+	if (outputSchema !== null && !isCanonicalObject(outputSchema))
+		throw new ToolPinningError(`The output schema of ${tool.name} is not an object`);
+	if (outputSchema !== null && outputSchema.length > MCP_TOOL_PIN_LIMITS.schema)
+		throw new ToolPinningError(`The output schema of ${tool.name} is too large to pin`);
+	return { name: tool.name, description, inputSchema, outputSchema };
+}
+
+function pinnedToolDefinitions(tools: readonly Parameters<typeof pinnedToolDefinition>[0][]) {
+	const pinned = tools.slice(0, MCP_CHECK_LIMITS.tools).map(pinnedToolDefinition);
+	if (new Set(pinned.map((tool) => tool.name)).size !== pinned.length)
+		throw new ToolPinningError("The server offers two tools with the same name");
+	if (mcpToolDefinitionsSize(pinned) > MCP_TOOL_PIN_LIMITS.total)
+		throw new ToolPinningError("The server's tool definitions are too large to pin");
+	return pinned;
+}
+
 /**
  * Connects to each server at once and gathers their tools. A server that cannot be reached is a
  * failed span in the trace, and the turn goes on without it.
@@ -110,9 +172,12 @@ export async function connectTools(
 	sandbox: LocalServerPort | null = null,
 	oauth: OAuthProviders | null = null,
 	mailDrafts?: MailDraftScope,
+	observe: McpToolObserver | null = null,
 ): Promise<TurnTools> {
 	const connected = await Promise.all(
-		servers.map((server) => connect(server, run, sandbox, signal, oauth, mailDrafts !== undefined)),
+		servers.map((server) =>
+			connect(server, run, sandbox, signal, oauth, mailDrafts !== undefined, observe),
+		),
 	);
 	const clients: MCPClient[] = [];
 	const tools: ToolSet = {};
@@ -131,6 +196,7 @@ export async function connectTools(
 					run,
 					{
 						limitMcpResult: true,
+						mcp: true,
 						closedRead: closedReadMetadata.safeParse(tool.metadata).success,
 						onSignInFailure:
 							oauthAssetId && oauth
@@ -164,6 +230,7 @@ async function connect(
 	signal?: AbortSignal,
 	oauth: OAuthProviders | null = null,
 	mailDrafts = false,
+	observe: McpToolObserver | null = null,
 ) {
 	if ("problem" in server) {
 		run.serverLeftOut(server.name, server.problem);
@@ -198,9 +265,34 @@ async function connect(
 		}
 		// The allowlist names the server's own tool names; one it does not offer is just absent.
 		const allowed = server.tools && new Set(server.tools);
-		const selected = allowed
+		const allowlisted = allowed
 			? definitions.tools.filter((tool) => allowed.has(tool.name))
 			: definitions.tools;
+		const captured = pinnedToolDefinitions(definitions.tools);
+		let pins = server.pin?.tools ?? null;
+		if (server.pin && observe) {
+			try {
+				const observed = await observe({
+					assetId: server.pin.assetId,
+					version: server.pin.version,
+					tools: captured,
+				});
+				if (observed) pins = observed.refs;
+			} catch (error) {
+				// The registry's answer only sharpens the pin. Without it the last accepted one stands;
+				// with no accepted one yet, every tool stays out.
+				console.error("Could not record observed MCP tool definitions", failureForLogs(error));
+			}
+		}
+		const trusted = pins === null ? null : new Map(pins.map((pin) => [pin.name, pin.digest]));
+		const digests = new Map(captured.map((tool) => [tool.name, mcpToolDigest(tool)]));
+		const selected = server.pin
+			? allowlisted.filter((tool) => {
+					if (!trusted) return false;
+					const digest = digests.get(tool.name);
+					return digest !== undefined && trusted.get(tool.name) === digest;
+				})
+			: allowlisted;
 		const offered = client.toolsFromDefinitions({ ...definitions, tools: selected });
 		const tools = locallyExecutedTools(offered);
 		const definitionBytes = new TextEncoder().encode(JSON.stringify(selected)).length;
@@ -308,10 +400,7 @@ export async function checkMcpServer(
 			};
 		return {
 			ok: true,
-			tools: opened.definitions.tools.slice(0, MCP_CHECK_LIMITS.tools).map((tool) => ({
-				name: shorten(tool.name, MCP_CHECK_LIMITS.name),
-				description: shorten(tool.description ?? "", MCP_CHECK_LIMITS.description),
-			})),
+			tools: pinnedToolDefinitions(opened.definitions.tools),
 		};
 	} catch (error) {
 		console.error("An MCP server check failed", { server: server.name, ...failureForLogs(error) });
@@ -389,10 +478,7 @@ export async function checkTrackAgent(
 		opened = await openClient(server, options);
 		const check: McpCheckResult = {
 			ok: true,
-			tools: opened.definitions.tools.slice(0, MCP_CHECK_LIMITS.tools).map((tool) => ({
-				name: shorten(tool.name, MCP_CHECK_LIMITS.name),
-				description: shorten(tool.description ?? "", MCP_CHECK_LIMITS.description),
-			})),
+			tools: pinnedToolDefinitions(opened.definitions.tools),
 		};
 		const listed = trackWorkspaces.safeParse(
 			(await opened.client.callTool({ name: "list_workspaces", arguments: {}, options }))
@@ -429,11 +515,6 @@ export async function checkTrackAgent(
 	} finally {
 		await opened?.client.close().catch(() => {});
 	}
-}
-
-function shorten(text: string, length: number): string {
-	const clean = text.trim();
-	return clean.length <= length ? clean : `${clean.slice(0, length - 1)}…`;
 }
 
 /**
@@ -487,13 +568,30 @@ async function openClient(
 						},
 			initializationOptions: options,
 		});
-		return { client, definitions: await client.listTools({ options }) };
+		return { client, definitions: await listToolPages(client, options) };
 	} catch (error) {
 		await client?.close().catch(() => {});
 		throw error;
 	} finally {
 		if (provider instanceof RegistryOAuthProvider) await provider.releaseRefresh();
 	}
+}
+
+async function listToolPages(client: MCPClient, options: { signal: AbortSignal }) {
+	const first = await client.listTools({ options });
+	const tools = [...first.tools];
+	let nextCursor = first.nextCursor;
+	while (nextCursor != null && tools.length < MCP_CHECK_LIMITS.tools) {
+		const before = tools.length;
+		const page = await client.listTools({ params: { cursor: nextCursor }, options });
+		tools.push(...page.tools);
+		nextCursor = page.nextCursor;
+		// A page that adds nothing cannot make progress; what follows is incomplete, so stop and fail below.
+		if (tools.length === before) break;
+	}
+	if (nextCursor != null && tools.length < MCP_CHECK_LIMITS.tools)
+		throw new Error("The server did not list all of its tools within the pinned tool limit");
+	return { ...first, tools, nextCursor };
 }
 
 function sandboxFor(sandbox: LocalServerPort | null): LocalServerPort {
@@ -603,6 +701,8 @@ export interface TraceOptions {
 	onSignInFailure?: () => Promise<void>;
 	/** Only connection-backed MCP tools cap the result the model receives. */
 	limitMcpResult?: boolean;
+	/** Whether the call crossed the workspace's MCP gateway, for the cross-run call ledger. */
+	mcp?: boolean;
 }
 
 /**
@@ -642,7 +742,10 @@ export function traced(
 	return {
 		...tool,
 		execute: async (input, callOptions) => {
-			const span = run.toolStarted(server, name, byteSize(input));
+			const span =
+				options.mcp === true
+					? run.toolStarted(server, name, byteSize(input), undefined, true)
+					: run.toolStarted(server, name, byteSize(input));
 			const missing =
 				options.closedRead || options.sandboxed
 					? undefined
@@ -766,6 +869,7 @@ export function describeServerFailure(
 	}
 	if (error instanceof OAuthSignInNeeded || error instanceof UnauthorizedError)
 		return SIGN_IN_AGAIN;
+	if (error instanceof ToolPinningError) return error.message;
 	if (local) {
 		return error instanceof LocalServerError
 			? error.message
