@@ -2,8 +2,8 @@
  * The trace of each run, kept in the conversation's own SQLite next to its messages: one span per
  * model request, with its timing, tokens, estimated cost and AI Gateway log id, one per call to a
  * tool, one per MCP server the turn connected to, and one per edge of a team it took, with the run
- * that started. The registry gets the sum when the run ends
- * (`RunFinish`); the trace stays here, private like the conversation, and goes when the
+ * that started. The registry gets the sum and the metadata of gateway MCP calls when the run ends
+ * (`RunFinish`); the trace itself stays here, private like the conversation, and goes when the
  * conversation is deleted.
  */
 import {
@@ -19,6 +19,8 @@ import {
 	type RunStatus,
 	requestCost,
 	type TeamEdgeKind,
+	TOOL_CALL_REPORT_CHUNK,
+	type ToolCallReport,
 	type ToolSpan,
 	type WouldRefuseCounts,
 } from "@gateweave/agents-model";
@@ -84,6 +86,13 @@ export function createTraceTables(sql: Sql): void {
 		attributes TEXT NOT NULL
 	)`;
 	sql`CREATE INDEX IF NOT EXISTS trace_spans_run_idx ON trace_spans (run_id, step)`;
+	// Chunks waiting for the workspace registry. Their content is metadata, like the ledger they feed.
+	sql`CREATE TABLE IF NOT EXISTS trace_tool_call_outbox (
+		run_id TEXT NOT NULL,
+		chunk_index INTEGER NOT NULL,
+		calls TEXT NOT NULL,
+		PRIMARY KEY (run_id, chunk_index)
+	)`;
 }
 
 interface TurnTargets {
@@ -250,8 +259,21 @@ export class RunRecorder {
 	}
 
 	/** Starts a call to a tool, in the model request it came from. Returns the span's id. */
-	toolStarted(server: string, tool: string, inputBytes: number, now = Date.now()): string {
-		const attributes: ToolAttributes = { server, tool, inputBytes, outputBytes: null, error: null };
+	toolStarted(
+		server: string,
+		tool: string,
+		inputBytes: number,
+		now = Date.now(),
+		mcp = false,
+	): string {
+		const attributes: ToolAttributes = {
+			server,
+			tool,
+			inputBytes,
+			outputBytes: null,
+			error: null,
+			...(mcp ? { mcp: true } : {}),
+		};
 		return this.#insert("tool", this.#stepAt(now), attributes, now);
 	}
 
@@ -389,6 +411,72 @@ export function recordPastRun(
 
 type ClosedRun = Required<RunFinish> & { wouldRefuse: WouldRefuseCounts };
 
+function toolCallReports(trace: RunSpan[]): ToolCallReport[] {
+	return trace.flatMap((span) => {
+		if (span.kind !== "tool" || span.mcp !== true) return [];
+		if (
+			span.status !== "ok" &&
+			span.status !== "error" &&
+			span.status !== "would_refuse" &&
+			span.status !== "refused"
+		)
+			return [];
+		return [
+			{
+				id: span.id,
+				server: span.server,
+				tool: span.tool,
+				step: span.step,
+				status:
+					span.status === "ok" && span.target?.decision === "would_refuse"
+						? "would_refuse"
+						: span.status,
+				startedAt: span.startedAt,
+				endedAt: span.endedAt,
+				inputBytes: span.inputBytes,
+				outputBytes: span.outputBytes,
+			},
+		];
+	});
+}
+
+function queueToolCallReports(sql: Sql, runId: string, calls: readonly ToolCallReport[]): void {
+	for (let index = 0; index < calls.length; index += TOOL_CALL_REPORT_CHUNK) {
+		sql`INSERT OR IGNORE INTO trace_tool_call_outbox (run_id, chunk_index, calls)
+			VALUES (${runId}, ${index / TOOL_CALL_REPORT_CHUNK},
+				${JSON.stringify(calls.slice(index, index + TOOL_CALL_REPORT_CHUNK))})`;
+	}
+}
+
+export interface PendingToolCallReport {
+	runId: string;
+	chunkIndex: number;
+	calls: ToolCallReport[];
+}
+
+/** Registry chunks still waiting in this conversation, oldest run first. */
+export function pendingToolCallReports(sql: Sql, runId?: string): PendingToolCallReport[] {
+	const rows =
+		runId === undefined
+			? sql<{ run_id: string; chunk_index: number; calls: string }>`
+				SELECT run_id, chunk_index, calls FROM trace_tool_call_outbox
+				ORDER BY run_id, chunk_index`
+			: sql<{ run_id: string; chunk_index: number; calls: string }>`
+				SELECT run_id, chunk_index, calls FROM trace_tool_call_outbox
+				WHERE run_id = ${runId} ORDER BY chunk_index`;
+	return rows.map((row) => ({
+		runId: row.run_id,
+		chunkIndex: row.chunk_index,
+		// Written by `queueToolCallReports` in this module only.
+		calls: JSON.parse(row.calls) as ToolCallReport[],
+	}));
+}
+
+/** Drops one chunk only after the registry has taken it; a retried upload is idempotent there. */
+export function completeToolCallReport(sql: Sql, runId: string, chunkIndex: number): void {
+	sql`DELETE FROM trace_tool_call_outbox WHERE run_id = ${runId} AND chunk_index = ${chunkIndex}`;
+}
+
 /** Closes a run and its open spans, and sums it up for the registry. */
 function closeRun(
 	sql: Sql,
@@ -397,10 +485,17 @@ function closeRun(
 	error: string | null,
 	endedAt: number,
 ): ClosedRun {
-	sql`UPDATE trace_spans SET status = 'error', ended_at = ${endedAt}
-		WHERE run_id = ${runId} AND status = 'running'`;
+	if (error === null) {
+		sql`UPDATE trace_spans SET status = 'error', ended_at = ${endedAt}
+			WHERE run_id = ${runId} AND status = 'running'`;
+	} else {
+		sql`UPDATE trace_spans SET status = 'error', ended_at = ${endedAt},
+			attributes = json_set(attributes, '$.error', ${error})
+			WHERE run_id = ${runId} AND status = 'running'`;
+	}
 	sql`UPDATE trace_runs SET status = ${status}, ended_at = ${endedAt} WHERE id = ${runId}`;
 	const trace = readTrace(sql, runId);
+	queueToolCallReports(sql, runId, toolCallReports(trace));
 	// Only model requests use tokens and cost money.
 	const spans = trace.filter((span) => span.kind === "model");
 	const sum = (pick: (span: ModelSpan) => number) =>

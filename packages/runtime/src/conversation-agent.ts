@@ -171,10 +171,19 @@ import {
 	type McpToolObserver,
 	type OAuthProviders,
 } from "./tools";
-import { closeInterruptedRuns, createTraceTables, RunRecorder, readTrace, type Sql } from "./trace";
+import {
+	closeInterruptedRuns,
+	completeToolCallReport,
+	createTraceTables,
+	pendingToolCallReports,
+	RunRecorder,
+	readTrace,
+	type Sql,
+} from "./trace";
 
 const PAUSE_STOP = "The agent was paused, so the run stopped before its next model request.";
 const BUDGET_STOP = "The run reached its cost limit, so it stopped before its next model request.";
+const TOOL_CALL_REPORT_RETRY_SECONDS = 30;
 
 interface RuntimeEnv extends GatewaySettings, WorkersAiSettings, SandboxSettings {
 	TARGET_RULE?: string;
@@ -418,11 +427,13 @@ export class ConversationAgent extends AIChatAgent<Cloudflare.Env> {
 		this.ctx.waitUntil(this.enforceCheckEvidence());
 		// A restart cut these runs short: they will not end on their own.
 		const interrupted = closeInterruptedRuns(this.#sql);
-		if (interrupted.length === 0) return;
-		const { registry } = this.#parties();
-		await Promise.all(
-			interrupted.map(({ runId, finish }) => this.#report(registry, runId, finish)),
-		);
+		if (interrupted.length > 0) {
+			const { registry } = this.#parties();
+			await Promise.all(
+				interrupted.map(({ runId, finish }) => this.#report(registry, runId, finish)),
+			);
+		}
+		await this.retryToolCallReports();
 	}
 
 	/**
@@ -2079,9 +2090,51 @@ ${runPageNote(runs, turn.runId)}`
 		} catch (error) {
 			console.error("A run's end was not recorded", { runId, ...failureForLogs(error) });
 		}
+		await this.#deliverToolCallReports(registry, runId);
 		if (!this.ctx.storage.kv.get<boolean>(`scripted-release-trace:${runId}`)) {
 			queueExport(this.#sql, runId);
 			this.ctx.waitUntil(this.exportTraces());
+		}
+	}
+
+	/**
+	 * Uploads the run's durable tool-call chunks, deleting each only after the registry takes it.
+	 * A failure is retried by alarm and on restart, so one bad RPC cannot silently thin the ledger.
+	 */
+	async #deliverToolCallReports(
+		registry: DurableObjectStub<RegistryDO>,
+		runId?: string,
+	): Promise<void> {
+		let failed = false;
+		for (const chunk of pendingToolCallReports(this.#sql, runId)) {
+			try {
+				if (!(await registry.recordToolCalls(chunk.runId, chunk.calls))) {
+					throw new Error("The run is not in the registry");
+				}
+				completeToolCallReport(this.#sql, chunk.runId, chunk.chunkIndex);
+			} catch (error) {
+				failed = true;
+				console.error("A run's tool calls were not all recorded", {
+					runId: chunk.runId,
+					...failureForLogs(error),
+				});
+				break;
+			}
+		}
+		if (failed) {
+			await this.schedule(TOOL_CALL_REPORT_RETRY_SECONDS, "retryToolCallReports", undefined, {
+				idempotent: true,
+			});
+		}
+	}
+
+	/** The alarm entrypoint for chunks whose first upload failed, or whose object was evicted. */
+	async retryToolCallReports(): Promise<void> {
+		try {
+			if (pendingToolCallReports(this.#sql).length === 0) return;
+			await this.#deliverToolCallReports(this.#parties().registry);
+		} catch (error) {
+			console.error("Tool call reports were not retried", failureForLogs(error));
 		}
 	}
 

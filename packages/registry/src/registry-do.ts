@@ -139,6 +139,9 @@ import {
 	type TelemetryInput,
 	type TelemetrySettings,
 	type TelemetryTarget,
+	type ToolCall,
+	type ToolCallFilter,
+	type ToolCallReport,
 	type TotaledRun,
 	TRACK_KEY_VARIABLE,
 	TRIGGER_LIMITS,
@@ -159,6 +162,8 @@ import {
 	type TriggerTurnOutcome,
 	type TurnMcpServer,
 	type TurnVia,
+	toolCallFilter,
+	toolCallReportBatch,
 	trackTriagePlan,
 	trackWorkPlan,
 	triggerInput,
@@ -484,6 +489,11 @@ import {
 import { type Db, toApplication } from "./state";
 import { nestedTurnPlan, teamTurnPlan } from "./team-turns";
 import { type TeamPosition, turnEdges } from "./teams";
+import {
+	exportToolCalls as readToolCallExport,
+	listToolCalls as readToolCalls,
+	recordToolCalls as writeToolCalls,
+} from "./tool-calls";
 import {
 	nextTrackReportAt,
 	type PendingTrackReport,
@@ -3242,6 +3252,31 @@ export class RegistryDO extends DurableObject {
 	getRun(runId: string): TotaledRun | null {
 		const run = id.parse(runId);
 		return this.#withExpiredRuns(() => getRun(this.#db, run, this.#idleMinutes()));
+	}
+
+	/** Records one chunk of a run's gateway MCP calls. Idempotent by trace-span id. */
+	recordToolCalls(runId: string, calls: ToolCallReport[]): boolean {
+		const run = id.parse(runId);
+		const batch = toolCallReportBatch.parse(calls);
+		if (batch.length === 0) return true;
+		return this.#write(() => writeToolCalls(this.#db, run, batch));
+	}
+
+	/** Cross-run gateway MCP calls, newest first, with the same member visibility as run usage. */
+	listToolCalls(options: { startedBy?: string; filter?: ToolCallFilter } = {}): ToolCall[] {
+		const startedBy = id.optional().parse(options.startedBy);
+		const filter = toolCallFilter.optional().parse(options.filter) ?? {};
+		return readToolCalls(this.#db, { startedBy, filter });
+	}
+
+	/** The newest matching gateway MCP calls for a bounded CSV export. */
+	exportToolCalls(
+		options: { startedBy?: string; filter?: Omit<ToolCallFilter, "before"> } = {},
+	): ToolCall[] {
+		const startedBy = id.optional().parse(options.startedBy);
+		const parsed = toolCallFilter.optional().parse(options.filter) ?? {};
+		const { before: _, ...filter } = parsed;
+		return readToolCallExport(this.#db, { startedBy, filter });
 	}
 
 	getEvaluationDraft(runId: string) {

@@ -190,6 +190,10 @@ export const RUN_STATUSES = [
 ] as const;
 export type RunStatus = (typeof RUN_STATUSES)[number];
 
+/** Terminal outcomes a recorded tool call can have. `running` never enters the cross-run ledger. */
+export const TOOL_CALL_STATUSES = ["ok", "error", "would_refuse", "refused"] as const;
+export type ToolCallStatus = (typeof TOOL_CALL_STATUSES)[number];
+
 /**
  * How one member of a team may reach another: `delegate` hands over a task and waits for the
  * result, `ask` asks one question that is answered without tools, and `report` sends a message

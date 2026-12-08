@@ -19,6 +19,7 @@ import {
 	SETUP_RUNTIMES,
 	TEAM_EDGE_KINDS,
 	TEAM_MEMBER_KINDS,
+	TOOL_CALL_STATUSES,
 } from "./vocabulary";
 
 /** A path inside a repository: relative, with forward slashes and no `.` or `..` segments. */
@@ -951,6 +952,29 @@ export const wouldRefuseCounts = z.object({
 });
 export type WouldRefuseCounts = z.infer<typeof wouldRefuseCounts>;
 
+const byteCount = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER);
+
+/** How one gateway MCP tool call ended, as metadata only: never its input, output or error text. */
+export const toolCallReport = z.object({
+	/** The trace span's id, which makes a retried report idempotent. */
+	id: z.string().min(1).max(64),
+	server: z.string().min(1).max(200),
+	tool: z.string().min(1).max(200),
+	step: z.number().int().min(0).max(10_000),
+	status: z.enum(TOOL_CALL_STATUSES),
+	startedAt: z.number().int().positive(),
+	endedAt: z.number().int().positive().nullable(),
+	inputBytes: byteCount,
+	outputBytes: byteCount.nullable(),
+});
+export type ToolCallReport = z.input<typeof toolCallReport>;
+
+export const TOOL_CALL_REPORT_CHUNK = 100;
+
+/** One chunk of a run's tool-call report. Chunks stay small because a long run can make many calls. */
+export const toolCallReportBatch = z.array(toolCallReport).max(TOOL_CALL_REPORT_CHUNK);
+export type ToolCallReportBatch = z.input<typeof toolCallReportBatch>;
+
 /** How a run ended, as the runtime reports it to the registry. */
 export const runFinish = z.object({
 	status: z.enum(RUN_STATUSES).exclude(["running"]),
@@ -1033,6 +1057,22 @@ export type RunPullRequestInput = z.input<typeof runPullRequest>;
 
 /** Most runs one page of the Runs list shows. */
 export const RUNS_PER_PAGE = 50;
+export const TOOL_CALLS_PER_PAGE = 50;
+export const TOOL_CALL_EXPORT_LIMIT = 5000;
+
+export const toolCallCursor = z.object({
+	startedAt: z.number().int().positive(),
+	id: z.string().min(1).max(64),
+});
+export type ToolCallCursor = z.input<typeof toolCallCursor>;
+
+/** Cross-run tool-call filters. `search` matches the agent, server or tool as contained text. */
+export const toolCallFilter = z.object({
+	search: z.string().trim().max(200).optional(),
+	status: z.enum(TOOL_CALL_STATUSES).optional(),
+	before: toolCallCursor.optional(),
+});
+export type ToolCallFilter = z.input<typeof toolCallFilter>;
 
 /** Where a page of runs starts: right after this run, in the list's order. */
 export const runCursor = z.object({

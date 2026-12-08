@@ -1,5 +1,5 @@
 /** What the registry returns. Times are milliseconds since the epoch. */
-import type { Metadata, ScanProblem } from "./inputs";
+import type { Metadata, ScanProblem, ToolCallReport } from "./inputs";
 import type { McpTool, McpToolPin, TurnMcpToolPin } from "./mcp-tools";
 import type {
 	AgentEngine,
@@ -764,6 +764,15 @@ export interface ToolSpan extends DestinationSpan {
 	inputBytes: number;
 	/** Null until it answers, and when it failed. */
 	outputBytes: number | null;
+	/** Whether the call crossed the workspace's MCP gateway; absent in traces from before the marker. */
+	mcp?: boolean;
+}
+
+/** One gateway MCP tool call in the workspace's cross-run ledger. Metadata only: never arguments, results or error text. */
+export interface ToolCall extends ToolCallReport {
+	runId: string;
+	agentId: string;
+	agentName: string;
 }
 
 /** Connecting to one of the agent's MCP servers at the start of a turn. */

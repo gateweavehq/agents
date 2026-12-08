@@ -1,0 +1,97 @@
+/**
+ * The cross-run MCP gateway call ledger. It carries timing and byte sizes only — never arguments,
+ * results or error text — and follows the Runs page's visibility: owners and admins see the
+ * workspace's calls, members the calls of runs they started.
+ */
+import {
+	TOOL_CALL_EXPORT_LIMIT,
+	TOOL_CALLS_PER_PAGE,
+	type ToolCall,
+	toolCallFilter,
+} from "@gateweave/agents-model";
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+
+async function viewerOf(slug: string) {
+	const { currentMember } = await import("#/server/access");
+	const member = await currentMember(slug);
+	if (!member) return null;
+	const [{ isAdmin }, { registryFor }] = await Promise.all([
+		import("#/lib/roles"),
+		import("#/server/registry"),
+	]);
+	return {
+		userId: member.user.id,
+		everyone: isAdmin(member.membership.role),
+		registry: registryFor(member.membership),
+	};
+}
+
+const input = z.object({
+	slug: z.string().min(1),
+	filter: toolCallFilter.optional(),
+});
+
+export const getToolCalls = createServerFn({ method: "GET" })
+	.validator(input)
+	.handler(
+		async ({ data }): Promise<{ calls: ToolCall[]; everyone: boolean; more: boolean } | null> => {
+			const viewer = await viewerOf(data.slug);
+			if (!viewer) return null;
+			const filter = data.filter ?? {};
+			const calls = await viewer.registry.listToolCalls({
+				startedBy: viewer.everyone ? undefined : viewer.userId,
+				filter,
+			});
+			return { calls, everyone: viewer.everyone, more: calls.length === TOOL_CALLS_PER_PAGE };
+		},
+	);
+
+export const exportToolCalls = createServerFn({ method: "GET" })
+	.validator(input)
+	.handler(async ({ data }): Promise<{ csv: string; truncated: boolean } | null> => {
+		const viewer = await viewerOf(data.slug);
+		if (!viewer) return null;
+		const { before: _, ...filter } = data.filter ?? {};
+		const calls = await viewer.registry.exportToolCalls({
+			startedBy: viewer.everyone ? undefined : viewer.userId,
+			filter,
+		});
+		return { csv: toolCallsCsv(calls), truncated: calls.length === TOOL_CALL_EXPORT_LIMIT };
+	});
+
+export function toolCallsCsv(calls: ToolCall[]): string {
+	const rows = [
+		[
+			"started_at",
+			"agent",
+			"server",
+			"tool",
+			"status",
+			"duration_ms",
+			"input_bytes",
+			"output_bytes",
+			"run_id",
+			"step",
+		],
+		...calls.map((call) => [
+			new Date(call.startedAt).toISOString(),
+			call.agentName,
+			call.server,
+			call.tool,
+			call.status,
+			call.endedAt === null ? "" : String(call.endedAt - call.startedAt),
+			String(call.inputBytes),
+			call.outputBytes === null ? "" : String(call.outputBytes),
+			call.runId,
+			String(call.step),
+		]),
+	];
+	return `${rows.map((row) => row.map(csvCell).join(",")).join("\n")}\n`;
+}
+
+function csvCell(value: string): string {
+	// A spreadsheet can read a leading formula marker in a user-controlled name as a formula.
+	const safe = /^[=+\-@]/.test(value) ? `'${value}` : value;
+	return /[",\n]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
+}

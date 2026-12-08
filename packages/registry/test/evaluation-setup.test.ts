@@ -412,6 +412,7 @@ it("migrates historical drafts without reconstructing settings from the live age
 		storage.sql.exec("ALTER TABLE devin_watchdog_sessions DROP COLUMN last_poll_outcome");
 		storage.sql.exec("DROP TABLE mcp_tool_pins");
 		storage.sql.exec("DROP TABLE mcp_tool_policy");
+		storage.sql.exec("DROP TABLE tool_calls");
 		storage.sql.exec("DELETE FROM __drizzle_migrations WHERE created_at >= ?", migration.when);
 	});
 	await runInDurableObject(stub, (_instance, state) => state.abort("restart")).catch(() => {});

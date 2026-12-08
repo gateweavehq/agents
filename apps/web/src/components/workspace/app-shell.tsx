@@ -23,6 +23,7 @@ import {
 	Shield,
 	UserPlus,
 	UserRound,
+	Wrench,
 } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
 import { DemoBar, useDemoBar } from "#/components/demo/demo-bar";
@@ -212,6 +213,15 @@ function Sidebar() {
 				>
 					<Plug className="size-4" />
 					MCP
+				</Link>
+				<Link
+					to="/$workspace/mcp-calls"
+					params={{ workspace: slug }}
+					className={navLink}
+					activeProps={{ className: activeNavLink }}
+				>
+					<Wrench className="size-4" />
+					MCP calls
 				</Link>
 				<Link
 					to="/$workspace/environment"

@@ -262,6 +262,9 @@ describe("MCP servers", () => {
 						}),
 			});
 			if (status === "ok") expect(span).not.toHaveProperty("target");
+			expect(await registry.listToolCalls({ filter: { search: "send" } })).toEqual([
+				expect.objectContaining({ server: "acme", tool: "send", status }),
+			]);
 			expect(JSON.stringify(trace)).not.toContain(address);
 			if (!run) throw new Error("Expected a completed run");
 			const exported = runTraces("workspace", run, trace);
@@ -607,9 +610,58 @@ describe("MCP servers", () => {
 				inputBytes: JSON.stringify({ query: QUERY }).length,
 				outputBytes: expect.any(Number),
 				error: null,
+				mcp: true,
 			},
 			{ kind: "model", step: 1, status: "ok", finishReason: "stop" },
 		]);
+		expect(await registry.listToolCalls()).toEqual([
+			expect.objectContaining({
+				runId: expect.any(String),
+				agentName: "Reviewer",
+				server: "acme",
+				tool: "search",
+				status: "ok",
+				inputBytes: JSON.stringify({ query: QUERY }).length,
+				outputBytes: expect.any(Number),
+			}),
+		]);
+
+		// A chunk left in the conversation's outbox, as an interrupted upload leaves it, retries into
+		// the same ledger and is then removed.
+		const [recorded] = await registry.listToolCalls();
+		if (!recorded || !run) throw new Error("Expected a recorded gateway call");
+		const retried = {
+			id: crypto.randomUUID(),
+			server: recorded.server,
+			tool: recorded.tool,
+			step: recorded.step,
+			status: recorded.status,
+			startedAt: recorded.startedAt,
+			endedAt: recorded.endedAt,
+			inputBytes: recorded.inputBytes,
+			outputBytes: recorded.outputBytes,
+		};
+		await runInDurableObject(stub, async (instance, { storage }) => {
+			storage.sql.exec(
+				"INSERT INTO trace_tool_call_outbox (run_id, chunk_index, calls) VALUES (?, ?, ?)",
+				run.id,
+				99,
+				JSON.stringify([retried]),
+			);
+			await (
+				instance as unknown as { retryToolCallReports(): Promise<void> }
+			).retryToolCallReports();
+			expect(
+				storage.sql.exec("SELECT COUNT(*) AS count FROM trace_tool_call_outbox").one().count,
+			).toBe(0);
+		});
+		const calls = await registry.listToolCalls();
+		expect(calls).toHaveLength(2);
+		const ledger = JSON.stringify(calls);
+		expect(ledger).not.toContain(QUERY);
+		expect(ledger).not.toContain(FOUND);
+		expect(ledger).not.toContain(TOKEN);
+
 		const kept = JSON.stringify(trace);
 		for (const content of [QUERY, FOUND, TOKEN]) expect(kept).not.toContain(content);
 		if (!run) throw new Error("Expected a completed run");
