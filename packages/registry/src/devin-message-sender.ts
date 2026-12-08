@@ -80,6 +80,37 @@ export function devinDispatchReceiptLine(dispatchId: string): string | null {
 		: null;
 }
 
+export const DEVIN_DISPATCH_TASK_PREFIX = "GW-DISPATCH-TASK";
+const taskLine = /^GW-DISPATCH-TASK ([A-Za-z0-9][A-Za-z0-9._:-]{0,127})@([1-9][0-9]*)$/;
+
+/**
+ * The exact approved task key/revision line the outbound dispatch carries alongside its
+ * receipt. The dispatcher sends the assignment it was approved for, not a bare receipt,
+ * so a settled delivery can be verified against the durable claim's exact task.
+ */
+export function devinDispatchTaskLine(taskKey: string, taskRevision: number): string | null {
+	return /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/.test(taskKey) &&
+		Number.isInteger(taskRevision) &&
+		taskRevision > 0
+		? `${DEVIN_DISPATCH_TASK_PREFIX} ${taskKey}@${taskRevision}`
+		: null;
+}
+
+/** Reads the task line of an outbound dispatch message, when it is well formed and unique. */
+export function readDevinDispatchTask(
+	messageText: string,
+): { taskKey: string; taskRevision: number } | null {
+	let task: { taskKey: string; taskRevision: number } | null = null;
+	for (const line of messageText.split(/\r?\n/)) {
+		if (!line.startsWith(DEVIN_DISPATCH_TASK_PREFIX)) continue;
+		if (task !== null) return null;
+		const match = taskLine.exec(line);
+		if (!match?.[1] || !match[2]) return null;
+		task = { taskKey: match[1], taskRevision: Number(match[2]) };
+	}
+	return task;
+}
+
 /**
  * Reads the only canonical receipt line in a message. Receipt-like malformed lines, repeated
  * lines and additional opaque dispatch ids anywhere in the message invalidate the receipt.
@@ -103,7 +134,12 @@ export function readDevinDispatchReceipt(message: string): string | null {
 export type DevinMessageSendOutcome =
 	| {
 			kind: "refused";
-			reason: "disabled" | "missing_credential" | "out_of_scope" | "invalid_dispatch";
+			reason:
+				| "disabled"
+				| "missing_credential"
+				| "out_of_scope"
+				| "invalid_dispatch"
+				| "episode-evidence-retired";
 	  }
 	| { kind: "sent"; dispatchId: string }
 	| { kind: "rejected"; status: number }

@@ -181,6 +181,7 @@ function tick(h: Harness, lane: Lane, obs: ObservationV3) {
 		bindingId: lane.bindingId,
 		episodeId: obs.episodeId,
 		taskKey: obs.taskKey,
+		taskRevision: obs.taskRevision,
 		dispatchId: bindDispatchId(obs.taskKey, obs.episodeId),
 		dispatcherSender: `dispatcher-${lane.lane}`,
 		sessionHandle: `handle-${lane.sessionId}`,
@@ -196,8 +197,10 @@ function tick(h: Harness, lane: Lane, obs: ObservationV3) {
 			taskRevision: obs.taskRevision,
 			approvalPositive: obs.trackApprovalPositive,
 			approvalExpiresAt: obs.approvalExpiresAt,
+			taskState: obs.trackTaskState,
 			ownerLane: lane.lane,
 			ownerBindingId: lane.bindingId,
+			holds: [],
 			evidenceAt: obs.trackEvidenceAt,
 			...(obs.standby ? { standby: obs.standby } : {}),
 		},
@@ -205,7 +208,9 @@ function tick(h: Harness, lane: Lane, obs: ObservationV3) {
 		FRESHNESS,
 	);
 	if (ineligible) return { sent: false as const, eligibility };
-	const outcome = h.store.claim(binding, obs.taskRevision, NOW);
+	const outcome = h.store.claim(binding, obs.taskRevision, NOW, [
+		{ lane: lane.lane, bindingId: lane.bindingId },
+	]);
 	if (outcome.outcome !== "claimed") return { sent: false as const, eligibility, outcome };
 
 	h.sink.send({
@@ -261,8 +266,10 @@ describe("dispatch dry-run integration harness (no network, fake sink)", () => {
 		operator(h, LANE_B, 1, true, false);
 		const first = tick(h, LANE_A, v3());
 		expect(first.sent).toBe(true);
-		// Lane B shows the same task+revision assignment in its own episode.
-		const overlap = tick(h, LANE_B, v3({ episodeId: "ep-b" }));
+		// Lane B shows the same task+revision assignment in its own episode, its
+		// evidence strictly newer — a legitimate reassignment: the owner moves,
+		// but the consumed assignment still refuses the second delivery.
+		const overlap = tick(h, LANE_B, v3({ episodeId: "ep-b", trackEvidenceAt: NOW - 400 }));
 		expect(overlap.sent).toBe(false);
 		if (!overlap.sent && "outcome" in overlap) {
 			expect(overlap.outcome).toMatchObject({
@@ -270,6 +277,25 @@ describe("dispatch dry-run integration harness (no network, fake sink)", () => {
 				reason: "assignment-already-consumed",
 			});
 		}
+		expect(h.sink.deliveries).toHaveLength(1);
+	});
+
+	it("exact-tie overlap: conflicting owners at one timestamp fail closed — the second lane never enters the store", () => {
+		const h = harness();
+		operator(h, LANE_A, 1, true, false);
+		operator(h, LANE_B, 1, true, false);
+		const first = tick(h, LANE_A, v3());
+		expect(first.sent).toBe(true);
+		// Lane B's evidence carries the very same task, revision and evidence
+		// timestamp but names lane B the owner: there is no ordering to break the
+		// tie, so the write is refused as a conflict before anything lands.
+		const tie = tick(h, LANE_B, v3({ episodeId: "ep-b" }));
+		expect(tie.sent).toBe(false);
+		expect(h.sink.deliveries).toHaveLength(1);
+		// Repeating lane B's tick stays refused — never a silent duplicate — and
+		// lane A's one delivery remains the only one.
+		const again = tick(h, LANE_B, v3({ episodeId: "ep-b" }));
+		expect(again.sent).toBe(false);
 		expect(h.sink.deliveries).toHaveLength(1);
 	});
 
