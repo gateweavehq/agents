@@ -196,6 +196,7 @@ export async function connectTools(
 					run,
 					{
 						limitMcpResult: true,
+						mcp: true,
 						closedRead: closedReadMetadata.safeParse(tool.metadata).success,
 						onSignInFailure:
 							oauthAssetId && oauth
@@ -700,6 +701,8 @@ export interface TraceOptions {
 	onSignInFailure?: () => Promise<void>;
 	/** Only connection-backed MCP tools cap the result the model receives. */
 	limitMcpResult?: boolean;
+	/** Whether the call crossed the workspace's MCP gateway, for the cross-run call ledger. */
+	mcp?: boolean;
 }
 
 /**
@@ -739,7 +742,10 @@ export function traced(
 	return {
 		...tool,
 		execute: async (input, callOptions) => {
-			const span = run.toolStarted(server, name, byteSize(input));
+			const span =
+				options.mcp === true
+					? run.toolStarted(server, name, byteSize(input), undefined, true)
+					: run.toolStarted(server, name, byteSize(input));
 			const missing =
 				options.closedRead || options.sandboxed
 					? undefined

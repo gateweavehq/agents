@@ -19,6 +19,7 @@ import { Route as WorkspaceChatRouteImport } from './routes/$workspace/chat'
 import { Route as WorkspaceEnvironmentRouteImport } from './routes/$workspace/environment'
 import { Route as WorkspaceLibraryRouteImport } from './routes/$workspace/library'
 import { Route as WorkspaceMcpRouteImport } from './routes/$workspace/mcp'
+import { Route as WorkspaceMcpCallsRouteImport } from './routes/$workspace/mcp-calls'
 import { Route as WorkspaceMemoryRouteImport } from './routes/$workspace/memory'
 import { Route as WorkspaceSettingsRouteImport } from './routes/$workspace/settings'
 import { Route as InviteIndexRouteImport } from './routes/invite.index'
@@ -112,6 +113,11 @@ const WorkspaceLibraryRoute = WorkspaceLibraryRouteImport.update({
 const WorkspaceMcpRoute = WorkspaceMcpRouteImport.update({
   id: '/mcp',
   path: '/mcp',
+  getParentRoute: () => WorkspaceRoute,
+} as any)
+const WorkspaceMcpCallsRoute = WorkspaceMcpCallsRouteImport.update({
+  id: '/mcp-calls',
+  path: '/mcp-calls',
   getParentRoute: () => WorkspaceRoute,
 } as any)
 const WorkspaceMemoryRoute = WorkspaceMemoryRouteImport.update({
@@ -356,6 +362,7 @@ export interface FileRoutesByFullPath {
   '/$workspace/environment': typeof WorkspaceEnvironmentRoute
   '/$workspace/library': typeof WorkspaceLibraryRoute
   '/$workspace/mcp': typeof WorkspaceMcpRoute
+  '/$workspace/mcp-calls': typeof WorkspaceMcpCallsRoute
   '/$workspace/memory': typeof WorkspaceMemoryRoute
   '/$workspace/settings': typeof WorkspaceSettingsRouteWithChildren
   '/invite/$invitationId': typeof InviteInvitationIdRoute
@@ -410,6 +417,7 @@ export interface FileRoutesByTo {
   '/$workspace/environment': typeof WorkspaceEnvironmentRoute
   '/$workspace/library': typeof WorkspaceLibraryRoute
   '/$workspace/mcp': typeof WorkspaceMcpRoute
+  '/$workspace/mcp-calls': typeof WorkspaceMcpCallsRoute
   '/$workspace/memory': typeof WorkspaceMemoryRoute
   '/invite/$invitationId': typeof InviteInvitationIdRoute
   '/oauth/consent': typeof OauthConsentRoute
@@ -466,6 +474,7 @@ export interface FileRoutesById {
   '/$workspace/environment': typeof WorkspaceEnvironmentRoute
   '/$workspace/library': typeof WorkspaceLibraryRoute
   '/$workspace/mcp': typeof WorkspaceMcpRoute
+  '/$workspace/mcp-calls': typeof WorkspaceMcpCallsRoute
   '/$workspace/memory': typeof WorkspaceMemoryRoute
   '/$workspace/settings': typeof WorkspaceSettingsRouteWithChildren
   '/invite/$invitationId': typeof InviteInvitationIdRoute
@@ -524,6 +533,7 @@ export interface FileRouteTypes {
     | '/$workspace/environment'
     | '/$workspace/library'
     | '/$workspace/mcp'
+    | '/$workspace/mcp-calls'
     | '/$workspace/memory'
     | '/$workspace/settings'
     | '/invite/$invitationId'
@@ -578,6 +588,7 @@ export interface FileRouteTypes {
     | '/$workspace/environment'
     | '/$workspace/library'
     | '/$workspace/mcp'
+    | '/$workspace/mcp-calls'
     | '/$workspace/memory'
     | '/invite/$invitationId'
     | '/oauth/consent'
@@ -633,6 +644,7 @@ export interface FileRouteTypes {
     | '/$workspace/environment'
     | '/$workspace/library'
     | '/$workspace/mcp'
+    | '/$workspace/mcp-calls'
     | '/$workspace/memory'
     | '/$workspace/settings'
     | '/invite/$invitationId'
@@ -775,6 +787,13 @@ declare module '@tanstack/react-router' {
       path: '/mcp'
       fullPath: '/$workspace/mcp'
       preLoaderRoute: typeof WorkspaceMcpRouteImport
+      parentRoute: typeof WorkspaceRoute
+    }
+    '/$workspace/mcp-calls': {
+      id: '/$workspace/mcp-calls'
+      path: '/mcp-calls'
+      fullPath: '/$workspace/mcp-calls'
+      preLoaderRoute: typeof WorkspaceMcpCallsRouteImport
       parentRoute: typeof WorkspaceRoute
     }
     '/$workspace/memory': {
@@ -1132,6 +1151,7 @@ interface WorkspaceRouteChildren {
   WorkspaceEnvironmentRoute: typeof WorkspaceEnvironmentRoute
   WorkspaceLibraryRoute: typeof WorkspaceLibraryRoute
   WorkspaceMcpRoute: typeof WorkspaceMcpRoute
+  WorkspaceMcpCallsRoute: typeof WorkspaceMcpCallsRoute
   WorkspaceMemoryRoute: typeof WorkspaceMemoryRoute
   WorkspaceSettingsRoute: typeof WorkspaceSettingsRouteWithChildren
   WorkspaceIndexRoute: typeof WorkspaceIndexRoute
@@ -1157,6 +1177,7 @@ const WorkspaceRouteChildren: WorkspaceRouteChildren = {
   WorkspaceEnvironmentRoute: WorkspaceEnvironmentRoute,
   WorkspaceLibraryRoute: WorkspaceLibraryRoute,
   WorkspaceMcpRoute: WorkspaceMcpRoute,
+  WorkspaceMcpCallsRoute: WorkspaceMcpCallsRoute,
   WorkspaceMemoryRoute: WorkspaceMemoryRoute,
   WorkspaceSettingsRoute: WorkspaceSettingsRouteWithChildren,
   WorkspaceIndexRoute: WorkspaceIndexRoute,

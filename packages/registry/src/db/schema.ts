@@ -30,6 +30,7 @@ import {
 	type SetupRuntime,
 	TEAM_EDGE_KINDS,
 	TEAM_MEMBER_KINDS,
+	TOOL_CALL_STATUSES,
 	TRIGGER_DELIVERY_STATUSES,
 	type TrackPendingChoices,
 	type TriggerSchedule,
@@ -701,6 +702,35 @@ export const runs = sqliteTable(
 		index("runs_parent_idx").on(table.parentRunId),
 		index("runs_root_idx").on(table.rootRunId),
 		index("runs_replay_idx").on(table.replayOf),
+	],
+);
+
+/**
+ * Metadata of each MCP gateway call in a finished run. Unlike the private trace in the
+ * conversation, this ledger outlives the conversation, as run usage does; unlike the trace, it
+ * never carries arguments, results or error text.
+ */
+export const toolCalls = sqliteTable(
+	"tool_calls",
+	{
+		/** The trace span's id, so a retried report is idempotent. */
+		id: text("id").primaryKey(),
+		runId: text("run_id")
+			.notNull()
+			.references(() => runs.id, { onDelete: "cascade" }),
+		server: text("server").notNull(),
+		tool: text("tool").notNull(),
+		step: integer("step").notNull(),
+		status: text("status", { enum: TOOL_CALL_STATUSES }).notNull(),
+		startedAt: integer("started_at").notNull(),
+		endedAt: integer("ended_at"),
+		inputBytes: integer("input_bytes").notNull(),
+		outputBytes: integer("output_bytes"),
+	},
+	(table) => [
+		index("tool_calls_started_at_idx").on(table.startedAt, table.id),
+		index("tool_calls_run_idx").on(table.runId),
+		index("tool_calls_server_tool_idx").on(table.server, table.tool, table.startedAt),
 	],
 );
 
