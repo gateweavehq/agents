@@ -908,18 +908,20 @@ export const getMcpServers = createServerFn({ method: "GET" })
 			registryFor(member.membership).listMcpServers(),
 			memberNames(db, workspaceId),
 		]);
-		// An OAuth connection is shown by the name of whoever made it, not their user id.
-		return servers.map((server) =>
-			server.oauth
+		// OAuth connections and accepted pins are shown by members' names, not their user ids.
+		return servers.map((server) => ({
+			...server,
+			toolPins: server.toolPins.map((pin) => ({
+				...pin,
+				acceptedBy: pin.acceptedBy ? (names.get(pin.acceptedBy) ?? "A former member") : null,
+			})),
+			oauth: server.oauth
 				? {
-						...server,
-						oauth: {
-							...server.oauth,
-							connectedBy: names.get(server.oauth.connectedBy) ?? "A former member",
-						},
+						...server.oauth,
+						connectedBy: names.get(server.oauth.connectedBy) ?? "A former member",
 					}
-				: server,
-		);
+				: null,
+		}));
 	});
 
 /** Checks only this workspace's current OAuth connections when a page needs their state. */
@@ -1051,6 +1053,31 @@ export const disconnectMcpServer = createServerFn({ method: "POST" })
 		return disconnected;
 	});
 
+/** A pin through an RPC boundary, without the disposable marker the stub adds. */
+const plainPin = (pin: {
+	version: number;
+	tools: { name: string; description: string; inputSchema: string; outputSchema: string | null }[];
+	acceptedAt: number;
+	acceptedBy: string | null;
+	pending: {
+		tools: {
+			name: string;
+			description: string;
+			inputSchema: string;
+			outputSchema: string | null;
+		}[];
+		checkedAt: number;
+	} | null;
+}) => ({
+	version: pin.version,
+	tools: pin.tools.map((tool) => ({ ...tool })),
+	acceptedAt: pin.acceptedAt,
+	acceptedBy: pin.acceptedBy,
+	pending: pin.pending
+		? { tools: pin.pending.tools.map((tool) => ({ ...tool })), checkedAt: pin.pending.checkedAt }
+		: null,
+});
+
 /**
  * Connects to an MCP server with the environment set of an agent that pins it, lists its tools
  * and keeps the result as its last check. The headers exist in this request's memory alone: only
@@ -1059,7 +1086,7 @@ export const disconnectMcpServer = createServerFn({ method: "POST" })
 export const checkMcpServer = createServerFn({ method: "POST" })
 	.validator(z.object({ slug: z.string().min(1), assetId: id }))
 	.handler(async ({ data }): Promise<McpCheck> => {
-		const registry = await managedRegistryOf(data.slug);
+		const { registry, userId } = await managedOf(data.slug);
 		const target = await registry.mcpCheckTarget(data.assetId);
 		if (!target) throw new Error("That MCP server is not in the library");
 		const { checkMcpServer: check, RegistryOAuthProvider } = await import(
@@ -1067,7 +1094,72 @@ export const checkMcpServer = createServerFn({ method: "POST" })
 		);
 		// A server connected through OAuth signs in with its connection, which may refresh.
 		const oauth = (assetId: string) => new RegistryOAuthProvider(registry, assetId, {});
-		const recorded = await registry.recordMcpCheck(data.assetId, await check(target, oauth));
+		const recorded = await registry.recordMcpCheck(
+			data.assetId,
+			await check(target, oauth),
+			userId,
+		);
 		if (!recorded) throw new Error("That MCP server is not in the library");
 		return recorded;
+	});
+
+/** The workspace's policy for changed MCP tool definitions. */
+export const getMcpToolPolicy = createServerFn({ method: "GET" })
+	.validator(z.string().min(1))
+	.handler(async ({ data: slug }) => {
+		const { currentMember } = await import("#/server/access");
+		const member = await currentMember(slug);
+		if (!member) return null;
+		const [{ registryFor }, { db }, { memberNames }] = await Promise.all([
+			import("#/server/registry"),
+			import("#/server/auth"),
+			import("#/server/workspaces"),
+		]);
+		const [policy, names] = await Promise.all([
+			registryFor(member.membership).getMcpToolPolicy(),
+			memberNames(db, member.membership.workspaceId),
+		]);
+		return {
+			autoAccept: policy.autoAccept,
+			setBy: policy.setAt === 0 ? "" : (names.get(policy.setBy) ?? "A former member"),
+			setAt: policy.setAt,
+		};
+	});
+
+/** Sets whether changed MCP tool definitions are accepted automatically. Owners and admins only. */
+export const setMcpToolPolicy = createServerFn({ method: "POST" })
+	.validator(z.object({ slug: z.string().min(1), autoAccept: z.boolean() }))
+	.handler(async ({ data }) => {
+		const { registry, audit, userId, workspaceId } = await managedOf(data.slug);
+		const set = await registry.setMcpToolPolicy(data.autoAccept, userId);
+		const policy = { autoAccept: set.autoAccept, setBy: set.setBy, setAt: set.setAt };
+		await audit({
+			action: "mcpServer.toolPolicySet",
+			target: { type: "workspace", id: workspaceId, label: null },
+			detail: { autoAccept: data.autoAccept },
+		});
+		return policy;
+	});
+
+/** Accepts the changed tool definitions waiting on one version of an MCP server. */
+export const acceptMcpToolPin = createServerFn({ method: "POST" })
+	.validator(
+		z.object({
+			slug: z.string().min(1),
+			assetId: id,
+			version: z.number().int().positive(),
+			pendingDigest: z.string().length(64),
+		}),
+	)
+	.handler(async ({ data }) => {
+		const { registry, userId } = await managedOf(data.slug);
+		const pin = await registry.acceptMcpToolPin(
+			data.assetId,
+			data.version,
+			data.pendingDigest,
+			userId,
+		);
+		if (!pin)
+			throw new Error("Those tools changed since this page loaded. Refresh and review them again.");
+		return plainPin(pin);
 	});

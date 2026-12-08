@@ -444,8 +444,9 @@ Owners and admins see who changed the workspace, and when, in Settings > Audit l
   secrets set and removed, telemetry turned on and off. Names only, never a value; a telemetry
   endpoint by its host.
 - **Connections**: GitHub and GitLab connected and disconnected, a GitLab webhook's new secret,
-  MCP servers added, edited, signed in and out (by host), triggers created, changed, deleted and
-  given a new secret, and Track triage or Track work set up.
+  MCP servers added, edited, signed in and out (by host), MCP tool definitions pinned, held,
+  accepted or automatically accepted, the workspace's changed-tool policy set, triggers created,
+  changed, deleted and given a new secret, and Track triage or Track work set up.
 - **Agents, teams and setups**: created, changed (which fields) and deleted, and a setup's pull
   request opened or updated in a repository. An agent's pin moved by itself ("Use vN") is a change
   that names the pin's field alone and carries the asset's name and the versions it went from and
@@ -998,10 +999,30 @@ run as a local command.
   servers with the agent, before anything awaits, and returns each with its headers' values filled
   in from the opened environment set, in memory for that turn like the key. A server whose
   variables are not all there is left out, with which ones. The runtime connects to the rest at
-  once with `@ai-sdk/mcp`, ten seconds each to connect and list their tools, keeps only the tools
-  the pin allows before they reach the model, and closes every connection when the turn ends. It
-  does not use the Agents SDK's `addMcpServer`, which would keep the headers, secrets included, in
-  the conversation's SQLite.
+  once with `@ai-sdk/mcp`, ten seconds each to connect and list their tools, and closes every
+  connection when the turn ends. It does not use the Agents SDK's `addMcpServer`, which would keep
+  the headers, secrets included, in the conversation's SQLite.
+- **Tool definitions are pinned** (`packages/registry/src/mcp-tool-pins.ts`). The first successful
+  check or turn connection of a server version records every tool's name, description and input
+  and output schemas in `mcp_tool_pins` as canonical JSON, with object keys sorted recursively so
+  formatting and key order are not a difference. The turn itself receives only each accepted
+  tool's name and the SHA-256 digest of that canonical definition. It reports the live definitions
+  to the registry, computes the same digests, and offers the model only a tool whose live digest
+  matches its pin and whose name the agent's own tool limit allows. The first successful
+  observation is the trust-on-first-use baseline: a server cannot always connect the moment it is
+  added, because its variables resolve only through an agent's environment set and a local server
+  exists only inside a sandbox. Before that baseline no digest is trusted; the same connection
+  that makes the first successful observation may use it. A later added, changed or removed
+  tool is held out of turns and kept as the pin's pending observation, with the field-by-field
+  difference shown on the MCP page, until an owner or admin accepts it. Acceptance names the
+  digest of the shown pending list, so a difference that changed since the page loaded cannot be
+  accepted unseen. A workspace may instead
+  accept differences automatically (`mcp_tool_policy`), off by default; those acceptances are
+  logged as automatic. An edit that keeps the same remote transport and URL carries the pin to
+  the new server version; changing the transport or URL makes a new trust baseline. Pinning is
+  bounded (200 tools or 100,000 characters altogether, and bounded names, descriptions and
+  schemas): a definition outside those bounds cannot be pinned, so it is never offered; the first
+  200 tools of a longer list are the bounded observation.
 - **No redirects.** The MCP client refuses them with `redirect: "error"`, which Workers do not
   take, so the runtime gives it a `fetch` with `redirect: "manual"`: a 3xx is a failure, and the
   agent's headers never reach the address it names.
@@ -1017,11 +1038,13 @@ run as a local command.
   server function asks `mcpCheckTarget` for the server at its current version, with the headers
   filled in from the environment set of an agent that pins it (one pinned to the current version
   if there is one, else any live agent, else no environment), runs the check in the Worker and
-  keeps the result with `recordMcpCheck` in `mcp_checks`: when, which version, whether it worked,
-  the tools with their descriptions (cut to a sensible size), and the error in our words. The
-  headers live in that request's memory and never reach the browser; the check keeps no header
-  value and nothing the server said but its tools' names and descriptions. A server that runs as
-  a local command has no Check button: it starts only in an agent's sandbox (below).
+  keeps the display result with `recordMcpCheck` in `mcp_checks`: when, which version, whether it
+  worked, the tools with their descriptions (cut to a sensible size), and the error in our words.
+  The full canonical definitions go only into the pin above. The headers live in that request's
+  memory and never reach the browser; the check keeps no header value and nothing the server said
+  but its tools' names, descriptions and schemas. A server that runs as a local command has no
+  Check button: it starts only in an agent's sandbox (below), where the first turn connection pins
+  it in the same way.
 - **A local command starts in the agent's sandbox** (AGT-71). A server stored with a `command`
   (`npx -y @acme/mcp`, `uvx …`), as scans find them in `.mcp.json` and the other formats, keeps
   its arguments and its `env`, whose values name variables of the agent's environment set as
@@ -2746,8 +2769,11 @@ workspace.
   and remove values.
 - **MCP** lists the library's MCP servers: transport and URL, or the command a local one runs (or
   why an agent cannot reach it), the variables its headers or environment need, the agents that
-  pin it with their versions, and its last check with the tools it listed. Members see all of it;
-  owners and admins get a Check button per remote server.
+  pin it with their versions, and its last check with the tools it listed. It also lists each
+  pinned tool baseline and any added, changed or removed tools waiting for review, with the
+  before and after of descriptions and schemas. Members see all of it; owners and admins get a
+  Check button per remote server, accept waiting tool definitions, and choose whether differences
+  wait for review or are accepted automatically.
 - **Library** lists the library's assets by kind, with how many repository assets carry one of
   their versions and how many of those are behind. Owners and admins write instructions, prompts
   and skills there, and add MCP servers.

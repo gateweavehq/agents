@@ -19,6 +19,7 @@ function server(assetId: string, agentId: string): McpServerEntry {
 		variables: [],
 		agents: [{ id: agentId, name: agentId, version: 1 }],
 		check: null,
+		toolPins: [],
 		oauth: { connectedBy: "user", connectedAt: 1, current: true },
 	};
 }
@@ -52,7 +53,7 @@ describe("MCP OAuth health", () => {
 	it("keeps a healthy or refreshable connection connected, without returning a token", async () => {
 		const results = await checkOAuthHealth([server("one", "agent")], async () => ({
 			ok: true,
-			tools: [{ name: "search", description: secret }],
+			tools: [{ name: "search", description: secret, inputSchema: "{}", outputSchema: null }],
 		}));
 		expect(results).toEqual([
 			expect.objectContaining({
