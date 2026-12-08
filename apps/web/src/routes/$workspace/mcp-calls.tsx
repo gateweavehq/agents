@@ -20,7 +20,9 @@ import { formatBytes } from "#/lib/usage";
 export const Route = createFileRoute("/$workspace/mcp-calls")({
 	loader: async ({ params }) => {
 		const page = await getToolCalls({ data: { slug: params.workspace } });
-		return page === null ? null : { ...page, observedAt: Date.now() };
+		return page === null
+			? null
+			: { ...page, loaderId: crypto.randomUUID(), observedAt: Date.now() };
 	},
 	component: McpCallsPage,
 });
@@ -32,13 +34,38 @@ const outcomes: { value: ToolCallStatus; label: string }[] = [
 	{ value: "refused", label: "Refused" },
 ];
 
+type LoadedMcpCalls = NonNullable<ReturnType<typeof Route.useLoaderData>>;
+
+/** Identity under which the ledger's rows and pagination were loaded. */
+export function mcpCallsLedgerKey(
+	slug: string,
+	loaded: Pick<LoadedMcpCalls, "everyone" | "loaderId">,
+): string {
+	return JSON.stringify([slug, loaded.everyone, loaded.loaderId]);
+}
+
 function McpCallsPage() {
 	const { slug } = useWorkspace();
 	const loaded = Route.useLoaderData();
+
+	if (!loaded) {
+		return (
+			<Notice title="No MCP calls yet">
+				Calls a run makes through connected MCP servers appear here after the run ends.
+			</Notice>
+		);
+	}
+
+	// Remount rather than reuse rows when navigation or membership visibility gives this page a
+	// different loader result; otherwise a previous workspace or broader role can leak into paging.
+	return <McpCallsLedger key={mcpCallsLedgerKey(slug, loaded)} slug={slug} loaded={loaded} />;
+}
+
+function McpCallsLedger({ slug, loaded }: { slug: string; loaded: LoadedMcpCalls }) {
 	const hydrated = useHydrated();
-	const [first, setFirst] = useState(loaded?.calls ?? []);
+	const [first, setFirst] = useState(loaded.calls);
 	const [older, setOlder] = useState<ToolCall[]>([]);
-	const [more, setMore] = useState(loaded?.more ?? false);
+	const [more, setMore] = useState(loaded.more);
 	const [filter, setFilter] = useState<ToolCallFilter>({});
 	const [search, setSearch] = useState("");
 	const [status, setStatus] = useState("");
@@ -47,7 +74,7 @@ function McpCallsPage() {
 	useDocumentTitle("MCP calls");
 
 	const calls = [...first, ...older];
-	const now = hydrated ? Date.now() : (loaded?.observedAt ?? Date.now());
+	const now = hydrated ? Date.now() : loaded.observedAt;
 
 	async function apply() {
 		setLoading(true);
@@ -113,14 +140,6 @@ function McpCallsPage() {
 		} finally {
 			setExporting(false);
 		}
-	}
-
-	if (!loaded) {
-		return (
-			<Notice title="No MCP calls yet">
-				Calls a run makes through connected MCP servers appear here after the run ends.
-			</Notice>
-		);
 	}
 
 	return (
