@@ -454,22 +454,34 @@ export interface PendingToolCallReport {
 	calls: ToolCallReport[];
 }
 
-/** Registry chunks still waiting in this conversation, oldest run first. */
-export function pendingToolCallReports(sql: Sql, runId?: string): PendingToolCallReport[] {
+/** Chunks one wake uploads before yielding; each chunk is already bounded by the model schema. */
+export const TOOL_CALL_REPORT_PAGE_CHUNKS = 8;
+
+/** Registry chunks still waiting in this conversation, oldest run first, bounded to one page. */
+export function pendingToolCallReports(
+	sql: Sql,
+	runId?: string,
+	limit = TOOL_CALL_REPORT_PAGE_CHUNKS,
+): PendingToolCallReport[] {
 	const rows =
 		runId === undefined
 			? sql<{ run_id: string; chunk_index: number; calls: string }>`
 				SELECT run_id, chunk_index, calls FROM trace_tool_call_outbox
-				ORDER BY run_id, chunk_index`
+				ORDER BY run_id, chunk_index LIMIT ${limit}`
 			: sql<{ run_id: string; chunk_index: number; calls: string }>`
 				SELECT run_id, chunk_index, calls FROM trace_tool_call_outbox
-				WHERE run_id = ${runId} ORDER BY chunk_index`;
+				WHERE run_id = ${runId} ORDER BY chunk_index LIMIT ${limit}`;
 	return rows.map((row) => ({
 		runId: row.run_id,
 		chunkIndex: row.chunk_index,
 		// Written by `queueToolCallReports` in this module only.
 		calls: JSON.parse(row.calls) as ToolCallReport[],
 	}));
+}
+
+/** Whether any registry chunk is waiting, without materializing or parsing the outbox. */
+export function hasPendingToolCallReports(sql: Sql): boolean {
+	return sql<{ run_id: string }>`SELECT run_id FROM trace_tool_call_outbox LIMIT 1`.length > 0;
 }
 
 /** Drops one chunk only after the registry has taken it; a retried upload is idempotent there. */

@@ -1,5 +1,5 @@
 // biome-ignore-all lint/suspicious/noTemplateCurlyInString: "${VAR}" references are what is under test
-import { runInDurableObject } from "cloudflare:test";
+import { runDurableObjectAlarm, runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import {
 	countWouldRefuse,
@@ -15,6 +15,7 @@ import { getAgentByName } from "agents";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { checkMcpServer, checkTrackAgent, conversationName } from "../src";
 import { runTraces } from "../src/otlp";
+import { TOOL_CALL_REPORT_PAGE_CHUNKS } from "../src/trace";
 import { FakeMcpServer } from "./fake-mcp";
 import {
 	anthropicStream,
@@ -89,7 +90,88 @@ async function conversation(
 		env.CONVERSATIONS,
 		conversationName(workspaceId, started?.id ?? ""),
 	);
-	return { registry, stub };
+	return { registry, stub, agent };
+}
+
+type TestConversation = Awaited<ReturnType<typeof conversation>>;
+
+function reportCall(index: number) {
+	return {
+		id: `span-${index}`,
+		server: "acme",
+		tool: "search",
+		step: 0,
+		status: "ok" as const,
+		startedAt: 1000 + index,
+		endedAt: 1010 + index,
+		inputBytes: 10,
+		outputBytes: 20,
+	};
+}
+
+async function insertOutboxChunks(stub: TestConversation["stub"], runId: string, count: number) {
+	await runInDurableObject(stub, (_instance, { storage }) => {
+		for (let index = 0; index < count; index += 1) {
+			storage.sql.exec(
+				"INSERT INTO trace_tool_call_outbox (run_id, chunk_index, calls) VALUES (?, ?, ?)",
+				runId,
+				index,
+				JSON.stringify([reportCall(index)]),
+			);
+		}
+	});
+}
+
+async function outboxCount(stub: TestConversation["stub"]): Promise<number> {
+	return runInDurableObject(
+		stub,
+		(_instance, { storage }) =>
+			storage.sql.exec("SELECT COUNT(*) AS count FROM trace_tool_call_outbox").one().count,
+	);
+}
+
+async function retryJobPayloads(stub: TestConversation["stub"]): Promise<unknown[]> {
+	return runInDurableObject(stub, (_instance, { storage }) =>
+		storage.sql
+			.exec("SELECT payload FROM cf_agents_jobs WHERE fn = ?", "retryToolCallReports")
+			.toArray()
+			.map((row) => {
+				const stored = typeof row.payload === "string" ? JSON.parse(row.payload) : row.payload;
+				return stored && typeof stored === "object" && "payload" in stored
+					? stored.payload
+					: stored;
+			}),
+	);
+}
+
+async function insertRegistryRun(
+	registry: TestConversation["registry"],
+	agentId: string,
+	runId: string,
+): Promise<void> {
+	await runInDurableObject(registry, (_instance, { storage }) => {
+		storage.sql.exec(
+			"INSERT INTO runs (id, agent_id, started_by, provider, model, status, started_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+			runId,
+			agentId,
+			"user-ada",
+			"anthropic",
+			"claude-sonnet-5-5",
+			"succeeded",
+			1000,
+		);
+	});
+}
+
+async function runDueRetryAlarm(stub: TestConversation["stub"]): Promise<void> {
+	await runInDurableObject(stub, (_instance, { storage }) => {
+		storage.sql.exec(
+			"UPDATE cf_agents_jobs SET time = ? WHERE fn = ?",
+			Date.now() - 1,
+			"retryToolCallReports",
+		);
+	});
+	await runDurableObjectAlarm(stub);
 }
 
 describe("MCP servers", () => {
@@ -827,6 +909,58 @@ describe("MCP servers", () => {
 			error: "The tool answered with an error",
 			outputBytes: expect.any(Number),
 		});
+	});
+	it("keeps a retry alarm alive through repeated registry failures and drains after recovery", async () => {
+		const { registry, stub, agent } = await conversation([]);
+		const runId = crypto.randomUUID();
+		await insertOutboxChunks(stub, runId, 1);
+
+		await runInDurableObject(stub, async (instance) => {
+			await (
+				instance as unknown as { retryToolCallReports(): Promise<void> }
+			).retryToolCallReports();
+		});
+		expect(await retryJobPayloads(stub)).toEqual([{ after: "restart" }]);
+		expect(await outboxCount(stub)).toBe(1);
+
+		await runDueRetryAlarm(stub);
+		const firstRetry = await retryJobPayloads(stub);
+		expect(firstRetry).toHaveLength(1);
+		expect(firstRetry[0]).toMatchObject({ after: expect.any(String) });
+		expect(firstRetry[0]).not.toEqual({ after: "restart" });
+		expect(await outboxCount(stub)).toBe(1);
+
+		await runDueRetryAlarm(stub);
+		const secondRetry = await retryJobPayloads(stub);
+		expect(secondRetry).toHaveLength(1);
+		expect(secondRetry[0]).not.toEqual(firstRetry[0]);
+		expect(await outboxCount(stub)).toBe(1);
+
+		await insertRegistryRun(registry, agent.id, runId);
+		await runDueRetryAlarm(stub);
+		expect(await outboxCount(stub)).toBe(0);
+		expect(await retryJobPayloads(stub)).toEqual([]);
+		expect(await registry.listToolCalls()).toHaveLength(1);
+	});
+
+	it("drains a large tool-call outbox one bounded page at a time", async () => {
+		const { registry, stub, agent } = await conversation([]);
+		const runId = crypto.randomUUID();
+		await insertRegistryRun(registry, agent.id, runId);
+		await insertOutboxChunks(stub, runId, TOOL_CALL_REPORT_PAGE_CHUNKS + 1);
+
+		await runInDurableObject(stub, async (instance) => {
+			await (
+				instance as unknown as { retryToolCallReports(): Promise<void> }
+			).retryToolCallReports();
+		});
+		expect(await outboxCount(stub)).toBe(1);
+		expect(await retryJobPayloads(stub)).toEqual([{ after: "restart" }]);
+
+		await runDueRetryAlarm(stub);
+		expect(await outboxCount(stub)).toBe(0);
+		expect(await retryJobPayloads(stub)).toEqual([]);
+		expect(await registry.listToolCalls()).toHaveLength(TOOL_CALL_REPORT_PAGE_CHUNKS + 1);
 	});
 });
 

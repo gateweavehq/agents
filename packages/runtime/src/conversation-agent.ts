@@ -175,6 +175,7 @@ import {
 	closeInterruptedRuns,
 	completeToolCallReport,
 	createTraceTables,
+	hasPendingToolCallReports,
 	pendingToolCallReports,
 	RunRecorder,
 	readTrace,
@@ -184,6 +185,10 @@ import {
 const PAUSE_STOP = "The agent was paused, so the run stopped before its next model request.";
 const BUDGET_STOP = "The run reached its cost limit, so it stopped before its next model request.";
 const TOOL_CALL_REPORT_RETRY_SECONDS = 30;
+
+interface ToolCallReportRetryPayload {
+	after: string;
+}
 
 interface RuntimeEnv extends GatewaySettings, WorkersAiSettings, SandboxSettings {
 	TARGET_RULE?: string;
@@ -2098,12 +2103,14 @@ ${runPageNote(runs, turn.runId)}`
 	}
 
 	/**
-	 * Uploads the run's durable tool-call chunks, deleting each only after the registry takes it.
-	 * A failure is retried by alarm and on restart, so one bad RPC cannot silently thin the ledger.
+	 * Uploads one bounded page of the run's durable tool-call chunks, deleting each only after the
+	 * registry takes it. A failure or remaining backlog is retried by alarm and on restart, so one
+	 * bad RPC cannot silently thin the ledger and a large one cannot exhaust this object's memory.
 	 */
 	async #deliverToolCallReports(
 		registry: DurableObjectStub<RegistryDO>,
 		runId?: string,
+		retryPayload: ToolCallReportRetryPayload = { after: "run-finish" },
 	): Promise<void> {
 		let failed = false;
 		for (const chunk of pendingToolCallReports(this.#sql, runId)) {
@@ -2121,18 +2128,23 @@ ${runPageNote(runs, turn.runId)}`
 				break;
 			}
 		}
-		if (failed) {
-			await this.schedule(TOOL_CALL_REPORT_RETRY_SECONDS, "retryToolCallReports", undefined, {
+		if (failed || hasPendingToolCallReports(this.#sql)) {
+			await this.schedule(TOOL_CALL_REPORT_RETRY_SECONDS, "retryToolCallReports", retryPayload, {
 				idempotent: true,
 			});
 		}
 	}
 
 	/** The alarm entrypoint for chunks whose first upload failed, or whose object was evicted. */
-	async retryToolCallReports(): Promise<void> {
+	async retryToolCallReports(_payload?: unknown, schedule?: { id: string }): Promise<void> {
 		try {
-			if (pendingToolCallReports(this.#sql).length === 0) return;
-			await this.#deliverToolCallReports(this.#parties().registry);
+			if (!hasPendingToolCallReports(this.#sql)) return;
+			// A one-shot can idempotently match the alarm currently executing it. Naming the next
+			// retry after that alarm gives it a different identity while duplicate callers still share
+			// one pending retry.
+			await this.#deliverToolCallReports(this.#parties().registry, undefined, {
+				after: schedule?.id ?? "restart",
+			});
 		} catch (error) {
 			console.error("Tool call reports were not retried", failureForLogs(error));
 		}
