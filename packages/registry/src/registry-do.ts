@@ -1,12 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
-import {
-	CHECK_EVIDENCE_STATUS_CONTEXT,
-	createCommitStatus,
-	observedPullRequest,
-	openPullRequestsForHead,
-	pullRequest,
-	sharedApp,
-} from "@gateweave/agents-github";
+import { pullRequest, sharedApp } from "@gateweave/agents-github";
 import {
 	type Agent,
 	type AgentDefinitionInput,
@@ -374,6 +367,7 @@ import { RegistryAgents } from "./registry-agents";
 import { RegistryBackup } from "./registry-backup";
 import { RegistryChecks } from "./registry-checks";
 import { RegistryConversations } from "./registry-conversations";
+import { evidenceKey, RegistryEvidenceStatus } from "./registry-evidence-status";
 import { RegistryGitLab } from "./registry-gitlab";
 import { RegistryLibrary } from "./registry-library";
 import { RegistryMemory } from "./registry-memory";
@@ -552,12 +546,7 @@ import {
 const ids = z.array(id).max(1000);
 // Keys exist only for the providers that have them; Workers AI has none to save, check or remove.
 const keyedProvider = z.enum(KEYED_PROVIDERS);
-const evidenceHead = z.string().regex(/^[0-9a-f]{40}$/);
 const evidencePullNumber = z.number().int().positive().max(Number.MAX_SAFE_INTEGER);
-
-function evidenceKey(repository: string, number: number, head: string): string {
-	return `pull-request-evidence:${repository}:${evidencePullNumber.parse(number)}:${evidenceHead.parse(head)}`;
-}
 
 function mergedEvidenceKey(repository: string, number: number): string {
 	return `pull-request-evidence-merged:${repository}:${evidencePullNumber.parse(number)}`;
@@ -804,6 +793,7 @@ export class RegistryDO extends DurableObject {
 	readonly #backup: RegistryBackup;
 	readonly #gitlab: RegistryGitLab;
 	readonly #telemetry: RegistryTelemetry;
+	readonly #evidenceStatus: RegistryEvidenceStatus;
 	readonly #agents: RegistryAgents;
 	readonly #projects: RegistryProjects;
 	readonly #setups: RegistrySetups;
@@ -846,8 +836,6 @@ export class RegistryDO extends DurableObject {
 	/** A queued work key can be rewritten while its earlier POST is still in flight. */
 	readonly #evidenceStatusPosts = new Map<string, Set<Promise<void>>>();
 	readonly #evidenceDisconnecting = new Map<string, { token?: string; promise: Promise<void> }>();
-	readonly #evidenceStatusPrefix = "check-evidence-status-work:";
-	readonly #evidenceAckPrefix = "check-evidence-status-ack:";
 	#evidenceLifetime(installationId: string, externalId?: string): string {
 		const installation =
 			this.ctx.storage.kv.get<string>(`check-evidence-installation:${installationId}`) ?? "";
@@ -859,132 +847,13 @@ export class RegistryDO extends DurableObject {
 	#advanceRepositoryEvidenceEpoch(externalId: string): void {
 		this.ctx.storage.kv.put(`check-evidence-repository:${externalId}`, crypto.randomUUID());
 	}
-	#nonGreenEvidenceAck(
-		externalId: string,
-		head: string,
-		route: { id: string; installationId: string | null; owner: string; name: string },
-	): boolean {
-		const ack = this.ctx.storage.kv.get<{
-			state: string;
-			context: string;
-			repositoryId: string;
-			installationId: string;
-			owner: string;
-			name: string;
-			lifetime?: string;
-		}>(`${this.#evidenceAckPrefix}${externalId}:${head}`);
-		return (
-			(ack?.state === "pending" || ack?.state === "failure") &&
-			ack.context === CHECK_EVIDENCE_STATUS_CONTEXT &&
-			ack.repositoryId === route.id &&
-			ack.installationId === route.installationId &&
-			ack.owner === route.owner &&
-			ack.name === route.name &&
-			(ack.lifetime ?? "") === this.#evidenceLifetime(route.installationId ?? "", externalId)
-		);
-	}
-	#statusWork() {
-		return this.ctx.storage.kv.list<{
-			externalId: string;
-			head: string;
-			repositoryId: string;
-			installationId: string;
-			lifetime?: string;
-			owner: string;
-			name: string;
-			attempts: number;
-			nextAt: number;
-			version: string;
-			hints: number[];
-			overflow: boolean;
-			overflowAt?: number;
-		}>({ prefix: this.#evidenceStatusPrefix });
-	}
-	#queueEvidenceStatus(externalId: string, head: string, number?: number): string | null {
-		const key = `${this.#evidenceStatusPrefix}${externalId}:${head}`;
-		const repositoryId = this.#liveRepositoryOf("github", externalId);
-		const repository = repositoryId
-			? this.#db
-					.select()
-					.from(schema.repositories)
-					.where(eq(schema.repositories.id, repositoryId))
-					.get()
-			: undefined;
-		if (!repository?.installationId || this.#evidenceDisconnecting.has(repository.installationId))
-			return null;
-		const previous = this.ctx.storage.kv.get<{
-			hints: number[];
-			overflow: boolean;
-			overflowAt?: number;
-			repositoryId: string;
-			installationId: string;
-			lifetime?: string;
-			owner?: string;
-			name?: string;
-		}>(key);
-		const same =
-			previous?.repositoryId === repository.id &&
-			previous.installationId === repository.installationId &&
-			(previous.lifetime ?? "") === this.#evidenceLifetime(repository.installationId, externalId);
-		const routeSame =
-			same && previous.owner === repository.owner && previous.name === repository.name;
-		const retiredOverflow =
-			routeSame &&
-			previous.overflowAt !== undefined &&
-			Date.now() - previous.overflowAt >= 86_400_000 &&
-			this.#nonGreenEvidenceAck(externalId, head, repository);
-		const hints = same && !retiredOverflow ? [...previous.hints] : [];
-		let overflow = same && !retiredOverflow ? previous.overflow : false;
-		let overflowAt = overflow ? (previous?.overflowAt ?? Date.now()) : undefined;
-		if (number !== undefined && !hints.includes(number)) {
-			if (hints.length < 32) hints.push(number);
-			else {
-				overflow = true;
-				overflowAt ??= Date.now();
-			}
-		}
-		this.ctx.storage.kv.put(key, {
-			externalId,
-			head,
-			repositoryId: repository.id,
-			installationId: repository.installationId,
-			lifetime: this.#evidenceLifetime(repository.installationId, externalId),
-			owner: repository.owner,
-			name: repository.name,
-			attempts: 0,
-			nextAt: Date.now(),
-			version: crypto.randomUUID(),
-			hints,
-			overflow,
-			overflowAt,
-		});
-		return key;
-	}
-
 	/** Persist the intent before any GitHub I/O. */
 	async enqueueEvidenceStatus(
 		externalId: string,
 		head: string,
 		number?: number,
 	): Promise<"accepted" | "skipped" | "moving"> {
-		if (
-			!/^[0-9a-f]{40}$/.test(head) ||
-			(number !== undefined && (!Number.isSafeInteger(number) || number < 1))
-		)
-			return "skipped";
-		if (!githubSetUp(this.env as SourceEnv)) return "skipped";
-		if (moveStateNow(this.ctx.storage, Date.now())) return "moving";
-		const liveId = this.#liveRepositoryOf("github", externalId);
-		const live = liveId
-			? this.#db.select().from(schema.repositories).where(eq(schema.repositories.id, liveId)).get()
-			: undefined;
-		if (live?.installationId && this.#evidenceDisconnecting.has(live.installationId))
-			return "moving";
-		if (!this.#liveRepositoryOf("github", externalId) || this.workspaceIsDeleted())
-			return "skipped";
-		if (!this.#queueEvidenceStatus(externalId, head, number)) return "skipped";
-		await this.#scheduleAlarm();
-		return "accepted";
+		return this.#evidenceStatus.enqueueEvidenceStatus(externalId, head, number);
 	}
 
 	/** The webhook and runtime submit only a repository and exact SHA; evidence is read at send time. */
@@ -993,282 +862,26 @@ export class RegistryDO extends DurableObject {
 		head: string,
 		number?: number,
 	): Promise<"accepted" | "skipped" | "moving"> {
-		return this.enqueueEvidenceStatus(externalId, head, number);
-	}
-
-	async #flushEvidenceStatus(key: string): Promise<void> {
-		const before = this.#evidencePublishing.get(key) ?? Promise.resolve();
-		const sending = before.catch(() => {}).then(() => this.#sendEvidenceStatus(key));
-		this.#evidencePublishing.set(key, sending);
-		try {
-			await sending;
-		} finally {
-			if (this.#evidencePublishing.get(key) === sending) this.#evidencePublishing.delete(key);
-		}
-	}
-
-	async #sendEvidenceStatus(key: string): Promise<void> {
-		const work = this.ctx.storage.kv.get<{
-			externalId: string;
-			head: string;
-			repositoryId: string;
-			installationId: string;
-			lifetime?: string;
-			attempts: number;
-			nextAt: number;
-			version: string;
-			hints: number[];
-			overflow: boolean;
-			overflowAt?: number;
-			owner: string;
-			name: string;
-		}>(key);
-		if (!work || moveStateNow(this.ctx.storage, Date.now()) || this.workspaceIsDeleted()) return;
-		if (work.nextAt > Date.now()) return;
-		const repositoryId = this.#liveRepositoryOf("github", work.externalId);
-		const repository = repositoryId
-			? this.#db
-					.select()
-					.from(schema.repositories)
-					.where(eq(schema.repositories.id, repositoryId))
-					.get()
-			: undefined;
-		if (
-			!repository ||
-			repository.id !== work.repositoryId ||
-			repository.installationId !== work.installationId ||
-			(work.lifetime ?? "") !== this.#evidenceLifetime(work.installationId, work.externalId) ||
-			repository.owner !== work.owner ||
-			repository.name !== work.name
-		) {
-			if (
-				repository?.id === work.repositoryId &&
-				repository.installationId === work.installationId &&
-				(work.lifetime ?? "") === this.#evidenceLifetime(work.installationId, work.externalId) &&
-				!this.#evidenceDisconnecting.has(work.installationId) &&
-				this.ctx.storage.kv.get<{ version: string }>(key)?.version === work.version
-			) {
-				this.#queueEvidenceStatus(work.externalId, work.head);
-				await this.#scheduleAlarm();
-				return;
-			}
-			if (
-				!moveStateNow(this.ctx.storage, Date.now()) &&
-				this.ctx.storage.kv.get<{ version: string }>(key)?.version === work.version
-			)
-				this.ctx.storage.kv.delete(key);
-			return;
-		}
-		try {
-			if (work.overflow && work.overflowAt === undefined) {
-				work.overflowAt = Date.now();
-				this.ctx.storage.kv.put(key, work);
-			}
-			if (
-				work.overflowAt !== undefined &&
-				Date.now() - work.overflowAt >= 86_400_000 &&
-				this.#nonGreenEvidenceAck(work.externalId, work.head, repository)
-			) {
-				this.#finishEvidenceStatus(key, work.version);
-				return;
-			}
-			const { GITHUB_APP_ID: appId, GITHUB_APP_PRIVATE_KEY: privateKey } = this.env as SourceEnv;
-			if (!appId || !privateKey) throw new Error(GITHUB_NOT_SET_UP);
-			const app = sharedApp({ appId, privateKey });
-			const token = await app.repositoryToken(repository.installationId, work.externalId, {
-				pull_requests: "read",
-				statuses: "write",
-			});
-			const name = { owner: repository.owner, name: repository.name };
-			const listed = await openPullRequestsForHead(token, name, work.head);
-			let observed = listed.complete && !work.overflow;
-			const retired: number[] = [];
-			if (listed.complete && !work.overflow)
-				for (const number of work.hints) {
-					if (listed.pulls.some((pull) => pull.number === number)) continue;
-					const direct = await observedPullRequest(token, name, number);
-					if (!direct || (direct.state === "open" && direct.head === work.head)) {
-						observed = false;
-						continue;
-					}
-					retired.push(number);
-				}
-			if (retired.length && this.#evidenceCurrent(key, work)) {
-				work.hints = work.hints.filter((number) => !retired.includes(number));
-				this.ctx.storage.kv.put(key, work);
-			}
-			let state: "success" | "pending" | "failure" = "pending";
-			let description = "Gateweave could not verify all open pull requests for this head";
-			if (
-				listed.complete &&
-				listed.pulls.some(
-					(pull) =>
-						pull.headRepoId === work.externalId &&
-						/^gateweave\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(
-							pull.headRef,
-						) &&
-						this.ctx.storage.kv.get<boolean>(evidenceKey(repository.id, pull.number, work.head)) ===
-							true,
-				)
-			) {
-				state = "failure";
-				description = "Gateweave is missing the check-edit evidence's why";
-			} else if (
-				observed &&
-				listed.complete &&
-				listed.pulls.length === 0 &&
-				work.hints.length === 0
-			) {
-				state = "failure";
-				description = "No open pull request was found for this head";
-			} else if (
-				observed &&
-				listed.complete &&
-				listed.pulls.length > 0 &&
-				listed.pulls.every((pull) => pull.headRepoId !== null)
-			) {
-				const gated = listed.pulls.filter(
-					(pull) =>
-						pull.headRepoId === work.externalId &&
-						/^gateweave\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(
-							pull.headRef,
-						),
-				);
-				const evidence = gated.map(
-					(pull) =>
-						this.ctx.storage.kv.get<boolean>(evidenceKey(repository.id, pull.number, work.head)) ??
-						null,
-				);
-				if (evidence.includes(true)) {
-					state = "failure";
-					description = "Gateweave is missing the check-edit evidence's why";
-				} else if (evidence.every((value) => value === false)) {
-					state = "success";
-					description = gated.length
-						? "Gateweave recorded the check-edit evidence"
-						: "No Gateweave check-edit evidence is required";
-				} else {
-					description = "Gateweave is still recording check-edit evidence";
-				}
-			}
-			if (!this.#evidenceCurrent(key, work)) return;
-			const ackKey = `${this.#evidenceAckPrefix}${work.externalId}:${work.head}`;
-			const intent = {
-				state,
-				description,
-				context: CHECK_EVIDENCE_STATUS_CONTEXT,
-				repositoryId: work.repositoryId,
-				installationId: work.installationId,
-				owner: work.owner,
-				name: work.name,
-				lifetime: work.lifetime ?? "",
-			};
-			const acknowledged = this.ctx.storage.kv.get<typeof intent>(ackKey);
-			if (
-				!acknowledged ||
-				Object.entries(intent).some(
-					([field, value]) => acknowledged[field as keyof typeof intent] !== value,
-				)
-			) {
-				// A superseded POST may still reach GitHub. The old acknowledgement cannot suppress its correction.
-				this.ctx.storage.kv.delete(ackKey);
-				const posting = createCommitStatus(token, name, work.head, {
-					state,
-					description,
-					context: CHECK_EVIDENCE_STATUS_CONTEXT,
-				});
-				let posts = this.#evidenceStatusPosts.get(work.installationId);
-				if (!posts) {
-					posts = new Set();
-					this.#evidenceStatusPosts.set(work.installationId, posts);
-				}
-				posts.add(posting);
-				try {
-					await posting;
-				} finally {
-					posts.delete(posting);
-					if (posts.size === 0) this.#evidenceStatusPosts.delete(work.installationId);
-				}
-				if (this.#evidenceCurrent(key, work)) this.ctx.storage.kv.put(ackKey, intent);
-			}
-			if (state === "pending") await this.#retryEvidenceStatus(key, work);
-			else this.#finishEvidenceStatus(key, work.version);
-		} catch (error) {
-			await this.#retryEvidenceStatus(key, work);
-			throw error;
-		}
-	}
-	#evidenceCurrent(
-		key: string,
-		work: {
-			version: string;
-			externalId: string;
-			repositoryId: string;
-			installationId: string;
-			lifetime?: string;
-			owner: string;
-			name: string;
-		},
-	): boolean {
-		if (moveStateNow(this.ctx.storage, Date.now()) || this.workspaceIsDeleted()) return false;
-		if (this.ctx.storage.kv.get<{ version: string }>(key)?.version !== work.version) return false;
-		if (this.#liveRepositoryOf("github", work.externalId) !== work.repositoryId) return false;
-		const repository = this.#db
-			.select()
-			.from(schema.repositories)
-			.where(eq(schema.repositories.id, work.repositoryId))
-			.get();
-		return (
-			repository?.installationId === work.installationId &&
-			(work.lifetime ?? "") === this.#evidenceLifetime(work.installationId, work.externalId) &&
-			!this.#evidenceDisconnecting.has(work.installationId) &&
-			repository.owner === work.owner &&
-			repository.name === work.name
-		);
-	}
-	async #retryEvidenceStatus(
-		key: string,
-		work: {
-			externalId: string;
-			head: string;
-			repositoryId: string;
-			installationId: string;
-			lifetime?: string;
-			attempts: number;
-			nextAt: number;
-			version: string;
-			hints: number[];
-			overflow: boolean;
-			overflowAt?: number;
-			owner: string;
-			name: string;
-		},
-	): Promise<void> {
-		if (!this.#evidenceCurrent(key, work)) return;
-		this.ctx.storage.kv.put(key, {
-			...work,
-			attempts: Math.min(work.attempts + 1, 4),
-			nextAt: Date.now() + Math.min(30_000 * 4 ** work.attempts, 3_600_000),
-		});
-		await this.#scheduleAlarm();
-	}
-	#finishEvidenceStatus(key: string, version: string): void {
-		const work = this.ctx.storage.kv.get<{
-			version: string;
-			externalId: string;
-			repositoryId: string;
-			installationId: string;
-			lifetime?: string;
-			owner: string;
-			name: string;
-		}>(key);
-		if (!work || !this.#evidenceCurrent(key, work) || work.version !== version) return;
-		this.ctx.storage.kv.delete(key);
+		return this.#evidenceStatus.publishEvidenceStatus(externalId, head, number);
 	}
 
 	constructor(ctx: DurableObjectState, env: Cloudflare.Env) {
 		super(ctx, env);
 		this.#db = drizzle(ctx.storage, { schema });
+		this.#evidenceStatus = new RegistryEvidenceStatus({
+			storage: ctx.storage,
+			db: this.#db,
+			env: () => this.env as SourceEnv,
+			moving: () => Boolean(moveStateNow(this.ctx.storage, Date.now())),
+			workspaceIsDeleted: () => this.workspaceIsDeleted(),
+			liveRepositoryOf: (externalId) => this.#liveRepositoryOf("github", externalId) ?? null,
+			scheduleAlarm: () => this.#scheduleAlarm(),
+			evidenceLifetimeOf: (installationId, externalId) =>
+				this.#evidenceLifetime(installationId, externalId),
+			disconnecting: this.#evidenceDisconnecting,
+			publishing: this.#evidencePublishing,
+			posts: this.#evidenceStatusPosts,
+		});
 		this.#budget = new RegistryBudget({
 			db: this.#db,
 			env: () => this.env as BudgetSettings,
@@ -3533,7 +3146,7 @@ export class RegistryDO extends DurableObject {
 			// False is evidence too: it separates a head Gateweave compared and cleared from one
 			// whose evidence has not reached the registry yet.
 			this.ctx.storage.kv.put(key, missing);
-			if (githubSetUp(this.env as SourceEnv)) this.#queueEvidenceStatus(externalId, head, number);
+			if (githubSetUp(this.env as SourceEnv)) this.#evidenceStatus.queue(externalId, head, number);
 		});
 		if (draining) throw new Error("Pull request evidence retention is still draining; retry");
 		if (!githubSetUp(this.env as SourceEnv)) return Promise.resolve();
@@ -4765,7 +4378,7 @@ export class RegistryDO extends DurableObject {
 			return ids;
 		});
 		if (result === null) return [];
-		for (const [, work] of this.#statusWork()) {
+		for (const [, work] of this.#evidenceStatus.statusWork()) {
 			if (work.installationId !== installation) continue;
 			const repositoryId = this.#liveRepositoryOf("github", work.externalId);
 			const repository = repositoryId
@@ -4781,7 +4394,7 @@ export class RegistryDO extends DurableObject {
 				(work.lifetime ?? "") === this.#evidenceLifetime(installation, work.externalId) &&
 				(work.owner !== repository.owner || work.name !== repository.name)
 			)
-				this.#queueEvidenceStatus(work.externalId, work.head);
+				this.#evidenceStatus.queue(work.externalId, work.head);
 		}
 		await this.#scheduleAlarm();
 		return result;
@@ -5835,7 +5448,7 @@ export class RegistryDO extends DurableObject {
 			return claimDueDevinWatchdogs(this.#db, Date.now());
 		});
 		const dueEvidence: string[] = [];
-		for (const [key, work] of this.#statusWork()) {
+		for (const [key, work] of this.#evidenceStatus.statusWork()) {
 			if (work.nextAt <= Date.now()) dueEvidence.push(key);
 			if (dueEvidence.length === 4) break;
 		}
@@ -5847,7 +5460,7 @@ export class RegistryDO extends DurableObject {
 			watchdog.length === 0 ? undefined : this.#observeDevinWatchdogs(watchdog),
 			...dueEvidence.map(async (key) => {
 				try {
-					await this.#flushEvidenceStatus(key);
+					await this.#evidenceStatus.flush(key);
 				} catch (error) {
 					console.error("A check evidence status was not written", error);
 				}
@@ -6172,7 +5785,7 @@ export class RegistryDO extends DurableObject {
 			this.#nextSandboxMaintenanceAt(now),
 		].filter((at) => at !== null);
 		let earliest = due.length > 0 ? Math.min(...due) : null;
-		for (const [, work] of this.#statusWork())
+		for (const [, work] of this.#evidenceStatus.statusWork())
 			earliest = earliest === null ? work.nextAt : Math.min(earliest, work.nextAt);
 		if (earliest !== null) await this.ctx.storage.setAlarm(Math.max(earliest, now));
 		else await this.ctx.storage.deleteAlarm();
