@@ -59,6 +59,7 @@ function evidence(overrides: Partial<Omit<TaskAuthority, "writtenAt">> = {}) {
 		taskRevision: REVISION,
 		approvalPositive: true,
 		approvalExpiresAt: NOW + 60_000,
+		taskState: "todo",
 		ownerLane: "cloud-dispatcher",
 		ownerBindingId: "bind_opaque_1",
 		holds: [],
@@ -545,6 +546,93 @@ describe("DispatchClaimStore (inactive, KV-only, no migration)", () => {
 		);
 	});
 
+	it("task state is authority: same-time disagreement conflicts and the freshest completion blocks a claim", () => {
+		const { store: s } = store();
+		const scope = scopeOf(binding());
+		expect(
+			s.writeAuthoritySnapshot(scope, evidence({ taskState: "done" }), NOW, 5_000),
+		).toEqual({ written: true });
+		expect(
+			s.writeAuthoritySnapshot(scope, evidence({ taskState: "todo" }), NOW, 5_000),
+		).toEqual({ written: false, reason: "evidence-conflict" });
+
+		const { store: fresh } = store();
+		expect(
+			fresh.writeAuthoritySnapshot(
+				scope,
+				evidence({ taskState: "todo", evidenceAt: NOW - 2_000 }),
+				NOW,
+				5_000,
+			),
+		).toEqual({ written: true });
+		expect(
+			fresh.writeAuthoritySnapshot(
+				scope,
+				evidence({ taskState: "done", evidenceAt: NOW - 1_000 }),
+				NOW,
+				5_000,
+			),
+		).toEqual({ written: true });
+		expect(
+			fresh.writeOperatorReceipt(
+				"ws-1",
+				"cloud-dispatcher",
+				{ generation: 1, armed: true, paused: false },
+				NOW,
+			),
+		).toEqual({ written: true });
+		expect(fresh.claim(binding(), REVISION, NOW, lanesOf(binding()))).toEqual({
+			outcome: "rejected",
+			reason: "task-state-not-actionable",
+		});
+	});
+
+	it("a newer cross-lane revocation for the same task/revision/owner supersedes this lane's approval", () => {
+		const { store: s } = store();
+		const laneA = binding();
+		const laneB = binding({
+			lane: "lane-b",
+			bindingId: "bind_other",
+			episodeId: "ep-other",
+			dispatchId: "dsp_b",
+		});
+		expect(
+			s.writeAuthoritySnapshot(
+				scopeOf(laneA),
+				evidence({ evidenceAt: NOW - 2_000 }),
+				NOW,
+				5_000,
+			),
+		).toEqual({ written: true });
+		expect(
+			s.writeAuthoritySnapshot(
+				scopeOf(laneB),
+				evidence({
+					approvalPositive: false,
+					ownerLane: laneA.lane,
+					ownerBindingId: laneA.bindingId,
+					evidenceAt: NOW - 1_000,
+				}),
+				NOW,
+				5_000,
+			),
+		).toEqual({ written: true });
+		expect(
+			s.writeOperatorReceipt(
+				laneA.workspaceId,
+				laneA.lane,
+				{ generation: 1, armed: true, paused: false },
+				NOW,
+			),
+		).toEqual({ written: true });
+		expect(
+			s.claim(laneA, REVISION, NOW, [
+				{ lane: laneA.lane, bindingId: laneA.bindingId },
+				{ lane: laneB.lane, bindingId: laneB.bindingId },
+			]),
+		).toEqual({ outcome: "rejected", reason: "approval-superseded" });
+	});
+
 	it("a lower Track revision is refused even when its stale observation has a later read clock", () => {
 		const { store: s } = store();
 		arm(s);
@@ -717,6 +805,11 @@ describe("DispatchClaimStore (inactive, KV-only, no migration)", () => {
 				written: false,
 				reason: "evidence-not-newer",
 			});
+			// An older replay with identical authority fields is not an exact duplicate:
+			// it is non-advancing evidence and cannot be used as a successful ingestion.
+			expect(
+				s.writeAuthoritySnapshot(scope, { ...snap, evidenceAt: NOW - 200 }, NOW, 5_000),
+			).toEqual({ written: false, reason: "evidence-conflict" });
 			// same task, same revision, same timestamp - but the holds changed empty->incident
 			expect(
 				s.writeAuthoritySnapshot(scope, { ...snap, holds: ["incident-response"] }, NOW, 5_000),

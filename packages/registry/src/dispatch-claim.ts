@@ -85,6 +85,8 @@ export interface TaskAuthority {
 	taskRevision: number;
 	approvalPositive: boolean;
 	approvalExpiresAt: number;
+	/** Track workflow state in this evidence; persisted because it is part of authority. */
+	taskState: string;
 	/** The lane/binding Track shows as the task's current owner in this evidence. */
 	ownerLane: string;
 	ownerBindingId: string;
@@ -124,13 +126,18 @@ export interface OperatorReceipt {
 
 /**
  * The workspace/task-authoritative latest assignment: the newest Track revision
- * observed for the task anywhere, plus the owner lane/binding that revision
- * names. Written monotonically by evidence writes; read inside every claim.
+ * observed for the task anywhere, plus the owner, workflow state and approval
+ * that revision names. Written monotonically by evidence writes; read inside
+ * every claim, so one lane's still-fresh approval can never outlive a newer
+ * cross-lane revocation or completion.
  */
 export interface LatestAssignment {
 	taskRevision: number;
 	ownerLane: string;
 	ownerBindingId: string;
+	taskState: string;
+	approvalPositive: boolean;
+	approvalExpiresAt: number;
 	evidenceAt: number;
 }
 
@@ -248,8 +255,10 @@ export class DispatchClaimStore {
 					const sameStandby =
 						JSON.stringify(snapshot.standby ?? null) === JSON.stringify(existing.standby ?? null);
 					const duplicate =
+						evidenceAt === existing.evidenceAt &&
 						snapshot.approvalPositive === existing.approvalPositive &&
 						snapshot.approvalExpiresAt === existing.approvalExpiresAt &&
+						snapshot.taskState === existing.taskState &&
 						snapshot.ownerLane === existing.ownerLane &&
 						snapshot.ownerBindingId === existing.ownerBindingId &&
 						sameHolds &&
@@ -279,13 +288,12 @@ export class DispatchClaimStore {
 				// the tie, so the whole write is refused and every claim fails closed.
 				return { written: false as const, reason: "lane-holds-conflict" };
 			}
-			// The workspace/task-authoritative latest revision+owner is read up
-			// front for the same reason: two lanes writing the same task at the same
-			// revision and timestamp with conflicting owners have no ordering to
-			// break the tie — last-write-wins would make ownership depend on write
-			// order. A strictly newer timestamp naming another owner is a legitimate
-			// reassignment and advances; an exact tie is a conflict and the whole
-			// write is refused before anything is put.
+			// The workspace/task-authoritative latest assignment is read up front for
+			// the same reason: two lanes writing the same task at the same revision
+			// and timestamp with any disagreement about owner, workflow state or
+			// approval have no ordering to break the tie. Last-write-wins would make
+			// authority depend on write order, so an exact conflicting tie refuses the
+			// whole write before anything is put.
 			const lKey = latestKey(scope.workspaceId, scope.taskKey);
 			const latest = this.storage.kv.get<LatestAssignment>(lKey);
 			if (
@@ -293,7 +301,10 @@ export class DispatchClaimStore {
 				snapshot.taskRevision === latest.taskRevision &&
 				evidenceAt === latest.evidenceAt &&
 				(latest.ownerLane !== snapshot.ownerLane ||
-					latest.ownerBindingId !== snapshot.ownerBindingId)
+					latest.ownerBindingId !== snapshot.ownerBindingId ||
+					latest.taskState !== snapshot.taskState ||
+					latest.approvalPositive !== snapshot.approvalPositive ||
+					latest.approvalExpiresAt !== snapshot.approvalExpiresAt)
 			) {
 				return { written: false as const, reason: "assignment-conflict" };
 			}
@@ -317,6 +328,9 @@ export class DispatchClaimStore {
 					taskRevision: snapshot.taskRevision,
 					ownerLane: snapshot.ownerLane,
 					ownerBindingId: snapshot.ownerBindingId,
+					taskState: snapshot.taskState,
+					approvalPositive: snapshot.approvalPositive,
+					approvalExpiresAt: snapshot.approvalExpiresAt,
 					evidenceAt,
 				};
 				this.storage.kv.put(lKey, next);
@@ -392,19 +406,35 @@ export class DispatchClaimStore {
 			if (latest.ownerLane !== binding.lane || latest.ownerBindingId !== binding.bindingId) {
 				return { outcome: "rejected", reason: "ownership-moved" };
 			}
+			const actionable = (state: string) => state === "todo" || state === "in_progress";
+			if (!actionable(authority.taskState) || !actionable(latest.taskState)) {
+				return { outcome: "rejected", reason: "task-state-not-actionable" };
+			}
 			if (!authority.approvalPositive)
 				return { outcome: "rejected", reason: "approval-not-positive" };
-			if (!Number.isFinite(authority.approvalExpiresAt) || !Number.isFinite(authority.evidenceAt)) {
+			if (!latest.approvalPositive)
+				return { outcome: "rejected", reason: "approval-superseded" };
+			if (
+				!Number.isFinite(authority.approvalExpiresAt) ||
+				!Number.isFinite(authority.evidenceAt) ||
+				!Number.isFinite(latest.approvalExpiresAt) ||
+				!Number.isFinite(latest.evidenceAt)
+			) {
 				return { outcome: "rejected", reason: "evidence-clock-invalid" };
 			}
-			if (now >= authority.approvalExpiresAt)
+			if (now >= authority.approvalExpiresAt || now >= latest.approvalExpiresAt)
 				return { outcome: "rejected", reason: "approval-expired" };
 			// Persisted evidence freshness, rechecked at claim time: evidence written
-			// fresh may have aged out while the episode waited.
-			if (now - authority.evidenceAt > this.maxEvidenceAgeMs) {
+			// fresh may have aged out while the episode waited. The freshest shared
+			// workspace/task evidence is checked as well as this lane's own copy, so a
+			// newer cross-lane revocation or completion is never bypassed.
+			if (
+				now - authority.evidenceAt > this.maxEvidenceAgeMs ||
+				now - latest.evidenceAt > this.maxEvidenceAgeMs
+			) {
 				return { outcome: "rejected", reason: "evidence-aged-out" };
 			}
-			if (now - authority.evidenceAt < 0)
+			if (now - authority.evidenceAt < 0 || now - latest.evidenceAt < 0)
 				return { outcome: "rejected", reason: "evidence-clock-invalid" };
 
 			if (authority.standby) {

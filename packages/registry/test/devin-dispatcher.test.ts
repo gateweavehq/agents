@@ -414,6 +414,72 @@ describe("the staging-only scheduled Devin dispatcher composition", () => {
 		).toBeNull();
 	});
 
+	it("a same-time done-to-todo replay is refused and never produces a second-alarm POST", async () => {
+		const workspaceId = "dispatcher-task-state-replay";
+		const provider = new FakeProvider({ "worker-one": "waiting", "worker-two": "working" });
+		vi.stubGlobal("fetch", provider.fetch);
+		const evidenceAt = Date.now() - 1_000;
+		const done = trackEvidence(workspaceId, lanes[0], "TEST-1001", 7, {
+			trackTaskState: "done",
+			evidenceAt,
+		});
+		const stub = await prepare(workspaceId, [], {
+			"worker-one": { track: done, provider: providerEvidence() },
+			"worker-two": {
+				track: trackEvidence(workspaceId, lanes[1], "TEST-1002", 3),
+				provider: providerEvidence(),
+			},
+		});
+		await runDurableObjectAlarm(stub);
+		expect(provider.posts).toHaveLength(0);
+
+		const replayedTodo = trackEvidence(workspaceId, lanes[0], "TEST-1001", 7, {
+			trackTaskState: "todo",
+			evidenceAt,
+			approvalExpiresAt: done.approvalExpiresAt,
+		});
+		await stub.setDevinDispatcherEvidence("worker-one", replayedTodo, providerEvidence());
+		await forceWatchdogsDue(stub);
+		await runDurableObjectAlarm(stub);
+		expect(provider.posts).toHaveLength(0);
+		expect(
+			await stub.readDevinDispatcherClaim(
+				claimLookup(workspaceId, lanes[0], "TEST-1001", "worker-one-next", 7),
+			),
+		).toBeNull();
+	});
+
+	it("a working lane's newer revocation for the same task/revision/owner blocks the waiting owner", async () => {
+		const workspaceId = "dispatcher-cross-lane-revocation";
+		const provider = new FakeProvider({ "worker-one": "waiting", "worker-two": "working" });
+		vi.stubGlobal("fetch", provider.fetch);
+		const now = Date.now();
+		const stub = await prepare(workspaceId, [], {
+			"worker-one": {
+				track: trackEvidence(workspaceId, lanes[0], "TEST-1001", 7, {
+					evidenceAt: now - 1_000,
+				}),
+				provider: providerEvidence(),
+			},
+			"worker-two": {
+				track: trackEvidence(workspaceId, lanes[1], "TEST-1001", 7, {
+					ownerLane: lanes[0].lane,
+					ownerBindingId: lanes[0].bindingId,
+					trackApprovalPositive: false,
+					evidenceAt: now - 500,
+				}),
+				provider: providerEvidence(),
+			},
+		});
+		await runDurableObjectAlarm(stub);
+		expect(provider.posts).toHaveLength(0);
+		expect(
+			await stub.readDevinDispatcherClaim(
+				claimLookup(workspaceId, lanes[0], "TEST-1001", "worker-one-next", 7),
+			),
+		).toBeNull();
+	});
+
 	it("fails closed for active holds and an operator pause without rewriting stale generations", async () => {
 		const provider = new FakeProvider({ "worker-one": "waiting", "worker-two": "working" });
 		vi.stubGlobal("fetch", provider.fetch);
@@ -999,6 +1065,7 @@ describe("runDevinDispatch post-await rechecks", () => {
 							taskRevision: revision,
 							approvalPositive: true,
 							approvalExpiresAt: now + 60_000,
+							taskState: "todo",
 							ownerLane: lane.lane,
 							ownerBindingId: lane.bindingId,
 							holds: [],
@@ -1051,6 +1118,92 @@ describe("runDevinDispatch post-await rechecks", () => {
 		};
 		return { runDevinDispatch, input, posts, store };
 	}
+
+	it("a direct call stops on an ingestion refusal rather than sending from rejected evidence", async () => {
+		const episodeKey = "worker-one:worker-one-next:worker-one-worker-one-next";
+		const { runDevinDispatch, input, posts, store } = await unitSetup({
+			reverify: async () => ({
+				state: "waiting",
+				handoffKey: "worker-one-next",
+				evidenceId: "worker-one-worker-one-next",
+				episodeKey,
+			}),
+			mayWrite: () => true,
+		});
+		expect(
+			store.writeAuthoritySnapshot(
+				{
+					workspaceId: input.workspaceId,
+					lane: "lane-one",
+					bindingId: "worker-one",
+					taskKey: "TEST-1001",
+				},
+				{
+					taskRevision: 7,
+					approvalPositive: true,
+					approvalExpiresAt: input.now + 30_000,
+					taskState: "todo",
+					ownerLane: "lane-one",
+					ownerBindingId: "worker-one",
+					holds: [],
+					evidenceAt: input.now,
+				},
+				input.now,
+				500,
+			),
+		).toEqual({ written: true });
+		const result = await runDevinDispatch(input);
+		expect(result).toEqual({ kind: "blocked", reasons: ["evidence-conflict"] });
+		expect(posts).toHaveLength(0);
+	});
+
+	it("a byte-identical duplicate remains the one ingestion refusal that may proceed", async () => {
+		const episodeKey = "worker-one:worker-one-next:worker-one-worker-one-next";
+		const { runDevinDispatch, input, posts, store } = await unitSetup({
+			reverify: async () => ({
+				state: "waiting",
+				handoffKey: "worker-one-next",
+				evidenceId: "worker-one-worker-one-next",
+				episodeKey,
+			}),
+			mayWrite: () => true,
+		});
+		const track = input.trackInput as {
+			taskRevision: number;
+			trackApprovalPositive: boolean;
+			approvalExpiresAt: number;
+			trackTaskState: string;
+			ownerLane: string;
+			ownerBindingId: string;
+			holds: string[];
+			evidenceAt: number;
+		};
+		expect(
+			store.writeAuthoritySnapshot(
+				{
+					workspaceId: input.workspaceId,
+					lane: "lane-one",
+					bindingId: "worker-one",
+					taskKey: "TEST-1001",
+				},
+				{
+					taskRevision: track.taskRevision,
+					approvalPositive: track.trackApprovalPositive,
+					approvalExpiresAt: track.approvalExpiresAt,
+					taskState: track.trackTaskState,
+					ownerLane: track.ownerLane,
+					ownerBindingId: track.ownerBindingId,
+					holds: track.holds,
+					evidenceAt: track.evidenceAt,
+				},
+				input.now,
+				500,
+			),
+		).toEqual({ written: true });
+		const result = await runDevinDispatch(input);
+		expect(result.kind).toBe("attempted");
+		expect(posts).toHaveLength(1);
+	});
 
 	it("a move beginning during the provider re-read yields no claim and no POST", async () => {
 		let moved = false;

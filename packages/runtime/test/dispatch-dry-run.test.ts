@@ -197,6 +197,7 @@ function tick(h: Harness, lane: Lane, obs: ObservationV3) {
 			taskRevision: obs.taskRevision,
 			approvalPositive: obs.trackApprovalPositive,
 			approvalExpiresAt: obs.approvalExpiresAt,
+			taskState: obs.trackTaskState,
 			ownerLane: lane.lane,
 			ownerBindingId: lane.bindingId,
 			holds: [],

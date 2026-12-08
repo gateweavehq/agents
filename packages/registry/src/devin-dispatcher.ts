@@ -209,6 +209,7 @@ function writeTrackAuthority(
 			taskRevision: track.taskRevision,
 			approvalPositive: track.trackApprovalPositive,
 			approvalExpiresAt: track.approvalExpiresAt,
+			taskState: track.trackTaskState,
 			ownerLane: track.ownerLane,
 			ownerBindingId: track.ownerBindingId,
 			holds: track.holds,
@@ -288,6 +289,9 @@ export async function runDevinDispatch(
 		freshnessMs: input.freshnessMs,
 	});
 	if (ingested.kind === "inactive") return ingested;
+	if (!ingested.authorityWritten && ingested.writeReason !== "evidence-not-newer") {
+		return { kind: "blocked", reasons: [ingested.writeReason ?? "evidence-write-refused"] };
+	}
 	const track = ingested.track;
 	const authorityWritten = ingested.authorityWritten;
 

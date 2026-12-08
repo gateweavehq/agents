@@ -328,6 +328,7 @@ function ingestAuthenticatedTrackEvidence(h: Harness, evidence: TrackEvidence) {
 			taskRevision: evidence.taskRevision,
 			approvalPositive: evidence.trackApprovalPositive,
 			approvalExpiresAt: evidence.approvalExpiresAt,
+			taskState: evidence.trackTaskState,
 			ownerLane: evidence.ownerLane,
 			ownerBindingId: evidence.ownerBindingId,
 			holds: [],
