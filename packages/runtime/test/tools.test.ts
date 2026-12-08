@@ -126,7 +126,9 @@ async function outboxCount(stub: TestConversation["stub"]): Promise<number> {
 	return runInDurableObject(
 		stub,
 		(_instance, { storage }) =>
-			storage.sql.exec("SELECT COUNT(*) AS count FROM trace_tool_call_outbox").one().count,
+			storage.sql
+				.exec<{ count: number }>("SELECT COUNT(*) AS count FROM trace_tool_call_outbox")
+				.one().count,
 	);
 }
 
@@ -734,7 +736,9 @@ describe("MCP servers", () => {
 				instance as unknown as { retryToolCallReports(): Promise<void> }
 			).retryToolCallReports();
 			expect(
-				storage.sql.exec("SELECT COUNT(*) AS count FROM trace_tool_call_outbox").one().count,
+				storage.sql
+					.exec<{ count: number }>("SELECT COUNT(*) AS count FROM trace_tool_call_outbox")
+					.one().count,
 			).toBe(0);
 		});
 		const calls = await registry.listToolCalls();
