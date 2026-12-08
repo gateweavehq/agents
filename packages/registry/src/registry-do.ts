@@ -22,10 +22,6 @@ import {
 	type EnvSetInput,
 	type EvaluationExpectationStatus,
 	type EvaluationSetupManifest,
-	envName,
-	envSecretInput,
-	envSetEditInput,
-	envSetInput,
 	evaluationRuntimePolicy,
 	FILES_NOT_OFFERED,
 	type FilesSettings,
@@ -213,17 +209,7 @@ import {
 	reconcileDevinWatchdogBindings,
 	settleDevinWatchdog,
 } from "./devin-watchdog";
-import {
-	checkEnvSecretName,
-	closeUnsentSecrets,
-	createEnvSet,
-	editEnvSet,
-	listEnvSets,
-	pinnedEnvironment,
-	removeEnvSecret,
-	secretPlace,
-	storeEnvSecret,
-} from "./environment";
+import { closeUnsentSecrets, secretPlace } from "./environment";
 import {
 	evaluationEditRevision,
 	evaluationExpectationTarget,
@@ -267,7 +253,6 @@ import {
 	editMcpServer,
 	listMcpServers,
 	mcpCheckPlan,
-	type OpenedEnvironment,
 	recordMcpCheck,
 	remoteLibraryServer,
 	turnServers,
@@ -317,7 +302,7 @@ import {
 	outsideTaskOf,
 	settleOutsideTask,
 } from "./outside-tasks";
-import { passFailedAt, runPassOnce } from "./passes";
+import { runPassOnce } from "./passes";
 import {
 	keyPlace,
 	listProviderKeys,
@@ -369,6 +354,7 @@ import { RegistryAgents } from "./registry-agents";
 import { RegistryBackup } from "./registry-backup";
 import { RegistryChecks } from "./registry-checks";
 import { RegistryConversations } from "./registry-conversations";
+import { RegistryEnvironment } from "./registry-environment";
 import { evidenceKey, RegistryEvidenceStatus } from "./registry-evidence-status";
 import { RegistryGitLab } from "./registry-gitlab";
 import { RegistryLibrary } from "./registry-library";
@@ -791,6 +777,7 @@ export class RegistryDO extends DurableObject {
 	readonly #library: RegistryLibrary;
 	readonly #checks: RegistryChecks;
 	readonly #conversations: RegistryConversations;
+	readonly #environment: RegistryEnvironment;
 	readonly #backup: RegistryBackup;
 	readonly #gitlab: RegistryGitLab;
 	readonly #telemetry: RegistryTelemetry;
@@ -908,6 +895,13 @@ export class RegistryDO extends DurableObject {
 		this.#conversations = new RegistryConversations({
 			db: this.#db,
 			write: (fn) => this.#write(fn),
+		});
+		this.#environment = new RegistryEnvironment({
+			db: this.#db,
+			write: (fn) => this.#write(fn),
+			sealerOf: () => this.#sealerOf(),
+			open: (sealer, place, sealed) => this.#open(sealer, place, sealed),
+			clearAllMcpHealth: () => this.#clearAllMcpHealth(),
 		});
 		this.#backup = new RegistryBackup({ db: this.#db, storage: ctx.storage });
 		this.#gitlab = new RegistryGitLab({
@@ -1216,10 +1210,10 @@ export class RegistryDO extends DurableObject {
 	}
 
 	// Environment sets, which owners and admins manage. Secret values go in and never come out:
-	// the pages see which names have one, and only `#openEnvironment` opens them.
+	// the pages see which names have one, and only the environment area opens them.
 
 	listEnvSets(): EnvSetEntry[] {
-		return listEnvSets(this.#db);
+		return this.#environment.list();
 	}
 
 	/**
@@ -1227,21 +1221,17 @@ export class RegistryDO extends DurableObject {
 	 * and admins, who enter those values again; why it failed is in the log, not here.
 	 */
 	secretTiesFailedAt(): number | null {
-		return passFailedAt(this.#db, BIND_UNSENT_SECRETS);
+		return this.#environment.secretTiesFailedAt();
 	}
 
 	/** Creates a set. Returns its id. */
 	createEnvSet(input: EnvSetInput): string {
-		const data = envSetInput.parse(input);
-		return this.#write(() => createEnvSet(this.#db, data, Date.now()));
+		return this.#environment.create(input);
 	}
 
 	/** Saves a set's variables and secret names as its next version. Returns its current version. */
 	editEnvSet(input: EnvSetEditInput): number {
-		const data = envSetEditInput.parse(input);
-		const version = this.#write(() => editEnvSet(this.#db, data, Date.now()));
-		this.#clearAllMcpHealth();
-		return version;
+		return this.#environment.edit(input);
 	}
 
 	// MCP servers in the library, written through their settings so that headers only name
@@ -1274,7 +1264,7 @@ export class RegistryDO extends DurableObject {
 	async mcpCheckTarget(assetId: string, agentId?: string): Promise<TurnMcpServer | null> {
 		const plan = mcpCheckPlan(this.#db, id.parse(assetId), agentId ? id.parse(agentId) : undefined);
 		if (!plan) return null;
-		const environment = plan.agentId ? await this.#openEnvironment(plan.agentId) : null;
+		const environment = plan.agentId ? await this.#environment.openEnvironment(plan.agentId) : null;
 		const server = { assetId: plan.assetId, name: plan.name, reading: plan.reading, tools: null };
 		// A check has no sandbox, so it cannot start a local command.
 		const [target] = this.#write(() => turnServers(this.#db, [server], environment, false));
@@ -1649,58 +1639,12 @@ export class RegistryDO extends DurableObject {
 
 	/** Stores a secret's value, sealed, in place of the earlier one. */
 	async setEnvSecret(input: EnvSecretInput, setBy: string): Promise<EnvSecret | EnvRefusal> {
-		const { assetId, name, value } = envSecretInput.parse(input);
-		const by = z.string().trim().min(1).max(200).parse(setBy);
-		// Refuse early, before sealing; the write checks again, since the set may change meanwhile.
-		checkEnvSecretName(this.#db, assetId, name);
-		const sealer = await this.#sealerOf();
-		if ("unavailable" in sealer) return { status: "refused", message: sealer.unavailable };
-		const sealed = await sealer.seal(secretPlace(assetId, name), value);
-		const now = Date.now();
-		this.#write(() => storeEnvSecret(this.#db, { assetId, name, sealed, setBy: by }, now));
-		this.#clearAllMcpHealth();
-		return { name, state: "set", setBy: by, setAt: now, contested: null };
+		return this.#environment.setSecret(input, setBy);
 	}
 
 	/** Removes a stored value, even one for a name the set no longer declares. */
 	removeEnvSecret(assetId: string, name: string): boolean {
-		const set = id.parse(assetId);
-		const secret = envName.parse(name);
-		const removed = this.#write(() => removeEnvSecret(this.#db, set, secret));
-		if (removed) this.#clearAllMcpHealth();
-		return removed;
-	}
-
-	/**
-	 * The environment an agent runs with, secrets opened, and which sealed value each secret was
-	 * opened from. Private: only `turnServers`, which sends each secret to the origin it is tied to
-	 * alone, may hand a value on, in `beginTurn` and `mcpCheckTarget`. A value that cannot be
-	 * opened, because the server's secret changed, counts as missing: it has to be set
-	 * again. Null when there is no such live agent.
-	 */
-	async #openEnvironment(agentId: string): Promise<OpenedEnvironment | null> {
-		const pinned = pinnedEnvironment(this.#db, agentId);
-		if (!pinned) return null;
-		const values = { ...pinned.variables };
-		const missing: string[] = [];
-		const opened = new Map<string, string>();
-		const stored = pinned.secrets.filter((secret) => secret.sealed !== null);
-		const sealer = stored.length > 0 ? await this.#sealerOf() : null;
-		for (const { name, sealed } of pinned.secrets) {
-			if (sealed === null || sealer === null || "unavailable" in sealer || !pinned.assetId) {
-				missing.push(name);
-				continue;
-			}
-			try {
-				const value = await this.#open(sealer, secretPlace(pinned.assetId, name), sealed);
-				values[name] = value.plaintext;
-				opened.set(name, value.sealed);
-			} catch {
-				missing.push(name);
-			}
-		}
-		const unavailable = sealer !== null && "unavailable" in sealer ? sealer.unavailable : null;
-		return { environment: { values, missing }, assetId: pinned.assetId, opened, unavailable };
+		return this.#environment.removeSecret(assetId, name);
 	}
 
 	// Conversations with agents run by Gateweave. Each is private to the member who started it,
@@ -2747,7 +2691,7 @@ export class RegistryDO extends DurableObject {
 			// Workers AI has no key of the workspace's: the runtime uses the deployment's token, which
 			// never passes through here.
 			isKeyedProvider(provider) && !standIn ? this.#openKey(provider) : { key: null },
-			servers.length > 0 ? this.#openEnvironment(agent.agentId) : null,
+			servers.length > 0 ? this.#environment.openEnvironment(agent.agentId) : null,
 		]);
 		if ("status" in opened) return refused(opened.message, "provider");
 		const mcpHosts = servers.flatMap(({ reading }) =>
