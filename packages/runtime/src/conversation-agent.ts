@@ -165,7 +165,12 @@ import {
 import { deletingFileTools, SANDBOX_ROOT, sandboxTools } from "./sandbox-tools";
 import { type ParentTargets, startTargetRule } from "./target-rule";
 import { createOutbox, queueExport, sendDue } from "./telemetry-export";
-import { connectTools, isMailDraftConnection, type OAuthProviders } from "./tools";
+import {
+	connectTools,
+	isMailDraftConnection,
+	type McpToolObserver,
+	type OAuthProviders,
+} from "./tools";
 import { closeInterruptedRuns, createTraceTables, RunRecorder, readTrace, type Sql } from "./trace";
 
 const PAUSE_STOP = "The agent was paused, so the run stopped before its next model request.";
@@ -1034,6 +1039,7 @@ ${runPageNote(runs, turn.runId)}`
 						sandbox,
 						this.#oauth(registry),
 						turn.mailDrafts,
+						this.#toolObserver(registry),
 					);
 					if (turn.mailDrafts && Object.keys(toolbox.tools).length !== 2) {
 						const message = "Mail drafts need a connection with the exact draft-replies grant.";
@@ -1489,7 +1495,15 @@ ${runPageNote(runs, turn.runId)}`
 					: null;
 				const [problem, toolbox, author] = await Promise.all([
 					checkedOut ? checkedOut.ready() : null,
-					connectTools(mcpServers, run, signal, sandbox, this.#oauth(registry)),
+					connectTools(
+						mcpServers,
+						run,
+						signal,
+						sandbox,
+						this.#oauth(registry),
+						undefined,
+						this.#toolObserver(registry),
+					),
 					repository
 						? this.#commitAuthor(agent.name, repository)()
 						: { name: agent.name, email: COMMIT_EMAIL },
@@ -2013,6 +2027,11 @@ ${runPageNote(runs, turn.runId)}`
 	 */
 	#oauth(registry: DurableObjectStub<RegistryDO>): OAuthProviders {
 		return (assetId) => new RegistryOAuthProvider(registry, assetId, {});
+	}
+
+	/** Reports the tool definitions a connection offered, and receives the accepted pin after it. */
+	#toolObserver(registry: DurableObjectStub<RegistryDO>): McpToolObserver {
+		return async (observation) => await registry.observeMcpTools(observation);
 	}
 
 	/** The workspace and conversation this is, from its name, and the workspace's registry. */
