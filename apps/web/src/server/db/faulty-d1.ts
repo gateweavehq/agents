@@ -37,15 +37,17 @@ export async function migratedD1(name: string, { migrate = true } = {}) {
 
 /**
  * The database, failing when told to: the next `failures` statements sent alone are refused with
- * `message`, before they reach the database. With `only`, just the ones whose text it matches are,
- * and the rest go through uncounted. `sent` lists every one that was tried, refused or not. A
- * session it opens fails the same way.
+ * `message`, before they reach the database — or, with `post`, after one has run: the ambiguous
+ * failure of a write that did happen, whose answer was lost. With `only`, just the ones whose
+ * text it matches are, and the rest go through uncounted. `sent` lists every one that was tried,
+ * refused or not. A session it opens fails the same way.
  */
 export function faulty(d1: D1Database) {
 	const state = {
 		failures: 0,
 		message: LOCAL,
 		only: undefined as RegExp | undefined,
+		post: false,
 		sent: [] as string[],
 	};
 	const sends = new Set<PropertyKey>(["all", "raw", "first", "run"]);
@@ -64,6 +66,8 @@ export function faulty(d1: D1Database) {
 					state.sent.push(query);
 					if (state.failures > 0 && (!state.only || state.only.test(query))) {
 						state.failures -= 1;
+						if (!state.post) throw new Error(state.message);
+						await Reflect.apply(value, target, args);
 						throw new Error(state.message);
 					}
 					return Reflect.apply(value, target, args);
