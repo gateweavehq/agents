@@ -157,13 +157,7 @@ import { drizzle } from "drizzle-orm/durable-sqlite";
 import { migrate } from "drizzle-orm/durable-sqlite/migrator";
 import { z } from "zod";
 import migrations from "../drizzle/migrations";
-import {
-	ApplyError,
-	prepareApplication,
-	recordPullRequest,
-	runApplication,
-	saveApplication,
-} from "./apply";
+import { recordPullRequest } from "./apply";
 import type { BackupRow } from "./backup";
 import { type BudgetSettings, RegistryBudget } from "./budget";
 import type { ChecksSet } from "./checks";
@@ -309,6 +303,7 @@ import { RegistryProjects } from "./registry-projects";
 import { RegistryProviderKeys } from "./registry-provider-keys";
 import { RegistryRunInspection } from "./registry-run-inspection";
 import { RegistryScans } from "./registry-scans";
+import { RegistrySetupApplications } from "./registry-setup-applications";
 import { RegistrySetups } from "./registry-setups";
 import { RegistryTeams } from "./registry-teams";
 import { RegistryTelemetry } from "./registry-telemetry";
@@ -407,7 +402,7 @@ import {
 	sourceFor,
 	writerFor,
 } from "./sources";
-import { type Db, toApplication } from "./state";
+import type { Db } from "./state";
 import { nestedTurnPlan, teamTurnPlan } from "./team-turns";
 import { type TeamPosition, turnEdges } from "./teams";
 import {
@@ -738,10 +733,9 @@ export class RegistryDO extends DurableObject {
 	readonly #agents: RegistryAgents;
 	readonly #projects: RegistryProjects;
 	readonly #setups: RegistrySetups;
+	readonly #setupApplications: RegistrySetupApplications;
 	readonly #teams: RegistryTeams;
 	readonly #wikis: RegistryWikis;
-	/** Setups being applied, by repository and setup, so one is not applied twice at once. */
-	readonly #applying = new Set<string>();
 	/** Sandbox admissions whose meter RPC is in flight in this object. */
 	readonly #sandboxAdmissionsInFlight = new Map<
 		string,
@@ -900,6 +894,12 @@ export class RegistryDO extends DurableObject {
 		});
 		this.#projects = new RegistryProjects({ db: this.#db, write: (fn) => this.#write(fn) });
 		this.#setups = new RegistrySetups({ db: this.#db, write: (fn) => this.#write(fn) });
+		this.#setupApplications = new RegistrySetupApplications({
+			db: this.#db,
+			write: (fn) => this.#write(fn),
+			scheduleAlarm: () => this.#scheduleAlarm(),
+			writerFor: (repository) => writerFor(this.env as SourceEnv, repository),
+		});
 		this.#teams = new RegistryTeams({ db: this.#db, write: (fn) => this.#write(fn) });
 		this.#wikis = new RegistryWikis({
 			db: this.#db,
@@ -1099,33 +1099,7 @@ export class RegistryDO extends DurableObject {
 		repositoryId: string,
 		setupUrl?: string,
 	): Promise<ApplyOutcome | ApplyRefusal> {
-		const setup = id.parse(setupId);
-		const repository = id.parse(repositoryId);
-		const link = z.url().max(2000).optional().parse(setupUrl) ?? null;
-		const key = `${repository}:${setup}`;
-		if (this.#applying.has(key)) {
-			return { status: "refused", message: "This setup is already being applied there" };
-		}
-		this.#applying.add(key);
-		try {
-			const prepared = prepareApplication(this.#db, setup, repository);
-			const writer = writerFor(this.env as SourceEnv, prepared.repository);
-			if ("unavailable" in writer) throw new ApplyError(writer.unavailable);
-			const ran = await runApplication(this.#db, writer, prepared, link, (saved) =>
-				this.#write(() => saveApplication(this.#db, saved, Date.now())),
-			);
-			return ran.application === null
-				? ran
-				: { ...ran, application: toApplication(ran.application) };
-		} catch (error) {
-			if (error instanceof ApplyError) return { status: "refused", message: error.message };
-			throw error;
-		} finally {
-			this.#applying.delete(key);
-			// Finding an old pull request merged queued a scan of the repository, even if applying
-			// was refused after that.
-			await this.#scheduleAlarm();
-		}
+		return this.#setupApplications.applySetup(setupId, repositoryId, setupUrl);
 	}
 
 	// Agents run by Gateweave, which owners and admins define.
