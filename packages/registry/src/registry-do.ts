@@ -288,7 +288,7 @@ import {
 	PAUSED_AGENT,
 	readOverview,
 } from "./queries";
-import { dueScans, finishScan, nextScanAt, requestScans, retryScan } from "./queue";
+import { dueScans, finishScan, nextScanAt, retryScan } from "./queue";
 import { RegistryAgents } from "./registry-agents";
 import { RegistryBackup } from "./registry-backup";
 import { RegistryChecks } from "./registry-checks";
@@ -308,6 +308,7 @@ import { RegistryMemory } from "./registry-memory";
 import { RegistryProjects } from "./registry-projects";
 import { RegistryProviderKeys } from "./registry-provider-keys";
 import { RegistryRunInspection } from "./registry-run-inspection";
+import { RegistryScans } from "./registry-scans";
 import { RegistrySetups } from "./registry-setups";
 import { RegistryTeams } from "./registry-teams";
 import { RegistryTelemetry } from "./registry-telemetry";
@@ -462,7 +463,6 @@ import {
 	wikisUnderway,
 } from "./wiki";
 
-const ids = z.array(id).max(1000);
 const evidencePullNumber = z.number().int().positive().max(Number.MAX_SAFE_INTEGER);
 
 function mergedEvidenceKey(repository: string, number: number): string {
@@ -730,6 +730,7 @@ export class RegistryDO extends DurableObject {
 	readonly #evaluations: RegistryEvaluations;
 	readonly #runInspection: RegistryRunInspection;
 	readonly #triggerAdmin: RegistryTriggerAdmin;
+	readonly #scans: RegistryScans;
 	readonly #mcpServers: RegistryMcpServers;
 	readonly #mcpTools: RegistryMcpTools;
 	readonly #evidenceStatus: RegistryEvidenceStatus;
@@ -840,6 +841,12 @@ export class RegistryDO extends DurableObject {
 			clearAllMcpHealth: () => this.#mcpServers.clearAllHealth(),
 		});
 		this.#backup = new RegistryBackup({ db: this.#db, storage: ctx.storage });
+		this.#scans = new RegistryScans({
+			db: this.#db,
+			write: (fn) => this.#write(fn),
+			scheduleAlarm: () => this.#scheduleAlarm(),
+			liveRepositoryOf: (provider, externalId) => this.#liveRepositoryOf(provider, externalId),
+		});
 		this.#gitlab = new RegistryGitLab({
 			db: this.#db,
 			write: (fn) => this.#write(fn),
@@ -4078,11 +4085,7 @@ export class RegistryDO extends DurableObject {
 	 * pushed since the last scan. Returns how many are live and queued.
 	 */
 	async requestScans(repositoryIds: string[], force = false): Promise<number> {
-		const repositories = ids.parse(repositoryIds);
-		const forced = z.boolean().parse(force);
-		const queued = this.#write(() => requestScans(this.#db, repositories, Date.now(), forced));
-		await this.#scheduleAlarm();
-		return queued;
+		return this.#scans.requestScans(repositoryIds, force);
 	}
 
 	/**
@@ -4090,9 +4093,7 @@ export class RegistryDO extends DurableObject {
 	 * asks. False when the registry has no live repository by that id.
 	 */
 	async requestScanOf(provider: string, externalId: string): Promise<boolean> {
-		const repository = this.#liveRepositoryOf(provider, externalId);
-		if (!repository) return false;
-		return (await this.requestScans([repository])) > 0;
+		return this.#scans.requestScanOf(provider, externalId);
 	}
 
 	/** Whether a provider observation still belongs to the connection lifetime that admitted it. */
@@ -4884,15 +4885,11 @@ export class RegistryDO extends DurableObject {
 	}
 
 	applyScan(repositoryId: string, scan: ScanResult): ScanOutcome {
-		const repository = id.parse(repositoryId);
-		const data = scanResult.parse(scan);
-		return this.#write(() => applyScan(this.#db, repository, data, Date.now()));
+		return this.#scans.applyScan(repositoryId, scan);
 	}
 
 	recordScanError(repositoryId: string, message: string): boolean {
-		const repository = id.parse(repositoryId);
-		const text = z.string().min(1).max(1000).parse(message);
-		return this.#write(() => recordScanError(this.#db, repository, text, Date.now()));
+		return this.#scans.recordScanError(repositoryId, message);
 	}
 
 	/**
