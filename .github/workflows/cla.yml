@@ -35,7 +35,11 @@ jobs:
           # A comment on an issue that is not a pull request is treated like a fork's.
           cross=$(gh pr view "$NUMBER" --repo "$GITHUB_REPOSITORY" --json isCrossRepository --jq .isCrossRepository || echo true)
           if [ "$cross" = "false" ]; then
-            list="$list,gateweave-agents[bot],gateweave-agents-staging[bot],devin-ai-integration[bot]"
+            # cognition-team is what `devin@cognition.ai` resolves to: machine-generated commits
+            # from the maintainer's own Devin sessions, whose output the maintainer owns outright
+            # (Cognition Platform Terms of Service 3.1). They can appear only on branches in this
+            # repository, which require write access, so this never covers a fork or a stranger.
+            list="$list,gateweave-agents[bot],gateweave-agents-staging[bot],devin-ai-integration[bot],cognition-team"
           fi
           echo "list=$list" >> "$GITHUB_OUTPUT"
       # Pinned to a commit because this job runs with write permissions. Tag: v2.6.1
