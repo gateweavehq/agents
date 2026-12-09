@@ -20,9 +20,7 @@ import {
 	type EnvSetEditInput,
 	type EnvSetEntry,
 	type EnvSetInput,
-	type EvaluationExpectationStatus,
 	type EvaluationSetupManifest,
-	evaluationRuntimePolicy,
 	FILES_NOT_OFFERED,
 	type FilesSettings,
 	filesOffered,
@@ -101,7 +99,6 @@ import {
 	runCursor,
 	runFinish,
 	runPullRequest,
-	runStartingRevision,
 	SANDBOX_BUDGET_ALERTS,
 	SANDBOX_BUDGET_SPENT,
 	SANDBOX_NOT_INVITED,
@@ -222,17 +219,7 @@ import {
 import { DispatchClaimStore } from "./dispatch-claim";
 import { closeUnsentSecrets, secretPlace } from "./environment";
 import {
-	evaluationEditRevision,
-	evaluationExpectationTarget,
-	evaluationInstallationBinding,
-	evaluationOutcomeTarget,
-	runEvaluationExpectation,
-	sameEvaluationInstallation,
-	writeEvaluationExpectation,
-} from "./evaluation-expectation";
-import {
 	evaluationCandidate,
-	getEvaluationSetup,
 	type RunEvaluationSetup,
 	sealEvaluationSetup,
 } from "./evaluation-setup";
@@ -354,6 +341,7 @@ import { RegistryBackup } from "./registry-backup";
 import { RegistryChecks } from "./registry-checks";
 import { RegistryConversations } from "./registry-conversations";
 import { RegistryEnvironment } from "./registry-environment";
+import { RegistryEvaluations } from "./registry-evaluations";
 import { evidenceKey, RegistryEvidenceStatus } from "./registry-evidence-status";
 import { RegistryGitLab } from "./registry-gitlab";
 import { RegistryLibrary } from "./registry-library";
@@ -413,9 +401,7 @@ import {
 	beginRun,
 	expireRuns,
 	finishRun,
-	getEvaluationDraft,
 	getRun,
-	getRunStartingRevision,
 	hasRuns,
 	keyedProviderCost,
 	listNestedRuns,
@@ -423,14 +409,11 @@ import {
 	listRuns,
 	nextRunExpiryAt,
 	recordRunPullRequest,
-	recordRunStartingRevision,
 	refuseRun,
-	removeEvaluationDraft,
 	runHadSandbox,
 	runningRuns,
 	runUsage,
 	sandboxSeconds,
-	saveEvaluationDraft,
 } from "./runs";
 import { importSample, type SampleInput } from "./sample";
 import {
@@ -800,6 +783,7 @@ export class RegistryDO extends DurableObject {
 	readonly #gitlab: RegistryGitLab;
 	readonly #telemetry: RegistryTelemetry;
 	readonly #providerKeys: RegistryProviderKeys;
+	readonly #evaluations: RegistryEvaluations;
 	readonly #evidenceStatus: RegistryEvidenceStatus;
 	readonly #trackSources: RegistryTrackSources;
 	readonly #agents: RegistryAgents;
@@ -942,6 +926,14 @@ export class RegistryDO extends DurableObject {
 			write: (fn) => this.#write(fn),
 			sealerOf: () => this.#sealerOf(),
 			open: (sealer, place, sealed) => this.#open(sealer, place, sealed),
+		});
+		this.#evaluations = new RegistryEvaluations({
+			db: this.#db,
+			write: (fn) => this.#write(fn),
+			moving: () => Boolean(moveStateNow(this.ctx.storage, Date.now())),
+			forgotten: () => forgottenMove(this.ctx.storage),
+			liveRepositoryOf: (externalId) => this.#liveRepositoryOf("github", externalId),
+			connectedGitHubRepository: (repositoryId) => this.#connectedGitHubRepository(repositoryId),
 		});
 		this.#agents = new RegistryAgents({
 			db: this.#db,
@@ -3239,39 +3231,19 @@ export class RegistryDO extends DurableObject {
 	}
 
 	getEvaluationDraft(runId: string) {
-		const run = id.parse(runId);
-		if (forgottenMove(this.ctx.storage)) return null;
-		return getEvaluationDraft(this.#db, run);
+		return this.#evaluations.getEvaluationDraft(runId);
 	}
 
 	getEvaluationSetup(runId: string) {
-		const run = id.parse(runId);
-		if (moveStateNow(this.ctx.storage, Date.now()) || forgottenMove(this.ctx.storage)) return null;
-		return getEvaluationSetup(this.#db, run);
+		return this.#evaluations.getEvaluationSetup(runId);
 	}
 
 	getEvaluationDefinition(runId: string) {
-		const run = id.parse(runId);
-		if (moveStateNow(this.ctx.storage, Date.now()) || forgottenMove(this.ctx.storage)) return null;
-		const setup = getEvaluationSetup(this.#db, run);
-		if (!setup) return null;
-		const target = evaluationExpectationTarget(this.#db, run, setup);
-		const expectation: EvaluationExpectationStatus | null = target && {
-			configured: target.configured,
-			editRevision: this.#evaluationExpectationSource(run, target)?.editRevision ?? null,
-		};
-		return {
-			setup,
-			expectation,
-		};
+		return this.#evaluations.getEvaluationDefinition(runId);
 	}
 
 	getEvaluationExpectationSource(runId: string, editRevision: string) {
-		const run = id.parse(runId);
-		const edit = evaluationEditRevision.parse(editRevision);
-		if (moveStateNow(this.ctx.storage, Date.now()) || forgottenMove(this.ctx.storage)) return null;
-		const source = this.#evaluationExpectationSource(run);
-		return source?.editRevision === edit ? source : null;
+		return this.#evaluations.getEvaluationExpectationSource(runId, editRevision);
 	}
 
 	/**
@@ -3279,40 +3251,11 @@ export class RegistryDO extends DurableObject {
 	 * expectation hashes never leave the registry through this method.
 	 */
 	getEvaluationOutcomeTarget(runId: string, editRevision: string) {
-		const run = id.parse(runId);
-		const edit = evaluationEditRevision.parse(editRevision);
-		if (moveStateNow(this.ctx.storage, Date.now()) || forgottenMove(this.ctx.storage)) return null;
-		const outcome = evaluationOutcomeTarget(this.#db, run);
-		const source = this.#evaluationExpectationSource(run, outcome);
-		if (!outcome || !source || source.editRevision !== edit) return null;
-		const { expectation, ...target } = outcome;
-		return {
-			...target,
-			owner: source.owner,
-			name: source.name,
-			installationId: source.installationId,
-			connection: source.connection,
-			epoch: source.epoch,
-			path: expectation.path,
-		};
+		return this.#evaluations.getEvaluationOutcomeTarget(runId, editRevision);
 	}
 
 	checkEvaluationOutcomeBinding(runId: string, editRevision: string, binding: unknown): boolean {
-		const run = id.parse(runId);
-		const edit = evaluationEditRevision.parse(editRevision);
-		const installation = evaluationInstallationBinding.parse(binding);
-		if (moveStateNow(this.ctx.storage, Date.now()) || forgottenMove(this.ctx.storage)) {
-			return false;
-		}
-		const outcome = evaluationOutcomeTarget(this.#db, run);
-		const source = this.#evaluationExpectationSource(run, outcome);
-		return (
-			outcome !== null &&
-			source !== null &&
-			source !== undefined &&
-			source.editRevision === edit &&
-			sameEvaluationInstallation(source, installation)
-		);
+		return this.#evaluations.checkEvaluationOutcomeBinding(runId, editRevision, binding);
 	}
 
 	checkEvaluationOutcome(
@@ -3321,37 +3264,11 @@ export class RegistryDO extends DurableObject {
 		binding: unknown,
 		observedHash: unknown,
 	): "pass" | "fail" | "stale" {
-		const run = id.parse(runId);
-		const edit = evaluationEditRevision.parse(editRevision);
-		const installation = evaluationInstallationBinding.parse(binding);
-		const observed = z
-			.string()
-			.regex(/^[0-9a-f]{64}$/)
-			.parse(observedHash);
-		if (moveStateNow(this.ctx.storage, Date.now()) || forgottenMove(this.ctx.storage)) {
-			return "stale";
-		}
-		const outcome = evaluationOutcomeTarget(this.#db, run);
-		const source = this.#evaluationExpectationSource(run, outcome);
-		if (
-			!outcome ||
-			!source ||
-			source.editRevision !== edit ||
-			!sameEvaluationInstallation(source, installation)
-		)
-			return "stale";
-		return outcome.expectation.expectedHash === observed ? "pass" : "fail";
+		return this.#evaluations.checkEvaluationOutcome(runId, editRevision, binding, observedHash);
 	}
 
 	checkEvaluationInstallation(externalId: string, binding: unknown): boolean {
-		const external = canonicalGitHubId.parse(externalId);
-		const expected = evaluationInstallationBinding.parse(binding);
-		if (forgottenMove(this.ctx.storage)) return false;
-		const row = this.#liveRepositoryOf("github", external);
-		return (
-			row !== undefined &&
-			sameEvaluationInstallation(this.#connectedGitHubRepository(row), expected)
-		);
+		return this.#evaluations.checkEvaluationInstallation(externalId, binding);
 	}
 
 	setEvaluationExpectation(
@@ -3360,78 +3277,23 @@ export class RegistryDO extends DurableObject {
 		binding: unknown,
 		expectation: unknown,
 	) {
-		const run = id.parse(runId);
-		const edit = evaluationEditRevision.parse(editRevision);
-		const installation = evaluationInstallationBinding.parse(binding);
-		const data = runEvaluationExpectation.parse(expectation);
-		return this.#write(() => {
-			if (moveStateNow(this.ctx.storage, Date.now())) return false;
-			const source = this.#evaluationExpectationSource(run);
-			if (
-				!source ||
-				source.editRevision !== edit ||
-				!sameEvaluationInstallation(source, installation) ||
-				source.repositoryId !== data.repositoryId ||
-				source.commit !== data.commit ||
-				source.setupDigest !== data.setupDigest
-			)
-				return false;
-			writeEvaluationExpectation(this.#db, run, data);
-			return true;
-		});
-	}
-
-	#evaluationExpectationSource(
-		runId: string,
-		target = evaluationExpectationTarget(this.#db, runId),
-	) {
-		if (!target) return null;
-		const repositoryId = this.#liveRepositoryOf("github", target.repositoryId);
-		if (!repositoryId) return null;
-		const binding = this.#connectedGitHubRepository(repositoryId);
-		if (!binding) return null;
-		const repository = this.#db
-			.select({
-				owner: schema.repositories.owner,
-				name: schema.repositories.name,
-			})
-			.from(schema.repositories)
-			.where(eq(schema.repositories.id, repositoryId))
-			.get();
-		return (
-			repository && {
-				...target,
-				...repository,
-				installationId: binding.installationId,
-				connection: binding.connection,
-				epoch: binding.epoch,
-			}
-		);
+		return this.#evaluations.setEvaluationExpectation(runId, editRevision, binding, expectation);
 	}
 
 	saveEvaluationDraft(runId: string) {
-		const run = id.parse(runId);
-		return this.#write(() => saveEvaluationDraft(this.#db, run, Date.now()));
+		return this.#evaluations.saveEvaluationDraft(runId);
 	}
 
 	removeEvaluationDraft(runId: string): void {
-		const run = id.parse(runId);
-		this.#write(() => removeEvaluationDraft(this.#db, run));
+		this.#evaluations.removeEvaluationDraft(runId);
 	}
 
 	getRunStartingRevision(runId: string) {
-		const run = id.parse(runId);
-		if (moveStateNow(this.ctx.storage, Date.now()) || forgottenMove(this.ctx.storage)) return null;
-		return getRunStartingRevision(this.#db, run);
+		return this.#evaluations.getRunStartingRevision(runId);
 	}
 
 	recordRunStartingRevision(runId: string, revision: unknown, runtimePolicy?: unknown): void {
-		const run = id.parse(runId);
-		const start = runStartingRevision.parse(revision);
-		const policy = evaluationRuntimePolicy.safeParse(runtimePolicy);
-		this.#write(() =>
-			recordRunStartingRevision(this.#db, run, start, policy.success ? policy.data : undefined),
-		);
+		this.#evaluations.recordRunStartingRevision(runId, revision, runtimePolicy);
 	}
 
 	/**
