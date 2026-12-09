@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { resolveConfig } from "vite";
 import { describe, expect, it } from "vitest";
 
 const clientDir = resolve(import.meta.dirname, "../dist/client");
@@ -27,5 +28,28 @@ describe("immutable static assets", () => {
 			? readdirSync(publicAssetsDir, { recursive: true })
 			: [];
 		expect(copiedVerbatim).toEqual([]);
+	});
+
+	it("keeps a content hash in every output name the client and worker builds can produce", async () => {
+		// A file name alone cannot prove a hash ("inter-latin-wght-normal.woff2" looks like one), so
+		// check the naming patterns: each must be left to Vite's hashed default or contain [hash].
+		const webDir = resolve(import.meta.dirname, "..");
+		const config = await resolveConfig({ root: webDir, logLevel: "silent" }, "build", "production");
+		const outputs = [
+			config.build.rollupOptions.output,
+			config.environments.client?.build.rollupOptions.output,
+			config.worker.rollupOptions.output,
+		].flatMap((output) => (Array.isArray(output) ? output : output ? [output] : []));
+		const unhashed = outputs.flatMap((output) =>
+			(["assetFileNames", "entryFileNames", "chunkFileNames"] as const)
+				.filter((key) => {
+					const pattern = output[key];
+					return (
+						pattern !== undefined && (typeof pattern !== "string" || !pattern.includes("[hash]"))
+					);
+				})
+				.map((key) => `${key}: ${String(output[key])}`),
+		);
+		expect(unhashed).toEqual([]);
 	});
 });
