@@ -8,10 +8,10 @@ export const READ_ATTEMPTS = 3;
 const WAITS = [25, 100];
 
 /**
- * A single `select`. The rule holds for single statements only: D1 runs every statement of a
- * text that holds several, and a later one may write, so a `;` with anything after it but
- * whitespace makes a statement that is sent once. A `;` inside a quoted value does too, which
- * errs the safe way.
+ * A single `select`. The single-statement rule holds for everything that is sent again: D1 runs
+ * every statement of a text that holds several, and a later one may write, so a `;` with anything
+ * after it but whitespace makes a statement that is sent once. A `;` inside a quoted value does
+ * too, which errs the safe way.
  */
 function isSingleSelect(query: string): boolean {
 	return /^\s*select\b/i.test(query) && !/;\s*\S/.test(query);
@@ -39,6 +39,27 @@ const PASSING: readonly (readonly [label: string, text: string])[] = [
 	["local-commit-token", "Failed to get session commit token"],
 ];
 
+/**
+ * The busy token, which decides whether a failed read is worth sending again at all. It says
+ * nothing about whether the statement ran: the error reaching a worker is a fresh `Error`
+ * built from a text alone (the local runtime drops the cause across the RPC boundary), so a
+ * genuine pre-execution refusal cannot be told from an ambiguous post-commit one, or from an
+ * error whose text merely carries the token — a column's name, say. For a read that distinction
+ * costs nothing: reading twice changes nothing. A write is never sent again on any failure,
+ * because every write failure is ambiguous — it may have committed although its answer was
+ * lost — and no error text, statement shape or table of rules can prove otherwise for the
+ * general case: even a constant-assignment `update` re-evaluates its `where` against rows
+ * that changed since, so a replay can touch rows one execution never would. Cloudflare's own
+ * guidance is to retry a write only when repeating it is safe; safe means reconciling the
+ * operation's stable identity and exact prior result, which is the caller's knowledge, not
+ * this wrapper's. The local runtime answers busy under parallel writes, which is how the
+ * browser tests lost a session update and with it the page they were opening.
+ */
+const BUSY = "SQLITE_BUSY";
+export function busy(error: unknown): boolean {
+	return error instanceof Error && error.message.includes(BUSY);
+}
+
 /** The name of a failure that passes, or nothing for one that is thrown as it is. */
 export function passing(error: unknown): string | undefined {
 	if (!(error instanceof Error)) return undefined;
@@ -63,10 +84,10 @@ async function sendAgain<Answer>(
 		try {
 			return await send();
 		} catch (error) {
-			const label = passing(error);
-			if (!label || attempt >= READ_ATTEMPTS) throw error;
+			const named = passing(error) ?? (busy(error) ? "busy" : undefined);
+			if (!named || attempt >= READ_ATTEMPTS) throw error;
 			// Never D1's own words: `Failed to parse body as JSON, got: …` can carry what a row held.
-			console.warn(`d1: a read failed (${label}) and is sent again (attempt ${attempt})`);
+			console.warn(`d1: a read failed (${named}) and is sent again (attempt ${attempt})`);
 			await sleep((WAITS[attempt - 1] ?? 100) * (0.5 + random()));
 		}
 	}
@@ -80,9 +101,14 @@ async function sendAgain<Answer>(
  * local runs, where nothing retries. After the last attempt the failure reaches the caller as it
  * would have.
  *
- * Only a single `select` is sent again, and only for a failure in `PASSING`. A write may have
- * happened although its answer was lost, and a batch may hold writes, so their failures stay the
- * caller's to handle. A session from `withSession` is wrapped the same way.
+ * A single `select` is sent again for a failure in `PASSING` or a busy one — reading twice
+ * changes nothing. A write is never sent again: every write failure is ambiguous, because the
+ * statement may have committed although its answer was lost, and replaying it re-evaluates the
+ * statement against rows that changed since — a second execution one never meant. Whatever the
+ * failure's text, whatever the statement's shape: an application that must retry a write has to
+ * reconcile a stable operation identity and the exact prior result itself. A batch may hold
+ * writes, so those stay the caller's to handle. A session from `withSession` is wrapped the
+ * same way.
  *
  */
 export function retryingReads(d1: D1Database, waiting: Waiting = {}): D1Database {
@@ -91,16 +117,16 @@ export function retryingReads(d1: D1Database, waiting: Waiting = {}): D1Database
 	// `batch` reads its statements' own fields, so it gets the ones D1 made.
 	const made = new WeakMap<object, D1PreparedStatement>();
 
-	function watched(statement: D1PreparedStatement, read: boolean): D1PreparedStatement {
+	function watched(statement: D1PreparedStatement, kind: "read" | "multi"): D1PreparedStatement {
 		const proxy = new Proxy(statement, {
 			get(target, key) {
 				const value: unknown = Reflect.get(target, key, target);
 				if (typeof value !== "function") return value;
 				if (key === "bind") {
 					return (...values: unknown[]) =>
-						watched(Reflect.apply(value, target, values) as D1PreparedStatement, read);
+						watched(Reflect.apply(value, target, values) as D1PreparedStatement, kind);
 				}
-				if (read && SENDS.has(key)) {
+				if (kind === "read" && SENDS.has(key)) {
 					return (...args: unknown[]) =>
 						sendAgain(() => Reflect.apply(value, target, args) as Promise<unknown>, waiting);
 				}
@@ -121,7 +147,7 @@ export function retryingReads(d1: D1Database, waiting: Waiting = {}): D1Database
 					return (query: string) =>
 						watched(
 							Reflect.apply(value, target, [query]) as D1PreparedStatement,
-							isSingleSelect(query),
+							isSingleSelect(query) ? "read" : "multi",
 						);
 				}
 				if (key === "batch") {

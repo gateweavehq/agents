@@ -288,3 +288,354 @@ describe("the waits between attempts", () => {
 		expect(await failingTwice(() => drawn.shift() ?? 0)).toEqual([15, 140]);
 	});
 });
+
+describe("a busy write", () => {
+	const BUSY_ERROR = "D1_ERROR, SQLITE_BUSY";
+
+	async function withUser(id: string) {
+		const { database, state } = faulty(real);
+		await database
+			.prepare(
+				"insert into user (id, name, email, email_verified, created_at, updated_at) values (?, ?, ?, ?, ?, ?)",
+			)
+			.bind(id, "Wren", `${id}@example.com`, 0, 0, 0)
+			.run();
+		state.sent.length = 0;
+		return { database, state };
+	}
+
+	it("is sent once even when its shape looks repeatable: a constant update", async () => {
+		const { database, state } = await withUser("w1");
+		const d1 = retryingReads(database, { random: () => 0 });
+		state.failures = 1;
+		state.message = BUSY_ERROR;
+
+		// Constants or not: the failure is ambiguous, and the statement is never sent
+		// again — repeatable-looking or otherwise.
+		await expect(
+			d1
+				.prepare("update user set name = ?, updated_at = ? where id = ?")
+				.bind("Renn", 7, "w1")
+				.run(),
+		).rejects.toThrow("SQLITE_BUSY");
+
+		expect(state.sent).toHaveLength(1);
+		expect(warned).not.toHaveBeenCalled();
+	});
+
+	it("a delete never is: destruction is not convergent, however the failure is worded", async () => {
+		const { database, state } = await withUser("wd");
+		const d1 = retryingReads(database, { random: () => 0 });
+		state.failures = 1;
+		state.message = BUSY_ERROR;
+
+		await expect(d1.prepare("delete from user where id = ?").bind("wd").run()).rejects.toThrow(
+			"SQLITE_BUSY",
+		);
+
+		expect(state.sent).toHaveLength(1);
+		expect(warned).not.toHaveBeenCalled();
+	});
+
+	it("and the replay of it, row by row: the first row is gone, the newer one stands", async () => {
+		const { database, state } = faulty(real);
+		await database
+			.prepare(
+				"insert into user (id, name, email, email_verified, created_at, updated_at) values (?, ?, ?, ?, ?, ?)",
+			)
+			.bind("wd3", "Wren", "wd3@example.com", 0, 0, 0)
+			.run();
+		const d1 = retryingReads(database, { random: () => 0 });
+		state.sent.length = 0;
+		state.failures = 1;
+		state.message = BUSY_ERROR;
+		state.post = true;
+
+		// The delete commits on wd3, the answer is lost, and wd4 is written after — the row a
+		// replay would take with it. It stands, because the delete is never sent again.
+		const deleting = expect(
+			d1.prepare("delete from user where id = ?").bind("wd3").run(),
+		).rejects.toThrow("SQLITE_BUSY");
+		await deleting;
+		await real
+			.prepare(
+				"insert into user (id, name, email, email_verified, created_at, updated_at) values (?, ?, ?, ?, ?, ?)",
+			)
+			.bind("wd4", "Wren", "wd4@example.com", 0, 0, 0)
+			.run();
+
+		expect(state.sent).toHaveLength(1);
+		expect(warned).not.toHaveBeenCalled();
+		const gone = await real.prepare("select id from user where id = ?").bind("wd3").first();
+		const standing = await real
+			.prepare("select id from user where id = ?")
+			.bind("wd4")
+			.first<{ id: string }>();
+		expect(gone).toBeNull();
+		expect(standing?.id).toBe("wd4");
+	});
+
+	it("an insert never is: a second copy could be a second row", async () => {
+		const { database, state } = faulty(real);
+		const d1 = retryingReads(database, { random: () => 0 });
+		state.failures = 1;
+		state.message = BUSY_ERROR;
+
+		await expect(
+			d1
+				.prepare(
+					"insert into user (id, name, email, email_verified, created_at, updated_at) values (?, ?, ?, ?, ?, ?)",
+				)
+				.bind("w2", "Wren", "wren2@example.com", 0, 0, 0)
+				.run(),
+		).rejects.toThrow("SQLITE_BUSY");
+
+		expect(state.sent).toHaveLength(1);
+		expect(warned).not.toHaveBeenCalled();
+	});
+
+	it("nor an update that is not constant: applied twice, it is not itself once", async () => {
+		const { database, state } = await withUser("w3");
+		const d1 = retryingReads(database, { random: () => 0 });
+		state.failures = 1;
+		state.message = BUSY_ERROR;
+
+		await expect(
+			d1.prepare("update user set updated_at = updated_at + 1 where id = ?").bind("w3").run(),
+		).rejects.toThrow("SQLITE_BUSY");
+
+		expect(state.sent).toHaveLength(1);
+		expect(warned).not.toHaveBeenCalled();
+	});
+
+	it("nor for a failure whose text merely carries the token, however it is worded", async () => {
+		const { database, state } = faulty(real);
+		const d1 = retryingReads(database, { random: () => 0 });
+		state.failures = 1;
+		state.message = "D1_ERROR: no such column: SQLITE_BUSY";
+
+		await expect(
+			d1
+				.prepare(
+					"insert into user (id, name, email, email_verified, created_at, updated_at) values (?, ?, ?, ?, ?, ?)",
+				)
+				.bind("w4", "Wren", "wren4@example.com", 0, 0, 0)
+				.run(),
+		).rejects.toThrow("no such column");
+
+		expect(state.sent).toHaveLength(1);
+		expect(warned).not.toHaveBeenCalled();
+	});
+
+	it("committed once when its busy answer was lost after it ran, never twice", async () => {
+		const { database, state } = faulty(real);
+		const d1 = retryingReads(database, { random: () => 0 });
+		state.failures = 1;
+		state.message = BUSY_ERROR;
+		state.post = true;
+
+		await expect(
+			d1
+				.prepare(
+					"insert into user (id, name, email, email_verified, created_at, updated_at) values (?, ?, ?, ?, ?, ?)",
+				)
+				.bind("w5", "Wren", "wren5@example.com", 0, 0, 0)
+				.run(),
+		).rejects.toThrow("SQLITE_BUSY");
+
+		expect(state.sent).toHaveLength(1);
+		const rows = await d1.prepare("select id from user where id = ?").bind("w5").all();
+		expect(rows.results).toHaveLength(1);
+	});
+
+	it("and the same loss after a constant update: one execution, however convergent it looks", async () => {
+		const { database, state } = await withUser("w6");
+		const d1 = retryingReads(database, { random: () => 0 });
+		state.failures = 1;
+		state.message = BUSY_ERROR;
+		state.post = true;
+
+		// The write commits and its answer is lost. Convergent as constants may be, the
+		// wrapper cannot know it committed — so nothing is sent again, and what the one
+		// execution wrote is exactly what stands.
+		await expect(
+			d1
+				.prepare("update user set name = ?, updated_at = ? where id = ?")
+				.bind("Renn", 7, "w6")
+				.run(),
+		).rejects.toThrow("SQLITE_BUSY");
+
+		expect(state.sent).toHaveLength(1);
+		const row = await real
+			.prepare("select name, updated_at from user where id = ?")
+			.bind("w6")
+			.first<{ name: string; updated_at: number }>();
+		expect(row).toEqual({ name: "Renn", updated_at: 7 });
+	});
+
+	it("and its replay would take a second row with it: one execution, the newer row untouched", async () => {
+		const { database, state } = faulty(real);
+		await database
+			.prepare(
+				"insert into user (id, name, email, email_verified, created_at, updated_at) values (?, ?, ?, ?, ?, ?)",
+			)
+			.bind("wu1", "Wren", "wu1@example.com", 0, 0, 0)
+			.run();
+		const writeWu2 = () =>
+			real
+				.prepare(
+					"insert into user (id, name, email, email_verified, created_at, updated_at) values (?, ?, ?, ?, ?, ?)",
+				)
+				.bind("wu2", "Wren", "wu2@example.com", 0, 0, 0)
+				.run();
+		// The retry's wait is the exact window a replay's where re-evaluates in: wu2
+		// becomes eligible inside it, the way a row drifts into the predicate between
+		// one execution and a second. If a replay ever happens, it takes wu2 with it.
+		const d1 = retryingReads(database, {
+			random: () => 0,
+			sleep: async () => {
+				await writeWu2();
+			},
+		});
+		state.sent.length = 0;
+		state.failures = 1;
+		state.message = BUSY_ERROR;
+		state.post = true;
+
+		// The update commits on every row still updated_at = 0 — just wu1 — and its answer
+		// is lost. Nothing is sent again, so the wait never runs and never inserts: the
+		// row that a replay would have taken arrives after, exactly as written.
+		try {
+			await d1.prepare("update user set name = ? where updated_at = ?").bind("Renn", 0).run();
+		} catch {
+			// the lost answer is the caller's failure, whatever it was
+		}
+		if (!(await real.prepare("select id from user where id = ?").bind("wu2").first())) {
+			await writeWu2();
+		}
+
+		expect(state.sent).toHaveLength(1);
+		expect(warned).not.toHaveBeenCalled();
+		const first = await real
+			.prepare("select name from user where id = ?")
+			.bind("wu1")
+			.first<{ name: string }>();
+		const second = await real
+			.prepare("select name from user where id = ?")
+			.bind("wu2")
+			.first<{ name: string }>();
+		expect(first?.name).toBe("Renn");
+		expect(second?.name).toBe("Wren");
+	});
+
+	it("fails its caller at once, and the next write answers", async () => {
+		const { database, state } = await withUser("w7");
+		const d1 = retryingReads(database, { random: () => 0 });
+		state.failures = READ_ATTEMPTS;
+		state.message = BUSY_ERROR;
+
+		// One execution is all a write ever gets: the failure is the caller's immediately,
+		// and a later statement is served on its own.
+		await expect(
+			d1.prepare("update user set name = ? where id = ?").bind("Renn", "w7").run(),
+		).rejects.toThrow("SQLITE_BUSY");
+		expect(state.sent).toHaveLength(1);
+		expect(warned).not.toHaveBeenCalled();
+
+		state.failures = 0;
+		await d1.prepare("update user set name = ? where id = ?").bind("Renn", "w7").run();
+		const row = await d1
+			.prepare("select name from user where id = ?")
+			.bind("w7")
+			.first<{ name: string }>();
+		expect(row?.name).toBe("Renn");
+	});
+
+	it("a failing session update is executed once and its failure is better-auth's own", async () => {
+		const { database, state } = faulty(real);
+		const { auth, cookie } = await signedUp(database, "busy@example.com");
+
+		// The session is nearly expired, so the read refreshes it: the first statement is the
+		// read, the second its update — and only the update is failed, by name. The update is
+		// never sent again: exactly one execution reaches the database, however the failure is
+		// worded, and what better-auth does with the failure is its own reconciliation.
+		const soon = Date.now() + 3600 * 1000;
+		await database
+			.prepare("update session set expires_at = ?, updated_at = ?")
+			.bind(soon, Date.now() - 6 * 24 * 3600 * 1000)
+			.run();
+		state.sent.length = 0;
+		state.failures = 1;
+		state.message = BUSY_ERROR;
+		state.only = /^\s*update/i;
+		await auth.api.getSession({ headers: new Headers({ cookie }) }).catch(() => null);
+
+		const updates = state.sent.filter((query) => /^\s*update/i.test(query));
+		expect(updates).toHaveLength(1);
+	});
+});
+
+describe("a write that fails any other way", () => {
+	it.each([
+		["connection lost after it may have run", "D1_ERROR: Network connection lost."],
+		[
+			"storage reset after it may have run",
+			"D1_ERROR: Internal error in D1 DB storage caused object to be reset.",
+		],
+		["the local commit-token failure", LOCAL],
+	])("is thrown at once: %s", async (_what, message) => {
+		const { database, state, id } = await withUserForOtherFailures();
+		const d1 = retryingReads(database, { random: () => 0 });
+		state.failures = 1;
+		state.message = message;
+
+		await expect(
+			d1.prepare("update user set name = ? where id = ?").bind("Renn", id).run(),
+		).rejects.toThrow(message);
+
+		expect(state.sent).toHaveLength(1);
+		expect(warned).not.toHaveBeenCalled();
+	});
+
+	let otherFailures = 0;
+	async function withUserForOtherFailures() {
+		const { database, state } = faulty(real);
+		otherFailures += 1;
+		const id = `w8-${otherFailures}`;
+		await database
+			.prepare(
+				"insert into user (id, name, email, email_verified, created_at, updated_at) values (?, ?, ?, ?, ?, ?)",
+			)
+			.bind(id, "Wren", `${id}@example.com`, 0, 0, 0)
+			.run();
+		state.sent.length = 0;
+		return { database, state, id };
+	}
+
+	it("even a constant update, whose answer the commit-token failure lost after it ran", async () => {
+		const { database, state, id } = await withUserForOtherFailures();
+		const d1 = retryingReads(database, { random: () => 0 });
+		state.failures = 1;
+		state.message = LOCAL;
+		state.post = true;
+
+		await expect(
+			d1.prepare("update user set name = ?, updated_at = ? where id = ?").bind("Renn", 9, id).run(),
+		).rejects.toThrow(LOCAL);
+
+		expect(state.sent).toHaveLength(1);
+		expect(warned).not.toHaveBeenCalled();
+	});
+});
+
+describe("statements never sent again", () => {
+	it("a text of several statements is sent once, even when busy", async () => {
+		const { database, state } = faulty(real);
+		const d1 = retryingReads(database, { random: () => 0 });
+		state.failures = 1;
+		state.message = "D1_ERROR, SQLITE_BUSY";
+
+		await expect(d1.prepare("select 1; select 2").all()).rejects.toThrow("SQLITE_BUSY");
+		expect(state.sent).toHaveLength(1);
+	});
+});
