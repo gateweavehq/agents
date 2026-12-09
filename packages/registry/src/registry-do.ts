@@ -20,9 +20,7 @@ import {
 	type EnvSetEditInput,
 	type EnvSetEntry,
 	type EnvSetInput,
-	type EvaluationExpectationStatus,
 	type EvaluationSetupManifest,
-	evaluationRuntimePolicy,
 	FILES_NOT_OFFERED,
 	type FilesSettings,
 	filesOffered,
@@ -52,11 +50,6 @@ import {
 	type ModelKeyCapPassed,
 	type ModelKeyCaps,
 	type ModelKeyCapsInput,
-	mailIngressPin,
-	mcpCheckResult,
-	mcpServerEditInput,
-	mcpServerInput,
-	mcpToolObservation,
 	type NewTeamInput,
 	OUTSIDE_TASK_TEXT_MAX,
 	type Overview,
@@ -96,12 +89,9 @@ import {
 	repositoryInput,
 	reviewContinuationReviewers,
 	reviewCounts,
-	reviewSetupPlan,
 	reviewTimestamp,
-	runCursor,
 	runFinish,
 	runPullRequest,
-	runStartingRevision,
 	SANDBOX_BUDGET_ALERTS,
 	SANDBOX_BUDGET_SPENT,
 	SANDBOX_NOT_INVITED,
@@ -134,7 +124,6 @@ import {
 	type ToolCallFilter,
 	type ToolCallReport,
 	type TotaledRun,
-	TRACK_KEY_VARIABLE,
 	TRIGGER_LIMITS,
 	type TrackPendingChoices,
 	type TrackPendingInput,
@@ -153,14 +142,7 @@ import {
 	type TriggerTurnOutcome,
 	type TurnMcpServer,
 	type TurnVia,
-	toolCallFilter,
-	toolCallReportBatch,
-	trackTriagePlan,
-	trackWorkPlan,
-	triggerInput,
 	triggerMessage,
-	triggerPatch,
-	triggerSecret,
 	turnVia,
 	type WikiDetail,
 	type WikiEntry,
@@ -175,13 +157,7 @@ import { drizzle } from "drizzle-orm/durable-sqlite";
 import { migrate } from "drizzle-orm/durable-sqlite/migrator";
 import { z } from "zod";
 import migrations from "../drizzle/migrations";
-import {
-	ApplyError,
-	prepareApplication,
-	recordPullRequest,
-	runApplication,
-	saveApplication,
-} from "./apply";
+import { recordPullRequest } from "./apply";
 import type { BackupRow } from "./backup";
 import { type BudgetSettings, RegistryBudget } from "./budget";
 import type { ChecksSet } from "./checks";
@@ -190,7 +166,6 @@ import {
 	conversationParties,
 	noteTurn,
 	startNestedConversation,
-	startReplay,
 } from "./conversations";
 import * as schema from "./db/schema";
 import { agentRepository, agentSnapshot, type MovedPin } from "./definitions";
@@ -220,19 +195,9 @@ import {
 	settleDevinWatchdog,
 } from "./devin-watchdog";
 import { DispatchClaimStore } from "./dispatch-claim";
-import { closeUnsentSecrets, secretPlace } from "./environment";
-import {
-	evaluationEditRevision,
-	evaluationExpectationTarget,
-	evaluationInstallationBinding,
-	evaluationOutcomeTarget,
-	runEvaluationExpectation,
-	sameEvaluationInstallation,
-	writeEvaluationExpectation,
-} from "./evaluation-expectation";
+import { closeUnsentSecrets } from "./environment";
 import {
 	evaluationCandidate,
-	getEvaluationSetup,
 	type RunEvaluationSetup,
 	sealEvaluationSetup,
 } from "./evaluation-setup";
@@ -246,35 +211,8 @@ import {
 } from "./forget";
 import { configuredJurisdiction, objectsIn } from "./jurisdiction";
 import { mailDraftScope, projectMailIngress } from "./mail-ingress";
-import {
-	beginOAuth,
-	forgetOAuth,
-	type McpOAuthRow,
-	markConnected,
-	oauthPlace,
-	oauthRow,
-	saveOAuth,
-	takeState,
-} from "./mcp-oauth";
-import {
-	agentServers,
-	BIND_UNSENT_SECRETS,
-	bindUnsentSecrets,
-	createMcpServer,
-	editMcpServer,
-	listMcpServers,
-	mcpCheckPlan,
-	recordMcpCheck,
-	remoteLibraryServer,
-	turnServers,
-} from "./mcp-servers";
-import {
-	acceptMcpToolPin,
-	getMcpToolPolicy,
-	type McpToolObservationOutcome,
-	observeMcpToolDefinitions,
-	setMcpToolPolicy,
-} from "./mcp-tool-pins";
+import { agentServers, BIND_UNSENT_SECRETS, bindUnsentSecrets, turnServers } from "./mcp-servers";
+import type { McpToolObservationOutcome } from "./mcp-tool-pins";
 import { forgetMemoriesOf } from "./memory";
 import {
 	beginImport,
@@ -315,10 +253,7 @@ import {
 } from "./outside-tasks";
 import { runPassOnce } from "./passes";
 import { modelKeyCap, modelKeyCapMicros, modelKeyCapsOf } from "./providers";
-import {
-	type PullRequestReviewSetupMade,
-	setUpPullRequestReview,
-} from "./pull-request-review-setup";
+import type { PullRequestReviewSetupMade } from "./pull-request-review-setup";
 import {
 	admitReview,
 	dueReview,
@@ -340,7 +275,6 @@ import {
 } from "./pull-request-reviews";
 import {
 	agentPause,
-	getAgent,
 	getAsset,
 	getAssetVersion,
 	getRepository,
@@ -348,22 +282,33 @@ import {
 	PAUSED_AGENT,
 	readOverview,
 } from "./queries";
-import { dueScans, finishScan, nextScanAt, requestScans, retryScan } from "./queue";
+import { dueScans, finishScan, nextScanAt, retryScan } from "./queue";
 import { RegistryAgents } from "./registry-agents";
 import { RegistryBackup } from "./registry-backup";
 import { RegistryChecks } from "./registry-checks";
 import { RegistryConversations } from "./registry-conversations";
 import { RegistryEnvironment } from "./registry-environment";
+import { RegistryEvaluations } from "./registry-evaluations";
 import { evidenceKey, RegistryEvidenceStatus } from "./registry-evidence-status";
 import { RegistryGitLab } from "./registry-gitlab";
 import { RegistryLibrary } from "./registry-library";
+import {
+	type McpOAuthOpened,
+	type McpOAuthParts,
+	RegistryMcpServers,
+} from "./registry-mcp-servers";
+import { RegistryMcpTools } from "./registry-mcp-tools";
 import { RegistryMemory } from "./registry-memory";
 import { RegistryProjects } from "./registry-projects";
 import { RegistryProviderKeys } from "./registry-provider-keys";
+import { RegistryRunInspection } from "./registry-run-inspection";
+import { RegistryScans } from "./registry-scans";
+import { RegistrySetupApplications } from "./registry-setup-applications";
 import { RegistrySetups } from "./registry-setups";
 import { RegistryTeams } from "./registry-teams";
 import { RegistryTelemetry } from "./registry-telemetry";
 import { RegistryTrackSources } from "./registry-track-sources";
+import { type ConnectedTrigger, RegistryTriggerAdmin } from "./registry-trigger-admin";
 import { RegistryWikis } from "./registry-wikis";
 import {
 	AGENTS_STAGING,
@@ -409,28 +354,18 @@ import {
 	writeReviewContinuationClaim,
 } from "./review-continuations";
 import {
-	activeRuns,
 	beginRun,
 	expireRuns,
 	finishRun,
-	getEvaluationDraft,
 	getRun,
-	getRunStartingRevision,
 	hasRuns,
 	keyedProviderCost,
-	listNestedRuns,
-	listReplays,
-	listRuns,
 	nextRunExpiryAt,
 	recordRunPullRequest,
-	recordRunStartingRevision,
 	refuseRun,
-	removeEvaluationDraft,
 	runHadSandbox,
 	runningRuns,
-	runUsage,
 	sandboxSeconds,
-	saveEvaluationDraft,
 } from "./runs";
 import { importSample, type SampleInput } from "./sample";
 import {
@@ -467,14 +402,9 @@ import {
 	sourceFor,
 	writerFor,
 } from "./sources";
-import { type Db, toApplication } from "./state";
+import type { Db } from "./state";
 import { nestedTurnPlan, teamTurnPlan } from "./team-turns";
 import { type TeamPosition, turnEdges } from "./teams";
-import {
-	exportToolCalls as readToolCallExport,
-	listToolCalls as readToolCalls,
-	recordToolCalls as writeToolCalls,
-} from "./tool-calls";
 import {
 	nextTrackReportAt,
 	type PendingTrackReport,
@@ -490,21 +420,17 @@ import {
 	trackReportBody,
 } from "./track-reports";
 import { trackSourceKeyPlace } from "./track-sources";
-import { setUpTrackTriage, type TrackTriageMade } from "./track-triage";
-import { setUpTrackWork, type TrackWorkMade } from "./track-work";
+import type { TrackTriageMade } from "./track-triage";
+import type { TrackWorkMade } from "./track-work";
 import {
 	admitDelivery,
 	admitMailDelivery,
 	admitRelease,
 	admitScheduledRun,
 	currentMailReservation,
-	deleteTrigger,
 	deliveryOf,
 	dueSchedules,
-	insertTrigger,
-	listTriggers,
 	matchesScriptedExecution,
-	newTriggerSecret,
 	nextScheduleAt,
 	releaseEnrollment,
 	releaseEvidence,
@@ -512,15 +438,12 @@ import {
 	releaseOrdinaryFence,
 	releaseReservation,
 	releaseTarget,
-	replaceSecret,
-	secretStartOf,
 	settleDelivery,
 	settleMailReservation,
 	trackQueuedReport,
 	trackRefusalReport,
 	triggerPlace,
 	triggerRow,
-	updateTrigger,
 	verifyDelivery,
 } from "./triggers";
 import { refused, type TurnRefusal } from "./turn-refusals";
@@ -535,7 +458,6 @@ import {
 	wikisUnderway,
 } from "./wiki";
 
-const ids = z.array(id).max(1000);
 const evidencePullNumber = z.number().int().positive().max(Number.MAX_SAFE_INTEGER);
 
 function mergedEvidenceKey(repository: string, number: number): string {
@@ -800,38 +722,20 @@ export class RegistryDO extends DurableObject {
 	readonly #gitlab: RegistryGitLab;
 	readonly #telemetry: RegistryTelemetry;
 	readonly #providerKeys: RegistryProviderKeys;
+	readonly #evaluations: RegistryEvaluations;
+	readonly #runInspection: RegistryRunInspection;
+	readonly #triggerAdmin: RegistryTriggerAdmin;
+	readonly #scans: RegistryScans;
+	readonly #mcpServers: RegistryMcpServers;
+	readonly #mcpTools: RegistryMcpTools;
 	readonly #evidenceStatus: RegistryEvidenceStatus;
 	readonly #trackSources: RegistryTrackSources;
 	readonly #agents: RegistryAgents;
 	readonly #projects: RegistryProjects;
 	readonly #setups: RegistrySetups;
+	readonly #setupApplications: RegistrySetupApplications;
 	readonly #teams: RegistryTeams;
 	readonly #wikis: RegistryWikis;
-	readonly #mcpHealth = new Map<
-		string,
-		{
-			state: "connected" | "needs-reconnecting" | "could-not-check";
-			checkedAt: number;
-			reason?: string;
-		}
-	>();
-	readonly #mcpHealthRunning = new Map<
-		string,
-		{ started: number; lease: string; generation: number }
-	>();
-	readonly #mcpHealthGeneration = new Map<string, number>();
-	readonly #mcpRefreshRunning = new Map<string, { started: number; lease: string }>();
-	#clearMcpHealth(assetId: string): void {
-		for (const key of this.#mcpHealth.keys()) {
-			if (key.startsWith(`${assetId}:`)) this.#mcpHealth.delete(key);
-		}
-		this.#mcpHealthGeneration.set(assetId, (this.#mcpHealthGeneration.get(assetId) ?? 0) + 1);
-	}
-	#clearAllMcpHealth(): void {
-		for (const server of listMcpServers(this.#db)) this.#clearMcpHealth(server.asset.id);
-	}
-	/** Setups being applied, by repository and setup, so one is not applied twice at once. */
-	readonly #applying = new Set<string>();
 	/** Sandbox admissions whose meter RPC is in flight in this object. */
 	readonly #sandboxAdmissionsInFlight = new Map<
 		string,
@@ -915,14 +819,28 @@ export class RegistryDO extends DurableObject {
 			db: this.#db,
 			write: (fn) => this.#write(fn),
 		});
+		this.#mcpServers = new RegistryMcpServers({
+			db: this.#db,
+			write: (fn) => this.#write(fn),
+			sealerOf: () => this.#sealerOf(),
+			open: (sealer, place, sealed) => this.#open(sealer, place, sealed),
+			openEnvironment: (agentId) => this.#environment.openEnvironment(agentId),
+			randomToken,
+		});
 		this.#environment = new RegistryEnvironment({
 			db: this.#db,
 			write: (fn) => this.#write(fn),
 			sealerOf: () => this.#sealerOf(),
 			open: (sealer, place, sealed) => this.#open(sealer, place, sealed),
-			clearAllMcpHealth: () => this.#clearAllMcpHealth(),
+			clearAllMcpHealth: () => this.#mcpServers.clearAllHealth(),
 		});
 		this.#backup = new RegistryBackup({ db: this.#db, storage: ctx.storage });
+		this.#scans = new RegistryScans({
+			db: this.#db,
+			write: (fn) => this.#write(fn),
+			scheduleAlarm: () => this.#scheduleAlarm(),
+			liveRepositoryOf: (provider, externalId) => this.#liveRepositoryOf(provider, externalId),
+		});
 		this.#gitlab = new RegistryGitLab({
 			db: this.#db,
 			write: (fn) => this.#write(fn),
@@ -943,13 +861,45 @@ export class RegistryDO extends DurableObject {
 			sealerOf: () => this.#sealerOf(),
 			open: (sealer, place, sealed) => this.#open(sealer, place, sealed),
 		});
+		this.#evaluations = new RegistryEvaluations({
+			db: this.#db,
+			write: (fn) => this.#write(fn),
+			moving: () => Boolean(moveStateNow(this.ctx.storage, Date.now())),
+			forgotten: () => forgottenMove(this.ctx.storage),
+			liveRepositoryOf: (externalId) => this.#liveRepositoryOf("github", externalId),
+			connectedGitHubRepository: (repositoryId) => this.#connectedGitHubRepository(repositoryId),
+		});
+		this.#runInspection = new RegistryRunInspection({
+			db: this.#db,
+			write: (fn) => this.#write(fn),
+			withExpiredRuns: (read) => this.#withExpiredRuns(read),
+			idleMinutes: () => this.#idleMinutes(),
+		});
+		this.#triggerAdmin = new RegistryTriggerAdmin({
+			db: this.#db,
+			write: (fn) => this.#write(fn),
+			sealerOf: () => this.#sealerOf(),
+			scheduleAlarm: () => this.#scheduleAlarm(),
+		});
+		this.#mcpTools = new RegistryMcpTools({
+			db: this.#db,
+			write: (fn) => this.#write(fn),
+			noteEvents: (events) => this.#noteMcpToolPinEvents(events),
+			clearHealth: (assetId) => this.#mcpServers.clearHealth(assetId),
+		});
 		this.#agents = new RegistryAgents({
 			db: this.#db,
 			write: (fn) => this.#write(fn),
-			clearMcpHealth: () => this.#clearAllMcpHealth(),
+			clearMcpHealth: () => this.#mcpServers.clearAllHealth(),
 		});
 		this.#projects = new RegistryProjects({ db: this.#db, write: (fn) => this.#write(fn) });
 		this.#setups = new RegistrySetups({ db: this.#db, write: (fn) => this.#write(fn) });
+		this.#setupApplications = new RegistrySetupApplications({
+			db: this.#db,
+			write: (fn) => this.#write(fn),
+			scheduleAlarm: () => this.#scheduleAlarm(),
+			writerFor: (repository) => writerFor(this.env as SourceEnv, repository),
+		});
 		this.#teams = new RegistryTeams({ db: this.#db, write: (fn) => this.#write(fn) });
 		this.#wikis = new RegistryWikis({
 			db: this.#db,
@@ -1149,33 +1099,7 @@ export class RegistryDO extends DurableObject {
 		repositoryId: string,
 		setupUrl?: string,
 	): Promise<ApplyOutcome | ApplyRefusal> {
-		const setup = id.parse(setupId);
-		const repository = id.parse(repositoryId);
-		const link = z.url().max(2000).optional().parse(setupUrl) ?? null;
-		const key = `${repository}:${setup}`;
-		if (this.#applying.has(key)) {
-			return { status: "refused", message: "This setup is already being applied there" };
-		}
-		this.#applying.add(key);
-		try {
-			const prepared = prepareApplication(this.#db, setup, repository);
-			const writer = writerFor(this.env as SourceEnv, prepared.repository);
-			if ("unavailable" in writer) throw new ApplyError(writer.unavailable);
-			const ran = await runApplication(this.#db, writer, prepared, link, (saved) =>
-				this.#write(() => saveApplication(this.#db, saved, Date.now())),
-			);
-			return ran.application === null
-				? ran
-				: { ...ran, application: toApplication(ran.application) };
-		} catch (error) {
-			if (error instanceof ApplyError) return { status: "refused", message: error.message };
-			throw error;
-		} finally {
-			this.#applying.delete(key);
-			// Finding an old pull request merged queued a scan of the repository, even if applying
-			// was refused after that.
-			await this.#scheduleAlarm();
-		}
+		return this.#setupApplications.applySetup(setupId, repositoryId, setupUrl);
 	}
 
 	// Agents run by Gateweave, which owners and admins define.
@@ -1264,21 +1188,17 @@ export class RegistryDO extends DurableObject {
 
 	/** Adds a remote MCP server to the library. Returns its id. */
 	createMcpServer(input: McpServerInput): string {
-		const data = mcpServerInput.parse(input);
-		return this.#write(() => createMcpServer(this.#db, data, Date.now()));
+		return this.#mcpServers.create(input);
 	}
 
 	/** Saves a library MCP server's settings as its next version. Returns its current version. */
 	editMcpServer(input: McpServerEditInput): number {
-		const data = mcpServerEditInput.parse(input);
-		const version = this.#write(() => editMcpServer(this.#db, data, Date.now()));
-		this.#clearMcpHealth(data.assetId);
-		return version;
+		return this.#mcpServers.edit(input);
 	}
 
 	/** The live library MCP servers with how an agent reaches each, who pins it and its last check. */
 	listMcpServers(): McpServerEntry[] {
-		return listMcpServers(this.#db);
+		return this.#mcpServers.list();
 	}
 
 	/**
@@ -1287,13 +1207,7 @@ export class RegistryDO extends DurableObject {
 	 * to a browser. Null when no live library MCP server has this id.
 	 */
 	async mcpCheckTarget(assetId: string, agentId?: string): Promise<TurnMcpServer | null> {
-		const plan = mcpCheckPlan(this.#db, id.parse(assetId), agentId ? id.parse(agentId) : undefined);
-		if (!plan) return null;
-		const environment = plan.agentId ? await this.#environment.openEnvironment(plan.agentId) : null;
-		const server = { assetId: plan.assetId, name: plan.name, reading: plan.reading, tools: null };
-		// A check has no sandbox, so it cannot start a local command.
-		const [target] = this.#write(() => turnServers(this.#db, [server], environment, false));
-		return target ?? null;
+		return this.#mcpServers.checkTarget(assetId, agentId);
 	}
 
 	// MCP servers connected through OAuth (`./mcp-oauth.ts`). These are for the app's
@@ -1307,28 +1221,12 @@ export class RegistryDO extends DurableObject {
 		assetId: string,
 		by: string,
 	): { state: string; serverUrl: string } | ProviderRefusal {
-		const asset = id.parse(assetId);
-		const member = id.parse(by);
-		return this.#write(() => {
-			const server = remoteLibraryServer(this.#db, asset);
-			if ("problem" in server) return refused(server.problem);
-			const state = randomToken();
-			beginOAuth(
-				this.#db,
-				{ assetId: asset, serverUrl: server.url, by: member },
-				state,
-				Date.now(),
-			);
-			return { state, serverUrl: server.url };
-		});
+		return this.#mcpServers.oauthBegin(assetId, by);
 	}
 
 	/** Uses up the flow's state as the server sends it back: true when it is good, for `by`. */
 	mcpOAuthTakeState(assetId: string, state: string, by: string): boolean {
-		const asset = id.parse(assetId);
-		const given = z.string().min(1).max(200).parse(state);
-		const member = id.parse(by);
-		return this.#write(() => takeState(this.#db, asset, given, member, Date.now()));
+		return this.#mcpServers.oauthTakeState(assetId, state, by);
 	}
 
 	// Connecting Track in one step (`./track-connect.ts`). For the app's server code
@@ -1390,17 +1288,7 @@ export class RegistryDO extends DurableObject {
 		  }
 		| { kind: "busy" }
 		| { kind: "claimed"; generation: number; lease: string } {
-		const asset = `${id.parse(assetId)}:${agentId ? id.parse(agentId) : ""}`;
-		const now = Date.now();
-		const cached = this.#mcpHealth.get(asset);
-		if (cached && now - cached.checkedAt < 5 * 60_000) return { kind: "cached", ...cached };
-		const connection = id.parse(assetId);
-		const started = this.#mcpHealthRunning.get(connection);
-		if (started && now - started.started < 45_000) return { kind: "busy" };
-		const generation = this.#mcpHealthGeneration.get(connection) ?? 0;
-		const lease = crypto.randomUUID();
-		this.#mcpHealthRunning.set(connection, { started: now, lease, generation });
-		return { kind: "claimed", generation, lease };
+		return this.#mcpServers.healthClaim(assetId, agentId);
 	}
 
 	mcpHealthComplete(
@@ -1411,226 +1299,58 @@ export class RegistryDO extends DurableObject {
 		checkedAt = Date.now(),
 		agentId?: string,
 	): boolean {
-		const connection = id.parse(assetId);
-		const agent = agentId === undefined ? undefined : id.parse(agentId);
-		const parsedGeneration = z.number().int().nonnegative().parse(generation);
-		const parsedLease = z.uuid().parse(lease);
-		const checked = z.number().finite().parse(checkedAt);
-		const data = z
-			.object({
-				state: z.enum(["connected", "needs-reconnecting", "could-not-check"]),
-				reason: z.string().max(1000).optional(),
-			})
-			.parse(result);
-		const current = this.#mcpHealthRunning.get(connection);
-		if (!current || current.lease !== parsedLease || current.generation !== parsedGeneration)
-			return false;
-		this.#mcpHealthRunning.delete(connection);
-		if (generation !== (this.#mcpHealthGeneration.get(connection) ?? 0)) return false;
-		const key = `${connection}:${agent ?? ""}`;
-		this.#mcpHealth.set(key, { ...data, checkedAt: checked });
-		return true;
+		return this.#mcpServers.healthComplete(assetId, result, generation, lease, checkedAt, agentId);
 	}
 
 	mcpHealthRelease(assetId: string, lease: string): void {
-		const asset = id.parse(assetId);
-		if (this.#mcpHealthRunning.get(asset)?.lease === z.uuid().parse(lease))
-			this.#mcpHealthRunning.delete(asset);
+		this.#mcpServers.healthRelease(assetId, lease);
 	}
 
 	mcpHealthInvalidate(assetId: string): void {
-		this.#clearMcpHealth(id.parse(assetId));
+		this.#mcpServers.healthInvalidate(assetId);
 	}
 
 	mcpRefreshClaim(assetId: string): { kind: "claimed"; lease: string } | { kind: "busy" } {
-		const asset = id.parse(assetId);
-		const now = Date.now();
-		const current = this.#mcpRefreshRunning.get(asset);
-		if (current && now - current.started < 45_000) return { kind: "busy" };
-		const lease = crypto.randomUUID();
-		this.#mcpRefreshRunning.set(asset, { started: now, lease });
-		return { kind: "claimed", lease };
+		return this.#mcpServers.refreshClaim(assetId);
 	}
 
 	mcpRefreshRelease(assetId: string, lease: string): void {
-		const asset = id.parse(assetId);
-		if (this.#mcpRefreshRunning.get(asset)?.lease === z.uuid().parse(lease))
-			this.#mcpRefreshRunning.delete(asset);
+		this.#mcpServers.refreshRelease(assetId, lease);
 	}
 
 	/** What the OAuth client kept for a server, opened only in server-side memory. */
 	async mcpOAuthOpen(assetId: string): Promise<McpOAuthOpened | null> {
-		const asset = id.parse(assetId);
-		const row = oauthRow(this.#db, asset);
-		if (!row) return null;
-		return (await this.#openMcpOAuth(asset, row)).value;
-	}
-
-	async #openMcpOAuth(asset: string, row: McpOAuthRow) {
-		const sealer = await this.#sealerOf();
-		if ("unavailable" in sealer) return { value: null, sealed: null };
-		const open = async (part: "client" | "verifier" | "tokens", sealed: string | null) => {
-			if (sealed === null) return { value: null, sealed: null };
-			try {
-				const opened = await this.#open(sealer, oauthPlace(asset, part), sealed);
-				return { value: JSON.parse(opened.plaintext) as unknown, sealed: opened.sealed };
-			} catch {
-				return { value: null, sealed };
-			}
-		};
-		const jsonObject = (value: unknown, part: string): McpOAuthJson | null => {
-			const parsed = mcpOAuthJson.safeParse(value);
-			if (parsed.success) return parsed.data as McpOAuthJson;
-			if (value !== null) console.warn("mcp-oauth-invalid-json", { part });
-			return null;
-		};
-		const client = await open("client", row.sealedClient);
-		const verifier =
-			row.stateExpiresAt !== null && row.stateExpiresAt > Date.now()
-				? await open("verifier", row.sealedVerifier)
-				: { value: null, sealed: row.sealedVerifier };
-		const tokens = await open("tokens", row.sealedTokens);
-		return {
-			value: {
-				serverUrl: row.serverUrl,
-				authorizationServer: jsonObject(row.authorizationServer, "authorizationServer"),
-				client: jsonObject(client.value, "client"),
-				verifier: verifier.value as string | null,
-				tokens: jsonObject(tokens.value, "tokens"),
-			},
-			sealed: { client: client.sealed, verifier: verifier.sealed, tokens: tokens.sealed },
-		};
+		return this.#mcpServers.oauthOpen(assetId);
 	}
 
 	/** Keeps, sealed, what the OAuth client saves for a server; null clears a part. */
 	async mcpOAuthSave(assetId: string, parts: McpOAuthParts): Promise<boolean> {
-		return this.#mcpOAuthSave(assetId, parts, true);
-	}
-
-	async #mcpOAuthSave(assetId: string, parts: McpOAuthParts, retry: boolean): Promise<boolean> {
-		const asset = id.parse(assetId);
-		const baseline = oauthRow(this.#db, asset);
-		let openedSealed: {
-			client: string | null;
-			verifier: string | null;
-			tokens: string | null;
-		} | null = null;
-		if (
-			parts.expectedTokens !== undefined ||
-			parts.expectedClient !== undefined ||
-			parts.expectedVerifier !== undefined
-		) {
-			const openedResult = baseline && (await this.#openMcpOAuth(asset, baseline));
-			const opened = openedResult?.value;
-			openedSealed = openedResult?.sealed ?? null;
-			if (
-				parts.expectedTokens !== undefined &&
-				canonicalOAuthJson(opened?.tokens ?? null) !== canonicalOAuthJson(parts.expectedTokens)
-			)
-				return false;
-			if (
-				parts.expectedClient !== undefined &&
-				canonicalOAuthJson(opened?.client ?? null) !== canonicalOAuthJson(parts.expectedClient)
-			)
-				return false;
-			if (parts.expectedVerifier !== undefined && opened?.verifier !== parts.expectedVerifier)
-				return false;
-		}
-		const prior = openedSealed?.tokens ?? baseline?.sealedTokens;
-		const priorClient = openedSealed?.client ?? baseline?.sealedClient;
-		const priorVerifier = openedSealed?.verifier ?? baseline?.sealedVerifier;
-		const sealer = await this.#sealerOf();
-		if ("unavailable" in sealer) return false;
-		const seal = async (part: "client" | "verifier" | "tokens", value: unknown) =>
-			value === undefined
-				? undefined
-				: value === null
-					? null
-					: await sealer.seal(oauthPlace(asset, part), JSON.stringify(value));
-		const sealed = {
-			sealedClient: await seal("client", parts.client),
-			sealedVerifier: await seal("verifier", parts.verifier),
-			sealedTokens: await seal("tokens", parts.tokens),
-			...(parts.authorizationServer === undefined
-				? {}
-				: { authorizationServer: parts.authorizationServer }),
-		};
-		const defined = Object.fromEntries(
-			Object.entries(sealed).filter(([, value]) => value !== undefined),
-		);
-		const saved = this.#write(() => {
-			const current = oauthRow(this.#db, asset);
-			if (parts.expectedTokens !== undefined && current?.sealedTokens !== prior) return false;
-			if (parts.expectedClient !== undefined && current?.sealedClient !== priorClient) return false;
-			if (parts.expectedVerifier !== undefined && current?.sealedVerifier !== priorVerifier)
-				return false;
-			if (
-				parts.unlessSigningIn &&
-				current?.stateExpiresAt !== null &&
-				current?.stateExpiresAt !== undefined &&
-				current.stateExpiresAt > Date.now() &&
-				(current.state !== null || current.sealedVerifier !== null)
-			)
-				return false;
-			return saveOAuth(this.#db, asset, defined);
-		});
-		if (!saved && retry && openedSealed) {
-			const current = oauthRow(this.#db, asset);
-			if (
-				(parts.expectedTokens !== undefined && current?.sealedTokens !== prior) ||
-				(parts.expectedClient !== undefined && current?.sealedClient !== priorClient) ||
-				(parts.expectedVerifier !== undefined && current?.sealedVerifier !== priorVerifier)
-			)
-				return this.#mcpOAuthSave(assetId, parts, false);
-		}
-		if (
-			saved &&
-			parts.tokens !== undefined &&
-			(parts.tokens === null || parts.expectedTokens === undefined)
-		)
-			this.#clearMcpHealth(asset);
-		return saved;
+		return this.#mcpServers.oauthSave(assetId, parts);
 	}
 
 	/** Marks a server connected by `by`, once the flow kept its first tokens. */
 	mcpOAuthConnected(assetId: string, by: string): void {
-		const asset = id.parse(assetId);
-		const member = id.parse(by);
-		this.#write(() => markConnected(this.#db, asset, member, Date.now()));
-		this.#clearMcpHealth(asset);
+		this.#mcpServers.oauthConnected(assetId, by);
 	}
 
 	/** Forgets a server's OAuth connection. False when it had none. */
 	mcpOAuthDisconnect(assetId: string): boolean {
-		const asset = id.parse(assetId);
-		const removed = this.#write(() => forgetOAuth(this.#db, asset));
-		if (removed) this.#clearMcpHealth(asset);
-		return removed;
+		return this.#mcpServers.oauthDisconnect(assetId);
 	}
 
 	/** Keeps how checking a server went as its last check. Null when it is not in the library. */
 	recordMcpCheck(assetId: string, result: McpCheckResult, actorId?: string): McpCheck | null {
-		const asset = id.parse(assetId);
-		const data = mcpCheckResult.parse(result);
-		const actor = actorId === undefined ? null : id.parse(actorId);
-		const recorded = this.#write(() => recordMcpCheck(this.#db, asset, data, Date.now(), actor));
-		if (recorded) {
-			this.#noteMcpToolPinEvents(recorded.events);
-			this.#clearMcpHealth(asset);
-		}
-		return recorded?.check ?? null;
+		return this.#mcpTools.recordCheck(assetId, result, actorId);
 	}
 
 	/** The workspace's policy for changed MCP tool definitions. */
 	getMcpToolPolicy(): McpToolPolicy {
-		return getMcpToolPolicy(this.#db);
+		return this.#mcpTools.policy();
 	}
 
 	/** Saves the workspace's policy for changed MCP tool definitions. */
 	setMcpToolPolicy(autoAccept: boolean, setBy: string): McpToolPolicy {
-		const accept = z.boolean().parse(autoAccept);
-		const actor = id.parse(setBy);
-		return this.#write(() => setMcpToolPolicy(this.#db, accept, actor, Date.now()));
+		return this.#mcpTools.setPolicy(autoAccept, setBy);
 	}
 
 	/**
@@ -1641,25 +1361,12 @@ export class RegistryDO extends DurableObject {
 	observeMcpTools(
 		input: McpToolObservationInput,
 	): Pick<McpToolObservationOutcome, "refs" | "state"> | null {
-		const data = mcpToolObservation.parse(input);
-		const observed = this.#write(() => observeMcpToolDefinitions(this.#db, data, Date.now()));
-		if (!observed) return null;
-		this.#noteMcpToolPinEvents(observed.events);
-		return { refs: observed.refs, state: observed.state };
+		return this.#mcpTools.observe(input);
 	}
 
 	/** Accepts a server version's waiting tool definitions. Null when none wait. */
 	acceptMcpToolPin(assetId: string, version: number, pendingDigest: string, acceptedBy: string) {
-		const asset = id.parse(assetId);
-		const actor = id.parse(acceptedBy);
-		const pinned = z.number().int().positive().parse(version);
-		const digest = z.string().length(64).parse(pendingDigest);
-		const accepted = this.#write(() =>
-			acceptMcpToolPin(this.#db, asset, pinned, digest, actor, Date.now()),
-		);
-		if (!accepted) return null;
-		this.#noteMcpToolPinEvents([accepted.event]);
-		return accepted.pin;
+		return this.#mcpTools.accept(assetId, version, pendingDigest, acceptedBy);
 	}
 
 	/** Stores a secret's value, sealed, in place of the earlier one. */
@@ -3201,77 +2908,44 @@ export class RegistryDO extends DurableObject {
 	 * in its total; one member's with `startedBy`.
 	 */
 	listRuns(options: { startedBy?: string; before?: RunCursor } = {}): TotaledRun[] {
-		const startedBy = id.optional().parse(options.startedBy);
-		const before = runCursor.optional().parse(options.before);
-		return this.#withExpiredRuns(() =>
-			listRuns(this.#db, { startedBy, before }, this.#idleMinutes()),
-		);
+		return this.#runInspection.listRuns(options);
 	}
 
 	getRun(runId: string): TotaledRun | null {
-		const run = id.parse(runId);
-		return this.#withExpiredRuns(() => getRun(this.#db, run, this.#idleMinutes()));
+		return this.#runInspection.getRun(runId);
 	}
 
 	/** Records one chunk of a run's gateway MCP calls. Idempotent by trace-span id. */
 	recordToolCalls(runId: string, calls: ToolCallReport[]): boolean {
-		const run = id.parse(runId);
-		const batch = toolCallReportBatch.parse(calls);
-		if (batch.length === 0) return true;
-		return this.#write(() => writeToolCalls(this.#db, run, batch));
+		return this.#runInspection.recordToolCalls(runId, calls);
 	}
 
 	/** Cross-run gateway MCP calls, newest first, with the same member visibility as run usage. */
 	listToolCalls(options: { startedBy?: string; filter?: ToolCallFilter } = {}): ToolCall[] {
-		const startedBy = id.optional().parse(options.startedBy);
-		const filter = toolCallFilter.optional().parse(options.filter) ?? {};
-		return readToolCalls(this.#db, { startedBy, filter });
+		return this.#runInspection.listToolCalls(options);
 	}
 
 	/** The newest matching gateway MCP calls for a bounded CSV export. */
 	exportToolCalls(
 		options: { startedBy?: string; filter?: Omit<ToolCallFilter, "before"> } = {},
 	): ToolCall[] {
-		const startedBy = id.optional().parse(options.startedBy);
-		const parsed = toolCallFilter.optional().parse(options.filter) ?? {};
-		const { before: _, ...filter } = parsed;
-		return readToolCallExport(this.#db, { startedBy, filter });
+		return this.#runInspection.exportToolCalls(options);
 	}
 
 	getEvaluationDraft(runId: string) {
-		const run = id.parse(runId);
-		if (forgottenMove(this.ctx.storage)) return null;
-		return getEvaluationDraft(this.#db, run);
+		return this.#evaluations.getEvaluationDraft(runId);
 	}
 
 	getEvaluationSetup(runId: string) {
-		const run = id.parse(runId);
-		if (moveStateNow(this.ctx.storage, Date.now()) || forgottenMove(this.ctx.storage)) return null;
-		return getEvaluationSetup(this.#db, run);
+		return this.#evaluations.getEvaluationSetup(runId);
 	}
 
 	getEvaluationDefinition(runId: string) {
-		const run = id.parse(runId);
-		if (moveStateNow(this.ctx.storage, Date.now()) || forgottenMove(this.ctx.storage)) return null;
-		const setup = getEvaluationSetup(this.#db, run);
-		if (!setup) return null;
-		const target = evaluationExpectationTarget(this.#db, run, setup);
-		const expectation: EvaluationExpectationStatus | null = target && {
-			configured: target.configured,
-			editRevision: this.#evaluationExpectationSource(run, target)?.editRevision ?? null,
-		};
-		return {
-			setup,
-			expectation,
-		};
+		return this.#evaluations.getEvaluationDefinition(runId);
 	}
 
 	getEvaluationExpectationSource(runId: string, editRevision: string) {
-		const run = id.parse(runId);
-		const edit = evaluationEditRevision.parse(editRevision);
-		if (moveStateNow(this.ctx.storage, Date.now()) || forgottenMove(this.ctx.storage)) return null;
-		const source = this.#evaluationExpectationSource(run);
-		return source?.editRevision === edit ? source : null;
+		return this.#evaluations.getEvaluationExpectationSource(runId, editRevision);
 	}
 
 	/**
@@ -3279,40 +2953,11 @@ export class RegistryDO extends DurableObject {
 	 * expectation hashes never leave the registry through this method.
 	 */
 	getEvaluationOutcomeTarget(runId: string, editRevision: string) {
-		const run = id.parse(runId);
-		const edit = evaluationEditRevision.parse(editRevision);
-		if (moveStateNow(this.ctx.storage, Date.now()) || forgottenMove(this.ctx.storage)) return null;
-		const outcome = evaluationOutcomeTarget(this.#db, run);
-		const source = this.#evaluationExpectationSource(run, outcome);
-		if (!outcome || !source || source.editRevision !== edit) return null;
-		const { expectation, ...target } = outcome;
-		return {
-			...target,
-			owner: source.owner,
-			name: source.name,
-			installationId: source.installationId,
-			connection: source.connection,
-			epoch: source.epoch,
-			path: expectation.path,
-		};
+		return this.#evaluations.getEvaluationOutcomeTarget(runId, editRevision);
 	}
 
 	checkEvaluationOutcomeBinding(runId: string, editRevision: string, binding: unknown): boolean {
-		const run = id.parse(runId);
-		const edit = evaluationEditRevision.parse(editRevision);
-		const installation = evaluationInstallationBinding.parse(binding);
-		if (moveStateNow(this.ctx.storage, Date.now()) || forgottenMove(this.ctx.storage)) {
-			return false;
-		}
-		const outcome = evaluationOutcomeTarget(this.#db, run);
-		const source = this.#evaluationExpectationSource(run, outcome);
-		return (
-			outcome !== null &&
-			source !== null &&
-			source !== undefined &&
-			source.editRevision === edit &&
-			sameEvaluationInstallation(source, installation)
-		);
+		return this.#evaluations.checkEvaluationOutcomeBinding(runId, editRevision, binding);
 	}
 
 	checkEvaluationOutcome(
@@ -3321,37 +2966,11 @@ export class RegistryDO extends DurableObject {
 		binding: unknown,
 		observedHash: unknown,
 	): "pass" | "fail" | "stale" {
-		const run = id.parse(runId);
-		const edit = evaluationEditRevision.parse(editRevision);
-		const installation = evaluationInstallationBinding.parse(binding);
-		const observed = z
-			.string()
-			.regex(/^[0-9a-f]{64}$/)
-			.parse(observedHash);
-		if (moveStateNow(this.ctx.storage, Date.now()) || forgottenMove(this.ctx.storage)) {
-			return "stale";
-		}
-		const outcome = evaluationOutcomeTarget(this.#db, run);
-		const source = this.#evaluationExpectationSource(run, outcome);
-		if (
-			!outcome ||
-			!source ||
-			source.editRevision !== edit ||
-			!sameEvaluationInstallation(source, installation)
-		)
-			return "stale";
-		return outcome.expectation.expectedHash === observed ? "pass" : "fail";
+		return this.#evaluations.checkEvaluationOutcome(runId, editRevision, binding, observedHash);
 	}
 
 	checkEvaluationInstallation(externalId: string, binding: unknown): boolean {
-		const external = canonicalGitHubId.parse(externalId);
-		const expected = evaluationInstallationBinding.parse(binding);
-		if (forgottenMove(this.ctx.storage)) return false;
-		const row = this.#liveRepositoryOf("github", external);
-		return (
-			row !== undefined &&
-			sameEvaluationInstallation(this.#connectedGitHubRepository(row), expected)
-		);
+		return this.#evaluations.checkEvaluationInstallation(externalId, binding);
 	}
 
 	setEvaluationExpectation(
@@ -3360,78 +2979,23 @@ export class RegistryDO extends DurableObject {
 		binding: unknown,
 		expectation: unknown,
 	) {
-		const run = id.parse(runId);
-		const edit = evaluationEditRevision.parse(editRevision);
-		const installation = evaluationInstallationBinding.parse(binding);
-		const data = runEvaluationExpectation.parse(expectation);
-		return this.#write(() => {
-			if (moveStateNow(this.ctx.storage, Date.now())) return false;
-			const source = this.#evaluationExpectationSource(run);
-			if (
-				!source ||
-				source.editRevision !== edit ||
-				!sameEvaluationInstallation(source, installation) ||
-				source.repositoryId !== data.repositoryId ||
-				source.commit !== data.commit ||
-				source.setupDigest !== data.setupDigest
-			)
-				return false;
-			writeEvaluationExpectation(this.#db, run, data);
-			return true;
-		});
-	}
-
-	#evaluationExpectationSource(
-		runId: string,
-		target = evaluationExpectationTarget(this.#db, runId),
-	) {
-		if (!target) return null;
-		const repositoryId = this.#liveRepositoryOf("github", target.repositoryId);
-		if (!repositoryId) return null;
-		const binding = this.#connectedGitHubRepository(repositoryId);
-		if (!binding) return null;
-		const repository = this.#db
-			.select({
-				owner: schema.repositories.owner,
-				name: schema.repositories.name,
-			})
-			.from(schema.repositories)
-			.where(eq(schema.repositories.id, repositoryId))
-			.get();
-		return (
-			repository && {
-				...target,
-				...repository,
-				installationId: binding.installationId,
-				connection: binding.connection,
-				epoch: binding.epoch,
-			}
-		);
+		return this.#evaluations.setEvaluationExpectation(runId, editRevision, binding, expectation);
 	}
 
 	saveEvaluationDraft(runId: string) {
-		const run = id.parse(runId);
-		return this.#write(() => saveEvaluationDraft(this.#db, run, Date.now()));
+		return this.#evaluations.saveEvaluationDraft(runId);
 	}
 
 	removeEvaluationDraft(runId: string): void {
-		const run = id.parse(runId);
-		this.#write(() => removeEvaluationDraft(this.#db, run));
+		this.#evaluations.removeEvaluationDraft(runId);
 	}
 
 	getRunStartingRevision(runId: string) {
-		const run = id.parse(runId);
-		if (moveStateNow(this.ctx.storage, Date.now()) || forgottenMove(this.ctx.storage)) return null;
-		return getRunStartingRevision(this.#db, run);
+		return this.#evaluations.getRunStartingRevision(runId);
 	}
 
 	recordRunStartingRevision(runId: string, revision: unknown, runtimePolicy?: unknown): void {
-		const run = id.parse(runId);
-		const start = runStartingRevision.parse(revision);
-		const policy = evaluationRuntimePolicy.safeParse(runtimePolicy);
-		this.#write(() =>
-			recordRunStartingRevision(this.#db, run, start, policy.success ? policy.data : undefined),
-		);
+		this.#evaluations.recordRunStartingRevision(runId, revision, runtimePolicy);
 	}
 
 	/**
@@ -3447,51 +3011,17 @@ export class RegistryDO extends DurableObject {
 		member: string,
 		admin: boolean,
 	): { conversationId: string } | ProviderRefusal {
-		const run = getRun(this.#db, id.parse(runId), this.#idleMinutes());
-		const at = z.number().int().nonnegative().parse(step);
-		const by = id.parse(member);
-		if (!run || (run.startedBy !== by && !(admin === true && run.triggerId !== null))) {
-			return refused("Only whoever started a run can replay it, and owners and admins a trigger's");
-		}
-		if (run.provider === RELEASE_SCRIPT_PROVIDER)
-			return refused("Scripted releases cannot be replayed");
-		if (run.parentRunId !== null) {
-			return refused("This run was a turn a team's edge asked for: replay the run at the top");
-		}
-		if (run.conversationId === null) {
-			return refused("Its conversation was deleted, so there is nothing to replay");
-		}
-		if (run.status === "running") return refused("Wait for the run to end before replaying it");
-		if (at >= Math.max(run.steps, 1)) return refused("The run has no such step");
-		const agent = getAgent(this.#db, run.agentId);
-		if (!agent?.definition) return refused(`${run.agentName} was removed, so it cannot answer`);
-		if (agent.definition.engine !== "gateweave") {
-			return refused(
-				`${agent.agent.name} runs in the sandbox's ${agent.definition.engine}, whose runs cannot be replayed yet`,
-			);
-		}
-		if (agent.definition.files) {
-			return refused(
-				`${agent.agent.name} works on files without a sandbox, whose runs cannot be replayed yet`,
-			);
-		}
-		const { conversationId } = run;
-		const started = this.#write(() =>
-			startReplay(this.#db, { id: run.id, agentId: run.agentId, conversationId }, by, Date.now()),
-		);
-		if (!started) return refused(`${run.agentName} was removed, so it cannot answer`);
-		return { conversationId: started.id };
+		return this.#runInspection.replayRun(runId, step, member, admin);
 	}
 
 	/** The runs that replay a run, oldest first. */
 	listReplays(runId: string): TotaledRun[] {
-		return listReplays(this.#db, id.parse(runId), this.#idleMinutes());
+		return this.#runInspection.listReplays(runId);
 	}
 
 	/** The runs one run called over its team's edges, in the order it called them. */
 	listNestedRuns(runId: string): TotaledRun[] {
-		const run = id.parse(runId);
-		return this.#withExpiredRuns(() => listNestedRuns(this.#db, run, this.#idleMinutes()));
+		return this.#runInspection.listNestedRuns(runId);
 	}
 
 	/**
@@ -3499,17 +3029,12 @@ export class RegistryDO extends DurableObject {
 	 * to show who is at work. Null when the conversation is not theirs, or not one a person had.
 	 */
 	activeRuns(conversationId: string, startedBy: string): Run[] | null {
-		const conversation = id.parse(conversationId);
-		const member = id.parse(startedBy);
-		const parties = conversationParties(this.#db, conversation);
-		if (!parties || parties.startedBy !== member || parties.rootId !== null) return null;
-		return this.#withExpiredRuns(() => activeRuns(this.#db, conversation, this.#idleMinutes()));
+		return this.#runInspection.activeRuns(conversationId, startedBy);
 	}
 
 	/** What runs used since `since`, a time. */
 	runUsage(since: number): RunUsage {
-		const from = z.number().int().min(0).parse(since);
-		return this.#withExpiredRuns(() => runUsage(this.#db, from));
+		return this.#runInspection.runUsage(since);
 	}
 
 	// Triggers, which owners and admins manage. A secret goes in sealed and comes out once, when it
@@ -3517,8 +3042,7 @@ export class RegistryDO extends DurableObject {
 
 	/** The workspace's triggers with their latest deliveries; with `target`, one agent's or team's. */
 	listTriggers(target?: TriggerTarget): TriggerEntry[] {
-		const parsed = target === undefined ? undefined : triggerInput.shape.target.parse(target);
-		return listTriggers(this.#db, parsed);
+		return this.#triggerAdmin.listTriggers(target);
 	}
 
 	/**
@@ -3533,34 +3057,7 @@ export class RegistryDO extends DurableObject {
 		setBy: string,
 		connected?: ConnectedTrigger,
 	): Promise<TrackTriageMade | TriggerRefusal> {
-		const { agentKey, ...plan } = trackTriagePlan.parse(input);
-		const member = id.parse(createdBy);
-		const by = z.string().trim().min(1).max(200).parse(setBy);
-		const sealer = await this.#sealerOf();
-		if ("unavailable" in sealer) return refused(sealer.unavailable);
-		const envSetId = crypto.randomUUID();
-		const { triggerId, secret } = triggerOf(connected);
-		const [sealedKey, sealedSecret] = await Promise.all([
-			sealer.seal(secretPlace(envSetId, TRACK_KEY_VARIABLE), agentKey),
-			sealer.seal(triggerPlace(triggerId), secret),
-		]);
-		const made = this.#write(() =>
-			setUpTrackTriage(
-				this.#db,
-				{
-					...plan,
-					envSetId,
-					sealedKey,
-					triggerId,
-					sealedSecret,
-					secretStart: secretStartOf(secret),
-					createdBy: member,
-					setBy: by,
-				},
-				Date.now(),
-			),
-		);
-		return "refused" in made ? refused(made.refused) : made;
+		return this.#triggerAdmin.setUpTrackTriage(input, createdBy, setBy, connected);
 	}
 
 	/**
@@ -3573,34 +3070,7 @@ export class RegistryDO extends DurableObject {
 		setBy: string,
 		connected?: ConnectedTrigger,
 	): Promise<TrackWorkMade | TriggerRefusal> {
-		const { agentKey, ...plan } = trackWorkPlan.parse(input);
-		const member = id.parse(createdBy);
-		const by = z.string().trim().min(1).max(200).parse(setBy);
-		const sealer = await this.#sealerOf();
-		if ("unavailable" in sealer) return refused(sealer.unavailable);
-		const envSetId = crypto.randomUUID();
-		const { triggerId, secret } = triggerOf(connected);
-		const [sealedKey, sealedSecret] = await Promise.all([
-			sealer.seal(secretPlace(envSetId, TRACK_KEY_VARIABLE), agentKey),
-			sealer.seal(triggerPlace(triggerId), secret),
-		]);
-		const made = this.#write(() =>
-			setUpTrackWork(
-				this.#db,
-				{
-					...plan,
-					envSetId,
-					sealedKey,
-					triggerId,
-					sealedSecret,
-					secretStart: secretStartOf(secret),
-					createdBy: member,
-					setBy: by,
-				},
-				Date.now(),
-			),
-		);
-		return "refused" in made ? refused(made.refused) : made;
+		return this.#triggerAdmin.setUpTrackWork(input, createdBy, setBy, connected);
 	}
 
 	/**
@@ -3611,12 +3081,7 @@ export class RegistryDO extends DurableObject {
 		input: ReviewSetupPlan,
 		createdBy: string,
 	): PullRequestReviewSetupMade | TriggerRefusal {
-		const plan = reviewSetupPlan.parse(input);
-		const member = id.parse(createdBy);
-		const made = this.#write(() =>
-			setUpPullRequestReview(this.#db, { ...plan, createdBy: member }, Date.now()),
-		);
-		return "refused" in made ? refused(made.refused) : made;
+		return this.#triggerAdmin.setUpPullRequestReview(input, createdBy);
 	}
 
 	/** Adds a webhook trigger, and hands back its secret, which is not shown again. */
@@ -3626,38 +3091,7 @@ export class RegistryDO extends DurableObject {
 		// Internal opt-in. The ordinary web form never supplies a pin.
 		mailIngress?: MailIngressPin,
 	): Promise<{ trigger: Trigger; secret: string } | TriggerRefusal> {
-		const data = triggerInput.parse(input);
-		if (data.pullRequest) {
-			return refused("A pull request trigger is made with createReviewTrigger: it has no secret");
-		}
-		if (data.schedule !== null) {
-			return refused("A scheduled trigger is made with createScheduledTrigger: it has no secret");
-		}
-		const pin = mailIngressPin.optional().safeParse(mailIngress);
-		if (!pin.success) return refused("The Mail receiver needs a valid source pin and cutoff");
-		const member = id.parse(createdBy);
-		const sealer = await this.#sealerOf();
-		if ("unavailable" in sealer) return refused(sealer.unavailable);
-		const triggerId = crypto.randomUUID();
-		const secret = newTriggerSecret();
-		const sealed = await sealer.seal(triggerPlace(triggerId), secret);
-		const made = this.#write(() =>
-			insertTrigger(
-				this.#db,
-				{
-					id: triggerId,
-					...data,
-					...(pin.data && { mailIngress: pin.data }),
-					sealed,
-					secretStart: secretStartOf(secret),
-					createdBy: member,
-				},
-				Date.now(),
-			),
-		);
-		if ("refused" in made) return refused(made.refused);
-		await this.#scheduleAlarm();
-		return { trigger: made, secret };
+		return this.#triggerAdmin.createTrigger(input, createdBy, mailIngress);
 	}
 
 	/**
@@ -3668,19 +3102,7 @@ export class RegistryDO extends DurableObject {
 		input: Omit<TriggerInput, "pullRequest">,
 		createdBy: string,
 	): Promise<{ trigger: Trigger } | TriggerRefusal> {
-		const data = triggerInput.parse({ ...input, pullRequest: false });
-		if (data.schedule === null) return refused("A scheduled trigger needs a schedule");
-		const member = id.parse(createdBy);
-		const made = this.#write(() =>
-			insertTrigger(
-				this.#db,
-				{ id: crypto.randomUUID(), ...data, sealed: "", secretStart: "", createdBy: member },
-				Date.now(),
-			),
-		);
-		if ("refused" in made) return refused(made.refused);
-		await this.#scheduleAlarm();
-		return { trigger: made };
+		return this.#triggerAdmin.createScheduledTrigger(input, createdBy);
 	}
 
 	/**
@@ -3692,18 +3114,7 @@ export class RegistryDO extends DurableObject {
 		input: Omit<TriggerInput, "pullRequest">,
 		createdBy: string,
 	): Promise<{ trigger: Trigger } | TriggerRefusal> {
-		const data = triggerInput.parse({ ...input, pullRequest: true });
-		const member = id.parse(createdBy);
-		const made = this.#write(() =>
-			insertTrigger(
-				this.#db,
-				{ id: crypto.randomUUID(), ...data, sealed: "", secretStart: "", createdBy: member },
-				Date.now(),
-			),
-		);
-		if ("refused" in made) return refused(made.refused);
-		await this.#scheduleAlarm();
-		return { trigger: made };
+		return this.#triggerAdmin.createReviewTrigger(input, createdBy);
 	}
 
 	/**
@@ -3711,16 +3122,12 @@ export class RegistryDO extends DurableObject {
 	 * trigger.
 	 */
 	async updateTrigger(triggerId: string, patch: TriggerPatch): Promise<Trigger | null> {
-		const trigger = id.parse(triggerId);
-		const data = triggerPatch.parse(patch);
-		const updated = this.#write(() => updateTrigger(this.#db, trigger, data, Date.now()));
-		await this.#scheduleAlarm();
-		return updated;
+		return this.#triggerAdmin.updateTrigger(triggerId, patch);
 	}
 
 	/** Deletes a trigger and its deliveries. Its conversations and runs stay. */
 	deleteTrigger(triggerId: string): boolean {
-		return this.#write(() => deleteTrigger(this.#db, id.parse(triggerId)));
+		return this.#triggerAdmin.deleteTrigger(triggerId);
 	}
 
 	/**
@@ -3731,40 +3138,7 @@ export class RegistryDO extends DurableObject {
 		triggerId: string,
 		secret?: string,
 	): Promise<{ trigger: Trigger; secret: string } | TriggerRefusal | null> {
-		const trigger = id.parse(triggerId);
-		const next = secret === undefined ? newTriggerSecret() : triggerSecret.parse(secret);
-		// A trigger that takes no webhooks has no secret to give a new one to.
-		const current = triggerRow(this.#db, trigger);
-		if (current?.pullRequest || current?.schedule != null) {
-			return refused("This trigger has no secret: it takes no webhooks");
-		}
-		if (current?.mailIngress && secret === undefined) {
-			return refused("Use the signing secret created by Mail");
-		}
-		const sealer = await this.#sealerOf();
-		if ("unavailable" in sealer) return refused(sealer.unavailable);
-		const sealed = await sealer.seal(triggerPlace(trigger), next);
-		// The trigger can have been given a schedule while the secret was sealed. Only a row that
-		// still takes webhooks may gain the new credential.
-		return this.#write(() => {
-			const latest = triggerRow(this.#db, trigger);
-			if (!latest) return null;
-			if (latest.pullRequest || latest.schedule != null) {
-				return refused("This trigger has no secret: it takes no webhooks");
-			}
-			if (latest.mailIngress && secret === undefined) {
-				return refused("Use the signing secret created by Mail");
-			}
-			const replaced = replaceSecret(
-				this.#db,
-				trigger,
-				sealed,
-				secretStartOf(next),
-				Date.now(),
-				latest.mailIngress !== null,
-			);
-			return replaced && { trigger: replaced, secret: next };
-		});
+		return this.#triggerAdmin.replaceTriggerSecret(triggerId, secret);
 	}
 
 	/**
@@ -4685,11 +4059,7 @@ export class RegistryDO extends DurableObject {
 	 * pushed since the last scan. Returns how many are live and queued.
 	 */
 	async requestScans(repositoryIds: string[], force = false): Promise<number> {
-		const repositories = ids.parse(repositoryIds);
-		const forced = z.boolean().parse(force);
-		const queued = this.#write(() => requestScans(this.#db, repositories, Date.now(), forced));
-		await this.#scheduleAlarm();
-		return queued;
+		return this.#scans.requestScans(repositoryIds, force);
 	}
 
 	/**
@@ -4697,9 +4067,7 @@ export class RegistryDO extends DurableObject {
 	 * asks. False when the registry has no live repository by that id.
 	 */
 	async requestScanOf(provider: string, externalId: string): Promise<boolean> {
-		const repository = this.#liveRepositoryOf(provider, externalId);
-		if (!repository) return false;
-		return (await this.requestScans([repository])) > 0;
+		return this.#scans.requestScanOf(provider, externalId);
 	}
 
 	/** Whether a provider observation still belongs to the connection lifetime that admitted it. */
@@ -5491,15 +4859,11 @@ export class RegistryDO extends DurableObject {
 	}
 
 	applyScan(repositoryId: string, scan: ScanResult): ScanOutcome {
-		const repository = id.parse(repositoryId);
-		const data = scanResult.parse(scan);
-		return this.#write(() => applyScan(this.#db, repository, data, Date.now()));
+		return this.#scans.applyScan(repositoryId, scan);
 	}
 
 	recordScanError(repositoryId: string, message: string): boolean {
-		const repository = id.parse(repositoryId);
-		const text = z.string().min(1).max(1000).parse(message);
-		return this.#write(() => recordScanError(this.#db, repository, text, Date.now()));
+		return this.#scans.recordScanError(repositoryId, message);
 	}
 
 	/**
@@ -6620,62 +5984,7 @@ const WORKSPACE_DELETED = "workspace-delete.deleted";
 // The registry records one-time passes on its first wake, even when there is nothing to migrate.
 const REGISTRY_STARTUP = { tables: ["registry_passes"] };
 
-/** What the OAuth client kept for a server, opened for the app's provider. */
-const mcpOAuthJson = z.record(z.string(), z.json());
-
-function canonicalOAuthJson(value: unknown): string | undefined {
-	const ordered = (item: unknown): unknown => {
-		if (Array.isArray(item)) return item.map(ordered);
-		if (item !== null && typeof item === "object") {
-			return Object.fromEntries(
-				Object.entries(item)
-					.filter(([, entry]) => entry !== undefined)
-					.sort(([left], [right]) => left.localeCompare(right))
-					.map(([key, entry]) => [key, ordered(entry)]),
-			);
-		}
-		return item;
-	};
-	return JSON.stringify(ordered(value));
-}
-type McpOAuthScalar = string | number | boolean | null;
-type McpOAuthJson = Record<string, McpOAuthScalar | string[] | Record<string, McpOAuthScalar>>;
-
-export interface McpOAuthOpened {
-	serverUrl: string;
-	authorizationServer: McpOAuthJson | null;
-	client: McpOAuthJson | null;
-	verifier: string | null;
-	tokens: McpOAuthJson | null;
-}
-
-/** What the OAuth client saves; a part left out stays, and null clears it. */
-export interface McpOAuthParts {
-	client?: unknown;
-	verifier?: string | null;
-	tokens?: unknown;
-	/** Only change tokens if this attempt still owns the stored version. */
-	expectedTokens?: unknown;
-	expectedClient?: unknown;
-	expectedVerifier?: string | null;
-	unlessSigningIn?: boolean;
-	authorizationServer?: Record<string, unknown> | null;
-}
-
-/** A trigger's id and secret for a setup: the sender's when Track made them, else new ones. */
-export interface ConnectedTrigger {
-	triggerId: string;
-	/** The webhook's secret, as Track made it, which the trigger checks deliveries with. */
-	webhookSecret: string;
-}
-
-function triggerOf(connected?: ConnectedTrigger): { triggerId: string; secret: string } {
-	if (!connected) return { triggerId: crypto.randomUUID(), secret: newTriggerSecret() };
-	return {
-		triggerId: id.parse(connected.triggerId),
-		secret: triggerSecret.parse(connected.webhookSecret),
-	};
-}
+export type { ConnectedTrigger, McpOAuthOpened, McpOAuthParts };
 
 /** 32 random bytes in base64url, for an OAuth state. */
 function randomToken(): string {
