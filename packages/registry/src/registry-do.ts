@@ -92,7 +92,6 @@ import {
 	reviewCounts,
 	reviewSetupPlan,
 	reviewTimestamp,
-	runCursor,
 	runFinish,
 	runPullRequest,
 	SANDBOX_BUDGET_ALERTS,
@@ -146,8 +145,6 @@ import {
 	type TriggerTurnOutcome,
 	type TurnMcpServer,
 	type TurnVia,
-	toolCallFilter,
-	toolCallReportBatch,
 	trackTriagePlan,
 	trackWorkPlan,
 	triggerInput,
@@ -183,7 +180,6 @@ import {
 	conversationParties,
 	noteTurn,
 	startNestedConversation,
-	startReplay,
 } from "./conversations";
 import * as schema from "./db/schema";
 import { agentRepository, agentSnapshot, type MovedPin } from "./definitions";
@@ -296,7 +292,6 @@ import {
 } from "./pull-request-reviews";
 import {
 	agentPause,
-	getAgent,
 	getAsset,
 	getAssetVersion,
 	getRepository,
@@ -323,6 +318,7 @@ import { RegistryMcpTools } from "./registry-mcp-tools";
 import { RegistryMemory } from "./registry-memory";
 import { RegistryProjects } from "./registry-projects";
 import { RegistryProviderKeys } from "./registry-provider-keys";
+import { RegistryRunInspection } from "./registry-run-inspection";
 import { RegistrySetups } from "./registry-setups";
 import { RegistryTeams } from "./registry-teams";
 import { RegistryTelemetry } from "./registry-telemetry";
@@ -372,22 +368,17 @@ import {
 	writeReviewContinuationClaim,
 } from "./review-continuations";
 import {
-	activeRuns,
 	beginRun,
 	expireRuns,
 	finishRun,
 	getRun,
 	hasRuns,
 	keyedProviderCost,
-	listNestedRuns,
-	listReplays,
-	listRuns,
 	nextRunExpiryAt,
 	recordRunPullRequest,
 	refuseRun,
 	runHadSandbox,
 	runningRuns,
-	runUsage,
 	sandboxSeconds,
 } from "./runs";
 import { importSample, type SampleInput } from "./sample";
@@ -428,11 +419,6 @@ import {
 import { type Db, toApplication } from "./state";
 import { nestedTurnPlan, teamTurnPlan } from "./team-turns";
 import { type TeamPosition, turnEdges } from "./teams";
-import {
-	exportToolCalls as readToolCallExport,
-	listToolCalls as readToolCalls,
-	recordToolCalls as writeToolCalls,
-} from "./tool-calls";
 import {
 	nextTrackReportAt,
 	type PendingTrackReport,
@@ -759,6 +745,7 @@ export class RegistryDO extends DurableObject {
 	readonly #telemetry: RegistryTelemetry;
 	readonly #providerKeys: RegistryProviderKeys;
 	readonly #evaluations: RegistryEvaluations;
+	readonly #runInspection: RegistryRunInspection;
 	readonly #mcpServers: RegistryMcpServers;
 	readonly #mcpTools: RegistryMcpTools;
 	readonly #evidenceStatus: RegistryEvidenceStatus;
@@ -896,6 +883,12 @@ export class RegistryDO extends DurableObject {
 			forgotten: () => forgottenMove(this.ctx.storage),
 			liveRepositoryOf: (externalId) => this.#liveRepositoryOf("github", externalId),
 			connectedGitHubRepository: (repositoryId) => this.#connectedGitHubRepository(repositoryId),
+		});
+		this.#runInspection = new RegistryRunInspection({
+			db: this.#db,
+			write: (fn) => this.#write(fn),
+			withExpiredRuns: (read) => this.#withExpiredRuns(read),
+			idleMinutes: () => this.#idleMinutes(),
 		});
 		this.#mcpTools = new RegistryMcpTools({
 			db: this.#db,
@@ -2944,41 +2937,28 @@ export class RegistryDO extends DurableObject {
 	 * in its total; one member's with `startedBy`.
 	 */
 	listRuns(options: { startedBy?: string; before?: RunCursor } = {}): TotaledRun[] {
-		const startedBy = id.optional().parse(options.startedBy);
-		const before = runCursor.optional().parse(options.before);
-		return this.#withExpiredRuns(() =>
-			listRuns(this.#db, { startedBy, before }, this.#idleMinutes()),
-		);
+		return this.#runInspection.listRuns(options);
 	}
 
 	getRun(runId: string): TotaledRun | null {
-		const run = id.parse(runId);
-		return this.#withExpiredRuns(() => getRun(this.#db, run, this.#idleMinutes()));
+		return this.#runInspection.getRun(runId);
 	}
 
 	/** Records one chunk of a run's gateway MCP calls. Idempotent by trace-span id. */
 	recordToolCalls(runId: string, calls: ToolCallReport[]): boolean {
-		const run = id.parse(runId);
-		const batch = toolCallReportBatch.parse(calls);
-		if (batch.length === 0) return true;
-		return this.#write(() => writeToolCalls(this.#db, run, batch));
+		return this.#runInspection.recordToolCalls(runId, calls);
 	}
 
 	/** Cross-run gateway MCP calls, newest first, with the same member visibility as run usage. */
 	listToolCalls(options: { startedBy?: string; filter?: ToolCallFilter } = {}): ToolCall[] {
-		const startedBy = id.optional().parse(options.startedBy);
-		const filter = toolCallFilter.optional().parse(options.filter) ?? {};
-		return readToolCalls(this.#db, { startedBy, filter });
+		return this.#runInspection.listToolCalls(options);
 	}
 
 	/** The newest matching gateway MCP calls for a bounded CSV export. */
 	exportToolCalls(
 		options: { startedBy?: string; filter?: Omit<ToolCallFilter, "before"> } = {},
 	): ToolCall[] {
-		const startedBy = id.optional().parse(options.startedBy);
-		const parsed = toolCallFilter.optional().parse(options.filter) ?? {};
-		const { before: _, ...filter } = parsed;
-		return readToolCallExport(this.#db, { startedBy, filter });
+		return this.#runInspection.exportToolCalls(options);
 	}
 
 	getEvaluationDraft(runId: string) {
@@ -3060,51 +3040,17 @@ export class RegistryDO extends DurableObject {
 		member: string,
 		admin: boolean,
 	): { conversationId: string } | ProviderRefusal {
-		const run = getRun(this.#db, id.parse(runId), this.#idleMinutes());
-		const at = z.number().int().nonnegative().parse(step);
-		const by = id.parse(member);
-		if (!run || (run.startedBy !== by && !(admin === true && run.triggerId !== null))) {
-			return refused("Only whoever started a run can replay it, and owners and admins a trigger's");
-		}
-		if (run.provider === RELEASE_SCRIPT_PROVIDER)
-			return refused("Scripted releases cannot be replayed");
-		if (run.parentRunId !== null) {
-			return refused("This run was a turn a team's edge asked for: replay the run at the top");
-		}
-		if (run.conversationId === null) {
-			return refused("Its conversation was deleted, so there is nothing to replay");
-		}
-		if (run.status === "running") return refused("Wait for the run to end before replaying it");
-		if (at >= Math.max(run.steps, 1)) return refused("The run has no such step");
-		const agent = getAgent(this.#db, run.agentId);
-		if (!agent?.definition) return refused(`${run.agentName} was removed, so it cannot answer`);
-		if (agent.definition.engine !== "gateweave") {
-			return refused(
-				`${agent.agent.name} runs in the sandbox's ${agent.definition.engine}, whose runs cannot be replayed yet`,
-			);
-		}
-		if (agent.definition.files) {
-			return refused(
-				`${agent.agent.name} works on files without a sandbox, whose runs cannot be replayed yet`,
-			);
-		}
-		const { conversationId } = run;
-		const started = this.#write(() =>
-			startReplay(this.#db, { id: run.id, agentId: run.agentId, conversationId }, by, Date.now()),
-		);
-		if (!started) return refused(`${run.agentName} was removed, so it cannot answer`);
-		return { conversationId: started.id };
+		return this.#runInspection.replayRun(runId, step, member, admin);
 	}
 
 	/** The runs that replay a run, oldest first. */
 	listReplays(runId: string): TotaledRun[] {
-		return listReplays(this.#db, id.parse(runId), this.#idleMinutes());
+		return this.#runInspection.listReplays(runId);
 	}
 
 	/** The runs one run called over its team's edges, in the order it called them. */
 	listNestedRuns(runId: string): TotaledRun[] {
-		const run = id.parse(runId);
-		return this.#withExpiredRuns(() => listNestedRuns(this.#db, run, this.#idleMinutes()));
+		return this.#runInspection.listNestedRuns(runId);
 	}
 
 	/**
@@ -3112,17 +3058,12 @@ export class RegistryDO extends DurableObject {
 	 * to show who is at work. Null when the conversation is not theirs, or not one a person had.
 	 */
 	activeRuns(conversationId: string, startedBy: string): Run[] | null {
-		const conversation = id.parse(conversationId);
-		const member = id.parse(startedBy);
-		const parties = conversationParties(this.#db, conversation);
-		if (!parties || parties.startedBy !== member || parties.rootId !== null) return null;
-		return this.#withExpiredRuns(() => activeRuns(this.#db, conversation, this.#idleMinutes()));
+		return this.#runInspection.activeRuns(conversationId, startedBy);
 	}
 
 	/** What runs used since `since`, a time. */
 	runUsage(since: number): RunUsage {
-		const from = z.number().int().min(0).parse(since);
-		return this.#withExpiredRuns(() => runUsage(this.#db, from));
+		return this.#runInspection.runUsage(since);
 	}
 
 	// Triggers, which owners and admins manage. A secret goes in sealed and comes out once, when it
