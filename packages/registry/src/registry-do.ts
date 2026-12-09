@@ -51,10 +51,8 @@ import {
 	type ModelKeyCaps,
 	type ModelKeyCapsInput,
 	mailIngressPin,
-	mcpCheckResult,
 	mcpServerEditInput,
 	mcpServerInput,
-	mcpToolObservation,
 	type NewTeamInput,
 	OUTSIDE_TASK_TEXT_MAX,
 	type Overview,
@@ -251,17 +249,10 @@ import {
 	editMcpServer,
 	listMcpServers,
 	mcpCheckPlan,
-	recordMcpCheck,
 	remoteLibraryServer,
 	turnServers,
 } from "./mcp-servers";
-import {
-	acceptMcpToolPin,
-	getMcpToolPolicy,
-	type McpToolObservationOutcome,
-	observeMcpToolDefinitions,
-	setMcpToolPolicy,
-} from "./mcp-tool-pins";
+import type { McpToolObservationOutcome } from "./mcp-tool-pins";
 import { forgetMemoriesOf } from "./memory";
 import {
 	beginImport,
@@ -345,6 +336,7 @@ import { RegistryEvaluations } from "./registry-evaluations";
 import { evidenceKey, RegistryEvidenceStatus } from "./registry-evidence-status";
 import { RegistryGitLab } from "./registry-gitlab";
 import { RegistryLibrary } from "./registry-library";
+import { RegistryMcpTools } from "./registry-mcp-tools";
 import { RegistryMemory } from "./registry-memory";
 import { RegistryProjects } from "./registry-projects";
 import { RegistryProviderKeys } from "./registry-provider-keys";
@@ -784,6 +776,7 @@ export class RegistryDO extends DurableObject {
 	readonly #telemetry: RegistryTelemetry;
 	readonly #providerKeys: RegistryProviderKeys;
 	readonly #evaluations: RegistryEvaluations;
+	readonly #mcpTools: RegistryMcpTools;
 	readonly #evidenceStatus: RegistryEvidenceStatus;
 	readonly #trackSources: RegistryTrackSources;
 	readonly #agents: RegistryAgents;
@@ -934,6 +927,12 @@ export class RegistryDO extends DurableObject {
 			forgotten: () => forgottenMove(this.ctx.storage),
 			liveRepositoryOf: (externalId) => this.#liveRepositoryOf("github", externalId),
 			connectedGitHubRepository: (repositoryId) => this.#connectedGitHubRepository(repositoryId),
+		});
+		this.#mcpTools = new RegistryMcpTools({
+			db: this.#db,
+			write: (fn) => this.#write(fn),
+			noteEvents: (events) => this.#noteMcpToolPinEvents(events),
+			clearHealth: (assetId) => this.#clearMcpHealth(assetId),
 		});
 		this.#agents = new RegistryAgents({
 			db: this.#db,
@@ -1602,27 +1601,17 @@ export class RegistryDO extends DurableObject {
 
 	/** Keeps how checking a server went as its last check. Null when it is not in the library. */
 	recordMcpCheck(assetId: string, result: McpCheckResult, actorId?: string): McpCheck | null {
-		const asset = id.parse(assetId);
-		const data = mcpCheckResult.parse(result);
-		const actor = actorId === undefined ? null : id.parse(actorId);
-		const recorded = this.#write(() => recordMcpCheck(this.#db, asset, data, Date.now(), actor));
-		if (recorded) {
-			this.#noteMcpToolPinEvents(recorded.events);
-			this.#clearMcpHealth(asset);
-		}
-		return recorded?.check ?? null;
+		return this.#mcpTools.recordCheck(assetId, result, actorId);
 	}
 
 	/** The workspace's policy for changed MCP tool definitions. */
 	getMcpToolPolicy(): McpToolPolicy {
-		return getMcpToolPolicy(this.#db);
+		return this.#mcpTools.policy();
 	}
 
 	/** Saves the workspace's policy for changed MCP tool definitions. */
 	setMcpToolPolicy(autoAccept: boolean, setBy: string): McpToolPolicy {
-		const accept = z.boolean().parse(autoAccept);
-		const actor = id.parse(setBy);
-		return this.#write(() => setMcpToolPolicy(this.#db, accept, actor, Date.now()));
+		return this.#mcpTools.setPolicy(autoAccept, setBy);
 	}
 
 	/**
@@ -1633,25 +1622,12 @@ export class RegistryDO extends DurableObject {
 	observeMcpTools(
 		input: McpToolObservationInput,
 	): Pick<McpToolObservationOutcome, "refs" | "state"> | null {
-		const data = mcpToolObservation.parse(input);
-		const observed = this.#write(() => observeMcpToolDefinitions(this.#db, data, Date.now()));
-		if (!observed) return null;
-		this.#noteMcpToolPinEvents(observed.events);
-		return { refs: observed.refs, state: observed.state };
+		return this.#mcpTools.observe(input);
 	}
 
 	/** Accepts a server version's waiting tool definitions. Null when none wait. */
 	acceptMcpToolPin(assetId: string, version: number, pendingDigest: string, acceptedBy: string) {
-		const asset = id.parse(assetId);
-		const actor = id.parse(acceptedBy);
-		const pinned = z.number().int().positive().parse(version);
-		const digest = z.string().length(64).parse(pendingDigest);
-		const accepted = this.#write(() =>
-			acceptMcpToolPin(this.#db, asset, pinned, digest, actor, Date.now()),
-		);
-		if (!accepted) return null;
-		this.#noteMcpToolPinEvents([accepted.event]);
-		return accepted.pin;
+		return this.#mcpTools.accept(assetId, version, pendingDigest, acceptedBy);
 	}
 
 	/** Stores a secret's value, sealed, in place of the earlier one. */
