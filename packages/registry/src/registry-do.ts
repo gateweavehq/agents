@@ -88,7 +88,6 @@ import {
 	releasePilotScope,
 	repositoryInput,
 	reviewContinuationReviewers,
-	reviewCounts,
 	reviewTimestamp,
 	runFinish,
 	runPullRequest,
@@ -262,15 +261,12 @@ import {
 	failReview,
 	finishReviewRun,
 	holdToPull,
-	listReviews,
 	nextReviewAt,
 	queueReviews,
 	REVIEWS_PER_ALARM,
-	recordReviewCounts,
 	retryReview,
 	reviewOfConversation,
 	reviewRepository,
-	skipReview,
 	startReview,
 } from "./pull-request-reviews";
 import {
@@ -301,6 +297,7 @@ import { RegistryMcpTools } from "./registry-mcp-tools";
 import { RegistryMemory } from "./registry-memory";
 import { RegistryProjects } from "./registry-projects";
 import { RegistryProviderKeys } from "./registry-provider-keys";
+import { RegistryPullRequestReviews } from "./registry-pull-request-reviews";
 import { RegistryRunInspection } from "./registry-run-inspection";
 import { RegistryScans } from "./registry-scans";
 import { RegistrySetupApplications } from "./registry-setup-applications";
@@ -722,6 +719,7 @@ export class RegistryDO extends DurableObject {
 	readonly #gitlab: RegistryGitLab;
 	readonly #telemetry: RegistryTelemetry;
 	readonly #providerKeys: RegistryProviderKeys;
+	readonly #pullRequestReviews: RegistryPullRequestReviews;
 	readonly #evaluations: RegistryEvaluations;
 	readonly #runInspection: RegistryRunInspection;
 	readonly #triggerAdmin: RegistryTriggerAdmin;
@@ -860,6 +858,10 @@ export class RegistryDO extends DurableObject {
 			write: (fn) => this.#write(fn),
 			sealerOf: () => this.#sealerOf(),
 			open: (sealer, place, sealed) => this.#open(sealer, place, sealed),
+		});
+		this.#pullRequestReviews = new RegistryPullRequestReviews({
+			db: this.#db,
+			write: (fn) => this.#write(fn),
 		});
 		this.#evaluations = new RegistryEvaluations({
 			db: this.#db,
@@ -1993,20 +1995,7 @@ export class RegistryDO extends DurableObject {
 	 * run, or when the conversation is not a review's.
 	 */
 	reviewDelivery(conversationId: string, attemptId?: string): ReviewDelivery | null {
-		const conversation = id.parse(conversationId);
-		const attempt = attemptId === undefined ? null : id.parse(attemptId);
-		const review = reviewOfConversation(this.#db, conversation);
-		if (review?.status !== "queued") return null;
-		if (!deliveryOf(this.#db, conversation, attempt)) return null;
-		const repository = reviewRepository(this.#db, review);
-		if ("problem" in repository) return null;
-		return {
-			repository,
-			number: review.number,
-			head: review.head,
-			draft: review.draft,
-			draftReason: review.draftReason,
-		};
+		return this.#pullRequestReviews.reviewDelivery(conversationId, attemptId);
 	}
 
 	/**
@@ -2014,26 +2003,17 @@ export class RegistryDO extends DurableObject {
 	 * diff is too large. For the runtime alone. False when the conversation has no such review.
 	 */
 	skipReviewOf(conversationId: string, reason: string): boolean {
-		const conversation = id.parse(conversationId);
-		const why = z.string().min(1).max(500).parse(reason);
-		return this.#write(() => {
-			const review = reviewOfConversation(this.#db, conversation);
-			if (!review) return false;
-			skipReview(this.#db, review, why, Date.now());
-			return true;
-		});
+		return this.#pullRequestReviews.skipReviewOf(conversationId, reason);
 	}
 
 	/** Keeps what a review found, as counts, while its run goes. For the runtime alone. */
 	recordReviewCounts(runId: string, counts: ReviewCounts): boolean {
-		const run = id.parse(runId);
-		const data = reviewCounts.parse(counts);
-		return this.#write(() => recordReviewCounts(this.#db, run, data, Date.now()));
+		return this.#pullRequestReviews.recordReviewCounts(runId, counts);
 	}
 
 	/** The workspace's reviews of pull requests, the oldest first. */
 	listPullRequestReviews(): PullRequestReview[] {
-		return listReviews(this.#db);
+		return this.#pullRequestReviews.listPullRequestReviews();
 	}
 
 	/**
