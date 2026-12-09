@@ -30,8 +30,6 @@ import {
 	type GitLabConnectionInput,
 	registryId as id,
 	isKeyedProvider,
-	KEYED_PROVIDERS,
-	type KeyedProvider,
 	type LibraryEditInput,
 	type LibraryEntry,
 	type LibraryTarget,
@@ -51,7 +49,6 @@ import {
 	type MemoryInput,
 	type MemoryPage,
 	type MemoryRefusal,
-	MODEL_PROVIDER_NAMES,
 	type ModelKeyCapPassed,
 	type ModelKeyCaps,
 	type ModelKeyCapsInput,
@@ -60,7 +57,6 @@ import {
 	mcpServerEditInput,
 	mcpServerInput,
 	mcpToolObservation,
-	modelKeyCapsInput,
 	type NewTeamInput,
 	OUTSIDE_TASK_TEXT_MAX,
 	type Overview,
@@ -73,7 +69,6 @@ import {
 	type ProviderModel,
 	type ProviderRefusal,
 	type PullRequestReview,
-	providerKeyInput,
 	RELEASE_SCRIPT_MODEL,
 	RELEASE_SCRIPT_PROVIDER,
 	REPOSITORY_PROVIDERS,
@@ -319,19 +314,7 @@ import {
 	settleOutsideTask,
 } from "./outside-tasks";
 import { runPassOnce } from "./passes";
-import {
-	keyPlace,
-	listProviderKeys,
-	listProviderModels,
-	modelKeyCap,
-	modelKeyCapMicros,
-	modelKeyCapsOf,
-	recordProviderCheck,
-	removeProviderKey,
-	saveModelKeyCaps,
-	saveProviderKey,
-	sealedKeyOf,
-} from "./providers";
+import { modelKeyCap, modelKeyCapMicros, modelKeyCapsOf } from "./providers";
 import {
 	type PullRequestReviewSetupMade,
 	setUpPullRequestReview,
@@ -376,6 +359,7 @@ import { RegistryGitLab } from "./registry-gitlab";
 import { RegistryLibrary } from "./registry-library";
 import { RegistryMemory } from "./registry-memory";
 import { RegistryProjects } from "./registry-projects";
+import { RegistryProviderKeys } from "./registry-provider-keys";
 import { RegistrySetups } from "./registry-setups";
 import { RegistryTeams } from "./registry-teams";
 import { RegistryTelemetry } from "./registry-telemetry";
@@ -552,8 +536,6 @@ import {
 } from "./wiki";
 
 const ids = z.array(id).max(1000);
-// Keys exist only for the providers that have them; Workers AI has none to save, check or remove.
-const keyedProvider = z.enum(KEYED_PROVIDERS);
 const evidencePullNumber = z.number().int().positive().max(Number.MAX_SAFE_INTEGER);
 
 function mergedEvidenceKey(repository: string, number: number): string {
@@ -817,6 +799,7 @@ export class RegistryDO extends DurableObject {
 	readonly #backup: RegistryBackup;
 	readonly #gitlab: RegistryGitLab;
 	readonly #telemetry: RegistryTelemetry;
+	readonly #providerKeys: RegistryProviderKeys;
 	readonly #evidenceStatus: RegistryEvidenceStatus;
 	readonly #trackSources: RegistryTrackSources;
 	readonly #agents: RegistryAgents;
@@ -954,6 +937,12 @@ export class RegistryDO extends DurableObject {
 			sealerOf: () => this.#sealerOf(),
 			open: (sealer, place, sealed) => this.#open(sealer, place, sealed),
 		});
+		this.#providerKeys = new RegistryProviderKeys({
+			db: this.#db,
+			write: (fn) => this.#write(fn),
+			sealerOf: () => this.#sealerOf(),
+			open: (sealer, place, sealed) => this.#open(sealer, place, sealed),
+		});
 		this.#agents = new RegistryAgents({
 			db: this.#db,
 			write: (fn) => this.#write(fn),
@@ -968,7 +957,7 @@ export class RegistryDO extends DurableObject {
 			env: () => this.env as WikiEnv,
 			workspaceId: ctx.id.name ?? "",
 			sourceOf: (repository) => this.#sourceOf(repository),
-			openKey: (provider) => this.#openKey(provider),
+			openKey: (provider) => this.#providerKeys.openKey(provider),
 		});
 		void ctx.blockConcurrencyWhile(async () => {
 			// A registry sealed by a move runs nothing. Its tables may be older than the code,
@@ -2726,7 +2715,7 @@ export class RegistryDO extends DurableObject {
 		const [opened, environment] = await Promise.all([
 			// Workers AI has no key of the workspace's: the runtime uses the deployment's token, which
 			// never passes through here.
-			isKeyedProvider(provider) && !standIn ? this.#openKey(provider) : { key: null },
+			isKeyedProvider(provider) && !standIn ? this.#providerKeys.openKey(provider) : { key: null },
 			servers.length > 0 ? this.#environment.openEnvironment(agent.agentId) : null,
 		]);
 		if ("status" in opened) return refused(opened.message, "provider");
@@ -4354,9 +4343,6 @@ export class RegistryDO extends DurableObject {
 		);
 	}
 
-	// Model provider keys, which owners and admins manage. Keys go in and never come out: the
-	// pages see a hint, and only the runtime opens them.
-
 	// Where the workspace's run traces go over OpenTelemetry.
 
 	/** The settings as pages show them: the headers' names, never their values. */
@@ -4390,8 +4376,11 @@ export class RegistryDO extends DurableObject {
 		return this.#telemetry.recordExport(setAt, result);
 	}
 
+	// Model provider keys, which owners and admins manage. Keys go in and never come out: the
+	// pages see a hint, and only the runtime opens them.
+
 	listProviderKeys(): ProviderKey[] {
-		return listProviderKeys(this.#db);
+		return this.#providerKeys.list();
 	}
 
 	/** Saves a key, sealed, in place of the provider's earlier one. */
@@ -4399,55 +4388,31 @@ export class RegistryDO extends DurableObject {
 		input: ProviderKeyInput,
 		addedBy: string,
 	): Promise<ProviderKey | ProviderRefusal> {
-		const { provider, key } = providerKeyInput.parse(input);
-		const by = z.string().trim().min(1).max(200).parse(addedBy);
-		const sealer = await this.#sealerOf();
-		if ("unavailable" in sealer) return { status: "refused", message: sealer.unavailable };
-		const sealed = await sealer.seal(keyPlace(provider), key);
-		const saved = { provider, sealed, hint: key.slice(-4), addedBy: by };
-		return this.#write(() => saveProviderKey(this.#db, saved, Date.now()));
+		return this.#providerKeys.save(input, addedBy);
 	}
 
 	removeProviderKey(provider: string): boolean {
-		const which = keyedProvider.parse(provider);
-		return this.#write(() => removeProviderKey(this.#db, which));
+		return this.#providerKeys.remove(provider);
 	}
 
 	/** The workspace's model-key spending caps, as typed. */
 	getModelKeyCaps(): ModelKeyCaps {
-		return modelKeyCapsOf(this.#db);
+		return this.#providerKeys.caps();
 	}
 
 	/** Saves the workspace's model-key spending caps, exactly as typed. */
 	setModelKeyCaps(input: ModelKeyCapsInput): void {
-		const data = modelKeyCapsInput.parse(input);
-		this.#write(() => saveModelKeyCaps(this.#db, { daily: data.daily, monthly: data.monthly }));
+		this.#providerKeys.setCaps(input);
 	}
 
 	/** Tries the provider's key by listing its models, and records how that went. */
 	async checkProviderKey(provider: string): Promise<ProviderKey | ProviderRefusal> {
-		const which = keyedProvider.parse(provider);
-		const opened = await this.#openKey(which);
-		if ("status" in opened) return opened;
-		const result = await listProviderModels(which, opened.key);
-		const checked = this.#write(() =>
-			recordProviderCheck(this.#db, which, opened.sealed, result, Date.now()),
-		);
-		return (
-			checked ?? {
-				status: "refused",
-				message: `There is no key for ${MODEL_PROVIDER_NAMES[which]}`,
-			}
-		);
+		return this.#providerKeys.check(provider);
 	}
 
 	/** The models the provider offers to the workspace's key, to choose an agent's model from. */
 	async listModels(provider: string): Promise<ProviderModel[] | ProviderRefusal> {
-		const which = keyedProvider.parse(provider);
-		const opened = await this.#openKey(which);
-		if ("status" in opened) return opened;
-		const result = await listProviderModels(which, opened.key);
-		return result.ok ? result.models : { status: "refused", message: result.message };
+		return this.#providerKeys.models(provider);
 	}
 
 	// Repositories and scans, which the GitHub connection reports.
@@ -6582,26 +6547,6 @@ export class RegistryDO extends DurableObject {
 			: await meter.object.record(month.name, meter.workspace, seconds, budget, measurement);
 		this.#tellSandboxBudget(meter.object, reading, budget, month.name);
 		return reading;
-	}
-
-	/** The workspace's key for the provider, opened, or why it cannot be. */
-	async #openKey(
-		provider: KeyedProvider,
-	): Promise<{ key: string; sealed: string } | ProviderRefusal> {
-		const name = MODEL_PROVIDER_NAMES[provider];
-		const sealed = sealedKeyOf(this.#db, provider);
-		if (sealed === null) return { status: "refused", message: `There is no key for ${name}` };
-		const sealer = await this.#sealerOf();
-		if ("unavailable" in sealer) return { status: "refused", message: sealer.unavailable };
-		try {
-			const opened = await this.#open(sealer, keyPlace(provider), sealed);
-			return { key: opened.plaintext, sealed: opened.sealed };
-		} catch {
-			return {
-				status: "refused",
-				message: `The key for ${name} cannot be opened on this server; add it again`,
-			};
-		}
 	}
 
 	/**
