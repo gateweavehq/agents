@@ -35,10 +35,16 @@ describe("immutable static assets", () => {
 		// check the naming patterns: each must be left to Vite's hashed default or contain [hash].
 		const webDir = resolve(import.meta.dirname, "..");
 		const config = await resolveConfig({ root: webDir, logLevel: "silent" }, "build", "production");
+		// Every environment counts: the Worker ("ssr") build also writes its assets into
+		// dist/client/assets. Vite 8 reads rolldownOptions and keeps rollupOptions as an alias.
+		const builds = [
+			config.build,
+			...Object.values(config.environments).map((environment) => environment.build),
+		];
 		const outputs = [
-			config.build.rollupOptions.output,
-			config.environments.client?.build.rollupOptions.output,
-			config.worker.rollupOptions.output,
+			...builds.flatMap((build) => [build.rollupOptions?.output, build.rolldownOptions?.output]),
+			config.worker.rollupOptions?.output,
+			config.worker.rolldownOptions?.output,
 		].flatMap((output) => (Array.isArray(output) ? output : output ? [output] : []));
 		const unhashed = outputs.flatMap((output) =>
 			(["assetFileNames", "entryFileNames", "chunkFileNames"] as const)
