@@ -50,7 +50,6 @@ import {
 	type ModelKeyCapPassed,
 	type ModelKeyCaps,
 	type ModelKeyCapsInput,
-	mailIngressPin,
 	type NewTeamInput,
 	OUTSIDE_TASK_TEXT_MAX,
 	type Overview,
@@ -90,7 +89,6 @@ import {
 	repositoryInput,
 	reviewContinuationReviewers,
 	reviewCounts,
-	reviewSetupPlan,
 	reviewTimestamp,
 	runFinish,
 	runPullRequest,
@@ -126,7 +124,6 @@ import {
 	type ToolCallFilter,
 	type ToolCallReport,
 	type TotaledRun,
-	TRACK_KEY_VARIABLE,
 	TRIGGER_LIMITS,
 	type TrackPendingChoices,
 	type TrackPendingInput,
@@ -145,12 +142,7 @@ import {
 	type TriggerTurnOutcome,
 	type TurnMcpServer,
 	type TurnVia,
-	trackTriagePlan,
-	trackWorkPlan,
-	triggerInput,
 	triggerMessage,
-	triggerPatch,
-	triggerSecret,
 	turnVia,
 	type WikiDetail,
 	type WikiEntry,
@@ -209,7 +201,7 @@ import {
 	settleDevinWatchdog,
 } from "./devin-watchdog";
 import { DispatchClaimStore } from "./dispatch-claim";
-import { closeUnsentSecrets, secretPlace } from "./environment";
+import { closeUnsentSecrets } from "./environment";
 import {
 	evaluationCandidate,
 	type RunEvaluationSetup,
@@ -267,10 +259,7 @@ import {
 } from "./outside-tasks";
 import { runPassOnce } from "./passes";
 import { modelKeyCap, modelKeyCapMicros, modelKeyCapsOf } from "./providers";
-import {
-	type PullRequestReviewSetupMade,
-	setUpPullRequestReview,
-} from "./pull-request-review-setup";
+import type { PullRequestReviewSetupMade } from "./pull-request-review-setup";
 import {
 	admitReview,
 	dueReview,
@@ -323,6 +312,7 @@ import { RegistrySetups } from "./registry-setups";
 import { RegistryTeams } from "./registry-teams";
 import { RegistryTelemetry } from "./registry-telemetry";
 import { RegistryTrackSources } from "./registry-track-sources";
+import { type ConnectedTrigger, RegistryTriggerAdmin } from "./registry-trigger-admin";
 import { RegistryWikis } from "./registry-wikis";
 import {
 	AGENTS_STAGING,
@@ -434,21 +424,17 @@ import {
 	trackReportBody,
 } from "./track-reports";
 import { trackSourceKeyPlace } from "./track-sources";
-import { setUpTrackTriage, type TrackTriageMade } from "./track-triage";
-import { setUpTrackWork, type TrackWorkMade } from "./track-work";
+import type { TrackTriageMade } from "./track-triage";
+import type { TrackWorkMade } from "./track-work";
 import {
 	admitDelivery,
 	admitMailDelivery,
 	admitRelease,
 	admitScheduledRun,
 	currentMailReservation,
-	deleteTrigger,
 	deliveryOf,
 	dueSchedules,
-	insertTrigger,
-	listTriggers,
 	matchesScriptedExecution,
-	newTriggerSecret,
 	nextScheduleAt,
 	releaseEnrollment,
 	releaseEvidence,
@@ -456,15 +442,12 @@ import {
 	releaseOrdinaryFence,
 	releaseReservation,
 	releaseTarget,
-	replaceSecret,
-	secretStartOf,
 	settleDelivery,
 	settleMailReservation,
 	trackQueuedReport,
 	trackRefusalReport,
 	triggerPlace,
 	triggerRow,
-	updateTrigger,
 	verifyDelivery,
 } from "./triggers";
 import { refused, type TurnRefusal } from "./turn-refusals";
@@ -746,6 +729,7 @@ export class RegistryDO extends DurableObject {
 	readonly #providerKeys: RegistryProviderKeys;
 	readonly #evaluations: RegistryEvaluations;
 	readonly #runInspection: RegistryRunInspection;
+	readonly #triggerAdmin: RegistryTriggerAdmin;
 	readonly #mcpServers: RegistryMcpServers;
 	readonly #mcpTools: RegistryMcpTools;
 	readonly #evidenceStatus: RegistryEvidenceStatus;
@@ -889,6 +873,12 @@ export class RegistryDO extends DurableObject {
 			write: (fn) => this.#write(fn),
 			withExpiredRuns: (read) => this.#withExpiredRuns(read),
 			idleMinutes: () => this.#idleMinutes(),
+		});
+		this.#triggerAdmin = new RegistryTriggerAdmin({
+			db: this.#db,
+			write: (fn) => this.#write(fn),
+			sealerOf: () => this.#sealerOf(),
+			scheduleAlarm: () => this.#scheduleAlarm(),
 		});
 		this.#mcpTools = new RegistryMcpTools({
 			db: this.#db,
@@ -3071,8 +3061,7 @@ export class RegistryDO extends DurableObject {
 
 	/** The workspace's triggers with their latest deliveries; with `target`, one agent's or team's. */
 	listTriggers(target?: TriggerTarget): TriggerEntry[] {
-		const parsed = target === undefined ? undefined : triggerInput.shape.target.parse(target);
-		return listTriggers(this.#db, parsed);
+		return this.#triggerAdmin.listTriggers(target);
 	}
 
 	/**
@@ -3087,34 +3076,7 @@ export class RegistryDO extends DurableObject {
 		setBy: string,
 		connected?: ConnectedTrigger,
 	): Promise<TrackTriageMade | TriggerRefusal> {
-		const { agentKey, ...plan } = trackTriagePlan.parse(input);
-		const member = id.parse(createdBy);
-		const by = z.string().trim().min(1).max(200).parse(setBy);
-		const sealer = await this.#sealerOf();
-		if ("unavailable" in sealer) return refused(sealer.unavailable);
-		const envSetId = crypto.randomUUID();
-		const { triggerId, secret } = triggerOf(connected);
-		const [sealedKey, sealedSecret] = await Promise.all([
-			sealer.seal(secretPlace(envSetId, TRACK_KEY_VARIABLE), agentKey),
-			sealer.seal(triggerPlace(triggerId), secret),
-		]);
-		const made = this.#write(() =>
-			setUpTrackTriage(
-				this.#db,
-				{
-					...plan,
-					envSetId,
-					sealedKey,
-					triggerId,
-					sealedSecret,
-					secretStart: secretStartOf(secret),
-					createdBy: member,
-					setBy: by,
-				},
-				Date.now(),
-			),
-		);
-		return "refused" in made ? refused(made.refused) : made;
+		return this.#triggerAdmin.setUpTrackTriage(input, createdBy, setBy, connected);
 	}
 
 	/**
@@ -3127,34 +3089,7 @@ export class RegistryDO extends DurableObject {
 		setBy: string,
 		connected?: ConnectedTrigger,
 	): Promise<TrackWorkMade | TriggerRefusal> {
-		const { agentKey, ...plan } = trackWorkPlan.parse(input);
-		const member = id.parse(createdBy);
-		const by = z.string().trim().min(1).max(200).parse(setBy);
-		const sealer = await this.#sealerOf();
-		if ("unavailable" in sealer) return refused(sealer.unavailable);
-		const envSetId = crypto.randomUUID();
-		const { triggerId, secret } = triggerOf(connected);
-		const [sealedKey, sealedSecret] = await Promise.all([
-			sealer.seal(secretPlace(envSetId, TRACK_KEY_VARIABLE), agentKey),
-			sealer.seal(triggerPlace(triggerId), secret),
-		]);
-		const made = this.#write(() =>
-			setUpTrackWork(
-				this.#db,
-				{
-					...plan,
-					envSetId,
-					sealedKey,
-					triggerId,
-					sealedSecret,
-					secretStart: secretStartOf(secret),
-					createdBy: member,
-					setBy: by,
-				},
-				Date.now(),
-			),
-		);
-		return "refused" in made ? refused(made.refused) : made;
+		return this.#triggerAdmin.setUpTrackWork(input, createdBy, setBy, connected);
 	}
 
 	/**
@@ -3165,12 +3100,7 @@ export class RegistryDO extends DurableObject {
 		input: ReviewSetupPlan,
 		createdBy: string,
 	): PullRequestReviewSetupMade | TriggerRefusal {
-		const plan = reviewSetupPlan.parse(input);
-		const member = id.parse(createdBy);
-		const made = this.#write(() =>
-			setUpPullRequestReview(this.#db, { ...plan, createdBy: member }, Date.now()),
-		);
-		return "refused" in made ? refused(made.refused) : made;
+		return this.#triggerAdmin.setUpPullRequestReview(input, createdBy);
 	}
 
 	/** Adds a webhook trigger, and hands back its secret, which is not shown again. */
@@ -3180,38 +3110,7 @@ export class RegistryDO extends DurableObject {
 		// Internal opt-in. The ordinary web form never supplies a pin.
 		mailIngress?: MailIngressPin,
 	): Promise<{ trigger: Trigger; secret: string } | TriggerRefusal> {
-		const data = triggerInput.parse(input);
-		if (data.pullRequest) {
-			return refused("A pull request trigger is made with createReviewTrigger: it has no secret");
-		}
-		if (data.schedule !== null) {
-			return refused("A scheduled trigger is made with createScheduledTrigger: it has no secret");
-		}
-		const pin = mailIngressPin.optional().safeParse(mailIngress);
-		if (!pin.success) return refused("The Mail receiver needs a valid source pin and cutoff");
-		const member = id.parse(createdBy);
-		const sealer = await this.#sealerOf();
-		if ("unavailable" in sealer) return refused(sealer.unavailable);
-		const triggerId = crypto.randomUUID();
-		const secret = newTriggerSecret();
-		const sealed = await sealer.seal(triggerPlace(triggerId), secret);
-		const made = this.#write(() =>
-			insertTrigger(
-				this.#db,
-				{
-					id: triggerId,
-					...data,
-					...(pin.data && { mailIngress: pin.data }),
-					sealed,
-					secretStart: secretStartOf(secret),
-					createdBy: member,
-				},
-				Date.now(),
-			),
-		);
-		if ("refused" in made) return refused(made.refused);
-		await this.#scheduleAlarm();
-		return { trigger: made, secret };
+		return this.#triggerAdmin.createTrigger(input, createdBy, mailIngress);
 	}
 
 	/**
@@ -3222,19 +3121,7 @@ export class RegistryDO extends DurableObject {
 		input: Omit<TriggerInput, "pullRequest">,
 		createdBy: string,
 	): Promise<{ trigger: Trigger } | TriggerRefusal> {
-		const data = triggerInput.parse({ ...input, pullRequest: false });
-		if (data.schedule === null) return refused("A scheduled trigger needs a schedule");
-		const member = id.parse(createdBy);
-		const made = this.#write(() =>
-			insertTrigger(
-				this.#db,
-				{ id: crypto.randomUUID(), ...data, sealed: "", secretStart: "", createdBy: member },
-				Date.now(),
-			),
-		);
-		if ("refused" in made) return refused(made.refused);
-		await this.#scheduleAlarm();
-		return { trigger: made };
+		return this.#triggerAdmin.createScheduledTrigger(input, createdBy);
 	}
 
 	/**
@@ -3246,18 +3133,7 @@ export class RegistryDO extends DurableObject {
 		input: Omit<TriggerInput, "pullRequest">,
 		createdBy: string,
 	): Promise<{ trigger: Trigger } | TriggerRefusal> {
-		const data = triggerInput.parse({ ...input, pullRequest: true });
-		const member = id.parse(createdBy);
-		const made = this.#write(() =>
-			insertTrigger(
-				this.#db,
-				{ id: crypto.randomUUID(), ...data, sealed: "", secretStart: "", createdBy: member },
-				Date.now(),
-			),
-		);
-		if ("refused" in made) return refused(made.refused);
-		await this.#scheduleAlarm();
-		return { trigger: made };
+		return this.#triggerAdmin.createReviewTrigger(input, createdBy);
 	}
 
 	/**
@@ -3265,16 +3141,12 @@ export class RegistryDO extends DurableObject {
 	 * trigger.
 	 */
 	async updateTrigger(triggerId: string, patch: TriggerPatch): Promise<Trigger | null> {
-		const trigger = id.parse(triggerId);
-		const data = triggerPatch.parse(patch);
-		const updated = this.#write(() => updateTrigger(this.#db, trigger, data, Date.now()));
-		await this.#scheduleAlarm();
-		return updated;
+		return this.#triggerAdmin.updateTrigger(triggerId, patch);
 	}
 
 	/** Deletes a trigger and its deliveries. Its conversations and runs stay. */
 	deleteTrigger(triggerId: string): boolean {
-		return this.#write(() => deleteTrigger(this.#db, id.parse(triggerId)));
+		return this.#triggerAdmin.deleteTrigger(triggerId);
 	}
 
 	/**
@@ -3285,40 +3157,7 @@ export class RegistryDO extends DurableObject {
 		triggerId: string,
 		secret?: string,
 	): Promise<{ trigger: Trigger; secret: string } | TriggerRefusal | null> {
-		const trigger = id.parse(triggerId);
-		const next = secret === undefined ? newTriggerSecret() : triggerSecret.parse(secret);
-		// A trigger that takes no webhooks has no secret to give a new one to.
-		const current = triggerRow(this.#db, trigger);
-		if (current?.pullRequest || current?.schedule != null) {
-			return refused("This trigger has no secret: it takes no webhooks");
-		}
-		if (current?.mailIngress && secret === undefined) {
-			return refused("Use the signing secret created by Mail");
-		}
-		const sealer = await this.#sealerOf();
-		if ("unavailable" in sealer) return refused(sealer.unavailable);
-		const sealed = await sealer.seal(triggerPlace(trigger), next);
-		// The trigger can have been given a schedule while the secret was sealed. Only a row that
-		// still takes webhooks may gain the new credential.
-		return this.#write(() => {
-			const latest = triggerRow(this.#db, trigger);
-			if (!latest) return null;
-			if (latest.pullRequest || latest.schedule != null) {
-				return refused("This trigger has no secret: it takes no webhooks");
-			}
-			if (latest.mailIngress && secret === undefined) {
-				return refused("Use the signing secret created by Mail");
-			}
-			const replaced = replaceSecret(
-				this.#db,
-				trigger,
-				sealed,
-				secretStartOf(next),
-				Date.now(),
-				latest.mailIngress !== null,
-			);
-			return replaced && { trigger: replaced, secret: next };
-		});
+		return this.#triggerAdmin.replaceTriggerSecret(triggerId, secret);
 	}
 
 	/**
@@ -6174,22 +6013,7 @@ const WORKSPACE_DELETED = "workspace-delete.deleted";
 // The registry records one-time passes on its first wake, even when there is nothing to migrate.
 const REGISTRY_STARTUP = { tables: ["registry_passes"] };
 
-export type { McpOAuthOpened, McpOAuthParts };
-
-/** A trigger's id and secret for a setup: the sender's when Track made them, else new ones. */
-export interface ConnectedTrigger {
-	triggerId: string;
-	/** The webhook's secret, as Track made it, which the trigger checks deliveries with. */
-	webhookSecret: string;
-}
-
-function triggerOf(connected?: ConnectedTrigger): { triggerId: string; secret: string } {
-	if (!connected) return { triggerId: crypto.randomUUID(), secret: newTriggerSecret() };
-	return {
-		triggerId: id.parse(connected.triggerId),
-		secret: triggerSecret.parse(connected.webhookSecret),
-	};
-}
+export type { ConnectedTrigger, McpOAuthOpened, McpOAuthParts };
 
 /** 32 random bytes in base64url, for an OAuth state. */
 function randomToken(): string {
