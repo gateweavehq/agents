@@ -8,6 +8,40 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/agents/releases) carries the same
 notes. Publishing a release deploys it to Gateweave Cloud.
 
+## [0.38.0] - 2026-12-10
+
+Gateweave Agents now pins the tools of each library MCP server: a tool that appears, changes or disappears after it was first seen is kept away from the model until an owner or admin accepts it. Also new are a workspace-wide page of MCP calls, replaceable memory notes and a first check of an evaluation case's expected edit.
+
+### Changed
+
+- **A library MCP server's tools are pinned.** The first successful check or turn connection of a server version records each tool's name, description and schemas as the baseline. After that, a turn offers the model only the tools whose live definition still matches the accepted one. A tool that is added, changed or removed is held out, and owners and admins see the exact difference on the MCP page and accept it there. A workspace can instead accept differences automatically; that is off by default, and each such acceptance is logged as automatic. If the registry cannot record a server's first observation, none of its tools are offered on that turn. Editing a remote server keeps its pin when the transport and URL stay the same. [#510](https://github.com/gateweavehq/agents/pull/510)
+
+### Added
+
+- **An MCP calls page.** It lists the workspace's gateway MCP calls newest first with agent, run, server, tool, outcome, timing and byte sizes, filters them, and exports the filtered rows as CSV. Arguments, results and error text are not copied into it. Owners and admins see every call; members see calls from runs they started. The docs do not describe a retention limit for the list. [#511](https://github.com/gateweavehq/agents/pull/511)
+- **Memory notes can replace each other.** A note about a fact that changes, such as a URL, can carry a topic key and replace the current note for that key. Agents recall the newest trusted note in the chain. A replacement that waits for approval does not hide the older approved note until it is approved. Agents can also give a note an end date. [#487](https://github.com/gateweavehq/agents/pull/487)
+- **Evaluation drafts gain a setup, an expected file and a check.** A draft can show the instructions, provider, model and policies the first fresh coding run used. An owner or admin can set the expected content of one tracked file, and then ask the Run page whether the pull request head recorded by the run still matches it. The result is pass, fail, invalid or blocked; nothing is replayed, no model is called, and the file's content and path stay off the page. [#482](https://github.com/gateweavehq/agents/pull/482), [#484](https://github.com/gateweavehq/agents/pull/484), [#488](https://github.com/gateweavehq/agents/pull/488)
+
+### Fixed
+
+- Comparison evidence for a pull request that closes without merging is kept for 30 days and then removed, and is removed at once when the pull request merges. Close, reopen and synchronize webhooks now check the pull request's current state at GitHub first. [#473](https://github.com/gateweavehq/agents/pull/473)
+- The web app's fingerprinted `/assets/*` files are sent with a long immutable cache lifetime, so repeat visits stop re-fetching them. Pages and other files are unchanged. [#523](https://github.com/gateweavehq/agents/pull/523)
+- The web app retries a single database read that fails with `SQLITE_BUSY`, and never retries a write. [#505](https://github.com/gateweavehq/agents/pull/505)
+
+### Internal
+
+- Sandbox usage accounting moves out of `registry-do.ts` into the budget code, with no schema, migration, RPC or sandbox-meter change. [#526](https://github.com/gateweavehq/agents/pull/526) Other pieces of the registry coordinator move the same way: [#476](https://github.com/gateweavehq/agents/pull/476), [#483](https://github.com/gateweavehq/agents/pull/483), [#485](https://github.com/gateweavehq/agents/pull/485), [#489](https://github.com/gateweavehq/agents/pull/489), [#490](https://github.com/gateweavehq/agents/pull/490), [#491](https://github.com/gateweavehq/agents/pull/491), [#492](https://github.com/gateweavehq/agents/pull/492), [#493](https://github.com/gateweavehq/agents/pull/493), [#494](https://github.com/gateweavehq/agents/pull/494), [#495](https://github.com/gateweavehq/agents/pull/495), [#496](https://github.com/gateweavehq/agents/pull/496), [#497](https://github.com/gateweavehq/agents/pull/497), [#506](https://github.com/gateweavehq/agents/pull/506), [#507](https://github.com/gateweavehq/agents/pull/507), [#512](https://github.com/gateweavehq/agents/pull/512), [#514](https://github.com/gateweavehq/agents/pull/514), [#522](https://github.com/gateweavehq/agents/pull/522), [#524](https://github.com/gateweavehq/agents/pull/524).
+- Staging-only work for a Devin session watchdog and dispatcher, and for rehearsing signed releases without a model: [#486](https://github.com/gateweavehq/agents/pull/486), [#498](https://github.com/gateweavehq/agents/pull/498), [#499](https://github.com/gateweavehq/agents/pull/499), [#500](https://github.com/gateweavehq/agents/pull/500), [#501](https://github.com/gateweavehq/agents/pull/501), [#502](https://github.com/gateweavehq/agents/pull/502), [#504](https://github.com/gateweavehq/agents/pull/504).
+- CI now runs a dependency audit policy check, and the CLA check allows the maintainer's own Devin commits on branches in this repository. [#509](https://github.com/gateweavehq/agents/pull/509), [#515](https://github.com/gateweavehq/agents/pull/515). Test-only changes: [#503](https://github.com/gateweavehq/agents/pull/503), [#508](https://github.com/gateweavehq/agents/pull/508).
+
+### Upgrade
+
+This version adds eight Registry migrations, 0068 to 0075, and no D1 migration. `pnpm run deploy` applies them before the new code goes live, and each workspace's registry migrates when it next wakes. Finish workspace moves before deploying, because a registry frozen for a move refuses migration writes.
+
+- **MCP pins start on their own.** Nothing has to be set up. Each library MCP server version gets its baseline on its first successful check or turn connection; until then none of its tools is trusted. After the baseline, a server that changes its tools needs an owner or admin to accept the change, unless the workspace turns on automatic acceptance.
+- **New optional settings.** `AGENTS_DEVIN_WATCHDOG`, `AGENTS_DEVIN_WATCHDOG_TOKEN`, `AGENTS_DEVIN_DISPATCHER`, `AGENTS_DEVIN_MESSAGE_SENDER`, `AGENTS_DEVIN_MESSAGE_SENDER_TOKEN` and `AGENTS_RELEASE_PILOT_SCRIPTED` are private and for staging pilots. `docs/self-hosting.md` says to leave the Devin ones unset in normal deployments. Nothing else has to be set.
+- **Rolling back.** Registry migrations are additive, so older code leaves the new columns in place. After memory replacement exists, an older version can recall both a fact and its replacement. Before rolling back across this version, delete every note shown as replacing another, newest first, or keep the newer code running. Never drop the added columns or migration rows by hand.
+
 ## [0.37.0] - 2026-12-05
 
 Gateweave Agents adds repository-scoped review for agent pull requests, optional budgets for your own model keys, and a paused connection for drafting replies from Gateweave Mail.
