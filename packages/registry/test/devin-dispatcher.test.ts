@@ -98,6 +98,9 @@ class FakeProvider {
 	fillerPages = 0;
 	/** Milliseconds a session-details re-read (after the first) is delayed. */
 	rereadDelayMs = 0;
+	/** Holds a session-details re-read until the test releases it. */
+	holdReread = false;
+	releaseReread = false;
 	/** Hook run after a session-details read is counted, before it is answered. */
 	onSessionRead: ((bindingId: string, reads: number) => Promise<void>) | null = null;
 	constructor(
@@ -175,7 +178,11 @@ class FakeProvider {
 		this.sessionReads.set(session.bindingId, (this.sessionReads.get(session.bindingId) ?? 0) + 1);
 		const readsNow = this.sessionReads.get(session.bindingId) ?? 0;
 		if (this.onSessionRead) await this.onSessionRead(session.bindingId, readsNow);
-		if (readsNow >= 2 && this.rereadDelayMs > 0) {
+		if (readsNow >= 2 && this.holdReread) {
+			while (!this.releaseReread) {
+				await new Promise((resolve) => setTimeout(resolve, 10));
+			}
+		} else if (readsNow >= 2 && this.rereadDelayMs > 0) {
 			await new Promise((resolve) => setTimeout(resolve, this.rereadDelayMs));
 		}
 		const state = this.stateOf(session.bindingId);
@@ -905,24 +912,28 @@ describe("the staging-only scheduled Devin dispatcher composition", () => {
 				provider: providerEvidence(),
 			},
 		});
-		// The re-verification re-read is delayed, and the move freezes this object in
-		// that window — after the dispatch's own write-permission checks but before the
-		// revocation mutation the scan leads to. A nested entry would deadlock against
-		// the fetch the object is awaiting, so the freeze is a separate top-level entry
-		// racing the delay, as a real move's would.
-		provider.rereadDelayMs = 400;
+		// The re-verification re-read is held inside the fixture, and the move freezes
+		// this object in that window — after the dispatch's own write-permission checks
+		// but before the revocation mutation the scan leads to. A nested entry would
+		// deadlock against the fetch the object is awaiting, so the freeze is a separate
+		// top-level entry racing the re-read, as a real move's would. The hold makes that
+		// ordering explicit; wall-clock delays lose it under parallel load.
+		provider.holdReread = true;
 		const alarm = runDurableObjectAlarm(stub);
-		await new Promise((resolve) => setTimeout(resolve, 200));
+		while ((provider.sessionReads.get("worker-one") ?? 0) < 2) {
+			await new Promise((resolve) => setTimeout(resolve, 1));
+		}
 		// The real freeze path: moveOut's freeze carries the scan-episode invalidation
 		// atomically in its own transaction, exactly as a move beginning mid-reverify.
 		const move = await stub.moveOut("move-during-reverify", "elsewhere");
 		expect("frozen" in move && move.frozen).toBe(true);
-		// The move dies at once and the freeze thaws BEFORE the delayed provider answer
-		// is released: the re-verification's continuation then runs after thaw, exactly
-		// the race in which its in-memory pre-freeze scan must not authorize anything.
+		// The move dies at once and the freeze thaws BEFORE the held provider answer is
+		// released: the re-verification's continuation then runs after thaw, exactly the
+		// race in which its in-memory pre-freeze scan must not authorize anything.
 		await runInDurableObject(stub as never, (_instance, state) => {
 			thaw(state.storage);
 		});
+		provider.releaseReread = true;
 		await alarm;
 		expect(provider.posts).toHaveLength(0);
 		const scan = await runInDurableObject(
