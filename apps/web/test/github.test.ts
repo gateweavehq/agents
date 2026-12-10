@@ -1344,37 +1344,45 @@ describe("GitHub webhooks", () => {
 				merged: false,
 			},
 		]);
-		let entered!: () => void;
-		let release!: () => void;
-		const waiting = new Promise<void>((resolve) => {
-			entered = resolve;
-		});
-		const held = new Promise<void>((resolve) => {
-			release = resolve;
-		});
+		let firstWriteEntered = false;
+		let releaseFirstWrite = false;
+		let correctionAccepted = false;
+		let intercepted = false;
 		github.onStatusAccepted = async (name, commit) => {
 			if (name !== fullName || commit !== head) return;
-			github.onStatusAccepted = undefined;
-			entered();
-			await held;
-			throw new Error("Response lost after acceptance");
+			const state = github.statuses.at(-1)?.state;
+			if (!intercepted) {
+				intercepted = true;
+				firstWriteEntered = true;
+				while (!releaseFirstWrite) {
+					await new Promise((resolve) => setTimeout(resolve, 10));
+				}
+				throw new Error("Response lost after acceptance");
+			}
+			if (state === "failure") correctionAccepted = true;
 		};
 		try {
 			expect(await registry.publishEvidenceStatus("185", head, 1)).toBe("accepted");
-			await waiting;
+			while (!firstWriteEntered) {
+				await new Promise((resolve) => setTimeout(resolve, 1));
+			}
 			github.close(repository, 1);
 			expect(await registry.publishEvidenceStatus("185", head, 1)).toBe("accepted");
-			release();
-			await vi.waitFor(() => {
-				const writes = github.statuses.filter((status) => status.commit === head);
-				expect(writes.slice(initialCount).map((status) => status.state)).toEqual([
-					"failure",
-					"success",
-					"failure",
-				]);
-			});
+			releaseFirstWrite = true;
+			// The fake records a write before the accepted hook runs. Waiting for that
+			// hook-visible primitive avoids a shorter polling budget deciding the test
+			// before the serialized correction chain has had a chance to finish.
+			while (!correctionAccepted) {
+				await new Promise((resolve) => setTimeout(resolve, 1));
+			}
+			const writes = github.statuses.filter((status) => status.commit === head);
+			expect(writes.slice(initialCount).map((status) => status.state)).toEqual([
+				"failure",
+				"success",
+				"failure",
+			]);
 		} finally {
-			release();
+			releaseFirstWrite = true;
 			github.onStatusAccepted = undefined;
 		}
 	});
