@@ -99,7 +99,13 @@ function shapeSummary(shape) {
 
 export function evaluateAudit(audit, policy) {
 	const errors = validatePolicy(policy);
-	const advisories = Object.values(audit?.advisories ?? {}).filter(
+	const auditAdvisories = audit?.advisories;
+	const advisoriesShapeValid =
+		auditAdvisories !== null &&
+		typeof auditAdvisories === "object" &&
+		!Array.isArray(auditAdvisories);
+	if (!advisoriesShapeValid) errors.push("pnpm audit JSON must include an advisories object");
+	const advisories = Object.values(advisoriesShapeValid ? auditAdvisories : {}).filter(
 		(advisory) => advisory && typeof advisory === "object",
 	);
 	const counts = Object.fromEntries(severityOrder.map((severity) => [severity, 0]));
