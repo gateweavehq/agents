@@ -362,7 +362,6 @@ import {
 	refuseRun,
 	runHadSandbox,
 	runningRuns,
-	sandboxSeconds,
 } from "./runs";
 import { importSample, type SampleInput } from "./sample";
 import {
@@ -2586,33 +2585,12 @@ export class RegistryDO extends DurableObject {
 
 	/** Seconds of sandbox time the workspace's conversations use today (UTC), for its limit. */
 	sandboxSecondsToday(): number {
-		const now = Date.now();
-		const today = utcDay(now);
-		return sandboxSeconds(this.#db, today.start, today.end, now, this.#idleMinutes());
+		return this.#budget.sandboxSecondsToday();
 	}
 
 	/** Seconds of sandbox time the workspace's conversations use this month (UTC), for its limit. */
 	sandboxSecondsThisMonth(): number {
-		const now = Date.now();
-		return this.#sandboxSecondsInMonth(utcMonth(now), now);
-	}
-
-	#sandboxSecondsInMonth(month: UtcMonth, now: number): number {
-		return sandboxSeconds(this.#db, month.start, month.end, now, this.#idleMinutes());
-	}
-
-	#sandboxMeasurement(month: UtcMonth, now: number) {
-		const covered = new Map<string, number>();
-		const seconds = sandboxSeconds(
-			this.#db,
-			month.start,
-			month.end,
-			now,
-			this.#idleMinutes(),
-			undefined,
-			covered,
-		);
-		return { seconds, measurement: { at: now, secondsByRun: Object.fromEntries(covered) } };
+		return this.#budget.sandboxSecondsThisMonth();
 	}
 
 	/**
@@ -5611,7 +5589,7 @@ export class RegistryDO extends DurableObject {
 
 	/** Claims each alert in the same write that closes the run. */
 	#sandboxMinutesAlerts(cap: number, month: UtcMonth, now: number): SandboxMinutesPassed[] {
-		const minutes = this.#sandboxSecondsInMonth(month, now) / 60;
+		const minutes = this.#budget.sandboxSecondsInMonth(month, now) / 60;
 		const { kv } = this.ctx.storage;
 		const passed: SandboxMinutesPassed[] = [];
 		for (const share of SANDBOX_BUDGET_ALERTS) {
@@ -5709,7 +5687,7 @@ export class RegistryDO extends DurableObject {
 		if (!meter) return null;
 		const now = Date.now();
 		const month = utcMonth(now);
-		const { seconds, measurement } = this.#sandboxMeasurement(month, now);
+		const { seconds, measurement } = this.#budget.sandboxMeasurement(month, now);
 		const place = admissionKey(key);
 		this.ctx.storage.kv.put(place, { month: month.name, createdAt: now });
 		const pending = meter.object
@@ -5878,7 +5856,7 @@ export class RegistryDO extends DurableObject {
 		if (!meter) return null;
 		const now = check?.now ?? Date.now();
 		const month = check?.month ?? utcMonth(now);
-		const { seconds, measurement } = this.#sandboxMeasurement(month, now);
+		const { seconds, measurement } = this.#budget.sandboxMeasurement(month, now);
 		const reading = settleKey
 			? await meter.object.settle(
 					month.name,

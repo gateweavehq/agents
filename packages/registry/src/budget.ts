@@ -26,7 +26,13 @@ import {
 	sandboxesInUse,
 	sandboxSeconds,
 } from "./runs";
-import { sandboxMonthResetsOn, utcDay, utcMonth } from "./sandbox-meter";
+import {
+	type MeterMeasurement,
+	sandboxMonthResetsOn,
+	type UtcMonth,
+	utcDay,
+	utcMonth,
+} from "./sandbox-meter";
 import type { Db } from "./state";
 import { refused, type TurnRefusal } from "./turn-refusals";
 
@@ -239,6 +245,40 @@ export class RegistryBudget {
 			);
 		}
 		return null;
+	}
+
+	/** Seconds of sandbox time the workspace's conversations use today (UTC), for its limit. */
+	sandboxSecondsToday(): number {
+		const now = Date.now();
+		const today = utcDay(now);
+		return sandboxSeconds(this.#db, today.start, today.end, now, sandboxIdleMinutes(this.#env()));
+	}
+
+	/** Seconds of sandbox time the workspace's conversations use this month (UTC), for its limit. */
+	sandboxSecondsThisMonth(): number {
+		const now = Date.now();
+		return this.sandboxSecondsInMonth(utcMonth(now), now);
+	}
+
+	sandboxSecondsInMonth(month: UtcMonth, now: number): number {
+		return sandboxSeconds(this.#db, month.start, month.end, now, sandboxIdleMinutes(this.#env()));
+	}
+
+	sandboxMeasurement(
+		month: UtcMonth,
+		now: number,
+	): { seconds: number; measurement: MeterMeasurement } {
+		const covered = new Map<string, number>();
+		const seconds = sandboxSeconds(
+			this.#db,
+			month.start,
+			month.end,
+			now,
+			sandboxIdleMinutes(this.#env()),
+			undefined,
+			covered,
+		);
+		return { seconds, measurement: { at: now, secondsByRun: Object.fromEntries(covered) } };
 	}
 
 	/**
