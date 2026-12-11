@@ -52,19 +52,19 @@ Docker is not needed: sandboxes are off until you turn them on.
    <summary>Expected output</summary>
 
    ```text
-   Scope: all 8 workspace projects
-   ✓ Lockfile passes supply-chain policies (verified 7d ago)
+   Scope: all … workspace projects
+   ✓ Lockfile passes supply-chain policies (verified …)
    Lockfile is up to date, resolution step is skipped
    ...
-   Packages: +524
+   Packages: +…
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-   Progress: resolved 524, reused 0, downloaded 524, added 524, done
+   Progress: resolved …, reused …, downloaded …, added …, done
    ...
    devDependencies:
-   + @biomejs/biome 2.6.8
+   + @biomejs/biome 2.6.10
    + typescript 7.0.2
 
-   Done in 23s using pnpm v12.4.2
+   Done in …s using pnpm v12.4.2
    ```
 
    This is a machine whose package store is empty. The counts and the time vary: they change from
@@ -130,17 +130,17 @@ Docker is not needed: sandboxes are off until you turn them on.
    (!) Your Vite config uses features that are unsupported by `configLoader: 'native'` ...
    (!) Your Vite config uses features that are unsupported by `configLoader: 'native'` ...
    (!) Your Vite config uses features that are unsupported by `configLoader: 'native'` ...
-   vite v8.3.8 building client environment for production...
-   ✓ built in 14s
-   vite v8.3.8 building ssr environment for production...
+   vite v8.4.1 building client environment for production...
+   ✓ built in …s
+   vite v8.4.1 building ssr environment for production...
    WARNING Missing required secrets: BETTER_AUTH_SECRET. Add them to .dev.vars, .env, or set as environment variables.
-   ✓ built in 12s
-    ⛅️ wrangler 4.162.0 (update available ...)
+   ✓ built in …s
+    ⛅️ wrangler 4.171.0 (update available …)
    Using redirected Wrangler configuration.
    ...
    Attaching additional modules:
    ... a table of about 1,200 lines ...
-   Total Upload: 11383.43 KiB / gzip: 2641.51 KiB
+   Total Upload: … KiB / gzip: … KiB
    The following bindings need to be provisioned:
    Binding        Resource
    env.DB         D1 Database
@@ -152,7 +152,7 @@ Docker is not needed: sandboxes are off until you turn them on.
    🎉 Resources provisioned, continuing with deployment...
    Durable Object exports reconciliation:
      Created: ConversationAgent, RateLimiter, RegistryDO, RunnerSandbox, SandboxMeterDO
-   Worker Startup Time: 110 ms
+   Worker Startup Time: … ms
    Your Worker has access to the following bindings:
    Binding                                         Resource
    env.REGISTRY (RegistryDO)                       Durable Object
@@ -163,27 +163,27 @@ Docker is not needed: sandboxes are off until you turn them on.
    env.EMAIL (unrestricted)                        Send Email
    env.DB (gateweave-agents)                       D1 Database
    env.BETTER_AUTH_SECRET ("(hidden)")             Environment Variable
-   Uploaded gateweave-agents (24.17 sec)
-   Deployed gateweave-agents triggers (2.44 sec)
+   Uploaded gateweave-agents (… sec)
+   Deployed gateweave-agents triggers (… sec)
      https://gateweave-agents.<your-subdomain>.workers.dev
      schedule: 29 3 * * *
      workflow: gateweave-agents-wiki
-   Current Version ID: 4f1c7a2e-9b3d-4e86-a5c0-7d2e8b91f6a3
+   Current Version ID: …
    ...
    Migrations to be applied:
-   ? About to apply 14 migration(s)
+   ? About to apply … migration(s)
    Your database may not be available to serve requests during the migration, continue?
    ...
-   │ 0013_workspace_deletion.sql  │ ✅     │
+   │ …                                │ ✅     │
    ```
 
    The Vite warning, which appears three times, and the `WARNING Missing required secrets` line,
    which appears once, can be ignored: the second comes from the build, which runs before the deploy
    makes the secret. The table after `Using redirected Wrangler configuration`, one line for each
    file the Worker carries, is very long, about 1,200 lines; that is normal. The address on the line
-   after `Deployed` is yours. The migration table lists every migration with a tick; the last one
-   is shown above. The numbers are from one run and differ from yours. The deploy takes about
-   a minute and a half on a warm package cache.
+   after `Deployed` is yours. The migration table lists every migration with a tick; one row
+   is shown above. Numbers that change from run to run are elided. The deploy takes about a
+   minute and a half on a warm package cache.
 
    </details>
 
@@ -253,7 +253,7 @@ Docker is not needed: sandboxes are off until you turn them on.
    <summary>Expected output</summary>
 
    ```text
-    ⛅️ wrangler 4.162.0
+    ⛅️ wrangler 4.171.0 (update available …)
    ───────────────────────────────────────────────
    WARNING Multiple environments are defined in the Wrangler configuration file, but no target environment was specified for the secret put command.
    ...
