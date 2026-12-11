@@ -1970,12 +1970,15 @@ describe("GitHub webhooks", () => {
 		pull.state = "open";
 		pull.updatedAt = "2025-01-01T00:31:00.000Z";
 		github.missingPullUpdateOnce.add("noether/firstlife:1");
-		expect((await deliver("pull_request", payload("reopened", "open"))).status).toBe(202);
 		const reads = () => github.pullReads.filter((key) => key === "noether/firstlife:1").length;
+		// The admission read can finish before the webhook acknowledgement returns, so
+		// the baseline has to be taken before the reopen is delivered. The malformed
+		// admission answer is one read; the alarm's reconciliation is the second.
 		const admitted = reads();
+		expect((await deliver("pull_request", payload("reopened", "open"))).status).toBe(202);
 		await vi.waitFor(
 			() => {
-				expect(reads()).toBeGreaterThan(admitted);
+				expect(reads()).toBeGreaterThanOrEqual(admitted + 2);
 			},
 			{ timeout: 7_000, interval: 50 },
 		);

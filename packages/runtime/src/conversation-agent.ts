@@ -542,11 +542,12 @@ export class ConversationAgent extends AIChatAgent<Cloudflare.Env> {
 			},
 			{
 				keys: [
-					// Starting a cold SDK records these versions even when a previous destroy left no data.
+					// Starting a cold SDK records schema bookkeeping even when a previous destroy left no data.
 					"cf_agents:mcp_schema_version",
 					"cf_agents:queue_schema_version",
 					"cf_agents:schedules_schema_version",
 					"cf_agents:schema_version",
+					"cf_agents:schema_versions",
 					"cf_agents:sessions_schema_version",
 					"cf_agents:state_schema_version",
 					"cf_agents:streams_schema_version",
