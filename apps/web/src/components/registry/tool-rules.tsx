@@ -106,10 +106,12 @@ export function ToolRules({
 						This is a guardrail, not a security boundary: conditions match the arguments as the
 						agent wrote them, and a <span className="font-mono text-xs">prefix</span> condition is a
 						plain string prefix — <span className="font-mono text-xs">https://a.com</span> also
-						matches <span className="font-mono text-xs">https://a.com.evil.net</span>. Tool names
-						are the server's own raw names, and a server that is not in the library can only be
-						matched by a rule on every server. At most {TOOL_RULE_CAPS.rulesPerWorkspace} rules,
-						each with {TOOL_RULE_CAPS.conditionsPerRule} conditions.
+						matches <span className="font-mono text-xs">https://a.com.evil.net</span>. Matching is
+						exact and case-sensitive, with no Unicode normalisation: differing case, accents or
+						invisible characters do not match. Tool names are the server's own raw names, and a
+						server that is not in the library can only be matched by a rule on every server. At most{" "}
+						{TOOL_RULE_CAPS.rulesPerWorkspace} rules, each with {TOOL_RULE_CAPS.conditionsPerRule}{" "}
+						conditions.
 					</p>
 				</div>
 				<Button size="sm" variant="outline" onClick={() => setEditing("new")}>

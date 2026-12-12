@@ -278,4 +278,68 @@ describe("evaluateToolRules", () => {
 	it("with no rules, nothing refuses", () => {
 		expect(evaluateToolRules([], call, {})).toBeNull();
 	});
+
+	it("an unknown operator fails closed: a refuse rule refuses", () => {
+		// Defence in depth past validation — for example a damaged stored row.
+		const damaged = {
+			pointer: "/force",
+			operator: "regexp" as never,
+			value: "x",
+		};
+		const rules = [rule({ id: "refuse-1", effect: "refuse", conditions: [damaged] })];
+		expect(evaluateToolRules(rules, call, {})).toMatchObject({
+			outcome: "refused",
+			effect: "refuse",
+		});
+	});
+
+	it("an unknown operator fails closed: an allow rule does not allow", () => {
+		const damaged = {
+			pointer: "/env",
+			operator: "regexp" as never,
+			value: "staging",
+		};
+		const rules = [rule({ id: "allow-1", effect: "allow", conditions: [damaged] })];
+		// Whatever the input carries, a condition that cannot be evaluated never opens the list.
+		expect(evaluateToolRules(rules, call, { env: "staging" })).toMatchObject({
+			outcome: "refused",
+			effect: "allow",
+		});
+	});
+
+	it("a malformed stored condition shape fails closed the same way", () => {
+		// A blob read back from storage is trusted only as far as evaluation can prove it:
+		// an entry with no operator at all takes the same fail-closed default path.
+		const garbled = { pointer: "/force" } as never;
+		const rules = [rule({ id: "refuse-1", effect: "refuse", conditions: [garbled] })];
+		expect(evaluateToolRules(rules, call, { force: true })).toMatchObject({
+			outcome: "refused",
+			effect: "refuse",
+		});
+	});
+
+	it("a conditions blob that is not an array throws before any decision — fail closed", () => {
+		// The runtime never reaches `execute` when evaluation itself throws, which the call
+		// path treats as a refusal. Pinning it keeps that guarantee explicit.
+		const rules = [rule({ id: "refuse-1", effect: "refuse", conditions: "not-an-array" as never })];
+		expect(() => evaluateToolRules(rules, call, {})).toThrow();
+	});
+});
+
+describe("matching exactness", () => {
+	it("string matching is exact, case-sensitive and without Unicode normalisation", () => {
+		const contains = [{ pointer: "/cmd", operator: "contains" as const, value: "rm -rf" }];
+		// Case is significant: uppercase does not match.
+		expect(conditionsHold(contains, { cmd: "RM -RF /" })).toBe(false);
+		expect(conditionsHold(contains, { cmd: "rm -rf /" })).toBe(true);
+		// No normalisation: NFC and NFD forms of the same text are different strings.
+		const nfc = [{ pointer: "/name", operator: "equals" as const, value: "\u00e9" }];
+		expect(conditionsHold(nfc, { name: "e\u0301" })).toBe(false);
+		expect(conditionsHold(nfc, { name: "\u00e9" })).toBe(true);
+		// Zero-width characters are significant: an invisible difference never matches.
+		expect(conditionsHold(nfc, { name: "\u00e9\u200b" })).toBe(false);
+		// And a prefix is exact bytes from the start, never a trimmed or squashed form.
+		const prefix = [{ pointer: "/url", operator: "prefix" as const, value: "https://a.com" }];
+		expect(conditionsHold(prefix, { url: " https://a.com/x" })).toBe(false);
+	});
 });

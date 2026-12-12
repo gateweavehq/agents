@@ -55,6 +55,15 @@ export function validateToolRule(input: ToolRuleInput): void {
 				throw new ToolRuleError(`${condition.operator} needs a value.`);
 			if (JSON.stringify(condition.value).length > TOOL_RULE_CAPS.valueChars)
 				throw new ToolRuleError(`A value is at most ${TOOL_RULE_CAPS.valueChars} characters.`);
+			// The string operators compare strings only. A non-string value can never fire —
+			// `contains` reads objects and arrays only on the INPUT side, never the value side —
+			// so a refuse rule carrying one would save and silently never refuse. Fail at write
+			// time instead; only `equals` and `not_equals` compare arbitrary JSON values.
+			if (
+				["contains", "not_contains", "prefix", "not_prefix"].includes(condition.operator) &&
+				typeof condition.value !== "string"
+			)
+				throw new ToolRuleError(`${condition.operator} compares strings: its value is a string.`);
 		} else if (condition.value !== undefined)
 			throw new ToolRuleError(`${condition.operator} takes no value.`);
 	}

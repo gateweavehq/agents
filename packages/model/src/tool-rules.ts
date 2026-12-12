@@ -131,7 +131,11 @@ export function jsonEquals(a: unknown, b: unknown): boolean {
 	return false;
 }
 
-function holds(condition: ToolRuleCondition, input: unknown): boolean {
+function holds(
+	condition: ToolRuleCondition,
+	input: unknown,
+	effect: ToolRuleEffect = "refuse",
+): boolean {
 	const { present, value } = pointerGet(input, condition.pointer);
 	switch (condition.operator) {
 		case "exists":
@@ -174,11 +178,24 @@ function holds(condition: ToolRuleCondition, input: unknown): boolean {
 				value.startsWith(condition.value)
 			);
 	}
+	// An unknown operator — only reachable past validation, such as a damaged stored row —
+	// fails closed in both directions: a refuse rule's condition holds, so the call is
+	// refused; an allow rule's condition does not, so the allowlist stays closed. Defence in
+	// depth: validation refuses such operators before a rule ever saves.
+	return effect === "refuse";
 }
 
-/** Whether every condition of a rule holds for one input. No conditions is vacuously true. */
-export function conditionsHold(conditions: readonly ToolRuleCondition[], input: unknown): boolean {
-	return conditions.every((condition) => holds(condition, input));
+/**
+ * Whether every condition of a rule holds for one input. No conditions is vacuously true.
+ * The effect is the rule's own and matters only for the fail-closed default: an unknown
+ * operator holds for a refuse rule and does not hold for an allow rule.
+ */
+export function conditionsHold(
+	conditions: readonly ToolRuleCondition[],
+	input: unknown,
+	effect: ToolRuleEffect = "refuse",
+): boolean {
+	return conditions.every((condition) => holds(condition, input, effect));
 }
 
 /** What one call is, for matching: the raw tool name and the asset of its server, if it has one. */
@@ -233,14 +250,17 @@ export function evaluateToolRules(
 ): ToolRuleDecision {
 	const applicable = rules.filter((rule) => rule.effect !== "limit" && scopeMatches(rule, call));
 	for (const rule of applicable) {
-		if (rule.effect === "refuse" && conditionsHold(rule.conditions, input)) {
+		if (rule.effect === "refuse" && conditionsHold(rule.conditions, input, "refuse")) {
 			return { outcome: "refused", rule, effect: "refuse" };
 		}
 	}
 	const allows = applicable
 		.filter((rule) => rule.effect === "allow")
 		.sort((a, b) => a.createdAt - b.createdAt);
-	if (allows.length > 0 && !allows.some((rule) => conditionsHold(rule.conditions, input))) {
+	if (
+		allows.length > 0 &&
+		!allows.some((rule) => conditionsHold(rule.conditions, input, "allow"))
+	) {
 		return { outcome: "refused", rule: allows[0] as ToolRule, effect: "allow" };
 	}
 	return null;

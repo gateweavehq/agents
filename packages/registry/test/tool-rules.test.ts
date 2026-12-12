@@ -66,6 +66,40 @@ describe("writing rules", () => {
 		});
 	});
 
+	it("refuses non-string values for the string operators, which could never fire", async () => {
+		const stub = registry();
+		for (const operator of ["contains", "not_contains", "prefix", "not_prefix"] as const) {
+			for (const value of [5, true, null, { a: 1 }, ["x"]]) {
+				await runInDurableObject(stub, (instance) => {
+					expect(() =>
+						instance.createToolRule(
+							{ ...RULE, conditions: [{ pointer: "/url", operator, value }] },
+							"Ada",
+						),
+					).toThrow(/compares strings/);
+				});
+			}
+		}
+		// String values save fine, for each of the four.
+		for (const operator of ["contains", "not_contains", "prefix", "not_prefix"] as const) {
+			await stub.createToolRule(
+				{ ...RULE, conditions: [{ pointer: "/url", operator, value: "https://a.com" }] },
+				"Ada",
+			);
+		}
+	});
+
+	it("still accepts arbitrary JSON values for equals and not_equals", async () => {
+		const stub = registry();
+		for (const value of [5, true, null, { a: 1 }, ["x"], "text"]) {
+			await stub.createToolRule(
+				{ ...RULE, conditions: [{ pointer: "/n", operator: "equals", value }] },
+				"Ada",
+			);
+		}
+		expect(await stub.listToolRules()).toHaveLength(6);
+	});
+
 	it("refuses the hundred-and-first rule", async () => {
 		const stub = registry();
 		for (let count = 0; count < 100; count++) {
