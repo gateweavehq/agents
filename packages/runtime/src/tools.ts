@@ -762,24 +762,32 @@ export function traced(
 				options.mcp === true
 					? run.toolStarted(server, name, byteSize(input), undefined, true)
 					: run.toolStarted(server, name, byteSize(input));
+			// The target guard reads the arguments the model offered, before any binding:
+			// its enforce or log decision is about that input, and it stands even when the
+			// binding below rejects the call, whether or not the workspace has rules.
+			const missing =
+				options.closedRead || options.sandboxed
+					? undefined
+					: await missingTarget(run, input, options.contentFields);
+			const target = decisionFor(missing);
+			if (missing && run.targets.mode === "enforce") {
+				run.toolEnded(span, { error: "The target has no trusted source", target });
+				throw refusalFor(missing);
+			}
 			let bound = input;
 			if (options.bindInput !== undefined) {
 				try {
 					bound = options.bindInput(input);
 				} catch (error) {
 					const failure = describeToolFailure(error, options);
-					run.toolEnded(span, { error: failure }, undefined, !options.confirmationOnly);
+					run.toolEnded(
+						span,
+						{ error: failure, ...(target && { target }) },
+						undefined,
+						!options.confirmationOnly,
+					);
 					throw error;
 				}
-			}
-			const missing =
-				options.closedRead || options.sandboxed
-					? undefined
-					: await missingTarget(run, bound, options.contentFields);
-			const target = decisionFor(missing);
-			if (missing && run.targets.mode === "enforce") {
-				run.toolEnded(span, { error: "The target has no trusted source", target });
-				throw refusalFor(missing);
 			}
 			// Rules come after the target rule's enforce mode, which stops the call first; in log
 			// mode a would_refuse target does not skip them, and both decisions are recorded.

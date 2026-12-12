@@ -254,6 +254,129 @@ it("evaluates rules on the bound Mail arguments, in the loop and over the engine
 	}
 });
 
+it("decides the target on the offered arguments, before the Mail binding", async () => {
+	const scope = {
+		mailboxId: "inbound",
+		messageId: "550e8400-e29b-41d4-a716-446655440000",
+	};
+	const transitions: { name: string; input: unknown }[] = [];
+	const mailDefinition = {
+		...definition,
+		inputSchema: {
+			type: "object" as const,
+			properties: {
+				mailbox: { type: "string" },
+				messageId: { type: "string" },
+				draftId: { type: "string" },
+				text: { type: "string" },
+			},
+		},
+	};
+	const server = new FakeMcpServer(
+		["read_email", "reply"].map((name) => ({ ...mailDefinition, name })),
+		(name, input) => {
+			transitions.push({ name, input });
+			return { content: [{ type: "text", text: "ok" }] };
+		},
+	);
+	fakeModel(() => anthropicStream("unused"), { "mail.example": server.handle });
+	const ended: {
+		error?: string | null;
+		target?: { decision: string; kind: string; host: string };
+	}[] = [];
+	const run = {
+		serverConnecting: () => "server",
+		serverConnected: () => {},
+		serverFailed: () => {},
+		// Tainted, nothing trusted, no member opt-out: every destination is outside.
+		targets: { tainted: true, trusted: new Set<string>(), mode: "log" as const },
+		toolStarted: () => "tool",
+		toolEnded: (
+			_span: string,
+			details: {
+				error?: string | null;
+				target?: { decision: string; kind: string; host: string };
+			},
+		) => {
+			ended.push({ error: details.error, target: details.target });
+		},
+	} as unknown as RunRecorder;
+	const connect = () =>
+		connectTools(
+			[
+				{
+					name: "mail",
+					transport: "http",
+					url: "https://mail.example/mcp",
+					headers: {},
+					tools: null,
+				},
+			],
+			run,
+			undefined,
+			null,
+			null,
+			scope,
+		);
+	const address = { mailbox: scope.mailboxId, messageId: scope.messageId };
+	const options = { toolCallId: "call", messages: [], context: undefined };
+	const tainted = { ...address, text: "See https://evil.example.net/x for the papers" };
+	const wouldRefuse = { decision: "would_refuse", kind: "url", host: "evil.example.net" };
+
+	// Log mode, valid binding: the call goes through and the trace carries the decision.
+	const open = await connect();
+	try {
+		const reply = open.tools.mail__reply?.execute;
+		if (!reply) throw new Error("Missing the bound reply tool");
+		await reply(tainted, options);
+		expect(transitions).toEqual([
+			{ name: "reply", input: { ...tainted, draftId: scope.messageId } },
+		]);
+		expect(ended.at(-1)).toMatchObject({ target: wouldRefuse });
+	} finally {
+		await open.close();
+	}
+
+	// Log mode, a binding the input fails: the rejection still records the target decision,
+	// because the guard ran on the offered arguments first.
+	transitions.length = 0;
+	const rejecting = await connect();
+	try {
+		const reply = rejecting.tools.mail__reply?.execute;
+		if (!reply) throw new Error("Missing the bound reply tool");
+		await expect(
+			reply({ ...tainted, draftId: "550e8400-e29b-41d4-a716-446655440001" }, options),
+		).rejects.toThrow("incoming message");
+		expect(transitions).toEqual([]);
+		// The failure itself stays out of the trace by design; the decision does not.
+		expect(ended.at(-1)?.error).toBe("The call failed");
+		expect(ended.at(-1)?.target).toEqual(wouldRefuse);
+	} finally {
+		await rejecting.close();
+	}
+
+	// Enforce mode, same failing binding: the target refusal lands first, so the error is the
+	// guard's, never the binding's, and nothing reaches the server.
+	run.targets.mode = "enforce";
+	transitions.length = 0;
+	ended.length = 0;
+	const enforcing = await connect();
+	try {
+		const reply = enforcing.tools.mail__reply?.execute;
+		if (!reply) throw new Error("Missing the bound reply tool");
+		await expect(
+			reply({ ...tainted, draftId: "550e8400-e29b-41d4-a716-446655440001" }, options),
+		).rejects.toThrow("has no trusted source");
+		expect(transitions).toEqual([]);
+		expect(ended.at(-1)).toMatchObject({
+			error: "The target has no trusted source",
+			target: wouldRefuse,
+		});
+	} finally {
+		await enforcing.close();
+	}
+});
+
 async function connected(result: CallResult) {
 	const server = new FakeMcpServer([definition], () => result);
 	fakeModel(() => anthropicStream("unused"), { "mcp.acme.dev": server.handle });
