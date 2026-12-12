@@ -3679,22 +3679,59 @@ export class RegistryDO extends DurableObject {
 
 		const waitingRows = withEvidence.filter((row) => row.observation?.state === "waiting");
 		// Phase A — the initial episode preparation of every candidate, in parallel. Each one
-		// re-polls its provider session exactly once here; the memoized result is what the
-		// dispatch composition's first re-verification consumes, so no provider read is
-		// duplicated and an ineligible candidate never reaches the shared read at all.
+		// re-polls its provider session exactly once here; no provider read is duplicated.
 		const preparations = new Map<string, DevinWatchdogObservation | null>();
 		await Promise.all(
 			waitingRows.map(async (row) => {
 				preparations.set(row.lane.bindingId, await reverifyFor(row)());
 			}),
 		);
-		// Phase B — the single shared final read of every lane's admission, once per tick,
-		// started only after every candidate's initial preparation has settled. Two
-		// simultaneous candidates can never disagree: there is exactly one snapshot, so a
-		// sibling hold that appears mid-tick either stops all of them or none — never one
-		// while another proceeds from an older positive. No candidates, no reads at all.
+		// Candidates already known ineligible — the preparation lost the episode, or the
+		// provider evidence is missing — never cost an extra final read: they are skipped
+		// here, before any further network is spent on them, and none of the phases below
+		// runs at all when no eligible candidate remains.
+		const candidateRows = waitingRows.filter((row) => {
+			const preparation = preparations.get(row.lane.bindingId);
+			const attempted = row.observation as DevinWatchdogObservation;
+			return (
+				preparation !== null &&
+				preparation !== undefined &&
+				preparation.state === "waiting" &&
+				attempted.state === "waiting" &&
+				preparation.episodeKey === attempted.episodeKey &&
+				row.providerInput !== null &&
+				row.providerInput !== undefined
+			);
+		});
+		// Phase B — every eligible candidate's final provider authorization and episode
+		// confirmation, in parallel and strictly before the shared Track read. The Track
+		// read is the last authorization evidence the tick observes, so a hold appearing
+		// while these slower provider reads are still in flight is always seen.
+		const finalReads = new Map<
+			string,
+			{ providerInput: unknown; episode: DevinWatchdogObservation | null }
+		>();
+		await Promise.all(
+			candidateRows.map(async (row) => {
+				try {
+					const [providerInput, episode] = await Promise.all([
+						this.readDevinDispatcherProviderEvidence(row.lane, row.binding),
+						reverifyFor(row)(),
+					]);
+					finalReads.set(row.lane.bindingId, { providerInput, episode });
+				} catch {
+					// A throwing read is unknown, and unknown is a stop: the candidate's
+					// final evidence recheck simply finds nothing assembled for it.
+				}
+			}),
+		);
+		// Phase C — the single shared final read of every lane's admission, once per tick,
+		// started only after every candidate's final provider and episode reads have
+		// settled. Two simultaneous candidates can never disagree: there is exactly one
+		// snapshot, so a sibling hold that appears mid-tick either stops all of them or
+		// none — never one while another proceeds from an older positive.
 		const sharedTracks =
-			waitingRows.length > 0
+			candidateRows.length > 0
 				? await Promise.all(
 						withEvidence.map(async (laneRow) => ({
 							lane: laneRow.lane.lane,
@@ -3703,13 +3740,14 @@ export class RegistryDO extends DurableObject {
 						})),
 					)
 				: null;
-		// Phase C — the candidates dispatch in parallel against the one shared snapshot, each
-		// with its own fresh provider authorization and episode confirmation inside the
-		// boundary. There is no callback barrier: sequencing lives here in the composition,
-		// so an ineligible candidate simply blocks on its memoized preparation without any
-		// other candidate waiting on it.
+		// Phase D — the candidates dispatch in parallel against the one shared snapshot.
+		// Every authorization read is already complete: the boundary assembles only what
+		// the phases above fetched, so no further authorization I/O happens between the
+		// shared read and the synchronous expiry, durable, freeze, ingest and claim
+		// checks. There is no callback barrier: sequencing lives here in the composition,
+		// so an ineligible candidate never blocks another's reads.
 		await Promise.all(
-			waitingRows.map((row) =>
+			candidateRows.map((row) =>
 				runDevinDispatch({
 					store,
 					workspaceId,
@@ -3725,32 +3763,28 @@ export class RegistryDO extends DurableObject {
 					sendToken: env.AGENTS_DEVIN_MESSAGE_SENDER_TOKEN,
 					observerCredential,
 					requiredLanes,
-					reverifyEpisode: async () => preparations.get(row.lane.bindingId) ?? null,
+					reverifyEpisode: async () => finalReads.get(row.lane.bindingId)?.episode ?? null,
 					laneTrackBaselines,
 					finalEvidenceRecheck: async () => {
-						// The shared all-lane snapshot plus this candidate's own fresh provider
-						// authorization and episode confirmation. Any failed or partial read is
-						// unknown — and unknown is a stop, never a fallback to the pre-await copy.
-						try {
-							if (!sharedTracks) return null;
-							const [providerInput, episode] = await Promise.all([
-								this.readDevinDispatcherProviderEvidence(row.lane, row.binding),
-								reverifyFor(row)(),
-							]);
-							const tracks = [];
-							for (const read of sharedTracks) {
-								if (!read.positive) return null;
-								tracks.push({
-									lane: read.lane,
-									bindingId: read.bindingId,
-									evidence: read.positive.evidence,
-									reReadPins: read.positive.reReadPins,
-								});
-							}
-							return { tracks, provider: providerInput, episode };
-						} catch {
-							return null;
+						// Pure assembly of what the composition already fetched: the shared
+						// all-lane snapshot plus this candidate's own final provider
+						// authorization and episode confirmation. No authorization I/O happens
+						// in here — any missing piece is unknown, and unknown is a stop, never
+						// a fallback to the pre-await copy.
+						if (!sharedTracks) return null;
+						const final = finalReads.get(row.lane.bindingId);
+						if (!final) return null;
+						const tracks = [];
+						for (const read of sharedTracks) {
+							if (!read.positive) return null;
+							tracks.push({
+								lane: read.lane,
+								bindingId: read.bindingId,
+								evidence: read.positive.evidence,
+								reReadPins: read.positive.reReadPins,
+							});
 						}
+						return { tracks, provider: final.providerInput, episode: final.episode };
 					},
 					now,
 					freshnessMs: devinDispatchEvidenceFreshnessMs(this.env),

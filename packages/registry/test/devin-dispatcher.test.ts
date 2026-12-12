@@ -1361,6 +1361,7 @@ describe("the final evidence boundary", () => {
 	function boundaryMemoryStore() {
 		const map = new Map<string, unknown>();
 		return {
+			map,
 			kv: {
 				get: <T>(key: string) => map.get(key) as T | undefined,
 				put: (key: string, value: unknown) => void map.set(key, value),
@@ -1516,6 +1517,7 @@ describe("the final evidence boundary", () => {
 			runDevinDispatch,
 			posts,
 			store,
+			storage,
 			buildInput,
 			defaultRecheck,
 			now,
@@ -1776,6 +1778,29 @@ describe("the final evidence boundary", () => {
 		expect(posts).toHaveLength(0);
 	});
 
+	it("a freeze beginning while the final evidence is deferred mutates no mirror or claim and sends nothing", async () => {
+		const { runDevinDispatch, buildInput, defaultRecheck, posts, storage } = await boundarySetup();
+		let frozen = false;
+		const recheck = async () => {
+			// The freeze begins inside the deferred evidence window — after the pre-pass
+			// ingest, before the final batch could be written.
+			const read = await defaultRecheck();
+			frozen = true;
+			return read;
+		};
+		const input = buildInput(recheck, { mayWrite: () => !frozen, freshnessMs: 2_000 });
+		const dump = () =>
+			JSON.stringify([...storage.map.keys()].sort().map((key) => [key, storage.map.get(key)]));
+		const before = dump();
+		const result = await runDevinDispatch(input as never);
+		expect(result).toEqual({ kind: "inactive", reason: "registry-unavailable" });
+		expect(posts).toHaveLength(0);
+		// The complete KV — task authority, latest assignments, lane hold mirrors, claims —
+		// is byte-identical: the pre-pass ingest was a duplicate of the harness seed, and
+		// the freeze stopped the final batch before its first write.
+		expect(dump()).toEqual(before);
+	});
+
 	it("blocks when a baseline snapshot is missing, empty or carries no pins", async () => {
 		const { runDevinDispatch, buildInput, defaultRecheck, posts } = await boundarySetup();
 		const input = buildInput(defaultRecheck) as Record<string, unknown>;
@@ -1971,6 +1996,55 @@ describe("the production Track hook composition", () => {
 			claimLookup(workspaceId, lanes[0], "TEST-1001", "worker-one-next", 7),
 		);
 		expect(JSON.stringify(firstClaim)).not.toContain(HOOK_CREDENTIAL);
+	});
+
+	it("sees a hold injected during the delayed provider and episode reads, because the shared Track read is last", async () => {
+		const workspaceId = "hook-ordering-hold";
+		const provider = new FakeProvider({ "worker-one": "waiting", "worker-two": "waiting" });
+		const track = new FakeTrack();
+		// The provider and episode final reads are slow. The hold is injected exactly when
+		// the candidate's FINAL episode re-read begins — deep inside that slow window. If
+		// the shared Track read ran before the provider/episode reads, it would miss the
+		// hold entirely; running last, it must see it.
+		provider.rereadDelayMs = 200;
+		let holdInjected = false;
+		provider.onSessionRead = async (_bindingId, reads) => {
+			if (reads >= 3) holdInjected = true;
+		};
+		const original = track.fetch;
+		let trackReads = 0;
+		track.fetch = async (input, init) => {
+			trackReads += 1;
+			const body = JSON.parse(String(init?.body));
+			if (holdInjected && body.taskKey === "TEST-1002") {
+				const wire = positiveAdmissionWire(1, track.approvalExpiry) as Record<string, unknown>;
+				return Response.json({ ...wire, holds: ["freeze"] });
+			}
+			return original(input, init);
+		};
+		vi.stubGlobal("fetch", routedFetch(provider, track));
+		const stub = await prepareHooked(workspaceId);
+
+		await runDurableObjectAlarm(stub);
+
+		// The shared read did happen — pre-pass two plus shared two — and it was late
+		// enough to see the hold: no candidate proceeded, nothing was posted or claimed.
+		expect(trackReads).toBe(4);
+		expect(holdInjected).toBe(true);
+		expect(provider.posts).toHaveLength(0);
+		for (const [laneIndex, lane] of lanes.entries()) {
+			expect(
+				await stub.readDevinDispatcherClaim(
+					claimLookup(
+						workspaceId,
+						lane,
+						laneIndex === 0 ? "TEST-1001" : "TEST-1002",
+						`${lane.bindingId}-next`,
+						laneIndex === 0 ? 7 : 3,
+					),
+				),
+			).toBeNull();
+		}
 	});
 
 	it("stops both simultaneous candidates consistently when the shared read sees a new sibling hold or an unknown one", async () => {

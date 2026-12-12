@@ -397,6 +397,12 @@ function clockNonRegressing(
 export async function runDevinDispatch(
 	input: DevinDispatchRunInput,
 ): Promise<DevinDispatchRunResult> {
+	// The pre-pass ingest is the first authority write after the composition's network
+	// reads: a move or deletion that began anywhere in that window freezes the
+	// workspace, and a frozen workspace mutates no mirror at all — so the write
+	// permission is rechecked here, before any write, not merely before the claim.
+	if (input.mayWrite && !input.mayWrite())
+		return { kind: "inactive", reason: "registry-unavailable" };
 	const ingested = ingestDevinTrackEvidence({
 		store: input.store,
 		workspaceId: input.workspaceId,
@@ -696,21 +702,28 @@ export async function runDevinDispatch(
 
 	// Only now does the validated batch reach the claim source: every lane's fresh mirror
 	// is ingested so the durable claim consumes current authority rather than the aged
-	// pre-pass mirror. The store's own monotonic rules are the overwrite fence — a newer
-	// conflicting snapshot refuses the write and the refusal fails the dispatch closed;
-	// a byte-identical duplicate is the one refusal that writes nothing and may proceed.
+	// pre-pass mirror. The write permission is rechecked first — the final evidence was
+	// deferred network evidence, and a freeze or deletion beginning in that window must
+	// leave every mirror and claim untouched, not merely stop the send.
+	if (input.mayWrite && !input.mayWrite())
+		return { kind: "inactive", reason: "registry-unavailable" };
+	// One atomic batch for every lane: the store's own monotonic rules are the overwrite
+	// fence — a newer conflicting snapshot anywhere refuses the whole batch and nothing
+	// is written, so lane A can never advance while lane B's write is denied. A
+	// byte-identical duplicate lane writes nothing and does not refuse the batch.
+	const batchEntries = [];
 	for (const required of input.requiredLanes) {
 		const key = `${required.lane}:${required.bindingId}`;
 		const fresh = freshTracks.get(key);
 		if (!fresh) return { kind: "blocked", reasons: ["final-evidence-set-mismatch"] };
-		const write = input.store.writeAuthoritySnapshot(
-			{
+		batchEntries.push({
+			scope: {
 				workspaceId: input.workspaceId,
 				lane: fresh.evidence.lane,
 				bindingId: fresh.evidence.bindingId,
 				taskKey: fresh.evidence.taskKey,
 			},
-			{
+			snapshot: {
 				taskRevision: fresh.evidence.taskRevision,
 				approvalPositive: fresh.evidence.trackApprovalPositive,
 				approvalExpiresAt: fresh.evidence.approvalExpiresAt,
@@ -721,13 +734,14 @@ export async function runDevinDispatch(
 				...(fresh.evidence.standby ? { standby: fresh.evidence.standby } : {}),
 				evidenceAt: fresh.evidence.evidenceAt,
 			},
-			boundaryNow,
-			input.freshnessMs,
-		);
-		if (!write.written && write.reason !== "evidence-not-newer") {
-			return { kind: "blocked", reasons: [write.reason ?? "final-ingest-refused"] };
-		}
+		});
 	}
+	const batch = input.store.writeAuthoritySnapshotBatch(
+		batchEntries,
+		boundaryNow,
+		input.freshnessMs,
+	);
+	if (!batch.written) return { kind: "blocked", reasons: [batch.reason ?? "final-ingest-refused"] };
 
 	const authorizedTrack = candidateFresh.evidence;
 	const authorizedProvider = freshProvider.data;
