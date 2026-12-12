@@ -331,15 +331,52 @@ export class RegistryDO extends Registry {
 	protected override async readDevinDispatcherTrackPositive(
 		lane: DevinDispatcherLane,
 		binding: DevinWatchdogBinding,
-	): Promise<{ evidence: unknown } | null> {
+	): Promise<{
+		evidence: unknown;
+		reReadPins?: {
+			readonly trackWorkspaceId: string;
+			readonly taskKey: string;
+			readonly registrationGeneration: string;
+			readonly approvalId: string;
+			readonly approvalExpiresAt: number;
+			readonly taskRevision: number;
+			readonly evidenceAt: number;
+		};
+	} | null> {
 		if (this.ctx.storage.kv.get(`${DEVIN_DISPATCH_EVIDENCE}realHook`)) {
 			return super.readDevinDispatcherTrackPositive(lane, binding);
 		}
 		const track = this.ctx.storage.kv.get<{ track: unknown; provider: unknown }>(
 			`${DEVIN_DISPATCH_EVIDENCE}${binding.bindingId}`,
-		)?.track;
-		// A test double has no strict client behind it, so no pins to retain.
-		return track ? { evidence: track } : null;
+		)?.track as
+			| {
+					taskKey?: string;
+					taskRevision?: number;
+					evidenceAt?: number;
+					approvalExpiresAt?: number;
+			  }
+			| null
+			| undefined;
+		const delay = this.ctx.storage.kv.get<number>(
+			`${DEVIN_DISPATCH_EVIDENCE}delay:${binding.bindingId}`,
+		);
+		if (delay) await new Promise((resolve) => setTimeout(resolve, delay));
+		if (!track) return null;
+		// The test double speaks the same typed hook shape as the strict client: pins are
+		// synthesized deterministically from the injected evidence, so a content-unchanged
+		// re-read compares equal exactly as a real re-read of an unchanged task would.
+		return {
+			evidence: track,
+			reReadPins: {
+				trackWorkspaceId: "tw_test_double",
+				taskKey: track.taskKey ?? "unknown",
+				registrationGeneration: `gen/${binding.bindingId}`,
+				approvalId: `apv/${binding.bindingId}`,
+				approvalExpiresAt: track.approvalExpiresAt ?? 0,
+				taskRevision: track.taskRevision ?? 0,
+				evidenceAt: track.evidenceAt ?? 0,
+			},
+		};
 	}
 
 	/** Test-only evidence-read delay, for the stale-READY fixture. */
