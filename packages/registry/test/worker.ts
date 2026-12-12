@@ -388,19 +388,33 @@ export class RegistryDO extends Registry {
 		_lane: DevinDispatcherLane,
 		binding: DevinWatchdogBinding,
 	): Promise<unknown> {
+		const countKey = `${DEVIN_DISPATCH_EVIDENCE}providerReads:${binding.bindingId}`;
+		const reads = (this.ctx.storage.kv.get<number>(countKey) ?? 0) + 1;
+		this.ctx.storage.kv.put(countKey, reads);
 		if (this.ctx.storage.kv.get(`${DEVIN_DISPATCH_EVIDENCE}providerThrow:${binding.bindingId}`)) {
 			// The first read per binding is the pre-pass and answers normally; the fault is
 			// for the FINAL read only, so the tick's ingest baseline is undisturbed.
-			const countKey = `${DEVIN_DISPATCH_EVIDENCE}providerReads:${binding.bindingId}`;
-			const reads = (this.ctx.storage.kv.get<number>(countKey) ?? 0) + 1;
-			this.ctx.storage.kv.put(countKey, reads);
 			if (reads >= 2) throw new Error("synthetic provider read rejection");
 		}
-		return (
+		const stored =
 			this.ctx.storage.kv.get<{ track: unknown; provider: unknown }>(
 				`${DEVIN_DISPATCH_EVIDENCE}${binding.bindingId}`,
-			)?.provider ?? null
+			)?.provider ?? null;
+		const regressBy = this.ctx.storage.kv.get<number>(
+			`${DEVIN_DISPATCH_EVIDENCE}providerRegress:${binding.bindingId}`,
 		);
+		if (regressBy && reads >= 2 && stored && typeof stored === "object") {
+			// The final read's stamp steps backwards while every other field carries on
+			// verbatim — the minimal regression the survivor gate exists to catch.
+			const evidence = stored as { providerEvidenceAt?: number };
+			return { ...evidence, providerEvidenceAt: (evidence.providerEvidenceAt ?? 0) - regressBy };
+		}
+		return stored;
+	}
+
+	/** Test-only: the final provider read of one binding answers with its stamp regressed. */
+	async setDevinDispatcherProviderRegress(bindingId: string, ms: number): Promise<void> {
+		this.ctx.storage.kv.put(`${DEVIN_DISPATCH_EVIDENCE}providerRegress:${bindingId}`, ms);
 	}
 
 	/** Test-only: make the provider evidence read of one binding reject. */

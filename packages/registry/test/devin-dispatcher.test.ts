@@ -2105,6 +2105,34 @@ describe("the production Track hook composition", () => {
 		expect(validReads - paidReads).toBeGreaterThanOrEqual(2);
 	});
 
+	it("rejects a sole eligible lane whose final provider stamp regresses by one millisecond before the shared Track read", async () => {
+		const workspaceId = "hook-provider-regress";
+		const provider = new FakeProvider({ "worker-one": "waiting", "worker-two": "waiting" });
+		const track = new FakeTrack();
+		vi.stubGlobal("fetch", routedFetch(provider, track));
+		const stub = await prepareHooked(workspaceId);
+		// Lane two is never eligible, so lane one is the sole possible survivor — and its
+		// final provider stamp steps backwards by exactly one millisecond.
+		await stub.setDevinDispatcherEvidence(
+			"worker-two",
+			null,
+			providerEvidence({ billing: "paid" }),
+		);
+		await stub.setDevinDispatcherProviderRegress("worker-one", 1);
+
+		await runDurableObjectAlarm(stub);
+
+		// Exactly the two pre-pass admission reads: the regression is rejected before the
+		// shared all-lane Track network is spent, so no claim and no POST exist.
+		expect(track.posts).toHaveLength(2);
+		expect(provider.posts).toHaveLength(0);
+		expect(
+			await stub.readDevinDispatcherClaim(
+				claimLookup(workspaceId, lanes[0], "TEST-1001", "worker-one-next", 7),
+			),
+		).toBeNull();
+	});
+
 	it("settles a rejected provider read and a held episode read before the shared Track phase starts", async () => {
 		const workspaceId = "hook-allsettled-order";
 		const provider = new FakeProvider({ "worker-one": "waiting", "worker-two": "waiting" });

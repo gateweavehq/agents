@@ -3684,14 +3684,20 @@ export class RegistryDO extends DurableObject {
 		// missing its token can never dispatch, so it never pays for an episode preparation
 		// or a final read at all. The dispatch re-evaluates the same discipline on the
 		// final read before claiming; this filter only saves the network.
-		const preEligibleRows = waitingRows.filter(
-			(row) =>
-				parseDevinProviderEvidenceEligibility(
-					row.providerInput,
-					now,
-					devinDispatchEvidenceFreshnessMs(this.env),
-				) !== null,
-		);
+		// The parsed initial baseline rides along: the survivor check compares the final
+		// read's stamp against it, so a regressing provider clock is rejected before the
+		// shared Track network is ever spent — not merely inside the dispatch boundary.
+		const initialProviderBaseline = new Map<string, number>();
+		const preEligibleRows = waitingRows.filter((row) => {
+			const parsed = parseDevinProviderEvidenceEligibility(
+				row.providerInput,
+				now,
+				devinDispatchEvidenceFreshnessMs(this.env),
+			);
+			if (!parsed) return false;
+			initialProviderBaseline.set(row.lane.bindingId, parsed.providerEvidenceAt);
+			return true;
+		});
 		// Phase A — the initial episode preparation of every candidate, in parallel. Each one
 		// re-polls its provider session exactly once here; no provider read is duplicated.
 		const preparations = new Map<string, DevinWatchdogObservation | null>();
@@ -3757,13 +3763,19 @@ export class RegistryDO extends DurableObject {
 			) {
 				return false;
 			}
-			return (
-				parseDevinProviderEvidenceEligibility(
-					final.providerInput,
-					Date.now(),
-					devinDispatchEvidenceFreshnessMs(this.env),
-				) !== null
+			const finalProvider = parseDevinProviderEvidenceEligibility(
+				final.providerInput,
+				Date.now(),
+				devinDispatchEvidenceFreshnessMs(this.env),
 			);
+			if (!finalProvider) return false;
+			// Regression against the lane's own initial baseline is a stop before any
+			// shared Track read: even a one-millisecond backwards step means the final
+			// answer is not a strictly non-regressing continuation of what the pre-pass
+			// authorized, and the boundary would deny it anyway — at the cost of the
+			// all-lane read this check exists to save.
+			const baselineAt = initialProviderBaseline.get(row.lane.bindingId);
+			return baselineAt !== undefined && finalProvider.providerEvidenceAt >= baselineAt;
 		});
 		const sharedTracks =
 			survivingRows.length > 0
