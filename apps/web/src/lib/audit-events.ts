@@ -39,6 +39,9 @@ export const AUDIT_ACTIONS = [
 	"mcpServer.toolPolicySet",
 	"mcpServer.connected",
 	"mcpServer.disconnected",
+	"toolRule.created",
+	"toolRule.edited",
+	"toolRule.deleted",
 	"trigger.created",
 	"trigger.updated",
 	"trigger.deleted",
@@ -96,6 +99,7 @@ export const AUDIT_TARGET_TYPES = [
 	"project",
 	"asset",
 	"memory",
+	"toolRule",
 ] as const;
 
 export type AuditTargetType = (typeof AUDIT_TARGET_TYPES)[number];

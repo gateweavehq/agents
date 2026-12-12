@@ -157,6 +157,12 @@ export function auditSentence(event: AuditEvent, people: People): string {
 			return detail.autoAccept
 				? "set changed MCP tool definitions to be accepted automatically"
 				: "set changed MCP tool definitions to wait for review";
+		case "toolRule.created":
+			return `created a ${String(detail.effect)} rule on MCP tool calls`;
+		case "toolRule.edited":
+			return `edited a ${String(detail.effect)} rule on MCP tool calls`;
+		case "toolRule.deleted":
+			return `deleted a ${String(detail.effect)} rule on MCP tool calls`;
 		case "mcpServer.connected":
 			return `signed the MCP server ${label} in`;
 		case "mcpServer.disconnected":
