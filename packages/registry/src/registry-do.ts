@@ -175,6 +175,7 @@ import {
 	ingestDevinTrackEvidence,
 	runDevinDispatch,
 } from "./devin-dispatcher";
+import { type DevinTrackHookEnv, readDevinTrackHookEvidence } from "./devin-track-hook";
 import {
 	claimDueDevinWatchdogs,
 	type DevinWatchdogBinding,
@@ -3460,14 +3461,26 @@ export class RegistryDO extends DurableObject {
 	}
 
 	/**
-	 * The default admission and billing evidence sources are absent. A deployment-specific
-	 * subclass can provide authenticated evidence; without both, the composition fails closed.
+	 * The Track admission evidence source: one exact authenticated read per lane through the
+	 * approved client, enabled only by the explicit validated hook configuration pinned to
+	 * this exact workspace and lane/binding/session triple, with the credential carried by
+	 * its own dedicated binding. Anything absent or answered but not positive is unknown,
+	 * and the composition's fail-closed pre-pass treats unknown as a stop. The billing
+	 * evidence source stays absent by default: without both, nothing dispatches.
 	 */
 	protected async readDevinDispatcherTrackEvidence(
-		_lane: DevinDispatcherLane,
+		lane: DevinDispatcherLane,
 		_binding: DevinWatchdogBinding,
 	): Promise<unknown> {
-		return null;
+		const workspaceId = this.ctx.id.name;
+		if (!workspaceId) return null;
+		const env = this.env as DevinTrackHookEnv;
+		return readDevinTrackHookEvidence(
+			env.AGENTS_DEVIN_TRACK_HOOK,
+			workspaceId,
+			lane,
+			env.AGENTS_DEVIN_TRACK_READ_TOKEN,
+		);
 	}
 
 	protected async readDevinDispatcherProviderEvidence(

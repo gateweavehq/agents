@@ -1265,3 +1265,196 @@ describe("runDevinDispatch post-await rechecks", () => {
 		expect(posts).toHaveLength(1);
 	});
 });
+
+describe("the production Track hook composition", () => {
+	const TRACK_ORIGIN = "https://track.example.test";
+	const HOOK_CREDENTIAL = "hook-read-credential";
+
+	function trackHookSetting(workspaceId: string, overrides: Record<string, unknown> = {}) {
+		return JSON.stringify({
+			enabled: true,
+			admissionUrl: `${TRACK_ORIGIN}/api/dispatch-admission`,
+			workspaceSlug: "gateweave",
+			agentsWorkspaceId: workspaceId,
+			trackWorkspaceId: "tw_remote_track",
+			admittedStates: ["todo", "in_progress"],
+			lanes: [
+				{
+					lane: lanes[0].lane,
+					bindingId: lanes[0].bindingId,
+					sessionHandle: lanes[0].sessionHandle,
+					taskKey: "TEST-1001",
+					taskRevision: 7,
+					registrationGeneration: "rotation/1",
+					approvalId: "apv_lane-one+current",
+				},
+				{
+					lane: lanes[1].lane,
+					bindingId: lanes[1].bindingId,
+					sessionHandle: lanes[1].sessionHandle,
+					taskKey: "TEST-1002",
+					taskRevision: 3,
+					registrationGeneration: "rotation/2",
+					approvalId: "apv_lane-two+current",
+				},
+			],
+			...overrides,
+		});
+	}
+
+	function positiveAdmissionWire(laneIndex: 0 | 1) {
+		const lane = lanes[laneIndex];
+		const now = Date.now();
+		return {
+			ok: true,
+			authenticated: true,
+			workspaceId: "tw_remote_track",
+			taskKey: laneIndex === 0 ? "TEST-1001" : "TEST-1002",
+			taskRevision: laneIndex === 0 ? 7 : 3,
+			lane: lane.lane,
+			bindingId: lane.bindingId,
+			registrationGeneration: laneIndex === 0 ? "rotation/1" : "rotation/2",
+			approvalId: laneIndex === 0 ? "apv_lane-one+current" : "apv_lane-two+current",
+			approvalExpiresAt: now + 60 * 60_000,
+			trackTaskState: "todo",
+			holds: [],
+			evidenceAt: now - 500,
+		};
+	}
+
+	class FakeTrack {
+		readonly posts: { body: unknown; authorization: string | null }[] = [];
+		/** Per-task answer override: a wire object, or a canonical refusal code. */
+		answers: Record<string, unknown> = {};
+		fetch = async (_input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+			const body = JSON.parse(String(init?.body));
+			this.posts.push({
+				body,
+				authorization: new Headers(init?.headers).get("authorization"),
+			});
+			const laneIndex = body.taskKey === "TEST-1001" ? 0 : body.taskKey === "TEST-1002" ? 1 : -1;
+			if (laneIndex < 0) {
+				return Response.json({
+					ok: false,
+					authenticated: true,
+					reason: "task-not-found",
+					evidenceAt: Date.now() - 100,
+				});
+			}
+			const answer = this.answers[body.taskKey as string];
+			if (typeof answer === "string") {
+				return Response.json({
+					ok: false,
+					authenticated: true,
+					reason: answer,
+					evidenceAt: Date.now() - 100,
+				});
+			}
+			if (answer) return Response.json(answer);
+			return Response.json(positiveAdmissionWire(laneIndex as 0 | 1));
+		};
+	}
+
+	function routedFetch(provider: FakeProvider, track: FakeTrack) {
+		return async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+			if (String(input).startsWith(TRACK_ORIGIN)) return track.fetch(input, init);
+			return provider.fetch(input, init);
+		};
+	}
+
+	async function prepareHooked(
+		workspaceId: string,
+		extraSettings: Record<string, string | null> = {},
+	) {
+		const stub = env.REGISTRY_STAGING.getByName(workspaceId);
+		await stub.setDevinDispatcherSettings({
+			...settings(workspaceId),
+			AGENTS_DEVIN_TRACK_HOOK: trackHookSetting(workspaceId),
+			AGENTS_DEVIN_TRACK_READ_TOKEN: HOOK_CREDENTIAL,
+			...extraSettings,
+		});
+		for (const lane of lanes) {
+			await stub.setDevinDispatcherEvidence(lane.bindingId, null, providerEvidence());
+			await stub.writeDevinDispatcherOperator(workspaceId, lane.lane, 1, true, false);
+		}
+		await stub.useRealTrackHook();
+		return stub;
+	}
+
+	it("dispatches both waiting lanes through the real authenticated read in the fully injected valid case", async () => {
+		const workspaceId = "hook-valid-replay";
+		const provider = new FakeProvider({ "worker-one": "waiting", "worker-two": "waiting" });
+		const track = new FakeTrack();
+		vi.stubGlobal("fetch", routedFetch(provider, track));
+		const stub = await prepareHooked(workspaceId);
+
+		await runDurableObjectAlarm(stub);
+
+		expect(provider.posts).toHaveLength(2);
+		for (const [index, lane] of lanes.entries()) {
+			const taskKey = index === 0 ? "TEST-1001" : "TEST-1002";
+			const claim = await stub.readDevinDispatcherClaim(
+				claimLookup(workspaceId, lane, taskKey, `${lane.bindingId}-next`, index === 0 ? 7 : 3),
+			);
+			expect(claim?.state).toBe("delivered");
+		}
+		// The hook read exactly once per lane: the strict two-field body, the credential
+		// only in its authorization header.
+		expect(track.posts).toHaveLength(2);
+		const taskKeys = track.posts.map((post) => (post.body as { taskKey: string }).taskKey).sort();
+		expect(taskKeys).toEqual(["TEST-1001", "TEST-1002"]);
+		for (const post of track.posts) {
+			expect(Object.keys(post.body as object).sort()).toEqual(["taskKey", "workspace"]);
+			expect((post.body as { workspace: string }).workspace).toBe("gateweave");
+			expect(post.authorization).toBe(`Bearer ${HOOK_CREDENTIAL}`);
+		}
+		// Nothing derived ever carries the credential into the durable claim.
+		const firstClaim = await stub.readDevinDispatcherClaim(
+			claimLookup(workspaceId, lanes[0], "TEST-1001", "worker-one-next", 7),
+		);
+		expect(JSON.stringify(firstClaim)).not.toContain(HOOK_CREDENTIAL);
+	});
+
+	it("blocks every lane when the sibling's wire answers a canonical refusal", async () => {
+		const workspaceId = "hook-sibling-refusal";
+		const provider = new FakeProvider({ "worker-one": "waiting", "worker-two": "working" });
+		const track = new FakeTrack();
+		// lane-two's task is ineligible this cycle: the all-lanes pre-pass requirement means
+		// lane-one — itself perfectly positive — may not claim or send anything either.
+		track.answers["TEST-1002"] = "task-ineligible";
+		vi.stubGlobal("fetch", routedFetch(provider, track));
+		const stub = await prepareHooked(workspaceId);
+
+		await runDurableObjectAlarm(stub);
+
+		expect(provider.posts).toHaveLength(0);
+		expect(
+			await stub.readDevinDispatcherClaim(
+				claimLookup(workspaceId, lanes[0], "TEST-1001", "worker-one-next", 7),
+			),
+		).toBeNull();
+	});
+
+	it("fails closed when the hook config is unset, mismatched or the credential absent", async () => {
+		const failureSettings: Record<string, string | null>[] = [
+			{ AGENTS_DEVIN_TRACK_HOOK: null },
+			{ AGENTS_DEVIN_TRACK_READ_TOKEN: null },
+			{ AGENTS_DEVIN_TRACK_HOOK: trackHookSetting("some-other-workspace") },
+			{ AGENTS_DEVIN_TRACK_HOOK: "not json" },
+		];
+		for (const [index, extra] of failureSettings.entries()) {
+			const workspaceId = `hook-disabled-${index}`;
+			const provider = new FakeProvider({ "worker-one": "waiting", "worker-two": "waiting" });
+			const track = new FakeTrack();
+			vi.stubGlobal("fetch", routedFetch(provider, track));
+			const stub = await prepareHooked(workspaceId, extra);
+			await runDurableObjectAlarm(stub);
+			expect(provider.posts).toHaveLength(0);
+			expect(
+				await stub.readDevinDispatcherClaim(
+					claimLookup(workspaceId, lanes[0], "TEST-1001", "worker-one-next", 7),
+				),
+			).toBeNull();
+		}
+	});
+});

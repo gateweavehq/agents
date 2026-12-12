@@ -303,9 +303,15 @@ export class RegistryDO extends Registry {
 	}
 
 	protected override async readDevinDispatcherTrackEvidence(
-		_lane: DevinDispatcherLane,
+		lane: DevinDispatcherLane,
 		binding: DevinWatchdogBinding,
 	): Promise<unknown> {
+		// Hook composition tests opt into the production read: everything — config
+		// validation, the exact wire, the credential discipline — runs for real, with only
+		// the network itself synthetically stubbed.
+		if (this.ctx.storage.kv.get(`${DEVIN_DISPATCH_EVIDENCE}realHook`)) {
+			return super.readDevinDispatcherTrackEvidence(lane, binding);
+		}
 		const delay = this.ctx.storage.kv.get<number>(
 			`${DEVIN_DISPATCH_EVIDENCE}delay:${binding.bindingId}`,
 		);
@@ -315,6 +321,11 @@ export class RegistryDO extends Registry {
 				`${DEVIN_DISPATCH_EVIDENCE}${binding.bindingId}`,
 			)?.track ?? null
 		);
+	}
+
+	/** Test-only opt-in to the production Track hook instead of the injected fixture. */
+	useRealTrackHook(): void {
+		this.ctx.storage.kv.put(`${DEVIN_DISPATCH_EVIDENCE}realHook`, true);
 	}
 
 	/** Test-only evidence-read delay, for the stale-READY fixture. */
