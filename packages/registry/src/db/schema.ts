@@ -31,6 +31,8 @@ import {
 	TEAM_EDGE_KINDS,
 	TEAM_MEMBER_KINDS,
 	TOOL_CALL_STATUSES,
+	TOOL_RULE_EFFECTS,
+	type ToolRuleCondition,
 	TRIGGER_DELIVERY_STATUSES,
 	type TrackPendingChoices,
 	type TriggerSchedule,
@@ -726,6 +728,9 @@ export const toolCalls = sqliteTable(
 		endedAt: integer("ended_at"),
 		inputBytes: integer("input_bytes").notNull(),
 		outputBytes: integer("output_bytes"),
+		/** The rule that decided the call's outcome, when one did; never its conditions. */
+		ruleId: text("rule_id"),
+		ruleEffect: text("rule_effect").$type<"refuse" | "allow">(),
 	},
 	(table) => [
 		index("tool_calls_started_at_idx").on(table.startedAt, table.id),
@@ -733,6 +738,25 @@ export const toolCalls = sqliteTable(
 		index("tool_calls_server_tool_idx").on(table.server, table.tool, table.startedAt),
 	],
 );
+
+/**
+ * A workspace's rules on MCP tool calls (`../tool-rules.ts`). A null scope column means "every":
+ * a rule with all three null applies to every call. The scope columns are plain text on purpose:
+ * a rule survives the removal of its agent, server or tool and is then inert, which the interface
+ * marks, rather than vanishing with the row it scoped to. Conditions never leave the registry
+ * towards members; the ledger and audit carry only the rule's id and effect.
+ */
+export const toolCallRules = sqliteTable("tool_call_rules", {
+	id: text("id").primaryKey(),
+	agentId: text("agent_id"),
+	serverAssetId: text("server_asset_id"),
+	toolName: text("tool_name"),
+	effect: text("effect", { enum: TOOL_RULE_EFFECTS }).notNull(),
+	conditions: text("conditions", { mode: "json" }).$type<ToolRuleCondition[]>().notNull(),
+	message: text("message").notNull(),
+	createdAt: integer("created_at").notNull(),
+	createdBy: text("created_by").notNull(),
+});
 
 export const evaluationDrafts = sqliteTable("evaluation_drafts", {
 	runId: text("run_id")

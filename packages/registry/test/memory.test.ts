@@ -212,6 +212,7 @@ describe("memory on the Memory page", () => {
 			storage.sql.exec("DROP TABLE mcp_tool_pins");
 			storage.sql.exec("DROP TABLE mcp_tool_policy");
 			storage.sql.exec("DROP TABLE tool_calls");
+			storage.sql.exec("DROP TABLE tool_call_rules");
 			storage.sql.exec("DELETE FROM __drizzle_migrations WHERE created_at >= ?", migration.when);
 		});
 		await runInDurableObject(stub, (_instance, state) => state.abort("restart")).catch(() => {});

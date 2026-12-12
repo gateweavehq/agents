@@ -1057,6 +1057,7 @@ ${runPageNote(runs, turn.runId)}`
 						this.#oauth(registry),
 						turn.mailDrafts,
 						this.#toolObserver(registry),
+						{ rules: turn.toolRules, agentId: agent.agentId },
 					);
 					if (turn.mailDrafts && Object.keys(toolbox.tools).length !== 2) {
 						const message = "Mail drafts need a connection with the exact draft-replies grant.";
@@ -1460,6 +1461,7 @@ ${runPageNote(runs, turn.runId)}`
 			agent,
 			key,
 			mcpServers,
+			toolRules,
 			edges,
 			repository,
 			runId,
@@ -1467,7 +1469,15 @@ ${runPageNote(runs, turn.runId)}`
 			sandbox: sandboxed,
 		}: Pick<
 			ConversationTurn,
-			"agent" | "key" | "mcpServers" | "edges" | "repository" | "runId" | "reservation" | "sandbox"
+			| "agent"
+			| "key"
+			| "mcpServers"
+			| "toolRules"
+			| "edges"
+			| "repository"
+			| "runId"
+			| "reservation"
+			| "sandbox"
 		>,
 		run: RunRecorder,
 		signal: AbortSignal | undefined,
@@ -1520,6 +1530,7 @@ ${runPageNote(runs, turn.runId)}`
 						this.#oauth(registry),
 						undefined,
 						this.#toolObserver(registry),
+						{ rules: toolRules, agentId: agent.agentId },
 					),
 					repository
 						? this.#commitAuthor(agent.name, repository)()

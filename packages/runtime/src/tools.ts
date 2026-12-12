@@ -11,6 +11,7 @@ import { createMCPClient, type MCPClient, MCPClientError, UnauthorizedError } fr
 import {
 	canonicalJson,
 	canonicalMcpToolDefinition,
+	evaluateToolRules,
 	type MailDraftScope,
 	MCP_CHECK_LIMITS,
 	MCP_TOOL_PIN_LIMITS,
@@ -18,6 +19,7 @@ import {
 	type McpToolDefinition,
 	type McpToolPinRef,
 	mcpToolDefinitionsSize,
+	type ToolRule,
 	type TurnMcpServer,
 	trackAgentKey,
 } from "@gateweave/agents-model";
@@ -173,6 +175,8 @@ export async function connectTools(
 	oauth: OAuthProviders | null = null,
 	mailDrafts?: MailDraftScope,
 	observe: McpToolObserver | null = null,
+	/** The workspace's rules on MCP tool calls and the agent they are scoped for. */
+	policy: { rules: readonly ToolRule[]; agentId: string } | null = null,
 ): Promise<TurnTools> {
 	const connected = await Promise.all(
 		servers.map((server) =>
@@ -202,6 +206,17 @@ export async function connectTools(
 							oauthAssetId && oauth
 								? async () => await oauth(oauthAssetId).invalidateHealth()
 								: undefined,
+						// Rules match the raw tool name on the server, never `toolName`, which is
+						// sanitized and truncated and on collision names the first tool only.
+						...(policy && policy.rules.length > 0
+							? {
+									toolRules: {
+										rules: policy.rules,
+										agentId: policy.agentId,
+										serverAssetId: server.assetId,
+									},
+								}
+							: {}),
 					},
 				);
 		}
@@ -302,6 +317,7 @@ async function connect(
 			client,
 			tools,
 			oauthAssetId: server.transport === "stdio" ? undefined : server.oauth,
+			assetId: server.assetId ?? null,
 		};
 	} catch (error) {
 		await opened?.client.close().catch(() => {});
@@ -703,6 +719,12 @@ export interface TraceOptions {
 	limitMcpResult?: boolean;
 	/** Whether the call crossed the workspace's MCP gateway, for the cross-run call ledger. */
 	mcp?: boolean;
+	/**
+	 * The workspace's rules on MCP tool calls, with the ids this call is scoped by. Evaluated in
+	 * the Worker, on the exact input `execute` is given, before the tool runs: a refused call
+	 * never executes, and the model reads only the rule's own message.
+	 */
+	toolRules?: { rules: readonly ToolRule[]; agentId: string; serverAssetId: string | null };
 }
 
 /**
@@ -754,6 +776,33 @@ export function traced(
 			if (missing && run.targets.mode === "enforce") {
 				run.toolEnded(span, { error: "The target has no trusted source", target });
 				throw refusalFor(missing);
+			}
+			// Rules come after the target rule's enforce mode, which stops the call first; in log
+			// mode a would_refuse target does not skip them, and both decisions are recorded.
+			if (options.mcp === true && options.toolRules !== undefined) {
+				const { rules, agentId, serverAssetId } = options.toolRules;
+				if (rules.length > 0) {
+					const decision = evaluateToolRules(
+						rules,
+						{ agentId, serverAssetId, toolName: name },
+						input,
+					);
+					if (decision?.outcome === "refused") {
+						run.toolEnded(
+							span,
+							{
+								error: "A workspace rule refused the call",
+								...(target && { target }),
+								rule: { id: decision.rule.id, effect: decision.effect },
+							},
+							undefined,
+							!options.confirmationOnly,
+						);
+						// The model reads the rule's message and nothing else: not which condition
+						// failed, nor the rule's scope.
+						throw new Error(decision.rule.message);
+					}
+				}
 			}
 			try {
 				const output: unknown = await execute(input, callOptions);
