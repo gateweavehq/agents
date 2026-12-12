@@ -966,6 +966,9 @@ export const toolCallReport = z.object({
 	endedAt: z.number().int().positive().nullable(),
 	inputBytes: byteCount,
 	outputBytes: byteCount.nullable(),
+	/** The rule that decided the call, when one did; never its conditions. */
+	ruleId: z.string().min(1).max(64).nullable().optional(),
+	ruleEffect: z.enum(["refuse", "allow"]).nullable().optional(),
 });
 export type ToolCallReport = z.input<typeof toolCallReport>;
 
