@@ -113,6 +113,9 @@ export function jsonEquals(a: unknown, b: unknown): boolean {
 	if (Array.isArray(a) && Array.isArray(b)) {
 		return a.length === b.length && a.every((item, index) => jsonEquals(item, b[index]));
 	}
+	// An array is never an object, however empty either side is: `[]` holds nothing in common
+	// with `{}`, and `[1]` with `{ "0": 1 }`, however much their keys line up.
+	if (Array.isArray(a) !== Array.isArray(b)) return false;
 	if (typeof a === "object" && a !== null && typeof b === "object" && b !== null) {
 		const keysA = Object.keys(a);
 		const keysB = Object.keys(b);

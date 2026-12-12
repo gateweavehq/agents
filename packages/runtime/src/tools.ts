@@ -51,13 +51,13 @@ export interface TurnTools {
 
 const mailDraftToolNames = ["read_email", "reply"] as const;
 
-function bindMailDraftTool(
-	tool: ToolSet[string],
-	name: string,
-	scope: MailDraftScope,
-): ToolSet[string] {
-	const { execute } = tool;
-	if (!execute) throw new Error("A Mail drafting tool needs an executable operation");
+/**
+ * The binding a Mail-triggered turn applies to its drafting tools: validation, then the final
+ * argument object execution receives. It runs inside `traced`, ahead of every rule and guard, so
+ * what is checked is what the server is asked — a rule on `draftId` reads the bound draft, never
+ * whatever the model offered.
+ */
+function mailDraftBinding(name: string, scope: MailDraftScope): (input: unknown) => unknown {
 	const message = {
 		mailbox: z.literal(scope.mailboxId),
 		messageId: z.literal(scope.messageId),
@@ -70,18 +70,12 @@ function bindMailDraftTool(
 				text: z.string(),
 			})
 		: z.strictObject(message);
-	return {
-		...tool,
-		execute: async (input, callOptions) => {
-			const checked = argumentsFor.safeParse(input);
-			if (!checked.success) {
-				throw new Error("Use only the incoming message identified by this Mail event.");
-			}
-			return execute(
-				reply ? { ...checked.data, draftId: scope.messageId } : checked.data,
-				callOptions,
-			);
-		},
+	return (input) => {
+		const checked = argumentsFor.safeParse(input);
+		if (!checked.success) {
+			throw new Error("Use only the incoming message identified by this Mail event.");
+		}
+		return reply ? { ...checked.data, draftId: scope.messageId } : checked.data;
 	};
 }
 
@@ -193,32 +187,27 @@ export async function connectTools(
 			const toolName = toolNameOf(server.name, name);
 			// Names that only differ in characters a provider refuses: the first one wins.
 			if (!(toolName in tools))
-				tools[toolName] = traced(
-					mailDrafts ? bindMailDraftTool(tool, name, mailDrafts) : tool,
-					server.name,
-					name,
-					run,
-					{
-						limitMcpResult: true,
-						mcp: true,
-						closedRead: closedReadMetadata.safeParse(tool.metadata).success,
-						onSignInFailure:
-							oauthAssetId && oauth
-								? async () => await oauth(oauthAssetId).invalidateHealth()
-								: undefined,
-						// Rules match the raw tool name on the server, never `toolName`, which is
-						// sanitized and truncated and on collision names the first tool only.
-						...(policy && policy.rules.length > 0
-							? {
-									toolRules: {
-										rules: policy.rules,
-										agentId: policy.agentId,
-										serverAssetId: server.assetId,
-									},
-								}
-							: {}),
-					},
-				);
+				tools[toolName] = traced(tool, server.name, name, run, {
+					limitMcpResult: true,
+					mcp: true,
+					...(mailDrafts ? { bindInput: mailDraftBinding(name, mailDrafts) } : {}),
+					closedRead: closedReadMetadata.safeParse(tool.metadata).success,
+					onSignInFailure:
+						oauthAssetId && oauth
+							? async () => await oauth(oauthAssetId).invalidateHealth()
+							: undefined,
+					// Rules match the raw tool name on the server, never `toolName`, which is
+					// sanitized and truncated and on collision names the first tool only.
+					...(policy && policy.rules.length > 0
+						? {
+								toolRules: {
+									rules: policy.rules,
+									agentId: policy.agentId,
+									serverAssetId: server.assetId,
+								},
+							}
+						: {}),
+				});
 		}
 	}
 	let closing: Promise<void> | undefined;
@@ -725,6 +714,11 @@ export interface TraceOptions {
 	 * never executes, and the model reads only the rule's own message.
 	 */
 	toolRules?: { rules: readonly ToolRule[]; agentId: string; serverAssetId: string | null };
+	/**
+	 * Rewrites the call's arguments before anything reads them (Mail draft binding): the target
+	 * rule, the workspace's rules and execution all see the one object it returns.
+	 */
+	bindInput?: (input: unknown) => unknown;
 }
 
 /**
@@ -768,10 +762,20 @@ export function traced(
 				options.mcp === true
 					? run.toolStarted(server, name, byteSize(input), undefined, true)
 					: run.toolStarted(server, name, byteSize(input));
+			let bound = input;
+			if (options.bindInput !== undefined) {
+				try {
+					bound = options.bindInput(input);
+				} catch (error) {
+					const failure = describeToolFailure(error, options);
+					run.toolEnded(span, { error: failure }, undefined, !options.confirmationOnly);
+					throw error;
+				}
+			}
 			const missing =
 				options.closedRead || options.sandboxed
 					? undefined
-					: await missingTarget(run, input, options.contentFields);
+					: await missingTarget(run, bound, options.contentFields);
 			const target = decisionFor(missing);
 			if (missing && run.targets.mode === "enforce") {
 				run.toolEnded(span, { error: "The target has no trusted source", target });
@@ -785,7 +789,7 @@ export function traced(
 					const decision = evaluateToolRules(
 						rules,
 						{ agentId, serverAssetId, toolName: name },
-						input,
+						bound,
 					);
 					if (decision?.outcome === "refused") {
 						run.toolEnded(
@@ -805,7 +809,7 @@ export function traced(
 				}
 			}
 			try {
-				const output: unknown = await execute(input, callOptions);
+				const output: unknown = await execute(bound, callOptions);
 				const outputBytes = byteSize(output);
 				run.toolEnded(
 					span,

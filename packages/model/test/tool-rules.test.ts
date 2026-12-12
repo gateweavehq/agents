@@ -59,6 +59,15 @@ describe("jsonEquals", () => {
 		expect(jsonEquals([1, 2], [2, 1])).toBe(false);
 		expect(jsonEquals({ a: 1 }, { a: 1, b: 2 })).toBe(false);
 	});
+
+	it("never holds across the array and object line, however their keys line up", () => {
+		expect(jsonEquals([], {})).toBe(false);
+		expect(jsonEquals({}, [])).toBe(false);
+		expect(jsonEquals([1], { "0": 1 })).toBe(false);
+		expect(jsonEquals({ "0": 1 }, [1])).toBe(false);
+		expect(jsonEquals([], { length: 0 })).toBe(false);
+		expect(jsonEquals([[]], [{}])).toBe(false);
+	});
 });
 
 describe("conditionsHold", () => {
@@ -80,6 +89,33 @@ describe("conditionsHold", () => {
 		expect(conditionsHold([{ pointer: "/n", operator: "not_equals", value: 3 }], input)).toBe(
 			false,
 		);
+	});
+
+	it("compares nothing across the array and object line", () => {
+		// An empty array in the input is not the empty object a rule carries, and the other way.
+		expect(
+			conditionsHold([{ pointer: "/list", operator: "equals", value: {} }], { list: [] }),
+		).toBe(false);
+		expect(conditionsHold([{ pointer: "/obj", operator: "equals", value: [] }], { obj: {} })).toBe(
+			false,
+		);
+		// Negation holds across the line: not equal, because never comparable.
+		expect(
+			conditionsHold([{ pointer: "/list", operator: "not_equals", value: {} }], { list: [] }),
+		).toBe(true);
+		// Membership compares items strictly too: an array item that is an array never
+		// matches an object the rule carries, however their keys line up.
+		expect(
+			conditionsHold([{ pointer: "/list", operator: "contains", value: {} }], { list: [[]] }),
+		).toBe(false);
+		expect(
+			conditionsHold([{ pointer: "/list", operator: "contains", value: { "0": 1 } }], {
+				list: [[1]],
+			}),
+		).toBe(false);
+		expect(
+			conditionsHold([{ pointer: "/list", operator: "contains", value: [] }], { list: [[]] }),
+		).toBe(true);
 	});
 
 	it("contains reads strings as substrings and arrays as exact membership", () => {

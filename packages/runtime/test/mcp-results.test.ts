@@ -113,6 +113,147 @@ it("keeps draft tools within the signed message and refuses an incomplete tool l
 	}
 });
 
+it("evaluates rules on the bound Mail arguments, in the loop and over the engine-tools bridge", async () => {
+	const scope = {
+		mailboxId: "inbound",
+		messageId: "550e8400-e29b-41d4-a716-446655440000",
+	};
+	const transitions: { name: string; input: unknown }[] = [];
+	const mailDefinition = {
+		...definition,
+		inputSchema: {
+			type: "object" as const,
+			properties: {
+				mailbox: { type: "string" },
+				messageId: { type: "string" },
+				draftId: { type: "string" },
+				text: { type: "string" },
+			},
+		},
+	};
+	const server = new FakeMcpServer(
+		["read_email", "reply"].map((name) => ({ ...mailDefinition, name })),
+		(name, input) => {
+			transitions.push({ name, input });
+			return { content: [{ type: "text", text: "ok" }] };
+		},
+	);
+	fakeModel(() => anthropicStream("unused"), { "mail.example": server.handle });
+	const ended: { error?: string | null; ruleId?: string }[] = [];
+	const run = {
+		serverConnecting: () => "server",
+		serverConnected: () => {},
+		serverFailed: () => {},
+		targets: { tainted: false },
+		toolStarted: () => "tool",
+		toolEnded: (_span: string, details: { error?: string | null; rule?: { id: string } }) => {
+			ended.push({ error: details.error, ruleId: details.rule?.id });
+		},
+	} as unknown as RunRecorder;
+	// The rule fires only when draftId is the bound message id: a call that offers no draftId
+	// is still refused, because evaluation reads the arguments execution is bound to, while a
+	// rule keyed on a draft the binding never produces never fires.
+	const onBoundDraft = {
+		id: "rule-bound",
+		agentId: null,
+		serverAssetId: null,
+		toolName: "reply",
+		effect: "refuse" as const,
+		conditions: [{ pointer: "/draftId", operator: "equals" as const, value: scope.messageId }],
+		message: "Replies wait for an owner.",
+		createdAt: 1,
+	};
+	const onForeignDraft = {
+		...onBoundDraft,
+		id: "rule-foreign",
+		conditions: [
+			{
+				pointer: "/draftId",
+				operator: "equals" as const,
+				value: "550e8400-e29b-41d4-a716-446655440099",
+			},
+		],
+	};
+	const connect = (rules: (typeof onBoundDraft)[]) =>
+		connectTools(
+			[
+				{
+					name: "mail",
+					transport: "http",
+					url: "https://mail.example/mcp",
+					headers: {},
+					tools: null,
+				},
+			],
+			run,
+			undefined,
+			null,
+			null,
+			scope,
+			null,
+			{ rules, agentId: "agent-1" },
+		);
+	const address = { mailbox: scope.mailboxId, messageId: scope.messageId };
+	const options = { toolCallId: "call", messages: [], context: undefined };
+
+	// The direct loop: the bound draft is refused though the call never names it.
+	const direct = await connect([onForeignDraft, onBoundDraft]);
+	try {
+		const reply = direct.tools.mail__reply?.execute;
+		if (!reply) throw new Error("Missing the bound reply tool");
+		await expect(reply({ ...address, text: "Hello" }, options)).rejects.toThrow(
+			"Replies wait for an owner.",
+		);
+		expect(transitions).toEqual([]);
+		expect(ended.at(-1)).toMatchObject({
+			error: "A workspace rule refused the call",
+			ruleId: "rule-bound",
+		});
+	} finally {
+		await direct.close();
+	}
+
+	// The engine-tools bridge: the same refusal reaches a CLI calling over MCP.
+	const bridged = await connect([onBoundDraft]);
+	const client = await createMCPClient({
+		transport: {
+			type: "http",
+			url: ENGINE_TOOLS_URL,
+			fetch: (input, init) =>
+				serveEngineTools(
+					bridged.tools,
+					new Request(input, { ...init, redirect: "manual" }),
+					new AbortController().signal,
+				),
+		},
+	});
+	try {
+		const result = (await client.callTool({
+			name: "mail__reply",
+			arguments: { ...address, text: "Hello" },
+		})) as { isError?: boolean; content?: { type: string; text?: string }[] };
+		expect(result.isError).toBe(true);
+		expect(result.content?.[0]?.text).toContain("Replies wait for an owner.");
+		expect(transitions).toEqual([]);
+	} finally {
+		await client.close();
+		await bridged.close();
+	}
+
+	// Binding preserved: with no rule the reply goes through, bound as ever.
+	const open = await connect([]);
+	try {
+		const reply = open.tools.mail__reply?.execute;
+		if (!reply) throw new Error("Missing the bound reply tool");
+		await reply({ ...address, text: "Hello" }, options);
+		expect(transitions).toEqual([
+			{ name: "reply", input: { ...address, text: "Hello", draftId: scope.messageId } },
+		]);
+	} finally {
+		await open.close();
+	}
+});
+
 async function connected(result: CallResult) {
 	const server = new FakeMcpServer([definition], () => result);
 	fakeModel(() => anthropicStream("unused"), { "mcp.acme.dev": server.handle });

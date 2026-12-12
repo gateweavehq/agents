@@ -2453,6 +2453,10 @@ export class RegistryDO extends DurableObject {
 		// A review has the sandbox's tools and `submit_review` only: no servers, edges or memory.
 		const servers = tools && !standIn && !review ? agentServers(this.#db, agent.agentId) : [];
 		const edges = tools && position ? turnEdges(this.#db, position) : [];
+		// Rules are read in the same synchronous segment as server selection: read after the
+		// admissions below, a rule written or deleted in between would mix two snapshots into
+		// one turn.
+		const toolRules = servers.length > 0 ? listToolRules(this.#db) : [];
 		// Observe the bindings in the same synchronous segment as tool and repository selection.
 		observeSetup?.();
 		const [opened, environment] = await Promise.all([
@@ -2504,7 +2508,7 @@ export class RegistryDO extends DurableObject {
 			agent,
 			key: opened.key,
 			mcpServers,
-			toolRules: servers.length > 0 ? listToolRules(this.#db) : [],
+			toolRules,
 			...(mcpHosts.length > 0 && { mcpHosts }),
 			edges,
 			sandbox,
