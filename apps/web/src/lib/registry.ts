@@ -1163,3 +1163,58 @@ export const acceptMcpToolPin = createServerFn({ method: "POST" })
 			throw new Error("Those tools changed since this page loaded. Refresh and review them again.");
 		return plainPin(pin);
 	});
+
+// Rules on MCP tool calls. Every one of these is for owners and admins alone (`managedOf`):
+// a member never reads a rule's conditions, on this or any other surface.
+
+const toolRuleConditionInput = z.object({
+	pointer: z.string().max(256),
+	operator: z.enum([
+		"exists",
+		"not_exists",
+		"equals",
+		"not_equals",
+		"contains",
+		"not_contains",
+		"prefix",
+		"not_prefix",
+	]),
+	value: z.any().optional(),
+});
+
+const toolRuleInput = z.object({
+	agentId: z.string().min(1).max(64).nullable(),
+	serverAssetId: z.string().min(1).max(64).nullable(),
+	toolName: z.string().min(1).max(200).nullable(),
+	effect: z.enum(["refuse", "allow", "limit"]),
+	conditions: z.array(toolRuleConditionInput).max(8),
+	message: z.string().min(1).max(500),
+});
+
+export const listToolRules = createServerFn({ method: "GET" })
+	.validator(z.object({ slug: z.string().min(1) }))
+	.handler(async ({ data }) => {
+		const { registry } = await managedOf(data.slug);
+		return await registry.listToolRuleStates();
+	});
+
+export const createToolRule = createServerFn({ method: "POST" })
+	.validator(z.object({ slug: z.string().min(1), rule: toolRuleInput }))
+	.handler(async ({ data }) => {
+		const { registry, userId } = await managedOf(data.slug);
+		return await registry.createToolRule(data.rule, userId);
+	});
+
+export const editToolRule = createServerFn({ method: "POST" })
+	.validator(z.object({ slug: z.string().min(1), id, rule: toolRuleInput }))
+	.handler(async ({ data }) => {
+		const { registry, userId } = await managedOf(data.slug);
+		await registry.editToolRule(data.id, data.rule, userId);
+	});
+
+export const deleteToolRule = createServerFn({ method: "POST" })
+	.validator(z.object({ slug: z.string().min(1), id }))
+	.handler(async ({ data }) => {
+		const { registry, userId } = await managedOf(data.slug);
+		await registry.deleteToolRule(data.id, userId);
+	});

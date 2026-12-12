@@ -12,6 +12,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { McpOAuthStatus, useMcpOAuthHealth } from "#/components/registry/mcp-oauth-health";
+import { type ToolRuleItem, ToolRules } from "#/components/registry/tool-rules";
 import { Button } from "#/components/ui/button";
 import { Checkbox } from "#/components/ui/checkbox";
 import { isAdmin, useMyRole, useWorkspace } from "#/components/workspace/context";
@@ -20,9 +21,14 @@ import { formatDateTime, formatRelative } from "#/lib/dates";
 import {
 	acceptMcpToolPin,
 	checkMcpServer,
+	createToolRule,
+	deleteToolRule,
 	disconnectMcpServer,
+	editToolRule,
+	getAgents,
 	getMcpServers,
 	getMcpToolPolicy,
+	listToolRules,
 	setMcpToolPolicy,
 } from "#/lib/registry";
 import { useDocumentTitle } from "#/lib/title";
@@ -45,7 +51,18 @@ export const Route = createFileRoute("/$workspace/mcp")({
 			getMcpServers({ data: params.workspace }),
 			getMcpToolPolicy({ data: params.workspace }),
 		]);
-		return { servers, policy: policy as McpToolPolicy | null };
+		// Rules are an owners-and-admins surface: the read refuses members, which the page reads as
+		// nothing to show rather than an error.
+		const [rules, agentList] = await Promise.all([
+			listToolRules({ data: { slug: params.workspace } }).catch(() => null),
+			getAgents({ data: params.workspace }).catch(() => null),
+		]);
+		return {
+			servers,
+			policy: policy as McpToolPolicy | null,
+			rules: (rules ?? null) as ToolRuleItem[] | null,
+			agents: agentList?.agents ?? [],
+		};
 	},
 	component: McpPage,
 });
@@ -93,6 +110,7 @@ function McpPage() {
 				</p>
 			</header>
 			<ToolPolicy policy={policy} />
+			<RulesSection />
 			{servers.length === 0 ? (
 				<div className="space-y-1 rounded-lg border p-6 text-center">
 					<h2 className="text-base font-medium">No MCP servers yet</h2>
@@ -112,6 +130,41 @@ function McpPage() {
 				</ul>
 			)}
 		</div>
+	);
+}
+
+function RulesSection() {
+	const { rules, agents, servers } = Route.useLoaderData();
+	const { slug } = useWorkspace();
+	const router = useRouter();
+	const admin = isAdmin(useMyRole());
+	// Members never receive the list, and the section is not theirs to see.
+	if (!admin || !rules || !servers) return null;
+	const serverChoices = servers.map((server) => ({ id: server.asset.id, name: server.asset.name }));
+	const agentChoices = agents.map((agent) => ({ id: agent.id, name: agent.name }));
+
+	async function refresh(action: Promise<unknown>, done: string) {
+		try {
+			await action;
+			toast.success(done);
+		} catch (failure) {
+			toast.error(message(failure));
+		} finally {
+			await router.invalidate();
+		}
+	}
+
+	return (
+		<ToolRules
+			rules={rules}
+			agents={agentChoices}
+			servers={serverChoices}
+			onCreate={(input) => refresh(createToolRule({ data: { slug, rule: input } }), "Rule created")}
+			onEdit={(ruleId, input) =>
+				refresh(editToolRule({ data: { slug, id: ruleId, rule: input } }), "Rule saved")
+			}
+			onDelete={(ruleId) => refresh(deleteToolRule({ data: { slug, id: ruleId } }), "Rule deleted")}
+		/>
 	);
 }
 

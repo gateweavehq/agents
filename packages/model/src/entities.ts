@@ -766,6 +766,9 @@ export interface ToolSpan extends DestinationSpan {
 	outputBytes: number | null;
 	/** Whether the call crossed the workspace's MCP gateway; absent in traces from before the marker. */
 	mcp?: boolean;
+	/** The rule that refused the call, when one did: its id and effect only, never its conditions. */
+	ruleId?: string | null;
+	ruleEffect?: "refuse" | "allow" | null;
 }
 
 /** One gateway MCP tool call in the workspace's cross-run ledger. Metadata only: never arguments, results or error text. */
@@ -831,6 +834,8 @@ export type TurnMcpServer =
 			 * the registry, which keeps and refreshes its token; absent when it has none.
 			 */
 			oauth?: string;
+			/** The library asset the server is, for rules on its tools; absent outside the library flow. */
+			assetId?: string;
 	  }
 	| {
 			name: string;
@@ -843,6 +848,8 @@ export type TurnMcpServer =
 			tools: string[] | null;
 			/** The library pin this connection is checked against; absent outside the library flow. */
 			pin?: TurnMcpToolPin;
+			/** The library asset the server is, for rules on its tools; absent outside the library flow. */
+			assetId?: string;
 	  }
 	| { name: string; problem: string };
 

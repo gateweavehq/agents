@@ -397,6 +397,7 @@ describe("MCP servers", () => {
 				env: { ACME_REGION: "eu-west" },
 				tools: null,
 				pin: { assetId: local, version: 1, tools: null },
+				assetId: local,
 			},
 		]);
 		expect(JSON.stringify(turn.mcpServers)).not.toContain("acme-secret");
@@ -434,6 +435,8 @@ describe("MCP servers", () => {
 			url: "https://open.acme.dev/mcp",
 			headers: {},
 			tools: null,
+
+			assetId: open,
 		});
 		expect(await target(acme)).toEqual({
 			name: "acme",
@@ -481,6 +484,8 @@ describe("MCP servers", () => {
 			url: "https://mcp.acme.dev/v2",
 			headers: { Authorization: "Bearer current-token", "X-Team": "platform" },
 			tools: null,
+
+			assetId: acme,
 		});
 
 		// Gone, removed or not an MCP server: nothing to check.

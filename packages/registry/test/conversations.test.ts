@@ -119,6 +119,7 @@ describe("conversations", () => {
 			},
 			key: "sk-ant-api03-abcdefgh",
 			mcpServers: [],
+			toolRules: [],
 			edges: [],
 			sandbox: false,
 			repository: null,
@@ -570,6 +571,7 @@ describe("turns with Workers AI", () => {
 			agent: { provider: "workers-ai", model: SCOUT },
 			key: null,
 			mcpServers: [],
+			toolRules: [],
 			edges: [],
 			runId: expect.any(String),
 		});

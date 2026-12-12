@@ -11,6 +11,7 @@ import {
 	pricedModels,
 	type SandboxBudgetPassed,
 	type SandboxMinutesPassed,
+	type ToolRuleEvent,
 	type TriggerTurnOutcome,
 } from "@gateweave/agents-model";
 import { objectsIn, RegistryDO as Registry } from "@gateweave/agents-registry";
@@ -291,6 +292,31 @@ export class RegistryDO extends Registry {
 	 * An agent's write to the workspace's memory, in the audit log: by no member, naming the agent
 	 * and its run, with the start of the text at most (`memoryExcerpt`).
 	 */
+	/**
+	 * A rule on MCP tool calls, in the audit log: its id and effect only, never its conditions,
+	 * which members may not read on any surface.
+	 */
+	protected override async toolRuleChanged(event: ToolRuleEvent): Promise<void> {
+		const workspaceId = this.ctx.id.name;
+		if (!workspaceId) {
+			console.error(
+				`registry: this object does not know its workspace, so the tool rule ${event.ruleId} ${event.action} is not in the audit log`,
+			);
+			return;
+		}
+		const action =
+			event.action === "created"
+				? "toolRule.created"
+				: event.action === "edited"
+					? "toolRule.edited"
+					: "toolRule.deleted";
+		await recordAudit(db, workspaceId, event.by, {
+			action,
+			target: { type: "toolRule", id: event.ruleId, label: null },
+			detail: { effect: event.effect },
+		});
+	}
+
 	protected override async memoryChanged(event: MemoryAgentEvent): Promise<void> {
 		// Each registry is named for its workspace (`registryFor`).
 		const workspaceId = this.ctx.id.name;

@@ -16,7 +16,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { checkMcpServer, checkTrackAgent, conversationName } from "../src";
 import { runTraces } from "../src/otlp";
 import { TOOL_CALL_REPORT_PAGE_CHUNKS } from "../src/trace";
-import { FakeMcpServer } from "./fake-mcp";
+import { type CallResult, FakeMcpServer } from "./fake-mcp";
 import {
 	anthropicStream,
 	anthropicToolCall,
@@ -1168,5 +1168,155 @@ describe("checkTrackAgent", () => {
 		expect(identity).toEqual({
 			problem: expect.stringContaining("refused the agent's credentials"),
 		});
+	});
+});
+
+describe("rules on MCP tool calls", () => {
+	const RULE_MESSAGE = "This search is not for you. Ask an owner.";
+	const CONDITION_VALUE = "forbidden-words";
+
+	async function ruledConversation(
+		rule: Parameters<TestConversation["registry"]["createToolRule"]>[0],
+		tool = SEARCH,
+		callResult?: (name: string, input: unknown) => CallResult,
+	) {
+		const acme = new FakeMcpServer(
+			[tool],
+			callResult ?? (() => ({ content: [{ type: "text", text: FOUND }] })),
+		);
+		const requests = fakeModel(
+			(call) =>
+				call === 0
+					? anthropicToolCall(`acme__${tool.name.replaceAll(".", "_")}`, { query: QUERY })
+					: anthropicStream("Done."),
+			{ "mcp.acme.dev": acme.handle },
+		);
+		const setup = await conversation([ACME]);
+		const ruleId = await setup.registry.createToolRule(rule, "Ada");
+		const socket = await connect(setup.stub);
+		const turn = await ask(socket, QUERY);
+		socket.close();
+		return { ...setup, acme, requests, turn, ruleId };
+	}
+
+	function toolCallsOf(acme: FakeMcpServer): number {
+		return acme.requests.filter((request) => request.method === "tools/call").length;
+	}
+
+	it("a refuse rule stops the call before execution, and the model reads only its message", async () => {
+		const { registry, acme, requests, turn, ruleId } = await ruledConversation({
+			agentId: null,
+			serverAssetId: null,
+			toolName: null,
+			effect: "refuse",
+			conditions: [],
+			message: RULE_MESSAGE,
+		});
+		expect(turn.error).toBeNull();
+		// The tool never ran: no consumption happened after the refusal.
+		expect(toolCallsOf(acme)).toBe(0);
+		// The ledger carries the rule's id and effect, and the refusal — nothing of its conditions.
+		expect(await registry.listToolCalls()).toEqual([
+			expect.objectContaining({
+				server: "acme",
+				tool: "search",
+				status: "refused",
+				ruleId,
+				ruleEffect: "refuse",
+			}),
+		]);
+		// The model's second request carried the rule's message as the tool error, and nothing
+		// about conditions, pointers or the rule's scope.
+		const second = JSON.stringify(requests[1]?.body ?? {});
+		expect(second).toContain(RULE_MESSAGE);
+		expect(second).not.toContain("agentId");
+		expect(second).not.toContain("pointer");
+	});
+
+	it("a refuse rule matches the raw tool name, not the sanitized exposed one", async () => {
+		const dotted = { ...SEARCH, name: "get.thing" };
+		const { acme, ruleId } = await ruledConversation(
+			{
+				agentId: null,
+				serverAssetId: null,
+				// `get.thing` and `get_thing` sanitize to the same exposed name; only the raw one matches.
+				toolName: "get_thing",
+				effect: "refuse",
+				conditions: [],
+				message: RULE_MESSAGE,
+			},
+			dotted,
+		);
+		// The rule names the other raw spelling, so the call to `get.thing` went through.
+		expect(toolCallsOf(acme)).toBe(1);
+		expect(ruleId).toBeTruthy();
+	});
+
+	it("a conditional refuse fires only when its conditions hold", async () => {
+		const refusing = await ruledConversation({
+			agentId: null,
+			serverAssetId: null,
+			toolName: null,
+			effect: "refuse",
+			conditions: [{ pointer: "/query", operator: "equals", value: QUERY }],
+			message: RULE_MESSAGE,
+		});
+		expect(toolCallsOf(refusing.acme)).toBe(0);
+
+		const passing = await ruledConversation({
+			agentId: null,
+			serverAssetId: null,
+			toolName: null,
+			effect: "refuse",
+			conditions: [{ pointer: "/query", operator: "equals", value: CONDITION_VALUE }],
+			message: RULE_MESSAGE,
+		});
+		expect(toolCallsOf(passing.acme)).toBe(1);
+	});
+
+	it("a positive allowlist refuses a call no allow rule satisfies, with the oldest message", async () => {
+		const { registry, acme, ruleId } = await ruledConversation({
+			agentId: null,
+			serverAssetId: null,
+			toolName: null,
+			effect: "allow",
+			conditions: [{ pointer: "/query", operator: "equals", value: CONDITION_VALUE }],
+			message: RULE_MESSAGE,
+		});
+		expect(toolCallsOf(acme)).toBe(0);
+		expect(await registry.listToolCalls()).toEqual([
+			expect.objectContaining({ status: "refused", ruleId, ruleEffect: "allow" }),
+		]);
+	});
+
+	it("a positive allowlist passes a call an allow rule satisfies", async () => {
+		const { acme } = await ruledConversation({
+			agentId: null,
+			serverAssetId: null,
+			toolName: null,
+			effect: "allow",
+			conditions: [{ pointer: "/query", operator: "equals", value: QUERY }],
+			message: RULE_MESSAGE,
+		});
+		expect(toolCallsOf(acme)).toBe(1);
+	});
+
+	it("with no rules, the call goes through and the ledger carries no rule metadata", async () => {
+		const acme = new FakeMcpServer([SEARCH], () => ({ content: [{ type: "text", text: FOUND }] }));
+		fakeModel(
+			(call) =>
+				call === 0 ? anthropicToolCall("acme__search", { query: QUERY }) : anthropicStream("Done."),
+			{ "mcp.acme.dev": acme.handle },
+		);
+		const { registry, stub } = await conversation([ACME]);
+		const socket = await connect(stub);
+		const turn = await ask(socket, QUERY);
+		socket.close();
+		expect(turn.error).toBeNull();
+		expect(acme.requests.filter((request) => request.method === "tools/call")).toHaveLength(1);
+		const [call] = await registry.listToolCalls();
+		expect(call).toEqual(expect.objectContaining({ status: "ok" }));
+		expect(call?.ruleId ?? null).toBeNull();
+		expect(call?.ruleEffect ?? null).toBeNull();
 	});
 });

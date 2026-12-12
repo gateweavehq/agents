@@ -354,6 +354,7 @@ describe("a turn of an agent that works on files without a sandbox", () => {
 			},
 			key: "sk-ant-api03-abcdefgh",
 			mcpServers: [],
+			toolRules: [],
 			edges: [],
 			sandbox: false,
 			repository: {
@@ -563,6 +564,7 @@ describe("agents without the setting", () => {
 					agent: snapshot,
 					key: "sk-ant-api03-abcdefgh",
 					mcpServers: [],
+					toolRules: [],
 					edges: [],
 					sandbox: false,
 					repository: null,

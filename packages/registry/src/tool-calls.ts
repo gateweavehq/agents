@@ -31,6 +31,8 @@ export function recordToolCalls(db: Db, runId: string, calls: readonly ToolCallR
 				endedAt: call.endedAt,
 				inputBytes: call.inputBytes,
 				outputBytes: call.outputBytes,
+				ruleId: call.ruleId ?? null,
+				ruleEffect: call.ruleEffect ?? null,
 			})
 			.onConflictDoNothing()
 			.run();
@@ -70,6 +72,8 @@ export function listToolCalls(
 			endedAt: toolCalls.endedAt,
 			inputBytes: toolCalls.inputBytes,
 			outputBytes: toolCalls.outputBytes,
+			ruleId: toolCalls.ruleId,
+			ruleEffect: toolCalls.ruleEffect,
 		})
 		.from(toolCalls)
 		.innerJoin(runs, eq(runs.id, toolCalls.runId))

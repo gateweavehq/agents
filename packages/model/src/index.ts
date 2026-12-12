@@ -17,6 +17,7 @@ export * from "./review-continuation";
 export * from "./run-part";
 export * from "./sandbox";
 export * from "./targets";
+export * from "./tool-rules";
 export * from "./track-connect";
 export * from "./track-triage";
 export * from "./track-work";

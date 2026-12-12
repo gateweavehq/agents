@@ -11,6 +11,7 @@ import { createMCPClient, type MCPClient, MCPClientError, UnauthorizedError } fr
 import {
 	canonicalJson,
 	canonicalMcpToolDefinition,
+	evaluateToolRules,
 	type MailDraftScope,
 	MCP_CHECK_LIMITS,
 	MCP_TOOL_PIN_LIMITS,
@@ -18,6 +19,7 @@ import {
 	type McpToolDefinition,
 	type McpToolPinRef,
 	mcpToolDefinitionsSize,
+	type ToolRule,
 	type TurnMcpServer,
 	trackAgentKey,
 } from "@gateweave/agents-model";
@@ -49,13 +51,13 @@ export interface TurnTools {
 
 const mailDraftToolNames = ["read_email", "reply"] as const;
 
-function bindMailDraftTool(
-	tool: ToolSet[string],
-	name: string,
-	scope: MailDraftScope,
-): ToolSet[string] {
-	const { execute } = tool;
-	if (!execute) throw new Error("A Mail drafting tool needs an executable operation");
+/**
+ * The binding a Mail-triggered turn applies to its drafting tools: validation, then the final
+ * argument object execution receives. It runs inside `traced`, ahead of every rule and guard, so
+ * what is checked is what the server is asked — a rule on `draftId` reads the bound draft, never
+ * whatever the model offered.
+ */
+function mailDraftBinding(name: string, scope: MailDraftScope): (input: unknown) => unknown {
 	const message = {
 		mailbox: z.literal(scope.mailboxId),
 		messageId: z.literal(scope.messageId),
@@ -68,18 +70,12 @@ function bindMailDraftTool(
 				text: z.string(),
 			})
 		: z.strictObject(message);
-	return {
-		...tool,
-		execute: async (input, callOptions) => {
-			const checked = argumentsFor.safeParse(input);
-			if (!checked.success) {
-				throw new Error("Use only the incoming message identified by this Mail event.");
-			}
-			return execute(
-				reply ? { ...checked.data, draftId: scope.messageId } : checked.data,
-				callOptions,
-			);
-		},
+	return (input) => {
+		const checked = argumentsFor.safeParse(input);
+		if (!checked.success) {
+			throw new Error("Use only the incoming message identified by this Mail event.");
+		}
+		return reply ? { ...checked.data, draftId: scope.messageId } : checked.data;
 	};
 }
 
@@ -173,6 +169,8 @@ export async function connectTools(
 	oauth: OAuthProviders | null = null,
 	mailDrafts?: MailDraftScope,
 	observe: McpToolObserver | null = null,
+	/** The workspace's rules on MCP tool calls and the agent they are scoped for. */
+	policy: { rules: readonly ToolRule[]; agentId: string } | null = null,
 ): Promise<TurnTools> {
 	const connected = await Promise.all(
 		servers.map((server) =>
@@ -189,21 +187,27 @@ export async function connectTools(
 			const toolName = toolNameOf(server.name, name);
 			// Names that only differ in characters a provider refuses: the first one wins.
 			if (!(toolName in tools))
-				tools[toolName] = traced(
-					mailDrafts ? bindMailDraftTool(tool, name, mailDrafts) : tool,
-					server.name,
-					name,
-					run,
-					{
-						limitMcpResult: true,
-						mcp: true,
-						closedRead: closedReadMetadata.safeParse(tool.metadata).success,
-						onSignInFailure:
-							oauthAssetId && oauth
-								? async () => await oauth(oauthAssetId).invalidateHealth()
-								: undefined,
-					},
-				);
+				tools[toolName] = traced(tool, server.name, name, run, {
+					limitMcpResult: true,
+					mcp: true,
+					...(mailDrafts ? { bindInput: mailDraftBinding(name, mailDrafts) } : {}),
+					closedRead: closedReadMetadata.safeParse(tool.metadata).success,
+					onSignInFailure:
+						oauthAssetId && oauth
+							? async () => await oauth(oauthAssetId).invalidateHealth()
+							: undefined,
+					// Rules match the raw tool name on the server, never `toolName`, which is
+					// sanitized and truncated and on collision names the first tool only.
+					...(policy && policy.rules.length > 0
+						? {
+								toolRules: {
+									rules: policy.rules,
+									agentId: policy.agentId,
+									serverAssetId: server.assetId,
+								},
+							}
+						: {}),
+				});
 		}
 	}
 	let closing: Promise<void> | undefined;
@@ -302,6 +306,7 @@ async function connect(
 			client,
 			tools,
 			oauthAssetId: server.transport === "stdio" ? undefined : server.oauth,
+			assetId: server.assetId ?? null,
 		};
 	} catch (error) {
 		await opened?.client.close().catch(() => {});
@@ -703,6 +708,17 @@ export interface TraceOptions {
 	limitMcpResult?: boolean;
 	/** Whether the call crossed the workspace's MCP gateway, for the cross-run call ledger. */
 	mcp?: boolean;
+	/**
+	 * The workspace's rules on MCP tool calls, with the ids this call is scoped by. Evaluated in
+	 * the Worker, on the exact input `execute` is given, before the tool runs: a refused call
+	 * never executes, and the model reads only the rule's own message.
+	 */
+	toolRules?: { rules: readonly ToolRule[]; agentId: string; serverAssetId: string | null };
+	/**
+	 * Rewrites the call's arguments before anything reads them (Mail draft binding): the target
+	 * rule, the workspace's rules and execution all see the one object it returns.
+	 */
+	bindInput?: (input: unknown) => unknown;
 }
 
 /**
@@ -746,6 +762,9 @@ export function traced(
 				options.mcp === true
 					? run.toolStarted(server, name, byteSize(input), undefined, true)
 					: run.toolStarted(server, name, byteSize(input));
+			// The target guard reads the arguments the model offered, before any binding:
+			// its enforce or log decision is about that input, and it stands even when the
+			// binding below rejects the call, whether or not the workspace has rules.
 			const missing =
 				options.closedRead || options.sandboxed
 					? undefined
@@ -755,8 +774,50 @@ export function traced(
 				run.toolEnded(span, { error: "The target has no trusted source", target });
 				throw refusalFor(missing);
 			}
+			let bound = input;
+			if (options.bindInput !== undefined) {
+				try {
+					bound = options.bindInput(input);
+				} catch (error) {
+					const failure = describeToolFailure(error, options);
+					run.toolEnded(
+						span,
+						{ error: failure, ...(target && { target }) },
+						undefined,
+						!options.confirmationOnly,
+					);
+					throw error;
+				}
+			}
+			// Rules come after the target rule's enforce mode, which stops the call first; in log
+			// mode a would_refuse target does not skip them, and both decisions are recorded.
+			if (options.mcp === true && options.toolRules !== undefined) {
+				const { rules, agentId, serverAssetId } = options.toolRules;
+				if (rules.length > 0) {
+					const decision = evaluateToolRules(
+						rules,
+						{ agentId, serverAssetId, toolName: name },
+						bound,
+					);
+					if (decision?.outcome === "refused") {
+						run.toolEnded(
+							span,
+							{
+								error: "A workspace rule refused the call",
+								...(target && { target }),
+								rule: { id: decision.rule.id, effect: decision.effect },
+							},
+							undefined,
+							!options.confirmationOnly,
+						);
+						// The model reads the rule's message and nothing else: not which condition
+						// failed, nor the rule's scope.
+						throw new Error(decision.rule.message);
+					}
+				}
+			}
 			try {
-				const output: unknown = await execute(input, callOptions);
+				const output: unknown = await execute(bound, callOptions);
 				const outputBytes = byteSize(output);
 				run.toolEnded(
 					span,

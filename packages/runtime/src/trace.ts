@@ -299,18 +299,30 @@ export class RunRecorder {
 
 	toolEnded(
 		span: string,
-		outcome: { outputBytes?: number; error: string | null; target?: ToolSpan["target"] },
+		outcome: {
+			outputBytes?: number;
+			error: string | null;
+			target?: ToolSpan["target"];
+			/** The rule that refused the call: id and effect only, never its conditions. */
+			rule?: { id: string; effect: "refuse" | "allow" };
+		},
 		now = Date.now(),
 		taints = true,
 	): void {
 		this.targets.tainted ||= taints;
 		const status =
-			outcome.target && this.targets.mode === "enforce"
+			(outcome.target && this.targets.mode === "enforce") || outcome.rule !== undefined
 				? "refused"
 				: outcome.error === null
 					? "ok"
 					: "error";
-		this.#end(span, status, outcome, now);
+		const { rule, ...rest } = outcome;
+		this.#end(
+			span,
+			status,
+			{ ...rest, ...(rule ? { ruleId: rule.id, ruleEffect: rule.effect } : {}) },
+			now,
+		);
 	}
 
 	/** Starts a call over a team's edge, in the model request under way. Returns the span's id. */
@@ -435,6 +447,7 @@ function toolCallReports(trace: RunSpan[]): ToolCallReport[] {
 				endedAt: span.endedAt,
 				inputBytes: span.inputBytes,
 				outputBytes: span.outputBytes,
+				...(span.ruleId ? { ruleId: span.ruleId, ruleEffect: span.ruleEffect ?? null } : {}),
 			},
 		];
 	});

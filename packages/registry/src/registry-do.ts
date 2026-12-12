@@ -122,6 +122,8 @@ import {
 	type ToolCall,
 	type ToolCallFilter,
 	type ToolCallReport,
+	type ToolRule,
+	type ToolRuleEvent,
 	type TotaledRun,
 	TRIGGER_LIMITS,
 	type TrackPendingChoices,
@@ -403,6 +405,15 @@ import {
 import type { Db } from "./state";
 import { nestedTurnPlan, teamTurnPlan } from "./team-turns";
 import { type TeamPosition, turnEdges } from "./teams";
+import {
+	createToolRule,
+	deleteToolRule,
+	editToolRule,
+	listToolRuleStates,
+	listToolRules,
+	type ToolRuleInput,
+	type ToolRuleState,
+} from "./tool-rules";
 import {
 	nextTrackReportAt,
 	type PendingTrackReport,
@@ -1372,6 +1383,51 @@ export class RegistryDO extends DurableObject {
 		return this.#mcpTools.accept(assetId, version, pendingDigest, acceptedBy);
 	}
 
+	// Rules on MCP tool calls. Owners and admins write them; the audit event carries the rule's
+	// id and effect only, never its conditions.
+
+	listToolRules(): ToolRule[] {
+		return listToolRules(this.#db);
+	}
+
+	/** The rules with their liveness, for the page: an inert one can never fire again. */
+	listToolRuleStates(): ToolRuleState[] {
+		return listToolRuleStates(this.#db);
+	}
+
+	createToolRule(input: ToolRuleInput, by: string): string {
+		const id = this.#write(() => createToolRule(this.#db, input, Date.now(), by));
+		this.#noteToolRuleEvent({ action: "created", ruleId: id, effect: input.effect, by });
+		return id;
+	}
+
+	editToolRule(id: string, input: ToolRuleInput, by: string): void {
+		this.#write(() => editToolRule(this.#db, id, input));
+		this.#noteToolRuleEvent({ action: "edited", ruleId: id, effect: input.effect, by });
+	}
+
+	deleteToolRule(id: string, by: string): void {
+		const rule = listToolRules(this.#db).find((rule) => rule.id === id);
+		this.#write(() => deleteToolRule(this.#db, id));
+		if (rule) this.#noteToolRuleEvent({ action: "deleted", ruleId: id, effect: rule.effect, by });
+	}
+
+	/** Passes a rule event on to the audit log. The rule write stands whether or not that works. */
+	#noteToolRuleEvent(event: ToolRuleEvent): void {
+		this.ctx.waitUntil(
+			this.toolRuleChanged(event).catch((error: unknown) => {
+				console.error(`registry: a tool rule's ${event.action} was not audited`, error);
+			}),
+		);
+	}
+
+	/**
+	 * A rule on MCP tool calls was created, edited or deleted. The audit log is the app's, in D1,
+	 * which this package cannot reach: the app's Worker exports a `RegistryDO` that writes it
+	 * there (`apps/web/src/server/registry-do.ts`).
+	 */
+	protected async toolRuleChanged(_event: ToolRuleEvent): Promise<void> {}
+
 	/** Stores a secret's value, sealed, in place of the earlier one. */
 	async setEnvSecret(input: EnvSecretInput, setBy: string): Promise<EnvSecret | EnvRefusal> {
 		return this.#environment.setSecret(input, setBy);
@@ -1793,6 +1849,7 @@ export class RegistryDO extends DurableObject {
 					agent: { ...plan.agent, provider: "anthropic", model: RELEASE_SCRIPT_MODEL },
 					key: null,
 					mcpServers: [],
+					toolRules: [],
 					edges: [],
 					sandbox: false,
 					repository: null,
@@ -2398,6 +2455,10 @@ export class RegistryDO extends DurableObject {
 		// A review has the sandbox's tools and `submit_review` only: no servers, edges or memory.
 		const servers = tools && !standIn && !review ? agentServers(this.#db, agent.agentId) : [];
 		const edges = tools && position ? turnEdges(this.#db, position) : [];
+		// Rules are read in the same synchronous segment as server selection: read after the
+		// admissions below, a rule written or deleted in between would mix two snapshots into
+		// one turn.
+		const toolRules = servers.length > 0 ? listToolRules(this.#db) : [];
 		// Observe the bindings in the same synchronous segment as tool and repository selection.
 		observeSetup?.();
 		const [opened, environment] = await Promise.all([
@@ -2449,6 +2510,7 @@ export class RegistryDO extends DurableObject {
 			agent,
 			key: opened.key,
 			mcpServers,
+			toolRules,
 			...(mcpHosts.length > 0 && { mcpHosts }),
 			edges,
 			sandbox,

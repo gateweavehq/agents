@@ -346,7 +346,12 @@ export function turnServers(
 ): TurnMcpServer[] {
 	const assetId = opened?.assetId ?? null;
 	const sends = assetId ? secretSends(db, assetId) : new Map<string, SecretSend>();
-	return servers.map((server) => withOAuth(db, server.assetId, turnOf(server)));
+	return servers.map((server) => {
+		const turn = withOAuth(db, server.assetId, turnOf(server));
+		// Rules on tool calls match the library asset, so a reachable server carries its id; one
+		// outside the library flow never has one and only an every-server rule matches it.
+		return "problem" in turn ? turn : { ...turn, assetId: server.assetId };
+	});
 
 	function turnOf(server: ReturnType<typeof agentServers>[number]): TurnMcpServer {
 		if (!("problem" in server.reading) && server.reading.server.transport === "stdio") {

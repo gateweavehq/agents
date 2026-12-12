@@ -16,6 +16,7 @@ import type {
 	Conversation,
 	MailDraftScope,
 	SandboxRepository,
+	ToolRule,
 	TurnEdge,
 	TurnMcpServer,
 } from "@gateweave/agents-model";
@@ -52,6 +53,12 @@ export interface ConversationTurn {
 	agent: AgentSnapshot;
 	key: string | null;
 	mcpServers: TurnMcpServer[];
+	/**
+	 * The workspace's rules on MCP tool calls, read in the same snapshot. They are evaluated in
+	 * the Worker alone: their conditions never reach the model context, the sandbox, the
+	 * engine-tools bridge payload, trace spans or the telemetry export.
+	 */
+	toolRules: ToolRule[];
 	/** Configured remote hosts, including servers whose credentials are unavailable. */
 	mcpHosts?: string[];
 	edges: TurnEdge[];

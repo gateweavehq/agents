@@ -133,6 +133,7 @@ export interface RegistryStub {
 	sealedCounts(): Promise<{ explicit: number; derived: number }>;
 	createProject(input: ProjectInput): Promise<Project>;
 	listProjects(): Promise<Project[]>;
+	listToolRules(): Promise<{ id: string }[]>;
 	overview(): Promise<Overview>;
 	listRepositories(): Promise<Repository[]>;
 	getRepository(repositoryId: string): Promise<RepositoryDetail | null>;

@@ -74,6 +74,7 @@ import m0072 from "./0072_devin_watchdog.sql";
 import m0073 from "./0073_kind_drax.sql";
 import m0074 from "./0074_mcp_tool_pins.sql";
 import m0075 from "./0075_conscious_goblin_queen.sql";
+import m0076 from "./0076_complete_hemingway.sql";
 import journal from "./meta/_journal.json";
 
 export default {
@@ -155,5 +156,6 @@ export default {
 		m0073,
 		m0074,
 		m0075,
+		m0076,
 	},
 };
