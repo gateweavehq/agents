@@ -43,6 +43,7 @@ export {
 	readDevinDispatchTask,
 	sendPreparedDevinMessage,
 } from "./devin-message-sender";
+export * from "./devin-track-hook";
 export {
 	type DevinWatchdogBinding,
 	type DevinWatchdogLaneReadback,

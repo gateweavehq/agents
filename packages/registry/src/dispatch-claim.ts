@@ -187,6 +187,135 @@ function attemptKey(binding: ClaimBinding): string {
 	return `dispatch:attempt:${binding.workspaceId}:${binding.lane}:${binding.bindingId}:${binding.episodeId}:${binding.taskKey}`;
 }
 
+/** The clock discipline every authority write is held to, per lane and per batch alike. */
+function authorityWriteClockRefusal(
+	evidenceAt: number,
+	now: number,
+	freshnessMs: number,
+): string | null {
+	if (![evidenceAt, now, freshnessMs].every((v) => Number.isFinite(v)) || freshnessMs <= 0) {
+		return "evidence-clock-invalid";
+	}
+	if (now - evidenceAt > freshnessMs) return "evidence-stale";
+	if (now - evidenceAt < 0) return "evidence-from-the-future";
+	return null;
+}
+
+/**
+ * The per-lane authority write decision, exact for one lane or one lane inside a batch:
+ * every conflict check is a pure read through the accessor — durable storage for a lone
+ * write, or durable state plus the batch's own accepted writes for a batch — and every
+ * mutation goes to the stager, never directly to storage. Nothing is written before the
+ * write is known acceptable, so a refusal is never a rollback of partial writes.
+ */
+function evaluateAuthorityLaneWrite(
+	scope: AuthorityScope,
+	snapshot: Omit<TaskAuthority, "writtenAt">,
+	now: number,
+	accessor: {
+		get: <T>(key: string) => T | undefined;
+		stage: (key: string, value: unknown) => void;
+	},
+): { outcome: "written" } | { refusal: string } {
+	const { evidenceAt } = snapshot;
+	const key = authorityKey(scope);
+	const existing = accessor.get<TaskAuthority>(key);
+	if (existing) {
+		// Revision monotonicity is absolute: a lower Track revision is refused
+		// even when the stale observation carrying it has a later read clock.
+		if (snapshot.taskRevision < existing.taskRevision) {
+			return { refusal: "revision-regression" };
+		}
+		if (snapshot.taskRevision === existing.taskRevision && evidenceAt <= existing.evidenceAt) {
+			// A non-advancing write is a harmless duplicate only when it is
+			// byte-identical: the same evidence timestamp plus every authority
+			// field — state, owner, approval, expiry, standby and the exact hold
+			// contents — matching what is already recorded. Any conflict at an
+			// equal or older timestamp means two evidence sources disagree about
+			// the present, and disagreement fails closed.
+			const sameHolds =
+				snapshot.holds.length === existing.holds.length &&
+				snapshot.holds.every((hold, index) => hold === existing.holds[index]);
+			const sameStandby =
+				JSON.stringify(snapshot.standby ?? null) === JSON.stringify(existing.standby ?? null);
+			const duplicate =
+				evidenceAt === existing.evidenceAt &&
+				snapshot.approvalPositive === existing.approvalPositive &&
+				snapshot.approvalExpiresAt === existing.approvalExpiresAt &&
+				snapshot.taskState === existing.taskState &&
+				snapshot.ownerLane === existing.ownerLane &&
+				snapshot.ownerBindingId === existing.ownerBindingId &&
+				sameHolds &&
+				sameStandby;
+			return duplicate ? { refusal: "evidence-not-newer" } : { refusal: "evidence-conflict" };
+		}
+	}
+	// The lane-scoped hold mirror, same evidence, same transaction: a claim requires
+	// every configured lane's current hold state without needing to know which task
+	// each lane is on.
+	const mirrorKey = laneHoldsKey(scope.workspaceId, scope.lane, scope.bindingId);
+	const existingMirror = accessor.get<LaneHolds>(mirrorKey);
+	if (
+		existingMirror &&
+		evidenceAt === existingMirror.evidenceAt &&
+		(snapshot.holds.length !== existingMirror.holds.length ||
+			snapshot.holds.some((hold, index) => hold !== existingMirror.holds[index]))
+	) {
+		// Two evidence writes at the same timestamp disagree about this lane's
+		// holds — possibly about different tasks. There is no ordering to break
+		// the tie, so the whole write is refused and every claim fails closed.
+		return { refusal: "lane-holds-conflict" };
+	}
+	// The workspace/task-authoritative latest assignment is read up front for
+	// the same reason: two lanes writing the same task at the same revision
+	// and timestamp with any disagreement about owner, workflow state or
+	// approval have no ordering to break the tie. Last-write-wins would make
+	// authority depend on write order, so an exact conflicting tie refuses the
+	// whole write before anything is put.
+	const lKey = latestKey(scope.workspaceId, scope.taskKey);
+	const latest = accessor.get<LatestAssignment>(lKey);
+	if (
+		latest &&
+		snapshot.taskRevision === latest.taskRevision &&
+		evidenceAt === latest.evidenceAt &&
+		(latest.ownerLane !== snapshot.ownerLane ||
+			latest.ownerBindingId !== snapshot.ownerBindingId ||
+			latest.taskState !== snapshot.taskState ||
+			latest.approvalPositive !== snapshot.approvalPositive ||
+			latest.approvalExpiresAt !== snapshot.approvalExpiresAt)
+	) {
+		return { refusal: "assignment-conflict" };
+	}
+	accessor.stage(key, { ...snapshot, writtenAt: now });
+	// The mirror is monotone on its own
+	// evidence timestamp, independent of any task's: a delayed older poll
+	// about one task can never erase a newer hold observed for another.
+	if (!existingMirror || evidenceAt > existingMirror.evidenceAt) {
+		const laneHolds: LaneHolds = { holds: snapshot.holds, evidenceAt, writtenAt: now };
+		accessor.stage(mirrorKey, laneHolds);
+	}
+	// The workspace/task-authoritative latest revision+owner: whichever lane
+	// records the newer revision owns the task, and any still-fresh evidence
+	// at an older revision — or naming another owner — stops claiming at once.
+	if (
+		!latest ||
+		snapshot.taskRevision > latest.taskRevision ||
+		(snapshot.taskRevision === latest.taskRevision && evidenceAt >= latest.evidenceAt)
+	) {
+		const next: LatestAssignment = {
+			taskRevision: snapshot.taskRevision,
+			ownerLane: snapshot.ownerLane,
+			ownerBindingId: snapshot.ownerBindingId,
+			taskState: snapshot.taskState,
+			approvalPositive: snapshot.approvalPositive,
+			approvalExpiresAt: snapshot.approvalExpiresAt,
+			evidenceAt,
+		};
+		accessor.stage(lKey, next);
+	}
+	return { outcome: "written" };
+}
+
 /** Monotone rank of claim states: transitions may only move forward or stay terminal. */
 function rank(state: ClaimState): number {
 	switch (state) {
@@ -228,115 +357,70 @@ export class DispatchClaimStore {
 		now: number,
 		freshnessMs: number,
 	): { written: true } | { written: false; reason: string } {
-		const { evidenceAt } = snapshot;
-		if (![evidenceAt, now, freshnessMs].every((v) => Number.isFinite(v)) || freshnessMs <= 0) {
-			return { written: false, reason: "evidence-clock-invalid" };
-		}
-		if (now - evidenceAt > freshnessMs) return { written: false, reason: "evidence-stale" };
-		if (now - evidenceAt < 0) return { written: false, reason: "evidence-from-the-future" };
+		const clockRefusal = authorityWriteClockRefusal(snapshot.evidenceAt, now, freshnessMs);
+		if (clockRefusal) return { written: false, reason: clockRefusal };
 		return this.storage.transactionSync(() => {
-			const key = authorityKey(scope);
-			const existing = this.storage.kv.get<TaskAuthority>(key);
-			if (existing) {
-				// Revision monotonicity is absolute: a lower Track revision is refused
-				// even when the stale observation carrying it has a later read clock.
-				if (snapshot.taskRevision < existing.taskRevision) {
-					return { written: false as const, reason: "revision-regression" };
-				}
-				if (snapshot.taskRevision === existing.taskRevision && evidenceAt <= existing.evidenceAt) {
-					// A non-advancing write is a harmless duplicate only when it is
-					// byte-identical: the same evidence timestamp plus every authority
-					// field — state, owner, approval, expiry, standby and the exact hold
-					// contents — matching what is already recorded. Any conflict at an
-					// equal or older timestamp means two evidence sources disagree about
-					// the present, and disagreement fails closed.
-					const sameHolds =
-						snapshot.holds.length === existing.holds.length &&
-						snapshot.holds.every((hold, index) => hold === existing.holds[index]);
-					const sameStandby =
-						JSON.stringify(snapshot.standby ?? null) === JSON.stringify(existing.standby ?? null);
-					const duplicate =
-						evidenceAt === existing.evidenceAt &&
-						snapshot.approvalPositive === existing.approvalPositive &&
-						snapshot.approvalExpiresAt === existing.approvalExpiresAt &&
-						snapshot.taskState === existing.taskState &&
-						snapshot.ownerLane === existing.ownerLane &&
-						snapshot.ownerBindingId === existing.ownerBindingId &&
-						sameHolds &&
-						sameStandby;
-					return duplicate
-						? { written: false as const, reason: "evidence-not-newer" }
-						: { written: false as const, reason: "evidence-conflict" };
-				}
-			}
-			// Every conflict check comes before the first mutation: a refusal returned
-			// part-way through the closure is not a rollback — neither the Durable
-			// Object's transactionSync nor a test's in-memory stand-in undoes what was
-			// already put — so nothing may be written before the write is known to be
-			// acceptable. The lane-scoped hold mirror, same evidence, same transaction:
-			// a claim requires every configured lane's current hold state without
-			// needing to know which task each lane is on.
-			const mirrorKey = laneHoldsKey(scope.workspaceId, scope.lane, scope.bindingId);
-			const existingMirror = this.storage.kv.get<LaneHolds>(mirrorKey);
-			if (
-				existingMirror &&
-				evidenceAt === existingMirror.evidenceAt &&
-				(snapshot.holds.length !== existingMirror.holds.length ||
-					snapshot.holds.some((hold, index) => hold !== existingMirror.holds[index]))
-			) {
-				// Two evidence writes at the same timestamp disagree about this lane's
-				// holds — possibly about different tasks. There is no ordering to break
-				// the tie, so the whole write is refused and every claim fails closed.
-				return { written: false as const, reason: "lane-holds-conflict" };
-			}
-			// The workspace/task-authoritative latest assignment is read up front for
-			// the same reason: two lanes writing the same task at the same revision
-			// and timestamp with any disagreement about owner, workflow state or
-			// approval have no ordering to break the tie. Last-write-wins would make
-			// authority depend on write order, so an exact conflicting tie refuses the
-			// whole write before anything is put.
-			const lKey = latestKey(scope.workspaceId, scope.taskKey);
-			const latest = this.storage.kv.get<LatestAssignment>(lKey);
-			if (
-				latest &&
-				snapshot.taskRevision === latest.taskRevision &&
-				evidenceAt === latest.evidenceAt &&
-				(latest.ownerLane !== snapshot.ownerLane ||
-					latest.ownerBindingId !== snapshot.ownerBindingId ||
-					latest.taskState !== snapshot.taskState ||
-					latest.approvalPositive !== snapshot.approvalPositive ||
-					latest.approvalExpiresAt !== snapshot.approvalExpiresAt)
-			) {
-				return { written: false as const, reason: "assignment-conflict" };
-			}
-			this.storage.kv.put(key, { ...snapshot, writtenAt: now });
-			// The mirror is monotone on its own
-			// evidence timestamp, independent of any task's: a delayed older poll
-			// about one task can never erase a newer hold observed for another.
-			if (!existingMirror || evidenceAt > existingMirror.evidenceAt) {
-				const laneHolds: LaneHolds = { holds: snapshot.holds, evidenceAt, writtenAt: now };
-				this.storage.kv.put(mirrorKey, laneHolds);
-			}
-			// The workspace/task-authoritative latest revision+owner: whichever lane
-			// records the newer revision owns the task, and any still-fresh evidence
-			// at an older revision — or naming another owner — stops claiming at once.
-			if (
-				!latest ||
-				snapshot.taskRevision > latest.taskRevision ||
-				(snapshot.taskRevision === latest.taskRevision && evidenceAt >= latest.evidenceAt)
-			) {
-				const next: LatestAssignment = {
-					taskRevision: snapshot.taskRevision,
-					ownerLane: snapshot.ownerLane,
-					ownerBindingId: snapshot.ownerBindingId,
-					taskState: snapshot.taskState,
-					approvalPositive: snapshot.approvalPositive,
-					approvalExpiresAt: snapshot.approvalExpiresAt,
-					evidenceAt,
-				};
-				this.storage.kv.put(lKey, next);
-			}
+			const outcome = evaluateAuthorityLaneWrite(scope, snapshot, now, {
+				get: <T>(key: string) => this.storage.kv.get<T>(key),
+				stage: (key, value) => this.storage.kv.put(key, value),
+			});
+			if ("refusal" in outcome) return { written: false as const, reason: outcome.refusal };
 			return { written: true as const };
+		});
+	}
+
+	/**
+	 * Write several lanes' evidence as one atomic batch: every lane is validated
+	 * against durable state — and against the batch's own earlier accepted writes,
+	 * through the overlay — before anything is put, and the puts happen only once
+	 * every lane is known acceptable. A conflict between lane B and newer durable
+	 * authority therefore never leaves lane A half-advanced: either the whole
+	 * batch lands or nothing does. A byte-identical duplicate lane is the one
+	 * tolerated outcome — it writes nothing and does not refuse the batch.
+	 */
+	writeAuthoritySnapshotBatch(
+		entries: readonly { scope: AuthorityScope; snapshot: Omit<TaskAuthority, "writtenAt"> }[],
+		now: number,
+		freshnessMs: number,
+	):
+		| {
+				written: true;
+				lanes: readonly {
+					scope: AuthorityScope;
+					outcome: "written" | "evidence-not-newer";
+				}[];
+		  }
+		| { written: false; reason: string } {
+		for (const entry of entries) {
+			const clockRefusal = authorityWriteClockRefusal(entry.snapshot.evidenceAt, now, freshnessMs);
+			if (clockRefusal) return { written: false, reason: clockRefusal };
+		}
+		return this.storage.transactionSync(() => {
+			// The overlay is what makes validation-before-mutation exact inside one
+			// transaction: each lane is checked against durable state plus every write
+			// the batch itself has already accepted, which is precisely the state the
+			// flush would produce. Nothing reaches real storage before validation of
+			// the whole batch completes — a refusal is an empty transaction, never a
+			// rollback of partial writes.
+			const overlay = new Map<string, unknown>();
+			const lanes: { scope: AuthorityScope; outcome: "written" | "evidence-not-newer" }[] = [];
+			for (const entry of entries) {
+				const outcome = evaluateAuthorityLaneWrite(entry.scope, entry.snapshot, now, {
+					get: <T>(key: string): T | undefined =>
+						overlay.has(key) ? (overlay.get(key) as T) : this.storage.kv.get<T>(key),
+					stage: (key, value) => overlay.set(key, value),
+				});
+				if ("refusal" in outcome) {
+					if (outcome.refusal === "evidence-not-newer") {
+						lanes.push({ scope: entry.scope, outcome: "evidence-not-newer" });
+						continue;
+					}
+					return { written: false as const, reason: outcome.refusal };
+				}
+				lanes.push({ scope: entry.scope, outcome: "written" });
+			}
+			for (const [key, value] of overlay) this.storage.kv.put(key, value);
+			return { written: true as const, lanes };
 		});
 	}
 
