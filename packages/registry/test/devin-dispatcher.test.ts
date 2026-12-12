@@ -1943,7 +1943,8 @@ describe("the production Track hook composition", () => {
 
 	function routedFetch(provider: FakeProvider, track: FakeTrack) {
 		return async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
-			if (String(input).startsWith(TRACK_ORIGIN)) return track.fetch(input, init);
+			const requestUrl = input instanceof Request ? input.url : input;
+			if (new URL(requestUrl).origin === TRACK_ORIGIN) return track.fetch(input, init);
 			return provider.fetch(input, init);
 		};
 	}
