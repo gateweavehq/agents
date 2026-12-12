@@ -964,3 +964,171 @@ describe("DispatchClaimStore (inactive, KV-only, no migration)", () => {
 		);
 	});
 });
+
+describe("writeAuthoritySnapshotBatch", () => {
+	const laneB = (overrides: Partial<ClaimBinding> = {}): ClaimBinding =>
+		binding({ lane: "lane-two", bindingId: "bind_opaque_2", taskKey: "TRK-2", ...overrides });
+
+	function snapshotOf(s: { map: Map<string, unknown> }) {
+		return JSON.stringify([...s.map.keys()].sort().map((k) => [k, s.map.get(k)]));
+	}
+
+	it("writes every lane atomically when all validate", () => {
+		const { store: s, storage } = store();
+		const a = binding();
+		const b = laneB();
+		const result = s.writeAuthoritySnapshotBatch(
+			[
+				{ scope: scopeOf(a), snapshot: evidence() },
+				{ scope: scopeOf(b), snapshot: evidence() },
+			],
+			NOW,
+			5_000,
+		);
+		expect(result.written).toBe(true);
+		if (result.written) {
+			expect(result.lanes.map((lane) => lane.outcome)).toEqual(["written", "written"]);
+		}
+		// Both lanes' authority, mirror and latest keys are present after one batch.
+		const keys = [...storage.map.keys()];
+		expect(keys.some((k) => k.includes("lane-two"))).toBe(true);
+		expect(keys.some((k) => k.startsWith("dispatch:latest:"))).toBe(true);
+	});
+
+	it("refuses the whole batch when the second lane conflicts with newer durable authority — nothing mutates", () => {
+		const { store: s, storage } = store();
+		const a = binding();
+		const b = laneB();
+		// Durable authority for lane B already advanced past what the batch carries.
+		expect(
+			s.writeAuthoritySnapshot(
+				scopeOf(b),
+				evidence({ evidenceAt: NOW - 500, approvalExpiresAt: NOW + 90_000 }),
+				NOW,
+				5_000,
+			),
+		).toEqual({ written: true });
+		const before = snapshotOf(storage);
+		const result = s.writeAuthoritySnapshotBatch(
+			[
+				// Lane A is perfectly valid — it must still not advance.
+				{ scope: scopeOf(a), snapshot: evidence() },
+				// Lane B conflicts: same revision, older evidence clock, different content.
+				{
+					scope: scopeOf(b),
+					snapshot: evidence({ evidenceAt: NOW - 1_000, approvalExpiresAt: NOW + 60_000 }),
+				},
+			],
+			NOW,
+			5_000,
+		);
+		expect(result).toEqual({ written: false, reason: "evidence-conflict" });
+		// Complete KV before/after: task authority, latest assignment and lane hold
+		// mirrors — the denied batch mutated none of them, lane A included.
+		expect(snapshotOf(storage)).toEqual(before);
+	});
+
+	it("tolerates a byte-identical duplicate lane while writing the fresh one", () => {
+		const { store: s } = store();
+		const a = binding();
+		const b = laneB();
+		// Lane A's exact evidence is already durable.
+		expect(s.writeAuthoritySnapshot(scopeOf(a), evidence(), NOW, 5_000)).toEqual({
+			written: true,
+		});
+		const result = s.writeAuthoritySnapshotBatch(
+			[
+				{ scope: scopeOf(a), snapshot: evidence() },
+				{ scope: scopeOf(b), snapshot: evidence() },
+			],
+			NOW,
+			5_000,
+		);
+		expect(result.written).toBe(true);
+		if (result.written) {
+			expect(result.lanes.map((lane) => lane.outcome)).toEqual(["evidence-not-newer", "written"]);
+		}
+	});
+
+	it("refuses stale evidence in any lane before anything is written", () => {
+		const { store: s, storage } = store();
+		const before = snapshotOf(storage);
+		const result = s.writeAuthoritySnapshotBatch(
+			[
+				{ scope: scopeOf(binding()), snapshot: evidence() },
+				{ scope: scopeOf(laneB()), snapshot: evidence({ evidenceAt: NOW - 60_000 }) },
+			],
+			NOW,
+			5_000,
+		);
+		expect(result).toEqual({ written: false, reason: "evidence-stale" });
+		expect(snapshotOf(storage)).toEqual(before);
+	});
+
+	it("a storage failure during the flush propagates and — with real transaction semantics — persists nothing", () => {
+		// A rollback-faithful stand-in: transactionSync snapshots the map and restores it
+		// when the closure throws, exactly as the Durable Object runtime does.
+		const base = fakeStorage();
+		const rollbackStorage: ClaimStorage & { map: Map<string, unknown> } = {
+			map: base.map,
+			kv: base.kv,
+			transactionSync<T>(closure: () => T): T {
+				const snapshot = new Map(base.map);
+				try {
+					return closure();
+				} catch (error) {
+					base.map.clear();
+					for (const [key, value] of snapshot) base.map.set(key, value);
+					throw error;
+				}
+			},
+		};
+		// The flush's second put fails: lane A's authority key is already staged first.
+		const originalPut = rollbackStorage.kv.put;
+		let puts = 0;
+		rollbackStorage.kv = {
+			...rollbackStorage.kv,
+			put: (key: string, value: unknown) => {
+				puts += 1;
+				if (puts === 2) throw new Error("synthetic storage fault");
+				originalPut(key, value);
+			},
+		};
+		const s = new DispatchClaimStore(rollbackStorage, MAX_AGE);
+		const before = snapshotOf(rollbackStorage);
+		expect(() =>
+			s.writeAuthoritySnapshotBatch(
+				[
+					{ scope: scopeOf(binding()), snapshot: evidence() },
+					{ scope: scopeOf(laneB()), snapshot: evidence() },
+				],
+				NOW,
+				5_000,
+			),
+		).toThrow("synthetic storage fault");
+		expect(snapshotOf(rollbackStorage)).toEqual(before);
+	});
+
+	it("validates a later batch lane against the batch's own earlier writes, not just durable state", () => {
+		const { store: s, storage } = store();
+		// Two lanes on the SAME task at the same revision and timestamp disagreeing about
+		// the owner: the second is validated against the first's staged latest assignment
+		// and the batch refuses before anything persists.
+		const a = binding();
+		const b = laneB({ taskKey: a.taskKey });
+		const before = snapshotOf(storage);
+		const result = s.writeAuthoritySnapshotBatch(
+			[
+				{ scope: scopeOf(a), snapshot: evidence() },
+				{
+					scope: scopeOf(b),
+					snapshot: evidence({ ownerLane: "lane-two", ownerBindingId: "bind_opaque_2" }),
+				},
+			],
+			NOW,
+			5_000,
+		);
+		expect(result).toEqual({ written: false, reason: "assignment-conflict" });
+		expect(snapshotOf(storage)).toEqual(before);
+	});
+});

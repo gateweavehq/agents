@@ -303,9 +303,15 @@ export class RegistryDO extends Registry {
 	}
 
 	protected override async readDevinDispatcherTrackEvidence(
-		_lane: DevinDispatcherLane,
+		lane: DevinDispatcherLane,
 		binding: DevinWatchdogBinding,
 	): Promise<unknown> {
+		// Hook composition tests opt into the production read: everything — config
+		// validation, the exact wire, the credential discipline — runs for real, with only
+		// the network itself synthetically stubbed.
+		if (this.ctx.storage.kv.get(`${DEVIN_DISPATCH_EVIDENCE}realHook`)) {
+			return super.readDevinDispatcherTrackEvidence(lane, binding);
+		}
 		const delay = this.ctx.storage.kv.get<number>(
 			`${DEVIN_DISPATCH_EVIDENCE}delay:${binding.bindingId}`,
 		);
@@ -317,6 +323,62 @@ export class RegistryDO extends Registry {
 		);
 	}
 
+	/** Test-only opt-in to the production Track hook instead of the injected fixture. */
+	useRealTrackHook(): void {
+		this.ctx.storage.kv.put(`${DEVIN_DISPATCH_EVIDENCE}realHook`, true);
+	}
+
+	protected override async readDevinDispatcherTrackPositive(
+		lane: DevinDispatcherLane,
+		binding: DevinWatchdogBinding,
+	): Promise<{
+		evidence: unknown;
+		reReadPins?: {
+			readonly trackWorkspaceId: string;
+			readonly taskKey: string;
+			readonly registrationGeneration: string;
+			readonly approvalId: string;
+			readonly approvalExpiresAt: number;
+			readonly taskRevision: number;
+			readonly evidenceAt: number;
+		};
+	} | null> {
+		if (this.ctx.storage.kv.get(`${DEVIN_DISPATCH_EVIDENCE}realHook`)) {
+			return super.readDevinDispatcherTrackPositive(lane, binding);
+		}
+		const track = this.ctx.storage.kv.get<{ track: unknown; provider: unknown }>(
+			`${DEVIN_DISPATCH_EVIDENCE}${binding.bindingId}`,
+		)?.track as
+			| {
+					taskKey?: string;
+					taskRevision?: number;
+					evidenceAt?: number;
+					approvalExpiresAt?: number;
+			  }
+			| null
+			| undefined;
+		const delay = this.ctx.storage.kv.get<number>(
+			`${DEVIN_DISPATCH_EVIDENCE}delay:${binding.bindingId}`,
+		);
+		if (delay) await new Promise((resolve) => setTimeout(resolve, delay));
+		if (!track) return null;
+		// The test double speaks the same typed hook shape as the strict client: pins are
+		// synthesized deterministically from the injected evidence, so a content-unchanged
+		// re-read compares equal exactly as a real re-read of an unchanged task would.
+		return {
+			evidence: track,
+			reReadPins: {
+				trackWorkspaceId: "tw_test_double",
+				taskKey: track.taskKey ?? "unknown",
+				registrationGeneration: `gen/${binding.bindingId}`,
+				approvalId: `apv/${binding.bindingId}`,
+				approvalExpiresAt: track.approvalExpiresAt ?? 0,
+				taskRevision: track.taskRevision ?? 0,
+				evidenceAt: track.evidenceAt ?? 0,
+			},
+		};
+	}
+
 	/** Test-only evidence-read delay, for the stale-READY fixture. */
 	setDevinDispatcherEvidenceDelay(bindingId: string, ms: number): void {
 		this.ctx.storage.kv.put(`${DEVIN_DISPATCH_EVIDENCE}delay:${bindingId}`, ms);
@@ -326,11 +388,38 @@ export class RegistryDO extends Registry {
 		_lane: DevinDispatcherLane,
 		binding: DevinWatchdogBinding,
 	): Promise<unknown> {
-		return (
+		const countKey = `${DEVIN_DISPATCH_EVIDENCE}providerReads:${binding.bindingId}`;
+		const reads = (this.ctx.storage.kv.get<number>(countKey) ?? 0) + 1;
+		this.ctx.storage.kv.put(countKey, reads);
+		if (this.ctx.storage.kv.get(`${DEVIN_DISPATCH_EVIDENCE}providerThrow:${binding.bindingId}`)) {
+			// The first read per binding is the pre-pass and answers normally; the fault is
+			// for the FINAL read only, so the tick's ingest baseline is undisturbed.
+			if (reads >= 2) throw new Error("synthetic provider read rejection");
+		}
+		const stored =
 			this.ctx.storage.kv.get<{ track: unknown; provider: unknown }>(
 				`${DEVIN_DISPATCH_EVIDENCE}${binding.bindingId}`,
-			)?.provider ?? null
+			)?.provider ?? null;
+		const regressBy = this.ctx.storage.kv.get<number>(
+			`${DEVIN_DISPATCH_EVIDENCE}providerRegress:${binding.bindingId}`,
 		);
+		if (regressBy && reads >= 2 && stored && typeof stored === "object") {
+			// The final read's stamp steps backwards while every other field carries on
+			// verbatim — the minimal regression the survivor gate exists to catch.
+			const evidence = stored as { providerEvidenceAt?: number };
+			return { ...evidence, providerEvidenceAt: (evidence.providerEvidenceAt ?? 0) - regressBy };
+		}
+		return stored;
+	}
+
+	/** Test-only: the final provider read of one binding answers with its stamp regressed. */
+	async setDevinDispatcherProviderRegress(bindingId: string, ms: number): Promise<void> {
+		this.ctx.storage.kv.put(`${DEVIN_DISPATCH_EVIDENCE}providerRegress:${bindingId}`, ms);
+	}
+
+	/** Test-only: make the provider evidence read of one binding reject. */
+	async setDevinDispatcherProviderThrow(bindingId: string): Promise<void> {
+		this.ctx.storage.kv.put(`${DEVIN_DISPATCH_EVIDENCE}providerThrow:${bindingId}`, 1);
 	}
 
 	/** Synthetic per-binding admission and billing evidence; nothing here reaches Track or Devin. */
