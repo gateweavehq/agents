@@ -173,6 +173,7 @@ import {
 	type DevinDispatcherLane,
 	devinDispatcherConfigFor,
 	ingestDevinTrackEvidence,
+	parseDevinProviderEvidenceEligibility,
 	runDevinDispatch,
 } from "./devin-dispatcher";
 import { type DevinTrackHookEnv, readDevinTrackHookPositive } from "./devin-track-hook";
@@ -3678,11 +3679,24 @@ export class RegistryDO extends DurableObject {
 			};
 
 		const waitingRows = withEvidence.filter((row) => row.observation?.state === "waiting");
+		// The cheap provider eligibility gate runs before ANY network is spent: a candidate
+		// whose billing evidence is missing, malformed, paid, unknown, unconfirmed, stale or
+		// missing its token can never dispatch, so it never pays for an episode preparation
+		// or a final read at all. The dispatch re-evaluates the same discipline on the
+		// final read before claiming; this filter only saves the network.
+		const preEligibleRows = waitingRows.filter(
+			(row) =>
+				parseDevinProviderEvidenceEligibility(
+					row.providerInput,
+					now,
+					devinDispatchEvidenceFreshnessMs(this.env),
+				) !== null,
+		);
 		// Phase A — the initial episode preparation of every candidate, in parallel. Each one
 		// re-polls its provider session exactly once here; no provider read is duplicated.
 		const preparations = new Map<string, DevinWatchdogObservation | null>();
 		await Promise.all(
-			waitingRows.map(async (row) => {
+			preEligibleRows.map(async (row) => {
 				preparations.set(row.lane.bindingId, await reverifyFor(row)());
 			}),
 		);
@@ -3690,7 +3704,7 @@ export class RegistryDO extends DurableObject {
 		// provider evidence is missing — never cost an extra final read: they are skipped
 		// here, before any further network is spent on them, and none of the phases below
 		// runs at all when no eligible candidate remains.
-		const candidateRows = waitingRows.filter((row) => {
+		const candidateRows = preEligibleRows.filter((row) => {
 			const preparation = preparations.get(row.lane.bindingId);
 			const attempted = row.observation as DevinWatchdogObservation;
 			return (
@@ -3711,17 +3725,20 @@ export class RegistryDO extends DurableObject {
 			string,
 			{ providerInput: unknown; episode: DevinWatchdogObservation | null }
 		>();
+		// All-settled at both levels: an early provider rejection must never strand a
+		// still-running episode read into the shared Track phase, and the shared read
+		// starts only once every started authorization call has settled.
 		await Promise.all(
 			candidateRows.map(async (row) => {
-				try {
-					const [providerInput, episode] = await Promise.all([
-						this.readDevinDispatcherProviderEvidence(row.lane, row.binding),
-						reverifyFor(row)(),
-					]);
-					finalReads.set(row.lane.bindingId, { providerInput, episode });
-				} catch {
-					// A throwing read is unknown, and unknown is a stop: the candidate's
-					// final evidence recheck simply finds nothing assembled for it.
+				const [providerResult, episodeResult] = await Promise.allSettled([
+					this.readDevinDispatcherProviderEvidence(row.lane, row.binding),
+					reverifyFor(row)(),
+				]);
+				if (providerResult.status === "fulfilled" && episodeResult.status === "fulfilled") {
+					finalReads.set(row.lane.bindingId, {
+						providerInput: providerResult.value,
+						episode: episodeResult.value,
+					});
 				}
 			}),
 		);
@@ -3730,8 +3747,26 @@ export class RegistryDO extends DurableObject {
 		// settled. Two simultaneous candidates can never disagree: there is exactly one
 		// snapshot, so a sibling hold that appears mid-tick either stops all of them or
 		// none — never one while another proceeds from an older positive.
+		const survivingRows = candidateRows.filter((row) => {
+			const final = finalReads.get(row.lane.bindingId);
+			const attempted = row.observation as DevinWatchdogObservation;
+			if (
+				final?.episode?.state !== "waiting" ||
+				attempted.state !== "waiting" ||
+				final.episode.episodeKey !== attempted.episodeKey
+			) {
+				return false;
+			}
+			return (
+				parseDevinProviderEvidenceEligibility(
+					final.providerInput,
+					Date.now(),
+					devinDispatchEvidenceFreshnessMs(this.env),
+				) !== null
+			);
+		});
 		const sharedTracks =
-			candidateRows.length > 0
+			survivingRows.length > 0
 				? await Promise.all(
 						withEvidence.map(async (laneRow) => ({
 							lane: laneRow.lane.lane,
@@ -3747,7 +3782,7 @@ export class RegistryDO extends DurableObject {
 		// checks. There is no callback barrier: sequencing lives here in the composition,
 		// so an ineligible candidate never blocks another's reads.
 		await Promise.all(
-			candidateRows.map((row) =>
+			survivingRows.map((row) =>
 				runDevinDispatch({
 					store,
 					workspaceId,

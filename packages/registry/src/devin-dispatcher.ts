@@ -260,6 +260,36 @@ function writeTrackAuthority(
 }
 
 /** Validate authenticated admission evidence for this exact lane and write it before any send. */
+/**
+ * The cheap composition-level provider eligibility gate: strict shape, verified Free
+ * billing, confirmed eligibility, the token present, and the evidence clock finite,
+ * not in the future and inside the freshness window. A candidate failing any of these
+ * can never dispatch, so the composition must not spend a single episode or provider
+ * network read on it — the fine-grained policy evaluation inside the dispatch repeats
+ * the same discipline on the final read before anything is claimed.
+ */
+export function parseDevinProviderEvidenceEligibility(
+	input: unknown,
+	now: number,
+	freshnessMs: number,
+): DevinProviderEvidence | null {
+	const parsed = providerEvidence.safeParse(input);
+	if (!parsed.success) return null;
+	const evidence = parsed.data;
+	if (evidence.billing !== "free" || !evidence.freeEligibilityConfirmed || !evidence.tokenPresent) {
+		return null;
+	}
+	if (
+		!Number.isFinite(now) ||
+		!Number.isFinite(evidence.providerEvidenceAt) ||
+		evidence.providerEvidenceAt > now ||
+		now - evidence.providerEvidenceAt > freshnessMs
+	) {
+		return null;
+	}
+	return evidence;
+}
+
 export function ingestDevinTrackEvidence(input: DevinTrackIngestInput): DevinTrackIngestResult {
 	const valid = validateTrackEvidence(input.workspaceId, input.lane, input.trackInput);
 	if (valid.kind === "inactive") return valid;

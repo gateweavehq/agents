@@ -101,6 +101,8 @@ class FakeProvider {
 	/** Holds a session-details re-read until the test releases it. */
 	holdReread = false;
 	releaseReread = false;
+	/** Bindings whose session-details re-reads hold until the test removes them from the set. */
+	readonly heldReReads = new Set<string>();
 	/** Hook run after a session-details read is counted, before it is answered. */
 	onSessionRead: ((bindingId: string, reads: number) => Promise<void>) | null = null;
 	constructor(
@@ -177,9 +179,12 @@ class FakeProvider {
 		}
 		this.sessionReads.set(session.bindingId, (this.sessionReads.get(session.bindingId) ?? 0) + 1);
 		const readsNow = this.sessionReads.get(session.bindingId) ?? 0;
+		// Captured before the hook: arming a hold inside read N affects read N+1, never
+		// the read that armed it.
+		const heldAtStart = this.holdReread || this.heldReReads.has(session.bindingId);
 		if (this.onSessionRead) await this.onSessionRead(session.bindingId, readsNow);
-		if (readsNow >= 2 && this.holdReread) {
-			while (!this.releaseReread) {
+		if (readsNow >= 2 && heldAtStart) {
+			while ((this.holdReread && !this.releaseReread) || this.heldReReads.has(session.bindingId)) {
 				await new Promise((resolve) => setTimeout(resolve, 10));
 			}
 		} else if (readsNow >= 2 && this.rereadDelayMs > 0) {
@@ -2045,6 +2050,100 @@ describe("the production Track hook composition", () => {
 				),
 			).toBeNull();
 		}
+	});
+
+	it("spends no episode or shared Track reads on lanes whose provider evidence is missing, paid, unknown, unconfirmed or tokenless", async () => {
+		const variants: [string, unknown][] = [
+			["null", null],
+			["paid", providerEvidence({ billing: "paid" })],
+			["unknown", providerEvidence({ billing: "unknown" })],
+			["unconfirmed", providerEvidence({ freeEligibilityConfirmed: false })],
+			["tokenless", providerEvidence({ tokenPresent: false })],
+		];
+		for (const [label, evidenceValue] of variants) {
+			const workspaceId = `hook-skip-${label}`;
+			const provider = new FakeProvider({ "worker-one": "waiting", "worker-two": "waiting" });
+			const track = new FakeTrack();
+			vi.stubGlobal("fetch", routedFetch(provider, track));
+			const stub = await prepareHooked(workspaceId);
+			for (const lane of lanes) {
+				await stub.setDevinDispatcherEvidence(lane.bindingId, null, evidenceValue);
+			}
+
+			await runDurableObjectAlarm(stub);
+
+			// Exactly the two pre-pass admission reads: no lane was eligible, so the shared
+			// final read was never spent and nothing was posted.
+			expect(track.posts).toHaveLength(2);
+			expect(provider.posts).toHaveLength(0);
+		}
+	});
+
+	it("never re-reads the episode of a paid lane while its valid sibling dispatches", async () => {
+		const workspaceId = "hook-skip-paid-mixed";
+		const provider = new FakeProvider({ "worker-one": "waiting", "worker-two": "waiting" });
+		const track = new FakeTrack();
+		vi.stubGlobal("fetch", routedFetch(provider, track));
+		const stub = await prepareHooked(workspaceId);
+		await stub.setDevinDispatcherEvidence(
+			"worker-one",
+			null,
+			providerEvidence({ billing: "paid" }),
+		);
+
+		await runDurableObjectAlarm(stub);
+
+		// The valid sibling dispatches; the paid lane never does.
+		expect(provider.posts).toHaveLength(1);
+		expect(provider.posts[0]?.sessionId).toBe(sessions[1]?.sessionId);
+		// The shared read still happens once for the surviving candidate.
+		expect(track.posts).toHaveLength(4);
+		// The counter proof: the paid lane's session is never re-read beyond the scan,
+		// while the eligible lane pays for its preparation and final confirmation.
+		const paidReads = provider.sessionReads.get("worker-one") ?? 0;
+		const validReads = provider.sessionReads.get("worker-two") ?? 0;
+		expect(validReads - paidReads).toBeGreaterThanOrEqual(2);
+	});
+
+	it("settles a rejected provider read and a held episode read before the shared Track phase starts", async () => {
+		const workspaceId = "hook-allsettled-order";
+		const provider = new FakeProvider({ "worker-one": "waiting", "worker-two": "waiting" });
+		const track = new FakeTrack();
+		vi.stubGlobal("fetch", routedFetch(provider, track));
+		const stub = await prepareHooked(workspaceId);
+		// Lane one's final provider read rejects fast; its episode read is the slow one.
+		await stub.setDevinDispatcherProviderThrow("worker-one");
+		// Arm the hold exactly when lane one's preparation completes, so only the FINAL
+		// episode re-read hangs — the preparation itself flows normally.
+		provider.onSessionRead = async (bindingId, reads) => {
+			if (bindingId === "worker-one" && reads >= 2) provider.heldReReads.add("worker-one");
+		};
+
+		const alarm = runDurableObjectAlarm(stub);
+		// Wait until lane one's final episode re-read is in flight (and held).
+		await vi.waitFor(
+			() => {
+				expect(provider.sessionReads.get("worker-one") ?? 0).toBeGreaterThanOrEqual(3);
+			},
+			{ timeout: 10_000, interval: 20 },
+		);
+		// The provider read rejected long ago; the episode read is still held. Give the
+		// composition every chance to misbehave: the shared Track phase must NOT start
+		// while a started authorization call is still running.
+		await new Promise((resolve) => setTimeout(resolve, 200));
+		expect(track.posts).toHaveLength(2);
+		provider.heldReReads.delete("worker-one");
+		await alarm;
+
+		// Lane two — the different eligible candidate — dispatches; lane one never does.
+		expect(provider.posts).toHaveLength(1);
+		expect(provider.posts[0]?.sessionId).toBe(sessions[1]?.sessionId);
+		expect(track.posts).toHaveLength(4);
+		expect(
+			await stub.readDevinDispatcherClaim(
+				claimLookup(workspaceId, lanes[0], "TEST-1001", "worker-one-next", 7),
+			),
+		).toBeNull();
 	});
 
 	it("stops both simultaneous candidates consistently when the shared read sees a new sibling hold or an unknown one", async () => {

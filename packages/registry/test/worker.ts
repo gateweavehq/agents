@@ -388,11 +388,24 @@ export class RegistryDO extends Registry {
 		_lane: DevinDispatcherLane,
 		binding: DevinWatchdogBinding,
 	): Promise<unknown> {
+		if (this.ctx.storage.kv.get(`${DEVIN_DISPATCH_EVIDENCE}providerThrow:${binding.bindingId}`)) {
+			// The first read per binding is the pre-pass and answers normally; the fault is
+			// for the FINAL read only, so the tick's ingest baseline is undisturbed.
+			const countKey = `${DEVIN_DISPATCH_EVIDENCE}providerReads:${binding.bindingId}`;
+			const reads = (this.ctx.storage.kv.get<number>(countKey) ?? 0) + 1;
+			this.ctx.storage.kv.put(countKey, reads);
+			if (reads >= 2) throw new Error("synthetic provider read rejection");
+		}
 		return (
 			this.ctx.storage.kv.get<{ track: unknown; provider: unknown }>(
 				`${DEVIN_DISPATCH_EVIDENCE}${binding.bindingId}`,
 			)?.provider ?? null
 		);
+	}
+
+	/** Test-only: make the provider evidence read of one binding reject. */
+	async setDevinDispatcherProviderThrow(bindingId: string): Promise<void> {
+		this.ctx.storage.kv.put(`${DEVIN_DISPATCH_EVIDENCE}providerThrow:${bindingId}`, 1);
 	}
 
 	/** Synthetic per-binding admission and billing evidence; nothing here reaches Track or Devin. */
