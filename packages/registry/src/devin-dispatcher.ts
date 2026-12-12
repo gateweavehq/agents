@@ -64,6 +64,44 @@ const providerEvidence = z.strictObject({
 	tokenPresent: z.boolean(),
 });
 
+/**
+ * The strict client's re-read pins, carried across the final evidence boundary: the
+ * configured workspace/task/revision and the lane registration's generation and approval
+ * exactly as validated. Track protocol ids — never tokens — and never browser-facing.
+ */
+const reReadPins = z.strictObject({
+	trackWorkspaceId: opaque.max(128),
+	taskKey: opaque.max(128),
+	registrationGeneration: z.string().min(1).max(64),
+	approvalId: z.string().min(1).max(64),
+	approvalExpiresAt: z.number().finite(),
+	taskRevision: z.number().int().positive(),
+	evidenceAt: z.number().finite(),
+});
+
+/** One lane's fresh positive admission read inside the final boundary. */
+const finalLaneRead = z.strictObject({
+	lane: laneName,
+	bindingId,
+	evidence: trackEvidence,
+	// Present whenever the strict client produced the read; a test double has no pins to keep.
+	reReadPins: reReadPins.optional(),
+});
+
+export type DevinFinalLaneRead = z.infer<typeof finalLaneRead>;
+
+/**
+ * What the bounded final read returns: a fresh positive admission for every configured lane
+ * (candidate and siblings alike, each with its validated pins retained), the candidate's
+ * fresh provider authorization, and the candidate's episode as re-poll read it. Null anywhere
+ * inside means the read failed — and unknown is a stop, never a cached fallback.
+ */
+export interface DevinFinalEvidenceRead {
+	tracks: readonly unknown[];
+	provider: unknown;
+	episode: DevinWatchdogObservation | null;
+}
+
 export type DevinDispatcherLane = Readonly<z.infer<typeof dispatcherLane>>;
 export type DevinDispatcherConfig = Readonly<
 	Omit<z.infer<typeof dispatcherConfig>, "lanes"> & { lanes: readonly DevinDispatcherLane[] }
@@ -259,6 +297,20 @@ export interface DevinDispatchRunInput {
 	 */
 	reverifyEpisode: () => Promise<DevinWatchdogObservation | null>;
 	/**
+	 * This tick's pre-pass admission evidence for every configured lane, candidate included:
+	 * the comparison baseline of the final boundary. It is only ever a baseline — never a
+	 * substitute for a fresh read.
+	 */
+	laneTrackBaselines?: readonly { lane: string; bindingId: string; trackInput: unknown }[];
+	/**
+	 * The bounded final read, after the original episode await: fresh admission evidence for
+	 * every configured lane with its validated pins retained, the candidate's fresh provider
+	 * authorization, and the candidate's episode as re-polled. A null return — or anything
+	 * missing inside — stops the dispatch with no claim and no POST; there is no cached
+	 * fallback to the pre-await snapshot.
+	 */
+	finalEvidenceRecheck?: () => Promise<DevinFinalEvidenceRead | null>;
+	/**
 	 * Synchronously reads whether the episode's READY evidence is still the durable
 	 * scan state: same evidence and handoff key, and never the revoked marker. The
 	 * observation this dispatch builds on may be in-memory from before a freeze —
@@ -271,6 +323,65 @@ export interface DevinDispatchRunInput {
 	freshnessMs: number;
 	mayWrite?: () => boolean;
 	fetchImplementation?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+
+/** Ordered element-wise equality for the sorted hold list. */
+function holdsEqual(left: readonly string[], right: readonly string[]): boolean {
+	return left.length === right.length && left.every((hold, index) => hold === right[index]);
+}
+
+type Standby = DevinTrackAdmissionEvidence["standby"];
+
+/** Field-by-field equality for the optional standby block, including its presence. */
+function standbyEqual(left: Standby, right: Standby): boolean {
+	if (left === undefined || right === undefined) return left === right;
+	return (
+		left.primaryTaskKey === right.primaryTaskKey &&
+		left.primaryEpisodeId === right.primaryEpisodeId &&
+		left.blockedBy === right.blockedBy &&
+		left.scanComplete === right.scanComplete &&
+		left.preapprovedPositive === right.preapprovedPositive
+	);
+}
+
+/**
+ * Exact equality on every normalized admission field except the clock. The clock is the one
+ * field expected to move; everything else moving is a changed answer, and a changed answer
+ * can never authorize on the old one's say-so.
+ */
+function admissionContentEqual(
+	baseline: DevinTrackAdmissionEvidence,
+	fresh: DevinTrackAdmissionEvidence,
+): boolean {
+	return (
+		baseline.workspaceId === fresh.workspaceId &&
+		baseline.lane === fresh.lane &&
+		baseline.bindingId === fresh.bindingId &&
+		baseline.ownerLane === fresh.ownerLane &&
+		baseline.ownerBindingId === fresh.ownerBindingId &&
+		baseline.taskKey === fresh.taskKey &&
+		baseline.taskRevision === fresh.taskRevision &&
+		baseline.trackTaskState === fresh.trackTaskState &&
+		baseline.trackApprovalPositive === fresh.trackApprovalPositive &&
+		baseline.approvalExpiresAt === fresh.approvalExpiresAt &&
+		holdsEqual(baseline.holds, fresh.holds) &&
+		standbyEqual(baseline.standby, fresh.standby)
+	);
+}
+
+/** A clock may move forward only: never backwards, never into the future, never beyond freshness. */
+function clockNonRegressing(
+	baselineAt: number,
+	freshAt: number,
+	now: number,
+	freshnessMs: number,
+): boolean {
+	return (
+		Number.isFinite(freshAt) &&
+		freshAt >= baselineAt &&
+		freshAt <= now &&
+		now - freshAt <= freshnessMs
+	);
 }
 
 /**
@@ -391,7 +502,7 @@ export async function runDevinDispatch(
 	// the moment of the claim: the observation's age, the approval/billing/hold
 	// evidence freshness and the registry's write permission may all have turned
 	// while the provider re-read was in flight.
-	const claimNow = Date.now();
+	let claimNow = Date.now();
 	const postAwaitAge = observationAgeOf(claimNow);
 	if (!Number.isFinite(claimNow) || postAwaitAge < 0) {
 		return { kind: "blocked", reasons: ["ready-observation-clock-invalid"] };
@@ -433,6 +544,141 @@ export async function runDevinDispatch(
 	if (input.mayWrite && !input.mayWrite())
 		return { kind: "inactive", reason: "registry-unavailable" };
 
+	// The final evidence boundary: after the original episode await, one bounded final
+	// read re-reads every configured lane's admission, the candidate's provider
+	// authorization and the exact waiting episode. Nothing here may fall back to the
+	// pre-await snapshot: a failed or partial read is unknown, and unknown is a stop
+	// with no claim and no POST.
+	let authorizedTrack = track;
+	let authorizedProvider = provider;
+	if (input.finalEvidenceRecheck) {
+		const finalRead = await input.finalEvidenceRecheck();
+		if (!finalRead) return { kind: "blocked", reasons: ["final-evidence-unavailable"] };
+		const boundaryNow = Date.now();
+
+		// The exact waiting episode must still be current at the bounded final read.
+		if (
+			finalRead.episode?.state !== "waiting" ||
+			finalRead.episode.episodeKey !== input.observation.episodeKey
+		) {
+			return { kind: "blocked", reasons: ["episode-no-longer-ready"] };
+		}
+		// The READY observation's age is rechecked against this second await as well.
+		const boundaryAge = observationAgeOf(boundaryNow);
+		if (!Number.isFinite(boundaryNow) || boundaryAge < 0) {
+			return { kind: "blocked", reasons: ["ready-observation-clock-invalid"] };
+		}
+		if (boundaryAge > input.freshnessMs) {
+			return { kind: "blocked", reasons: ["ready-observation-stale"] };
+		}
+
+		// Every configured lane — candidate and siblings alike — is compared against this
+		// tick's baseline: a missing, refused or changed answer anywhere, a moved hold on a
+		// sibling, a revision or a regressed clock, stops the candidate's dispatch.
+		const freshTracks = new Map<string, z.infer<typeof finalLaneRead>>();
+		for (const row of finalRead.tracks) {
+			const parsedRow = finalLaneRead.safeParse(row);
+			if (!parsedRow.success) return { kind: "blocked", reasons: ["final-evidence-malformed"] };
+			freshTracks.set(`${parsedRow.data.lane}:${parsedRow.data.bindingId}`, parsedRow.data);
+		}
+		for (const baseline of input.laneTrackBaselines ?? []) {
+			const parsedBaseline = trackEvidence.safeParse(baseline.trackInput);
+			if (!parsedBaseline.success)
+				return { kind: "blocked", reasons: ["final-evidence-malformed"] };
+			const fresh = freshTracks.get(`${baseline.lane}:${baseline.bindingId}`);
+			if (!fresh) return { kind: "blocked", reasons: ["final-evidence-missing"] };
+			// The retained pins must be internally consistent with the evidence they rode in
+			// with — the strict client already exact-matched them to the configuration.
+			if (
+				fresh.reReadPins !== undefined &&
+				(fresh.reReadPins.taskKey !== fresh.evidence.taskKey ||
+					fresh.reReadPins.taskRevision !== fresh.evidence.taskRevision)
+			) {
+				return { kind: "blocked", reasons: ["final-evidence-malformed"] };
+			}
+			if (!admissionContentEqual(parsedBaseline.data, fresh.evidence)) {
+				return { kind: "blocked", reasons: ["final-evidence-changed"] };
+			}
+			if (
+				!clockNonRegressing(
+					parsedBaseline.data.evidenceAt,
+					fresh.evidence.evidenceAt,
+					boundaryNow,
+					input.freshnessMs,
+				)
+			) {
+				return { kind: "blocked", reasons: ["final-evidence-clock-regression"] };
+			}
+		}
+		const candidateFresh = freshTracks.get(`${input.lane.lane}:${input.lane.bindingId}`);
+		if (!candidateFresh) return { kind: "blocked", reasons: ["final-evidence-missing"] };
+
+		// The candidate's provider authorization, fresh: same content or nothing, with the
+		// same non-regressing clock discipline.
+		const freshProvider = providerEvidence.safeParse(finalRead.provider);
+		if (!freshProvider.success) return { kind: "blocked", reasons: ["final-evidence-missing"] };
+		if (
+			freshProvider.data.billing !== provider.billing ||
+			freshProvider.data.freeEligibilityConfirmed !== provider.freeEligibilityConfirmed ||
+			freshProvider.data.tokenPresent !== provider.tokenPresent
+		) {
+			return { kind: "blocked", reasons: ["final-evidence-changed"] };
+		}
+		if (
+			!clockNonRegressing(
+				provider.providerEvidenceAt,
+				freshProvider.data.providerEvidenceAt,
+				boundaryNow,
+				input.freshnessMs,
+			)
+		) {
+			return { kind: "blocked", reasons: ["final-evidence-clock-regression"] };
+		}
+		authorizedTrack = candidateFresh.evidence;
+		authorizedProvider = freshProvider.data;
+		claimNow = boundaryNow;
+
+		// Eligibility is re-evaluated on the fresh evidence at the boundary's own moment:
+		// expiry, holds, billing and revision decisions at the instant of the claim use
+		// current content, never the pre-await copy.
+		const boundaryEligibility = evaluateDispatch({
+			scope: {
+				lane: input.lane.lane,
+				sessionId: input.binding.sessionId,
+				taskKey: authorizedTrack.taskKey,
+				taskRevision: authorizedTrack.taskRevision,
+				episodeId: input.observation.episodeKey,
+			},
+			observed: {
+				lane: authorizedTrack.lane,
+				sessionId: input.binding.sessionId,
+				taskKey: authorizedTrack.taskKey,
+				taskRevision: authorizedTrack.taskRevision,
+				episodeId: input.observation.episodeKey,
+				episodeState: "waiting-ready",
+				billing: authorizedProvider.billing,
+				freeEligibilityConfirmed: authorizedProvider.freeEligibilityConfirmed,
+				holds: authorizedTrack.holds ?? [],
+				providerEvidenceAt: authorizedProvider.providerEvidenceAt,
+				trackEvidenceAt: authorizedTrack.evidenceAt,
+				tokenPresent: authorizedProvider.tokenPresent && !!input.sendToken,
+				trackApprovalPositive: authorizedTrack.trackApprovalPositive,
+				trackTaskState: authorizedTrack.trackTaskState,
+				...(authorizedTrack.standby ? { standby: authorizedTrack.standby } : {}),
+			},
+			now: boundaryNow,
+			freshnessMs: input.freshnessMs,
+		});
+		if (boundaryEligibility.decision === "blocked") {
+			return { kind: "blocked", reasons: boundaryEligibility.reasons };
+		}
+		// After all final I/O, the write permission is rechecked before the synchronous
+		// guards and the claim: a move or deletion beginning in the boundary's window
+		// freezes this workspace just as it does anywhere else.
+		if (input.mayWrite && !input.mayWrite())
+			return { kind: "inactive", reason: "registry-unavailable" };
+	}
+
 	// The durable scan state is the episode's only ground truth: the observation and
 	// the re-verification above may both be in-memory continuations of a scan the
 	// freeze has since retired. Synchronously require the exact evidence and handoff
@@ -441,19 +687,24 @@ export async function runDevinDispatch(
 	if (input.episodeStillDurable && !input.episodeStillDurable()) {
 		return { kind: "blocked", reasons: ["episode-evidence-retired"] };
 	}
-	const dispatchId = bindDispatchId(track.taskKey, input.observation.episodeKey);
+	const dispatchId = bindDispatchId(authorizedTrack.taskKey, input.observation.episodeKey);
 	const claimBinding: ClaimBinding = {
 		workspaceId: input.workspaceId,
 		lane: input.lane.lane,
 		bindingId: input.lane.bindingId,
 		episodeId: input.observation.episodeKey,
-		taskKey: track.taskKey,
-		taskRevision: track.taskRevision,
+		taskKey: authorizedTrack.taskKey,
+		taskRevision: authorizedTrack.taskRevision,
 		dispatchId,
 		dispatcherSender: input.lane.dispatcherSender,
 		sessionHandle: input.lane.sessionHandle,
 	};
-	const claim = input.store.claim(claimBinding, track.taskRevision, claimNow, input.requiredLanes);
+	const claim = input.store.claim(
+		claimBinding,
+		authorizedTrack.taskRevision,
+		claimNow,
+		input.requiredLanes,
+	);
 	if (claim.outcome !== "claimed") {
 		return {
 			kind: "blocked",
@@ -462,7 +713,7 @@ export async function runDevinDispatch(
 	}
 
 	const receipt = devinDispatchReceiptLine(dispatchId);
-	const taskLineText = devinDispatchTaskLine(track.taskKey, track.taskRevision);
+	const taskLineText = devinDispatchTaskLine(authorizedTrack.taskKey, authorizedTrack.taskRevision);
 	if (!receipt || !taskLineText) return { kind: "inactive", reason: "dispatch-receipt-invalid" };
 	const message = `${receipt}\n${taskLineText}`;
 	// And once more immediately before the wire: the claim is already consumed, but a
@@ -498,8 +749,8 @@ export async function runDevinDispatch(
 	const payloadMatchesClaim =
 		persisted !== undefined &&
 		devinDispatchPayloadMatchesClaim(message, persisted, {
-			taskKey: track.taskKey,
-			taskRevision: track.taskRevision,
+			taskKey: authorizedTrack.taskKey,
+			taskRevision: authorizedTrack.taskRevision,
 		});
 	const settled =
 		send.kind === "sent"

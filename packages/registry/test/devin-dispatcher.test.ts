@@ -1266,6 +1266,356 @@ describe("runDevinDispatch post-await rechecks", () => {
 	});
 });
 
+describe("the final evidence boundary", () => {
+	const boundaryLanes = [
+		{
+			bindingId: "worker-one",
+			lane: "lane-one",
+			sessionHandle: "opaque-handle-one",
+			dispatcherSender: "dispatcher-one",
+		},
+		{
+			bindingId: "worker-two",
+			lane: "lane-two",
+			sessionHandle: "opaque-handle-two",
+			dispatcherSender: "dispatcher-two",
+		},
+	] as const;
+
+	function boundaryMemoryStore() {
+		const map = new Map<string, unknown>();
+		return {
+			kv: {
+				get: <T>(key: string) => map.get(key) as T | undefined,
+				put: (key: string, value: unknown) => void map.set(key, value),
+				delete: (key: string) => void map.delete(key),
+			},
+			transactionSync<T>(closure: () => T): T {
+				return closure();
+			},
+		};
+	}
+
+	function pinsFor(evidence: { taskKey: string; taskRevision: number; evidenceAt: number }) {
+		return {
+			trackWorkspaceId: "tw_remote_track",
+			taskKey: evidence.taskKey,
+			registrationGeneration: "rotation/1",
+			approvalId: "apv_lane+current",
+			approvalExpiresAt: evidence.evidenceAt + 60_000,
+			taskRevision: evidence.taskRevision,
+			evidenceAt: evidence.evidenceAt,
+		};
+	}
+
+	async function boundarySetup() {
+		const { DispatchClaimStore } = await import("../src/dispatch-claim");
+		const { runDevinDispatch } = await import("../src/devin-dispatcher");
+		const storage = boundaryMemoryStore();
+		const now = Date.now();
+		const store = new DispatchClaimStore(storage, 500);
+		const workspaceId = "boundary-ws";
+		for (const [index, lane] of boundaryLanes.entries()) {
+			const taskKey = index === 0 ? "TEST-1001" : "TEST-1002";
+			const revision = index === 0 ? 7 : 3;
+			expect(
+				store.writeAuthoritySnapshot(
+					{ workspaceId, lane: lane.lane, bindingId: lane.bindingId, taskKey },
+					{
+						taskRevision: revision,
+						approvalPositive: true,
+						approvalExpiresAt: now + 60_000,
+						taskState: "todo",
+						ownerLane: lane.lane,
+						ownerBindingId: lane.bindingId,
+						holds: [],
+						evidenceAt: now,
+					},
+					now,
+					500,
+				),
+			).toEqual({ written: true });
+			expect(
+				store.writeOperatorReceipt(
+					workspaceId,
+					lane.lane,
+					{ generation: 1, armed: true, paused: false },
+					now,
+				),
+			).toEqual({ written: true });
+		}
+		const episodeKey = "worker-one:worker-one-next:worker-one-worker-one-next";
+		const episode = {
+			state: "waiting" as const,
+			handoffKey: "worker-one-next",
+			evidenceId: "worker-one-worker-one-next",
+			episodeKey,
+		};
+		const candidateBaseline = trackEvidence(workspaceId, boundaryLanes[0], "TEST-1001", 7, {
+			evidenceAt: now,
+			approvalExpiresAt: now + 60_000,
+		});
+		const siblingBaseline = trackEvidence(workspaceId, boundaryLanes[1], "TEST-1002", 3, {
+			evidenceAt: now,
+			approvalExpiresAt: now + 60_000,
+		});
+		const providerBaseline = providerEvidence({ providerEvidenceAt: now });
+		const posts: unknown[] = [];
+		const fetchFake = async () => {
+			posts.push(1);
+			return Response.json({ session_id: sessions[0].sessionId, org_id: ORG });
+		};
+		// The default fresh read: identical content, clocks moved forward only, pins retained.
+		const defaultRecheck = async () => {
+			const freshNow = Date.now();
+			const candidate = trackEvidence(workspaceId, boundaryLanes[0], "TEST-1001", 7, {
+				evidenceAt: freshNow,
+				approvalExpiresAt: now + 60_000,
+			});
+			const sibling = trackEvidence(workspaceId, boundaryLanes[1], "TEST-1002", 3, {
+				evidenceAt: freshNow,
+				approvalExpiresAt: now + 60_000,
+			});
+			return {
+				tracks: [
+					{
+						lane: boundaryLanes[0].lane,
+						bindingId: boundaryLanes[0].bindingId,
+						evidence: candidate,
+						reReadPins: pinsFor(candidate),
+					},
+					{
+						lane: boundaryLanes[1].lane,
+						bindingId: boundaryLanes[1].bindingId,
+						evidence: sibling,
+						reReadPins: pinsFor(sibling),
+					},
+				],
+				provider: providerEvidence({ providerEvidenceAt: freshNow }),
+				episode,
+			};
+		};
+		const buildInput = (
+			recheck: (() => Promise<unknown>) | null,
+			overrides: Record<string, unknown> = {},
+		) => ({
+			store,
+			workspaceId,
+			orgId: ORG,
+			expectedSessions: [...sessions],
+			lane: boundaryLanes[0],
+			binding: sessions[0],
+			observation: episode,
+			observedAt: now,
+			trackInput: candidateBaseline,
+			providerInput: providerBaseline,
+			senderSetting: JSON.stringify({ enabled: true, orgId: ORG, sessions }),
+			sendToken: SEND_TOKEN,
+			observerCredential: WATCHDOG_TOKEN,
+			requiredLanes: boundaryLanes.map((lane) => ({ lane: lane.lane, bindingId: lane.bindingId })),
+			reverifyEpisode: (async () => episode) as never,
+			laneTrackBaselines: [
+				{
+					lane: boundaryLanes[0].lane,
+					bindingId: boundaryLanes[0].bindingId,
+					trackInput: candidateBaseline,
+				},
+				{
+					lane: boundaryLanes[1].lane,
+					bindingId: boundaryLanes[1].bindingId,
+					trackInput: siblingBaseline,
+				},
+			],
+			...(recheck ? { finalEvidenceRecheck: recheck as never } : {}),
+			now,
+			freshnessMs: 500,
+			mayWrite: () => true,
+			fetchImplementation: fetchFake as never,
+			episodeStillDurable: () => true,
+			...overrides,
+		});
+		return {
+			runDevinDispatch,
+			posts,
+			store,
+			buildInput,
+			defaultRecheck,
+			now,
+			episode,
+			workspaceId,
+		};
+	}
+
+	it("dispatches when the final read confirms identical content with forward-only clocks and retained pins", async () => {
+		const { runDevinDispatch, buildInput, defaultRecheck, posts } = await boundarySetup();
+		const result = await runDevinDispatch(buildInput(defaultRecheck) as never);
+		expect(result.kind).toBe("attempted");
+		expect(posts).toHaveLength(1);
+	});
+
+	it("blocks with no claim and no post when the final read itself is unavailable", async () => {
+		const { runDevinDispatch, buildInput, posts, store } = await boundarySetup();
+		const result = await runDevinDispatch(buildInput(async () => null) as never);
+		expect(result).toEqual({ kind: "blocked", reasons: ["final-evidence-unavailable"] });
+		expect(posts).toHaveLength(0);
+		expect(
+			store.read({
+				workspaceId: "boundary-ws",
+				lane: "lane-one",
+				bindingId: "worker-one",
+				episodeId: "worker-one:worker-one-next:worker-one-worker-one-next",
+				taskKey: "TEST-1001",
+				taskRevision: 7,
+				dispatchId: bindDispatchId(
+					"TEST-1001",
+					"worker-one:worker-one-next:worker-one-worker-one-next",
+				),
+				dispatcherSender: "dispatcher-one",
+				sessionHandle: "opaque-handle-one",
+			}),
+		).toBeUndefined();
+	});
+
+	it("blocks when a sibling lane's read is missing from the final answer", async () => {
+		const { runDevinDispatch, buildInput, defaultRecheck, posts } = await boundarySetup();
+		const recheck = async () => {
+			const read = (await defaultRecheck()) as { tracks: unknown[] };
+			return { ...read, tracks: read.tracks.slice(0, 1) };
+		};
+		const result = await runDevinDispatch(buildInput(recheck) as never);
+		expect(result).toEqual({ kind: "blocked", reasons: ["final-evidence-missing"] });
+		expect(posts).toHaveLength(0);
+	});
+
+	it("blocks when a sibling lane's holds changed since the baseline", async () => {
+		const { runDevinDispatch, buildInput, defaultRecheck, posts } = await boundarySetup();
+		const recheck = async () => {
+			const read = (await defaultRecheck()) as {
+				tracks: { bindingId: string; evidence: Record<string, unknown> }[];
+			};
+			for (const row of read.tracks) {
+				if (row.bindingId === "worker-two") row.evidence = { ...row.evidence, holds: ["freeze"] };
+			}
+			return read;
+		};
+		const result = await runDevinDispatch(buildInput(recheck) as never);
+		expect(result).toEqual({ kind: "blocked", reasons: ["final-evidence-changed"] });
+		expect(posts).toHaveLength(0);
+	});
+
+	it("blocks when the candidate's task revision moved", async () => {
+		const { runDevinDispatch, buildInput, defaultRecheck, posts } = await boundarySetup();
+		const recheck = async () => {
+			const read = (await defaultRecheck()) as {
+				tracks: { bindingId: string; evidence: Record<string, unknown> }[];
+			};
+			// A real re-read of an advanced task carries the new revision in both the evidence
+			// and its pins — internally consistent, but changed since the baseline.
+			for (const row of read.tracks) {
+				if (row.bindingId === "worker-one") {
+					row.evidence = { ...row.evidence, taskRevision: 8 };
+					const pins = (row as { reReadPins?: Record<string, unknown> }).reReadPins;
+					if (pins)
+						(row as { reReadPins?: Record<string, unknown> }).reReadPins = {
+							...pins,
+							taskRevision: 8,
+						};
+				}
+			}
+			return read;
+		};
+		const result = await runDevinDispatch(buildInput(recheck) as never);
+		expect(result).toEqual({ kind: "blocked", reasons: ["final-evidence-changed"] });
+		expect(posts).toHaveLength(0);
+	});
+
+	it("blocks on a regressing evidence clock even when content is identical", async () => {
+		const { runDevinDispatch, buildInput, defaultRecheck, posts, now } = await boundarySetup();
+		const recheck = async () => {
+			const read = (await defaultRecheck()) as {
+				tracks: { evidence: Record<string, unknown> }[];
+			};
+			// Older than the baseline: a clock must never move backwards across the boundary.
+			for (const row of read.tracks) row.evidence = { ...row.evidence, evidenceAt: now - 5 };
+			return read;
+		};
+		const result = await runDevinDispatch(buildInput(recheck) as never);
+		expect(result).toEqual({ kind: "blocked", reasons: ["final-evidence-clock-regression"] });
+		expect(posts).toHaveLength(0);
+	});
+
+	it("blocks when the provider authorization flipped across the await", async () => {
+		const { runDevinDispatch, buildInput, defaultRecheck, posts } = await boundarySetup();
+		const recheck = async () => {
+			const read = (await defaultRecheck()) as { provider: unknown };
+			return {
+				...read,
+				provider: providerEvidence({ billing: "paid", freeEligibilityConfirmed: false }),
+			};
+		};
+		const result = await runDevinDispatch(buildInput(recheck) as never);
+		expect(result).toEqual({ kind: "blocked", reasons: ["final-evidence-changed"] });
+		expect(posts).toHaveLength(0);
+	});
+
+	it("blocks when the exact waiting episode is no longer current at the final read", async () => {
+		const { runDevinDispatch, buildInput, defaultRecheck, posts } = await boundarySetup();
+		for (const episode of [
+			{ state: "working" },
+			null,
+			{
+				state: "waiting",
+				handoffKey: "worker-one-next",
+				evidenceId: "x",
+				episodeKey: "other-episode",
+			},
+		]) {
+			const recheck = async () => ({ ...((await defaultRecheck()) as object), episode });
+			const result = await runDevinDispatch(buildInput(recheck) as never);
+			expect(result).toEqual({ kind: "blocked", reasons: ["episode-no-longer-ready"] });
+		}
+		expect(posts).toHaveLength(0);
+	});
+
+	it("blocks on malformed rows and on pins inconsistent with their evidence", async () => {
+		const { runDevinDispatch, buildInput, defaultRecheck, posts } = await boundarySetup();
+		const malformed = async () => {
+			const read = (await defaultRecheck()) as { tracks: unknown[] };
+			return { ...read, tracks: [{ lane: "lane-one" }, ...read.tracks.slice(1)] };
+		};
+		expect(await runDevinDispatch(buildInput(malformed) as never)).toEqual({
+			kind: "blocked",
+			reasons: ["final-evidence-malformed"],
+		});
+		const inconsistentPins = async () => {
+			const read = (await defaultRecheck()) as {
+				tracks: { reReadPins?: Record<string, unknown> }[];
+			};
+			const first = read.tracks[0];
+			if (first?.reReadPins) first.reReadPins = { ...first.reReadPins, taskRevision: 99 };
+			return read;
+		};
+		expect(await runDevinDispatch(buildInput(inconsistentPins) as never)).toEqual({
+			kind: "blocked",
+			reasons: ["final-evidence-malformed"],
+		});
+		expect(posts).toHaveLength(0);
+	});
+
+	it("blocks when the READY observation aged out during the boundary's own delayed read", async () => {
+		const { runDevinDispatch, buildInput, defaultRecheck, posts, now } = await boundarySetup();
+		const recheck = async () => {
+			// The boundary's I/O itself takes longer than the freshness budget: the READY
+			// observation it was built on is stale by the time it completes.
+			await new Promise((resolve) => setTimeout(resolve, 600));
+			return defaultRecheck();
+		};
+		const result = await runDevinDispatch(buildInput(recheck, { observedAt: now - 100 }) as never);
+		expect(result).toEqual({ kind: "blocked", reasons: ["ready-observation-stale"] });
+		expect(posts).toHaveLength(0);
+	});
+});
+
 describe("the production Track hook composition", () => {
 	const TRACK_ORIGIN = "https://track.example.test";
 	const HOOK_CREDENTIAL = "hook-read-credential";
@@ -1302,7 +1652,7 @@ describe("the production Track hook composition", () => {
 		});
 	}
 
-	function positiveAdmissionWire(laneIndex: 0 | 1) {
+	function positiveAdmissionWire(laneIndex: 0 | 1, approvalExpiry: number) {
 		const lane = lanes[laneIndex];
 		const now = Date.now();
 		return {
@@ -1315,7 +1665,7 @@ describe("the production Track hook composition", () => {
 			bindingId: lane.bindingId,
 			registrationGeneration: laneIndex === 0 ? "rotation/1" : "rotation/2",
 			approvalId: laneIndex === 0 ? "apv_lane-one+current" : "apv_lane-two+current",
-			approvalExpiresAt: now + 60 * 60_000,
+			approvalExpiresAt: approvalExpiry,
 			trackTaskState: "todo",
 			holds: [],
 			evidenceAt: now - 500,
@@ -1323,6 +1673,8 @@ describe("the production Track hook composition", () => {
 	}
 
 	class FakeTrack {
+		/** Stable per approval, as Track issues it: every read of the same approval agrees. */
+		readonly approvalExpiry = Date.now() + 60 * 60_000;
 		readonly posts: { body: unknown; authorization: string | null }[] = [];
 		/** Per-task answer override: a wire object, or a canonical refusal code. */
 		answers: Record<string, unknown> = {};
@@ -1351,7 +1703,7 @@ describe("the production Track hook composition", () => {
 				});
 			}
 			if (answer) return Response.json(answer);
-			return Response.json(positiveAdmissionWire(laneIndex as 0 | 1));
+			return Response.json(positiveAdmissionWire(laneIndex as 0 | 1, this.approvalExpiry));
 		};
 	}
 
@@ -1398,11 +1750,20 @@ describe("the production Track hook composition", () => {
 			);
 			expect(claim?.state).toBe("delivered");
 		}
-		// The hook read exactly once per lane: the strict two-field body, the credential
-		// only in its authorization header.
-		expect(track.posts).toHaveLength(2);
+		// Read economics, by design: one pre-pass read per lane (2), plus each candidate's
+		// final boundary re-reading every lane fresh (2 candidates × 2 lanes = 4) — six total,
+		// bounded because the dispatcher configuration is exactly two lanes. No read is ever
+		// the reused pre-await snapshot.
+		expect(track.posts).toHaveLength(6);
 		const taskKeys = track.posts.map((post) => (post.body as { taskKey: string }).taskKey).sort();
-		expect(taskKeys).toEqual(["TEST-1001", "TEST-1002"]);
+		expect(taskKeys).toEqual([
+			"TEST-1001",
+			"TEST-1001",
+			"TEST-1001",
+			"TEST-1002",
+			"TEST-1002",
+			"TEST-1002",
+		]);
 		for (const post of track.posts) {
 			expect(Object.keys(post.body as object).sort()).toEqual(["taskKey", "workspace"]);
 			expect((post.body as { workspace: string }).workspace).toBe("gateweave");

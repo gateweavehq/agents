@@ -1,6 +1,10 @@
 import { z } from "zod";
 import type { DevinDispatcherLane, DevinTrackAdmissionEvidence } from "./devin-dispatcher";
-import { readDevinTrackAdmission, readTrackAdmissionConfig } from "./track-admission-read";
+import {
+	type DevinTrackAdmissionReReadPins,
+	readDevinTrackAdmission,
+	readTrackAdmissionConfig,
+} from "./track-admission-read";
 
 const opaque = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._:-]*$/);
 const laneName = z.string().regex(/^[a-z][a-z0-9-]{0,63}$/);
@@ -112,6 +116,35 @@ export async function readDevinTrackHookEvidence(
 	clock: () => number = Date.now,
 	fetchImplementation?: FetchLike,
 ): Promise<DevinTrackAdmissionEvidence | null> {
+	const positive = await readDevinTrackHookPositive(
+		hookSetting,
+		workspaceId,
+		lane,
+		credential,
+		clock,
+		fetchImplementation,
+	);
+	return positive?.evidence ?? null;
+}
+
+/**
+ * The same read, keeping the positive outcome whole: the final evidence recheck carries the
+ * strict client's re-read pins across its boundary — the configured workspace/task/revision,
+ * the registration generation and the approval exactly as validated — instead of discarding
+ * them at the hook. The pins are Track protocol ids, never tokens; they are never logged and
+ * never surface in any browser-facing status.
+ */
+export async function readDevinTrackHookPositive(
+	hookSetting: string | undefined,
+	workspaceId: string,
+	lane: DevinDispatcherLane,
+	credential: string | undefined,
+	clock: () => number = Date.now,
+	fetchImplementation?: FetchLike,
+): Promise<{
+	evidence: DevinTrackAdmissionEvidence;
+	reReadPins: DevinTrackAdmissionReReadPins;
+} | null> {
 	const config = readDevinTrackHookConfig(hookSetting);
 	const pins = devinTrackHookLaneFor(config, workspaceId, lane);
 	if (!config || !pins) return null;
@@ -143,7 +176,9 @@ export async function readDevinTrackHookEvidence(
 		clock,
 		fetchImplementation,
 	);
-	// Only a positive is evidence. The re-read pins go no further: the registry re-reads
-	// through this same hook each cycle, so nothing is cached and nothing is retained.
-	return outcome.kind === "positive" ? outcome.evidence : null;
+	// Only a positive is evidence. Anything else — refusal, retry, malformed or stale wire —
+	// is nothing at all, and the fail-closed composition treats it as unknown.
+	return outcome.kind === "positive"
+		? { evidence: outcome.evidence, reReadPins: outcome.reReadPins }
+		: null;
 }

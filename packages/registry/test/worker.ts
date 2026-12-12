@@ -328,6 +328,20 @@ export class RegistryDO extends Registry {
 		this.ctx.storage.kv.put(`${DEVIN_DISPATCH_EVIDENCE}realHook`, true);
 	}
 
+	protected override async readDevinDispatcherTrackPositive(
+		lane: DevinDispatcherLane,
+		binding: DevinWatchdogBinding,
+	): Promise<{ evidence: unknown } | null> {
+		if (this.ctx.storage.kv.get(`${DEVIN_DISPATCH_EVIDENCE}realHook`)) {
+			return super.readDevinDispatcherTrackPositive(lane, binding);
+		}
+		const track = this.ctx.storage.kv.get<{ track: unknown; provider: unknown }>(
+			`${DEVIN_DISPATCH_EVIDENCE}${binding.bindingId}`,
+		)?.track;
+		// A test double has no strict client behind it, so no pins to retain.
+		return track ? { evidence: track } : null;
+	}
+
 	/** Test-only evidence-read delay, for the stale-READY fixture. */
 	setDevinDispatcherEvidenceDelay(bindingId: string, ms: number): void {
 		this.ctx.storage.kv.put(`${DEVIN_DISPATCH_EVIDENCE}delay:${bindingId}`, ms);
