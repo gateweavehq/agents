@@ -47,7 +47,9 @@ describe("a trigger's message", () => {
 		expect(html).toMatch(/<details(?![^>]* open)/);
 		// Pretty-printed in a code block that scrolls, not the fence as plain text.
 		expect(html).toContain("&quot;type&quot;: &quot;issue.created&quot;");
-		expect(html).toMatch(/<pre[^>]*overflow-auto/);
+		expect(html).toMatch(
+			/<section aria-label="Event payload" tabindex="0"[^>]*overflow-auto[^>]*><pre>/i,
+		);
 		expect(html).not.toContain("```");
 		expect(html).not.toContain("rounded-2xl");
 	});

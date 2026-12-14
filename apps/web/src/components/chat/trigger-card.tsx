@@ -67,9 +67,16 @@ export function TriggerCard({
 					<ChevronRight aria-hidden="true" className="size-3.5 group-open/event:rotate-90" />
 					The event as sent
 				</summary>
-				<pre className="mt-2 max-h-96 max-w-full overflow-auto rounded-lg border bg-background p-3 font-mono text-xs leading-normal">
-					<code>{json}</code>
-				</pre>
+				<section
+					aria-label="Event payload"
+					// biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard users need focus to scroll the event payload.
+					tabIndex={0}
+					className="mt-2 max-h-96 max-w-full overflow-auto rounded-lg border bg-background p-3 font-mono text-xs leading-normal focus-visible:outline-2 focus-visible:outline-ring"
+				>
+					<pre>
+						<code>{json}</code>
+					</pre>
+				</section>
 			</details>
 		</div>
 	);
