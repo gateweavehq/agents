@@ -401,7 +401,8 @@ describe("workspace model-key spending caps", () => {
 		const agent = await withAgent(stub);
 		await stub.saveProviderKey({ provider: "anthropic", key: "sk-ant-api03-abcdefgh" }, "Ada");
 		const id = (await stub.startConversation(agent.id, ADA))?.id ?? "";
-		const start = Date.UTC(2026, 11, 15, 10);
+		// workerd schedules alarms on its own clock, even while Date.now is mocked.
+		const start = Date.now();
 		const clock = vi.spyOn(Date, "now").mockReturnValue(start);
 		try {
 			const begun = await stub.beginTurn(id, "Hello");
