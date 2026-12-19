@@ -32,6 +32,16 @@ export interface FakePull {
 	headRepoId?: number | null;
 	/** The `updated_at` GitHub would report, mutable so redelivery tests control ordering. */
 	updatedAt?: string | null;
+	/** The base branch's commit; the default branch's head when left out. */
+	baseSha?: string;
+	/** The files `pulls/{n}/files` lists, with their patches; two made-up ones when left out. */
+	files?: {
+		filename: string;
+		status: string;
+		additions: number;
+		deletions: number;
+		patch?: string;
+	}[];
 }
 
 /** `git hash-object` of this text. */
@@ -444,7 +454,7 @@ export class FakeGitHub {
 		}
 
 		const write = url.pathname.match(
-			/^\/repos\/([^/]+)\/([^/]+)\/(git\/trees|git\/commits(?:\/[0-9a-f]{40})?|git\/refs?(?:\/.*)?|pulls(?:\/\d+)?|statuses\/[0-9a-f]{40})$/,
+			/^\/repos\/([^/]+)\/([^/]+)\/(git\/trees|git\/commits(?:\/[0-9a-f]{40})?|git\/refs?(?:\/.*)?|pulls(?:\/\d+(?:\/files)?)?|compare\/[0-9a-f]{40}\.\.\.[0-9a-f]{40}|statuses\/[0-9a-f]{40})$/,
 		);
 		if (url.host === "api.github.com" && write) {
 			const [, owner = "", name = "", resource = ""] = write;
@@ -632,7 +642,12 @@ export class FakeGitHub {
 				sha: pull.headSha ?? branches.get(pull.head) ?? "0".repeat(40),
 				repo: pull.headRepoId === null ? null : { id: pull.headRepoId ?? repository.id },
 			},
-			base: { ref: pull.base },
+			base: {
+				ref: pull.base,
+				sha: pull.baseSha ?? headOf(repository),
+				repo: { id: repository.id },
+			},
+			body: pull.body,
 			node_id: `PR_${repository.id}_${pull.number}`,
 			...(pull.updatedAt === null
 				? {}
@@ -640,7 +655,7 @@ export class FakeGitHub {
 			draft: pull.draft ?? false,
 			additions: 3,
 			deletions: 1,
-			changed_files: 2,
+			changed_files: pull.files?.length ?? 2,
 		});
 
 		if (method === "POST" && resource === "git/trees") {
@@ -772,6 +787,24 @@ export class FakeGitHub {
 					!this.omittedOpenPulls.has(`${keyOf(repository)}:${pull.number}`),
 			);
 			return Response.json(open.slice((page - 1) * size, page * size).map(pullJson));
+		}
+		const listed = resource.match(/^pulls\/(\d+)\/files$/)?.[1];
+		if (listed !== undefined && method === "GET") {
+			const found = pulls.find((candidate) => String(candidate.number) === listed);
+			if (!found) return Response.json({ message: "Not Found" }, { status: 404 });
+			const all = found.files ?? [
+				{ filename: "a.ts", status: "modified", additions: 1, deletions: 0, patch: "@@ -1 +1 @@" },
+				{ filename: "b.ts", status: "added", additions: 1, deletions: 0, patch: "@@ +1 @@" },
+			];
+			const asked = new URL(request.url).searchParams;
+			const size = Number(asked.get("per_page") ?? 30);
+			const page = Number(asked.get("page") ?? 1);
+			return Response.json(all.slice((page - 1) * size, page * size));
+		}
+		const compared = resource.match(/^compare\/([0-9a-f]{40})\.\.\.([0-9a-f]{40})$/);
+		if (compared && method === "GET") {
+			// The fake's branches leave the base where it is, so the base is where they left it.
+			return Response.json({ merge_base_commit: { sha: compared[1] }, files: [] });
 		}
 		const number = resource.match(/^pulls\/(\d+)$/)?.[1];
 		const pull = pulls.find((candidate) => String(candidate.number) === number);

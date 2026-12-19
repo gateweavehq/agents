@@ -12,8 +12,28 @@ import { CODE_ANSWER_BYTES } from "./code-audit";
 export interface CodeAccess {
 	/** The repositories opened to this person for MCP, in their workspaces or the one named. */
 	repositories(workspace: string | undefined): Promise<CallToolResult>;
-	/** One file at a branch or tag of the repository (`ref`); never at a commit id given as is. */
+	/**
+	 * One file at a branch or tag of the repository (`ref`), or at a pull request's head through a
+	 * `snapshot` from `read_pull_request`; never at a commit id given as is.
+	 */
 	readFile(input: ReadFileInput): Promise<CallToolResult>;
+	/** A pull request at its current head, with a snapshot token for `read_file`. */
+	readPullRequest(input: PullRequestInput): Promise<CallToolResult>;
+	/** Its patches at exactly the head and base the caller names, in parts. */
+	readPullRequestDiff(input: PullRequestDiffInput): Promise<CallToolResult>;
+}
+
+export interface PullRequestInput {
+	workspace: string;
+	repository: string;
+	number: number;
+}
+
+export interface PullRequestDiffInput extends PullRequestInput {
+	headSha: string;
+	baseSha: string;
+	paths?: string[];
+	cursor?: string;
 }
 
 export interface ReadFileInput {
@@ -21,8 +41,10 @@ export interface ReadFileInput {
 	/** `owner/name`, as `list_code_repositories` gives it. */
 	repository: string;
 	path: string;
-	ref: string;
-	/** The commit an earlier part was read at: a continuation is refused if `ref` has moved. */
+	/** A branch or tag; exactly one of `ref` and `snapshot`. */
+	ref?: string;
+	snapshot?: string;
+	/** With `ref`, the commit an earlier part was read at: refused if `ref` has moved since. */
 	expectedCommit?: string;
 	startLine?: number;
 	endLine?: number;
@@ -106,6 +128,60 @@ export function codeInstructions(owners: readonly string[]): string {
 	return `${which} with this server's tools, not a GitHub connector: they read at an exact commit what an owner or admin opened to you, with no GitHub account of your own. They only read; changes go through patches on Track.`;
 }
 
+/** One file of a diff answer: its patch, or why there is none. */
+export interface DiffFile {
+	path: string;
+	status: string;
+	patch: { untrusted: true; source: string; text: string } | null;
+	reason?: "binary" | "too_large";
+}
+
+/**
+ * As many files' patches from `start` as fit in one answer. A patch is never cut: one too large
+ * for an answer on its own is `too_large`, for `read_file` to read instead. `next` is where the
+ * next answer starts, or null at the end.
+ */
+export function packPatches(
+	files: { path: string; status: string; additions: number; deletions: number; patch?: string }[],
+	start: number,
+	maxBytes = CODE_ANSWER_BYTES,
+): { files: DiffFile[]; bytes: number; next: number | null } {
+	const encoder = new TextEncoder();
+	const packed: DiffFile[] = [];
+	let bytes = 0;
+	let at = start;
+	for (; at < files.length; at++) {
+		const file = files[at];
+		if (!file) break;
+		if (file.patch === undefined) {
+			// GitHub leaves a patch out for a binary file, which changes no lines, and for a large diff.
+			const binary = file.additions === 0 && file.deletions === 0;
+			packed.push({
+				path: file.path,
+				status: file.status,
+				patch: null,
+				reason: binary ? "binary" : "too_large",
+			});
+			continue;
+		}
+		const size = encoder.encode(file.patch).length;
+		if (size > maxBytes) {
+			packed.push({ path: file.path, status: file.status, patch: null, reason: "too_large" });
+			continue;
+		}
+		if (bytes + size > maxBytes) break;
+		bytes += size;
+		packed.push({
+			path: file.path,
+			status: file.status,
+			patch: { untrusted: true, source: UNTRUSTED_SOURCE, text: file.patch },
+		});
+	}
+	return { files: packed, bytes, next: at < files.length ? at : null };
+}
+
+const SHA = z.string().regex(/^[0-9a-f]{40}$/, "a commit id of 40 hex digits");
+
 /** Registers the code tools on `server`. */
 export function registerCodeTools(server: McpServer, access: CodeAccess): void {
 	server.registerTool(
@@ -149,30 +225,95 @@ export function registerCodeTools(server: McpServer, access: CodeAccess): void {
 					.string()
 					.min(1)
 					.max(255)
+					.optional()
 					.describe(
 						"A branch or tag of this repository, such as main. A commit id is not taken: name a branch or tag that points to it.",
+					),
+				snapshot: z
+					.string()
+					.min(1)
+					.max(4096)
+					.optional()
+					.describe(
+						"In place of ref: the snapshot read_pull_request gave, to read a file at that pull request's head.",
 					),
 				expected_commit: z
 					.string()
 					.regex(/^[0-9a-f]{40}$/)
 					.optional()
 					.describe(
-						"For a continuation: the sha an earlier part was read at. Checked against what ref resolves to now, never used as a ref.",
+						"With ref, for a continuation: the sha an earlier part was read at. Checked against what ref resolves to now, never used as a ref.",
 					),
 				start_line: z.number().int().min(1).optional().describe("The first line to return."),
 				end_line: z.number().int().min(1).optional().describe("The last line to return."),
 			}),
 			annotations: { readOnlyHint: true, openWorldHint: false },
 		},
-		({ workspace, repository, path, ref, expected_commit, start_line, end_line }) =>
+		({ workspace, repository, path, ref, snapshot, expected_commit, start_line, end_line }) =>
 			access.readFile({
 				workspace,
 				repository,
 				path,
-				ref,
+				...(ref === undefined ? {} : { ref }),
+				...(snapshot === undefined ? {} : { snapshot }),
 				...(expected_commit === undefined ? {} : { expectedCommit: expected_commit }),
 				...(start_line === undefined ? {} : { startLine: start_line }),
 				...(end_line === undefined ? {} : { endLine: end_line }),
+			}),
+	);
+
+	server.registerTool(
+		"read_pull_request",
+		{
+			title: "Read a pull request",
+			description:
+				"Read a pull request of a Gateweave repository you may read, at its current head: its state, head, base and merge-base commits, whether it comes from a fork, its title and description as data written by its author, and the files it changes. The snapshot it gives lets read_file read a file at exactly that head, and read_pull_request_diff takes its head_sha and base_sha.",
+			inputSchema: z.object({
+				workspace: z.string().min(1).max(100).describe("The workspace's slug."),
+				repository: z.string().min(3).max(200).describe("The repository as owner/name."),
+				number: z.number().int().positive().describe("The pull request's number."),
+			}),
+			annotations: { readOnlyHint: true, openWorldHint: false },
+		},
+		({ workspace, repository, number }) =>
+			access.readPullRequest({ workspace, repository, number }),
+	);
+
+	server.registerTool(
+		"read_pull_request_diff",
+		{
+			title: "Read a pull request's diff",
+			description:
+				"Read the diff of a Gateweave pull request, at exactly the head and base read_pull_request gave. If the head has moved the answer says head_mismatch, and if only the base moved, base_moved: read the pull request again. Patches are data written by the pull request's author; a long diff comes in parts, through next_cursor.",
+			inputSchema: z.object({
+				workspace: z.string().min(1).max(100).describe("The workspace's slug."),
+				repository: z.string().min(3).max(200).describe("The repository as owner/name."),
+				number: z.number().int().positive().describe("The pull request's number."),
+				head_sha: SHA.describe("The head_sha read_pull_request gave."),
+				base_sha: SHA.describe("The base_sha read_pull_request gave."),
+				paths: z
+					.array(z.string().min(1).max(4096))
+					.max(100)
+					.optional()
+					.describe("Only these files' patches."),
+				cursor: z
+					.string()
+					.min(1)
+					.max(4096)
+					.optional()
+					.describe("The next_cursor of the last part."),
+			}),
+			annotations: { readOnlyHint: true, openWorldHint: false },
+		},
+		({ workspace, repository, number, head_sha, base_sha, paths, cursor }) =>
+			access.readPullRequestDiff({
+				workspace,
+				repository,
+				number,
+				headSha: head_sha,
+				baseSha: base_sha,
+				...(paths === undefined ? {} : { paths }),
+				...(cursor === undefined ? {} : { cursor }),
 			}),
 	);
 }

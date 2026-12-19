@@ -13,13 +13,19 @@
  * A member's subject is their membership row's id, so one who leaves and comes back is a new
  * member with no grants.
  */
+import { env } from "cloudflare:workers";
 import {
 	type FileRead,
 	fileAt,
+	type GitHubApp,
 	GitHubError,
+	type PullSnapshot,
+	pullSnapshot,
+	type RepositoryPermission,
 	readPathProblem,
 	resolveRef,
 } from "@gateweave/agents-github";
+import type { CodeAccess as RegistryCodeAccess } from "@gateweave/agents-registry";
 import type { CallToolResult } from "@modelcontextprotocol/server";
 import { and, eq, sql } from "drizzle-orm";
 import { db } from "../auth";
@@ -33,10 +39,19 @@ import {
 	CODE_ANSWER_BYTES,
 	type CodeAuditDeps,
 	type CodeReader,
+	type CodeReadOutcome,
+	type CodeReadRecord,
 	observeCodeRead,
 } from "./code-audit";
 import { codeAuditDeps } from "./code-audit-d1";
-import { type CodeAccess, linesOf, type ReadFileInput, UNTRUSTED_SOURCE } from "./code-tools";
+import { type CodeTokenBinding, readCodeToken, signCodeToken } from "./code-token";
+import {
+	type CodeAccess,
+	linesOf,
+	packPatches,
+	type ReadFileInput,
+	UNTRUSTED_SOURCE,
+} from "./code-tools";
 
 interface CodeMembership {
 	memberId: string;
@@ -260,12 +275,32 @@ function fileAnswer(
 	}
 }
 
+/** What one checked call may use: the repository, a token for it alone, and a last check. */
+interface Checked {
+	membership: CodeMembership;
+	access: RegistryCodeAccess;
+	name: { owner: string; name: string };
+	repository: string;
+	token: string;
+	record: CodeReadRecord;
+	/** True while everything the call stood on is still so: see `stillReadable`. */
+	stillReadable(): Promise<boolean>;
+}
+
+function failed(value: unknown): CallToolResult {
+	return { ...answer(value), isError: true };
+}
+
+const untrusted = (text: string) => ({ untrusted: true, source: UNTRUSTED_SOURCE, text });
+
 /** What the code tools may do for `userId`, signed in through the OAuth client `clientId`. */
 export function codeAccessFor(
 	userId: string,
 	clientId: string,
 	consentId: string,
 	deps: CodeAuditDeps = codeAuditDeps(),
+	secret: string = env.BETTER_AUTH_SECRET,
+	app: () => GitHubApp | undefined = () => github()?.app,
 ): CodeAccess {
 	const readerFor = (workspaceId: string | null): CodeReader => ({
 		userId,
@@ -273,6 +308,71 @@ export function codeAccessFor(
 		consentId,
 		workspaceId,
 	});
+
+	/**
+	 * Runs one call on one repository: the allowance, the membership, the reader's access, the
+	 * repository's own allowance and a read-only token for it alone, in that order, then `read`.
+	 * Anything GitHub throws becomes an error row with its status and nothing else.
+	 */
+	async function onRepository(
+		tool: string,
+		workspace: string,
+		repository: string,
+		permissions: Partial<Record<RepositoryPermission, "read">>,
+		read: (checked: Checked) => Promise<CodeReadOutcome>,
+		refuseFirst?: () => boolean,
+	) {
+		const [membership] = await membershipsOf(userId, workspace);
+		return observeCodeRead(deps, readerFor(membership?.workspaceId ?? null), tool, async (gate) => {
+			if (refuseFirst?.()) return { kind: "refused", refusal: "input" };
+			if (!membership) return { kind: "refused", refusal: "access" };
+			const access = await readable(membership, repository);
+			if (!access) return { kind: "refused", refusal: "access" };
+			const record: CodeReadRecord = { repositoryId: access.repositoryId };
+			if (!(await gate(access.repositoryId))) return { kind: "refused", refusal: "limit", record };
+			const client = app();
+			if (!client) return { kind: "error", record };
+			try {
+				// No fallback: a call GitHub will not give this token to fails.
+				const token = await client.repositoryToken(
+					access.installationId,
+					access.externalId,
+					permissions,
+				);
+				return await read({
+					membership,
+					access,
+					name: { owner: access.owner, name: access.name },
+					repository: `${access.owner}/${access.name}`,
+					token,
+					record,
+					stillReadable: () => stillReadable({ userId, clientId, consentId }, membership, access),
+				});
+			} catch (error) {
+				const status = error instanceof GitHubError ? error.status : null;
+				return { kind: "error", record: { ...record, status } };
+			}
+		});
+	}
+
+	const bindingFor = (
+		checked: Checked,
+		aud: CodeTokenBinding["aud"],
+		pull: { number: number; head: string; base: string },
+		opts: string,
+	): Omit<CodeTokenBinding, "at"> => ({
+		aud,
+		uid: userId,
+		cid: clientId,
+		inst: checked.access.installationId,
+		repo: checked.access.repositoryId,
+		grant: checked.access.grantId,
+		pr: pull.number,
+		head: pull.head,
+		base: pull.base,
+		opts,
+	});
+
 	return {
 		async repositories(workspace) {
 			const memberships = await membershipsOf(userId, workspace);
@@ -310,72 +410,237 @@ export function codeAccessFor(
 			});
 		},
 
-		async readFile(input) {
-			const [membership] = await membershipsOf(userId, input.workspace);
-			return observeCodeRead(
-				deps,
-				readerFor(membership?.workspaceId ?? null),
+		readFile(input) {
+			const either = (input.ref === undefined) !== (input.snapshot === undefined);
+			return onRepository(
 				"read_file",
-				async (gate) => {
-					if (readPathProblem(input.path) !== null) {
-						return { kind: "refused", refusal: "input" };
+				input.workspace,
+				input.repository,
+				{ contents: "read" },
+				async (checked) => {
+					let commit: string | null;
+					let label: string;
+					let pullRequest: number | null = null;
+					if (input.snapshot !== undefined) {
+						const {
+							pr: _pr,
+							head: _head,
+							base: _base,
+							...bound
+						} = bindingFor(checked, "read_file", { number: 1, head: "", base: "" }, "");
+						const snapshot = await readCodeToken(secret, input.snapshot, bound);
+						if (!snapshot) return { kind: "refused", refusal: "input", record: checked.record };
+						commit = snapshot.head;
+						label = `pull/${snapshot.pr}`;
+						pullRequest = snapshot.pr;
+					} else {
+						label = input.ref ?? "";
+						commit = await resolveRef(checked.token, checked.name, label);
 					}
-					if (!membership) return { kind: "refused", refusal: "access" };
-					const access = await readable(membership, input.repository);
-					if (!access) return { kind: "refused", refusal: "access" };
-					const record = { repositoryId: access.repositoryId };
-					if (!(await gate(access.repositoryId))) {
-						return { kind: "refused", refusal: "limit", record };
+					if (commit === null) {
+						return {
+							kind: "read",
+							result: failed({ repository: checked.repository, ref: label, unknown_ref: true }),
+							record: checked.record,
+						};
 					}
-					const app = github()?.app;
-					if (!app) return { kind: "error", record };
-					const name = { owner: access.owner, name: access.name };
-					try {
-						const token = await app.repositoryToken(access.installationId, access.externalId, {
-							contents: "read",
-						});
-						const commit = await resolveRef(token, name, input.ref);
-						if (commit === null) {
-							return {
-								kind: "read",
-								result: {
-									...answer({ repository: input.repository, ref: input.ref, unknown_ref: true }),
-									isError: true,
-								},
-								record,
-							};
-						}
-						// A continuation is pinned: the branch may not have moved since its first part.
-						if (input.expectedCommit !== undefined && input.expectedCommit !== commit) {
-							return {
-								kind: "read",
-								result: {
-									...answer({
-										repository: input.repository,
-										ref: input.ref,
-										sha: commit,
-										expected_commit: input.expectedCommit,
-										commit_changed: true,
-									}),
-									isError: true,
-								},
-								record: { ...record, headSha: commit },
-							};
-						}
-						const read = await fileAt(token, name, commit, input.path);
-						// Asked again before answering: whatever changed while GitHub answered ends here.
-						if (!(await stillReadable({ userId, clientId, consentId }, membership, access))) {
-							return { kind: "refused", refusal: "access", record };
-						}
-						const repository = `${access.owner}/${access.name}`;
-						const { result, bytes } = fileAnswer(repository, input.ref, commit, read, input);
-						return { kind: "read", result, record: { ...record, headSha: commit, bytes } };
-					} catch (error) {
-						const status = error instanceof GitHubError ? error.status : null;
-						return { kind: "error", record: { ...record, status } };
+					// A continuation is pinned: the branch may not have moved since its first part.
+					if (input.expectedCommit !== undefined && input.expectedCommit !== commit) {
+						return {
+							kind: "read",
+							result: failed({
+								repository: checked.repository,
+								ref: label,
+								sha: commit,
+								expected_commit: input.expectedCommit,
+								commit_changed: true,
+							}),
+							record: { ...checked.record, headSha: commit },
+						};
 					}
+					const read = await fileAt(checked.token, checked.name, commit, input.path);
+					// Asked again before answering: whatever changed while GitHub answered ends here.
+					if (!(await checked.stillReadable())) {
+						return { kind: "refused", refusal: "access", record: checked.record };
+					}
+					const { result, bytes } = fileAnswer(checked.repository, label, commit, read, input);
+					return {
+						kind: "read",
+						result,
+						record: { ...checked.record, headSha: commit, pullRequest, bytes },
+					};
+				},
+				() =>
+					!either ||
+					readPathProblem(input.path) !== null ||
+					// A snapshot is pinned already; a commit to expect goes with a ref alone.
+					(input.snapshot !== undefined && input.expectedCommit !== undefined),
+			);
+		},
+
+		readPullRequest(input) {
+			return onRepository(
+				"read_pull_request",
+				input.workspace,
+				input.repository,
+				{ contents: "read", pull_requests: "read" },
+				async (checked) => {
+					const read = await pullSnapshot(checked.token, checked.name, input.number);
+					const record = { ...checked.record, pullRequest: input.number };
+					if (read.status === "missing") {
+						return {
+							kind: "read",
+							result: failed({ number: input.number, missing: true }),
+							record,
+						};
+					}
+					if (read.status === "head_moved") {
+						return {
+							kind: "read",
+							result: failed({ number: input.number, head_moved: true }),
+							record,
+						};
+					}
+					const pull = read.pull;
+					if (!(await checked.stillReadable())) {
+						return { kind: "refused", refusal: "access", record };
+					}
+					const snapshot = await signCodeToken(secret, {
+						...bindingFor(checked, "read_file", pull, ""),
+						at: 0,
+					});
+					return {
+						kind: "read",
+						result: answer(pullAnswer(checked.repository, pull, snapshot)),
+						record: { ...record, headSha: pull.head, baseSha: pull.base },
+					};
 				},
 			);
 		},
+
+		readPullRequestDiff(input) {
+			const opts = JSON.stringify(input.paths ?? null);
+			return onRepository(
+				"read_pull_request_diff",
+				input.workspace,
+				input.repository,
+				{ contents: "read", pull_requests: "read" },
+				async (checked) => {
+					const record = {
+						...checked.record,
+						pullRequest: input.number,
+						headSha: input.headSha,
+						baseSha: input.baseSha,
+					};
+					const expected = bindingFor(
+						checked,
+						"read_pull_request_diff",
+						{ number: input.number, head: input.headSha, base: input.baseSha },
+						opts,
+					);
+					let start = 0;
+					if (input.cursor !== undefined) {
+						const bound = await readCodeToken(secret, input.cursor, expected);
+						if (!bound) return { kind: "refused", refusal: "input", record };
+						start = bound.at;
+					}
+					const read = await pullSnapshot(checked.token, checked.name, input.number);
+					if (read.status === "missing") {
+						return {
+							kind: "read",
+							result: failed({ number: input.number, missing: true }),
+							record,
+						};
+					}
+					if (read.status === "head_moved" || read.pull.head !== input.headSha) {
+						return {
+							kind: "read",
+							result: failed({
+								number: input.number,
+								head_mismatch: true,
+								...(read.status === "read" ? { head_sha: read.pull.head } : {}),
+							}),
+							record,
+						};
+					}
+					const pull = read.pull;
+					if (pull.base !== input.baseSha) {
+						return {
+							kind: "read",
+							result: failed({
+								number: input.number,
+								base_moved: true,
+								head_sha: pull.head,
+								base_sha: pull.base,
+							}),
+							record,
+						};
+					}
+					const wanted = input.paths ? new Set(input.paths) : null;
+					const files = wanted ? pull.files.filter((file) => wanted.has(file.path)) : pull.files;
+					const part = packPatches(files, start);
+					if (!(await checked.stillReadable())) {
+						return { kind: "refused", refusal: "access", record };
+					}
+					const next =
+						part.next === null ? null : await signCodeToken(secret, { ...expected, at: part.next });
+					return {
+						kind: "read",
+						result: answer({
+							repository: checked.repository,
+							number: pull.number,
+							head_sha: pull.head,
+							base_sha: pull.base,
+							merge_base_sha: pull.mergeBase,
+							files: part.files,
+							next_cursor: next,
+							...(pull.filesComplete
+								? {}
+								: { incomplete: true, incomplete_reason: pull.incompleteReason }),
+						}),
+						record: { ...record, bytes: part.bytes },
+					};
+				},
+			);
+		},
+	};
+}
+
+/** A pull request's answer: its files listed, as many as fit, with no patches. */
+function pullAnswer(repository: string, pull: PullSnapshot, snapshot: string) {
+	const encoder = new TextEncoder();
+	const files: unknown[] = [];
+	let bytes = encoder.encode(pull.title).length + encoder.encode(pull.body).length;
+	for (const file of pull.files) {
+		const entry = {
+			path: file.path,
+			status: file.status,
+			additions: file.additions,
+			deletions: file.deletions,
+			...(file.previousPath === undefined ? {} : { previous_path: file.previousPath }),
+			has_patch: file.patch !== undefined,
+		};
+		bytes += encoder.encode(JSON.stringify(entry)).length;
+		if (bytes > 96 * 1024) break;
+		files.push(entry);
+	}
+	return {
+		repository,
+		number: pull.number,
+		state: pull.state,
+		draft: pull.draft,
+		merged: pull.merged,
+		head_sha: pull.head,
+		base_sha: pull.base,
+		merge_base_sha: pull.mergeBase,
+		from_fork: pull.fromFork,
+		title: untrusted(pull.title),
+		body: untrusted(pull.body),
+		changed_files: pull.changedFiles,
+		files,
+		files_listed: files.length,
+		files_complete: pull.filesComplete && files.length === pull.files.length,
+		...(pull.incompleteReason === undefined ? {} : { incomplete_reason: pull.incompleteReason }),
+		snapshot,
 	};
 }
