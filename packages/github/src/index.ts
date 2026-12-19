@@ -12,6 +12,13 @@ export {
 	userInstallations,
 } from "./app";
 export {
+	PULL_FILES_LIMIT,
+	type PullFile,
+	type PullRead,
+	type PullSnapshot,
+	pullSnapshot,
+} from "./code-pulls";
+export {
 	FILE_READ_MAX_BYTES,
 	type FileRead,
 	fileAt,

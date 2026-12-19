@@ -28,6 +28,10 @@ const NEEDS: Record<string, string> = {
 		"`agents:code`; the deployment's `CODE_MCP`; an owner or admin opened the repository and named you",
 	read_file:
 		"`agents:code`; the deployment's `CODE_MCP`; an owner or admin opened the repository and named you",
+	read_pull_request:
+		"`agents:code`; the deployment's `CODE_MCP`; an owner or admin opened the repository and named you",
+	read_pull_request_diff:
+		"`agents:code`; the deployment's `CODE_MCP`; an owner or admin opened the repository and named you",
 };
 
 const NO_ACCESS: AgentsAccess = {
@@ -41,6 +45,8 @@ const NO_ACCESS: AgentsAccess = {
 const NO_CODE: CodeAccess = {
 	repositories: async () => ({ content: [] }),
 	readFile: async () => ({ content: [] }),
+	readPullRequest: async () => ({ content: [] }),
+	readPullRequestDiff: async () => ({ content: [] }),
 };
 
 type Listed = Awaited<ReturnType<Client["listTools"]>>["tools"][number];
