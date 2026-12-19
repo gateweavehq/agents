@@ -803,7 +803,15 @@ export class FakeGitHub {
 			const asked = new URL(request.url).searchParams;
 			const size = Number(asked.get("per_page") ?? 30);
 			const page = Number(asked.get("page") ?? 1);
-			return Response.json(all.slice((page - 1) * size, page * size));
+			// Each entry names the commit it was listed at: the head, or the base for a removed file
+			// (the fake's merge base is its base).
+			const { head, base } = pullJson(found);
+			return Response.json(
+				all.slice((page - 1) * size, page * size).map((file) => ({
+					...file,
+					contents_url: `https://api.github.com/repos/${keyOf(repository)}/contents/${encodeURIComponent(file.filename)}?ref=${file.status === "removed" ? base.sha : head.sha}`,
+				})),
+			);
 		}
 		const compared = resource.match(/^compare\/([0-9a-f]{40})\.\.\.([0-9a-f]{40})$/);
 		if (compared && method === "GET") {

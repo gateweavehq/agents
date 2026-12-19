@@ -35,7 +35,9 @@ type Limit = "exhausted" | "broken";
  * Object, on a clock the test moves. Nothing about an allowance is mocked: `exhausted` spends it
  * the way calls would, and `broken` makes counting throw, as an unreachable object does.
  */
-function harness(options: { person?: Limit; repository?: Limit; bytes?: Limit } = {}) {
+function harness(
+	options: { person?: Limit; repository?: Limit; bytes?: Limit; onSpend?: () => void } = {},
+) {
 	const rows: CodeAuditRow[] = [];
 	const counted: string[] = [];
 	const counters = new LocalLimiter();
@@ -55,6 +57,7 @@ function harness(options: { person?: Limit; repository?: Limit; bytes?: Limit } 
 	};
 	const spend: SpendStrictly = async (key, max, cost, resetAt) => {
 		counted.push(`${key}=${cost}`);
+		options.onSpend?.();
 		if (kindOf(key) === "broken") throw new Error("Durable Object unavailable");
 		return ledgers.spend(key, max, cost, resetAt, clock.now);
 	};
@@ -209,6 +212,79 @@ describe("observeCodeRead", () => {
 		expect(counted).toContain(`code-mcp-bytes:${reader.userId}:2026-12-19=${answerBytes(result)}`);
 		expect(row?.tool).toHaveLength(64);
 		expect(Object.keys(row ?? {})).not.toContain("path");
+	});
+
+	it("asks the tool's last check after the bytes are charged, and records a refusal with no bytes", async () => {
+		// Access is taken away while the byte budget is being charged, after the tool's own read.
+		let revoked = false;
+		const { deps, rows, counted } = harness({
+			onSpend: () => {
+				revoked = true;
+			},
+		});
+		const asked: number[] = [];
+		const result = await observeCodeRead(deps, reader, "read_file", async () => ({
+			kind: "read",
+			result: text("export const secret = 1;"),
+			record: { repositoryId: "repo-1", headSha: HEAD, bytes: 24 },
+			release: async () => {
+				asked.push(counted.length);
+				return !revoked;
+			},
+		}));
+		expect(result).toEqual({ content: [{ type: "text", text: CODE_NOT_FOUND }], isError: true });
+		expect(JSON.stringify(result)).not.toContain("secret");
+		// Asked once, after the charge.
+		expect(asked).toEqual([2]);
+		expect(rows).toMatchObject([
+			{ outcome: "refused", refusal: "access", repositoryId: "repo-1", headSha: HEAD, bytes: 0 },
+		]);
+
+		// A check that throws withholds the answer too, as an error.
+		const broken = harness();
+		const failed = await observeCodeRead(broken.deps, reader, "read_file", async () => ({
+			kind: "read",
+			result: text("export const secret = 1;"),
+			record: { repositoryId: "repo-1", bytes: 24 },
+			release: async () => {
+				throw new Error("D1 unavailable");
+			},
+		}));
+		expect(failed.isError).toBe(true);
+		expect(JSON.stringify(failed)).not.toContain("secret");
+		expect(broken.rows).toMatchObject([{ outcome: "error", bytes: 0 }]);
+	});
+
+	it("asks the last check of an error too, and keeps the error when access holds", async () => {
+		const { deps, rows } = harness();
+		const gone = await observeCodeRead(deps, reader, "read_pull_request", async () => ({
+			kind: "error",
+			record: { repositoryId: "repo-1", pullRequest: 5, status: 502 },
+			release: async () => false,
+		}));
+		expect(gone).toEqual({ content: [{ type: "text", text: CODE_NOT_FOUND }], isError: true });
+		const held = await observeCodeRead(deps, reader, "read_pull_request", async () => ({
+			kind: "error",
+			record: { repositoryId: "repo-1", pullRequest: 5, status: 502 },
+			release: async () => true,
+		}));
+		expect(JSON.stringify(held)).toContain("GitHub could not be read");
+		expect(rows).toMatchObject([
+			{ outcome: "refused", refusal: "access", pullRequest: 5, bytes: 0 },
+			{ outcome: "error", status: 502 },
+		]);
+	});
+
+	it("records no bytes for any refusal, whatever the tool had counted", async () => {
+		const { deps, rows } = harness();
+		await observeCodeRead(deps, reader, "read_pull_request_diff", async () => ({
+			kind: "refused",
+			refusal: "access",
+			record: { repositoryId: "repo-1", pullRequest: 5, headSha: HEAD, bytes: 90_000 },
+		}));
+		expect(rows).toMatchObject([
+			{ outcome: "refused", refusal: "access", repositoryId: "repo-1", pullRequest: 5, bytes: 0 },
+		]);
 	});
 
 	it("lets the tool refuse when the repository is over its allowance", async () => {

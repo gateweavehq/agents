@@ -34,11 +34,17 @@ export interface CodeReadRecord {
 /** `unavailable`: the limits could not be counted, so the read was refused rather than let through. */
 export type CodeRefusal = "limit" | "access" | "input" | "unavailable";
 
+/**
+ * The tool's last check, asked after the answer's bytes are charged and just before its row is
+ * written: false ends the call as a refusal of access, and a throw as an error.
+ */
+export type CodeRelease = () => Promise<boolean>;
+
 /** What a code tool hands back: the MCP answer, and what the audit row should say about it. */
 export type CodeReadOutcome =
-	| { kind: "read"; result: CallToolResult; record: CodeReadRecord }
+	| { kind: "read"; result: CallToolResult; record: CodeReadRecord; release?: CodeRelease }
 	| { kind: "refused"; refusal: CodeRefusal; record?: CodeReadRecord }
-	| { kind: "error"; record: CodeReadRecord };
+	| { kind: "error"; record: CodeReadRecord; release?: CodeRelease };
 
 export interface CodeAuditRow {
 	id: string;
@@ -191,6 +197,23 @@ export async function observeCodeRead(
 		await record("refused", "limit", outcome.record);
 		return limited(gated?.retryAfter ?? null);
 	}
+	/**
+	 * The tool's last check, once nothing is left to wait for but the row: an answer withheld here
+	 * is recorded as such, with no bytes, since none were sent.
+	 */
+	const withheld = async (about: CodeReadRecord, release?: CodeRelease) => {
+		if (!release) return null;
+		let allowed: boolean;
+		try {
+			allowed = await release();
+		} catch {
+			await record("error", null, { ...about, bytes: 0 });
+			return failure(ERROR);
+		}
+		if (allowed) return null;
+		await record("refused", "access", { ...about, bytes: 0 });
+		return failure(REFUSALS.access);
+	};
 	if (outcome.kind === "read" && !outcome.result.isError) {
 		// Charged before a byte is answered; parallel reads are decided one at a time where they
 		// are counted, so together they cannot pass the budget.
@@ -204,15 +227,22 @@ export async function observeCodeRead(
 			await record("refused", "limit", { ...outcome.record, bytes: 0 });
 			return limited(spent.retryAfter);
 		}
+		const refused = await withheld(outcome.record, outcome.release);
+		if (refused) return refused;
 		await record("success", null, { ...outcome.record, bytes });
 		return outcome.result;
+	}
+	if (outcome.kind !== "refused") {
+		const refused = await withheld(outcome.record, outcome.release);
+		if (refused) return refused;
 	}
 	switch (outcome.kind) {
 		case "read":
 			await record(outcome.result.isError ? "error" : "success", null, outcome.record);
 			return outcome.result;
 		case "refused":
-			await record("refused", outcome.refusal, outcome.record);
+			// A refusal sends nothing, whatever the tool had counted before it.
+			await record("refused", outcome.refusal, outcome.record && { ...outcome.record, bytes: 0 });
 			return failure(REFUSALS[outcome.refusal]);
 		case "error":
 			await record("error", null, outcome.record);

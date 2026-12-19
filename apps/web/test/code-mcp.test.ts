@@ -382,7 +382,7 @@ describe("reading code over MCP", () => {
 		});
 		expect(pinnedTwice.isError).toBe(true);
 
-		// The diff in parts: no patch is cut, a binary file has none.
+		// The diff in parts: no patch is cut, a file that changes no lines has none.
 		const diff = (args: Record<string, unknown>) =>
 			call("read_pull_request_diff", {
 				number: 3,
@@ -397,14 +397,14 @@ describe("reading code over MCP", () => {
 		const second = JSON.parse(textOf(await diff({ cursor: first.next_cursor })));
 		expect(second.files).toEqual([
 			expect.objectContaining({ path: "src/other.ts" }),
-			{ path: "logo.png", status: "added", patch: null, reason: "binary" },
+			{ path: "logo.png", status: "added", patch: null, reason: "no_patch" },
 		]);
 		expect(second.next_cursor).toBeNull();
 		// A cursor is good only for what it was issued for.
 		expect((await diff({ cursor: first.next_cursor, paths: ["src/other.ts"] })).isError).toBe(true);
 		const only = JSON.parse(textOf(await diff({ paths: ["logo.png"] })));
 		expect(only.files).toEqual([
-			{ path: "logo.png", status: "added", patch: null, reason: "binary" },
+			{ path: "logo.png", status: "added", patch: null, reason: "no_patch" },
 		]);
 
 		// A head that is not the pull request's, and a base that moved under the same head.
@@ -658,6 +658,14 @@ describe("reading code over MCP", () => {
 			const regranted = await read();
 			expect(regranted.isError).toBe(true);
 			expect(textOf(regranted)).not.toContain("# App");
+			// Recorded as refused, with no bytes: nothing of the file was sent.
+			const audited = await agents.db
+				.prepare(
+					"SELECT outcome, refusal, bytes FROM code_mcp_audit WHERE client_id = ? ORDER BY created_at DESC, rowid DESC",
+				)
+				.bind(owned.provider.client?.client_id ?? "")
+				.first<{ outcome: string; refusal: string | null; bytes: number }>();
+			expect(audited).toEqual({ outcome: "refused", refusal: "access", bytes: 0 });
 			// The read after it stands on the new grant.
 			expect((await read()).isError).toBeFalsy();
 
@@ -899,15 +907,18 @@ describe("reading code over MCP", () => {
 				arguments: { workspace: "shape-space", repository: "acme/none", path: "a", ref: "main" },
 			}),
 		);
-		/** Takes the grant away, once, while GitHub answers the next call, and gives it back after. */
-		const revokedDuring = async (run: () => Promise<unknown>) => {
+		/**
+		 * Takes the grant away, once, while GitHub answers the next call, and gives it back after.
+		 * With `failing`, every read GitHub answers in the meantime fails with a server error.
+		 */
+		const revokedDuring = async (run: () => Promise<unknown>, failing = false) => {
 			let done = false;
 			github.onRepositoryRead = async () => {
 				if (!done) {
 					done = true;
 					await registry.revokeCodeReader(appId, subject);
 				}
-				return undefined;
+				return failing ? Response.json({ message: "Server Error" }, { status: 500 }) : undefined;
 			};
 			try {
 				return (await run()) as { isError?: boolean };
@@ -934,6 +945,19 @@ describe("reading code over MCP", () => {
 		);
 		expect(textOf(mismatch)).toBe(refusedLike);
 		expect(textOf(mismatch)).not.toContain(head);
+		// GitHub failing is something it says about the repository too: a refusal once access is gone,
+		// GitHub's fixed words while it holds.
+		const thrown = await revokedDuring(() => call("read_pull_request", { number: 4 }), true);
+		expect(textOf(thrown)).toBe(refusedLike);
+		github.onRepositoryRead = async () =>
+			Response.json({ message: "Server Error" }, { status: 500 });
+		try {
+			const failed = await call("read_pull_request", { number: 4 });
+			expect(failed.isError).toBe(true);
+			expect(textOf(failed)).not.toBe(refusedLike);
+		} finally {
+			github.onRepositoryRead = undefined;
+		}
 		// With access, the same calls answer as before.
 		expect(JSON.parse(textOf(await call("read_file", { path: "a", ref: "nope" })))).toMatchObject({
 			unknown_ref: true,

@@ -19,7 +19,6 @@ import {
 	fileAt,
 	type GitHubApp,
 	GitHubError,
-	type PullSnapshot,
 	pullSnapshot,
 	type RepositoryPermission,
 	readPathProblem,
@@ -36,6 +35,7 @@ import { github } from "../github/config";
 import { registryFor } from "../registry";
 import { toRole } from "../workspaces";
 import {
+	answerBytes,
 	CODE_ANSWER_BYTES,
 	type CodeAuditDeps,
 	type CodeReader,
@@ -48,8 +48,10 @@ import { type CodeTokenBinding, readCodeToken, signCodeToken } from "./code-toke
 import {
 	type CodeAccess,
 	linesOf,
-	packPatches,
+	packDiffPage,
+	pullAnswer,
 	type ReadFileInput,
+	textAnswer,
 	UNTRUSTED_SOURCE,
 } from "./code-tools";
 
@@ -172,9 +174,7 @@ async function stillReadable(
 	return (await authoritiesIn(membership.workspaceId, [now.openedBy])).has(now.openedBy);
 }
 
-function answer(value: unknown): CallToolResult {
-	return { content: [{ type: "text", text: JSON.stringify(value) }] };
-}
+const answer = textAnswer;
 
 function fileAnswer(
 	repository: string,
@@ -296,8 +296,6 @@ function failed(value: unknown): CallToolResult {
 	return { ...answer(value), isError: true };
 }
 
-const untrusted = (text: string) => ({ untrusted: true, source: UNTRUSTED_SOURCE, text });
-
 /** What the code tools may do for `userId`, signed in through the OAuth client `clientId`. */
 export function codeAccessFor(
 	userId: string,
@@ -337,6 +335,10 @@ export function codeAccessFor(
 			if (!(await gate(access.repositoryId))) return { kind: "refused", refusal: "limit", record };
 			const client = app();
 			if (!client) return { kind: "error", record };
+			// Asked last, once, for every answer GitHub's replies shaped, an error's included: an
+			// unknown ref, a moved head or a new base says something about a private repository.
+			// `observeCodeRead` asks it after the answer's bytes are charged, just before its row.
+			const release = () => stillReadable({ userId, clientId, consentId }, membership, access);
 			try {
 				// No fallback: a call GitHub will not give this token to fails.
 				const token = await client.repositoryToken(
@@ -352,18 +354,10 @@ export function codeAccessFor(
 					token,
 					record,
 				});
-				// Asked last, once, for every answer GitHub's replies shaped, an error's included: an
-				// unknown ref, a moved head or a new base says something about a private repository.
-				if (
-					outcome.kind === "read" &&
-					!(await stillReadable({ userId, clientId, consentId }, membership, access))
-				) {
-					return { kind: "refused", refusal: "access", record: outcome.record };
-				}
-				return outcome;
+				return outcome.kind === "refused" ? outcome : { ...outcome, release };
 			} catch (error) {
 				const status = error instanceof GitHubError ? error.status : null;
-				return { kind: "error", record: { ...record, status } };
+				return { kind: "error", record: { ...record, status }, release };
 			}
 		});
 	}
@@ -605,10 +599,13 @@ export function codeAccessFor(
 							? {}
 							: { incomplete: true, incomplete_reason: pull.incompleteReason }),
 					});
-					// The answer around the list, measured with the longest cursor it could carry.
+					// The answer around the list, as sent: with no cursor for a last page, and with the
+					// longest cursor it could carry for one that needs a continuation.
 					const longest = await signCodeToken(secret, { ...expected, at: files.length });
-					const envelope = new TextEncoder().encode(JSON.stringify(around([], longest))).length;
-					const part = packPatches(files, start, CODE_ANSWER_BYTES, envelope);
+					const part = packDiffPage(files, start, {
+						last: answerBytes(answer(around([], null))),
+						more: answerBytes(answer(around([], longest))),
+					});
 					const next =
 						part.next === null ? null : await signCodeToken(secret, { ...expected, at: part.next });
 					return {
@@ -619,44 +616,5 @@ export function codeAccessFor(
 				},
 			);
 		},
-	};
-}
-
-/** A pull request's answer: its files listed, as many as fit, with no patches. */
-function pullAnswer(repository: string, pull: PullSnapshot, snapshot: string) {
-	const encoder = new TextEncoder();
-	const files: unknown[] = [];
-	let bytes = encoder.encode(pull.title).length + encoder.encode(pull.body).length;
-	for (const file of pull.files) {
-		const entry = {
-			path: file.path,
-			status: file.status,
-			additions: file.additions,
-			deletions: file.deletions,
-			...(file.previousPath === undefined ? {} : { previous_path: file.previousPath }),
-			has_patch: file.patch !== undefined,
-		};
-		bytes += encoder.encode(JSON.stringify(entry)).length;
-		if (bytes > 96 * 1024) break;
-		files.push(entry);
-	}
-	return {
-		repository,
-		number: pull.number,
-		state: pull.state,
-		draft: pull.draft,
-		merged: pull.merged,
-		head_sha: pull.head,
-		base_sha: pull.base,
-		merge_base_sha: pull.mergeBase,
-		from_fork: pull.fromFork,
-		title: untrusted(pull.title),
-		body: untrusted(pull.body),
-		changed_files: pull.changedFiles,
-		files,
-		files_listed: files.length,
-		files_complete: pull.filesComplete && files.length === pull.files.length,
-		...(pull.incompleteReason === undefined ? {} : { incomplete_reason: pull.incompleteReason }),
-		snapshot,
 	};
 }

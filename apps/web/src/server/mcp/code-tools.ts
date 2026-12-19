@@ -4,9 +4,10 @@
  * audit row; this file holds what a client sees: the inputs, their limits and the answers' shape.
  * Free of `cloudflare:workers` imports so it can be tested in Node.
  */
+import type { PullSnapshot } from "@gateweave/agents-github";
 import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import { CODE_ANSWER_BYTES } from "./code-audit";
+import { answerBytes, CODE_ANSWER_BYTES } from "./code-audit";
 
 /** What the code tools may do for one signed-in user. Each answer is already audited. */
 export interface CodeAccess {
@@ -128,18 +129,34 @@ export function codeInstructions(owners: readonly string[]): string {
 	return `${which} with this server's tools, not a GitHub connector: they read at an exact commit what an owner or admin opened to you, with no GitHub account of your own. They only read; changes go through patches on Track.`;
 }
 
+/** An answer of one text item: `value` as JSON. */
+export function textAnswer(value: unknown): CallToolResult {
+	return { content: [{ type: "text", text: JSON.stringify(value) }] };
+}
+
+/**
+ * What `value` adds to an answer once its JSON is inside the text item, which escapes it a second
+ * time when the answer is sent: the bytes `answerBytes` charges for it.
+ */
+export function sentBytes(value: unknown): number {
+	return new TextEncoder().encode(JSON.stringify(JSON.stringify(value))).length - 2;
+}
+
+const untrusted = (text: string) => ({ untrusted: true, source: UNTRUSTED_SOURCE, text });
+
 /** One file of a diff answer: its patch, or why there is none. */
 export interface DiffFile {
 	path: string;
 	status: string;
 	patch: { untrusted: true; source: string; text: string } | null;
-	reason?: "binary" | "too_large";
+	/** `no_patch`: GitHub gave none for a file that changes no lines, a binary one or a pure rename. */
+	reason?: "no_patch" | "too_large";
 }
 
 /**
  * As many files' patches from `start` as fit in one answer, counted as the answer is sent: each
- * entry's serialized UTF-8 bytes, escaping and null entries included, after `envelope`, the bytes
- * of the answer around the list (its fields, the cursor and the paths asked). A patch is never
+ * entry's UTF-8 bytes once both escaping passes are done (`sentBytes`), null entries included,
+ * after `envelope`, the `answerBytes` of the answer around an empty list. A patch is never
  * cut: one too large for an answer on its own is `too_large`, for `read_file` to read instead.
  * Each answer takes at least one entry, so a cursor always moves on. `next` is where the next
  * answer starts, or null at the end.
@@ -150,15 +167,14 @@ export function packPatches(
 	maxBytes = CODE_ANSWER_BYTES,
 	envelope = 0,
 ): { files: DiffFile[]; bytes: number; next: number | null } {
-	const encoder = new TextEncoder();
-	const sizeOf = (entry: DiffFile) => encoder.encode(JSON.stringify(entry)).length + 1;
+	const sizeOf = (entry: DiffFile) => sentBytes(entry) + 1;
 	const packed: DiffFile[] = [];
 	let bytes = envelope;
 	let at = start;
 	for (; at < files.length; at++) {
 		const file = files[at];
 		if (!file) break;
-		const withheld = (reason: "binary" | "too_large"): DiffFile => ({
+		const withheld = (reason: "no_patch" | "too_large"): DiffFile => ({
 			path: file.path,
 			status: file.status,
 			patch: null,
@@ -166,8 +182,9 @@ export function packPatches(
 		});
 		let entry: DiffFile;
 		if (file.patch === undefined) {
-			// GitHub leaves a patch out for a binary file, which changes no lines, and for a large diff.
-			entry = withheld(file.additions === 0 && file.deletions === 0 ? "binary" : "too_large");
+			// GitHub leaves a patch out for a file that changes no lines (a binary file, or one renamed
+			// with its content kept, so not "binary") and for a large diff.
+			entry = withheld(file.additions === 0 && file.deletions === 0 ? "no_patch" : "too_large");
 		} else {
 			entry = {
 				path: file.path,
@@ -183,6 +200,92 @@ export function packPatches(
 		packed.push(entry);
 	}
 	return { files: packed, bytes, next: at < files.length ? at : null };
+}
+
+/**
+ * One page of a diff: first sized as the last page, around `envelope.last` (no cursor), so a last
+ * patch that fits there is sent; only a page that needs a continuation keeps room for the longest
+ * cursor, `envelope.more`.
+ */
+export function packDiffPage(
+	files: Parameters<typeof packPatches>[0],
+	start: number,
+	envelope: { last: number; more: number },
+	maxBytes = CODE_ANSWER_BYTES,
+): ReturnType<typeof packPatches> {
+	const last = packPatches(files, start, maxBytes, envelope.last);
+	return last.next === null ? last : packPatches(files, start, maxBytes, envelope.more);
+}
+
+/**
+ * A pull request's answer: its files listed, as many as fit, with no patches. Everything is
+ * counted as it is sent, title, description and snapshot included; a description too long for
+ * the answer is cut on a character boundary and marked `body_truncated`, so the snapshot always
+ * comes whole.
+ */
+export function pullAnswer(
+	repository: string,
+	pull: PullSnapshot,
+	snapshot: string,
+	maxBytes = CODE_ANSWER_BYTES,
+) {
+	const shape = (files: unknown[], body: string, cut: boolean, listed = files.length) => ({
+		repository,
+		number: pull.number,
+		state: pull.state,
+		draft: pull.draft,
+		merged: pull.merged,
+		head_sha: pull.head,
+		base_sha: pull.base,
+		merge_base_sha: pull.mergeBase,
+		from_fork: pull.fromFork,
+		title: untrusted(pull.title),
+		body: untrusted(body),
+		...(cut ? { body_truncated: true } : {}),
+		changed_files: pull.changedFiles,
+		files,
+		files_listed: listed,
+		files_complete: pull.filesComplete && listed === pull.files.length,
+		...(pull.incompleteReason === undefined ? {} : { incomplete_reason: pull.incompleteReason }),
+		snapshot,
+	});
+	// The answer around an empty list, measured as it is sent, with the most digits the count
+	// can take and the longer of true and false.
+	const around = (body: string, cut: boolean) =>
+		answerBytes(textAnswer({ ...shape([], body, cut, pull.files.length), files_complete: false }));
+	let body = pull.body;
+	let cut = false;
+	let bytes = around(body, cut);
+	if (bytes > maxBytes) {
+		cut = true;
+		const room = maxBytes - around("", cut);
+		let used = 0;
+		let kept = "";
+		for (const character of pull.body) {
+			// Each character as sent, without the quotes any string comes with.
+			const size = sentBytes(character) - 4;
+			if (used + size > room) break;
+			used += size;
+			kept += character;
+		}
+		body = kept;
+		bytes = around(body, cut);
+	}
+	const files: unknown[] = [];
+	for (const file of pull.files) {
+		const entry = {
+			path: file.path,
+			status: file.status,
+			additions: file.additions,
+			deletions: file.deletions,
+			...(file.previousPath === undefined ? {} : { previous_path: file.previousPath }),
+			has_patch: file.patch !== undefined,
+		};
+		bytes += sentBytes(entry) + 1;
+		if (bytes > maxBytes) break;
+		files.push(entry);
+	}
+	return shape(files, body, cut);
 }
 
 const SHA = z.string().regex(/^[0-9a-f]{40}$/, "a commit id of 40 hex digits");

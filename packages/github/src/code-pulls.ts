@@ -1,6 +1,7 @@
 // Reading a pull request for someone with no GitHub access of their own (AGT-324): one exact
 // snapshot, its head and base named by commit, and the files it changes. The head is read before
-// and after the files are listed, so a list is never a mix of two heads.
+// and after the files are listed, and every file listed must name the commit it was listed at, so
+// a list is never a mix of two heads, even one that moved and came back.
 import { z } from "zod";
 import { GitHubError, request } from "./app";
 import type { RepositoryName } from "./contents";
@@ -30,6 +31,8 @@ const fileSchema = z.object({
 	changes: z.number().int().nonnegative().optional(),
 	previous_filename: z.string().optional(),
 	patch: z.string().optional(),
+	/** Ends in `?ref=` the commit the entry was listed at: the head, or the merge base for a removed file. */
+	contents_url: z.string(),
 });
 const compareSchema = z.object({ merge_base_commit: z.object({ sha: objectId }) });
 
@@ -67,7 +70,7 @@ export interface PullSnapshot {
 export type PullRead =
 	| { status: "read"; pull: PullSnapshot }
 	| { status: "missing" }
-	/** The head moved while the files were listed, twice. */
+	/** The head moved while the files were listed, twice (or the list named another commit). */
 	| { status: "head_moved" };
 
 function repositoryPath({ owner, name }: RepositoryName) {
@@ -83,8 +86,18 @@ async function pullAt(token: string, repository: RepositoryName, number: number)
 	}
 }
 
+/** The commit a listed file names in its `contents_url`, or null when it names none. */
+function listedAt(contentsUrl: string): string | null {
+	try {
+		return new URL(contentsUrl).searchParams.get("ref");
+	} catch {
+		return null;
+	}
+}
+
 async function filesOf(token: string, repository: RepositoryName, number: number) {
 	const files: PullFile[] = [];
+	const at: { removed: boolean; ref: string | null }[] = [];
 	const seen = new Set<string>();
 	for (let page = 1; page <= PULL_FILES_LIMIT / PAGE; page++) {
 		const listed = z
@@ -109,10 +122,11 @@ async function filesOf(token: string, repository: RepositoryName, number: number
 				...(file.previous_filename === undefined ? {} : { previousPath: file.previous_filename }),
 				...(file.patch === undefined ? {} : { patch: file.patch }),
 			});
+			at.push({ removed: file.status === "removed", ref: listedAt(file.contents_url) });
 		}
 		if (listed.length < PAGE) break;
 	}
-	return files;
+	return { files, at };
 }
 
 /**
@@ -128,7 +142,7 @@ export async function pullSnapshot(
 	for (let attempt = 0; attempt < 2; attempt++) {
 		const before = await pullAt(token, repository, number);
 		if (!before) return { status: "missing" };
-		const files = await filesOf(token, repository, number);
+		const { files, at } = await filesOf(token, repository, number);
 		const after = await pullAt(token, repository, number);
 		if (!after) return { status: "missing" };
 		if (after.head.sha !== before.head.sha || after.base.sha !== before.base.sha) continue;
@@ -138,6 +152,12 @@ export async function pullSnapshot(
 				token,
 			),
 		);
+		// The files API follows the live pull request: each page must have been listed at this head
+		// (and a removed file against this merge base), or the list is not this snapshot.
+		const pinned = at.every(
+			({ removed, ref }) => ref === (removed ? merge_base_commit.sha : after.head.sha),
+		);
+		if (!pinned) continue;
 		const limited = files.length >= PULL_FILES_LIMIT;
 		const mismatch = !limited && files.length !== after.changed_files;
 		return {
