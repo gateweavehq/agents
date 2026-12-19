@@ -19,6 +19,7 @@ import {
 } from "@gateweave/agents-model";
 import { and, eq, isNull } from "drizzle-orm";
 import type { z } from "zod";
+import { forgetAgentReaders } from "./code-readers";
 import {
 	agentAssets,
 	agentDefinitions,
@@ -199,6 +200,7 @@ export function moveAgentPin(
 export function removeAgent(db: Db, id: string, now: number): boolean {
 	if (!definitionOf(db, id)) return false;
 	db.update(agents).set({ removedAt: now, updatedAt: now }).where(eq(agents.id, id)).run();
+	forgetAgentReaders(db, [id]);
 	return true;
 }
 

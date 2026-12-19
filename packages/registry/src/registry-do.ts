@@ -162,6 +162,7 @@ import { recordPullRequest } from "./apply";
 import type { BackupRow } from "./backup";
 import { type BudgetSettings, RegistryBudget } from "./budget";
 import type { ChecksSet } from "./checks";
+import type { CodeAccess, CodeReader } from "./code-readers";
 import {
 	type ConversationTurn,
 	conversationParties,
@@ -286,6 +287,7 @@ import { dueScans, finishScan, nextScanAt, retryScan } from "./queue";
 import { RegistryAgents } from "./registry-agents";
 import { RegistryBackup } from "./registry-backup";
 import { RegistryChecks } from "./registry-checks";
+import { RegistryCodeReaders } from "./registry-code-readers";
 import { RegistryConversations } from "./registry-conversations";
 import { RegistryEnvironment } from "./registry-environment";
 import { RegistryEvaluations } from "./registry-evaluations";
@@ -725,6 +727,7 @@ export class RegistryDO extends DurableObject {
 	readonly #memory: RegistryMemory;
 	readonly #library: RegistryLibrary;
 	readonly #checks: RegistryChecks;
+	readonly #codeReaders: RegistryCodeReaders;
 	readonly #conversations: RegistryConversations;
 	readonly #environment: RegistryEnvironment;
 	readonly #backup: RegistryBackup;
@@ -825,6 +828,7 @@ export class RegistryDO extends DurableObject {
 		});
 		this.#library = new RegistryLibrary({ db: this.#db, write: (fn) => this.#write(fn) });
 		this.#checks = new RegistryChecks({ db: this.#db, write: (fn) => this.#write(fn) });
+		this.#codeReaders = new RegistryCodeReaders({ db: this.#db, write: (fn) => this.#write(fn) });
 		this.#conversations = new RegistryConversations({
 			db: this.#db,
 			write: (fn) => this.#write(fn),
@@ -989,6 +993,53 @@ export class RegistryDO extends DurableObject {
 	 */
 	repositoryChecks(externalId: string): string[] {
 		return this.#checks.ofExternal(externalId);
+	}
+
+	/**
+	 * Opens a GitHub repository's code to MCP readers an owner or admin will name (AGT-324). The
+	 * app calls it only for someone with sharing authority, whom `by` names. Null when the
+	 * workspace has no such repository the connection reaches.
+	 */
+	openCodeReading(repositoryId: string, by: string): { repository: string } | null {
+		return this.#codeReaders.open(repositoryId, by);
+	}
+
+	/** Closes a repository's code to MCP readers and forgets every one of them. */
+	closeCodeReading(repositoryId: string): boolean {
+		return this.#codeReaders.close(repositoryId);
+	}
+
+	/**
+	 * Lets a member or agent (`member:<id>`, `agent:<id>`) read an open repository's code. The app
+	 * calls it for an owner or admin only. Null when the repository is not open.
+	 */
+	grantCodeReader(repositoryId: string, subject: string, by: string): { grantId: string } | null {
+		return this.#codeReaders.grant(repositoryId, subject, by);
+	}
+
+	revokeCodeReader(repositoryId: string, subject: string): boolean {
+		return this.#codeReaders.revoke(repositoryId, subject);
+	}
+
+	/** Forgets every grant of a member who left or an agent deleted, so a return starts with none. */
+	forgetCodeReader(subject: string): number {
+		return this.#codeReaders.forget(subject);
+	}
+
+	codeReaders(repositoryId: string): CodeReader[] {
+		return this.#codeReaders.readers(repositoryId);
+	}
+
+	/**
+	 * What a member or agent may read of one repository, or null. The app asks before every page it
+	 * reads from GitHub and again before it answers, so a revocation stops the next page.
+	 */
+	codeAccess(repositoryId: string, subject: string): CodeAccess | null {
+		return this.#codeReaders.access(repositoryId, subject);
+	}
+
+	codeRepositories(subject: string): CodeAccess[] {
+		return this.#codeReaders.repositories(subject);
 	}
 
 	listAgents(): Agent[] {
