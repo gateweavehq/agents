@@ -997,11 +997,17 @@ export class RegistryDO extends DurableObject {
 
 	/**
 	 * Opens a GitHub repository's code to MCP readers an owner or admin will name (AGT-324). The
-	 * app calls it only for someone with sharing authority, whom `by` names. Null when the
-	 * workspace has no such repository the connection reaches.
+	 * app calls it only for someone with sharing authority, whom `by` names, over the installation
+	 * `installationId` whose authority it checked. Null when the workspace has no such repository
+	 * the connection reaches; throws when another installation reaches it now, so the app checks
+	 * again.
 	 */
-	openCodeReading(repositoryId: string, by: string): { repository: string } | null {
-		return this.#codeReaders.open(repositoryId, by);
+	openCodeReading(
+		repositoryId: string,
+		by: string,
+		installationId: string,
+	): { repository: string } | null {
+		return this.#codeReaders.open(repositoryId, by, installationId);
 	}
 
 	/** Closes a repository's code to MCP readers and forgets every one of them. */
@@ -1011,10 +1017,17 @@ export class RegistryDO extends DurableObject {
 
 	/**
 	 * Lets a member or agent (`member:<id>`, `agent:<id>`) read an open repository's code. The app
-	 * calls it for an owner or admin only. Null when the repository is not open.
+	 * calls it for an owner or admin only, with the installation whose sharing authority it
+	 * checked. Null when the repository is not open; throws when another installation reaches it
+	 * now, so the app checks again.
 	 */
-	grantCodeReader(repositoryId: string, subject: string, by: string): { grantId: string } | null {
-		return this.#codeReaders.grant(repositoryId, subject, by);
+	grantCodeReader(
+		repositoryId: string,
+		subject: string,
+		by: string,
+		installationId: string,
+	): { grantId: string } | null {
+		return this.#codeReaders.grant(repositoryId, subject, by, installationId);
 	}
 
 	revokeCodeReader(repositoryId: string, subject: string): boolean {

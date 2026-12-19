@@ -49,6 +49,9 @@ export function CodeReaders({ slug, repositoryId }: { slug: string; repositoryId
 	const [pending, setPending] = useState(false);
 	const [choice, setChoice] = useState("");
 	const [confirming, setConfirming] = useState<Omit<CodeReaderEntry, "grantedAt"> | null>(null);
+	// A change was saved but the state after it could not be read: the controls would act on
+	// what the page showed before, so only a retry is offered until it reads again.
+	const [stale, setStale] = useState(false);
 
 	const load = useCallback(async () => {
 		setState(await getCodeReading({ data: { slug, repositoryId } }));
@@ -60,17 +63,52 @@ export function CodeReaders({ slug, repositoryId }: { slug: string; repositoryId
 
 	if (!state) return null;
 
+	/** Reads the state again; false, with the controls hidden, when that fails. */
+	async function refresh(): Promise<boolean> {
+		try {
+			await load();
+			setStale(false);
+			return true;
+		} catch {
+			setStale(true);
+			return false;
+		}
+	}
+
 	async function act(work: () => Promise<void>, done: string) {
 		setPending(true);
 		try {
 			await work();
-			toast.success(done);
-			await load();
 		} catch (error) {
 			toast.error(message(error));
-		} finally {
 			setPending(false);
+			return;
 		}
+		toast.success(done);
+		await refresh();
+		setPending(false);
+	}
+
+	async function retry() {
+		setPending(true);
+		if (!(await refresh())) toast.error("The page could not refresh");
+		setPending(false);
+	}
+
+	if (stale) {
+		return (
+			<section aria-labelledby={`${id}-heading`} className="space-y-3">
+				<h2 id={`${id}-heading`} className="text-sm font-medium">
+					Readable over MCP
+				</h2>
+				<div role="alert" className="flex flex-wrap items-center justify-between gap-2">
+					<p className="text-sm">Saved, but the page could not refresh.</p>
+					<Button variant="outline" size="sm" disabled={pending} onClick={retry}>
+						Retry
+					</Button>
+				</div>
+			</section>
+		);
 	}
 
 	const data = { slug, repositoryId };

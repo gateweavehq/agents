@@ -75,12 +75,27 @@ function knownSubject(db: Db, subject: CodeReaderSubject): boolean {
 }
 
 /**
+ * The refusal when a repository is reached through another installation than the one whose
+ * sharing authority the app checked: inventory moved it in between, so the app must check again.
+ */
+export const CODE_INSTALLATION_CHANGED =
+	"This repository's GitHub installation changed. Reload the page and try again.";
+
+/** Refuses a write the app authorized for another installation than the one reaching it now. */
+function requireInstallation(found: { installationId: string | null }, expected: string): void {
+	if (found.installationId !== expected) throw new Error(CODE_INSTALLATION_CHANGED);
+}
+
+/**
  * Opens a repository's code to the readers that will be named. Null when the workspace has no
- * such GitHub repository. Opening an open repository again keeps who opened it first.
+ * such GitHub repository. Opening an open repository again keeps who opened it first. Throws
+ * `CODE_INSTALLATION_CHANGED` when `installationId`, the one whose authority the app checked, no
+ * longer reaches it.
  */
 export function openCodeReading(
 	db: Db,
 	repositoryId: string,
+	installationId: string,
 	by: string,
 	now: number,
 ): { repository: string } | null {
@@ -88,12 +103,14 @@ export function openCodeReading(
 		.select({
 			owner: repositories.owner,
 			name: repositories.name,
+			installationId: repositories.installationId,
 			openedAt: repositories.codeReadableAt,
 		})
 		.from(repositories)
 		.where(reachable(repositoryId))
 		.get();
 	if (!found) return null;
+	requireInstallation(found, installationId);
 	if (found.openedAt === null) {
 		db.update(repositories)
 			.set({ codeReadableAt: now, codeReadableBy: by, updatedAt: now })
@@ -137,21 +154,26 @@ export function closeCodeReading(db: Db, repositoryId: string, now: number): boo
 /**
  * Lets a member or agent read an open repository's code. Granting someone who already reads it
  * changes nothing, so the cursors they hold stay good; granting again after a revocation makes a
- * new grant. Null when the repository is not open or not reached.
+ * new grant. Null when the repository is not open or not reached. Throws
+ * `CODE_INSTALLATION_CHANGED` when `installationId`, the one whose authority the app checked, no
+ * longer reaches it.
  */
 export function grantCodeReader(
 	db: Db,
 	repositoryId: string,
+	installationId: string,
 	subject: CodeReaderSubject,
 	by: string,
 	now: number,
 ): { grantId: string } | null {
 	const open = db
-		.select({ id: repositories.id })
+		.select({ installationId: repositories.installationId })
 		.from(repositories)
 		.where(and(reachable(repositoryId), isNotNull(repositories.codeReadableAt)))
 		.get();
-	if (!open || !knownSubject(db, subject)) return null;
+	if (!open) return null;
+	requireInstallation(open, installationId);
+	if (!knownSubject(db, subject)) return null;
 	const held = db
 		.select({ grantId: codeReaders.grantId })
 		.from(codeReaders)

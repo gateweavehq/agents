@@ -168,10 +168,14 @@ export const openRepositoryCode = createServerFn({ method: "POST" })
 	.handler(async ({ data }): Promise<void> => {
 		const manager = await managerOf(data.slug);
 		const { label, reading } = await repositoryOf(manager, data.repositoryId);
-		await requireSharingAuthority(manager, reading.installationId);
-		if (reading.openedAt !== null) return;
-		const opened = await manager.registry.openCodeReading(data.repositoryId, manager.userId);
-		if (!opened) throw new Error("Repository not found");
+		const { openWithAuthority } = await import("#/lib/code-reader-writes");
+		const opened = await openWithAuthority({
+			reading,
+			authorize: (installationId) => requireSharingAuthority(manager, installationId),
+			open: (installationId) =>
+				manager.registry.openCodeReading(data.repositoryId, manager.userId, installationId),
+		});
+		if (!opened) return;
 		await manager.audit({
 			action: "repository.codeOpened",
 			target: { type: "repository", id: data.repositoryId, label },
@@ -214,19 +218,36 @@ export const addCodeReader = createServerFn({ method: "POST" })
 	.handler(async ({ data }): Promise<void> => {
 		const manager = await managerOf(data.slug);
 		const { label, reading } = await repositoryOf(manager, data.repositoryId);
-		await requireSharingAuthority(manager, reading.installationId);
-		if (reading.openedAt === null) throw new Error("Open the repository's code first");
-		// A member is a membership row of this workspace; the registry vouches for agents.
-		const detail = await readerDetail(manager, data.subject);
-		if (!detail) throw new Error("No such member or agent in this workspace");
-		const before = await manager.registry.codeReaders(data.repositoryId);
-		const granted = await manager.registry.grantCodeReader(
-			data.repositoryId,
-			data.subject,
-			manager.userId,
-		);
-		if (!granted) throw new Error("No such member or agent in this workspace");
-		if (before.some((reader) => reader.subject === data.subject)) return;
+		const [{ grantWithAuthority, NOT_A_READER }, { presentMembers }] = await Promise.all([
+			import("#/lib/code-reader-writes"),
+			import("#/server/code-readers"),
+		]);
+		// What `vouch` saw: the reader as the log names them, and whether they read it already.
+		const seen: { detail: AuditDetail | null; held: boolean } = { detail: null, held: false };
+		await grantWithAuthority({
+			reading,
+			subject: data.subject,
+			authorize: (installationId) => requireSharingAuthority(manager, installationId),
+			// A member is a membership row of this workspace; the registry vouches for agents.
+			vouch: async () => {
+				seen.detail = await readerDetail(manager, data.subject);
+				if (!seen.detail) throw new Error(NOT_A_READER);
+				const before = await manager.registry.codeReaders(data.repositoryId);
+				seen.held = before.some((reader) => reader.subject === data.subject);
+			},
+			grant: (installationId) =>
+				manager.registry.grantCodeReader(
+					data.repositoryId,
+					data.subject,
+					manager.userId,
+					installationId,
+				),
+			memberPresent: async (memberId) =>
+				(await presentMembers(manager.db, manager.workspaceId, [memberId])).has(memberId),
+			forget: (gone) => manager.registry.forgetCodeReader(gone),
+		});
+		const { detail, held } = seen;
+		if (held || !detail) return;
 		await manager.audit({
 			action: "repository.codeReaderAdded",
 			target: { type: "repository", id: data.repositoryId, label },

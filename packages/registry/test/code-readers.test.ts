@@ -7,7 +7,7 @@ import { runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import type { RepositoryInput, ScanResult } from "@gateweave/agents-model";
 import { describe, expect, it } from "vitest";
-import type { RegistryDO } from "../src";
+import { CODE_INSTALLATION_CHANGED, type RegistryDO } from "../src";
 
 type Stub = ReturnType<typeof registry>;
 const registry = () => env.REGISTRY.getByName(crypto.randomUUID());
@@ -26,6 +26,17 @@ function github(externalId: string, name: string, installationId = "100"): Repos
 		private: true,
 	};
 }
+
+/** The message a registry call throws inside the object, or "" when it returns. */
+const refusal = (stub: Stub, fn: (instance: RegistryDO) => unknown) =>
+	inside(stub, (instance) => {
+		try {
+			fn(instance);
+			return "";
+		} catch (error) {
+			return error instanceof Error ? error.message : String(error);
+		}
+	});
 
 const ADA = "member:ada";
 const BOB = "member:bob";
@@ -67,7 +78,7 @@ async function opened(stub: Stub) {
 		github("1", "web"),
 		github("2", "api"),
 	]);
-	expect(await stub.openCodeReading(web, "owner-1")).toEqual({ repository: "acme/web" });
+	expect(await stub.openCodeReading(web, "owner-1", "100")).toEqual({ repository: "acme/web" });
 	return { web, api };
 }
 
@@ -77,13 +88,13 @@ describe("code readers", () => {
 		const [web = ""] = await stub.syncRepositories([github("1", "web")]);
 		expect(await stub.codeAccess(web, ADA)).toBeNull();
 		// No grant on a closed repository.
-		expect(await stub.grantCodeReader(web, ADA, "owner-1")).toBeNull();
-		expect(await stub.openCodeReading(web, "owner-1")).toEqual({ repository: "acme/web" });
+		expect(await stub.grantCodeReader(web, ADA, "owner-1", "100")).toBeNull();
+		expect(await stub.openCodeReading(web, "owner-1", "100")).toEqual({ repository: "acme/web" });
 		// Opened, still nobody reads it.
 		expect(await stub.codeAccess(web, ADA)).toBeNull();
 		expect(await stub.codeRepositories(ADA)).toEqual([]);
 
-		const granted = await stub.grantCodeReader(web, ADA, "owner-1");
+		const granted = await stub.grantCodeReader(web, ADA, "owner-1", "100");
 		expect(granted?.grantId).toMatch(/^[0-9a-f-]{36}$/);
 		expect(await stub.codeAccess(web, ADA)).toEqual({
 			repositoryId: web,
@@ -104,10 +115,10 @@ describe("code readers", () => {
 	it("discovery lists only the repositories granted to that reader", async () => {
 		const stub = registry();
 		const { web, api } = await opened(stub);
-		await stub.openCodeReading(api, "owner-1");
+		await stub.openCodeReading(api, "owner-1", "100");
 		const BOT = await scannedAgent(stub, web);
-		await stub.grantCodeReader(web, ADA, "owner-1");
-		await stub.grantCodeReader(api, BOT, "owner-1");
+		await stub.grantCodeReader(web, ADA, "owner-1", "100");
+		await stub.grantCodeReader(api, BOT, "owner-1", "100");
 		expect((await stub.codeRepositories(ADA)).map(({ name }) => name)).toEqual(["web"]);
 		expect((await stub.codeRepositories(BOT)).map(({ name }) => name)).toEqual(["api"]);
 	});
@@ -115,12 +126,12 @@ describe("code readers", () => {
 	it("granting again keeps the grant; revoking and granting again makes a new one", async () => {
 		const stub = registry();
 		const { web } = await opened(stub);
-		const first = await stub.grantCodeReader(web, ADA, "owner-1");
-		expect(await stub.grantCodeReader(web, ADA, "admin-2")).toEqual(first);
+		const first = await stub.grantCodeReader(web, ADA, "owner-1", "100");
+		expect(await stub.grantCodeReader(web, ADA, "admin-2", "100")).toEqual(first);
 		expect(await stub.revokeCodeReader(web, ADA)).toBe(true);
 		expect(await stub.codeAccess(web, ADA)).toBeNull();
 		expect(await stub.revokeCodeReader(web, ADA)).toBe(false);
-		const second = await stub.grantCodeReader(web, ADA, "owner-1");
+		const second = await stub.grantCodeReader(web, ADA, "owner-1", "100");
 		expect(second?.grantId).not.toBe(first?.grantId);
 		expect((await stub.codeAccess(web, ADA))?.grantId).toBe(second?.grantId);
 	});
@@ -128,10 +139,10 @@ describe("code readers", () => {
 	it("a reader who leaves loses only their own grants, and returns with none", async () => {
 		const stub = registry();
 		const { web, api } = await opened(stub);
-		await stub.openCodeReading(api, "owner-1");
-		await stub.grantCodeReader(web, ADA, "owner-1");
-		await stub.grantCodeReader(api, ADA, "owner-1");
-		await stub.grantCodeReader(web, BOB, "owner-1");
+		await stub.openCodeReading(api, "owner-1", "100");
+		await stub.grantCodeReader(web, ADA, "owner-1", "100");
+		await stub.grantCodeReader(api, ADA, "owner-1", "100");
+		await stub.grantCodeReader(web, BOB, "owner-1", "100");
 		expect(await stub.forgetCodeReader(ADA)).toBe(2);
 		expect(await stub.codeRepositories(ADA)).toEqual([]);
 		expect(await stub.codeAccess(web, BOB)).not.toBeNull();
@@ -149,7 +160,7 @@ describe("code readers", () => {
 			openedAt: null,
 			openedBy: null,
 		});
-		await stub.openCodeReading(web, "owner-1");
+		await stub.openCodeReading(web, "owner-1", "100");
 		expect(await stub.codeReading(web)).toEqual({
 			installationId: "100",
 			openedAt: expect.any(Number),
@@ -169,11 +180,11 @@ describe("code readers", () => {
 	it("closing forgets every reader; opening again starts with none", async () => {
 		const stub = registry();
 		const { web } = await opened(stub);
-		await stub.grantCodeReader(web, ADA, "owner-1");
+		await stub.grantCodeReader(web, ADA, "owner-1", "100");
 		expect(await stub.closeCodeReading(web)).toBe(true);
 		expect(await stub.codeAccess(web, ADA)).toBeNull();
 		expect(await stub.closeCodeReading(web)).toBe(false);
-		await stub.openCodeReading(web, "owner-1");
+		await stub.openCodeReading(web, "owner-1", "100");
 		expect(await stub.codeAccess(web, ADA)).toBeNull();
 		expect(await stub.codeReaders(web)).toEqual([]);
 	});
@@ -181,7 +192,7 @@ describe("code readers", () => {
 	it("a repository the installation stops reaching comes back closed, with no readers", async () => {
 		const stub = registry();
 		const { web } = await opened(stub);
-		await stub.grantCodeReader(web, ADA, "owner-1");
+		await stub.grantCodeReader(web, ADA, "owner-1", "100");
 		// GitHub's list no longer has it.
 		await stub.reconcileInstallation("100", [github("2", "api")]);
 		expect(await stub.codeAccess(web, ADA)).toBeNull();
@@ -189,13 +200,13 @@ describe("code readers", () => {
 		await stub.reconcileInstallation("100", [github("1", "web"), github("2", "api")]);
 		expect(await stub.codeAccess(web, ADA)).toBeNull();
 		expect(await stub.codeReaders(web)).toEqual([]);
-		expect(await stub.grantCodeReader(web, ADA, "owner-1")).toBeNull();
+		expect(await stub.grantCodeReader(web, ADA, "owner-1", "100")).toBeNull();
 	});
 
 	it("an installation removed and linked again does not bring access back", async () => {
 		const stub = registry();
 		const { web } = await opened(stub);
-		await stub.grantCodeReader(web, ADA, "owner-1");
+		await stub.grantCodeReader(web, ADA, "owner-1", "100");
 		await stub.removeInstallation("100");
 		expect(await stub.codeAccess(web, ADA)).toBeNull();
 		await stub.syncRepositories([github("1", "web")]);
@@ -206,16 +217,45 @@ describe("code readers", () => {
 	it("a repository reached through another installation starts closed", async () => {
 		const stub = registry();
 		const { web } = await opened(stub);
-		await stub.grantCodeReader(web, ADA, "owner-1");
+		await stub.grantCodeReader(web, ADA, "owner-1", "100");
 		await stub.syncRepositories([github("1", "web", "200")]);
 		expect(await stub.codeAccess(web, ADA)).toBeNull();
 		expect(await stub.codeReaders(web)).toEqual([]);
 	});
 
+	it("refuses to open or grant for an installation that no longer reaches the repository", async () => {
+		const stub = registry();
+		const [web = ""] = await stub.syncRepositories([github("1", "web")]);
+		// Authority was checked for installation 200, but 100 reaches the repository.
+		expect(await refusal(stub, (instance) => instance.openCodeReading(web, "owner-1", "200"))).toBe(
+			CODE_INSTALLATION_CHANGED,
+		);
+		expect((await stub.codeReading(web))?.openedAt).toBeNull();
+
+		expect(await stub.openCodeReading(web, "owner-1", "100")).toEqual({ repository: "acme/web" });
+		expect(
+			await refusal(stub, (instance) => instance.grantCodeReader(web, ADA, "owner-1", "200")),
+		).toBe(CODE_INSTALLATION_CHANGED);
+		expect(await stub.codeReaders(web)).toEqual([]);
+
+		// Inventory moves it to installation 200 after a check made for 100: closed, and it stays so.
+		await stub.syncRepositories([github("1", "web", "200")]);
+		expect(await refusal(stub, (instance) => instance.openCodeReading(web, "owner-1", "100"))).toBe(
+			CODE_INSTALLATION_CHANGED,
+		);
+		expect((await stub.codeReading(web))?.openedAt).toBeNull();
+		expect(await stub.openCodeReading(web, "owner-1", "200")).toEqual({ repository: "acme/web" });
+		expect(
+			await refusal(stub, (instance) => instance.grantCodeReader(web, ADA, "owner-1", "100")),
+		).toBe(CODE_INSTALLATION_CHANGED);
+		expect(await stub.codeAccess(web, ADA)).toBeNull();
+		expect(await stub.grantCodeReader(web, ADA, "owner-1", "200")).not.toBeNull();
+	});
+
 	it("never opens a repository the workspace does not have, and refuses a malformed reader", async () => {
 		const stub = registry();
 		const { web } = await opened(stub);
-		expect(await stub.openCodeReading("no-such-repository", "owner-1")).toBeNull();
+		expect(await stub.openCodeReading("no-such-repository", "owner-1", "100")).toBeNull();
 		for (const subject of [
 			"ada",
 			"user:ada",
@@ -225,7 +265,7 @@ describe("code readers", () => {
 		]) {
 			const message = await inside(stub, (instance) => {
 				try {
-					instance.grantCodeReader(web, subject, "owner-1");
+					instance.grantCodeReader(web, subject, "owner-1", "100");
 					return "";
 				} catch (error) {
 					return error instanceof Error ? error.message : String(error);
@@ -239,7 +279,7 @@ describe("code readers", () => {
 		const one = registry();
 		const other = registry();
 		const { web } = await opened(one);
-		await one.grantCodeReader(web, ADA, "owner-1");
+		await one.grantCodeReader(web, ADA, "owner-1", "100");
 		const [elsewhere = ""] = await other.syncRepositories([github("1", "web")]);
 		expect(await other.codeAccess(elsewhere, ADA)).toBeNull();
 		expect(await other.codeRepositories(ADA)).toEqual([]);
@@ -252,7 +292,7 @@ describe("code readers", () => {
 		const ids = await stub.syncRepositories([github("1", "web"), github("2", "api")]);
 		for (const repositoryId of ids) {
 			expect(await stub.codeReaders(repositoryId)).toEqual([]);
-			expect(await stub.grantCodeReader(repositoryId, ADA, "owner-1")).toBeNull();
+			expect(await stub.grantCodeReader(repositoryId, ADA, "owner-1", "100")).toBeNull();
 		}
 		expect(await stub.codeRepositories(ADA)).toEqual([]);
 	});
@@ -271,8 +311,8 @@ describe("code readers", () => {
 		await runInDurableObject(stub, (_instance: RegistryDO, state) => {
 			state.storage.sql.exec("UPDATE repositories SET installation_id = NULL WHERE id = ?", web);
 		});
-		expect(await stub.openCodeReading(web, "owner-1")).toBeNull();
-		expect(await stub.grantCodeReader(web, ADA, "owner-1")).toBeNull();
+		expect(await stub.openCodeReading(web, "owner-1", "100")).toBeNull();
+		expect(await stub.grantCodeReader(web, ADA, "owner-1", "100")).toBeNull();
 		expect(await stub.codeAccess(web, ADA)).toBeNull();
 		expect(await stub.codeReaders(web)).toEqual([]);
 	});
@@ -280,18 +320,18 @@ describe("code readers", () => {
 	it("an agent subject is a registry agent: no grant for one the registry does not run", async () => {
 		const stub = registry();
 		const { web } = await opened(stub);
-		expect(await stub.grantCodeReader(web, "agent:reviewer", "owner-1")).toBeNull();
+		expect(await stub.grantCodeReader(web, "agent:reviewer", "owner-1", "100")).toBeNull();
 		expect(await stub.codeReaders(web)).toEqual([]);
 	});
 
 	it("an agent scanned away loses its grants and, restored with the same id, starts with none", async () => {
 		const stub = registry();
 		const { web, api } = await opened(stub);
-		await stub.openCodeReading(api, "owner-1");
+		await stub.openCodeReading(api, "owner-1", "100");
 		const bot = await scannedAgent(stub, web);
-		const first = await stub.grantCodeReader(api, bot, "owner-1");
+		const first = await stub.grantCodeReader(api, bot, "owner-1", "100");
 		expect(first).not.toBeNull();
-		await stub.grantCodeReader(api, ADA, "owner-1");
+		await stub.grantCodeReader(api, ADA, "owner-1", "100");
 
 		expect(await stub.applyScan(web, scanOf(2_000, false))).toBe("applied");
 		expect(await stub.codeAccess(api, bot)).toBeNull();
@@ -300,7 +340,7 @@ describe("code readers", () => {
 		// The scan restores the agent under its old id, without the grant it had.
 		expect(await scannedAgent(stub, web, 3_000)).toBe(bot);
 		expect(await stub.codeAccess(api, bot)).toBeNull();
-		const again = await stub.grantCodeReader(api, bot, "owner-1");
+		const again = await stub.grantCodeReader(api, bot, "owner-1", "100");
 		expect(again?.grantId).not.toBe(first?.grantId);
 		// Other readers keep theirs.
 		expect(await stub.codeAccess(api, ADA)).not.toBeNull();
@@ -312,10 +352,10 @@ describe("code readers", () => {
 			github("1", "web"),
 			github("2", "api"),
 		]);
-		await stub.openCodeReading(api, "owner-1");
+		await stub.openCodeReading(api, "owner-1", "100");
 		const bot = await scannedAgent(stub, web);
-		await stub.grantCodeReader(api, bot, "owner-1");
-		await stub.grantCodeReader(api, ADA, "owner-1");
+		await stub.grantCodeReader(api, bot, "owner-1", "100");
+		await stub.grantCodeReader(api, ADA, "owner-1", "100");
 
 		await stub.reconcileInstallation("100", [github("2", "api")]);
 		expect(await stub.codeAccess(api, bot)).toBeNull();
@@ -336,7 +376,7 @@ describe("code readers", () => {
 			instructions: null,
 		});
 		const subject = `agent:${agent.id}`;
-		expect(await stub.grantCodeReader(web, subject, "owner-1")).not.toBeNull();
+		expect(await stub.grantCodeReader(web, subject, "owner-1", "100")).not.toBeNull();
 		expect(await stub.codeAccess(web, subject)).not.toBeNull();
 		expect(await stub.removeAgent(agent.id)).toBe(true);
 		expect(await stub.codeAccess(web, subject)).toBeNull();

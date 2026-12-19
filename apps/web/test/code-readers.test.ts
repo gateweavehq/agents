@@ -29,7 +29,6 @@ interface ReadersRegistry {
 	syncRepositories(inputs: unknown[]): Promise<string[]>;
 	codeReading(repositoryId: string): Promise<{ openedBy: string | null } | null>;
 	codeReaders(repositoryId: string): Promise<{ subject: string }[]>;
-	grantCodeReader(repositoryId: string, subject: string, by: string): Promise<unknown>;
 }
 
 function call(who: Person, name: string, data: Record<string, unknown>, method?: "GET") {

@@ -157,4 +157,7 @@ The code tools hand out two kinds of continuation: the `snapshot` of `read_pull_
 bound to the reader, the OAuth client and approval, the repository, its installation and the
 reader's grant, the tool it was made for, and, for a diff, the pull request, its head and base and
 the options. One that has expired or no longer matches answers `{"invalid_cursor": true}`,
-whichever kind it is: read the pull request again for fresh ones.
+whichever kind it is. For a `snapshot`, read the pull request again: its answer carries a fresh
+one. For a diff cursor, read the pull request again for its current head and base, then start
+`read_pull_request_diff` over without a `cursor` and follow the `next_cursor` that answer gives.
+`read_pull_request` itself hands out no diff cursor.

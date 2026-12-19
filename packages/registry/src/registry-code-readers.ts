@@ -22,6 +22,9 @@ type Write = <T>(fn: () => T) => T;
 /** Who decided: a user's id, as the app's session or OAuth grant names it. */
 const actor = z.string().min(1).max(100);
 
+/** The GitHub installation whose sharing authority the app checked before the write. */
+const installation = z.string().min(1).max(100);
+
 /** The code-readers RPC area of one registry: validation and synchronous writes. */
 export class RegistryCodeReaders {
 	readonly #db: Db;
@@ -32,10 +35,11 @@ export class RegistryCodeReaders {
 		this.#write = write;
 	}
 
-	open(repositoryId: string, by: string): { repository: string } | null {
+	open(repositoryId: string, by: string, installationId: string): { repository: string } | null {
 		const repository = id.parse(repositoryId);
 		const who = actor.parse(by);
-		return this.#write(() => openCodeReading(this.#db, repository, who, Date.now()));
+		const through = installation.parse(installationId);
+		return this.#write(() => openCodeReading(this.#db, repository, through, who, Date.now()));
 	}
 
 	close(repositoryId: string): boolean {
@@ -43,11 +47,19 @@ export class RegistryCodeReaders {
 		return this.#write(() => closeCodeReading(this.#db, repository, Date.now()));
 	}
 
-	grant(repositoryId: string, subject: string, by: string): { grantId: string } | null {
+	grant(
+		repositoryId: string,
+		subject: string,
+		by: string,
+		installationId: string,
+	): { grantId: string } | null {
 		const repository = id.parse(repositoryId);
 		const reader = codeReaderSubject.parse(subject);
 		const who = actor.parse(by);
-		return this.#write(() => grantCodeReader(this.#db, repository, reader, who, Date.now()));
+		const through = installation.parse(installationId);
+		return this.#write(() =>
+			grantCodeReader(this.#db, repository, through, reader, who, Date.now()),
+		);
 	}
 
 	revoke(repositoryId: string, subject: string): boolean {
