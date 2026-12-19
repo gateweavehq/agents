@@ -837,4 +837,153 @@ describe("reading code over MCP", () => {
 		});
 		await client.close();
 	});
+
+	it("ends every answer GitHub shaped once access is gone, and holds tokens to what they were for", async () => {
+		const owner = await signUp(agents, origin, "shape-owner");
+		const workspaceId = await createWorkspace(agents, origin, owner.headers, "shape-space");
+		const registry = (await agents.registry(workspaceId)) as unknown as CodeRegistry;
+		const [appId = ""] = await registry.syncRepositories([
+			{
+				provider: "github",
+				externalId: String(app.id),
+				installationId: "100",
+				owner: app.owner,
+				name: app.name,
+				defaultBranch: "main",
+				private: true,
+			},
+		]);
+		const member = await agents.db
+			.prepare("SELECT id FROM member WHERE user_id = ? AND organization_id = ?")
+			.bind(owner.userId, workspaceId)
+			.first<{ id: string }>();
+		const subject = `member:${member?.id}`;
+		await registry.openCodeReading(appId, owner.userId);
+		await registry.grantCodeReader(appId, subject, owner.userId);
+
+		// Two files whose names are in a long filter, each too large to share an answer.
+		const name = (index: number) => `src/${String(index).padStart(28, "0")}`;
+		const head = github.makeCommit({ ...app.files, [name(1)]: "a\n", [name(2)]: "b\n" }, [
+			headOf(app),
+		]);
+		const patch = (fill: string) => `@@ -0,0 +1 @@\n+${fill.repeat(60 * 1024)}\n`;
+		github.pulls.set("acme/app", [
+			{
+				number: 4,
+				title: "Long filter",
+				body: "",
+				head: "filter",
+				base: "main",
+				state: "open" as const,
+				merged: false,
+				headSha: head,
+				files: [
+					{ filename: name(1), status: "added", additions: 1, deletions: 0, patch: patch("a") },
+					{ filename: name(2), status: "added", additions: 1, deletions: 0, patch: patch("b") },
+				],
+			},
+		]);
+
+		const { client } = await connect(
+			owner.headers.cookie,
+			"openid offline_access agents agents:code",
+		);
+		const call = (tool: string, args: Record<string, unknown>) =>
+			client.callTool({
+				name: tool,
+				arguments: { workspace: "shape-space", repository: "acme/app", ...args },
+			});
+		const refusedLike = textOf(
+			await client.callTool({
+				name: "read_file",
+				arguments: { workspace: "shape-space", repository: "acme/none", path: "a", ref: "main" },
+			}),
+		);
+		/** Takes the grant away, once, while GitHub answers the next call, and gives it back after. */
+		const revokedDuring = async (run: () => Promise<unknown>) => {
+			let done = false;
+			github.onRepositoryRead = async () => {
+				if (!done) {
+					done = true;
+					await registry.revokeCodeReader(appId, subject);
+				}
+				return undefined;
+			};
+			try {
+				return (await run()) as { isError?: boolean };
+			} finally {
+				github.onRepositoryRead = undefined;
+				await registry.grantCodeReader(appId, subject, owner.userId);
+			}
+		};
+
+		// An unknown ref, a moved branch and a head that is not the pull request's each say
+		// something about the repository: none of them leaves once the grant is gone.
+		const unknown = await revokedDuring(() => call("read_file", { path: "a", ref: "nope" }));
+		expect(textOf(unknown)).toBe(refusedLike);
+		const moved = await revokedDuring(() =>
+			call("read_file", { path: "README.md", ref: "main", expected_commit: "0".repeat(40) }),
+		);
+		expect(textOf(moved)).toBe(refusedLike);
+		const mismatch = await revokedDuring(() =>
+			call("read_pull_request_diff", {
+				number: 4,
+				head_sha: "e".repeat(40),
+				base_sha: headOf(app),
+			}),
+		);
+		expect(textOf(mismatch)).toBe(refusedLike);
+		expect(textOf(mismatch)).not.toContain(head);
+		// With access, the same calls answer as before.
+		expect(JSON.parse(textOf(await call("read_file", { path: "a", ref: "nope" })))).toMatchObject({
+			unknown_ref: true,
+		});
+
+		// A long filter still gives a cursor the tool takes back.
+		const paths = Array.from({ length: 100 }, (_, index) => name(index + 1));
+		const diff = (args: Record<string, unknown>) =>
+			call("read_pull_request_diff", { number: 4, head_sha: head, base_sha: headOf(app), ...args });
+		const first = JSON.parse(textOf(await diff({ paths })));
+		expect(first.files.map((file: { path: string }) => file.path)).toEqual([name(1)]);
+		expect(first.next_cursor.length).toBeLessThan(4096);
+		const second = JSON.parse(textOf(await diff({ paths, cursor: first.next_cursor })));
+		expect(second.files.map((file: { path: string }) => file.path)).toEqual([name(2)]);
+		expect(second.next_cursor).toBeNull();
+
+		// A cursor or snapshot is good only for what it was issued for: other options, another
+		// tool, another client of the same person, or a grant given again.
+		const invalidCursor = { invalid_cursor: true };
+		expect(JSON.parse(textOf(await diff({ cursor: first.next_cursor })))).toEqual(invalidCursor);
+		const pr = JSON.parse(textOf(await call("read_pull_request", { number: 4 })));
+		expect(JSON.parse(textOf(await diff({ paths, cursor: pr.snapshot })))).toEqual(invalidCursor);
+		const other = await connect(owner.headers.cookie, "openid offline_access agents agents:code");
+		const fromOther = (tool: string, args: Record<string, unknown>) =>
+			other.client.callTool({
+				name: tool,
+				arguments: { workspace: "shape-space", repository: "acme/app", ...args },
+			});
+		expect(
+			JSON.parse(
+				textOf(
+					await fromOther("read_pull_request_diff", {
+						number: 4,
+						head_sha: head,
+						base_sha: headOf(app),
+						paths,
+						cursor: first.next_cursor,
+					}),
+				),
+			),
+		).toEqual(invalidCursor);
+		expect(
+			JSON.parse(textOf(await fromOther("read_file", { path: name(1), snapshot: pr.snapshot }))),
+		).toEqual({ invalid_snapshot: true });
+		await registry.revokeCodeReader(appId, subject);
+		await registry.grantCodeReader(appId, subject, owner.userId);
+		expect(
+			JSON.parse(textOf(await call("read_file", { path: name(1), snapshot: pr.snapshot }))),
+		).toEqual({ invalid_snapshot: true });
+		await other.client.close();
+		await client.close();
+	});
 });

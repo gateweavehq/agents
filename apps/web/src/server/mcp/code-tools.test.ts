@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CODE_ANSWER_BYTES } from "./code-audit";
-import { linesOf, packPatches } from "./code-tools";
+import { linesOf, packPatches, UNTRUSTED_SOURCE } from "./code-tools";
 
 describe("a file's lines, one answer at a time", () => {
 	it("returns the lines asked for, and where the rest starts", () => {
@@ -82,23 +82,32 @@ describe("a diff's patches, one answer at a time", () => {
 		...(patch === undefined ? {} : { patch }),
 	});
 
+	const json = (value: unknown) => new TextEncoder().encode(JSON.stringify(value)).length;
+	const sent = (path: string, text: string) => ({
+		path,
+		status: "modified",
+		patch: { untrusted: true, source: UNTRUSTED_SOURCE, text },
+	});
+	// Each entry is counted as sent, with the comma after it.
+	const sized = (entry: unknown) => json(entry) + 1;
+
 	it("never cuts a patch, and goes on from the first that does not fit", () => {
-		const part = packPatches([file("a", "12345"), file("b", "123456"), file("c", "1")], 0, 10);
+		const files = [file("a", "12345"), file("b", "123456"), file("c", "1")];
+		const max = sized(sent("a", "12345")) + sized(sent("b", "123456")) - 1;
+		const part = packPatches(files, 0, max);
 		expect(part.files.map((each) => each.path)).toEqual(["a"]);
-		expect(part).toMatchObject({ bytes: 5, next: 1 });
-		expect(
-			packPatches([file("a", "12345"), file("b", "123456"), file("c", "1")], 1, 10),
-		).toMatchObject({
-			bytes: 7,
+		expect(part).toMatchObject({ bytes: sized(sent("a", "12345")), next: 1 });
+		expect(packPatches(files, 1, max)).toMatchObject({
+			bytes: sized(sent("b", "123456")) + sized(sent("c", "1")),
 			next: null,
 		});
 	});
 
 	it("says why a file has no patch: binary when it changes no lines, too large otherwise", () => {
 		const part = packPatches(
-			[file("logo.png", undefined, 0), file("big", undefined), file("huge", "x".repeat(11))],
+			[file("logo.png", undefined, 0), file("big", undefined), file("huge", "x".repeat(300))],
 			0,
-			10,
+			400,
 		);
 		expect(part.files).toEqual([
 			{ path: "logo.png", status: "modified", patch: null, reason: "binary" },
@@ -106,5 +115,43 @@ describe("a diff's patches, one answer at a time", () => {
 			{ path: "huge", status: "modified", patch: null, reason: "too_large" },
 		]);
 		expect(part.next).toBeNull();
+	});
+
+	it("pages files with no patch by what they take to send, and always moves on", () => {
+		const files = Array.from({ length: 3000 }, (_, index) =>
+			file(`assets/image-${index}.png`, undefined, 0),
+		);
+		let at: number | null = 0;
+		let seen = 0;
+		let pages = 0;
+		while (at !== null) {
+			const part = packPatches(files, at, CODE_ANSWER_BYTES, 500);
+			expect(part.files.length).toBeGreaterThan(0);
+			// What is sent stays within one answer, the envelope's bytes included.
+			expect(500 + part.files.reduce((total, each) => total + sized(each), 0)).toBe(part.bytes);
+			expect(part.bytes).toBeLessThanOrEqual(CODE_ANSWER_BYTES);
+			seen += part.files.length;
+			at = part.next;
+			pages++;
+		}
+		expect(seen).toBe(3000);
+		expect(pages).toBeGreaterThan(1);
+	});
+
+	it("counts a patch as escaped, not as its raw text", () => {
+		// 60 raw bytes that take 120 once their quotes are escaped.
+		const quoted = '"'.repeat(60);
+		const max = sized(sent("q", "")) + 90;
+		expect(new TextEncoder().encode(quoted).length).toBeLessThan(90);
+		expect(packPatches([file("q", quoted)], 0, max).files).toEqual([
+			{ path: "q", status: "modified", patch: null, reason: "too_large" },
+		]);
+		expect(packPatches([file("q", '"'.repeat(40))], 0, max).files[0]?.patch).not.toBeNull();
+	});
+
+	it("leaves room for the answer around the list", () => {
+		const entry = sized(sent("a", "x"));
+		expect(packPatches([file("a", "x"), file("b", "x")], 0, entry * 2, 0).next).toBeNull();
+		expect(packPatches([file("a", "x"), file("b", "x")], 0, entry * 2, 1).next).toBe(1);
 	});
 });

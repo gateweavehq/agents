@@ -137,45 +137,50 @@ export interface DiffFile {
 }
 
 /**
- * As many files' patches from `start` as fit in one answer. A patch is never cut: one too large
- * for an answer on its own is `too_large`, for `read_file` to read instead. `next` is where the
- * next answer starts, or null at the end.
+ * As many files' patches from `start` as fit in one answer, counted as the answer is sent: each
+ * entry's serialized UTF-8 bytes, escaping and null entries included, after `envelope`, the bytes
+ * of the answer around the list (its fields, the cursor and the paths asked). A patch is never
+ * cut: one too large for an answer on its own is `too_large`, for `read_file` to read instead.
+ * Each answer takes at least one entry, so a cursor always moves on. `next` is where the next
+ * answer starts, or null at the end.
  */
 export function packPatches(
 	files: { path: string; status: string; additions: number; deletions: number; patch?: string }[],
 	start: number,
 	maxBytes = CODE_ANSWER_BYTES,
+	envelope = 0,
 ): { files: DiffFile[]; bytes: number; next: number | null } {
 	const encoder = new TextEncoder();
+	const sizeOf = (entry: DiffFile) => encoder.encode(JSON.stringify(entry)).length + 1;
 	const packed: DiffFile[] = [];
-	let bytes = 0;
+	let bytes = envelope;
 	let at = start;
 	for (; at < files.length; at++) {
 		const file = files[at];
 		if (!file) break;
-		if (file.patch === undefined) {
-			// GitHub leaves a patch out for a binary file, which changes no lines, and for a large diff.
-			const binary = file.additions === 0 && file.deletions === 0;
-			packed.push({
-				path: file.path,
-				status: file.status,
-				patch: null,
-				reason: binary ? "binary" : "too_large",
-			});
-			continue;
-		}
-		const size = encoder.encode(file.patch).length;
-		if (size > maxBytes) {
-			packed.push({ path: file.path, status: file.status, patch: null, reason: "too_large" });
-			continue;
-		}
-		if (bytes + size > maxBytes) break;
-		bytes += size;
-		packed.push({
+		const withheld = (reason: "binary" | "too_large"): DiffFile => ({
 			path: file.path,
 			status: file.status,
-			patch: { untrusted: true, source: UNTRUSTED_SOURCE, text: file.patch },
+			patch: null,
+			reason,
 		});
+		let entry: DiffFile;
+		if (file.patch === undefined) {
+			// GitHub leaves a patch out for a binary file, which changes no lines, and for a large diff.
+			entry = withheld(file.additions === 0 && file.deletions === 0 ? "binary" : "too_large");
+		} else {
+			entry = {
+				path: file.path,
+				status: file.status,
+				patch: { untrusted: true, source: UNTRUSTED_SOURCE, text: file.patch },
+			};
+			// Too large for any answer on its own: named, never sent in part.
+			if (envelope + sizeOf(entry) > maxBytes) entry = withheld("too_large");
+		}
+		const size = sizeOf(entry);
+		if (bytes + size > maxBytes && packed.length > 0) break;
+		bytes += size;
+		packed.push(entry);
 	}
 	return { files: packed, bytes, next: at < files.length ? at : null };
 }

@@ -1,9 +1,10 @@
 /**
  * The opaque tokens the code tools hand out (AGT-324): a pull request's snapshot, which
  * `read_file` takes in place of a branch, and a diff's cursor. Each is signed by the server and
- * bound to everything it was issued for: who asked and through which client, the installation,
- * repository and reader grant, the tool it is for, the pull request, its head and base, and the
- * options. A grant taken away and given again has a new id, so tokens from before stop working.
+ * bound to everything it was issued for: who asked, through which client and under which exact
+ * approval, the installation, repository (its GitHub id too) and reader grant, the tool it is for,
+ * the pull request, its head and base, and a digest of the options. A grant taken away and given
+ * again has a new id, and so does an approval given again, so tokens from before stop working.
  * A token is never an access check of its own: every use runs the whole check again.
  * Free of `cloudflare:workers` imports; the caller hands in the server's secret.
  */
@@ -16,13 +17,17 @@ const binding = z.object({
 	aud: z.enum(["read_file", "read_pull_request_diff"]),
 	uid: z.string(),
 	cid: z.string(),
+	/** The exact approval (OAuth consent) the token was issued under. */
+	cons: z.string(),
 	inst: z.string(),
 	repo: z.string(),
+	/** The repository's GitHub id: a link to another repository of the same name is another. */
+	ext: z.string(),
 	grant: z.string(),
 	pr: z.number().int().positive(),
 	head: z.string().regex(/^[0-9a-f]{40}$/),
 	base: z.string().regex(/^[0-9a-f]{40}$/),
-	/** The options a cursor was issued for, such as the paths asked, in one string. */
+	/** A digest of the options a cursor was issued for, such as the paths asked. */
 	opts: z.string(),
 	/** Where a cursor goes on from. */
 	at: z.number().int().nonnegative(),
@@ -80,7 +85,10 @@ export async function signCodeToken(
 export async function readCodeToken(
 	secret: string,
 	token: string,
-	expected: Pick<CodeTokenBinding, "aud" | "uid" | "cid" | "inst" | "repo" | "grant"> &
+	expected: Pick<
+		CodeTokenBinding,
+		"aud" | "uid" | "cid" | "cons" | "inst" | "repo" | "ext" | "grant"
+	> &
 		Partial<Omit<CodeTokenBinding, "at">>,
 	now = Date.now(),
 ): Promise<CodeTokenBinding | null> {

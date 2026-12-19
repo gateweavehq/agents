@@ -301,7 +301,7 @@ export class FakeGitHub {
 		const route = `${request.method} ${url.host}${url.pathname}`;
 		const bearer = request.headers.get("authorization")?.replace(/^Bearer /, "") ?? "";
 		const gitObject = url.pathname.match(
-			/^\/repos\/([^/]+)\/([^/]+)\/git\/(?:commits|trees|blobs)\/[0-9a-f]{40}$/,
+			/^\/repos\/([^/]+)\/([^/]+)\/(?:git\/(?:commits|trees|blobs)\/[0-9a-f]{40}|git\/ref\/.+|pulls\/\d+(?:\/files)?)$/,
 		);
 		if (
 			this.onRepositoryRead &&
@@ -443,6 +443,10 @@ export class FakeGitHub {
 			}
 			const text = typeof found === "string" ? found : found.symlink;
 			const bytes = Buffer.from(text, "utf8");
+			// Raw only when asked for, as readTextAt asks; otherwise GitHub's JSON with base64 content.
+			if (request.headers.get("accept")?.includes("application/vnd.github.raw")) {
+				return new Response(bytes, { headers: { "content-length": String(bytes.length) } });
+			}
 			return Response.json({
 				type: typeof found === "string" ? "file" : "symlink",
 				path,

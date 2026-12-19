@@ -6,8 +6,10 @@ const bound = {
 	aud: "read_pull_request_diff" as const,
 	uid: "user-1",
 	cid: "client-1",
+	cons: "consent-1",
 	inst: "100",
 	repo: "repo-1",
+	ext: "7",
 	grant: "grant-1",
 	pr: 5,
 	head: "a".repeat(40),
@@ -21,13 +23,17 @@ describe("code tokens", () => {
 		expect(await readCodeToken(SECRET, token, bound)).toEqual({ ...bound, at: 7 });
 	});
 
-	it("are refused for any other caller, client, grant, repository, tool, PR, head, base or option", async () => {
+	it("are refused for any other caller, client, approval, grant, repository, tool, PR, head, base or option", async () => {
 		const token = await signCodeToken(SECRET, { ...bound, at: 0 });
 		for (const change of [
 			{ uid: "user-2" },
 			{ cid: "client-2" },
+			// The same person and client after approving again: a new consent, not this token's.
+			{ cons: "consent-2" },
 			{ inst: "101" },
 			{ repo: "repo-2" },
+			// A link to another GitHub repository under the same registry id.
+			{ ext: "8" },
 			{ grant: "grant-2" },
 			{ aud: "read_file" as const },
 			{ pr: 6 },

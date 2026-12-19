@@ -283,8 +283,13 @@ interface Checked {
 	repository: string;
 	token: string;
 	record: CodeReadRecord;
-	/** True while everything the call stood on is still so: see `stillReadable`. */
-	stillReadable(): Promise<boolean>;
+}
+
+/** The options a cursor binds, as a short digest: a long filter would not fit a token whole. */
+async function optionsDigest(value: unknown): Promise<string> {
+	const bytes = new TextEncoder().encode(JSON.stringify(value));
+	const digest = await crypto.subtle.digest("SHA-256", bytes);
+	return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
 function failed(value: unknown): CallToolResult {
@@ -339,15 +344,23 @@ export function codeAccessFor(
 					access.externalId,
 					permissions,
 				);
-				return await read({
+				const outcome = await read({
 					membership,
 					access,
 					name: { owner: access.owner, name: access.name },
 					repository: `${access.owner}/${access.name}`,
 					token,
 					record,
-					stillReadable: () => stillReadable({ userId, clientId, consentId }, membership, access),
 				});
+				// Asked last, once, for every answer GitHub's replies shaped, an error's included: an
+				// unknown ref, a moved head or a new base says something about a private repository.
+				if (
+					outcome.kind === "read" &&
+					!(await stillReadable({ userId, clientId, consentId }, membership, access))
+				) {
+					return { kind: "refused", refusal: "access", record: outcome.record };
+				}
+				return outcome;
 			} catch (error) {
 				const status = error instanceof GitHubError ? error.status : null;
 				return { kind: "error", record: { ...record, status } };
@@ -364,8 +377,10 @@ export function codeAccessFor(
 		aud,
 		uid: userId,
 		cid: clientId,
+		cons: consentId,
 		inst: checked.access.installationId,
 		repo: checked.access.repositoryId,
+		ext: checked.access.externalId,
 		grant: checked.access.grantId,
 		pr: pull.number,
 		head: pull.head,
@@ -429,7 +444,13 @@ export function codeAccessFor(
 							...bound
 						} = bindingFor(checked, "read_file", { number: 1, head: "", base: "" }, "");
 						const snapshot = await readCodeToken(secret, input.snapshot, bound);
-						if (!snapshot) return { kind: "refused", refusal: "input", record: checked.record };
+						if (!snapshot) {
+							return {
+								kind: "read",
+								result: failed({ invalid_snapshot: true }),
+								record: checked.record,
+							};
+						}
 						commit = snapshot.head;
 						label = `pull/${snapshot.pr}`;
 						pullRequest = snapshot.pr;
@@ -459,10 +480,6 @@ export function codeAccessFor(
 						};
 					}
 					const read = await fileAt(checked.token, checked.name, commit, input.path);
-					// Asked again before answering: whatever changed while GitHub answered ends here.
-					if (!(await checked.stillReadable())) {
-						return { kind: "refused", refusal: "access", record: checked.record };
-					}
 					const { result, bytes } = fileAnswer(checked.repository, label, commit, read, input);
 					return {
 						kind: "read",
@@ -502,9 +519,6 @@ export function codeAccessFor(
 						};
 					}
 					const pull = read.pull;
-					if (!(await checked.stillReadable())) {
-						return { kind: "refused", refusal: "access", record };
-					}
 					const snapshot = await signCodeToken(secret, {
 						...bindingFor(checked, "read_file", pull, ""),
 						at: 0,
@@ -519,13 +533,13 @@ export function codeAccessFor(
 		},
 
 		readPullRequestDiff(input) {
-			const opts = JSON.stringify(input.paths ?? null);
 			return onRepository(
 				"read_pull_request_diff",
 				input.workspace,
 				input.repository,
 				{ contents: "read", pull_requests: "read" },
 				async (checked) => {
+					const opts = await optionsDigest(input.paths ?? null);
 					const record = {
 						...checked.record,
 						pullRequest: input.number,
@@ -541,7 +555,8 @@ export function codeAccessFor(
 					let start = 0;
 					if (input.cursor !== undefined) {
 						const bound = await readCodeToken(secret, input.cursor, expected);
-						if (!bound) return { kind: "refused", refusal: "input", record };
+						// Another approval, tool, pull request, commit or set of paths: not this cursor.
+						if (!bound) return { kind: "read", result: failed({ invalid_cursor: true }), record };
 						start = bound.at;
 					}
 					const read = await pullSnapshot(checked.token, checked.name, input.number);
@@ -578,26 +593,27 @@ export function codeAccessFor(
 					}
 					const wanted = input.paths ? new Set(input.paths) : null;
 					const files = wanted ? pull.files.filter((file) => wanted.has(file.path)) : pull.files;
-					const part = packPatches(files, start);
-					if (!(await checked.stillReadable())) {
-						return { kind: "refused", refusal: "access", record };
-					}
+					const around = (files: unknown[], next: string | null) => ({
+						repository: checked.repository,
+						number: pull.number,
+						head_sha: pull.head,
+						base_sha: pull.base,
+						merge_base_sha: pull.mergeBase,
+						files,
+						next_cursor: next,
+						...(pull.filesComplete
+							? {}
+							: { incomplete: true, incomplete_reason: pull.incompleteReason }),
+					});
+					// The answer around the list, measured with the longest cursor it could carry.
+					const longest = await signCodeToken(secret, { ...expected, at: files.length });
+					const envelope = new TextEncoder().encode(JSON.stringify(around([], longest))).length;
+					const part = packPatches(files, start, CODE_ANSWER_BYTES, envelope);
 					const next =
 						part.next === null ? null : await signCodeToken(secret, { ...expected, at: part.next });
 					return {
 						kind: "read",
-						result: answer({
-							repository: checked.repository,
-							number: pull.number,
-							head_sha: pull.head,
-							base_sha: pull.base,
-							merge_base_sha: pull.mergeBase,
-							files: part.files,
-							next_cursor: next,
-							...(pull.filesComplete
-								? {}
-								: { incomplete: true, incomplete_reason: pull.incompleteReason }),
-						}),
+						result: answer(around(part.files, next)),
 						record: { ...record, bytes: part.bytes },
 					};
 				},
