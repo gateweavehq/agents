@@ -97,6 +97,8 @@ export function createAuth(config: AuthConfig) {
 	const oidcHooks = oidcDatabaseHooks();
 	// What an audited change replaced, read before it is made, for the after hook to record.
 	const replacedBy = new WeakMap<Request, Replaced>();
+	// The public demo reads no code (AGT-324): it neither offers, registers nor issues the scope.
+	const codeScopes = config.demo ? [] : [MCP_CODE_SCOPE];
 
 	/** Records what an audited path did. Logged, not thrown, when it fails: the change is made. */
 	async function audit(
@@ -553,7 +555,7 @@ export function createAuth(config: AuthConfig) {
 											"offline_access",
 											MCP_SCOPE,
 											MCP_RUN_SCOPE,
-											MCP_CODE_SCOPE,
+											...codeScopes,
 										],
 									},
 									{
@@ -597,7 +599,7 @@ export function createAuth(config: AuthConfig) {
 								"offline_access",
 								MCP_SCOPE,
 								MCP_RUN_SCOPE,
-								MCP_CODE_SCOPE,
+								...codeScopes,
 								...(config.externalMcpResource ? [EXTERNAL_MCP_SCOPE] : []),
 							],
 							extensions: [
@@ -628,7 +630,7 @@ export function createAuth(config: AuthConfig) {
 							// Code is never a default: a client registers for it and the person approves it.
 							clientRegistrationAllowedScopes: [
 								MCP_RUN_SCOPE,
-								MCP_CODE_SCOPE,
+								...codeScopes,
 								...(config.externalMcpResource ? [EXTERNAL_MCP_SCOPE] : []),
 							],
 							// Some clients leave out application_type; infer it from the redirect URIs.

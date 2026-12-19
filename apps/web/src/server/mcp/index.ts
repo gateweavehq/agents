@@ -35,7 +35,7 @@ export function mcpProtectedMetadata(request: Request): Response | null {
 		bearer_methods_supported: ["header"],
 		dpop_signing_alg_values_supported: [...DPOP_SIGNING_ALGORITHMS],
 		dpop_bound_access_tokens_required: false,
-		scopes_supported: [MCP_SCOPE, MCP_RUN_SCOPE, MCP_CODE_SCOPE],
+		scopes_supported: [MCP_SCOPE, MCP_RUN_SCOPE, ...(demoEnabled() ? [] : [MCP_CODE_SCOPE])],
 	});
 }
 
