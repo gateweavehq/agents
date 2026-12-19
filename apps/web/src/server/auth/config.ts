@@ -37,7 +37,7 @@ import {
 } from "./oidc-sign-in";
 import { passwordTries, tellOfSpentTries } from "./password-tries";
 import { passwordResetLink } from "./reset-link";
-import { EXTERNAL_MCP_SCOPE, MCP_RUN_SCOPE, MCP_SCOPE } from "./scopes";
+import { EXTERNAL_MCP_SCOPE, MCP_CODE_SCOPE, MCP_RUN_SCOPE, MCP_SCOPE } from "./scopes";
 import { sessionOf } from "./session-of";
 
 export interface AuthConfig {
@@ -97,6 +97,8 @@ export function createAuth(config: AuthConfig) {
 	const oidcHooks = oidcDatabaseHooks();
 	// What an audited change replaced, read before it is made, for the after hook to record.
 	const replacedBy = new WeakMap<Request, Replaced>();
+	// The public demo reads no code (AGT-324): it neither offers, registers nor issues the scope.
+	const codeScopes = config.demo ? [] : [MCP_CODE_SCOPE];
 
 	/** Records what an audited path did. Logged, not thrown, when it fails: the change is made. */
 	async function audit(
@@ -553,6 +555,7 @@ export function createAuth(config: AuthConfig) {
 											"offline_access",
 											MCP_SCOPE,
 											MCP_RUN_SCOPE,
+											...codeScopes,
 										],
 									},
 									{
@@ -596,6 +599,7 @@ export function createAuth(config: AuthConfig) {
 								"offline_access",
 								MCP_SCOPE,
 								MCP_RUN_SCOPE,
+								...codeScopes,
 								...(config.externalMcpResource ? [EXTERNAL_MCP_SCOPE] : []),
 							],
 							extensions: [
@@ -623,8 +627,10 @@ export function createAuth(config: AuthConfig) {
 								MCP_SCOPE,
 								MCP_RUN_SCOPE,
 							],
+							// Code is never a default: a client registers for it and the person approves it.
 							clientRegistrationAllowedScopes: [
 								MCP_RUN_SCOPE,
+								...codeScopes,
 								...(config.externalMcpResource ? [EXTERNAL_MCP_SCOPE] : []),
 							],
 							// Some clients leave out application_type; infer it from the redirect URIs.
@@ -702,7 +708,7 @@ function isDemoBlocked(path: string): boolean {
 /** What a client may send to an auth path that has no rule of its own: Better Auth's default. */
 export const DEFAULT_AUTH_LIMIT = { window: 10, max: 100 };
 
-export { EXTERNAL_MCP_SCOPE, MCP_RUN_SCOPE, MCP_SCOPE } from "./scopes";
+export { EXTERNAL_MCP_SCOPE, MCP_CODE_SCOPE, MCP_RUN_SCOPE, MCP_SCOPE } from "./scopes";
 
 const EXTERNAL_GRANT_SCOPES = new Set([
 	"openid",

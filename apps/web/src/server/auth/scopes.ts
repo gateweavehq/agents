@@ -8,5 +8,13 @@ export const MCP_SCOPE = "agents";
  */
 export const MCP_RUN_SCOPE = "agents:run";
 
+/**
+ * Lets an MCP client read the source code and pull requests of repositories an owner or admin
+ * opened to this person (AGT-324). Granted beside `agents`, never instead of it, and never by
+ * default: a client asks for it. It reads and never writes, and it reaches only repositories that
+ * were opened for MCP and name this person as a reader, whatever else they may see.
+ */
+export const MCP_CODE_SCOPE = "agents:code";
+
 /** Read-only access for an outside AI client, pinned to one workspace by its exact approval. */
 export const EXTERNAL_MCP_SCOPE = "agents:external-read";

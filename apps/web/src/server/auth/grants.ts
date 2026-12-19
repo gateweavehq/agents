@@ -1,7 +1,7 @@
 import { and, eq, max } from "drizzle-orm";
 import type { Database } from "../db";
 import { schema } from "../db";
-import { EXTERNAL_MCP_SCOPE, MCP_RUN_SCOPE, MCP_SCOPE } from "./scopes";
+import { EXTERNAL_MCP_SCOPE, MCP_CODE_SCOPE, MCP_RUN_SCOPE, MCP_SCOPE } from "./scopes";
 
 /** Helpers for the exact OAuth approval an MCP access token was issued under. */
 
@@ -149,7 +149,11 @@ export async function hasGrant(
 /** The consent scopes an operator token needs, derived from what the signed token itself carries. */
 export function operatorConsentRequirements(scope: string | readonly string[]): string[] {
 	const tokenScopes = typeof scope === "string" ? scope.split(" ") : scope;
-	return tokenScopes.includes(MCP_RUN_SCOPE) ? [MCP_SCOPE, MCP_RUN_SCOPE] : [MCP_SCOPE];
+	// Each scope the token carries beyond `agents` must still be in the approval it came from.
+	return [
+		MCP_SCOPE,
+		...[MCP_RUN_SCOPE, MCP_CODE_SCOPE].filter((each) => tokenScopes.includes(each)),
+	];
 }
 
 export interface OperatorApprovalBinding {
