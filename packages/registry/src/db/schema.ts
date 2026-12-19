@@ -95,6 +95,13 @@ export const repositories = sqliteTable(
 		 * order. Only an owner or admin sets them: a scan of the repository never does.
 		 */
 		checks: text("checks", { mode: "json" }).$type<string[]>().notNull().default(sql`'[]'`),
+		/**
+		 * When someone with sharing authority opened the repository's code to MCP readers, and who.
+		 * Null while it is closed, which it is until opened and again whenever the connection stops
+		 * reaching it (`code-readers.ts`).
+		 */
+		codeReadableAt: integer("code_readable_at"),
+		codeReadableBy: text("code_readable_by"),
 		createdAt: integer("created_at").notNull(),
 		updatedAt: integer("updated_at").notNull(),
 		/** Set when the connection no longer reaches it. What it held is kept for when it returns. */
@@ -1351,5 +1358,29 @@ export const reviewReceipts = sqliteTable(
 			table.reviewCommit,
 			table.reviewId,
 		),
+	],
+);
+
+/**
+ * Who may read a repository's code over MCP: one row per member or agent an owner or admin
+ * named. A new grant gets a new id, so what was handed out under an earlier one ends with it.
+ * Rows go when the repository is closed or no longer reached (`code-readers.ts`).
+ */
+export const codeReaders = sqliteTable(
+	"code_readers",
+	{
+		repositoryId: text("repository_id")
+			.notNull()
+			.references(() => repositories.id),
+		/** `member:<id>` or `agent:<id>`. */
+		subject: text("subject").notNull(),
+		grantId: text("grant_id").notNull(),
+		grantedBy: text("granted_by").notNull(),
+		grantedAt: integer("granted_at").notNull(),
+	},
+	(table) => [
+		primaryKey({ columns: [table.repositoryId, table.subject] }),
+		uniqueIndex("code_readers_grant_idx").on(table.grantId),
+		index("code_readers_subject_idx").on(table.subject),
 	],
 );

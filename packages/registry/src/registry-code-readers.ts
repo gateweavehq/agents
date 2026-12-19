@@ -1,0 +1,73 @@
+import { registryId as id } from "@gateweave/agents-model";
+import { z } from "zod";
+import {
+	type CodeAccess,
+	type CodeReader,
+	closeCodeReading,
+	codeAccess,
+	codeReaderSubject,
+	codeReadersOf,
+	codeRepositoriesOf,
+	forgetCodeReader,
+	grantCodeReader,
+	openCodeReading,
+	revokeCodeReader,
+} from "./code-readers";
+import type { Db } from "./state";
+
+type Write = <T>(fn: () => T) => T;
+
+/** Who decided: a user's id, as the app's session or OAuth grant names it. */
+const actor = z.string().min(1).max(100);
+
+/** The code-readers RPC area of one registry: validation and synchronous writes. */
+export class RegistryCodeReaders {
+	readonly #db: Db;
+	readonly #write: Write;
+
+	constructor({ db, write }: { db: Db; write: Write }) {
+		this.#db = db;
+		this.#write = write;
+	}
+
+	open(repositoryId: string, by: string): { repository: string } | null {
+		const repository = id.parse(repositoryId);
+		const who = actor.parse(by);
+		return this.#write(() => openCodeReading(this.#db, repository, who, Date.now()));
+	}
+
+	close(repositoryId: string): boolean {
+		const repository = id.parse(repositoryId);
+		return this.#write(() => closeCodeReading(this.#db, repository, Date.now()));
+	}
+
+	grant(repositoryId: string, subject: string, by: string): { grantId: string } | null {
+		const repository = id.parse(repositoryId);
+		const reader = codeReaderSubject.parse(subject);
+		const who = actor.parse(by);
+		return this.#write(() => grantCodeReader(this.#db, repository, reader, who, Date.now()));
+	}
+
+	revoke(repositoryId: string, subject: string): boolean {
+		const repository = id.parse(repositoryId);
+		const reader = codeReaderSubject.parse(subject);
+		return this.#write(() => revokeCodeReader(this.#db, repository, reader));
+	}
+
+	forget(subject: string): number {
+		const reader = codeReaderSubject.parse(subject);
+		return this.#write(() => forgetCodeReader(this.#db, reader));
+	}
+
+	readers(repositoryId: string): CodeReader[] {
+		return codeReadersOf(this.#db, id.parse(repositoryId));
+	}
+
+	access(repositoryId: string, subject: string): CodeAccess | null {
+		return codeAccess(this.#db, id.parse(repositoryId), codeReaderSubject.parse(subject));
+	}
+
+	repositories(subject: string): CodeAccess[] {
+		return codeRepositoriesOf(this.#db, codeReaderSubject.parse(subject));
+	}
+}

@@ -6,7 +6,7 @@ import { LegalLinks } from "#/components/legal-links";
 import { Button } from "#/components/ui/button";
 import { authClient, inAuthorizationFlow } from "#/lib/auth-client";
 import { destination, getConsentRequest } from "#/lib/oauth";
-import { scopeAccessText } from "#/lib/oauth-consent";
+import { codeAccessText, scopeAccessText } from "#/lib/oauth-consent";
 import {
 	type ConsentSummaryState,
 	consentSummaryFor,
@@ -160,6 +160,7 @@ function ConsentPage() {
 						the names of the workspaces you belong to and read their repositories' wikis, which may
 						describe private code.
 						{scopeAccessText(scopes.has("agents:run"))}
+						{codeAccessText(scopes.has("agents:code"))}
 					</>
 				)}
 			</p>

@@ -6,6 +6,7 @@ import type {
 	ScanResult,
 } from "@gateweave/agents-model";
 import { and, eq, isNull, sql } from "drizzle-orm";
+import { forgetAgentReaders, forgetCodeAccess } from "./code-readers";
 import {
 	type AssetRow,
 	agentAssets,
@@ -79,6 +80,9 @@ function syncEach(
 			const { installationId, owner, name, defaultBranch, private: isPrivate } = input;
 			if (input.provider === "github" && installationId !== existing.installationId)
 				onGitHubRebind?.(input.externalId);
+			// Coming back, or reached through another installation, its code starts closed again.
+			if (existing.removedAt !== null || installationId !== existing.installationId)
+				forgetCodeAccess(db, [existing.id], now);
 			db.update(repositories)
 				.set({
 					installationId,
@@ -122,22 +126,30 @@ export function reconcileInstallation(
 		.from(repositories)
 		.where(and(eq(repositories.installationId, installationId), isNull(repositories.removedAt)))
 		.all();
-	for (const { id } of known) {
-		if (kept.has(id)) continue;
+	const gone = known.map(({ id }) => id).filter((id) => !kept.has(id));
+	for (const id of gone) {
 		db.update(repositories)
 			.set({ removedAt: now, updatedAt: now })
 			.where(eq(repositories.id, id))
 			.run();
 	}
+	forgetCodeAccess(db, gone, now);
 	return ids;
 }
 
 /** Marks every repository of an installation as removed, when it is uninstalled or unlinked. */
 export function removeInstallation(db: Db, installationId: string, now: number): void {
-	db.update(repositories)
+	const gone = db
+		.update(repositories)
 		.set({ removedAt: now, updatedAt: now })
 		.where(and(eq(repositories.installationId, installationId), isNull(repositories.removedAt)))
-		.run();
+		.returning({ id: repositories.id })
+		.all();
+	forgetCodeAccess(
+		db,
+		gone.map(({ id }) => id),
+		now,
+	);
 }
 
 /** Records why a scan failed. What earlier scans found stays. */
@@ -222,10 +234,13 @@ export function applyScan(
 		// One row at a time: Durable Object SQLite binds at most 100 parameters per query.
 		for (const assetId of linked) db.insert(agentAssets).values({ agentId, assetId }).run();
 	}
+	const vanished: string[] = [];
 	for (const gone of knownAgents.values()) {
 		if (gone.removedAt !== null) continue;
 		db.update(agents).set({ removedAt: now, updatedAt: now }).where(eq(agents.id, gone.id)).run();
+		vanished.push(gone.id);
 	}
+	forgetAgentReaders(db, vanished);
 
 	db.update(repositories)
 		.set({
