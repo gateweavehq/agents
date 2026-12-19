@@ -35,7 +35,7 @@ jobs:
       github.event_name == 'pull_request_target' ||
       (contains(github.event.comment.body, '/claim') ||
        contains(github.event.comment.body, '/release'))
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER == 'self' && fromJSON('["self-hosted","linux","x64","gw-ci"]') || 'ubuntu-latest' }}
     timeout-minutes: 5
     steps:
       # Tag: v7.0.1
