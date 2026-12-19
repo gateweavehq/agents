@@ -5,8 +5,7 @@
 import { envName } from "@gateweave/agents-model";
 
 export type ParsedVariables =
-	| { ok: true; variables: Record<string, string> }
-	| { ok: false; error: string };
+	{ ok: true; variables: Record<string, string> } | { ok: false; error: string };
 
 /**
  * One variable per line, split at the first `=`; the value is the rest of the line as written.

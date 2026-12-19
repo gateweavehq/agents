@@ -115,9 +115,7 @@ export interface ChunkSink {
 
 /** How a turn of an engine went: `unfinished` when the CLI ended without saying. */
 export type EngineOutcome =
-	| { status: "succeeded" }
-	| { status: "failed"; error: string }
-	| { status: "unfinished" };
+	{ status: "succeeded" } | { status: "failed"; error: string } | { status: "unfinished" };
 
 /** Follows one turn of an engine, a line of its output at a time. */
 export interface EngineTurn {

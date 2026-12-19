@@ -16,9 +16,7 @@ type PinnedArtifact = RepositoryName & {
 };
 
 export type EvaluationOutcomeFile =
-	| { status: "ok"; observedHash: string }
-	| { status: "invalid" }
-	| { status: "blocked" };
+	{ status: "ok"; observedHash: string } | { status: "invalid" } | { status: "blocked" };
 
 /**
  * Reads one regular UTF-8 file at an immutable artifact commit without exposing its bytes.

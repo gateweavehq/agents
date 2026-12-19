@@ -31,8 +31,7 @@ export interface AskedAddress {
 }
 
 export type SetupFolderResult =
-	| { ok: true; setup: SetupFolder }
-	| { ok: false; problems: string[] };
+	{ ok: true; setup: SetupFolder } | { ok: false; problems: string[] };
 
 /** Reads a setup folder, given its files' text by path relative to the folder. */
 export function readSetupFolder(files: ReadonlyMap<string, string>): SetupFolderResult {

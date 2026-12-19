@@ -1,9 +1,7 @@
 import type { RegistryDO } from "@gateweave/agents-registry";
 
 type RegistryMethod =
-	| "checkEvaluationInstallation"
-	| "getEvaluationExpectationSource"
-	| "setEvaluationExpectation";
+	"checkEvaluationInstallation" | "getEvaluationExpectationSource" | "setEvaluationExpectation";
 type Registry = {
 	[Method in RegistryMethod]: (
 		...args: Parameters<RegistryDO[Method]>

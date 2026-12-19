@@ -243,8 +243,7 @@ export interface NestedTurnRequest {
 
 /** How a nested turn went: its run and answer (none for a report), or why it had none. */
 export type NestedTurnOutcome =
-	| { runId: string; answer: string | null }
-	| { runId: string | null; error: string };
+	{ runId: string; answer: string | null } | { runId: string | null; error: string };
 
 /** How a trigger's turn began: its run, or why it could not. */
 export type { TriggerTurnOutcome };

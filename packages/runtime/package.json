@@ -32,8 +32,10 @@
 	},
 	"devDependencies": {
 		"@cloudflare/vitest-plugin": "catalog:",
+		"@modelcontextprotocol/client": "catalog:",
 		"@types/node": "catalog:",
 		"esbuild": "catalog:",
+		"tsx": "catalog:",
 		"typescript": "catalog:",
 		"vite": "catalog:",
 		"vitest": "catalog:",

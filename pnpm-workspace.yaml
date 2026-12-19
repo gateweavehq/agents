@@ -7,14 +7,15 @@ packages:
 #
 # Every package with agents also depends on its peers, so that agents resolves once: two copies would
 # not share their types, nor their code in the bundle. They are @ai-sdk/react,
-# @modelcontextprotocol/server, vite, and vite's own peers @types/node and esbuild. `pnpm check` holds
-# this.
+# @modelcontextprotocol/client and @modelcontextprotocol/server, vite, and vite's own peers
+# @types/node, esbuild and tsx. `pnpm check` holds this.
 catalog:
   "@ai-sdk/openai-compatible": 3.0.105
   "@ai-sdk/provider": 4.0.40
   "@ai-sdk/react": 4.0.201
   "@cloudflare/ai-chat": 0.12.7
   "@cloudflare/vitest-plugin": 1.11.3
+  "@modelcontextprotocol/client": 2.5.0
   "@modelcontextprotocol/server": 2.5.0
   "@types/node": 26.6.12
   agents: 0.36.3
@@ -22,6 +23,7 @@ catalog:
   drizzle-kit: 0.31.11
   drizzle-orm: 0.45.4
   esbuild: 0.28.2
+  tsx: 4.23.16
   typescript: 7.0.2
   vite: 8.4.4
   vitest: 5.1.2

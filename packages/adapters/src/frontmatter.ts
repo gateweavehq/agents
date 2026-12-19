@@ -2,8 +2,7 @@ import { parseDocument } from "yaml";
 import { isPlainObject, messageOf } from "./util";
 
 export type FrontMatter =
-	| { ok: true; data: Record<string, unknown>; body: string }
-	| { ok: false; message: string };
+	{ ok: true; data: Record<string, unknown>; body: string } | { ok: false; message: string };
 
 const FRONT_MATTER = /^---[ \t]*\r?\n(?:([\s\S]*?)\r?\n)?---[ \t]*(?:\r?\n|$)/;
 

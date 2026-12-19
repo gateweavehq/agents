@@ -4,8 +4,7 @@
  */
 
 export type ParsedHeaders =
-	| { ok: true; headers: { name: string; value: string }[] }
-	| { ok: false; error: string };
+	{ ok: true; headers: { name: string; value: string }[] } | { ok: false; error: string };
 
 /** One header per line, split at the first `:`. Blank lines and lines starting with `#` are skipped. */
 export function parseHeaders(text: string): ParsedHeaders {

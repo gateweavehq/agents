@@ -147,8 +147,7 @@ export function directoryFiles(
 }
 
 export type ParsedConfig =
-	| { ok: true; value: Record<string, unknown> }
-	| { ok: false; message: string };
+	{ ok: true; value: Record<string, unknown> } | { ok: false; message: string };
 
 export function parseJsonConfig(text: string): ParsedConfig {
 	try {

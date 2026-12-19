@@ -232,8 +232,7 @@ export function expireReviews(db: Db, now: number): void {
 
 /** What admitting a review's delivery came to. */
 export type ReviewAdmission =
-	| { status: "start"; conversationId: string; attemptId: string }
-	| { status: "settled" };
+	{ status: "start"; conversationId: string; attemptId: string } | { status: "settled" };
 
 /** The event a review's delivery carries, which names the pull request and its head. */
 export function reviewEvent(review: PullRequestReviewRow): string {

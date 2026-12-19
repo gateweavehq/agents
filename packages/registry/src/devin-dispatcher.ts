@@ -214,8 +214,7 @@ export type DevinTrackIngestResult =
 	  };
 
 type ValidatedTrack =
-	| { kind: "inactive"; reason: string }
-	| { kind: "valid"; track: DevinTrackAdmissionEvidence };
+	{ kind: "inactive"; reason: string } | { kind: "valid"; track: DevinTrackAdmissionEvidence };
 
 function validateTrackEvidence(
 	workspaceId: string,
