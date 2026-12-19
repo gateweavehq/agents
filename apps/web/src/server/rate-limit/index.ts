@@ -216,9 +216,9 @@ export async function allowExternalMcpCall(
  * reading code over MCP (AGT-324). It throws when the object cannot be reached, and the caller
  * refuses the request; every other limit keeps counting in the isolate instead.
  */
-export async function consumeStrictly(key: string, rules: Rule[], cost = 1): Promise<Decision> {
+export async function consumeStrictly(key: string, rules: Rule[]): Promise<Decision> {
 	const limiters = objectsIn(env.RATE_LIMITER, deploymentJurisdiction());
-	return limiters.getByName(await sha256(key)).consume(rules, undefined, cost);
+	return limiters.getByName(await sha256(key)).consume(rules);
 }
 
 /**
@@ -250,6 +250,20 @@ async function consumeDurably(key: string, rules: Rule[], pinned?: number): Prom
 		console.error("rate limit: Durable Object unavailable, counting in this isolate", error);
 		return local.consume(key, rules, pinned ?? Date.now());
 	}
+}
+
+/**
+ * Spends from a fixed-period budget in the Durable Object, with no fallback: see
+ * `RateLimiter.spend`. Throws when the object cannot be reached, and the caller refuses.
+ */
+export async function spendStrictly(
+	key: string,
+	max: number,
+	cost: number,
+	resetAt: number,
+): Promise<Decision> {
+	const limiters = objectsIn(env.RATE_LIMITER, deploymentJurisdiction());
+	return limiters.getByName(await sha256(key)).spend(max, cost, resetAt);
 }
 
 async function sha256(text: string) {

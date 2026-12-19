@@ -34,15 +34,13 @@ export function take(
 	allowance: Allowance,
 	rules: readonly Rule[],
 	now: number,
-	// How many units this request uses, such as bytes against a byte budget. One by default.
-	cost = 1,
 ): { decision: Decision; allowance: Allowance } {
 	const next = { ...allowance };
 	let wait = 0;
 	for (const rule of rules) {
 		const window = rule.window * 1000;
 		const key = ruleKey(rule);
-		const used = Math.max(allowance[key] ?? now, now) + (window / rule.max) * cost;
+		const used = Math.max(allowance[key] ?? now, now) + window / rule.max;
 		next[key] = used;
 		wait = Math.max(wait, used - window - now);
 	}
@@ -67,8 +65,8 @@ export class LocalLimiter {
 		this.#capacity = capacity;
 	}
 
-	consume(key: string, rules: readonly Rule[], now: number, cost = 1): Decision {
-		const { decision, allowance } = take(this.#allowances.get(key) ?? {}, rules, now, cost);
+	consume(key: string, rules: readonly Rule[], now: number): Decision {
+		const { decision, allowance } = take(this.#allowances.get(key) ?? {}, rules, now);
 		if (decision.allowed) {
 			this.#allowances.delete(key);
 			this.#allowances.set(key, allowance);

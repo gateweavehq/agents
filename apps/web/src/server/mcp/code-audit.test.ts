@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { LocalLimiter, type Rule } from "../rate-limit/gcra";
+import { LocalLedger } from "../rate-limit/ledger";
 import {
 	answerBytes,
 	CODE_ANSWER_BYTES,
@@ -9,12 +10,13 @@ import {
 	observeCodeRead,
 } from "./code-audit";
 import {
-	CODE_MCP_BYTE_RULES,
 	CODE_MCP_BYTES_PER_PERSON,
 	CODE_MCP_CALLS_PER_PERSON,
 	CODE_MCP_CALLS_PER_REPOSITORY,
 	type CountStrictly,
 	codeLimits,
+	type SpendStrictly,
+	utcDayOf,
 } from "./code-limits";
 
 const reader: CodeReader = {
@@ -37,28 +39,38 @@ function harness(options: { person?: Limit; repository?: Limit; bytes?: Limit } 
 	const rows: CodeAuditRow[] = [];
 	const counted: string[] = [];
 	const counters = new LocalLimiter();
-	const clock = { now: 1_000_000 };
+	const ledgers = new LocalLedger();
+	// 01:00 UTC on 19 December 2026.
+	const clock = { now: Date.UTC(2026, 11, 19, 1) };
 	const kindOf = (key: string) =>
 		key.startsWith("code-mcp-person:")
 			? options.person
 			: key.startsWith("code-mcp-repository:")
 				? options.repository
 				: options.bytes;
-	const count: CountStrictly = async (key, rules, cost) => {
-		counted.push(cost === 1 ? key : `${key}=${cost}`);
+	const count: CountStrictly = async (key, rules) => {
+		counted.push(key);
 		if (kindOf(key) === "broken") throw new Error("Durable Object unavailable");
-		return counters.consume(key, rules, clock.now, cost);
+		return counters.consume(key, rules, clock.now);
 	};
-	const limits = codeLimits(count);
-	const exhaust = (key: string, rules: Rule[], cost = 1) => {
-		while (counters.consume(key, rules, clock.now, cost).allowed);
+	const spend: SpendStrictly = async (key, max, cost, resetAt) => {
+		counted.push(`${key}=${cost}`);
+		if (kindOf(key) === "broken") throw new Error("Durable Object unavailable");
+		return ledgers.spend(key, max, cost, resetAt, clock.now);
+	};
+	const limits = codeLimits(count, spend, () => clock.now);
+	const exhaust = (key: string, rules: Rule[]) => {
+		while (counters.consume(key, rules, clock.now).allowed);
 	};
 	if (options.person === "exhausted")
 		exhaust(`code-mcp-person:${reader.userId}`, CODE_MCP_CALLS_PER_PERSON);
 	if (options.repository === "exhausted")
 		exhaust("code-mcp-repository:workspace-1:repo-1", CODE_MCP_CALLS_PER_REPOSITORY);
-	if (options.bytes === "exhausted")
-		exhaust(`code-mcp-bytes:${reader.userId}`, CODE_MCP_BYTE_RULES, 1024 * 1024);
+	if (options.bytes === "exhausted") {
+		const { day, resetAt } = utcDayOf(clock.now);
+		const key = `code-mcp-bytes:${reader.userId}:${day}`;
+		ledgers.spend(key, CODE_MCP_BYTES_PER_PERSON, CODE_MCP_BYTES_PER_PERSON, resetAt, clock.now);
+	}
 	return {
 		rows,
 		counted,
@@ -98,7 +110,7 @@ describe("observeCodeRead", () => {
 		expect(counted).toEqual([
 			"code-mcp-person:user-1",
 			"code-mcp-repository:workspace-1:repo-1",
-			`code-mcp-bytes:user-1=${bytes}`,
+			`code-mcp-bytes:user-1:2026-12-19=${bytes}`,
 		]);
 		expect(rows).toEqual([
 			{
@@ -303,5 +315,28 @@ describe("observeCodeRead", () => {
 		expect(JSON.stringify(result)).not.toContain("zzzz");
 		expect((result.structuredContent as { retry_after: number }).retry_after).toBeGreaterThan(0);
 		expect(rows).toMatchObject([{ outcome: "refused", refusal: "limit", bytes: 0 }]);
+	});
+
+	it("keeps the byte budget to the UTC day: nothing refills before midnight", async () => {
+		const { deps, limits, clock } = harness();
+		const thirtyTwo = 32 * 1024 * 1024;
+		expect((await limits.bytes(reader.userId, thirtyTwo)).allowed).toBe(true);
+		// Twelve hours later, a refilling allowance would have taken it; the ledger does not.
+		clock.now = Date.UTC(2026, 11, 19, 13);
+		const later = await limits.bytes(reader.userId, thirtyTwo);
+		expect(later).toEqual({ allowed: false, retryAfter: 11 * 60 * 60 });
+		const read = () =>
+			observeCodeRead(deps, reader, "read_file", async () => ({
+				kind: "read",
+				result: text("q".repeat(20 * 1024 * 1024)),
+				record: { repositoryId: null },
+			}));
+		expect((await read()).structuredContent).toEqual({
+			error: "rate_limited",
+			retry_after: 11 * 60 * 60,
+		});
+		// A millisecond into the next day, the same read passes.
+		clock.now = Date.UTC(2026, 11, 20) + 1;
+		expect((await read()).isError).toBeFalsy();
 	});
 });

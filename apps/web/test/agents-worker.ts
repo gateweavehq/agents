@@ -656,7 +656,12 @@ export async function startAgents(
 					consume(
 						rules: { window: number; max: number }[],
 						pinned?: number,
-						cost?: number,
+					): Promise<{ allowed: boolean; retryAfter: number | null }>;
+					spend(
+						max: number,
+						cost: number,
+						resetAt: number,
+						pinned?: number,
 					): Promise<{ allowed: boolean; retryAfter: number | null }>;
 				};
 			};

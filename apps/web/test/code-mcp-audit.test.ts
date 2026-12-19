@@ -1,8 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
-	CODE_MCP_BYTE_RULES,
 	CODE_MCP_BYTES_PER_PERSON,
 	CODE_MCP_CALLS_PER_PERSON,
+	codeLimits,
 } from "../src/server/mcp/code-limits";
 import { startAgents } from "./agents-worker";
 
@@ -76,23 +76,44 @@ describe("code MCP audit", () => {
 		expect(decisions.find((each) => !each.allowed)?.retryAfter).toBeGreaterThan(0);
 	});
 
-	it("spends the byte budget in the Durable Object to the byte, even in parallel", async () => {
-		const limiter = await agents.rateLimiter("code-mcp-bytes:boundary");
-		const pinned = Date.UTC(2026, 11, 19);
+	it("keeps each person's byte budget to the UTC day in the Durable Object", async () => {
+		// The real limits over the real object, on a clock the test sets.
+		const clock = { now: Date.UTC(2026, 11, 19, 1) };
+		const limits = codeLimits(
+			async () => ({ allowed: true, retryAfter: null }),
+			async (key, max, cost, resetAt) =>
+				(await agents.rateLimiter(key)).spend(max, cost, resetAt, clock.now),
+			() => clock.now,
+		);
+		const thirtyTwo = 32 * 1024 * 1024;
+		expect((await limits.bytes("ledger-person", thirtyTwo)).allowed).toBe(true);
+		clock.now = Date.UTC(2026, 11, 19, 13);
+		expect(await limits.bytes("ledger-person", thirtyTwo)).toEqual({
+			allowed: false,
+			retryAfter: 11 * 60 * 60,
+		});
+		// What is left today still fits, to the byte, and not a byte more.
+		const left = CODE_MCP_BYTES_PER_PERSON - thirtyTwo;
+		expect((await limits.bytes("ledger-person", left)).allowed).toBe(true);
+		expect((await limits.bytes("ledger-person", 1)).allowed).toBe(false);
+		clock.now = Date.UTC(2026, 11, 20) + 1;
+		expect((await limits.bytes("ledger-person", thirtyTwo)).allowed).toBe(true);
+	});
+
+	it("lets parallel charges in one day spend exactly the budget", async () => {
+		const clock = { now: Date.UTC(2026, 11, 19, 9) };
+		const limits = codeLimits(
+			async () => ({ allowed: true, retryAfter: null }),
+			async (key, max, cost, resetAt) =>
+				(await agents.rateLimiter(key)).spend(max, cost, resetAt, clock.now),
+			() => clock.now,
+		);
 		const chunk = CODE_MCP_BYTES_PER_PERSON / 64;
-		// 80 reads of a 64th each, at once: exactly 64 fit.
 		const decisions = await Promise.all(
-			Array.from({ length: 80 }, () => limiter.consume(CODE_MCP_BYTE_RULES, pinned, chunk)),
+			Array.from({ length: 80 }, () => limits.bytes("parallel-person", chunk)),
 		);
 		expect(decisions.filter((each) => each.allowed)).toHaveLength(64);
-		expect((await limiter.consume(CODE_MCP_BYTE_RULES, pinned, 1)).allowed).toBe(false);
-
-		const exact = await agents.rateLimiter("code-mcp-bytes:exact");
-		expect(
-			(await exact.consume(CODE_MCP_BYTE_RULES, pinned, CODE_MCP_BYTES_PER_PERSON - 10)).allowed,
-		).toBe(true);
-		expect((await exact.consume(CODE_MCP_BYTE_RULES, pinned, 10)).allowed).toBe(true);
-		expect((await exact.consume(CODE_MCP_BYTE_RULES, pinned, 1)).allowed).toBe(false);
+		expect((await limits.bytes("parallel-person", 1)).allowed).toBe(false);
 	});
 });
 
