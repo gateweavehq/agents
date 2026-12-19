@@ -37,6 +37,12 @@ at `/mcp`.
 
 A token without `agents:run` is not offered `run_agent` or `get_run` at all.
 
+When the operator endpoint is the only resource, omitting `scope` from the authorization
+request defaults to `openid profile email offline_access agents agents:run`. When the external
+endpoint is also enabled, clients must specify their scopes. To read code, the client must
+explicitly request `agents:code` alongside `agents` and the person must approve it.
+Registration alone does not grant access. Refreshing a token cannot add code access.
+
 New authorization codes and refresh-token rows carry the exact approval that authorized them, and
 refresh-token rotations keep that lineage. Exact approval binding is staged only while the external
 facade is enabled: in that mode a new operator access token names it as `consent_id`, and `/mcp`
