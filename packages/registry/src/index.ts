@@ -1,9 +1,11 @@
 export { type BackupRow, readForBackup } from "./backup";
 export type { ChecksSet } from "./checks";
 export {
+	CODE_INSTALLATION_CHANGED,
 	type CodeAccess,
 	type CodeReader,
 	type CodeReaderSubject,
+	type CodeReading,
 	codeReaderSubject,
 } from "./code-readers";
 export type { ConversationTurn } from "./conversations";

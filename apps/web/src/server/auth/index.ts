@@ -1,4 +1,5 @@
 import { env, waitUntil } from "cloudflare:workers";
+import { forgetDepartedMember } from "../code-readers";
 import { createDb } from "../db";
 import { demoEnabled } from "../demo/mode";
 import { mailer } from "../email";
@@ -125,6 +126,13 @@ function buildAuth() {
 		// A workspace that does not answer is asked again by the daily cron.
 		onAccountDeleted: (userId) =>
 			logFailure(forgetInWorkspaces(db, userId), "forgetting a deleted account"),
+		// A registry that does not answer keeps the grant, which reads still refuse, since each one
+		// checks the membership row first; the repository page forgets it when it next lists readers.
+		onMemberGone: (workspaceId, memberId) =>
+			logFailure(
+				forgetDepartedMember(db, workspaceId, memberId),
+				"forgetting a departed member's code grants",
+			),
 		demo,
 	});
 }

@@ -3,6 +3,7 @@ import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { BookOpen, ExternalLink, Lock, RefreshCw } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { CodeReaders } from "#/components/registry/code-readers";
 import { DriftRow } from "#/components/registry/drift";
 import {
 	commitUrl,
@@ -30,6 +31,7 @@ export const Route = createFileRoute("/$workspace/repositories/$repositoryId")({
 function RepositoryPage() {
 	const detail = Route.useLoaderData();
 	const { slug } = useWorkspace();
+	const role = useMyRole();
 	useDocumentTitle(detail ? detail.repository.name : "Repository");
 	useRefreshWhile(detail?.repository.scanPending ?? false);
 
@@ -175,6 +177,9 @@ function RepositoryPage() {
 
 			{/* Sandboxes check out GitHub repositories only, so only theirs have work to check. */}
 			{repository.provider === "github" && <Checks />}
+			{repository.provider === "github" && isAdmin(role) && (
+				<CodeReaders key={repository.id} slug={slug} repositoryId={repository.id} />
+			)}
 
 			{applied.length > 0 && <AppliedSetups />}
 			{applications.length > 0 && <Applications />}

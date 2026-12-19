@@ -151,3 +151,13 @@ schema answers in text.
 | `read_pull_request`      | Read a pull request of a Gateweave repository you may read, at its current head: its state, head, base and merge-base commits, whether it comes from a fork, its title and description as data written by its author, and the files it changes. | `workspace`, `repository`, `number`                                                                    | text                                                         | `agents:code`; the deployment's `CODE_MCP`; an owner or admin opened the repository and named you |
 | `read_pull_request_diff` | Read the diff of a Gateweave pull request, at exactly the head and base read_pull_request gave.                                                                                                                                                 | `workspace`, `repository`, `number`, `head_sha`, `base_sha`, `paths?`, `cursor?`                       | text                                                         | `agents:code`; the deployment's `CODE_MCP`; an owner or admin opened the repository and named you |
 <!-- mcp-tools:end -->
+
+The code tools hand out two kinds of continuation: the `snapshot` of `read_pull_request`, which
+`read_file` takes, and the `next_cursor` of `read_pull_request_diff`. Each lasts 15 minutes and is
+bound to the reader, the OAuth client and approval, the repository, its installation and the
+reader's grant, the tool it was made for, and, for a diff, the pull request, its head and base and
+the options. One that has expired or no longer matches answers `{"invalid_cursor": true}`,
+whichever kind it is. For a `snapshot`, read the pull request again: its answer carries a fresh
+one. For a diff cursor, read the pull request again for its current head and base, then start
+`read_pull_request_diff` over without a `cursor` and follow the `next_cursor` that answer gives.
+`read_pull_request` itself hands out no diff cursor.

@@ -34,13 +34,19 @@ let agents: Awaited<ReturnType<typeof startAgents>>;
 
 interface CodeRegistry {
 	syncRepositories(inputs: unknown[]): Promise<string[]>;
-	openCodeReading(repositoryId: string, by: string): Promise<{ repository: string } | null>;
+	openCodeReading(
+		repositoryId: string,
+		by: string,
+		installationId: string,
+	): Promise<{ repository: string } | null>;
 	grantCodeReader(
 		repositoryId: string,
 		subject: string,
 		by: string,
+		installationId: string,
 	): Promise<{ grantId: string } | null>;
 	revokeCodeReader(repositoryId: string, subject: string): Promise<boolean>;
+	codeReaders(repositoryId: string): Promise<{ subject: string }[]>;
 }
 
 beforeAll(async () => {
@@ -163,16 +169,16 @@ describe("reading code over MCP", () => {
 			arguments: { workspace: "code-space", repository: "acme/none", path: "a", ref: "main" },
 		});
 		expect(textOf(missing)).toBe(textOf(closed));
-		expect(await registry.openCodeReading(appId, owner.userId)).toEqual({
+		expect(await registry.openCodeReading(appId, owner.userId, "100")).toEqual({
 			repository: "acme/app",
 		});
 		expect(textOf(await read({ path: "src/sync.ts", ref: "main" }))).toBe(textOf(closed));
 
 		// Opened by someone who is no owner or admin here: not listed, not read.
-		await registry.openCodeReading(libId, "someone-else");
-		await registry.grantCodeReader(libId, subject, owner.userId);
+		await registry.openCodeReading(libId, "someone-else", "100");
+		await registry.grantCodeReader(libId, subject, owner.userId, "100");
 
-		expect(await registry.grantCodeReader(appId, subject, owner.userId)).not.toBeNull();
+		expect(await registry.grantCodeReader(appId, subject, owner.userId, "100")).not.toBeNull();
 		const listed = JSON.parse(
 			textOf(await client.callTool({ name: "list_code_repositories", arguments: {} })),
 		);
@@ -302,8 +308,8 @@ describe("reading code over MCP", () => {
 			.bind(owner.userId, workspaceId)
 			.first<{ id: string }>();
 		const subject = `member:${member?.id}`;
-		await registry.openCodeReading(appId, owner.userId);
-		await registry.grantCodeReader(appId, subject, owner.userId);
+		await registry.openCodeReading(appId, owner.userId, "100");
+		await registry.grantCodeReader(appId, subject, owner.userId, "100");
 
 		const head = github.makeCommit({ ...app.files, "src/new.ts": "export const added = true;\n" }, [
 			headOf(app),
@@ -421,7 +427,7 @@ describe("reading code over MCP", () => {
 
 		// Revoked, the snapshot it was given reads nothing.
 		await registry.revokeCodeReader(appId, subject);
-		await registry.grantCodeReader(appId, subject, owner.userId);
+		await registry.grantCodeReader(appId, subject, owner.userId, "100");
 		const regranted = await call("read_file", { path: "src/new.ts", snapshot: body.snapshot });
 		expect(regranted.isError).toBe(true);
 		expect(textOf(regranted)).not.toContain("added");
@@ -454,9 +460,9 @@ describe("reading code over MCP", () => {
 				.run();
 			return id;
 		};
-		await registry.openCodeReading(appId, owner.userId);
+		await registry.openCodeReading(appId, owner.userId, "100");
 		const first = await join();
-		await registry.grantCodeReader(appId, `member:${first}`, owner.userId);
+		await registry.grantCodeReader(appId, `member:${first}`, owner.userId, "100");
 
 		const { client } = await connect(
 			reader.headers.cookie,
@@ -480,18 +486,23 @@ describe("reading code over MCP", () => {
 			organizationId: workspaceId,
 		});
 		expect((await read()).isError).toBe(true);
+		// And the grant itself is gone from the registry, not only refused.
+		expect(await registry.codeReaders(appId)).toEqual([]);
 
 		// Back as a new member row, the old grant does not come back with them.
 		const second = await join();
 		expect((await read()).isError).toBe(true);
-		await registry.grantCodeReader(appId, `member:${second}`, owner.userId);
+		expect(await registry.codeReaders(appId)).toEqual([]);
+		await registry.grantCodeReader(appId, `member:${second}`, owner.userId, "100");
 		expect((await read()).isError).toBeFalsy();
 
-		// Leaving runs no Better Auth hook, so the membership check alone has to stop it.
+		// Leaving runs no Better Auth organization hook: the membership check stops the read, and
+		// the leave path forgets the grant.
 		await authApi(agents, origin, "/organization/leave", reader.headers.cookie, {
 			organizationId: workspaceId,
 		});
 		expect((await read()).isError).toBe(true);
+		expect(await registry.codeReaders(appId)).toEqual([]);
 		await client.close();
 	});
 
@@ -514,8 +525,8 @@ describe("reading code over MCP", () => {
 			.prepare("SELECT id FROM member WHERE user_id = ? AND organization_id = ?")
 			.bind(owner.userId, workspaceId)
 			.first<{ id: string }>();
-		await registry.openCodeReading(appId, owner.userId);
-		await registry.grantCodeReader(appId, `member:${member?.id}`, owner.userId);
+		await registry.openCodeReading(appId, owner.userId, "100");
+		await registry.grantCodeReader(appId, `member:${member?.id}`, owner.userId, "100");
 		const claimsOf = (provider: MemoryProvider) => {
 			const payload = (provider.savedTokens?.access_token ?? "").split(".")[1] ?? "";
 			return JSON.parse(atob(payload.replace(/-/g, "+").replace(/_/g, "/"))) as {
@@ -620,9 +631,9 @@ describe("reading code over MCP", () => {
 			)
 			.bind(readerMember, workspaceId, reader.userId, Date.now())
 			.run();
-		await registry.openCodeReading(appId, owner.userId);
-		await registry.grantCodeReader(appId, ownerSubject, owner.userId);
-		await registry.grantCodeReader(appId, `member:${readerMember}`, owner.userId);
+		await registry.openCodeReading(appId, owner.userId, "100");
+		await registry.grantCodeReader(appId, ownerSubject, owner.userId, "100");
+		await registry.grantCodeReader(appId, `member:${readerMember}`, owner.userId, "100");
 
 		/** Runs `change` once, while GitHub is answering the next read. */
 		const whileReading = (change: () => Promise<unknown>) => {
@@ -653,7 +664,7 @@ describe("reading code over MCP", () => {
 			// Granted again while the read was out: another grant, so this read ends.
 			whileReading(async () => {
 				await registry.revokeCodeReader(appId, ownerSubject);
-				await registry.grantCodeReader(appId, ownerSubject, owner.userId);
+				await registry.grantCodeReader(appId, ownerSubject, owner.userId, "100");
 			});
 			const regranted = await read();
 			expect(regranted.isError).toBe(true);
@@ -730,8 +741,8 @@ describe("reading code over MCP", () => {
 			)
 			.bind(adminMember, workspaceId, admin.userId, Date.now())
 			.run();
-		await registry.openCodeReading(appId, admin.userId);
-		await registry.grantCodeReader(appId, `member:${ownerMember?.id}`, admin.userId);
+		await registry.openCodeReading(appId, admin.userId, "100");
+		await registry.grantCodeReader(appId, `member:${ownerMember?.id}`, admin.userId, "100");
 
 		const { client } = await connect(
 			owner.headers.cookie,
@@ -826,8 +837,8 @@ describe("reading code over MCP", () => {
 		// Each repository opened by someone else; only the owner still holds authority here.
 		for (const [index, id] of ids.entries()) {
 			const opener = index === 0 ? owner.userId : `gone-${index}`;
-			await registry.openCodeReading(id, opener);
-			await registry.grantCodeReader(id, `member:${ownerMember?.id}`, opener);
+			await registry.openCodeReading(id, opener, "100");
+			await registry.grantCodeReader(id, `member:${ownerMember?.id}`, opener, "100");
 		}
 		const { client } = await connect(
 			owner.headers.cookie,
@@ -866,8 +877,8 @@ describe("reading code over MCP", () => {
 			.bind(owner.userId, workspaceId)
 			.first<{ id: string }>();
 		const subject = `member:${member?.id}`;
-		await registry.openCodeReading(appId, owner.userId);
-		await registry.grantCodeReader(appId, subject, owner.userId);
+		await registry.openCodeReading(appId, owner.userId, "100");
+		await registry.grantCodeReader(appId, subject, owner.userId, "100");
 
 		// Two files whose names are in a long filter, each too large to share an answer.
 		const name = (index: number) => `src/${String(index).padStart(28, "0")}`;
@@ -924,7 +935,7 @@ describe("reading code over MCP", () => {
 				return (await run()) as { isError?: boolean };
 			} finally {
 				github.onRepositoryRead = undefined;
-				await registry.grantCodeReader(appId, subject, owner.userId);
+				await registry.grantCodeReader(appId, subject, owner.userId, "100");
 			}
 		};
 
@@ -1001,12 +1012,12 @@ describe("reading code over MCP", () => {
 		).toEqual(invalidCursor);
 		expect(
 			JSON.parse(textOf(await fromOther("read_file", { path: name(1), snapshot: pr.snapshot }))),
-		).toEqual({ invalid_snapshot: true });
+		).toEqual(invalidCursor);
 		await registry.revokeCodeReader(appId, subject);
-		await registry.grantCodeReader(appId, subject, owner.userId);
+		await registry.grantCodeReader(appId, subject, owner.userId, "100");
 		expect(
 			JSON.parse(textOf(await call("read_file", { path: name(1), snapshot: pr.snapshot }))),
-		).toEqual({ invalid_snapshot: true });
+		).toEqual(invalidCursor);
 		await other.client.close();
 		await client.close();
 	});

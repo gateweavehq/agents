@@ -61,6 +61,12 @@ function article(role: string): string {
 	return /^[aeiou]/i.test(role) ? `an ${role}` : `a ${role}`;
 }
 
+/** The member or agent a code-reader event names. */
+function codeReader(detail: AuditEvent["detail"], person: (id: string | null) => string): string {
+	if (detail.reader === "agent") return `the agent ${text(detail.agentName) ?? "(no name)"}`;
+	return person(text(detail.member) ?? null);
+}
+
 function provider(id: string | null): string {
 	if (id && Object.hasOwn(MODEL_PROVIDER_NAMES, id)) {
 		return MODEL_PROVIDER_NAMES[id as ModelProvider];
@@ -251,6 +257,18 @@ export function auditSentence(event: AuditEvent, people: People): string {
 				? `set ${now} on ${label}`
 				: `changed the checks of ${label}, which has ${now} now`;
 		}
+		case "repository.codeOpened":
+			return `opened ${label}'s code to MCP readers`;
+		case "repository.codeClosed": {
+			const readers = typeof detail.readers === "number" ? detail.readers : 0;
+			return readers === 0
+				? `closed ${label}'s code to MCP readers`
+				: `closed ${label}'s code to MCP readers, and its ${readers} ${readers === 1 ? "reader lost" : "readers lost"} access`;
+		}
+		case "repository.codeReaderAdded":
+			return `named ${codeReader(detail, person)} a reader of ${label}'s code over MCP`;
+		case "repository.codeReaderRemoved":
+			return `removed ${codeReader(detail, person)} as a reader of ${label}'s code over MCP`;
 		case "project.deleted":
 			return `deleted the project ${label}`;
 		case "library.removed":

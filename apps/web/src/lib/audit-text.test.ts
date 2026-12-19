@@ -135,6 +135,25 @@ describe("audit events in words", () => {
 		expect(checks({ checks: ["curl -H 'Authorization: Bearer abc' example.com"] })).toBe(
 			"changed the checks of acme/api",
 		);
+		// AGT-324: opening a repository's code over MCP, and each reader named or removed.
+		const code = (action: AuditEvent["action"], detail: AuditEvent["detail"] = {}) =>
+			say({ action, target: { type: "repository", id: "r-1", label: "acme/api" }, detail });
+		expect(code("repository.codeOpened")).toBe("opened acme/api's code to MCP readers");
+		expect(code("repository.codeClosed", { readers: 0 })).toBe(
+			"closed acme/api's code to MCP readers",
+		);
+		expect(code("repository.codeClosed", { readers: 2 })).toBe(
+			"closed acme/api's code to MCP readers, and its 2 readers lost access",
+		);
+		expect(code("repository.codeReaderAdded", { reader: "member", member: "user-mo" })).toBe(
+			"named Mo a reader of acme/api's code over MCP",
+		);
+		expect(code("repository.codeReaderRemoved", { reader: "agent", agentName: "Coder" })).toBe(
+			"removed the agent Coder as a reader of acme/api's code over MCP",
+		);
+		expect(code("repository.codeReaderRemoved", { reader: "member", member: "user-gone" })).toBe(
+			"removed a deleted member as a reader of acme/api's code over MCP",
+		);
 		expect(
 			say({
 				action: "track.connected",
