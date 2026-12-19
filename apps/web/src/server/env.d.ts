@@ -16,6 +16,10 @@ declare namespace Cloudflare {
 		AGENTS_DEVIN_MESSAGE_SENDER?: string;
 		AGENTS_DEVIN_MESSAGE_SENDER_TOKEN?: string;
 		EXTERNAL_MCP?: string;
+		/** "1" offers the code-reading tools (AGT-324) to tokens with `agents:code`; off by default. */
+		CODE_MCP?: string;
+		/** GitHub accounts, comma-separated, the code tools' instructions name (AGT-324). */
+		CODE_MCP_OWNERS?: string;
 		/**
 		 * Tests-only: the wall-clock millisecond time external MCP quota tests pin the limiter
 		 * to. Honored only where AGENTS_TEST_HARNESS is also set, and ignored with an error

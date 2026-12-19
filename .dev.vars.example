@@ -129,6 +129,13 @@ BETTER_AUTH_SECRET=
 # Enables the staging-only read-only external MCP facade locally.
 # EXTERNAL_MCP=1
 
+# "1" offers the tools that read a workspace's code over MCP (AGT-324) to tokens with
+# agents:code. Off unless set.
+# CODE_MCP=1
+# The GitHub accounts, comma-separated, whose repositories the code tools' instructions name, so a
+# model picks them over a GitHub connector. Optional.
+# CODE_MCP_OWNERS=acme,acme-labs
+
 # Optional: accepts OAuth Client ID Metadata Documents beside dynamic client registration.
 # It needs BETTER_AUTH_URL; without one the setting is ignored.
 # Leave it out while checking clients that expect dynamic registration alone.

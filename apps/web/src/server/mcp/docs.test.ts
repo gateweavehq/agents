@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { Client } from "@modelcontextprotocol/client";
 import { expect, it } from "vitest";
+import type { CodeAccess } from "./code-tools";
 import { connect } from "./test-client";
 import type { AgentsAccess } from "./tools";
 
@@ -23,6 +24,10 @@ const NEEDS: Record<string, string> = {
 	list_wiki_repos: "`agents`",
 	run_agent: '`agents:run`; the agent\'s "Tasks from MCP clients" setting turned on',
 	get_run: "`agents:run`",
+	list_code_repositories:
+		"`agents:code`; the deployment's `CODE_MCP`; an owner or admin opened the repository and named you",
+	read_file:
+		"`agents:code`; the deployment's `CODE_MCP`; an owner or admin opened the repository and named you",
 };
 
 const NO_ACCESS: AgentsAccess = {
@@ -33,20 +38,29 @@ const NO_ACCESS: AgentsAccess = {
 	runOf: async () => ({ status: "refused" as const, message: "not in this test" }),
 };
 
+const NO_CODE: CodeAccess = {
+	repositories: async () => ({ content: [] }),
+	readFile: async () => ({ content: [] }),
+};
+
 type Listed = Awaited<ReturnType<Client["listTools"]>>["tools"][number];
 
-async function toolsOffered(canRun: boolean): Promise<Listed[]> {
-	const client = await connect(NO_ACCESS, canRun);
+async function toolsOffered(canRun: boolean, code: CodeAccess | null): Promise<Listed[]> {
+	const client = await connect(NO_ACCESS, canRun, code);
 	const { tools } = await client.listTools();
 	await client.close();
 	return tools;
 }
 
-/** Every tool the server can register, under either value of `canRun`, in the order offered. */
+/** Every tool the server can register, with and without run and code access, in the order offered. */
 async function allTools(): Promise<Listed[]> {
 	const byName = new Map<string, Listed>();
-	for (const canRun of [false, true]) {
-		for (const tool of await toolsOffered(canRun)) {
+	for (const [canRun, code] of [
+		[false, null],
+		[true, null],
+		[true, NO_CODE],
+	] as const) {
+		for (const tool of await toolsOffered(canRun, code)) {
 			if (!byName.has(tool.name)) byName.set(tool.name, tool);
 		}
 	}

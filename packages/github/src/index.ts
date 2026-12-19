@@ -11,6 +11,7 @@ export {
 	type UserInstallation,
 	userInstallations,
 } from "./app";
+export { FILE_READ_MAX_BYTES, type FileRead, fileAt, resolveRef } from "./code-read";
 export {
 	type BlobRead,
 	type BranchHead,

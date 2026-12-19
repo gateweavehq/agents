@@ -1,3 +1,4 @@
+import { env } from "cloudflare:workers";
 import { createMcpHandler } from "@modelcontextprotocol/server";
 import { createDpopReplayStore, DPOP_SIGNING_ALGORITHMS } from "better-auth/oauth2";
 import type { JWTPayload } from "jose";
@@ -13,6 +14,7 @@ import {
 import { demoEnabled } from "../demo/mode";
 import { conversationFor, registryFor } from "../registry";
 import { findMembership, findMembershipById, listWorkspaces, workspaceIdsOf } from "../workspaces";
+import { codeAccessFor } from "./code-access";
 import { protectResource } from "./protect";
 import type { AgentsAccess } from "./tools";
 import { createAgentsServer } from "./tools";
@@ -69,9 +71,20 @@ function protect(resource: string) {
 			throw new Error("MCP request without verified credentials");
 		}
 		// agents:run is what run_agent needs; a token without it gets the read tools alone.
+		// agents:code adds the code tools, where the deployment offers them; never on the demo.
+		// Only a token that names the exact approval it came from reads code: stillGranted has
+		// checked that approval still exists and allows agents:code, external facade or not.
+		const consentId = authInfo.extra?.consentId;
+		const readsCode =
+			env.CODE_MCP === "1" &&
+			!demoEnabled() &&
+			authInfo.scopes.includes(MCP_CODE_SCOPE) &&
+			typeof consentId === "string";
 		return createAgentsServer(
 			accessFor(userId, authInfo.clientId),
 			authInfo.scopes.includes(MCP_RUN_SCOPE),
+			readsCode ? codeAccessFor(userId, authInfo.clientId, consentId) : null,
+			(env.CODE_MCP_OWNERS ?? "").split(",").map((owner) => owner.trim()),
 		);
 	});
 
@@ -84,7 +97,7 @@ function protect(resource: string) {
 				scopes: typeof claims.scope === "string" ? claims.scope.split(" ") : [],
 				expiresAt: claims.exp,
 				resource: new URL(resource),
-				extra: { userId: claims.sub },
+				extra: { userId: claims.sub, consentId: claims.consent_id },
 			},
 		});
 	};
@@ -108,7 +121,9 @@ function protect(resource: string) {
 					dpopReplayStore: createDpopReplayStore(internalAdapter),
 					stillGranted: (claims) => {
 						const binding = operatorApprovalBinding(claims);
-						if (externalMcpResource && binding) {
+						// Code reading is always held to its exact approval (AGT-324); the rest
+						// only while the external facade stages exact binding.
+						if (binding && (externalMcpResource || binding.required.includes(MCP_CODE_SCOPE))) {
 							return hasConsent(
 								db,
 								binding.userId,

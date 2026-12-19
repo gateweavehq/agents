@@ -628,8 +628,16 @@ export function createAuth(config: AuthConfig) {
 								{
 									claims: {
 										accessToken: ({ scopes, resources, consentId }) => {
-											if (!config.externalMcpResource || typeof consentId !== "string") return {};
-											const external = resources?.includes(config.externalMcpResource) === true;
+											if (typeof consentId !== "string") return {};
+											const external =
+												config.externalMcpResource !== undefined &&
+												resources?.includes(config.externalMcpResource) === true;
+											// A token that reads code always names its approval (AGT-324), so
+											// /mcp can hold it to that one approval with or without the facade.
+											if (!external && scopes.includes(MCP_CODE_SCOPE)) {
+												return { consent_id: consentId };
+											}
+											if (!config.externalMcpResource) return {};
 											const scope = external ? EXTERNAL_MCP_SCOPE : MCP_SCOPE;
 											if (!scopes.includes(scope)) return {};
 											return { consent_id: consentId };

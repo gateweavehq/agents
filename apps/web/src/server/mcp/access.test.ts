@@ -21,6 +21,7 @@ vi.mock("../auth", () => ({
 }));
 vi.mock("../auth/config", () => ({ MCP_RUN_SCOPE: "agents:run", MCP_SCOPE: "agents" }));
 vi.mock("../demo/mode", () => ({ demoEnabled: () => false }));
+vi.mock("./code-access", () => ({ codeAccessFor: () => null }));
 vi.mock("../registry", () => ({
 	conversationFor: () => ({ runAnswer: async () => null }),
 	registryFor: () => ({ getRun: deps.getRun }),

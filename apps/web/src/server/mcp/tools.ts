@@ -13,6 +13,7 @@ import {
 import { type CallToolResult, McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { MEMBER_ROLES, type MemberRole } from "#/lib/roles";
+import { type CodeAccess, codeInstructions, registerCodeTools } from "./code-tools";
 
 // Agents' MCP tools. They only reach Agents through AgentsAccess, which offers what the signed-in
 // user can see, and nothing more. Free of `cloudflare:workers` imports so the tools can be tested
@@ -230,9 +231,20 @@ export function wikiReposText(repos: readonly WikiRepo[]): string {
  * The server one request talks to, made for the person it acts as. Every tool reaches Agents
  * through `access` alone. `canRun` is whether the token carries `agents:run`: without
  * it the server offers the read tools alone, so a read-only token cannot even see `run_agent`.
+ * `code` is given only for a token that carries `agents:code`, and adds the tools that read a
+ * repository's code; without it they are not listed.
  */
-export function createAgentsServer(access: AgentsAccess, canRun = false): McpServer {
-	const server = new McpServer({ name: "gateweave-agents", version: "1.0.0" });
+export function createAgentsServer(
+	access: AgentsAccess,
+	canRun = false,
+	code: CodeAccess | null = null,
+	codeOwners: readonly string[] = [],
+): McpServer {
+	const server = new McpServer(
+		{ name: "gateweave-agents", version: "1.0.0" },
+		// Only a client that may read code is told about it; other clients see what they always did.
+		code ? { instructions: codeInstructions(codeOwners) } : undefined,
+	);
 
 	if (canRun) {
 		server.registerTool(
@@ -444,6 +456,8 @@ export function createAgentsServer(access: AgentsAccess, canRun = false): McpSer
 		},
 		async ({ workspace }) => text(wikiReposText(await access.wikiRepos(workspace))),
 	);
+
+	if (code) registerCodeTools(server, code);
 
 	return server;
 }
