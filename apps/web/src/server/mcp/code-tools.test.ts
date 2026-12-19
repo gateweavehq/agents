@@ -22,9 +22,29 @@ describe("a file's lines, one answer at a time", () => {
 		});
 	});
 
-	it("cuts one line longer than the limit, so a reader still moves forward", () => {
-		const part = linesOf(`${"x".repeat(20)}\nnext\n`, 1, undefined, 8);
-		expect(part).toMatchObject({ text: "xxxxxxxx", startLine: 1, endLine: 1, nextLine: 2 });
+	it("never cuts a line: one longer than the limit is named, with no part of it sent", () => {
+		const text = `${"x".repeat(20)}\nnext\n`;
+		expect(linesOf(text, 1, undefined, 8)).toEqual({
+			text: "",
+			startLine: 1,
+			endLine: 0,
+			totalLines: 2,
+			nextLine: 2,
+			tooLong: { line: 1, bytes: 21 },
+		});
+		// Lines before it come whole, and the answer stops in front of it.
+		expect(linesOf(`ok\n${text}`, 1, undefined, 8)).toMatchObject({
+			text: "ok\n",
+			endLine: 1,
+			nextLine: 2,
+		});
+		expect(linesOf(text, 2, undefined, 8)).toMatchObject({ text: "next\n", nextLine: null });
+	});
+
+	it("does not split a character of several bytes", () => {
+		const part = linesOf("ğğğğ\n", 1, undefined, 5);
+		expect(part.text).toBe("");
+		expect(part.tooLong).toEqual({ line: 1, bytes: 9 });
 	});
 
 	it("is empty past the end", () => {

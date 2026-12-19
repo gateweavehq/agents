@@ -18,22 +18,16 @@ function github(table: Record<string, unknown>) {
 		const key = url.pathname + url.search;
 		asked.push(key);
 		if (!(key in table)) return Response.json({ message: "Not Found" }, { status: 404 });
-		return Response.json(table[key]);
+		const value = table[key];
+		// A blob is asked for raw: its bytes, as they are.
+		if (value instanceof Uint8Array) {
+			return new Response(new Uint8Array(value), {
+				headers: { "content-length": String(value.length) },
+			});
+		}
+		return Response.json(value);
 	});
 	return asked;
-}
-
-async function file(path: string, bytes: Uint8Array) {
-	let binary = "";
-	for (const byte of bytes) binary += String.fromCharCode(byte);
-	return {
-		type: "file",
-		path,
-		sha: await gitBlobId(bytes),
-		size: bytes.length,
-		encoding: "base64",
-		content: btoa(binary).replace(/(.{60})/g, "$1\n"),
-	};
 }
 
 describe("resolving a branch or tag", () => {
@@ -85,18 +79,70 @@ describe("resolving a branch or tag", () => {
 	});
 });
 
+const ROOT = "1".repeat(40);
+const SRC = "2".repeat(40);
+const VENDOR = "3".repeat(40);
+const PINNED = "4".repeat(40);
+const enc = (text: string) => new TextEncoder().encode(text);
+
+/**
+ * A commit whose root holds `src/x.ts`, an executable `run.sh`, `logo.png`, a symlink `link` to
+ * `src/x.ts`, a submodule `vendor/lib` and `big.bin` over the limit, as GitHub's trees list them.
+ */
+async function commitWith(blobs: Record<string, Uint8Array>, extra: Record<string, unknown> = {}) {
+	const id = async (name: string) => gitBlobId(blobs[name] ?? new Uint8Array());
+	const entry = async (path: string, mode = "100644") => ({
+		path,
+		mode,
+		type: "blob",
+		sha: await id(path),
+		size: blobs[path]?.length ?? 0,
+	});
+	const table: Record<string, unknown> = {
+		[`/repos/acme/site/git/commits/${COMMIT}`]: { tree: { sha: ROOT } },
+		[`/repos/acme/site/git/trees/${ROOT}`]: {
+			truncated: false,
+			tree: [
+				{ path: "src", mode: "040000", type: "tree", sha: SRC },
+				{ path: "vendor", mode: "040000", type: "tree", sha: VENDOR },
+				await entry("run.sh", "100755"),
+				await entry("logo.png"),
+				await entry("a.txt"),
+				await entry("link", "120000"),
+				{ path: "big.bin", mode: "100644", type: "blob", sha: TREE, size: FILE_READ_MAX_BYTES + 1 },
+			],
+		},
+		[`/repos/acme/site/git/trees/${SRC}`]: { truncated: false, tree: [await entry("x.ts")] },
+		[`/repos/acme/site/git/trees/${VENDOR}`]: {
+			truncated: false,
+			tree: [{ path: "lib", mode: "160000", type: "commit", sha: PINNED }],
+		},
+	};
+	for (const bytes of Object.values(blobs)) {
+		table[`/repos/acme/site/git/blobs/${await gitBlobId(bytes)}`] = bytes;
+	}
+	return github({ ...table, ...extra });
+}
+
 describe("reading a file at a commit", () => {
-	it("returns its text, checked against the blob id", async () => {
-		const bytes = new TextEncoder().encode("export const x = 1;\n".repeat(20));
-		github({ [`/repos/acme/site/contents/src/x.ts?ref=${COMMIT}`]: await file("src/x.ts", bytes) });
+	it("returns its text through the commit's trees, checked against the blob id", async () => {
+		const text = "export const x = 1;\n".repeat(20);
+		const asked = await commitWith({ "x.ts": enc(text) });
 		const read = await fileAt("ghs_x", repository, COMMIT, "src/x.ts");
-		expect(read).toMatchObject({ status: "text", path: "src/x.ts", size: bytes.length });
-		expect(read.status === "text" && read.text).toBe("export const x = 1;\n".repeat(20));
+		expect(read).toMatchObject({ status: "text", path: "src/x.ts", size: enc(text).length });
+		expect(read.status === "text" && read.text).toBe(text);
+		// Never the contents API, which answers a symlink with its target's bytes.
+		expect(asked.some((each) => each.includes("/contents/"))).toBe(false);
+	});
+
+	it("reads an executable file as a file", async () => {
+		await commitWith({ "run.sh": enc("#!/bin/sh\necho hi\n") });
+		expect(await fileAt("ghs_x", repository, COMMIT, "run.sh")).toMatchObject({ status: "text" });
 	});
 
 	it("says binary for bytes that are not UTF-8 text, and keeps them back", async () => {
 		const bytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0, 1, 2]);
-		github({ [`/repos/acme/site/contents/logo.png?ref=${COMMIT}`]: await file("logo.png", bytes) });
+		await commitWith({ "logo.png": bytes });
 		expect(await fileAt("ghs_x", repository, COMMIT, "logo.png")).toEqual({
 			status: "binary",
 			path: "logo.png",
@@ -105,49 +151,39 @@ describe("reading a file at a commit", () => {
 		});
 	});
 
-	it("refuses bytes that are not the blob GitHub named", async () => {
-		const answer = await file("a.txt", new TextEncoder().encode("real\n"));
-		github({
-			[`/repos/acme/site/contents/a.txt?ref=${COMMIT}`]: { ...answer, content: btoa("fake\n") },
-		});
+	it("refuses bytes that are not the blob the tree named", async () => {
+		const real = enc("real\n");
+		await commitWith(
+			{ "a.txt": real },
+			{ [`/repos/acme/site/git/blobs/${await gitBlobId(real)}`]: enc("fake\n") },
+		);
 		await expect(fileAt("ghs_x", repository, COMMIT, "a.txt")).rejects.toBeInstanceOf(GitHubError);
 	});
 
-	it("tells a folder, a symlink, a submodule, a large file and a missing one apart", async () => {
-		github({
-			[`/repos/acme/site/contents/src?ref=${COMMIT}`]: [],
-			[`/repos/acme/site/contents/link?ref=${COMMIT}`]: {
-				type: "symlink",
-				path: "link",
-				sha: TREE,
-				size: 4,
-			},
-			[`/repos/acme/site/contents/vendor/lib?ref=${COMMIT}`]: {
-				type: "submodule",
-				path: "vendor/lib",
-				sha: TREE,
-				size: 0,
-			},
-			[`/repos/acme/site/contents/big.bin?ref=${COMMIT}`]: {
-				type: "file",
-				path: "big.bin",
-				sha: TREE,
-				size: FILE_READ_MAX_BYTES + 1,
-				encoding: "none",
-				content: "",
-			},
-		});
-		expect(await fileAt("ghs_x", repository, COMMIT, "src")).toEqual({ status: "not_a_file" });
+	it("never reads a symlink, even one to a real file, nor a submodule, a folder or a large file", async () => {
+		const target = enc("export const x = 1;\n");
+		const asked = await commitWith({ "x.ts": target, link: enc("src/x.ts") });
 		expect(await fileAt("ghs_x", repository, COMMIT, "link")).toEqual({ status: "not_a_file" });
+		expect(asked.some((each) => each.includes("/git/blobs/"))).toBe(false);
 		expect(await fileAt("ghs_x", repository, COMMIT, "vendor/lib")).toEqual({
 			status: "not_a_file",
 		});
+		expect(await fileAt("ghs_x", repository, COMMIT, "src")).toEqual({ status: "not_a_file" });
 		expect(await fileAt("ghs_x", repository, COMMIT, "big.bin")).toEqual({
 			status: "too_large",
 			path: "big.bin",
 			size: FILE_READ_MAX_BYTES + 1,
 		});
 		expect(await fileAt("ghs_x", repository, COMMIT, "gone.txt")).toEqual({ status: "missing" });
+		// A file in place of a folder on the way is no path at all.
+		expect(await fileAt("ghs_x", repository, COMMIT, "a.txt/x")).toEqual({ status: "missing" });
+	});
+
+	it("does not call an entry missing from a listing GitHub cut", async () => {
+		await commitWith({}, { [`/repos/acme/site/git/trees/${ROOT}`]: { truncated: true, tree: [] } });
+		await expect(fileAt("ghs_x", repository, COMMIT, "gone.txt")).rejects.toBeInstanceOf(
+			GitHubError,
+		);
 	});
 
 	it("takes only a commit id", async () => {

@@ -23,10 +23,17 @@ import {
 import type { CallToolResult } from "@modelcontextprotocol/server";
 import { and, eq, inArray } from "drizzle-orm";
 import { db } from "../auth";
+import { hasConsent } from "../auth/grants";
+import { MCP_CODE_SCOPE, MCP_SCOPE } from "../auth/scopes";
 import { schema } from "../db";
 import { github } from "../github/config";
 import { registryFor } from "../registry";
-import { type CodeAuditDeps, type CodeReader, observeCodeRead } from "./code-audit";
+import {
+	CODE_ANSWER_BYTES,
+	type CodeAuditDeps,
+	type CodeReader,
+	observeCodeRead,
+} from "./code-audit";
 import { codeAuditDeps } from "./code-audit-d1";
 import { type CodeAccess, linesOf, type ReadFileInput, UNTRUSTED_SOURCE } from "./code-tools";
 
@@ -93,6 +100,57 @@ async function readable(membership: CodeMembership, repository: string) {
 	return authority.has(access.openedBy) ? access : null;
 }
 
+/** Whether this membership row is still the person's, in that workspace. */
+async function stillMember(userId: string, membership: CodeMembership): Promise<boolean> {
+	const row = await db
+		.select({ id: schema.member.id })
+		.from(schema.member)
+		.where(
+			and(
+				eq(schema.member.id, membership.memberId),
+				eq(schema.member.userId, userId),
+				eq(schema.member.organizationId, membership.workspaceId),
+			),
+		)
+		.get();
+	return row !== undefined;
+}
+
+/**
+ * Asked last, just before an answer leaves: is everything a read stood on still so? The exact
+ * approval the token names, the very membership row the read began with, the same repository
+ * (same GitHub id and installation) under the same grant, and its opener still an owner or
+ * admin. Anything that changed while GitHub answered ends the read here.
+ */
+async function stillReadable(
+	reader: { userId: string; clientId: string; consentId: string },
+	membership: CodeMembership,
+	access: {
+		repositoryId: string;
+		externalId: string;
+		installationId: string;
+		grantId: string;
+		openedBy: string;
+	},
+): Promise<boolean> {
+	const [consented, member, now] = await Promise.all([
+		hasConsent(db, reader.userId, reader.consentId, [MCP_SCOPE, MCP_CODE_SCOPE], reader.clientId),
+		stillMember(reader.userId, membership),
+		registryOf(membership).codeAccess(access.repositoryId, subjectOf(membership)),
+	]);
+	if (!consented || !member || !now) return false;
+	if (
+		now.repositoryId !== access.repositoryId ||
+		now.externalId !== access.externalId ||
+		now.installationId !== access.installationId ||
+		now.grantId !== access.grantId ||
+		now.openedBy !== access.openedBy
+	) {
+		return false;
+	}
+	return (await authoritiesIn(membership.workspaceId, [now.openedBy])).has(now.openedBy);
+}
+
 function answer(value: unknown): CallToolResult {
 	return { content: [{ type: "text", text: JSON.stringify(value) }] };
 }
@@ -107,6 +165,28 @@ function fileAnswer(
 	switch (read.status) {
 		case "text": {
 			const part = linesOf(read.text, input.startLine, input.endLine);
+			if (part.tooLong) {
+				// Refused whole rather than sent in part: nothing of the line is dropped unseen.
+				return {
+					result: {
+						...answer({
+							repository,
+							ref,
+							sha: commit,
+							path: read.path,
+							line_too_long: {
+								line: part.tooLong.line,
+								bytes: part.tooLong.bytes,
+								limit: CODE_ANSWER_BYTES,
+							},
+							total_lines: part.totalLines,
+							next_start_line: part.nextLine,
+						}),
+						isError: true,
+					},
+					bytes: 0,
+				};
+			}
 			return {
 				result: answer({
 					repository,
@@ -187,9 +267,14 @@ export function codeAccessFor(
 				const listed = await Promise.all(
 					memberships.map(async (membership) => {
 						const entries = await registryOf(membership).codeRepositories(subjectOf(membership));
-						const authority = await authoritiesIn(membership.workspaceId, [
-							...new Set(entries.map((entry) => entry.openedBy)),
+						// Filtered last, as a read is: the row still theirs, each opener still able to.
+						const [member, authority] = await Promise.all([
+							stillMember(userId, membership),
+							authoritiesIn(membership.workspaceId, [
+								...new Set(entries.map((entry) => entry.openedBy)),
+							]),
 						]);
+						if (!member) return [];
 						return entries
 							.filter((entry) => authority.has(entry.openedBy))
 							.map((entry) => ({
@@ -199,6 +284,10 @@ export function codeAccessFor(
 							}));
 					}),
 				);
+				// The approval the token names, asked last: without it nothing is listed.
+				if (!(await hasConsent(db, userId, consentId, [MCP_SCOPE, MCP_CODE_SCOPE], clientId))) {
+					return { kind: "refused", refusal: "access" };
+				}
 				return {
 					kind: "read",
 					result: answer({ repositories: listed.flat() }),
@@ -243,8 +332,8 @@ export function codeAccessFor(
 							};
 						}
 						const read = await fileAt(token, name, commit, input.path);
-						// Asked again before answering: a grant taken away while GitHub answered ends here.
-						if (!(await readable(membership, input.repository))) {
+						// Asked again before answering: whatever changed while GitHub answered ends here.
+						if (!(await stillReadable({ userId, clientId, consentId }, membership, access))) {
 							return { kind: "refused", refusal: "access", record };
 						}
 						const repository = `${access.owner}/${access.name}`;

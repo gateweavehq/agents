@@ -5,10 +5,9 @@
 import { z } from "zod";
 import { GitHubError, request } from "./app";
 import type { RepositoryName } from "./contents";
-import { gitBlobId } from "./contents";
-import { fromBase64 } from "./encoding";
+import { readBlob } from "./contents";
 
-/** The largest file `fileAt` returns: GitHub's contents API holds no more than this inline. */
+/** The largest file `fileAt` returns. */
 export const FILE_READ_MAX_BYTES = 1024 * 1024;
 
 /** How many tag objects may stand between a tag's ref and its commit. */
@@ -20,14 +19,6 @@ const refSchema = z.object({
 	object: z.object({ type: z.string(), sha: objectId }),
 });
 const tagSchema = z.object({ object: z.object({ type: z.string(), sha: objectId }) });
-const fileSchema = z.object({
-	type: z.string(),
-	path: z.string(),
-	sha: objectId,
-	size: z.number().int().nonnegative(),
-	encoding: z.string().optional(),
-	content: z.string().optional(),
-});
 
 function repositoryPath({ owner, name }: RepositoryName) {
 	return `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}`;
@@ -82,10 +73,37 @@ export type FileRead =
 	| { status: "not_a_file" }
 	| { status: "missing" };
 
+/** The modes of a regular file in a Git tree: plain or executable. Nothing else is read. */
+const REGULAR = new Set(["100644", "100755"]);
+const FOLDER = "040000";
+
+const commitSchema = z.object({ tree: z.object({ sha: objectId }) });
+const levelSchema = z.object({
+	truncated: z.boolean(),
+	tree: z.array(
+		z.object({
+			path: z.string(),
+			mode: z.string(),
+			type: z.string(),
+			sha: objectId,
+			size: z.number().int().nonnegative().optional(),
+		}),
+	),
+});
+
+/** One level of a tree, without `recursive`: the entries directly in that folder. */
+async function levelOf(token: string, repository: RepositoryName, tree: string) {
+	return levelSchema.parse(
+		await request(`${repositoryPath(repository)}/git/trees/${objectId.parse(tree)}`, token),
+	);
+}
+
 /**
- * One file at a commit this repository named (see `resolveRef`). The bytes are checked against
- * the blob's id, so what is returned is the file at that commit and nothing else. Text is UTF-8;
- * a file that is not, or holds a NUL byte, is binary and returned without its bytes.
+ * One file at a commit this repository named (see `resolveRef`). The path is walked through the
+ * commit's own trees, one folder at a time, so the entry's Git mode proves what it is: only a
+ * regular file is read, never a symlink (whose target the contents API would answer with), a
+ * submodule or a folder. The bytes are then the blob that entry names, checked against its id.
+ * Text is UTF-8; a file that is not, or holds a NUL byte, is binary and returned without its bytes.
  */
 export async function fileAt(
 	token: string,
@@ -94,32 +112,34 @@ export async function fileAt(
 	path: string,
 ): Promise<FileRead> {
 	const at = objectId.parse(commit);
-	let answer: unknown;
-	try {
-		answer = await request(
-			`${repositoryPath(repository)}/contents/${encodeRef(path)}?ref=${at}`,
-			token,
-		);
-	} catch (error) {
-		if (error instanceof GitHubError && error.status === 404) return { status: "missing" };
-		throw error;
+	const names = path.split("/");
+	let tree = commitSchema.parse(
+		await request(`${repositoryPath(repository)}/git/commits/${at}`, token),
+	).tree.sha;
+	for (const [index, name] of names.entries()) {
+		const level = await levelOf(token, repository, tree);
+		const entry = level.tree.find((each) => each.path === name);
+		if (!entry) {
+			// A cut listing cannot prove the entry is not there.
+			if (level.truncated) throw new GitHubError(502, "GitHub cut the folder's listing");
+			return { status: "missing" };
+		}
+		const last = index === names.length - 1;
+		if (!last) {
+			if (entry.mode !== FOLDER || entry.type !== "tree") return { status: "missing" };
+			tree = entry.sha;
+			continue;
+		}
+		if (!REGULAR.has(entry.mode) || entry.type !== "blob") return { status: "not_a_file" };
+		const size = entry.size ?? 0;
+		if (size > FILE_READ_MAX_BYTES) return { status: "too_large", path, size };
+		const blob = await readBlob(token, repository, entry.sha, FILE_READ_MAX_BYTES);
+		if (!blob.read) return { status: "too_large", path, size: blob.size ?? size };
+		const text = utf8(blob.bytes);
+		if (text === null) return { status: "binary", path, blob: entry.sha, size: blob.size };
+		return { status: "text", path, blob: entry.sha, size: blob.size, text };
 	}
-	// A folder answers with its entries.
-	if (Array.isArray(answer)) return { status: "not_a_file" };
-	const file = fileSchema.parse(answer);
-	if (file.type !== "file") return { status: "not_a_file" };
-	// GitHub answers for the path asked, never another; anything else is not this file.
-	if (file.path !== path) throw new GitHubError(502, "GitHub answered for another path");
-	if (file.size > FILE_READ_MAX_BYTES || file.encoding !== "base64" || file.content === undefined) {
-		return { status: "too_large", path, size: file.size };
-	}
-	const bytes = fromBase64(file.content.replace(/\s/g, ""));
-	if (bytes.length !== file.size || (await gitBlobId(bytes)) !== file.sha) {
-		throw new GitHubError(502, "GitHub answered with bytes that are not the file asked for");
-	}
-	const text = utf8(bytes);
-	if (text === null) return { status: "binary", path, blob: file.sha, size: file.size };
-	return { status: "text", path, blob: file.sha, size: file.size, text };
+	return { status: "missing" };
 }
 
 /** The bytes as text, a byte order mark kept as it is, or null when they are not UTF-8 text. */

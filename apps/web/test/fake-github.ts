@@ -160,6 +160,51 @@ export class FakeGitHub {
 		string,
 		{ files: Record<string, FakeFile>; parents: string[]; message?: string }
 	>();
+	/** Folders of a commit's files, by a made-up tree id, served one level at a time. */
+	readonly #folders = new Map<string, { files: Record<string, FakeFile>; dir: string }>();
+
+	/** The made-up id of `dir` (no slashes at either end; "" is the root) among `files`. */
+	#folder(files: Record<string, FakeFile>, dir: string): string {
+		const inside = Object.entries(files)
+			.filter(([path]) => dir === "" || path.startsWith(`${dir}/`))
+			.sort(([a], [b]) => a.localeCompare(b));
+		const sha = createHash("sha1")
+			.update(`folder\0${dir}\0${JSON.stringify(inside)}`)
+			.digest("hex");
+		this.#folders.set(sha, { files, dir });
+		return sha;
+	}
+
+	/** One level of a made-up folder, as GitHub lists a tree without `recursive`. */
+	#folderEntries(sha: string) {
+		const folder = this.#folders.get(sha);
+		if (!folder) return undefined;
+		const prefix = folder.dir === "" ? "" : `${folder.dir}/`;
+		const entries = new Map<
+			string,
+			{ path: string; mode: string; type: string; sha: string; size?: number }
+		>();
+		for (const [path, file] of Object.entries(folder.files)) {
+			if (!path.startsWith(prefix)) continue;
+			const [name = "", ...deeper] = path.slice(prefix.length).split("/");
+			if (deeper.length > 0) {
+				if (!entries.has(name)) {
+					const id = this.#folder(folder.files, `${prefix}${name}`);
+					entries.set(name, { path: name, mode: "040000", type: "tree", sha: id });
+				}
+				continue;
+			}
+			const text = typeof file === "string" ? file : file.symlink;
+			entries.set(name, {
+				path: name,
+				mode: typeof file === "string" ? "100644" : "120000",
+				type: "blob",
+				sha: gitBlobId(text),
+				size: Buffer.byteLength(text),
+			});
+		}
+		return { sha, truncated: false, tree: [...entries.values()] };
+	}
 
 	commitMessage(sha: string): string | undefined {
 		return this.#commits.get(sha)?.message;
@@ -244,6 +289,41 @@ export class FakeGitHub {
 			if (repository) {
 				const response = await this.onRepositoryRead(request, repository);
 				if (response) return response;
+			}
+		}
+
+		// What reading code over MCP walks: a commit's tree, one folder at a time, and raw blobs.
+		const codeObject = url.pathname.match(
+			/^\/repos\/([^/]+)\/([^/]+)\/git\/(commits|trees|blobs)\/([0-9a-f]{40})$/,
+		);
+		if (url.host === "api.github.com" && request.method === "GET" && codeObject) {
+			const [, owner = "", name = "", kind, sha = ""] = codeObject;
+			const repository = this.#reachable(bearer, owner, name);
+			if (repository && kind === "trees" && !url.searchParams.has("recursive")) {
+				const listed = this.#folderEntries(sha);
+				if (listed) return Response.json(listed);
+			}
+			if (repository && kind === "commits" && sha === headOf(repository)) {
+				return Response.json({
+					sha,
+					tree: { sha: this.#folder(repository.files ?? {}, "") },
+					parents: [],
+				});
+			}
+			if (repository && kind === "blobs") {
+				const all = [repository.files ?? {}, ...[...this.#commits.values()].map((c) => c.files)];
+				for (const files of all) {
+					for (const file of Object.values(files)) {
+						const text = typeof file === "string" ? file : file.symlink;
+						if (gitBlobId(text) === sha) {
+							const bytes = Buffer.from(text, "utf8");
+							return new Response(bytes, {
+								headers: { "content-length": String(bytes.length) },
+							});
+						}
+					}
+				}
+				return Response.json({ message: "Not Found" }, { status: 404 });
 			}
 		}
 
@@ -559,7 +639,7 @@ export class FakeGitHub {
 			return commit
 				? Response.json({
 						sha: readCommit[1],
-						tree: { sha: "0".repeat(40) },
+						tree: { sha: this.#folder(commit.files, "") },
 						parents: commit.parents.map((sha) => ({ sha })),
 					})
 				: Response.json({ message: "Not Found" }, { status: 404 });

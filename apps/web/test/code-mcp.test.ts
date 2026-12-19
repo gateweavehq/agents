@@ -23,6 +23,8 @@ const app = {
 		"README.md": "# App\n",
 		"src/sync.ts": "export function sync() {\n\treturn 1;\n}\n",
 		"docs/link": { symlink: "../README.md" },
+		// One line longer than an answer holds, between two short ones.
+		"src/long.ts": `start\n${"x".repeat(100 * 1024)}\nend\n`,
 	},
 };
 const lib = { id: 8, owner: "acme", name: "lib", files: { "index.ts": "export {};\n" } };
@@ -222,6 +224,19 @@ describe("reading code over MCP", () => {
 		expect(JSON.parse(textOf(await read({ path: "docs/link", ref: "main" })))).toMatchObject({
 			not_a_file: true,
 		});
+		// A line too long for one answer is named, never sent in part.
+		const long = await read({ path: "src/long.ts", ref: "main", start_line: 2 });
+		expect(long.isError).toBe(true);
+		expect(JSON.parse(textOf(long))).toEqual({
+			repository: "acme/app",
+			ref: "main",
+			sha: headOf(app),
+			path: "src/long.ts",
+			line_too_long: { line: 2, bytes: 100 * 1024 + 1, limit: 96 * 1024 },
+			total_lines: 3,
+			next_start_line: 3,
+		});
+		expect(textOf(long)).not.toContain("xxxx");
 
 		// Taken away, the next read is refused like the rest.
 		expect(await registry.revokeCodeReader(appId, subject)).toBe(true);
@@ -243,6 +258,7 @@ describe("reading code over MCP", () => {
 			["read_file", "success", null],
 			["read_file", "error", null],
 			["read_file", "refused", "input"],
+			["read_file", "error", null],
 			["read_file", "error", null],
 			["read_file", "refused", "access"],
 		]);
@@ -393,6 +409,31 @@ describe("reading code over MCP", () => {
 			.first<{ consent_id: string | null }>();
 		expect(audited?.consent_id).toBe(claims.consent_id);
 
+		// A refreshed code token names the same approval, so its tools do not vanish on renewal.
+		let refreshToken = provider.savedTokens?.refresh_token ?? "";
+		for (let round = 0; round < 2; round++) {
+			const renewed = await agents.fetch(`${origin}/api/auth/oauth2/token`, {
+				method: "POST",
+				headers: { "content-type": "application/x-www-form-urlencoded", origin },
+				body: new URLSearchParams({
+					grant_type: "refresh_token",
+					client_id: provider.client?.client_id ?? "",
+					refresh_token: refreshToken,
+					resource: `${origin}/mcp`,
+				}),
+			});
+			expect(renewed.status).toBe(200);
+			const tokens = (await renewed.json()) as { access_token?: string; refresh_token?: string };
+			const payload = tokens.access_token?.split(".")[1] ?? "";
+			const renewedClaims = JSON.parse(Buffer.from(payload, "base64url").toString()) as {
+				consent_id?: unknown;
+				scope?: string;
+			};
+			expect(renewedClaims.consent_id).toBe(claims.consent_id);
+			expect(renewedClaims.scope?.split(" ")).toContain("agents:code");
+			refreshToken = tokens.refresh_token ?? "";
+		}
+
 		// Another approval with the same scopes is not the one the token came from: the older
 		// user and client check would pass it, the exact one does not.
 		await agents.db
@@ -401,5 +442,107 @@ describe("reading code over MCP", () => {
 			.run();
 		expect(await read()).toBe("refused");
 		await client.close().catch(() => undefined);
+	});
+
+	it("ends a read whose ground changed while GitHub answered", async () => {
+		const owner = await signUp(agents, origin, "pending-owner");
+		const reader = await signUp(agents, origin, "pending-reader");
+		const workspaceId = await createWorkspace(agents, origin, owner.headers, "pending-space");
+		const registry = (await agents.registry(workspaceId)) as unknown as CodeRegistry;
+		const [appId = ""] = await registry.syncRepositories([
+			{
+				provider: "github",
+				externalId: String(app.id),
+				installationId: "100",
+				owner: app.owner,
+				name: app.name,
+				defaultBranch: "main",
+				private: true,
+			},
+		]);
+		const ownerMember = await agents.db
+			.prepare("SELECT id FROM member WHERE user_id = ? AND organization_id = ?")
+			.bind(owner.userId, workspaceId)
+			.first<{ id: string }>();
+		const ownerSubject = `member:${ownerMember?.id}`;
+		const readerMember = crypto.randomUUID();
+		await agents.db
+			.prepare(
+				"INSERT INTO member (id, organization_id, user_id, role, created_at) VALUES (?, ?, ?, 'member', ?)",
+			)
+			.bind(readerMember, workspaceId, reader.userId, Date.now())
+			.run();
+		await registry.openCodeReading(appId, owner.userId);
+		await registry.grantCodeReader(appId, ownerSubject, owner.userId);
+		await registry.grantCodeReader(appId, `member:${readerMember}`, owner.userId);
+
+		/** Runs `change` once, while GitHub is answering the next read. */
+		const whileReading = (change: () => Promise<unknown>) => {
+			let done = false;
+			github.onRepositoryRead = async () => {
+				if (!done) {
+					done = true;
+					await change();
+				}
+				return undefined;
+			};
+		};
+		const readAs = (client: Client) => () =>
+			client.callTool({
+				name: "read_file",
+				arguments: {
+					workspace: "pending-space",
+					repository: "acme/app",
+					path: "README.md",
+					ref: "main",
+				},
+			});
+		try {
+			const owned = await connect(owner.headers.cookie, "openid offline_access agents agents:code");
+			const read = readAs(owned.client);
+			expect((await read()).isError).toBeFalsy();
+
+			// Granted again while the read was out: another grant, so this read ends.
+			whileReading(async () => {
+				await registry.revokeCodeReader(appId, ownerSubject);
+				await registry.grantCodeReader(appId, ownerSubject, owner.userId);
+			});
+			const regranted = await read();
+			expect(regranted.isError).toBe(true);
+			expect(textOf(regranted)).not.toContain("# App");
+			// The read after it stands on the new grant.
+			expect((await read()).isError).toBeFalsy();
+
+			// Gone from the workspace while the read was out.
+			const theirs = await connect(
+				reader.headers.cookie,
+				"openid offline_access agents agents:code",
+			);
+			whileReading(() =>
+				agents.db.prepare("DELETE FROM member WHERE id = ?").bind(readerMember).run(),
+			);
+			const left = await readAs(theirs.client)();
+			expect(left.isError).toBe(true);
+			expect(textOf(left)).not.toContain("# App");
+			await theirs.client.close();
+
+			// Approved again with the same scopes while the read was out: not the approval it had.
+			const payload = (owned.provider.savedTokens?.access_token ?? "").split(".")[1] ?? "";
+			const { consent_id: consentId } = JSON.parse(
+				Buffer.from(payload, "base64url").toString(),
+			) as { consent_id: string };
+			whileReading(() =>
+				agents.db
+					.prepare("UPDATE oauth_consent SET id = ? WHERE id = ?")
+					.bind(crypto.randomUUID(), consentId)
+					.run(),
+			);
+			const reapproved = await read();
+			expect(reapproved.isError).toBe(true);
+			expect(textOf(reapproved)).not.toContain("# App");
+			await owned.client.close().catch(() => undefined);
+		} finally {
+			github.onRepositoryRead = undefined;
+		}
 	});
 });
