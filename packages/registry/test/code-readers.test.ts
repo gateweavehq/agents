@@ -5,7 +5,7 @@
  */
 import { runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
-import type { RepositoryInput } from "@gateweave/agents-model";
+import type { RepositoryInput, ScanResult } from "@gateweave/agents-model";
 import { describe, expect, it } from "vitest";
 import type { RegistryDO } from "../src";
 
@@ -29,7 +29,38 @@ function github(externalId: string, name: string, installationId = "100"): Repos
 
 const ADA = "member:ada";
 const BOB = "member:bob";
-const BOT = "agent:reviewer";
+
+/** Scans one agent into a repository, or none, and names the agent as a reader. */
+function scanOf(scannedAt: number, withAgent: boolean): ScanResult {
+	return {
+		commit: "a".repeat(40),
+		scannedAt,
+		agents: withAgent
+			? [
+					{
+						runtime: "claude-code",
+						key: "main",
+						name: "Claude Code",
+						description: null,
+						model: null,
+						path: null,
+						metadata: {},
+						assets: [],
+					},
+				]
+			: [],
+		assets: [],
+		problems: [],
+		files: [],
+	};
+}
+
+async function scannedAgent(stub: Stub, repositoryId: string, scannedAt = 1_000): Promise<string> {
+	expect(await stub.applyScan(repositoryId, scanOf(scannedAt, true))).toBe("applied");
+	const agent = (await stub.listAgents()).find((entry) => entry.repositoryId === repositoryId);
+	if (!agent) throw new Error("The scan made no agent");
+	return `agent:${agent.id}`;
+}
 
 async function opened(stub: Stub) {
 	const [web = "", api = ""] = await stub.syncRepositories([
@@ -74,6 +105,7 @@ describe("code readers", () => {
 		const stub = registry();
 		const { web, api } = await opened(stub);
 		await stub.openCodeReading(api, "owner-1");
+		const BOT = await scannedAgent(stub, web);
 		await stub.grantCodeReader(web, ADA, "owner-1");
 		await stub.grantCodeReader(api, BOT, "owner-1");
 		expect((await stub.codeRepositories(ADA)).map(({ name }) => name)).toEqual(["web"]);
@@ -204,5 +236,82 @@ describe("code readers", () => {
 		expect(listed).toBeDefined();
 		expect(Object.keys(listed ?? {})).not.toContain("codeReadableBy");
 		expect(Object.keys(listed ?? {})).not.toContain("codeReadableAt");
+	});
+	it("a GitHub repository with no installation, as early migrations left some, is not reachable", async () => {
+		const stub = registry();
+		const [web = ""] = await stub.syncRepositories([github("1", "web")]);
+		await runInDurableObject(stub, (_instance: RegistryDO, state) => {
+			state.storage.sql.exec("UPDATE repositories SET installation_id = NULL WHERE id = ?", web);
+		});
+		expect(await stub.openCodeReading(web, "owner-1")).toBeNull();
+		expect(await stub.grantCodeReader(web, ADA, "owner-1")).toBeNull();
+		expect(await stub.codeAccess(web, ADA)).toBeNull();
+		expect(await stub.codeReaders(web)).toEqual([]);
+	});
+
+	it("an agent subject is a registry agent: no grant for one the registry does not run", async () => {
+		const stub = registry();
+		const { web } = await opened(stub);
+		expect(await stub.grantCodeReader(web, "agent:reviewer", "owner-1")).toBeNull();
+		expect(await stub.codeReaders(web)).toEqual([]);
+	});
+
+	it("an agent scanned away loses its grants and, restored with the same id, starts with none", async () => {
+		const stub = registry();
+		const { web, api } = await opened(stub);
+		await stub.openCodeReading(api, "owner-1");
+		const bot = await scannedAgent(stub, web);
+		const first = await stub.grantCodeReader(api, bot, "owner-1");
+		expect(first).not.toBeNull();
+		await stub.grantCodeReader(api, ADA, "owner-1");
+
+		expect(await stub.applyScan(web, scanOf(2_000, false))).toBe("applied");
+		expect(await stub.codeAccess(api, bot)).toBeNull();
+		expect(await stub.codeRepositories(bot)).toEqual([]);
+
+		// The scan restores the agent under its old id, without the grant it had.
+		expect(await scannedAgent(stub, web, 3_000)).toBe(bot);
+		expect(await stub.codeAccess(api, bot)).toBeNull();
+		const again = await stub.grantCodeReader(api, bot, "owner-1");
+		expect(again?.grantId).not.toBe(first?.grantId);
+		// Other readers keep theirs.
+		expect(await stub.codeAccess(api, ADA)).not.toBeNull();
+	});
+
+	it("an agent whose repository goes loses its grants elsewhere, and keeps none on return", async () => {
+		const stub = registry();
+		const [web = "", api = ""] = await stub.reconcileInstallation("100", [
+			github("1", "web"),
+			github("2", "api"),
+		]);
+		await stub.openCodeReading(api, "owner-1");
+		const bot = await scannedAgent(stub, web);
+		await stub.grantCodeReader(api, bot, "owner-1");
+		await stub.grantCodeReader(api, ADA, "owner-1");
+
+		await stub.reconcileInstallation("100", [github("2", "api")]);
+		expect(await stub.codeAccess(api, bot)).toBeNull();
+		expect(await stub.codeAccess(api, ADA)).not.toBeNull();
+
+		await stub.reconcileInstallation("100", [github("1", "web"), github("2", "api")]);
+		expect(await stub.codeAccess(api, bot)).toBeNull();
+		expect((await stub.codeReaders(api)).map(({ subject }) => subject)).toEqual([ADA]);
+	});
+	it("an agent run by Gateweave loses its grants when it is removed", async () => {
+		const stub = registry();
+		const { web } = await opened(stub);
+		const agent = await stub.createAgent({
+			name: "Reviewer",
+			description: "  ",
+			provider: "anthropic",
+			model: "claude-sonnet-5-5",
+			instructions: null,
+		});
+		const subject = `agent:${agent.id}`;
+		expect(await stub.grantCodeReader(web, subject, "owner-1")).not.toBeNull();
+		expect(await stub.codeAccess(web, subject)).not.toBeNull();
+		expect(await stub.removeAgent(agent.id)).toBe(true);
+		expect(await stub.codeAccess(web, subject)).toBeNull();
+		expect(await stub.codeReaders(web)).toEqual([]);
 	});
 });

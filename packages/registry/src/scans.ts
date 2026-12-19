@@ -6,7 +6,7 @@ import type {
 	ScanResult,
 } from "@gateweave/agents-model";
 import { and, eq, isNull, sql } from "drizzle-orm";
-import { forgetCodeAccess } from "./code-readers";
+import { forgetAgentReaders, forgetCodeAccess } from "./code-readers";
 import {
 	type AssetRow,
 	agentAssets,
@@ -234,10 +234,13 @@ export function applyScan(
 		// One row at a time: Durable Object SQLite binds at most 100 parameters per query.
 		for (const assetId of linked) db.insert(agentAssets).values({ agentId, assetId }).run();
 	}
+	const vanished: string[] = [];
 	for (const gone of knownAgents.values()) {
 		if (gone.removedAt !== null) continue;
 		db.update(agents).set({ removedAt: now, updatedAt: now }).where(eq(agents.id, gone.id)).run();
+		vanished.push(gone.id);
 	}
+	forgetAgentReaders(db, vanished);
 
 	db.update(repositories)
 		.set({

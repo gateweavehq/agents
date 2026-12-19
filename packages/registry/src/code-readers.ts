@@ -7,10 +7,14 @@
  */
 import { and, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 import { z } from "zod";
-import { codeReaders, repositories } from "./db/schema";
+import { agents, codeReaders, repositories } from "./db/schema";
 import type { Db } from "./state";
 
-/** A member or an agent of the workspace, as `member:<id>` or `agent:<id>`. */
+/**
+ * A member or an agent of the workspace, as `member:<id>` or `agent:<id>`. An agent subject is
+ * this registry's agent of that id, never another principal: its grants end when the agent is
+ * removed, scanned away or its repository goes, because a restored agent keeps its id.
+ */
 export const codeReaderSubject = z
 	.string()
 	.regex(/^(member|agent):[A-Za-z0-9_-]{1,100}$/)
@@ -43,8 +47,24 @@ const reachable = (repositoryId: string) =>
 	and(
 		eq(repositories.id, repositoryId),
 		eq(repositories.provider, "github"),
+		isNotNull(repositories.installationId),
 		isNull(repositories.removedAt),
 	);
+
+const AGENT_PREFIX = "agent:";
+
+/** True for a member subject, which the app vouches for, or an agent the registry still runs. */
+function knownSubject(db: Db, subject: CodeReaderSubject): boolean {
+	if (!subject.startsWith(AGENT_PREFIX)) return true;
+	const agent = db
+		.select({ repositoryId: agents.repositoryId, repositoryRemovedAt: repositories.removedAt })
+		.from(agents)
+		.leftJoin(repositories, eq(repositories.id, agents.repositoryId))
+		.where(and(eq(agents.id, subject.slice(AGENT_PREFIX.length)), isNull(agents.removedAt)))
+		.get();
+	if (!agent) return false;
+	return agent.repositoryId === null || agent.repositoryRemovedAt === null;
+}
 
 /**
  * Opens a repository's code to the readers that will be named. Null when the workspace has no
@@ -104,7 +124,7 @@ export function grantCodeReader(
 		.from(repositories)
 		.where(and(reachable(repositoryId), isNotNull(repositories.codeReadableAt)))
 		.get();
-	if (!open) return null;
+	if (!open || !knownSubject(db, subject)) return null;
 	const held = db
 		.select({ grantId: codeReaders.grantId })
 		.from(codeReaders)
@@ -144,11 +164,32 @@ export function forgetCodeReader(db: Db, subject: CodeReaderSubject): number {
 		.all().length;
 }
 
-/** Closes these repositories and forgets their readers, when the connection stops reaching them. */
+/** Forgets every grant held by these agents, when they are removed or their repository goes. */
+export function forgetAgentReaders(db: Db, agentIds: readonly string[]): void {
+	// Durable Object SQLite binds at most 100 parameters to a statement.
+	for (let start = 0; start < agentIds.length; start += 90) {
+		const subjects = agentIds.slice(start, start + 90).map((id) => `${AGENT_PREFIX}${id}`);
+		db.delete(codeReaders).where(inArray(codeReaders.subject, subjects)).run();
+	}
+}
+
+/**
+ * Closes these repositories and forgets their readers, when the connection stops reaching them,
+ * and the grants their agents held elsewhere, since those agents come back with the same ids.
+ */
 export function forgetCodeAccess(db: Db, repositoryIds: readonly string[], now: number): void {
 	// Durable Object SQLite binds at most 100 parameters to a statement.
 	for (let start = 0; start < repositoryIds.length; start += 90) {
 		const ids = repositoryIds.slice(start, start + 90);
+		const defined = db
+			.select({ id: agents.id })
+			.from(agents)
+			.where(inArray(agents.repositoryId, ids))
+			.all();
+		forgetAgentReaders(
+			db,
+			defined.map(({ id }) => id),
+		);
 		db.delete(codeReaders).where(inArray(codeReaders.repositoryId, ids)).run();
 		db.update(repositories)
 			.set({ codeReadableAt: null, codeReadableBy: null, updatedAt: now })
@@ -221,7 +262,7 @@ export function codeAccess(
 		)
 		.where(and(reachable(repositoryId), isNotNull(repositories.codeReadableAt)))
 		.get();
-	return row ? toAccess(row) : null;
+	return row && knownSubject(db, subject) ? toAccess(row) : null;
 }
 
 /** Every repository a member or agent may read, by name, for discovery. */
@@ -234,11 +275,12 @@ export function codeRepositoriesOf(db: Db, subject: CodeReaderSubject): CodeAcce
 			and(
 				eq(codeReaders.subject, subject),
 				eq(repositories.provider, "github"),
+				isNotNull(repositories.installationId),
 				isNull(repositories.removedAt),
 				isNotNull(repositories.codeReadableAt),
 			),
 		)
 		.orderBy(repositories.owner, repositories.name)
 		.all()
-		.flatMap((row) => toAccess(row) ?? []);
+		.flatMap((row) => (knownSubject(db, subject) ? (toAccess(row) ?? []) : []));
 }
