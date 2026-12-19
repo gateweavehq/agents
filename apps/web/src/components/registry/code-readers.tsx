@@ -27,10 +27,15 @@ function message(error: unknown) {
 }
 
 /** What naming someone a reader lets them do, said before they are named. */
-export function readerWarning(kind: CodeReaderEntry["kind"]): string {
-	return kind === "agent"
-		? "This agent will be able to read this repository's code and PRs from an MCP client."
-		: "This person will be able to read this repository's code and PRs from an MCP client.";
+export function readerWarning(kind: CodeReaderEntry["kind"], offered: boolean): string {
+	const sentence =
+		kind === "agent"
+			? "This agent will be able to read this repository's code and PRs from an MCP client."
+			: "This person will be able to read this repository's code and PRs from an MCP client.";
+	if (!offered) return `${sentence} This server does not offer reading code over MCP yet.`;
+	if (kind === "agent")
+		return `${sentence} Agents read only once agent access over MCP is offered.`;
+	return sentence;
 }
 
 /**
@@ -186,7 +191,9 @@ export function CodeReaders({ slug, repositoryId }: { slug: string; repositoryId
 				<DialogContent>
 					<DialogHeader>
 						<DialogTitle>Name {confirming?.name} a reader?</DialogTitle>
-						<DialogDescription>{confirming && readerWarning(confirming.kind)}</DialogDescription>
+						<DialogDescription>
+							{confirming && readerWarning(confirming.kind, state.offered)}
+						</DialogDescription>
 					</DialogHeader>
 					<DialogFooter>
 						<Button variant="ghost" onClick={() => setConfirming(null)}>
@@ -201,7 +208,7 @@ export function CodeReaders({ slug, repositoryId }: { slug: string; repositoryId
 								setChoice("");
 								act(async () => {
 									await addCodeReader({ data: { ...data, subject: reader.subject } });
-								}, `${reader.name} can read it now`);
+								}, `${reader.name} is named a reader`);
 							}}
 						>
 							Name reader
