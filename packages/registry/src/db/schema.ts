@@ -102,6 +102,12 @@ export const repositories = sqliteTable(
 		 */
 		codeReadableAt: integer("code_readable_at"),
 		codeReadableBy: text("code_readable_by"),
+		/**
+		 * The installation whose linker opened it. A read needs it to be the one reaching the
+		 * repository now, so the opener's authority is always checked on the installation they
+		 * linked, never on one the repository moved to.
+		 */
+		codeReadableInstallation: text("code_readable_installation"),
 		createdAt: integer("created_at").notNull(),
 		updatedAt: integer("updated_at").notNull(),
 		/** Set when the connection no longer reaches it. What it held is kept for when it returns. */

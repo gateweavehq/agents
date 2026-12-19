@@ -21,7 +21,13 @@ export const toProject = (row: schema.ProjectRow, repositoryIds: string[]): Proj
 
 export const toRepository = (
 	// Whether its code is open to MCP readers is its own read (`code-readers.ts`), for admins.
-	{ removedAt: _, codeReadableAt: _at, codeReadableBy: _by, ...row }: schema.RepositoryRow,
+	{
+		removedAt: _,
+		codeReadableAt: _at,
+		codeReadableBy: _by,
+		codeReadableInstallation: _under,
+		...row
+	}: schema.RepositoryRow,
 	projectIds: string[],
 	runtimes: Iterable<AgentRuntime>,
 	scanPending: boolean,

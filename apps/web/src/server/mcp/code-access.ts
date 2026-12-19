@@ -6,7 +6,9 @@
  * 1. the person is a member of the workspace (D1);
  * 2. the repository is a GitHub repository the workspace's installation still reaches, opened
  *    for MCP, and the member has a grant of their own on it (the registry, `codeAccess`);
- * 3. whoever opened it is still an owner or admin of the workspace;
+ * 3. whoever opened it still holds sharing authority over it: the repository is reached through
+ *    the installation it was opened under, that installation is still linked to this workspace
+ *    by the person who opened it, and they are still an owner or admin here (`authorityOver`);
  * 4. a token of the installation for that one repository, read-only, with no fallback to the
  *    installation's own token: if GitHub will not mint it, the call fails.
  *
@@ -82,33 +84,64 @@ async function membershipsOf(userId: string, slug?: string): Promise<CodeMembers
 		.all();
 }
 
+/** A repository as opened: the installation it was opened under and who opened it. */
+interface Opened {
+	installationId: string;
+	openedBy: string;
+}
+
 /**
- * The user ids among `userIds` that are still an owner or admin of the workspace. Matched through
- * `json_each`, since D1 binds at most 100 parameters to a query, and on whole role entries, since
- * Better Auth keeps several roles as a list such as `owner,admin`.
+ * Which of `opened` still stand on sharing authority, as the page that opens a repository asks it
+ * (`hasSharingAuthority`): the installation is linked to this workspace, by the very person who
+ * opened the repository, and that person is still an owner or admin here. A linker who is gone or
+ * another person refuses, even one who is an admin. The registry has already refused a repository
+ * reached through another installation than the one it was opened under, so `installationId` is
+ * both. One D1 query, so each link and its linker's role are seen together; installations matched
+ * through `json_each`, since D1 binds at most 100 parameters to a query, and roles on whole
+ * entries, since Better Auth keeps several as a list such as `owner,admin`.
  */
-async function authoritiesIn(workspaceId: string, userIds: string[]): Promise<Set<string>> {
-	if (userIds.length === 0) return new Set();
+async function authorityOver(
+	workspaceId: string,
+	opened: readonly Opened[],
+): Promise<(entry: Opened) => boolean> {
+	if (opened.length === 0) return () => false;
+	const ids = [...new Set(opened.map((entry) => entry.installationId))];
 	const rows = await db
-		.select({ userId: schema.member.userId, role: schema.member.role })
-		.from(schema.member)
+		.select({
+			installationId: schema.githubInstallation.id,
+			linkedBy: schema.githubInstallation.linkedBy,
+			role: schema.member.role,
+		})
+		.from(schema.githubInstallation)
+		.leftJoin(
+			schema.member,
+			and(
+				eq(schema.member.organizationId, schema.githubInstallation.workspaceId),
+				eq(schema.member.userId, schema.githubInstallation.linkedBy),
+			),
+		)
 		.where(
 			and(
-				eq(schema.member.organizationId, workspaceId),
-				sql`${schema.member.userId} in (select value from json_each(${JSON.stringify([...new Set(userIds)])}))`,
+				eq(schema.githubInstallation.workspaceId, workspaceId),
+				sql`${schema.githubInstallation.id} in (select value from json_each(${JSON.stringify(ids)}))`,
 			),
 		)
 		.all();
-	return new Set(
-		rows.filter((row) => toRole(row.role ?? "member") !== "member").map((row) => row.userId),
-	);
+	const links = new Map(rows.map((row) => [row.installationId, row]));
+	return (entry) => {
+		const link = links.get(entry.installationId);
+		if (!link?.linkedBy || link.role === null) return false;
+		// Linked by someone else now, or by nobody: the opener no longer speaks for it.
+		if (link.linkedBy !== entry.openedBy) return false;
+		return toRole(link.role) !== "member";
+	};
 }
 
 const subjectOf = (membership: CodeMembership) => `member:${membership.memberId}`;
 const registryOf = (membership: CodeMembership) =>
 	registryFor({ workspaceId: membership.workspaceId, jurisdiction: membership.jurisdiction });
 
-/** The repository named `owner/name` that this member may read, with whoever opened it still able to. */
+/** The repository named `owner/name` that this member may read, its opener's authority intact. */
 async function readable(membership: CodeMembership, repository: string) {
 	const registry = registryOf(membership);
 	const listed = await registry.codeRepositories(subjectOf(membership));
@@ -119,8 +152,8 @@ async function readable(membership: CodeMembership, repository: string) {
 	// Asked by id too, as every read will be, so the answer is about this repository alone.
 	const access = await registry.codeAccess(found.repositoryId, subjectOf(membership));
 	if (!access) return null;
-	const authority = await authoritiesIn(membership.workspaceId, [access.openedBy]);
-	return authority.has(access.openedBy) ? access : null;
+	const authorized = await authorityOver(membership.workspaceId, [access]);
+	return authorized(access) ? access : null;
 }
 
 /** Whether this membership row is still the person's, in that workspace. */
@@ -142,8 +175,8 @@ async function stillMember(userId: string, membership: CodeMembership): Promise<
 /**
  * Asked last, just before an answer leaves: is everything a read stood on still so? The exact
  * approval the token names, the very membership row the read began with, the same repository
- * (same GitHub id and installation) under the same grant, and its opener still an owner or
- * admin. Anything that changed while GitHub answered ends the read here.
+ * (same GitHub id and installation) under the same grant, and its opener's sharing authority
+ * over that installation intact. Anything that changed while GitHub answered ends the read here.
  */
 async function stillReadable(
 	reader: { userId: string; clientId: string; consentId: string },
@@ -171,7 +204,7 @@ async function stillReadable(
 	) {
 		return false;
 	}
-	return (await authoritiesIn(membership.workspaceId, [now.openedBy])).has(now.openedBy);
+	return (await authorityOver(membership.workspaceId, [now]))(now);
 }
 
 const answer = textAnswer;
@@ -390,21 +423,17 @@ export function codeAccessFor(
 				const listed = await Promise.all(
 					memberships.map(async (membership) => {
 						const entries = await registryOf(membership).codeRepositories(subjectOf(membership));
-						// Filtered last, as a read is: the row still theirs, each opener still able to.
-						const [member, authority] = await Promise.all([
+						// Filtered last, as a read is: the row still theirs, each opener's authority intact.
+						const [member, authorized] = await Promise.all([
 							stillMember(userId, membership),
-							authoritiesIn(membership.workspaceId, [
-								...new Set(entries.map((entry) => entry.openedBy)),
-							]),
+							authorityOver(membership.workspaceId, entries),
 						]);
 						if (!member) return [];
-						return entries
-							.filter((entry) => authority.has(entry.openedBy))
-							.map((entry) => ({
-								workspace: membership.slug,
-								repository: `${entry.owner}/${entry.name}`,
-								default_branch: entry.defaultBranch,
-							}));
+						return entries.filter(authorized).map((entry) => ({
+							workspace: membership.slug,
+							repository: `${entry.owner}/${entry.name}`,
+							default_branch: entry.defaultBranch,
+						}));
 					}),
 				);
 				// The approval the token names, asked last: without it nothing is listed.
