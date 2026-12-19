@@ -103,6 +103,16 @@ describe("operator consent predicates", () => {
 		]);
 	});
 
+	it("requires code consent for a token that carries agents:code, and only then", () => {
+		expect(operatorConsentRequirements("agents agents:code")).toEqual(["agents", "agents:code"]);
+		expect(operatorConsentRequirements("agents agents:run agents:code")).toEqual([
+			"agents",
+			"agents:run",
+			"agents:code",
+		]);
+		expect(operatorConsentRequirements("agents agents:run")).not.toContain("agents:code");
+	});
+
 	it("accepts only the exact active approval for the same person and client", async () => {
 		await expect(
 			hasConsent(db, "user-1", "consent-1", ["agents", "agents:run"], "client-1"),

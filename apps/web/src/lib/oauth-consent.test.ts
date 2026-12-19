@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { scopeAccessText } from "./oauth-consent";
+import { codeAccessText, scopeAccessText } from "./oauth-consent";
 
 it("separates task admission from run visibility in the agents:run consent text", () => {
 	const text = scopeAccessText(true);
@@ -12,4 +12,12 @@ it("separates task admission from run visibility in the agents:run consent text"
 
 it("calls a token without agents:run read-only", () => {
 	expect(scopeAccessText(false)).toBe(" It cannot change anything.");
+});
+
+it("says agents:code reads only what an owner or admin opened and named the person for", () => {
+	const text = codeAccessText(true);
+	expect(text).toContain("source code and pull requests");
+	expect(text).toContain("opened for MCP and named you a reader of");
+	expect(text).toContain("It cannot change them.");
+	expect(codeAccessText(false)).toBe("");
 });

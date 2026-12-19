@@ -142,7 +142,7 @@ describe("the read-only external MCP façade", () => {
 			dpop_signing_alg_values_supported?: string[];
 			dpop_bound_access_tokens_required?: boolean;
 		};
-		expect(operatorResource.scopes_supported).toEqual(["agents", "agents:run"]);
+		expect(operatorResource.scopes_supported).toEqual(["agents", "agents:run", "agents:code"]);
 		expect(operatorResource.dpop_signing_alg_values_supported).toEqual([
 			"EdDSA",
 			"ES256",
@@ -158,7 +158,7 @@ describe("the read-only external MCP façade", () => {
 			scopes_supported?: string[];
 		};
 		expect(rootResource.resource).toBe(`${origin}/mcp`);
-		expect(rootResource.scopes_supported).toEqual(["agents", "agents:run"]);
+		expect(rootResource.scopes_supported).toEqual(["agents", "agents:run", "agents:code"]);
 		const operatorScopes = operatorResource.scopes_supported;
 		expect(operatorScopes).not.toContain("agents:external-read");
 
