@@ -212,6 +212,16 @@ export async function allowExternalMcpCall(
 }
 
 /**
+ * Counts in the Durable Object alone, with no fallback: for limits that must fail closed, such as
+ * reading code over MCP (AGT-324). It throws when the object cannot be reached, and the caller
+ * refuses the request; every other limit keeps counting in the isolate instead.
+ */
+export async function consumeStrictly(key: string, rules: Rule[]): Promise<Decision> {
+	const limiters = objectsIn(env.RATE_LIMITER, deploymentJurisdiction());
+	return limiters.getByName(await sha256(key)).consume(rules);
+}
+
+/**
  * The clock external MCP quota tests pin, or undefined for the object's own wall clock. The
  * setting is tests-only: it is honored only where the harness marks the deployment, because a
  * pinned past time would switch the quotas off and a future one would lock clients out.
@@ -240,6 +250,20 @@ async function consumeDurably(key: string, rules: Rule[], pinned?: number): Prom
 		console.error("rate limit: Durable Object unavailable, counting in this isolate", error);
 		return local.consume(key, rules, pinned ?? Date.now());
 	}
+}
+
+/**
+ * Spends from a fixed-period budget in the Durable Object, with no fallback: see
+ * `RateLimiter.spend`. Throws when the object cannot be reached, and the caller refuses.
+ */
+export async function spendStrictly(
+	key: string,
+	max: number,
+	cost: number,
+	resetAt: number,
+): Promise<Decision> {
+	const limiters = objectsIn(env.RATE_LIMITER, deploymentJurisdiction());
+	return limiters.getByName(await sha256(key)).spend(max, cost, resetAt);
 }
 
 async function sha256(text: string) {
