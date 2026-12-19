@@ -99,6 +99,14 @@ export function createAuth(config: AuthConfig) {
 	const replacedBy = new WeakMap<Request, Replaced>();
 	// The public demo reads no code (AGT-324): it neither offers, registers nor issues the scope.
 	const codeScopes = config.demo ? [] : [MCP_CODE_SCOPE];
+	const operatorDefaults = [
+		"openid",
+		"profile",
+		"email",
+		"offline_access",
+		MCP_SCOPE,
+		MCP_RUN_SCOPE,
+	];
 
 	/** Records what an audited path did. Logged, not thrown, when it fails: the change is made. */
 	async function audit(
@@ -264,6 +272,20 @@ export function createAuth(config: AuthConfig) {
 				if (ctx.request) {
 					const replaced = await replacedFor(config.db, ctx.path, ctx.body);
 					if (replaced) replacedBy.set(ctx.request, replaced);
+				}
+				// Better Auth defaults a missing scope to the client's full registration, which
+				// includes code. Match the provider's source for each method before it signs the query.
+				if (ctx.path === "/oauth2/authorize") {
+					// When consent or workspace selection resumes authorization, the provider
+					// passes its verified query and the original POST body belongs to that other route.
+					const form = ctx.method === "POST" && !("authorizeSettings" in ctx);
+					const field = form ? "body" : "query";
+					const params = ctx[field];
+					if (params?.scope === undefined) {
+						// With two resources there is no shared default. The caller must choose one.
+						if (config.externalMcpResource) throw mixedAccessError();
+						return { context: { [field]: { ...params, scope: operatorDefaults.join(" ") } } };
+					}
 				}
 				if (ctx.path === "/oauth2/token" && ctx.body?.grant_type === "refresh_token") {
 					// A refresh must not outlive the consent it rests on: scopes a re-approval
@@ -619,14 +641,7 @@ export function createAuth(config: AuthConfig) {
 							// consent page names where the grant will go, and consent is never skipped.
 							allowDynamicClientRegistration: true,
 							allowUnauthenticatedClientRegistration: true,
-							clientRegistrationDefaultScopes: [
-								"openid",
-								"profile",
-								"email",
-								"offline_access",
-								MCP_SCOPE,
-								MCP_RUN_SCOPE,
-							],
+							clientRegistrationDefaultScopes: operatorDefaults,
 							// Code is never a default: a client registers for it and the person approves it.
 							clientRegistrationAllowedScopes: [
 								MCP_RUN_SCOPE,
@@ -722,10 +737,14 @@ const EXTERNAL_GRANT_SCOPES = new Set([
 function refuseMixedExternalScopes(scopes: readonly string[]) {
 	if (!scopes.includes(EXTERNAL_MCP_SCOPE)) return;
 	if (scopes.some((scope) => !EXTERNAL_GRANT_SCOPES.has(scope))) {
-		throw new APIError("BAD_REQUEST", {
-			message: "External read access cannot be combined with operator access",
-		});
+		throw mixedAccessError();
 	}
+}
+
+function mixedAccessError() {
+	return new APIError("BAD_REQUEST", {
+		message: "External read access cannot be combined with operator access",
+	});
 }
 
 export const INVITATION_LIFETIME_SECONDS = 7 * 24 * 60 * 60;
