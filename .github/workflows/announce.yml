@@ -29,7 +29,7 @@ permissions:
 jobs:
   announce:
     if: github.repository == 'gateweavehq/agents'
-    runs-on: ${{ vars.CI_RUNNER == 'self' && fromJSON('["self-hosted","linux","x64","gw-ci"]') || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
         with:
