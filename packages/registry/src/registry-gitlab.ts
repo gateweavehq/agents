@@ -1,3 +1,4 @@
+import type { PullRequest } from "@gateweave/agents-github";
 import {
 	type GitLabConnection,
 	type GitLabConnectionInput,
@@ -7,14 +8,21 @@ import {
 } from "@gateweave/agents-model";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
+import type { RepositoryWriter } from "./apply";
 import * as schema from "./db/schema";
 import {
 	type GitLabAccess,
 	GitLabError,
+	type GitLabMergeRequest,
+	gitlabBranchCommit,
 	gitlabBranchHead,
+	gitlabCommit,
+	gitlabMergeRequest,
+	gitlabOpenMergeRequest,
 	gitlabProjects,
 	gitlabTexts,
 	gitlabTree,
+	gitlabUpdateMergeRequest,
 	gitlabUser,
 } from "./gitlab/client";
 import {
@@ -36,6 +44,13 @@ import type { Db } from "./state";
 import { refused } from "./turn-refusals";
 
 type Write = <T>(fn: () => T) => T;
+type RecordPullRequest = (
+	provider: string,
+	externalId: string,
+	pullNumber: number,
+	state: string,
+	observedAt: number,
+) => Promise<boolean>;
 type SealerOf = () => Promise<Sealer | { unavailable: string }>;
 type OpenSealed = (
 	sealer: Sealer,
@@ -51,6 +66,7 @@ export class RegistryGitLab {
 	readonly #open: OpenSealed;
 	readonly #scheduleAlarm: () => Promise<void>;
 	readonly #requestScanOf: (provider: string, externalId: string) => Promise<boolean>;
+	readonly #recordPullRequest: RecordPullRequest;
 
 	constructor({
 		db,
@@ -59,6 +75,7 @@ export class RegistryGitLab {
 		open,
 		scheduleAlarm,
 		requestScanOf,
+		recordPullRequest,
 	}: {
 		db: Db;
 		write: Write;
@@ -66,6 +83,7 @@ export class RegistryGitLab {
 		open: OpenSealed;
 		scheduleAlarm: () => Promise<void>;
 		requestScanOf: (provider: string, externalId: string) => Promise<boolean>;
+		recordPullRequest: RecordPullRequest;
 	}) {
 		this.#db = db;
 		this.#write = write;
@@ -73,6 +91,7 @@ export class RegistryGitLab {
 		this.#open = open;
 		this.#scheduleAlarm = scheduleAlarm;
 		this.#requestScanOf = requestScanOf;
+		this.#recordPullRequest = recordPullRequest;
 	}
 
 	connections(): GitLabConnection[] {
@@ -196,9 +215,10 @@ export class RegistryGitLab {
 	}
 
 	/**
-	 * A delivery from GitLab's push webhook. The secret token must match before anything is read;
-	 * a push to a project's default branch then queues its scan. "unknown" and "unauthorized"
-	 * answer the same to the sender.
+	 * A delivery from GitLab's webhook. The secret token must match before anything is read. A push
+	 * to a project's default branch then queues its scan, and a merge request event follows the
+	 * state of the merge request that applies a setup. "unknown" and "unauthorized" answer the same
+	 * to the sender.
 	 */
 	async delivery(
 		connectionId: string,
@@ -219,6 +239,20 @@ export class RegistryGitLab {
 		}
 		if (!(await sameSecret(expected, String(secretToken)))) return "unauthorized";
 		this.#write(() => recordDelivery(this.#db, row.id, Date.now()));
+		const merge = gitlabMergeRequestEvent.safeParse(event);
+		if (merge.success) {
+			const { object_attributes: request, project } = merge.data;
+			const updated = Date.parse(request.updated_at ?? "");
+			const known = await this.#recordPullRequest(
+				"gitlab",
+				gitlabExternalId(row.baseUrl, String(project.id)),
+				request.iid,
+				// "locked" is a merge under way: the request stays open until it ends.
+				request.state === "merged" ? "merged" : request.state === "closed" ? "closed" : "open",
+				Number.isFinite(updated) && updated > 0 ? updated : Date.now(),
+			);
+			return known ? "queued" : "ignored";
+		}
 		const push = gitlabPush.safeParse(event);
 		if (!push.success) return "ignored";
 		const { ref, after, project } = push.data;
@@ -240,7 +274,7 @@ export class RegistryGitLab {
 		}
 		const access = await this.#access(repository.installationId);
 		if ("status" in access) return { unavailable: access.message };
-		const projectId = repository.externalId.slice(repository.externalId.lastIndexOf(":") + 1);
+		const projectId = projectOf(repository);
 		const wrap = async <T>(read: () => Promise<T>) => {
 			try {
 				return await read();
@@ -252,6 +286,59 @@ export class RegistryGitLab {
 			head: () => wrap(() => gitlabBranchHead(access, projectId, repository.defaultBranch)),
 			files: (tree) => wrap(() => gitlabTree(access, projectId, tree)),
 			texts: (blobIds) => wrap(() => gitlabTexts(access, projectId, blobIds)),
+		};
+	}
+
+	/**
+	 * Where a setup is written into a GitLab repository: commits made straight onto the branch,
+	 * and merge requests in place of pull requests, numbered by their iid. The connection's token
+	 * needs the api scope for this, which scanning does not.
+	 */
+	async writer(
+		repository: schema.RepositoryRow,
+	): Promise<RepositoryWriter | { unavailable: string }> {
+		const source = await this.source(repository);
+		if ("unavailable" in source) return source;
+		if (repository.installationId === null) {
+			return { unavailable: "No GitLab connection reaches this repository" };
+		}
+		const access = await this.#access(repository.installationId);
+		if ("status" in access) return { unavailable: access.message };
+		const projectId = projectOf(repository);
+		const noLooseCommits = () => {
+			throw new Error("GitLab commits are made onto a branch, with commitOnBranch");
+		};
+		return {
+			...source,
+			commit: async () => noLooseCommits(),
+			createBranch: async () => noLooseCommits(),
+			moveBranch: async () => noLooseCommits(),
+			commitOnBranch: ({ branch, parent, files, existing, replace, message }) =>
+				gitlabCommit(access, projectId, {
+					branch,
+					startSha: parent,
+					force: replace,
+					message,
+					files: files.map((file) => ({ ...file, exists: existing.has(file.path) })),
+				}),
+			branchCommit: (branch) => gitlabBranchCommit(access, projectId, branch),
+			openPullRequest: async ({ title, body, head }) =>
+				asPullRequest(
+					await gitlabOpenMergeRequest(access, projectId, {
+						sourceBranch: head,
+						targetBranch: repository.defaultBranch,
+						title,
+						description: body,
+					}),
+				),
+			pullRequest: async (number) => {
+				const found = await gitlabMergeRequest(access, projectId, number);
+				return found ? asPullRequest(found) : null;
+			},
+			updatePullRequest: async (number, { title, body }) =>
+				asPullRequest(
+					await gitlabUpdateMergeRequest(access, projectId, number, { title, description: body }),
+				),
 		};
 	}
 
@@ -269,6 +356,34 @@ export class RegistryGitLab {
 		}
 	}
 }
+
+/** A GitLab repository's project id: its external id is the host, a colon, then the id. */
+function projectOf(repository: schema.RepositoryRow): string {
+	return repository.externalId.slice(repository.externalId.lastIndexOf(":") + 1);
+}
+
+/** A merge request in the shape a setup's application keeps for a pull request. */
+function asPullRequest(found: GitLabMergeRequest): PullRequest {
+	return {
+		number: found.iid,
+		url: found.url,
+		title: found.title,
+		state: found.state,
+		head: found.head,
+		headRef: found.headRef,
+	};
+}
+
+/** The part of GitLab's merge request event that follows an application's state. */
+const gitlabMergeRequestEvent = z.object({
+	object_kind: z.literal("merge_request"),
+	object_attributes: z.object({
+		iid: z.number().int().positive(),
+		state: z.string(),
+		updated_at: z.string().nullish(),
+	}),
+	project: z.object({ id: z.number() }),
+});
 
 /** The part of GitLab's push event a scan needs. */
 const gitlabPush = z.object({

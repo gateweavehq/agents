@@ -23,7 +23,7 @@ const SKILL_MD = "---\nname: review\ndescription: Reviews a change\n---\n\nRead 
  * A stand-in for GitLab's API: a token, the projects it reaches, and one repository whose tree
  * comes in two keyset pages.
  */
-function fakeGitLab(options: { projects?: unknown[]; token?: string } = {}) {
+function fakeGitLab(options: { projects?: unknown[]; token?: string; readOnly?: boolean } = {}) {
 	const files: Record<string, string> = {
 		"CLAUDE.md": CLAUDE_MD,
 		".claude/skills/review/SKILL.md": SKILL_MD,
@@ -42,6 +42,10 @@ function fakeGitLab(options: { projects?: unknown[]; token?: string } = {}) {
 		project(9, "old", "acme", { archived: true }),
 	];
 	const requests: { url: string; token: string | null; redirect: string | undefined }[] = [];
+	// What was written: commits by branch, and merge requests by iid.
+	const commits: { branch: string; body: Record<string, unknown> }[] = [];
+	const branches = new Map<string, string>([["main", COMMIT]]);
+	const merges = new Map<number, Record<string, unknown>>();
 	const fetcher = async (input: RequestInfo | URL, init?: RequestInit) => {
 		const url = new URL(String(input instanceof Request ? input.url : input));
 		const token = new Headers(init?.headers).get("PRIVATE-TOKEN");
@@ -51,8 +55,46 @@ function fakeGitLab(options: { projects?: unknown[]; token?: string } = {}) {
 		const path = url.pathname.replace("/api/v4", "");
 		if (path === "/user") return Response.json({ username: "project_7_bot", name: "Bot" });
 		if (path === "/projects") return Response.json(projects, { headers: { "x-next-page": "" } });
-		if (path === "/projects/7/repository/branches/main") {
-			return Response.json({ commit: { id: COMMIT } });
+		const branch = /^\/projects\/7\/repository\/branches\/(.+)$/.exec(path);
+		if (branch?.[1]) {
+			const at = branches.get(decodeURIComponent(branch[1]));
+			return at ? Response.json({ commit: { id: at } }) : new Response("", { status: 404 });
+		}
+		const method = init?.method ?? "GET";
+		if (method !== "GET" && options.readOnly) {
+			return Response.json({ message: "403 Forbidden" }, { status: 403 });
+		}
+		if (path === "/projects/7/repository/commits" && method === "POST") {
+			const body = JSON.parse(String(init?.body)) as Record<string, unknown>;
+			const name = String(body.branch);
+			if (branches.has(name) && body.force !== true) {
+				return Response.json({ message: "A branch called 'x' already exists" }, { status: 400 });
+			}
+			const id = createHash("sha1").update(`${commits.length}:${name}`).digest("hex");
+			commits.push({ branch: name, body });
+			branches.set(name, id);
+			return Response.json({ id }, { status: 201 });
+		}
+		if (path === "/projects/7/merge_requests" && method === "POST") {
+			const body = JSON.parse(String(init?.body)) as Record<string, unknown>;
+			const iid = merges.size + 1;
+			const request = {
+				...body,
+				iid,
+				web_url: `${BASE}/acme/web/shop/-/merge_requests/${iid}`,
+				state: "opened",
+				sha: branches.get(String(body.source_branch)) ?? null,
+			};
+			merges.set(iid, request);
+			return Response.json(request, { status: 201 });
+		}
+		const merge = /^\/projects\/7\/merge_requests\/(\d+)$/.exec(path);
+		if (merge?.[1]) {
+			const found = merges.get(Number(merge[1]));
+			if (!found) return new Response("", { status: 404 });
+			if (method === "PUT") Object.assign(found, JSON.parse(String(init?.body)));
+			found.sha = branches.get(String(found.source_branch)) ?? null;
+			return Response.json(found);
 		}
 		if (path === "/projects/7/repository/tree") {
 			expect(url.searchParams.get("ref")).toBe(COMMIT);
@@ -71,7 +113,7 @@ function fakeGitLab(options: { projects?: unknown[]; token?: string } = {}) {
 		if (blob?.[1] && blobs.has(blob[1])) return new Response(blobs.get(blob[1]));
 		return new Response("", { status: 404 });
 	};
-	return { fetcher, requests };
+	return { fetcher, requests, commits, merges };
 }
 
 function project(id: number, path: string, namespace: string, overrides = {}) {
@@ -258,5 +300,112 @@ describe("GitLab connections", () => {
 				),
 			).rejects.toThrow(/without a token/);
 		});
+	});
+});
+
+describe("Setups applied to GitLab repositories", () => {
+	/** A connected, scanned GitLab repository, and a setup that writes its review skill for Cursor. */
+	async function connectedWithSetup(gitlab: ReturnType<typeof fakeGitLab>) {
+		const stub = registry();
+		vi.spyOn(globalThis, "fetch").mockImplementation(gitlab.fetcher);
+		const connected = await stub.gitlabConnect({ baseUrl: BASE, token: TOKEN }, "user-ada");
+		if ("status" in connected) throw new Error(connected.message);
+		const [repository] = await stub.listRepositories();
+		const repositoryId = repository?.id ?? "";
+		await runDurableObjectAlarm(stub);
+		await vi.waitFor(async () => {
+			expect((await stub.getRepository(repositoryId))?.repository.scannedCommit).toBe(COMMIT);
+		});
+		const scanned = (await stub.getRepository(repositoryId))?.assets.find(
+			(asset) => asset.name === "review",
+		);
+		const review = await stub.addToLibrary(scanned?.id ?? "", { name: "review" });
+		// Cursor reads skills from the shared folder, which the repository does not have yet.
+		const setup = await stub.createSetup({
+			name: "Reviewers",
+			description: null,
+			runtimes: ["cursor"],
+		});
+		await stub.setSetupAssets(setup.id, [{ assetId: review, version: 1 }]);
+		return { stub, repositoryId, setup, connected };
+	}
+
+	it("open a merge request with one commit on a branch of their own", async () => {
+		const gitlab = fakeGitLab();
+		const { stub, repositoryId, setup } = await connectedWithSetup(gitlab);
+
+		const opened = await stub.applySetup(setup.id, repositoryId, "https://agents.test/setups/x");
+		expect(opened).toMatchObject({
+			status: "opened",
+			application: {
+				pullNumber: 1,
+				pullUrl: `${BASE}/acme/web/shop/-/merge_requests/1`,
+				state: "open",
+			},
+		});
+		// One commit, made from the default branch's head onto a new branch, creating the file.
+		expect(gitlab.commits).toHaveLength(1);
+		const [commit] = gitlab.commits;
+		expect(commit?.branch).toMatch(/^gateweave\/reviewers-[0-9a-f]{8}$/);
+		expect(commit?.body).toMatchObject({
+			start_sha: COMMIT,
+			force: false,
+			actions: [
+				{
+					action: "create",
+					file_path: ".agents/skills/review/SKILL.md",
+					content: SKILL_MD,
+					encoding: "text",
+				},
+			],
+		});
+		// The merge request goes from that branch into the default one, and says it is one.
+		expect(gitlab.merges.get(1)).toMatchObject({
+			source_branch: commit?.branch,
+			target_branch: "main",
+			remove_source_branch: true,
+			title: "chore(agents): apply the Reviewers setup",
+		});
+		expect(String(gitlab.merges.get(1)?.description)).toContain("this merge request is open");
+
+		// Applying again while it is open and nothing changed writes nothing.
+		expect(await stub.applySetup(setup.id, repositoryId)).toMatchObject({ status: "current" });
+		expect(gitlab.commits).toHaveLength(1);
+	});
+
+	it("follow the merge request's state from GitLab's webhook", async () => {
+		const gitlab = fakeGitLab();
+		const { stub, repositoryId, setup, connected } = await connectedWithSetup(gitlab);
+		await stub.applySetup(setup.id, repositoryId);
+		const { id } = connected.connection;
+		const event = (iid: number, state: string) => ({
+			object_kind: "merge_request",
+			object_attributes: { iid, state, updated_at: "2026-12-19 10:00:00 UTC" },
+			project: { id: 7 },
+		});
+
+		expect(await stub.gitlabDelivery(id, "wrong", event(1, "merged"))).toBe("unauthorized");
+		expect(await stub.gitlabDelivery(id, connected.webhookSecret, event(9, "merged"))).toBe(
+			"ignored",
+		);
+		expect(await stub.gitlabDelivery(id, connected.webhookSecret, event(1, "merged"))).toBe(
+			"queued",
+		);
+		expect((await stub.getSetup(setup.id))?.applications[0]).toMatchObject({
+			application: { state: "merged" },
+		});
+		// A merge queues a forced scan, so drift has something to compare: let it read the fake.
+		await runDurableObjectAlarm(stub);
+	});
+
+	it("are refused, in words, with a token that can only read", async () => {
+		const gitlab = fakeGitLab({ readOnly: true });
+		const { stub, repositoryId, setup } = await connectedWithSetup(gitlab);
+		expect(await stub.applySetup(setup.id, repositoryId)).toEqual({
+			status: "refused",
+			message:
+				"The token cannot write here. Applying a setup needs the api scope and at least the Developer role",
+		});
+		expect((await stub.getSetup(setup.id))?.applications).toEqual([]);
 	});
 });

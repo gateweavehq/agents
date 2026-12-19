@@ -12,7 +12,12 @@ import { type Db, toApplication } from "./state";
 
 type Write = <T>(fn: () => T) => T;
 type ScheduleAlarm = () => Promise<void>;
-type WriterFor = (repository: Prepared["repository"]) => RepositoryWriter | { unavailable: string };
+type WriterFor = (
+	repository: Prepared["repository"],
+) =>
+	| RepositoryWriter
+	| { unavailable: string }
+	| Promise<RepositoryWriter | { unavailable: string }>;
 
 /** The setup-application RPC area of one registry. */
 export class RegistrySetupApplications {
@@ -59,7 +64,7 @@ export class RegistrySetupApplications {
 		this.#applying.add(key);
 		try {
 			const prepared = prepareApplication(this.#db, setup, repository);
-			const writer = this.#writerFor(prepared.repository);
+			const writer = await this.#writerFor(prepared.repository);
 			if ("unavailable" in writer) throw new ApplyError(writer.unavailable);
 			const ran = await runApplication(this.#db, writer, prepared, link, (saved) =>
 				this.#write(() => saveApplication(this.#db, saved, Date.now())),

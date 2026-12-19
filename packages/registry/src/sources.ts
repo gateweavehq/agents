@@ -51,7 +51,9 @@ export function writerFor(
 ): RepositoryWriter | { unavailable: string } {
 	const { GITHUB_APP_ID: appId, GITHUB_APP_PRIVATE_KEY: privateKey } = env;
 	const { installationId, defaultBranch } = repository;
-	if (repository.provider === "gitlab") return { unavailable: GITLAB_CANNOT_WRITE_YET };
+	// A GitLab repository's writer opens its connection's sealed token: see `RegistryGitLab.writer`.
+	if (repository.provider === "gitlab")
+		return { unavailable: "GitLab writes go through its connection" };
 	if (repository.provider !== "github" || installationId === null) {
 		return { unavailable: "No GitHub App installation reaches this repository" };
 	}

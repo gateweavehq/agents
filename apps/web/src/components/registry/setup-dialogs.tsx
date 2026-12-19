@@ -253,9 +253,15 @@ export function SetupAssetsDialog({
 	);
 }
 
+/** What a repository's host calls the request to merge a branch. */
+function requestNoun(repository: Pick<Repository, "provider"> | undefined): string {
+	return repository?.provider === "gitlab" ? "merge request" : "pull request";
+}
+
 /**
- * Applies a setup to one repository: a pull request that writes its files there, or a new
- * commit on the one still open. What happened stays in the dialog, with any file left alone.
+ * Applies a setup to one repository: a pull request (a merge request on GitLab) that writes its
+ * files there, or a new commit on the one still open. What happened stays in the dialog, with
+ * any file left alone.
  */
 export function ApplySetupDialog({
 	setup,
@@ -266,7 +272,7 @@ export function ApplySetupDialog({
 	onClose,
 }: {
 	setup: Pick<Setup, "name">;
-	/** Repositories the GitHub App reaches. */
+	/** Repositories a GitHub App installation or a GitLab connection reaches. */
 	repositories: Repository[];
 	/** Repositories with a pull request for this setup still open, by id. */
 	openIn: ReadonlySet<string>;
@@ -281,6 +287,7 @@ export function ApplySetupDialog({
 	const [outcome, setOutcome] = useState<ApplyOutcome | null>(null);
 	const repository = repositories.find((candidate) => candidate.id === repositoryId);
 	const name = repository ? `${repository.owner}/${repository.name}` : "";
+	const noun = requestNoun(repository);
 
 	async function apply(event: FormEvent) {
 		event.preventDefault();
@@ -302,8 +309,9 @@ export function ApplySetupDialog({
 					<DialogHeader>
 						<DialogTitle>Apply {setup.name}</DialogTitle>
 						<DialogDescription>
-							Opens a pull request that writes the setup's files. Nothing reaches the default branch
-							until someone merges it, and files the setup does not write stay as they are.
+							Opens a pull request (a merge request on GitLab) that writes the setup's files.
+							Nothing reaches the default branch until someone merges it, and files the setup does
+							not write stay as they are.
 						</DialogDescription>
 					</DialogHeader>
 					{demo ? (
@@ -313,7 +321,7 @@ export function ApplySetupDialog({
 						</p>
 					) : repositories.length === 0 ? (
 						<p className="text-sm text-muted-foreground">
-							No repository is connected through the GitHub App yet.
+							No repository is connected yet. Connect GitHub or GitLab in the workspace's settings.
 						</p>
 					) : (
 						<div className="space-y-2">
@@ -337,7 +345,7 @@ export function ApplySetupDialog({
 							</select>
 						</div>
 					)}
-					{outcome && <ApplyResult outcome={outcome} repository={name} />}
+					{outcome && <ApplyResult outcome={outcome} repository={name} noun={noun} />}
 					{error && (
 						<p role="alert" className="text-sm text-destructive">
 							{error}
@@ -349,7 +357,7 @@ export function ApplySetupDialog({
 						</Button>
 						{!outcome && (
 							<Button type="submit" disabled={pending || !repository}>
-								{openIn.has(repositoryId) ? "Update pull request" : "Open pull request"}
+								{openIn.has(repositoryId) ? `Update ${noun}` : `Open ${noun}`}
 							</Button>
 						)}
 					</DialogFooter>
@@ -359,7 +367,15 @@ export function ApplySetupDialog({
 	);
 }
 
-function ApplyResult({ outcome, repository }: { outcome: ApplyOutcome; repository: string }) {
+function ApplyResult({
+	outcome,
+	repository,
+	noun,
+}: {
+	outcome: ApplyOutcome;
+	repository: string;
+	noun: string;
+}) {
 	const { application, problems } = outcome;
 	return (
 		<div role="status" className="space-y-2 rounded-lg border bg-muted/40 p-3 text-sm">
@@ -375,7 +391,7 @@ function ApplyResult({ outcome, repository }: { outcome: ApplyOutcome; repositor
 							rel="noreferrer"
 							className="font-medium underline underline-offset-2"
 						>
-							{outcome.status === "current" ? "Pull request" : "pull request"} #
+							{outcome.status === "current" ? noun.charAt(0).toUpperCase() + noun.slice(1) : noun} #
 							{application.pullNumber}
 						</a>
 						{outcome.status === "opened"

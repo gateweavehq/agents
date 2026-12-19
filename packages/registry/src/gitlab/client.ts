@@ -34,7 +34,15 @@ export const MAX_GITLAB_PROJECTS = 1000;
 export const MAX_GITLAB_TREE_ENTRIES = 20_000;
 const READS_AT_ONCE = 6;
 
-export class GitLabError extends Error {}
+export class GitLabError extends Error {
+	/** GitLab's HTTP status, or 0 when GitLab could not be reached. */
+	readonly status: number;
+
+	constructor(message: string, status = 0) {
+		super(message);
+		this.status = status;
+	}
+}
 
 const user = z.object({ username: z.string(), name: z.string().nullish() });
 
@@ -180,16 +188,185 @@ async function readBlob(
 	return text.length > MAX_FILE_LENGTH ? null : text;
 }
 
+/** A file the commit writes, and whether the branch it starts from has it already. */
+export interface GitLabCommitFile {
+	path: string;
+	content: string;
+	/** `100755` for a file that can be run. */
+	mode?: "100644" | "100755";
+	exists: boolean;
+}
+
+/**
+ * One commit of these files on `branch`, made from `startSha`. A branch that does not exist yet
+ * is created there. With `force`, an existing branch is replaced by the new commit, which is how
+ * an open merge request gets the setup again on top of the default branch's newest head:
+ * GitLab has no call that moves a branch to an arbitrary commit. Returns the commit's id.
+ */
+export async function gitlabCommit(
+	access: GitLabAccess,
+	projectId: string,
+	input: {
+		branch: string;
+		startSha: string;
+		force: boolean;
+		message: string;
+		files: readonly GitLabCommitFile[];
+	},
+): Promise<string> {
+	const actions = input.files.map((file) => ({
+		action: file.exists ? "update" : "create",
+		file_path: file.path,
+		content: file.content,
+		encoding: "text",
+		...(file.mode === "100755" ? { execute_filemode: true } : {}),
+	}));
+	const response = await request(
+		access,
+		`/projects/${encodeURIComponent(projectId)}/repository/commits`,
+		{
+			method: "POST",
+			body: {
+				branch: input.branch,
+				start_sha: input.startSha,
+				force: input.force,
+				commit_message: input.message,
+				actions,
+			},
+		},
+	);
+	return z.object({ id: z.string() }).parse(await response.json()).id;
+}
+
+/** The commit a branch is at, or null when there is no such branch. */
+export async function gitlabBranchCommit(
+	access: GitLabAccess,
+	projectId: string,
+	branchName: string,
+): Promise<string | null> {
+	try {
+		return (await gitlabBranchHead(access, projectId, branchName)).commit;
+	} catch (error) {
+		if (error instanceof GitLabError && error.status === 404) return null;
+		throw error;
+	}
+}
+
+/** A merge request as a setup's application keeps it. */
+export interface GitLabMergeRequest {
+	iid: number;
+	url: string;
+	title: string;
+	state: "open" | "closed" | "merged";
+	/** The commit its branch is at. */
+	head: string;
+	headRef: string;
+}
+
+const mergeRequest = z.object({
+	iid: z.number(),
+	web_url: z.string(),
+	title: z.string(),
+	state: z.string(),
+	sha: z.string().nullish(),
+	source_branch: z.string(),
+});
+
+function toMergeRequest(found: z.infer<typeof mergeRequest>): GitLabMergeRequest {
+	return {
+		iid: found.iid,
+		url: found.web_url,
+		title: found.title,
+		// "locked" is a merge under way; until it ends, the request is still open.
+		state: found.state === "merged" ? "merged" : found.state === "closed" ? "closed" : "open",
+		head: found.sha ?? "",
+		headRef: found.source_branch,
+	};
+}
+
+/** Opens a merge request from `sourceBranch` into `targetBranch`. */
+export async function gitlabOpenMergeRequest(
+	access: GitLabAccess,
+	projectId: string,
+	input: { sourceBranch: string; targetBranch: string; title: string; description: string },
+): Promise<GitLabMergeRequest> {
+	const response = await request(
+		access,
+		`/projects/${encodeURIComponent(projectId)}/merge_requests`,
+		{
+			method: "POST",
+			body: {
+				source_branch: input.sourceBranch,
+				target_branch: input.targetBranch,
+				title: input.title,
+				description: input.description,
+				// The branch is the registry's: once merged, nobody needs it.
+				remove_source_branch: true,
+			},
+		},
+	);
+	return toMergeRequest(mergeRequest.parse(await response.json()));
+}
+
+/** A merge request by its number in the project, or null when there is none. */
+export async function gitlabMergeRequest(
+	access: GitLabAccess,
+	projectId: string,
+	iid: number,
+): Promise<GitLabMergeRequest | null> {
+	try {
+		const found = await json(
+			access,
+			`/projects/${encodeURIComponent(projectId)}/merge_requests/${iid}`,
+		);
+		return toMergeRequest(mergeRequest.parse(found));
+	} catch (error) {
+		if (error instanceof GitLabError && error.status === 404) return null;
+		throw error;
+	}
+}
+
+export async function gitlabUpdateMergeRequest(
+	access: GitLabAccess,
+	projectId: string,
+	iid: number,
+	input: { title: string; description: string },
+): Promise<GitLabMergeRequest> {
+	const response = await request(
+		access,
+		`/projects/${encodeURIComponent(projectId)}/merge_requests/${iid}`,
+		{ method: "PUT", body: { title: input.title, description: input.description } },
+	);
+	return toMergeRequest(mergeRequest.parse(await response.json()));
+}
+
 async function json(access: GitLabAccess, path: string): Promise<unknown> {
 	return (await request(access, path)).json();
 }
 
-/** A request to the API, with GitLab's refusals in words a person can act on. */
-async function request(access: GitLabAccess, path: string): Promise<Response> {
+/** Why GitLab refused a write: the token reads, but applying a setup needs more. */
+const CANNOT_WRITE =
+	"The token cannot write here. Applying a setup needs the api scope and at least the Developer role";
+
+/**
+ * A request to the API, with GitLab's refusals in words a person can act on. Writes send a JSON
+ * body; their 403 names what writing needs, which reading does not.
+ */
+async function request(
+	access: GitLabAccess,
+	path: string,
+	write?: { method: "POST" | "PUT"; body: unknown },
+): Promise<Response> {
 	let response: Response;
 	try {
 		response = await (access.fetch ?? fetch)(`${access.baseUrl}/api/v4${path}`, {
-			headers: { "PRIVATE-TOKEN": access.token, Accept: "application/json" },
+			method: write?.method ?? "GET",
+			headers: {
+				"PRIVATE-TOKEN": access.token,
+				Accept: "application/json",
+				...(write ? { "Content-Type": "application/json" } : {}),
+			},
+			...(write ? { body: JSON.stringify(write.body) } : {}),
 			// A redirect would send the token somewhere else.
 			redirect: "manual",
 		});
@@ -197,19 +374,47 @@ async function request(access: GitLabAccess, path: string): Promise<Response> {
 		throw new GitLabError(`${access.baseUrl} could not be reached`);
 	}
 	if (response.ok) return response;
-	await response.body?.cancel();
-	if (response.status === 401) throw new GitLabError("GitLab did not accept the token");
-	if (response.status === 403) {
-		throw new GitLabError("The token cannot read this; it needs read_api and read_repository");
+	const status = response.status;
+	// GitLab explains a refused write, such as a branch that already exists, in `message`.
+	let explained: string | null = null;
+	if (write) explained = await refusalOf(response);
+	else await response.body?.cancel();
+	if (status === 401) throw new GitLabError("GitLab did not accept the token", status);
+	if (status === 403) {
+		throw new GitLabError(
+			write ? CANNOT_WRITE : "The token cannot read this; it needs read_api and read_repository",
+			status,
+		);
 	}
-	if (response.status === 404) throw new GitLabError("GitLab has nothing at that address");
-	if (response.status === 429) {
-		throw new GitLabError("GitLab's limit on requests was reached; try again later");
+	if (status === 404) throw new GitLabError("GitLab has nothing at that address", status);
+	if (status === 429) {
+		throw new GitLabError("GitLab's limit on requests was reached; try again later", status);
 	}
-	if (response.status >= 300 && response.status < 400) {
-		throw new GitLabError(`${access.baseUrl} redirects elsewhere; enter the GitLab's own address`);
+	if (status >= 300 && status < 400) {
+		throw new GitLabError(
+			`${access.baseUrl} redirects elsewhere; enter the GitLab's own address`,
+			status,
+		);
 	}
-	throw new GitLabError(`GitLab answered with an error (${response.status})`);
+	throw new GitLabError(
+		explained
+			? `GitLab refused the change: ${explained}`
+			: `GitLab answered with an error (${status})`,
+		status,
+	);
+}
+
+/** GitLab's short reason for a refused write, kept to one line of plain text. */
+async function refusalOf(response: Response): Promise<string | null> {
+	const body = (await response.json().catch(() => null)) as { message?: unknown } | null;
+	const message = body?.message;
+	const text =
+		typeof message === "string"
+			? message
+			: Array.isArray(message)
+				? message.filter((part) => typeof part === "string").join("; ")
+				: null;
+	return text ? text.replace(/\s+/g, " ").slice(0, 300) : null;
 }
 
 /** The next page of a keyset listing, from GitLab's `Link` header, on the same GitLab only. */

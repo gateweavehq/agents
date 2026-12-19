@@ -49,8 +49,8 @@ function GitLabPage() {
 				</h2>
 				<p className="text-sm text-muted-foreground">
 					Connect gitlab.com or your own GitLab with an access token, and its projects are scanned
-					for agents like GitHub repositories are. Applying setups and sandboxes work with GitHub
-					repositories only, for now.
+					for agents like GitHub repositories are, and setups are applied to them as merge requests.
+					Sandboxes work with GitHub repositories only, for now.
 				</p>
 			</div>
 			{data.connections.length > 0 && (
@@ -111,8 +111,9 @@ function ConnectForm({ onConnected }: { onConnected: (shown: ShownSecret) => voi
 				<h3 className="text-sm font-medium">Connect a GitLab</h3>
 				<p className="text-sm text-muted-foreground">
 					Make a project, group or personal access token in GitLab with the read_api and
-					read_repository scopes, and at least the Reporter role. Its projects become repositories
-					here. The token is kept encrypted and never shown again.
+					read_repository scopes, and at least the Reporter role. To apply setups as merge requests,
+					give it the api scope and at least the Developer role instead. Its projects become
+					repositories here. The token is kept encrypted and never shown again.
 				</p>
 			</div>
 			<div className="space-y-2">
@@ -226,7 +227,8 @@ function ConnectionRow({
 				<div className="space-y-2 rounded-md bg-muted/50 p-3 text-xs">
 					<p className="text-muted-foreground">
 						To rescan on every push, add a webhook in GitLab (the project's or group's Settings,
-						then Webhooks) for push events, with this URL and the secret token.{" "}
+						then Webhooks) for push events and merge request events, with this URL and the secret
+						token.{" "}
 						{connection.lastDeliveryAt === null
 							? "No push has arrived yet."
 							: `The last push arrived ${formatRelative(connection.lastDeliveryAt)}.`}

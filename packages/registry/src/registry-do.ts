@@ -862,6 +862,8 @@ export class RegistryDO extends DurableObject {
 			open: (sealer, place, sealed) => this.#open(sealer, place, sealed),
 			scheduleAlarm: () => this.#scheduleAlarm(),
 			requestScanOf: (provider, externalId) => this.requestScanOf(provider, externalId),
+			recordPullRequest: (provider, externalId, number, state, observedAt) =>
+				this.recordPullRequest(provider, externalId, number, state, observedAt),
 		});
 		this.#telemetry = new RegistryTelemetry({
 			db: this.#db,
@@ -916,7 +918,10 @@ export class RegistryDO extends DurableObject {
 			db: this.#db,
 			write: (fn) => this.#write(fn),
 			scheduleAlarm: () => this.#scheduleAlarm(),
-			writerFor: (repository) => writerFor(this.env as SourceEnv, repository),
+			writerFor: (repository) =>
+				repository.provider === "gitlab"
+					? this.#gitlab.writer(repository)
+					: writerFor(this.env as SourceEnv, repository),
 		});
 		this.#teams = new RegistryTeams({ db: this.#db, write: (fn) => this.#write(fn) });
 		this.#wikis = new RegistryWikis({
