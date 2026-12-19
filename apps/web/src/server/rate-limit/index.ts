@@ -212,6 +212,41 @@ export async function allowExternalMcpCall(
 }
 
 /**
+ * Reads of code over MCP one person may make through one client (AGT-324): 120 a minute within
+ * 3,000 a day. Each answer holds at most `CODE_ANSWER_BYTES`, so this also bounds how much code
+ * one grant can carry away in a day.
+ */
+export const CODE_MCP_CALLS_PER_CLIENT_USER: Rule[] = [
+	{ window: 60, max: 120 },
+	{ window: 24 * 60 * 60, max: 3000 },
+];
+/** Reads of one repository's code, by everyone together: 600 a minute. */
+export const CODE_MCP_CALLS_PER_REPOSITORY: Rule[] = [{ window: 60, max: 600 }];
+
+/**
+ * Counts one read of code over MCP. A call that names no repository the caller may read counts
+ * against the person alone, so probing for repositories costs the same allowance as reading.
+ */
+export async function allowCodeMcpCall(
+	clientId: string,
+	userId: string,
+	repository: { workspaceId: string; repositoryId: string } | null,
+): Promise<boolean> {
+	const byUser = await consumeDurably(
+		`code-mcp-user:${clientId}:${userId}`,
+		CODE_MCP_CALLS_PER_CLIENT_USER,
+	);
+	if (!byUser.allowed) return false;
+	if (!repository) return true;
+	return (
+		await consumeDurably(
+			`code-mcp-repository:${repository.workspaceId}:${repository.repositoryId}`,
+			CODE_MCP_CALLS_PER_REPOSITORY,
+		)
+	).allowed;
+}
+
+/**
  * The clock external MCP quota tests pin, or undefined for the object's own wall clock. The
  * setting is tests-only: it is honored only where the harness marks the deployment, because a
  * pinned past time would switch the quotas off and a future one would lock clients out.

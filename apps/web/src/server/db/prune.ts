@@ -30,7 +30,7 @@ async function pruneOlder(
  * looks it up, so those nobody comes back for would otherwise stay forever: a session holds the
  * address and browser it came from, a verification an abandoned sign-up's code, and an invitation an
  * address that may never have had anything to do with this deployment. OAuth tokens name the person
- * an agent acts as. The audit log goes after a year, as it names people. The privacy policy states
+ * an agent acts as. Reads of code over MCP are kept thirty days, like external MCP calls. The audit log goes after a year, as it names people. The privacy policy states
  * these, so a change here is a change to it.
  */
 export async function pruneExpired(db: Database): Promise<void> {
@@ -43,6 +43,7 @@ export async function pruneExpired(db: Database): Promise<void> {
 	await pruneOlder(db, schema.oauthClientAssertion, schema.oauthClientAssertion.expiresAt, now);
 	await pruneOlder(db, schema.invitation, schema.invitation.expiresAt, now);
 	await pruneExternalMcpAudit(db, now);
+	await pruneCodeMcpAudit(db, now);
 	await pruneAudit(db, now.getTime());
 }
 
@@ -61,6 +62,23 @@ async function pruneExternalMcpAudit(db: Database, now: Date) {
 		const { meta } = await db
 			.delete(schema.externalMcpAudit)
 			.where(inArray(schema.externalMcpAudit.id, expired))
+			.run();
+		if (meta.changes < BATCH) return;
+	}
+}
+
+/** Reads of code over MCP are evidence of who read what, not content. Thirty days, like the above. */
+async function pruneCodeMcpAudit(db: Database, now: Date) {
+	const before = now.getTime() - EXTERNAL_AUDIT_DAYS * DAY;
+	for (;;) {
+		const expired = db
+			.select({ id: schema.codeMcpAudit.id })
+			.from(schema.codeMcpAudit)
+			.where(lt(schema.codeMcpAudit.createdAt, before))
+			.limit(BATCH);
+		const { meta } = await db
+			.delete(schema.codeMcpAudit)
+			.where(inArray(schema.codeMcpAudit.id, expired))
 			.run();
 		if (meta.changes < BATCH) return;
 	}
