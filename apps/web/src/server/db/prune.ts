@@ -1,4 +1,5 @@
-import { type Column, inArray, lt } from "drizzle-orm";
+import { env } from "cloudflare:workers";
+import { type Column, count, inArray, lt } from "drizzle-orm";
 import { pruneAudit } from "../audit";
 import type { Database } from "./index";
 import { schema } from "./index";
@@ -43,7 +44,8 @@ export async function pruneExpired(db: Database): Promise<void> {
 	await pruneOlder(db, schema.oauthClientAssertion, schema.oauthClientAssertion.expiresAt, now);
 	await pruneOlder(db, schema.invitation, schema.invitation.expiresAt, now);
 	await pruneExternalMcpAudit(db, now);
-	await pruneCodeMcpAudit(db, now);
+	const pinned = codeAuditPruneTest();
+	await pruneCodeMcpAudit(db, pinned?.now ?? now, pinned);
 	await pruneAudit(db, now.getTime());
 }
 
@@ -67,19 +69,54 @@ async function pruneExternalMcpAudit(db: Database, now: Date) {
 	}
 }
 
-/** Reads of code over MCP are evidence of who read what, not content. Thirty days, like the above. */
-async function pruneCodeMcpAudit(db: Database, now: Date) {
+/** At most this many batches of code MCP audit rows go in one run; the rest wait for the next. */
+const CODE_AUDIT_BATCHES_PER_RUN = 50;
+
+/**
+ * Reads of code over MCP are evidence of who read what, not content. Thirty days, like the above.
+ * A run deletes at most `maxBatches` batches, so a backlog cannot hold D1 for long; what is left
+ * is logged and goes in the next runs.
+ */
+export async function pruneCodeMcpAudit(
+	db: Database,
+	now: Date,
+	{ batch = BATCH, maxBatches = CODE_AUDIT_BATCHES_PER_RUN } = {},
+) {
 	const before = now.getTime() - EXTERNAL_AUDIT_DAYS * DAY;
-	for (;;) {
+	for (let run = 0; run < maxBatches; run++) {
 		const expired = db
 			.select({ id: schema.codeMcpAudit.id })
 			.from(schema.codeMcpAudit)
 			.where(lt(schema.codeMcpAudit.createdAt, before))
-			.limit(BATCH);
+			.limit(batch);
 		const { meta } = await db
 			.delete(schema.codeMcpAudit)
 			.where(inArray(schema.codeMcpAudit.id, expired))
 			.run();
-		if (meta.changes < BATCH) return;
+		if (meta.changes < batch) return;
 	}
+	const left = await db
+		.select({ count: count() })
+		.from(schema.codeMcpAudit)
+		.where(lt(schema.codeMcpAudit.createdAt, before))
+		.get();
+	if (left && left.count > 0) {
+		console.warn(
+			`prune: ${left.count} code MCP audit rows past thirty days are left for the next run`,
+		);
+	}
+}
+
+/**
+ * The clock and batch sizes the code MCP audit prune tests pin, or undefined. Tests-only: honored
+ * only where the harness marks the deployment, as with the external MCP quota clock.
+ */
+function codeAuditPruneTest(): { now: Date; batch: number; maxBatches: number } | undefined {
+	const settings = env as unknown as Record<string, string | undefined>;
+	const setting = settings.CODE_MCP_AUDIT_PRUNE_TEST;
+	if (!setting || !settings.AGENTS_TEST_HARNESS) return undefined;
+	const { now, batch, maxBatches } = JSON.parse(setting) as Record<string, number>;
+	if (![now, batch, maxBatches].every((each) => Number.isSafeInteger(each) && (each ?? 0) > 0))
+		return undefined;
+	return { now: new Date(now ?? 0), batch: batch ?? BATCH, maxBatches: maxBatches ?? 1 };
 }

@@ -6,6 +6,8 @@
  * of reading, not a copy of what was read.
  */
 import type { CallToolResult } from "@modelcontextprotocol/server";
+import type { Decision } from "../rate-limit/gcra";
+import type { CodeLimits } from "./code-limits";
 
 /** The most bytes of code or diff one answer may hold; the rest comes through a cursor. */
 export const CODE_ANSWER_BYTES = 96 * 1024;
@@ -29,7 +31,8 @@ export interface CodeReadRecord {
 	status?: number | null;
 }
 
-export type CodeRefusal = "limit" | "access" | "input";
+/** `unavailable`: the limits could not be counted, so the read was refused rather than let through. */
+export type CodeRefusal = "limit" | "access" | "input" | "unavailable";
 
 /** What a code tool hands back: the MCP answer, and what the audit row should say about it. */
 export type CodeReadOutcome =
@@ -57,10 +60,7 @@ export interface CodeAuditRow {
 }
 
 export interface CodeAuditDeps {
-	/** Counts one call against the person; false when they are over their allowance. */
-	allow: (reader: CodeReader) => Promise<boolean>;
-	/** Counts one call against the repository it reads, once the tool knows which. */
-	allowRepository: (reader: CodeReader, repositoryId: string) => Promise<boolean>;
+	limits: CodeLimits;
 	write: (row: CodeAuditRow) => Promise<void>;
 	now?: () => number;
 }
@@ -68,9 +68,10 @@ export interface CodeAuditDeps {
 /** The same words for every refusal of access, whether the repository exists or not. */
 export const CODE_NOT_FOUND = "Repository not found, or not open to you for MCP.";
 const REFUSALS: Record<CodeRefusal, string> = {
-	limit: "Rate limit exceeded for reading code over MCP. Try again later.",
+	limit: "Rate limit exceeded for reading code over MCP.",
 	access: CODE_NOT_FOUND,
 	input: "That request cannot be read.",
+	unavailable: "Code reading is paused: its limits cannot be checked just now. Try again later.",
 };
 const ERROR = "GitHub could not be read just now. Try again later.";
 
@@ -87,9 +88,37 @@ function failure(text: string): CallToolResult {
 	return { content: [{ type: "text", text }], isError: true };
 }
 
+/** A limit's answer, with when to come back as a typed `retry_after` in seconds. */
+function limited(retryAfter: number | null): CallToolResult {
+	const after = Math.max(1, retryAfter ?? 60);
+	return {
+		content: [{ type: "text", text: `${REFUSALS.limit} Try again in ${after} seconds.` }],
+		structuredContent: { error: "rate_limited", retry_after: after },
+		isError: true,
+	};
+}
+
+/** What an answer weighs against the byte budget: everything the client is sent. */
+export function answerBytes(result: CallToolResult): number {
+	return new TextEncoder().encode(
+		JSON.stringify({ content: result.content, structuredContent: result.structuredContent }),
+	).length;
+}
+
+/** A decision, or null when the limit could not be counted. */
+async function counted(decide: () => Promise<Decision>): Promise<Decision | null> {
+	try {
+		return await decide();
+	} catch (error) {
+		console.error("code MCP: limits unavailable, refusing", error);
+		return null;
+	}
+}
+
 /**
  * Handed to a tool so it counts the call against the repository as soon as it knows which one the
- * caller may read; false means it must answer `{ kind: "refused", refusal: "limit" }`.
+ * caller may read; false means it must answer `{ kind: "refused", refusal: "limit" }`. The person
+ * was already counted once for this call: the gate counts only the repository.
  */
 export type RepositoryGate = (repositoryId: string) => Promise<boolean>;
 
@@ -130,16 +159,52 @@ export async function observeCodeRead(
 			finishedAt: now(),
 		});
 
-	if (!(await deps.allow(reader))) {
-		await record("refused", "limit", undefined);
-		return failure(REFUSALS.limit);
+	const call = await counted(() => deps.limits.call(reader.userId));
+	if (!call) {
+		await record("refused", "unavailable", undefined);
+		return failure(REFUSALS.unavailable);
 	}
+	if (!call.allowed) {
+		await record("refused", "limit", undefined);
+		return limited(call.retryAfter);
+	}
+	// What the repository's gate decided, so a refusal says why and when to come back.
+	let gated: Decision | null | undefined;
 	let outcome: CodeReadOutcome;
 	try {
-		outcome = await read((repositoryId) => deps.allowRepository(reader, repositoryId));
+		outcome = await read(async (repositoryId) => {
+			if (!reader.workspaceId) return false;
+			const workspaceId = reader.workspaceId;
+			gated = await counted(() => deps.limits.repository(workspaceId, repositoryId));
+			return gated?.allowed === true;
+		});
 	} catch {
 		await record("error", null, undefined);
 		return failure(ERROR);
+	}
+	if (outcome.kind === "refused" && outcome.refusal === "limit") {
+		if (gated === null) {
+			await record("refused", "unavailable", outcome.record);
+			return failure(REFUSALS.unavailable);
+		}
+		await record("refused", "limit", outcome.record);
+		return limited(gated?.retryAfter ?? null);
+	}
+	if (outcome.kind === "read" && !outcome.result.isError) {
+		// Charged before a byte is answered; parallel reads are decided one at a time where they
+		// are counted, so together they cannot pass the budget.
+		const bytes = answerBytes(outcome.result);
+		const spent = await counted(() => deps.limits.bytes(reader.userId, bytes));
+		if (!spent) {
+			await record("refused", "unavailable", { ...outcome.record, bytes: 0 });
+			return failure(REFUSALS.unavailable);
+		}
+		if (!spent.allowed) {
+			await record("refused", "limit", { ...outcome.record, bytes: 0 });
+			return limited(spent.retryAfter);
+		}
+		await record("success", null, { ...outcome.record, bytes });
+		return outcome.result;
 	}
 	switch (outcome.kind) {
 		case "read":

@@ -649,6 +649,19 @@ export async function startAgents(
 			};
 			await worker.scheduled({ cron: "29 3 * * *", scheduledTime: new Date() });
 		},
+		/** A rate limiter's Durable Object, to count against it as the app does. */
+		async rateLimiter(name: string) {
+			const namespace = (await mf.getDurableObjectNamespace("RATE_LIMITER")) as unknown as {
+				getByName(name: string): {
+					consume(
+						rules: { window: number; max: number }[],
+						pinned?: number,
+						cost?: number,
+					): Promise<{ allowed: boolean; retryAfter: number | null }>;
+				};
+			};
+			return namespace.getByName(name);
+		},
 		/** A workspace's registry, for the same purpose. */
 		async registry(workspaceId: string): Promise<RegistryStub> {
 			const namespace = (await mf.getDurableObjectNamespace("REGISTRY")) as unknown as {

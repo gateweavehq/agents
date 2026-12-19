@@ -25,7 +25,7 @@ export const codeMcpAudit = sqliteTable(
 		/** How many bytes of code or diff the answer held. */
 		bytes: integer("bytes").notNull().default(0),
 		outcome: text("outcome").notNull(),
-		/** For a refusal, which: `limit`, `access` or `input`. GitHub's own words are never kept. */
+		/** For a refusal, which: `limit`, `access`, `input` or `unavailable` (limits not countable). GitHub's own words are never kept. */
 		refusal: text("refusal"),
 		/** For an error, GitHub's HTTP status where there was one. */
 		status: integer("status"),
