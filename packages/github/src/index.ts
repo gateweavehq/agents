@@ -11,7 +11,13 @@ export {
 	type UserInstallation,
 	userInstallations,
 } from "./app";
-export { FILE_READ_MAX_BYTES, type FileRead, fileAt, resolveRef } from "./code-read";
+export {
+	FILE_READ_MAX_BYTES,
+	type FileRead,
+	fileAt,
+	PATH_WALK_MAX_DEPTH,
+	resolveRef,
+} from "./code-read";
 export {
 	type BlobRead,
 	type BranchHead,
@@ -38,7 +44,7 @@ export {
 	pkcePair,
 	TOKEN_URL,
 } from "./oauth";
-export { repositoryPathProblem, WORKFLOWS_FOLDER } from "./paths";
+export { readPathProblem, repositoryPathProblem, WORKFLOWS_FOLDER } from "./paths";
 export {
 	checkReviewAdmission,
 	type ReviewAdmissionExpected,

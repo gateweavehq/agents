@@ -151,7 +151,8 @@ export async function observeCodeRead(
 			pullRequest: pullRequestOf(about?.pullRequest),
 			headSha: sha(about?.headSha),
 			baseSha: sha(about?.baseSha),
-			bytes: Math.max(0, Math.min(Math.trunc(about?.bytes ?? 0), CODE_ANSWER_BYTES * 4)),
+			// The charge as the ledger took it, whole: the row is evidence of how much left.
+			bytes: Math.max(0, Math.trunc(about?.bytes ?? 0)),
 			outcome,
 			refusal,
 			status: statusOf(about?.status),

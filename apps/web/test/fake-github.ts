@@ -206,6 +206,21 @@ export class FakeGitHub {
 		return { sha, truncated: false, tree: [...entries.values()] };
 	}
 
+	/** Every entry under a made-up folder by its path from there, as GitHub lists with `recursive`. */
+	#folderAll(sha: string) {
+		const folder = this.#folders.get(sha);
+		if (!folder) return undefined;
+		const tree: { path: string; mode: string; type: string; sha: string; size?: number }[] = [];
+		const walk = (id: string, prefix: string) => {
+			for (const entry of this.#folderEntries(id)?.tree ?? []) {
+				tree.push({ ...entry, path: `${prefix}${entry.path}` });
+				if (entry.type === "tree") walk(entry.sha, `${prefix}${entry.path}/`);
+			}
+		};
+		walk(sha, "");
+		return { sha, truncated: false, tree };
+	}
+
 	commitMessage(sha: string): string | undefined {
 		return this.#commits.get(sha)?.message;
 	}
@@ -299,8 +314,9 @@ export class FakeGitHub {
 		if (url.host === "api.github.com" && request.method === "GET" && codeObject) {
 			const [, owner = "", name = "", kind, sha = ""] = codeObject;
 			const repository = this.#reachable(bearer, owner, name);
-			if (repository && kind === "trees" && !url.searchParams.has("recursive")) {
-				const listed = this.#folderEntries(sha);
+			if (repository && kind === "trees") {
+				const recursive = url.searchParams.get("recursive") === "1";
+				const listed = recursive ? this.#folderAll(sha) : this.#folderEntries(sha);
 				if (listed) return Response.json(listed);
 			}
 			if (repository && kind === "commits" && sha === headOf(repository)) {
@@ -317,8 +333,17 @@ export class FakeGitHub {
 						const text = typeof file === "string" ? file : file.symlink;
 						if (gitBlobId(text) === sha) {
 							const bytes = Buffer.from(text, "utf8");
-							return new Response(bytes, {
-								headers: { "content-length": String(bytes.length) },
+							// Raw bytes only when asked for; otherwise GitHub's JSON with base64 content.
+							if (request.headers.get("accept")?.includes("application/vnd.github.raw")) {
+								return new Response(bytes, {
+									headers: { "content-length": String(bytes.length) },
+								});
+							}
+							return Response.json({
+								sha,
+								size: bytes.length,
+								encoding: "base64",
+								content: bytes.toString("base64"),
 							});
 						}
 					}

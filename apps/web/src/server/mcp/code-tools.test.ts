@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { CODE_ANSWER_BYTES } from "./code-audit";
 import { linesOf } from "./code-tools";
 
 describe("a file's lines, one answer at a time", () => {
@@ -10,7 +11,8 @@ describe("a file's lines, one answer at a time", () => {
 			totalLines: 3,
 			nextLine: null,
 		});
-		expect(linesOf("a\nb\nc")).toMatchObject({ text: "a\nb\nc\n", totalLines: 3, nextLine: null });
+		// As the file holds it: no newline is added after a last line that has none.
+		expect(linesOf("a\nb\nc")).toMatchObject({ text: "a\nb\nc", totalLines: 3, nextLine: null });
 	});
 
 	it("stops at the byte limit on a line boundary and says where to go on", () => {
@@ -39,6 +41,25 @@ describe("a file's lines, one answer at a time", () => {
 			nextLine: 2,
 		});
 		expect(linesOf(text, 2, undefined, 8)).toMatchObject({ text: "next\n", nextLine: null });
+	});
+
+	it("measures a last line with no newline after it as the file holds it", () => {
+		// Exactly the limit, unterminated: it fits whole and gains no newline.
+		expect(linesOf("ab\ncde", 2, undefined, 3)).toEqual({
+			text: "cde",
+			startLine: 2,
+			endLine: 2,
+			totalLines: 2,
+			nextLine: null,
+		});
+		expect(linesOf("x".repeat(CODE_ANSWER_BYTES))).toMatchObject({
+			text: "x".repeat(CODE_ANSWER_BYTES),
+			endLine: 1,
+			nextLine: null,
+		});
+		// The same line with its newline is one byte over.
+		expect(linesOf("cde\n", 1, undefined, 3).tooLong).toEqual({ line: 1, bytes: 4 });
+		expect(linesOf("ab\ncde", 1, undefined, 6).text).toBe("ab\ncde");
 	});
 
 	it("does not split a character of several bytes", () => {

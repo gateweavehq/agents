@@ -17,17 +17,18 @@ import {
 	type FileRead,
 	fileAt,
 	GitHubError,
-	repositoryPathProblem,
+	readPathProblem,
 	resolveRef,
 } from "@gateweave/agents-github";
 import type { CallToolResult } from "@modelcontextprotocol/server";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { db } from "../auth";
 import { hasConsent } from "../auth/grants";
 import { MCP_CODE_SCOPE, MCP_SCOPE } from "../auth/scopes";
 import { schema } from "../db";
 import { github } from "../github/config";
 import { registryFor } from "../registry";
+import { toRole } from "../workspaces";
 import {
 	CODE_ANSWER_BYTES,
 	type CodeAuditDeps,
@@ -64,21 +65,26 @@ async function membershipsOf(userId: string, slug?: string): Promise<CodeMembers
 		.all();
 }
 
-/** The user ids among `userIds` that are still an owner or admin of the workspace. */
+/**
+ * The user ids among `userIds` that are still an owner or admin of the workspace. Matched through
+ * `json_each`, since D1 binds at most 100 parameters to a query, and on whole role entries, since
+ * Better Auth keeps several roles as a list such as `owner,admin`.
+ */
 async function authoritiesIn(workspaceId: string, userIds: string[]): Promise<Set<string>> {
 	if (userIds.length === 0) return new Set();
 	const rows = await db
-		.select({ userId: schema.member.userId })
+		.select({ userId: schema.member.userId, role: schema.member.role })
 		.from(schema.member)
 		.where(
 			and(
 				eq(schema.member.organizationId, workspaceId),
-				inArray(schema.member.userId, userIds),
-				inArray(schema.member.role, ["owner", "admin"]),
+				sql`${schema.member.userId} in (select value from json_each(${JSON.stringify([...new Set(userIds)])}))`,
 			),
 		)
 		.all();
-	return new Set(rows.map((row) => row.userId));
+	return new Set(
+		rows.filter((row) => toRole(row.role ?? "member") !== "member").map((row) => row.userId),
+	);
 }
 
 const subjectOf = (membership: CodeMembership) => `member:${membership.memberId}`;
@@ -238,6 +244,14 @@ function fileAnswer(
 				},
 				bytes: 0,
 			};
+		case "path_too_deep":
+			return {
+				result: {
+					...answer({ repository, ref, sha: commit, path_too_deep: { limit: read.limit } }),
+					isError: true,
+				},
+				bytes: 0,
+			};
 		case "missing":
 			return {
 				result: { ...answer({ repository, ref, sha: commit, missing: true }), isError: true },
@@ -303,7 +317,7 @@ export function codeAccessFor(
 				readerFor(membership?.workspaceId ?? null),
 				"read_file",
 				async (gate) => {
-					if (repositoryPathProblem(input.path) !== null) {
+					if (readPathProblem(input.path) !== null) {
 						return { kind: "refused", refusal: "input" };
 					}
 					if (!membership) return { kind: "refused", refusal: "access" };
@@ -329,6 +343,23 @@ export function codeAccessFor(
 									isError: true,
 								},
 								record,
+							};
+						}
+						// A continuation is pinned: the branch may not have moved since its first part.
+						if (input.expectedCommit !== undefined && input.expectedCommit !== commit) {
+							return {
+								kind: "read",
+								result: {
+									...answer({
+										repository: input.repository,
+										ref: input.ref,
+										sha: commit,
+										expected_commit: input.expectedCommit,
+										commit_changed: true,
+									}),
+									isError: true,
+								},
+								record: { ...record, headSha: commit },
 							};
 						}
 						const read = await fileAt(token, name, commit, input.path);

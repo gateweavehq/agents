@@ -23,6 +23,8 @@ const app = {
 		"README.md": "# App\n",
 		"src/sync.ts": "export function sync() {\n\treturn 1;\n}\n",
 		"docs/link": { symlink: "../README.md" },
+		// Readable: only a write refuses the name.
+		".gitmodules": '[submodule "lib"]\n',
 		// One line longer than an answer holds, between two short ones.
 		"src/long.ts": `start\n${"x".repeat(100 * 1024)}\nend\n`,
 	},
@@ -544,5 +546,149 @@ describe("reading code over MCP", () => {
 		} finally {
 			github.onRepositoryRead = undefined;
 		}
+	});
+
+	it("reads .gitmodules, pins a continuation to its commit and takes an opener in a role list", async () => {
+		const owner = await signUp(agents, origin, "pin-owner");
+		const admin = await signUp(agents, origin, "pin-admin");
+		const workspaceId = await createWorkspace(agents, origin, owner.headers, "pin-space");
+		const registry = (await agents.registry(workspaceId)) as unknown as CodeRegistry;
+		const [appId = ""] = await registry.syncRepositories([
+			{
+				provider: "github",
+				externalId: String(app.id),
+				installationId: "100",
+				owner: app.owner,
+				name: app.name,
+				defaultBranch: "main",
+				private: true,
+			},
+		]);
+		const ownerMember = await agents.db
+			.prepare("SELECT id FROM member WHERE user_id = ? AND organization_id = ?")
+			.bind(owner.userId, workspaceId)
+			.first<{ id: string }>();
+		// Opened by someone whose role is a list, as Better Auth keeps several roles.
+		const adminMember = crypto.randomUUID();
+		await agents.db
+			.prepare(
+				"INSERT INTO member (id, organization_id, user_id, role, created_at) VALUES (?, ?, ?, 'member,admin', ?)",
+			)
+			.bind(adminMember, workspaceId, admin.userId, Date.now())
+			.run();
+		await registry.openCodeReading(appId, admin.userId);
+		await registry.grantCodeReader(appId, `member:${ownerMember?.id}`, admin.userId);
+
+		const { client } = await connect(
+			owner.headers.cookie,
+			"openid offline_access agents agents:code",
+		);
+		const read = async (args: Record<string, unknown>) => {
+			const result = await client.callTool({
+				name: "read_file",
+				arguments: { workspace: "pin-space", repository: "acme/app", ...args },
+			});
+			const text = textOf(result);
+			// A refusal is words, the same for any repository; an answer is JSON.
+			return {
+				isError: result.isError === true,
+				body: text.startsWith("{") ? JSON.parse(text) : text,
+			};
+		};
+
+		const modules = await read({ path: ".gitmodules", ref: "main" });
+		expect(modules.isError).toBe(false);
+		expect(modules.body.content.text).toBe('[submodule "lib"]\n');
+
+		// A branch that moves between two parts of one file.
+		const first = github.makeCommit({ ...app.files }, [headOf(app)]);
+		const branches = github.branches.get("acme/app") ?? new Map<string, string>();
+		github.branches.set("acme/app", branches);
+		branches.set("feature", first);
+		const part = await read({ path: "src/sync.ts", ref: "feature", end_line: 1 });
+		expect(part.body).toMatchObject({ sha: first, end_line: 1 });
+		const same = await read({
+			path: "src/sync.ts",
+			ref: "feature",
+			start_line: 2,
+			expected_commit: part.body.sha,
+		});
+		expect(same).toMatchObject({ isError: false, body: { sha: first, start_line: 2 } });
+		github.pushTo(app, "feature");
+		const moved = branches.get("feature");
+		const changed = await read({
+			path: "src/sync.ts",
+			ref: "feature",
+			start_line: 2,
+			expected_commit: first,
+		});
+		expect(changed).toEqual({
+			isError: true,
+			body: {
+				repository: "acme/app",
+				ref: "feature",
+				sha: moved,
+				expected_commit: first,
+				commit_changed: true,
+			},
+		});
+		// Never taken as a ref: a commit id that no branch names is still refused as one.
+		const shaAsRef = await read({ path: "src/sync.ts", ref: first, expected_commit: first });
+		expect(shaAsRef.body).toMatchObject({ unknown_ref: true });
+
+		// The role list without owner or admin: the opener no longer counts.
+		await agents.db
+			.prepare("UPDATE member SET role = 'member,viewer' WHERE id = ?")
+			.bind(adminMember)
+			.run();
+		expect((await read({ path: "README.md", ref: "main" })).isError).toBe(true);
+		const listed = JSON.parse(
+			textOf(await client.callTool({ name: "list_code_repositories", arguments: {} })),
+		);
+		expect(listed).toEqual({ repositories: [] });
+		await client.close();
+	});
+
+	it("lists repositories opened by more people than D1 binds parameters in one query", async () => {
+		const owner = await signUp(agents, origin, "many-owner");
+		const workspaceId = await createWorkspace(agents, origin, owner.headers, "many-space");
+		const registry = (await agents.registry(workspaceId)) as unknown as CodeRegistry;
+		const count = 120;
+		const ids = await registry.syncRepositories(
+			Array.from({ length: count }, (_, index) => ({
+				provider: "github",
+				externalId: String(1000 + index),
+				installationId: "100",
+				owner: "acme",
+				name: `repo-${index}`,
+				defaultBranch: "main",
+				private: true,
+			})),
+		);
+		const ownerMember = await agents.db
+			.prepare("SELECT id FROM member WHERE user_id = ? AND organization_id = ?")
+			.bind(owner.userId, workspaceId)
+			.first<{ id: string }>();
+		// Each repository opened by someone else; only the owner still holds authority here.
+		for (const [index, id] of ids.entries()) {
+			const opener = index === 0 ? owner.userId : `gone-${index}`;
+			await registry.openCodeReading(id, opener);
+			await registry.grantCodeReader(id, `member:${ownerMember?.id}`, opener);
+		}
+		const { client } = await connect(
+			owner.headers.cookie,
+			"openid offline_access agents agents:code",
+		);
+		const listed = await client.callTool({
+			name: "list_code_repositories",
+			arguments: { workspace: "many-space" },
+		});
+		expect(listed.isError).toBeFalsy();
+		expect(JSON.parse(textOf(listed))).toEqual({
+			repositories: [
+				{ workspace: "many-space", repository: "acme/repo-0", default_branch: "main" },
+			],
+		});
+		await client.close();
 	});
 });

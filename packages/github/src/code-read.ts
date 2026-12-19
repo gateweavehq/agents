@@ -71,11 +71,21 @@ export type FileRead =
 	| { status: "too_large"; path: string; size: number }
 	/** A folder, a symlink or a submodule: nothing a reader can take as the file's text. */
 	| { status: "not_a_file" }
+	/** Deeper than the folder-by-folder walk goes, in a tree too large to list whole. */
+	| { status: "path_too_deep"; limit: number }
 	| { status: "missing" };
 
 /** The modes of a regular file in a Git tree: plain or executable. Nothing else is read. */
 const REGULAR = new Set(["100644", "100755"]);
 const FOLDER = "040000";
+
+/**
+ * How many folders deep a path may be when the tree is too large to list in one answer and is
+ * walked a folder at a time instead. Each folder is a request, and a Worker on the Free plan has
+ * 50: the token, the ref, its tags, the commit, the recursive listing and the blob take up to 9,
+ * and the read's consent, membership, registry, ledger and audit calls are left room too.
+ */
+export const PATH_WALK_MAX_DEPTH = 24;
 
 const commitSchema = z.object({ tree: z.object({ sha: objectId }) });
 const levelSchema = z.object({
@@ -91,19 +101,30 @@ const levelSchema = z.object({
 	),
 });
 
-/** One level of a tree, without `recursive`: the entries directly in that folder. */
-async function levelOf(token: string, repository: RepositoryName, tree: string) {
+type Entry = z.infer<typeof levelSchema>["tree"][number];
+
+/** A tree's entries: one level, or with `recursive` every entry under it by its full path. */
+async function listing(
+	token: string,
+	repository: RepositoryName,
+	tree: string,
+	recursive: boolean,
+) {
+	const query = recursive ? "?recursive=1" : "";
 	return levelSchema.parse(
-		await request(`${repositoryPath(repository)}/git/trees/${objectId.parse(tree)}`, token),
+		await request(`${repositoryPath(repository)}/git/trees/${objectId.parse(tree)}${query}`, token),
 	);
 }
 
 /**
- * One file at a commit this repository named (see `resolveRef`). The path is walked through the
- * commit's own trees, one folder at a time, so the entry's Git mode proves what it is: only a
- * regular file is read, never a symlink (whose target the contents API would answer with), a
- * submodule or a folder. The bytes are then the blob that entry names, checked against its id.
- * Text is UTF-8; a file that is not, or holds a NUL byte, is binary and returned without its bytes.
+ * One file at a commit this repository named (see `resolveRef`). The path is found in the commit's
+ * own trees, so the entry's Git mode proves what it is: only a regular file is read, never a
+ * symlink (whose target the contents API would answer with), a submodule or a folder. The bytes
+ * are then the blob that entry names, checked against its id. Text is UTF-8; a file that is not,
+ * or holds a NUL byte, is binary and returned without its bytes.
+ *
+ * The whole tree is listed in one request first. Only when GitHub cuts that listing, and the path
+ * is not in the part it sent, is the path walked a folder at a time, to `PATH_WALK_MAX_DEPTH`.
  */
 export async function fileAt(
 	token: string,
@@ -112,34 +133,60 @@ export async function fileAt(
 	path: string,
 ): Promise<FileRead> {
 	const at = objectId.parse(commit);
-	const names = path.split("/");
-	let tree = commitSchema.parse(
+	const root = commitSchema.parse(
 		await request(`${repositoryPath(repository)}/git/commits/${at}`, token),
 	).tree.sha;
+	const whole = await listing(token, repository, root, true);
+	const listed = whole.tree.find((each) => each.path === path);
+	if (listed) return read(token, repository, path, listed);
+	// Not under a symlink, a submodule or a file either: a whole listing names every folder's entries.
+	if (!whole.truncated) return { status: "missing" };
+	const entry = await walk(token, repository, root, path);
+	return "status" in entry ? entry : read(token, repository, path, entry);
+}
+
+/** The entry at `path`, a folder at a time, for a tree too large to list whole. */
+async function walk(
+	token: string,
+	repository: RepositoryName,
+	root: string,
+	path: string,
+): Promise<Entry | { status: "path_too_deep"; limit: number } | { status: "missing" }> {
+	const names = path.split("/");
+	if (names.length > PATH_WALK_MAX_DEPTH) {
+		return { status: "path_too_deep", limit: PATH_WALK_MAX_DEPTH };
+	}
+	let tree = root;
 	for (const [index, name] of names.entries()) {
-		const level = await levelOf(token, repository, tree);
+		const level = await listing(token, repository, tree, false);
 		const entry = level.tree.find((each) => each.path === name);
 		if (!entry) {
 			// A cut listing cannot prove the entry is not there.
 			if (level.truncated) throw new GitHubError(502, "GitHub cut the folder's listing");
 			return { status: "missing" };
 		}
-		const last = index === names.length - 1;
-		if (!last) {
-			if (entry.mode !== FOLDER || entry.type !== "tree") return { status: "missing" };
-			tree = entry.sha;
-			continue;
-		}
-		if (!REGULAR.has(entry.mode) || entry.type !== "blob") return { status: "not_a_file" };
-		const size = entry.size ?? 0;
-		if (size > FILE_READ_MAX_BYTES) return { status: "too_large", path, size };
-		const blob = await readBlob(token, repository, entry.sha, FILE_READ_MAX_BYTES);
-		if (!blob.read) return { status: "too_large", path, size: blob.size ?? size };
-		const text = utf8(blob.bytes);
-		if (text === null) return { status: "binary", path, blob: entry.sha, size: blob.size };
-		return { status: "text", path, blob: entry.sha, size: blob.size, text };
+		if (index === names.length - 1) return entry;
+		if (entry.mode !== FOLDER || entry.type !== "tree") return { status: "missing" };
+		tree = entry.sha;
 	}
 	return { status: "missing" };
+}
+
+/** The file a tree entry names, when it is a regular file. */
+async function read(
+	token: string,
+	repository: RepositoryName,
+	path: string,
+	entry: Entry,
+): Promise<FileRead> {
+	if (!REGULAR.has(entry.mode) || entry.type !== "blob") return { status: "not_a_file" };
+	const size = entry.size ?? 0;
+	if (size > FILE_READ_MAX_BYTES) return { status: "too_large", path, size };
+	const blob = await readBlob(token, repository, entry.sha, FILE_READ_MAX_BYTES);
+	if (!blob.read) return { status: "too_large", path, size: blob.size ?? size };
+	const text = utf8(blob.bytes);
+	if (text === null) return { status: "binary", path, blob: entry.sha, size: blob.size };
+	return { status: "text", path, blob: entry.sha, size: blob.size, text };
 }
 
 /** The bytes as text, a byte order mark kept as it is, or null when they are not UTF-8 text. */

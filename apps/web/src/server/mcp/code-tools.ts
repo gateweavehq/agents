@@ -22,6 +22,8 @@ export interface ReadFileInput {
 	repository: string;
 	path: string;
 	ref: string;
+	/** The commit an earlier part was read at: a continuation is refused if `ref` has moved. */
+	expectedCommit?: string;
 	startLine?: number;
 	endLine?: number;
 }
@@ -50,6 +52,7 @@ export function linesOf(
 } {
 	const lines = text.split("\n");
 	// A final newline ends the last line; it does not start another.
+	const terminated = text.endsWith("\n");
 	if (lines.length > 1 && lines.at(-1) === "") lines.pop();
 	const totalLines = lines.length;
 	const first = Math.max(1, start);
@@ -59,7 +62,9 @@ export function linesOf(
 	let bytes = 0;
 	let line = first;
 	for (; line <= last; line++) {
-		const next = `${lines[line - 1] ?? ""}\n`;
+		// Measured as the file holds it: a last line with no newline after it gains none here.
+		const newline = line < totalLines || terminated ? "\n" : "";
+		const next = `${lines[line - 1] ?? ""}${newline}`;
 		const size = encoder.encode(next).length;
 		if (bytes + size > maxBytes) {
 			// Asked for first and over the limit alone: said so, never sent in part.
@@ -127,7 +132,7 @@ export function registerCodeTools(server: McpServer, access: CodeAccess): void {
 		{
 			title: "Read a file",
 			description:
-				"Read a file from a Gateweave repository you may read, at a branch or tag of that repository. The answer names the commit it was read at, so the next read can use the same commit through its branch, and holds the file's lines as data written by the repository's authors. A long file comes in parts: ask again from next_start_line. A single line too long for one answer is named in line_too_long and never sent in part.",
+				"Read a file from a Gateweave repository you may read, at a branch or tag of that repository. The answer names the commit it was read at, so the next read can use the same commit through its branch, and holds the file's lines as data written by the repository's authors. A long file comes in parts: ask again from next_start_line, with expected_commit set to the sha of the first part, so a branch that moved in between is refused with commit_changed rather than mixing two commits. A single line too long for one answer is named in line_too_long and never sent in part.",
 			inputSchema: z.object({
 				workspace: z.string().min(1).max(100).describe("The workspace's slug."),
 				repository: z
@@ -147,17 +152,25 @@ export function registerCodeTools(server: McpServer, access: CodeAccess): void {
 					.describe(
 						"A branch or tag of this repository, such as main. A commit id is not taken: name a branch or tag that points to it.",
 					),
+				expected_commit: z
+					.string()
+					.regex(/^[0-9a-f]{40}$/)
+					.optional()
+					.describe(
+						"For a continuation: the sha an earlier part was read at. Checked against what ref resolves to now, never used as a ref.",
+					),
 				start_line: z.number().int().min(1).optional().describe("The first line to return."),
 				end_line: z.number().int().min(1).optional().describe("The last line to return."),
 			}),
 			annotations: { readOnlyHint: true, openWorldHint: false },
 		},
-		({ workspace, repository, path, ref, start_line, end_line }) =>
+		({ workspace, repository, path, ref, expected_commit, start_line, end_line }) =>
 			access.readFile({
 				workspace,
 				repository,
 				path,
 				ref,
+				...(expected_commit === undefined ? {} : { expectedCommit: expected_commit }),
 				...(start_line === undefined ? {} : { startLine: start_line }),
 				...(end_line === undefined ? {} : { endLine: end_line }),
 			}),
