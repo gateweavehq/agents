@@ -50,10 +50,6 @@ interface CodeRegistry {
 }
 
 beforeAll(async () => {
-	github.installations.set("100", {
-		account: { login: "acme", type: "Organization" },
-		repositories: [app, lib],
-	});
 	github.tags.set("acme/app", new Map([["v1", headOf(app)]]));
 	agents = await startAgents(origin, {
 		github,
@@ -66,6 +62,27 @@ afterAll(async () => {
 });
 
 let connections = 0;
+let installations = 0;
+
+/**
+ * A GitHub installation reaching `repositories`, linked to the workspace by `linkedBy` as the
+ * connect flow records it: the sharing authority every read is checked against.
+ */
+async function linkInstallation(
+	workspaceId: string,
+	linkedBy: string,
+	repositories: Parameters<FakeGitHub["installations"]["set"]>[1]["repositories"] = [app, lib],
+) {
+	const id = String(500 + ++installations);
+	github.installations.set(id, { account: { login: "acme", type: "Organization" }, repositories });
+	await agents.db
+		.prepare(
+			"INSERT INTO github_installation (id, workspace_id, account_login, account_type, linked_by, connection_nonce, created_at, updated_at) VALUES (?, ?, 'acme', 'Organization', ?, ?, ?, ?)",
+		)
+		.bind(id, workspaceId, linkedBy, crypto.randomUUID(), Date.now(), Date.now())
+		.run();
+	return id;
+}
 
 async function connect(cookie: string, scope: string) {
 	const provider = new MemoryProvider();
@@ -105,12 +122,13 @@ describe("reading code over MCP", () => {
 	it("reads a file only once the repository is opened and the member named", async () => {
 		const owner = await signUp(agents, origin, "code-owner");
 		const workspaceId = await createWorkspace(agents, origin, owner.headers, "code-space");
+		const installation = await linkInstallation(workspaceId, owner.userId);
 		const registry = (await agents.registry(workspaceId)) as unknown as CodeRegistry;
 		const [appId = "", libId = ""] = await registry.syncRepositories(
 			[app, lib].map((repository) => ({
 				provider: "github",
 				externalId: String(repository.id),
-				installationId: "100",
+				installationId: installation,
 				owner: repository.owner,
 				name: repository.name,
 				defaultBranch: "main",
@@ -169,16 +187,18 @@ describe("reading code over MCP", () => {
 			arguments: { workspace: "code-space", repository: "acme/none", path: "a", ref: "main" },
 		});
 		expect(textOf(missing)).toBe(textOf(closed));
-		expect(await registry.openCodeReading(appId, owner.userId, "100")).toEqual({
+		expect(await registry.openCodeReading(appId, owner.userId, installation)).toEqual({
 			repository: "acme/app",
 		});
 		expect(textOf(await read({ path: "src/sync.ts", ref: "main" }))).toBe(textOf(closed));
 
 		// Opened by someone who is no owner or admin here: not listed, not read.
-		await registry.openCodeReading(libId, "someone-else", "100");
-		await registry.grantCodeReader(libId, subject, owner.userId, "100");
+		await registry.openCodeReading(libId, "someone-else", installation);
+		await registry.grantCodeReader(libId, subject, owner.userId, installation);
 
-		expect(await registry.grantCodeReader(appId, subject, owner.userId, "100")).not.toBeNull();
+		expect(
+			await registry.grantCodeReader(appId, subject, owner.userId, installation),
+		).not.toBeNull();
 		const listed = JSON.parse(
 			textOf(await client.callTool({ name: "list_code_repositories", arguments: {} })),
 		);
@@ -209,7 +229,7 @@ describe("reading code over MCP", () => {
 		expect(asked.length).toBeGreaterThan(0);
 		for (const request of asked) {
 			expect(request).toEqual({
-				installationId: "100",
+				installationId: installation,
 				repositoryIds: [7],
 				permissions: { contents: "read" },
 			});
@@ -291,12 +311,13 @@ describe("reading code over MCP", () => {
 	it("reads a pull request at its exact head, its files through a snapshot and its diff in parts", async () => {
 		const owner = await signUp(agents, origin, "pr-owner");
 		const workspaceId = await createWorkspace(agents, origin, owner.headers, "pr-space");
+		const installation = await linkInstallation(workspaceId, owner.userId);
 		const registry = (await agents.registry(workspaceId)) as unknown as CodeRegistry;
 		const [appId = ""] = await registry.syncRepositories([
 			{
 				provider: "github",
 				externalId: String(app.id),
-				installationId: "100",
+				installationId: installation,
 				owner: app.owner,
 				name: app.name,
 				defaultBranch: "main",
@@ -308,8 +329,8 @@ describe("reading code over MCP", () => {
 			.bind(owner.userId, workspaceId)
 			.first<{ id: string }>();
 		const subject = `member:${member?.id}`;
-		await registry.openCodeReading(appId, owner.userId, "100");
-		await registry.grantCodeReader(appId, subject, owner.userId, "100");
+		await registry.openCodeReading(appId, owner.userId, installation);
+		await registry.grantCodeReader(appId, subject, owner.userId, installation);
 
 		const head = github.makeCommit({ ...app.files, "src/new.ts": "export const added = true;\n" }, [
 			headOf(app),
@@ -364,7 +385,7 @@ describe("reading code over MCP", () => {
 		]);
 		for (const request of github.tokenRequests.slice(minted)) {
 			expect(request).toEqual({
-				installationId: "100",
+				installationId: installation,
 				repositoryIds: [7],
 				permissions: { contents: "read", pull_requests: "read" },
 			});
@@ -427,7 +448,7 @@ describe("reading code over MCP", () => {
 
 		// Revoked, the snapshot it was given reads nothing.
 		await registry.revokeCodeReader(appId, subject);
-		await registry.grantCodeReader(appId, subject, owner.userId, "100");
+		await registry.grantCodeReader(appId, subject, owner.userId, installation);
 		const regranted = await call("read_file", { path: "src/new.ts", snapshot: body.snapshot });
 		expect(regranted.isError).toBe(true);
 		expect(textOf(regranted)).not.toContain("added");
@@ -438,12 +459,13 @@ describe("reading code over MCP", () => {
 		const owner = await signUp(agents, origin, "leave-owner");
 		const reader = await signUp(agents, origin, "leave-reader");
 		const workspaceId = await createWorkspace(agents, origin, owner.headers, "leave-space");
+		const installation = await linkInstallation(workspaceId, owner.userId);
 		const registry = (await agents.registry(workspaceId)) as unknown as CodeRegistry;
 		const [appId = ""] = await registry.syncRepositories([
 			{
 				provider: "github",
 				externalId: String(app.id),
-				installationId: "100",
+				installationId: installation,
 				owner: app.owner,
 				name: app.name,
 				defaultBranch: "main",
@@ -460,9 +482,9 @@ describe("reading code over MCP", () => {
 				.run();
 			return id;
 		};
-		await registry.openCodeReading(appId, owner.userId, "100");
+		await registry.openCodeReading(appId, owner.userId, installation);
 		const first = await join();
-		await registry.grantCodeReader(appId, `member:${first}`, owner.userId, "100");
+		await registry.grantCodeReader(appId, `member:${first}`, owner.userId, installation);
 
 		const { client } = await connect(
 			reader.headers.cookie,
@@ -493,7 +515,7 @@ describe("reading code over MCP", () => {
 		const second = await join();
 		expect((await read()).isError).toBe(true);
 		expect(await registry.codeReaders(appId)).toEqual([]);
-		await registry.grantCodeReader(appId, `member:${second}`, owner.userId, "100");
+		await registry.grantCodeReader(appId, `member:${second}`, owner.userId, installation);
 		expect((await read()).isError).toBeFalsy();
 
 		// Leaving runs no Better Auth organization hook: the membership check stops the read, and
@@ -509,12 +531,13 @@ describe("reading code over MCP", () => {
 	it("holds a code token to its exact approval with the external facade off", async () => {
 		const owner = await signUp(agents, origin, "consent-owner");
 		const workspaceId = await createWorkspace(agents, origin, owner.headers, "consent-space");
+		const installation = await linkInstallation(workspaceId, owner.userId);
 		const registry = (await agents.registry(workspaceId)) as unknown as CodeRegistry;
 		const [appId = ""] = await registry.syncRepositories([
 			{
 				provider: "github",
 				externalId: String(app.id),
-				installationId: "100",
+				installationId: installation,
 				owner: app.owner,
 				name: app.name,
 				defaultBranch: "main",
@@ -525,8 +548,8 @@ describe("reading code over MCP", () => {
 			.prepare("SELECT id FROM member WHERE user_id = ? AND organization_id = ?")
 			.bind(owner.userId, workspaceId)
 			.first<{ id: string }>();
-		await registry.openCodeReading(appId, owner.userId, "100");
-		await registry.grantCodeReader(appId, `member:${member?.id}`, owner.userId, "100");
+		await registry.openCodeReading(appId, owner.userId, installation);
+		await registry.grantCodeReader(appId, `member:${member?.id}`, owner.userId, installation);
 		const claimsOf = (provider: MemoryProvider) => {
 			const payload = (provider.savedTokens?.access_token ?? "").split(".")[1] ?? "";
 			return JSON.parse(atob(payload.replace(/-/g, "+").replace(/_/g, "/"))) as {
@@ -607,12 +630,13 @@ describe("reading code over MCP", () => {
 		const owner = await signUp(agents, origin, "pending-owner");
 		const reader = await signUp(agents, origin, "pending-reader");
 		const workspaceId = await createWorkspace(agents, origin, owner.headers, "pending-space");
+		const installation = await linkInstallation(workspaceId, owner.userId);
 		const registry = (await agents.registry(workspaceId)) as unknown as CodeRegistry;
 		const [appId = ""] = await registry.syncRepositories([
 			{
 				provider: "github",
 				externalId: String(app.id),
-				installationId: "100",
+				installationId: installation,
 				owner: app.owner,
 				name: app.name,
 				defaultBranch: "main",
@@ -631,9 +655,9 @@ describe("reading code over MCP", () => {
 			)
 			.bind(readerMember, workspaceId, reader.userId, Date.now())
 			.run();
-		await registry.openCodeReading(appId, owner.userId, "100");
-		await registry.grantCodeReader(appId, ownerSubject, owner.userId, "100");
-		await registry.grantCodeReader(appId, `member:${readerMember}`, owner.userId, "100");
+		await registry.openCodeReading(appId, owner.userId, installation);
+		await registry.grantCodeReader(appId, ownerSubject, owner.userId, installation);
+		await registry.grantCodeReader(appId, `member:${readerMember}`, owner.userId, installation);
 
 		/** Runs `change` once, while GitHub is answering the next read. */
 		const whileReading = (change: () => Promise<unknown>) => {
@@ -664,7 +688,7 @@ describe("reading code over MCP", () => {
 			// Granted again while the read was out: another grant, so this read ends.
 			whileReading(async () => {
 				await registry.revokeCodeReader(appId, ownerSubject);
-				await registry.grantCodeReader(appId, ownerSubject, owner.userId, "100");
+				await registry.grantCodeReader(appId, ownerSubject, owner.userId, installation);
 			});
 			const regranted = await read();
 			expect(regranted.isError).toBe(true);
@@ -717,12 +741,13 @@ describe("reading code over MCP", () => {
 		const owner = await signUp(agents, origin, "pin-owner");
 		const admin = await signUp(agents, origin, "pin-admin");
 		const workspaceId = await createWorkspace(agents, origin, owner.headers, "pin-space");
+		const installation = await linkInstallation(workspaceId, admin.userId);
 		const registry = (await agents.registry(workspaceId)) as unknown as CodeRegistry;
 		const [appId = ""] = await registry.syncRepositories([
 			{
 				provider: "github",
 				externalId: String(app.id),
-				installationId: "100",
+				installationId: installation,
 				owner: app.owner,
 				name: app.name,
 				defaultBranch: "main",
@@ -741,8 +766,8 @@ describe("reading code over MCP", () => {
 			)
 			.bind(adminMember, workspaceId, admin.userId, Date.now())
 			.run();
-		await registry.openCodeReading(appId, admin.userId, "100");
-		await registry.grantCodeReader(appId, `member:${ownerMember?.id}`, admin.userId, "100");
+		await registry.openCodeReading(appId, admin.userId, installation);
+		await registry.grantCodeReader(appId, `member:${ownerMember?.id}`, admin.userId, installation);
 
 		const { client } = await connect(
 			owner.headers.cookie,
@@ -814,16 +839,21 @@ describe("reading code over MCP", () => {
 		await client.close();
 	});
 
-	it("lists repositories opened by more people than D1 binds parameters in one query", async () => {
+	it("lists repositories under more installations than D1 binds parameters in one query", async () => {
 		const owner = await signUp(agents, origin, "many-owner");
 		const workspaceId = await createWorkspace(agents, origin, owner.headers, "many-space");
 		const registry = (await agents.registry(workspaceId)) as unknown as CodeRegistry;
 		const count = 120;
+		// Each repository under an installation of its own, every one linked by the owner.
+		const linked: string[] = [];
+		for (let index = 0; index < count; index++) {
+			linked.push(await linkInstallation(workspaceId, owner.userId, []));
+		}
 		const ids = await registry.syncRepositories(
 			Array.from({ length: count }, (_, index) => ({
 				provider: "github",
 				externalId: String(1000 + index),
-				installationId: "100",
+				installationId: linked[index],
 				owner: "acme",
 				name: `repo-${index}`,
 				defaultBranch: "main",
@@ -834,11 +864,12 @@ describe("reading code over MCP", () => {
 			.prepare("SELECT id FROM member WHERE user_id = ? AND organization_id = ?")
 			.bind(owner.userId, workspaceId)
 			.first<{ id: string }>();
-		// Each repository opened by someone else; only the owner still holds authority here.
+		// Opened by the linker on either side of the hundredth, by someone else everywhere else.
+		const byOwner = new Set([0, 119]);
 		for (const [index, id] of ids.entries()) {
-			const opener = index === 0 ? owner.userId : `gone-${index}`;
-			await registry.openCodeReading(id, opener, "100");
-			await registry.grantCodeReader(id, `member:${ownerMember?.id}`, opener, "100");
+			const opener = byOwner.has(index) ? owner.userId : `gone-${index}`;
+			await registry.openCodeReading(id, opener, linked[index] ?? "");
+			await registry.grantCodeReader(id, `member:${ownerMember?.id}`, opener, linked[index] ?? "");
 		}
 		const { client } = await connect(
 			owner.headers.cookie,
@@ -852,6 +883,7 @@ describe("reading code over MCP", () => {
 		expect(JSON.parse(textOf(listed))).toEqual({
 			repositories: [
 				{ workspace: "many-space", repository: "acme/repo-0", default_branch: "main" },
+				{ workspace: "many-space", repository: "acme/repo-119", default_branch: "main" },
 			],
 		});
 		await client.close();
@@ -860,12 +892,13 @@ describe("reading code over MCP", () => {
 	it("ends every answer GitHub shaped once access is gone, and holds tokens to what they were for", async () => {
 		const owner = await signUp(agents, origin, "shape-owner");
 		const workspaceId = await createWorkspace(agents, origin, owner.headers, "shape-space");
+		const installation = await linkInstallation(workspaceId, owner.userId);
 		const registry = (await agents.registry(workspaceId)) as unknown as CodeRegistry;
 		const [appId = ""] = await registry.syncRepositories([
 			{
 				provider: "github",
 				externalId: String(app.id),
-				installationId: "100",
+				installationId: installation,
 				owner: app.owner,
 				name: app.name,
 				defaultBranch: "main",
@@ -877,8 +910,8 @@ describe("reading code over MCP", () => {
 			.bind(owner.userId, workspaceId)
 			.first<{ id: string }>();
 		const subject = `member:${member?.id}`;
-		await registry.openCodeReading(appId, owner.userId, "100");
-		await registry.grantCodeReader(appId, subject, owner.userId, "100");
+		await registry.openCodeReading(appId, owner.userId, installation);
+		await registry.grantCodeReader(appId, subject, owner.userId, installation);
 
 		// Two files whose names are in a long filter, each too large to share an answer.
 		const name = (index: number) => `src/${String(index).padStart(28, "0")}`;
@@ -935,7 +968,7 @@ describe("reading code over MCP", () => {
 				return (await run()) as { isError?: boolean };
 			} finally {
 				github.onRepositoryRead = undefined;
-				await registry.grantCodeReader(appId, subject, owner.userId, "100");
+				await registry.grantCodeReader(appId, subject, owner.userId, installation);
 			}
 		};
 
@@ -1014,11 +1047,163 @@ describe("reading code over MCP", () => {
 			JSON.parse(textOf(await fromOther("read_file", { path: name(1), snapshot: pr.snapshot }))),
 		).toEqual(invalidCursor);
 		await registry.revokeCodeReader(appId, subject);
-		await registry.grantCodeReader(appId, subject, owner.userId, "100");
+		await registry.grantCodeReader(appId, subject, owner.userId, installation);
 		expect(
 			JSON.parse(textOf(await call("read_file", { path: name(1), snapshot: pr.snapshot }))),
 		).toEqual(invalidCursor);
 		await other.client.close();
+		await client.close();
+	});
+
+	it("lists, reads and continues only while the opener still holds sharing authority", async () => {
+		const owner = await signUp(agents, origin, "gate-owner");
+		const linker = await signUp(agents, origin, "gate-linker");
+		const reader = await signUp(agents, origin, "gate-reader");
+		const workspaceId = await createWorkspace(agents, origin, owner.headers, "gate-space");
+		const elsewhere = await createWorkspace(agents, origin, owner.headers, "gate-elsewhere");
+		const addMember = async (userId: string, role: string) => {
+			const id = crypto.randomUUID();
+			await agents.db
+				.prepare(
+					"INSERT INTO member (id, organization_id, user_id, role, created_at) VALUES (?, ?, ?, ?, ?)",
+				)
+				.bind(id, workspaceId, userId, role, Date.now())
+				.run();
+			return id;
+		};
+		// An admin connected the installation and opened the repository; a plain member reads it.
+		const linkerMember = await addMember(linker.userId, "admin");
+		const readerMember = await addMember(reader.userId, "member");
+		const installation = await linkInstallation(workspaceId, linker.userId);
+		const registry = (await agents.registry(workspaceId)) as unknown as CodeRegistry;
+		const repository = (installationId: string) => ({
+			provider: "github",
+			externalId: String(app.id),
+			installationId,
+			owner: app.owner,
+			name: app.name,
+			defaultBranch: "main",
+			private: true,
+		});
+		const [appId = ""] = await registry.syncRepositories([repository(installation)]);
+		const subject = `member:${readerMember}`;
+		await registry.openCodeReading(appId, linker.userId, installation);
+		await registry.grantCodeReader(appId, subject, linker.userId, installation);
+
+		const head = github.makeCommit(
+			{ ...app.files, "src/a.ts": "export const a = 1;\n", "src/b.ts": "export const b = 2;\n" },
+			[headOf(app)],
+		);
+		const patch = (fill: string) => `@@ -0,0 +1 @@\n+${fill.repeat(60 * 1024)}\n`;
+		github.pulls.set("acme/app", [
+			{
+				number: 5,
+				title: "Two files",
+				body: "",
+				head: "gate",
+				base: "main",
+				state: "open" as const,
+				merged: false,
+				headSha: head,
+				files: [
+					{ filename: "src/a.ts", status: "added", additions: 1, deletions: 0, patch: patch("a") },
+					{ filename: "src/b.ts", status: "added", additions: 1, deletions: 0, patch: patch("b") },
+				],
+			},
+		]);
+
+		const { client } = await connect(
+			reader.headers.cookie,
+			"openid offline_access agents agents:code",
+		);
+		const call = (tool: string, args: Record<string, unknown>) =>
+			client.callTool({
+				name: tool,
+				arguments: { workspace: "gate-space", repository: "acme/app", ...args },
+			});
+		const diff = (args: Record<string, unknown>) =>
+			call("read_pull_request_diff", { number: 5, head_sha: head, base_sha: headOf(app), ...args });
+		const refusedLike = textOf(
+			await client.callTool({
+				name: "read_file",
+				arguments: { workspace: "gate-space", repository: "acme/none", path: "a", ref: "main" },
+			}),
+		);
+		// A continuation of each kind, issued while the opening stood.
+		const first = JSON.parse(textOf(await diff({})));
+		expect(first.files.map((file: { path: string }) => file.path)).toEqual(["src/a.ts"]);
+		const { snapshot } = JSON.parse(textOf(await call("read_pull_request", { number: 5 })));
+
+		const everything = async () => ({
+			listed: (
+				JSON.parse(
+					textOf(await client.callTool({ name: "list_code_repositories", arguments: {} })),
+				) as { repositories: { repository: string }[] }
+			).repositories.map((entry) => entry.repository),
+			read: textOf(await call("read_file", { path: "README.md", ref: "main" })),
+			cursor: textOf(await diff({ cursor: first.next_cursor })),
+			snapshot: textOf(await call("read_file", { path: "src/b.ts", snapshot })),
+		});
+		const expectReadable = async () => {
+			const now = await everything();
+			expect(now.listed).toEqual(["acme/app"]);
+			expect(JSON.parse(now.read)).toMatchObject({ path: "README.md", sha: headOf(app) });
+			expect(JSON.parse(now.cursor).files.map((file: { path: string }) => file.path)).toEqual([
+				"src/b.ts",
+			]);
+			expect(JSON.parse(now.snapshot).content.text).toBe("export const b = 2;\n");
+		};
+		// Gone from discovery; a read and both continuations refused as a missing repository is.
+		const expectRefused = async () => {
+			expect(await everything()).toEqual({
+				listed: [],
+				read: refusedLike,
+				cursor: refusedLike,
+				snapshot: refusedLike,
+			});
+		};
+		const link = (linkedBy: string | null, workspace = workspaceId) =>
+			agents.db
+				.prepare("UPDATE github_installation SET linked_by = ?, workspace_id = ? WHERE id = ?")
+				.bind(linkedBy, workspace, installation)
+				.run();
+		await expectReadable();
+
+		// Relinked by someone else, the workspace's owner even: the opener no longer speaks for it.
+		await link(owner.userId);
+		await expectRefused();
+		// Linked by nobody, as when the linker's account is deleted.
+		await link(null);
+		await expectRefused();
+		await link(linker.userId);
+		await expectReadable();
+
+		// The linker is no longer an owner or admin.
+		const role = (value: string) =>
+			agents.db.prepare("UPDATE member SET role = ? WHERE id = ?").bind(value, linkerMember).run();
+		await role("member");
+		await expectRefused();
+		await role("admin");
+		await expectReadable();
+
+		// The installation linked to another workspace, by the same person.
+		await link(linker.userId, elsewhere);
+		await expectRefused();
+		await link(linker.userId);
+		await expectReadable();
+
+		// The repository reached through another installation the same person linked: closed, and
+		// once opened again there, the continuations issued under the first are stale.
+		const moved = await linkInstallation(workspaceId, linker.userId);
+		await registry.syncRepositories([repository(moved)]);
+		await expectRefused();
+		await registry.openCodeReading(appId, linker.userId, moved);
+		await registry.grantCodeReader(appId, subject, linker.userId, moved);
+		const reopened = await everything();
+		expect(reopened.listed).toEqual(["acme/app"]);
+		expect(JSON.parse(reopened.read)).toMatchObject({ path: "README.md" });
+		expect(JSON.parse(reopened.cursor)).toEqual({ invalid_cursor: true });
+		expect(JSON.parse(reopened.snapshot)).toEqual({ invalid_cursor: true });
 		await client.close();
 	});
 });

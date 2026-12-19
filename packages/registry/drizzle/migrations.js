@@ -76,6 +76,7 @@ import m0074 from "./0074_mcp_tool_pins.sql";
 import m0075 from "./0075_conscious_goblin_queen.sql";
 import m0076 from "./0076_complete_hemingway.sql";
 import m0077 from "./0077_code_readers.sql";
+import m0078 from "./0078_code_readable_installation.sql";
 import journal from "./meta/_journal.json";
 
 export default {
@@ -159,5 +160,6 @@ export default {
 		m0075,
 		m0076,
 		m0077,
+		m0078,
 	},
 };

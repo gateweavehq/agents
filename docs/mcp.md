@@ -37,6 +37,10 @@ at `/mcp`.
 
 A token without `agents:run` is not offered `run_agent` or `get_run` at all.
 
+Code is read by members only. An owner or admin can name an agent a code reader too, but an agent
+reads nothing until agent access over MCP is offered: the code tools answer only for the person
+the token was approved by.
+
 When the operator endpoint is the only resource, omitting `scope` from the authorization
 request defaults to `openid profile email offline_access agents agents:run`. When the external
 endpoint is also enabled, clients must specify their scopes. To read code, the client must
@@ -161,3 +165,14 @@ whichever kind it is. For a `snapshot`, read the pull request again: its answer 
 one. For a diff cursor, read the pull request again for its current head and base, then start
 `read_pull_request_diff` over without a `cursor` and follow the `next_cursor` that answer gives.
 `read_pull_request` itself hands out no diff cursor.
+
+Every call, a continuation's included, also asks whether whoever opened the repository still holds
+the sharing authority it was opened with: the repository is reached through the GitHub installation
+it was opened under, that installation is still linked to the workspace by the person who opened
+it, and they are still an owner or admin there. A linker who changed or is gone refuses it, even if
+the person who opened it is still an admin. While these conditions fail, the repository is missing
+from `list_code_repositories`, and reads and continuations of it are refused in the same words as a
+repository you may not read. If the original link or role comes back, the same sharing works again
+without reopening. A real change of installation is different: it clears the sharing, and the
+repository has to be opened again under the new installation. To withdraw access for good, close the
+repository or revoke the reader.
