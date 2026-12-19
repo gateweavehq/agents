@@ -41,6 +41,7 @@ interface CodeRegistry {
 		by: string,
 	): Promise<{ grantId: string } | null>;
 	revokeCodeReader(repositoryId: string, subject: string): Promise<boolean>;
+	codeReaders(repositoryId: string): Promise<{ subject: string }[]>;
 }
 
 beforeAll(async () => {
@@ -480,18 +481,23 @@ describe("reading code over MCP", () => {
 			organizationId: workspaceId,
 		});
 		expect((await read()).isError).toBe(true);
+		// And the grant itself is gone from the registry, not only refused.
+		expect(await registry.codeReaders(appId)).toEqual([]);
 
 		// Back as a new member row, the old grant does not come back with them.
 		const second = await join();
 		expect((await read()).isError).toBe(true);
+		expect(await registry.codeReaders(appId)).toEqual([]);
 		await registry.grantCodeReader(appId, `member:${second}`, owner.userId);
 		expect((await read()).isError).toBeFalsy();
 
-		// Leaving runs no Better Auth hook, so the membership check alone has to stop it.
+		// Leaving runs no Better Auth organization hook: the membership check stops the read, and
+		// the leave path forgets the grant.
 		await authApi(agents, origin, "/organization/leave", reader.headers.cookie, {
 			organizationId: workspaceId,
 		});
 		expect((await read()).isError).toBe(true);
+		expect(await registry.codeReaders(appId)).toEqual([]);
 		await client.close();
 	});
 
@@ -1001,12 +1007,12 @@ describe("reading code over MCP", () => {
 		).toEqual(invalidCursor);
 		expect(
 			JSON.parse(textOf(await fromOther("read_file", { path: name(1), snapshot: pr.snapshot }))),
-		).toEqual({ invalid_snapshot: true });
+		).toEqual(invalidCursor);
 		await registry.revokeCodeReader(appId, subject);
 		await registry.grantCodeReader(appId, subject, owner.userId);
 		expect(
 			JSON.parse(textOf(await call("read_file", { path: name(1), snapshot: pr.snapshot }))),
-		).toEqual({ invalid_snapshot: true });
+		).toEqual(invalidCursor);
 		await other.client.close();
 		await client.close();
 	});

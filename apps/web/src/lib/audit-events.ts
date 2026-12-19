@@ -65,6 +65,11 @@ export const AUDIT_ACTIONS = [
 	"setup.applied",
 	// What runs on an agent's work before its pull request: commands, so who set them is kept.
 	"repository.checksSet",
+	// Who may read a repository's code over MCP (AGT-324): opening it, and each reader named.
+	"repository.codeOpened",
+	"repository.codeClosed",
+	"repository.codeReaderAdded",
+	"repository.codeReaderRemoved",
 	// Deletions.
 	"project.deleted",
 	"library.removed",

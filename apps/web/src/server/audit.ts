@@ -142,6 +142,8 @@ async function peopleIn(db: Database, events: AuditEvent[]): Promise<Record<stri
 	for (const event of events) {
 		if (event.actorId) ids.add(event.actorId);
 		if (event.target.type === "member" && event.target.id) ids.add(event.target.id);
+		// A code reader is named by the user behind the membership row, for the log to name.
+		if (typeof event.detail.member === "string") ids.add(event.detail.member);
 	}
 	const people: Record<string, AuditPerson> = {};
 	if (ids.size === 0) return people;

@@ -3,10 +3,12 @@ import { z } from "zod";
 import {
 	type CodeAccess,
 	type CodeReader,
+	type CodeReading,
 	closeCodeReading,
 	codeAccess,
 	codeReaderSubject,
 	codeReadersOf,
+	codeReadingOf,
 	codeRepositoriesOf,
 	forgetCodeReader,
 	grantCodeReader,
@@ -57,6 +59,10 @@ export class RegistryCodeReaders {
 	forget(subject: string): number {
 		const reader = codeReaderSubject.parse(subject);
 		return this.#write(() => forgetCodeReader(this.#db, reader));
+	}
+
+	reading(repositoryId: string): CodeReading | null {
+		return codeReadingOf(this.#db, id.parse(repositoryId));
 	}
 
 	readers(repositoryId: string): CodeReader[] {

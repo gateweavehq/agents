@@ -162,7 +162,7 @@ import { recordPullRequest } from "./apply";
 import type { BackupRow } from "./backup";
 import { type BudgetSettings, RegistryBudget } from "./budget";
 import type { ChecksSet } from "./checks";
-import type { CodeAccess, CodeReader } from "./code-readers";
+import type { CodeAccess, CodeReader, CodeReading } from "./code-readers";
 import {
 	type ConversationTurn,
 	conversationParties,
@@ -1024,6 +1024,11 @@ export class RegistryDO extends DurableObject {
 	/** Forgets every grant of a member who left or an agent deleted, so a return starts with none. */
 	forgetCodeReader(subject: string): number {
 		return this.#codeReaders.forget(subject);
+	}
+
+	/** Whether a repository's code is open and by whom; null for one MCP can never read. */
+	codeReading(repositoryId: string): CodeReading | null {
+		return this.#codeReaders.reading(repositoryId);
 	}
 
 	codeReaders(repositoryId: string): CodeReader[] {

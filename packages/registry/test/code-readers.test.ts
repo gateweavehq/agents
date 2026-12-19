@@ -138,6 +138,34 @@ describe("code readers", () => {
 		expect((await stub.codeReaders(web)).map(({ subject }) => subject)).toEqual([BOB]);
 	});
 
+	it("says whether a repository is open, by whom and through which installation", async () => {
+		const stub = registry();
+		const [web = "", api = ""] = await stub.syncRepositories([
+			github("1", "web"),
+			github("2", "api", "200"),
+		]);
+		expect(await stub.codeReading(web)).toEqual({
+			installationId: "100",
+			openedAt: null,
+			openedBy: null,
+		});
+		await stub.openCodeReading(web, "owner-1");
+		expect(await stub.codeReading(web)).toEqual({
+			installationId: "100",
+			openedAt: expect.any(Number),
+			openedBy: "owner-1",
+		});
+		expect((await stub.codeReading(api))?.installationId).toBe("200");
+		await stub.closeCodeReading(web);
+		expect((await stub.codeReading(web))?.openedBy).toBeNull();
+		// A repository MCP can never read has no answer at all.
+		await runInDurableObject(stub, (_instance: RegistryDO, state) => {
+			state.storage.sql.exec("UPDATE repositories SET installation_id = NULL WHERE id = ?", api);
+		});
+		expect(await stub.codeReading(api)).toBeNull();
+		expect(await stub.codeReading("no-such-repository")).toBeNull();
+	});
+
 	it("closing forgets every reader; opening again starts with none", async () => {
 		const stub = registry();
 		const { web } = await opened(stub);

@@ -343,7 +343,7 @@ export function registerCodeTools(server: McpServer, access: CodeAccess): void {
 					.max(4096)
 					.optional()
 					.describe(
-						"In place of ref: the snapshot read_pull_request gave, to read a file at that pull request's head.",
+						"In place of ref: the snapshot read_pull_request gave, to read a file at that pull request's head. One that expired, or that was given for another reader, approval, grant or repository, answers invalid_cursor: read the pull request again.",
 					),
 				expected_commit: z
 					.string()
@@ -409,7 +409,9 @@ export function registerCodeTools(server: McpServer, access: CodeAccess): void {
 					.min(1)
 					.max(4096)
 					.optional()
-					.describe("The next_cursor of the last part."),
+					.describe(
+						"The next_cursor of the last part. One that expired, or that was given for other options, another pull request or another tool, answers invalid_cursor.",
+					),
 			}),
 			annotations: { readOnlyHint: true, openWorldHint: false },
 		},

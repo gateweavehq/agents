@@ -4,6 +4,7 @@ export {
 	type CodeAccess,
 	type CodeReader,
 	type CodeReaderSubject,
+	type CodeReading,
 	codeReaderSubject,
 } from "./code-readers";
 export type { ConversationTurn } from "./conversations";

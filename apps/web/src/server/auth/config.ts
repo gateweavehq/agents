@@ -80,6 +80,12 @@ export interface AuthConfig {
 	/** Called after an account is deleted, to have its workspaces forget the person. */
 	onAccountDeleted?: ((userId: string) => Promise<void>) | undefined;
 	/**
+	 * Called after a member is removed or leaves, with the membership row that is gone, so their
+	 * workspace forgets what was granted to that row (code readers, AGT-324). Awaited; it should
+	 * not throw.
+	 */
+	onMemberGone?: ((workspaceId: string, memberId: string) => Promise<void>) | undefined;
+	/**
 	 * The public demo: visitors get in only through "Open the demo", which makes their account on
 	 * the server, so every other way in and every change to an account is refused.
 	 */
@@ -453,6 +459,14 @@ export function createAuth(config: AuthConfig) {
 				}
 			}),
 			after: createAuthMiddleware(async (ctx) => {
+				// Leaving runs no organization hook, so what the member row held is forgotten here,
+				// from the row the path answers with; removal has `afterRemoveMember` below.
+				if (ctx.path === "/organization/leave" && config.onMemberGone) {
+					const left = z
+						.object({ id: z.string(), organizationId: z.string() })
+						.safeParse(ctx.context.returned);
+					if (left.success) await config.onMemberGone(left.data.organizationId, left.data.id);
+				}
 				if (isAuditedPath(ctx.path)) {
 					// Leaving keeps the session, so whoever left is still known here.
 					const session = await getSessionFromCtx(ctx);
@@ -546,6 +560,10 @@ export function createAuth(config: AuthConfig) {
 					},
 					afterDeleteOrganization: async ({ organization }) => {
 						await config.onWorkspaceDeleted?.(organization.id);
+					},
+					// Every removal, by a person or through `auth.api`, with the row it deleted.
+					afterRemoveMember: async ({ member }) => {
+						await config.onMemberGone?.(member.organizationId, member.id);
 					},
 				},
 			}),

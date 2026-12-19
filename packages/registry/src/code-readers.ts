@@ -36,6 +36,14 @@ export interface CodeAccess {
 	openedBy: string;
 }
 
+/** Whether a repository's code is open, for the page where it is opened and readers named. */
+export interface CodeReading {
+	/** The installation that reaches it, whose linker has the authority to open it. */
+	installationId: string;
+	openedAt: number | null;
+	openedBy: string | null;
+}
+
 export interface CodeReader {
 	subject: CodeReaderSubject;
 	grantedBy: string;
@@ -93,6 +101,25 @@ export function openCodeReading(
 			.run();
 	}
 	return { repository: `${found.owner}/${found.name}` };
+}
+
+/** Whether a GitHub repository the connection reaches is open, and by whom. Null otherwise. */
+export function codeReadingOf(db: Db, repositoryId: string): CodeReading | null {
+	const found = db
+		.select({
+			installationId: repositories.installationId,
+			openedAt: repositories.codeReadableAt,
+			openedBy: repositories.codeReadableBy,
+		})
+		.from(repositories)
+		.where(reachable(repositoryId))
+		.get();
+	if (!found?.installationId) return null;
+	return {
+		installationId: found.installationId,
+		openedAt: found.openedAt,
+		openedBy: found.openedBy,
+	};
 }
 
 /** Closes a repository's code and forgets every reader of it. False when it was not open. */

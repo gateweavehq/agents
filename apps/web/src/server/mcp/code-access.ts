@@ -441,7 +441,7 @@ export function codeAccessFor(
 						if (!snapshot) {
 							return {
 								kind: "read",
-								result: failed({ invalid_snapshot: true }),
+								result: failed({ invalid_cursor: true }),
 								record: checked.record,
 							};
 						}
