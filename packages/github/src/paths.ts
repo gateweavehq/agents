@@ -86,6 +86,31 @@ function windowsDevice(name: string): boolean {
 }
 
 /**
+ * Why `path` cannot be looked up for reading, or null when it can: the same bounds as a write's
+ * path (relative, `/` between parts, none empty, `.` or `..`, no control character, 4,096 and
+ * 255 bytes at most), without the names only a write must refuse. A read finds what Git holds,
+ * `.gitmodules` included, and its tree entry's mode decides whether it is a file at all.
+ */
+export function readPathProblem(path: string): string | null {
+	if (path === "") return "is empty";
+	if (path.length > MAX_PATH_BYTES || encoder.encode(path).length > MAX_PATH_BYTES) {
+		return "is longer than 4,096 bytes";
+	}
+	if (path.includes("\\")) return "holds a backslash; a repository's paths use /";
+	if (path.startsWith("/")) return "is not a path inside the repository";
+	for (const part of path.split("/")) {
+		if (part === "") return "has an empty part";
+		if (encoder.encode(part).length > MAX_PART_BYTES) return "has a part longer than 255 bytes";
+		if (part === "." || part === "..") return `has the part ${part}`;
+		for (let index = 0; index < part.length; index++) {
+			const code = part.charCodeAt(index);
+			if (code < 0x20 || code === 0x7f) return "holds a control character";
+		}
+	}
+	return null;
+}
+
+/**
  * Why `path` cannot name a file in a repository, or null when it can. A path is relative and
  * its parts are divided by `/`. No part is empty, `.` or `..`; none is `.git` or `.gitmodules`,
  * or a name a file system reads as one of them; none is a name Windows cannot hold.

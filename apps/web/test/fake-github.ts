@@ -64,6 +64,12 @@ function blobsOf(repository: FakeRepository) {
 	});
 }
 
+/** A token's reach, as the request that minted it asked: none given means the installation's. */
+export interface TokenScope {
+	repositoryIds?: number[];
+	permissions?: Record<string, string>;
+}
+
 interface FakeInstallation {
 	account: { login: string; type: "User" | "Organization" };
 	repositories: FakeRepository[];
@@ -104,6 +110,12 @@ export class FakeGitHub {
 	});
 	readonly #codes = new Map<string, { login: string; challenge: string; redirectUri: string }>();
 	readonly #tokens = new Map<string, string>();
+	/** What each token was minted for: the repositories and permissions asked, if any. */
+	readonly #scopes = new Map<string, TokenScope>();
+	/** Every installation token minted, in order, with the scope it was asked for. */
+	readonly tokenRequests: (TokenScope & { installationId: string })[] = [];
+	/** Lightweight tags, by `owner/name`, then name: the commit each points to. */
+	readonly tags = new Map<string, Map<string, string>>();
 	/** Every blob id a GraphQL request asked for, in order. */
 	readonly blobRequests: string[] = [];
 	/** Every pull request node id a GraphQL mutation made a draft, in order. */
@@ -148,6 +160,66 @@ export class FakeGitHub {
 		string,
 		{ files: Record<string, FakeFile>; parents: string[]; message?: string }
 	>();
+	/** Folders of a commit's files, by a made-up tree id, served one level at a time. */
+	readonly #folders = new Map<string, { files: Record<string, FakeFile>; dir: string }>();
+
+	/** The made-up id of `dir` (no slashes at either end; "" is the root) among `files`. */
+	#folder(files: Record<string, FakeFile>, dir: string): string {
+		const inside = Object.entries(files)
+			.filter(([path]) => dir === "" || path.startsWith(`${dir}/`))
+			.sort(([a], [b]) => a.localeCompare(b));
+		const sha = createHash("sha1")
+			.update(`folder\0${dir}\0${JSON.stringify(inside)}`)
+			.digest("hex");
+		this.#folders.set(sha, { files, dir });
+		return sha;
+	}
+
+	/** One level of a made-up folder, as GitHub lists a tree without `recursive`. */
+	#folderEntries(sha: string) {
+		const folder = this.#folders.get(sha);
+		if (!folder) return undefined;
+		const prefix = folder.dir === "" ? "" : `${folder.dir}/`;
+		const entries = new Map<
+			string,
+			{ path: string; mode: string; type: string; sha: string; size?: number }
+		>();
+		for (const [path, file] of Object.entries(folder.files)) {
+			if (!path.startsWith(prefix)) continue;
+			const [name = "", ...deeper] = path.slice(prefix.length).split("/");
+			if (deeper.length > 0) {
+				if (!entries.has(name)) {
+					const id = this.#folder(folder.files, `${prefix}${name}`);
+					entries.set(name, { path: name, mode: "040000", type: "tree", sha: id });
+				}
+				continue;
+			}
+			const text = typeof file === "string" ? file : file.symlink;
+			entries.set(name, {
+				path: name,
+				mode: typeof file === "string" ? "100644" : "120000",
+				type: "blob",
+				sha: gitBlobId(text),
+				size: Buffer.byteLength(text),
+			});
+		}
+		return { sha, truncated: false, tree: [...entries.values()] };
+	}
+
+	/** Every entry under a made-up folder by its path from there, as GitHub lists with `recursive`. */
+	#folderAll(sha: string) {
+		const folder = this.#folders.get(sha);
+		if (!folder) return undefined;
+		const tree: { path: string; mode: string; type: string; sha: string; size?: number }[] = [];
+		const walk = (id: string, prefix: string) => {
+			for (const entry of this.#folderEntries(id)?.tree ?? []) {
+				tree.push({ ...entry, path: `${prefix}${entry.path}` });
+				if (entry.type === "tree") walk(entry.sha, `${prefix}${entry.path}/`);
+			}
+		};
+		walk(sha, "");
+		return { sha, truncated: false, tree };
+	}
 
 	commitMessage(sha: string): string | undefined {
 		return this.#commits.get(sha)?.message;
@@ -235,6 +307,51 @@ export class FakeGitHub {
 			}
 		}
 
+		// What reading code over MCP walks: a commit's tree, one folder at a time, and raw blobs.
+		const codeObject = url.pathname.match(
+			/^\/repos\/([^/]+)\/([^/]+)\/git\/(commits|trees|blobs)\/([0-9a-f]{40})$/,
+		);
+		if (url.host === "api.github.com" && request.method === "GET" && codeObject) {
+			const [, owner = "", name = "", kind, sha = ""] = codeObject;
+			const repository = this.#reachable(bearer, owner, name);
+			if (repository && kind === "trees") {
+				const recursive = url.searchParams.get("recursive") === "1";
+				const listed = recursive ? this.#folderAll(sha) : this.#folderEntries(sha);
+				if (listed) return Response.json(listed);
+			}
+			if (repository && kind === "commits" && sha === headOf(repository)) {
+				return Response.json({
+					sha,
+					tree: { sha: this.#folder(repository.files ?? {}, "") },
+					parents: [],
+				});
+			}
+			if (repository && kind === "blobs") {
+				const all = [repository.files ?? {}, ...[...this.#commits.values()].map((c) => c.files)];
+				for (const files of all) {
+					for (const file of Object.values(files)) {
+						const text = typeof file === "string" ? file : file.symlink;
+						if (gitBlobId(text) === sha) {
+							const bytes = Buffer.from(text, "utf8");
+							// Raw bytes only when asked for; otherwise GitHub's JSON with base64 content.
+							if (request.headers.get("accept")?.includes("application/vnd.github.raw")) {
+								return new Response(bytes, {
+									headers: { "content-length": String(bytes.length) },
+								});
+							}
+							return Response.json({
+								sha,
+								size: bytes.length,
+								encoding: "base64",
+								content: bytes.toString("base64"),
+							});
+						}
+					}
+				}
+				return Response.json({ message: "Not Found" }, { status: 404 });
+			}
+		}
+
 		const installationPath = url.pathname.match(/^\/app\/installations\/(\d+)(\/access_tokens)?$/);
 		if (url.host === "api.github.com" && installationPath) {
 			if (!this.#validJwt(bearer)) return Response.json({ message: "Bad JWT" }, { status: 401 });
@@ -247,6 +364,17 @@ export class FakeGitHub {
 			if (request.method !== "POST") return new Response(null, { status: 405 });
 			const token = `ghs_${randomBytes(12).toString("hex")}`;
 			this.#tokens.set(token, id);
+			const asked = (await request.text()) || "{}";
+			const { repository_ids, permissions } = JSON.parse(asked) as {
+				repository_ids?: number[];
+				permissions?: Record<string, string>;
+			};
+			const scope: TokenScope = {
+				...(repository_ids ? { repositoryIds: repository_ids } : {}),
+				...(permissions ? { permissions } : {}),
+			};
+			this.#scopes.set(token, scope);
+			this.tokenRequests.push({ installationId: id, ...scope });
 			const expiresAt = new Date(Date.now() + 60 * 60 * 1000).toISOString();
 			return Response.json({ token, expires_at: expiresAt }, { status: 201 });
 		}
@@ -284,6 +412,34 @@ export class FakeGitHub {
 					sha: blob.sha,
 					size: Buffer.byteLength(blob.text),
 				})),
+			});
+		}
+
+		const file = url.pathname.match(/^\/repos\/([^/]+)\/([^/]+)\/contents\/(.+)$/);
+		if (url.host === "api.github.com" && request.method === "GET" && file) {
+			const [, owner = "", name = "", rest = ""] = file;
+			const repository = this.#reachable(bearer, owner, name);
+			if (!repository) return Response.json({ message: "Not Found" }, { status: 404 });
+			const ref = url.searchParams.get("ref") ?? "";
+			const files =
+				ref === headOf(repository) ? (repository.files ?? {}) : this.#commits.get(ref)?.files;
+			if (!files) return Response.json({ message: "No commit found for the ref" }, { status: 404 });
+			const path = rest.split("/").map(decodeURIComponent).join("/");
+			const found = files[path];
+			if (found === undefined) {
+				const inside = Object.keys(files).filter((each) => each.startsWith(`${path}/`));
+				if (inside.length === 0) return Response.json({ message: "Not Found" }, { status: 404 });
+				return Response.json(inside.map((each) => ({ type: "file", path: each })));
+			}
+			const text = typeof found === "string" ? found : found.symlink;
+			const bytes = Buffer.from(text, "utf8");
+			return Response.json({
+				type: typeof found === "string" ? "file" : "symlink",
+				path,
+				sha: gitBlobId(text),
+				size: bytes.length,
+				encoding: "base64",
+				content: bytes.toString("base64"),
 			});
 		}
 
@@ -508,7 +664,7 @@ export class FakeGitHub {
 			return commit
 				? Response.json({
 						sha: readCommit[1],
-						tree: { sha: "0".repeat(40) },
+						tree: { sha: this.#folder(commit.files, "") },
 						parents: commit.parents.map((sha) => ({ sha })),
 					})
 				: Response.json({ message: "Not Found" }, { status: 404 });
@@ -534,14 +690,26 @@ export class FakeGitHub {
 			branches.set(branch, String(body.sha));
 			return Response.json({ ref: body.ref, object: { sha: body.sha } }, { status: 201 });
 		}
+		const tag = resource.match(/^git\/ref\/tags\/(.+)$/);
+		if (method === "GET" && tag) {
+			const name = tag[1]?.split("/").map(decodeURIComponent).join("/") ?? "";
+			const at = this.tags.get(keyOf(repository))?.get(name);
+			return at === undefined
+				? Response.json({ message: "Not Found" }, { status: 404 })
+				: Response.json({ ref: `refs/tags/${name}`, object: { type: "commit", sha: at } });
+		}
 		const ref = resource.match(/^git\/refs?\/heads\/(.+)$/);
 		if (ref) {
 			const branch = ref[1]?.split("/").map(decodeURIComponent).join("/") ?? "";
 			const at = branches.get(branch);
 			if (method === "GET" && resource.startsWith("git/ref/")) {
-				return at === undefined
+				const read = at ?? (branch === defaultBranch ? headOf(repository) : undefined);
+				return read === undefined
 					? Response.json({ message: "Not Found" }, { status: 404 })
-					: Response.json({ ref: `refs/heads/${branch}`, object: { sha: at } });
+					: Response.json({
+							ref: `refs/heads/${branch}`,
+							object: { type: "commit", sha: read },
+						});
 			}
 			if (method === "PATCH" && resource.startsWith("git/refs/")) {
 				const commit = this.#commits.get(String(body.sha));
@@ -648,8 +816,12 @@ export class FakeGitHub {
 	/** The repository, if the installation behind this token reaches it. */
 	#reachable(token: string, owner: string, name: string): FakeRepository | undefined {
 		const installation = this.installations.get(this.#tokens.get(token) ?? "");
+		const only = this.#scopes.get(token)?.repositoryIds;
 		return installation?.repositories.find(
-			(repository) => repository.owner === owner && repository.name === name,
+			(repository) =>
+				repository.owner === owner &&
+				repository.name === name &&
+				(only === undefined || only.includes(repository.id)),
 		);
 	}
 

@@ -181,12 +181,13 @@ describe("observeCodeRead", () => {
 		]);
 	});
 
-	it("records nothing but commits, numbers and a bounded size about what was read", async () => {
-		const { deps, rows } = harness();
-		// The size recorded is what was answered, not what the tool claims, within a bound.
+	it("records nothing but commits, numbers and the size charged for what was read", async () => {
+		const { deps, rows, counted } = harness();
+		// The size recorded is what the ledger charged, whole, not what the tool claims.
+		const result = text("x".repeat(CODE_ANSWER_BYTES * 5));
 		await observeCodeRead(deps, reader, `read_file${"x".repeat(200)}`, async () => ({
 			kind: "read",
-			result: text("x".repeat(CODE_ANSWER_BYTES * 5)),
+			result,
 			record: {
 				repositoryId: "repo-1",
 				pullRequest: -3,
@@ -201,9 +202,11 @@ describe("observeCodeRead", () => {
 			pullRequest: null,
 			headSha: null,
 			baseSha: null,
-			bytes: CODE_ANSWER_BYTES * 4,
+			bytes: answerBytes(result),
 			status: null,
 		});
+		expect(answerBytes(result)).toBeGreaterThan(CODE_ANSWER_BYTES * 5);
+		expect(counted).toContain(`code-mcp-bytes:${reader.userId}:2026-12-19=${answerBytes(result)}`);
 		expect(row?.tool).toHaveLength(64);
 		expect(Object.keys(row ?? {})).not.toContain("path");
 	});
