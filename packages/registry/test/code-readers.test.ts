@@ -304,6 +304,34 @@ describe("code readers", () => {
 		expect(listed).toBeDefined();
 		expect(Object.keys(listed ?? {})).not.toContain("codeReadableBy");
 		expect(Object.keys(listed ?? {})).not.toContain("codeReadableAt");
+		expect(Object.keys(listed ?? {})).not.toContain("codeReadableInstallation");
+	});
+
+	it("reads only under the installation it was opened under, even if a move left it open", async () => {
+		const stub = registry();
+		const { web } = await opened(stub);
+		await stub.grantCodeReader(web, ADA, "owner-1", "100");
+		expect((await stub.codeAccess(web, ADA))?.installationId).toBe("100");
+		// Were the row to move to another installation without being closed, as no path does today,
+		// the opener's authority over installation 100 would say nothing about the new one.
+		await runInDurableObject(stub, (_instance: RegistryDO, state) => {
+			state.storage.sql.exec("UPDATE repositories SET installation_id = '200' WHERE id = ?", web);
+		});
+		expect(await stub.codeAccess(web, ADA)).toBeNull();
+		expect(await stub.codeRepositories(ADA)).toEqual([]);
+		// Back under the installation it was opened under, the grant reads again.
+		await runInDurableObject(stub, (_instance: RegistryDO, state) => {
+			state.storage.sql.exec("UPDATE repositories SET installation_id = '100' WHERE id = ?", web);
+		});
+		expect((await stub.codeAccess(web, ADA))?.installationId).toBe("100");
+		// Closing forgets the installation along with the opener.
+		expect(await stub.closeCodeReading(web)).toBe(true);
+		const [row] = await runInDurableObject(stub, (_instance: RegistryDO, state) =>
+			state.storage.sql
+				.exec("SELECT code_readable_installation FROM repositories WHERE id = ?", web)
+				.toArray(),
+		);
+		expect(row).toEqual({ code_readable_installation: null });
 	});
 	it("a GitHub repository with no installation, as early migrations left some, is not reachable", async () => {
 		const stub = registry();

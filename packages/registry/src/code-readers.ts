@@ -26,6 +26,7 @@ export interface CodeAccess {
 	repositoryId: string;
 	/** GitHub's id for the repository, for a token that reaches it and nothing else. */
 	externalId: string;
+	/** The installation reaching it now, which is also the one it was opened under. */
 	installationId: string;
 	owner: string;
 	name: string;
@@ -113,7 +114,12 @@ export function openCodeReading(
 	requireInstallation(found, installationId);
 	if (found.openedAt === null) {
 		db.update(repositories)
-			.set({ codeReadableAt: now, codeReadableBy: by, updatedAt: now })
+			.set({
+				codeReadableAt: now,
+				codeReadableBy: by,
+				codeReadableInstallation: installationId,
+				updatedAt: now,
+			})
 			.where(eq(repositories.id, repositoryId))
 			.run();
 	}
@@ -143,7 +149,12 @@ export function codeReadingOf(db: Db, repositoryId: string): CodeReading | null 
 export function closeCodeReading(db: Db, repositoryId: string, now: number): boolean {
 	const closed = db
 		.update(repositories)
-		.set({ codeReadableAt: null, codeReadableBy: null, updatedAt: now })
+		.set({
+			codeReadableAt: null,
+			codeReadableBy: null,
+			codeReadableInstallation: null,
+			updatedAt: now,
+		})
 		.where(and(eq(repositories.id, repositoryId), isNotNull(repositories.codeReadableAt)))
 		.returning({ id: repositories.id })
 		.get();
@@ -241,7 +252,12 @@ export function forgetCodeAccess(db: Db, repositoryIds: readonly string[], now: 
 		);
 		db.delete(codeReaders).where(inArray(codeReaders.repositoryId, ids)).run();
 		db.update(repositories)
-			.set({ codeReadableAt: null, codeReadableBy: null, updatedAt: now })
+			.set({
+				codeReadableAt: null,
+				codeReadableBy: null,
+				codeReadableInstallation: null,
+				updatedAt: now,
+			})
 			.where(and(inArray(repositories.id, ids), isNotNull(repositories.codeReadableAt)))
 			.run();
 	}
@@ -271,13 +287,17 @@ const accessColumns = {
 	defaultBranch: repositories.defaultBranch,
 	grantId: codeReaders.grantId,
 	openedBy: repositories.codeReadableBy,
+	openedUnder: repositories.codeReadableInstallation,
 };
 
 type AccessRow = { [K in keyof typeof accessColumns]: string | null };
 
 function toAccess(row: AccessRow): CodeAccess | null {
-	const { installationId, openedBy, grantId, ...rest } = row;
+	const { installationId, openedBy, openedUnder, grantId, ...rest } = row;
 	if (installationId === null || openedBy === null || grantId === null) return null;
+	// Reached through another installation than the one it was opened under: its opener's
+	// authority was over that one, so nobody reads it until it is opened again.
+	if (openedUnder !== installationId) return null;
 	const { repositoryId, externalId, owner, name, defaultBranch } = rest;
 	if (!repositoryId || !externalId || !owner || !name || !defaultBranch) return null;
 	return {
@@ -294,7 +314,7 @@ function toAccess(row: AccessRow): CodeAccess | null {
 
 /**
  * What a member or agent may read of one repository, or null: not a GitHub repository the
- * connection reaches, not open, or no grant of theirs. The app asks before every page it reads
+ * connection reaches, not open, opened under another installation, or no grant of theirs. The app asks before every page it reads
  * and again before it answers.
  */
 export function codeAccess(

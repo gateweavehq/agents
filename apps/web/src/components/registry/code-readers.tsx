@@ -26,6 +26,26 @@ function message(error: unknown) {
 	return error instanceof Error ? error.message : "Something went wrong";
 }
 
+/**
+ * Whether an agent named a reader can read code yet. Not now: reads over MCP resolve only a
+ * member's own subject (`server/mcp/code-access.ts`), so the page promises reads to members alone.
+ */
+export const AGENTS_READ_CODE = false;
+
+/** The section's introduction: names agents as readers only while agents can read. */
+export function readersIntro(agentsRead: boolean): string {
+	const who = agentsRead ? "the members and agents named below" : "the members named below";
+	const agents = agentsRead
+		? ""
+		: " Agents can be named too, but read nothing until agent access over MCP is offered.";
+	return `Opened, this repository's code and pull requests can be read from an MCP client by ${who}, and nobody else. They need no GitHub access of their own.${agents} Only the person who connected its GitHub installation, while an owner or admin, opens it and names readers; any owner or admin can close it or remove a reader.`;
+}
+
+/** How a named agent is marked, in the list and the picker: honest while agents cannot read. */
+export function agentMark(agentsRead: boolean): string {
+	return agentsRead ? "agent" : "agent, not reading yet";
+}
+
 /** What naming someone a reader lets them do, said before they are named. */
 export function readerWarning(kind: CodeReaderEntry["kind"], offered: boolean): string {
 	const sentence =
@@ -119,12 +139,7 @@ export function CodeReaders({ slug, repositoryId }: { slug: string; repositoryId
 			<h2 id={`${id}-heading`} className="text-sm font-medium">
 				Readable over MCP
 			</h2>
-			<p className="text-sm text-muted-foreground">
-				Opened, this repository's code and pull requests can be read from an MCP client by the
-				members and agents named below, and nobody else. They need no GitHub access of their own.
-				Only the person who connected its GitHub installation, while an owner or admin, opens it and
-				names readers; any owner or admin can close it or remove a reader.
-			</p>
+			<p className="text-sm text-muted-foreground">{readersIntro(AGENTS_READ_CODE)}</p>
 			{!state.offered && (
 				<p className="text-sm text-muted-foreground">
 					This server does not offer reading code over MCP yet, so nobody reads it until it does.
@@ -164,7 +179,7 @@ export function CodeReaders({ slug, repositoryId }: { slug: string; repositoryId
 									<span className="min-w-0 truncate">
 										{reader.name}
 										<span className="text-muted-foreground">
-											{reader.kind === "agent" ? " · agent" : ""} · since{" "}
+											{reader.kind === "agent" ? ` · ${agentMark(AGENTS_READ_CODE)}` : ""} · since{" "}
 											{formatDateTime(reader.grantedAt)}
 										</span>
 									</span>
@@ -198,7 +213,9 @@ export function CodeReaders({ slug, repositoryId }: { slug: string; repositoryId
 								<option value="">Choose a member or agent</option>
 								{state.candidates.map((entry) => (
 									<option key={entry.subject} value={entry.subject}>
-										{entry.kind === "agent" ? `${entry.name} (agent)` : entry.name}
+										{entry.kind === "agent"
+											? `${entry.name} (${agentMark(AGENTS_READ_CODE)})`
+											: entry.name}
 									</option>
 								))}
 							</select>
