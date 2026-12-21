@@ -10,15 +10,10 @@ import {
 	sandboxCost,
 	type TeamEdgeKind,
 } from "@gateweave/agents-model";
+import { Subagent, Tool } from "@gateweave/ui";
 import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
 import type { UIMessage } from "ai";
-import {
-	ChevronRight,
-	GitPullRequestArrow,
-	MessagesSquare,
-	RotateCcw,
-	Webhook,
-} from "lucide-react";
+import { GitPullRequestArrow, MessagesSquare, RotateCcw, Webhook } from "lucide-react";
 import { type FormEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Transcript } from "#/components/chat/conversation-view";
@@ -562,6 +557,15 @@ const EDGE_REACHED: Record<TeamEdgeKind, string> = {
 	report: "Reported to by",
 };
 
+/** A tool span's status, in the words the Tool pattern knows. */
+const TOOL_STATUS: Record<RunSpan["status"], "running" | "ok" | "error" | "refused"> = {
+	running: "running",
+	ok: "ok",
+	error: "error",
+	would_refuse: "ok",
+	refused: "refused",
+};
+
 const SPAN_COLORS: Record<RunSpan["status"], string> = {
 	running: "bg-sky-500",
 	ok: "bg-emerald-500",
@@ -725,13 +729,7 @@ function describeSpan(
 			};
 		case "tool":
 			return {
-				title: (
-					<>
-						{span.server}
-						<span className="mx-1 text-muted-foreground">·</span>
-						<span className="font-mono text-xs">{span.tool}</span>
-					</>
-				),
+				title: <Tool server={span.server} tool={span.tool} status={TOOL_STATUS[span.status]} />,
 				meta: [
 					duration,
 					`${formatBytes(span.inputBytes)} in`,
@@ -813,37 +811,34 @@ function NestedRun({ id, run }: { id: string; run: RunEntry | null }) {
 	if (!run) return <p className="text-xs text-muted-foreground">{link}</p>;
 
 	return (
-		<div className="space-y-3 rounded-md border bg-muted/20 p-2">
-			<div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-				<Button
-					variant="ghost"
-					size="sm"
-					className="h-7 px-1.5"
-					onClick={() => setOpen((shown) => !shown)}
-					aria-expanded={open}
-				>
-					<ChevronRight className={cn("transition-transform", open && "rotate-90")} />
-					<span className="font-medium">{run.agentName}</span>
-				</Button>
-				<RunStatusBadge status={run.status} />
-				<span className="text-muted-foreground tabular-nums">
-					<RunDuration run={run} /> · {tokensUsed(run.total)}
-					{run.total.runs > 1 && ` · with ${run.total.runs - 1} under it`}
-				</span>
-				<span className="tabular-nums">
-					<TotalCost total={run.total} />
-					<SandboxCost total={run.total} />
-				</span>
-				<span className="text-muted-foreground">{link}</span>
-			</div>
-			{open &&
-				(detail ? (
+		<div className="rounded-md border bg-muted/20 p-2">
+			<Subagent
+				name={run.agentName}
+				open={open}
+				onOpenChange={setOpen}
+				aside={
+					<>
+						<RunStatusBadge status={run.status} />
+						<span className="text-muted-foreground tabular-nums">
+							<RunDuration run={run} /> · {tokensUsed(run.total)}
+							{run.total.runs > 1 && ` · with ${run.total.runs - 1} under it`}
+						</span>
+						<span className="tabular-nums">
+							<TotalCost total={run.total} />
+							<SandboxCost total={run.total} />
+						</span>
+						<span className="text-muted-foreground">{link}</span>
+					</>
+				}
+			>
+				{detail ? (
 					<Trace run={detail.run} trace={detail.trace} nested={detail.nested} />
 				) : (
 					<p className="px-1.5 text-xs text-muted-foreground">
 						{failed ? "Its trace could not be read." : "Loading its trace…"}
 					</p>
-				))}
+				)}
+			</Subagent>
 		</div>
 	);
 }

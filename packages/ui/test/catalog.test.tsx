@@ -1,0 +1,103 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { CATALOG_NAMES, checkCall, RenderCall } from "../src/catalog";
+
+const render = (call: unknown) => renderToStaticMarkup(createElement(RenderCall, { call }));
+const HEAD = "3e112ed11bec9760c6fb983b9c719b9fc4eba085";
+const DIGEST = "a".repeat(64);
+
+describe("the catalog a model may draw from", () => {
+	it("is exactly the agreed list", () => {
+		expect(CATALOG_NAMES).toEqual([
+			"Tool",
+			"Plan",
+			"Task",
+			"TestResults",
+			"Confirmation",
+			"Message",
+		]);
+	});
+
+	it("draws a call that names an entry with props of its shape", () => {
+		const html = render({
+			component: "Tool",
+			props: { server: "github", tool: "read_file", status: "ok", meta: "1.2 s" },
+		});
+		expect(html).toContain('data-pattern="tool"');
+		expect(html).toContain("read_file");
+		expect(html).not.toContain('data-catalog="refused"');
+	});
+
+	it("shows an unknown component as plain text", () => {
+		const html = render({ component: "Script", props: { src: "x" } });
+		expect(html).toContain('data-catalog="refused"');
+		expect(html).not.toContain("data-pattern");
+	});
+
+	it("shows a known component with props of the wrong shape as plain text", () => {
+		const html = render({ component: "Tool", props: { server: "github", status: "ok" } });
+		expect(html).toContain('data-catalog="refused"');
+		expect(html).not.toContain('data-pattern="tool"');
+	});
+
+	it("refuses a style, a class or markup a schema does not name", () => {
+		for (const extra of [
+			{ style: { color: "red" } },
+			{ className: "bg-red-500" },
+			{ dangerouslySetInnerHTML: { __html: "<b>x</b>" } },
+		]) {
+			const result = checkCall({
+				component: "Message",
+				props: { from: "assistant", text: "hi", ...extra },
+			});
+			expect(result.ok).toBe(false);
+		}
+	});
+
+	it("refuses a call with keys beside component and props", () => {
+		expect(
+			checkCall({ component: "Message", props: { from: "user", text: "x" }, html: "<i>" }).ok,
+		).toBe(false);
+	});
+
+	it("escapes markup in a prop and in a refused call alike", () => {
+		const drawn = render({
+			component: "Message",
+			props: { from: "assistant", text: '<img src=x onerror="alert(1)">' },
+		});
+		expect(drawn).not.toContain("<img");
+		expect(drawn).toContain("&lt;img");
+		const refused = render("<script>alert(1)</script>");
+		expect(refused).not.toContain("<script>");
+		expect(refused).toContain("&lt;script&gt;");
+	});
+
+	it("does not take a name from the object prototype", () => {
+		expect(checkCall({ component: "toString", props: {} }).ok).toBe(false);
+		expect(checkCall({ component: "__proto__", props: {} }).ok).toBe(false);
+	});
+
+	it("checks the commit of test results and the digest of a receipt", () => {
+		const checks = [{ name: "test", status: "pass" }];
+		expect(checkCall({ component: "TestResults", props: { head: HEAD, checks } }).ok).toBe(true);
+		expect(checkCall({ component: "TestResults", props: { head: "3e112ed", checks } }).ok).toBe(
+			false,
+		);
+		const receipt = { action: "Merge #555", executor: "track", expiresAt: 1, state: "pending" };
+		expect(checkCall({ component: "Confirmation", props: { ...receipt, digest: DIGEST } }).ok).toBe(
+			true,
+		);
+		expect(checkCall({ component: "Confirmation", props: { ...receipt, digest: "abc" } }).ok).toBe(
+			false,
+		);
+	});
+
+	it("never throws, whatever it is given", () => {
+		const cyclic: Record<string, unknown> = {};
+		cyclic.self = cyclic;
+		for (const value of [null, undefined, 42, [], cyclic, { component: 1, props: null }]) {
+			expect(() => render(value)).not.toThrow();
+		}
+	});
+});
