@@ -165,7 +165,8 @@ files, add the `SANDBOX` binding and the `containers` entry that the `staging` e
 `wrangler.jsonc` has to the environment you deploy. Deploying then needs Docker, which builds
 `sandbox/Dockerfile`, and your Cloudflare account pays for the
 [Containers](https://developers.cloudflare.com/containers/) time; each workspace has at most three
-sandboxes at once, and each stops after 15 minutes without use. To offer them only to some
+sandboxes at once, and each stops after 5 minutes without use, unless `SANDBOX_IDLE_MINUTES` sets
+another number. To offer them only to some
 workspaces, list their ids in `SANDBOX_WORKSPACES`, separated by commas. Sandbox limits are
 `SANDBOX_DAILY_MINUTES` (each workspace's minutes per UTC day), `SANDBOX_MONTHLY_MINUTES`
 (each workspace's minutes per UTC month), and `SANDBOX_MONTHLY_BUDGET` (US dollars per UTC month
