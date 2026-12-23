@@ -11,11 +11,14 @@ export function Tool({
 	server,
 	tool,
 	status,
+	warning,
 	meta,
 }: {
 	server: string;
 	tool: string;
 	status: StepStatus;
+	/** A policy finding to show next to how the call went, such as a report-only refusal. */
+	warning?: string;
 	meta?: ReactNode;
 }) {
 	return (
@@ -29,6 +32,9 @@ export function Tool({
 				<span className="font-mono text-xs">{tool}</span>
 			</TraceTitle>
 			<span className="sr-only">{STATUS_WORDS[status]}</span>
+			{warning !== undefined && (
+				<span className="text-amber-700 text-xs dark:text-amber-300">{warning}</span>
+			)}
 			{meta !== undefined && <TraceDescription className="text-xs">{meta}</TraceDescription>}
 		</TraceLine>
 	);

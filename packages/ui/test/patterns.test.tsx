@@ -70,9 +70,12 @@ describe("the patterns", () => {
 				executor: "track",
 				expiresAt: 120_000,
 				state: "pending",
+				verified: true,
 				now: 0,
 			}),
 		);
+		expect(out).toContain("Waiting for a person to approve");
+		expect(out).not.toContain("Unverified");
 		expect(out).not.toMatch(/<button|<form|<input/);
 		expect(out).toContain('aria-live="polite"');
 		expect(out).toContain("120 seconds left to approve");
@@ -87,10 +90,75 @@ describe("the patterns", () => {
 				executor: "track",
 				expiresAt: 1_000,
 				state: "pending",
+				verified: true,
 				now: 5_000,
 			}),
 		);
 		expect(out).toContain("Expired before anyone answered");
 		expect(out).not.toContain("aria-live");
+	});
+
+	it("say neither pending nor expired on the server when no trusted time is given", () => {
+		// Rendered on the server with the real clock's time, a minute before it expires.
+		const out = html(
+			createElement(Confirmation, {
+				action: "Merge #555",
+				digest: "b".repeat(64),
+				executor: "track",
+				expiresAt: Date.now() + 60_000,
+				state: "pending",
+				verified: true,
+			}),
+		);
+		expect(out).toContain("Checking whether it is still open");
+		expect(out).not.toContain("Expired");
+		expect(out).not.toContain("seconds left");
+	});
+
+	it("name the executor allowed to redeem, never claim a redemption", () => {
+		for (const state of ["pending", "approved", "refused", "expired"] as const) {
+			const out = html(
+				createElement(Confirmation, {
+					action: "Merge #555",
+					digest: "b".repeat(64),
+					executor: "track",
+					expiresAt: 1_000,
+					state,
+					verified: true,
+					now: 0,
+				}),
+			);
+			expect(out).toContain("Executor allowed to redeem it");
+			expect(out).not.toContain("Redeemed by");
+		}
+	});
+
+	it("label a receipt no one verified, and show its state only as a claim", () => {
+		const out = html(
+			createElement(Confirmation, {
+				action: "Merge #555",
+				digest: "b".repeat(64),
+				executor: "track",
+				expiresAt: 1_000,
+				state: "approved",
+				now: 0,
+			}),
+		);
+		expect(out).toContain("Unverified");
+		expect(out).toContain("Claimed state: Approved");
+		expect(out).toContain('data-verified="false"');
+	});
+
+	it("show a policy warning beside a tool call's status, in words", () => {
+		const out = html(
+			createElement(Tool, {
+				server: "web",
+				tool: "fetch",
+				status: "ok",
+				warning: "The target policy would refuse this call (report only, not enforced)",
+			}),
+		);
+		expect(out).toContain("Done");
+		expect(out).toContain("would refuse this call");
 	});
 });

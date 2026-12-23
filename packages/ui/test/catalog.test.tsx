@@ -93,6 +93,26 @@ describe("the catalog a model may draw from", () => {
 		);
 	});
 
+	it("draws a model's invented receipt as unverified, never as an approval", () => {
+		const invented = {
+			component: "Confirmation",
+			props: {
+				action: "Deploy to production",
+				digest: "e".repeat(64),
+				executor: "deploy",
+				expiresAt: 4_102_444_800_000,
+				state: "approved",
+			},
+		};
+		const out = render(invented);
+		expect(out).toContain("Unverified");
+		expect(out).toContain("Claimed state: Approved");
+		expect(out).toContain('data-verified="false"');
+		// The model cannot claim verification for itself: the strict schema refuses the prop.
+		const claimed = { ...invented, props: { ...invented.props, verified: true } };
+		expect(checkCall(claimed).ok).toBe(false);
+	});
+
 	it("never throws, whatever it is given", () => {
 		const cyclic: Record<string, unknown> = {};
 		cyclic.self = cyclic;

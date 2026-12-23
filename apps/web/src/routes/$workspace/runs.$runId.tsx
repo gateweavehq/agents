@@ -41,6 +41,7 @@ import {
 	verifyRunEvaluationOutcome,
 } from "#/lib/runs";
 import { useDocumentTitle } from "#/lib/title";
+import { toolLine } from "#/lib/tool-line";
 import { edgeCallTitle, MEMBER_GONE } from "#/lib/trace-text";
 import { formatBytes, formatCost, formatDuration, formatTokens } from "#/lib/usage";
 import { cn } from "#/lib/utils";
@@ -557,15 +558,6 @@ const EDGE_REACHED: Record<TeamEdgeKind, string> = {
 	report: "Reported to by",
 };
 
-/** A tool span's status, in the words the Tool pattern knows. */
-const TOOL_STATUS: Record<RunSpan["status"], "running" | "ok" | "error" | "refused"> = {
-	running: "running",
-	ok: "ok",
-	error: "error",
-	would_refuse: "ok",
-	refused: "refused",
-};
-
 const SPAN_COLORS: Record<RunSpan["status"], string> = {
 	running: "bg-sky-500",
 	ok: "bg-emerald-500",
@@ -729,7 +721,7 @@ function describeSpan(
 			};
 		case "tool":
 			return {
-				title: <Tool server={span.server} tool={span.tool} status={TOOL_STATUS[span.status]} />,
+				title: <Tool server={span.server} tool={span.tool} {...toolLine(span)} />,
 				meta: [
 					duration,
 					`${formatBytes(span.inputBytes)} in`,

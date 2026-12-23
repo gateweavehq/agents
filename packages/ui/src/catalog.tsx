@@ -65,7 +65,8 @@ export const CATALOG = {
 			expiresAt: z.number().int().positive(),
 			state: z.enum(RECEIPT_STATES),
 		}),
-		render: (props) => <Confirmation {...props} />,
+		// A model's receipt is only what the model claims: it is never drawn as a verified approval.
+		render: (props) => <Confirmation {...props} verified={false} />,
 	},
 	Message: {
 		schema: z.strictObject({ from: z.enum(["user", "assistant"]), text: text(20_000) }),
