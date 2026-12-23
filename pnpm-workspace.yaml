@@ -35,6 +35,11 @@ allowBuilds:
   sharp: true
   workerd: true
 
+# A dependency version may enter only 14 days (20160 minutes) after it was published. Frozen
+# installs in CI check the whole lockfile against this window. An exception is an exact version
+# in minimumReleaseAgeExclude, with its reason.
+minimumReleaseAge: 20160
+
 # undici below 7.30.1 has high advisories (GHSA-xjj6-f33q-929c, GHSA-4w7w-5xrc-9h26,
 # GHSA-2m5v-pch6-74hx and others). It only comes in through miniflare, for local dev and tests.
 overrides:
