@@ -64,7 +64,7 @@ Docker is not needed: sandboxes are off until you turn them on.
    + @biomejs/biome 2.6.10
    + typescript 7.0.2
 
-   Done in …s using pnpm v12.4.2
+   Done in …s using pnpm v12.28.0
    ```
 
    This is a machine whose package store is empty. The counts and the time vary: they change from

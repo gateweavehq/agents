@@ -37,7 +37,7 @@ RUN npm install --global "opencode-linux-x64@${OPENCODE_VERSION}" \
 # downloaded from npm when first used (packages/runtime/src/sandbox.ts tells Corepack to, without
 # asking). pnpm's current version comes with the image, with the native binary it fetches on its
 # first run, so a repository on it, or naming none, needs no download.
-ARG PNPM_VERSION=12.4.2
+ARG PNPM_VERSION=12.28.0
 RUN corepack enable \
   && COREPACK_ENABLE_DOWNLOAD_PROMPT=0 corepack install --global "pnpm@${PNPM_VERSION}" \
   && pnpm --version
