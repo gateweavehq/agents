@@ -7,10 +7,10 @@ the same source.
 Upstream: [shadcn-ui/ui](https://github.com/shadcn-ui/ui) at
 `28ec0d7ad085fac9a03605318684cc8faa29917b` (2026-12-05), the Base UI base.
 
-| Here | Upstream | Blob |
-|---|---|---|
-| `src/collapsible.tsx` | `apps/v4/registry/bases/base/ui/collapsible.tsx` | `488fb33af5107a94791ef3235ee58861e3ed6855` |
-| `src/trace.tsx` | `apps/v4/registry/bases/base/ui/trace.tsx` | `dd8676567bd72d32ba695470e797eaf8c66af900` |
+| Here                           | Upstream                                                | Blob                                       |
+| ------------------------------ | ------------------------------------------------------- | ------------------------------------------ |
+| `src/collapsible.tsx`          | `apps/v4/registry/bases/base/ui/collapsible.tsx`        | `488fb33af5107a94791ef3235ee58861e3ed6855` |
+| `src/trace.tsx`                | `apps/v4/registry/bases/base/ui/trace.tsx`              | `dd8676567bd72d32ba695470e797eaf8c66af900` |
 | class hooks in `src/trace.tsx` | `apps/v4/registry/styles/style-rhea.css` (`.cn-trace*`) | `ba7a77d4545ba48adf9de409512e9e10492fd1c9` |
 
 Changes made on copying:
