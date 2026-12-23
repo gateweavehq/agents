@@ -6,7 +6,7 @@ of truth for how the project is built; `CLAUDE.md` and other tool-specific files
 ## The project
 
 Gateweave Agents shows which AI agents work in which repositories, keeps their prompts, skills,
-plugins, scripts and MCP servers in one place, and will run teams of agents on Cloudflare. It is
+plugins, scripts and MCP servers in one place, and runs teams of agents on Cloudflare. It is
 part of [Gateweave](https://gateweave.com), next to
 [Gateweave Track](https://github.com/gateweavehq/track). Everything ships as one Worker.
 
@@ -53,7 +53,7 @@ root unless noted.
 | `pnpm test:e2e`    | Build, then run the browser tests (Playwright, Chromium) on port 4722        |
 | `pnpm test:smoke`  | Check a live deployment from outside (`AGENTS_SMOKE_URL=https://…`)          |
 | `pnpm build`       | Production build                                                             |
-| `pnpm verify`      | Everything CI runs: check, typecheck, test, build                            |
+| `pnpm verify`      | Check, typecheck, test, build. CI also runs `audit:dependencies` and e2e     |
 | `pnpm run deploy`  | Build, apply D1 migrations, deploy                                           |
 | `pnpm wrangler`    | The pinned Wrangler, run from the repository root                            |
 
