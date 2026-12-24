@@ -15,7 +15,7 @@ catalog:
   "@ai-sdk/react": 4.0.199
   "@cloudflare/ai-chat": 0.12.5
   "@cloudflare/vitest-plugin": 1.11.1
-  "@modelcontextprotocol/server": 2.4.0
+  "@modelcontextprotocol/server": 2.5.0
   "@types/node": 26.6.11
   agents: 0.35.1
   ai: 7.1.4
