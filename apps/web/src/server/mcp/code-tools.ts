@@ -290,8 +290,15 @@ export function pullAnswer(
 
 const SHA = z.string().regex(/^[0-9a-f]{40}$/, "a commit id of 40 hex digits");
 
-/** Registers the code tools on `server`. */
-export function registerCodeTools(server: McpServer, access: CodeAccess): void {
+/**
+ * Registers the code tools on `server`. The pull request tools come only with `pulls`: they wait on
+ * activation checks of their own (#545), so a deployment can offer file reads without them.
+ */
+export function registerCodeTools(
+	server: McpServer,
+	access: CodeAccess,
+	{ pulls = false }: { pulls?: boolean } = {},
+): void {
 	server.registerTool(
 		"list_code_repositories",
 		{
@@ -369,6 +376,8 @@ export function registerCodeTools(server: McpServer, access: CodeAccess): void {
 				...(end_line === undefined ? {} : { endLine: end_line }),
 			}),
 	);
+
+	if (!pulls) return;
 
 	server.registerTool(
 		"read_pull_request",
