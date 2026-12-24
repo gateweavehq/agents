@@ -50,9 +50,11 @@ image from `sandbox/Dockerfile` on the machine that deploys.
 
 Who pays for model usage depends on the model. A **Workers AI** model, such as the one the
 [quickstart](quickstart.md) uses, is billed to the Cloudflare account that `WORKERS_AI_TOKEN` and
-`CLOUDFLARE_ACCOUNT_ID` name, by the token, on that account's Cloudflare bill;
-`WORKERS_AI_DAILY_DOLLARS` caps what each workspace may spend on it. **Any other model** goes to
-the provider whose key the workspace adds, and is never on your Cloudflare bill.
+`CLOUDFLARE_ACCOUNT_ID` name, by the token, on that account's Cloudflare bill. With
+`WORKERS_AI_DAILY_DOLLARS` set, each workspace may spend that much on it in a day (UTC), checked as
+each turn starts, so a turn already let in can go past it; unset, as in the quickstart, there is no
+limit. **Any other model** goes to the provider whose key the workspace adds, and is never on your
+Cloudflare bill.
 
 ## 1. Deploy
 
