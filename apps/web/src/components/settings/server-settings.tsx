@@ -33,9 +33,48 @@ function failure(error: { code?: string | undefined; message?: string | undefine
 	return error.message || "Something went wrong";
 }
 
-async function send(path: string, body: object) {
-	const result = await authClient.$fetch(path, { method: "POST", body });
-	return result.error ? failure(result.error) : null;
+/** Said when no answer came at all, such as a dropped connection. */
+export const UNREACHABLE = "The server could not be reached. Check your connection and try again.";
+
+/**
+ * Asks the server, and never throws. `$fetch` turns an answer with an error status into `error`,
+ * but rejects when no answer comes, which would leave a form's button disabled and say nothing.
+ */
+export async function ask<T>(
+	path: string,
+	options: Parameters<typeof authClient.$fetch>[1],
+): Promise<{ data: T; error?: undefined } | { data?: undefined; error: string }> {
+	try {
+		const result = await authClient.$fetch<T>(path, options);
+		return result.error ? { error: failure(result.error) } : { data: result.data as T };
+	} catch {
+		return { error: UNREACHABLE };
+	}
+}
+
+/**
+ * Said when a change got no answer. The server may have saved it before the answer was lost, for
+ * example when reading a successful answer's body fails, which rejects just as a dropped
+ * connection does, so the two cannot be told apart here.
+ */
+export const UNCONFIRMED =
+	"The server could not be reached, so the change may or may not be saved. The settings below show what the server has now.";
+
+/** Sends a change; the refusal to show, or null once it is saved. */
+export async function send(path: string, body: object) {
+	const result = await ask<unknown>(path, { method: "POST", body });
+	if (result.error === UNREACHABLE) return UNCONFIRMED;
+	return result.error ?? null;
+}
+
+/**
+ * Sends a change, then reloads the settings whatever came back: after a refusal or a lost answer
+ * the screen shows what the server has, not what the form assumed.
+ */
+export async function change(path: string, body: object, reload: () => Promise<void>) {
+	const failed = await send(path, body);
+	await reload();
+	return failed;
 }
 
 /**
@@ -51,12 +90,12 @@ export function ServerSettings({ provider }: { provider: string | null }) {
 
 	const load = useCallback(async (q: string, offset: number) => {
 		const mine = ++asked.current;
-		const result = await authClient.$fetch<Settings>("/deployment/get", {
+		const result = await ask<Settings>("/deployment/get", {
 			query: { ...(q && { q }), ...(offset && { offset }) },
 		});
 		if (mine !== asked.current) return;
-		if (result.error) {
-			setError(failure(result.error));
+		if (result.error !== undefined) {
+			setError(result.error);
 			return;
 		}
 		setError(null);
@@ -125,7 +164,7 @@ function SignUp({
 		setError(null);
 		setSaved(null);
 		setPending(true);
-		const failed = await send("/deployment/sign-up", { signUp: choice });
+		const failed = await change("/deployment/sign-up", { signUp: choice }, reload);
 		setPending(false);
 		if (failed) {
 			setError(failed);
@@ -134,16 +173,14 @@ function SignUp({
 		setSaved(
 			choice === "open" ? "Anyone may make an account now." : "Sign-up is by invitation now.",
 		);
-		await reload();
 	}
 
 	async function trust(value: boolean) {
 		setError(null);
 		setSaved(null);
-		const failed = await send("/deployment/trust-provider", { trust: value });
+		const failed = await change("/deployment/trust-provider", { trust: value }, reload);
 		if (failed) setError(failed);
 		else setSaved(value ? `${provider} is trusted now.` : `${provider} is not trusted now.`);
-		await reload();
 	}
 
 	return (
@@ -256,10 +293,11 @@ function AllowList({
 		setError(null);
 		setAdded(null);
 		setPending(true);
-		const failed = await send("/deployment/allow/add", {
-			entry,
-			note: String(data.get("note")),
-		});
+		const failed = await change(
+			"/deployment/allow/add",
+			{ entry, note: String(data.get("note")) },
+			reload,
+		);
 		setPending(false);
 		if (failed) {
 			setError(failed);
@@ -267,16 +305,14 @@ function AllowList({
 		}
 		form.reset();
 		setAdded(`${entry.toLowerCase()} is on the list.`);
-		await reload();
 	}
 
 	async function remove(entry: string) {
 		setError(null);
 		setAdded(null);
-		const failed = await send("/deployment/allow/remove", { entry });
+		const failed = await change("/deployment/allow/remove", { entry }, reload);
 		if (failed) setError(failed);
 		else setAdded(`${entry} is off the list. An account it already made stays.`);
-		await reload();
 	}
 
 	return (
