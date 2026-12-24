@@ -8,6 +8,58 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/agents/releases) carries the same
 notes. Publishing a release deploys it to Gateweave Cloud.
 
+## [0.39.0] - 2026-12-24
+
+Gateweave Agents adds rules on MCP tool calls: a workspace can refuse or allow an agent's call by the input it carries, and each enforced decision is noted in the call's ledger. It also stages reading a repository's code and pull requests over MCP for people an owner or admin names. That work ships off: no tool reads code unless the deployment sets `CODE_MCP`. HTML pages now refuse camera, microphone, location, payment and USB access.
+
+### Added
+
+- **Rules on MCP tool calls.** On the MCP page, owners and admins can write rules that refuse or allow an agent's MCP tool calls by their input. A rule can name an agent, a server and a tool, and holds up to eight conditions on the input: equals, contains, prefix and exists, and their negations. Refuse rules always win. Once an allow rule matches a call's scope, a call in that scope that no allow rule accepts is refused; the page warns before the workspace's first allow rule is saved. A rule whose agent or server is removed, or whose tool leaves the server's accepted pin, goes inert and is shown struck through. Each workspace can have up to 100 rules. Every enforced decision is recorded on the call (`rule_id`, `rule_effect`); members cannot read rule conditions. This is a guardrail against mistakes, not a security boundary: a prefix match on a URL is not a host check. [#532](https://github.com/gateweavehq/agents/pull/532)
+- **Reading code over MCP, staged and off.** A new OAuth scope, `agents:code`, is granted only when a client asks for it beside `agents` and the person approves it; it is never a default, and registration or a refresh does not add it. [#541](https://github.com/gateweavehq/agents/pull/541), [#542](https://github.com/gateweavehq/agents/pull/542)
+  - **Opening a repository.** On a GitHub repository's page, the person who linked its installation, while still an owner or admin, can make it "Readable over MCP" and name readers. Any owner or admin can close it or remove a reader. A repository closes, and its readers are dropped, when it leaves the installation or is reached through another one. A member who leaves loses their grants. Four audit actions record these changes. [#540](https://github.com/gateweavehq/agents/pull/540), [#546](https://github.com/gateweavehq/agents/pull/546)
+  - **The tools.** With `CODE_MCP=1`, a token with `agents:code` can use `list_code_repositories`, `read_file`, `read_pull_request` and `read_pull_request_diff`. They read branches, tags and pull request heads, never write, and return content as untrusted repository data. [#544](https://github.com/gateweavehq/agents/pull/544), [#545](https://github.com/gateweavehq/agents/pull/545)
+  - **Checks on every read.** Each read checks:
+    - the caller's membership and grant;
+    - that the installation is still linked by the person who opened the repository;
+    - that this person is still an owner or admin;
+    - that the repository is still reached through the installation it was opened under.
+
+    Reads are limited per person and per day, recorded in a D1 audit table, and the records are pruned after 30 days. Only members can be readers today; named agents are shown as not reading yet. [#543](https://github.com/gateweavehq/agents/pull/543), [#547](https://github.com/gateweavehq/agents/pull/547)
+
+### Fixed
+
+- HTML pages send `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()`. Agents uses none of these features, so nothing in use changes. Passkeys, the clipboard and notifications are not affected. [#556](https://github.com/gateweavehq/agents/pull/556)
+- An expanded event payload on the Runs page can be scrolled with the keyboard and shows a focus outline. [#534](https://github.com/gateweavehq/agents/pull/534)
+
+### Internal
+
+- Dependencies must be 14 days old before an install accepts them, and the old exceptions are gone. The dependency audit fails closed on output it cannot read. 27 dependency updates. [#555](https://github.com/gateweavehq/agents/pull/555), [#550](https://github.com/gateweavehq/agents/pull/550), [#528](https://github.com/gateweavehq/agents/pull/528), [#525](https://github.com/gateweavehq/agents/pull/525), [#537](https://github.com/gateweavehq/agents/pull/537)
+- Staging-only: the Devin dispatcher checks Track and provider evidence before resuming a session. [#533](https://github.com/gateweavehq/agents/pull/533)
+- CI and deploy jobs can run on self-hosted runners when the repository variable `CI_RUNNER` is `self`. Four unused copied UI components are removed. pnpm 12.28.0. [#549](https://github.com/gateweavehq/agents/pull/549), [#548](https://github.com/gateweavehq/agents/pull/548), [#552](https://github.com/gateweavehq/agents/pull/552)
+- Docs and test-only changes: [#531](https://github.com/gateweavehq/agents/pull/531), [#551](https://github.com/gateweavehq/agents/pull/551), [#529](https://github.com/gateweavehq/agents/pull/529), [#530](https://github.com/gateweavehq/agents/pull/530), [#538](https://github.com/gateweavehq/agents/pull/538).
+
+### Upgrade
+
+This version adds one D1 migration, 0019, and three Registry migrations, 0076 to 0078. `pnpm run deploy` applies the D1 migration before it deploys. The Registry migrations run inside each workspace's registry when it next wakes after the deploy. Finish workspace moves before deploying, because a registry frozen for a move refuses migration writes. Every migration only adds; none rewrites or removes a row.
+
+- **Existing data.**
+  - **D1 0019** adds an empty `code_mcp_audit` table.
+  - **Registry 0076** adds an empty `tool_call_rules` table, and two empty columns on `tool_calls`. Earlier calls show no rule. A workspace has no rules until an owner or admin writes one, so tool calls behave as before.
+  - **Registry 0077** adds an empty `code_readers` table and two empty columns on `repositories`. Every existing repository starts closed for reading over MCP.
+  - **Registry 0078** adds one more column. It fills that column only for repositories already open for reading, and an upgrade from 0.38.0 has none.
+- **New optional settings.** `CODE_MCP` (`1` offers the code-reading tools) and `CODE_MCP_OWNERS` (GitHub accounts named to clients that may read code). Both are unset by default, which keeps reading code over MCP off. Nothing has to be set.
+- **Rolling back to 0.38.0.** 0.38.0 runs on the new schema:
+  - it applies no migration over newer ones;
+  - it names its columns when it reads and writes;
+  - it leaves the new tables alone.
+
+  Its registry tests pass on a database migrated to 0078. The only extra failures are two tests that rewind the schema by hand and do not know the new tables. What you lose:
+  - **Rules on tool calls are no longer enforced.** A refuse rule stops refusing, and an allow list stops closing.
+  - The code-reading tools are gone. 0.38.0 ignores `agents:code` on tokens it accepts.
+  - While old code runs, a workspace move refuses to start ("The two objects' tables differ"), so no data is lost. Moves resume after the newer version is deployed again.
+
+  Never drop the added tables, columns or migration rows by hand.
+
 ## [0.38.0] - 2026-12-10
 
 Gateweave Agents now pins the tools of each library MCP server: once a server's tools are first seen, a new or changed tool is kept away from the model until an owner or admin accepts it, unless the workspace chooses to accept changes automatically. Also new are a workspace-wide page of MCP calls, replaceable memory notes and a way to check whether a coding run's pull request matches an expected file.
