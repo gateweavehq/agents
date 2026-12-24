@@ -83,8 +83,8 @@ would be a self-hoster's opt-in, with these conditions:
 - No published ports.
 - Credentials enter the sandbox only as short-lived tokens the server issues and revokes when
   the turn ends, and the docs say so where sandboxes are turned on.
-- A conversation that outlives a sandbox's 24 hours gets a new one, as after the 15-minute stop
-  today.
+- A conversation that outlives a sandbox's 24 hours gets a new one, as it does today after the
+  sandbox stops for want of use (5 minutes by default, `SANDBOX_IDLE_MINUTES`).
 
 Look again at the terms then: the decision for Gateweave Cloud stands only as long as §2.1 and
 §3.3 read as they do now.

@@ -103,6 +103,9 @@ BETTER_AUTH_SECRET=
 # DURABLE_OBJECT_JURISDICTION=
 # Never set in a self-hosted deployment: the public demo environment's own switch.
 # AGENTS_DEMO=
+# The exact HTTPS origin of the Gateweave Mail deployment whose signed events a drafting agent
+# takes, with no trailing slash, such as https://mail.example.com.
+# AGENTS_MAIL_ORIGIN=
 # Private synthetic Flows staging pilot only. JSON with workspaceId, triggerId,
 # repository "gateweave-fixture/mmo-71", and an exact flowRevision.
 # AGENTS_RELEASE_PILOT=

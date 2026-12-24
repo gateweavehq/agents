@@ -48,8 +48,11 @@ within the Free plan's limits in daily use has not been tried.
 **Docker** comes in at step 4, and only there: a deploy that includes sandboxes builds their
 image from `sandbox/Dockerfile` on the machine that deploys.
 
-Model usage is never on your Cloudflare bill. It goes to the provider whose key the workspace
-adds.
+Who pays for model usage depends on the model. A **Workers AI** model, such as the one the
+[quickstart](quickstart.md) uses, is billed to the Cloudflare account that `WORKERS_AI_TOKEN` and
+`CLOUDFLARE_ACCOUNT_ID` name, by the token, on that account's Cloudflare bill;
+`WORKERS_AI_DAILY_DOLLARS` caps what each workspace may spend on it. **Any other model** goes to
+the provider whose key the workspace adds, and is never on your Cloudflare bill.
 
 ## 1. Deploy
 

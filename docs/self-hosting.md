@@ -73,8 +73,10 @@ pnpm run deploy
 ```
 
 `pnpm wrangler` runs the Wrangler version Agents pins, from the repository root. The Worker and its
-database are named `gateweave-agents`. To use other names, change `name` and `database_name` in
-`wrangler.jsonc` before the first deploy.
+database are named `gateweave-agents`, and the Workflow that writes wikis `gateweave-agents-wiki`.
+To use other names, change `name`, `database_name` and the Workflow's `name` under `workflows` in
+`wrangler.jsonc` before the first deploy. A second deployment on the same account needs all three:
+a Workflow's name is unique in the account, so the second deployment cannot use the first one's.
 
 The first deploy does three things:
 
@@ -221,6 +223,7 @@ after updating.
 | `SANDBOX_TURN_SECONDS`              | Seconds a turn reserves at sandbox admission, including projected idle time. No reservation when unset.                                                                                                                                                                                                                                               |
 | `TARGET_RULE`                       | `log` (the default) or `enforce` for destinations the agent learned only from outside content. See [below](#tool-destinations).                                                                                                                                                                                                                       |
 | `FILES_ONLY_RUNS`                   | `1` lets through turns of agents set to work on a repository's files without a sandbox. Unset everywhere for now.                                                                                                                                                                                                                                     |
+| `AGENTS_MAIL_ORIGIN`                | The exact HTTPS origin of the Gateweave Mail deployment whose signed events a drafting agent takes, with no trailing slash. See [below](#email).                                                                                                                                                                                                      |
 | `AGENTS_DEMO`                       | Never for self-hosting. `1` is Gateweave's public demo switch, set by the demo environment.                                                                                                                                                                                                                                                           |
 | `AGENTS_RELEASE_PILOT`              | Private synthetic Flows staging pilot only. One JSON scope with `workspaceId`, `triggerId`, repository `gateweave-fixture/mmo-71`, and an exact `flowRevision` (1–128 letters, digits, dots, underscores, colons or hyphens). Leave unset in normal deployments.                                                                                      |
 | `AGENTS_RELEASE_PILOT_SCRIPTED`     | Private text-only release script. Set the exact same JSON scope as `AGENTS_RELEASE_PILOT` on Agents staging with demo mode off. Use a fresh signed release tag to enroll the trigger. Removing the setting leaves the enrolled trigger blocked until its exact scope is restored.                                                                     |
@@ -586,13 +589,13 @@ The disclosure and trailer cannot be turned off.
 
 Cloudflare retires Workers AI models, with a few weeks' notice in its
 [changelog](https://developers.cloudflare.com/changelog/product/workers-ai/). Sixteen text models
-stop answering on 20 November 2026, among them Kimi K2.6 and K2.7 Code, GLM-5.2, GLM-5.3 Flash,
+stopped answering on 20 November 2026, among them Kimi K2.6 and K2.7 Code, GLM-5.2, GLM-5.3 Flash,
 DeepSeek V4 Flash and Pro, Nemotron 3 and Qwen3 30B; the changelog entry of 5 November 2026 lists
 them all.
 
-Agents leaves the models Cloudflare has announced out of its model lists, and prices their runs
-until that day, so they count toward `WORKERS_AI_DAILY_DOLLARS` to the end. An agent
-that is still set to one keeps it, and its runs then fail with "Cloudflare removed … from Workers
+Agents leaves these models out of its model lists, and priced their runs until that day, so they
+counted toward `WORKERS_AI_DAILY_DOLLARS` to the end. No default names one. An agent that is still
+set to one keeps it, and its runs fail with "Cloudflare removed … from Workers
 AI on 20 November 2026. Choose another model in the agent's settings." Nothing changes an
 agent's model for you, because the next one costs something else: an owner or admin opens the
 agent under **Agents**, chooses **Edit**, and picks another model. Failed runs on the Runs page
