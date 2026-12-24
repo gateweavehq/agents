@@ -13,8 +13,9 @@ bun run verify
 
 - Bun installs the packages in `bun.lock` and runs the scripts in each `package.json`.
 - Node runs the tools those scripts start: Vite, Wrangler, Vitest, Playwright and `node --test`.
-  Keep Node on PATH. Wrangler refuses the Bun runtime. The registry and runtime tests still run
-  inside workerd through `@cloudflare/vitest-plugin`, and the Worker tests through Miniflare.
+  Keep Node on PATH. Wrangler does not support Bun's runtime: under it, `wrangler dev` can't pass
+  requests on to the Worker. The registry and runtime tests still run inside workerd
+  through `@cloudflare/vitest-plugin`, and the Worker tests through Miniflare.
 - `bun run --workspaces --if-present <script>` replaces `pnpm -r <script>`: `build`, `typecheck`
   and `test` run in every package that has the script. `bun run --cwd apps/web <script>`
   replaces `pnpm --filter @gateweave/agents-web <script>`, and `bun run wrangler` still runs the
@@ -83,6 +84,12 @@ The audit reads the registry's response from `bun audit --json`. Critical findin
 The policy needs exact dependency paths to accept a high finding, and Bun's report has none, so a
 high finding blocks until it is fixed. The checked-in policy has no high exceptions. A failed
 request or a malformed response also stops CI.
+
+## Copies that Workers Builds deploys
+
+A build command that starts with `pnpm` stops as soon as `package.json` names Bun, and the copy
+keeps its old version. `npm run build` and `npm run deploy` work before and after the move, so the
+guides and release notes name those two. See [Updating](self-hosting.md#updating).
 
 ## Repositories in the sandbox
 
