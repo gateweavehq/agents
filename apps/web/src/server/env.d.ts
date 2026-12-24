@@ -180,6 +180,11 @@ declare namespace Cloudflare {
 		 */
 		AGENTS_DEMO?: string;
 		/**
+		 * The exact HTTPS origin of the Gateweave Mail deployment whose signed events a drafting agent
+		 * takes, with no trailing slash. Read by the conversation's agent (packages/runtime).
+		 */
+		AGENTS_MAIL_ORIGIN?: string;
+		/**
 		 * The jurisdiction Cloudflare keeps each workspace's Durable Objects in, such as `eu`: new
 		 * workspaces are made there and the daily run moves older ones ("Where a workspace lives" in
 		 * docs/architecture.md). None when unset. Gateweave Cloud keeps them in the EU.

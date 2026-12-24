@@ -17,6 +17,10 @@ servers.
 | Gateweave Cloud    | `https://agents.gateweave.com/mcp`                                         |
 | A self-hosted copy | `/mcp` on the address people use, such as `https://agents.example.com/mcp` |
 
+Gateweave Cloud takes new accounts by invitation for now, with a waitlist at
+[gateweave.com/waitlist](https://gateweave.com/waitlist). The address works for an account that
+already exists.
+
 On a self-hosted copy, `/mcp` exists only when `BETTER_AUTH_URL` is set to the address people use,
 without the `/mcp` path (such as `https://agents.example.com`), because a token must name one
 canonical URL. Without it `/mcp` answers `404`. See
