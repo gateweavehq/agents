@@ -30,7 +30,7 @@ A corrections release: two small fixes in the interface, truthful sandbox timing
 
 ### Upgrade
 
-No migration in this release, and no new required setting or secret. One new optional variable: `AGENTS_MAIL_ORIGIN`, the exact HTTPS origin of the Gateweave Mail deployment whose signed events a drafting agent takes. Unset, nothing changes. Rolling back to 0.39.0 loses nothing but the corrections above.
+No migration in this release, and no new setting or secret. The existing optional `AGENTS_MAIL_ORIGIN` is now listed in the self-hosting guide's settings table and in `.dev.vars.example`. Rolling back to 0.39.0 loses nothing but the corrections above.
 
 ## [0.39.0] - 2026-12-24
 
