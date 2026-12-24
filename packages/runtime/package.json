@@ -14,8 +14,8 @@
 	},
 	"dependencies": {
 		"@ai-sdk/anthropic": "4.0.119",
-		"@ai-sdk/google": "4.0.137",
-		"@ai-sdk/mcp": "2.0.113",
+		"@ai-sdk/google": "4.0.138",
+		"@ai-sdk/mcp": "2.0.114",
 		"@ai-sdk/openai": "4.0.133",
 		"@ai-sdk/openai-compatible": "catalog:",
 		"@ai-sdk/provider": "catalog:",
