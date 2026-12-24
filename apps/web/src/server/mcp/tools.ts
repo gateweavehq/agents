@@ -239,6 +239,7 @@ export function createAgentsServer(
 	canRun = false,
 	code: CodeAccess | null = null,
 	codeOwners: readonly string[] = [],
+	codePulls = false,
 ): McpServer {
 	const server = new McpServer(
 		{ name: "gateweave-agents", version: "1.0.0" },
@@ -457,7 +458,7 @@ export function createAgentsServer(
 		async ({ workspace }) => text(wikiReposText(await access.wikiRepos(workspace))),
 	);
 
-	if (code) registerCodeTools(server, code);
+	if (code) registerCodeTools(server, code, { pulls: codePulls });
 
 	return server;
 }

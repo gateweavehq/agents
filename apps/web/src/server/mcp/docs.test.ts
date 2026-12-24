@@ -29,9 +29,9 @@ const NEEDS: Record<string, string> = {
 	read_file:
 		"`agents:code`; the deployment's `CODE_MCP`; an owner or admin opened the repository and named you",
 	read_pull_request:
-		"`agents:code`; the deployment's `CODE_MCP`; an owner or admin opened the repository and named you",
+		"`agents:code`; the deployment's `CODE_MCP` and `CODE_MCP_PULLS`; an owner or admin opened the repository and named you",
 	read_pull_request_diff:
-		"`agents:code`; the deployment's `CODE_MCP`; an owner or admin opened the repository and named you",
+		"`agents:code`; the deployment's `CODE_MCP` and `CODE_MCP_PULLS`; an owner or admin opened the repository and named you",
 };
 
 const NO_ACCESS: AgentsAccess = {
@@ -51,8 +51,12 @@ const NO_CODE: CodeAccess = {
 
 type Listed = Awaited<ReturnType<Client["listTools"]>>["tools"][number];
 
-async function toolsOffered(canRun: boolean, code: CodeAccess | null): Promise<Listed[]> {
-	const client = await connect(NO_ACCESS, canRun, code);
+async function toolsOffered(
+	canRun: boolean,
+	code: CodeAccess | null,
+	codePulls = false,
+): Promise<Listed[]> {
+	const client = await connect(NO_ACCESS, canRun, code, codePulls);
 	const { tools } = await client.listTools();
 	await client.close();
 	return tools;
@@ -61,12 +65,13 @@ async function toolsOffered(canRun: boolean, code: CodeAccess | null): Promise<L
 /** Every tool the server can register, with and without run and code access, in the order offered. */
 async function allTools(): Promise<Listed[]> {
 	const byName = new Map<string, Listed>();
-	for (const [canRun, code] of [
-		[false, null],
-		[true, null],
-		[true, NO_CODE],
+	for (const [canRun, code, codePulls] of [
+		[false, null, false],
+		[true, null, false],
+		[true, NO_CODE, false],
+		[true, NO_CODE, true],
 	] as const) {
-		for (const tool of await toolsOffered(canRun, code)) {
+		for (const tool of await toolsOffered(canRun, code, codePulls)) {
 			if (!byName.has(tool.name)) byName.set(tool.name, tool);
 		}
 	}
@@ -117,6 +122,17 @@ function renderTable(tools: Listed[]): string {
 	const [head = [], ...body] = rows;
 	return [line(head), line(widths.map((width) => "-".repeat(width))), ...body.map(line)].join("\n");
 }
+
+it("offers the pull request tools only with CODE_MCP_PULLS", async () => {
+	const withoutPulls = (await toolsOffered(true, NO_CODE)).map((tool) => tool.name);
+	expect(withoutPulls).toContain("read_file");
+	expect(withoutPulls).not.toContain("read_pull_request");
+	expect(withoutPulls).not.toContain("read_pull_request_diff");
+	const withPulls = (await toolsOffered(true, NO_CODE, true)).map((tool) => tool.name);
+	expect(withPulls).toEqual(
+		expect.arrayContaining(["read_pull_request", "read_pull_request_diff"]),
+	);
+});
 
 it("has a needs entry for every tool the server can register, and none for a tool it cannot", async () => {
 	const names = (await allTools()).map((tool) => tool.name);
