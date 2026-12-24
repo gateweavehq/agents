@@ -7,6 +7,7 @@ import {
 	MODEL_PROVIDER_NAMES,
 	type PinnedAsset,
 	providerMissing,
+	SANDBOX_IDLE_MINUTES,
 	SANDBOX_REPOSITORY_PATH,
 } from "@gateweave/agents-model";
 import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
@@ -37,6 +38,7 @@ import {
 	resumeAgent,
 	updateAgent,
 } from "#/lib/registry";
+import { sandboxCopy } from "#/lib/sandbox-copy";
 import { useDocumentTitle } from "#/lib/title";
 import { getTriggers } from "#/lib/triggers";
 
@@ -57,6 +59,7 @@ export const Route = createFileRoute("/$workspace/agents/$agentId")({
 				library: library ?? [],
 				available: availableProviders(keys),
 				sandboxOffer: keys?.sandbox ?? "none",
+				sandboxIdleMinutes: keys?.sandboxIdleMinutes ?? SANDBOX_IDLE_MINUTES,
 				// Null for members: owners and admins manage triggers.
 				triggers,
 			}
@@ -269,13 +272,7 @@ function Definition({
 				</h2>
 				<p className="rounded-lg border p-6 text-sm text-muted-foreground">
 					{definition.sandbox
-						? {
-								offered:
-									"Each conversation has a Linux machine of its own, where the agent runs commands and edits files. It can download packages, and reach nothing else. It stops after 15 minutes without use, and its files go with it.",
-								"by-invitation":
-									"The agent has a sandbox, but this server runs them only for the workspaces it invites, so it cannot answer. Whoever runs the server can invite this workspace.",
-								none: "The agent has a sandbox, but this server runs none, so it cannot answer. Whoever runs the server can turn sandboxes on.",
-							}[data.sandboxOffer]
+						? sandboxCopy(data.sandboxOffer, data.sandboxIdleMinutes)
 						: `No sandbox: the agent cannot run commands.${admin && data.sandboxOffer === "offered" ? " Give it one with Edit." : ""}`}
 				</p>
 				{definition.sandbox && definition.repository && (

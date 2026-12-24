@@ -104,7 +104,7 @@ export async function callServerFn(
 		cookie,
 		client,
 		method,
-	}: { data: Record<string, unknown>; cookie: string; client: string; method?: "GET" | "POST" },
+	}: { data: unknown; cookie: string; client: string; method?: "GET" | "POST" },
 ) {
 	const response = await agents.fetch(
 		serverFnRequest(origin, name, {
