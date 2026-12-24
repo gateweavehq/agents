@@ -8,6 +8,30 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/agents/releases) carries the same
 notes. Publishing a release deploys it to Gateweave Cloud.
 
+## [0.39.1] - 2026-12-24
+
+A corrections release: two small fixes in the interface, truthful sandbox timing on the agent page, and the guides corrected where they were wrong — above all about who pays for model usage. The sign-in library and the AI SDKs are updated.
+
+### Fixed
+
+- The agent page now says how many minutes this server actually keeps a sandbox awake while an agent is idle, reading the server's own `SANDBOX_IDLE_MINUTES` instead of naming the default. [#567](https://github.com/gateweavehq/agents/pull/567)
+- Where sign-up is closed, the sign-in page asks for an invitation instead of offering a sign-up that cannot succeed. [#563](https://github.com/gateweavehq/agents/pull/563)
+- When the settings page cannot reach the server, it says so instead of showing empty settings. [`fb2bb2c`](https://github.com/gateweavehq/agents/commit/fb2bb2c8)
+
+### Documentation
+
+- **Who pays for model usage, stated plainly.** A Workers AI model is billed to the Cloudflare account that `WORKERS_AI_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` name, by the token, on that account's bill; usage of a provider key a workspace adds is paid to that provider, never to Cloudflare. With `WORKERS_AI_DAILY_DOLLARS` set, each workspace may spend that much on Workers AI in a day (UTC), checked as each turn starts — a turn already let in can go past it. The guides previously said model usage is never on the Cloudflare bill, which is wrong for Workers AI. [#564](https://github.com/gateweavehq/agents/pull/564)
+- Five smaller corrections in the same pass: the wiki Workflow's name is unique per account, so a second deployment must rename it too; the removed Workers AI models are written of in the past tense, as they no longer answer; and three smaller points. The Track guides name the settings menu Models. [#564](https://github.com/gateweavehq/agents/pull/564), [#566](https://github.com/gateweavehq/agents/pull/566)
+
+### Internal
+
+- **Sign-in library updated.** better-auth and its plugins move from 1.7.29 to 1.7.30, and the patch Gateweave carries on `@better-auth/oauth-provider` — which keeps the consent a token was granted under on the token itself — is ported to 1.7.30. `jose` 6.3.0 to 6.3.1. The AI SDKs for Anthropic, Google, OpenAI and MCP are updated, as are the smaller development dependencies. [#565](https://github.com/gateweavehq/agents/pull/565)
+- Dependabot waits 14 days before proposing a version, matching the install-time minimum age. [#562](https://github.com/gateweavehq/agents/pull/562)
+
+### Upgrade
+
+No migration in this release, and no new required setting or secret. One new optional variable: `AGENTS_MAIL_ORIGIN`, the exact HTTPS origin of the Gateweave Mail deployment whose signed events a drafting agent takes. Unset, nothing changes. Rolling back to 0.39.0 loses nothing but the corrections above.
+
 ## [0.39.0] - 2026-12-24
 
 Gateweave Agents adds rules on MCP tool calls: a workspace can refuse or allow an agent's call by the input it carries, and each enforced decision is noted in the call's ledger. It also stages reading a repository's code and pull requests over MCP for people an owner or admin names. That work ships off: no tool reads code unless the deployment sets `CODE_MCP`. HTML pages now refuse camera, microphone, location, payment and USB access.
