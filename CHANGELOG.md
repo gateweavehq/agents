@@ -8,15 +8,23 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/agents/releases) carries the same
 notes. Publishing a release deploys it to Gateweave Cloud.
 
-## [Unreleased]
+## [0.40.0] - 2026-12-24
+
+**Before you update a copy that Workers Builds deploys:** this release builds with Bun. If the build command under the Worker's Settings › Build starts with `pnpm`, change it to `npm run build` and the deploy command to `npm run deploy` first. Both also work with the release you run now. Otherwise the build stops and your copy keeps its old version. See [Updating](https://github.com/gateweavehq/agents/blob/main/docs/self-hosting.md#updating).
+
+Agents is now installed and run with Bun 1.5 instead of pnpm. Agents itself works as before.
 
 ### Changed
 
-- **Built with Bun.** Agents installs its packages and runs its scripts with Bun 1.5.0 instead of pnpm, with the same locked versions, the same 14-day release age, overrides and patch, and Node.js 24 still running Wrangler and the tests. Self-hosters run `bun install` and `bun run deploy` where they ran `pnpm install` and `pnpm run deploy`, and `bun run wrangler` for `pnpm wrangler`. If your copy deploys through Workers Builds with a build or deploy command that names `pnpm`, change it to `bun run build` and `bun run deploy` before pushing this update; see [Updating](docs/self-hosting.md#updating). Nothing changes in D1, the bindings or the deployed Worker. See [docs/bun.md](docs/bun.md).
+- **Built with Bun.** `bun install` and `bun run deploy` take the place of `pnpm install` and `pnpm run deploy`, and `bun run wrangler` that of `pnpm wrangler`. The locked versions, the overrides and the patch are the same, and Node.js stays: Wrangler, the build and the tests run on it. A new version of a package still has to be 14 days old before an install takes it. See [docs/bun.md](https://github.com/gateweavehq/agents/blob/main/docs/bun.md). [#572](https://github.com/gateweavehq/agents/pull/572)
 
 ### Security
 
 - **Stored values sealed with a key derived from `BETTER_AUTH_SECRET`.** Since 0.37.0, owners and admins see a notice on the Models settings page while a workspace still has values encrypted with a key derived from `BETTER_AUTH_SECRET`; 0.37.0 to 0.39.1 left this note out. Changing `BETTER_AUTH_SECRET` makes those values unreadable. Self-hosters should set a `SECRETS_KEY` and keep a copy of it securely: each such value is then sealed again with `SECRETS_KEY` the next time it is used. Keep `BETTER_AUTH_SECRET` unchanged until the notice is gone. See [The key that encrypts workspaces' secrets](docs/self-hosting.md#the-key-that-encrypts-workspaces-secrets). [#435](https://github.com/gateweavehq/agents/pull/435)
+
+### Upgrade
+
+Install [Bun](https://bun.com/docs/installation) 1.5 if you deploy from the command line, then run `bun install` and `bun run deploy`. The first `bun install` replaces what pnpm put in `node_modules`. There is no migration, and no new variable, secret or binding, so you can go back to 0.39.1 without losing anything.
 
 ## [0.39.1] - 2026-12-24
 
