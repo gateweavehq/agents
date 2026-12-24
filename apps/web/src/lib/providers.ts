@@ -11,6 +11,7 @@ import {
 	type ProviderModel,
 	providerKeyInput,
 	type SandboxOffer,
+	sandboxIdleMinutes,
 	sandboxLimits,
 	sandboxOfferTo,
 	type WorkersAiOffer,
@@ -79,6 +80,8 @@ export const getProviderKeys = createServerFn({ method: "GET" })
 			 */
 			invitation: string | null;
 			sandbox: SandboxOffer;
+			/** Minutes without use after which a sandbox stops, as the server sets it. */
+			sandboxIdleMinutes: number;
 			sandboxTime: SandboxTime | null;
 		} | null> => {
 			const found = await memberOf(slug, false);
@@ -111,6 +114,7 @@ export const getProviderKeys = createServerFn({ method: "GET" })
 					name: found.member.membership.workspaceName,
 				}),
 				sandbox,
+				sandboxIdleMinutes: sandboxIdleMinutes(env),
 				sandboxTime:
 					seconds === null || monthSeconds === null
 						? null
