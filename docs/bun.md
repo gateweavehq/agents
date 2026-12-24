@@ -59,7 +59,10 @@ a package sees only what it declares. `package.json` keeps:
 - `patchedDependencies`: `@better-auth/oauth-provider@1.7.30` carries the exact consent id from
   authorization codes through refresh-token rotation and claim hooks
   (`patches/@better-auth__oauth-provider@1.7.30.patch`), until the provider exposes approval
-  lineage itself. Bun applies the same patch file.
+  lineage itself. Bun applies the same patch file. Where pnpm stopped on a patch for a version
+  it did not install, Bun warns, exits 0 and installs the package unpatched, so
+  `scripts/repo-policy.test.mjs` fails unless the patch's version is the one in `bun.lock`.
+  Moving the better-auth group means porting the patch and renaming its key in the same change.
 
 Bun applies the age filter when it resolves a new version. A frozen install can reuse a younger
 entry that is already in the lock, so review newly locked versions and note any approved

@@ -1,5 +1,5 @@
 // Checks what a green run cannot show by itself after the move to Bun: Dependabot still reads the
-// lockfile, and no test file drops out of a run by being renamed.
+// lockfile, every patch still applies, and no test file drops out of a run by being renamed.
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
@@ -15,6 +15,31 @@ test("Dependabot updates bun.lock, and the install keeps the 14 days", () => {
 	assert.deepEqual(ecosystems.map((m) => m[1]).sort(), ["bun", "github-actions"]);
 	assert.match(read("bunfig.toml"), /^minimumReleaseAge = 1209600$/m);
 	assert.equal(manifest.packageManager, "bun@1.5.0");
+});
+
+test("every patch names the version bun.lock installs", () => {
+	// pnpm stopped when a patch's version was not installed. Bun warns, exits 0 and installs the
+	// package unpatched, which for the oauth provider drops the consent id from refresh tokens.
+	const locked = new Map();
+	for (const [, ident] of read("bun.lock").matchAll(
+		/^ {4}"[^"]+": \["((?:@[^/"]+\/)?[^@"]+@[^"]+)"/gm,
+	)) {
+		const at = ident.lastIndexOf("@");
+		const name = ident.slice(0, at);
+		locked.set(name, new Set([...(locked.get(name) ?? []), ident.slice(at + 1)]));
+	}
+	const patches = Object.entries(manifest.patchedDependencies ?? {});
+	assert.ok(patches.length > 0, "the oauth-provider patch is listed");
+	for (const [key, file] of patches) {
+		const at = key.lastIndexOf("@");
+		const versions = [...(locked.get(key.slice(0, at)) ?? [])];
+		assert.deepEqual(
+			versions,
+			[key.slice(at + 1)],
+			`${key} must match bun.lock, which has ${versions}`,
+		);
+		assert.ok(read(file).startsWith("diff --git"), `${file} is the patch`);
+	}
 });
 
 const TEST_FILE = /(?:\.test|\.spec|[.-]test)\.[cm]?[jt]sx?$/;
