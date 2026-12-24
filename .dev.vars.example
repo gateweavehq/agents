@@ -132,6 +132,9 @@ BETTER_AUTH_SECRET=
 # "1" offers the tools that read a workspace's code over MCP (AGT-324) to tokens with
 # agents:code. Off unless set.
 # CODE_MCP=1
+# "1", with CODE_MCP, adds the pull request tools (read_pull_request, read_pull_request_diff).
+# Off unless set.
+# CODE_MCP_PULLS=1
 # The GitHub accounts, comma-separated, whose repositories the code tools' instructions name, so a
 # model picks them over a GitHub connector. Optional.
 # CODE_MCP_OWNERS=acme,acme-labs

@@ -16,8 +16,13 @@ declare namespace Cloudflare {
 		AGENTS_DEVIN_MESSAGE_SENDER?: string;
 		AGENTS_DEVIN_MESSAGE_SENDER_TOKEN?: string;
 		EXTERNAL_MCP?: string;
-		/** "1" offers the code-reading tools (AGT-324) to tokens with `agents:code`; off by default. */
+		/**
+		 * "1" offers the code-reading tools (AGT-324) to tokens with `agents:code`: list_code_repositories
+		 * and read_file. Off by default.
+		 */
 		CODE_MCP?: string;
+		/** "1" adds read_pull_request and read_pull_request_diff, where CODE_MCP is on. Off by default. */
+		CODE_MCP_PULLS?: string;
 		/** GitHub accounts, comma-separated, the code tools' instructions name (AGT-324). */
 		CODE_MCP_OWNERS?: string;
 		/**
