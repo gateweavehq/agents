@@ -11,6 +11,7 @@ import { copyFile, mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
 import { basename, delimiter, dirname, isAbsolute, join } from "node:path";
 import { envGet, resolveExecutable, runCommand } from "./launcher.mjs";
+import { readClaudeReply, readCodexUsage } from "./usage.mjs";
 
 export { runCommand };
 
@@ -268,8 +269,11 @@ export function reviewerLaunch(
 			"Read,Grep,Glob",
 			"--allowedTools",
 			"Read,Grep,Glob",
-			// The one difference of the preflight's launch: the session's events, not only its reply.
-			...(transcript ? ["--output-format", "stream-json", "--verbose"] : []),
+			// The one difference of the preflight's launch is the output format: the session's events,
+			// not the reply with its usage (tokens, cost) that the rows read.
+			...(transcript
+				? ["--output-format", "stream-json", "--verbose"]
+				: ["--output-format", "json"]),
 		],
 	};
 }
@@ -282,37 +286,58 @@ export async function ask(
 	engine,
 	prompt,
 	cwd,
-	{ role = "judge", host = process.env, platform, transcript = false } = {},
+	{ role = "judge", host = process.env, platform, transcript = false, onUsage } = {},
 ) {
 	if (transcript && role !== "reviewer") throw new Error("Only a reviewer has a transcript");
-	if (role === "reviewer") return askReviewer(engine, prompt, cwd, host, platform, transcript);
+	const started = Date.now();
+	const { text, usage } =
+		role === "reviewer"
+			? await askReviewer(engine, prompt, cwd, host, platform, transcript)
+			: await askJudge(engine, prompt, cwd, host, platform);
+	// After the reply only: a call that failed has no figures to give, and its row is a miss.
+	onUsage?.({
+		role,
+		engine: engine.engine,
+		model: engine.model,
+		ms: Date.now() - started,
+		...usage,
+	});
+	return text;
+}
+
+async function askJudge(engine, prompt, cwd, host, platform) {
 	if (engine.engine === "codex") {
 		const dir = await mkdtemp(join(tmpdir(), "replay-reply-"));
 		const file = join(dir, "reply.txt");
 		try {
-			await runCommand(
+			// The reply comes from the file; stdout carries the events, whose last turns hold the usage.
+			const events = await runCommand(
 				"codex",
-				["exec", "-s", "read-only", "--ephemeral", "-m", engine.model, "-o", file, "-"],
+				["exec", "-s", "read-only", "--ephemeral", "-m", engine.model, "--json", "-o", file, "-"],
 				{ cwd, input: prompt, timeoutMs: TIMEOUT_MS, env: host, platform },
 			);
-			return await readFile(file, "utf8");
+			return { text: await readFile(file, "utf8"), usage: readCodexUsage(events) };
 		} finally {
 			await rm(dir, { recursive: true, force: true });
 		}
 	}
-	return runCommand(
-		"claude",
-		[
-			"-p",
-			"--model",
-			engine.model,
-			"--no-session-persistence",
-			"--tools",
-			"Read,Grep,Glob",
-			"--allowedTools",
-			"Read,Grep,Glob",
-		],
-		{ cwd, input: prompt, timeoutMs: TIMEOUT_MS, env: host, platform },
+	return readClaudeReply(
+		await runCommand(
+			"claude",
+			[
+				"-p",
+				"--model",
+				engine.model,
+				"--no-session-persistence",
+				"--tools",
+				"Read,Grep,Glob",
+				"--allowedTools",
+				"Read,Grep,Glob",
+				"--output-format",
+				"json",
+			],
+			{ cwd, input: prompt, timeoutMs: TIMEOUT_MS, env: host, platform },
+		),
 	);
 }
 
@@ -345,7 +370,11 @@ async function askReviewer(engine, prompt, cwd, host, platform, transcript) {
 			env: launch.env,
 			platform: system,
 		});
-		return engine.engine === "codex" && !transcript ? await readFile(file, "utf8") : out;
+		// A transcript is the evidence itself and is returned whole. A codex reviewer's reply is its
+		// file, and its usage is not read (no codex reviewer is admitted yet).
+		if (transcript) return { text: out, usage: null };
+		if (engine.engine === "codex") return { text: await readFile(file, "utf8"), usage: null };
+		return readClaudeReply(out);
 	} finally {
 		await rm(home, { recursive: true, force: true, maxRetries: 3 });
 	}
