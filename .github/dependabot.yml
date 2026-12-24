@@ -48,9 +48,10 @@ updates:
       # changes outside tests. Try the next release.
       - dependency-name: vitest
         versions: ["5.1.0"]
-      # agents@0.35.1 pins the client at exactly 2.4.0; a newer one here resolves as a second
-      # copy and check-one-agents fails. Hold until agents itself moves the pin.
+      # agents@0.36.0 pins the client and the server at exactly 2.4.0; a newer one here resolves
+      # as a second copy and check-one-agents fails. Hold until agents itself moves the pin.
       - dependency-name: "@modelcontextprotocol/client"
+      - dependency-name: "@modelcontextprotocol/server"
       # Main patches @better-auth/oauth-provider to carry consentId (patchedDependencies,
       # AGT-324). Every automatic bump of the group would strand the patch, so the group moves
       # by hand, with the patch re-ported, until upstream carries the lineage itself.
