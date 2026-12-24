@@ -72,11 +72,12 @@ against a loopback registry, and that only the allowed packages run their instal
 Dependabot updates the `bun` ecosystem, so its pull requests change `bun.lock` with
 `package.json`. It waits the same 14 days.
 
-An older updater can drop Linux binary filters and install-script metadata while leaving the
-lockfile format number as it is. If the lock metadata test fails, start in a clean checkout of the
-target branch, apply only the proposed manifest changes and run
-`bun install --lockfile-only --ignore-scripts` with the pinned Bun. Compare package versions and
-integrity hashes with the proposal before you check the new lock.
+Dependabot's updates drop Linux binary filters, and sometimes whole optional packages, from
+`bun.lock`, while leaving the lockfile format number as it is. When the lock metadata test fails on
+one, start a branch from the latest `main` and run `bun run repair:lock <number>` with the pull
+request's number. It takes over the changes to `package.json` files, makes the lock again from
+`main`'s, and stops at a version or hash that neither the pull request nor `main` has. Open the
+result as a pull request of its own and close Dependabot's.
 
 The audit reads the registry's response from `bun audit --json`. Critical findings always fail.
 The policy needs exact dependency paths to accept a high finding, and Bun's report has none, so a
