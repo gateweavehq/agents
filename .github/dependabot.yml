@@ -46,4 +46,15 @@ updates:
       # changes outside tests. Try the next release.
       - dependency-name: vitest
         versions: ["5.1.0"]
+      # agents@0.35.1 pins the client at exactly 2.4.0; a newer one here resolves as a second
+      # copy and check-one-agents fails. Hold until agents itself moves the pin.
+      - dependency-name: "@modelcontextprotocol/client"
+      # Main patches @better-auth/oauth-provider to carry consentId (patchedDependencies,
+      # AGT-324), and a newer unpatched copy in the group wins the types. Hold until the patch
+      # is ported to the group's next version.
+      - dependency-name: "better-auth"
+      - dependency-name: "@better-auth/cimd"
+      - dependency-name: "@better-auth/core"
+      - dependency-name: "@better-auth/mcp"
+      - dependency-name: "@better-auth/oauth-provider"
     open-pull-requests-limit: 5

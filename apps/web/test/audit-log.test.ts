@@ -61,8 +61,8 @@ async function rows(workspaceId: string) {
 			"SELECT action, actor_id, target_type, target_id, target_label, detail FROM audit_event WHERE organization_id = ? ORDER BY id",
 		)
 		.bind(workspaceId)
-		.all();
-	return results as Row[];
+		.all<Row>();
+	return results;
 }
 
 async function page(path: string, cookie: string) {

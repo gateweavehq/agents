@@ -152,8 +152,8 @@ async function sessionIdsOf(agents: Agents, userId: string) {
 	const { results } = await agents.db
 		.prepare("SELECT oidc_sid FROM session WHERE user_id = ?")
 		.bind(userId)
-		.all();
-	return results.map((row: { oidc_sid: string | null }) => row.oidc_sid);
+		.all<{ oidc_sid: string | null }>();
+	return results.map((row) => row.oidc_sid);
 }
 
 describe("signing in through a provider", () => {
