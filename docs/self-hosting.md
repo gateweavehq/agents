@@ -736,6 +736,15 @@ bun run deploy
 
 The deploy applies new D1 migrations before the new code goes live.
 
+**From a release that used pnpm:** releases up to 0.39.1 were installed with pnpm, and later ones
+are installed with Bun. On the command line, install [Bun](https://bun.com/docs/installation) 1.5
+first and keep Node.js. The first `bun install` replaces what pnpm put in `node_modules`. If
+Workers Builds deploys your copy, open the Worker's Settings › Build before you push the update,
+and set the build command to `npm run build` and the deploy command to `npm run deploy`. Both work
+before and after the update. A build command that starts with `pnpm` stops with `Unsupported
+package manager specification (bun@1.5.0)`, and nothing is deployed. Workers Builds takes the Bun
+version from `package.json`.
+
 **Button:** your copy does not follow this repository on its own, and shares no history with it,
 so `git pull` refuses. This takes the latest release into your copy instead, as one commit on top
 of it. A copy can skip releases, however old it is:
@@ -749,11 +758,6 @@ git push
 
 The script pushes nothing, and `git reset --hard HEAD~1` undoes it until you do. The push is what
 deploys: Workers Builds builds it and applies the D1 migrations.
-
-Agents installs with Bun since the release after 0.39.1. Workers Builds installs with whichever
-package manager the lockfile names, and the Bun version comes from `packageManager` in
-`package.json`. If your Worker's **Settings** › **Build** still has `pnpm` in its build or deploy
-command, change it to `bun run build` and `bun run deploy` before you push that update.
 
 If GitHub refuses the push with `push declined due to email privacy restrictions`, the commit
 carries the address your GitHub settings keep private. Use the `noreply` address those settings
