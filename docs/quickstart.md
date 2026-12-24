@@ -19,7 +19,8 @@ sandboxes. The rest is in [self-hosting.md](self-hosting.md).
   the plans change.
 - [Git](https://git-scm.com/downloads).
 - [Node.js](https://nodejs.org) 24, the version in `.node-version`, and
-  [pnpm](https://pnpm.io/installation) 12.
+  [Bun](https://bun.com/docs/installation) 1.5, the version `packageManager` names in
+  `package.json`.
 - A browser, for signing in to Cloudflare and for Agents itself.
 
 Docker is not needed: sandboxes are off until you turn them on.
@@ -45,32 +46,30 @@ Docker is not needed: sandboxes are off until you turn them on.
 2. Install the dependencies.
 
    ```sh
-   pnpm install
+   bun install
    ```
 
    <details>
    <summary>Expected output</summary>
 
    ```text
-   Scope: all … workspace projects
-   ✓ Lockfile passes supply-chain policies (verified …)
-   Lockfile is up to date, resolution step is skipped
+   bun install v1.5.0 (…)
+   Resolving dependencies
+   Resolved, downloaded and extracted […]
    ...
-   Packages: +…
-   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-   Progress: resolved …, reused …, downloaded …, added …, done
-   ...
-   devDependencies:
-   + @biomejs/biome 2.6.10
-   + typescript 7.0.2
+   + @biomejs/biome@2.6.10
+   + typescript@7.0.2
 
-   Done in …s using pnpm v12.28.0
+   … packages installed […s]
+
+   Blocked 1 postinstall. Run `bun pm untrusted` for details.
    ```
 
    This is a machine whose package store is empty. The counts and the time vary: they change from
    release to release and with your connection, and a machine that has installed these packages
    before reuses them and finishes sooner. Lines about downloads and from the packages' own
-   postinstall scripts may appear among them.
+   postinstall scripts may appear among them. The blocked postinstall is core-js-pure's, which only
+   prints a banner.
 
    </details>
 
@@ -78,7 +77,7 @@ Docker is not needed: sandboxes are off until you turn them on.
    its request there.
 
    ```sh
-   pnpm wrangler login
+   bun run wrangler login
    ```
 
    <details>
@@ -95,11 +94,11 @@ Docker is not needed: sandboxes are off until you turn them on.
 4. Deploy.
 
    If your Cloudflare login can reach more than one account, the deploy cannot ask which to use.
-   Run `pnpm wrangler whoami` to see them with their ids, then `export CLOUDFLARE_ACCOUNT_ID=<id>`
+   Run `bun run wrangler whoami` to see them with their ids, then `export CLOUDFLARE_ACCOUNT_ID=<id>`
    for the one to deploy to.
 
    ```sh
-   pnpm run deploy
+   bun run deploy
    ```
 
    Nothing needs setting first. The deploy builds Agents, creates the database, the Durable Object
@@ -236,12 +235,12 @@ Docker is not needed: sandboxes are off until you turn them on.
 
 8. Give the server the token. Skip this step only if this server is an earlier Agents of yours
    whose token is known to work for its account, for example because its chats already answer. A
-   `WORKERS_AI_TOKEN` that `pnpm wrangler secret list` shows may have expired or may not reach the
+   `WORKERS_AI_TOKEN` that `bun run wrangler secret list` shows may have expired or may not reach the
    account. Otherwise Wrangler asks for the value; paste the token, which shows nothing as you
    paste, and press Enter.
 
    ```sh
-   pnpm wrangler secret put WORKERS_AI_TOKEN
+   bun run wrangler secret put WORKERS_AI_TOKEN
    ```
 
    The token is a secret: Cloudflare does not show a secret again. The command takes effect at
@@ -270,7 +269,7 @@ Docker is not needed: sandboxes are off until you turn them on.
    and the token reaches it. It is not confidential, but a secret keeps `wrangler.jsonc` as it is.
 
    ```sh
-   pnpm wrangler secret put CLOUDFLARE_ACCOUNT_ID
+   bun run wrangler secret put CLOUDFLARE_ACCOUNT_ID
    ```
 
    <details>

@@ -1969,7 +1969,7 @@ and exact tool replay are outside the claim.
 ### Synthetic run baseline
 
 From the repository root, run
-`pnpm --filter @gateweave/agents-runtime test test/harness-baseline.test.ts --reporter=verbose --no-color`.
+`bun run --cwd packages/runtime test test/harness-baseline.test.ts --reporter=verbose --no-color`.
 The fixed fixtures check one read-only Track lookup, one exact sandbox file diff, and resuming a
 WebSocket reply after disconnecting without repeating the edit. The fixtures assert the first run
 and exact tool counts. Record the commit and elapsed test time alongside the results. The fake
@@ -2901,4 +2901,4 @@ smoke tests (`apps/web/smoke`) open a sandbox on the live demo after each deploy
 `main` deploys to staging after CI passes, and a published GitHub release deploys production, the
 `cloud` environment of `wrangler.jsonc`, then the public demo, the `demo` environment
 (`.github/workflows/deploy.yml`). D1 migrations are applied before the new code goes live. After
-the demo's deploy, the smoke tests (`pnpm test:smoke`) open a sandbox there from outside.
+the demo's deploy, the smoke tests (`bun run test:smoke`) open a sandbox there from outside.

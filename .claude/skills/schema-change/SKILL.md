@@ -23,7 +23,7 @@ one that moves the schema forward.
 2. Generate the migration:
 
    ```sh
-   pnpm --filter @gateweave/agents-registry db:generate
+   bun run --cwd packages/registry db:generate
    ```
 
    This writes `drizzle/NNNN_*.sql`, updates `drizzle/meta/` and regenerates
@@ -34,7 +34,7 @@ one that moves the schema forward.
    hand, as `0040_memory_search.sql` does.
 4. Migrations run in the `RegistryDO` constructor inside `blockConcurrencyWhile`, the first time
    each workspace wakes up after a deploy. They must be fast and must never fail on existing data.
-5. Run `pnpm --filter @gateweave/agents-registry test`.
+5. Run `bun run --cwd packages/registry test`.
 
 ## D1 (Better Auth)
 
@@ -45,13 +45,13 @@ The D1 schema is generated from the Better Auth configuration
 2. Regenerate the Drizzle schema, then the migration:
 
    ```sh
-   pnpm --filter @gateweave/agents-web auth:schema
-   pnpm --filter @gateweave/agents-web db:generate
+   bun run --cwd apps/web auth:schema
+   bun run --cwd apps/web db:generate
    ```
 3. Read the SQL in `apps/web/migrations/`, then apply it locally and run the app:
 
    ```sh
-   pnpm --filter @gateweave/agents-web db:migrate:local
+   bun run --cwd apps/web db:migrate:local
    ```
 4. Deploys apply D1 migrations before the new code goes live (`apps/web/scripts/deploy.mjs`), for
    Gateweave Cloud and self-hosters alike. Old code still runs against the new schema until the
@@ -60,5 +60,5 @@ The D1 schema is generated from the Better Auth configuration
 ## Verify
 
 ```sh
-pnpm verify
+bun run verify
 ```

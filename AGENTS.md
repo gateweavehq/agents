@@ -33,36 +33,37 @@ Read [docs/spec.md](docs/spec.md) for what the product is meant to become and
 
 Wrangler commands that use the build output (`deploy`, `versions upload`, `preview`) must run
 from the repository root, where the build leaves its pointer next to `wrangler.jsonc`. Use
-`pnpm wrangler …`, which does that.
+`bun run wrangler …`, which does that.
 
 ## Commands
 
-Requirements: Node.js 24 (see `.node-version`; 22+ works) and pnpm 12. Run from the repository
+Requirements: Node.js 24 (see `.node-version`; 22+ works) and Bun 1.5. Run from the repository
 root unless noted.
 
-| Command            | Purpose                                                                      |
-| ------------------ | ---------------------------------------------------------------------------- |
-| `pnpm install`     | Install dependencies                                                         |
-| `pnpm doctor`      | Check the local toolchain and setup, with fixes for anything missing         |
-| `pnpm dev:setup`   | One-time: create `.dev.vars` and migrate the local D1 database               |
-| `pnpm dev`         | Run the app on http://localhost:4720 (Workers, D1 and Durable Objects local) |
-| `pnpm dev:sandbox` | Run it with real sandboxes on local Docker (first start builds the image)    |
-| `pnpm check`       | Biome lint and format check (`pnpm format` fixes most findings)              |
-| `pnpm typecheck`   | Type-check every package (regenerates Wrangler and route types first)        |
-| `pnpm test`        | Run every test suite                                                         |
-| `pnpm test:e2e`    | Build, then run the browser tests (Playwright, Chromium) on port 4722        |
-| `pnpm test:smoke`  | Check a live deployment from outside (`AGENTS_SMOKE_URL=https://…`)          |
-| `pnpm build`       | Production build                                                             |
-| `pnpm verify`      | Check, typecheck, test, build. CI also runs `audit:dependencies` and e2e     |
-| `pnpm run deploy`  | Build, apply D1 migrations, deploy                                           |
-| `pnpm wrangler`    | The pinned Wrangler, run from the repository root                            |
+| Command               | Purpose                                                                      |
+| --------------------- | ---------------------------------------------------------------------------- |
+| `bun install`         | Install dependencies                                                         |
+| `bun run doctor`      | Check the local toolchain and setup, with fixes for anything missing         |
+| `bun run dev:setup`   | One-time: create `.dev.vars` and migrate the local D1 database               |
+| `bun run dev`         | Run the app on http://localhost:4720 (Workers, D1 and Durable Objects local) |
+| `bun run dev:sandbox` | Run it with real sandboxes on local Docker (first start builds the image)    |
+| `bun run check`       | Biome lint and format check (`bun run format` fixes most findings)           |
+| `bun run typecheck`   | Type-check every package (regenerates Wrangler and route types first)        |
+| `bun run test`        | Run every test suite                                                         |
+| `bun run test:e2e`    | Build, then run the browser tests (Playwright, Chromium) on port 4722        |
+| `bun run test:smoke`  | Check a live deployment from outside (`AGENTS_SMOKE_URL=https://…`)          |
+| `bun run build`       | Production build                                                             |
+| `bun run verify`      | Check, typecheck, test, build. CI also runs `audit:dependencies` and e2e     |
+| `bun run deploy`      | Build, apply D1 migrations, deploy                                           |
+| `bun run wrangler`    | The pinned Wrangler, run from the repository root                            |
 
-Scope a command to one package with `pnpm --filter <name> <script>`, for example
-`pnpm --filter @gateweave/agents-web test`. Run `pnpm verify` before you consider a change done.
+Scope a command to one package with `bun run --cwd <folder> <script>`, for example
+`bun run --cwd apps/web test`, or by name with `bun run --filter <name> <script>`. Run
+`bun run verify` before you consider a change done.
 
-Gateweave's public demo is the `demo` environment in `wrangler.jsonc`: `pnpm --filter
-@gateweave/agents-web deploy:demo` and `db:migrate:demo` mirror the staging scripts, and a release
-runs them after production. Its code (`apps/web/src/server/demo/`) must stay inert unless
+Gateweave's public demo is the `demo` environment in `wrangler.jsonc`: `bun run --cwd
+apps/web deploy:demo` and `db:migrate:demo` mirror the staging scripts, and a release runs them
+after production. Its code (`apps/web/src/server/demo/`) must stay inert unless
 `AGENTS_DEMO` is `"1"`, and anything new that keeps a secret, sends email or reaches outside must
 be refused there; see "The public demo" in `docs/architecture.md`.
 
@@ -121,21 +122,22 @@ when a third product needs them (see "Decisions" in `docs/spec.md`).
 ## Code style
 
 - TypeScript is strict, with `noUncheckedIndexedAccess`. Avoid `any` and non-null assertions.
-- Biome formats: tabs, 100 columns, double quotes. Don't hand-format; run `pnpm format`.
+- Biome formats: tabs, 100 columns, double quotes. Don't hand-format; run `bun run format`.
 - Validate untrusted input at the boundary with zod. Inside, trust the types.
 - Prefer `#private` fields, named exports and small modules. Default exports only where a
   framework requires them.
 - Comments explain why, not what. Match the tone and density of the file you are editing.
 - Generated files are not edited by hand: `routeTree.gen.ts`, `worker-configuration.d.ts`,
-  `apps/web/src/server/db/auth-schema.ts` (`pnpm --filter @gateweave/agents-web auth:schema`),
+  `apps/web/src/server/db/auth-schema.ts` (`bun run --cwd apps/web auth:schema`),
   and everything under `migrations/` and `packages/registry/drizzle/` except the hand-written
   `migrations.d.ts` and custom migrations (`drizzle-kit generate --custom`, such as
   `0040_memory_search.sql`, for what Drizzle cannot express).
-- Dependencies are pinned to exact versions. Shared ones go in the `catalog:` of
-  `pnpm-workspace.yaml`. `drizzle-orm` stays on 0.45 while 1.0 is a release candidate.
-  Moving later is its own change: Wrangler reads 1.0's folder per migration through
-  `migrations_pattern`, but the names each D1 has recorded and the tests' migration loader would
-  have to follow.
+- Dependencies are pinned to exact versions. Shared ones go in the `catalog` under `workspaces`
+  in the root `package.json`, and packages name them with `catalog:`. Installs use Bun; see
+  [docs/bun.md](docs/bun.md) for its settings. `drizzle-orm` stays on 0.45 while 1.0 is a
+  release candidate. Moving later is its own change: Wrangler reads 1.0's folder per migration
+  through `migrations_pattern`, but the names each D1 has recorded and the tests' migration loader
+  would have to follow.
 - UI code copied into the repository (components, blocks, hooks) must come from an MIT or
   Apache-2.0 source, such as shadcn/ui, Magic UI or SmoothUI. Note the source and keep its
   copyright notice in a comment at the top of the file. Paid or restricted kits (Aceternity UI,
@@ -167,15 +169,15 @@ when a third product needs them (see "Decisions" in `docs/spec.md`).
 - `apps/web/e2e` has browser tests: Playwright drives Chromium against the production build
   (`vite preview`, port 4722, its own empty local database). They cover what the other suites
   cannot: a page a policy breaks (`e2e/fixtures.ts` fails a test on any refusal) and what someone
-  sees when a socket closes. `pnpm test:e2e` builds and runs them; the first time, run
-  `pnpm --filter @gateweave/agents-web exec playwright install chromium`. They are not part of
-  `pnpm verify`; CI runs them as the `e2e` job. Every test signs up its own user and workspace.
+  sees when a socket closes. `bun run test:e2e` builds and runs them; the first time, run
+  `bun run --cwd apps/web playwright install chromium`. They are not part of
+  `bun run verify`; CI runs them as the `e2e` job. Every test signs up its own user and workspace.
   A browser run cannot reach `FakeModels`, so a test's agent has a made-up Anthropic key and a turn
   ends in Anthropic's refusal, or in a failed request without a network. What someone wrote is
   stored by then, and that is what these tests read. To run them in two checkouts at once, give
   each its own port with `AGENTS_E2E_PORT`.
 - `apps/web/smoke` holds the smoke tests, for a live deployment rather than a local build:
-  `AGENTS_SMOKE_URL=https://agents.example.com pnpm test:smoke`. They load the sign-in page, and
+  `AGENTS_SMOKE_URL=https://agents.example.com bun run test:smoke`. They load the sign-in page, and
   check that accounts are looked up and that the chat gateway and `/mcp` turn away strangers. On
   the demo, they also open a sandbox and chat with one of its agents. They sign in to nothing and
   change nothing outside the demo. Gateweave Cloud's deploys run them after the demo's.

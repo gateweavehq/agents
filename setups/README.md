@@ -68,7 +68,7 @@ adding it. For each folder:
 1. Branch from `main` as `feat/setup-<slug>`.
 2. Add `setups/<slug>/` as above. Write the text yourself, copy nothing you may not relicense
    under AGPL-3.0, and include no secrets.
-3. Run `pnpm verify`.
+3. Run `bun run verify`.
 4. Open a pull request (see [CONTRIBUTING.md](../CONTRIBUTING.md)) that says who the setup is for,
    why each asset is in it, and where each asset came from (including "written for this setup").
    A maintainer reads every instruction file before merge: a setup with instructions replaces a

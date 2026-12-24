@@ -1,4 +1,4 @@
-# Copied to .dev.vars by `pnpm dev:setup`, which also fills in a random secret.
+# Copied to .dev.vars by `bun run dev:setup`, which also fills in a random secret.
 # The "Deploy to Cloudflare" button asks for every key set here, so the optional ones stay
 # commented out. Uncomment one to use it.
 
@@ -26,7 +26,7 @@ BETTER_AUTH_SECRET=
 # GITHUB_APP_PRIVATE_KEY=
 # GITHUB_APP_WEBHOOK_SECRET=
 
-# Optional: encrypts what workspaces save, such as model provider keys. `pnpm dev:setup` fills
+# Optional: encrypts what workspaces save, such as model provider keys. `bun run dev:setup` fills
 # in a random one. Without it, they are encrypted under a key made from BETTER_AUTH_SECRET. Never
 # change whichever of the two is in use once keys are saved: they cannot be opened without it.
 # SECRETS_KEY=

@@ -15,7 +15,7 @@ fresh self-hosted server and written down what happened.
 | [1. Deploy](#1-deploy)                        | A Cloudflare account, a GitHub or GitLab account             | Yes       | About 67 s     |
 | [2. A first chat](#2-a-first-chat)            | A model provider's API key                                   | Yes       | Under a minute |
 | [3. Connect GitHub](#3-connect-github)        | A GitHub account or organization where you may create an App | Not tried | Not timed      |
-| [4. Turn sandboxes on](#4-turn-sandboxes-on)  | Workers Paid; a machine with Docker, Node.js and pnpm        | Not tried | Not timed      |
+| [4. Turn sandboxes on](#4-turn-sandboxes-on)  | Workers Paid; a machine with Docker, Node.js and Bun         | Not tried | Not timed      |
 | [5. A pull request](#5-a-pull-request)        | Steps 1 to 4                                                 | Not tried | Not timed      |
 | [6. From an issue](#6-from-an-issue-optional) | A Gateweave Track server, steps 1 to 4                       | Not tried | Not timed      |
 
@@ -108,7 +108,7 @@ Each server has a GitHub App of its own, because the app's addresses point at th
 2. Note the App ID, the Client ID and the slug, generate a client secret, and generate a private
    key.
 3. Give the server the six `GITHUB_APP_*` settings as secrets: in the dashboard under Workers &
-   Pages › your Worker › Settings › Variables and Secrets, or with `pnpm wrangler secret put` from
+   Pages › your Worker › Settings › Variables and Secrets, or with `bun run wrangler secret put` from
    a checkout of your copy.
 4. In the workspace, choose **Settings > GitHub**, then **Connect GitHub**, and pick the
    repositories on GitHub.
@@ -124,9 +124,9 @@ server, but agents cannot open merge requests on GitLab yet. For a pull request,
 ## 4. Turn sandboxes on
 
 Needs the Workers Paid plan, and a machine with Docker running, Node.js 24 (22+ works) and
-pnpm 12. Not tried in the rehearsal.
+Bun 1.5. Not tried in the rehearsal.
 
-1. Clone your copy of the repository and run `pnpm install`.
+1. Clone your copy of the repository and run `bun install`.
 2. In `wrangler.jsonc`, at the top level, add the sandbox to the Durable Object bindings and add
    the container, as the `staging` environment further down the file has them:
 
@@ -149,7 +149,7 @@ pnpm 12. Not tried in the rehearsal.
    ],
    ```
 
-3. Run `pnpm wrangler login`, then `pnpm run deploy`. It builds the image and deploys.
+3. Run `bun run wrangler login`, then `bun run deploy`. It builds the image and deploys.
 4. Set the limits you want before anyone uses them: `SANDBOX_WORKSPACES`,
    `SANDBOX_DAILY_MINUTES` and `SANDBOX_MONTHLY_BUDGET`
    ([Sandboxes](self-hosting.md#sandboxes)). Without them, every workspace on the server may use
