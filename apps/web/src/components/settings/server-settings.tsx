@@ -33,9 +33,29 @@ function failure(error: { code?: string | undefined; message?: string | undefine
 	return error.message || "Something went wrong";
 }
 
-async function send(path: string, body: object) {
-	const result = await authClient.$fetch(path, { method: "POST", body });
-	return result.error ? failure(result.error) : null;
+/** Said when no answer came at all, such as a dropped connection. */
+export const UNREACHABLE = "The server could not be reached. Check your connection and try again.";
+
+/**
+ * Asks the server, and never throws. `$fetch` turns an answer with an error status into `error`,
+ * but rejects when no answer comes, which would leave a form's button disabled and say nothing.
+ */
+export async function ask<T>(
+	path: string,
+	options: Parameters<typeof authClient.$fetch>[1],
+): Promise<{ data: T; error?: undefined } | { data?: undefined; error: string }> {
+	try {
+		const result = await authClient.$fetch<T>(path, options);
+		return result.error ? { error: failure(result.error) } : { data: result.data as T };
+	} catch {
+		return { error: UNREACHABLE };
+	}
+}
+
+/** Sends a change; the refusal to show, or null once it is saved. */
+export async function send(path: string, body: object) {
+	const result = await ask<unknown>(path, { method: "POST", body });
+	return result.error ?? null;
 }
 
 /**
@@ -51,12 +71,12 @@ export function ServerSettings({ provider }: { provider: string | null }) {
 
 	const load = useCallback(async (q: string, offset: number) => {
 		const mine = ++asked.current;
-		const result = await authClient.$fetch<Settings>("/deployment/get", {
+		const result = await ask<Settings>("/deployment/get", {
 			query: { ...(q && { q }), ...(offset && { offset }) },
 		});
 		if (mine !== asked.current) return;
-		if (result.error) {
-			setError(failure(result.error));
+		if (result.error !== undefined) {
+			setError(result.error);
 			return;
 		}
 		setError(null);
