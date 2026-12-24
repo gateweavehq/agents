@@ -74,8 +74,8 @@ async function audit(workspaceId: string) {
 			"SELECT action, actor_id, target_type, target_id, target_label, detail FROM audit_event WHERE organization_id = ? AND action LIKE 'memory.%' ORDER BY id",
 		)
 		.bind(workspaceId)
-		.all();
-	return results as Row[];
+		.all<Row>();
+	return results;
 }
 
 /** A workspace with an owner, a member, and an agent with memory. */

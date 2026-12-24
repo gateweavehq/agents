@@ -1,7 +1,7 @@
-diff --git a/dist/authorize-BNRNu0Vn.mjs b/dist/authorize-BNRNu0Vn.mjs
-index b0e23ec1cc3cb616cf02067cb78b598a6f171a4a..a059058158df9593298b982f349f4427a6e58ec4 100644
---- a/dist/authorize-BNRNu0Vn.mjs
-+++ b/dist/authorize-BNRNu0Vn.mjs
+diff --git a/dist/authorize-Bke2Pai_.mjs b/dist/authorize-Bke2Pai_.mjs
+index 8bfe09d..e022dbe 100644
+--- a/dist/authorize-Bke2Pai_.mjs
++++ b/dist/authorize-Bke2Pai_.mjs
 @@ -409,7 +409,7 @@ function stripReservedClaims(claims) {
  * always win.
  */
@@ -108,7 +108,7 @@ index b0e23ec1cc3cb616cf02067cb78b598a6f171a4a..a059058158df9593298b982f349f4427
  	const idToken = isIdToken ? await createIdToken(ctx, opts, user, client, effectiveScopes, nonce, sessionId, authTime, accessToken, additionalIdTokenClaims) : void 0;
  	const responseBody = {
  		...customFields,
-@@ -2705,6 +2712,7 @@ async function validateOpaqueAccessToken(ctx, opts, token, clientId) {
+@@ -2710,6 +2717,7 @@ async function validateOpaqueAccessToken(ctx, opts, token, clientId) {
  		sessionId: void 0,
  		resources,
  		referenceId: accessToken.referenceId,
@@ -116,7 +116,7 @@ index b0e23ec1cc3cb616cf02067cb78b598a6f171a4a..a059058158df9593298b982f349f4427
  		metadata: parseClientMetadata(client.metadata),
  		perRequestClaims: void 0,
  		resourcePolicyClaims
-@@ -4273,6 +4281,10 @@ const schema = {
+@@ -4279,6 +4287,10 @@ const schema = {
  			required: false,
  			index: true
  		},
@@ -127,7 +127,7 @@ index b0e23ec1cc3cb616cf02067cb78b598a6f171a4a..a059058158df9593298b982f349f4427
  		resources: {
  			type: "string[]",
  			required: false
-@@ -4368,6 +4380,10 @@ const schema = {
+@@ -4374,6 +4386,10 @@ const schema = {
  				required: false,
  				index: true
  			},
@@ -138,7 +138,7 @@ index b0e23ec1cc3cb616cf02067cb78b598a6f171a4a..a059058158df9593298b982f349f4427
  			resources: {
  				type: "string[]",
  				required: false
-@@ -8913,6 +8929,7 @@ async function authorizeEndpoint(ctx, opts, settings) {
+@@ -8919,6 +8935,7 @@ async function authorizeEndpoint(ctx, opts, settings) {
  		sessionId: session.session.id,
  		authTime: new Date(session.session.createdAt).getTime(),
  		referenceId,
@@ -146,7 +146,7 @@ index b0e23ec1cc3cb616cf02067cb78b598a6f171a4a..a059058158df9593298b982f349f4427
  		resource: requestedResources
  	});
  }
-@@ -8940,6 +8957,7 @@ async function redirectWithAuthorizationCode(ctx, opts, verificationValue) {
+@@ -8946,6 +8963,7 @@ async function redirectWithAuthorizationCode(ctx, opts, verificationValue) {
  			userId: verificationValue.userId,
  			sessionId: verificationValue?.sessionId,
  			referenceId: verificationValue.referenceId,
@@ -155,7 +155,7 @@ index b0e23ec1cc3cb616cf02067cb78b598a6f171a4a..a059058158df9593298b982f349f4427
  			resource: verificationValue.resource
  		})
 diff --git a/dist/oauth-DVZXNLyX.d.mts b/dist/oauth-DVZXNLyX.d.mts
-index b4b734e7d602a2953216b9fef42b6b52a97feffa..a26862d60e451ab139ae9e8bc36ae1aa4ad78bee 100644
+index b4b734e..a26862d 100644
 --- a/dist/oauth-DVZXNLyX.d.mts
 +++ b/dist/oauth-DVZXNLyX.d.mts
 @@ -992,6 +992,8 @@ interface OAuthClaimExtensionInput {
