@@ -50,8 +50,8 @@ updates:
       # copy and check-one-agents fails. Hold until agents itself moves the pin.
       - dependency-name: "@modelcontextprotocol/client"
       # Main patches @better-auth/oauth-provider to carry consentId (patchedDependencies,
-      # AGT-324), and a newer unpatched copy in the group wins the types. Hold until the patch
-      # is ported to the group's next version.
+      # AGT-324). Every automatic bump of the group would strand the patch, so the group moves
+      # by hand, with the patch re-ported, until upstream carries the lineage itself.
       - dependency-name: "better-auth"
       - dependency-name: "@better-auth/cimd"
       - dependency-name: "@better-auth/core"
