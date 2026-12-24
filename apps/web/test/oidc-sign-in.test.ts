@@ -963,6 +963,12 @@ describe("the sign-in page", () => {
 		expect(await page(0)).not.toContain("Continue with");
 	});
 
+	it("asks a newcomer to make an account where sign-up is open", async () => {
+		const html = await page(0);
+		expect(html).toContain("New to Gateweave Agents? ");
+		expect(html).not.toContain("Have an invitation?");
+	});
+
 	it("calls the button what the settings say", async () => {
 		expect(await page(1)).toContain("Continue with Gateweave");
 	});

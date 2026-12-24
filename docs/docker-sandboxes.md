@@ -95,6 +95,9 @@ Look again at the terms then: the decision for Gateweave Cloud stands only as lo
   Restrictions).
 - Docker's documentation, read 30 October and 1 November 2026 (AGT-55): the
   [Agentic Platform](https://docs.docker.com/agentic-platform/), the
-  [Sandboxes API](https://docs.docker.com/ai/sandboxes-api/), its
-  [concepts](https://docs.docker.com/ai/sandboxes-api/concepts/) (lifetime, limits, ports, egress)
-  and the [v1 reference](https://docs.docker.com/reference/api/sandboxes/latest/).
+  [Sandboxes API](https://docs.docker.com/sandboxes-api/), its pages on a sandbox's
+  [lifecycle](https://docs.docker.com/sandboxes-api/sdk/lifecycle/) and
+  [connectivity](https://docs.docker.com/sandboxes-api/sdk/connectivity/), and the
+  [v1 reference](https://docs.docker.com/reference/api/sandboxes/latest/). Docker has since moved the
+  Sandboxes API pages and removed the "concepts" page that was read then (lifetime, limits, ports,
+  egress); these links are where the pages are on 24 December 2026.
