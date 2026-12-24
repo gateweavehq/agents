@@ -241,7 +241,11 @@ function SignInForm() {
 				</form>
 
 				<p className="text-center text-sm text-muted-foreground">
-					{mode === "sign-in" ? "New to Gateweave Agents? " : "Already have an account? "}
+					{mode === "sign-up"
+						? "Already have an account? "
+						: options.signUpClosed
+							? "Have an invitation? "
+							: "New to Gateweave Agents? "}
 					<button
 						type="button"
 						className="font-medium text-foreground underline-offset-4 hover:underline"

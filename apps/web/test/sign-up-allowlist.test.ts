@@ -723,6 +723,9 @@ describe("the first account on a server", () => {
 	it("is not offered a way to ask for access at an address that is not https", async () => {
 		const page = await (await agents.fetch(`${origin}/login`)).text();
 		expect(page).toContain("takes new accounts by invitation");
+		// Someone without an invitation is not asked to make an account.
+		expect(page).toContain("Have an invitation? ");
+		expect(page).not.toContain("New to Gateweave Agents?");
 		expect(page).not.toContain("Ask for access");
 		expect(page).not.toContain("insecure.example");
 	});
