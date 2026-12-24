@@ -53,7 +53,7 @@ beforeAll(async () => {
 	github.tags.set("acme/app", new Map([["v1", headOf(app)]]));
 	agents = await startAgents(origin, {
 		github,
-		settings: { CODE_MCP: "1", CODE_MCP_OWNERS: "acme, acme-labs" },
+		settings: { CODE_MCP: "1", CODE_MCP_PULLS: "1", CODE_MCP_OWNERS: "acme, acme-labs" },
 	});
 });
 
@@ -153,8 +153,14 @@ describe("reading code over MCP", () => {
 			"openid offline_access agents agents:code",
 		);
 		const tools = (await client.listTools()).tools;
+		// CODE_MCP_PULLS adds the pull request tools; code-mcp-flags.test.ts has CODE_MCP alone.
 		expect(tools.map((tool) => tool.name)).toEqual(
-			expect.arrayContaining(["list_code_repositories", "read_file"]),
+			expect.arrayContaining([
+				"list_code_repositories",
+				"read_file",
+				"read_pull_request",
+				"read_pull_request_diff",
+			]),
 		);
 		// What makes a model pick these tools over a GitHub connector, without being briefed.
 		expect(client.getInstructions()).toBe(
