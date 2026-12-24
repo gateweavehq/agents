@@ -39,6 +39,7 @@ import {
 	splitSet,
 } from "./replay.mjs";
 import { cli, gateExitCode, main } from "./run.mjs";
+import { addCall, emptyMeter, readClaudeReply, readCodexUsage, runUsage } from "./usage.mjs";
 
 const run = promisify(execFile);
 const model = await loadModel();
@@ -840,8 +841,22 @@ writeFileSync(
 	join(dirname(fileURLToPath(import.meta.url)), "capture-" + tool + ".json"),
 	JSON.stringify({ args, cwd: process.cwd(), env: process.env, configFiles, input }),
 );
-if (tool === "codex") writeFileSync(args[args.indexOf("-o") + 1], reply);
-else process.stdout.write(reply);
+// The usage the real command lines report: Claude Code's JSON result, codex's turn events.
+const outputFormat = args[args.indexOf("--output-format") + 1];
+if (tool === "claude" && args.includes("--output-format") && outputFormat === "json") {
+	reply = JSON.stringify({
+		type: "result", subtype: "success", is_error: false, result: reply, num_turns: 2,
+		duration_ms: 1234, total_cost_usd: 0.0123,
+		usage: { input_tokens: 1000, output_tokens: 200, cache_read_input_tokens: 300, cache_creation_input_tokens: 40 },
+	});
+}
+if (tool === "codex") {
+	writeFileSync(args[args.indexOf("-o") + 1], reply);
+	if (args.includes("--json") && args.includes("-o")) {
+		for (const tokens of [700, 500])
+			process.stdout.write(JSON.stringify({ type: "turn.completed", usage: { input_tokens: tokens, cached_input_tokens: 100, output_tokens: 50 } }) + "\\n");
+	}
+} else process.stdout.write(reply);
 `;
 
 let stubs;
@@ -2303,14 +2318,21 @@ test("the preflight launch is the rows' launch with the output format as the onl
 	const claude = parseEngine("claude:m", "--reviewer");
 	const rows = reviewerLaunch(claude, { ...where, platform: "linux" });
 	const proof = reviewerLaunch(claude, { ...where, platform: "linux", transcript: true });
-	assert.deepEqual(proof.args, [...rows.args, "--output-format", "stream-json", "--verbose"]);
+	// The rows read the reply with its usage; the proof reads the events. Nothing else differs.
+	assert.deepEqual(rows.args.slice(-2), ["--output-format", "json"]);
+	assert.deepEqual(proof.args, [
+		...rows.args.slice(0, -2),
+		"--output-format",
+		"stream-json",
+		"--verbose",
+	]);
 	assert.deepEqual(proof.env, rows.env);
 	assert.equal(proof.command, rows.command);
 	// The confinement flags are all there in the proof.
 	for (const flag of ["--restricted", "--strict-mcp-config", "--disable-slash-commands"]) {
 		assert.ok(proof.args.includes(flag), flag);
 	}
-	assert.equal(rows.args.includes("--output-format"), false);
+	assert.equal(rows.args.filter((arg) => arg === "--output-format").length, 1);
 	// Codex's transcript is its JSON event stream on stdout, so it drops the reply file and adds --json.
 	const codexRows = reviewerLaunch(parseEngine("codex:m", "--reviewer"), {
 		...where,
@@ -3176,5 +3198,193 @@ test("a tool list that is not a list of what the session could use is not verifi
 	assert.throws(
 		() => check(recorded(REAL_LAUNCH, { edit: mcp })),
 		refused(/not confined to its checkout.*a mcp__docs__search call succeeded/),
+	);
+});
+
+// What each model call used (AGT-377, P1): read from what the command lines report, never guessed.
+
+test("a claude judge's reply and its usage both come from Claude Code's JSON result", async () => {
+	const host = await madeUpUser();
+	const dir = await mkdtemp(join(root, "judge cwd "));
+	const calls = [];
+	await withEnv(await userEnv(host), async () => {
+		const reply = await ask(parseEngine("claude:m", "--judge"), "You judge", dir, {
+			role: "judge",
+			onUsage: (call) => calls.push(call),
+		});
+		assert.deepEqual(JSON.parse(reply), { verdicts: [{ index: 0, verdict: "hit", reason: "r" }] });
+	});
+	const seen = await capture("claude");
+	assert.equal(seen.args[seen.args.indexOf("--output-format") + 1], "json");
+	assert.equal(calls.length, 1);
+	const [call] = calls;
+	assert.equal(call.role, "judge");
+	assert.equal(call.model, "m");
+	assert.equal(call.inputTokens, 1000);
+	assert.equal(call.outputTokens, 200);
+	assert.equal(call.cacheReadTokens, 300);
+	assert.equal(call.cacheWriteTokens, 40);
+	assert.equal(call.costUsd, 0.0123);
+	assert.ok(call.ms >= 0);
+});
+
+test("the confined claude reviewer reports its usage too, and still gets only its reply back", async () => {
+	const host = await madeUpUser();
+	const dir = await mkdtemp(join(root, "reviewer usage "));
+	const calls = [];
+	await withEnv(await userEnv(host), async () => {
+		const reply = await ask(parseEngine("claude:m", "--reviewer"), "the prompt", dir, {
+			role: "reviewer",
+			onUsage: (call) => calls.push(call),
+		});
+		assert.deepEqual(JSON.parse(reply), { findings: [] });
+	});
+	assert.equal(calls.length, 1);
+	assert.equal(calls[0].role, "reviewer");
+	assert.equal(calls[0].costUsd, 0.0123);
+});
+
+test("a codex judge's tokens are summed over its turns, and it reports no cost", {
+	skip: process.platform === "win32",
+}, async () => {
+	const host = await madeUpUser();
+	const dir = await mkdtemp(join(root, "codex judge "));
+	const calls = [];
+	await withEnv(await userEnv(host), async () => {
+		const reply = await ask(parseEngine("codex:m", "--judge"), "You judge", dir, {
+			role: "judge",
+			onUsage: (call) => calls.push(call),
+		});
+		assert.deepEqual(JSON.parse(reply).verdicts.length, 1);
+	});
+	const seen = await capture("codex");
+	assert.ok(seen.args.includes("--json"));
+	assert.equal(calls[0].inputTokens, 1200);
+	assert.equal(calls[0].cacheReadTokens, 200);
+	assert.equal(calls[0].outputTokens, 100);
+	assert.equal(calls[0].costUsd, null);
+});
+
+test("output that is not Claude Code's result is the reply, with nothing reported", () => {
+	const { text, usage } = readClaudeReply('{"findings": []}');
+	assert.equal(text, '{"findings": []}');
+	assert.deepEqual(Object.values(usage), [null, null, null, null, null]);
+	assert.deepEqual(readClaudeReply("plain words").text, "plain words");
+	// An error result is refused by its subtype; its text, which could carry the prompt, is not repeated.
+	assert.throws(
+		() =>
+			readClaudeReply(
+				JSON.stringify({
+					type: "result",
+					subtype: "error_max_turns",
+					is_error: true,
+					result: "SECRET",
+				}),
+			),
+		(error) => /error_max_turns/.test(error.message) && !error.message.includes("SECRET"),
+	);
+	// A field the command line left out is not reported, never zero.
+	const partial = readClaudeReply(
+		JSON.stringify({ type: "result", is_error: false, result: "r", usage: { input_tokens: 5 } }),
+	);
+	assert.equal(partial.usage.inputTokens, 5);
+	assert.equal(partial.usage.outputTokens, null);
+	assert.equal(partial.usage.costUsd, null);
+	assert.deepEqual(Object.values(readCodexUsage("no events\n")), [null, null, null, null, null]);
+});
+
+test("a total over calls is not reported as soon as one call did not report it", () => {
+	let meter = addCall(emptyMeter(), { ms: 1000, inputTokens: 10, outputTokens: 2, costUsd: 0.5 });
+	meter = addCall(meter, { ms: 500, inputTokens: 20, outputTokens: 3, costUsd: null });
+	assert.equal(meter.calls, 2);
+	assert.equal(meter.ms, 1500);
+	assert.equal(meter.inputTokens, 30);
+	assert.equal(meter.costUsd, null);
+});
+
+/** Stand-ins that report what each call used, as the real launcher does through `onUsage`. */
+function meteredStandIns(table, cost) {
+	const plain = standIns(table);
+	const report = (meter, usd) =>
+		meter?.onUsage({ ms: 2000, inputTokens: 100, outputTokens: 10, costUsd: usd });
+	return {
+		prepare: plain.prepare,
+		async review(prompt, dir, meter) {
+			report(meter, cost);
+			if (prompt.includes("ROW 3")) return "no JSON at all";
+			return plain.review(prompt, dir);
+		},
+		async judge(prompt, dir, meter) {
+			report(meter, cost / 2);
+			return plain.judge(prompt, dir);
+		},
+	};
+}
+
+test("each row keeps what its calls used, a failed row too, and the summary gives the cost per row", async () => {
+	const out = join(root, "out-usage");
+	const { rows } = await runReplay({
+		model,
+		setText: setOf(3),
+		reviewer: "claude:m",
+		judge: "codex:m",
+		out,
+		deps: meteredStandIns({ 1: ["hit"], 2: [] }, 0.2),
+	});
+	const [one, two, three] = rows;
+	assert.equal(one.usage.reviewer.calls, 1);
+	assert.equal(one.usage.reviewer.costUsd, 0.2);
+	assert.equal(one.usage.judge.costUsd, 0.1);
+	// No findings: the judge was never asked, so it has no figures, not zero ones.
+	assert.equal(two.usage.judge, null);
+	// The reply could not be read, but the call was made and paid for.
+	assert.equal(three.status, "failed");
+	assert.equal(three.usage.reviewer.calls, 1);
+
+	const saved = JSON.parse(await readFile(join(out, "results.json"), "utf8"));
+	assert.equal(saved.version, 4);
+	assert.equal(saved.usage.reviewed, 3);
+	assert.ok(Math.abs(saved.usage.reviewer.costUsd - 0.6) < 1e-9);
+	assert.deepEqual(saved.usage, runUsage(rows));
+
+	const summary = await readFile(join(out, "summary.md"), "utf8");
+	assert.match(summary, /## Cost and time/);
+	assert.match(
+		summary,
+		/- Reviewer \(claude:m\): 3 calls, 0m06s, 300 input tokens, 30 output tokens, \$0\.60/,
+	);
+	assert.match(summary, /- Judge \(codex:m\): 1 calls, 0m02s/);
+	assert.match(
+		summary,
+		/- Per reviewed row, the reviewer alone: \$0\.200 and 0m02s on average, over 3 rows\./,
+	);
+});
+
+test("a run whose calls reported nothing says so, and an older results file is not resumed", async () => {
+	const out = join(root, "out-usage-none");
+	await runReplay({
+		model,
+		setText: setOf(1),
+		reviewer: "claude:m",
+		judge: "codex:m",
+		out,
+		deps: standIns({ 1: ["hit"] }),
+	});
+	const summary = await readFile(join(out, "summary.md"), "utf8");
+	assert.match(summary, /- Reviewer \(claude:m\): not recorded\./);
+	assert.match(summary, /- Per reviewed row: not recorded\./);
+	// A version 3 file holds rows without figures: resuming it would total only some of the rows.
+	const saved = JSON.parse(await readFile(join(out, "results.json"), "utf8"));
+	await writeFile(join(out, "results.json"), JSON.stringify({ ...saved, version: 3 }));
+	await assert.rejects(
+		runReplay({
+			model,
+			setText: setOf(1),
+			reviewer: "claude:m",
+			judge: "codex:m",
+			out,
+			deps: standIns({}),
+		}),
+		/use another --out/,
 	);
 });
