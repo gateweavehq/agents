@@ -10,22 +10,22 @@ packages:
 # @modelcontextprotocol/server, vite, and vite's own peers @types/node and esbuild. `pnpm check` holds
 # this.
 catalog:
-  "@ai-sdk/openai-compatible": 3.0.100
+  "@ai-sdk/openai-compatible": 3.0.103
   "@ai-sdk/provider": 4.0.40
-  "@ai-sdk/react": 4.0.196
-  "@cloudflare/ai-chat": 0.12.4
-  "@cloudflare/vitest-plugin": 1.10.3
+  "@ai-sdk/react": 4.0.199
+  "@cloudflare/ai-chat": 0.12.5
+  "@cloudflare/vitest-plugin": 1.11.1
   "@modelcontextprotocol/server": 2.4.0
   "@types/node": 26.6.11
-  agents: 0.35.0
-  ai: 7.1.1
+  agents: 0.35.1
+  ai: 7.1.4
   drizzle-kit: 0.31.11
   drizzle-orm: 0.45.4
   esbuild: 0.28.2
   typescript: 7.0.2
-  vite: 8.4.1
+  vite: 8.4.2
   vitest: 5.1.2
-  wrangler: 4.171.0
+  wrangler: 4.172.1
   zod: 4.6.7
 
 allowBuilds:
@@ -53,4 +53,4 @@ overrides:
 # The provider does not yet expose approval lineage to token issuance. This patch carries the
 # exact consent id from authorization codes through refresh-token rotation and claim hooks.
 patchedDependencies:
-  "@better-auth/oauth-provider@1.7.29": patches/@better-auth__oauth-provider@1.7.29.patch
+  "@better-auth/oauth-provider@1.7.30": patches/@better-auth__oauth-provider@1.7.30.patch
