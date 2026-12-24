@@ -26,7 +26,7 @@ You need to be an owner or admin in both products, and the Agents workspace need
 - **sandboxes**, which Gateweave Cloud offers to the workspaces it invites, and a self-hosted server
   once its operator turns them on;
 - **the GitHub App** installed on the repository the agent works in (**Settings → GitHub**);
-- **a model provider key** for the engine you choose (**Settings → Model providers**): Anthropic's
+- **a model provider key** for the engine you choose (**Settings → Models**): Anthropic's
   for Claude Code, OpenAI's for Codex, any of Anthropic's, OpenAI's or Google's for OpenCode.
 
 ## Connect Track
