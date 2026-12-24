@@ -19,8 +19,10 @@ updates:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
 
-  # One weekly pull request for npm updates, so pinned versions do not drift far.
-  - package-ecosystem: npm
+  # One weekly pull request that updates the pinned packages and bun.lock together, so pinned
+  # versions do not drift far. With `npm`, Dependabot would look for package-lock.json, find none
+  # and propose nothing.
+  - package-ecosystem: bun
     directory: /
     schedule:
       interval: weekly

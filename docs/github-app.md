@@ -113,8 +113,8 @@ environment) as needed. Wrangler reads the value from standard input, so the key
 your shell history:
 
 ```sh
-pnpm wrangler secret put GITHUB_APP_PRIVATE_KEY < gateweave-agents.private-key.pem
-pnpm wrangler secret put GITHUB_APP_WEBHOOK_SECRET
+bun run wrangler secret put GITHUB_APP_PRIVATE_KEY < gateweave-agents.private-key.pem
+bun run wrangler secret put GITHUB_APP_WEBHOOK_SECRET
 ```
 
 Then delete the downloaded `.pem`. You can generate a new key on GitHub at any time and revoke

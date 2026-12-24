@@ -9,20 +9,20 @@ description: Start Gateweave Agents locally (Workers, D1 and Durable Objects via
 ## Start
 
 ```sh
-pnpm doctor       # toolchain, setup and port check, with fixes
-pnpm dev:setup    # first time only: .dev.vars + local D1 migrations
-pnpm dev          # http://localhost:4720
+bun run doctor       # toolchain, setup and port check, with fixes
+bun run dev:setup    # first time only: .dev.vars + local D1 migrations
+bun run dev          # http://localhost:4720
 ```
 
-- Gateweave products use 47xx ports (site 4700, Track 4710, Agents 4720), and `pnpm dev`
+- Gateweave products use 47xx ports (site 4700, Track 4710, Agents 4720), and `bun run dev`
   fails instead of moving when 4720 is taken. Check whether an Agents dev server is already
   running and reuse it. Otherwise pick another port:
-  `pnpm --filter @gateweave/agents-web exec vite dev --port 4721`.
+  `bun run --cwd apps/web vite dev --port 4721`.
 - Don't run two dev servers at once. They would share the local state in
   `apps/web/.wrangler/state`.
 - For a real Claude Code, Codex or OpenCode sandbox, install Docker and run
-  `pnpm dev:sandbox` instead. On Windows, use WSL 2 with Docker integration. The first run builds
-  `sandbox/Dockerfile` locally. Plain `pnpm dev` remains enough for pages and agents that do
+  `bun run dev:sandbox` instead. On Windows, use WSL 2 with Docker integration. The first run builds
+  `sandbox/Dockerfile` locally. Plain `bun run dev` remains enough for pages and agents that do
   not need a sandbox.
 - Server code reloads on save. After installing a dependency, restart the server.
 
@@ -37,4 +37,4 @@ pnpm dev          # http://localhost:4720
 ## Reset local data
 
 Stop the dev server first. To start over, delete `apps/web/.wrangler/state` (all local users and
-workspaces) and run `pnpm dev:setup` again.
+workspaces) and run `bun run dev:setup` again.

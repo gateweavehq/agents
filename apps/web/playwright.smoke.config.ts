@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// Smoke tests: `AGENTS_SMOKE_URL=https://agents.example.com pnpm test:smoke`. They check a live
+// Smoke tests: `AGENTS_SMOKE_URL=https://agents.example.com bun run test:smoke`. They check a live
 // deployment from outside, right after it is deployed, as a visitor's browser would. Unlike the
 // e2e suite, they start no server and build nothing. Gateweave Cloud's deploys run them on the
 // public demo (.github/workflows/deploy.yml).

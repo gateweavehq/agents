@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// Port 4722 keeps clear of `pnpm dev` (4720). The tests run against the production build, which
+// Port 4722 keeps clear of `bun run dev` (4720). The tests run against the production build, which
 // is what ships. AGENTS_E2E_PORT moves them, so two checkouts can run them at once.
 const PORT = Number(process.env.AGENTS_E2E_PORT) || 4722;
 

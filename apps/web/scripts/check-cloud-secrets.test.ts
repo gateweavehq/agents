@@ -38,11 +38,11 @@ describe("Cloud release secret guard", () => {
 		expect(response.calledWith()).toEqual(args);
 		const production = workflow.split("  production:")[1]?.split("  demo:")[0];
 		expect(production).toBeDefined();
-		expect(production?.indexOf("pnpm install --frozen-lockfile")).toBeLessThan(
+		expect(production?.indexOf("bun install --frozen-lockfile")).toBeLessThan(
 			production?.indexOf("node apps/web/scripts/check-cloud-secrets.mjs") ?? 0,
 		);
 		expect(production?.indexOf("node apps/web/scripts/check-cloud-secrets.mjs")).toBeLessThan(
-			production?.indexOf("run: pnpm --filter @gateweave/agents-web run deploy") ?? 0,
+			production?.indexOf("run: bun run --cwd apps/web deploy") ?? 0,
 		);
 		expect(workflow.split("  staging:")[1]?.split("  production:")[0]).not.toContain(
 			"check-cloud-secrets.mjs",

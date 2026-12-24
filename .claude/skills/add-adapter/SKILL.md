@@ -71,5 +71,5 @@ Add the agent to the mixed repository in `test/detect.test.ts`.
 ## 5. Docs and verify
 
 Update the supported-agents list in `docs/spec.md` and the "Format adapters" section of
-`docs/architecture.md`. Run `pnpm verify`, then follow `open-pull-request`. Cite the vendor docs
+`docs/architecture.md`. Run `bun run verify`, then follow `open-pull-request`. Cite the vendor docs
 in the pull request body.
