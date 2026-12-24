@@ -8,6 +8,12 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/agents/releases) carries the same
 notes. Publishing a release deploys it to Gateweave Cloud.
 
+## [Unreleased]
+
+### Security
+
+- **Stored values sealed with a key derived from `BETTER_AUTH_SECRET`.** Since 0.37.0, owners and admins see a notice on the Models settings page while a workspace still has values encrypted with a key derived from `BETTER_AUTH_SECRET`; 0.37.0 to 0.39.1 left this note out. Changing `BETTER_AUTH_SECRET` makes those values unreadable. Self-hosters should set a `SECRETS_KEY` and keep a copy of it securely: each such value is then sealed again with `SECRETS_KEY` the next time it is used. Keep `BETTER_AUTH_SECRET` unchanged until the notice is gone. See [The key that encrypts workspaces' secrets](docs/self-hosting.md#the-key-that-encrypts-workspaces-secrets). [#435](https://github.com/gateweavehq/agents/pull/435)
+
 ## [0.39.1] - 2026-12-24
 
 A corrections release: two small fixes in the interface, truthful sandbox timing on the agent page, and the guides corrected where they were wrong — above all about who pays for model usage. The sign-in library and the AI SDKs are updated.
