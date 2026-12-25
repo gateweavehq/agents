@@ -154,7 +154,16 @@ export class RegistryEvidenceStatus {
 			overflowAt?: number;
 		}>({ prefix: this.#evidenceStatusPrefix });
 	}
-	queue(externalId: string, head: string, number?: number): string | null {
+	/**
+	 * Queues the status of a head. A route refresh (`refresh`) keeps the job's age, so renaming a
+	 * repository does not give a waiting job another day; anything else starts a new day.
+	 */
+	queue(
+		externalId: string,
+		head: string,
+		number?: number,
+		{ refresh = false }: { refresh?: boolean } = {},
+	): string | null {
 		const key = `${this.#evidenceStatusPrefix}${externalId}:${head}`;
 		const repositoryId = this.#liveRepositoryOf(externalId);
 		const repository = repositoryId
@@ -176,6 +185,7 @@ export class RegistryEvidenceStatus {
 			lifetime?: string;
 			owner?: string;
 			name?: string;
+			queuedAt?: number;
 		}>(key);
 		const same =
 			previous?.repositoryId === repository.id &&
@@ -212,7 +222,7 @@ export class RegistryEvidenceStatus {
 			hints,
 			overflow,
 			overflowAt,
-			queuedAt: Date.now(),
+			queuedAt: (refresh ? previous?.queuedAt : undefined) ?? Date.now(),
 		});
 		return key;
 	}
@@ -280,6 +290,16 @@ export class RegistryEvidenceStatus {
 		}>(key);
 		if (!work || this.#moving() || this.#workspaceIsDeleted()) return;
 		if (work.nextAt > Date.now()) return;
+		// Before the route is read, so a stale route can neither renew an old job nor outlive a
+		// refusal. A job queued before queuedAt was recorded gets its day from now, and keeps it.
+		work.queuedAt ??= Date.now();
+		if (
+			Date.now() - work.queuedAt >= EVIDENCE_STATUS_LIFETIME_MS ||
+			this.refusal(work.installationId)
+		) {
+			this.#dropEvidenceStatus(key, work.version);
+			return;
+		}
 		const repositoryId = this.#liveRepositoryOf(work.externalId);
 		const repository = repositoryId
 			? this.#db
@@ -303,24 +323,14 @@ export class RegistryEvidenceStatus {
 				!this.#disconnecting.has(work.installationId) &&
 				this.#storage.kv.get<{ version: string }>(key)?.version === work.version
 			) {
-				this.queue(work.externalId, work.head);
+				this.#storage.kv.put(key, work);
+				// A replacement refused here would leave the stale job due on every alarm.
+				if (!this.queue(work.externalId, work.head, undefined, { refresh: true }))
+					this.#dropEvidenceStatus(key, work.version);
 				await this.#scheduleAlarm();
 				return;
 			}
-			if (
-				!this.#moving() &&
-				this.#storage.kv.get<{ version: string }>(key)?.version === work.version
-			)
-				this.#storage.kv.delete(key);
-			return;
-		}
-		// A job queued before queuedAt was recorded gets its day from now, and keeps it on retry.
-		work.queuedAt ??= Date.now();
-		if (
-			Date.now() - work.queuedAt >= EVIDENCE_STATUS_LIFETIME_MS ||
-			this.refusal(work.installationId)
-		) {
-			this.#finishEvidenceStatus(key, work.version);
+			this.#dropEvidenceStatus(key, work.version);
 			return;
 		}
 		try {
@@ -458,9 +468,9 @@ export class RegistryEvidenceStatus {
 			if (state === "pending") await this.#retryEvidenceStatus(key, work);
 			else this.#finishEvidenceStatus(key, work.version);
 		} catch (error) {
-			if (error instanceof GitHubError && REFUSED.has(error.status)) {
+			if (error instanceof GitHubError && REFUSED.has(error.status) && !error.rateLimited) {
 				this.#refused(work.installationId, error);
-				this.#finishEvidenceStatus(key, work.version);
+				this.#dropEvidenceStatus(key, work.version);
 				return;
 			}
 			await this.#retryEvidenceStatus(key, work);
@@ -521,6 +531,12 @@ export class RegistryEvidenceStatus {
 			nextAt: Date.now() + Math.min(30_000 * 4 ** work.attempts, 3_600_000),
 		});
 		await this.#scheduleAlarm();
+	}
+	/** Deletes this exact version of a job, whatever its route, unless newer work replaced it. */
+	#dropEvidenceStatus(key: string, version: string): void {
+		if (this.#moving() || this.#storage.kv.get<{ version: string }>(key)?.version !== version)
+			return;
+		this.#storage.kv.delete(key);
 	}
 	#finishEvidenceStatus(key: string, version: string): void {
 		const work = this.#storage.kv.get<{

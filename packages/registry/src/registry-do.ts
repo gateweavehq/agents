@@ -4229,7 +4229,7 @@ export class RegistryDO extends DurableObject {
 				(work.lifetime ?? "") === this.#evidenceLifetime(installation, work.externalId) &&
 				(work.owner !== repository.owner || work.name !== repository.name)
 			)
-				this.#evidenceStatus.queue(work.externalId, work.head);
+				this.#evidenceStatus.queue(work.externalId, work.head, undefined, { refresh: true });
 		}
 		await this.#scheduleAlarm();
 		return result;

@@ -4,11 +4,15 @@ import { appJwt, importAppKey } from "./jwt";
 
 export const API_URL = "https://api.github.com";
 
-/** A request to GitHub that failed. `status` is the HTTP status, 0 when none came back. */
+/**
+ * A request to GitHub that failed. `status` is the HTTP status, 0 when none came back.
+ * `rateLimited` marks GitHub's rate limits, which answer 403 or 429 like a refusal but pass.
+ */
 export class GitHubError extends Error {
 	constructor(
 		readonly status: number,
 		message: string,
+		readonly rateLimited = false,
 	) {
 		super(message);
 		this.name = "GitHubError";
@@ -304,9 +308,17 @@ export async function send(
 	}
 	if (!response.ok) {
 		const body = await response.text();
+		// GitHub's documented signs of a primary or secondary rate limit: no requests left, a
+		// retry-after header, or, for a secondary limit sent without either, its own wording.
+		const rateLimited =
+			(response.status === 403 || response.status === 429) &&
+			(response.headers.get("x-ratelimit-remaining") === "0" ||
+				response.headers.has("retry-after") ||
+				/rate limit/i.test(body));
 		throw new GitHubError(
 			response.status,
 			`GitHub answered ${response.status}: ${body.slice(0, 200)}`,
+			rateLimited,
 		);
 	}
 	return response;
