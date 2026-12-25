@@ -161,10 +161,11 @@ async function applyOrCheck(
 			io.out(`All ${plan.unchanged.length} ${files(plan.unchanged.length)} hold what it writes.`);
 		} else {
 			const total = plan.changes.length + plan.unchanged.length;
+			const directory = dir === undefined ? "" : directoryFlag(dir);
 			const flags = [...urls].map(([server, url]) => ` --url ${server}=${url}`).join("");
 			io.out(
 				`${plan.changes.length} of ${total} ${files(total)} differ from the setup. ` +
-					`Run \`gateweave-agents apply ${target}${flags}\` to write them.`,
+					`Run \`gateweave-agents apply ${target}${directory}${flags}\` to write them.`,
 			);
 		}
 	}
@@ -179,6 +180,11 @@ async function applyOrCheck(
 		written.problems.map(({ asset, message }) => `${asset}: ${message}`),
 	);
 	return command === "check" && plan.changes.length > 0 ? DIFFERS : 0;
+}
+
+function directoryFlag(dir: string): string {
+	const value = /^[a-zA-Z0-9_./-]+$/.test(dir) ? dir : `'${dir.replaceAll("'", "'\\''")}'`;
+	return dir.startsWith("-") ? ` --dir=${value}` : ` --dir ${value}`;
 }
 
 function files(count: number): string {

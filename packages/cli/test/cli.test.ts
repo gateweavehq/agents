@@ -65,6 +65,19 @@ async function cli(...args: string[]) {
 }
 
 describe("apply", () => {
+	it("keeps the apply hint relative to the current folder when no directory is given", async () => {
+		const result = await cli("check", "./setup");
+		expect(result.code).toBe(1);
+		expect(result.out).toContain("Run `gateweave-agents apply ./setup` to write them.");
+	});
+
+	it("keeps a directory containing spaces or a leading dash in one argument", async () => {
+		const spaced = await cli("check", "./setup", "--dir", "my repo");
+		expect(spaced.out).toContain("apply ./setup --dir 'my repo'`");
+		const dashed = await cli("check", "./setup", "--dir=-repo");
+		expect(dashed.out).toContain("apply ./setup --dir=-repo`");
+	});
+
 	it("writes every file the setup writes, after which check passes", async () => {
 		const before = await cli("check", "./setup", "--dir", "repo");
 		expect(before.code).toBe(1);
@@ -219,7 +232,7 @@ describe("ready-made setups", () => {
 		expect(moved.out).toContain("differs  .mcp.json");
 		// The command it suggests is one that works.
 		expect(moved.out).toContain(
-			"Run `gateweave-agents apply mail --url gateweave-mail=https://mail.other.dev/mcp`",
+			"Run `gateweave-agents apply mail --dir repo --url gateweave-mail=https://mail.other.dev/mcp`",
 		);
 
 		for (const args of [
