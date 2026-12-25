@@ -1,8 +1,8 @@
 import type { Overview, RunUsage } from "@gateweave/agents-model";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect } from "react";
+import { GetStarted } from "#/components/registry/get-started";
 import { RuntimeMatrix } from "#/components/registry/runtime-matrix";
-import { Button } from "#/components/ui/button";
 import { isAdmin, useMyRole, useWorkspace } from "#/components/workspace/context";
 import { noteWorkspaceShown } from "#/lib/demo-opening";
 import { useRefreshWhile } from "#/lib/refresh";
@@ -14,8 +14,6 @@ export const Route = createFileRoute("/$workspace/")({
 	loader: ({ params }) => getOverview({ data: params.workspace }),
 	component: OverviewPage,
 });
-
-const FORMATS = ["AGENTS.md", "CLAUDE.md", "GEMINI.md", ".cursor/rules", "skills", "MCP servers"];
 
 const COUNTS: { key: keyof Overview; label: string }[] = [
 	{ key: "projects", label: "Projects" },
@@ -31,6 +29,7 @@ function OverviewPage() {
 	const data = Route.useLoaderData();
 	const counts = data?.counts ?? EMPTY;
 	const repositories = data?.repositories ?? [];
+	const admin = isAdmin(useMyRole());
 	useDocumentTitle("Overview");
 	// The demo's opening screen waits for this page, the first one a new sandbox shows.
 	useEffect(() => noteWorkspaceShown(slug), [slug]);
@@ -53,7 +52,11 @@ function OverviewPage() {
 				))}
 			</dl>
 			{data && data.usage.runs > 0 && <Usage usage={data.usage} />}
-			{repositories.length === 0 ? <GetStarted /> : <RuntimeMatrix repositories={repositories} />}
+			{repositories.length === 0 ? (
+				<GetStarted slug={slug} admin={admin} agents={counts.agents} />
+			) : (
+				<RuntimeMatrix repositories={repositories} />
+			)}
 		</div>
 	);
 }
@@ -98,47 +101,6 @@ function Usage({ usage }: { usage: RunUsage }) {
 				<p className="text-xs text-muted-foreground">
 					{usage.unpriced === 1 ? "1 run used" : `${usage.unpriced} runs used`} a model without
 					listed prices, so the estimate leaves {usage.unpriced === 1 ? "it" : "them"} out.
-				</p>
-			)}
-		</section>
-	);
-}
-
-function GetStarted() {
-	const { slug } = useWorkspace();
-	const admin = isAdmin(useMyRole());
-
-	return (
-		<section className="space-y-3 rounded-lg border p-6">
-			<h2 className="text-sm font-medium">No repositories yet</h2>
-			<p className="text-sm text-muted-foreground">
-				Connect GitHub or GitLab and choose repositories. Gateweave Agents reads the agent
-				configuration in each one and lists it here, and reads it again on every push to the default
-				branch.
-			</p>
-			<ul className="flex flex-wrap gap-2">
-				{FORMATS.map((format) => (
-					<li key={format} className="rounded-md bg-muted px-2 py-1 font-mono text-xs">
-						{format}
-					</li>
-				))}
-			</ul>
-			{admin ? (
-				<div className="flex flex-wrap gap-2">
-					<Button asChild size="sm">
-						<Link to="/$workspace/settings/github" params={{ workspace: slug }}>
-							Connect GitHub
-						</Link>
-					</Button>
-					<Button asChild size="sm" variant="outline">
-						<Link to="/$workspace/settings/gitlab" params={{ workspace: slug }}>
-							Connect GitLab
-						</Link>
-					</Button>
-				</div>
-			) : (
-				<p className="text-sm text-muted-foreground">
-					An owner or admin can connect GitHub or GitLab.
 				</p>
 			)}
 		</section>
