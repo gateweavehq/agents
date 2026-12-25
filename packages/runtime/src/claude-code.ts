@@ -43,6 +43,7 @@ import {
 	MAX_CHAT_OUTPUT,
 	outputOf,
 	UNFINISHED,
+	withoutKeys,
 } from "./engines";
 import { commitEnvironment } from "./git-work";
 import type { RunRecorder } from "./trace";
@@ -218,6 +219,7 @@ const resultEvent = z.object({
 	subtype: z.string(),
 	is_error: z.boolean(),
 	num_turns: z.number().optional(),
+	errors: z.array(z.string()).optional(),
 });
 
 const textBlock = z.object({ type: z.literal("text"), text: z.string() });
@@ -304,7 +306,16 @@ export class ClaudeCodeTurn implements EngineTurn {
 			);
 		}
 		if (result.subtype !== "success" || result.is_error) {
-			return failed(describeApiError(this.#agent, this.#apiError, this.#detail));
+			// The result's own errors say the most: a failure without a synthetic message
+			// otherwise ends in a bare "could not finish" though Claude Code said why.
+			const errors = (result.errors ?? []).map((error) => error.trim()).filter(Boolean);
+			return failed(
+				describeApiError(
+					this.#agent,
+					this.#apiError,
+					withoutKeys(errors.join("\n")) || this.#detail,
+				),
+			);
 		}
 		return { status: "succeeded" };
 	}
