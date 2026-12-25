@@ -4,6 +4,7 @@ import { dirname, join } from "node:path";
 import { readSetupFolder, withAddresses, writeAssets } from "@gateweave/agents-adapters";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { run } from "../src/cli";
+import { directoryFlag, hintShell } from "../src/hint";
 import { READY_MADE } from "../src/setups";
 
 const SKILL = "---\nname: review\ndescription: Reviews a change\n---\nLook closely.\n";
@@ -76,6 +77,30 @@ describe("apply", () => {
 		expect(spaced.out).toContain("apply ./setup --dir 'my repo'`");
 		const dashed = await cli("check", "./setup", "--dir=-repo");
 		expect(dashed.out).toContain("apply ./setup --dir=-repo`");
+	});
+
+	it("quotes directory hints for the shell that will run them", () => {
+		expect(directoryFlag("my repo", "posix")).toBe(" --dir 'my repo'");
+		expect(directoryFlag("a'b", "posix")).toBe(" --dir 'a'\\''b'");
+		expect(directoryFlag("my repo", "cmd")).toBe(' --dir "my repo"');
+		expect(directoryFlag("a'b", "cmd")).toBe(' --dir "a\'b"');
+		expect(directoryFlag("-repo", "cmd")).toBe(" --dir=-repo");
+		expect(directoryFlag("my repo", "powershell")).toBe(" --dir 'my repo'");
+		expect(directoryFlag("a'b", "powershell")).toBe(" --dir 'a''b'");
+		expect(directoryFlag("-a'b", "powershell")).toBe(" --dir='-a''b'");
+		expect(hintShell("linux", {})).toBe("posix");
+		expect(hintShell("win32", { SHELL: "/usr/bin/bash" })).toBe("posix");
+		expect(
+			hintShell("win32", {
+				PSModulePath: "C:\\Windows\\system32\\WindowsPowerShell\\v1.0\\Modules\\",
+			}),
+		).toBe("cmd");
+		expect(
+			hintShell("win32", {
+				PSModulePath:
+					"C:\\Users\\me\\Documents\\WindowsPowerShell\\Modules;C:\\Windows\\system32\\WindowsPowerShell\\v1.0\\Modules\\",
+			}),
+		).toBe("powershell");
 	});
 
 	it("writes every file the setup writes, after which check passes", async () => {

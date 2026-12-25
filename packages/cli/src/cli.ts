@@ -8,6 +8,7 @@ import { parseArgs } from "node:util";
 import { planApply, withAddresses, writeAssets } from "@gateweave/agents-adapters";
 import { RUNTIME_NAMES } from "@gateweave/agents-model";
 import { version } from "../package.json";
+import { directoryFlag } from "./hint";
 import { loadSetup, READY_MADE } from "./setups";
 import { inspect, writeChanges } from "./working-tree";
 
@@ -180,11 +181,6 @@ async function applyOrCheck(
 		written.problems.map(({ asset, message }) => `${asset}: ${message}`),
 	);
 	return command === "check" && plan.changes.length > 0 ? DIFFERS : 0;
-}
-
-function directoryFlag(dir: string): string {
-	const value = /^[a-zA-Z0-9_./-]+$/.test(dir) ? dir : `'${dir.replaceAll("'", "'\\''")}'`;
-	return dir.startsWith("-") ? ` --dir=${value}` : ` --dir ${value}`;
 }
 
 function files(count: number): string {
