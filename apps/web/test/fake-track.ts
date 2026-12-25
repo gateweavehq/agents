@@ -35,6 +35,10 @@ export class FakeTrack {
 	undoMode: "ok" | "try_again" | "invalid_undo" = "ok";
 	/** What `get_workspace` says the key's member is, when it is not the agent made. */
 	youId: string | null = null;
+	/** A self-hosted Track without `BETTER_AUTH_URL`: `/mcp` answers 404. */
+	mcpOff = false;
+	/** Requests to `/mcp` with no key, which Track turns away before its MCP server sees them. */
+	mcpUnsigned = 0;
 	readonly mcp: FakeMcpServer;
 	readonly #pending = new Map<string, { challenge: string; issued: Issued }>();
 
@@ -116,7 +120,17 @@ export class FakeTrack {
 
 	handle = async (request: Request): Promise<Response> => {
 		const path = new URL(request.url).pathname;
-		if (path === "/mcp") return this.mcp.handle(request);
+		if (path === "/mcp") {
+			if (this.mcpOff) return Response.json({ error: "Not found" }, { status: 404 });
+			if (!request.headers.get("authorization")) {
+				this.mcpUnsigned++;
+				return Response.json(
+					{ error: "Unauthorized" },
+					{ status: 401, headers: { "www-authenticate": 'Bearer resource_metadata="x"' } },
+				);
+			}
+			return this.mcp.handle(request);
+		}
 		if (request.method !== "POST") return new Response(null, { status: 404 });
 		if (path === "/api/connect/exchange") return this.#exchange(request);
 		if (path === "/api/connect/undo") return this.#undo(request);
