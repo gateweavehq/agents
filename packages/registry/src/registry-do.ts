@@ -1,5 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
-import { pullRequest, sharedApp } from "@gateweave/agents-github";
+import { GitHubError, pullRequest, sharedApp } from "@gateweave/agents-github";
 import {
 	type Agent,
 	type AgentDefinitionInput,
@@ -4229,7 +4229,7 @@ export class RegistryDO extends DurableObject {
 				(work.lifetime ?? "") === this.#evidenceLifetime(installation, work.externalId) &&
 				(work.owner !== repository.owner || work.name !== repository.name)
 			)
-				this.#evidenceStatus.queue(work.externalId, work.head);
+				this.#evidenceStatus.queue(work.externalId, work.head, undefined, { refresh: true });
 		}
 		await this.#scheduleAlarm();
 		return result;
@@ -5287,7 +5287,12 @@ export class RegistryDO extends DurableObject {
 				try {
 					await this.#evidenceStatus.flush(key);
 				} catch (error) {
-					console.error("A check evidence status was not written", error);
+					console.error(
+						`A check evidence status was not written: ${
+							error instanceof GitHubError ? `GitHub answered ${error.status}: ` : ""
+						}${error instanceof Error ? error.message : String(error)}`,
+						error,
+					);
 				}
 			}),
 		]);

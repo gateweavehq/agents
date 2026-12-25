@@ -32,6 +32,8 @@ permissions and the **Pull request** event on its settings page; each account th
 then accepts the new permissions on GitHub before setups can be applied there. Reading goes on
 working in the meantime. For the required evidence status, also add **Commit statuses: write**,
 **Merge queues: read** and the **Merge group** event before requiring the status in a ruleset.
+Without Commit statuses, GitHub refuses the status token: the Worker logs that once a day per
+installation, with GitHub's answer, and writes no status.
 
 An app created before connecting checked organization admins lacks **Organization → Members:
 Read**. Add it on the app's settings page; each organization that installed the app then accepts
