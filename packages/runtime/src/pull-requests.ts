@@ -379,7 +379,8 @@ export function pullRequestTools(options: PullRequestToolOptions): ToolSet {
 		});
 		// Checks take minutes, and a turn stopped meanwhile proposes nothing once they end.
 		signal?.throwIfAborted();
-		if (round.status === "failed") {
+		// A round that could not be verified counts as a failed one: it is not a pass.
+		if (round.status === "failed" || round.status === "unverified") {
 			spent.failedRounds += 1;
 			if (spent.failedRounds < CHECK_LIMITS.failedRounds) {
 				throw new ChecksFailed(describeFailedRound(round, spent), round);

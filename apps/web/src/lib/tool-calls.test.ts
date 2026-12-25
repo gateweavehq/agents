@@ -228,6 +228,7 @@ it("carries pull request checks and draft only when they hold known values", () 
 	for (const [checks, label] of [
 		["passed", "passed"],
 		["failed", "failed"],
+		["unverified", "unverified"],
 		["not run", "not run"],
 	] as const) {
 		expect(describePullRequestCall(pull({ ...made, checks, draft: true }))).toEqual({
