@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { MODEL_PRICES, pricedModels, priceOf, requestCost } from "../src";
+import { MODEL_PRICES, pricedModels, priceOf, requestCost, workersAiRemoved } from "../src";
 
 const day = (date: string) => Date.parse(`${date}T12:00:00Z`);
 const NOW = day("2026-10-28");
@@ -97,7 +97,7 @@ it("prices a model its provider is removing until the day it goes, and lists it 
 
 	// The demo's model picker lists these.
 	const listed = pricedModels("workers-ai");
-	expect(listed).toContain("@cf/deepseek-ai/deepseek-v4.1-flash-1017");
+	expect(listed).toContain("@cf/deepseek-ai/deepseek-v4.1-flash-1214");
 	expect(listed).not.toContain(kimi);
 	expect(listed).not.toContain(qwen);
 	expect(pricedModels("anthropic")).toContain("claude-sonnet-5-5");
@@ -116,6 +116,9 @@ it("prices the Workers AI models the catalog lists, and no others", () => {
 	expect(requestCost("workers-ai", "@cf/openai/gpt-oss-20b", million, at)).toBe(500_000);
 	expect(requestCost("workers-ai", "@cf/zai-org/glm-4.7-flash", million, at)).toBe(460_500);
 	expect(requestCost("workers-ai", "@cf/deepseek-ai/deepseek-v4.1-flash-1017", million, at)).toBe(
+		1_500_000,
+	);
+	expect(requestCost("workers-ai", "@cf/deepseek-ai/deepseek-v4.1-flash-1214", million, at)).toBe(
 		1_500_000,
 	);
 	expect(requestCost("workers-ai", "@cf/qwen/qwen3.8-27b", million, at)).toBe(3_650_000);
@@ -137,4 +140,20 @@ it("prices the Workers AI models the catalog lists, and no others", () => {
 	expect(requestCost("workers-ai", "@cf/meta/llama-3.1-8b-instruct", million, at)).toBeNull();
 	// Prices belong to a provider: the same id under another one is not listed.
 	expect(priceOf("openai", "@cf/openai/gpt-oss-20b", at)).toBeNull();
+});
+
+// Cloudflare serves DeepSeek V4.1 Flash 1017 with 1214 from 28 December 2026, at the same prices:
+// an alias, not a removal. A saved agent on 1017 keeps answering, so its runs keep counting toward
+// the daily limit and nothing tells its owner the model is gone.
+it("keeps pricing a Workers AI model Cloudflare aliases to its successor", () => {
+	const million = tokens(1_000_000, 1_000_000);
+	for (const when of ["2026-12-27", "2026-12-28", "2027-06-01"]) {
+		expect(
+			requestCost("workers-ai", "@cf/deepseek-ai/deepseek-v4.1-flash-1017", million, day(when)),
+		).toBe(1_500_000);
+		expect(
+			requestCost("workers-ai", "@cf/deepseek-ai/deepseek-v4.1-flash-1214", million, day(when)),
+		).toBe(1_500_000);
+	}
+	expect(workersAiRemoved("@cf/deepseek-ai/deepseek-v4.1-flash-1017")).toBe(false);
 });

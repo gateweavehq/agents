@@ -27,7 +27,7 @@ import { setUpTrackTriage, type TrackTriageSetUp } from "#/lib/track-triage";
 const SUGGESTED_MODELS: Partial<Record<ModelProvider, string>> = {
 	anthropic: "claude-haiku-5-5",
 	// The same as the connect step's: see `SUGGESTED_MODELS` in `track-connect-step.tsx`.
-	"workers-ai": "@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+	"workers-ai": "@cf/deepseek-ai/deepseek-v4.1-flash-1214",
 };
 
 const SELECT = "h-9 w-full rounded-md border bg-transparent px-2 text-sm";

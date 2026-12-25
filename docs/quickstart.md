@@ -313,7 +313,7 @@ The agent needs a model. Choose one of two routes:
 11. Choose **Agents** in the sidebar, then **New agent**. Enter `Helper` as the **Name**. The
     **Provider** already reads the provider you added a key for, or **Workers AI** if you took steps
     7 to 10, because no other provider has a key. With your own key, choose one of the provider's
-    models in **Model**. With Workers AI, enter `@cf/deepseek-ai/deepseek-v4.1-flash-1017`, a model
+    models in **Model**. With Workers AI, enter `@cf/deepseek-ai/deepseek-v4.1-flash-1214`, a model
     Cloudflare lists as current, billed at the prices above. Leave **Instructions** at **None**, then
     choose **Create agent**.
 
