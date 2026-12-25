@@ -39,6 +39,7 @@ import {
 	saveProviderKey,
 	type WorkersAiSpend,
 } from "#/lib/providers";
+import { sandboxCountsCopy } from "#/lib/sandbox-copy";
 import { useDocumentTitle } from "#/lib/title";
 
 export const Route = createFileRoute("/$workspace/settings/models")({
@@ -115,7 +116,12 @@ function ModelsPage() {
 				models={data.workersAiModels}
 				invitation={data.invitation}
 			/>
-			<Sandboxes offer={data.sandbox} time={data.sandboxTime} invitation={data.invitation} />
+			<Sandboxes
+				offer={data.sandbox}
+				time={data.sandboxTime}
+				invitation={data.invitation}
+				idleMinutes={data.sandboxIdleMinutes ?? SANDBOX_IDLE_MINUTES}
+			/>
 		</div>
 	);
 }
@@ -221,10 +227,13 @@ function Sandboxes({
 	offer,
 	time,
 	invitation,
+	idleMinutes,
 }: {
 	offer: SandboxOffer;
 	time: SandboxTime | null;
 	invitation: string | null;
+	/** Minutes without use after which a sandbox stops, as the server sets it (`SANDBOX_IDLE_MINUTES`). */
+	idleMinutes: number;
 }) {
 	const limit = time?.limit ?? null;
 	const monthLimit = time?.monthLimit ?? null;
@@ -238,7 +247,7 @@ function Sandboxes({
 				</h2>
 				<p className="text-sm text-muted-foreground">
 					{offer === "offered"
-						? `Agents with a sandbox run commands and edit files on a Linux machine of their own. Whoever runs this server pays for the machines, so the workspace has at most ${MAX_WORKSPACE_SANDBOXES} at once${limit === null ? "" : `, with up to ${minutes(limit)} a day`}${monthLimit === null ? "" : `, with up to ${minutes(monthLimit)} a month`}. A sandbox counts from a turn until ${SANDBOX_IDLE_MINUTES} minutes after its conversation's last.`
+						? `Agents with a sandbox run commands and edit files on a Linux machine of their own. Whoever runs this server pays for the machines, so the workspace has at most ${MAX_WORKSPACE_SANDBOXES} at once${limit === null ? "" : `, with up to ${minutes(limit)} a day`}${monthLimit === null ? "" : `, with up to ${minutes(monthLimit)} a month`}. ${sandboxCountsCopy(idleMinutes)}`
 						: offer === "by-invitation"
 							? "This server runs sandboxes only for the workspaces it invites. Whoever runs it can invite this one."
 							: "This server does not run sandboxes. Whoever runs it can turn them on; see the README in the repository."}
