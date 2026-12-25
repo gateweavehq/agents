@@ -539,3 +539,25 @@ it("refuses before leaving for a provider with no key or a repository the app do
 	// Nothing was kept for any of them.
 	expect(await holdings(registry)).toEqual(NOTHING);
 });
+
+it("refuses before leaving for a Track whose MCP endpoint is off, and names the setting", async () => {
+	const { owner, slug, registry } = await workspace();
+	track.mcpOff = true;
+	try {
+		const off = await start(owner, slug, TRIAGE);
+		expect(off.failed).toBe(true);
+		expect(off.address).toBeUndefined();
+		expect(off.text).toContain("MCP endpoint is off");
+		expect(off.text).toContain("BETTER_AUTH_URL");
+		// Nothing was kept, and Track was asked nothing beyond its endpoint.
+		expect(await holdings(registry)).toEqual(NOTHING);
+	} finally {
+		track.mcpOff = false;
+	}
+	const asked = track.mcpUnsigned;
+	const on = await start(owner, slug, TRIAGE);
+	expect(on.failed).toBe(false);
+	expect(on.address).toBeDefined();
+	// The endpoint was asked once, without a key, and turned that away as Track does.
+	expect(track.mcpUnsigned).toBe(asked + 1);
+});

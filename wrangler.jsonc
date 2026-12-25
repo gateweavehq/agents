@@ -35,6 +35,7 @@
 			{ "name": "REGISTRY", "class_name": "RegistryDO" },
 			{ "name": "CONVERSATIONS", "class_name": "ConversationAgent" },
 			{ "name": "RATE_LIMITER", "class_name": "RateLimiter" },
+			// sandbox: { "name": "SANDBOX", "class_name": "RunnerSandbox" },
 			{ "name": "SANDBOX_METER", "class_name": "SandboxMeterDO" }
 		]
 	},
@@ -46,6 +47,17 @@
 	// RunnerSandbox is each conversation's sandbox. It does nothing unless an environment binds it
 	// as SANDBOX with a container, as cloud and staging do: a sandbox needs Docker to deploy and is
 	// paid by the account, so self-hosted deploys leave it off until their operator opts in.
+	// To turn sandboxes on, remove the `// sandbox:` mark, with the space after it, from the eight
+	// lines that start with it: the SANDBOX binding above and the `containers` entry below. Then deploy from a machine with
+	// Docker. Your account pays for the Containers time, on the Workers Paid plan; set the SANDBOX_*
+	// limits first (docs/self-hosting.md#sandboxes).
+	// sandbox: "containers": [
+	// sandbox: 	{
+	// sandbox: 		"class_name": "RunnerSandbox",
+	// sandbox: 		"scheduling_policy": "durable_object",
+	// sandbox: 		"images": { "sandbox": { "dockerfile": "./sandbox/Dockerfile" } }
+	// sandbox: 	}
+	// sandbox: ],
 	"exports": {
 		"RegistryDO": { "type": "durable-object", "storage": "sqlite" },
 		"ConversationAgent": { "type": "durable-object", "storage": "sqlite" },

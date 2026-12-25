@@ -520,8 +520,10 @@ A sandbox is a Linux machine for each conversation with an agent that has one. T
 commands and edits files there, and Claude Code, Codex and OpenCode run there too. To turn
 sandboxes on:
 
-1. Add the `SANDBOX` binding and the `containers` entry that the `staging` environment in
-   `wrangler.jsonc` has to the environment you deploy.
+1. In the top level of `wrangler.jsonc`, remove the `// sandbox:` mark, with the space after it,
+   from the eight lines that start with it: the `SANDBOX` binding and the `containers` entry. They
+   are the ones the `staging` environment has, and a test keeps them so. To turn sandboxes on for
+   another environment, copy them from `staging` into it.
 2. Deploy from a machine with Docker, which builds `sandbox/Dockerfile`.
 
 Your account pays for the [Containers](https://developers.cloudflare.com/containers/pricing/) time,

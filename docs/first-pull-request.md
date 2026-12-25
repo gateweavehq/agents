@@ -127,27 +127,22 @@ Needs the Workers Paid plan, and a machine with Docker running, Node.js 24 (22+ 
 Bun 1.5. Not tried in the rehearsal.
 
 1. Clone your copy of the repository and run `bun install`.
-2. In `wrangler.jsonc`, at the top level, add the sandbox to the Durable Object bindings and add
-   the container, as the `staging` environment further down the file has them:
+2. In `wrangler.jsonc`, at the top level, remove the `// sandbox:` mark, with the space after it,
+   from the eight lines that start with it. One is the sandbox's Durable Object binding, the
+   others its container:
 
    ```jsonc
-   "durable_objects": {
-   	"bindings": [
-   		{ "name": "REGISTRY", "class_name": "RegistryDO" },
-   		{ "name": "CONVERSATIONS", "class_name": "ConversationAgent" },
-   		{ "name": "RATE_LIMITER", "class_name": "RateLimiter" },
-   		{ "name": "SANDBOX", "class_name": "RunnerSandbox" },
-   		{ "name": "SANDBOX_METER", "class_name": "SandboxMeterDO" }
-   	]
-   },
-   "containers": [
-   	{
-   		"class_name": "RunnerSandbox",
-   		"scheduling_policy": "durable_object",
-   		"images": { "sandbox": { "dockerfile": "./sandbox/Dockerfile" } }
-   	}
-   ],
+   // sandbox: { "name": "SANDBOX", "class_name": "RunnerSandbox" },
    ```
+
+   becomes
+
+   ```jsonc
+   { "name": "SANDBOX", "class_name": "RunnerSandbox" },
+   ```
+
+   and the `containers` entry under the comment that begins "RunnerSandbox is each conversation's
+   sandbox" the same way.
 
 3. Run `bun run wrangler login`, then `bun run deploy`. It builds the image and deploys.
 4. Set the limits you want before anyone uses them: `SANDBOX_WORKSPACES`,

@@ -161,8 +161,9 @@ offers it only to the workspaces you list, and `WORKERS_AI_DAILY_DOLLARS` limits
 spend on it in a day; see [docs/self-hosting.md](docs/self-hosting.md).
 
 To let agents have a sandbox, a Linux machine per conversation where they run commands and edit
-files, add the `SANDBOX` binding and the `containers` entry that the `staging` environment in
-`wrangler.jsonc` has to the environment you deploy. Deploying then needs Docker, which builds
+files, remove the `// sandbox:` mark, with the space after it, from the eight lines of the top
+level of `wrangler.jsonc` that start with it: the `SANDBOX` binding and the `containers` entry.
+Deploying then needs Docker, which builds
 `sandbox/Dockerfile`, and your Cloudflare account pays for the
 [Containers](https://developers.cloudflare.com/containers/) time; each workspace has at most three
 sandboxes at once, and each stops after 5 minutes without use, unless `SANDBOX_IDLE_MINUTES` sets
