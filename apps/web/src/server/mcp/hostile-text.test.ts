@@ -74,7 +74,11 @@ describe("run_agent.task with hostile text", () => {
 			const [content] = result.content as { type: string; text: string }[];
 			const answer = content?.text ?? "";
 			expect(JSON.parse(answer)).toEqual(result.structuredContent);
-			expect(answer).not.toContain("rival");
+			expect(result.structuredContent).toEqual({
+				status: "started",
+				runId: "run-1",
+				conversationId: "conv-1",
+			});
 		});
 	}
 
