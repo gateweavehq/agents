@@ -107,7 +107,7 @@ export function describePullRequestCall(part: ToolCallPart): {
 		title?: string;
 		branch?: string;
 		state?: "open" | "closed" | "merged";
-		checks?: "passed" | "failed" | "not run";
+		checks?: "passed" | "failed" | "unverified" | "not run";
 		draft?: boolean;
 		additions?: number;
 		deletions?: number;
@@ -154,8 +154,10 @@ export function describePullRequestCall(part: ToolCallPart): {
 }
 
 /** A pull request's check result, or undefined when the stored output does not hold a known one. */
-function cardChecks(value: unknown): "passed" | "failed" | "not run" | undefined {
-	return value === "passed" || value === "failed" || value === "not run" ? value : undefined;
+function cardChecks(value: unknown): "passed" | "failed" | "unverified" | "not run" | undefined {
+	return value === "passed" || value === "failed" || value === "unverified" || value === "not run"
+		? value
+		: undefined;
 }
 
 /** A card field that is text, or undefined when the stored output does not hold one. */

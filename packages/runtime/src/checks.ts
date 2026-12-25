@@ -82,7 +82,11 @@ export interface CheckEvidenceContext {
  * because the run's time for checks was used up before the round began.
  */
 export interface CheckRound {
-	status: "passed" | "failed" | "not-run";
+	/**
+	 * `unverified` when every check that ran exited with 0 but whether the checkout was still the
+	 * commit could not be told after one of them: not a pass, and not a failure anybody saw.
+	 */
+	status: "passed" | "failed" | "unverified" | "not-run";
 	results: CheckResult[];
 	/**
 	 * What differed in the checkout from the commit after a check that exited with 0, in git's
@@ -199,7 +203,8 @@ export async function runChecks(
 		if (off !== null) stopped = "changed" in off ? EARLIER_CHANGED : EARLIER_UNVERIFIED;
 	}
 	if (!ran) return { status: "not-run", results };
-	return { status: stopped === null ? "passed" : "failed", results, ...off };
+	if (stopped === null) return { status: "passed", results };
+	return { status: off !== null && "unverified" in off ? "unverified" : "failed", results, ...off };
 }
 
 /** The sandbox's word on the checkout; when it has none, that the two could not be compared. */
@@ -272,7 +277,9 @@ export function describeDraft(round: CheckRound): string {
 		(result) => !checkPassed(result) && result.outcome.kind !== "not-run",
 	);
 	return [
-		`The repository's checks failed in ${CHECK_LIMITS.failedRounds} rounds of this run, so the work was pushed as it is. The pull request says which check failed, and a new one is opened as a draft.`,
+		round.status === "unverified"
+			? `The repository's checks did not pass in ${CHECK_LIMITS.failedRounds} rounds of this run, and in the last whether they ran on the commit could not be told, so the work was pushed as it is. The pull request says so, and a new one is opened as a draft.`
+			: `The repository's checks failed in ${CHECK_LIMITS.failedRounds} rounds of this run, so the work was pushed as it is. The pull request says which check failed, and a new one is opened as a draft.`,
 		failed ? describeFailedCheck(failed) : (describeChanged(round) ?? describeNotRun(round)),
 	].join("\n\n");
 }
@@ -378,6 +385,9 @@ export function observedChecksAfter(round: CheckRound | null): string {
 	if (round === null) return "not run; the repository has no checks";
 	if (round.status === "passed") return "passed on the pushed commit";
 	if (round.status === "not-run") return "not run; the time for checks was used up";
+	if (round.status === "unverified") {
+		return "not verified; the checks that ran exited with 0, but whether they ran on the pushed commit could not be told";
+	}
 	return "failed; the commands and results are above";
 }
 
@@ -542,7 +552,9 @@ function draftLine(round: CheckRound): string {
 	const why =
 		round.status === "not-run"
 			? "The checks could not run"
-			: `The checks failed in ${CHECK_LIMITS.failedRounds} rounds of this run`;
+			: round.status === "unverified"
+				? `The checks did not pass in ${CHECK_LIMITS.failedRounds} rounds of this run, and in the last whether they ran on the commit could not be told`
+				: `The checks failed in ${CHECK_LIMITS.failedRounds} rounds of this run`;
 	return `${why}, so Gateweave opens the pull request as a draft. One that was open already stays as it was.`;
 }
 
