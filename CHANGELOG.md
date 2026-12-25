@@ -8,6 +8,28 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/agents/releases) carries the same
 notes. Publishing a release deploys it to Gateweave Cloud.
 
+## [0.41.0] - 2026-12-25
+
+A small release of fixes. A new workspace's overview now offers the quickstart's first run, every page has a tab title of its own again, and a failed Claude Code or Codex turn says why it stopped.
+
+### Fixed
+
+- **A new workspace's first run.** With no repositories, the overview offered only Connect GitHub or GitLab, though the quickstart's first run needs no repository. An owner or admin now also gets "Talk to an agent": choose a model, define an agent, open Chat. A member gets Open Chat and is told who defines agents and who connects repositories. Once agents exist, it says "Chat with your agents". The New agent dialog says that instructions are optional and links the library. [#586](https://github.com/gateweavehq/agents/pull/586)
+- **Tab titles.** The workspace list, sign-in, the invitation pages and "Page not found" kept the tab title of the page before them, which a screen reader announces as the page's name. A page without a title of its own now shows "Gateweave Agents". [#584](https://github.com/gateweavehq/agents/pull/584)
+- **Why a Claude Code turn failed.** When Claude Code's result carried a list of errors, the outcome said only that Claude Code could not finish. It now quotes those errors, with any key in them masked. [#585](https://github.com/gateweavehq/agents/pull/585)
+- **Why a Codex turn stopped.** A Codex turn cut off by its time or memory limit after any warning blamed the warning. It now names the limit, and still quotes the warning when Codex stopped by itself. [#583](https://github.com/gateweavehq/agents/pull/583)
+
+### Internal
+
+- agents 0.36.0, @cloudflare/ai-chat 0.12.6, Wrangler 4.173.1, Miniflare 5.20261208.1, the Workers plugin for Vitest 1.11.3, Playwright 1.66.0 and @types/node 26.6.12. The MCP server package stays at 2.4.0, the version agents 0.36.0 pins, so it is not installed twice. [#579](https://github.com/gateweavehq/agents/pull/579)
+- The review replay records the tokens, cost and time of each model call, per row and per run. [#581](https://github.com/gateweavehq/agents/pull/581)
+- The lock repair says why it cannot go on when main no longer has a file it patches. [#578](https://github.com/gateweavehq/agents/pull/578)
+- Docs-only: why Wrangler stays on Node.js, and how deployed copies build. [#580](https://github.com/gateweavehq/agents/pull/580)
+
+### Upgrade
+
+No migration in this release, and no new variable, secret or binding. Rolling back to 0.40.0 loses nothing but the fixes above.
+
 ## [0.40.0] - 2026-12-24
 
 **Before you update a copy that Workers Builds deploys:** this release builds with Bun. If the build command under the Worker's Settings › Build starts with `pnpm`, change it to `npm run build` and the deploy command to `npm run deploy` first. Both also work with the release you run now. Otherwise the build stops and your copy keeps its old version. See [Updating](https://github.com/gateweavehq/agents/blob/main/docs/self-hosting.md#updating).
