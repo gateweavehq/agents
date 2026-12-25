@@ -2,10 +2,10 @@
 
 A fresh clone gets you Agents on your own Cloudflare account, at a workers.dev address, deployed
 from the command line, with you signed in as its first account and a workspace that holds an agent
-that answers your first message through Workers AI. Following this page on 26 November 2026 took
-about 3 minutes up to your first workspace, starting from an empty package cache, not counting
-installing the tools below or signing in to Cloudflare. The steps after that, from the Workers AI
-token to the first answer, weren't timed.
+that answers your first message, with your own key from Anthropic, OpenAI or Google or through
+Workers AI. Following this page on 26 November 2026 took about 3 minutes up to your first workspace,
+starting from an empty package cache, not counting installing the tools below or signing in to
+Cloudflare. The steps after that, from the model to the first answer, weren't timed.
 
 This is the shortest path: no custom domain, no sign-in provider, no email, no GitHub App and no
 sandboxes. The rest is in [self-hosting.md](self-hosting.md).
@@ -217,6 +217,17 @@ Docker is not needed: sandboxes are off until you turn them on.
 
 <!-- timed run stops here -->
 
+The agent needs a model. Choose one of two routes:
+
+- **You have an API key from Anthropic, OpenAI or Google.** Choose **Settings** in the sidebar,
+  then **Models**. Under **Model providers**, choose **Add key** beside the provider, paste the key
+  and choose **Save key**. The row then shows the key's last four characters. Go on at step 11.
+  This needs no command line and no change on Cloudflare, and the provider bills the agent's runs
+  to your account with them.
+- **You have no such key.** Steps 7 to 10 turn on Workers AI, which this server's Cloudflare account
+  pays for. It needs a token made in the dashboard and a Workers Paid plan, because the model below
+  is not offered on Free.
+
 7. Make a Cloudflare API token for Workers AI, and copy your account id while you are there. In the
    [Cloudflare dashboard](https://dash.cloudflare.com), open the **Workers AI** page and choose
    **Use REST API**. Choose **Create a Workers AI API Token**, check the prefilled permissions,
@@ -300,13 +311,15 @@ Docker is not needed: sandboxes are off until you turn them on.
     </details>
 
 11. Choose **Agents** in the sidebar, then **New agent**. Enter `Helper` as the **Name**. The
-    **Provider** already reads **Workers AI**, because no other provider has a key. In **Model**,
-    enter `@cf/deepseek-ai/deepseek-v4.1-flash-1017`, a model Cloudflare lists as current, billed at
-    the prices above. Leave **Instructions** at **None**, then choose **Create agent**.
+    **Provider** already reads the provider you added a key for, or **Workers AI** if you took steps
+    7 to 10, because no other provider has a key. With your own key, choose one of the provider's
+    models in **Model**. With Workers AI, enter `@cf/deepseek-ai/deepseek-v4.1-flash-1017`, a model
+    Cloudflare lists as current, billed at the prices above. Leave **Instructions** at **None**, then
+    choose **Create agent**.
 
-    Choose the model this page names rather than one you remember: Cloudflare removed sixteen
-    Workers AI text models on 20 November 2026, and an agent set to one of them fails with a message
-    that says so. [When Cloudflare removes a Workers AI
+    For Workers AI, choose the model this page names rather than one you remember: Cloudflare
+    removed sixteen Workers AI text models on 20 November 2026, and an agent set to one of them
+    fails with a message that says so. [When Cloudflare removes a Workers AI
 model](self-hosting.md#when-cloudflare-removes-a-workers-ai-model) has the rest.
 
     <details>
@@ -318,7 +331,8 @@ model](self-hosting.md#when-cloudflare-removes-a-workers-ai-model) has the rest.
     </details>
 
 12. Choose **Chat** in the sidebar. Under **Start a conversation**, the list **Agents** shows
-    **Helper** with "Workers AI" and the model's id under its name. Choose **Chat** beside it.
+    **Helper** with the provider's name, such as "Workers AI", and the model's id under its name.
+    Choose **Chat** beside it.
 
     <details>
     <summary>Expected output</summary>
