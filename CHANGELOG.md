@@ -8,6 +8,25 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/agents/releases) carries the same
 notes. Publishing a release deploys it to Gateweave Cloud.
 
+## [0.41.1] - 2026-12-25
+
+A small release of fixes. New set-ups start from the current DeepSeek model, and evidence statuses that GitHub refuses are no longer sent again every hour.
+
+### Changed
+
+- **DeepSeek V4.1 Flash 1214 for new set-ups.** From 28 December 2026 Cloudflare serves requests for `deepseek-v4.1-flash-1017` with 1214, at the same prices. The review dialog, the Track connect step and the Track triage dialog now preselect 1214. Saved agents are not changed and keep working. [#595](https://github.com/gateweavehq/agents/pull/595)
+- **A shorter way to a first answer.** The quickstart offers a workspace's own Anthropic, OpenAI or Google key before the Workers AI token. A copy turns sandboxes on by removing a mark in `wrangler.jsonc`; as the file stands, a deploy has no sandbox, as before. [#591](https://github.com/gateweavehq/agents/pull/591)
+
+### Fixed
+
+- **Statuses GitHub refuses.** When the GitHub App lacks the "Commit statuses" permission, each check evidence status failed and was tried again every hour without end. A refusal that a retry cannot heal now ends the job, is logged once, and that installation takes no new status jobs for a day. Other failures are still tried again. [#593](https://github.com/gateweavehq/agents/pull/593)
+- **Connect Track.** When Track's MCP endpoint is off, the step says which setting to change. [#591](https://github.com/gateweavehq/agents/pull/591)
+- **Sandbox idle minutes.** Settings › Models named 5 minutes even where `SANDBOX_IDLE_MINUTES` sets another number. It now shows the server's value. [#592](https://github.com/gateweavehq/agents/pull/592)
+
+### Upgrade
+
+No migration in this release, and no new variable, secret or binding. Rolling back to 0.41.0 loses nothing but the fixes above.
+
 ## [0.41.0] - 2026-12-25
 
 A small release of fixes. A new workspace's overview now offers the quickstart's first run, every page has a tab title of its own again, and a failed Claude Code or Codex turn says why it stopped.
