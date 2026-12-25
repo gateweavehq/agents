@@ -482,6 +482,92 @@ describe("an agent whose engine is Claude Code", () => {
 		expect(turn.error).toBe("Claude Code could not finish: API Error: 400 prompt is too long");
 	});
 
+	it("quotes the result's errors list when the turn fails without a synthetic message", async () => {
+		const { stub, machine } = await conversation();
+		await machine.scriptEngine({
+			lines: [
+				INIT,
+				result({
+					subtype: "error_during_execution",
+					is_error: true,
+					errors: ["Error: EACCES: permission denied, open '/root/.claude.json'"],
+				}),
+			],
+		});
+		const socket = await connect(stub);
+		const turn = await ask(socket, "Hello");
+		socket.close();
+
+		expect(turn.error).toBe(
+			"Claude Code could not finish: Error: EACCES: permission denied, open '/root/.claude.json'",
+		);
+	});
+
+	it("quotes the message a rejected resume fails with", async () => {
+		const { stub, machine } = await conversation();
+		await machine.scriptEngine({
+			lines: [
+				INIT,
+				result({
+					subtype: "error_during_execution",
+					is_error: true,
+					errors: [
+						"Resume rejected by --resume-drops-turn: session turned out shorter than the resume point",
+					],
+				}),
+			],
+		});
+		const socket = await connect(stub);
+		const turn = await ask(socket, "Hello");
+		socket.close();
+
+		expect(turn.error).toBe(
+			"Claude Code could not finish: Resume rejected by --resume-drops-turn: session turned out shorter than the resume point",
+		);
+	});
+
+	it("masks a key a provider's error repeats, as every log tail does", async () => {
+		const { stub, machine } = await conversation();
+		await machine.scriptEngine({
+			lines: [
+				INIT,
+				result({
+					subtype: "error_during_execution",
+					is_error: true,
+					errors: ["API Error: 401 invalid x-api-key (sk-ant-api03-****-wxyz)"],
+				}),
+			],
+		});
+		const socket = await connect(stub);
+		const turn = await ask(socket, "Hello");
+		socket.close();
+
+		expect(turn.error).toBe(
+			"Claude Code could not finish: API Error: 401 invalid x-api-key ([key])",
+		);
+	});
+
+	it("keeps the workspace's words for a key refusal even when the errors list says more", async () => {
+		const { stub, machine } = await conversation();
+		await machine.scriptEngine({
+			lines: [
+				INIT,
+				assistant(
+					"msg_1",
+					{ type: "text", text: "x" },
+					{ input_tokens: 0, output_tokens: 0 },
+					{ error: "authentication_failed", model: "<synthetic>" },
+				),
+				result({ is_error: true, errors: ["API Error: 401 invalid x-api-key"] }),
+			],
+		});
+		const socket = await connect(stub);
+		const turn = await ask(socket, "Hello");
+		socket.close();
+
+		expect(turn.error).toContain("refused the workspace's key");
+	});
+
 	it("fails the turn when Claude Code stops without a result", async () => {
 		const { registry, stub, machine } = await conversation();
 		await machine.scriptEngine({ lines: [INIT] });
