@@ -366,6 +366,76 @@ describe("an agent whose engine is Codex", () => {
 		expect(turn.error).toBe("Codex stopped before it finished.");
 		expect((await registry.listRuns())[0]).toMatchObject({ status: "failed" });
 	});
+
+	// Codex 0.165.0 writes a deprecation notice, a warning or a reconnection as an `error` item or
+	// event and goes on. A turn it then left unfinished failed for how Codex stopped, not for that.
+	const DEPRECATION =
+		"`[features].web_search_request` is deprecated. Use `tools.web_search` instead (status 429 in old configs).";
+	const warned = (
+		exit?: { code: number | null; seconds: number; log: string },
+		message = DEPRECATION,
+	) => ({
+		lines: [
+			event("thread.started", { thread_id: "thread-1" }),
+			event("turn.started"),
+			event("item.completed", { item: { id: "item_0", type: "error", message } }),
+		],
+		...(exit ? { exit } : {}),
+	});
+
+	it("names the time limit, not an earlier warning, when Codex ran out of time", async () => {
+		const { registry, stub, machine } = await conversation();
+		await machine.scriptEngine(warned({ code: 124, seconds: 3600, log: "" }));
+		const socket = await connect(stub);
+		const turn = await ask(socket, "Hello");
+		socket.close();
+
+		// Not "OpenAI is limiting the workspace's requests", which the notice's "429" would give.
+		expect(turn.error).toBe("Codex ran for 60 minutes, the most one message may take.");
+		expect((await registry.listRuns())[0]).toMatchObject({ status: "failed", error: turn.error });
+	});
+
+	it("names the lack of memory, not an earlier warning, when the kernel killed Codex", async () => {
+		const { stub, machine } = await conversation();
+		await machine.scriptEngine(warned({ code: 137, seconds: 90, log: "" }));
+		const socket = await connect(stub);
+		const turn = await ask(socket, "Hello");
+		socket.close();
+
+		expect(turn.error).toBe(
+			"Codex was killed before it finished, most likely because the sandbox ran out of memory.",
+		);
+	});
+
+	it("still quotes the warning when Codex stopped on its own after it", async () => {
+		const { stub, machine } = await conversation();
+		const notice = "Model rerouted: gpt-5.5 is not available, using gpt-5.4.";
+		await machine.scriptEngine(
+			warned({ code: 1, seconds: 4, log: "panicked at codex-rs/core" }, notice),
+		);
+		const socket = await connect(stub);
+		const turn = await ask(socket, "Hello");
+		socket.close();
+
+		expect(turn.error).toBe(`Codex stopped before it finished: ${notice}`);
+	});
+
+	it("still says why from a top-level error event when nothing stopped Codex from outside", async () => {
+		const { stub, machine } = await conversation();
+		await machine.scriptEngine({
+			lines: [
+				event("turn.started"),
+				event("error", { message: "stream disconnected before completion: reconnecting 5/5" }),
+			],
+		});
+		const socket = await connect(stub);
+		const turn = await ask(socket, "Hello");
+		socket.close();
+
+		expect(turn.error).toBe(
+			"Codex stopped before it finished: stream disconnected before completion: reconnecting 5/5",
+		);
+	});
 });
 
 describe("Codex's command", () => {
