@@ -250,9 +250,12 @@ export class CodexTurn implements EngineTurn {
 	end(): EngineOutcome {
 		this.#endStep();
 		if (this.#completed) return { status: "succeeded" };
-		const words = this.#failure ?? this.#detail;
-		if (words === null) return UNFINISHED;
-		return failed(describeFailure(this.#agent, words, this.#failure === null));
+		if (this.#failure !== null) return failed(describeFailure(this.#agent, this.#failure, false));
+		if (this.#detail === null) return UNFINISHED;
+		// Codex goes on after a warning, a deprecation notice or a reconnection. A turn that then
+		// stops without ending keeps the warning for when nothing else says why, but a time limit
+		// or a kill in its exit is the cause: settle decides.
+		return { status: "unfinished", said: describeFailure(this.#agent, this.#detail, true) };
 	}
 
 	#started(item: { id: string }, now: number): void {
