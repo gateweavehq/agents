@@ -1464,6 +1464,11 @@ until their operator opts in. Cloud offers them only to the workspaces it invite
     not be required on a queue-protected branch until the app has the merge-queue event and that
     path has been qualified against a test repository.
     A pull request that failed its checks still stays as it is.
+    A status job is given up a day after it was queued. A refusal that retrying cannot heal (401,
+    403, 404, or 422 on the token request, as when the app lacks Commit statuses) ends the job at
+    once, and the installation then takes no new status jobs for a day. Each refusal is logged
+    once with GitHub's code and message, so a missing permission costs one log line a day per
+    installation instead of an hourly retry for every head.
     Disconnecting a GitHub installation waits for status POSTs already dispatched for that
     installation before its registry scope is removed. Full workspace deletion has a separate
     limit: it releases the D1 installation link before an already dispatched status POST drains,

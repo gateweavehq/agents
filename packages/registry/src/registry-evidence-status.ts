@@ -1,6 +1,7 @@
 import {
 	CHECK_EVIDENCE_STATUS_CONTEXT,
 	createCommitStatus,
+	GitHubError,
 	observedPullRequest,
 	openPullRequestsForHead,
 	sharedApp,
@@ -18,6 +19,18 @@ export function evidenceKey(repository: string, number: number, head: string): s
 	return `pull-request-evidence:${repository}:${evidencePullNumber.parse(number)}:${evidenceHead.parse(head)}`;
 }
 
+/** A job is given up a day after it was queued, whatever GitHub answered meanwhile. */
+const EVIDENCE_STATUS_LIFETIME_MS = 86_400_000;
+/** How long a refused installation takes no new jobs, and so how often its refusal is logged. */
+const EVIDENCE_STATUS_REFUSAL_MS = 86_400_000;
+/**
+ * Answers that do not heal by retrying: the app lacks a permission (403, or 422 on the token
+ * request), the installation or repository is gone (404), or the app's key is refused (401).
+ */
+const REFUSED = new Set([401, 403, 404, 422]);
+
+export type EvidenceStatusRefusal = { status: number; message: string; at: number };
+
 export type EvidenceStatusWork = {
 	externalId: string;
 	head: string;
@@ -32,6 +45,8 @@ export type EvidenceStatusWork = {
 	hints: number[];
 	overflow: boolean;
 	overflowAt?: number;
+	/** When this job was queued. Jobs queued before it was recorded get it at their next send. */
+	queuedAt?: number;
 };
 
 type EvidenceStatusDeps = {
@@ -63,6 +78,7 @@ export class RegistryEvidenceStatus {
 	readonly #posts: Map<string, Set<Promise<void>>>;
 	readonly #evidenceStatusPrefix = "check-evidence-status-work:";
 	readonly #evidenceAckPrefix = "check-evidence-status-ack:";
+	readonly #refusalPrefix = "check-evidence-status-refused:";
 
 	constructor(deps: EvidenceStatusDeps) {
 		this.#storage = deps.storage;
@@ -102,6 +118,25 @@ export class RegistryEvidenceStatus {
 			(ack.lifetime ?? "") === this.#evidenceLifetimeOf(route.installationId ?? "", externalId)
 		);
 	}
+	/** The installation's recent refusal, if GitHub refused it within the last day. */
+	refusal(installationId: string): EvidenceStatusRefusal | null {
+		const refusal = this.#storage.kv.get<EvidenceStatusRefusal>(
+			`${this.#refusalPrefix}${installationId}`,
+		);
+		return refusal && Date.now() - refusal.at < EVIDENCE_STATUS_REFUSAL_MS ? refusal : null;
+	}
+	/** Records a refusal once a day per installation, and logs it with GitHub's answer then. */
+	#refused(installationId: string, error: GitHubError): void {
+		if (this.refusal(installationId)) return;
+		this.#storage.kv.put(`${this.#refusalPrefix}${installationId}`, {
+			status: error.status,
+			message: error.message,
+			at: Date.now(),
+		} satisfies EvidenceStatusRefusal);
+		console.error(
+			`GitHub refused the check evidence status for installation ${installationId} (${error.status}): ${error.message}. No new status jobs for this installation for 24 hours; does the app have "Commit statuses: read and write"?`,
+		);
+	}
 	statusWork() {
 		return this.#storage.kv.list<{
 			externalId: string;
@@ -131,6 +166,7 @@ export class RegistryEvidenceStatus {
 			: undefined;
 		if (!repository?.installationId || this.#disconnecting.has(repository.installationId))
 			return null;
+		if (this.refusal(repository.installationId)) return null;
 		const previous = this.#storage.kv.get<{
 			hints: number[];
 			overflow: boolean;
@@ -176,6 +212,7 @@ export class RegistryEvidenceStatus {
 			hints,
 			overflow,
 			overflowAt,
+			queuedAt: Date.now(),
 		});
 		return key;
 	}
@@ -237,6 +274,7 @@ export class RegistryEvidenceStatus {
 			hints: number[];
 			overflow: boolean;
 			overflowAt?: number;
+			queuedAt?: number;
 			owner: string;
 			name: string;
 		}>(key);
@@ -274,6 +312,15 @@ export class RegistryEvidenceStatus {
 				this.#storage.kv.get<{ version: string }>(key)?.version === work.version
 			)
 				this.#storage.kv.delete(key);
+			return;
+		}
+		// A job queued before queuedAt was recorded gets its day from now, and keeps it on retry.
+		work.queuedAt ??= Date.now();
+		if (
+			Date.now() - work.queuedAt >= EVIDENCE_STATUS_LIFETIME_MS ||
+			this.refusal(work.installationId)
+		) {
+			this.#finishEvidenceStatus(key, work.version);
 			return;
 		}
 		try {
@@ -411,6 +458,11 @@ export class RegistryEvidenceStatus {
 			if (state === "pending") await this.#retryEvidenceStatus(key, work);
 			else this.#finishEvidenceStatus(key, work.version);
 		} catch (error) {
+			if (error instanceof GitHubError && REFUSED.has(error.status)) {
+				this.#refused(work.installationId, error);
+				this.#finishEvidenceStatus(key, work.version);
+				return;
+			}
 			await this.#retryEvidenceStatus(key, work);
 			throw error;
 		}
@@ -457,6 +509,7 @@ export class RegistryEvidenceStatus {
 			hints: number[];
 			overflow: boolean;
 			overflowAt?: number;
+			queuedAt?: number;
 			owner: string;
 			name: string;
 		},
