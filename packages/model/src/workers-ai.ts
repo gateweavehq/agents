@@ -63,7 +63,9 @@ export function workersAiDailyLimit(settings: WorkersAiSettings): number | null 
  * set to one says so when it runs (`describeFailure` in the runtime). An agent's model is never
  * changed for it: an owner or admin chose it, and another costs something else.
  *
- * The next removal is a line here.
+ * The next removal is a line here. A model Cloudflare only aliases to another is not one: from
+ * 28 December 2026 `@cf/deepseek-ai/deepseek-v4.1-flash-1017` is served by `…-1214` and keeps
+ * answering, so listing it would tell its agents it is gone and stop counting their spend.
  *
  * - https://developers.cloudflare.com/changelog/post/2026-11-05-planned-model-deprecations/
  *   (read 2026-11-18; the day was moved from 15 to 20 November)

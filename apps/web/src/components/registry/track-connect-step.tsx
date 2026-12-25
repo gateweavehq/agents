@@ -33,14 +33,15 @@ const SUGGESTED_MODELS: Record<TrackConnectPurpose, Partial<Record<ModelProvider
 	work: {
 		anthropic: "claude-sonnet-5-5",
 		openai: "gpt-5.5",
-		// Calls tools, with the catalog's largest context (1,048,576 tokens), checked 2026-11-18.
-		"workers-ai": "@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+		// Calls tools, with the catalog's largest context (1,048,576 tokens), checked 2026-11-18. The
+		// 1214 release, checked 2026-12-25: 1017 is served by it from 28 December 2026 (`packages/model/src/prices.ts`).
+		"workers-ai": "@cf/deepseek-ai/deepseek-v4.1-flash-1214",
 	},
 	triage: {
 		anthropic: "claude-haiku-5-5",
 		// Finished every run of a triage check with valid tool arguments, in about 10 s a run, where
 		// Llama 4 Scout took up to 21 s a turn; checked 2026-11-20.
-		"workers-ai": "@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+		"workers-ai": "@cf/deepseek-ai/deepseek-v4.1-flash-1214",
 	},
 };
 
