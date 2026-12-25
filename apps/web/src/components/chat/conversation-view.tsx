@@ -716,15 +716,22 @@ const PULL_STATES: Record<"open" | "closed" | "merged", { label: string; classNa
 	closed: { label: "Closed", className: "text-muted-foreground" },
 };
 
-const CHECK_STATES: Record<"passed" | "failed" | "not run", { label: string; className: string }> =
-	{
-		passed: {
-			label: "Checks passed",
-			className: "border-emerald-700/30 text-emerald-700 dark:text-emerald-400",
-		},
-		failed: { label: "Checks failed", className: "border-destructive/40 text-destructive" },
-		"not run": { label: "Checks could not run", className: "text-muted-foreground" },
-	};
+const CHECK_STATES: Record<
+	"passed" | "failed" | "unverified" | "not run",
+	{ label: string; className: string }
+> = {
+	passed: {
+		label: "Checks passed",
+		className: "border-emerald-700/30 text-emerald-700 dark:text-emerald-400",
+	},
+	failed: { label: "Checks failed", className: "border-destructive/40 text-destructive" },
+	// Every check that ran passed, but nobody could tell that they ran on the pushed commit.
+	unverified: {
+		label: "Checks not verified",
+		className: "border-amber-700/30 text-amber-700 dark:text-amber-400",
+	},
+	"not run": { label: "Checks could not run", className: "text-muted-foreground" },
+};
 
 /**
  * A call of `open_pull_request`, as a card: while it runs, a line that says so; when it fails, why
