@@ -1,0 +1,544 @@
+[
+	{
+		"ok": "e1ca4d09"
+	},
+	{
+		"ok": "2ffe4a55"
+	},
+	{
+		"ok": "2ffe4a55"
+	},
+	{
+		"problems": [["name", "Too small: expected string to have >=1 characters"]]
+	},
+	{
+		"problems": [["name", "Too small: expected string to have >=1 characters"]]
+	},
+	{
+		"ok": "140424e4"
+	},
+	{
+		"problems": [["name", "Too big: expected string to have <=200 characters"]]
+	},
+	{
+		"ok": "f4ff9564"
+	},
+	{
+		"problems": [["name", "Too big: expected string to have <=200 characters"]]
+	},
+	{
+		"problems": [["name", "Invalid input: expected string, received null"]]
+	},
+	{
+		"ok": "e1ca4d09"
+	},
+	{
+		"problems": [["name", "Invalid input: expected string, received boolean"]]
+	},
+	{
+		"ok": "5b5dbc9f"
+	},
+	{
+		"problems": [
+			["name", "Invalid input: expected string, received array"],
+			["name", "Too small: expected array to have >=1 items"]
+		]
+	},
+	{
+		"problems": [["name", "Invalid input: expected string, received object"]]
+	},
+	{
+		"problems": [["name", "Invalid input: expected string, received NaN"]]
+	},
+	{
+		"ok": "908f56a3"
+	},
+	{
+		"problems": [
+			[
+				"provider",
+				"Invalid option: expected one of \"anthropic\"|\"openai\"|\"google\"|\"workers-ai\""
+			]
+		]
+	},
+	{
+		"problems": [
+			[
+				"provider",
+				"Invalid option: expected one of \"anthropic\"|\"openai\"|\"google\"|\"workers-ai\""
+			]
+		]
+	},
+	{
+		"problems": [
+			[
+				"provider",
+				"Invalid option: expected one of \"anthropic\"|\"openai\"|\"google\"|\"workers-ai\""
+			]
+		]
+	},
+	{
+		"problems": [
+			[
+				"provider",
+				"Invalid option: expected one of \"anthropic\"|\"openai\"|\"google\"|\"workers-ai\""
+			]
+		]
+	},
+	{
+		"problems": [
+			[
+				"provider",
+				"Invalid option: expected one of \"anthropic\"|\"openai\"|\"google\"|\"workers-ai\""
+			]
+		]
+	},
+	{
+		"problems": [
+			[
+				"provider",
+				"Invalid option: expected one of \"anthropic\"|\"openai\"|\"google\"|\"workers-ai\""
+			]
+		]
+	},
+	{
+		"problems": [
+			[
+				"provider",
+				"Invalid option: expected one of \"anthropic\"|\"openai\"|\"google\"|\"workers-ai\""
+			]
+		]
+	},
+	{
+		"problems": [
+			[
+				"provider",
+				"Invalid option: expected one of \"anthropic\"|\"openai\"|\"google\"|\"workers-ai\""
+			]
+		]
+	},
+	{
+		"problems": [
+			[
+				"provider",
+				"Invalid option: expected one of \"anthropic\"|\"openai\"|\"google\"|\"workers-ai\""
+			]
+		]
+	},
+	{
+		"ok": "9020bb5c"
+	},
+	{
+		"problems": [
+			["model", "Choose a model"],
+			["model", "A model id has no spaces or special characters"]
+		]
+	},
+	{
+		"problems": [["model", "A model id has no spaces or special characters"]]
+	},
+	{
+		"problems": [["model", "Too big: expected string to have <=200 characters"]]
+	},
+	{
+		"problems": [["model", "Invalid input: expected string, received null"]]
+	},
+	{
+		"problems": [["model", "Invalid input: expected string, received undefined"]]
+	},
+	{
+		"problems": [["model", "Invalid input: expected string, received boolean"]]
+	},
+	{
+		"ok": "d61cefb0"
+	},
+	{
+		"problems": [
+			["model", "Invalid input: expected string, received array"],
+			["model", "Choose a model"]
+		]
+	},
+	{
+		"problems": [["model", "Invalid input: expected string, received object"]]
+	},
+	{
+		"problems": [["model", "Invalid input: expected string, received NaN"]]
+	},
+	{
+		"ok": "5fb38c28"
+	},
+	{
+		"problems": [
+			[
+				"engine",
+				"Invalid option: expected one of \"gateweave\"|\"claude-code\"|\"codex\"|\"opencode\""
+			]
+		]
+	},
+	{
+		"problems": [
+			[
+				"engine",
+				"Invalid option: expected one of \"gateweave\"|\"claude-code\"|\"codex\"|\"opencode\""
+			]
+		]
+	},
+	{
+		"problems": [
+			[
+				"engine",
+				"Invalid option: expected one of \"gateweave\"|\"claude-code\"|\"codex\"|\"opencode\""
+			]
+		]
+	},
+	{
+		"problems": [
+			[
+				"engine",
+				"Invalid option: expected one of \"gateweave\"|\"claude-code\"|\"codex\"|\"opencode\""
+			]
+		]
+	},
+	{
+		"problems": [
+			[
+				"engine",
+				"Invalid option: expected one of \"gateweave\"|\"claude-code\"|\"codex\"|\"opencode\""
+			]
+		]
+	},
+	{
+		"problems": [
+			[
+				"engine",
+				"Invalid option: expected one of \"gateweave\"|\"claude-code\"|\"codex\"|\"opencode\""
+			]
+		]
+	},
+	{
+		"problems": [
+			[
+				"engine",
+				"Invalid option: expected one of \"gateweave\"|\"claude-code\"|\"codex\"|\"opencode\""
+			]
+		]
+	},
+	{
+		"problems": [
+			[
+				"engine",
+				"Invalid option: expected one of \"gateweave\"|\"claude-code\"|\"codex\"|\"opencode\""
+			]
+		]
+	},
+	{
+		"problems": [
+			[
+				"engine",
+				"Invalid option: expected one of \"gateweave\"|\"claude-code\"|\"codex\"|\"opencode\""
+			]
+		]
+	},
+	{
+		"problems": [["repositoryId", "Choose the repository to review"]]
+	},
+	{
+		"ok": "29cb1b19"
+	},
+	{
+		"problems": [["repositoryId", "Too big: expected string to have <=64 characters"]]
+	},
+	{
+		"ok": "69943919"
+	},
+	{
+		"problems": [["repositoryId", "Too big: expected string to have <=64 characters"]]
+	},
+	{
+		"problems": [["repositoryId", "Invalid input: expected string, received null"]]
+	},
+	{
+		"problems": [["repositoryId", "Invalid input: expected string, received undefined"]]
+	},
+	{
+		"problems": [["repositoryId", "Invalid input: expected string, received boolean"]]
+	},
+	{
+		"ok": "3ea64876"
+	},
+	{
+		"problems": [
+			["repositoryId", "Invalid input: expected string, received array"],
+			["repositoryId", "Choose the repository to review"]
+		]
+	},
+	{
+		"problems": [["repositoryId", "Invalid input: expected string, received object"]]
+	},
+	{
+		"problems": [["repositoryId", "Invalid input: expected string, received NaN"]]
+	},
+	{
+		"problems": [["instructions", "Too small: expected string to have >=1 characters"]]
+	},
+	{
+		"ok": "1bf54140"
+	},
+	{
+		"problems": [["instructions", "Too big: expected string to have <=262144 characters"]]
+	},
+	{
+		"problems": [["instructions", "Too big: expected string to have <=262144 characters"]]
+	},
+	{
+		"problems": [["instructions", "Invalid input: expected string, received null"]]
+	},
+	{
+		"problems": [["instructions", "Invalid input: expected string, received undefined"]]
+	},
+	{
+		"problems": [["instructions", "Invalid input: expected string, received boolean"]]
+	},
+	{
+		"ok": "1a6f7c39"
+	},
+	{
+		"problems": [
+			["instructions", "Invalid input: expected string, received array"],
+			["instructions", "Too small: expected array to have >=1 items"]
+		]
+	},
+	{
+		"problems": [["instructions", "Invalid input: expected string, received object"]]
+	},
+	{
+		"problems": [["instructions", "Invalid input: expected string, received NaN"]]
+	},
+	{
+		"ok": "e1ca4d09"
+	},
+	{
+		"problems": [
+			["name", "Too small: expected string to have >=1 characters"],
+			["model", "Choose a model"],
+			["model", "A model id has no spaces or special characters"],
+			["repositoryId", "Choose the repository to review"],
+			["instructions", "Too small: expected string to have >=1 characters"]
+		]
+	},
+	{
+		"problems": [["", "Invalid input: expected object, received null"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected object, received undefined"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected object, received boolean"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected object, received string"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected object, received array"]]
+	},
+	{
+		"problems": [
+			[
+				"provider",
+				"Invalid option: expected one of \"anthropic\"|\"openai\"|\"google\"|\"workers-ai\""
+			],
+			["model", "Invalid input: expected string, received undefined"],
+			[
+				"engine",
+				"Invalid option: expected one of \"gateweave\"|\"claude-code\"|\"codex\"|\"opencode\""
+			],
+			["repositoryId", "Invalid input: expected string, received undefined"],
+			["instructions", "Invalid input: expected string, received undefined"]
+		]
+	},
+	{
+		"problems": [["", "Invalid input: expected object, received NaN"]]
+	},
+	{
+		"ok": "d12944ca"
+	},
+	{
+		"ok": "28f0397f"
+	},
+	{
+		"ok": "c6a79bf2"
+	},
+	{
+		"problems": [["found", "Too big: expected number to be <=1000"]]
+	},
+	{
+		"problems": [["found", "Too small: expected number to be >=0"]]
+	},
+	{
+		"problems": [["found", "Invalid input: expected int, received number"]]
+	},
+	{
+		"problems": [["found", "Invalid input: expected number, received string"]]
+	},
+	{
+		"problems": [
+			["found", "Too big: expected int to be <=9007199254740991"],
+			["found", "Too big: expected number to be <=1000"]
+		]
+	},
+	{
+		"problems": [["found", "Invalid input: expected number, received Infinity"]]
+	},
+	{
+		"problems": [["found", "Invalid input: expected number, received null"]]
+	},
+	{
+		"problems": [["found", "Invalid input: expected number, received undefined"]]
+	},
+	{
+		"problems": [["found", "Invalid input: expected number, received boolean"]]
+	},
+	{
+		"problems": [["found", "Invalid input: expected number, received string"]]
+	},
+	{
+		"problems": [["found", "Invalid input: expected number, received array"]]
+	},
+	{
+		"problems": [["found", "Invalid input: expected number, received object"]]
+	},
+	{
+		"problems": [["found", "Invalid input: expected number, received NaN"]]
+	},
+	{
+		"ok": "43593060"
+	},
+	{
+		"ok": "0e48dc69"
+	},
+	{
+		"problems": [["shown", "Too big: expected number to be <=1000"]]
+	},
+	{
+		"problems": [["shown", "Too small: expected number to be >=0"]]
+	},
+	{
+		"problems": [["shown", "Invalid input: expected int, received number"]]
+	},
+	{
+		"problems": [["shown", "Invalid input: expected number, received string"]]
+	},
+	{
+		"problems": [
+			["shown", "Too big: expected int to be <=9007199254740991"],
+			["shown", "Too big: expected number to be <=1000"]
+		]
+	},
+	{
+		"problems": [["shown", "Invalid input: expected number, received Infinity"]]
+	},
+	{
+		"problems": [["shown", "Invalid input: expected number, received null"]]
+	},
+	{
+		"problems": [["shown", "Invalid input: expected number, received undefined"]]
+	},
+	{
+		"problems": [["shown", "Invalid input: expected number, received boolean"]]
+	},
+	{
+		"problems": [["shown", "Invalid input: expected number, received string"]]
+	},
+	{
+		"problems": [["shown", "Invalid input: expected number, received array"]]
+	},
+	{
+		"problems": [["shown", "Invalid input: expected number, received object"]]
+	},
+	{
+		"problems": [["shown", "Invalid input: expected number, received NaN"]]
+	},
+	{
+		"ok": "cd26ffe7"
+	},
+	{
+		"ok": "ae4d6834"
+	},
+	{
+		"problems": [["proven", "Too big: expected number to be <=1000"]]
+	},
+	{
+		"problems": [["proven", "Too small: expected number to be >=0"]]
+	},
+	{
+		"problems": [["proven", "Invalid input: expected int, received number"]]
+	},
+	{
+		"problems": [["proven", "Invalid input: expected number, received string"]]
+	},
+	{
+		"problems": [
+			["proven", "Too big: expected int to be <=9007199254740991"],
+			["proven", "Too big: expected number to be <=1000"]
+		]
+	},
+	{
+		"problems": [["proven", "Invalid input: expected number, received Infinity"]]
+	},
+	{
+		"problems": [["proven", "Invalid input: expected number, received null"]]
+	},
+	{
+		"problems": [["proven", "Invalid input: expected number, received undefined"]]
+	},
+	{
+		"problems": [["proven", "Invalid input: expected number, received boolean"]]
+	},
+	{
+		"problems": [["proven", "Invalid input: expected number, received string"]]
+	},
+	{
+		"problems": [["proven", "Invalid input: expected number, received array"]]
+	},
+	{
+		"problems": [["proven", "Invalid input: expected number, received object"]]
+	},
+	{
+		"problems": [["proven", "Invalid input: expected number, received NaN"]]
+	},
+	{
+		"ok": "d12944ca"
+	},
+	{
+		"problems": [
+			["found", "Too small: expected number to be >=0"],
+			["shown", "Invalid input: expected int, received number"],
+			["proven", "Invalid input: expected number, received string"]
+		]
+	},
+	{
+		"problems": [["", "Invalid input: expected object, received null"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected object, received undefined"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected object, received boolean"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected object, received string"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected object, received array"]]
+	},
+	{
+		"problems": [
+			["found", "Invalid input: expected number, received undefined"],
+			["shown", "Invalid input: expected number, received undefined"],
+			["proven", "Invalid input: expected number, received undefined"]
+		]
+	},
+	{
+		"problems": [["", "Invalid input: expected object, received NaN"]]
+	}
+]

@@ -1,0 +1,1810 @@
+[
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "Pull request reviewer",
+				"provider": "anthropic",
+				"model": "gpt-5",
+				"engine": "gateweave",
+				"repositoryId": "r-1"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "Pull request reviewer",
+				"provider": "anthropic",
+				"model": "gpt-5",
+				"engine": "gateweave",
+				"repositoryId": "r-1"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": " ",
+			"review": {
+				"name": "Pull request reviewer",
+				"provider": "anthropic",
+				"model": "gpt-5",
+				"engine": "gateweave",
+				"repositoryId": "r-1"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "😀",
+			"review": {
+				"name": "Pull request reviewer",
+				"provider": "anthropic",
+				"model": "gpt-5",
+				"engine": "gateweave",
+				"repositoryId": "r-1"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "5",
+			"review": {
+				"name": "Pull request reviewer",
+				"provider": "anthropic",
+				"model": "gpt-5",
+				"engine": "gateweave",
+				"repositoryId": "r-1"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\"\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\"\n    ],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\"\n    ],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"provider": "anthropic",
+				"model": "gpt-5",
+				"engine": "gateweave",
+				"repositoryId": "r-1"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 200,\n    \"inclusive\": true,\n    \"path\": [\n      \"review\",\n      \"name\"\n    ],\n    \"message\": \"Too big: expected string to have <=200 characters\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+				"provider": "anthropic",
+				"model": "gpt-5",
+				"engine": "gateweave",
+				"repositoryId": "r-1"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 200,\n    \"inclusive\": true,\n    \"path\": [\n      \"review\",\n      \"name\"\n    ],\n    \"message\": \"Too big: expected string to have <=200 characters\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "Reviewer",
+				"provider": "anthropic",
+				"model": "gpt-5",
+				"engine": "gateweave",
+				"repositoryId": "r-1"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"review\",\n      \"name\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"name\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "Pull request reviewer",
+				"provider": "anthropic",
+				"model": "gpt-5",
+				"engine": "gateweave",
+				"repositoryId": "r-1"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"name\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"name\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "5",
+				"provider": "anthropic",
+				"model": "gpt-5",
+				"engine": "gateweave",
+				"repositoryId": "r-1"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"name\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"review\",\n      \"name\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"name\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"name\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "Pull request reviewer",
+				"provider": "anthropic",
+				"model": "gpt-5",
+				"engine": "gateweave",
+				"repositoryId": "r-1"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "Pull request reviewer",
+				"provider": "anthropic",
+				"model": "gpt-5",
+				"engine": "gateweave",
+				"repositoryId": "r-1"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "Pull request reviewer",
+				"provider": "openai",
+				"model": "gpt-5",
+				"engine": "gateweave",
+				"repositoryId": "r-1"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "Pull request reviewer",
+				"provider": "google",
+				"model": "gpt-5",
+				"engine": "gateweave",
+				"repositoryId": "r-1"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "Pull request reviewer",
+				"provider": "workers-ai",
+				"model": "gpt-5",
+				"engine": "gateweave",
+				"repositoryId": "r-1"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"anthropic\",\n      \"openai\",\n      \"google\",\n      \"workers-ai\"\n    ],\n    \"path\": [\n      \"review\",\n      \"provider\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"anthropic\\\"|\\\"openai\\\"|\\\"google\\\"|\\\"workers-ai\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"anthropic\",\n      \"openai\",\n      \"google\",\n      \"workers-ai\"\n    ],\n    \"path\": [\n      \"review\",\n      \"provider\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"anthropic\\\"|\\\"openai\\\"|\\\"google\\\"|\\\"workers-ai\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"anthropic\",\n      \"openai\",\n      \"google\",\n      \"workers-ai\"\n    ],\n    \"path\": [\n      \"review\",\n      \"provider\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"anthropic\\\"|\\\"openai\\\"|\\\"google\\\"|\\\"workers-ai\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"anthropic\",\n      \"openai\",\n      \"google\",\n      \"workers-ai\"\n    ],\n    \"path\": [\n      \"review\",\n      \"provider\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"anthropic\\\"|\\\"openai\\\"|\\\"google\\\"|\\\"workers-ai\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"anthropic\",\n      \"openai\",\n      \"google\",\n      \"workers-ai\"\n    ],\n    \"path\": [\n      \"review\",\n      \"provider\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"anthropic\\\"|\\\"openai\\\"|\\\"google\\\"|\\\"workers-ai\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"anthropic\",\n      \"openai\",\n      \"google\",\n      \"workers-ai\"\n    ],\n    \"path\": [\n      \"review\",\n      \"provider\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"anthropic\\\"|\\\"openai\\\"|\\\"google\\\"|\\\"workers-ai\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"anthropic\",\n      \"openai\",\n      \"google\",\n      \"workers-ai\"\n    ],\n    \"path\": [\n      \"review\",\n      \"provider\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"anthropic\\\"|\\\"openai\\\"|\\\"google\\\"|\\\"workers-ai\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"anthropic\",\n      \"openai\",\n      \"google\",\n      \"workers-ai\"\n    ],\n    \"path\": [\n      \"review\",\n      \"provider\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"anthropic\\\"|\\\"openai\\\"|\\\"google\\\"|\\\"workers-ai\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"anthropic\",\n      \"openai\",\n      \"google\",\n      \"workers-ai\"\n    ],\n    \"path\": [\n      \"review\",\n      \"provider\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"anthropic\\\"|\\\"openai\\\"|\\\"google\\\"|\\\"workers-ai\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"anthropic\",\n      \"openai\",\n      \"google\",\n      \"workers-ai\"\n    ],\n    \"path\": [\n      \"review\",\n      \"provider\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"anthropic\\\"|\\\"openai\\\"|\\\"google\\\"|\\\"workers-ai\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"anthropic\",\n      \"openai\",\n      \"google\",\n      \"workers-ai\"\n    ],\n    \"path\": [\n      \"review\",\n      \"provider\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"anthropic\\\"|\\\"openai\\\"|\\\"google\\\"|\\\"workers-ai\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "Pull request reviewer",
+				"provider": "anthropic",
+				"model": "gpt-5",
+				"engine": "gateweave",
+				"repositoryId": "r-1"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "Pull request reviewer",
+				"provider": "anthropic",
+				"model": "@cf/meta/llama-4",
+				"engine": "gateweave",
+				"repositoryId": "r-1"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "Pull request reviewer",
+				"provider": "anthropic",
+				"model": "gpt-5",
+				"engine": "gateweave",
+				"repositoryId": "r-1"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"review\",\n      \"model\"\n    ],\n    \"message\": \"Choose a model\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[\\\\x21-\\\\x7e]+$/\",\n    \"path\": [\n      \"review\",\n      \"model\"\n    ],\n    \"message\": \"A model id has no spaces or special characters\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"review\",\n      \"model\"\n    ],\n    \"message\": \"Choose a model\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[\\\\x21-\\\\x7e]+$/\",\n    \"path\": [\n      \"review\",\n      \"model\"\n    ],\n    \"message\": \"A model id has no spaces or special characters\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[\\\\x21-\\\\x7e]+$/\",\n    \"path\": [\n      \"review\",\n      \"model\"\n    ],\n    \"message\": \"A model id has no spaces or special characters\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[\\\\x21-\\\\x7e]+$/\",\n    \"path\": [\n      \"review\",\n      \"model\"\n    ],\n    \"message\": \"A model id has no spaces or special characters\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "Pull request reviewer",
+				"provider": "anthropic",
+				"model": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"engine": "gateweave",
+				"repositoryId": "r-1"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 200,\n    \"inclusive\": true,\n    \"path\": [\n      \"review\",\n      \"model\"\n    ],\n    \"message\": \"Too big: expected string to have <=200 characters\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[\\\\x21-\\\\x7e]+$/\",\n    \"path\": [\n      \"review\",\n      \"model\"\n    ],\n    \"message\": \"A model id has no spaces or special characters\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 200,\n    \"inclusive\": true,\n    \"path\": [\n      \"review\",\n      \"model\"\n    ],\n    \"message\": \"Too big: expected string to have <=200 characters\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[\\\\x21-\\\\x7e]+$/\",\n    \"path\": [\n      \"review\",\n      \"model\"\n    ],\n    \"message\": \"A model id has no spaces or special characters\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "Pull request reviewer",
+				"provider": "anthropic",
+				"model": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"engine": "gateweave",
+				"repositoryId": "r-1"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"model\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"model\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"model\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"model\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "Pull request reviewer",
+				"provider": "anthropic",
+				"model": "5",
+				"engine": "gateweave",
+				"repositoryId": "r-1"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"model\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"review\",\n      \"model\"\n    ],\n    \"message\": \"Choose a model\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"model\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"model\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"model\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "Pull request reviewer",
+				"provider": "anthropic",
+				"model": "gpt-5",
+				"engine": "gateweave",
+				"repositoryId": "r-1"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "Pull request reviewer",
+				"provider": "anthropic",
+				"model": "gpt-5",
+				"engine": "claude-code",
+				"repositoryId": "r-1"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "Pull request reviewer",
+				"provider": "anthropic",
+				"model": "gpt-5",
+				"engine": "codex",
+				"repositoryId": "r-1"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "Pull request reviewer",
+				"provider": "anthropic",
+				"model": "gpt-5",
+				"engine": "opencode",
+				"repositoryId": "r-1"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"gateweave\",\n      \"claude-code\",\n      \"codex\",\n      \"opencode\"\n    ],\n    \"path\": [\n      \"review\",\n      \"engine\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"gateweave\\\"|\\\"claude-code\\\"|\\\"codex\\\"|\\\"opencode\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"gateweave\",\n      \"claude-code\",\n      \"codex\",\n      \"opencode\"\n    ],\n    \"path\": [\n      \"review\",\n      \"engine\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"gateweave\\\"|\\\"claude-code\\\"|\\\"codex\\\"|\\\"opencode\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"gateweave\",\n      \"claude-code\",\n      \"codex\",\n      \"opencode\"\n    ],\n    \"path\": [\n      \"review\",\n      \"engine\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"gateweave\\\"|\\\"claude-code\\\"|\\\"codex\\\"|\\\"opencode\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"gateweave\",\n      \"claude-code\",\n      \"codex\",\n      \"opencode\"\n    ],\n    \"path\": [\n      \"review\",\n      \"engine\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"gateweave\\\"|\\\"claude-code\\\"|\\\"codex\\\"|\\\"opencode\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"gateweave\",\n      \"claude-code\",\n      \"codex\",\n      \"opencode\"\n    ],\n    \"path\": [\n      \"review\",\n      \"engine\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"gateweave\\\"|\\\"claude-code\\\"|\\\"codex\\\"|\\\"opencode\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"gateweave\",\n      \"claude-code\",\n      \"codex\",\n      \"opencode\"\n    ],\n    \"path\": [\n      \"review\",\n      \"engine\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"gateweave\\\"|\\\"claude-code\\\"|\\\"codex\\\"|\\\"opencode\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"gateweave\",\n      \"claude-code\",\n      \"codex\",\n      \"opencode\"\n    ],\n    \"path\": [\n      \"review\",\n      \"engine\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"gateweave\\\"|\\\"claude-code\\\"|\\\"codex\\\"|\\\"opencode\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"gateweave\",\n      \"claude-code\",\n      \"codex\",\n      \"opencode\"\n    ],\n    \"path\": [\n      \"review\",\n      \"engine\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"gateweave\\\"|\\\"claude-code\\\"|\\\"codex\\\"|\\\"opencode\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"gateweave\",\n      \"claude-code\",\n      \"codex\",\n      \"opencode\"\n    ],\n    \"path\": [\n      \"review\",\n      \"engine\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"gateweave\\\"|\\\"claude-code\\\"|\\\"codex\\\"|\\\"opencode\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"gateweave\",\n      \"claude-code\",\n      \"codex\",\n      \"opencode\"\n    ],\n    \"path\": [\n      \"review\",\n      \"engine\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"gateweave\\\"|\\\"claude-code\\\"|\\\"codex\\\"|\\\"opencode\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"gateweave\",\n      \"claude-code\",\n      \"codex\",\n      \"opencode\"\n    ],\n    \"path\": [\n      \"review\",\n      \"engine\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"gateweave\\\"|\\\"claude-code\\\"|\\\"codex\\\"|\\\"opencode\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "Pull request reviewer",
+				"provider": "anthropic",
+				"model": "gpt-5",
+				"engine": "gateweave",
+				"repositoryId": "m-1"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"review\",\n      \"repositoryId\"\n    ],\n    \"message\": \"Choose the repository to review\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "Pull request reviewer",
+				"provider": "anthropic",
+				"model": "gpt-5",
+				"engine": "gateweave",
+				"repositoryId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"review\",\n      \"repositoryId\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "Pull request reviewer",
+				"provider": "anthropic",
+				"model": "gpt-5",
+				"engine": "gateweave",
+				"repositoryId": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"review\",\n      \"repositoryId\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "Pull request reviewer",
+				"provider": "anthropic",
+				"model": "gpt-5",
+				"engine": "gateweave",
+				"repositoryId": "5"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"review\",\n      \"repositoryId\"\n    ],\n    \"message\": \"Choose the repository to review\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"name\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 200,\n    \"inclusive\": true,\n    \"path\": [\n      \"review\",\n      \"name\"\n    ],\n    \"message\": \"Too big: expected string to have <=200 characters\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"model\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\"\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\"\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\"\n    ],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"provider": "anthropic",
+				"model": "gpt-5",
+				"engine": "gateweave",
+				"repositoryId": "r-1"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "Pull request reviewer",
+				"provider": "anthropic",
+				"model": "gpt-5",
+				"engine": "gateweave",
+				"repositoryId": "r-1"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"anthropic\",\n      \"openai\",\n      \"google\",\n      \"workers-ai\"\n    ],\n    \"path\": [\n      \"review\",\n      \"provider\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"anthropic\\\"|\\\"openai\\\"|\\\"google\\\"|\\\"workers-ai\\\"\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\"\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"review\",\n      \"repositoryId\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\"\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\"\n    ],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"gateweave\",\n      \"claude-code\",\n      \"codex\",\n      \"opencode\"\n    ],\n    \"path\": [\n      \"review\",\n      \"engine\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"gateweave\\\"|\\\"claude-code\\\"|\\\"codex\\\"|\\\"opencode\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "Pull request reviewer",
+				"provider": "openai",
+				"model": "gpt-5",
+				"engine": "gateweave",
+				"repositoryId": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"anthropic\",\n      \"openai\",\n      \"google\",\n      \"workers-ai\"\n    ],\n    \"path\": [\n      \"review\",\n      \"provider\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"anthropic\\\"|\\\"openai\\\"|\\\"google\\\"|\\\"workers-ai\\\"\"\n  },\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"gateweave\",\n      \"claude-code\",\n      \"codex\",\n      \"opencode\"\n    ],\n    \"path\": [\n      \"review\",\n      \"engine\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"gateweave\\\"|\\\"claude-code\\\"|\\\"codex\\\"|\\\"opencode\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"anthropic\",\n      \"openai\",\n      \"google\",\n      \"workers-ai\"\n    ],\n    \"path\": [\n      \"review\",\n      \"provider\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"anthropic\\\"|\\\"openai\\\"|\\\"google\\\"|\\\"workers-ai\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\"\n    ],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\"\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"model\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\"\n    ],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  },\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"gateweave\",\n      \"claude-code\",\n      \"codex\",\n      \"opencode\"\n    ],\n    \"path\": [\n      \"review\",\n      \"engine\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"gateweave\\\"|\\\"claude-code\\\"|\\\"codex\\\"|\\\"opencode\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"anthropic\",\n      \"openai\",\n      \"google\",\n      \"workers-ai\"\n    ],\n    \"path\": [\n      \"review\",\n      \"provider\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"anthropic\\\"|\\\"openai\\\"|\\\"google\\\"|\\\"workers-ai\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\"\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\"\n    ],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 200,\n    \"inclusive\": true,\n    \"path\": [\n      \"review\",\n      \"name\"\n    ],\n    \"message\": \"Too big: expected string to have <=200 characters\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"model\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"review\",\n      \"model\"\n    ],\n    \"message\": \"Choose a model\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"gateweave\",\n      \"claude-code\",\n      \"codex\",\n      \"opencode\"\n    ],\n    \"path\": [\n      \"review\",\n      \"engine\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"gateweave\\\"|\\\"claude-code\\\"|\\\"codex\\\"|\\\"opencode\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"name\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"review\",\n      \"name\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"anthropic\",\n      \"openai\",\n      \"google\",\n      \"workers-ai\"\n    ],\n    \"path\": [\n      \"review\",\n      \"provider\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"anthropic\\\"|\\\"openai\\\"|\\\"google\\\"|\\\"workers-ai\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\"\n    ],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+				"provider": "anthropic",
+				"model": "gpt-5",
+				"engine": "gateweave",
+				"repositoryId": "r-1"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[\\\\x21-\\\\x7e]+$/\",\n    \"path\": [\n      \"review\",\n      \"model\"\n    ],\n    \"message\": \"A model id has no spaces or special characters\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "Pull request reviewer",
+				"provider": "anthropic",
+				"model": "gpt-5",
+				"engine": "gateweave",
+				"repositoryId": "r-1"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\"\n    ],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"anthropic\",\n      \"openai\",\n      \"google\",\n      \"workers-ai\"\n    ],\n    \"path\": [\n      \"review\",\n      \"provider\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"anthropic\\\"|\\\"openai\\\"|\\\"google\\\"|\\\"workers-ai\\\"\"\n  },\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"gateweave\",\n      \"claude-code\",\n      \"codex\",\n      \"opencode\"\n    ],\n    \"path\": [\n      \"review\",\n      \"engine\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"gateweave\\\"|\\\"claude-code\\\"|\\\"codex\\\"|\\\"opencode\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "Pull request reviewer",
+				"provider": "anthropic",
+				"model": "gpt-5",
+				"engine": "gateweave",
+				"repositoryId": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"anthropic\",\n      \"openai\",\n      \"google\",\n      \"workers-ai\"\n    ],\n    \"path\": [\n      \"review\",\n      \"provider\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"anthropic\\\"|\\\"openai\\\"|\\\"google\\\"|\\\"workers-ai\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"anthropic\",\n      \"openai\",\n      \"google\",\n      \"workers-ai\"\n    ],\n    \"path\": [\n      \"review\",\n      \"provider\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"anthropic\\\"|\\\"openai\\\"|\\\"google\\\"|\\\"workers-ai\\\"\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"review\",\n      \"model\"\n    ],\n    \"message\": \"Choose a model\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[\\\\x21-\\\\x7e]+$/\",\n    \"path\": [\n      \"review\",\n      \"model\"\n    ],\n    \"message\": \"A model id has no spaces or special characters\"\n  },\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"gateweave\",\n      \"claude-code\",\n      \"codex\",\n      \"opencode\"\n    ],\n    \"path\": [\n      \"review\",\n      \"engine\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"gateweave\\\"|\\\"claude-code\\\"|\\\"codex\\\"|\\\"opencode\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\"\n    ],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\"\n    ],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "Pull request reviewer",
+				"provider": "anthropic",
+				"model": "gpt-5",
+				"engine": "gateweave",
+				"repositoryId": "m-1"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "Pull request reviewer",
+				"provider": "google",
+				"model": "gpt-5",
+				"engine": "gateweave",
+				"repositoryId": "r-1"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"gateweave\",\n      \"claude-code\",\n      \"codex\",\n      \"opencode\"\n    ],\n    \"path\": [\n      \"review\",\n      \"engine\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"gateweave\\\"|\\\"claude-code\\\"|\\\"codex\\\"|\\\"opencode\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "Pull request reviewer",
+				"provider": "anthropic",
+				"model": "gpt-5",
+				"engine": "gateweave",
+				"repositoryId": "r-1"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "Pull request reviewer",
+				"provider": "workers-ai",
+				"model": "gpt-5",
+				"engine": "gateweave",
+				"repositoryId": "r-1"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  },\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"anthropic\",\n      \"openai\",\n      \"google\",\n      \"workers-ai\"\n    ],\n    \"path\": [\n      \"review\",\n      \"provider\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"anthropic\\\"|\\\"openai\\\"|\\\"google\\\"|\\\"workers-ai\\\"\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 200,\n    \"inclusive\": true,\n    \"path\": [\n      \"review\",\n      \"model\"\n    ],\n    \"message\": \"Too big: expected string to have <=200 characters\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[\\\\x21-\\\\x7e]+$/\",\n    \"path\": [\n      \"review\",\n      \"model\"\n    ],\n    \"message\": \"A model id has no spaces or special characters\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "Pull request reviewer",
+				"provider": "workers-ai",
+				"model": "gpt-5",
+				"engine": "gateweave",
+				"repositoryId": "r-1"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 200,\n    \"inclusive\": true,\n    \"path\": [\n      \"review\",\n      \"name\"\n    ],\n    \"message\": \"Too big: expected string to have <=200 characters\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"review\",\n      \"name\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"model\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"anthropic\",\n      \"openai\",\n      \"google\",\n      \"workers-ai\"\n    ],\n    \"path\": [\n      \"review\",\n      \"provider\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"anthropic\\\"|\\\"openai\\\"|\\\"google\\\"|\\\"workers-ai\\\"\"\n  },\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"gateweave\",\n      \"claude-code\",\n      \"codex\",\n      \"opencode\"\n    ],\n    \"path\": [\n      \"review\",\n      \"engine\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"gateweave\\\"|\\\"claude-code\\\"|\\\"codex\\\"|\\\"opencode\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"anthropic\",\n      \"openai\",\n      \"google\",\n      \"workers-ai\"\n    ],\n    \"path\": [\n      \"review\",\n      \"provider\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"anthropic\\\"|\\\"openai\\\"|\\\"google\\\"|\\\"workers-ai\\\"\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"model\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"review\",\n      \"model\"\n    ],\n    \"message\": \"Choose a model\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"review\",\n      \"repositoryId\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  },\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\"\n    ],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"gateweave\",\n      \"claude-code\",\n      \"codex\",\n      \"opencode\"\n    ],\n    \"path\": [\n      \"review\",\n      \"engine\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"gateweave\\\"|\\\"claude-code\\\"|\\\"codex\\\"|\\\"opencode\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"anthropic\",\n      \"openai\",\n      \"google\",\n      \"workers-ai\"\n    ],\n    \"path\": [\n      \"review\",\n      \"provider\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"anthropic\\\"|\\\"openai\\\"|\\\"google\\\"|\\\"workers-ai\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "Pull request reviewer",
+				"provider": "anthropic",
+				"model": "gpt-5",
+				"engine": "gateweave",
+				"repositoryId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\"\n    ],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"name\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"model\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "Pull request reviewer",
+				"provider": "anthropic",
+				"model": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"engine": "gateweave",
+				"repositoryId": "r-1"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "Pull request reviewer",
+				"provider": "anthropic",
+				"model": "gpt-5",
+				"engine": "gateweave",
+				"repositoryId": "m-1"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[\\\\x21-\\\\x7e]+$/\",\n    \"path\": [\n      \"review\",\n      \"model\"\n    ],\n    \"message\": \"A model id has no spaces or special characters\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"model\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"anthropic\",\n      \"openai\",\n      \"google\",\n      \"workers-ai\"\n    ],\n    \"path\": [\n      \"review\",\n      \"provider\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"anthropic\\\"|\\\"openai\\\"|\\\"google\\\"|\\\"workers-ai\\\"\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 200,\n    \"inclusive\": true,\n    \"path\": [\n      \"review\",\n      \"model\"\n    ],\n    \"message\": \"Too big: expected string to have <=200 characters\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[\\\\x21-\\\\x7e]+$/\",\n    \"path\": [\n      \"review\",\n      \"model\"\n    ],\n    \"message\": \"A model id has no spaces or special characters\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\"\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "Pull request reviewer",
+				"provider": "anthropic",
+				"model": "gpt-5",
+				"engine": "gateweave",
+				"repositoryId": "r-1"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "Pull request reviewer",
+				"provider": "anthropic",
+				"model": "gpt-5",
+				"engine": "codex",
+				"repositoryId": "r-1"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\"\n    ],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"name\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  },\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"gateweave\",\n      \"claude-code\",\n      \"codex\",\n      \"opencode\"\n    ],\n    \"path\": [\n      \"review\",\n      \"engine\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"gateweave\\\"|\\\"claude-code\\\"|\\\"codex\\\"|\\\"opencode\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "Pull request reviewer",
+				"provider": "anthropic",
+				"model": "gpt-5",
+				"engine": "gateweave",
+				"repositoryId": "r-1"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\"\n    ],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "Reviewer",
+				"provider": "anthropic",
+				"model": "gpt-5",
+				"engine": "gateweave",
+				"repositoryId": "r-1"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "Pull request reviewer",
+				"provider": "anthropic",
+				"model": "gpt-5",
+				"engine": "gateweave",
+				"repositoryId": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"name\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "Pull request reviewer",
+				"provider": "anthropic",
+				"model": "5",
+				"engine": "opencode",
+				"repositoryId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"name\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"model\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "Pull request reviewer",
+				"provider": "anthropic",
+				"model": "@cf/meta/llama-4",
+				"engine": "gateweave",
+				"repositoryId": "r-1"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[\\\\x21-\\\\x7e]+$/\",\n    \"path\": [\n      \"review\",\n      \"model\"\n    ],\n    \"message\": \"A model id has no spaces or special characters\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"review\",\n      \"repositoryId\"\n    ],\n    \"message\": \"Choose the repository to review\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\"\n    ],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\"\n    ],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"anthropic\",\n      \"openai\",\n      \"google\",\n      \"workers-ai\"\n    ],\n    \"path\": [\n      \"review\",\n      \"provider\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"anthropic\\\"|\\\"openai\\\"|\\\"google\\\"|\\\"workers-ai\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "Reviewer",
+				"provider": "anthropic",
+				"model": "gpt-5",
+				"engine": "gateweave",
+				"repositoryId": "r-1"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\"\n    ],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "Pull request reviewer",
+				"provider": "openai",
+				"model": "gpt-5",
+				"engine": "gateweave",
+				"repositoryId": "r-1"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\"\n    ],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "Pull request reviewer",
+				"provider": "anthropic",
+				"model": "gpt-5",
+				"engine": "gateweave",
+				"repositoryId": "r-1"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"anthropic\",\n      \"openai\",\n      \"google\",\n      \"workers-ai\"\n    ],\n    \"path\": [\n      \"review\",\n      \"provider\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"anthropic\\\"|\\\"openai\\\"|\\\"google\\\"|\\\"workers-ai\\\"\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"gateweave\",\n      \"claude-code\",\n      \"codex\",\n      \"opencode\"\n    ],\n    \"path\": [\n      \"review\",\n      \"engine\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"gateweave\\\"|\\\"claude-code\\\"|\\\"codex\\\"|\\\"opencode\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\"\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"name\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  },\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\"\n    ],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"model\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"name\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  },\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"anthropic\",\n      \"openai\",\n      \"google\",\n      \"workers-ai\"\n    ],\n    \"path\": [\n      \"review\",\n      \"provider\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"anthropic\\\"|\\\"openai\\\"|\\\"google\\\"|\\\"workers-ai\\\"\"\n  },\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"gateweave\",\n      \"claude-code\",\n      \"codex\",\n      \"opencode\"\n    ],\n    \"path\": [\n      \"review\",\n      \"engine\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"gateweave\\\"|\\\"claude-code\\\"|\\\"codex\\\"|\\\"opencode\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\"\n    ],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "Pull request reviewer",
+				"provider": "openai",
+				"model": "gpt-5",
+				"engine": "gateweave",
+				"repositoryId": "r-1"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  },\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\"\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\"\n    ],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"name\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[\\\\x21-\\\\x7e]+$/\",\n    \"path\": [\n      \"review\",\n      \"model\"\n    ],\n    \"message\": \"A model id has no spaces or special characters\"\n  },\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"gateweave\",\n      \"claude-code\",\n      \"codex\",\n      \"opencode\"\n    ],\n    \"path\": [\n      \"review\",\n      \"engine\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"gateweave\\\"|\\\"claude-code\\\"|\\\"codex\\\"|\\\"opencode\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\"\n    ],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "Pull request reviewer",
+				"provider": "workers-ai",
+				"model": "gpt-5",
+				"engine": "gateweave",
+				"repositoryId": "r-1"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "Pull request reviewer",
+				"provider": "anthropic",
+				"model": "gpt-5",
+				"engine": "opencode",
+				"repositoryId": "m-1"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\"\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "Pull request reviewer",
+				"provider": "anthropic",
+				"model": "gpt-5",
+				"engine": "gateweave",
+				"repositoryId": "r-1"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": " ",
+			"review": {
+				"name": "5",
+				"provider": "anthropic",
+				"model": "gpt-5",
+				"engine": "gateweave",
+				"repositoryId": "r-1"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  },\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\"\n    ],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "Pull request reviewer",
+				"provider": "anthropic",
+				"model": "gpt-5",
+				"engine": "gateweave",
+				"repositoryId": "r-1"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\"\n    ],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\"\n    ],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\"\n    ],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "5",
+			"review": {
+				"name": "Pull request reviewer",
+				"provider": "anthropic",
+				"model": "gpt-5",
+				"engine": "gateweave",
+				"repositoryId": "r-1"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"anthropic\",\n      \"openai\",\n      \"google\",\n      \"workers-ai\"\n    ],\n    \"path\": [\n      \"review\",\n      \"provider\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"anthropic\\\"|\\\"openai\\\"|\\\"google\\\"|\\\"workers-ai\\\"\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[\\\\x21-\\\\x7e]+$/\",\n    \"path\": [\n      \"review\",\n      \"model\"\n    ],\n    \"message\": \"A model id has no spaces or special characters\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "Pull request reviewer",
+				"provider": "anthropic",
+				"model": "gpt-5",
+				"engine": "gateweave",
+				"repositoryId": "r-1"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\"\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "Pull request reviewer",
+				"provider": "anthropic",
+				"model": "gpt-5",
+				"engine": "gateweave",
+				"repositoryId": "r-1"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "Pull request reviewer",
+				"provider": "anthropic",
+				"model": "@cf/meta/llama-4",
+				"engine": "gateweave",
+				"repositoryId": "r-1"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"review\",\n      \"name\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\"\n    ],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"anthropic\",\n      \"openai\",\n      \"google\",\n      \"workers-ai\"\n    ],\n    \"path\": [\n      \"review\",\n      \"provider\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"anthropic\\\"|\\\"openai\\\"|\\\"google\\\"|\\\"workers-ai\\\"\"\n  },\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"gateweave\",\n      \"claude-code\",\n      \"codex\",\n      \"opencode\"\n    ],\n    \"path\": [\n      \"review\",\n      \"engine\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"gateweave\\\"|\\\"claude-code\\\"|\\\"codex\\\"|\\\"opencode\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\"\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"anthropic\",\n      \"openai\",\n      \"google\",\n      \"workers-ai\"\n    ],\n    \"path\": [\n      \"review\",\n      \"provider\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"anthropic\\\"|\\\"openai\\\"|\\\"google\\\"|\\\"workers-ai\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\"\n    ],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "Pull request reviewer",
+				"provider": "anthropic",
+				"model": "gpt-5",
+				"engine": "gateweave",
+				"repositoryId": "m-1"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\"\n    ],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"anthropic\",\n      \"openai\",\n      \"google\",\n      \"workers-ai\"\n    ],\n    \"path\": [\n      \"review\",\n      \"provider\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"anthropic\\\"|\\\"openai\\\"|\\\"google\\\"|\\\"workers-ai\\\"\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"anthropic\",\n      \"openai\",\n      \"google\",\n      \"workers-ai\"\n    ],\n    \"path\": [\n      \"review\",\n      \"provider\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"anthropic\\\"|\\\"openai\\\"|\\\"google\\\"|\\\"workers-ai\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"anthropic\",\n      \"openai\",\n      \"google\",\n      \"workers-ai\"\n    ],\n    \"path\": [\n      \"review\",\n      \"provider\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"anthropic\\\"|\\\"openai\\\"|\\\"google\\\"|\\\"workers-ai\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"gateweave\",\n      \"claude-code\",\n      \"codex\",\n      \"opencode\"\n    ],\n    \"path\": [\n      \"review\",\n      \"engine\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"gateweave\\\"|\\\"claude-code\\\"|\\\"codex\\\"|\\\"opencode\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"gateweave\",\n      \"claude-code\",\n      \"codex\",\n      \"opencode\"\n    ],\n    \"path\": [\n      \"review\",\n      \"engine\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"gateweave\\\"|\\\"claude-code\\\"|\\\"codex\\\"|\\\"opencode\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "5",
+				"provider": "anthropic",
+				"model": "gpt-5",
+				"engine": "gateweave",
+				"repositoryId": "r-1"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  },\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\"\n    ],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"review\",\n      \"repositoryId\"\n    ],\n    \"message\": \"Choose the repository to review\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"review\",\n      \"repositoryId\"\n    ],\n    \"message\": \"Choose the repository to review\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"anthropic\",\n      \"openai\",\n      \"google\",\n      \"workers-ai\"\n    ],\n    \"path\": [\n      \"review\",\n      \"provider\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"anthropic\\\"|\\\"openai\\\"|\\\"google\\\"|\\\"workers-ai\\\"\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[\\\\x21-\\\\x7e]+$/\",\n    \"path\": [\n      \"review\",\n      \"model\"\n    ],\n    \"message\": \"A model id has no spaces or special characters\"\n  },\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"gateweave\",\n      \"claude-code\",\n      \"codex\",\n      \"opencode\"\n    ],\n    \"path\": [\n      \"review\",\n      \"engine\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"gateweave\\\"|\\\"claude-code\\\"|\\\"codex\\\"|\\\"opencode\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"review\",\n      \"repositoryId\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"anthropic\",\n      \"openai\",\n      \"google\",\n      \"workers-ai\"\n    ],\n    \"path\": [\n      \"review\",\n      \"provider\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"anthropic\\\"|\\\"openai\\\"|\\\"google\\\"|\\\"workers-ai\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"name\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"review\",\n      \"model\"\n    ],\n    \"message\": \"Choose a model\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[\\\\x21-\\\\x7e]+$/\",\n    \"path\": [\n      \"review\",\n      \"model\"\n    ],\n    \"message\": \"A model id has no spaces or special characters\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"anthropic\",\n      \"openai\",\n      \"google\",\n      \"workers-ai\"\n    ],\n    \"path\": [\n      \"review\",\n      \"provider\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"anthropic\\\"|\\\"openai\\\"|\\\"google\\\"|\\\"workers-ai\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"model\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"review\",\n      \"model\"\n    ],\n    \"message\": \"Choose a model\"\n  },\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"gateweave\",\n      \"claude-code\",\n      \"codex\",\n      \"opencode\"\n    ],\n    \"path\": [\n      \"review\",\n      \"engine\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"gateweave\\\"|\\\"claude-code\\\"|\\\"codex\\\"|\\\"opencode\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"model\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\"\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "Pull request reviewer",
+				"provider": "anthropic",
+				"model": "gpt-5",
+				"engine": "gateweave",
+				"repositoryId": "r-1"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"gateweave\",\n      \"claude-code\",\n      \"codex\",\n      \"opencode\"\n    ],\n    \"path\": [\n      \"review\",\n      \"engine\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"gateweave\\\"|\\\"claude-code\\\"|\\\"codex\\\"|\\\"opencode\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\"\n    ],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"name\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  },\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"anthropic\",\n      \"openai\",\n      \"google\",\n      \"workers-ai\"\n    ],\n    \"path\": [\n      \"review\",\n      \"provider\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"anthropic\\\"|\\\"openai\\\"|\\\"google\\\"|\\\"workers-ai\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"model\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"review\",\n      \"model\"\n    ],\n    \"message\": \"Choose a model\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[\\\\x21-\\\\x7e]+$/\",\n    \"path\": [\n      \"review\",\n      \"model\"\n    ],\n    \"message\": \"A model id has no spaces or special characters\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 200,\n    \"inclusive\": true,\n    \"path\": [\n      \"review\",\n      \"name\"\n    ],\n    \"message\": \"Too big: expected string to have <=200 characters\"\n  },\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"anthropic\",\n      \"openai\",\n      \"google\",\n      \"workers-ai\"\n    ],\n    \"path\": [\n      \"review\",\n      \"provider\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"anthropic\\\"|\\\"openai\\\"|\\\"google\\\"|\\\"workers-ai\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"anthropic\",\n      \"openai\",\n      \"google\",\n      \"workers-ai\"\n    ],\n    \"path\": [\n      \"review\",\n      \"provider\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"anthropic\\\"|\\\"openai\\\"|\\\"google\\\"|\\\"workers-ai\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"anthropic\",\n      \"openai\",\n      \"google\",\n      \"workers-ai\"\n    ],\n    \"path\": [\n      \"review\",\n      \"provider\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"anthropic\\\"|\\\"openai\\\"|\\\"google\\\"|\\\"workers-ai\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"model\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "5",
+				"provider": "anthropic",
+				"model": "gpt-5",
+				"engine": "gateweave",
+				"repositoryId": "r-1"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"name\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"model\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"anthropic\",\n      \"openai\",\n      \"google\",\n      \"workers-ai\"\n    ],\n    \"path\": [\n      \"review\",\n      \"provider\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"anthropic\\\"|\\\"openai\\\"|\\\"google\\\"|\\\"workers-ai\\\"\"\n  },\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"gateweave\",\n      \"claude-code\",\n      \"codex\",\n      \"opencode\"\n    ],\n    \"path\": [\n      \"review\",\n      \"engine\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"gateweave\\\"|\\\"claude-code\\\"|\\\"codex\\\"|\\\"opencode\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[\\\\x21-\\\\x7e]+$/\",\n    \"path\": [\n      \"review\",\n      \"model\"\n    ],\n    \"message\": \"A model id has no spaces or special characters\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 200,\n    \"inclusive\": true,\n    \"path\": [\n      \"review\",\n      \"name\"\n    ],\n    \"message\": \"Too big: expected string to have <=200 characters\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"gateweave\",\n      \"claude-code\",\n      \"codex\",\n      \"opencode\"\n    ],\n    \"path\": [\n      \"review\",\n      \"engine\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"gateweave\\\"|\\\"claude-code\\\"|\\\"codex\\\"|\\\"opencode\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"output": {
+			"slug": "acme",
+			"review": {
+				"name": "Pull request reviewer",
+				"provider": "google",
+				"model": "gpt-5",
+				"engine": "opencode",
+				"repositoryId": "r-1"
+			}
+		}
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\"\n    ],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"review\",\n      \"repositoryId\"\n    ],\n    \"message\": \"Choose the repository to review\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"anthropic\",\n      \"openai\",\n      \"google\",\n      \"workers-ai\"\n    ],\n    \"path\": [\n      \"review\",\n      \"provider\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"anthropic\\\"|\\\"openai\\\"|\\\"google\\\"|\\\"workers-ai\\\"\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\",\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"gateweave\",\n      \"claude-code\",\n      \"codex\",\n      \"opencode\"\n    ],\n    \"path\": [\n      \"review\",\n      \"engine\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"gateweave\\\"|\\\"claude-code\\\"|\\\"codex\\\"|\\\"opencode\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\"\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\"\n    ],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"review\",\n      \"model\"\n    ],\n    \"message\": \"Choose a model\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[\\\\x21-\\\\x7e]+$/\",\n    \"path\": [\n      \"review\",\n      \"model\"\n    ],\n    \"message\": \"A model id has no spaces or special characters\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"review\"\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"anthropic\",\n      \"openai\",\n      \"google\",\n      \"workers-ai\"\n    ],\n    \"path\": [\n      \"review\",\n      \"provider\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"anthropic\\\"|\\\"openai\\\"|\\\"google\\\"|\\\"workers-ai\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"anthropic\",\n      \"openai\",\n      \"google\",\n      \"workers-ai\"\n    ],\n    \"path\": [\n      \"review\",\n      \"provider\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"anthropic\\\"|\\\"openai\\\"|\\\"google\\\"|\\\"workers-ai\\\"\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"review\",\n      \"model\"\n    ],\n    \"message\": \"Choose a model\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[\\\\x21-\\\\x7e]+$/\",\n    \"path\": [\n      \"review\",\n      \"model\"\n    ],\n    \"message\": \"A model id has no spaces or special characters\"\n  }\n]"
+	},
+	{
+		"input": "reviewSetup",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	}
+]

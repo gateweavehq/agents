@@ -5,6 +5,7 @@ import {
 	type ReviewDelivery,
 	reviewCounts,
 } from "@gateweave/agents-model";
+import * as v from "valibot";
 import { z } from "zod";
 import {
 	listReviews,
@@ -68,7 +69,7 @@ export class RegistryPullRequestReviews {
 	/** Keeps what a review found, as counts, while its run goes. For the runtime alone. */
 	recordReviewCounts(runId: string, counts: ReviewCounts): boolean {
 		const run = id.parse(runId);
-		const data = reviewCounts.parse(counts);
+		const data = v.parse(reviewCounts, counts);
 		return this.#write(() => recordReviewCounts(this.#db, run, data, Date.now()));
 	}
 
