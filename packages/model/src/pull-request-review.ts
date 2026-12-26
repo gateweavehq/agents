@@ -6,7 +6,7 @@
  * the review conversation, as the result of `submit_review`; the registry keeps counts only.
  */
 import { z } from "zod";
-import { agentDefinitionInput, MAX_WRITTEN_LENGTH } from "./inputs";
+import { MAX_WRITTEN_LENGTH, modelIdInput } from "./inputs";
 import { REVIEW_LIMITS } from "./review";
 import type { SandboxRepository } from "./sandbox";
 import { AGENT_ENGINES, MODEL_PROVIDERS } from "./vocabulary";
@@ -42,7 +42,7 @@ export const REVIEW_SETUP_PROMPT = "Review the pull request as your instructions
 export const reviewSetupInput = z.object({
 	name: z.string().trim().min(1).max(200).default(REVIEW_SETUP_NAMES.agent),
 	provider: z.enum(MODEL_PROVIDERS),
-	model: agentDefinitionInput.shape.model,
+	model: modelIdInput,
 	engine: z.enum(AGENT_ENGINES),
 	/** The repository whose pull requests are reviewed, which the workspace's GitHub App reaches. */
 	repositoryId: z.string().min(1, "Choose the repository to review").max(64),

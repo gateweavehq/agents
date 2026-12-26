@@ -7,7 +7,7 @@
  * decided here.
  */
 import { z } from "zod";
-import { agentDefinitionInput, MAX_WRITTEN_LENGTH } from "./inputs";
+import { MAX_WRITTEN_LENGTH, modelIdInput } from "./inputs";
 import { trackAgentKey, trackUrlInput } from "./track-triage";
 import { triggerAssignee, triggerAssigneeName } from "./triggers";
 import { AGENT_ENGINES, MODEL_PROVIDERS } from "./vocabulary";
@@ -56,7 +56,7 @@ export const trackWorkInput = z.object({
 	agentKey: trackAgentKey,
 	name: z.string().trim().min(1).max(200).default(TRACK_WORK_NAMES.agent),
 	provider: z.enum(MODEL_PROVIDERS),
-	model: agentDefinitionInput.shape.model,
+	model: modelIdInput,
 	/** What takes its turns; the registry holds it to the engine's rules, as for any agent. */
 	engine: z.enum(AGENT_ENGINES),
 	/** The repository it works in, which the workspace's GitHub App reaches. */

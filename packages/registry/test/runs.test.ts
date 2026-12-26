@@ -2,6 +2,7 @@ import { runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { agentDefinitionInput } from "@gateweave/agents-model";
 import { drizzle } from "drizzle-orm/durable-sqlite";
+import * as v from "valibot";
 import { describe, expect, it, vi } from "vitest";
 import migrations from "../drizzle/migrations.js";
 import { MOVING_MESSAGE, moveWorkspace, type RegistryDO } from "../src";
@@ -657,7 +658,7 @@ describe("replays", () => {
 			try {
 				instance.updateAgent(
 					agent.id,
-					agentDefinitionInput.parse({
+					v.parse(agentDefinitionInput, {
 						name: "Reviewer",
 						description: null,
 						provider: "anthropic",

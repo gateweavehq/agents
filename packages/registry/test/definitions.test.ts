@@ -1,6 +1,7 @@
 import { runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { type AgentDefinitionInput, agentDefinitionInput } from "@gateweave/agents-model";
+import * as v from "valibot";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { RegistryDO } from "../src";
 import { saveAgent } from "./agent-update";
@@ -55,7 +56,8 @@ describe("agents run by Gateweave", () => {
 		const agent = await stub.createAgent(
 			reviewer({ assetId: rules, version: 1 }, { outsideTasks: true }),
 		);
-		const stale = agentDefinitionInput.parse(
+		const stale = v.parse(
+			agentDefinitionInput,
 			reviewer({ assetId: rules, version: 1 }, { outsideTasks: true }),
 		);
 		vi.spyOn(Date, "now").mockReturnValue(agent.updatedAt);
@@ -447,14 +449,14 @@ describe("agents' engines", () => {
 			expect(() =>
 				instance.updateAgent(
 					agent.id,
-					agentDefinitionInput.parse(claude({ sandbox: false })),
+					v.parse(agentDefinitionInput, claude({ sandbox: false })),
 					agent.updatedAt,
 				),
 			).toThrow("Claude Code runs in the agent's sandbox: turn the sandbox on");
 			expect(() =>
 				instance.updateAgent(
 					agent.id,
-					agentDefinitionInput.parse(claude({ provider: "google", model: "gemini-3" })),
+					v.parse(agentDefinitionInput, claude({ provider: "google", model: "gemini-3" })),
 					agent.updatedAt,
 				),
 			).toThrow("Claude Code calls Anthropic's models: choose one of them");

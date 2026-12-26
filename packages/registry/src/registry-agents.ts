@@ -12,6 +12,7 @@ import {
 	type RunnableAgent,
 } from "@gateweave/agents-model";
 import { and, eq, or } from "drizzle-orm";
+import * as v from "valibot";
 import { z } from "zod";
 import * as schema from "./db/schema";
 import {
@@ -88,12 +89,12 @@ export class RegistryAgents {
 	}
 
 	create(input: AgentDefinitionInput): Agent {
-		const data = agentDefinitionInput.parse(input);
+		const data = v.parse(agentDefinitionInput, input);
 		return this.#write(() => createAgent(this.#db, data, Date.now()));
 	}
 
 	update(agentId: string, input: AgentDefinitionUpdate, expectedRevision: number): Agent | null {
-		const data = agentDefinitionUpdate.parse(input);
+		const data = v.parse(agentDefinitionUpdate, input);
 		const revision = z.number().int().nonnegative().parse(expectedRevision);
 		const updated = this.#write(() => {
 			const agent = id.parse(agentId);
@@ -123,7 +124,7 @@ export class RegistryAgents {
 
 	/** Moves one pin to another version of its asset; the rest of the agent stays as it is. */
 	movePin(agentId: string, pin: AgentPinInput): MovedPin | null {
-		const data = agentPinInput.parse(pin);
+		const data = v.parse(agentPinInput, pin);
 		const moved = this.#write(() => moveAgentPin(this.#db, id.parse(agentId), data, Date.now()));
 		if (moved) this.#clearMcpHealth();
 		return moved;

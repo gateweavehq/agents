@@ -5,10 +5,12 @@
  * or the value the handler got.
  */
 import {
+	AGENT_ENGINES,
 	KEYED_PROVIDERS,
 	MEMORY_KINDS,
 	MEMORY_SCOPES,
 	MEMORY_STATES,
+	MODEL_PROVIDERS,
 } from "@gateweave/agents-model";
 
 let seed = 606;
@@ -30,6 +32,9 @@ export const INPUTS = [
 	"wikiStart",
 	"repositoryChecksSave",
 	"reviewContinuationConsent",
+	"agentCreate",
+	"agentUpdate",
+	"agentPinMove",
 ] as const;
 export type InputName = (typeof INPUTS)[number];
 export type InputCase = { input: InputName; value: unknown };
@@ -96,6 +101,140 @@ const REVIEWER_LISTS: readonly unknown[] = [
 	Array.from({ length: 21 }, () => "x"),
 	...OTHER,
 ];
+
+const FLAGS: readonly unknown[] = [true, false, "true", 1, null];
+const PIN = (assetId: unknown, version: unknown) => ({ assetId, version });
+const PINS: readonly unknown[] = [
+	PIN("a-1", 1),
+	PIN("a-1", 7),
+	PIN("", 1),
+	PIN(text(64), 1),
+	PIN(text(65), 1),
+	PIN(text(65, EMOJI), 1),
+	PIN("a-1", 0),
+	PIN("a-1", -1),
+	PIN("a-1", 1.5),
+	PIN("a-1", 2 ** 53),
+	PIN("a-1", "1"),
+	{ assetId: "a-1" },
+	{ version: 1 },
+	{},
+	"a-1",
+];
+const server = (assetId: string, tools?: unknown) =>
+	tools === undefined ? { assetId, version: 1 } : { assetId, version: 1, tools };
+const many = (n: number, of: (i: number) => unknown) => Array.from({ length: n }, (_, i) => of(i));
+const SERVERS: readonly unknown[] = [
+	[],
+	[server("s-1")],
+	[server("s-1", null)],
+	[server("s-1", ["search"])],
+	[server("s-1", ["  search  "])],
+	[server("s-1", [])],
+	[server("s-1", [""])],
+	[server("s-1", ["   "])],
+	[server("s-1", ["has space"])],
+	[server("s-1", ["tab\tname"])],
+	[server("s-1", ["a", "a"])],
+	[server("s-1", [text(200)])],
+	[server("s-1", [text(201)])],
+	[server("s-1", [text(201, EMOJI)])],
+	[
+		server(
+			"s-1",
+			many(200, (i) => `t${i}`),
+		),
+	],
+	[
+		server(
+			"s-1",
+			many(201, (i) => `t${i}`),
+		),
+	],
+	[server("s-1", [5])],
+	[server("s-1"), server("s-1")],
+	[server("s-1"), server("s-2", ["x"])],
+	many(10, (i) => server(`s-${i}`)),
+	many(11, (i) => server(`s-${i}`)),
+	many(11, () => server("s-1")),
+	[PIN("", 0)],
+	[null],
+	...OTHER,
+];
+const TARGETS: readonly unknown[] = [
+	[],
+	["someone@example.com"],
+	["@example.com"],
+	["example.net"],
+	["  EXAMPLE.net  "],
+	["not a target!"],
+	[""],
+	["   "],
+	[text(512)],
+	[text(513)],
+	many(100, (i) => `host${i}.example.net`),
+	many(101, (i) => `host${i}.example.net`),
+	many(101, () => "bad target"),
+	[5],
+	...OTHER,
+];
+const MODELS: readonly unknown[] = [
+	"gpt-5",
+	"@cf/meta/llama-4",
+	"  gpt-5  ",
+	"",
+	"   ",
+	"gpt 5",
+	"gpt-é",
+	...around(200),
+	` ${text(200)} `,
+	...OTHER,
+];
+const DESCRIPTIONS: readonly unknown[] = [
+	"Reads code",
+	"",
+	"   ",
+	"  pad  ",
+	...around(2000),
+	...OTHER,
+];
+const NAMES: readonly unknown[] = ["Reviewer", "  pad  ", "", "   ", ...around(100), ...OTHER];
+/** Every field an agent's definition has, as an update must send them. */
+const wholeAgent = (): Bag => ({
+	name: "Reviewer",
+	description: null,
+	provider: MODEL_PROVIDERS[0],
+	model: "gpt-5",
+	instructions: PIN("a-1", 1),
+	environment: null,
+	mcpServers: [],
+	sandbox: false,
+	repositoryId: null,
+	engine: AGENT_ENGINES[0],
+	memory: false,
+	files: false,
+	outsideTasks: false,
+	allowedTargets: [],
+	anyTarget: false,
+});
+/** The fields of an agent and what each may be sent as, under `prefix`. */
+const agentPools = (prefix: string): Record<string, readonly unknown[]> => ({
+	[`${prefix}name`]: NAMES,
+	[`${prefix}description`]: DESCRIPTIONS,
+	[`${prefix}provider`]: [...MODEL_PROVIDERS, "", "OpenAI", ...OTHER],
+	[`${prefix}model`]: MODELS,
+	[`${prefix}instructions`]: PINS,
+	[`${prefix}environment`]: PINS,
+	[`${prefix}mcpServers`]: SERVERS,
+	[`${prefix}sandbox`]: FLAGS,
+	[`${prefix}repositoryId`]: IDS,
+	[`${prefix}engine`]: [...AGENT_ENGINES, "", "other", ...OTHER],
+	[`${prefix}memory`]: FLAGS,
+	[`${prefix}files`]: FLAGS,
+	[`${prefix}outsideTasks`]: FLAGS,
+	[`${prefix}allowedTargets`]: TARGETS,
+	[`${prefix}anyTarget`]: FLAGS,
+});
 
 type Bag = Record<string, unknown>;
 type Shape = { base: () => Bag | string; pools: Record<string, readonly unknown[]> };
@@ -203,6 +342,33 @@ const SHAPES: Record<InputName, Shape> = {
 			extra: ["kept out"],
 			other: [1],
 		},
+	},
+	agentCreate: {
+		base: () => ({
+			slug: "acme",
+			agent: {
+				name: "Reviewer",
+				description: null,
+				provider: MODEL_PROVIDERS[0],
+				model: "gpt-5",
+				instructions: null,
+			},
+		}),
+		pools: { slug: SLUGS, agent: [null, "x", []], ...agentPools("agent.") },
+	},
+	agentUpdate: {
+		base: () => ({ slug: "acme", agentId: "a-1", agent: wholeAgent(), expectedRevision: 3 }),
+		pools: {
+			slug: SLUGS,
+			agentId: IDS,
+			agent: [null, "x", []],
+			...agentPools("agent."),
+			expectedRevision: [0, 3, -1, 1.5, "3", 2 ** 53, Number.MAX_SAFE_INTEGER, ...OTHER],
+		},
+	},
+	agentPinMove: {
+		base: () => ({ slug: "acme", agentId: "a-1", pin: PIN("a-1", 2) }),
+		pools: { slug: SLUGS, agentId: IDS, pin: PINS },
 	},
 };
 

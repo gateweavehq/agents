@@ -62,11 +62,15 @@ export const unknown = () => v.unknown();
  * Numbers as zod checked them, taken from Gateweave Forms' packages/schema/src/shape.ts: finite only,
  * so `Infinity` and `NaN` are "expected number" and no bound is checked after it.
  */
-export const number = () =>
+export const number = (message?: string) =>
 	v.pipe(
-		v.custom<number>(
-			(input) => typeof input === "number" && Number.isFinite(input),
-			expected("number"),
+		// Expecting "number", so a problem names the type even under a form's own message.
+		Object.assign(
+			v.custom<number>(
+				(input) => typeof input === "number" && Number.isFinite(input),
+				message ?? expected("number"),
+			),
+			{ expects: "number" },
 		),
 		// What a JSON Schema writer cannot read from the check above.
 		v.metadata({ type: "number" }),
@@ -93,27 +97,36 @@ const asCheck = <T extends object>(action: T): T => {
 export const zodTransform = (item: { type: string }): boolean =>
 	(item.type === "transform" || item.type === "raw_transform") && !CHECKS.has(item);
 
-export const integer = () =>
+export const integer = (message?: string) =>
 	v.pipe(
-		number(),
-		v.integer(expected("int")),
+		number(message),
+		v.integer(message ?? expected("int")),
 		asCheck(v.transform((whole: number) => whole)),
 		v.minValue(
 			Number.MIN_SAFE_INTEGER,
-			`Too small: expected int to be >=${Number.MIN_SAFE_INTEGER}`,
+			message ?? `Too small: expected int to be >=${Number.MIN_SAFE_INTEGER}`,
 		),
-		v.maxValue(Number.MAX_SAFE_INTEGER, `Too big: expected int to be <=${Number.MAX_SAFE_INTEGER}`),
+		v.maxValue(
+			Number.MAX_SAFE_INTEGER,
+			message ?? `Too big: expected int to be <=${Number.MAX_SAFE_INTEGER}`,
+		),
 	);
 
 /**
  * Whether zod would still have run a refinement after these issues. A failed check (a length, a
- * pattern, a bound, a link) let zod go on; a wrong type, an option not on the list, or a number that
- * is not whole stopped it.
+ * pattern, a bound, a link) let zod go on; a wrong type, an option not on the list, a number that
+ * is not whole, a list over its maximum (measured before its items) or a problem a transform added
+ * itself stopped it. A raw transform that names what it expected (the link checks, `zodUrlExpected`)
+ * stands for a zod check, and goes on as one.
  */
 function zodWouldGoOn(issues: readonly v.BaseIssue<unknown>[] | undefined): boolean {
 	return (issues ?? []).every(
 		(issue) =>
-			(issue.kind === "validation" && issue.type !== "integer") || issue.kind === "transformation",
+			(issue.kind === "validation" &&
+				issue.type !== "integer" &&
+				!(issue.type === "max_length" && Array.isArray(issue.input))) ||
+			(issue.kind === "transformation" &&
+				(issue.type !== "raw_transform" || issue.expected !== null)),
 	);
 }
 

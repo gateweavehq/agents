@@ -43,7 +43,7 @@ import {
 	teamInput,
 	writtenAssetInput,
 } from "@gateweave/agents-model";
-import { object, strictObject } from "@gateweave/agents-model/schema";
+import { integer, minValue, object, pipe, strictObject } from "@gateweave/agents-model/schema";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { changedFields, hostOf } from "#/lib/audit-events";
@@ -181,9 +181,26 @@ export const getAgent = createServerFn({ method: "GET" })
 		return registry ? registry.getAgent(data.agentId) : null;
 	});
 
+const RELOAD_AGENT = "Reload this page and reopen the agent before saving.";
+
+/** What the agent page sends to define an agent, to save a whole edit, and to move one pin. */
+export const agentCreateInput = object({ slug: workspaceSlug, agent: agentDefinitionInput });
+export const agentUpdateInput = object({
+	slug: workspaceSlug,
+	agentId: rowId,
+	agent: agentDefinitionUpdate,
+	// zod's `error` on the number was every problem's message, the whole-number check's included.
+	expectedRevision: pipe(integer(RELOAD_AGENT), minValue(0, RELOAD_AGENT)),
+});
+export const agentPinMoveInput = object({
+	slug: workspaceSlug,
+	agentId: rowId,
+	pin: agentPinInput,
+});
+
 /** Defines an agent run by Gateweave. */
 export const createAgent = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), agent: agentDefinitionInput }))
+	.validator(zodShapedValidator(agentCreateInput))
 	.handler(async ({ data }): Promise<Agent> => {
 		const { registry, audit } = await managedOf(data.slug);
 		const agent = await registry.createAgent(data.agent);
@@ -211,17 +228,7 @@ function changedTargets(values: string[], previous: string[]): string[] {
 }
 
 export const updateAgent = createServerFn({ method: "POST" })
-	.validator(
-		z.object({
-			slug: z.string().min(1),
-			agentId: id,
-			agent: agentDefinitionUpdate,
-			expectedRevision: z
-				.number({ error: "Reload this page and reopen the agent before saving." })
-				.int()
-				.nonnegative(),
-		}),
-	)
+	.validator(zodShapedValidator(agentUpdateInput))
 	.handler(async ({ data }): Promise<Agent> => {
 		const { registry, audit } = await managedOf(data.slug);
 		const before = await registry.getAgent(data.agentId);
@@ -264,7 +271,7 @@ export const updateAgent = createServerFn({ method: "POST" })
  * short of a field.
  */
 export const moveAgentPin = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), agentId: id, pin: agentPinInput }))
+	.validator(zodShapedValidator(agentPinMoveInput))
 	.handler(async ({ data }): Promise<Agent> => {
 		const { registry, audit } = await managedOf(data.slug);
 		const moved = await registry.moveAgentPin(data.agentId, data.pin);

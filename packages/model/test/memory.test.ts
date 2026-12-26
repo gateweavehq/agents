@@ -141,7 +141,7 @@ it("gives an agent's note its own scope unless it names another, and memory to n
 		limit: MEMORY_LIMITS.recallDefault,
 	});
 	expect(
-		agentDefinitionInput.parse({
+		v.parse(agentDefinitionInput, {
 			name: "Scout",
 			description: null,
 			provider: "anthropic",

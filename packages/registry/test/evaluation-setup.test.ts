@@ -9,6 +9,7 @@ import {
 	EVALUATION_TOOL_POLICY,
 	type EvaluationSetupBlock,
 } from "@gateweave/agents-model";
+import * as v from "valibot";
 import { expect, it } from "vitest";
 import migrations from "../drizzle/migrations.js";
 import type { RegistryDO } from "../src";
@@ -145,7 +146,7 @@ it("pins the admitted instruction identity through later edits and key rotation"
 	const moved = await stub.moveAgentPin(agent.id, { assetId, version: 2 });
 	await stub.updateAgent(
 		agent.id,
-		agentDefinitionInput.parse({
+		v.parse(agentDefinitionInput, {
 			...input,
 			name: "New builder",
 			model: "other-model",
