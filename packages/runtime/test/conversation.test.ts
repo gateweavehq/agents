@@ -81,6 +81,8 @@ describe("a conversation", () => {
 		expect(request?.body.model).toBe("claude-sonnet-5-5");
 		expect(request?.body.cache_control).toEqual({ type: "ephemeral" });
 		expect(JSON.stringify(request?.body.system)).toContain("Answer in one word.");
+		// A person reads this reply, so the model is told of the parts a chat draws.
+		expect(JSON.stringify(request?.body.system)).toContain("gateweave-ui");
 		expect(JSON.stringify(request?.body.messages)).toContain("Review my change, please");
 
 		// The messages stay with the conversation, and the registry titles it after the first.

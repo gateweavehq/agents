@@ -31,3 +31,8 @@ displays a PulseGate receipt: `allow() === true` is never authorisation, the red
 catalog entry and the props must pass that entry's strict schema. Anything else is shown as plain
 text: a call is never rendered as HTML, and no schema has a style or class field, so colors, type
 and spacing come only from the app's theme file through semantic Tailwind classes.
+
+A chat reply may draw fewer of them (`CHAT_CATALOG_NAMES`): Plan, Task, Figures and Choices. The
+others would look like a real tool call, check, approval or message there. A part never acts: a
+choice only puts its text into the message box, and the person sends it. An agent learns the parts
+from `packages/model/src/chat-parts.ts`.
