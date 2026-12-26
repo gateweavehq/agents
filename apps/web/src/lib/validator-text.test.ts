@@ -1,3 +1,4 @@
+import { ZodShapedError, zodParse } from "@gateweave/agents-model/schema";
 import { describe, expect, it } from "vitest";
 import { githubDisconnectInput } from "./github";
 import { invitationIdInput } from "./members";
@@ -68,6 +69,28 @@ describe("the server functions' refusals", () => {
 				got.message === want.message &&
 				JSON.stringify(got.output ?? null) === JSON.stringify(want.output ?? null);
 			if (!same) differ.push(`${n} ${input}: ${JSON.stringify(value)?.slice(0, 120)}`);
+		}
+		expect(differ.slice(0, 20)).toEqual([]);
+	});
+
+	it("are thrown by zodParse with the message a ZodError had", () => {
+		// zod built a ZodError's message from the same finished problems as the validator's answer,
+		// JSON indented by two, so the recorded refusal is also what a thrown parse said.
+		const differ = [];
+		for (const [n, { input, value }] of cases.entries()) {
+			const want = answers[n] as Answer;
+			if (want.message === undefined) {
+				expect(() => zodParse(SCHEMAS[input], value), `case ${n}`).not.toThrow();
+				continue;
+			}
+			try {
+				zodParse(SCHEMAS[input], value);
+				differ.push({ n, input, thrown: null });
+			} catch (error) {
+				if (!(error instanceof ZodShapedError && error.message === want.message)) {
+					differ.push({ n, input, thrown: String(error).slice(0, 200) });
+				}
+			}
 		}
 		expect(differ.slice(0, 20)).toEqual([]);
 	});

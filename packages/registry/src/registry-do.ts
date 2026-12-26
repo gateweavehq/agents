@@ -153,6 +153,7 @@ import {
 	type WrittenAssetInput,
 	wouldRefuseCounts,
 } from "@gateweave/agents-model";
+import { zodParse } from "@gateweave/agents-model/schema";
 import { and, eq, isNull } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/durable-sqlite";
 import { migrate } from "drizzle-orm/durable-sqlite/migrator";
@@ -2733,7 +2734,7 @@ export class RegistryDO extends DurableObject {
 	 */
 	recordRunPullRequest(runId: string, pullRequest: RunPullRequestInput): boolean {
 		const run = id.parse(runId);
-		const data = v.parse(runPullRequest, pullRequest);
+		const data = zodParse(runPullRequest, pullRequest);
 		return this.#write(() => recordRunPullRequest(this.#db, run, data));
 	}
 
@@ -4895,7 +4896,7 @@ export class RegistryDO extends DurableObject {
 		const reviewer = v.safeParse(canonicalGitHubId, reviewerId);
 		if (!review.success || !reviewer.success) return false;
 		const token = z.string().min(1).max(100).parse(connection);
-		const submitted = v.parse(v.nullable(reviewTimestamp), submittedAt);
+		const submitted = zodParse(v.nullable(reviewTimestamp), submittedAt);
 		return this.#write(() => {
 			if (moveStateNow(this.ctx.storage, Date.now()) || this.workspaceIsDeleted()) return false;
 			const repository = this.#db
@@ -4990,8 +4991,8 @@ export class RegistryDO extends DurableObject {
 		reviewerIds: string[],
 		by: string,
 	): boolean {
-		const expected = v.parse(reviewContinuationObservation, binding);
-		const reviewers = v.parse(reviewContinuationReviewers, reviewerIds);
+		const expected = zodParse(reviewContinuationObservation, binding);
+		const reviewers = zodParse(reviewContinuationReviewers, reviewerIds);
 		const actor = id.parse(by);
 		return this.#write(() => {
 			const live = this.#connectedGitHubRepository(expected.repositoryId);

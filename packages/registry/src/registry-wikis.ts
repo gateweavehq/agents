@@ -12,7 +12,7 @@ import {
 	type WikiStartInput,
 	wikiStartInput,
 } from "@gateweave/agents-model";
-import * as v from "valibot";
+import { zodParse } from "@gateweave/agents-model/schema";
 import { z } from "zod";
 import type * as schema from "./db/schema";
 import { sealedKeyOf } from "./providers";
@@ -126,7 +126,7 @@ export class RegistryWikis {
 		startedBy: string,
 	): Promise<{ generation: string } | ProviderRefusal> {
 		const repository = id.parse(repositoryId);
-		const choice = v.parse(wikiStartInput, input);
+		const choice = zodParse(wikiStartInput, input);
 		const member = id.parse(startedBy);
 		const workflows = this.#env().WIKI;
 		if (!workflows) {
