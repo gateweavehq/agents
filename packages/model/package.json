@@ -14,7 +14,7 @@
 		"test": "vitest run"
 	},
 	"dependencies": {
-		"croner": "11.1.0",
+		"croner": "11.2.0",
 		"valibot": "catalog:",
 		"zod": "catalog:"
 	},
