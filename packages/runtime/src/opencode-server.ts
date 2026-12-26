@@ -35,7 +35,15 @@
  * without an answer, where Docker refuses it at once. `@cloudflare/containers` gives its own such
  * requests 5 s for the same reason. Without the limits, a turn waited for good before it began.
  */
-import { z } from "zod";
+import {
+	looseObject,
+	number,
+	object,
+	picklist,
+	string,
+	zodParse,
+} from "@gateweave/agents-model/schema";
+import * as v from "valibot";
 import { ENGINE_TOOLS_SERVER } from "./engine-tools";
 import { type EngineJob, enginePrompt } from "./engines";
 import { commitEnvironment } from "./git-work";
@@ -206,7 +214,7 @@ export async function startOpenCodeTurn(
 							"/session",
 							post({ title: OPENCODE_SESSION_TITLE, permission: DENIED_PERMISSIONS }, signal),
 						);
-						return createdSession.parse(await created.json()).id;
+						return zodParse(createdSession, await created.json()).id;
 					});
 		id = sessionId;
 		frames = await step("send its events", async (signal) => {
@@ -290,17 +298,17 @@ async function within<T>(
 class ServerError extends Error {
 	/** Reads OpenCode's own words for a refused request: `{ name, data: { message } }`. */
 	static async from(response: Response): Promise<ServerError> {
-		const said = serverFailure.safeParse(await response.json().catch(() => null));
-		const words = said.success ? (said.data.data?.message ?? said.data.name) : undefined;
+		const said = v.safeParse(serverFailure, await response.json().catch(() => null));
+		const words = said.success ? (said.output.data?.message ?? said.output.name) : undefined;
 		return new ServerError(words ?? `its server answered ${response.status}`);
 	}
 }
 
-const createdSession = z.object({ id: z.string() });
+const createdSession = object({ id: string() });
 
-const serverFailure = z.object({
-	name: z.string().optional(),
-	data: z.object({ message: z.string().optional() }).loose().optional(),
+const serverFailure = object({
+	name: v.optional(string()),
+	data: v.optional(looseObject({ message: v.optional(string()) })),
 });
 
 /** A turn that failed before it started: its one event says why, as OpenCode's would. */
@@ -362,40 +370,40 @@ class ServerEvents {
 	}
 }
 
-const partEvent = z.object({
-	type: z.literal("message.part.updated"),
-	properties: z.object({
-		part: z
-			.object({
-				id: z.string(),
-				sessionID: z.string(),
-				type: z.string(),
-				time: z.object({ end: z.number().optional() }).loose().optional(),
-				state: z.object({ status: z.string() }).loose().optional(),
-			})
-			.loose(),
+/** A literal event type, as zod's `z.literal` read it. */
+const kind = <const T extends string>(name: T) => picklist([name]);
+const partEvent = object({
+	type: kind("message.part.updated"),
+	properties: object({
+		part: looseObject({
+			id: string(),
+			sessionID: string(),
+			type: string(),
+			time: v.optional(looseObject({ end: v.optional(number()) })),
+			state: v.optional(looseObject({ status: string() })),
+		}),
 	}),
 });
-const sessionError = z.object({
-	type: z.literal("session.error"),
-	properties: z.object({
-		sessionID: z.string().optional(),
-		error: z.object({ name: z.string().optional() }).loose().optional(),
+const sessionError = object({
+	type: kind("session.error"),
+	properties: object({
+		sessionID: v.optional(string()),
+		error: v.optional(looseObject({ name: v.optional(string()) })),
 	}),
 });
-const sessionStatus = z.object({
-	type: z.literal("session.status"),
-	properties: z.object({ sessionID: z.string(), status: z.object({ type: z.string() }) }),
+const sessionStatus = object({
+	type: kind("session.status"),
+	properties: object({ sessionID: string(), status: object({ type: string() }) }),
 });
-const sessionCreated = z.object({
-	type: z.literal("session.created"),
-	properties: z.object({
-		info: z.object({ id: z.string(), parentID: z.string().optional() }),
+const sessionCreated = object({
+	type: kind("session.created"),
+	properties: object({
+		info: object({ id: string(), parentID: v.optional(string()) }),
 	}),
 });
-const permissionAsked = z.object({
-	type: z.literal("permission.asked"),
-	properties: z.object({ id: z.string(), sessionID: z.string() }),
+const permissionAsked = object({
+	type: kind("permission.asked"),
+	properties: object({ id: string(), sessionID: string() }),
 });
 
 /**
@@ -445,9 +453,9 @@ function follow(
 	};
 	/** Prints what the event says of the turn; true once the turn is over. */
 	const take = (event: unknown): boolean => {
-		const part = partEvent.safeParse(event);
+		const part = v.safeParse(partEvent, event);
 		if (part.success) {
-			const { id, sessionID, type, time, state } = part.data.properties.part;
+			const { id, sessionID, type, time, state } = part.output.properties.part;
 			const kind =
 				type === "step-start"
 					? "step_start"
@@ -463,29 +471,29 @@ function follow(
 			print(kind, { part: (event as { properties: { part: unknown } }).properties.part });
 			return false;
 		}
-		const status = sessionStatus.safeParse(event);
+		const status = v.safeParse(sessionStatus, event);
 		if (status.success) {
-			const { sessionID, status: now } = status.data.properties;
+			const { sessionID, status: now } = status.output.properties;
 			return sessionID === session && now.type === "idle";
 		}
-		const error = sessionError.safeParse(event);
+		const error = v.safeParse(sessionError, event);
 		if (error.success) {
-			const { sessionID, error: failure } = error.data.properties;
+			const { sessionID, error: failure } = error.output.properties;
 			if (sessionID !== session || failure === undefined) return false;
 			if (!(stopping && failure.name === ABORTED)) {
 				print("error", { error: (event as { properties: { error: unknown } }).properties.error });
 			}
 			return false;
 		}
-		const created = sessionCreated.safeParse(event);
+		const created = v.safeParse(sessionCreated, event);
 		if (created.success) {
-			const { id, parentID } = created.data.properties.info;
+			const { id, parentID } = created.output.properties.info;
 			if (parentID !== undefined && sessions.has(parentID)) sessions.add(id);
 			return false;
 		}
-		const asked = permissionAsked.safeParse(event);
-		if (asked.success && sessions.has(asked.data.properties.sessionID)) {
-			answer(asked.data.properties.id);
+		const asked = v.safeParse(permissionAsked, event);
+		if (asked.success && sessions.has(asked.output.properties.sessionID)) {
+			answer(asked.output.properties.id);
 		}
 		return false;
 	};
@@ -538,3 +546,14 @@ function post(body?: unknown, signal?: AbortSignal): RequestInit {
 		...(signal === undefined ? {} : { signal }),
 	};
 }
+
+/** The answers and events this file reads, for the test that reads them as zod did. */
+export const openCodeServerSchemas = {
+	createdSession,
+	serverFailure,
+	partEvent,
+	sessionError,
+	sessionStatus,
+	sessionCreated,
+	permissionAsked,
+};

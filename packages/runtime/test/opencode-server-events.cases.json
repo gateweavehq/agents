@@ -1,0 +1,527 @@
+[
+	{ "kept": { "keys": ["id"], "id": "ses_1" } },
+	{ "kept": { "keys": ["id"], "id": "" } },
+	{ "kept": { "keys": ["id"], "id": "x" } },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": { "keys": ["id"], "id": "ses_1" } },
+	{ "kept": { "keys": ["id"], "id": "ses_1" } },
+	{ "kept": { "keys": ["id"], "id": "ses_1" } },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["name", "data"],
+			"name": "BadRequest",
+			"data": { "keys": ["message", "kind"], "message": "no", "kind": "x" }
+		}
+	},
+	{
+		"kept": {
+			"keys": ["name", "data"],
+			"name": "",
+			"data": { "keys": ["message", "kind"], "message": "no", "kind": "x" }
+		}
+	},
+	{
+		"kept": {
+			"keys": ["name", "data"],
+			"name": "x",
+			"data": { "keys": ["message", "kind"], "message": "no", "kind": "x" }
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["name", "data"],
+			"data": { "keys": ["message", "kind"], "message": "no", "kind": "x" }
+		}
+	},
+	{ "kept": false },
+	{ "kept": { "keys": ["name", "data"], "name": "BadRequest" } },
+	{ "kept": false },
+	{ "kept": { "keys": ["name", "data"], "name": "BadRequest", "data": { "keys": [] } } },
+	{
+		"kept": {
+			"keys": ["name", "data"],
+			"name": "BadRequest",
+			"data": { "keys": ["message"], "message": "" }
+		}
+	},
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["name", "data"],
+			"name": "BadRequest",
+			"data": { "keys": ["message", "deep"], "deep": [1] }
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["data"],
+			"data": { "keys": ["message", "kind"], "message": "no", "kind": "x" }
+		}
+	},
+	{ "kept": { "keys": ["name"], "name": "BadRequest" } },
+	{
+		"kept": {
+			"keys": ["name", "data"],
+			"name": "BadRequest",
+			"data": { "keys": ["message", "kind"], "message": "no", "kind": "x" }
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": { "keys": [] } },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "properties"],
+			"type": "message.part.updated",
+			"properties": {
+				"keys": ["part"],
+				"part": {
+					"keys": ["id", "sessionID", "type", "time", "state", "tool"],
+					"id": "p",
+					"sessionID": "s",
+					"type": "tool",
+					"time": { "keys": ["end", "start"], "end": 2, "start": 1 },
+					"state": { "keys": ["status", "output"], "status": "completed", "output": "ok" },
+					"tool": "read"
+				}
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "properties"],
+			"type": "message.part.updated",
+			"properties": {
+				"keys": ["part"],
+				"part": {
+					"keys": ["id", "sessionID", "type", "time", "state", "tool"],
+					"id": "p",
+					"sessionID": "s",
+					"type": "tool",
+					"time": { "keys": ["end", "start"], "end": 2, "start": 1 },
+					"state": { "keys": ["status", "output"], "status": "completed", "output": "ok" },
+					"tool": "read"
+				}
+			}
+		}
+	},
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "properties"],
+			"type": "message.part.updated",
+			"properties": {
+				"keys": ["part"],
+				"part": {
+					"keys": ["id", "sessionID", "type", "time", "state", "tool"],
+					"id": "p",
+					"sessionID": "s",
+					"type": "tool",
+					"state": { "keys": ["status", "output"], "status": "completed", "output": "ok" },
+					"tool": "read"
+				}
+			}
+		}
+	},
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "properties"],
+			"type": "message.part.updated",
+			"properties": {
+				"keys": ["part"],
+				"part": {
+					"keys": ["id", "sessionID", "type", "time", "state", "tool"],
+					"id": "p",
+					"sessionID": "s",
+					"type": "tool",
+					"time": { "keys": [] },
+					"state": { "keys": ["status", "output"], "status": "completed", "output": "ok" },
+					"tool": "read"
+				}
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "properties"],
+			"type": "message.part.updated",
+			"properties": {
+				"keys": ["part"],
+				"part": {
+					"keys": ["id", "sessionID", "type", "time", "state", "tool"],
+					"id": "p",
+					"sessionID": "s",
+					"type": "tool",
+					"time": { "keys": ["end", "start"], "start": 1 },
+					"state": { "keys": ["status", "output"], "status": "completed", "output": "ok" },
+					"tool": "read"
+				}
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "properties"],
+			"type": "message.part.updated",
+			"properties": {
+				"keys": ["part"],
+				"part": {
+					"keys": ["id", "sessionID", "type", "time", "state", "tool"],
+					"id": "p",
+					"sessionID": "s",
+					"type": "tool",
+					"time": { "keys": ["end", "start"], "end": 2, "start": 1 },
+					"tool": "read"
+				}
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "properties"],
+			"type": "message.part.updated",
+			"properties": {
+				"keys": ["part"],
+				"part": {
+					"keys": ["id", "sessionID", "type", "time", "state", "tool"],
+					"id": "p",
+					"sessionID": "s",
+					"type": "tool",
+					"time": { "keys": ["end", "start"], "end": 2, "start": 1 },
+					"state": {
+						"keys": ["status", "input"],
+						"status": "running",
+						"input": { "keys": ["a"], "a": 1 }
+					},
+					"tool": "read"
+				}
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "properties"],
+			"type": "message.part.updated",
+			"properties": {
+				"keys": ["part"],
+				"part": { "keys": ["id", "sessionID", "type"], "id": "p", "sessionID": "s", "type": "text" }
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "properties"],
+			"type": "message.part.updated",
+			"properties": {
+				"keys": ["part"],
+				"part": {
+					"keys": ["id", "sessionID", "type", "time", "state", "tool"],
+					"id": "p",
+					"sessionID": "s",
+					"type": "tool",
+					"time": { "keys": ["end", "start"], "end": 2, "start": 1 },
+					"state": { "keys": ["status", "output"], "status": "completed", "output": "ok" },
+					"tool": "read"
+				}
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "properties"],
+			"type": "session.error",
+			"properties": {
+				"keys": ["sessionID", "error"],
+				"sessionID": "s",
+				"error": { "keys": ["name", "data"], "name": "MessageAbortedError", "data": { "keys": [] } }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "properties"],
+			"type": "session.error",
+			"properties": {
+				"keys": ["sessionID", "error"],
+				"sessionID": "s",
+				"error": { "keys": ["name", "data"], "name": "MessageAbortedError", "data": { "keys": [] } }
+			}
+		}
+	},
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "properties"],
+			"type": "session.error",
+			"properties": { "keys": [] }
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "properties"],
+			"type": "session.error",
+			"properties": { "keys": ["error"], "error": { "keys": [] } }
+		}
+	},
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "properties"],
+			"type": "session.error",
+			"properties": {
+				"keys": ["error"],
+				"error": { "keys": ["name", "data"], "data": { "keys": ["message"], "message": "m" } }
+			}
+		}
+	},
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "properties"],
+			"type": "session.error",
+			"properties": { "keys": ["sessionID"], "sessionID": "s" }
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "properties"],
+			"type": "session.error",
+			"properties": {
+				"keys": ["sessionID", "error"],
+				"sessionID": "s",
+				"error": { "keys": ["name", "data"], "name": "MessageAbortedError", "data": { "keys": [] } }
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "properties"],
+			"type": "session.status",
+			"properties": {
+				"keys": ["sessionID", "status"],
+				"sessionID": "s",
+				"status": { "keys": ["type"], "type": "idle" }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "properties"],
+			"type": "session.status",
+			"properties": {
+				"keys": ["sessionID", "status"],
+				"sessionID": "s",
+				"status": { "keys": ["type"], "type": "idle" }
+			}
+		}
+	},
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "properties"],
+			"type": "session.status",
+			"properties": {
+				"keys": ["sessionID", "status"],
+				"sessionID": "s",
+				"status": { "keys": ["type"], "type": "busy" }
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "properties"],
+			"type": "session.status",
+			"properties": {
+				"keys": ["sessionID", "status"],
+				"sessionID": "s",
+				"status": { "keys": ["type"], "type": "idle" }
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "properties"],
+			"type": "session.created",
+			"properties": {
+				"keys": ["info"],
+				"info": { "keys": ["id", "parentID"], "id": "ses_2", "parentID": "ses_1" }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "properties"],
+			"type": "session.created",
+			"properties": {
+				"keys": ["info"],
+				"info": { "keys": ["id", "parentID"], "id": "ses_2", "parentID": "ses_1" }
+			}
+		}
+	},
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "properties"],
+			"type": "session.created",
+			"properties": { "keys": ["info"], "info": { "keys": ["id"], "id": "ses_2" } }
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "properties"],
+			"type": "session.created",
+			"properties": { "keys": ["info"], "info": { "keys": ["id", "parentID"], "id": "ses_2" } }
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "properties"],
+			"type": "session.created",
+			"properties": {
+				"keys": ["info"],
+				"info": { "keys": ["id", "parentID"], "id": "ses_2", "parentID": "ses_1" }
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "properties"],
+			"type": "permission.asked",
+			"properties": { "keys": ["id", "sessionID"], "id": "per_1", "sessionID": "s" }
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "properties"],
+			"type": "permission.asked",
+			"properties": { "keys": ["id", "sessionID"], "id": "per_1", "sessionID": "s" }
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "properties"],
+			"type": "permission.asked",
+			"properties": { "keys": ["id", "sessionID"], "id": "per_1", "sessionID": "s" }
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false }
+]
