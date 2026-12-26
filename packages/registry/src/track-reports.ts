@@ -4,9 +4,19 @@ import {
 	TRACK_WORK_EVENTS,
 	trackSourceOrigin,
 } from "@gateweave/agents-model";
+import {
+	check,
+	link,
+	matching,
+	maxLength,
+	minLength,
+	object,
+	picklist,
+	pipe,
+	string,
+} from "@gateweave/agents-model/schema";
 import { and, eq } from "drizzle-orm";
 import * as v from "valibot";
-import { z } from "zod";
 import { agents, trackSourceDestinations } from "./db/schema";
 import { pinnedEnvironment, secretSends } from "./environment";
 import type { Db } from "./state";
@@ -36,28 +46,29 @@ export interface TrackRunAssociation {
 	runningAt: number;
 }
 
-const trackEvent = z.object({
-	type: z.enum(TRACK_WORK_EVENTS),
-	data: z.object({
-		workspace: z.object({
-			id: z.string().min(1).max(64),
-			slug: z
-				.string()
-				.min(1)
-				.max(100)
-				.refine((slug) => slug.isWellFormed()),
+const trackEvent = object({
+	type: picklist(TRACK_WORK_EVENTS),
+	data: object({
+		workspace: object({
+			id: pipe(string(), minLength(1), maxLength(64)),
+			slug: pipe(
+				string(),
+				minLength(1),
+				maxLength(100),
+				check((slug: string) => slug.isWellFormed(), "Invalid input"),
+			),
 		}),
-		issue: z.object({
-			id: z.string().min(1).max(64),
-			key: z
-				.string()
-				.max(64)
-				.regex(/^[A-Z0-9]+-[1-9]\d*$/),
-			teamId: z.string().min(1).max(64),
-			url: z.url(),
+		issue: object({
+			id: pipe(string(), minLength(1), maxLength(64)),
+			key: pipe(string(), maxLength(64), matching(/^[A-Z0-9]+-[1-9]\d*$/)),
+			teamId: pipe(string(), minLength(1), maxLength(64)),
+			url: pipe(string(), link()),
 		}),
 	}),
 });
+
+/** A Track delivery as a trigger reads it, for the test that reads it as zod did. */
+export const trackEventForTest = trackEvent;
 
 /**
  * Whether the key was sent to a Track origin over https, exactly as the reporting source keeps
@@ -94,14 +105,14 @@ export function trackRunTarget(
 	)
 		return null;
 
-	let parsed: ReturnType<typeof trackEvent.safeParse>;
+	let parsed: v.SafeParseResult<typeof trackEvent>;
 	try {
-		parsed = trackEvent.safeParse(JSON.parse(body));
+		parsed = v.safeParse(trackEvent, JSON.parse(body));
 	} catch {
 		return null;
 	}
-	if (!parsed.success || !trigger.events.includes(parsed.data.type)) return null;
-	const { workspace, issue } = parsed.data.data;
+	if (!parsed.success || !trigger.events.includes(parsed.output.type)) return null;
+	const { workspace, issue } = parsed.output.data;
 	const pinned = pinnedEnvironment(db, trigger.agentId);
 	if (
 		!pinned?.assetId ||

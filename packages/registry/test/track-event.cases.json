@@ -1,0 +1,628 @@
+[
+	{
+		"kept": {
+			"keys": ["type", "data"],
+			"type": "issue.created",
+			"data": {
+				"keys": ["workspace", "issue"],
+				"workspace": { "keys": ["id", "slug"], "id": "w1", "slug": "gateweave" },
+				"issue": {
+					"keys": ["id", "key", "teamId", "url"],
+					"id": "i1",
+					"key": "AGT-391",
+					"teamId": "t1",
+					"url": "https://track.gateweave.com/gateweave/issue/AGT-391"
+				}
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "data"],
+			"type": "issue.created",
+			"data": {
+				"keys": ["workspace", "issue"],
+				"workspace": { "keys": ["id", "slug"], "id": "w1", "slug": "gateweave" },
+				"issue": {
+					"keys": ["id", "key", "teamId", "url"],
+					"id": "i1",
+					"key": "AGT-391",
+					"teamId": "t1",
+					"url": "https://track.gateweave.com/gateweave/issue/AGT-391"
+				}
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "data"],
+			"type": "issue.created",
+			"data": {
+				"keys": ["workspace", "issue"],
+				"workspace": { "keys": ["id", "slug"], "id": "w1", "slug": "gateweave" },
+				"issue": {
+					"keys": ["id", "key", "teamId", "url"],
+					"id": "i1",
+					"key": "AGT-391",
+					"teamId": "t1",
+					"url": "https://track.gateweave.com/gateweave/issue/AGT-391"
+				}
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "data"],
+			"type": "issue.updated",
+			"data": {
+				"keys": ["workspace", "issue"],
+				"workspace": { "keys": ["id", "slug"], "id": "w1", "slug": "gateweave" },
+				"issue": {
+					"keys": ["id", "key", "teamId", "url"],
+					"id": "i1",
+					"key": "AGT-391",
+					"teamId": "t1",
+					"url": "https://track.gateweave.com/gateweave/issue/AGT-391"
+				}
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "data"],
+			"type": "comment.created",
+			"data": {
+				"keys": ["workspace", "issue"],
+				"workspace": { "keys": ["id", "slug"], "id": "w1", "slug": "gateweave" },
+				"issue": {
+					"keys": ["id", "key", "teamId", "url"],
+					"id": "i1",
+					"key": "AGT-391",
+					"teamId": "t1",
+					"url": "https://track.gateweave.com/gateweave/issue/AGT-391"
+				}
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "data"],
+			"type": "issue.created",
+			"data": {
+				"keys": ["workspace", "issue"],
+				"workspace": { "keys": ["id", "slug"], "id": "i", "slug": "gateweave" },
+				"issue": {
+					"keys": ["id", "key", "teamId", "url"],
+					"id": "i1",
+					"key": "AGT-391",
+					"teamId": "t1",
+					"url": "https://track.gateweave.com/gateweave/issue/AGT-391"
+				}
+			}
+		}
+	},
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "data"],
+			"type": "issue.created",
+			"data": {
+				"keys": ["workspace", "issue"],
+				"workspace": {
+					"keys": ["id", "slug"],
+					"id": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+					"slug": "gateweave"
+				},
+				"issue": {
+					"keys": ["id", "key", "teamId", "url"],
+					"id": "i1",
+					"key": "AGT-391",
+					"teamId": "t1",
+					"url": "https://track.gateweave.com/gateweave/issue/AGT-391"
+				}
+			}
+		}
+	},
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "data"],
+			"type": "issue.created",
+			"data": {
+				"keys": ["workspace", "issue"],
+				"workspace": {
+					"keys": ["id", "slug"],
+					"id": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+					"slug": "gateweave"
+				},
+				"issue": {
+					"keys": ["id", "key", "teamId", "url"],
+					"id": "i1",
+					"key": "AGT-391",
+					"teamId": "t1",
+					"url": "https://track.gateweave.com/gateweave/issue/AGT-391"
+				}
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "data"],
+			"type": "issue.created",
+			"data": {
+				"keys": ["workspace", "issue"],
+				"workspace": {
+					"keys": ["id", "slug"],
+					"id": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+					"slug": "gateweave"
+				},
+				"issue": {
+					"keys": ["id", "key", "teamId", "url"],
+					"id": "i1",
+					"key": "AGT-391",
+					"teamId": "t1",
+					"url": "https://track.gateweave.com/gateweave/issue/AGT-391"
+				}
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "data"],
+			"type": "issue.created",
+			"data": {
+				"keys": ["workspace", "issue"],
+				"workspace": { "keys": ["id", "slug"], "id": "w1", "slug": "s" },
+				"issue": {
+					"keys": ["id", "key", "teamId", "url"],
+					"id": "i1",
+					"key": "AGT-391",
+					"teamId": "t1",
+					"url": "https://track.gateweave.com/gateweave/issue/AGT-391"
+				}
+			}
+		}
+	},
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "data"],
+			"type": "issue.created",
+			"data": {
+				"keys": ["workspace", "issue"],
+				"workspace": {
+					"keys": ["id", "slug"],
+					"id": "w1",
+					"slug": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+				},
+				"issue": {
+					"keys": ["id", "key", "teamId", "url"],
+					"id": "i1",
+					"key": "AGT-391",
+					"teamId": "t1",
+					"url": "https://track.gateweave.com/gateweave/issue/AGT-391"
+				}
+			}
+		}
+	},
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "data"],
+			"type": "issue.created",
+			"data": {
+				"keys": ["workspace", "issue"],
+				"workspace": {
+					"keys": ["id", "slug"],
+					"id": "w1",
+					"slug": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+				},
+				"issue": {
+					"keys": ["id", "key", "teamId", "url"],
+					"id": "i1",
+					"key": "AGT-391",
+					"teamId": "t1",
+					"url": "https://track.gateweave.com/gateweave/issue/AGT-391"
+				}
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "data"],
+			"type": "issue.created",
+			"data": {
+				"keys": ["workspace", "issue"],
+				"workspace": {
+					"keys": ["id", "slug"],
+					"id": "w1",
+					"slug": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+				},
+				"issue": {
+					"keys": ["id", "key", "teamId", "url"],
+					"id": "i1",
+					"key": "AGT-391",
+					"teamId": "t1",
+					"url": "https://track.gateweave.com/gateweave/issue/AGT-391"
+				}
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "data"],
+			"type": "issue.created",
+			"data": {
+				"keys": ["workspace", "issue"],
+				"workspace": { "keys": ["id", "slug"], "id": "w1", "slug": "gateweave" },
+				"issue": {
+					"keys": ["id", "key", "teamId", "url"],
+					"id": "i",
+					"key": "AGT-391",
+					"teamId": "t1",
+					"url": "https://track.gateweave.com/gateweave/issue/AGT-391"
+				}
+			}
+		}
+	},
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "data"],
+			"type": "issue.created",
+			"data": {
+				"keys": ["workspace", "issue"],
+				"workspace": { "keys": ["id", "slug"], "id": "w1", "slug": "gateweave" },
+				"issue": {
+					"keys": ["id", "key", "teamId", "url"],
+					"id": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+					"key": "AGT-391",
+					"teamId": "t1",
+					"url": "https://track.gateweave.com/gateweave/issue/AGT-391"
+				}
+			}
+		}
+	},
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "data"],
+			"type": "issue.created",
+			"data": {
+				"keys": ["workspace", "issue"],
+				"workspace": { "keys": ["id", "slug"], "id": "w1", "slug": "gateweave" },
+				"issue": {
+					"keys": ["id", "key", "teamId", "url"],
+					"id": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+					"key": "AGT-391",
+					"teamId": "t1",
+					"url": "https://track.gateweave.com/gateweave/issue/AGT-391"
+				}
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "data"],
+			"type": "issue.created",
+			"data": {
+				"keys": ["workspace", "issue"],
+				"workspace": { "keys": ["id", "slug"], "id": "w1", "slug": "gateweave" },
+				"issue": {
+					"keys": ["id", "key", "teamId", "url"],
+					"id": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+					"key": "AGT-391",
+					"teamId": "t1",
+					"url": "https://track.gateweave.com/gateweave/issue/AGT-391"
+				}
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "data"],
+			"type": "issue.created",
+			"data": {
+				"keys": ["workspace", "issue"],
+				"workspace": { "keys": ["id", "slug"], "id": "w1", "slug": "gateweave" },
+				"issue": {
+					"keys": ["id", "key", "teamId", "url"],
+					"id": "i1",
+					"key": "AGT-391",
+					"teamId": "i",
+					"url": "https://track.gateweave.com/gateweave/issue/AGT-391"
+				}
+			}
+		}
+	},
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "data"],
+			"type": "issue.created",
+			"data": {
+				"keys": ["workspace", "issue"],
+				"workspace": { "keys": ["id", "slug"], "id": "w1", "slug": "gateweave" },
+				"issue": {
+					"keys": ["id", "key", "teamId", "url"],
+					"id": "i1",
+					"key": "AGT-391",
+					"teamId": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+					"url": "https://track.gateweave.com/gateweave/issue/AGT-391"
+				}
+			}
+		}
+	},
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "data"],
+			"type": "issue.created",
+			"data": {
+				"keys": ["workspace", "issue"],
+				"workspace": { "keys": ["id", "slug"], "id": "w1", "slug": "gateweave" },
+				"issue": {
+					"keys": ["id", "key", "teamId", "url"],
+					"id": "i1",
+					"key": "AGT-391",
+					"teamId": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+					"url": "https://track.gateweave.com/gateweave/issue/AGT-391"
+				}
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "data"],
+			"type": "issue.created",
+			"data": {
+				"keys": ["workspace", "issue"],
+				"workspace": { "keys": ["id", "slug"], "id": "w1", "slug": "gateweave" },
+				"issue": {
+					"keys": ["id", "key", "teamId", "url"],
+					"id": "i1",
+					"key": "AGT-391",
+					"teamId": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+					"url": "https://track.gateweave.com/gateweave/issue/AGT-391"
+				}
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "data"],
+			"type": "issue.created",
+			"data": {
+				"keys": ["workspace", "issue"],
+				"workspace": { "keys": ["id", "slug"], "id": "w1", "slug": "gateweave" },
+				"issue": {
+					"keys": ["id", "key", "teamId", "url"],
+					"id": "i1",
+					"key": "A-1",
+					"teamId": "t1",
+					"url": "https://track.gateweave.com/gateweave/issue/AGT-391"
+				}
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "data"],
+			"type": "issue.created",
+			"data": {
+				"keys": ["workspace", "issue"],
+				"workspace": { "keys": ["id", "slug"], "id": "w1", "slug": "gateweave" },
+				"issue": {
+					"keys": ["id", "key", "teamId", "url"],
+					"id": "i1",
+					"key": "AGT-391",
+					"teamId": "t1",
+					"url": "https://track.gateweave.com/gateweave/issue/AGT-391"
+				}
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "data"],
+			"type": "issue.created",
+			"data": {
+				"keys": ["workspace", "issue"],
+				"workspace": { "keys": ["id", "slug"], "id": "w1", "slug": "gateweave" },
+				"issue": {
+					"keys": ["id", "key", "teamId", "url"],
+					"id": "i1",
+					"key": "A1-2",
+					"teamId": "t1",
+					"url": "https://track.gateweave.com/gateweave/issue/AGT-391"
+				}
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "data"],
+			"type": "issue.created",
+			"data": {
+				"keys": ["workspace", "issue"],
+				"workspace": { "keys": ["id", "slug"], "id": "w1", "slug": "gateweave" },
+				"issue": {
+					"keys": ["id", "key", "teamId", "url"],
+					"id": "i1",
+					"key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA-12",
+					"teamId": "t1",
+					"url": "https://track.gateweave.com/gateweave/issue/AGT-391"
+				}
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "data"],
+			"type": "issue.created",
+			"data": {
+				"keys": ["workspace", "issue"],
+				"workspace": { "keys": ["id", "slug"], "id": "w1", "slug": "gateweave" },
+				"issue": {
+					"keys": ["id", "key", "teamId", "url"],
+					"id": "i1",
+					"key": "AGT-391",
+					"teamId": "t1",
+					"url": "https://track.gateweave.com/x"
+				}
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "data"],
+			"type": "issue.created",
+			"data": {
+				"keys": ["workspace", "issue"],
+				"workspace": { "keys": ["id", "slug"], "id": "w1", "slug": "gateweave" },
+				"issue": {
+					"keys": ["id", "key", "teamId", "url"],
+					"id": "i1",
+					"key": "AGT-391",
+					"teamId": "t1",
+					"url": "https://track.gateweave.com/x"
+				}
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "data"],
+			"type": "issue.created",
+			"data": {
+				"keys": ["workspace", "issue"],
+				"workspace": { "keys": ["id", "slug"], "id": "w1", "slug": "gateweave" },
+				"issue": {
+					"keys": ["id", "key", "teamId", "url"],
+					"id": "i1",
+					"key": "AGT-391",
+					"teamId": "t1",
+					"url": "https://track.gateweave.com/abc"
+				}
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "data"],
+			"type": "issue.created",
+			"data": {
+				"keys": ["workspace", "issue"],
+				"workspace": { "keys": ["id", "slug"], "id": "w1", "slug": "gateweave" },
+				"issue": {
+					"keys": ["id", "key", "teamId", "url"],
+					"id": "i1",
+					"key": "AGT-391",
+					"teamId": "t1",
+					"url": "http://x"
+				}
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "data"],
+			"type": "issue.created",
+			"data": {
+				"keys": ["workspace", "issue"],
+				"workspace": { "keys": ["id", "slug"], "id": "w1", "slug": "gateweave" },
+				"issue": {
+					"keys": ["id", "key", "teamId", "url"],
+					"id": "i1",
+					"key": "AGT-391",
+					"teamId": "t1",
+					"url": "mailto:a@b"
+				}
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "data"],
+			"type": "issue.created",
+			"data": {
+				"keys": ["workspace", "issue"],
+				"workspace": { "keys": ["id", "slug"], "id": "w1", "slug": "gateweave" },
+				"issue": {
+					"keys": ["id", "key", "teamId", "url"],
+					"id": "i1",
+					"key": "AGT-391",
+					"teamId": "t1",
+					"url": "javascript:alert(1)"
+				}
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "data"],
+			"type": "issue.created",
+			"data": {
+				"keys": ["workspace", "issue"],
+				"workspace": { "keys": ["id", "slug"], "id": "w1", "slug": "gateweave" },
+				"issue": {
+					"keys": ["id", "key", "teamId", "url"],
+					"id": "i1",
+					"key": "AGT-391",
+					"teamId": "t1",
+					"url": "x:"
+				}
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false }
+]
