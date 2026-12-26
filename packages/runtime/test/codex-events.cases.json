@@ -1,0 +1,859 @@
+[
+	{ "kept": { "keys": ["type"], "type": "turn.completed" } },
+	{ "kept": { "keys": ["type"], "type": "turn.completed" } },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": { "keys": ["type"], "type": "turn.completed" } },
+	{ "kept": { "keys": ["type"], "type": "turn.completed" } },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "error"],
+			"type": "turn.failed",
+			"error": { "keys": ["message"], "message": "boom" }
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "error"],
+			"type": "turn.failed",
+			"error": { "keys": ["message"], "message": "boom" }
+		}
+	},
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "error"],
+			"type": "turn.failed",
+			"error": { "keys": ["message"], "message": "" }
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "error"],
+			"type": "turn.failed",
+			"error": { "keys": ["message"], "message": "x" }
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "error"],
+			"type": "turn.failed",
+			"error": { "keys": ["message"], "message": "boom" }
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": { "keys": ["type", "message"], "type": "error", "message": "lost" } },
+	{ "kept": { "keys": ["type", "message"], "type": "error", "message": "lost" } },
+	{ "kept": false },
+	{ "kept": { "keys": ["type", "message"], "type": "error", "message": "" } },
+	{ "kept": { "keys": ["type", "message"], "type": "error", "message": "x" } },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": { "keys": ["type", "message"], "type": "error", "message": "lost" } },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "item"],
+			"type": "item.started",
+			"item": { "keys": ["id", "type", "text"], "id": "i-1", "type": "agent_message", "text": "hi" }
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "item"],
+			"type": "item.started",
+			"item": { "keys": ["id", "type", "text"], "id": "i-1", "type": "agent_message", "text": "hi" }
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "item"],
+			"type": "item.updated",
+			"item": { "keys": ["id", "type", "text"], "id": "i-1", "type": "agent_message", "text": "hi" }
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "item"],
+			"type": "item.completed",
+			"item": { "keys": ["id", "type", "text"], "id": "i-1", "type": "agent_message", "text": "hi" }
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "item"],
+			"type": "item.started",
+			"item": { "keys": ["id"], "id": "i-1" }
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "item"],
+			"type": "item.started",
+			"item": { "keys": ["id", "nested"], "id": "i-1", "nested": { "keys": ["a"], "a": [1] } }
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "item"],
+			"type": "item.started",
+			"item": { "keys": ["id", "type", "text"], "id": "i-1", "type": "agent_message", "text": "hi" }
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": { "keys": ["type", "text"], "type": "agent_message", "text": "hello" } },
+	{ "kept": { "keys": ["type", "text"], "type": "agent_message", "text": "hello" } },
+	{ "kept": false },
+	{ "kept": { "keys": ["type", "text"], "type": "agent_message", "text": "" } },
+	{ "kept": { "keys": ["type", "text"], "type": "agent_message", "text": "x" } },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": { "keys": ["type", "text"], "type": "agent_message", "text": "hello" } },
+	{ "kept": { "keys": ["type", "text"], "type": "agent_message", "text": "hello" } },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "command", "aggregated_output", "exit_code", "status"],
+			"type": "command_execution",
+			"command": "ls",
+			"aggregated_output": "a\nb",
+			"exit_code": 0,
+			"status": "completed"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "command", "aggregated_output", "exit_code", "status"],
+			"type": "command_execution",
+			"command": "ls",
+			"aggregated_output": "a\nb",
+			"exit_code": 0,
+			"status": "completed"
+		}
+	},
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "command", "aggregated_output", "exit_code", "status"],
+			"type": "command_execution",
+			"command": "",
+			"aggregated_output": "a\nb",
+			"exit_code": 0,
+			"status": "completed"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "command", "aggregated_output", "exit_code", "status"],
+			"type": "command_execution",
+			"command": "x",
+			"aggregated_output": "a\nb",
+			"exit_code": 0,
+			"status": "completed"
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "command", "aggregated_output", "exit_code", "status"],
+			"type": "command_execution",
+			"command": "ls",
+			"aggregated_output": "",
+			"exit_code": 0,
+			"status": "completed"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "command", "aggregated_output", "exit_code", "status"],
+			"type": "command_execution",
+			"command": "ls",
+			"aggregated_output": "x",
+			"exit_code": 0,
+			"status": "completed"
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "command", "aggregated_output", "exit_code", "status"],
+			"type": "command_execution",
+			"command": "ls",
+			"aggregated_output": "a\nb",
+			"exit_code": 0,
+			"status": "completed"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "command", "aggregated_output", "exit_code", "status"],
+			"type": "command_execution",
+			"command": "ls",
+			"aggregated_output": "a\nb",
+			"exit_code": 1,
+			"status": "completed"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "command", "aggregated_output", "exit_code", "status"],
+			"type": "command_execution",
+			"command": "ls",
+			"aggregated_output": "a\nb",
+			"exit_code": -1,
+			"status": "completed"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "command", "aggregated_output", "exit_code", "status"],
+			"type": "command_execution",
+			"command": "ls",
+			"aggregated_output": "a\nb",
+			"exit_code": 1.5,
+			"status": "completed"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "command", "aggregated_output", "exit_code", "status"],
+			"type": "command_execution",
+			"command": "ls",
+			"aggregated_output": "a\nb",
+			"exit_code": null,
+			"status": "completed"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "command", "aggregated_output", "exit_code", "status"],
+			"type": "command_execution",
+			"command": "ls",
+			"aggregated_output": "a\nb",
+			"status": "completed"
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "command", "aggregated_output", "exit_code", "status"],
+			"type": "command_execution",
+			"command": "ls",
+			"aggregated_output": "a\nb",
+			"exit_code": 0,
+			"status": ""
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "command", "aggregated_output", "exit_code", "status"],
+			"type": "command_execution",
+			"command": "ls",
+			"aggregated_output": "a\nb",
+			"exit_code": 0,
+			"status": "x"
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "command", "aggregated_output", "status"],
+			"type": "command_execution",
+			"command": "ls",
+			"aggregated_output": "a\nb",
+			"status": "completed"
+		}
+	},
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "command", "aggregated_output", "exit_code", "status"],
+			"type": "command_execution",
+			"command": "ls",
+			"aggregated_output": "a\nb",
+			"exit_code": 0,
+			"status": "completed"
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "changes", "status"],
+			"type": "file_change",
+			"changes": [{ "keys": ["path", "kind"], "path": "a.ts", "kind": "update" }],
+			"status": "completed"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "changes", "status"],
+			"type": "file_change",
+			"changes": [{ "keys": ["path", "kind"], "path": "a.ts", "kind": "update" }],
+			"status": "completed"
+		}
+	},
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "changes", "status"],
+			"type": "file_change",
+			"changes": [],
+			"status": "completed"
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "changes", "status"],
+			"type": "file_change",
+			"changes": [{ "keys": ["path", "kind"], "path": "a", "kind": "add" }],
+			"status": "completed"
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "changes", "status"],
+			"type": "file_change",
+			"changes": [{ "keys": ["path", "kind"], "path": "a.ts", "kind": "update" }],
+			"status": ""
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "changes", "status"],
+			"type": "file_change",
+			"changes": [{ "keys": ["path", "kind"], "path": "a.ts", "kind": "update" }],
+			"status": "x"
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "changes", "status"],
+			"type": "file_change",
+			"changes": [{ "keys": ["path", "kind"], "path": "a.ts", "kind": "update" }],
+			"status": "completed"
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "server", "tool", "arguments", "result", "error", "status"],
+			"type": "mcp_tool_call",
+			"server": "gateweave",
+			"tool": "read_file",
+			"arguments": { "keys": ["path"], "path": "a.ts" },
+			"result": {
+				"keys": ["content"],
+				"content": [{ "keys": ["type", "text"], "type": "text", "text": "ok" }]
+			},
+			"error": null,
+			"status": "completed"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "server", "tool", "arguments", "result", "error", "status"],
+			"type": "mcp_tool_call",
+			"server": "gateweave",
+			"tool": "read_file",
+			"arguments": { "keys": ["path"], "path": "a.ts" },
+			"result": {
+				"keys": ["content"],
+				"content": [{ "keys": ["type", "text"], "type": "text", "text": "ok" }]
+			},
+			"error": null,
+			"status": "completed"
+		}
+	},
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "server", "tool", "arguments", "result", "error", "status"],
+			"type": "mcp_tool_call",
+			"server": "",
+			"tool": "read_file",
+			"arguments": { "keys": ["path"], "path": "a.ts" },
+			"result": {
+				"keys": ["content"],
+				"content": [{ "keys": ["type", "text"], "type": "text", "text": "ok" }]
+			},
+			"error": null,
+			"status": "completed"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "server", "tool", "arguments", "result", "error", "status"],
+			"type": "mcp_tool_call",
+			"server": "x",
+			"tool": "read_file",
+			"arguments": { "keys": ["path"], "path": "a.ts" },
+			"result": {
+				"keys": ["content"],
+				"content": [{ "keys": ["type", "text"], "type": "text", "text": "ok" }]
+			},
+			"error": null,
+			"status": "completed"
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "server", "tool", "arguments", "result", "error", "status"],
+			"type": "mcp_tool_call",
+			"server": "gateweave",
+			"tool": "",
+			"arguments": { "keys": ["path"], "path": "a.ts" },
+			"result": {
+				"keys": ["content"],
+				"content": [{ "keys": ["type", "text"], "type": "text", "text": "ok" }]
+			},
+			"error": null,
+			"status": "completed"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "server", "tool", "arguments", "result", "error", "status"],
+			"type": "mcp_tool_call",
+			"server": "gateweave",
+			"tool": "x",
+			"arguments": { "keys": ["path"], "path": "a.ts" },
+			"result": {
+				"keys": ["content"],
+				"content": [{ "keys": ["type", "text"], "type": "text", "text": "ok" }]
+			},
+			"error": null,
+			"status": "completed"
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "server", "tool", "arguments", "result", "error", "status"],
+			"type": "mcp_tool_call",
+			"server": "gateweave",
+			"tool": "read_file",
+			"result": {
+				"keys": ["content"],
+				"content": [{ "keys": ["type", "text"], "type": "text", "text": "ok" }]
+			},
+			"error": null,
+			"status": "completed"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "server", "tool", "arguments", "result", "error", "status"],
+			"type": "mcp_tool_call",
+			"server": "gateweave",
+			"tool": "read_file",
+			"arguments": null,
+			"result": {
+				"keys": ["content"],
+				"content": [{ "keys": ["type", "text"], "type": "text", "text": "ok" }]
+			},
+			"error": null,
+			"status": "completed"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "server", "tool", "arguments", "result", "error", "status"],
+			"type": "mcp_tool_call",
+			"server": "gateweave",
+			"tool": "read_file",
+			"arguments": "x",
+			"result": {
+				"keys": ["content"],
+				"content": [{ "keys": ["type", "text"], "type": "text", "text": "ok" }]
+			},
+			"error": null,
+			"status": "completed"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "server", "tool", "arguments", "result", "error", "status"],
+			"type": "mcp_tool_call",
+			"server": "gateweave",
+			"tool": "read_file",
+			"arguments": 5,
+			"result": {
+				"keys": ["content"],
+				"content": [{ "keys": ["type", "text"], "type": "text", "text": "ok" }]
+			},
+			"error": null,
+			"status": "completed"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "server", "tool", "arguments", "result", "error", "status"],
+			"type": "mcp_tool_call",
+			"server": "gateweave",
+			"tool": "read_file",
+			"arguments": [],
+			"result": {
+				"keys": ["content"],
+				"content": [{ "keys": ["type", "text"], "type": "text", "text": "ok" }]
+			},
+			"error": null,
+			"status": "completed"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "server", "tool", "arguments", "result", "error", "status"],
+			"type": "mcp_tool_call",
+			"server": "gateweave",
+			"tool": "read_file",
+			"arguments": { "keys": ["nested"], "nested": true },
+			"result": {
+				"keys": ["content"],
+				"content": [{ "keys": ["type", "text"], "type": "text", "text": "ok" }]
+			},
+			"error": null,
+			"status": "completed"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "server", "tool", "arguments", "result", "error", "status"],
+			"type": "mcp_tool_call",
+			"server": "gateweave",
+			"tool": "read_file",
+			"arguments": { "keys": ["path"], "path": "a.ts" },
+			"result": null,
+			"error": null,
+			"status": "completed"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "server", "tool", "arguments", "result", "error", "status"],
+			"type": "mcp_tool_call",
+			"server": "gateweave",
+			"tool": "read_file",
+			"arguments": { "keys": ["path"], "path": "a.ts" },
+			"error": null,
+			"status": "completed"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "server", "tool", "arguments", "result", "error", "status"],
+			"type": "mcp_tool_call",
+			"server": "gateweave",
+			"tool": "read_file",
+			"arguments": { "keys": ["path"], "path": "a.ts" },
+			"result": { "keys": ["content"], "content": [] },
+			"error": null,
+			"status": "completed"
+		}
+	},
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "server", "tool", "arguments", "result", "error", "status"],
+			"type": "mcp_tool_call",
+			"server": "gateweave",
+			"tool": "read_file",
+			"arguments": { "keys": ["path"], "path": "a.ts" },
+			"result": { "keys": ["content"], "content": [1, null] },
+			"error": null,
+			"status": "completed"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "server", "tool", "arguments", "result", "error", "status"],
+			"type": "mcp_tool_call",
+			"server": "gateweave",
+			"tool": "read_file",
+			"arguments": { "keys": ["path"], "path": "a.ts" },
+			"result": { "keys": ["content"], "content": [] },
+			"error": null,
+			"status": "completed"
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "server", "tool", "arguments", "result", "error", "status"],
+			"type": "mcp_tool_call",
+			"server": "gateweave",
+			"tool": "read_file",
+			"arguments": { "keys": ["path"], "path": "a.ts" },
+			"result": {
+				"keys": ["content"],
+				"content": [{ "keys": ["type", "text"], "type": "text", "text": "ok" }]
+			},
+			"error": null,
+			"status": "completed"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "server", "tool", "arguments", "result", "error", "status"],
+			"type": "mcp_tool_call",
+			"server": "gateweave",
+			"tool": "read_file",
+			"arguments": { "keys": ["path"], "path": "a.ts" },
+			"result": {
+				"keys": ["content"],
+				"content": [{ "keys": ["type", "text"], "type": "text", "text": "ok" }]
+			},
+			"status": "completed"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "server", "tool", "arguments", "result", "error", "status"],
+			"type": "mcp_tool_call",
+			"server": "gateweave",
+			"tool": "read_file",
+			"arguments": { "keys": ["path"], "path": "a.ts" },
+			"result": {
+				"keys": ["content"],
+				"content": [{ "keys": ["type", "text"], "type": "text", "text": "ok" }]
+			},
+			"error": { "keys": ["message"], "message": "no" },
+			"status": "completed"
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "server", "tool", "arguments", "result", "error", "status"],
+			"type": "mcp_tool_call",
+			"server": "gateweave",
+			"tool": "read_file",
+			"arguments": { "keys": ["path"], "path": "a.ts" },
+			"result": {
+				"keys": ["content"],
+				"content": [{ "keys": ["type", "text"], "type": "text", "text": "ok" }]
+			},
+			"error": null,
+			"status": ""
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "server", "tool", "arguments", "result", "error", "status"],
+			"type": "mcp_tool_call",
+			"server": "gateweave",
+			"tool": "read_file",
+			"arguments": { "keys": ["path"], "path": "a.ts" },
+			"result": {
+				"keys": ["content"],
+				"content": [{ "keys": ["type", "text"], "type": "text", "text": "ok" }]
+			},
+			"error": null,
+			"status": "x"
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "server", "tool", "arguments", "error", "status"],
+			"type": "mcp_tool_call",
+			"server": "gateweave",
+			"tool": "read_file",
+			"arguments": { "keys": ["path"], "path": "a.ts" },
+			"error": null,
+			"status": "completed"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "server", "tool", "arguments", "result", "status"],
+			"type": "mcp_tool_call",
+			"server": "gateweave",
+			"tool": "read_file",
+			"arguments": { "keys": ["path"], "path": "a.ts" },
+			"result": {
+				"keys": ["content"],
+				"content": [{ "keys": ["type", "text"], "type": "text", "text": "ok" }]
+			},
+			"status": "completed"
+		}
+	},
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "server", "tool", "arguments", "result", "error", "status"],
+			"type": "mcp_tool_call",
+			"server": "gateweave",
+			"tool": "read_file",
+			"arguments": { "keys": ["path"], "path": "a.ts" },
+			"result": {
+				"keys": ["content"],
+				"content": [{ "keys": ["type", "text"], "type": "text", "text": "ok" }]
+			},
+			"error": null,
+			"status": "completed"
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": { "keys": ["type", "message"], "type": "error", "message": "lost" } },
+	{ "kept": { "keys": ["type", "message"], "type": "error", "message": "lost" } },
+	{ "kept": false },
+	{ "kept": { "keys": ["type", "message"], "type": "error", "message": "" } },
+	{ "kept": { "keys": ["type", "message"], "type": "error", "message": "x" } },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": { "keys": ["type", "message"], "type": "error", "message": "lost" } },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false }
+]

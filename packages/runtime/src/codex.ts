@@ -24,7 +24,15 @@
  * - the sandbox's certificate: `codex-rs/http-client/src/custom_ca.rs` (`SSL_CERT_FILE`)
  */
 import { type AgentSnapshot, MODEL_PROVIDER_NAMES } from "@gateweave/agents-model";
-import { z } from "zod";
+import {
+	array,
+	looseObject,
+	number,
+	object,
+	picklist,
+	string,
+} from "@gateweave/agents-model/schema";
+import * as v from "valibot";
 import { ENGINE_TOOLS_SERVER, ENGINE_TOOLS_URL } from "./engine-tools";
 import {
 	byteSize,
@@ -145,40 +153,43 @@ const TRACE_ERROR_LIMIT = 500;
 /** The longest part of Codex's own words a failure it has no name for quotes. */
 const FAILURE_DETAIL_LIMIT = 300;
 
-const turnCompleted = z.object({ type: z.literal("turn.completed") });
-const turnFailed = z.object({
-	type: z.literal("turn.failed"),
-	error: z.object({ message: z.string() }),
+/** A literal event or item type, as zod's `z.literal` read it. */
+const kind = <const T extends string>(name: T) => picklist([name]);
+const turnCompleted = object({ type: kind("turn.completed") });
+const turnFailed = object({
+	type: kind("turn.failed"),
+	error: object({ message: string() }),
 });
-const errorEvent = z.object({ type: z.literal("error"), message: z.string() });
-const itemEvent = z.object({
-	type: z.enum(["item.started", "item.updated", "item.completed"]),
-	item: z.object({ id: z.string() }).loose(),
+const errorEvent = object({ type: kind("error"), message: string() });
+const itemEvent = object({
+	type: picklist(["item.started", "item.updated", "item.completed"]),
+	item: looseObject({ id: string() }),
 });
 
-const agentMessage = z.object({ type: z.literal("agent_message"), text: z.string() });
-const commandExecution = z.object({
-	type: z.literal("command_execution"),
-	command: z.string(),
-	aggregated_output: z.string(),
-	exit_code: z.number().nullish(),
-	status: z.string(),
+const agentMessage = object({ type: kind("agent_message"), text: string() });
+const commandExecution = object({
+	type: kind("command_execution"),
+	command: string(),
+	aggregated_output: string(),
+	exit_code: v.nullish(number()),
+	status: string(),
 });
-const fileChange = z.object({
-	type: z.literal("file_change"),
-	changes: z.array(z.object({ path: z.string(), kind: z.string() })),
-	status: z.string(),
+const fileChange = object({
+	type: kind("file_change"),
+	changes: array(object({ path: string(), kind: string() })),
+	status: string(),
 });
-const mcpToolCall = z.object({
-	type: z.literal("mcp_tool_call"),
-	server: z.string(),
-	tool: z.string(),
-	arguments: z.unknown(),
-	result: z.object({ content: z.array(z.unknown()) }).nullish(),
-	error: z.object({ message: z.string() }).nullish(),
-	status: z.string(),
+const mcpToolCall = object({
+	type: kind("mcp_tool_call"),
+	server: string(),
+	tool: string(),
+	// The key must be there, whatever it holds, as zod asked.
+	arguments: v.unknown(),
+	result: v.nullish(object({ content: array(v.unknown()) })),
+	error: v.nullish(object({ message: string() })),
+	status: string(),
 });
-const errorItem = z.object({ type: z.literal("error"), message: z.string() });
+const errorItem = object({ type: kind("error"), message: string() });
 
 /** A tool call under way: its span, none for Gateweave's own tools, which record theirs. */
 interface ToolCall {
@@ -217,10 +228,10 @@ export class CodexTurn implements EngineTurn {
 		} catch {
 			return;
 		}
-		const item = itemEvent.safeParse(event);
+		const item = v.safeParse(itemEvent, event);
 		if (item.success) {
-			if (item.data.type === "item.started") this.#started(item.data.item, now);
-			if (item.data.type === "item.completed") this.#completedItem(item.data.item, now);
+			if (item.output.type === "item.started") this.#started(item.output.item, now);
+			if (item.output.type === "item.completed") this.#completedItem(item.output.item, now);
 			return;
 		}
 		const type = typeof event === "object" && event !== null && "type" in event ? event.type : null;
@@ -229,21 +240,21 @@ export class CodexTurn implements EngineTurn {
 			this.#sink.write({ type: "start-step" });
 			return;
 		}
-		const completed = turnCompleted.safeParse(event);
+		const completed = v.safeParse(turnCompleted, event);
 		if (completed.success) {
 			this.#completed = true;
 			this.#endStep();
 			return;
 		}
-		const failure = turnFailed.safeParse(event);
+		const failure = v.safeParse(turnFailed, event);
 		if (failure.success) {
-			this.#failure = failure.data.error.message;
+			this.#failure = failure.output.error.message;
 			this.#endStep();
 			return;
 		}
 		// One it went on from, such as a reconnection; a fatal one is the turn's failure.
-		const error = errorEvent.safeParse(event);
-		if (error.success) this.#detail = error.data.message;
+		const error = v.safeParse(errorEvent, event);
+		if (error.success) this.#detail = error.output.message;
 	}
 
 	/** Ends what is still open and says how the turn went. */
@@ -259,30 +270,30 @@ export class CodexTurn implements EngineTurn {
 	}
 
 	#started(item: { id: string }, now: number): void {
-		const command = commandExecution.safeParse(item);
+		const command = v.safeParse(commandExecution, item);
 		if (command.success) {
-			this.#toolStarted(item.id, "shell", { command: command.data.command }, now);
+			this.#toolStarted(item.id, "shell", { command: command.output.command }, now);
 			return;
 		}
-		const call = mcpToolCall.safeParse(item);
-		if (call.success) this.#mcpStarted(item.id, call.data, now);
+		const call = v.safeParse(mcpToolCall, item);
+		if (call.success) this.#mcpStarted(item.id, call.output, now);
 	}
 
 	#completedItem(item: { id: string }, now: number): void {
-		const message = agentMessage.safeParse(item);
+		const message = v.safeParse(agentMessage, item);
 		if (message.success) {
-			if (message.data.text === "") return;
+			if (message.output.text === "") return;
 			const id = crypto.randomUUID();
 			this.#sink.write({ type: "text-start", id });
-			this.#sink.write({ type: "text-delta", id, delta: message.data.text });
+			this.#sink.write({ type: "text-delta", id, delta: message.output.text });
 			this.#sink.write({ type: "text-end", id });
 			return;
 		}
-		const command = commandExecution.safeParse(item);
+		const command = v.safeParse(commandExecution, item);
 		if (command.success) {
-			const { aggregated_output: output, exit_code: code, status } = command.data;
+			const { aggregated_output: output, exit_code: code, status } = command.output;
 			if (!this.#tools.has(item.id)) {
-				this.#toolStarted(item.id, "shell", { command: command.data.command }, now);
+				this.#toolStarted(item.id, "shell", { command: command.output.command }, now);
 			}
 			if (status === "completed") {
 				this.#toolEnded(item.id, { text: output }, null, now);
@@ -293,32 +304,37 @@ export class CodexTurn implements EngineTurn {
 			}
 			return;
 		}
-		const patch = fileChange.safeParse(item);
+		const patch = v.safeParse(fileChange, item);
 		if (patch.success) {
 			// A patch comes once, when it has applied or failed.
-			const { changes, status } = patch.data;
+			const { changes, status } = patch.output;
 			this.#toolStarted(item.id, "apply_patch", { changes }, now);
 			const files = changes.map((change) => `${change.kind} ${change.path}`).join("\n");
 			if (status === "completed") this.#toolEnded(item.id, { text: files }, null, now);
 			else this.#toolEnded(item.id, null, `The patch did not apply.\n${files}`, now);
 			return;
 		}
-		const call = mcpToolCall.safeParse(item);
+		const call = v.safeParse(mcpToolCall, item);
 		if (call.success) {
-			if (!this.#tools.has(item.id)) this.#mcpStarted(item.id, call.data, now);
-			const text = contentText(call.data.result?.content ?? []);
-			if (call.data.status === "completed" && !call.data.error) {
+			if (!this.#tools.has(item.id)) this.#mcpStarted(item.id, call.output, now);
+			const text = contentText(call.output.result?.content ?? []);
+			if (call.output.status === "completed" && !call.output.error) {
 				this.#toolEnded(item.id, { text }, null, now);
 			} else {
-				this.#toolEnded(item.id, null, call.data.error?.message || text || "The tool failed.", now);
+				this.#toolEnded(
+					item.id,
+					null,
+					call.output.error?.message || text || "The tool failed.",
+					now,
+				);
 			}
 			return;
 		}
-		const error = errorItem.safeParse(item);
-		if (error.success) this.#detail = error.data.message;
+		const error = v.safeParse(errorItem, item);
+		if (error.success) this.#detail = error.output.message;
 	}
 
-	#mcpStarted(id: string, call: z.infer<typeof mcpToolCall>, now: number): void {
+	#mcpStarted(id: string, call: v.InferOutput<typeof mcpToolCall>, now: number): void {
 		if (call.server === ENGINE_TOOLS_SERVER) {
 			// Gateweave's tools go by their own names, so the chat shows them as it does in
 			// Gateweave's loop: a pull request as its link, an edge as the member it reached.
@@ -414,3 +430,16 @@ function describeFailure(agent: AgentSnapshot, words: string, cutShort: boolean)
 	const said = cutShort ? "Codex stopped before it finished" : "Codex could not finish";
 	return `${said}: ${clip(withoutKeys(words), FAILURE_DETAIL_LIMIT)}`;
 }
+
+/** The events and items this file reads, for the test that reads them as zod did. */
+export const codexEventSchemas = {
+	turnCompleted,
+	turnFailed,
+	errorEvent,
+	itemEvent,
+	agentMessage,
+	commandExecution,
+	fileChange,
+	mcpToolCall,
+	errorItem,
+};
