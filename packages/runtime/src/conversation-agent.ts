@@ -87,6 +87,7 @@ import {
 	wrapLanguageModel,
 } from "ai";
 import * as v from "valibot";
+import { type AiFiguresSettings, exportAiFigures } from "./ai-figures";
 import type { ChangesPort } from "./changes";
 import { type ChatSession, sessionOpening } from "./chat-session";
 import {
@@ -192,7 +193,11 @@ interface ToolCallReportRetryPayload {
 	after: string;
 }
 
-interface RuntimeEnv extends GatewaySettings, WorkersAiSettings, SandboxSettings {
+interface RuntimeEnv
+	extends GatewaySettings,
+		WorkersAiSettings,
+		SandboxSettings,
+		AiFiguresSettings {
 	TARGET_RULE?: string;
 	AGENTS_MAIL_ORIGIN?: string;
 	REGISTRY: DurableObjectNamespace<RegistryDO>;
@@ -1037,7 +1042,7 @@ ${runPageNote(runs, turn.runId)}`
 					if (error !== null) this.#failure = error;
 					await toolbox?.close();
 					const finish = run.finish(status, error);
-					if (finish) await this.#report(registry, runId, finish);
+					if (finish) await this.#report(registry, runId, finish, agent.provider);
 				};
 				try {
 					if (
@@ -1494,7 +1499,7 @@ ${runPageNote(runs, turn.runId)}`
 		const end = async (status: "succeeded" | "failed" | "stopped", error: string | null = null) => {
 			if (error !== null) this.#failure = error;
 			const finish = run.finish(status, error);
-			if (finish) await this.#report(registry, runId, finish);
+			if (finish) await this.#report(registry, runId, finish, agent.provider);
 		};
 		const sandbox = sandboxed ? this.#sandbox() : null;
 		const refusal = engineRefusal(agent, key, sandbox !== null, env);
@@ -2108,6 +2113,7 @@ ${runPageNote(runs, turn.runId)}`
 		registry: DurableObjectStub<RegistryDO>,
 		runId: string,
 		finish: Parameters<RegistryDO["finishRun"]>[1],
+		provider?: string,
 	): Promise<void> {
 		try {
 			await registry.finishRun(runId, finish);
@@ -2116,6 +2122,12 @@ ${runPageNote(runs, turn.runId)}`
 		}
 		await this.#deliverToolCallReports(registry, runId);
 		if (!this.ctx.storage.kv.get<boolean>(`scripted-release-trace:${runId}`)) {
+			exportAiFigures(
+				this.env as unknown as RuntimeEnv,
+				this.ctx,
+				() => readTrace(this.#sql, runId),
+				provider,
+			);
 			queueExport(this.#sql, runId);
 			this.ctx.waitUntil(this.exportTraces());
 		}
