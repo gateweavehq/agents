@@ -4,7 +4,20 @@ import {
 	SANDBOX_SECOND_PRICE,
 	type SandboxBudgetShare,
 } from "@gateweave/agents-model";
-import { z } from "zod";
+import {
+	integer,
+	matching,
+	maxLength,
+	minLength,
+	minValue,
+	number,
+	object,
+	pipe,
+	record,
+	string,
+	zodParse,
+} from "@gateweave/agents-model/schema";
+import * as v from "valibot";
 
 /** The UTC month a moment falls in: its name, such as `2026-10`, and where it starts and ends. */
 export interface UtcMonth {
@@ -72,29 +85,36 @@ export type MeterReadings = [
 /** The name of the deployment's one meter. */
 export const METER_NAME = "deployment";
 
-const monthName = z.string().regex(/^\d{4}-\d{2}$/);
-const workspaceName = z.string().min(1).max(100);
-const runKey = z.string().min(1).max(100);
-const measuredRuns = z.object({
-	at: z.number().int().min(0),
-	secondsByRun: z.record(runKey, z.number().finite().min(0)),
+const monthName = pipe(string(), matching(/^\d{4}-\d{2}$/));
+const workspaceName = pipe(string(), minLength(1), maxLength(100));
+const runKey = pipe(string(), minLength(1), maxLength(100));
+const seconds = () => pipe(number(), minValue(0));
+const measuredRuns = object({
+	at: pipe(integer(), minValue(0)),
+	secondsByRun: record(runKey, seconds()),
 });
-export type MeterMeasurement = z.infer<typeof measuredRuns>;
+export type MeterMeasurement = v.InferOutput<typeof measuredRuns>;
 
-const reading = z.object({
+const reading = object({
 	month: monthName,
 	workspace: workspaceName,
-	seconds: z.number().finite().min(0),
-	budget: z.number().finite().min(0).nullable(),
-	measurement: measuredRuns.optional(),
+	seconds: seconds(),
+	budget: v.nullable(seconds()),
+	measurement: v.optional(measuredRuns),
 });
 
-const admission = reading.extend({
+const admission = object({
+	...reading.entries,
 	key: runKey,
-	reserveSeconds: z.number().finite().min(0),
+	reserveSeconds: seconds(),
 });
 
-const settlement = reading.extend({ key: runKey });
+const settlement = object({ ...reading.entries, key: runKey });
+
+const release = object({ month: monthName, workspace: workspaceName, key: runKey });
+
+/** What registries hand the meter, for the test that reads it as zod did. */
+export const meterInputs = { monthName, reading, admission, settlement, release };
 
 /**
  * The deployment's sandbox spending, across its workspaces: one Durable Object for the whole
@@ -116,7 +136,7 @@ export class SandboxMeterDO extends DurableObject {
 		budget: number | null,
 		measurement?: MeterMeasurement,
 	): MeterReading {
-		const input = reading.parse({ month, workspace, seconds, budget, measurement });
+		const input = zodParse(reading, { month, workspace, seconds, budget, measurement });
 		return this.ctx.storage.transactionSync(() => {
 			const reservations = this.#reservations(input.month);
 			const usage = this.#updateUsage(input, reservations);
@@ -138,7 +158,7 @@ export class SandboxMeterDO extends DurableObject {
 		budget: number | null,
 		measurement?: MeterMeasurement,
 	): MeterAdmission {
-		const input = admission.parse({
+		const input = zodParse(admission, {
 			month,
 			workspace,
 			seconds,
@@ -196,7 +216,7 @@ export class SandboxMeterDO extends DurableObject {
 		budget: number | null,
 		measurement?: MeterMeasurement,
 	): MeterReading {
-		const input = settlement.parse({ month, workspace, seconds, key, budget, measurement });
+		const input = zodParse(settlement, { month, workspace, seconds, key, budget, measurement });
 		return this.ctx.storage.transactionSync(() => {
 			const reservations = this.#reservations(input.month);
 			const usage = this.#updateUsage(input, reservations);
@@ -214,9 +234,7 @@ export class SandboxMeterDO extends DurableObject {
 	 * outcome keeps its reservation until it settles.
 	 */
 	release(month: string, workspace: string, key: string): void {
-		const input = z
-			.object({ month: monthName, workspace: workspaceName, key: runKey })
-			.parse({ month, workspace, key });
+		const input = zodParse(release, { month, workspace, key });
 		this.ctx.storage.transactionSync(() => {
 			const reservations = this.#reservations(input.month);
 			if (reservations.get(input.key)?.workspace !== input.workspace) return;
@@ -229,7 +247,7 @@ export class SandboxMeterDO extends DurableObject {
 	 * Takes back a share whose alert could not be sent, so the next report tries it again.
 	 */
 	unpass(month: string, share: SandboxBudgetShare): void {
-		const name = monthName.parse(month);
+		const name = zodParse(monthName, month);
 		if (!SANDBOX_BUDGET_ALERTS.includes(share)) return;
 		const key = `alerts:${name}`;
 		const heard = this.ctx.storage.kv.get<SandboxBudgetShare[]>(key) ?? [];
@@ -293,7 +311,7 @@ export class SandboxMeterDO extends DurableObject {
 	}
 
 	#updateUsage(
-		{ month, workspace, seconds, measurement }: z.infer<typeof reading>,
+		{ month, workspace, seconds, measurement }: v.InferOutput<typeof reading>,
 		reservations: Map<string, MeterReservation>,
 	): Map<string, number> {
 		const { kv } = this.ctx.storage;

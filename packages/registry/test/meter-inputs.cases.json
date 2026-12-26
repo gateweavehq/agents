@@ -1,0 +1,2289 @@
+[
+	{ "kept": "2026-12" },
+	{ "kept": "0000-00" },
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^\\\\d{4}-\\\\d{2}$/\",\n    \"path\": [],\n    \"message\": \"Invalid string: must match pattern /^\\\\d{4}-\\\\d{2}$/\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^\\\\d{4}-\\\\d{2}$/\",\n    \"path\": [],\n    \"message\": \"Invalid string: must match pattern /^\\\\d{4}-\\\\d{2}$/\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^\\\\d{4}-\\\\d{2}$/\",\n    \"path\": [],\n    \"message\": \"Invalid string: must match pattern /^\\\\d{4}-\\\\d{2}$/\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^\\\\d{4}-\\\\d{2}$/\",\n    \"path\": [],\n    \"message\": \"Invalid string: must match pattern /^\\\\d{4}-\\\\d{2}$/\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^\\\\d{4}-\\\\d{2}$/\",\n    \"path\": [],\n    \"message\": \"Invalid string: must match pattern /^\\\\d{4}-\\\\d{2}$/\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^\\\\d{4}-\\\\d{2}$/\",\n    \"path\": [],\n    \"message\": \"Invalid string: must match pattern /^\\\\d{4}-\\\\d{2}$/\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^\\\\d{4}-\\\\d{2}$/\",\n    \"path\": [],\n    \"message\": \"Invalid string: must match pattern /^\\\\d{4}-\\\\d{2}$/\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^\\\\d{4}-\\\\d{2}$/\",\n    \"path\": [],\n    \"message\": \"Invalid string: must match pattern /^\\\\d{4}-\\\\d{2}$/\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected string, received array\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement"],
+			"month": "2026-12",
+			"workspace": "w",
+			"seconds": 10,
+			"budget": 100,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement"],
+			"month": "2026-12",
+			"workspace": "w",
+			"seconds": 10,
+			"budget": 100,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement"],
+			"month": "0000-00",
+			"workspace": "w",
+			"seconds": 10,
+			"budget": 100,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			}
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^\\\\d{4}-\\\\d{2}$/\",\n    \"path\": [\n      \"month\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^\\\\d{4}-\\\\d{2}$/\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^\\\\d{4}-\\\\d{2}$/\",\n    \"path\": [\n      \"month\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^\\\\d{4}-\\\\d{2}$/\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^\\\\d{4}-\\\\d{2}$/\",\n    \"path\": [\n      \"month\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^\\\\d{4}-\\\\d{2}$/\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^\\\\d{4}-\\\\d{2}$/\",\n    \"path\": [\n      \"month\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^\\\\d{4}-\\\\d{2}$/\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^\\\\d{4}-\\\\d{2}$/\",\n    \"path\": [\n      \"month\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^\\\\d{4}-\\\\d{2}$/\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^\\\\d{4}-\\\\d{2}$/\",\n    \"path\": [\n      \"month\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^\\\\d{4}-\\\\d{2}$/\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^\\\\d{4}-\\\\d{2}$/\",\n    \"path\": [\n      \"month\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^\\\\d{4}-\\\\d{2}$/\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"month\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement"],
+			"month": "2026-12",
+			"workspace": "w",
+			"seconds": 10,
+			"budget": 100,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			}
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"workspace\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement"],
+			"month": "2026-12",
+			"workspace": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+			"seconds": 10,
+			"budget": 100,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			}
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 100,\n    \"inclusive\": true,\n    \"path\": [\n      \"workspace\"\n    ],\n    \"message\": \"Too big: expected string to have <=100 characters\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement"],
+			"month": "2026-12",
+			"workspace": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+			"seconds": 10,
+			"budget": 100,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement"],
+			"month": "2026-12",
+			"workspace": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+			"seconds": 10,
+			"budget": 100,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			}
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspace\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspace\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspace\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement"],
+			"month": "2026-12",
+			"workspace": "w",
+			"seconds": 0,
+			"budget": 100,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement"],
+			"month": "2026-12",
+			"workspace": "w",
+			"seconds": 1.5,
+			"budget": 100,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement"],
+			"month": "2026-12",
+			"workspace": "w",
+			"seconds": 0,
+			"budget": 100,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			}
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"number\",\n    \"code\": \"too_small\",\n    \"minimum\": 0,\n    \"inclusive\": true,\n    \"path\": [\n      \"seconds\"\n    ],\n    \"message\": \"Too small: expected number to be >=0\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement"],
+			"month": "2026-12",
+			"workspace": "w",
+			"seconds": 1.7976931348623157e308,
+			"budget": 100,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			}
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"received\": \"NaN\",\n    \"path\": [\n      \"seconds\"\n    ],\n    \"message\": \"Invalid input: expected number, received NaN\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"received\": \"Infinity\",\n    \"path\": [\n      \"seconds\"\n    ],\n    \"message\": \"Invalid input: expected number, received Infinity\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"seconds\"\n    ],\n    \"message\": \"Invalid input: expected number, received string\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"seconds\"\n    ],\n    \"message\": \"Invalid input: expected number, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"seconds\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement"],
+			"month": "2026-12",
+			"workspace": "w",
+			"seconds": 10,
+			"budget": 0,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement"],
+			"month": "2026-12",
+			"workspace": "w",
+			"seconds": 10,
+			"budget": 1.5,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement"],
+			"month": "2026-12",
+			"workspace": "w",
+			"seconds": 10,
+			"budget": 0,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			}
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"number\",\n    \"code\": \"too_small\",\n    \"minimum\": 0,\n    \"inclusive\": true,\n    \"path\": [\n      \"budget\"\n    ],\n    \"message\": \"Too small: expected number to be >=0\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement"],
+			"month": "2026-12",
+			"workspace": "w",
+			"seconds": 10,
+			"budget": 1.7976931348623157e308,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			}
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"received\": \"NaN\",\n    \"path\": [\n      \"budget\"\n    ],\n    \"message\": \"Invalid input: expected number, received NaN\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"received\": \"Infinity\",\n    \"path\": [\n      \"budget\"\n    ],\n    \"message\": \"Invalid input: expected number, received Infinity\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"budget\"\n    ],\n    \"message\": \"Invalid input: expected number, received string\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement"],
+			"month": "2026-12",
+			"workspace": "w",
+			"seconds": 10,
+			"budget": null,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			}
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"budget\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement"],
+			"month": "2026-12",
+			"workspace": "w",
+			"seconds": 10,
+			"budget": 100
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"measurement\"\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement"],
+			"month": "2026-12",
+			"workspace": "w",
+			"seconds": 10,
+			"budget": 100,
+			"measurement": { "keys": ["at", "secondsByRun"], "at": 0, "secondsByRun": { "keys": [] } }
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"number\",\n    \"code\": \"too_small\",\n    \"minimum\": 0,\n    \"inclusive\": true,\n    \"path\": [\n      \"measurement\",\n      \"at\"\n    ],\n    \"message\": \"Too small: expected number to be >=0\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"int\",\n    \"format\": \"safeint\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"measurement\",\n      \"at\"\n    ],\n    \"message\": \"Invalid input: expected int, received number\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"code\": \"too_big\",\n    \"maximum\": 9007199254740991,\n    \"note\": \"Integers must be within the safe integer range.\",\n    \"origin\": \"int\",\n    \"inclusive\": true,\n    \"path\": [\n      \"measurement\",\n      \"at\"\n    ],\n    \"message\": \"Too big: expected int to be <=9007199254740991\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"record\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"measurement\",\n      \"secondsByRun\"\n    ],\n    \"message\": \"Invalid input: expected record, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"measurement\",\n      \"at\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"code\": \"invalid_key\",\n    \"origin\": \"record\",\n    \"issues\": [\n      {\n        \"origin\": \"string\",\n        \"code\": \"too_small\",\n        \"minimum\": 1,\n        \"inclusive\": true,\n        \"path\": [],\n        \"message\": \"Too small: expected string to have >=1 characters\"\n      }\n    ],\n    \"path\": [\n      \"measurement\",\n      \"secondsByRun\",\n      \"\"\n    ],\n    \"message\": \"Invalid key in record\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"code\": \"invalid_key\",\n    \"origin\": \"record\",\n    \"issues\": [\n      {\n        \"origin\": \"string\",\n        \"code\": \"too_big\",\n        \"maximum\": 100,\n        \"inclusive\": true,\n        \"path\": [],\n        \"message\": \"Too big: expected string to have <=100 characters\"\n      }\n    ],\n    \"path\": [\n      \"measurement\",\n      \"secondsByRun\",\n      \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"\n    ],\n    \"message\": \"Invalid key in record\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"number\",\n    \"code\": \"too_small\",\n    \"minimum\": 0,\n    \"inclusive\": true,\n    \"path\": [\n      \"measurement\",\n      \"secondsByRun\",\n      \"r\"\n    ],\n    \"message\": \"Too small: expected number to be >=0\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"received\": \"Infinity\",\n    \"path\": [\n      \"measurement\",\n      \"secondsByRun\",\n      \"r\"\n    ],\n    \"message\": \"Invalid input: expected number, received Infinity\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"measurement\",\n      \"secondsByRun\",\n      \"r\"\n    ],\n    \"message\": \"Invalid input: expected number, received string\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"record\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"measurement\",\n      \"secondsByRun\"\n    ],\n    \"message\": \"Invalid input: expected record, received array\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement"],
+			"month": "2026-12",
+			"workspace": "w",
+			"seconds": 10,
+			"budget": 100,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r"], "r": 1 }
+			}
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"measurement\"\n    ],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement"],
+			"month": "2026-12",
+			"workspace": "w",
+			"seconds": 10,
+			"budget": 100,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			}
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"month\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspace\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"seconds\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  },\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"budget\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement", "key", "reserveSeconds"],
+			"month": "2026-12",
+			"workspace": "w",
+			"seconds": 10,
+			"budget": 100,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			},
+			"key": "run",
+			"reserveSeconds": 60
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement", "key", "reserveSeconds"],
+			"month": "2026-12",
+			"workspace": "w",
+			"seconds": 10,
+			"budget": 100,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			},
+			"key": "run",
+			"reserveSeconds": 60
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement", "key", "reserveSeconds"],
+			"month": "0000-00",
+			"workspace": "w",
+			"seconds": 10,
+			"budget": 100,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			},
+			"key": "run",
+			"reserveSeconds": 60
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^\\\\d{4}-\\\\d{2}$/\",\n    \"path\": [\n      \"month\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^\\\\d{4}-\\\\d{2}$/\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^\\\\d{4}-\\\\d{2}$/\",\n    \"path\": [\n      \"month\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^\\\\d{4}-\\\\d{2}$/\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^\\\\d{4}-\\\\d{2}$/\",\n    \"path\": [\n      \"month\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^\\\\d{4}-\\\\d{2}$/\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^\\\\d{4}-\\\\d{2}$/\",\n    \"path\": [\n      \"month\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^\\\\d{4}-\\\\d{2}$/\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^\\\\d{4}-\\\\d{2}$/\",\n    \"path\": [\n      \"month\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^\\\\d{4}-\\\\d{2}$/\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^\\\\d{4}-\\\\d{2}$/\",\n    \"path\": [\n      \"month\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^\\\\d{4}-\\\\d{2}$/\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^\\\\d{4}-\\\\d{2}$/\",\n    \"path\": [\n      \"month\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^\\\\d{4}-\\\\d{2}$/\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"month\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement", "key", "reserveSeconds"],
+			"month": "2026-12",
+			"workspace": "w",
+			"seconds": 10,
+			"budget": 100,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			},
+			"key": "run",
+			"reserveSeconds": 60
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"workspace\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement", "key", "reserveSeconds"],
+			"month": "2026-12",
+			"workspace": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+			"seconds": 10,
+			"budget": 100,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			},
+			"key": "run",
+			"reserveSeconds": 60
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 100,\n    \"inclusive\": true,\n    \"path\": [\n      \"workspace\"\n    ],\n    \"message\": \"Too big: expected string to have <=100 characters\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement", "key", "reserveSeconds"],
+			"month": "2026-12",
+			"workspace": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+			"seconds": 10,
+			"budget": 100,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			},
+			"key": "run",
+			"reserveSeconds": 60
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement", "key", "reserveSeconds"],
+			"month": "2026-12",
+			"workspace": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+			"seconds": 10,
+			"budget": 100,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			},
+			"key": "run",
+			"reserveSeconds": 60
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspace\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspace\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspace\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement", "key", "reserveSeconds"],
+			"month": "2026-12",
+			"workspace": "w",
+			"seconds": 0,
+			"budget": 100,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			},
+			"key": "run",
+			"reserveSeconds": 60
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement", "key", "reserveSeconds"],
+			"month": "2026-12",
+			"workspace": "w",
+			"seconds": 1.5,
+			"budget": 100,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			},
+			"key": "run",
+			"reserveSeconds": 60
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement", "key", "reserveSeconds"],
+			"month": "2026-12",
+			"workspace": "w",
+			"seconds": 0,
+			"budget": 100,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			},
+			"key": "run",
+			"reserveSeconds": 60
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"number\",\n    \"code\": \"too_small\",\n    \"minimum\": 0,\n    \"inclusive\": true,\n    \"path\": [\n      \"seconds\"\n    ],\n    \"message\": \"Too small: expected number to be >=0\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement", "key", "reserveSeconds"],
+			"month": "2026-12",
+			"workspace": "w",
+			"seconds": 1.7976931348623157e308,
+			"budget": 100,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			},
+			"key": "run",
+			"reserveSeconds": 60
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"received\": \"NaN\",\n    \"path\": [\n      \"seconds\"\n    ],\n    \"message\": \"Invalid input: expected number, received NaN\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"received\": \"Infinity\",\n    \"path\": [\n      \"seconds\"\n    ],\n    \"message\": \"Invalid input: expected number, received Infinity\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"seconds\"\n    ],\n    \"message\": \"Invalid input: expected number, received string\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"seconds\"\n    ],\n    \"message\": \"Invalid input: expected number, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"seconds\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement", "key", "reserveSeconds"],
+			"month": "2026-12",
+			"workspace": "w",
+			"seconds": 10,
+			"budget": 0,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			},
+			"key": "run",
+			"reserveSeconds": 60
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement", "key", "reserveSeconds"],
+			"month": "2026-12",
+			"workspace": "w",
+			"seconds": 10,
+			"budget": 1.5,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			},
+			"key": "run",
+			"reserveSeconds": 60
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement", "key", "reserveSeconds"],
+			"month": "2026-12",
+			"workspace": "w",
+			"seconds": 10,
+			"budget": 0,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			},
+			"key": "run",
+			"reserveSeconds": 60
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"number\",\n    \"code\": \"too_small\",\n    \"minimum\": 0,\n    \"inclusive\": true,\n    \"path\": [\n      \"budget\"\n    ],\n    \"message\": \"Too small: expected number to be >=0\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement", "key", "reserveSeconds"],
+			"month": "2026-12",
+			"workspace": "w",
+			"seconds": 10,
+			"budget": 1.7976931348623157e308,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			},
+			"key": "run",
+			"reserveSeconds": 60
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"received\": \"NaN\",\n    \"path\": [\n      \"budget\"\n    ],\n    \"message\": \"Invalid input: expected number, received NaN\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"received\": \"Infinity\",\n    \"path\": [\n      \"budget\"\n    ],\n    \"message\": \"Invalid input: expected number, received Infinity\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"budget\"\n    ],\n    \"message\": \"Invalid input: expected number, received string\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement", "key", "reserveSeconds"],
+			"month": "2026-12",
+			"workspace": "w",
+			"seconds": 10,
+			"budget": null,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			},
+			"key": "run",
+			"reserveSeconds": 60
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"budget\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement", "key", "reserveSeconds"],
+			"month": "2026-12",
+			"workspace": "w",
+			"seconds": 10,
+			"budget": 100,
+			"key": "run",
+			"reserveSeconds": 60
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"measurement\"\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement", "key", "reserveSeconds"],
+			"month": "2026-12",
+			"workspace": "w",
+			"seconds": 10,
+			"budget": 100,
+			"measurement": { "keys": ["at", "secondsByRun"], "at": 0, "secondsByRun": { "keys": [] } },
+			"key": "run",
+			"reserveSeconds": 60
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"number\",\n    \"code\": \"too_small\",\n    \"minimum\": 0,\n    \"inclusive\": true,\n    \"path\": [\n      \"measurement\",\n      \"at\"\n    ],\n    \"message\": \"Too small: expected number to be >=0\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"int\",\n    \"format\": \"safeint\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"measurement\",\n      \"at\"\n    ],\n    \"message\": \"Invalid input: expected int, received number\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"code\": \"too_big\",\n    \"maximum\": 9007199254740991,\n    \"note\": \"Integers must be within the safe integer range.\",\n    \"origin\": \"int\",\n    \"inclusive\": true,\n    \"path\": [\n      \"measurement\",\n      \"at\"\n    ],\n    \"message\": \"Too big: expected int to be <=9007199254740991\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"record\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"measurement\",\n      \"secondsByRun\"\n    ],\n    \"message\": \"Invalid input: expected record, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"measurement\",\n      \"at\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"code\": \"invalid_key\",\n    \"origin\": \"record\",\n    \"issues\": [\n      {\n        \"origin\": \"string\",\n        \"code\": \"too_small\",\n        \"minimum\": 1,\n        \"inclusive\": true,\n        \"path\": [],\n        \"message\": \"Too small: expected string to have >=1 characters\"\n      }\n    ],\n    \"path\": [\n      \"measurement\",\n      \"secondsByRun\",\n      \"\"\n    ],\n    \"message\": \"Invalid key in record\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"code\": \"invalid_key\",\n    \"origin\": \"record\",\n    \"issues\": [\n      {\n        \"origin\": \"string\",\n        \"code\": \"too_big\",\n        \"maximum\": 100,\n        \"inclusive\": true,\n        \"path\": [],\n        \"message\": \"Too big: expected string to have <=100 characters\"\n      }\n    ],\n    \"path\": [\n      \"measurement\",\n      \"secondsByRun\",\n      \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"\n    ],\n    \"message\": \"Invalid key in record\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"number\",\n    \"code\": \"too_small\",\n    \"minimum\": 0,\n    \"inclusive\": true,\n    \"path\": [\n      \"measurement\",\n      \"secondsByRun\",\n      \"r\"\n    ],\n    \"message\": \"Too small: expected number to be >=0\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"received\": \"Infinity\",\n    \"path\": [\n      \"measurement\",\n      \"secondsByRun\",\n      \"r\"\n    ],\n    \"message\": \"Invalid input: expected number, received Infinity\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"measurement\",\n      \"secondsByRun\",\n      \"r\"\n    ],\n    \"message\": \"Invalid input: expected number, received string\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"record\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"measurement\",\n      \"secondsByRun\"\n    ],\n    \"message\": \"Invalid input: expected record, received array\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement", "key", "reserveSeconds"],
+			"month": "2026-12",
+			"workspace": "w",
+			"seconds": 10,
+			"budget": 100,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r"], "r": 1 }
+			},
+			"key": "run",
+			"reserveSeconds": 60
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"measurement\"\n    ],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement", "key", "reserveSeconds"],
+			"month": "2026-12",
+			"workspace": "w",
+			"seconds": 10,
+			"budget": 100,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			},
+			"key": "w",
+			"reserveSeconds": 60
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"key\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement", "key", "reserveSeconds"],
+			"month": "2026-12",
+			"workspace": "w",
+			"seconds": 10,
+			"budget": 100,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			},
+			"key": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+			"reserveSeconds": 60
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 100,\n    \"inclusive\": true,\n    \"path\": [\n      \"key\"\n    ],\n    \"message\": \"Too big: expected string to have <=100 characters\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement", "key", "reserveSeconds"],
+			"month": "2026-12",
+			"workspace": "w",
+			"seconds": 10,
+			"budget": 100,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			},
+			"key": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+			"reserveSeconds": 60
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement", "key", "reserveSeconds"],
+			"month": "2026-12",
+			"workspace": "w",
+			"seconds": 10,
+			"budget": 100,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			},
+			"key": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+			"reserveSeconds": 60
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"key\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"key\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"key\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement", "key", "reserveSeconds"],
+			"month": "2026-12",
+			"workspace": "w",
+			"seconds": 10,
+			"budget": 100,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			},
+			"key": "run",
+			"reserveSeconds": 0
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement", "key", "reserveSeconds"],
+			"month": "2026-12",
+			"workspace": "w",
+			"seconds": 10,
+			"budget": 100,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			},
+			"key": "run",
+			"reserveSeconds": 1.5
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement", "key", "reserveSeconds"],
+			"month": "2026-12",
+			"workspace": "w",
+			"seconds": 10,
+			"budget": 100,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			},
+			"key": "run",
+			"reserveSeconds": 0
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"number\",\n    \"code\": \"too_small\",\n    \"minimum\": 0,\n    \"inclusive\": true,\n    \"path\": [\n      \"reserveSeconds\"\n    ],\n    \"message\": \"Too small: expected number to be >=0\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement", "key", "reserveSeconds"],
+			"month": "2026-12",
+			"workspace": "w",
+			"seconds": 10,
+			"budget": 100,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			},
+			"key": "run",
+			"reserveSeconds": 1.7976931348623157e308
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"received\": \"NaN\",\n    \"path\": [\n      \"reserveSeconds\"\n    ],\n    \"message\": \"Invalid input: expected number, received NaN\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"received\": \"Infinity\",\n    \"path\": [\n      \"reserveSeconds\"\n    ],\n    \"message\": \"Invalid input: expected number, received Infinity\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"reserveSeconds\"\n    ],\n    \"message\": \"Invalid input: expected number, received string\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"reserveSeconds\"\n    ],\n    \"message\": \"Invalid input: expected number, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"reserveSeconds\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement", "key", "reserveSeconds"],
+			"month": "2026-12",
+			"workspace": "w",
+			"seconds": 10,
+			"budget": 100,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			},
+			"key": "run",
+			"reserveSeconds": 60
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"month\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspace\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"seconds\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  },\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"budget\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"key\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"reserveSeconds\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement", "key"],
+			"month": "2026-12",
+			"workspace": "w",
+			"seconds": 10,
+			"budget": 100,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			},
+			"key": "run"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement", "key"],
+			"month": "2026-12",
+			"workspace": "w",
+			"seconds": 10,
+			"budget": 100,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			},
+			"key": "run"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement", "key"],
+			"month": "0000-00",
+			"workspace": "w",
+			"seconds": 10,
+			"budget": 100,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			},
+			"key": "run"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^\\\\d{4}-\\\\d{2}$/\",\n    \"path\": [\n      \"month\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^\\\\d{4}-\\\\d{2}$/\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^\\\\d{4}-\\\\d{2}$/\",\n    \"path\": [\n      \"month\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^\\\\d{4}-\\\\d{2}$/\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^\\\\d{4}-\\\\d{2}$/\",\n    \"path\": [\n      \"month\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^\\\\d{4}-\\\\d{2}$/\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^\\\\d{4}-\\\\d{2}$/\",\n    \"path\": [\n      \"month\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^\\\\d{4}-\\\\d{2}$/\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^\\\\d{4}-\\\\d{2}$/\",\n    \"path\": [\n      \"month\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^\\\\d{4}-\\\\d{2}$/\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^\\\\d{4}-\\\\d{2}$/\",\n    \"path\": [\n      \"month\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^\\\\d{4}-\\\\d{2}$/\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^\\\\d{4}-\\\\d{2}$/\",\n    \"path\": [\n      \"month\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^\\\\d{4}-\\\\d{2}$/\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"month\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement", "key"],
+			"month": "2026-12",
+			"workspace": "w",
+			"seconds": 10,
+			"budget": 100,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			},
+			"key": "run"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"workspace\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement", "key"],
+			"month": "2026-12",
+			"workspace": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+			"seconds": 10,
+			"budget": 100,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			},
+			"key": "run"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 100,\n    \"inclusive\": true,\n    \"path\": [\n      \"workspace\"\n    ],\n    \"message\": \"Too big: expected string to have <=100 characters\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement", "key"],
+			"month": "2026-12",
+			"workspace": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+			"seconds": 10,
+			"budget": 100,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			},
+			"key": "run"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement", "key"],
+			"month": "2026-12",
+			"workspace": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+			"seconds": 10,
+			"budget": 100,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			},
+			"key": "run"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspace\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspace\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspace\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement", "key"],
+			"month": "2026-12",
+			"workspace": "w",
+			"seconds": 0,
+			"budget": 100,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			},
+			"key": "run"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement", "key"],
+			"month": "2026-12",
+			"workspace": "w",
+			"seconds": 1.5,
+			"budget": 100,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			},
+			"key": "run"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement", "key"],
+			"month": "2026-12",
+			"workspace": "w",
+			"seconds": 0,
+			"budget": 100,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			},
+			"key": "run"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"number\",\n    \"code\": \"too_small\",\n    \"minimum\": 0,\n    \"inclusive\": true,\n    \"path\": [\n      \"seconds\"\n    ],\n    \"message\": \"Too small: expected number to be >=0\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement", "key"],
+			"month": "2026-12",
+			"workspace": "w",
+			"seconds": 1.7976931348623157e308,
+			"budget": 100,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			},
+			"key": "run"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"received\": \"NaN\",\n    \"path\": [\n      \"seconds\"\n    ],\n    \"message\": \"Invalid input: expected number, received NaN\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"received\": \"Infinity\",\n    \"path\": [\n      \"seconds\"\n    ],\n    \"message\": \"Invalid input: expected number, received Infinity\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"seconds\"\n    ],\n    \"message\": \"Invalid input: expected number, received string\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"seconds\"\n    ],\n    \"message\": \"Invalid input: expected number, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"seconds\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement", "key"],
+			"month": "2026-12",
+			"workspace": "w",
+			"seconds": 10,
+			"budget": 0,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			},
+			"key": "run"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement", "key"],
+			"month": "2026-12",
+			"workspace": "w",
+			"seconds": 10,
+			"budget": 1.5,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			},
+			"key": "run"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement", "key"],
+			"month": "2026-12",
+			"workspace": "w",
+			"seconds": 10,
+			"budget": 0,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			},
+			"key": "run"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"number\",\n    \"code\": \"too_small\",\n    \"minimum\": 0,\n    \"inclusive\": true,\n    \"path\": [\n      \"budget\"\n    ],\n    \"message\": \"Too small: expected number to be >=0\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement", "key"],
+			"month": "2026-12",
+			"workspace": "w",
+			"seconds": 10,
+			"budget": 1.7976931348623157e308,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			},
+			"key": "run"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"received\": \"NaN\",\n    \"path\": [\n      \"budget\"\n    ],\n    \"message\": \"Invalid input: expected number, received NaN\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"received\": \"Infinity\",\n    \"path\": [\n      \"budget\"\n    ],\n    \"message\": \"Invalid input: expected number, received Infinity\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"budget\"\n    ],\n    \"message\": \"Invalid input: expected number, received string\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement", "key"],
+			"month": "2026-12",
+			"workspace": "w",
+			"seconds": 10,
+			"budget": null,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			},
+			"key": "run"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"budget\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement", "key"],
+			"month": "2026-12",
+			"workspace": "w",
+			"seconds": 10,
+			"budget": 100,
+			"key": "run"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"measurement\"\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement", "key"],
+			"month": "2026-12",
+			"workspace": "w",
+			"seconds": 10,
+			"budget": 100,
+			"measurement": { "keys": ["at", "secondsByRun"], "at": 0, "secondsByRun": { "keys": [] } },
+			"key": "run"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"number\",\n    \"code\": \"too_small\",\n    \"minimum\": 0,\n    \"inclusive\": true,\n    \"path\": [\n      \"measurement\",\n      \"at\"\n    ],\n    \"message\": \"Too small: expected number to be >=0\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"int\",\n    \"format\": \"safeint\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"measurement\",\n      \"at\"\n    ],\n    \"message\": \"Invalid input: expected int, received number\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"code\": \"too_big\",\n    \"maximum\": 9007199254740991,\n    \"note\": \"Integers must be within the safe integer range.\",\n    \"origin\": \"int\",\n    \"inclusive\": true,\n    \"path\": [\n      \"measurement\",\n      \"at\"\n    ],\n    \"message\": \"Too big: expected int to be <=9007199254740991\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"record\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"measurement\",\n      \"secondsByRun\"\n    ],\n    \"message\": \"Invalid input: expected record, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"measurement\",\n      \"at\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"code\": \"invalid_key\",\n    \"origin\": \"record\",\n    \"issues\": [\n      {\n        \"origin\": \"string\",\n        \"code\": \"too_small\",\n        \"minimum\": 1,\n        \"inclusive\": true,\n        \"path\": [],\n        \"message\": \"Too small: expected string to have >=1 characters\"\n      }\n    ],\n    \"path\": [\n      \"measurement\",\n      \"secondsByRun\",\n      \"\"\n    ],\n    \"message\": \"Invalid key in record\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"code\": \"invalid_key\",\n    \"origin\": \"record\",\n    \"issues\": [\n      {\n        \"origin\": \"string\",\n        \"code\": \"too_big\",\n        \"maximum\": 100,\n        \"inclusive\": true,\n        \"path\": [],\n        \"message\": \"Too big: expected string to have <=100 characters\"\n      }\n    ],\n    \"path\": [\n      \"measurement\",\n      \"secondsByRun\",\n      \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"\n    ],\n    \"message\": \"Invalid key in record\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"number\",\n    \"code\": \"too_small\",\n    \"minimum\": 0,\n    \"inclusive\": true,\n    \"path\": [\n      \"measurement\",\n      \"secondsByRun\",\n      \"r\"\n    ],\n    \"message\": \"Too small: expected number to be >=0\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"received\": \"Infinity\",\n    \"path\": [\n      \"measurement\",\n      \"secondsByRun\",\n      \"r\"\n    ],\n    \"message\": \"Invalid input: expected number, received Infinity\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"measurement\",\n      \"secondsByRun\",\n      \"r\"\n    ],\n    \"message\": \"Invalid input: expected number, received string\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"record\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"measurement\",\n      \"secondsByRun\"\n    ],\n    \"message\": \"Invalid input: expected record, received array\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement", "key"],
+			"month": "2026-12",
+			"workspace": "w",
+			"seconds": 10,
+			"budget": 100,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r"], "r": 1 }
+			},
+			"key": "run"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"measurement\"\n    ],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement", "key"],
+			"month": "2026-12",
+			"workspace": "w",
+			"seconds": 10,
+			"budget": 100,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			},
+			"key": "w"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"key\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement", "key"],
+			"month": "2026-12",
+			"workspace": "w",
+			"seconds": 10,
+			"budget": 100,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			},
+			"key": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 100,\n    \"inclusive\": true,\n    \"path\": [\n      \"key\"\n    ],\n    \"message\": \"Too big: expected string to have <=100 characters\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement", "key"],
+			"month": "2026-12",
+			"workspace": "w",
+			"seconds": 10,
+			"budget": 100,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			},
+			"key": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement", "key"],
+			"month": "2026-12",
+			"workspace": "w",
+			"seconds": 10,
+			"budget": 100,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			},
+			"key": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"key\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"key\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"key\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "seconds", "budget", "measurement", "key"],
+			"month": "2026-12",
+			"workspace": "w",
+			"seconds": 10,
+			"budget": 100,
+			"measurement": {
+				"keys": ["at", "secondsByRun"],
+				"at": 1,
+				"secondsByRun": { "keys": ["r1", "r2"], "r1": 2.5, "r2": 0 }
+			},
+			"key": "run"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"month\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspace\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"seconds\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  },\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"budget\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"key\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "key"],
+			"month": "2026-12",
+			"workspace": "w",
+			"key": "run"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "key"],
+			"month": "2026-12",
+			"workspace": "w",
+			"key": "run"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "key"],
+			"month": "0000-00",
+			"workspace": "w",
+			"key": "run"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^\\\\d{4}-\\\\d{2}$/\",\n    \"path\": [\n      \"month\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^\\\\d{4}-\\\\d{2}$/\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^\\\\d{4}-\\\\d{2}$/\",\n    \"path\": [\n      \"month\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^\\\\d{4}-\\\\d{2}$/\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^\\\\d{4}-\\\\d{2}$/\",\n    \"path\": [\n      \"month\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^\\\\d{4}-\\\\d{2}$/\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^\\\\d{4}-\\\\d{2}$/\",\n    \"path\": [\n      \"month\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^\\\\d{4}-\\\\d{2}$/\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^\\\\d{4}-\\\\d{2}$/\",\n    \"path\": [\n      \"month\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^\\\\d{4}-\\\\d{2}$/\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^\\\\d{4}-\\\\d{2}$/\",\n    \"path\": [\n      \"month\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^\\\\d{4}-\\\\d{2}$/\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^\\\\d{4}-\\\\d{2}$/\",\n    \"path\": [\n      \"month\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^\\\\d{4}-\\\\d{2}$/\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"month\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "key"],
+			"month": "2026-12",
+			"workspace": "w",
+			"key": "run"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"workspace\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "key"],
+			"month": "2026-12",
+			"workspace": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+			"key": "run"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 100,\n    \"inclusive\": true,\n    \"path\": [\n      \"workspace\"\n    ],\n    \"message\": \"Too big: expected string to have <=100 characters\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "key"],
+			"month": "2026-12",
+			"workspace": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+			"key": "run"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "key"],
+			"month": "2026-12",
+			"workspace": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+			"key": "run"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspace\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspace\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspace\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "key"],
+			"month": "2026-12",
+			"workspace": "w",
+			"key": "w"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"key\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "key"],
+			"month": "2026-12",
+			"workspace": "w",
+			"key": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 100,\n    \"inclusive\": true,\n    \"path\": [\n      \"key\"\n    ],\n    \"message\": \"Too big: expected string to have <=100 characters\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "key"],
+			"month": "2026-12",
+			"workspace": "w",
+			"key": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "key"],
+			"month": "2026-12",
+			"workspace": "w",
+			"key": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"key\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"key\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"key\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["month", "workspace", "key"],
+			"month": "2026-12",
+			"workspace": "w",
+			"key": "run"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"month\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspace\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"key\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+		}
+	}
+]
