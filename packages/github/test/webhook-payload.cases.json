@@ -1,0 +1,5055 @@
+[
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{ "kept": { "keys": [] } },
+	{ "kept": { "keys": ["action"], "action": "push" } },
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "x",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "x",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "x",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "x",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "1" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "0" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "-1" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "9007199254740991" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "1" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "MDQ6VXNlcjE=" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "1",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "0",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "-1",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "9007199254740991",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "1",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "MDQ6VXNlcjE=",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "x",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": ""
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "x"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": { "keys": ["id"], "id": "3" },
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 1,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 9007199254740991,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 2147483648,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "x",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": true,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": false,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x"
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "x",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": ""
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "x"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "1",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "0",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "-1",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9007199254740991",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "1",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "MDQ6VXNlcjE=",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "x",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00.123Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2024-02-29T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "User" }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "1", "type": "User" }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "0", "type": "User" }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "-1", "type": "User" }
+			}
+		}
+	},
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "9007199254740991", "type": "User" }
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "1", "type": "User" }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "", "type": "User" }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "MDQ6VXNlcjE=", "type": "User" }
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "" }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4", "type": "x" }
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z",
+				"user": { "keys": ["id", "type"], "id": "4" }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": {
+				"keys": ["id", "commit_id", "state", "submitted_at", "user"],
+				"id": "9",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"state": "approved",
+				"submitted_at": "2026-12-26T18:00:00Z"
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			}
+		}
+	},
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": [
+				"action",
+				"installation",
+				"ref",
+				"after",
+				"before",
+				"repository",
+				"pull_request",
+				"merge_group",
+				"review"
+			],
+			"action": "opened",
+			"installation": { "keys": ["id"], "id": "11" },
+			"ref": "refs/heads/main",
+			"after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repository": {
+				"keys": ["id", "default_branch", "full_name"],
+				"id": "3",
+				"default_branch": "main",
+				"full_name": "gateweavehq/agents"
+			},
+			"pull_request": {
+				"keys": ["number", "state", "merged", "draft", "head"],
+				"number": 7,
+				"state": "open",
+				"merged": false,
+				"draft": true,
+				"head": {
+					"keys": ["sha", "ref", "repo"],
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"ref": "duet/x",
+					"repo": { "keys": ["full_name"], "full_name": "gateweavehq/agents" }
+				}
+			},
+			"merge_group": {
+				"keys": ["base_sha", "base_ref", "head_sha", "head_ref"],
+				"base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"base_ref": "refs/heads/main",
+				"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"head_ref": "gh-readonly-queue/main/pr-7"
+			},
+			"review": { "keys": ["id"], "id": "1" }
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": { "keys": [] } },
+	{ "kept": false },
+	{ "kept": false }
+]

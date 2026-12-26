@@ -269,13 +269,13 @@ export async function receiveWebhook(request: Request): Promise<Response> {
 	} catch {
 		return new Response("Not JSON", { status: 400 });
 	}
-	const parsed = webhookPayload.safeParse(json);
-	const installationId = parsed.success ? parsed.data.installation?.id : undefined;
+	const parsed = v.safeParse(webhookPayload, json);
+	const installationId = parsed.success ? parsed.output.installation?.id : undefined;
 	const linked = installationId ? await findInstallation(installationId) : undefined;
 	if (!parsed.success || !linked) return new Response(null, { status: 202 });
 
 	try {
-		return await handleEvent(request.headers.get("x-github-event"), parsed.data, linked, config);
+		return await handleEvent(request.headers.get("x-github-event"), parsed.output, linked, config);
 	} catch (error) {
 		// GitHub shows the failed delivery, and it can be redelivered from the app's settings.
 		console.error("github: webhook failed", error);
