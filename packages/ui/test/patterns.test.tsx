@@ -1,7 +1,15 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { Confirmation, Plan, Subagent, TestResults, Tool } from "../src";
+import {
+	Confirmation,
+	Plan,
+	STATUS_WORDS,
+	STEP_STATUSES,
+	Subagent,
+	TestResults,
+	Tool,
+} from "../src";
 
 const html = (element: Parameters<typeof renderToStaticMarkup>[0]) => renderToStaticMarkup(element);
 
@@ -131,6 +139,16 @@ describe("the patterns", () => {
 			expect(out).toContain("Executor allowed to redeem it");
 			expect(out).not.toContain("Redeemed by");
 		}
+	});
+
+	it("keep every step of a plan readable, and pulse none", () => {
+		const steps = STEP_STATUSES.map((status) => ({ label: status, status }));
+		const out = html(createElement(Plan, { title: "Release", steps }));
+		expect([...out.matchAll(/data-status="(\w+)"/g)].map(([, status]) => status)).toEqual([
+			"error",
+			"error",
+		]);
+		for (const status of STEP_STATUSES) expect(out).toContain(STATUS_WORDS[status]);
 	});
 
 	it("label a receipt no one verified, and show its state only as a claim", () => {

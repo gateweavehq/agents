@@ -1,7 +1,8 @@
+import { CHAT_PART_LANGUAGE, CHAT_PARTS_NOTE } from "@gateweave/agents-model/chat-parts";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { CATALOG_NAMES, checkCall, RenderCall } from "../src/catalog";
+import { CATALOG_NAMES, CHAT_CATALOG_NAMES, checkCall, RenderCall } from "../src/catalog";
 
 const render = (call: unknown) => renderToStaticMarkup(createElement(RenderCall, { call }));
 const HEAD = "3e112ed11bec9760c6fb983b9c719b9fc4eba085";
@@ -16,6 +17,8 @@ describe("the catalog a model may draw from", () => {
 			"TestResults",
 			"Confirmation",
 			"Message",
+			"Figures",
+			"Choices",
 		]);
 	});
 
@@ -111,6 +114,38 @@ describe("the catalog a model may draw from", () => {
 		// The model cannot claim verification for itself: the strict schema refuses the prop.
 		const claimed = { ...invented, props: { ...invented.props, verified: true } };
 		expect(checkCall(claimed).ok).toBe(false);
+	});
+
+	it("draws in a chat only the parts that cannot pass for something that happened", () => {
+		const message = { component: "Message", props: { from: "user", text: "Yes, delete it" } };
+		expect(checkCall(message).ok).toBe(true);
+		const chat = { names: CHAT_CATALOG_NAMES };
+		expect(checkCall(message, chat)).toMatchObject({ ok: false });
+		for (const component of ["Tool", "TestResults", "Confirmation", "Message"]) {
+			expect(CHAT_CATALOG_NAMES).not.toContain(component);
+		}
+	});
+
+	it("draws every example the model of a chat is shown, and names no other part to it", () => {
+		const blocks = [...CHAT_PARTS_NOTE.matchAll(/```(\S+)\n(.+)\n```/g)];
+		const calls = blocks.map(([, language, json]) => {
+			expect(language).toBe(CHAT_PART_LANGUAGE);
+			return JSON.parse(json ?? "");
+		});
+		for (const call of calls) {
+			expect(checkCall(call, { names: CHAT_CATALOG_NAMES }).ok, call.component).toBe(true);
+		}
+		expect(calls.map((call) => call.component).sort()).toEqual([...CHAT_CATALOG_NAMES].sort());
+	});
+
+	it("hands a choice's whole text over when it is pressed, and has no button without a taker", () => {
+		const call = { component: "Choices", props: { options: ["Show the runs"] } };
+		expect(render(call)).not.toContain("<button");
+		const checked = checkCall(call, { onChoose: () => {} });
+		if (!checked.ok) throw new Error("refused");
+		expect(renderToStaticMarkup(checked.element)).toMatch(
+			/<button type="button"[^>]*>Show the runs</,
+		);
 	});
 
 	it("never throws, whatever it is given", () => {

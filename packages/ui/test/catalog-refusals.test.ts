@@ -4,8 +4,8 @@ import { checkCall } from "../src/catalog";
 /**
  * One valid call per component, and every single change to it: a key left out, a key added, and
  * each value swapped for each of the values below, at every depth. All of them were run against the
- * zod schemas this catalog had first, and the calls listed under each component are the only ones
- * those took. So a change of validator cannot quietly let a call through, or refuse a good one.
+ * zod schemas this catalog had first (Figures and Choices came later), and the calls listed under
+ * each component are the only ones those took. So a change of validator cannot quietly let a call through, or refuse a good one.
  */
 const VALID: Record<string, unknown> = {
 	Tool: { server: "github", tool: "read_file", status: "ok", meta: "1.2 s" },
@@ -20,6 +20,8 @@ const VALID: Record<string, unknown> = {
 		state: "pending",
 	},
 	Message: { from: "user", text: "hi" },
+	Figures: { title: "Week", figures: [{ label: "Runs", value: "42", note: "3 failed" }] },
+	Choices: { title: "Next", options: ["Show the failed runs"] },
 };
 
 const VALUES: Record<string, unknown> = {
@@ -70,13 +72,32 @@ const VALUES: Record<string, unknown> = {
 	system: "system",
 };
 
+/** Values at the limits of the two parts that never had a zod schema. */
+const LATER: Record<string, unknown> = {
+	"8 figures": Array.from({ length: 8 }, () => ({ label: "x", value: "1" })),
+	"9 figures": Array.from({ length: 9 }, () => ({ label: "x", value: "1" })),
+	"5 texts": Array.from({ length: 5 }, () => "x"),
+	"6 texts": Array.from({ length: 6 }, () => "x"),
+	"40 letters": "x".repeat(40),
+	"41 letters": "x".repeat(41),
+	"80 letters": "x".repeat(80),
+	"81 letters": "x".repeat(81),
+	"a hidden sign": "a\u200bb",
+	"a turned text": "a\u202eb",
+	"two lines": "a\nb",
+};
+
 const EXTRA = ["style", "className", "dangerouslySetInnerHTML", "verified", "children", "toString"];
 
 /** Every changed copy of a value, each with the words for what was changed. */
-function* changed(value: unknown, place: string): Generator<[string, unknown]> {
-	for (const [name, other] of Object.entries(VALUES)) yield [`${place} = ${name}`, other];
+function* changed(
+	value: unknown,
+	place: string,
+	values: Record<string, unknown>,
+): Generator<[string, unknown]> {
+	for (const [name, other] of Object.entries(values)) yield [`${place} = ${name}`, other];
 	if (Array.isArray(value)) {
-		for (const [name, item] of changed(value[0], `${place}[0]`)) yield [name, [item]];
+		for (const [name, item] of changed(value[0], `${place}[0]`, values)) yield [name, [item]];
 	} else if (typeof value === "object" && value !== null) {
 		for (const key of EXTRA) yield [`${place} with ${key}`, { ...value, [key]: "x" }];
 		yield [
@@ -86,7 +107,7 @@ function* changed(value: unknown, place: string): Generator<[string, unknown]> {
 		for (const [key, held] of Object.entries(value)) {
 			const { [key]: _, ...rest } = value as Record<string, unknown>;
 			yield [`${place} without ${key}`, rest];
-			for (const [name, item] of changed(held, `${place}.${key}`)) {
+			for (const [name, item] of changed(held, `${place}.${key}`, values)) {
 				yield [name, { ...value, [key]: item }];
 			}
 		}
@@ -94,7 +115,13 @@ function* changed(value: unknown, place: string): Generator<[string, unknown]> {
 }
 
 const accepted = (component: string) =>
-	[...changed(VALID[component], "props")].flatMap(([name, props]) => {
+	[
+		...changed(
+			VALID[component],
+			"props",
+			["Figures", "Choices"].includes(component) ? { ...VALUES, ...LATER } : VALUES,
+		),
+	].flatMap(([name, props]) => {
 		const checked = checkCall({ component, props });
 		if (!checked.ok) return [];
 		// What is drawn is what was sent, and a receipt is always marked as unverified.
