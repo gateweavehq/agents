@@ -14,7 +14,7 @@ import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { Plus, Search } from "lucide-react";
 import { type FormEvent, useRef, useState } from "react";
 import { toast } from "sonner";
-import { z } from "zod";
+import * as v from "valibot";
 import { MemoryDialog } from "#/components/registry/memory-dialogs";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
@@ -34,16 +34,17 @@ import {
 	type MemoryTargets,
 } from "#/lib/memory";
 import { httpUrl } from "#/lib/safe-url";
+import { optionalOrDropped } from "#/lib/search-schema";
 import { useDocumentTitle } from "#/lib/title";
 import { cn } from "#/lib/utils";
 
-const search = z.object({
-	q: z.string().max(MEMORY_LIMITS.query).optional().catch(undefined),
-	kind: z.enum(MEMORY_KINDS).optional().catch(undefined),
-	scope: z.enum(MEMORY_SCOPES).optional().catch(undefined),
-	state: z.enum(MEMORY_STATES).optional().catch(undefined),
+const search = v.object({
+	q: optionalOrDropped(v.pipe(v.string(), v.maxCodePoints(MEMORY_LIMITS.query))),
+	kind: optionalOrDropped(v.picklist(MEMORY_KINDS)),
+	scope: optionalOrDropped(v.picklist(MEMORY_SCOPES)),
+	state: optionalOrDropped(v.picklist(MEMORY_STATES)),
 });
-type MemorySearch = z.infer<typeof search>;
+type MemorySearch = v.InferOutput<typeof search>;
 
 const filterOf = ({ q, kind, scope, state }: MemorySearch) => ({
 	search: q ?? "",
