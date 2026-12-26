@@ -4,7 +4,7 @@
 ARG SANDBOX_TOOLS_IMAGE=docker.io/cloudflare/sandbox:1.0.3
 FROM ${SANDBOX_TOOLS_IMAGE} AS sandbox-tools
 
-FROM node:24-bookworm-slim
+FROM node:26.15.1-bookworm-slim@sha256:91800df00693b328158b9ed5ed77eb28d63afdba500fed37789eed57dc17e214
 RUN apt-get update \
   && apt-get install -y --no-install-recommends \
     bash ca-certificates coreutils curl git jq python3 python3-pip python3-venv ripgrep \
