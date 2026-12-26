@@ -7,9 +7,8 @@ import {
 	MCP_CHECK_LIMITS,
 	MCP_TOOL_PIN_LIMITS,
 } from "@gateweave/agents-model";
-import { tool } from "ai";
+import { jsonSchema, tool } from "ai";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { z } from "zod";
 import { ENGINE_TOOLS_URL, serveEngineTools } from "../src/engine-tools";
 import { checkMcpServer, connectTools } from "../src/tools";
 import type { RunRecorder } from "../src/trace";
@@ -18,6 +17,8 @@ import { answer, finding, MERGE_BASE, setup as reviewSetup } from "./review-fixt
 import { anthropicStream, fakeModel } from "./support";
 
 const LIMIT = 16 * 1024;
+/** A tool that takes no arguments. */
+const noInput = jsonSchema<Record<string, never>>({ type: "object", properties: {} });
 const size = (value: unknown) => new TextEncoder().encode(JSON.stringify(value)).length;
 const definition = {
 	name: "search",
@@ -498,8 +499,8 @@ describe("connected MCP result budget", () => {
 				fetch: (input, init) =>
 					serveEngineTools(
 						{
-							provider: tool({ inputSchema: z.object({}) }),
-							local: tool({ inputSchema: z.object({}), execute: async () => "done" }),
+							provider: tool({ inputSchema: noInput }),
+							local: tool({ inputSchema: noInput, execute: async () => "done" }),
 						},
 						new Request(input, { ...init, redirect: "manual" }),
 						new AbortController().signal,
