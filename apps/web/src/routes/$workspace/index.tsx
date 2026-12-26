@@ -1,7 +1,7 @@
 import type { Overview, RunUsage } from "@gateweave/agents-model";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { GetStarted } from "#/components/registry/get-started";
+import { FirstSteps } from "#/components/registry/first-steps";
 import { RuntimeMatrix } from "#/components/registry/runtime-matrix";
 import { isAdmin, useMyRole, useWorkspace } from "#/components/workspace/context";
 import { noteWorkspaceShown } from "#/lib/demo-opening";
@@ -25,7 +25,7 @@ const COUNTS: { key: keyof Overview; label: string }[] = [
 const EMPTY: Overview = { projects: 0, repositories: 0, agents: 0, assets: 0 };
 
 function OverviewPage() {
-	const { name, slug } = useWorkspace();
+	const { name, slug, demo } = useWorkspace();
 	const data = Route.useLoaderData();
 	const counts = data?.counts ?? EMPTY;
 	const repositories = data?.repositories ?? [];
@@ -43,6 +43,8 @@ function OverviewPage() {
 					Which agents work in which repositories, and how each one is set up.
 				</p>
 			</header>
+			{/* The demo's workspace comes filled, with a welcome of its own. */}
+			{data && !demo && <FirstSteps key={slug} slug={slug} admin={admin} facts={data.firstSteps} />}
 			<dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
 				{COUNTS.map(({ key, label }) => (
 					<div key={key} className="rounded-lg border p-4">
@@ -52,11 +54,7 @@ function OverviewPage() {
 				))}
 			</dl>
 			{data && data.usage.runs > 0 && <Usage usage={data.usage} />}
-			{repositories.length === 0 ? (
-				<GetStarted slug={slug} admin={admin} agents={counts.agents} />
-			) : (
-				<RuntimeMatrix repositories={repositories} />
-			)}
+			{repositories.length > 0 && <RuntimeMatrix repositories={repositories} />}
 		</div>
 	);
 }
