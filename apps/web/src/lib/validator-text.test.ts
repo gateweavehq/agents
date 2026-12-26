@@ -1,0 +1,69 @@
+import { describe, expect, it } from "vitest";
+import { githubDisconnectInput } from "./github";
+import { invitationIdInput } from "./members";
+import {
+	memoryCreateInput,
+	memoryEditSaveInput,
+	memoryListInput,
+	memoryTargetInput,
+} from "./memory";
+import { repositoryChecksSaveInput } from "./registry";
+import { workspaceSlug, zodShapedValidator } from "./validator";
+import recorded from "./validator-text.cases.json" with { type: "json" };
+import { type InputName, inputCases } from "./validator-text.corpus";
+import { wikiPageInput, wikiStartSaveInput } from "./wiki";
+
+type Answer = { input: InputName; message?: string; output?: unknown };
+
+const SCHEMAS = {
+	workspaceSlug,
+	invitationId: invitationIdInput,
+	githubDisconnect: githubDisconnectInput,
+	memoryList: memoryListInput,
+	memoryCreate: memoryCreateInput,
+	memoryEdit: memoryEditSaveInput,
+	memoryTarget: memoryTargetInput,
+	wikiPage: wikiPageInput,
+	wikiStart: wikiStartSaveInput,
+	repositoryChecksSave: repositoryChecksSaveInput,
+} as const;
+
+/** What a server function got, or the message its refusal sent: TanStack Start's execValidator. */
+async function answer(input: InputName, value: unknown): Promise<Answer> {
+	const result = await zodShapedValidator(SCHEMAS[input])["~standard"].validate(value);
+	if ("issues" in result) return { input, message: JSON.stringify(result.issues, undefined, 2) };
+	return { input, output: JSON.parse(JSON.stringify(result.value) ?? "null") };
+}
+
+describe("the server functions' refusals", () => {
+	const cases = inputCases(200);
+	const answers = recorded as Answer[];
+
+	it("are recorded for every case the generator makes", () => {
+		expect(answers.map((a) => a.input)).toEqual(cases.map((c) => c.input));
+		expect(answers.filter((a) => a.message === undefined).length).toBeGreaterThan(550);
+	});
+
+	it("send what zod sent, word for word, and pass on what zod passed on", async () => {
+		const differ: string[] = [];
+		for (const [n, { input, value }] of cases.entries()) {
+			const got = await answer(input, value);
+			const want = answers[n] as Answer;
+			const same =
+				got.message === want.message &&
+				JSON.stringify(got.output ?? null) === JSON.stringify(want.output ?? null);
+			if (!same) differ.push(`${n} ${input}: ${JSON.stringify(value)?.slice(0, 120)}`);
+		}
+		expect(differ.slice(0, 20)).toEqual([]);
+	});
+
+	it("never send the input back", async () => {
+		const secret = "kept-to-the-server";
+		const got = await answer("memoryCreate", {
+			slug: "",
+			memory: { text: secret, kind: "nope" },
+		});
+		expect(got.message).toBeDefined();
+		expect(got.message).not.toContain(secret);
+	});
+});

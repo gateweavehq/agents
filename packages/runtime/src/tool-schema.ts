@@ -4,7 +4,7 @@
  * part of every tool's prompt, so tool-schemas.test.ts compares each tool's with the one recorded
  * from zod before the move.
  */
-import { zodTransform } from "@gateweave/agents-model/schema";
+import { zodIssue, zodTransform } from "@gateweave/agents-model/schema";
 import { type JsonSchema, toJsonSchema } from "@valibot/to-json-schema";
 import { jsonSchema, type Schema } from "ai";
 import * as v from "valibot";
@@ -143,64 +143,6 @@ export function zodShapedJsonSchema(
 ): JsonSchema {
 	const json = toJsonSchema(schema, { target, errorMode: "ignore" }) as Json;
 	return zodLayout(json, schema as Node, close) as JsonSchema;
-}
-
-const SAFE = "Integers must be within the safe integer range.";
-const OPTIONS = /^\(|\)$/g;
-const EXPECTED = /^Invalid input: expected (\w+),/;
-
-/**
- * A problem as zod reported it, fields in its order. The model reads this list, as JSON, when the
- * ai SDK refuses a tool call, so it says what zod said for the checks the tools use.
- */
-function zodIssue(issue: v.BaseIssue<unknown>): Json {
-	const path = issue.path?.map((step) => step.key) ?? [];
-	const tail = { path, message: issue.message };
-	const n = issue.requirement as number;
-	switch (issue.type) {
-		case "integer":
-			return { expected: "int", format: "safeint", code: "invalid_type", ...tail };
-		// The builder measures text in code points, as zod did, and lists in items.
-		case "min_length":
-		case "max_length":
-		case "min_code_points":
-		case "max_code_points": {
-			const origin = Array.isArray(issue.input) ? "array" : "string";
-			return issue.type.startsWith("min_")
-				? { origin, code: "too_small", minimum: n, inclusive: true, ...tail }
-				: { origin, code: "too_big", maximum: n, inclusive: true, ...tail };
-		}
-		case "min_value":
-			return n === Number.MIN_SAFE_INTEGER
-				? { code: "too_small", minimum: n, note: SAFE, origin: "int", inclusive: true, ...tail }
-				: { origin: "number", code: "too_small", minimum: n, inclusive: true, ...tail };
-		case "max_value":
-			return n === Number.MAX_SAFE_INTEGER
-				? { code: "too_big", maximum: n, note: SAFE, origin: "int", inclusive: true, ...tail }
-				: { origin: "number", code: "too_big", maximum: n, inclusive: true, ...tail };
-		case "gt_value":
-			return { origin: "number", code: "too_small", minimum: n, inclusive: false, ...tail };
-		case "picklist":
-			return {
-				code: "invalid_value",
-				// Valibot names the options as `("a" | "b")`, each as JSON.
-				values: issue.expected
-					?.replace(OPTIONS, "")
-					.split(" | ")
-					.map((option) => JSON.parse(option) as unknown),
-				...tail,
-			};
-		case "check":
-			return { code: "custom", ...tail };
-		default: {
-			// A wrong type, in the builder's words, which name the type zod expected.
-			const expected = EXPECTED.exec(issue.message)?.[1] ?? issue.type;
-			if (Number.isNaN(issue.input)) {
-				return { expected, code: "invalid_type", received: "NaN", ...tail };
-			}
-			return { expected, code: "invalid_type", ...tail };
-		}
-	}
 }
 
 /** What the ai SDK puts after "Error message:": the problems, as zod's error wrote them. */

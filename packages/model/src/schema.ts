@@ -1,5 +1,7 @@
 import * as v from "valibot";
 
+export { type ZodIssue, zodIssue, zodUrlExpected } from "./zod-issue";
+
 /**
  * Schemas on Valibot with zod's words and zod's behaviour where the two differ, so every refusal a
  * person or an API client reads stays as it was (AGT-391). The same builder as Gateweave ID's

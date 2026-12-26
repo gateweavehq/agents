@@ -1,9 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
-import * as v from "valibot";
+import { workspaceSlug, zodShapedValidator } from "#/lib/validator";
 
 /** Only the Models settings loader calls this; the shared provider-key read stays cheap. */
 export const hasDerivedValuesForModels = createServerFn({ method: "GET" })
-	.validator(v.pipe(v.string(), v.minCodePoints(1)))
+	.validator(zodShapedValidator(workspaceSlug))
 	.handler(async ({ data: slug }): Promise<boolean> => {
 		const { currentMember } = await import("#/server/access");
 		const { isAdmin } = await import("#/lib/roles");

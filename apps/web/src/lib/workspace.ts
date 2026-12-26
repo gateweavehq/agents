@@ -1,9 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
-import * as v from "valibot";
+import { workspaceSlug, zodShapedValidator } from "#/lib/validator";
 
 /** The signed-in user's membership in the workspace with this slug, or null. */
 export const getWorkspace = createServerFn({ method: "GET" })
-	.validator(v.pipe(v.string(), v.minCodePoints(1)))
+	.validator(zodShapedValidator(workspaceSlug))
 	.handler(async ({ data: slug }) => {
 		const { currentMember } = await import("#/server/access");
 		const { legalLinks } = await import("#/server/legal");

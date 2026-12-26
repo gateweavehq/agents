@@ -1,15 +1,19 @@
+import { maxLength, minLength, pipe, string } from "@gateweave/agents-model/schema";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeaders } from "@tanstack/react-start/server";
-import * as v from "valibot";
+import { workspaceSlug, zodShapedValidator } from "#/lib/validator";
 import { invitationLink } from "./invitation-link";
 import type { MemberRole } from "./roles";
+
+/** An invitation's id, as an invitation link carries it. */
+export const invitationIdInput = pipe(string(), minLength(1), maxLength(128));
 
 /**
  * The invitation behind an invitation link, and who is signed in, if anyone. Works signed out,
  * so the page can say who invited whom before asking the recipient to sign in.
  */
 export const previewInvitation = createServerFn({ method: "POST" })
-	.validator(v.pipe(v.string(), v.minCodePoints(1), v.maxCodePoints(128)))
+	.validator(zodShapedValidator(invitationIdInput))
 	.handler(async ({ data: invitationId }) => {
 		const { getAuth, db, emailEnabled } = await import("#/server/auth");
 		const auth = getAuth();
@@ -51,7 +55,7 @@ export interface PendingInvitation {
  * invitations come along only for those who can invite. Null if the caller is not a member.
  */
 export const getWorkspaceMembers = createServerFn({ method: "GET" })
-	.validator(v.pipe(v.string(), v.minCodePoints(1)))
+	.validator(zodShapedValidator(workspaceSlug))
 	.handler(async ({ data: slug }) => {
 		const { getAuth, db, emailEnabled } = await import("#/server/auth");
 		const auth = getAuth();

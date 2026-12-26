@@ -43,11 +43,12 @@ import {
 	teamInput,
 	writtenAssetInput,
 } from "@gateweave/agents-model";
-import { maxLength, minLength, object, pipe, string } from "@gateweave/agents-model/schema";
+import { object } from "@gateweave/agents-model/schema";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { changedFields, hostOf } from "#/lib/audit-events";
 import { saveChecksWithAudit } from "#/lib/repository-checks-audit";
+import { rowId, workspaceSlug, zodShapedValidator } from "#/lib/validator";
 import type { FileDiff } from "#/lib/version-diff";
 import type { McpOAuthHealth } from "#/server/mcp-health";
 
@@ -470,15 +471,15 @@ export const scanRepository = createServerFn({ method: "POST" })
  * and how many there were, before and after. Not the commands: the log keeps no free text, and
  * what ran is in each pull request.
  */
+/** What an admin sends to save a repository's checks. */
+export const repositoryChecksSaveInput = object({
+	slug: workspaceSlug,
+	repositoryId: rowId,
+	checks: repositoryChecksInput,
+});
+
 export const setRepositoryChecks = createServerFn({ method: "POST" })
-	// The checks are a Valibot schema now, so their form is too: the same words as zod's.
-	.validator(
-		object({
-			slug: pipe(string(), minLength(1)),
-			repositoryId: pipe(string(), minLength(1), maxLength(64)),
-			checks: repositoryChecksInput,
-		}),
-	)
+	.validator(zodShapedValidator(repositoryChecksSaveInput))
 	.handler(async ({ data }): Promise<string[]> => {
 		const { registry, audit, workspaceId } = await managedOf(data.slug);
 		const { latestRepositoryChecksDigest } = await import("#/server/audit");

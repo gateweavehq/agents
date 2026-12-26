@@ -6,11 +6,23 @@ import {
 	type WikiPage,
 	wikiStartInput,
 } from "@gateweave/agents-model";
+import { maxLength, object, pipe, string } from "@gateweave/agents-model/schema";
 import { createServerFn } from "@tanstack/react-start";
 import * as v from "valibot";
 
-const id = v.pipe(v.string(), v.minCodePoints(1), v.maxCodePoints(64));
-const slug = v.pipe(v.string(), v.minCodePoints(1));
+import { rowId, workspaceSlug, zodShapedValidator } from "#/lib/validator";
+
+/** What the wiki page sends to read a page, and to start a wiki. */
+export const wikiPageInput = object({
+	slug: workspaceSlug,
+	repositoryId: rowId,
+	page: v.optional(pipe(string(), maxLength(64))),
+});
+export const wikiStartSaveInput = object({
+	slug: workspaceSlug,
+	repositoryId: rowId,
+	choice: wikiStartInput,
+});
 
 /** The registry of the workspace `slug`, or null if the caller may not see the workspace. */
 async function registryOf(slug: string) {
@@ -23,7 +35,7 @@ async function registryOf(slug: string) {
 
 /** Every repository with its wiki. */
 export const getWikis = createServerFn({ method: "GET" })
-	.validator(slug)
+	.validator(zodShapedValidator(workspaceSlug))
 	.handler(async ({ data: slug }): Promise<WikiEntry[] | null> => {
 		const registry = await registryOf(slug);
 		return registry ? registry.listWikis() : null;
@@ -31,9 +43,7 @@ export const getWikis = createServerFn({ method: "GET" })
 
 /** A repository's wiki and one of its pages: the one asked for, or the first. */
 export const getWiki = createServerFn({ method: "GET" })
-	.validator(
-		v.object({ slug, repositoryId: id, page: v.optional(v.pipe(v.string(), v.maxCodePoints(64))) }),
-	)
+	.validator(zodShapedValidator(wikiPageInput))
 	.handler(async ({ data }): Promise<{ wiki: WikiDetail; page: WikiPage | null } | null> => {
 		const registry = await registryOf(data.slug);
 		if (!registry) return null;
@@ -50,7 +60,7 @@ export const getWiki = createServerFn({ method: "GET" })
 
 /** Has the repository's wiki written by the model chosen, with the workspace's key. */
 export const startWiki = createServerFn({ method: "POST" })
-	.validator(v.object({ slug, repositoryId: id, choice: wikiStartInput }))
+	.validator(zodShapedValidator(wikiStartSaveInput))
 	.handler(async ({ data }): Promise<{ generation: string }> => {
 		const { currentMember } = await import("#/server/access");
 		const member = await currentMember(data.slug);

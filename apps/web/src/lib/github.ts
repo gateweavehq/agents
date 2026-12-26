@@ -1,5 +1,6 @@
+import { maxLength, minLength, object, pipe, string } from "@gateweave/agents-model/schema";
 import { createServerFn } from "@tanstack/react-start";
-import * as v from "valibot";
+import { workspaceSlug, zodShapedValidator } from "#/lib/validator";
 
 export interface GitHubInstallationSummary {
 	id: string;
@@ -12,7 +13,7 @@ export interface GitHubInstallationSummary {
  * caller may change the connection, and the installations linked. Null for non-members.
  */
 export const getGitHubSettings = createServerFn({ method: "GET" })
-	.validator(v.pipe(v.string(), v.minCodePoints(1)))
+	.validator(zodShapedValidator(workspaceSlug))
 	.handler(async ({ data: slug }) => {
 		const { currentMember } = await import("#/server/access");
 		const member = await currentMember(slug);
@@ -34,14 +35,15 @@ export const getGitHubSettings = createServerFn({ method: "GET" })
 		};
 	});
 
+/** What an admin sends to unlink an installation. */
+export const githubDisconnectInput = object({
+	slug: workspaceSlug,
+	installationId: pipe(string(), minLength(1), maxLength(32)),
+});
+
 /** Unlinks an installation from the workspace and drops its repositories. Admins only. */
 export const disconnectGitHub = createServerFn({ method: "POST" })
-	.validator(
-		v.object({
-			slug: v.pipe(v.string(), v.minCodePoints(1)),
-			installationId: v.pipe(v.string(), v.minCodePoints(1), v.maxCodePoints(32)),
-		}),
-	)
+	.validator(zodShapedValidator(githubDisconnectInput))
 	.handler(async ({ data }) => {
 		const { currentMember } = await import("#/server/access");
 		const { isAdmin } = await import("#/lib/roles");
