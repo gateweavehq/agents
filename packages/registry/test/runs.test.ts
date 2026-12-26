@@ -606,6 +606,42 @@ describe("runs", () => {
 describe("replays", () => {
 	const ended = { ...finished, steps: 3 };
 
+	it("keeps the order and nested totals of more than 100 replays", async () => {
+		const { stub, runId, agent } = await turn();
+		await stub.finishRun(runId, ended);
+		const ids = Array.from({ length: 101 }, (_, i) => `replay-${i}`);
+		await runInDurableObject(stub, (_instance: RegistryDO, state) => {
+			const db = drizzle(state.storage, { schema });
+			const base = {
+				agentId: agent.id,
+				startedBy: ADA,
+				provider: "anthropic",
+				model: "claude-sonnet-5-5",
+				status: "succeeded",
+				inputTokens: 10,
+			} as const;
+			for (const [startedAt, id] of ids.entries()) {
+				db.insert(schema.runs)
+					.values({ ...base, id, replayOf: runId, startedAt })
+					.run();
+			}
+			const last = ids.at(-1);
+			db.insert(schema.runs)
+				.values({
+					...base,
+					id: "child",
+					startedAt: 101,
+					rootRunId: last,
+					parentRunId: last,
+				})
+				.run();
+		});
+		const replays = await stub.listReplays(runId);
+		expect(replays.map((run) => run.id)).toEqual(ids);
+		expect(replays[0]?.total).toMatchObject({ runs: 1, inputTokens: 10 });
+		expect(replays.at(-1)?.total).toMatchObject({ runs: 2, inputTokens: 20 });
+	});
+
 	it("start a conversation whose first run links back to the run it replays", async () => {
 		const { stub, agent, conversation, runId } = await turn();
 		await stub.finishRun(runId, ended);

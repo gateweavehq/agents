@@ -623,7 +623,8 @@ function withTotals(db: Db, list: Run[], idleMinutes = SANDBOX_IDLE_MINUTES): To
 			nextTurn: nextSandboxTurn(),
 		})
 		.from(runs)
-		.where(inArray(runs.rootRunId, tops))
+		// A run can have more replays than the 100 variables allowed in one statement.
+		.where(sql`${runs.rootRunId} IN (SELECT value FROM json_each(${JSON.stringify(tops)}))`)
 		.all()
 		.map(({ nextTurn, ...run }) => ({
 			...run,
