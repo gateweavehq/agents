@@ -44,9 +44,24 @@ import {
 	teamInput,
 	writtenAssetInput,
 } from "@gateweave/agents-model";
-import { integer, minValue, object, pipe, strictObject } from "@gateweave/agents-model/schema";
+import {
+	array,
+	boolean,
+	gtValue,
+	integer,
+	length,
+	maxLength,
+	minLength,
+	minValue,
+	object,
+	picklist,
+	pipe,
+	record,
+	strictObject,
+	string,
+} from "@gateweave/agents-model/schema";
 import { createServerFn } from "@tanstack/react-start";
-import { z } from "zod";
+import * as v from "valibot";
 import { changedFields, hostOf } from "#/lib/audit-events";
 import type { FirstStepsFacts } from "#/lib/first-steps";
 import { saveChecksWithAudit } from "#/lib/repository-checks-audit";
@@ -54,7 +69,55 @@ import { rowId, workspaceSlug, zodShapedValidator } from "#/lib/validator";
 import type { FileDiff } from "#/lib/version-diff";
 import type { McpOAuthHealth } from "#/server/mcp-health";
 
-const id = z.string().min(1).max(64);
+/** A workspace and one of its rows, under `key`. */
+export const rowOf = <const K extends string>(key: K) =>
+	object({ slug: workspaceSlug, [key]: rowId } as { slug: typeof workspaceSlug } & {
+		[P in K]: typeof rowId;
+	});
+
+/** A version or a count from 1. */
+const positive = pipe(integer(), gtValue(0));
+/** At most a thousand row ids. */
+const rowIds = pipe(array(rowId), maxLength(1000));
+
+export const providerInput = object({ slug: workspaceSlug, provider: picklist(MODEL_PROVIDERS) });
+export const assetReadInput = object({
+	slug: workspaceSlug,
+	assetId: rowId,
+	version: v.optional(positive),
+});
+export const projectRepositoriesInput = object({
+	slug: workspaceSlug,
+	projectId: rowId,
+	repositoryIds: rowIds,
+});
+export const versionDiffInput = object({
+	slug: workspaceSlug,
+	assetId: rowId,
+	from: positive,
+	to: positive,
+});
+export const readyMadeSetupInput = object({
+	slug: workspaceSlug,
+	setup: pipe(string(), minLength(1), maxLength(100)),
+	addresses: v.optional(
+		record(pipe(string(), maxLength(200)), pipe(string(), maxLength(2000))),
+		() => ({}),
+	),
+});
+export const setupRepositoryInput = object({
+	slug: workspaceSlug,
+	setupId: rowId,
+	repositoryId: rowId,
+});
+export const agentChecksInput = object({ slug: workspaceSlug, agentIds: v.optional(rowIds) });
+export const autoAcceptInput = object({ slug: workspaceSlug, autoAccept: boolean() });
+export const toolPinAcceptInput = object({
+	slug: workspaceSlug,
+	assetId: rowId,
+	version: positive,
+	pendingDigest: pipe(string(), length(64)),
+});
 
 /** The registry of the workspace `slug`, or null if the caller may not see the workspace. */
 async function registryOf(slug: string) {
@@ -122,7 +185,7 @@ const USAGE_PERIOD = 30 * 24 * 60 * 60 * 1000;
  * Gateweave used lately.
  */
 export const getOverview = createServerFn({ method: "GET" })
-	.validator(z.string().min(1))
+	.validator(zodShapedValidator(workspaceSlug))
 	.handler(
 		async ({
 			data: slug,
@@ -176,14 +239,14 @@ export const getOverview = createServerFn({ method: "GET" })
 	);
 
 export const getRepositories = createServerFn({ method: "GET" })
-	.validator(z.string().min(1))
+	.validator(zodShapedValidator(workspaceSlug))
 	.handler(async ({ data: slug }): Promise<Repository[] | null> => {
 		const registry = await registryOf(slug);
 		return registry ? registry.listRepositories() : null;
 	});
 
 export const getRepository = createServerFn({ method: "GET" })
-	.validator(z.object({ slug: z.string().min(1), repositoryId: id }))
+	.validator(zodShapedValidator(rowOf("repositoryId")))
 	.handler(async ({ data }): Promise<RepositoryDetail | null> => {
 		const registry = await registryOf(data.slug);
 		return registry ? registry.getRepository(data.repositoryId) : null;
@@ -191,7 +254,7 @@ export const getRepository = createServerFn({ method: "GET" })
 
 /** Every agent, with the repositories they are in. */
 export const getAgents = createServerFn({ method: "GET" })
-	.validator(z.string().min(1))
+	.validator(zodShapedValidator(workspaceSlug))
 	.handler(
 		async ({
 			data: slug,
@@ -214,7 +277,7 @@ export const getAgents = createServerFn({ method: "GET" })
 	);
 
 export const getAgent = createServerFn({ method: "GET" })
-	.validator(z.object({ slug: z.string().min(1), agentId: id }))
+	.validator(zodShapedValidator(rowOf("agentId")))
 	.handler(async ({ data }): Promise<AgentDetail | null> => {
 		const registry = await registryOf(data.slug);
 		return registry ? registry.getAgent(data.agentId) : null;
@@ -331,7 +394,7 @@ export const moveAgentPin = createServerFn({ method: "POST" })
 		return moved.agent;
 	});
 
-const agentAction = z.object({ slug: z.string().min(1), agentId: id });
+const agentAction = zodShapedValidator(rowOf("agentId"));
 
 export const pauseAgent = createServerFn({ method: "POST" })
 	.validator(agentAction)
@@ -362,7 +425,7 @@ export const resumeAgent = createServerFn({ method: "POST" })
 	});
 
 export const removeAgent = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), agentId: id }))
+	.validator(zodShapedValidator(rowOf("agentId")))
 	.handler(async ({ data }): Promise<void> => {
 		const { registry, audit } = await managedOf(data.slug);
 		const before = await registry.getAgent(data.agentId);
@@ -377,7 +440,7 @@ export const removeAgent = createServerFn({ method: "POST" })
 
 /** Every team, with the agents that can lead a new one. */
 export const getTeams = createServerFn({ method: "GET" })
-	.validator(z.string().min(1))
+	.validator(zodShapedValidator(workspaceSlug))
 	.handler(
 		async ({ data: slug }): Promise<{ teams: TeamEntry[]; agents: RunnableAgent[] } | null> => {
 			const registry = await registryOf(slug);
@@ -392,7 +455,7 @@ export const getTeams = createServerFn({ method: "GET" })
 
 /** A team, with the agents and teams that could join it. */
 export const getTeam = createServerFn({ method: "GET" })
-	.validator(z.object({ slug: z.string().min(1), teamId: id }))
+	.validator(zodShapedValidator(rowOf("teamId")))
 	.handler(
 		async ({
 			data,
@@ -448,7 +511,7 @@ export const updateTeam = createServerFn({ method: "POST" })
 	});
 
 export const deleteTeam = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), teamId: id }))
+	.validator(zodShapedValidator(rowOf("teamId")))
 	.handler(async ({ data }): Promise<void> => {
 		const { registry, audit } = await managedOf(data.slug);
 		const before = await registry.getTeam(data.teamId);
@@ -481,7 +544,7 @@ export const setTeamGraph = createServerFn({ method: "POST" })
  * Workers AI, the models the server's own token can use.
  */
 export const getModels = createServerFn({ method: "GET" })
-	.validator(z.object({ slug: z.string().min(1), provider: z.enum(MODEL_PROVIDERS) }))
+	.validator(zodShapedValidator(providerInput))
 	.handler(async ({ data }): Promise<ProviderModel[]> => {
 		const registry = await managedRegistryOf(data.slug);
 		if (!isKeyedProvider(data.provider)) {
@@ -495,13 +558,7 @@ export const getModels = createServerFn({ method: "GET" })
 	});
 
 export const getAsset = createServerFn({ method: "GET" })
-	.validator(
-		z.object({
-			slug: z.string().min(1),
-			assetId: id,
-			version: z.number().int().positive().optional(),
-		}),
-	)
+	.validator(zodShapedValidator(assetReadInput))
 	.handler(async ({ data }): Promise<AssetDetail | null> => {
 		const registry = await registryOf(data.slug);
 		return registry ? registry.getAsset(data.assetId, data.version) : null;
@@ -512,7 +569,7 @@ export const getAsset = createServerFn({ method: "GET" })
  * adapters learn something new. Any member may ask; a scan only reads.
  */
 export const scanRepository = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), repositoryId: id }))
+	.validator(zodShapedValidator(rowOf("repositoryId")))
 	.handler(async ({ data }): Promise<boolean> => {
 		const registry = await registryOf(data.slug);
 		if (!registry) throw new Error("Workspace not found");
@@ -599,7 +656,7 @@ export const setReviewContinuationConsent = createServerFn({ method: "POST" })
 
 /** Every project, with the repositories they can be given. */
 export const getProjects = createServerFn({ method: "GET" })
-	.validator(z.string().min(1))
+	.validator(zodShapedValidator(workspaceSlug))
 	.handler(
 		async ({ data: slug }): Promise<{ projects: Project[]; repositories: Repository[] } | null> => {
 			const registry = await registryOf(slug);
@@ -613,7 +670,7 @@ export const getProjects = createServerFn({ method: "GET" })
 	);
 
 export const getProject = createServerFn({ method: "GET" })
-	.validator(z.object({ slug: z.string().min(1), projectId: id }))
+	.validator(zodShapedValidator(rowOf("projectId")))
 	.handler(async ({ data }): Promise<ProjectDetail | null> => {
 		const registry = await registryOf(data.slug);
 		return registry ? registry.getProject(data.projectId) : null;
@@ -644,7 +701,7 @@ export const updateProject = createServerFn({ method: "POST" })
 	});
 
 export const deleteProject = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), projectId: id }))
+	.validator(zodShapedValidator(rowOf("projectId")))
 	.handler(async ({ data }): Promise<void> => {
 		const { registry, audit } = await managedOf(data.slug);
 		const before = await registry.getProject(data.projectId);
@@ -659,9 +716,7 @@ export const deleteProject = createServerFn({ method: "POST" })
 
 /** Gives a project exactly these repositories. */
 export const setProjectRepositories = createServerFn({ method: "POST" })
-	.validator(
-		z.object({ slug: z.string().min(1), projectId: id, repositoryIds: z.array(id).max(1000) }),
-	)
+	.validator(zodShapedValidator(projectRepositoriesInput))
 	.handler(async ({ data }): Promise<Project> => {
 		const registry = await managedRegistryOf(data.slug);
 		const project = await registry.setProjectRepositories(data.projectId, data.repositoryIds);
@@ -670,7 +725,7 @@ export const setProjectRepositories = createServerFn({ method: "POST" })
 	});
 
 export const getLibrary = createServerFn({ method: "GET" })
-	.validator(z.string().min(1))
+	.validator(zodShapedValidator(workspaceSlug))
 	.handler(async ({ data: slug }): Promise<LibraryEntry[] | null> => {
 		const registry = await registryOf(slug);
 		return registry ? registry.listLibrary() : null;
@@ -694,7 +749,7 @@ export const addToLibrary = createServerFn({ method: "POST" })
 	});
 
 export const removeFromLibrary = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), assetId: id }))
+	.validator(zodShapedValidator(rowOf("assetId")))
 	.handler(async ({ data }): Promise<void> => {
 		const { registry, audit } = await managedOf(data.slug);
 		const before = await registry.getAsset(data.assetId);
@@ -761,7 +816,7 @@ export const editMcpServer = createServerFn({ method: "POST" })
  * written as a reference again. Null for one the form cannot hold, such as a local command.
  */
 export const getMcpSettings = createServerFn({ method: "GET" })
-	.validator(z.object({ slug: z.string().min(1), assetId: id }))
+	.validator(zodShapedValidator(rowOf("assetId")))
 	.handler(async ({ data }): Promise<Omit<McpServerInput, "name"> | null> => {
 		const registry = await registryOf(data.slug);
 		const detail = await registry?.getAsset(data.assetId);
@@ -784,14 +839,7 @@ export const getMcpSettings = createServerFn({ method: "GET" })
 
 /** The files that differ between two versions of an asset, as line diffs. */
 export const getVersionDiff = createServerFn({ method: "GET" })
-	.validator(
-		z.object({
-			slug: z.string().min(1),
-			assetId: id,
-			from: z.number().int().positive(),
-			to: z.number().int().positive(),
-		}),
-	)
+	.validator(zodShapedValidator(versionDiffInput))
 	.handler(async ({ data }): Promise<FileDiff[] | null> => {
 		const registry = await registryOf(data.slug);
 		if (!registry) return null;
@@ -807,14 +855,14 @@ export const getVersionDiff = createServerFn({ method: "GET" })
 
 /** Every setup, with how many assets it pins and how many have updates. */
 export const getSetups = createServerFn({ method: "GET" })
-	.validator(z.string().min(1))
+	.validator(zodShapedValidator(workspaceSlug))
 	.handler(async ({ data: slug }): Promise<SetupEntry[] | null> => {
 		const registry = await registryOf(slug);
 		return registry ? registry.listSetups() : null;
 	});
 
 export const getSetup = createServerFn({ method: "GET" })
-	.validator(z.object({ slug: z.string().min(1), setupId: id }))
+	.validator(zodShapedValidator(rowOf("setupId")))
 	.handler(async ({ data }): Promise<SetupDetail | null> => {
 		const registry = await registryOf(data.slug);
 		return registry ? registry.getSetup(data.setupId) : null;
@@ -850,7 +898,7 @@ export interface ReadyMadeSummary {
 
 /** The setups that ship with the app, for any member to see. */
 export const getReadyMadeSetups = createServerFn({ method: "GET" })
-	.validator(z.string().min(1))
+	.validator(zodShapedValidator(workspaceSlug))
 	.handler(async ({ data: slug }): Promise<ReadyMadeSummary[] | null> => {
 		const registry = await registryOf(slug);
 		if (!registry) return null;
@@ -870,13 +918,7 @@ export const getReadyMadeSetups = createServerFn({ method: "GET" })
  * server name, the address of each MCP server the setup asks for.
  */
 export const addReadyMadeSetup = createServerFn({ method: "POST" })
-	.validator(
-		z.object({
-			slug: z.string().min(1),
-			setup: z.string().min(1).max(100),
-			addresses: z.record(z.string().max(200), z.string().max(2000)).default({}),
-		}),
-	)
+	.validator(zodShapedValidator(readyMadeSetupInput))
 	.handler(async ({ data }): Promise<string> => {
 		const { registry, audit } = await managedOf(data.slug);
 		const { importInputOf, readyMadeSetups } = await import("#/server/ready-made");
@@ -917,7 +959,7 @@ export const updateSetup = createServerFn({ method: "POST" })
 	});
 
 export const deleteSetup = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), setupId: id }))
+	.validator(zodShapedValidator(rowOf("setupId")))
 	.handler(async ({ data }): Promise<void> => {
 		const { registry, audit } = await managedOf(data.slug);
 		const before = await registry.getSetup(data.setupId);
@@ -935,7 +977,7 @@ export const deleteSetup = createServerFn({ method: "POST" })
  * commit. The pull request links back to the setup's page.
  */
 export const applySetup = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), setupId: id, repositoryId: id }))
+	.validator(zodShapedValidator(setupRepositoryInput))
 	.handler(async ({ data }): Promise<ApplyOutcome> => {
 		const { registry, audit } = await managedOf(data.slug);
 		const { appOrigin } = await import("#/server/origin");
@@ -983,7 +1025,7 @@ export const setSetupAssets = createServerFn({ method: "POST" })
 
 /** The library's MCP servers, with their last check and the agents that pin each. */
 export const getMcpServers = createServerFn({ method: "GET" })
-	.validator(z.string().min(1))
+	.validator(zodShapedValidator(workspaceSlug))
 	.handler(async ({ data: slug }): Promise<McpServerEntry[] | null> => {
 		const { currentMember } = await import("#/server/access");
 		const member = await currentMember(slug);
@@ -1016,7 +1058,7 @@ export const getMcpServers = createServerFn({ method: "GET" })
 
 /** Checks only this workspace's current OAuth connections when a page needs their state. */
 export const getMcpOAuthHealth = createServerFn({ method: "GET" })
-	.validator(z.object({ slug: z.string().min(1), agentIds: z.array(id).max(1000).optional() }))
+	.validator(zodShapedValidator(agentChecksInput))
 	.handler(async ({ data }): Promise<McpOAuthHealth[] | null> => {
 		const registry = await registryOf(data.slug);
 		if (!registry) return null;
@@ -1129,7 +1171,7 @@ export const getMcpOAuthHealth = createServerFn({ method: "GET" })
 
 /** Forgets a library MCP server's OAuth connection. Owners and admins only. */
 export const disconnectMcpServer = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), assetId: id }))
+	.validator(zodShapedValidator(rowOf("assetId")))
 	.handler(async ({ data }): Promise<boolean> => {
 		const { registry, audit } = await managedOf(data.slug);
 		const disconnected = await registry.mcpOAuthDisconnect(data.assetId);
@@ -1174,7 +1216,7 @@ const plainPin = (pin: {
  * the recorded check, which holds no header value, goes back to the browser.
  */
 export const checkMcpServer = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), assetId: id }))
+	.validator(zodShapedValidator(rowOf("assetId")))
 	.handler(async ({ data }): Promise<McpCheck> => {
 		const { registry, userId } = await managedOf(data.slug);
 		const target = await registry.mcpCheckTarget(data.assetId);
@@ -1195,7 +1237,7 @@ export const checkMcpServer = createServerFn({ method: "POST" })
 
 /** The workspace's policy for changed MCP tool definitions. */
 export const getMcpToolPolicy = createServerFn({ method: "GET" })
-	.validator(z.string().min(1))
+	.validator(zodShapedValidator(workspaceSlug))
 	.handler(async ({ data: slug }) => {
 		const { currentMember } = await import("#/server/access");
 		const member = await currentMember(slug);
@@ -1218,7 +1260,7 @@ export const getMcpToolPolicy = createServerFn({ method: "GET" })
 
 /** Sets whether changed MCP tool definitions are accepted automatically. Owners and admins only. */
 export const setMcpToolPolicy = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), autoAccept: z.boolean() }))
+	.validator(zodShapedValidator(autoAcceptInput))
 	.handler(async ({ data }) => {
 		const { registry, audit, userId, workspaceId } = await managedOf(data.slug);
 		const set = await registry.setMcpToolPolicy(data.autoAccept, userId);
@@ -1233,14 +1275,7 @@ export const setMcpToolPolicy = createServerFn({ method: "POST" })
 
 /** Accepts the changed tool definitions waiting on one version of an MCP server. */
 export const acceptMcpToolPin = createServerFn({ method: "POST" })
-	.validator(
-		z.object({
-			slug: z.string().min(1),
-			assetId: id,
-			version: z.number().int().positive(),
-			pendingDigest: z.string().length(64),
-		}),
-	)
+	.validator(zodShapedValidator(toolPinAcceptInput))
 	.handler(async ({ data }) => {
 		const { registry, userId } = await managedOf(data.slug);
 		const pin = await registry.acceptMcpToolPin(
@@ -1257,9 +1292,9 @@ export const acceptMcpToolPin = createServerFn({ method: "POST" })
 // Rules on MCP tool calls. Every one of these is for owners and admins alone (`managedOf`):
 // a member never reads a rule's conditions, on this or any other surface.
 
-const toolRuleConditionInput = z.object({
-	pointer: z.string().max(256),
-	operator: z.enum([
+const toolRuleConditionInput = object({
+	pointer: pipe(string(), maxLength(256)),
+	operator: picklist([
 		"exists",
 		"not_exists",
 		"equals",
@@ -1269,41 +1304,45 @@ const toolRuleConditionInput = z.object({
 		"prefix",
 		"not_prefix",
 	]),
-	value: z.any().optional(),
+	value: v.optional(v.any()),
 });
 
-const toolRuleInput = z.object({
-	agentId: z.string().min(1).max(64).nullable(),
-	serverAssetId: z.string().min(1).max(64).nullable(),
-	toolName: z.string().min(1).max(200).nullable(),
-	effect: z.enum(["refuse", "allow", "limit"]),
-	conditions: z.array(toolRuleConditionInput).max(8),
-	message: z.string().min(1).max(500),
+const toolRuleInput = object({
+	agentId: v.nullable(rowId),
+	serverAssetId: v.nullable(rowId),
+	toolName: v.nullable(pipe(string(), minLength(1), maxLength(200))),
+	effect: picklist(["refuse", "allow", "limit"]),
+	conditions: pipe(array(toolRuleConditionInput), maxLength(8)),
+	message: pipe(string(), minLength(1), maxLength(500)),
 });
+
+export const toolRuleListInput = object({ slug: workspaceSlug });
+export const toolRuleCreateInput = object({ slug: workspaceSlug, rule: toolRuleInput });
+export const toolRuleEditInput = object({ slug: workspaceSlug, id: rowId, rule: toolRuleInput });
 
 export const listToolRules = createServerFn({ method: "GET" })
-	.validator(z.object({ slug: z.string().min(1) }))
+	.validator(zodShapedValidator(toolRuleListInput))
 	.handler(async ({ data }) => {
 		const { registry } = await managedOf(data.slug);
 		return await registry.listToolRuleStates();
 	});
 
 export const createToolRule = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), rule: toolRuleInput }))
+	.validator(zodShapedValidator(toolRuleCreateInput))
 	.handler(async ({ data }) => {
 		const { registry, userId } = await managedOf(data.slug);
 		return await registry.createToolRule(data.rule, userId);
 	});
 
 export const editToolRule = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), id, rule: toolRuleInput }))
+	.validator(zodShapedValidator(toolRuleEditInput))
 	.handler(async ({ data }) => {
 		const { registry, userId } = await managedOf(data.slug);
 		await registry.editToolRule(data.id, data.rule, userId);
 	});
 
 export const deleteToolRule = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), id }))
+	.validator(zodShapedValidator(rowOf("id")))
 	.handler(async ({ data }) => {
 		const { registry, userId } = await managedOf(data.slug);
 		await registry.deleteToolRule(data.id, userId);

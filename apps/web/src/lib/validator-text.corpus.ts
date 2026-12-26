@@ -109,6 +109,20 @@ export const INPUTS = [
 	"setupPinsSet",
 	"toolCalls",
 	"runsPage",
+	"registryRow",
+	"registryBareRow",
+	"providerPick",
+	"assetRead",
+	"projectRepositories",
+	"versionDiff",
+	"readyMadeSetup",
+	"setupRepository",
+	"agentChecks",
+	"autoAccept",
+	"toolPinAccept",
+	"toolRuleList",
+	"toolRuleCreate",
+	"toolRuleEdit",
 ] as const;
 export type InputName = (typeof INPUTS)[number];
 export type InputCase = { input: InputName; value: unknown };
@@ -532,6 +546,82 @@ const triggerPools = (prefix: string): Record<string, readonly unknown[]> => ({
 
 type Bag = Record<string, unknown>;
 type Shape = { base: () => Bag | string; pools: Record<string, readonly unknown[]> };
+
+const VERSIONS: readonly unknown[] = [1, 0, -1, 1.5, -0, 2 ** 53, "1", ...OTHER];
+const ID_LISTS: readonly unknown[] = [
+	[],
+	["r-1", "r-2"],
+	["r-1", ""],
+	["r-1", text(65)],
+	[5],
+	many(1000, (i) => `r-${i}`),
+	many(1001, (i) => `r-${i}`),
+	"r-1",
+	...OTHER,
+];
+const ADDRESSES: readonly unknown[] = [
+	{},
+	{ API_URL: "https://api.example.com" },
+	{ "": "" },
+	{ [text(200)]: "x" },
+	{ [text(201)]: "x" },
+	{ A: text(2000) },
+	{ A: text(2001) },
+	{ A: 5 },
+	{ A: null },
+	[["A", "b"]],
+	...OTHER,
+];
+const DIGESTS: readonly unknown[] = [text(64, "a"), text(63, "a"), text(65, "a"), "", ...OTHER];
+const OPERATORS: readonly unknown[] = [
+	"exists",
+	"not_exists",
+	"equals",
+	"not_equals",
+	"contains",
+	"not_contains",
+	"prefix",
+	"not_prefix",
+	"EQUALS",
+	"",
+	...OTHER,
+];
+const condition = (operator: unknown, value?: unknown): Bag =>
+	value === undefined ? { pointer: "/repo", operator } : { pointer: "/repo", operator, value };
+const CONDITIONS: readonly unknown[] = [
+	[],
+	...OPERATORS.map((operator) => [condition(operator)]),
+	[condition("exists")],
+	[condition("equals", "acme/app")],
+	[condition("equals", { nested: [1, null] })],
+	[condition("contains", 5)],
+	[condition("nope")],
+	[{ pointer: text(256), operator: "exists" }],
+	[{ pointer: text(257), operator: "exists" }],
+	[{ operator: "exists" }],
+	[{ pointer: "/a", operator: "exists", extra: 1 }],
+	many(8, () => condition("exists")),
+	many(9, () => condition("exists")),
+	[null],
+	"exists",
+	...OTHER,
+];
+const rule = (): Bag => ({
+	agentId: "a-1",
+	serverAssetId: null,
+	toolName: "create_issue",
+	effect: "refuse",
+	conditions: [condition("equals", "acme/app")],
+	message: "Not on this repository",
+});
+const rulePools = (prefix: string): Record<string, readonly unknown[]> => ({
+	[`${prefix}agentId`]: [null, ...IDS],
+	[`${prefix}serverAssetId`]: [null, ...IDS],
+	[`${prefix}toolName`]: [null, "x", "", ...around(200), ...OTHER],
+	[`${prefix}effect`]: ["refuse", "allow", "limit", "deny", "", ...OTHER],
+	[`${prefix}conditions`]: CONDITIONS,
+	[`${prefix}message`]: ["Not here", "", " ", ...around(500), ...OTHER],
+});
 
 const SHAPES: Record<InputName, Shape> = {
 	workspaceSlug: { base: () => "acme", pools: { "": SLUGS } },
@@ -1083,6 +1173,66 @@ const SHAPES: Record<InputName, Shape> = {
 	runsPage: {
 		base: () => ({ slug: "acme", before: { startedAt: 1000, id: "r-1" } }),
 		pools: { slug: SLUGS, before: cursors() },
+	},
+	registryRow: {
+		base: () => ({ slug: "acme", agentId: "a-1" }),
+		pools: { "": otherOwn(), slug: SLUGS, agentId: IDS },
+	},
+	registryBareRow: {
+		base: () => ({ slug: "acme", id: "r-1" }),
+		pools: { slug: SLUGS, id: IDS },
+	},
+	providerPick: {
+		base: () => ({ slug: "acme", provider: MODEL_PROVIDERS[0] }),
+		pools: { slug: SLUGS, provider: [...MODEL_PROVIDERS, "", "OpenAI", "nope", ...OTHER] },
+	},
+	assetRead: {
+		base: () => ({ slug: "acme", assetId: "a-1", version: 2 }),
+		pools: { slug: SLUGS, assetId: IDS, version: VERSIONS },
+	},
+	projectRepositories: {
+		base: () => ({ slug: "acme", projectId: "p-1", repositoryIds: ["r-1"] }),
+		pools: { slug: SLUGS, projectId: IDS, repositoryIds: ID_LISTS },
+	},
+	versionDiff: {
+		base: () => ({ slug: "acme", assetId: "a-1", from: 1, to: 2 }),
+		pools: { slug: SLUGS, assetId: IDS, from: VERSIONS, to: VERSIONS },
+	},
+	readyMadeSetup: {
+		base: () => ({ slug: "acme", setup: "node", addresses: { API_URL: "https://x.example" } }),
+		pools: {
+			slug: SLUGS,
+			setup: ["node", "", " ", ...around(100), ...OTHER],
+			addresses: ADDRESSES,
+		},
+	},
+	setupRepository: {
+		base: () => ({ slug: "acme", setupId: "s-1", repositoryId: "r-1" }),
+		pools: { slug: SLUGS, setupId: IDS, repositoryId: IDS },
+	},
+	agentChecks: {
+		base: () => ({ slug: "acme", agentIds: ["a-1"] }),
+		pools: { slug: SLUGS, agentIds: ID_LISTS },
+	},
+	autoAccept: {
+		base: () => ({ slug: "acme", autoAccept: true }),
+		pools: { slug: SLUGS, autoAccept: FLAGS },
+	},
+	toolPinAccept: {
+		base: () => ({ slug: "acme", assetId: "a-1", version: 3, pendingDigest: text(64, "f") }),
+		pools: { slug: SLUGS, assetId: IDS, version: VERSIONS, pendingDigest: DIGESTS },
+	},
+	toolRuleList: {
+		base: () => ({ slug: "acme" }),
+		pools: { "": otherOwn(), slug: SLUGS },
+	},
+	toolRuleCreate: {
+		base: () => ({ slug: "acme", rule: rule() }),
+		pools: { slug: SLUGS, rule: otherOwn(), ...rulePools("rule.") },
+	},
+	toolRuleEdit: {
+		base: () => ({ slug: "acme", id: "t-1", rule: rule() }),
+		pools: { slug: SLUGS, id: IDS, rule: otherOwn(), ...rulePools("rule.") },
 	},
 };
 

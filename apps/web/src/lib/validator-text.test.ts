@@ -19,24 +19,37 @@ import {
 import { modelKeyCapsSaveInput, providerKeySaveInput, providerKeyTargetInput } from "./providers";
 import { reviewSetupFormInput } from "./pull-request-review";
 import {
+	agentChecksInput,
 	agentCreateInput,
 	agentPinMoveInput,
 	agentUpdateInput,
+	assetReadInput,
+	autoAcceptInput,
 	libraryAddInput,
 	libraryEditFormInput,
 	libraryWriteInput,
 	mcpServerCreateInput,
 	mcpServerEditFormInput,
 	projectCreateInput,
+	projectRepositoriesInput,
 	projectUpdateInput,
+	providerInput,
+	readyMadeSetupInput,
 	repositoryChecksSaveInput,
 	reviewContinuationConsentInput,
+	rowOf,
 	setupCreateInput,
 	setupPinsSetInput,
+	setupRepositoryInput,
 	setupUpdateInput,
 	teamCreateInput,
 	teamGraphSetInput,
 	teamUpdateInput,
+	toolPinAcceptInput,
+	toolRuleCreateInput,
+	toolRuleEditInput,
+	toolRuleListInput,
+	versionDiffInput,
 } from "./registry";
 import { runsPageInput } from "./runs";
 import { telemetrySetInput } from "./telemetry";
@@ -64,7 +77,9 @@ import libraryRecorded from "./validator-library-text.cases.json" with { type: "
 import mcpRecorded from "./validator-mcp-text.cases.json" with { type: "json" };
 import projectRecorded from "./validator-project-text.cases.json" with { type: "json" };
 import providerRecorded from "./validator-provider-text.cases.json" with { type: "json" };
+import registryRecorded from "./validator-registry-text.cases.json" with { type: "json" };
 import reviewRecorded from "./validator-review-text.cases.json" with { type: "json" };
+import rulesRecorded from "./validator-rules-text.cases.json" with { type: "json" };
 import runsRecorded from "./validator-runs-text.cases.json" with { type: "json" };
 import setupRecorded from "./validator-setup-text.cases.json" with { type: "json" };
 import teamRecorded from "./validator-team-text.cases.json" with { type: "json" };
@@ -129,6 +144,20 @@ const SCHEMAS = {
 	setupPinsSet: setupPinsSetInput,
 	toolCalls: toolCallsInput,
 	runsPage: runsPageInput,
+	registryRow: rowOf("agentId"),
+	registryBareRow: rowOf("id"),
+	providerPick: providerInput,
+	assetRead: assetReadInput,
+	projectRepositories: projectRepositoriesInput,
+	versionDiff: versionDiffInput,
+	readyMadeSetup: readyMadeSetupInput,
+	setupRepository: setupRepositoryInput,
+	agentChecks: agentChecksInput,
+	autoAccept: autoAcceptInput,
+	toolPinAccept: toolPinAcceptInput,
+	toolRuleList: toolRuleListInput,
+	toolRuleCreate: toolRuleCreateInput,
+	toolRuleEdit: toolRuleEditInput,
 } as const;
 
 /** What a server function got, or the message its refusal sent: TanStack Start's execValidator. */
@@ -156,6 +185,8 @@ describe("the server functions' refusals", () => {
 		...libraryRecorded,
 		...setupRecorded,
 		...runsRecorded,
+		...registryRecorded,
+		...rulesRecorded,
 	] as Answer[];
 
 	it("are recorded for every case the generator makes", () => {
