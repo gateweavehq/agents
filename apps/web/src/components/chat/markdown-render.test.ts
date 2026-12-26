@@ -2,6 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { Markdown } from "./markdown";
+import { renderMarkdown } from "./markdown-render";
 import fixtures from "./markdown-render.fixtures.json" with { type: "json" };
 
 // The renderer replaced react-markdown 10 with remark-gfm 4 (AGT-391). Each fixture's markup was
@@ -19,4 +20,33 @@ describe("renderMarkdown", () => {
 			expect(renderToStaticMarkup(createElement(Markdown, null, source))).toBe(html);
 		},
 	);
+});
+
+describe("what the fixtures did not have", () => {
+	it("keeps a footnote that only another footnote refers to", () => {
+		const html = renderToStaticMarkup(
+			createElement(Markdown, null, "Text[^a]\n\n[^a]: First, see [^b].\n[^b]: Second."),
+		);
+		expect(html).toContain("First, see ");
+		expect(html).toContain("Second.");
+		expect(html.match(/<li id="user-content-fn-/g)).toHaveLength(2);
+	});
+
+	it("tells React that a box is not checked, so a changed page does not keep the old mark", () => {
+		const seen: unknown[] = [];
+		const input = (props: { checked?: boolean }) => {
+			seen.push(props.checked);
+			return null;
+		};
+		for (const source of ["- [x] done", "- [ ] done"]) {
+			renderToStaticMarkup(
+				createElement(
+					"div",
+					null,
+					renderMarkdown(source, { input }, (url) => url),
+				),
+			);
+		}
+		expect(seen).toEqual([true, false]);
+	});
 });

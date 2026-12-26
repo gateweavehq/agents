@@ -340,15 +340,12 @@ function footnoteReference(state: State, identifier: string): HElement {
 }
 
 function footer(state: State): HElement | undefined {
-	const contents = state.footnoteOrder.map((id) => {
-		const definition = state.footnotes.get(id);
-		return definition ? all(state, definition) : undefined;
-	});
 	const items: HNode[] = [];
-	state.footnoteOrder.forEach((key, referenceIndex) => {
-		const definition = state.footnotes.get(key);
-		const content = contents[referenceIndex];
-		if (!definition || !content) return;
+	// Not a snapshot: rendering a footnote can add another one to the list, when it refers to it.
+	for (let referenceIndex = 0; referenceIndex < state.footnoteOrder.length; referenceIndex++) {
+		const definition = state.footnotes.get(state.footnoteOrder[referenceIndex] as string);
+		if (!definition) continue;
+		const content = all(state, definition);
 		const id = definition.identifier.toUpperCase();
 		const safeId = normalizeUri(id.toLowerCase());
 		const backReferences: HNode[] = [];
@@ -380,7 +377,7 @@ function footer(state: State): HElement | undefined {
 			content.push(...backReferences);
 		}
 		items.push(element("li", { id: `${CLOBBER}fn-${safeId}` }, wrap(content, true)));
-	});
+	}
 	if (items.length === 0) return undefined;
 	return element("section", { "data-footnotes": true, className: ["footnotes"] }, [
 		element("h2", { className: ["sr-only"], id: "footnote-label" }, [text("Footnotes")]),
@@ -426,7 +423,8 @@ function toReact(
 	const props: Record<string, unknown> = { key: `${node.tagName}-${key}` };
 	let textAlign: unknown;
 	for (const [name, value] of Object.entries(node.properties)) {
-		if (value === undefined || value === null || value === false) continue;
+		// A false stays: React has to hear that a box is no longer checked when the text of a mounted view changes.
+		if (value === undefined || value === null) continue;
 		if (name === "className") props.className = (value as string[]).join(" ");
 		else if (name === "align" && (node.tagName === "td" || node.tagName === "th")) {
 			textAlign = value;
