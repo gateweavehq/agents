@@ -14,7 +14,7 @@ A small release. A check round that could not be verified is no longer called fa
 
 ### Fixed
 
-- **"Not verified" instead of "failed".** When every check passed but the sandbox could not say whether the checkout was still the same commit, the round was reported as failed. The tool's answer, the evidence and the chat card now say that it was not verified. It still counts toward the three rounds of a run, so what is pushed and when a draft opens stay the same. [#598](https://github.com/gateweavehq/agents/pull/598)
+- **"Not verified" instead of "failed".** When no check failed but the sandbox could not say whether the checkout was still the same commit, the round was reported as failed. The tool's answer, the evidence and the chat card now say that it was not verified. It still counts toward the three rounds of a run, so what is pushed and when a draft opens stay the same. [#598](https://github.com/gateweavehq/agents/pull/598)
 
 ### Changed
 
@@ -24,7 +24,7 @@ A small release. A check round that could not be verified is no longer called fa
 
 - Page addresses are read with Valibot instead of zod, with the same result for every recorded case. [#602](https://github.com/gateweavehq/agents/pull/602), [#604](https://github.com/gateweavehq/agents/pull/604)
 - 29 tests send hostile text through the MCP tools' text fields. [#597](https://github.com/gateweavehq/agents/pull/597)
-- Builds and tests run on Node 26, TypeScript is 7.1.2, and new package versions wait three days instead of fourteen; security fixes do not wait. [#599](https://github.com/gateweavehq/agents/pull/599), [#604](https://github.com/gateweavehq/agents/pull/604)
+- Builds and tests run on Node 26, TypeScript is 7.1.2, and new package versions wait three days instead of fourteen. A security fix can be let in earlier by name. [#599](https://github.com/gateweavehq/agents/pull/599), [#604](https://github.com/gateweavehq/agents/pull/604)
 
 ### Upgrade
 
