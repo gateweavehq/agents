@@ -4,9 +4,8 @@
  * values go to the registry, sealed, and never come back.
  */
 import { type TelemetrySettings, telemetryInput } from "@gateweave/agents-model";
-import { object } from "@gateweave/agents-model/schema";
+import { minLength, object, pipe, string } from "@gateweave/agents-model/schema";
 import { createServerFn } from "@tanstack/react-start";
-import { z } from "zod";
 import { workspaceSlug, zodShapedValidator } from "./validator";
 
 async function memberOf(slug: string, admin: boolean) {
@@ -23,8 +22,10 @@ async function memberOf(slug: string, admin: boolean) {
 }
 
 /** The settings, or null when the workspace exports nothing; `member: false` for a non-member. */
+export const telemetrySlugInput = pipe(string(), minLength(1));
+
 export const getTelemetry = createServerFn({ method: "GET" })
-	.validator(z.string().min(1))
+	.validator(zodShapedValidator(telemetrySlugInput))
 	.handler(
 		async ({
 			data: slug,
@@ -53,8 +54,10 @@ export const setTelemetry = createServerFn({ method: "POST" })
 		return saved;
 	});
 
+export const telemetryRemoveInput = object({ slug: pipe(string(), minLength(1)) });
+
 export const removeTelemetry = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1) }))
+	.validator(zodShapedValidator(telemetryRemoveInput))
 	.handler(async ({ data }): Promise<boolean> => {
 		const found = await memberOf(data.slug, true);
 		if (!found) throw new Error("Workspace not found");

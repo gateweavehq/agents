@@ -15,6 +15,7 @@ import {
 	type WikiSource,
 	type WikiSteering,
 } from "@gateweave/agents-model";
+import { array, minLength, object, pipe, string } from "@gateweave/agents-model/schema";
 import type {
 	WikiPageContext,
 	WikiPageInput,
@@ -22,7 +23,7 @@ import type {
 	WikiPlanInput,
 } from "@gateweave/agents-registry";
 import { generateText, type LanguageModel } from "ai";
-import { z } from "zod";
+import * as v from "valibot";
 
 /** The most of the files' text one page's writer reads, in characters, and of any one file. */
 export const PAGE_TEXT_BUDGET = 160_000;
@@ -34,18 +35,20 @@ const PLAN_OUTPUT_TOKENS = 16_000;
 const PAGE_OUTPUT_TOKENS = 16_000;
 
 /** A plan as the model writes it: loose, since the plan it makes is checked and cut down after. */
-const modelPlan = z.object({
-	pages: z
-		.array(
-			z.object({
-				title: z.string(),
-				purpose: z.string().optional().default(""),
-				parent: z.string().nullable().optional(),
-				files: z.array(z.string()).optional().default([]),
+const modelPlan = object({
+	pages: pipe(
+		array(
+			object({
+				title: string(),
+				purpose: v.optional(string(), ""),
+				parent: v.optional(v.nullable(string())),
+				files: v.optional(array(string()), () => []),
 			}),
-		)
-		.min(1),
+		),
+		minLength(1),
+	),
 });
+export const modelPlanForTest = modelPlan;
 
 export class WikiAnswerError extends Error {}
 
@@ -62,7 +65,7 @@ export async function planWiki(
 		prompt: planPrompt(context, steered),
 		maxOutputTokens: PLAN_OUTPUT_TOKENS,
 	});
-	const parsed = modelPlan.safeParse(jsonIn(answer.text));
+	const parsed = v.safeParse(modelPlan, jsonIn(answer.text));
 	if (!parsed.success) {
 		throw new WikiAnswerError("The model's plan was not in the shape asked for");
 	}
@@ -77,7 +80,7 @@ export async function planWiki(
 
 	if (steered) {
 		const chosen = new Map(
-			parsed.data.pages.map((page) => [page.title.trim().toLowerCase(), page.files]),
+			parsed.output.pages.map((page) => [page.title.trim().toLowerCase(), page.files]),
 		);
 		return {
 			plan: {
@@ -97,7 +100,7 @@ export async function planWiki(
 	}
 
 	const seen = new Set<string>();
-	const pages = parsed.data.pages
+	const pages = parsed.output.pages
 		.map((page) => ({ ...page, title: page.title.trim().slice(0, 200) }))
 		.filter((page) => {
 			const key = page.title.toLowerCase();

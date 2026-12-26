@@ -1,0 +1,368 @@
+[
+	{
+		"name": "bare",
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"never\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected never, received null\"\n  }\n]"
+		}
+	},
+	{
+		"name": "bare",
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"never\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected never, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"name": "bare",
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"never\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected never, received boolean\"\n  }\n]"
+		}
+	},
+	{
+		"name": "bare",
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"never\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected never, received boolean\"\n  }\n]"
+		}
+	},
+	{
+		"name": "bare",
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"never\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected never, received number\"\n  }\n]"
+		}
+	},
+	{
+		"name": "bare",
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"never\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected never, received number\"\n  }\n]"
+		}
+	},
+	{
+		"name": "bare",
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"never\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected never, received NaN\"\n  }\n]"
+		}
+	},
+	{
+		"name": "bare",
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"never\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected never, received Infinity\"\n  }\n]"
+		}
+	},
+	{
+		"name": "bare",
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"never\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected never, received string\"\n  }\n]"
+		}
+	},
+	{
+		"name": "bare",
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"never\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected never, received string\"\n  }\n]"
+		}
+	},
+	{
+		"name": "bare",
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"never\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected never, received array\"\n  }\n]"
+		}
+	},
+	{
+		"name": "bare",
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"never\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected never, received array\"\n  }\n]"
+		}
+	},
+	{
+		"name": "bare",
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"never\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected never, received object\"\n  }\n]"
+		}
+	},
+	{
+		"name": "bare",
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"never\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected never, received object\"\n  }\n]"
+		}
+	},
+	{
+		"name": "bare",
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"never\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected never, received Date\"\n  }\n]"
+		}
+	},
+	{
+		"name": "bare",
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"never\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected never, received bigint\"\n  }\n]"
+		}
+	},
+	{
+		"name": "bare",
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"never\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected never, received symbol\"\n  }\n]"
+		}
+	},
+	{
+		"name": "bare",
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"never\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected never, received function\"\n  }\n]"
+		}
+	},
+	{
+		"name": "optional",
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"never\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected never, received null\"\n  }\n]"
+		}
+	},
+	{ "name": "optional", "kept": "(undefined)" },
+	{
+		"name": "optional",
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"never\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected never, received boolean\"\n  }\n]"
+		}
+	},
+	{
+		"name": "optional",
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"never\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected never, received boolean\"\n  }\n]"
+		}
+	},
+	{
+		"name": "optional",
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"never\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected never, received number\"\n  }\n]"
+		}
+	},
+	{
+		"name": "optional",
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"never\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected never, received number\"\n  }\n]"
+		}
+	},
+	{
+		"name": "optional",
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"never\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected never, received NaN\"\n  }\n]"
+		}
+	},
+	{
+		"name": "optional",
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"never\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected never, received Infinity\"\n  }\n]"
+		}
+	},
+	{
+		"name": "optional",
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"never\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected never, received string\"\n  }\n]"
+		}
+	},
+	{
+		"name": "optional",
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"never\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected never, received string\"\n  }\n]"
+		}
+	},
+	{
+		"name": "optional",
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"never\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected never, received array\"\n  }\n]"
+		}
+	},
+	{
+		"name": "optional",
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"never\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected never, received array\"\n  }\n]"
+		}
+	},
+	{
+		"name": "optional",
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"never\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected never, received object\"\n  }\n]"
+		}
+	},
+	{
+		"name": "optional",
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"never\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected never, received object\"\n  }\n]"
+		}
+	},
+	{
+		"name": "optional",
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"never\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected never, received Date\"\n  }\n]"
+		}
+	},
+	{
+		"name": "optional",
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"never\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected never, received bigint\"\n  }\n]"
+		}
+	},
+	{
+		"name": "optional",
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"never\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected never, received symbol\"\n  }\n]"
+		}
+	},
+	{
+		"name": "optional",
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"never\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected never, received function\"\n  }\n]"
+		}
+	},
+	{
+		"name": "key",
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"never\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"nonce\"\n    ],\n    \"message\": \"Invalid input: expected never, received null\"\n  }\n]"
+		}
+	},
+	{ "name": "key", "kept": { "a": "x" } },
+	{
+		"name": "key",
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"never\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"nonce\"\n    ],\n    \"message\": \"Invalid input: expected never, received boolean\"\n  }\n]"
+		}
+	},
+	{
+		"name": "key",
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"never\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"nonce\"\n    ],\n    \"message\": \"Invalid input: expected never, received boolean\"\n  }\n]"
+		}
+	},
+	{
+		"name": "key",
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"never\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"nonce\"\n    ],\n    \"message\": \"Invalid input: expected never, received number\"\n  }\n]"
+		}
+	},
+	{
+		"name": "key",
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"never\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"nonce\"\n    ],\n    \"message\": \"Invalid input: expected never, received number\"\n  }\n]"
+		}
+	},
+	{
+		"name": "key",
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"never\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"nonce\"\n    ],\n    \"message\": \"Invalid input: expected never, received NaN\"\n  }\n]"
+		}
+	},
+	{
+		"name": "key",
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"never\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"nonce\"\n    ],\n    \"message\": \"Invalid input: expected never, received Infinity\"\n  }\n]"
+		}
+	},
+	{
+		"name": "key",
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"never\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"nonce\"\n    ],\n    \"message\": \"Invalid input: expected never, received string\"\n  }\n]"
+		}
+	},
+	{
+		"name": "key",
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"never\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"nonce\"\n    ],\n    \"message\": \"Invalid input: expected never, received string\"\n  }\n]"
+		}
+	},
+	{
+		"name": "key",
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"never\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"nonce\"\n    ],\n    \"message\": \"Invalid input: expected never, received array\"\n  }\n]"
+		}
+	},
+	{
+		"name": "key",
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"never\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"nonce\"\n    ],\n    \"message\": \"Invalid input: expected never, received array\"\n  }\n]"
+		}
+	},
+	{
+		"name": "key",
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"never\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"nonce\"\n    ],\n    \"message\": \"Invalid input: expected never, received object\"\n  }\n]"
+		}
+	},
+	{
+		"name": "key",
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"never\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"nonce\"\n    ],\n    \"message\": \"Invalid input: expected never, received object\"\n  }\n]"
+		}
+	},
+	{
+		"name": "key",
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"never\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"nonce\"\n    ],\n    \"message\": \"Invalid input: expected never, received Date\"\n  }\n]"
+		}
+	},
+	{
+		"name": "key",
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"never\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"nonce\"\n    ],\n    \"message\": \"Invalid input: expected never, received bigint\"\n  }\n]"
+		}
+	},
+	{
+		"name": "key",
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"never\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"nonce\"\n    ],\n    \"message\": \"Invalid input: expected never, received symbol\"\n  }\n]"
+		}
+	},
+	{
+		"name": "key",
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"never\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"nonce\"\n    ],\n    \"message\": \"Invalid input: expected never, received function\"\n  }\n]"
+		}
+	}
+]

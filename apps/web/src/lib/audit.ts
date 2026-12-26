@@ -1,6 +1,8 @@
+import { gtValue, integer, minLength, object, pipe, string } from "@gateweave/agents-model/schema";
 import { createServerFn } from "@tanstack/react-start";
-import { z } from "zod";
+import * as v from "valibot";
 import type { AuditPage } from "#/lib/audit-events";
+import { zodShapedValidator } from "./validator";
 
 export interface WorkspaceAudit {
 	admin: boolean;
@@ -13,13 +15,13 @@ const none: AuditPage = { events: [], people: {}, next: null };
  * A page of the workspace's audit log, the newest first, for owners and admins. Null for
  * non-members; members who are not admins get an empty page and `admin: false`.
  */
+export const auditLogInput = object({
+	slug: pipe(string(), minLength(1)),
+	before: v.optional(pipe(integer(), gtValue(0))),
+});
+
 export const getAuditLog = createServerFn({ method: "GET" })
-	.validator(
-		z.object({
-			slug: z.string().min(1),
-			before: z.number().int().positive().optional(),
-		}),
-	)
+	.validator(zodShapedValidator(auditLogInput))
 	.handler(async ({ data }): Promise<WorkspaceAudit | null> => {
 		const [{ currentMember }, { isAdmin }] = await Promise.all([
 			import("#/server/access"),

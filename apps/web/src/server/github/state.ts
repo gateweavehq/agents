@@ -1,19 +1,23 @@
 import { env } from "cloudflare:workers";
-import { z } from "zod";
+import { number, object, picklist, string } from "@gateweave/agents-model/schema";
+import * as v from "valibot";
 
 /**
  * What the connect flow carries through GitHub in its `state` parameter, signed so nobody can
  * forge one: who started it, for which workspace, and, once GitHub has named it, the
  * installation to verify.
  */
-const flowState = z.object({
-	step: z.enum(["install", "verify"]),
-	workspaceId: z.string(),
-	userId: z.string(),
-	installationId: z.string().optional(),
-	expiresAt: z.number(),
+const flowState = object({
+	step: picklist(["install", "verify"]),
+	workspaceId: string(),
+	userId: string(),
+	installationId: v.optional(string()),
+	expiresAt: number(),
 });
-export type FlowState = z.infer<typeof flowState>;
+export type FlowState = v.InferOutput<typeof flowState>;
+
+/** The flow's state as it is read back, for the test that reads it as zod did. */
+export const flowStateForTest = flowState;
 
 /** Long enough to pick repositories on GitHub; short enough that a leaked link soon dies. */
 export const FLOW_LIFETIME_MS = 30 * 60 * 1000;
@@ -52,13 +56,14 @@ export async function readState(
 		) {
 			return null;
 		}
-		const parsed = flowState.safeParse(
+		const parsed = v.safeParse(
+			flowState,
 			JSON.parse(new TextDecoder().decode(fromBase64url(payload))),
 		);
-		if (!parsed.success || parsed.data.step !== step || parsed.data.expiresAt < Date.now()) {
+		if (!parsed.success || parsed.output.step !== step || parsed.output.expiresAt < Date.now()) {
 			return null;
 		}
-		return parsed.data;
+		return parsed.output;
 	} catch {
 		// Not base64, or not JSON: not one of ours.
 		return null;

@@ -1,0 +1,21 @@
+/** Values offered where nothing is allowed, for the test that reads them as zod did. */
+export const NEVER_VALUES: unknown[] = [
+	null,
+	undefined,
+	true,
+	false,
+	0,
+	5,
+	Number.NaN,
+	Number.POSITIVE_INFINITY,
+	"",
+	"5",
+	[],
+	[1],
+	{},
+	{ a: 1 },
+	new Date(0),
+	10n,
+	Symbol("s"),
+	() => 1,
+];

@@ -128,11 +128,11 @@
       "dependencies": {
         "croner": "11.1.0",
         "valibot": "catalog:",
-        "zod": "catalog:",
       },
       "devDependencies": {
         "typescript": "catalog:",
         "vitest": "catalog:",
+        "zod": "catalog:",
       },
     },
     "packages/registry": {

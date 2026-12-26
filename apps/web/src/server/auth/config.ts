@@ -1,6 +1,7 @@
 import { cimd } from "@better-auth/cimd";
 import { mcp } from "@better-auth/mcp";
 import type { ClientMetadataResourceFetch } from "@better-auth/oauth-provider";
+import { email as emailAddress, object, string } from "@gateweave/agents-model/schema";
 import type { BetterAuthRateLimitOptions } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
@@ -8,7 +9,7 @@ import { betterAuth } from "better-auth/minimal";
 import { jwt, organization } from "better-auth/plugins";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
 import { and, count, eq, gt, isNull, sql } from "drizzle-orm";
-import { z } from "zod";
+import * as v from "valibot";
 import { invitationLink } from "../../lib/invitation-link";
 import { slugProblem } from "../../lib/slug";
 import { recordAudit } from "../audit";
@@ -398,7 +399,7 @@ export function createAuth(config: AuthConfig) {
 					const requestedId: unknown = ctx.body?.organizationId;
 					const organizationId =
 						(requestedId === "" ? undefined : requestedId) ?? session?.session.activeOrganizationId;
-					if (session && typeof organizationId === "string" && z.email().safeParse(email).success) {
+					if (session && typeof organizationId === "string" && v.is(configReaders.invitee, email)) {
 						const inviter = await config.db
 							.select({ role: schema.member.role })
 							.from(schema.member)
@@ -462,10 +463,8 @@ export function createAuth(config: AuthConfig) {
 				// Leaving runs no organization hook, so what the member row held is forgotten here,
 				// from the row the path answers with; removal has `afterRemoveMember` below.
 				if (ctx.path === "/organization/leave" && config.onMemberGone) {
-					const left = z
-						.object({ id: z.string(), organizationId: z.string() })
-						.safeParse(ctx.context.returned);
-					if (left.success) await config.onMemberGone(left.data.organizationId, left.data.id);
+					const left = v.safeParse(configReaders.leftMember, ctx.context.returned);
+					if (left.success) await config.onMemberGone(left.output.organizationId, left.output.id);
 				}
 				if (isAuditedPath(ctx.path)) {
 					// Leaving keeps the session, so whoever left is still known here.
@@ -778,6 +777,18 @@ export const INVITATION_LIFETIME_SECONDS = 7 * 24 * 60 * 60;
 /** How long an emailed verification link works. */
 export const VERIFICATION_LIFETIME_SECONDS = 24 * 60 * 60;
 
+/** What the auth hooks read from Better Auth's requests and answers. */
+export const configReaders = {
+	/** An address worth looking for among a workspace's members before Better Auth invites it. */
+	invitee: emailAddress(),
+	/** The member row `/organization/leave` answers with. */
+	leftMember: object({ id: string(), organizationId: string() }),
+	/** Whose role `/organization/update-member-role` is about to change. */
+	roleChange: object({ memberId: string() }),
+	/** Which workspace `/organization/update` is about to rename. */
+	workspaceUpdate: object({ organizationId: string() }),
+};
+
 /** How many invitations one person can send by email in a day. More still work as links. */
 export const INVITATION_EMAILS_PER_DAY = 100;
 
@@ -790,22 +801,22 @@ async function replacedFor(
 	body: unknown,
 ): Promise<Replaced | undefined> {
 	if (path === "/organization/update-member-role") {
-		const memberId = z.object({ memberId: z.string() }).safeParse(body);
+		const memberId = v.safeParse(configReaders.roleChange, body);
 		if (!memberId.success) return undefined;
 		const row = await db
 			.select({ role: schema.member.role })
 			.from(schema.member)
-			.where(eq(schema.member.id, memberId.data.memberId))
+			.where(eq(schema.member.id, memberId.output.memberId))
 			.get();
 		return row && { role: row.role };
 	}
 	if (path === "/organization/update") {
-		const target = z.object({ organizationId: z.string() }).safeParse(body);
+		const target = v.safeParse(configReaders.workspaceUpdate, body);
 		if (!target.success) return undefined;
 		const row = await db
 			.select({ name: schema.organization.name, slug: schema.organization.slug })
 			.from(schema.organization)
-			.where(eq(schema.organization.id, target.data.organizationId))
+			.where(eq(schema.organization.id, target.output.organizationId))
 			.get();
 		return row && { name: row.name, slug: row.slug };
 	}

@@ -1,8 +1,10 @@
+import { maxLength, pipe, strictObject, string } from "@gateweave/agents-model/schema";
 import type { BetterAuthPlugin } from "better-auth";
 import { APIError, createAuthEndpoint, freshSessionMiddleware } from "better-auth/api";
 import { deleteSessionCookie } from "better-auth/cookies";
 import { eq, sql } from "drizzle-orm";
-import { z } from "zod";
+import * as v from "valibot";
+import { zodShapedValidator } from "../../lib/validator";
 import { forgetInAudit } from "../audit";
 import type { Database } from "../db";
 import { schema } from "../db";
@@ -61,6 +63,11 @@ interface DeleteAccountConfig {
  * a recent session, and its hooks can only remove a member from a workspace, which leaves their
  * conversations.
  */
+/** What the account page sends: the password, where the account has one. */
+export const deleteAccountBody = strictObject({
+	password: v.optional(pipe(string(), maxLength(1024))),
+});
+
 export function deleteAccount({ db, mailer, onAccountDeleted }: DeleteAccountConfig) {
 	return {
 		id: "delete-account",
@@ -70,7 +77,7 @@ export function deleteAccount({ db, mailer, onAccountDeleted }: DeleteAccountCon
 				{
 					method: "POST",
 					use: [freshSessionMiddleware],
-					body: z.strictObject({ password: z.string().max(1024).optional() }),
+					body: zodShapedValidator(deleteAccountBody),
 				},
 				async (ctx) => {
 					const { session, internalAdapter, password } = ctx.context;

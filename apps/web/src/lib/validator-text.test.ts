@@ -2,7 +2,9 @@ import { ZodShapedError, zodParse } from "@gateweave/agents-model/schema";
 import { describe, expect, it } from "vitest";
 import { trackConnectedSearch } from "#/components/registry/track-connect-notice";
 import { agentsPageSearch } from "#/components/registry/track-sources";
+import { auditLogInput } from "./audit";
 import { chatAgentInput, chatConversationInput, chatTeamInput } from "./chat";
+import { codeReaderSubjectInput, codeReaderTargetInput } from "./code-readers";
 import {
 	envSecretRemoveInput,
 	envSecretSetInput,
@@ -19,6 +21,7 @@ import {
 	memoryListInput,
 	memoryTargetInput,
 } from "./memory";
+import { clientIdInput, consentRequestInput } from "./oauth";
 import { modelKeyCapsSaveInput, providerKeySaveInput, providerKeyTargetInput } from "./providers";
 import { reviewSetupFormInput } from "./pull-request-review";
 import {
@@ -61,7 +64,7 @@ import {
 	runsPageInput,
 	runVerifyInput,
 } from "./runs";
-import { telemetrySetInput } from "./telemetry";
+import { telemetryRemoveInput, telemetrySetInput, telemetrySlugInput } from "./telemetry";
 import { trackConnectFormInput } from "./track-connect";
 import {
 	trackSourceBeginInput,
@@ -99,6 +102,7 @@ import recorded from "./validator-text.cases.json" with { type: "json" };
 import { type InputName, inputCases } from "./validator-text.corpus";
 import trackRecorded from "./validator-track-text.cases.json" with { type: "json" };
 import triggerRecorded from "./validator-trigger-text.cases.json" with { type: "json" };
+import webLibRecorded from "./validator-web-lib-text.cases.json" with { type: "json" };
 import { wikiPageInput, wikiStartSaveInput } from "./wiki";
 
 type Answer = { input: InputName; message?: string; output?: unknown };
@@ -181,6 +185,13 @@ const SCHEMAS = {
 	runVerify: runVerifyInput,
 	runReplay: runReplayInput,
 	runExpectationLimit: runExpectationInput,
+	telemetrySlug: telemetrySlugInput,
+	telemetryRemove: telemetryRemoveInput,
+	auditLog: auditLogInput,
+	consentRequest: consentRequestInput,
+	oauthClientId: clientIdInput,
+	codeReaderTarget: codeReaderTargetInput,
+	codeReaderSubject: codeReaderSubjectInput,
 } as const;
 
 /** What a server function got, or the message its refusal sent: TanStack Start's execValidator. */
@@ -213,6 +224,7 @@ describe("the server functions' refusals", () => {
 		...searchesRecorded,
 		...chatRecorded,
 		...runRowsRecorded,
+		...webLibRecorded,
 	] as Answer[];
 
 	it("are recorded for every case the generator makes", () => {

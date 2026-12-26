@@ -61,6 +61,8 @@ export const boolean = () => v.boolean(expected("boolean"));
 /** zod's `z.null()`. */
 export const nullValue = () => v.null(expected("null"));
 export const unknown = () => v.unknown();
+/** zod's `z.never()`: nothing passes, and what came is named as zod named it. */
+export const never = () => v.never(expected("never"));
 
 /**
  * Numbers as zod checked them, taken from Gateweave Forms' packages/schema/src/shape.ts: finite only,

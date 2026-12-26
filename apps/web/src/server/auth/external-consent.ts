@@ -1,4 +1,5 @@
 import { verifyOAuthQueryParams } from "@better-auth/oauth-provider";
+import { maxLength, minLength, object, pipe, string } from "@gateweave/agents-model/schema";
 import type { BetterAuthPlugin } from "better-auth";
 import {
 	APIError,
@@ -9,7 +10,7 @@ import {
 } from "better-auth/api";
 import { makeSignature } from "better-auth/crypto";
 import { and, eq } from "drizzle-orm";
-import { z } from "zod";
+import { zodShapedValidator } from "../../lib/validator";
 import type { Database } from "../db";
 import { schema } from "../db";
 import { EXTERNAL_MCP_SCOPE } from "./scopes";
@@ -135,6 +136,12 @@ export async function signedExternalWorkspaceName(
  * request; approval lends that signed value only to the request-local session object from which
  * Better Auth calculates the consent reference. The person's active workspace is never rewritten.
  */
+/** The workspace someone picks for an external read-only grant, and the request it answers. */
+export const externalWorkspaceChoice = object({
+	workspaceId: pipe(string(), minLength(1), maxLength(128)),
+	oauth_query: pipe(string(), minLength(1), maxLength(16_384)),
+});
+
 export function externalWorkspaceConsent({ db, secret }: { db: Database; secret: string }) {
 	return {
 		id: "external-workspace-consent",
@@ -143,10 +150,7 @@ export function externalWorkspaceConsent({ db, secret }: { db: Database; secret:
 				"/oauth2/choose-external-workspace",
 				{
 					method: "POST",
-					body: z.object({
-						workspaceId: z.string().min(1).max(128),
-						oauth_query: z.string().min(1).max(16_384),
-					}),
+					body: zodShapedValidator(externalWorkspaceChoice),
 					use: [sessionMiddleware],
 				},
 				async (ctx) => {

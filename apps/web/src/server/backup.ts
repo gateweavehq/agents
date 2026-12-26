@@ -1,7 +1,7 @@
 import { WorkerEntrypoint } from "cloudflare:workers";
+import { matching, pipe, string, zodParse } from "@gateweave/agents-model/schema";
 import type { BackupRow } from "@gateweave/agents-registry";
 import { asc, eq, gt } from "drizzle-orm";
-import { z } from "zod";
 import { db } from "./auth";
 import { schema } from "./db";
 import { conversationFor, registryFor } from "./registry";
@@ -12,7 +12,7 @@ const PAGE = 20;
 /** A workspace's or a conversation's id, as a backup's file name can hold it. */
 const PART = /^[A-Za-z0-9_-]{1,64}$/;
 
-const cursorOf = z.string().regex(PART);
+export const backupCursor = pipe(string(), matching(PART));
 
 /** Which object a backup's name is: `registry.<workspace>` or `conversation.<workspace>.<id>`. */
 function objectOf(name: unknown): { workspace: string; conversation?: string } | null {
@@ -43,7 +43,7 @@ export class Backup extends WorkerEntrypoint<Cloudflare.Env> {
 	 * `conversation.<workspace>.<id>` for each of its conversations. Pass back `cursor` for the next.
 	 */
 	async objects(cursor?: string): Promise<{ names: string[]; cursor?: string }> {
-		const after = cursor === undefined ? undefined : cursorOf.parse(cursor);
+		const after = cursor === undefined ? undefined : zodParse(backupCursor, cursor);
 		const rows = await db
 			.select({
 				workspaceId: schema.organization.id,

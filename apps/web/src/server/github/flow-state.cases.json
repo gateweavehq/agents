@@ -1,0 +1,175 @@
+[
+	{
+		"kept": {
+			"keys": ["step", "workspaceId", "userId", "expiresAt"],
+			"step": "install",
+			"workspaceId": "w1",
+			"userId": "u1",
+			"expiresAt": 1800000000000
+		}
+	},
+	{
+		"kept": {
+			"keys": ["step", "workspaceId", "userId", "expiresAt"],
+			"step": "install",
+			"workspaceId": "w1",
+			"userId": "u1",
+			"expiresAt": 1800000000000
+		}
+	},
+	{
+		"kept": {
+			"keys": ["step", "workspaceId", "userId", "expiresAt"],
+			"step": "verify",
+			"workspaceId": "w1",
+			"userId": "u1",
+			"expiresAt": 1800000000000
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["step", "workspaceId", "userId", "expiresAt"],
+			"step": "install",
+			"workspaceId": "",
+			"userId": "u1",
+			"expiresAt": 1800000000000
+		}
+	},
+	{
+		"kept": {
+			"keys": ["step", "workspaceId", "userId", "expiresAt"],
+			"step": "install",
+			"workspaceId": "x",
+			"userId": "u1",
+			"expiresAt": 1800000000000
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["step", "workspaceId", "userId", "expiresAt"],
+			"step": "install",
+			"workspaceId": "w1",
+			"userId": "",
+			"expiresAt": 1800000000000
+		}
+	},
+	{
+		"kept": {
+			"keys": ["step", "workspaceId", "userId", "expiresAt"],
+			"step": "install",
+			"workspaceId": "w1",
+			"userId": "x",
+			"expiresAt": 1800000000000
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["step", "workspaceId", "userId", "installationId", "expiresAt"],
+			"step": "install",
+			"workspaceId": "w1",
+			"userId": "u1",
+			"installationId": "123",
+			"expiresAt": 1800000000000
+		}
+	},
+	{
+		"kept": {
+			"keys": ["step", "workspaceId", "userId", "installationId", "expiresAt"],
+			"step": "install",
+			"workspaceId": "w1",
+			"userId": "u1",
+			"installationId": "",
+			"expiresAt": 1800000000000
+		}
+	},
+	{
+		"kept": {
+			"keys": ["step", "workspaceId", "userId", "installationId", "expiresAt"],
+			"step": "install",
+			"workspaceId": "w1",
+			"userId": "u1",
+			"expiresAt": 1800000000000
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["step", "workspaceId", "userId", "expiresAt"],
+			"step": "install",
+			"workspaceId": "w1",
+			"userId": "u1",
+			"expiresAt": 0
+		}
+	},
+	{
+		"kept": {
+			"keys": ["step", "workspaceId", "userId", "expiresAt"],
+			"step": "install",
+			"workspaceId": "w1",
+			"userId": "u1",
+			"expiresAt": -1
+		}
+	},
+	{
+		"kept": {
+			"keys": ["step", "workspaceId", "userId", "expiresAt"],
+			"step": "install",
+			"workspaceId": "w1",
+			"userId": "u1",
+			"expiresAt": 1.5
+		}
+	},
+	{
+		"kept": {
+			"keys": ["step", "workspaceId", "userId", "expiresAt"],
+			"step": "install",
+			"workspaceId": "w1",
+			"userId": "u1",
+			"expiresAt": 1.7976931348623157e308
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["step", "workspaceId", "userId", "expiresAt"],
+			"step": "install",
+			"workspaceId": "w1",
+			"userId": "u1",
+			"expiresAt": 1800000000000
+		}
+	},
+	{
+		"kept": {
+			"keys": ["step", "workspaceId", "userId", "expiresAt"],
+			"step": "install",
+			"workspaceId": "w1",
+			"userId": "u1",
+			"expiresAt": 1800000000000
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false }
+]
