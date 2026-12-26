@@ -37,7 +37,7 @@ from the repository root, where the build leaves its pointer next to `wrangler.j
 
 ## Commands
 
-Requirements: Node.js 24 (see `.node-version`; 22+ works) and Bun 1.5. Run from the repository
+Requirements: Node.js 26 (see `.node-version`; 22+ works) and Bun 1.5. Run from the repository
 root unless noted.
 
 | Command               | Purpose                                                                      |
