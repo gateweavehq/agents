@@ -8,6 +8,22 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/agents/releases) carries the same
 notes. Publishing a release deploys it to Gateweave Cloud.
 
+## [0.41.3] - 2026-12-26
+
+A small release. A refused request no longer repeats what was sent.
+
+### Fixed
+
+- **Refusals name the field, not the value.** Since 0.41.2, when the server refused a request from the web app because a value had the wrong form, its answer to that browser contained the whole input. It now names the field and the rule only, in the words used before. [#606](https://github.com/gateweavehq/agents/pull/606)
+
+### Internal
+
+- The tools an agent calls, the MCP tools and the review findings are described and checked with Valibot instead of zod. What the model and every MCP client see is the same, compared over more than 5,800 recorded inputs. [#606](https://github.com/gateweavehq/agents/pull/606)
+
+### Upgrade
+
+No migration in this release, and no new variable, secret or binding. Rolling back to 0.41.2 loses nothing but the changes above.
+
 ## [0.41.2] - 2026-12-26
 
 A small release. A check round that could not be verified is no longer called failed, and the chat loads less JavaScript.
