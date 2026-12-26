@@ -19,6 +19,7 @@ import {
 	maxLength,
 	maxValue,
 	minLength,
+	minValue,
 	nullValue,
 	number,
 	object,
@@ -50,44 +51,32 @@ import {
 } from "./vocabulary";
 
 /** A path inside a repository: relative, with forward slashes and no `.` or `..` segments. */
-export const repositoryPath = z
-	.string()
-	.min(1)
-	.max(1024)
-	.refine(isRepositoryPath, "Must be a relative path inside the repository");
+export const repositoryPath = pipe(
+	string(),
+	minLength(1),
+	maxLength(1024),
+	refineWith((path: string) =>
+		hasSafeSegments(path) ? null : "Must be a relative path inside the repository",
+	),
+);
 
-function isRepositoryPath(path: string): boolean {
+function hasSafeSegments(path: string): boolean {
 	if (path.includes("\\") || path.includes("\0")) return false;
 	return path.split("/").every((segment) => segment !== "" && segment !== "." && segment !== "..");
 }
 
+/** Whether `path` is a `repositoryPath`. */
+export const isRepositoryPath = (path: unknown): boolean => v.is(repositoryPath, path);
+
 /** A Git object id (SHA-1), as GitHub reports commits and blobs. */
-export const gitObjectId = z.string().regex(/^[0-9a-f]{40}$/, "Must be a Git object id");
+export const gitObjectId = pipe(string(), matching(/^[0-9a-f]{40}$/, "Must be a Git object id"));
 
 /**
  * Fields an adapter read from a file, such as a skill's front matter or an MCP server's command,
  * for showing and searching. Flat on purpose: the whole configuration is in the files, and an
  * environment's values never belong here, only their names.
  */
-export const metadata = z
-	.record(
-		z.string().min(1).max(100),
-		z.union([
-			z.string().max(2000),
-			z.number(),
-			z.boolean(),
-			z.null(),
-			z.array(z.string().max(500)).max(200),
-		]),
-	)
-	.refine((fields) => Object.keys(fields).length <= 50, "At most 50 fields");
-export type Metadata = z.infer<typeof metadata>;
-
-/**
- * `metadata`, for the Valibot schemas: the fields of a setup's assets. The zod one stays for
- * repository scans until they move (AGT-391).
- */
-const assetMetadata = pipe(
+export const metadata = pipe(
 	record(
 		pipe(string(), minLength(1), maxLength(100)),
 		union([
@@ -98,8 +87,11 @@ const assetMetadata = pipe(
 			pipe(array(pipe(string(), maxLength(500))), maxLength(200)),
 		]),
 	),
-	refineWith((fields: Metadata) => (Object.keys(fields).length <= 50 ? null : "At most 50 fields")),
+	refineWith((fields: Record<string, string | number | boolean | null | string[]>) =>
+		Object.keys(fields).length <= 50 ? null : "At most 50 fields",
+	),
 );
+export type Metadata = v.InferOutput<typeof metadata>;
 
 /**
  * zod's `z.url({ protocol: /^https$/ })` without `normalize`. zod read the text trimmed as a link,
@@ -159,123 +151,127 @@ export const MAX_FILE_LENGTH = 1_000_000;
  * One file of an asset. Binary and very large files can be given by `blob` and `size` alone,
  * which is enough to see that they changed.
  */
-export const scannedFile = z
-	.object({
-		/**
-		 * Relative to the asset's directory: the asset's `path` when it is a directory, such as a
-		 * skill, and that path's parent when it is a file. The same skill or `CLAUDE.md` in two
-		 * repositories then has the same files, wherever it sits. A plugin at the repository root
-		 * is the exception; see `repositoryPathOf`.
-		 */
-		path: repositoryPath,
-		content: z.string().max(MAX_FILE_LENGTH).optional(),
-		/** Git's id for the content. The registry checks it when `content` is given too. */
-		blob: gitObjectId.optional(),
-		/** In bytes. */
-		size: z.number().int().nonnegative().optional(),
-	})
-	.refine(
-		(file) => file.content !== undefined || (file.blob !== undefined && file.size !== undefined),
-		"A file needs its content, or its blob and size",
-	);
-export type ScannedFile = z.infer<typeof scannedFile>;
+const scannedFileFields = object({
+	/**
+	 * Relative to the asset's directory: the asset's `path` when it is a directory, such as a
+	 * skill, and that path's parent when it is a file. The same skill or `CLAUDE.md` in two
+	 * repositories then has the same files, wherever it sits. A plugin at the repository root
+	 * is the exception; see `repositoryPathOf`.
+	 */
+	path: repositoryPath,
+	content: v.optional(pipe(string(), maxLength(MAX_FILE_LENGTH))),
+	/** Git's id for the content. The registry checks it when `content` is given too. */
+	blob: v.optional(gitObjectId),
+	/** In bytes. */
+	size: v.optional(pipe(integer(), minValue(0))),
+});
+export const scannedFile = pipe(
+	scannedFileFields,
+	refineWith((file: v.InferOutput<typeof scannedFileFields>) =>
+		file.content !== undefined || (file.blob !== undefined && file.size !== undefined)
+			? null
+			: "A file needs its content, or its blob and size",
+	),
+);
+export type ScannedFile = v.InferOutput<typeof scannedFile>;
 
 /**
  * A file a scan read, as the repository's tree has it: every file an adapter wants, which
  * includes every file a setup writes. Drift compares them with what a setup wrote there.
  */
-export const scannedTreeFile = z.object({
+export const scannedTreeFile = object({
 	path: repositoryPath,
 	blob: gitObjectId,
 	/** In bytes. */
-	size: z.number().int().nonnegative(),
+	size: pipe(integer(), minValue(0)),
 	/** A symlink's blob holds the path it points to. */
-	symlink: z.boolean(),
+	symlink: boolean(),
 	/** The text, when the scan read it. The registry checks it against `blob`. */
-	content: z.string().max(MAX_FILE_LENGTH).optional(),
+	content: v.optional(pipe(string(), maxLength(MAX_FILE_LENGTH))),
 });
-export type ScannedTreeFile = z.infer<typeof scannedTreeFile>;
+export type ScannedTreeFile = v.InferOutput<typeof scannedTreeFile>;
 
 /** Most files one scan may list. Agent configuration is far smaller. */
 export const MAX_SCANNED_FILES = 10_000;
 
-export const detectedAsset = z.object({
-	kind: z.enum(ASSET_KINDS),
+export const detectedAsset = object({
+	kind: picklist(ASSET_KINDS),
 	/**
 	 * Identifies the asset across scans of one repository: its path, or a path and a name for
 	 * part of a file, such as `.mcp.json#github` for one server.
 	 */
-	key: z.string().min(1).max(1200),
-	name: z.string().min(1).max(200),
-	description: z.string().max(2000).nullable(),
+	key: pipe(string(), minLength(1), maxLength(1200)),
+	name: pipe(string(), minLength(1), maxLength(200)),
+	description: v.nullable(pipe(string(), maxLength(2000))),
 	/** The file or directory it was read from. */
 	path: repositoryPath,
 	/** What it is made of. For part of a file, the part's own text under the file's name. */
-	files: z.array(scannedFile).min(1).max(500),
+	files: pipe(array(scannedFile), minLength(1), maxLength(500)),
 	metadata,
 });
-export type DetectedAsset = z.infer<typeof detectedAsset>;
+export type DetectedAsset = v.InferOutput<typeof detectedAsset>;
 
-export const detectedAgent = z.object({
-	runtime: z.enum(REPOSITORY_RUNTIMES),
+export const detectedAgent = object({
+	runtime: picklist(REPOSITORY_RUNTIMES),
 	/**
 	 * Identifies the agent across scans, together with `runtime`: `main` for the coding agent
 	 * itself, or the path of a subagent's definition.
 	 */
-	key: z.string().min(1).max(1200),
-	name: z.string().min(1).max(200),
-	description: z.string().max(2000).nullable(),
-	model: z.string().max(200).nullable(),
+	key: pipe(string(), minLength(1), maxLength(1200)),
+	name: pipe(string(), minLength(1), maxLength(200)),
+	description: v.nullable(pipe(string(), maxLength(2000))),
+	model: v.nullable(pipe(string(), maxLength(200))),
 	/** The file that defines it, if one does. */
-	path: repositoryPath.nullable(),
+	path: v.nullable(repositoryPath),
 	metadata,
 	/** Keys of the assets in the same scan that this agent reads. */
-	assets: z.array(z.string()).max(5000),
+	assets: pipe(array(string()), maxLength(5000)),
 });
-export type DetectedAgent = z.infer<typeof detectedAgent>;
+export type DetectedAgent = v.InferOutput<typeof detectedAgent>;
 
 /**
  * Something a scan could not read, such as a settings file that is not valid JSON. `path` is null
  * for a problem with the repository as a whole, such as a tree too large to read whole.
  */
-export const scanProblem = z.object({
-	path: repositoryPath.nullable(),
-	message: z.string().min(1).max(500),
+export const scanProblem = object({
+	path: v.nullable(repositoryPath),
+	message: pipe(string(), minLength(1), maxLength(500)),
 });
-export type ScanProblem = z.infer<typeof scanProblem>;
+export type ScanProblem = v.InferOutput<typeof scanProblem>;
 
 /** Everything one scan found in a repository at one commit. */
-export const scanResult = z
-	.object({
-		commit: gitObjectId,
-		/** When the scanner read the repository. A scan older than the last one applied is ignored. */
-		scannedAt: z.number().int().nonnegative(),
-		agents: z.array(detectedAgent).max(500),
-		assets: z.array(detectedAsset).max(5000),
-		problems: z.array(scanProblem).max(100),
-		files: z.array(scannedTreeFile).max(MAX_SCANNED_FILES),
-	})
-	.superRefine((scan, ctx) => {
+const scanFields = object({
+	commit: gitObjectId,
+	/** When the scanner read the repository. A scan older than the last one applied is ignored. */
+	scannedAt: pipe(integer(), minValue(0)),
+	agents: pipe(array(detectedAgent), maxLength(500)),
+	assets: pipe(array(detectedAsset), maxLength(5000)),
+	problems: pipe(array(scanProblem), maxLength(100)),
+	files: pipe(array(scannedTreeFile), maxLength(MAX_SCANNED_FILES)),
+});
+export const scanResult = pipe(
+	scanFields,
+	refineAll((scan: v.InferOutput<typeof scanFields>) => {
+		const problems: Problem[] = [];
 		const filePaths = new Set<string>();
 		for (const [index, file] of scan.files.entries()) {
 			if (filePaths.has(file.path)) {
-				ctx.addIssue({ code: "custom", path: ["files", index, "path"], message: "Duplicate path" });
+				problems.push({ message: "Duplicate path", path: ["files", index, "path"] });
 			}
 			filePaths.add(file.path);
 		}
 		const assetKeys = new Set<string>();
 		for (const [index, asset] of scan.assets.entries()) {
 			if (assetKeys.has(asset.key)) {
-				ctx.addIssue({ code: "custom", path: ["assets", index, "key"], message: "Duplicate key" });
+				problems.push({ message: "Duplicate key", path: ["assets", index, "key"] });
 			}
 			assetKeys.add(asset.key);
 			const paths = new Set<string>();
 			for (const [at, file] of asset.files.entries()) {
 				if (paths.has(file.path)) {
-					ctx.addIssue({
-						code: "custom",
-						path: ["assets", index, "files", at, "path"],
+					problems.push({
 						message: "Duplicate path",
+						path: ["assets", index, "files", at, "path"],
 					});
 				}
 				paths.add(file.path);
@@ -285,21 +281,22 @@ export const scanResult = z
 		for (const [index, agent] of scan.agents.entries()) {
 			const key = `${agent.runtime}\0${agent.key}`;
 			if (agentKeys.has(key)) {
-				ctx.addIssue({ code: "custom", path: ["agents", index, "key"], message: "Duplicate key" });
+				problems.push({ message: "Duplicate key", path: ["agents", index, "key"] });
 			}
 			agentKeys.add(key);
 			for (const [at, assetKey] of agent.assets.entries()) {
 				if (!assetKeys.has(assetKey)) {
-					ctx.addIssue({
-						code: "custom",
-						path: ["agents", index, "assets", at],
+					problems.push({
 						message: "No asset in this scan has this key",
+						path: ["agents", index, "assets", at],
 					});
 				}
 			}
 		}
-	});
-export type ScanResult = z.infer<typeof scanResult>;
+		return problems;
+	}),
+);
+export type ScanResult = v.InferOutput<typeof scanResult>;
 
 /** A project's name and description, as `projectInput` checks them. */
 const projectFields = {
@@ -347,20 +344,10 @@ export const writtenAssetInput = object({
 export type WrittenAssetInput = v.InferInput<typeof writtenAssetInput>;
 
 /** New text for some files of a library asset; the files not listed keep their text. */
-/** `repositoryPath`, for the Valibot schemas: a library asset's files. */
-const filePath = pipe(
-	string(),
-	minLength(1),
-	maxLength(1024),
-	refineWith((path: string) =>
-		isRepositoryPath(path) ? null : "Must be a relative path inside the repository",
-	),
-);
-
 const FILE_TWICE = "A file is listed twice";
 /** A library asset's files: each path once, with at most `MAX_WRITTEN_LENGTH` of text. */
 const assetFiles = pipe(
-	array(object({ path: filePath, content: pipe(string(), maxLength(MAX_WRITTEN_LENGTH)) })),
+	array(object({ path: repositoryPath, content: pipe(string(), maxLength(MAX_WRITTEN_LENGTH)) })),
 	minLength(1),
 	maxLength(500),
 	refineWith((files: { path: string; content: string }[]) =>
@@ -437,8 +424,8 @@ const manifestFields = object({
 				 * A file or a folder, relative to `setup.json`. A folder's files keep their paths
 				 * below it, as a skill's do; a file stands alone under its own name.
 				 */
-				path: filePath,
-				metadata: v.optional(assetMetadata, {}),
+				path: repositoryPath,
+				metadata: v.optional(metadata, {}),
 				/**
 				 * For an MCP server whose address differs from one install to the next, such as a
 				 * self-hosted one: what to ask for. The file holds an example address, and whoever
@@ -482,7 +469,7 @@ const importFields = object({
 				kind: picklist(ASSET_KINDS),
 				name: assetName,
 				description: v.pipe(assetDescription, emptyAsNull),
-				metadata: v.optional(assetMetadata, {}),
+				metadata: v.optional(metadata, {}),
 				files: assetFiles,
 			}),
 		),

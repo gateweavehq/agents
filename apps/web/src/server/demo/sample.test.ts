@@ -1,4 +1,5 @@
 import { type EdgeSpan, type ModelSpan, scanResult } from "@gateweave/agents-model";
+import { zodParse } from "@gateweave/agents-model/schema";
 import { describe, expect, it } from "vitest";
 import { edgeCallTitle } from "#/lib/trace-text";
 import { type MadeAgent, pastHistory, sampleScan, sampleWiki } from "./sample";
@@ -36,7 +37,7 @@ describe("the sample repositories", () => {
 		expect([...new Set(scan.agents.map((agent) => agent.runtime))].sort()).toEqual(runtimes);
 		expect(scan.assets.length).toBeGreaterThan(0);
 		// The registry takes it as it takes a real scan.
-		expect(() => scanResult.parse(scan)).not.toThrow();
+		expect(() => zodParse(scanResult, scan)).not.toThrow();
 	});
 
 	it("keep the agents' files, and not the code", () => {

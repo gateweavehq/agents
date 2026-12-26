@@ -3,10 +3,11 @@ import {
 	type DetectedAsset,
 	detectedAgent,
 	detectedAsset,
+	isRepositoryPath,
 	REPOSITORY_RUNTIMES,
-	repositoryPath,
 	type ScanProblem,
 } from "@gateweave/agents-model";
+import { zodSafeParse } from "@gateweave/agents-model/schema";
 import { addProblem } from "./assets";
 import { claudeCode } from "./claude-code";
 import { codex } from "./codex";
@@ -64,7 +65,7 @@ export function detect(tree: RepositoryTree): Detection {
 
 	const keptAssets = valid(
 		[...assets.values()].sort((a, b) => compare(a.key, b.key)),
-		(asset) => detectedAsset.safeParse(asset).success,
+		(asset) => zodSafeParse(detectedAsset, asset).success,
 		MAX_ASSETS,
 		(asset) => asset.path,
 		problems,
@@ -75,7 +76,7 @@ export function detect(tree: RepositoryTree): Detection {
 		agents
 			.map((agent) => ({ ...agent, assets: agent.assets.filter((key) => keys.has(key)) }))
 			.sort(byRuntimeThenKey),
-		(agent) => detectedAgent.safeParse(agent).success,
+		(agent) => zodSafeParse(detectedAgent, agent).success,
 		MAX_AGENTS,
 		(agent) => agent.path,
 		problems,
@@ -92,7 +93,7 @@ function storableTree(tree: RepositoryTree, problems: ScanProblem[]): Repository
 	const kept = new Map<string, TreeFile>();
 	for (const [path, file] of tree) {
 		if (isVendored(path)) continue;
-		if (repositoryPath.safeParse(path).success) kept.set(path, file);
+		if (isRepositoryPath(path)) kept.set(path, file);
 		else if (wantedByAny(path)) addProblem(problems, path, "Left out: the path cannot be stored");
 	}
 	return kept;
@@ -142,7 +143,7 @@ function storablePrefix(path: string): string | null {
 	const segments = path.split("/");
 	for (let length = segments.length; length > 0; length--) {
 		const prefix = segments.slice(0, length).join("/");
-		if (repositoryPath.safeParse(prefix).success) return prefix;
+		if (isRepositoryPath(prefix)) return prefix;
 	}
 	return null;
 }

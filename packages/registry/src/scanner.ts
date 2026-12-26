@@ -5,9 +5,9 @@
  */
 import { detect, type TreeFile, wantsFile } from "@gateweave/agents-adapters";
 import {
+	isRepositoryPath,
 	MAX_FILE_LENGTH,
 	MAX_SCANNED_FILES,
-	repositoryPath,
 	type ScannedTreeFile,
 	type ScanProblem,
 	type ScanResult,
@@ -124,7 +124,7 @@ function scannedFiles(
 	texts: ReadonlyMap<string, string | null>,
 ): ScannedTreeFile[] {
 	return files
-		.filter((file) => repositoryPath.safeParse(file.path).success)
+		.filter((file) => isRepositoryPath(file.path))
 		.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0))
 		.map(({ path, blob, size, symlink }) => {
 			const content = symlink ? undefined : texts.get(blob);

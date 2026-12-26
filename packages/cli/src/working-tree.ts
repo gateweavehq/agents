@@ -6,7 +6,7 @@
 import { lstat, mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import type { RepositoryEntry, WrittenFile } from "@gateweave/agents-adapters";
-import { MAX_FILE_LENGTH, repositoryPath } from "@gateweave/agents-model";
+import { isRepositoryPath, MAX_FILE_LENGTH } from "@gateweave/agents-model";
 
 export interface WorkingTree {
 	tree: RepositoryEntry[];
@@ -65,7 +65,7 @@ export async function writeChanges(root: string, changes: readonly WrittenFile[]
 		const file = resolve(base, change.path);
 		// The writers only produce safe paths; this keeps a bug in one from writing elsewhere.
 		const inside = relative(base, file);
-		if (!repositoryPath.safeParse(change.path).success || inside.startsWith(`..${sep}`)) {
+		if (!isRepositoryPath(change.path) || inside.startsWith(`..${sep}`)) {
 			throw new Error(`Refusing to write outside the repository: ${change.path}`);
 		}
 		await mkdir(dirname(file), { recursive: true });

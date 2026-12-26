@@ -5590,7 +5590,7 @@ export class RegistryDO extends DurableObject {
 		try {
 			const result = await scanRepository(this.#db, source, repository, startedAt, request.force);
 			// Validated like a scan from outside: a bug in an adapter must not store bad data.
-			const scan = result === null ? null : scanResult.parse(result);
+			const scan = result === null ? null : zodParse(scanResult, result);
 			this.#write(() => {
 				if (scan !== null) applyScan(this.#db, repository.id, scan, Date.now());
 				finishScan(this.#db, request);

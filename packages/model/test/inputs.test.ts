@@ -57,7 +57,7 @@ function agent(overrides: Partial<DetectedAgent> = {}): DetectedAgent {
 }
 
 function scan(agents: DetectedAgent[], assets: DetectedAsset[]) {
-	return scanResult.safeParse({
+	return v.safeParse(scanResult, {
 		commit: COMMIT,
 		scannedAt: 1,
 		agents,
@@ -74,7 +74,7 @@ const outputOf = <T extends v.GenericSchema>(result: v.SafeParseResult<T>) =>
 describe("repositoryPath", () => {
 	it("accepts relative paths and refuses anything that leaves the repository", () => {
 		for (const path of ["CLAUDE.md", ".claude/skills/review/SKILL.md", ".mcp.json"]) {
-			expect(repositoryPath.safeParse(path).success, path).toBe(true);
+			expect(v.safeParse(repositoryPath, path).success, path).toBe(true);
 		}
 		for (const path of [
 			"",
@@ -86,7 +86,7 @@ describe("repositoryPath", () => {
 			"./a",
 			"a\\b",
 		]) {
-			expect(repositoryPath.safeParse(path).success, path).toBe(false);
+			expect(v.safeParse(repositoryPath, path).success, path).toBe(false);
 		}
 	});
 });
@@ -99,7 +99,7 @@ describe("scanResult", () => {
 	it("refuses an agent that reads an asset the scan does not have", () => {
 		const result = scan([agent({ assets: ["AGENTS.md"] })], [asset()]);
 		expect(result.success).toBe(false);
-		expect(result.error?.issues[0]?.path).toEqual(["agents", 0, "assets", 0]);
+		expect(result.issues?.[0]?.path?.map((step) => step.key)).toEqual(["agents", 0, "assets", 0]);
 	});
 
 	it("refuses two assets, two agents or two files with the same key", () => {
@@ -120,7 +120,7 @@ describe("scanResult", () => {
 
 	it("lists each file it read once, symlinks included", () => {
 		const read = (files: unknown[]) =>
-			scanResult.safeParse({
+			v.safeParse(scanResult, {
 				commit: COMMIT,
 				scannedAt: 1,
 				agents: [],

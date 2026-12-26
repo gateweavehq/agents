@@ -1,4 +1,5 @@
 import { scanResult } from "@gateweave/agents-model";
+import { zodSafeParse } from "@gateweave/agents-model/schema";
 import { expect } from "vitest";
 import type { Detection, RepositoryTree } from "../src";
 
@@ -25,7 +26,7 @@ function fakeBlob(path: string): string {
 
 /** The scan the registry would receive from this detection must be accepted as it is. */
 export function expectValid(detection: Detection): void {
-	const result = scanResult.safeParse({
+	const result = zodSafeParse(scanResult, {
 		commit: "a".repeat(40),
 		scannedAt: 1,
 		...detection,

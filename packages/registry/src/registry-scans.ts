@@ -58,7 +58,7 @@ export class RegistryScans {
 
 	applyScan(repositoryId: string, scan: ScanResult): ScanOutcome {
 		const repository = zodParse(id, repositoryId);
-		const data = scanResult.parse(scan);
+		const data = zodParse(scanResult, scan);
 		return this.#write(() => applyScan(this.#db, repository, data, Date.now()));
 	}
 

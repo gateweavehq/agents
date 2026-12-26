@@ -1,5 +1,5 @@
 /** What the writers collect: files by path, and the problems that kept an asset out. */
-import { repositoryPath } from "@gateweave/agents-model";
+import { isRepositoryPath } from "@gateweave/agents-model";
 import { compare } from "./util";
 import type { AssetToWrite, WriteProblem, WriteResult } from "./write";
 
@@ -14,7 +14,7 @@ export function normalizeText(text: string): string {
 
 /** True for a path the registry could store, which is also one that stays inside the repository. */
 export function isSafePath(path: string): boolean {
-	return repositoryPath.safeParse(path).success;
+	return isRepositoryPath(path);
 }
 
 export class Output {

@@ -1,0 +1,8444 @@
+[
+	{
+		"output": "README.md"
+	},
+	{
+		"output": "docs/guide.md"
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": [],
+				"message": "Too small: expected string to have >=1 characters"
+			},
+			{
+				"code": "custom",
+				"path": [],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": [],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": [],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": [],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": [],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": [],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": [],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": [],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": [],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"output": " spaced name.md "
+	},
+	{
+		"output": "ü/ß.md"
+	},
+	{
+		"output": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 1024,
+				"inclusive": true,
+				"path": [],
+				"message": "Too big: expected string to have <=1024 characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 1024,
+				"inclusive": true,
+				"path": [],
+				"message": "Too big: expected string to have <=1024 characters"
+			},
+			{
+				"code": "custom",
+				"path": [],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": "5"
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected string, received array"
+			},
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": [],
+				"message": "Too small: expected array to have >=1 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"output": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+	},
+	{
+		"output": "0123456789abcdef0123456789abcdef01234567"
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{40}$/",
+				"path": [],
+				"message": "Must be a Git object id"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{40}$/",
+				"path": [],
+				"message": "Must be a Git object id"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{40}$/",
+				"path": [],
+				"message": "Must be a Git object id"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{40}$/",
+				"path": [],
+				"message": "Must be a Git object id"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{40}$/",
+				"path": [],
+				"message": "Must be a Git object id"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{40}$/",
+				"path": [],
+				"message": "Must be a Git object id"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{40}$/",
+				"path": [],
+				"message": "Must be a Git object id"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected string, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"output": {}
+	},
+	{
+		"output": {
+			"model": "sonnet",
+			"tools": ["Read", "Grep"],
+			"max": 3,
+			"strict": true,
+			"note": null
+		}
+	},
+	{
+		"output": {
+			"k1": "x",
+			"k2": "x",
+			"k3": "x",
+			"k4": "x",
+			"k5": "x",
+			"k6": "x",
+			"k7": "x",
+			"k8": "x",
+			"k9": "x",
+			"k10": "x",
+			"k11": "x",
+			"k12": "x",
+			"k13": "x",
+			"k14": "x",
+			"k15": "x",
+			"k16": "x",
+			"k17": "x",
+			"k18": "x",
+			"k19": "x",
+			"k20": "x",
+			"k21": "x",
+			"k22": "x",
+			"k23": "x",
+			"k24": "x",
+			"k25": "x",
+			"k26": "x",
+			"k27": "x",
+			"k28": "x",
+			"k29": "x",
+			"k30": "x",
+			"k31": "x",
+			"k32": "x",
+			"k33": "x",
+			"k34": "x",
+			"k35": "x",
+			"k36": "x",
+			"k37": "x",
+			"k38": "x",
+			"k39": "x",
+			"k40": "x",
+			"k41": "x",
+			"k42": "x",
+			"k43": "x",
+			"k44": "x",
+			"k45": "x",
+			"k46": "x",
+			"k47": "x",
+			"k48": "x",
+			"k49": "x",
+			"k50": "x"
+		}
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": [],
+				"message": "At most 50 fields"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": [],
+				"message": "At most 50 fields"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_key",
+				"origin": "record",
+				"issues": [
+					{
+						"origin": "string",
+						"code": "too_small",
+						"minimum": 1,
+						"inclusive": true,
+						"path": [],
+						"message": "Too small: expected string to have >=1 characters"
+					}
+				],
+				"path": [""],
+				"message": "Invalid key in record"
+			}
+		]
+	},
+	{
+		"output": {
+			"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": "x"
+		}
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_key",
+				"origin": "record",
+				"issues": [
+					{
+						"origin": "string",
+						"code": "too_big",
+						"maximum": 100,
+						"inclusive": true,
+						"path": [],
+						"message": "Too big: expected string to have <=100 characters"
+					}
+				],
+				"path": [
+					"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+				],
+				"message": "Invalid key in record"
+			}
+		]
+	},
+	{
+		"output": {
+			"note": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 2000,
+				"inclusive": true,
+				"path": ["note"],
+				"message": "Too big: expected string to have <=2000 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"tools": {
+				"length": 200,
+				"first": "t",
+				"sha256": "51c1523fbc4b83c03e789de73802ea710639e7a8f7a11f59690133295ebee811"
+			}
+		}
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_union",
+				"errors": {
+					"length": 5,
+					"first": [
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": [],
+							"message": "Invalid input: expected string, received array"
+						}
+					],
+					"sha256": "edc3d650054b5760f02c342851e9e7ab879e167837ee5381869abc2536b435d8"
+				},
+				"path": ["tools"],
+				"message": "Invalid input"
+			}
+		]
+	},
+	{
+		"output": {
+			"tools": [
+				"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			]
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 500,
+				"inclusive": true,
+				"path": ["tools", 0],
+				"message": "Too big: expected string to have <=500 characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_union",
+				"errors": {
+					"length": 5,
+					"first": [
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": [],
+							"message": "Invalid input: expected string, received array"
+						}
+					],
+					"sha256": "6d1832931a9a75fdd1011df126a8dcd898e1e2bd972b4b4f991c6433c00ef09c"
+				},
+				"path": ["tools"],
+				"message": "Invalid input"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_union",
+				"errors": {
+					"length": 5,
+					"first": [
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": [],
+							"message": "Invalid input: expected string, received object"
+						}
+					],
+					"sha256": "c5697d5a8d1da7a234db8e7f3975c49ddbace6325add0e3a2e5f80beb80e28e3"
+				},
+				"path": ["nested"],
+				"message": "Invalid input"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_union",
+				"errors": {
+					"length": 5,
+					"first": [
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": [],
+							"message": "Invalid input: expected string, received NaN"
+						}
+					],
+					"sha256": "0b7f7c2d1a9adca756ac44b825cc3def5a71e4b89c057a5a090349b3efed27f3"
+				},
+				"path": ["count"],
+				"message": "Invalid input"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_union",
+				"errors": {
+					"length": 5,
+					"first": [
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": [],
+							"message": "Invalid input: expected string, received Infinity"
+						}
+					],
+					"sha256": "2943cb4caa8ca00143487516a343abf7e2070b730dd67482862134767b7fe91c"
+				},
+				"path": ["count"],
+				"message": "Invalid input"
+			}
+		]
+	},
+	{
+		"output": {
+			"count": 1.5
+		}
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_union",
+				"errors": {
+					"length": 5,
+					"first": [
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": [],
+							"message": "Invalid input: expected string, received undefined"
+						}
+					],
+					"sha256": "317daef5696751f41894a67337f9eae4eab7d55c93e65694b6cc0b10ba38b683"
+				},
+				"path": ["gone"],
+				"message": "Invalid input"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_key",
+				"origin": "record",
+				"issues": [
+					{
+						"origin": "string",
+						"code": "too_big",
+						"maximum": 100,
+						"inclusive": true,
+						"path": [],
+						"message": "Too big: expected string to have <=100 characters"
+					}
+				],
+				"path": [
+					"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+				],
+				"message": "Invalid key in record"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_key",
+				"origin": "record",
+				"issues": [
+					{
+						"origin": "string",
+						"code": "too_small",
+						"minimum": 1,
+						"inclusive": true,
+						"path": [],
+						"message": "Too small: expected string to have >=1 characters"
+					}
+				],
+				"path": [""],
+				"message": "Invalid key in record"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "record",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected record, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "record",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected record, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "record",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected record, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "record",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected record, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "record",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected record, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "record",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected record, received array"
+			}
+		]
+	},
+	{
+		"output": {}
+	},
+	{
+		"issues": [
+			{
+				"expected": "record",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected record, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"path": "SKILL.md",
+			"content": "# Skill"
+		}
+	},
+	{
+		"output": {
+			"path": "README.md",
+			"content": "# Skill"
+		}
+	},
+	{
+		"output": {
+			"path": "docs/guide.md",
+			"content": "# Skill"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["path"],
+				"message": "Too small: expected string to have >=1 characters"
+			},
+			{
+				"code": "custom",
+				"path": ["path"],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["path"],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["path"],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["path"],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["path"],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["path"],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["path"],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["path"],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["path"],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"output": {
+			"path": " spaced name.md ",
+			"content": "# Skill"
+		}
+	},
+	{
+		"output": {
+			"path": "ü/ß.md",
+			"content": "# Skill"
+		}
+	},
+	{
+		"output": {
+			"path": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"content": "# Skill"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 1024,
+				"inclusive": true,
+				"path": ["path"],
+				"message": "Too big: expected string to have <=1024 characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 1024,
+				"inclusive": true,
+				"path": ["path"],
+				"message": "Too big: expected string to have <=1024 characters"
+			},
+			{
+				"code": "custom",
+				"path": ["path"],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["path"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["path"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["path"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["path"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"path": "5",
+			"content": "# Skill"
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["path"],
+				"message": "Invalid input: expected string, received array"
+			},
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["path"],
+				"message": "Too small: expected array to have >=1 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["path"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["path"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"path": "SKILL.md",
+			"content": "# Agent"
+		}
+	},
+	{
+		"output": {
+			"path": "SKILL.md",
+			"content": ""
+		}
+	},
+	{
+		"output": {
+			"path": "SKILL.md",
+			"content": {
+				"textOf": 999999,
+				"start": "aaaaaaaa",
+				"sha256": "6c7aaf9baa56d59e3651f608e2fb587688382cbc78c8b39abbdb916a00a52098"
+			}
+		}
+	},
+	{
+		"output": {
+			"path": "SKILL.md",
+			"content": {
+				"textOf": 1000000,
+				"start": "aaaaaaaa",
+				"sha256": "cdc76e5c9914fb9281a1c7e284d73e67f1809a48a497200e046d39ccc7112cd0"
+			}
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 1000000,
+				"inclusive": true,
+				"path": ["content"],
+				"message": "Too big: expected string to have <=1000000 characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["content"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": [],
+				"message": "A file needs its content, or its blob and size"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["content"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["content"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"path": "SKILL.md",
+			"content": "5"
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["content"],
+				"message": "Invalid input: expected string, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["content"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["content"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"path": "SKILL.md",
+			"content": "# Skill",
+			"blob": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"output": {
+			"path": "SKILL.md",
+			"content": "# Skill",
+			"blob": "0123456789abcdef0123456789abcdef01234567"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{40}$/",
+				"path": ["blob"],
+				"message": "Must be a Git object id"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{40}$/",
+				"path": ["blob"],
+				"message": "Must be a Git object id"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{40}$/",
+				"path": ["blob"],
+				"message": "Must be a Git object id"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{40}$/",
+				"path": ["blob"],
+				"message": "Must be a Git object id"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{40}$/",
+				"path": ["blob"],
+				"message": "Must be a Git object id"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{40}$/",
+				"path": ["blob"],
+				"message": "Must be a Git object id"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["blob"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"output": {
+			"path": "SKILL.md",
+			"content": "# Skill"
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["blob"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["blob"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{40}$/",
+				"path": ["blob"],
+				"message": "Must be a Git object id"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["blob"],
+				"message": "Invalid input: expected string, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["blob"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["blob"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"path": "SKILL.md",
+			"content": "# Skill",
+			"size": 0
+		}
+	},
+	{
+		"output": {
+			"path": "SKILL.md",
+			"content": "# Skill",
+			"size": 1
+		}
+	},
+	{
+		"output": {
+			"path": "SKILL.md",
+			"content": "# Skill",
+			"size": 1099511627776
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": true,
+				"path": ["size"],
+				"message": "Too small: expected number to be >=0"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "int",
+				"format": "safeint",
+				"code": "invalid_type",
+				"path": ["size"],
+				"message": "Invalid input: expected int, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "too_big",
+				"maximum": 9007199254740991,
+				"note": "Integers must be within the safe integer range.",
+				"origin": "int",
+				"inclusive": true,
+				"path": ["size"],
+				"message": "Too big: expected int to be <=9007199254740991"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"received": "Infinity",
+				"path": ["size"],
+				"message": "Invalid input: expected number, received Infinity"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["size"],
+				"message": "Invalid input: expected number, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["size"],
+				"message": "Invalid input: expected number, received null"
+			}
+		]
+	},
+	{
+		"output": {
+			"path": "SKILL.md",
+			"content": "# Skill"
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["size"],
+				"message": "Invalid input: expected number, received boolean"
+			}
+		]
+	},
+	{
+		"output": {
+			"path": "SKILL.md",
+			"content": "# Skill",
+			"size": 5
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["size"],
+				"message": "Invalid input: expected number, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["size"],
+				"message": "Invalid input: expected number, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["size"],
+				"message": "Invalid input: expected number, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"received": "NaN",
+				"path": ["size"],
+				"message": "Invalid input: expected number, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["path"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": [],
+				"message": "A file needs its content, or its blob and size"
+			}
+		]
+	},
+	{
+		"output": {
+			"path": "SKILL.md",
+			"content": "# Skill"
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["path"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"path": "a.bin",
+			"blob": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"size": 10
+		}
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": [],
+				"message": "A file needs its content, or its blob and size"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": [],
+				"message": "A file needs its content, or its blob and size"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": [],
+				"message": "A file needs its content, or its blob and size"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{40}$/",
+				"path": ["blob"],
+				"message": "Must be a Git object id"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{40}$/",
+				"path": ["blob"],
+				"message": "Must be a Git object id"
+			},
+			{
+				"code": "custom",
+				"path": [],
+				"message": "A file needs its content, or its blob and size"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": true,
+				"path": ["size"],
+				"message": "Too small: expected number to be >=0"
+			},
+			{
+				"code": "custom",
+				"path": [],
+				"message": "A file needs its content, or its blob and size"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "int",
+				"format": "safeint",
+				"code": "invalid_type",
+				"path": ["size"],
+				"message": "Invalid input: expected int, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["size"],
+				"message": "Invalid input: expected number, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["path"],
+				"message": "Must be a relative path inside the repository"
+			},
+			{
+				"code": "custom",
+				"path": [],
+				"message": "A file needs its content, or its blob and size"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["path"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"path": "a.bin",
+			"blob": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"size": 1
+		}
+	},
+	{
+		"output": {
+			"path": "SKILL.md",
+			"blob": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"size": 7,
+			"symlink": false
+		}
+	},
+	{
+		"output": {
+			"path": "README.md",
+			"blob": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"size": 7,
+			"symlink": false
+		}
+	},
+	{
+		"output": {
+			"path": "docs/guide.md",
+			"blob": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"size": 7,
+			"symlink": false
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["path"],
+				"message": "Too small: expected string to have >=1 characters"
+			},
+			{
+				"code": "custom",
+				"path": ["path"],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["path"],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["path"],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["path"],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["path"],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["path"],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["path"],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["path"],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["path"],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"output": {
+			"path": " spaced name.md ",
+			"blob": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"size": 7,
+			"symlink": false
+		}
+	},
+	{
+		"output": {
+			"path": "ü/ß.md",
+			"blob": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"size": 7,
+			"symlink": false
+		}
+	},
+	{
+		"output": {
+			"path": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"blob": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"size": 7,
+			"symlink": false
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 1024,
+				"inclusive": true,
+				"path": ["path"],
+				"message": "Too big: expected string to have <=1024 characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 1024,
+				"inclusive": true,
+				"path": ["path"],
+				"message": "Too big: expected string to have <=1024 characters"
+			},
+			{
+				"code": "custom",
+				"path": ["path"],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["path"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["path"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["path"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["path"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"path": "5",
+			"blob": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"size": 7,
+			"symlink": false
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["path"],
+				"message": "Invalid input: expected string, received array"
+			},
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["path"],
+				"message": "Too small: expected array to have >=1 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["path"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["path"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"path": "SKILL.md",
+			"blob": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"size": 7,
+			"symlink": false
+		}
+	},
+	{
+		"output": {
+			"path": "SKILL.md",
+			"blob": "0123456789abcdef0123456789abcdef01234567",
+			"size": 7,
+			"symlink": false
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{40}$/",
+				"path": ["blob"],
+				"message": "Must be a Git object id"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{40}$/",
+				"path": ["blob"],
+				"message": "Must be a Git object id"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{40}$/",
+				"path": ["blob"],
+				"message": "Must be a Git object id"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{40}$/",
+				"path": ["blob"],
+				"message": "Must be a Git object id"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{40}$/",
+				"path": ["blob"],
+				"message": "Must be a Git object id"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{40}$/",
+				"path": ["blob"],
+				"message": "Must be a Git object id"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["blob"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["blob"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["blob"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["blob"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{40}$/",
+				"path": ["blob"],
+				"message": "Must be a Git object id"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["blob"],
+				"message": "Invalid input: expected string, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["blob"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["blob"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"path": "SKILL.md",
+			"blob": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"size": 0,
+			"symlink": false
+		}
+	},
+	{
+		"output": {
+			"path": "SKILL.md",
+			"blob": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"size": 1,
+			"symlink": false
+		}
+	},
+	{
+		"output": {
+			"path": "SKILL.md",
+			"blob": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"size": 1099511627776,
+			"symlink": false
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": true,
+				"path": ["size"],
+				"message": "Too small: expected number to be >=0"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "int",
+				"format": "safeint",
+				"code": "invalid_type",
+				"path": ["size"],
+				"message": "Invalid input: expected int, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "too_big",
+				"maximum": 9007199254740991,
+				"note": "Integers must be within the safe integer range.",
+				"origin": "int",
+				"inclusive": true,
+				"path": ["size"],
+				"message": "Too big: expected int to be <=9007199254740991"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"received": "Infinity",
+				"path": ["size"],
+				"message": "Invalid input: expected number, received Infinity"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["size"],
+				"message": "Invalid input: expected number, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["size"],
+				"message": "Invalid input: expected number, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["size"],
+				"message": "Invalid input: expected number, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["size"],
+				"message": "Invalid input: expected number, received boolean"
+			}
+		]
+	},
+	{
+		"output": {
+			"path": "SKILL.md",
+			"blob": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"size": 5,
+			"symlink": false
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["size"],
+				"message": "Invalid input: expected number, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["size"],
+				"message": "Invalid input: expected number, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["size"],
+				"message": "Invalid input: expected number, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"received": "NaN",
+				"path": ["size"],
+				"message": "Invalid input: expected number, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"path": "SKILL.md",
+			"blob": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"size": 7,
+			"symlink": true
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "boolean",
+				"code": "invalid_type",
+				"path": ["symlink"],
+				"message": "Invalid input: expected boolean, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "boolean",
+				"code": "invalid_type",
+				"path": ["symlink"],
+				"message": "Invalid input: expected boolean, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "boolean",
+				"code": "invalid_type",
+				"path": ["symlink"],
+				"message": "Invalid input: expected boolean, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "boolean",
+				"code": "invalid_type",
+				"path": ["symlink"],
+				"message": "Invalid input: expected boolean, received undefined"
+			}
+		]
+	},
+	{
+		"output": {
+			"path": "SKILL.md",
+			"blob": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"size": 7,
+			"symlink": true
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "boolean",
+				"code": "invalid_type",
+				"path": ["symlink"],
+				"message": "Invalid input: expected boolean, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "boolean",
+				"code": "invalid_type",
+				"path": ["symlink"],
+				"message": "Invalid input: expected boolean, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "boolean",
+				"code": "invalid_type",
+				"path": ["symlink"],
+				"message": "Invalid input: expected boolean, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "boolean",
+				"code": "invalid_type",
+				"path": ["symlink"],
+				"message": "Invalid input: expected boolean, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "boolean",
+				"code": "invalid_type",
+				"path": ["symlink"],
+				"message": "Invalid input: expected boolean, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"path": "SKILL.md",
+			"blob": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"size": 7,
+			"symlink": false,
+			"content": "# Agent"
+		}
+	},
+	{
+		"output": {
+			"path": "SKILL.md",
+			"blob": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"size": 7,
+			"symlink": false,
+			"content": ""
+		}
+	},
+	{
+		"output": {
+			"path": "SKILL.md",
+			"blob": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"size": 7,
+			"symlink": false,
+			"content": {
+				"textOf": 999999,
+				"start": "aaaaaaaa",
+				"sha256": "6c7aaf9baa56d59e3651f608e2fb587688382cbc78c8b39abbdb916a00a52098"
+			}
+		}
+	},
+	{
+		"output": {
+			"path": "SKILL.md",
+			"blob": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"size": 7,
+			"symlink": false,
+			"content": {
+				"textOf": 1000000,
+				"start": "aaaaaaaa",
+				"sha256": "cdc76e5c9914fb9281a1c7e284d73e67f1809a48a497200e046d39ccc7112cd0"
+			}
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 1000000,
+				"inclusive": true,
+				"path": ["content"],
+				"message": "Too big: expected string to have <=1000000 characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["content"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"output": {
+			"path": "SKILL.md",
+			"blob": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"size": 7,
+			"symlink": false
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["content"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["content"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"path": "SKILL.md",
+			"blob": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"size": 7,
+			"symlink": false,
+			"content": "5"
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["content"],
+				"message": "Invalid input: expected string, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["content"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["content"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["path"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["blob"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["size"],
+				"message": "Invalid input: expected number, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "boolean",
+				"code": "invalid_type",
+				"path": ["symlink"],
+				"message": "Invalid input: expected boolean, received undefined"
+			}
+		]
+	},
+	{
+		"output": {
+			"path": "SKILL.md",
+			"blob": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"size": 7,
+			"symlink": false
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"issues": {
+			"length": 4,
+			"first": {
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["path"],
+				"message": "Invalid input: expected string, received undefined"
+			},
+			"sha256": "e0ec654956024758ab4a7e0c6e35ee04ee08ed92c6a7eaf84ca246a8caadb3cd"
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"kind": "skill",
+			"key": "skills/review",
+			"name": "review",
+			"description": null,
+			"path": "skills/review",
+			"files": [
+				{
+					"path": "SKILL.md",
+					"content": "# Skill"
+				}
+			],
+			"metadata": {}
+		}
+	},
+	{
+		"output": {
+			"kind": "instructions",
+			"key": "skills/review",
+			"name": "review",
+			"description": null,
+			"path": "skills/review",
+			"files": [
+				{
+					"path": "SKILL.md",
+					"content": "# Skill"
+				}
+			],
+			"metadata": {}
+		}
+	},
+	{
+		"output": {
+			"kind": "prompt",
+			"key": "skills/review",
+			"name": "review",
+			"description": null,
+			"path": "skills/review",
+			"files": [
+				{
+					"path": "SKILL.md",
+					"content": "# Skill"
+				}
+			],
+			"metadata": {}
+		}
+	},
+	{
+		"output": {
+			"kind": "skill",
+			"key": "skills/review",
+			"name": "review",
+			"description": null,
+			"path": "skills/review",
+			"files": [
+				{
+					"path": "SKILL.md",
+					"content": "# Skill"
+				}
+			],
+			"metadata": {}
+		}
+	},
+	{
+		"output": {
+			"kind": "plugin",
+			"key": "skills/review",
+			"name": "review",
+			"description": null,
+			"path": "skills/review",
+			"files": [
+				{
+					"path": "SKILL.md",
+					"content": "# Skill"
+				}
+			],
+			"metadata": {}
+		}
+	},
+	{
+		"output": {
+			"kind": "script",
+			"key": "skills/review",
+			"name": "review",
+			"description": null,
+			"path": "skills/review",
+			"files": [
+				{
+					"path": "SKILL.md",
+					"content": "# Skill"
+				}
+			],
+			"metadata": {}
+		}
+	},
+	{
+		"output": {
+			"kind": "mcp-server",
+			"key": "skills/review",
+			"name": "review",
+			"description": null,
+			"path": "skills/review",
+			"files": [
+				{
+					"path": "SKILL.md",
+					"content": "# Skill"
+				}
+			],
+			"metadata": {}
+		}
+	},
+	{
+		"output": {
+			"kind": "settings",
+			"key": "skills/review",
+			"name": "review",
+			"description": null,
+			"path": "skills/review",
+			"files": [
+				{
+					"path": "SKILL.md",
+					"content": "# Skill"
+				}
+			],
+			"metadata": {}
+		}
+	},
+	{
+		"output": {
+			"kind": "env-set",
+			"key": "skills/review",
+			"name": "review",
+			"description": null,
+			"path": "skills/review",
+			"files": [
+				{
+					"path": "SKILL.md",
+					"content": "# Skill"
+				}
+			],
+			"metadata": {}
+		}
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": {
+					"length": 8,
+					"first": "instructions",
+					"sha256": "63298f4942c04346670d0c1a4dd36316fd1823d9b0ac6ee98e226cb57348d811"
+				},
+				"path": ["kind"],
+				"message": "Invalid option: expected one of \"instructions\"|\"prompt\"|\"skill\"|\"plugin\"|\"script\"|\"mcp-server\"|\"settings\"|\"env-set\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": {
+					"length": 8,
+					"first": "instructions",
+					"sha256": "63298f4942c04346670d0c1a4dd36316fd1823d9b0ac6ee98e226cb57348d811"
+				},
+				"path": ["kind"],
+				"message": "Invalid option: expected one of \"instructions\"|\"prompt\"|\"skill\"|\"plugin\"|\"script\"|\"mcp-server\"|\"settings\"|\"env-set\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": {
+					"length": 8,
+					"first": "instructions",
+					"sha256": "63298f4942c04346670d0c1a4dd36316fd1823d9b0ac6ee98e226cb57348d811"
+				},
+				"path": ["kind"],
+				"message": "Invalid option: expected one of \"instructions\"|\"prompt\"|\"skill\"|\"plugin\"|\"script\"|\"mcp-server\"|\"settings\"|\"env-set\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": {
+					"length": 8,
+					"first": "instructions",
+					"sha256": "63298f4942c04346670d0c1a4dd36316fd1823d9b0ac6ee98e226cb57348d811"
+				},
+				"path": ["kind"],
+				"message": "Invalid option: expected one of \"instructions\"|\"prompt\"|\"skill\"|\"plugin\"|\"script\"|\"mcp-server\"|\"settings\"|\"env-set\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": {
+					"length": 8,
+					"first": "instructions",
+					"sha256": "63298f4942c04346670d0c1a4dd36316fd1823d9b0ac6ee98e226cb57348d811"
+				},
+				"path": ["kind"],
+				"message": "Invalid option: expected one of \"instructions\"|\"prompt\"|\"skill\"|\"plugin\"|\"script\"|\"mcp-server\"|\"settings\"|\"env-set\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": {
+					"length": 8,
+					"first": "instructions",
+					"sha256": "63298f4942c04346670d0c1a4dd36316fd1823d9b0ac6ee98e226cb57348d811"
+				},
+				"path": ["kind"],
+				"message": "Invalid option: expected one of \"instructions\"|\"prompt\"|\"skill\"|\"plugin\"|\"script\"|\"mcp-server\"|\"settings\"|\"env-set\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": {
+					"length": 8,
+					"first": "instructions",
+					"sha256": "63298f4942c04346670d0c1a4dd36316fd1823d9b0ac6ee98e226cb57348d811"
+				},
+				"path": ["kind"],
+				"message": "Invalid option: expected one of \"instructions\"|\"prompt\"|\"skill\"|\"plugin\"|\"script\"|\"mcp-server\"|\"settings\"|\"env-set\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": {
+					"length": 8,
+					"first": "instructions",
+					"sha256": "63298f4942c04346670d0c1a4dd36316fd1823d9b0ac6ee98e226cb57348d811"
+				},
+				"path": ["kind"],
+				"message": "Invalid option: expected one of \"instructions\"|\"prompt\"|\"skill\"|\"plugin\"|\"script\"|\"mcp-server\"|\"settings\"|\"env-set\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": {
+					"length": 8,
+					"first": "instructions",
+					"sha256": "63298f4942c04346670d0c1a4dd36316fd1823d9b0ac6ee98e226cb57348d811"
+				},
+				"path": ["kind"],
+				"message": "Invalid option: expected one of \"instructions\"|\"prompt\"|\"skill\"|\"plugin\"|\"script\"|\"mcp-server\"|\"settings\"|\"env-set\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": {
+					"length": 8,
+					"first": "instructions",
+					"sha256": "63298f4942c04346670d0c1a4dd36316fd1823d9b0ac6ee98e226cb57348d811"
+				},
+				"path": ["kind"],
+				"message": "Invalid option: expected one of \"instructions\"|\"prompt\"|\"skill\"|\"plugin\"|\"script\"|\"mcp-server\"|\"settings\"|\"env-set\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["key"],
+				"message": "Too small: expected string to have >=1 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"kind": "skill",
+			"key": "x",
+			"name": "review",
+			"description": null,
+			"path": "skills/review",
+			"files": [
+				{
+					"path": "SKILL.md",
+					"content": "# Skill"
+				}
+			],
+			"metadata": {}
+		}
+	},
+	{
+		"output": {
+			"kind": "skill",
+			"key": "  x  ",
+			"name": "review",
+			"description": null,
+			"path": "skills/review",
+			"files": [
+				{
+					"path": "SKILL.md",
+					"content": "# Skill"
+				}
+			],
+			"metadata": {}
+		}
+	},
+	{
+		"output": {
+			"kind": "skill",
+			"key": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"name": "review",
+			"description": null,
+			"path": "skills/review",
+			"files": [
+				{
+					"path": "SKILL.md",
+					"content": "# Skill"
+				}
+			],
+			"metadata": {}
+		}
+	},
+	{
+		"output": {
+			"kind": "skill",
+			"key": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"name": "review",
+			"description": null,
+			"path": "skills/review",
+			"files": [
+				{
+					"path": "SKILL.md",
+					"content": "# Skill"
+				}
+			],
+			"metadata": {}
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 1200,
+				"inclusive": true,
+				"path": ["key"],
+				"message": "Too big: expected string to have <=1200 characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["key"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["key"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["key"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["key"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"kind": "skill",
+			"key": "5",
+			"name": "review",
+			"description": null,
+			"path": "skills/review",
+			"files": [
+				{
+					"path": "SKILL.md",
+					"content": "# Skill"
+				}
+			],
+			"metadata": {}
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["key"],
+				"message": "Invalid input: expected string, received array"
+			},
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["key"],
+				"message": "Too small: expected array to have >=1 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["key"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["key"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["name"],
+				"message": "Too small: expected string to have >=1 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"kind": "skill",
+			"key": "skills/review",
+			"name": "x",
+			"description": null,
+			"path": "skills/review",
+			"files": [
+				{
+					"path": "SKILL.md",
+					"content": "# Skill"
+				}
+			],
+			"metadata": {}
+		}
+	},
+	{
+		"output": {
+			"kind": "skill",
+			"key": "skills/review",
+			"name": "  x  ",
+			"description": null,
+			"path": "skills/review",
+			"files": [
+				{
+					"path": "SKILL.md",
+					"content": "# Skill"
+				}
+			],
+			"metadata": {}
+		}
+	},
+	{
+		"output": {
+			"kind": "skill",
+			"key": "skills/review",
+			"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"description": null,
+			"path": "skills/review",
+			"files": [
+				{
+					"path": "SKILL.md",
+					"content": "# Skill"
+				}
+			],
+			"metadata": {}
+		}
+	},
+	{
+		"output": {
+			"kind": "skill",
+			"key": "skills/review",
+			"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"description": null,
+			"path": "skills/review",
+			"files": [
+				{
+					"path": "SKILL.md",
+					"content": "# Skill"
+				}
+			],
+			"metadata": {}
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 200,
+				"inclusive": true,
+				"path": ["name"],
+				"message": "Too big: expected string to have <=200 characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["name"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["name"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["name"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["name"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"kind": "skill",
+			"key": "skills/review",
+			"name": "5",
+			"description": null,
+			"path": "skills/review",
+			"files": [
+				{
+					"path": "SKILL.md",
+					"content": "# Skill"
+				}
+			],
+			"metadata": {}
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["name"],
+				"message": "Invalid input: expected string, received array"
+			},
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["name"],
+				"message": "Too small: expected array to have >=1 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["name"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["name"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"kind": "skill",
+			"key": "skills/review",
+			"name": "review",
+			"description": "Reviews",
+			"path": "skills/review",
+			"files": [
+				{
+					"path": "SKILL.md",
+					"content": "# Skill"
+				}
+			],
+			"metadata": {}
+		}
+	},
+	{
+		"output": {
+			"kind": "skill",
+			"key": "skills/review",
+			"name": "review",
+			"description": "",
+			"path": "skills/review",
+			"files": [
+				{
+					"path": "SKILL.md",
+					"content": "# Skill"
+				}
+			],
+			"metadata": {}
+		}
+	},
+	{
+		"output": {
+			"kind": "skill",
+			"key": "skills/review",
+			"name": "review",
+			"description": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"path": "skills/review",
+			"files": [
+				{
+					"path": "SKILL.md",
+					"content": "# Skill"
+				}
+			],
+			"metadata": {}
+		}
+	},
+	{
+		"output": {
+			"kind": "skill",
+			"key": "skills/review",
+			"name": "review",
+			"description": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"path": "skills/review",
+			"files": [
+				{
+					"path": "SKILL.md",
+					"content": "# Skill"
+				}
+			],
+			"metadata": {}
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 2000,
+				"inclusive": true,
+				"path": ["description"],
+				"message": "Too big: expected string to have <=2000 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"kind": "skill",
+			"key": "skills/review",
+			"name": "review",
+			"description": null,
+			"path": "skills/review",
+			"files": [
+				{
+					"path": "SKILL.md",
+					"content": "# Skill"
+				}
+			],
+			"metadata": {}
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["description"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["description"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["description"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"kind": "skill",
+			"key": "skills/review",
+			"name": "review",
+			"description": "5",
+			"path": "skills/review",
+			"files": [
+				{
+					"path": "SKILL.md",
+					"content": "# Skill"
+				}
+			],
+			"metadata": {}
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["description"],
+				"message": "Invalid input: expected string, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["description"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["description"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"kind": "skill",
+			"key": "skills/review",
+			"name": "review",
+			"description": null,
+			"path": "README.md",
+			"files": [
+				{
+					"path": "SKILL.md",
+					"content": "# Skill"
+				}
+			],
+			"metadata": {}
+		}
+	},
+	{
+		"output": {
+			"kind": "skill",
+			"key": "skills/review",
+			"name": "review",
+			"description": null,
+			"path": "docs/guide.md",
+			"files": [
+				{
+					"path": "SKILL.md",
+					"content": "# Skill"
+				}
+			],
+			"metadata": {}
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["path"],
+				"message": "Too small: expected string to have >=1 characters"
+			},
+			{
+				"code": "custom",
+				"path": ["path"],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["path"],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["path"],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["path"],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["path"],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["path"],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["path"],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["path"],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["path"],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"output": {
+			"kind": "skill",
+			"key": "skills/review",
+			"name": "review",
+			"description": null,
+			"path": " spaced name.md ",
+			"files": [
+				{
+					"path": "SKILL.md",
+					"content": "# Skill"
+				}
+			],
+			"metadata": {}
+		}
+	},
+	{
+		"output": {
+			"kind": "skill",
+			"key": "skills/review",
+			"name": "review",
+			"description": null,
+			"path": "ü/ß.md",
+			"files": [
+				{
+					"path": "SKILL.md",
+					"content": "# Skill"
+				}
+			],
+			"metadata": {}
+		}
+	},
+	{
+		"output": {
+			"kind": "skill",
+			"key": "skills/review",
+			"name": "review",
+			"description": null,
+			"path": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"files": [
+				{
+					"path": "SKILL.md",
+					"content": "# Skill"
+				}
+			],
+			"metadata": {}
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 1024,
+				"inclusive": true,
+				"path": ["path"],
+				"message": "Too big: expected string to have <=1024 characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 1024,
+				"inclusive": true,
+				"path": ["path"],
+				"message": "Too big: expected string to have <=1024 characters"
+			},
+			{
+				"code": "custom",
+				"path": ["path"],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["path"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["path"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["path"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["path"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"kind": "skill",
+			"key": "skills/review",
+			"name": "review",
+			"description": null,
+			"path": "5",
+			"files": [
+				{
+					"path": "SKILL.md",
+					"content": "# Skill"
+				}
+			],
+			"metadata": {}
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["path"],
+				"message": "Invalid input: expected string, received array"
+			},
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["path"],
+				"message": "Too small: expected array to have >=1 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["path"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["path"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["files"],
+				"message": "Too small: expected array to have >=1 items"
+			}
+		]
+	},
+	{
+		"output": {
+			"kind": "skill",
+			"key": "skills/review",
+			"name": "review",
+			"description": null,
+			"path": "skills/review",
+			"files": {
+				"length": 500,
+				"first": {
+					"path": "f0.md",
+					"content": "# Skill"
+				},
+				"sha256": "1f30f11b9527beb5685826f9d97cc2e1bb28df473cd3a06961073d4d18ec447c"
+			},
+			"metadata": {}
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "array",
+				"code": "too_big",
+				"maximum": 500,
+				"inclusive": true,
+				"path": ["files"],
+				"message": "Too big: expected array to have <=500 items"
+			}
+		]
+	},
+	{
+		"output": {
+			"kind": "skill",
+			"key": "skills/review",
+			"name": "review",
+			"description": null,
+			"path": "skills/review",
+			"files": [
+				{
+					"path": "SKILL.md",
+					"content": "# Skill"
+				},
+				{
+					"path": "SKILL.md",
+					"content": "# Skill"
+				}
+			],
+			"metadata": {}
+		}
+	},
+	{
+		"output": {
+			"kind": "skill",
+			"key": "skills/review",
+			"name": "review",
+			"description": null,
+			"path": "skills/review",
+			"files": [
+				{
+					"path": "SKILL.md",
+					"content": "# Skill",
+					"blob": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+				}
+			],
+			"metadata": {}
+		}
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["files", 0],
+				"message": "A file needs its content, or its blob and size"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["files", 1],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": ["files"],
+				"message": "Invalid input: expected array, received string"
+			}
+		]
+	},
+	{
+		"output": {
+			"kind": "skill",
+			"key": "skills/review",
+			"name": "review",
+			"description": null,
+			"path": "skills/review",
+			"files": [
+				{
+					"path": "SKILL.md",
+					"content": "# Skill"
+				}
+			],
+			"metadata": {}
+		}
+	},
+	{
+		"output": {
+			"kind": "skill",
+			"key": "skills/review",
+			"name": "review",
+			"description": null,
+			"path": "skills/review",
+			"files": [
+				{
+					"path": "SKILL.md",
+					"content": "# Skill"
+				}
+			],
+			"metadata": {
+				"model": "sonnet",
+				"tools": ["Read", "Grep"],
+				"max": 3,
+				"strict": true,
+				"note": null
+			}
+		}
+	},
+	{
+		"output": {
+			"kind": "skill",
+			"key": "skills/review",
+			"name": "review",
+			"description": null,
+			"path": "skills/review",
+			"files": [
+				{
+					"path": "SKILL.md",
+					"content": "# Skill"
+				}
+			],
+			"metadata": {
+				"k1": "x",
+				"k2": "x",
+				"k3": "x",
+				"k4": "x",
+				"k5": "x",
+				"k6": "x",
+				"k7": "x",
+				"k8": "x",
+				"k9": "x",
+				"k10": "x",
+				"k11": "x",
+				"k12": "x",
+				"k13": "x",
+				"k14": "x",
+				"k15": "x",
+				"k16": "x",
+				"k17": "x",
+				"k18": "x",
+				"k19": "x",
+				"k20": "x",
+				"k21": "x",
+				"k22": "x",
+				"k23": "x",
+				"k24": "x",
+				"k25": "x",
+				"k26": "x",
+				"k27": "x",
+				"k28": "x",
+				"k29": "x",
+				"k30": "x",
+				"k31": "x",
+				"k32": "x",
+				"k33": "x",
+				"k34": "x",
+				"k35": "x",
+				"k36": "x",
+				"k37": "x",
+				"k38": "x",
+				"k39": "x",
+				"k40": "x",
+				"k41": "x",
+				"k42": "x",
+				"k43": "x",
+				"k44": "x",
+				"k45": "x",
+				"k46": "x",
+				"k47": "x",
+				"k48": "x",
+				"k49": "x",
+				"k50": "x"
+			}
+		}
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["metadata"],
+				"message": "At most 50 fields"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["metadata"],
+				"message": "At most 50 fields"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_key",
+				"origin": "record",
+				"issues": [
+					{
+						"origin": "string",
+						"code": "too_small",
+						"minimum": 1,
+						"inclusive": true,
+						"path": [],
+						"message": "Too small: expected string to have >=1 characters"
+					}
+				],
+				"path": ["metadata", ""],
+				"message": "Invalid key in record"
+			}
+		]
+	},
+	{
+		"output": {
+			"kind": "skill",
+			"key": "skills/review",
+			"name": "review",
+			"description": null,
+			"path": "skills/review",
+			"files": [
+				{
+					"path": "SKILL.md",
+					"content": "# Skill"
+				}
+			],
+			"metadata": {
+				"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": "x"
+			}
+		}
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_key",
+				"origin": "record",
+				"issues": [
+					{
+						"origin": "string",
+						"code": "too_big",
+						"maximum": 100,
+						"inclusive": true,
+						"path": [],
+						"message": "Too big: expected string to have <=100 characters"
+					}
+				],
+				"path": [
+					"metadata",
+					"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+				],
+				"message": "Invalid key in record"
+			}
+		]
+	},
+	{
+		"output": {
+			"kind": "skill",
+			"key": "skills/review",
+			"name": "review",
+			"description": null,
+			"path": "skills/review",
+			"files": [
+				{
+					"path": "SKILL.md",
+					"content": "# Skill"
+				}
+			],
+			"metadata": {
+				"note": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			}
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 2000,
+				"inclusive": true,
+				"path": ["metadata", "note"],
+				"message": "Too big: expected string to have <=2000 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"kind": "skill",
+			"key": "skills/review",
+			"name": "review",
+			"description": null,
+			"path": "skills/review",
+			"files": [
+				{
+					"path": "SKILL.md",
+					"content": "# Skill"
+				}
+			],
+			"metadata": {
+				"tools": {
+					"length": 200,
+					"first": "t",
+					"sha256": "51c1523fbc4b83c03e789de73802ea710639e7a8f7a11f59690133295ebee811"
+				}
+			}
+		}
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_union",
+				"errors": {
+					"length": 5,
+					"first": [
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": [],
+							"message": "Invalid input: expected string, received array"
+						}
+					],
+					"sha256": "edc3d650054b5760f02c342851e9e7ab879e167837ee5381869abc2536b435d8"
+				},
+				"path": ["metadata", "tools"],
+				"message": "Invalid input"
+			}
+		]
+	},
+	{
+		"output": {
+			"kind": "skill",
+			"key": "skills/review",
+			"name": "review",
+			"description": null,
+			"path": "skills/review",
+			"files": [
+				{
+					"path": "SKILL.md",
+					"content": "# Skill"
+				}
+			],
+			"metadata": {
+				"tools": [
+					"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+				]
+			}
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 500,
+				"inclusive": true,
+				"path": ["metadata", "tools", 0],
+				"message": "Too big: expected string to have <=500 characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_union",
+				"errors": {
+					"length": 5,
+					"first": [
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": [],
+							"message": "Invalid input: expected string, received array"
+						}
+					],
+					"sha256": "6d1832931a9a75fdd1011df126a8dcd898e1e2bd972b4b4f991c6433c00ef09c"
+				},
+				"path": ["metadata", "tools"],
+				"message": "Invalid input"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_union",
+				"errors": {
+					"length": 5,
+					"first": [
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": [],
+							"message": "Invalid input: expected string, received object"
+						}
+					],
+					"sha256": "c5697d5a8d1da7a234db8e7f3975c49ddbace6325add0e3a2e5f80beb80e28e3"
+				},
+				"path": ["metadata", "nested"],
+				"message": "Invalid input"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_union",
+				"errors": {
+					"length": 5,
+					"first": [
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": [],
+							"message": "Invalid input: expected string, received NaN"
+						}
+					],
+					"sha256": "0b7f7c2d1a9adca756ac44b825cc3def5a71e4b89c057a5a090349b3efed27f3"
+				},
+				"path": ["metadata", "count"],
+				"message": "Invalid input"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_union",
+				"errors": {
+					"length": 5,
+					"first": [
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": [],
+							"message": "Invalid input: expected string, received Infinity"
+						}
+					],
+					"sha256": "2943cb4caa8ca00143487516a343abf7e2070b730dd67482862134767b7fe91c"
+				},
+				"path": ["metadata", "count"],
+				"message": "Invalid input"
+			}
+		]
+	},
+	{
+		"output": {
+			"kind": "skill",
+			"key": "skills/review",
+			"name": "review",
+			"description": null,
+			"path": "skills/review",
+			"files": [
+				{
+					"path": "SKILL.md",
+					"content": "# Skill"
+				}
+			],
+			"metadata": {
+				"count": 1.5
+			}
+		}
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_union",
+				"errors": {
+					"length": 5,
+					"first": [
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": [],
+							"message": "Invalid input: expected string, received undefined"
+						}
+					],
+					"sha256": "317daef5696751f41894a67337f9eae4eab7d55c93e65694b6cc0b10ba38b683"
+				},
+				"path": ["metadata", "gone"],
+				"message": "Invalid input"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_key",
+				"origin": "record",
+				"issues": [
+					{
+						"origin": "string",
+						"code": "too_big",
+						"maximum": 100,
+						"inclusive": true,
+						"path": [],
+						"message": "Too big: expected string to have <=100 characters"
+					}
+				],
+				"path": [
+					"metadata",
+					"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+				],
+				"message": "Invalid key in record"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_key",
+				"origin": "record",
+				"issues": [
+					{
+						"origin": "string",
+						"code": "too_small",
+						"minimum": 1,
+						"inclusive": true,
+						"path": [],
+						"message": "Too small: expected string to have >=1 characters"
+					}
+				],
+				"path": ["metadata", ""],
+				"message": "Invalid key in record"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "record",
+				"code": "invalid_type",
+				"path": ["metadata"],
+				"message": "Invalid input: expected record, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "record",
+				"code": "invalid_type",
+				"path": ["metadata"],
+				"message": "Invalid input: expected record, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "record",
+				"code": "invalid_type",
+				"path": ["metadata"],
+				"message": "Invalid input: expected record, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "record",
+				"code": "invalid_type",
+				"path": ["metadata"],
+				"message": "Invalid input: expected record, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "record",
+				"code": "invalid_type",
+				"path": ["metadata"],
+				"message": "Invalid input: expected record, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "record",
+				"code": "invalid_type",
+				"path": ["metadata"],
+				"message": "Invalid input: expected record, received array"
+			}
+		]
+	},
+	{
+		"output": {
+			"kind": "skill",
+			"key": "skills/review",
+			"name": "review",
+			"description": null,
+			"path": "skills/review",
+			"files": [
+				{
+					"path": "SKILL.md",
+					"content": "# Skill"
+				}
+			],
+			"metadata": {}
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "record",
+				"code": "invalid_type",
+				"path": ["metadata"],
+				"message": "Invalid input: expected record, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": {
+					"length": 8,
+					"first": "instructions",
+					"sha256": "63298f4942c04346670d0c1a4dd36316fd1823d9b0ac6ee98e226cb57348d811"
+				},
+				"path": ["kind"],
+				"message": "Invalid option: expected one of \"instructions\"|\"prompt\"|\"skill\"|\"plugin\"|\"script\"|\"mcp-server\"|\"settings\"|\"env-set\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["key"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["name"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["description"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["path"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": ["files"],
+				"message": "Invalid input: expected array, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "record",
+				"code": "invalid_type",
+				"path": ["metadata"],
+				"message": "Invalid input: expected record, received undefined"
+			}
+		]
+	},
+	{
+		"output": {
+			"kind": "skill",
+			"key": "skills/review",
+			"name": "review",
+			"description": null,
+			"path": "skills/review",
+			"files": [
+				{
+					"path": "SKILL.md",
+					"content": "# Skill"
+				}
+			],
+			"metadata": {}
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"issues": {
+			"length": 7,
+			"first": {
+				"code": "invalid_value",
+				"values": {
+					"length": 8,
+					"first": "instructions",
+					"sha256": "63298f4942c04346670d0c1a4dd36316fd1823d9b0ac6ee98e226cb57348d811"
+				},
+				"path": ["kind"],
+				"message": "Invalid option: expected one of \"instructions\"|\"prompt\"|\"skill\"|\"plugin\"|\"script\"|\"mcp-server\"|\"settings\"|\"env-set\""
+			},
+			"sha256": "08b5384a20da09aefeaff4c72a8d9543c202b549ab9eb2e6fe53f5321fec28b6"
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"runtime": "claude-code",
+			"key": "main",
+			"name": "Claude Code",
+			"description": null,
+			"model": null,
+			"path": null,
+			"metadata": {},
+			"assets": []
+		}
+	},
+	{
+		"output": {
+			"runtime": "claude-code",
+			"key": "main",
+			"name": "Claude Code",
+			"description": null,
+			"model": null,
+			"path": null,
+			"metadata": {},
+			"assets": []
+		}
+	},
+	{
+		"output": {
+			"runtime": "codex",
+			"key": "main",
+			"name": "Claude Code",
+			"description": null,
+			"model": null,
+			"path": null,
+			"metadata": {},
+			"assets": []
+		}
+	},
+	{
+		"output": {
+			"runtime": "gemini-cli",
+			"key": "main",
+			"name": "Claude Code",
+			"description": null,
+			"model": null,
+			"path": null,
+			"metadata": {},
+			"assets": []
+		}
+	},
+	{
+		"output": {
+			"runtime": "cursor",
+			"key": "main",
+			"name": "Claude Code",
+			"description": null,
+			"model": null,
+			"path": null,
+			"metadata": {},
+			"assets": []
+		}
+	},
+	{
+		"output": {
+			"runtime": "copilot",
+			"key": "main",
+			"name": "Claude Code",
+			"description": null,
+			"model": null,
+			"path": null,
+			"metadata": {},
+			"assets": []
+		}
+	},
+	{
+		"output": {
+			"runtime": "devin",
+			"key": "main",
+			"name": "Claude Code",
+			"description": null,
+			"model": null,
+			"path": null,
+			"metadata": {},
+			"assets": []
+		}
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": {
+					"length": 6,
+					"first": "claude-code",
+					"sha256": "44f4143e011c49a90891c0695131625af9f6fa550780b7f3e66b4e625a6df2cf"
+				},
+				"path": ["runtime"],
+				"message": "Invalid option: expected one of \"claude-code\"|\"codex\"|\"gemini-cli\"|\"cursor\"|\"copilot\"|\"devin\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": {
+					"length": 6,
+					"first": "claude-code",
+					"sha256": "44f4143e011c49a90891c0695131625af9f6fa550780b7f3e66b4e625a6df2cf"
+				},
+				"path": ["runtime"],
+				"message": "Invalid option: expected one of \"claude-code\"|\"codex\"|\"gemini-cli\"|\"cursor\"|\"copilot\"|\"devin\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": {
+					"length": 6,
+					"first": "claude-code",
+					"sha256": "44f4143e011c49a90891c0695131625af9f6fa550780b7f3e66b4e625a6df2cf"
+				},
+				"path": ["runtime"],
+				"message": "Invalid option: expected one of \"claude-code\"|\"codex\"|\"gemini-cli\"|\"cursor\"|\"copilot\"|\"devin\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": {
+					"length": 6,
+					"first": "claude-code",
+					"sha256": "44f4143e011c49a90891c0695131625af9f6fa550780b7f3e66b4e625a6df2cf"
+				},
+				"path": ["runtime"],
+				"message": "Invalid option: expected one of \"claude-code\"|\"codex\"|\"gemini-cli\"|\"cursor\"|\"copilot\"|\"devin\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": {
+					"length": 6,
+					"first": "claude-code",
+					"sha256": "44f4143e011c49a90891c0695131625af9f6fa550780b7f3e66b4e625a6df2cf"
+				},
+				"path": ["runtime"],
+				"message": "Invalid option: expected one of \"claude-code\"|\"codex\"|\"gemini-cli\"|\"cursor\"|\"copilot\"|\"devin\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": {
+					"length": 6,
+					"first": "claude-code",
+					"sha256": "44f4143e011c49a90891c0695131625af9f6fa550780b7f3e66b4e625a6df2cf"
+				},
+				"path": ["runtime"],
+				"message": "Invalid option: expected one of \"claude-code\"|\"codex\"|\"gemini-cli\"|\"cursor\"|\"copilot\"|\"devin\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": {
+					"length": 6,
+					"first": "claude-code",
+					"sha256": "44f4143e011c49a90891c0695131625af9f6fa550780b7f3e66b4e625a6df2cf"
+				},
+				"path": ["runtime"],
+				"message": "Invalid option: expected one of \"claude-code\"|\"codex\"|\"gemini-cli\"|\"cursor\"|\"copilot\"|\"devin\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": {
+					"length": 6,
+					"first": "claude-code",
+					"sha256": "44f4143e011c49a90891c0695131625af9f6fa550780b7f3e66b4e625a6df2cf"
+				},
+				"path": ["runtime"],
+				"message": "Invalid option: expected one of \"claude-code\"|\"codex\"|\"gemini-cli\"|\"cursor\"|\"copilot\"|\"devin\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": {
+					"length": 6,
+					"first": "claude-code",
+					"sha256": "44f4143e011c49a90891c0695131625af9f6fa550780b7f3e66b4e625a6df2cf"
+				},
+				"path": ["runtime"],
+				"message": "Invalid option: expected one of \"claude-code\"|\"codex\"|\"gemini-cli\"|\"cursor\"|\"copilot\"|\"devin\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": {
+					"length": 6,
+					"first": "claude-code",
+					"sha256": "44f4143e011c49a90891c0695131625af9f6fa550780b7f3e66b4e625a6df2cf"
+				},
+				"path": ["runtime"],
+				"message": "Invalid option: expected one of \"claude-code\"|\"codex\"|\"gemini-cli\"|\"cursor\"|\"copilot\"|\"devin\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["key"],
+				"message": "Too small: expected string to have >=1 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"runtime": "claude-code",
+			"key": "x",
+			"name": "Claude Code",
+			"description": null,
+			"model": null,
+			"path": null,
+			"metadata": {},
+			"assets": []
+		}
+	},
+	{
+		"output": {
+			"runtime": "claude-code",
+			"key": "  x  ",
+			"name": "Claude Code",
+			"description": null,
+			"model": null,
+			"path": null,
+			"metadata": {},
+			"assets": []
+		}
+	},
+	{
+		"output": {
+			"runtime": "claude-code",
+			"key": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"name": "Claude Code",
+			"description": null,
+			"model": null,
+			"path": null,
+			"metadata": {},
+			"assets": []
+		}
+	},
+	{
+		"output": {
+			"runtime": "claude-code",
+			"key": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"name": "Claude Code",
+			"description": null,
+			"model": null,
+			"path": null,
+			"metadata": {},
+			"assets": []
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 1200,
+				"inclusive": true,
+				"path": ["key"],
+				"message": "Too big: expected string to have <=1200 characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["key"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["key"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["key"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["key"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"runtime": "claude-code",
+			"key": "5",
+			"name": "Claude Code",
+			"description": null,
+			"model": null,
+			"path": null,
+			"metadata": {},
+			"assets": []
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["key"],
+				"message": "Invalid input: expected string, received array"
+			},
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["key"],
+				"message": "Too small: expected array to have >=1 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["key"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["key"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["name"],
+				"message": "Too small: expected string to have >=1 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"runtime": "claude-code",
+			"key": "main",
+			"name": "x",
+			"description": null,
+			"model": null,
+			"path": null,
+			"metadata": {},
+			"assets": []
+		}
+	},
+	{
+		"output": {
+			"runtime": "claude-code",
+			"key": "main",
+			"name": "  x  ",
+			"description": null,
+			"model": null,
+			"path": null,
+			"metadata": {},
+			"assets": []
+		}
+	},
+	{
+		"output": {
+			"runtime": "claude-code",
+			"key": "main",
+			"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"description": null,
+			"model": null,
+			"path": null,
+			"metadata": {},
+			"assets": []
+		}
+	},
+	{
+		"output": {
+			"runtime": "claude-code",
+			"key": "main",
+			"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"description": null,
+			"model": null,
+			"path": null,
+			"metadata": {},
+			"assets": []
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 200,
+				"inclusive": true,
+				"path": ["name"],
+				"message": "Too big: expected string to have <=200 characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["name"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["name"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["name"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["name"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"runtime": "claude-code",
+			"key": "main",
+			"name": "5",
+			"description": null,
+			"model": null,
+			"path": null,
+			"metadata": {},
+			"assets": []
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["name"],
+				"message": "Invalid input: expected string, received array"
+			},
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["name"],
+				"message": "Too small: expected array to have >=1 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["name"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["name"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"runtime": "claude-code",
+			"key": "main",
+			"name": "Claude Code",
+			"description": "Writes code",
+			"model": null,
+			"path": null,
+			"metadata": {},
+			"assets": []
+		}
+	},
+	{
+		"output": {
+			"runtime": "claude-code",
+			"key": "main",
+			"name": "Claude Code",
+			"description": "",
+			"model": null,
+			"path": null,
+			"metadata": {},
+			"assets": []
+		}
+	},
+	{
+		"output": {
+			"runtime": "claude-code",
+			"key": "main",
+			"name": "Claude Code",
+			"description": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"model": null,
+			"path": null,
+			"metadata": {},
+			"assets": []
+		}
+	},
+	{
+		"output": {
+			"runtime": "claude-code",
+			"key": "main",
+			"name": "Claude Code",
+			"description": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"model": null,
+			"path": null,
+			"metadata": {},
+			"assets": []
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 2000,
+				"inclusive": true,
+				"path": ["description"],
+				"message": "Too big: expected string to have <=2000 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"runtime": "claude-code",
+			"key": "main",
+			"name": "Claude Code",
+			"description": null,
+			"model": null,
+			"path": null,
+			"metadata": {},
+			"assets": []
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["description"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["description"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["description"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"runtime": "claude-code",
+			"key": "main",
+			"name": "Claude Code",
+			"description": "5",
+			"model": null,
+			"path": null,
+			"metadata": {},
+			"assets": []
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["description"],
+				"message": "Invalid input: expected string, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["description"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["description"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"runtime": "claude-code",
+			"key": "main",
+			"name": "Claude Code",
+			"description": null,
+			"model": "sonnet",
+			"path": null,
+			"metadata": {},
+			"assets": []
+		}
+	},
+	{
+		"output": {
+			"runtime": "claude-code",
+			"key": "main",
+			"name": "Claude Code",
+			"description": null,
+			"model": "",
+			"path": null,
+			"metadata": {},
+			"assets": []
+		}
+	},
+	{
+		"output": {
+			"runtime": "claude-code",
+			"key": "main",
+			"name": "Claude Code",
+			"description": null,
+			"model": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"path": null,
+			"metadata": {},
+			"assets": []
+		}
+	},
+	{
+		"output": {
+			"runtime": "claude-code",
+			"key": "main",
+			"name": "Claude Code",
+			"description": null,
+			"model": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"path": null,
+			"metadata": {},
+			"assets": []
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 200,
+				"inclusive": true,
+				"path": ["model"],
+				"message": "Too big: expected string to have <=200 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"runtime": "claude-code",
+			"key": "main",
+			"name": "Claude Code",
+			"description": null,
+			"model": null,
+			"path": null,
+			"metadata": {},
+			"assets": []
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["model"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["model"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["model"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"runtime": "claude-code",
+			"key": "main",
+			"name": "Claude Code",
+			"description": null,
+			"model": "5",
+			"path": null,
+			"metadata": {},
+			"assets": []
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["model"],
+				"message": "Invalid input: expected string, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["model"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["model"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"runtime": "claude-code",
+			"key": "main",
+			"name": "Claude Code",
+			"description": null,
+			"model": null,
+			"path": ".claude/agents/review.md",
+			"metadata": {},
+			"assets": []
+		}
+	},
+	{
+		"output": {
+			"runtime": "claude-code",
+			"key": "main",
+			"name": "Claude Code",
+			"description": null,
+			"model": null,
+			"path": "README.md",
+			"metadata": {},
+			"assets": []
+		}
+	},
+	{
+		"output": {
+			"runtime": "claude-code",
+			"key": "main",
+			"name": "Claude Code",
+			"description": null,
+			"model": null,
+			"path": "docs/guide.md",
+			"metadata": {},
+			"assets": []
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["path"],
+				"message": "Too small: expected string to have >=1 characters"
+			},
+			{
+				"code": "custom",
+				"path": ["path"],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["path"],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["path"],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["path"],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["path"],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["path"],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["path"],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["path"],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["path"],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"output": {
+			"runtime": "claude-code",
+			"key": "main",
+			"name": "Claude Code",
+			"description": null,
+			"model": null,
+			"path": " spaced name.md ",
+			"metadata": {},
+			"assets": []
+		}
+	},
+	{
+		"output": {
+			"runtime": "claude-code",
+			"key": "main",
+			"name": "Claude Code",
+			"description": null,
+			"model": null,
+			"path": "ü/ß.md",
+			"metadata": {},
+			"assets": []
+		}
+	},
+	{
+		"output": {
+			"runtime": "claude-code",
+			"key": "main",
+			"name": "Claude Code",
+			"description": null,
+			"model": null,
+			"path": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"metadata": {},
+			"assets": []
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 1024,
+				"inclusive": true,
+				"path": ["path"],
+				"message": "Too big: expected string to have <=1024 characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 1024,
+				"inclusive": true,
+				"path": ["path"],
+				"message": "Too big: expected string to have <=1024 characters"
+			},
+			{
+				"code": "custom",
+				"path": ["path"],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"output": {
+			"runtime": "claude-code",
+			"key": "main",
+			"name": "Claude Code",
+			"description": null,
+			"model": null,
+			"path": null,
+			"metadata": {},
+			"assets": []
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["path"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["path"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["path"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"runtime": "claude-code",
+			"key": "main",
+			"name": "Claude Code",
+			"description": null,
+			"model": null,
+			"path": "5",
+			"metadata": {},
+			"assets": []
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["path"],
+				"message": "Invalid input: expected string, received array"
+			},
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["path"],
+				"message": "Too small: expected array to have >=1 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["path"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["path"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"runtime": "claude-code",
+			"key": "main",
+			"name": "Claude Code",
+			"description": null,
+			"model": null,
+			"path": null,
+			"metadata": {},
+			"assets": []
+		}
+	},
+	{
+		"output": {
+			"runtime": "claude-code",
+			"key": "main",
+			"name": "Claude Code",
+			"description": null,
+			"model": null,
+			"path": null,
+			"metadata": {
+				"model": "sonnet",
+				"tools": ["Read", "Grep"],
+				"max": 3,
+				"strict": true,
+				"note": null
+			},
+			"assets": []
+		}
+	},
+	{
+		"output": {
+			"runtime": "claude-code",
+			"key": "main",
+			"name": "Claude Code",
+			"description": null,
+			"model": null,
+			"path": null,
+			"metadata": {
+				"k1": "x",
+				"k2": "x",
+				"k3": "x",
+				"k4": "x",
+				"k5": "x",
+				"k6": "x",
+				"k7": "x",
+				"k8": "x",
+				"k9": "x",
+				"k10": "x",
+				"k11": "x",
+				"k12": "x",
+				"k13": "x",
+				"k14": "x",
+				"k15": "x",
+				"k16": "x",
+				"k17": "x",
+				"k18": "x",
+				"k19": "x",
+				"k20": "x",
+				"k21": "x",
+				"k22": "x",
+				"k23": "x",
+				"k24": "x",
+				"k25": "x",
+				"k26": "x",
+				"k27": "x",
+				"k28": "x",
+				"k29": "x",
+				"k30": "x",
+				"k31": "x",
+				"k32": "x",
+				"k33": "x",
+				"k34": "x",
+				"k35": "x",
+				"k36": "x",
+				"k37": "x",
+				"k38": "x",
+				"k39": "x",
+				"k40": "x",
+				"k41": "x",
+				"k42": "x",
+				"k43": "x",
+				"k44": "x",
+				"k45": "x",
+				"k46": "x",
+				"k47": "x",
+				"k48": "x",
+				"k49": "x",
+				"k50": "x"
+			},
+			"assets": []
+		}
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["metadata"],
+				"message": "At most 50 fields"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["metadata"],
+				"message": "At most 50 fields"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_key",
+				"origin": "record",
+				"issues": [
+					{
+						"origin": "string",
+						"code": "too_small",
+						"minimum": 1,
+						"inclusive": true,
+						"path": [],
+						"message": "Too small: expected string to have >=1 characters"
+					}
+				],
+				"path": ["metadata", ""],
+				"message": "Invalid key in record"
+			}
+		]
+	},
+	{
+		"output": {
+			"runtime": "claude-code",
+			"key": "main",
+			"name": "Claude Code",
+			"description": null,
+			"model": null,
+			"path": null,
+			"metadata": {
+				"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": "x"
+			},
+			"assets": []
+		}
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_key",
+				"origin": "record",
+				"issues": [
+					{
+						"origin": "string",
+						"code": "too_big",
+						"maximum": 100,
+						"inclusive": true,
+						"path": [],
+						"message": "Too big: expected string to have <=100 characters"
+					}
+				],
+				"path": [
+					"metadata",
+					"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+				],
+				"message": "Invalid key in record"
+			}
+		]
+	},
+	{
+		"output": {
+			"runtime": "claude-code",
+			"key": "main",
+			"name": "Claude Code",
+			"description": null,
+			"model": null,
+			"path": null,
+			"metadata": {
+				"note": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			},
+			"assets": []
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 2000,
+				"inclusive": true,
+				"path": ["metadata", "note"],
+				"message": "Too big: expected string to have <=2000 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"runtime": "claude-code",
+			"key": "main",
+			"name": "Claude Code",
+			"description": null,
+			"model": null,
+			"path": null,
+			"metadata": {
+				"tools": {
+					"length": 200,
+					"first": "t",
+					"sha256": "51c1523fbc4b83c03e789de73802ea710639e7a8f7a11f59690133295ebee811"
+				}
+			},
+			"assets": []
+		}
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_union",
+				"errors": {
+					"length": 5,
+					"first": [
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": [],
+							"message": "Invalid input: expected string, received array"
+						}
+					],
+					"sha256": "edc3d650054b5760f02c342851e9e7ab879e167837ee5381869abc2536b435d8"
+				},
+				"path": ["metadata", "tools"],
+				"message": "Invalid input"
+			}
+		]
+	},
+	{
+		"output": {
+			"runtime": "claude-code",
+			"key": "main",
+			"name": "Claude Code",
+			"description": null,
+			"model": null,
+			"path": null,
+			"metadata": {
+				"tools": [
+					"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+				]
+			},
+			"assets": []
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 500,
+				"inclusive": true,
+				"path": ["metadata", "tools", 0],
+				"message": "Too big: expected string to have <=500 characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_union",
+				"errors": {
+					"length": 5,
+					"first": [
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": [],
+							"message": "Invalid input: expected string, received array"
+						}
+					],
+					"sha256": "6d1832931a9a75fdd1011df126a8dcd898e1e2bd972b4b4f991c6433c00ef09c"
+				},
+				"path": ["metadata", "tools"],
+				"message": "Invalid input"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_union",
+				"errors": {
+					"length": 5,
+					"first": [
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": [],
+							"message": "Invalid input: expected string, received object"
+						}
+					],
+					"sha256": "c5697d5a8d1da7a234db8e7f3975c49ddbace6325add0e3a2e5f80beb80e28e3"
+				},
+				"path": ["metadata", "nested"],
+				"message": "Invalid input"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_union",
+				"errors": {
+					"length": 5,
+					"first": [
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": [],
+							"message": "Invalid input: expected string, received NaN"
+						}
+					],
+					"sha256": "0b7f7c2d1a9adca756ac44b825cc3def5a71e4b89c057a5a090349b3efed27f3"
+				},
+				"path": ["metadata", "count"],
+				"message": "Invalid input"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_union",
+				"errors": {
+					"length": 5,
+					"first": [
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": [],
+							"message": "Invalid input: expected string, received Infinity"
+						}
+					],
+					"sha256": "2943cb4caa8ca00143487516a343abf7e2070b730dd67482862134767b7fe91c"
+				},
+				"path": ["metadata", "count"],
+				"message": "Invalid input"
+			}
+		]
+	},
+	{
+		"output": {
+			"runtime": "claude-code",
+			"key": "main",
+			"name": "Claude Code",
+			"description": null,
+			"model": null,
+			"path": null,
+			"metadata": {
+				"count": 1.5
+			},
+			"assets": []
+		}
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_union",
+				"errors": {
+					"length": 5,
+					"first": [
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": [],
+							"message": "Invalid input: expected string, received undefined"
+						}
+					],
+					"sha256": "317daef5696751f41894a67337f9eae4eab7d55c93e65694b6cc0b10ba38b683"
+				},
+				"path": ["metadata", "gone"],
+				"message": "Invalid input"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_key",
+				"origin": "record",
+				"issues": [
+					{
+						"origin": "string",
+						"code": "too_big",
+						"maximum": 100,
+						"inclusive": true,
+						"path": [],
+						"message": "Too big: expected string to have <=100 characters"
+					}
+				],
+				"path": [
+					"metadata",
+					"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+				],
+				"message": "Invalid key in record"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_key",
+				"origin": "record",
+				"issues": [
+					{
+						"origin": "string",
+						"code": "too_small",
+						"minimum": 1,
+						"inclusive": true,
+						"path": [],
+						"message": "Too small: expected string to have >=1 characters"
+					}
+				],
+				"path": ["metadata", ""],
+				"message": "Invalid key in record"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "record",
+				"code": "invalid_type",
+				"path": ["metadata"],
+				"message": "Invalid input: expected record, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "record",
+				"code": "invalid_type",
+				"path": ["metadata"],
+				"message": "Invalid input: expected record, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "record",
+				"code": "invalid_type",
+				"path": ["metadata"],
+				"message": "Invalid input: expected record, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "record",
+				"code": "invalid_type",
+				"path": ["metadata"],
+				"message": "Invalid input: expected record, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "record",
+				"code": "invalid_type",
+				"path": ["metadata"],
+				"message": "Invalid input: expected record, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "record",
+				"code": "invalid_type",
+				"path": ["metadata"],
+				"message": "Invalid input: expected record, received array"
+			}
+		]
+	},
+	{
+		"output": {
+			"runtime": "claude-code",
+			"key": "main",
+			"name": "Claude Code",
+			"description": null,
+			"model": null,
+			"path": null,
+			"metadata": {},
+			"assets": []
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "record",
+				"code": "invalid_type",
+				"path": ["metadata"],
+				"message": "Invalid input: expected record, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"runtime": "claude-code",
+			"key": "main",
+			"name": "Claude Code",
+			"description": null,
+			"model": null,
+			"path": null,
+			"metadata": {},
+			"assets": ["skills/review"]
+		}
+	},
+	{
+		"output": {
+			"runtime": "claude-code",
+			"key": "main",
+			"name": "Claude Code",
+			"description": null,
+			"model": null,
+			"path": null,
+			"metadata": {},
+			"assets": [""]
+		}
+	},
+	{
+		"output": {
+			"runtime": "claude-code",
+			"key": "main",
+			"name": "Claude Code",
+			"description": null,
+			"model": null,
+			"path": null,
+			"metadata": {},
+			"assets": {
+				"length": 5000,
+				"first": "k0",
+				"sha256": "2e59e30e6d3b7ed8c875702287c2211e0adf11b4cc5817a79e5a2679ae44901c"
+			}
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "array",
+				"code": "too_big",
+				"maximum": 5000,
+				"inclusive": true,
+				"path": ["assets"],
+				"message": "Too big: expected array to have <=5000 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["assets", 1],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["assets", 0],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": ["assets"],
+				"message": "Invalid input: expected array, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": {
+					"length": 6,
+					"first": "claude-code",
+					"sha256": "44f4143e011c49a90891c0695131625af9f6fa550780b7f3e66b4e625a6df2cf"
+				},
+				"path": ["runtime"],
+				"message": "Invalid option: expected one of \"claude-code\"|\"codex\"|\"gemini-cli\"|\"cursor\"|\"copilot\"|\"devin\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["key"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["name"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["description"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["model"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["path"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "record",
+				"code": "invalid_type",
+				"path": ["metadata"],
+				"message": "Invalid input: expected record, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": ["assets"],
+				"message": "Invalid input: expected array, received undefined"
+			}
+		]
+	},
+	{
+		"output": {
+			"runtime": "claude-code",
+			"key": "main",
+			"name": "Claude Code",
+			"description": null,
+			"model": null,
+			"path": null,
+			"metadata": {},
+			"assets": []
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"issues": {
+			"length": 8,
+			"first": {
+				"code": "invalid_value",
+				"values": {
+					"length": 6,
+					"first": "claude-code",
+					"sha256": "44f4143e011c49a90891c0695131625af9f6fa550780b7f3e66b4e625a6df2cf"
+				},
+				"path": ["runtime"],
+				"message": "Invalid option: expected one of \"claude-code\"|\"codex\"|\"gemini-cli\"|\"cursor\"|\"copilot\"|\"devin\""
+			},
+			"sha256": "10f3ff9ec3815cd2b9a050b96eb86af78d9a488fa094651483695f9588f8d1d4"
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"path": "settings.json",
+			"message": "Not valid JSON"
+		}
+	},
+	{
+		"output": {
+			"path": "README.md",
+			"message": "Not valid JSON"
+		}
+	},
+	{
+		"output": {
+			"path": "docs/guide.md",
+			"message": "Not valid JSON"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["path"],
+				"message": "Too small: expected string to have >=1 characters"
+			},
+			{
+				"code": "custom",
+				"path": ["path"],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["path"],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["path"],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["path"],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["path"],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["path"],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["path"],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["path"],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["path"],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"output": {
+			"path": " spaced name.md ",
+			"message": "Not valid JSON"
+		}
+	},
+	{
+		"output": {
+			"path": "ü/ß.md",
+			"message": "Not valid JSON"
+		}
+	},
+	{
+		"output": {
+			"path": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"message": "Not valid JSON"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 1024,
+				"inclusive": true,
+				"path": ["path"],
+				"message": "Too big: expected string to have <=1024 characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 1024,
+				"inclusive": true,
+				"path": ["path"],
+				"message": "Too big: expected string to have <=1024 characters"
+			},
+			{
+				"code": "custom",
+				"path": ["path"],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"output": {
+			"path": null,
+			"message": "Not valid JSON"
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["path"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["path"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["path"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"path": "5",
+			"message": "Not valid JSON"
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["path"],
+				"message": "Invalid input: expected string, received array"
+			},
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["path"],
+				"message": "Too small: expected array to have >=1 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["path"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["path"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["message"],
+				"message": "Too small: expected string to have >=1 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"path": "settings.json",
+			"message": "x"
+		}
+	},
+	{
+		"output": {
+			"path": "settings.json",
+			"message": "  x  "
+		}
+	},
+	{
+		"output": {
+			"path": "settings.json",
+			"message": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"output": {
+			"path": "settings.json",
+			"message": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 500,
+				"inclusive": true,
+				"path": ["message"],
+				"message": "Too big: expected string to have <=500 characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["message"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["message"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["message"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["message"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"path": "settings.json",
+			"message": "5"
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["message"],
+				"message": "Invalid input: expected string, received array"
+			},
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["message"],
+				"message": "Too small: expected array to have >=1 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["message"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["message"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["path"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["message"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"output": {
+			"path": "settings.json",
+			"message": "Not valid JSON"
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["path"],
+				"message": "Invalid input: expected string, received undefined"
+			},
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["message"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"scannedAt": 1,
+			"agents": [
+				{
+					"runtime": "claude-code",
+					"key": "main",
+					"name": "Claude Code",
+					"description": null,
+					"model": null,
+					"path": null,
+					"metadata": {},
+					"assets": ["skills/review"]
+				}
+			],
+			"assets": [
+				{
+					"kind": "skill",
+					"key": "skills/review",
+					"name": "review",
+					"description": null,
+					"path": "skills/review",
+					"files": [
+						{
+							"path": "SKILL.md",
+							"content": "# Skill"
+						}
+					],
+					"metadata": {}
+				}
+			],
+			"problems": [],
+			"files": [
+				{
+					"path": "SKILL.md",
+					"blob": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"size": 7,
+					"symlink": false
+				}
+			]
+		}
+	},
+	{
+		"output": {
+			"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"scannedAt": 1,
+			"agents": [
+				{
+					"runtime": "claude-code",
+					"key": "main",
+					"name": "Claude Code",
+					"description": null,
+					"model": null,
+					"path": null,
+					"metadata": {},
+					"assets": ["skills/review"]
+				}
+			],
+			"assets": [
+				{
+					"kind": "skill",
+					"key": "skills/review",
+					"name": "review",
+					"description": null,
+					"path": "skills/review",
+					"files": [
+						{
+							"path": "SKILL.md",
+							"content": "# Skill"
+						}
+					],
+					"metadata": {}
+				}
+			],
+			"problems": [],
+			"files": [
+				{
+					"path": "SKILL.md",
+					"blob": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"size": 7,
+					"symlink": false
+				}
+			]
+		}
+	},
+	{
+		"output": {
+			"commit": "0123456789abcdef0123456789abcdef01234567",
+			"scannedAt": 1,
+			"agents": [
+				{
+					"runtime": "claude-code",
+					"key": "main",
+					"name": "Claude Code",
+					"description": null,
+					"model": null,
+					"path": null,
+					"metadata": {},
+					"assets": ["skills/review"]
+				}
+			],
+			"assets": [
+				{
+					"kind": "skill",
+					"key": "skills/review",
+					"name": "review",
+					"description": null,
+					"path": "skills/review",
+					"files": [
+						{
+							"path": "SKILL.md",
+							"content": "# Skill"
+						}
+					],
+					"metadata": {}
+				}
+			],
+			"problems": [],
+			"files": [
+				{
+					"path": "SKILL.md",
+					"blob": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"size": 7,
+					"symlink": false
+				}
+			]
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{40}$/",
+				"path": ["commit"],
+				"message": "Must be a Git object id"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{40}$/",
+				"path": ["commit"],
+				"message": "Must be a Git object id"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{40}$/",
+				"path": ["commit"],
+				"message": "Must be a Git object id"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{40}$/",
+				"path": ["commit"],
+				"message": "Must be a Git object id"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{40}$/",
+				"path": ["commit"],
+				"message": "Must be a Git object id"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{40}$/",
+				"path": ["commit"],
+				"message": "Must be a Git object id"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["commit"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["commit"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["commit"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["commit"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{40}$/",
+				"path": ["commit"],
+				"message": "Must be a Git object id"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["commit"],
+				"message": "Invalid input: expected string, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["commit"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["commit"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"scannedAt": 0,
+			"agents": [
+				{
+					"runtime": "claude-code",
+					"key": "main",
+					"name": "Claude Code",
+					"description": null,
+					"model": null,
+					"path": null,
+					"metadata": {},
+					"assets": ["skills/review"]
+				}
+			],
+			"assets": [
+				{
+					"kind": "skill",
+					"key": "skills/review",
+					"name": "review",
+					"description": null,
+					"path": "skills/review",
+					"files": [
+						{
+							"path": "SKILL.md",
+							"content": "# Skill"
+						}
+					],
+					"metadata": {}
+				}
+			],
+			"problems": [],
+			"files": [
+				{
+					"path": "SKILL.md",
+					"blob": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"size": 7,
+					"symlink": false
+				}
+			]
+		}
+	},
+	{
+		"output": {
+			"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"scannedAt": 1798243200000,
+			"agents": [
+				{
+					"runtime": "claude-code",
+					"key": "main",
+					"name": "Claude Code",
+					"description": null,
+					"model": null,
+					"path": null,
+					"metadata": {},
+					"assets": ["skills/review"]
+				}
+			],
+			"assets": [
+				{
+					"kind": "skill",
+					"key": "skills/review",
+					"name": "review",
+					"description": null,
+					"path": "skills/review",
+					"files": [
+						{
+							"path": "SKILL.md",
+							"content": "# Skill"
+						}
+					],
+					"metadata": {}
+				}
+			],
+			"problems": [],
+			"files": [
+				{
+					"path": "SKILL.md",
+					"blob": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"size": 7,
+					"symlink": false
+				}
+			]
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": true,
+				"path": ["scannedAt"],
+				"message": "Too small: expected number to be >=0"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "int",
+				"format": "safeint",
+				"code": "invalid_type",
+				"path": ["scannedAt"],
+				"message": "Invalid input: expected int, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "too_big",
+				"maximum": 9007199254740991,
+				"note": "Integers must be within the safe integer range.",
+				"origin": "int",
+				"inclusive": true,
+				"path": ["scannedAt"],
+				"message": "Too big: expected int to be <=9007199254740991"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"received": "Infinity",
+				"path": ["scannedAt"],
+				"message": "Invalid input: expected number, received Infinity"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["scannedAt"],
+				"message": "Invalid input: expected number, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["scannedAt"],
+				"message": "Invalid input: expected number, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["scannedAt"],
+				"message": "Invalid input: expected number, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["scannedAt"],
+				"message": "Invalid input: expected number, received boolean"
+			}
+		]
+	},
+	{
+		"output": {
+			"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"scannedAt": 5,
+			"agents": [
+				{
+					"runtime": "claude-code",
+					"key": "main",
+					"name": "Claude Code",
+					"description": null,
+					"model": null,
+					"path": null,
+					"metadata": {},
+					"assets": ["skills/review"]
+				}
+			],
+			"assets": [
+				{
+					"kind": "skill",
+					"key": "skills/review",
+					"name": "review",
+					"description": null,
+					"path": "skills/review",
+					"files": [
+						{
+							"path": "SKILL.md",
+							"content": "# Skill"
+						}
+					],
+					"metadata": {}
+				}
+			],
+			"problems": [],
+			"files": [
+				{
+					"path": "SKILL.md",
+					"blob": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"size": 7,
+					"symlink": false
+				}
+			]
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["scannedAt"],
+				"message": "Invalid input: expected number, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["scannedAt"],
+				"message": "Invalid input: expected number, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["scannedAt"],
+				"message": "Invalid input: expected number, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"received": "NaN",
+				"path": ["scannedAt"],
+				"message": "Invalid input: expected number, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"scannedAt": 1,
+			"agents": [],
+			"assets": [
+				{
+					"kind": "skill",
+					"key": "skills/review",
+					"name": "review",
+					"description": null,
+					"path": "skills/review",
+					"files": [
+						{
+							"path": "SKILL.md",
+							"content": "# Skill"
+						}
+					],
+					"metadata": {}
+				}
+			],
+			"problems": [],
+			"files": [
+				{
+					"path": "SKILL.md",
+					"blob": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"size": 7,
+					"symlink": false
+				}
+			]
+		}
+	},
+	{
+		"output": {
+			"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"scannedAt": 1,
+			"agents": {
+				"length": 500,
+				"first": {
+					"runtime": "claude-code",
+					"key": "a0",
+					"name": "Claude Code",
+					"description": null,
+					"model": null,
+					"path": null,
+					"metadata": {},
+					"assets": []
+				},
+				"sha256": "4d3bfcd6244ff85053a9c3efefc3e9117bcf6c9071b398dffd6c4fa47b993e98"
+			},
+			"assets": [
+				{
+					"kind": "skill",
+					"key": "skills/review",
+					"name": "review",
+					"description": null,
+					"path": "skills/review",
+					"files": [
+						{
+							"path": "SKILL.md",
+							"content": "# Skill"
+						}
+					],
+					"metadata": {}
+				}
+			],
+			"problems": [],
+			"files": [
+				{
+					"path": "SKILL.md",
+					"blob": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"size": 7,
+					"symlink": false
+				}
+			]
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "array",
+				"code": "too_big",
+				"maximum": 500,
+				"inclusive": true,
+				"path": ["agents"],
+				"message": "Too big: expected array to have <=500 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["agents", 1, "key"],
+				"message": "Duplicate key"
+			}
+		]
+	},
+	{
+		"output": {
+			"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"scannedAt": 1,
+			"agents": [
+				{
+					"runtime": "claude-code",
+					"key": "main",
+					"name": "Claude Code",
+					"description": null,
+					"model": null,
+					"path": null,
+					"metadata": {},
+					"assets": []
+				},
+				{
+					"runtime": "codex",
+					"key": "main",
+					"name": "Claude Code",
+					"description": null,
+					"model": null,
+					"path": null,
+					"metadata": {},
+					"assets": []
+				}
+			],
+			"assets": [
+				{
+					"kind": "skill",
+					"key": "skills/review",
+					"name": "review",
+					"description": null,
+					"path": "skills/review",
+					"files": [
+						{
+							"path": "SKILL.md",
+							"content": "# Skill"
+						}
+					],
+					"metadata": {}
+				}
+			],
+			"problems": [],
+			"files": [
+				{
+					"path": "SKILL.md",
+					"blob": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"size": 7,
+					"symlink": false
+				}
+			]
+		}
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": {
+					"length": 4,
+					"first": "agents",
+					"sha256": "2def8240e4e6abdd7abe6df5ee1d7baa8e86eccac08829405511812373382b6c"
+				},
+				"message": "No asset in this scan has this key"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": {
+					"length": 4,
+					"first": "agents",
+					"sha256": "159d6a6f46509a7a9879c2bc9377e7ad177220a7fe303ad067654fba8f074c71"
+				},
+				"message": "No asset in this scan has this key"
+			},
+			{
+				"code": "custom",
+				"path": {
+					"length": 4,
+					"first": "agents",
+					"sha256": "7fffd2d41b784b5319e65ef9d283b8f290796cc89ed6d129201b9958f34a8f2b"
+				},
+				"message": "No asset in this scan has this key"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["agents", 1, "key"],
+				"message": "Duplicate key"
+			},
+			{
+				"code": "custom",
+				"path": {
+					"length": 4,
+					"first": "agents",
+					"sha256": "abe440832d2ab98ac08977604c23ea6805306f7d7b59039380a4af1f36700112"
+				},
+				"message": "No asset in this scan has this key"
+			},
+			{
+				"code": "custom",
+				"path": ["agents", 2, "key"],
+				"message": "Duplicate key"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["agents", 1],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": {
+					"length": 4,
+					"first": "agents",
+					"sha256": "2def8240e4e6abdd7abe6df5ee1d7baa8e86eccac08829405511812373382b6c"
+				},
+				"message": "No asset in this scan has this key"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": {
+					"length": 4,
+					"first": "agents",
+					"sha256": "2def8240e4e6abdd7abe6df5ee1d7baa8e86eccac08829405511812373382b6c"
+				},
+				"message": "No asset in this scan has this key"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "array",
+				"code": "too_big",
+				"maximum": 5000,
+				"inclusive": true,
+				"path": ["assets"],
+				"message": "Too big: expected array to have <=5000 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["assets", 1, "key"],
+				"message": "Duplicate key"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": {
+					"length": 5,
+					"first": "assets",
+					"sha256": "687b56e4cc5de6ffad39dc05e1eb0ca9cb6a19ab69658c9b0324fe0b41af26fd"
+				},
+				"message": "Duplicate path"
+			},
+			{
+				"code": "custom",
+				"path": {
+					"length": 5,
+					"first": "assets",
+					"sha256": "d6b895f7ccd916c812f94bb2cb471f70696d4a4e3ccfbb559ed77d6817c27f8a"
+				},
+				"message": "Duplicate path"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["assets", 1, "key"],
+				"message": "Duplicate key"
+			},
+			{
+				"code": "custom",
+				"path": {
+					"length": 5,
+					"first": "assets",
+					"sha256": "7ee88b4506ac8d744d86723cd138c9533b4ca2dc35d57e3604efde90db28be2e"
+				},
+				"message": "Duplicate path"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["assets", 1],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"output": {
+			"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"scannedAt": 1,
+			"agents": [
+				{
+					"runtime": "claude-code",
+					"key": "main",
+					"name": "Claude Code",
+					"description": null,
+					"model": null,
+					"path": null,
+					"metadata": {},
+					"assets": ["skills/review"]
+				}
+			],
+			"assets": [
+				{
+					"kind": "skill",
+					"key": "skills/review",
+					"name": "review",
+					"description": null,
+					"path": "skills/review",
+					"files": [
+						{
+							"path": "SKILL.md",
+							"content": "# Skill"
+						}
+					],
+					"metadata": {}
+				}
+			],
+			"problems": {
+				"length": 100,
+				"first": {
+					"path": "settings.json",
+					"message": "p0"
+				},
+				"sha256": "c7d770e89835b117ba4def07aa7dddc9817efb0e5643129cf662b5aed7f4dd93"
+			},
+			"files": [
+				{
+					"path": "SKILL.md",
+					"blob": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"size": 7,
+					"symlink": false
+				}
+			]
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "array",
+				"code": "too_big",
+				"maximum": 100,
+				"inclusive": true,
+				"path": ["problems"],
+				"message": "Too big: expected array to have <=100 items"
+			}
+		]
+	},
+	{
+		"output": {
+			"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"scannedAt": 1,
+			"agents": [
+				{
+					"runtime": "claude-code",
+					"key": "main",
+					"name": "Claude Code",
+					"description": null,
+					"model": null,
+					"path": null,
+					"metadata": {},
+					"assets": ["skills/review"]
+				}
+			],
+			"assets": [
+				{
+					"kind": "skill",
+					"key": "skills/review",
+					"name": "review",
+					"description": null,
+					"path": "skills/review",
+					"files": [
+						{
+							"path": "SKILL.md",
+							"content": "# Skill"
+						}
+					],
+					"metadata": {}
+				}
+			],
+			"problems": [
+				{
+					"path": "settings.json",
+					"message": "Not valid JSON"
+				},
+				{
+					"path": "settings.json",
+					"message": "Not valid JSON"
+				}
+			],
+			"files": [
+				{
+					"path": "SKILL.md",
+					"blob": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"size": 7,
+					"symlink": false
+				}
+			]
+		}
+	},
+	{
+		"output": {
+			"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"scannedAt": 1,
+			"agents": [
+				{
+					"runtime": "claude-code",
+					"key": "main",
+					"name": "Claude Code",
+					"description": null,
+					"model": null,
+					"path": null,
+					"metadata": {},
+					"assets": ["skills/review"]
+				}
+			],
+			"assets": [
+				{
+					"kind": "skill",
+					"key": "skills/review",
+					"name": "review",
+					"description": null,
+					"path": "skills/review",
+					"files": [
+						{
+							"path": "SKILL.md",
+							"content": "# Skill"
+						}
+					],
+					"metadata": {}
+				}
+			],
+			"problems": [
+				{
+					"path": null,
+					"message": "Not valid JSON"
+				}
+			],
+			"files": [
+				{
+					"path": "SKILL.md",
+					"blob": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"size": 7,
+					"symlink": false
+				}
+			]
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["problems", 0, "message"],
+				"message": "Too small: expected string to have >=1 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"scannedAt": 1,
+			"agents": [
+				{
+					"runtime": "claude-code",
+					"key": "main",
+					"name": "Claude Code",
+					"description": null,
+					"model": null,
+					"path": null,
+					"metadata": {},
+					"assets": ["skills/review"]
+				}
+			],
+			"assets": [
+				{
+					"kind": "skill",
+					"key": "skills/review",
+					"name": "review",
+					"description": null,
+					"path": "skills/review",
+					"files": [
+						{
+							"path": "SKILL.md",
+							"content": "# Skill"
+						}
+					],
+					"metadata": {}
+				}
+			],
+			"problems": [],
+			"files": []
+		}
+	},
+	{
+		"output": {
+			"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"scannedAt": 1,
+			"agents": [
+				{
+					"runtime": "claude-code",
+					"key": "main",
+					"name": "Claude Code",
+					"description": null,
+					"model": null,
+					"path": null,
+					"metadata": {},
+					"assets": ["skills/review"]
+				}
+			],
+			"assets": [
+				{
+					"kind": "skill",
+					"key": "skills/review",
+					"name": "review",
+					"description": null,
+					"path": "skills/review",
+					"files": [
+						{
+							"path": "SKILL.md",
+							"content": "# Skill"
+						}
+					],
+					"metadata": {}
+				}
+			],
+			"problems": [],
+			"files": {
+				"length": 10000,
+				"first": {
+					"path": "f0",
+					"blob": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"size": 7,
+					"symlink": false
+				},
+				"sha256": "1ff2f475563a940d1547ed940779ff6dd573ec23b70bbc00ed07819bf17818cf"
+			}
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "array",
+				"code": "too_big",
+				"maximum": 10000,
+				"inclusive": true,
+				"path": ["files"],
+				"message": "Too big: expected array to have <=10000 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["files", 1, "path"],
+				"message": "Duplicate path"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["files", 1, "path"],
+				"message": "Duplicate path"
+			},
+			{
+				"code": "custom",
+				"path": ["files", 2, "path"],
+				"message": "Duplicate path"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["files", 1],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["commit"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["scannedAt"],
+				"message": "Invalid input: expected number, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": ["agents"],
+				"message": "Invalid input: expected array, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": ["assets"],
+				"message": "Invalid input: expected array, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": ["problems"],
+				"message": "Invalid input: expected array, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": ["files"],
+				"message": "Invalid input: expected array, received undefined"
+			}
+		]
+	},
+	{
+		"output": {
+			"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"scannedAt": 1,
+			"agents": [
+				{
+					"runtime": "claude-code",
+					"key": "main",
+					"name": "Claude Code",
+					"description": null,
+					"model": null,
+					"path": null,
+					"metadata": {},
+					"assets": ["skills/review"]
+				}
+			],
+			"assets": [
+				{
+					"kind": "skill",
+					"key": "skills/review",
+					"name": "review",
+					"description": null,
+					"path": "skills/review",
+					"files": [
+						{
+							"path": "SKILL.md",
+							"content": "# Skill"
+						}
+					],
+					"metadata": {}
+				}
+			],
+			"problems": [],
+			"files": [
+				{
+					"path": "SKILL.md",
+					"blob": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"size": 7,
+					"symlink": false
+				}
+			]
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"issues": {
+			"length": 6,
+			"first": {
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["commit"],
+				"message": "Invalid input: expected string, received undefined"
+			},
+			"sha256": "79df338fa7c67241232dd2c32996902e2a59c545c1d44f2039189b57578f2e3a"
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received NaN"
+			}
+		]
+	},
+	{
+		"issues": {
+			"length": 7,
+			"first": {
+				"code": "custom",
+				"path": ["files", 1, "path"],
+				"message": "Duplicate path"
+			},
+			"sha256": "67890b087a337b1ac9d85e36ce190c3997387e43820543ebdb1cef66624034d6"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{40}$/",
+				"path": ["commit"],
+				"message": "Must be a Git object id"
+			},
+			{
+				"code": "custom",
+				"path": ["files", 1, "path"],
+				"message": "Duplicate path"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["assets", 0, "name"],
+				"message": "Too small: expected string to have >=1 characters"
+			},
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["assets", 1, "name"],
+				"message": "Too small: expected string to have >=1 characters"
+			},
+			{
+				"code": "custom",
+				"path": ["assets", 1, "key"],
+				"message": "Duplicate key"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["agents", 0, "key"],
+				"message": "Too small: expected string to have >=1 characters"
+			},
+			{
+				"code": "custom",
+				"path": {
+					"length": 4,
+					"first": "agents",
+					"sha256": "2def8240e4e6abdd7abe6df5ee1d7baa8e86eccac08829405511812373382b6c"
+				},
+				"message": "No asset in this scan has this key"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": true,
+				"path": ["files", 0, "size"],
+				"message": "Too small: expected number to be >=0"
+			},
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": true,
+				"path": ["files", 1, "size"],
+				"message": "Too small: expected number to be >=0"
+			},
+			{
+				"code": "custom",
+				"path": ["files", 1, "path"],
+				"message": "Duplicate path"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["scannedAt"],
+				"message": "Invalid input: expected number, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": {
+					"length": 8,
+					"first": "instructions",
+					"sha256": "63298f4942c04346670d0c1a4dd36316fd1823d9b0ac6ee98e226cb57348d811"
+				},
+				"path": ["assets", 0, "kind"],
+				"message": "Invalid option: expected one of \"instructions\"|\"prompt\"|\"skill\"|\"plugin\"|\"script\"|\"mcp-server\"|\"settings\"|\"env-set\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "boolean",
+				"code": "invalid_type",
+				"path": ["files", 2, "symlink"],
+				"message": "Invalid input: expected boolean, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": {
+					"length": 4,
+					"first": "agents",
+					"sha256": "2def8240e4e6abdd7abe6df5ee1d7baa8e86eccac08829405511812373382b6c"
+				},
+				"message": "No asset in this scan has this key"
+			}
+		]
+	}
+]
