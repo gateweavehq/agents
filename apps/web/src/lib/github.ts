@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { z } from "zod";
+import * as v from "valibot";
 
 export interface GitHubInstallationSummary {
 	id: string;
@@ -12,7 +12,7 @@ export interface GitHubInstallationSummary {
  * caller may change the connection, and the installations linked. Null for non-members.
  */
 export const getGitHubSettings = createServerFn({ method: "GET" })
-	.validator(z.string().min(1))
+	.validator(v.pipe(v.string(), v.minLength(1)))
 	.handler(async ({ data: slug }) => {
 		const { currentMember } = await import("#/server/access");
 		const member = await currentMember(slug);
@@ -36,7 +36,12 @@ export const getGitHubSettings = createServerFn({ method: "GET" })
 
 /** Unlinks an installation from the workspace and drops its repositories. Admins only. */
 export const disconnectGitHub = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), installationId: z.string().min(1).max(32) }))
+	.validator(
+		v.object({
+			slug: v.pipe(v.string(), v.minLength(1)),
+			installationId: v.pipe(v.string(), v.minLength(1), v.maxLength(32)),
+		}),
+	)
 	.handler(async ({ data }) => {
 		const { currentMember } = await import("#/server/access");
 		const { isAdmin } = await import("#/lib/roles");
