@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { AgentDialog } from "#/components/registry/agent-dialogs";
 import { AgentList } from "#/components/registry/agent-list";
@@ -17,8 +17,16 @@ import { getProviderKeys } from "#/lib/providers";
 import { createAgent, getAgents, getLibrary } from "#/lib/registry";
 import { useDocumentTitle } from "#/lib/title";
 
+const pageSearch = trackConnectSearch.extend({ trackSource: trackSourceSearch.optional() });
+
 export const Route = createFileRoute("/$workspace/agents/")({
-	validateSearch: trackConnectSearch.extend({ trackSource: trackSourceSearch.optional() }),
+	validateSearch: (
+		search: Record<string, unknown>,
+	): ReturnType<typeof pageSearch.parse> & { open?: "agent" | "review" } => ({
+		...pageSearch.parse(search),
+		// The dialog a first step on the overview leads to.
+		...((search.open === "agent" || search.open === "review") && { open: search.open }),
+	}),
 	loader: ({ params }) => getAgents({ data: params.workspace }),
 	component: AgentsPage,
 });
@@ -30,6 +38,9 @@ function AgentsPage() {
 	const search = Route.useSearch();
 	useDocumentTitle("Agents");
 	useTrackConnectNotice(search.trackConnect);
+	const navigate = Route.useNavigate();
+	// Out of the address once it has opened, so that a reload does not open it again.
+	const opened = () => void navigate({ search: ({ open: _, ...rest }) => rest, replace: true });
 	const agents = data?.agents ?? [];
 
 	return (
@@ -41,7 +52,7 @@ function AgentsPage() {
 						The agents Gateweave runs, and the coding agents configured in your repositories.
 					</p>
 				</div>
-				{admin && <NewAgentButton />}
+				{admin && <NewAgentButton openNow={search.open === "agent"} onOpened={opened} />}
 			</header>
 			{agents.length === 0 ? (
 				<p className="rounded-lg border p-6 text-center text-sm text-muted-foreground">
@@ -53,12 +64,18 @@ function AgentsPage() {
 				<AgentList agents={agents} repositories={data?.repositories ?? []} />
 			)}
 			{admin && !demo && <TrackSources key={slug} slug={slug} notice={search.trackSource} />}
-			{admin && <ReadyMade gate={data?.reviewGate ?? null} />}
+			{admin && (
+				<ReadyMade
+					gate={data?.reviewGate ?? null}
+					openReview={search.open === "review"}
+					onOpened={opened}
+				/>
+			)}
 		</div>
 	);
 }
 
-function NewAgentButton() {
+function NewAgentButton({ openNow, onOpened }: { openNow: boolean; onOpened: () => void }) {
 	const { slug } = useWorkspace();
 	const navigate = useNavigate();
 	const [choices, setChoices] = useState<{
@@ -81,6 +98,12 @@ function NewAgentButton() {
 			setLoading(false);
 		}
 	}
+	// biome-ignore lint/correctness/useExhaustiveDependencies: once for each time the address asks
+	useEffect(() => {
+		if (!openNow) return;
+		void open();
+		onOpened();
+	}, [openNow]);
 
 	return (
 		<>
