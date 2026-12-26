@@ -19,6 +19,7 @@ import {
 	maxLength,
 	maxValue,
 	minLength,
+	nullValue,
 	number,
 	object,
 	type Problem,
@@ -81,6 +82,24 @@ export const metadata = z
 	)
 	.refine((fields) => Object.keys(fields).length <= 50, "At most 50 fields");
 export type Metadata = z.infer<typeof metadata>;
+
+/**
+ * `metadata`, for the Valibot schemas: the fields of a setup's assets. The zod one stays for
+ * repository scans until they move (AGT-391).
+ */
+const assetMetadata = pipe(
+	record(
+		pipe(string(), minLength(1), maxLength(100)),
+		union([
+			pipe(string(), maxLength(2000)),
+			number(),
+			boolean(),
+			nullValue(),
+			pipe(array(pipe(string(), maxLength(500))), maxLength(200)),
+		]),
+	),
+	refineWith((fields: Metadata) => (Object.keys(fields).length <= 50 ? null : "At most 50 fields")),
+);
 
 export const repositoryInput = z.object({
 	provider: z.enum(REPOSITORY_PROVIDERS),
@@ -269,19 +288,6 @@ export const projectPatch = object({
 export type ProjectPatch = v.InferInput<typeof projectPatch>;
 
 /**
- * zod's twin of `projectInput`, for `zodSetupInput`. It goes when the setup files move (AGT-391).
- */
-const zodProjectInput = z.object({
-	name: z.string().trim().min(1).max(100),
-	description: z
-		.string()
-		.trim()
-		.max(2000)
-		.nullable()
-		.transform((description) => description || null),
-});
-
-/**
  * Where "Add to library" puts a repository asset: a new library asset with this name, or a new
  * version of a library asset of the same kind.
  */
@@ -320,24 +326,23 @@ const filePath = pipe(
 );
 
 const FILE_TWICE = "A file is listed twice";
-export const libraryEditInput = object({
-	libraryAssetId: registryRowId,
-	files: pipe(
-		array(object({ path: filePath, content: pipe(string(), maxLength(MAX_WRITTEN_LENGTH)) })),
-		minLength(1),
-		maxLength(500),
-		refineWith((files: { path: string; content: string }[]) =>
-			new Set(files.map((file) => file.path)).size === files.length ? null : FILE_TWICE,
-		),
+/** A library asset's files: each path once, with at most `MAX_WRITTEN_LENGTH` of text. */
+const assetFiles = pipe(
+	array(object({ path: filePath, content: pipe(string(), maxLength(MAX_WRITTEN_LENGTH)) })),
+	minLength(1),
+	maxLength(500),
+	refineWith((files: { path: string; content: string }[]) =>
+		new Set(files.map((file) => file.path)).size === files.length ? null : FILE_TWICE,
 	),
-});
+);
+export const libraryEditInput = object({ libraryAssetId: registryRowId, files: assetFiles });
 export type LibraryEditInput = v.InferInput<typeof libraryEditInput>;
 /** The coding agents a setup configures, kept in the order of `SETUP_RUNTIMES`. */
 const CHOOSE_RUNTIME = "Choose at least one coding agent";
 const keptInOrder = (chosen: SetupRuntime[]) =>
 	SETUP_RUNTIMES.filter((runtime) => chosen.includes(runtime));
 
-export const setupInput = object({
+const setupFields = {
 	...projectFields,
 	runtimes: pipe(
 		array(picklist(SETUP_RUNTIMES)),
@@ -345,20 +350,9 @@ export const setupInput = object({
 		maxLength(SETUP_RUNTIMES.length),
 		v.transform(keptInOrder),
 	),
-});
+};
+export const setupInput = object(setupFields);
 export type SetupInput = v.InferInput<typeof setupInput>;
-
-/**
- * zod's twin of `setupInput`, for `setupManifest` and `setupImportInput`, which are still zod. It
- * goes when they move (AGT-391).
- */
-const zodSetupInput = zodProjectInput.extend({
-	runtimes: z
-		.array(z.enum(SETUP_RUNTIMES))
-		.min(1, CHOOSE_RUNTIME)
-		.max(SETUP_RUNTIMES.length)
-		.transform(keptInOrder),
-});
 
 /** A setup's library assets, each pinned to one of its versions. */
 const PINNED_TWICE = "An asset can be pinned once";
@@ -375,110 +369,100 @@ export type SetupPins = v.InferInput<typeof setupPins>;
  * A setup kept as plain files: this is its `setup.json`, next to the files of its assets.
  * Ready-made setups ship this way, and the CLI reads one from disk.
  */
-export const setupManifest = zodSetupInput
-	.extend({
-		description: z.string().trim().max(2000).nullable().default(null),
-		assets: z
-			.array(
-				z.object({
-					kind: z.enum(ASSET_KINDS),
-					name: z.string().trim().min(1).max(200),
-					description: z.string().trim().max(2000).nullable().default(null),
-					/**
-					 * A file or a folder, relative to `setup.json`. A folder's files keep their paths
-					 * below it, as a skill's do; a file stands alone under its own name.
-					 */
-					path: repositoryPath,
-					metadata: metadata.default({}),
-					/**
-					 * For an MCP server whose address differs from one install to the next, such as a
-					 * self-hosted one: what to ask for. The file holds an example address, and whoever
-					 * adds the setup gives theirs in its place.
-					 */
-					askUrl: z.string().trim().min(1).max(200).optional(),
-				}),
-			)
-			.min(1)
-			.max(200),
-	})
-	.superRefine((manifest, ctx) => {
-		const seen = new Set<string>();
+const ASK_URL_ONLY = "Only an MCP server has an address to ask for";
+/** A setup asset's name, description and fields, as a manifest and an import give them. */
+const assetName = pipe(string(), v.trim(), minLength(1), maxLength(200));
+const assetDescription = v.optional(v.nullable(pipe(string(), v.trim(), maxLength(2000))), null);
+type NamedAsset = { kind: string; name: string };
+/** "Another skill is named …" for each asset after the first of its kind and name. */
+function sameNames(assets: readonly NamedAsset[]): Problem[] {
+	const seen = new Set<string>();
+	return assets.flatMap((asset, index) => {
+		const key = `${asset.kind}\0${asset.name}`;
+		const twice = seen.has(key);
+		seen.add(key);
+		return twice
+			? [
+					{
+						message: `Another ${asset.kind} is named ${asset.name}`,
+						path: ["assets", index, "name"],
+					},
+				]
+			: [];
+	});
+}
+
+const manifestFields = object({
+	...setupFields,
+	description: assetDescription,
+	assets: pipe(
+		array(
+			object({
+				kind: picklist(ASSET_KINDS),
+				name: assetName,
+				description: assetDescription,
+				/**
+				 * A file or a folder, relative to `setup.json`. A folder's files keep their paths
+				 * below it, as a skill's do; a file stands alone under its own name.
+				 */
+				path: filePath,
+				metadata: v.optional(assetMetadata, {}),
+				/**
+				 * For an MCP server whose address differs from one install to the next, such as a
+				 * self-hosted one: what to ask for. The file holds an example address, and whoever
+				 * adds the setup gives theirs in its place.
+				 */
+				askUrl: v.optional(pipe(string(), v.trim(), minLength(1), maxLength(200))),
+			}),
+		),
+		minLength(1),
+		maxLength(200),
+	),
+});
+export const setupManifest = pipe(
+	manifestFields,
+	refineAll((manifest: v.InferOutput<typeof manifestFields>) => {
+		const problems: Problem[] = [];
+		const names = sameNames(manifest.assets);
 		for (const [index, asset] of manifest.assets.entries()) {
 			if (asset.askUrl !== undefined && asset.kind !== "mcp-server") {
-				ctx.addIssue({
-					code: "custom",
-					path: ["assets", index, "askUrl"],
-					message: "Only an MCP server has an address to ask for",
-				});
+				problems.push({ message: ASK_URL_ONLY, path: ["assets", index, "askUrl"] });
 			}
-			const key = `${asset.kind}\0${asset.name}`;
-			if (seen.has(key)) {
-				ctx.addIssue({
-					code: "custom",
-					path: ["assets", index, "name"],
-					message: `Another ${asset.kind} is named ${asset.name}`,
-				});
-			}
-			seen.add(key);
+			problems.push(...names.filter((problem) => problem.path?.[1] === index));
 		}
-	});
-export type SetupManifest = z.infer<typeof setupManifest>;
+		return problems;
+	}),
+);
+export type SetupManifest = v.InferOutput<typeof setupManifest>;
 
 /**
  * A setup to add to the library and create in one step, with its assets' files: what a ready-made
  * setup folder holds once it is read. Each asset becomes a library asset, or a version of the one
  * with the same kind and name, and the setup pins those versions.
  */
-export const setupImportInput = zodSetupInput
-	.extend({
-		description: z
-			.string()
-			.trim()
-			.max(2000)
-			.nullable()
-			.default(null)
-			.transform((description) => description || null),
-		assets: z
-			.array(
-				z.object({
-					kind: z.enum(ASSET_KINDS),
-					name: z.string().trim().min(1).max(200),
-					description: z
-						.string()
-						.trim()
-						.max(2000)
-						.nullable()
-						.default(null)
-						.transform((description) => description || null),
-					metadata: metadata.default({}),
-					files: z
-						.array(z.object({ path: repositoryPath, content: z.string().max(MAX_WRITTEN_LENGTH) }))
-						.min(1)
-						.max(500)
-						.refine(
-							(files) => new Set(files.map((file) => file.path)).size === files.length,
-							"A file is listed twice",
-						),
-				}),
-			)
-			.min(1)
-			.max(200),
-	})
-	.superRefine((input, ctx) => {
-		const seen = new Set<string>();
-		for (const [index, asset] of input.assets.entries()) {
-			const key = `${asset.kind}\0${asset.name}`;
-			if (seen.has(key)) {
-				ctx.addIssue({
-					code: "custom",
-					path: ["assets", index, "name"],
-					message: `Another ${asset.kind} is named ${asset.name}`,
-				});
-			}
-			seen.add(key);
-		}
-	});
-export type SetupImportInput = z.input<typeof setupImportInput>;
+const emptyAsNull = v.transform((description: string | null) => description || null);
+const importFields = object({
+	...setupFields,
+	description: v.pipe(assetDescription, emptyAsNull),
+	assets: pipe(
+		array(
+			object({
+				kind: picklist(ASSET_KINDS),
+				name: assetName,
+				description: v.pipe(assetDescription, emptyAsNull),
+				metadata: v.optional(assetMetadata, {}),
+				files: assetFiles,
+			}),
+		),
+		minLength(1),
+		maxLength(200),
+	),
+});
+export const setupImportInput = pipe(
+	importFields,
+	refineAll((input: v.InferOutput<typeof importFields>) => sameNames(input.assets)),
+);
+export type SetupImportInput = v.InferInput<typeof setupImportInput>;
 
 /** Most members a team has, and most edges between them. */
 export const MAX_TEAM_MEMBERS = 50;

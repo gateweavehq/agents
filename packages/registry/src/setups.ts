@@ -6,7 +6,6 @@
 import type { Setup, setupImportInput, setupInput, setupPins } from "@gateweave/agents-model";
 import { and, eq, isNull } from "drizzle-orm";
 import type * as v from "valibot";
-import type { z } from "zod";
 import { assets, assetVersions, setupApplications, setupAssets, setups } from "./db/schema";
 import { importLibraryAsset } from "./library";
 import { type Db, toSetup } from "./state";
@@ -102,7 +101,11 @@ export function setSetupAssets(
  * the library (see `importLibraryAsset`) and the new setup pins the result. Rows go in one at a
  * time, since a Durable Object binds at most 100 parameters per query. Returns the setup.
  */
-export function importSetup(db: Db, input: z.output<typeof setupImportInput>, now: number): Setup {
+export function importSetup(
+	db: Db,
+	input: v.InferOutput<typeof setupImportInput>,
+	now: number,
+): Setup {
 	const { assets: given, ...fields } = input;
 	const setup = createSetup(db, fields, now);
 	for (const asset of given) {

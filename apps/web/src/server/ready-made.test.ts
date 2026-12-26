@@ -14,8 +14,9 @@ it("bundles the setup folders, and every one loads", () => {
 
 it("turns each into input the registry accepts", async () => {
 	const { setupImportInput } = await import("@gateweave/agents-model");
+	const v = await import("valibot");
 	for (const setup of readyMadeSetups()) {
-		const parsed = setupImportInput.safeParse(importInputOf(setup));
+		const parsed = v.safeParse(setupImportInput, importInputOf(setup));
 		expect(parsed.success, setup.slug).toBe(true);
 	}
 });

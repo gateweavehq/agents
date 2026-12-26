@@ -45,7 +45,7 @@ export class RegistrySetups {
 	 * library already has these files, and pinned. Returns the setup's id.
 	 */
 	import(input: SetupImportInput): string {
-		const data = setupImportInput.parse(input);
+		const data = zodParse(setupImportInput, input);
 		return this.#write(() => importSetup(this.#db, data, Date.now()).id);
 	}
 

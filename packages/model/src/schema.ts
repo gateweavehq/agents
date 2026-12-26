@@ -58,6 +58,8 @@ const NONOPTIONAL = "Invalid input: expected nonoptional, received undefined";
 
 export const string = (message?: Message) => v.string(message ?? expected("string"));
 export const boolean = () => v.boolean(expected("boolean"));
+/** zod's `z.null()`. */
+export const nullValue = () => v.null(expected("null"));
 export const unknown = () => v.unknown();
 
 /**
@@ -658,4 +660,15 @@ export function zodParse<T extends v.GenericSchema>(schema: T, input: unknown): 
 	const read = v.safeParse(schema, input);
 	if (read.success) return read.output;
 	throw new ZodShapedError(read.issues.map(zodIssue));
+}
+
+/** zod's `.safeParse`: the value the schema gives back, or zod's problems. */
+export function zodSafeParse<T extends v.GenericSchema>(
+	schema: T,
+	input: unknown,
+): { success: true; data: v.InferOutput<T> } | { success: false; error: { issues: ZodIssue[] } } {
+	const read = v.safeParse(schema, input);
+	return read.success
+		? { success: true, data: read.output }
+		: { success: false, error: { issues: read.issues.map(zodIssue) } };
 }

@@ -12,7 +12,6 @@ import type {
 } from "@gateweave/agents-model";
 import { and, eq, isNotNull, isNull } from "drizzle-orm";
 import type * as v from "valibot";
-import type { z } from "zod";
 import { assets, assetVersions, blobs, type FileEntry, repositories } from "./db/schema";
 import { assetHash } from "./hash";
 import { MAX_KEPT_FILE_BYTES, storeFile } from "./scans";
@@ -306,7 +305,7 @@ export function editLibraryAsset(
  */
 export function importLibraryAsset(
 	db: Db,
-	input: z.output<typeof setupImportInput>["assets"][number],
+	input: v.InferOutput<typeof setupImportInput>["assets"][number],
 	now: number,
 ): { assetId: string; version: number } {
 	if (input.kind === "env-set") throw new LibraryError(ENVIRONMENT_ONLY);

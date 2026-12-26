@@ -4,6 +4,7 @@
  * CLI reads one from disk. Pure, so both read it the same way.
  */
 import { readMcpServerUrl, type SetupRuntime, setupManifest } from "@gateweave/agents-model";
+import { zodSafeParse } from "@gateweave/agents-model/schema";
 import { basename, compare, isPlainObject } from "./util";
 import type { AssetToWrite } from "./write";
 import { readMcpConnection } from "./write-mcp";
@@ -45,7 +46,7 @@ export function readSetupFolder(files: ReadonlyMap<string, string>): SetupFolder
 		const reason = error instanceof Error ? error.message : String(error);
 		return { ok: false, problems: [`setup.json is not valid JSON: ${reason}`] };
 	}
-	const parsed = setupManifest.safeParse(json);
+	const parsed = zodSafeParse(setupManifest, json);
 	if (!parsed.success) {
 		return {
 			ok: false,
