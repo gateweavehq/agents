@@ -12,8 +12,17 @@ import {
 	type WikiStartInput,
 	wikiStartInput,
 } from "@gateweave/agents-model";
-import { zodParse } from "@gateweave/agents-model/schema";
-import { z } from "zod";
+import {
+	integer,
+	matching,
+	maxLength,
+	maxValue,
+	minLength,
+	minValue,
+	pipe,
+	string,
+	zodParse,
+} from "@gateweave/agents-model/schema";
 import type * as schema from "./db/schema";
 import { sealedKeyOf } from "./providers";
 import { type RepositorySource, readTexts } from "./scanner";
@@ -49,6 +58,22 @@ import {
 	wikiPlanInput,
 	wikiUsage,
 } from "./wiki";
+
+const pageNumber = pipe(string(), matching(WIKI_PAGE_NUMBER));
+const repositoryFullName = pipe(string(), minLength(3), maxLength(300));
+const pagePosition = pipe(integer(), minValue(0), maxValue(WIKI_MAX_PAGES));
+const failure = pipe(string(), maxLength(2000));
+
+/** What callers hand the wikis, for the test that reads it as zod did. */
+export const wikiReaders = {
+	pageNumber,
+	repositoryFullName,
+	pagePosition,
+	failure,
+	wikiPlanInput,
+	wikiPageInput,
+	wikiUsage,
+};
 
 type Write = <T>(fn: () => T) => T;
 type SourceOf = (
@@ -99,7 +124,7 @@ export class RegistryWikis {
 	}
 
 	getPage(repositoryId: string, number: string): WikiPage | null {
-		const page = z.string().regex(WIKI_PAGE_NUMBER).parse(number);
+		const page = zodParse(pageNumber, number);
 		return wikiPage(this.#db, zodParse(id, repositoryId), page);
 	}
 
@@ -113,7 +138,7 @@ export class RegistryWikis {
 
 	/** The id of the live repository named `owner/name`, ignoring case, as DeepWiki names one. */
 	repositoryNamed(fullName: string): string | null {
-		return repositoryNamed(this.#db, z.string().min(3).max(300).parse(fullName));
+		return repositoryNamed(this.#db, zodParse(repositoryFullName, fullName));
 	}
 
 	/**
@@ -218,8 +243,8 @@ export class RegistryWikis {
 		usage: WikiUsage,
 	): Promise<number | ProviderRefusal> {
 		const generation = zodParse(id, generationId);
-		const data = wikiPlanInput.parse(plan);
-		const spent = wikiUsage.parse(usage);
+		const data = zodParse(wikiPlanInput, plan);
+		const spent = zodParse(wikiUsage, usage);
 		const underway = underwayGeneration(this.#db, generation);
 		if (!underway?.generation.tree) return refused(WIKI_GONE);
 		const source = await this.#sourceOf(underway.repository);
@@ -241,7 +266,7 @@ export class RegistryWikis {
 		position: number,
 	): Promise<WikiPageContext | ProviderRefusal> {
 		const generation = zodParse(id, generationId);
-		const at = z.number().int().min(0).max(WIKI_MAX_PAGES).parse(position);
+		const at = zodParse(pagePosition, position);
 		const underway = underwayGeneration(this.#db, generation);
 		if (!underway?.generation.commit || underway.generation.status !== "writing") {
 			return refused(WIKI_GONE);
@@ -273,9 +298,9 @@ export class RegistryWikis {
 	/** Keeps a page `WikiWorkflow` wrote, for it alone. False when the wiki is no longer written. */
 	savePage(generationId: string, position: number, page: WikiPageInput, usage: WikiUsage): boolean {
 		const generation = zodParse(id, generationId);
-		const at = z.number().int().min(0).max(WIKI_MAX_PAGES).parse(position);
-		const data = wikiPageInput.parse(page);
-		const spent = wikiUsage.parse(usage);
+		const at = zodParse(pagePosition, position);
+		const data = zodParse(wikiPageInput, page);
+		const spent = zodParse(wikiUsage, usage);
 		return this.#write(() => saveWikiPage(this.#db, generation, at, data, spent, Date.now()));
 	}
 
@@ -288,7 +313,7 @@ export class RegistryWikis {
 	/** Records why the wiki was not written, for `WikiWorkflow` alone. */
 	fail(generationId: string, message: string): boolean {
 		const generation = zodParse(id, generationId);
-		const why = z.string().max(2000).parse(message);
+		const why = zodParse(failure, message);
 		return this.#write(() => failWikiGeneration(this.#db, generation, why, Date.now()));
 	}
 

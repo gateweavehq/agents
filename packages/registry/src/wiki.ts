@@ -24,8 +24,19 @@ import {
 	type WikiSource,
 	type WikiStartInput,
 } from "@gateweave/agents-model";
+import {
+	array,
+	boolean,
+	integer,
+	maxLength,
+	minLength,
+	minValue,
+	object,
+	pipe,
+	string,
+} from "@gateweave/agents-model/schema";
 import { and, asc, desc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
-import { z } from "zod";
+import * as v from "valibot";
 import {
 	type FileEntry,
 	type RepositoryRow,
@@ -94,46 +105,51 @@ export interface WikiPageContext {
 }
 
 /** A plan as the workflow hands it over: the pages in order, each with the files it reads. */
-export const wikiPlanInput = z.object({
-	steered: z.boolean(),
-	steeringProblem: z.string().max(1000).nullable(),
-	notes: z.array(z.string().max(10_000)).max(100),
-	pages: z
-		.array(
-			z.object({
-				title: z.string().trim().min(1).max(200),
-				purpose: z.string().trim().min(1).max(10_000),
-				parent: z.string().trim().min(1).max(200).nullable(),
-				notes: z.array(z.string().max(10_000)).max(100),
-				files: z.array(z.string().min(1).max(1024)).max(50),
+export const wikiPlanInput = object({
+	steered: boolean(),
+	steeringProblem: v.nullable(pipe(string(), maxLength(1000))),
+	notes: pipe(array(pipe(string(), maxLength(10_000))), maxLength(100)),
+	pages: pipe(
+		array(
+			object({
+				title: pipe(string(), v.trim(), minLength(1), maxLength(200)),
+				purpose: pipe(string(), v.trim(), minLength(1), maxLength(10_000)),
+				parent: v.nullable(pipe(string(), v.trim(), minLength(1), maxLength(200))),
+				notes: pipe(array(pipe(string(), maxLength(10_000))), maxLength(100)),
+				files: pipe(array(pipe(string(), minLength(1), maxLength(1024))), maxLength(50)),
 			}),
-		)
-		.min(1)
-		.max(WIKI_MAX_PAGES),
+		),
+		minLength(1),
+		maxLength(WIKI_MAX_PAGES),
+	),
 });
-export type WikiPlanInput = z.infer<typeof wikiPlanInput>;
+export type WikiPlanInput = v.InferOutput<typeof wikiPlanInput>;
 
 /** A page as the workflow hands it over. */
-export const wikiPageInput = z.object({
-	body: z.string().max(WIKI_MAX_PAGE_LENGTH + 200),
-	sources: z
-		.array(
-			z.object({ path: z.string().min(1).max(1024), lines: z.number().int().min(0).nullable() }),
-		)
-		.max(WIKI_FILES_PER_PAGE * 2),
+export const wikiPageInput = object({
+	body: pipe(string(), maxLength(WIKI_MAX_PAGE_LENGTH + 200)),
+	sources: pipe(
+		array(
+			object({
+				path: pipe(string(), minLength(1), maxLength(1024)),
+				lines: v.nullable(pipe(integer(), minValue(0))),
+			}),
+		),
+		maxLength(WIKI_FILES_PER_PAGE * 2),
+	),
 });
-export type WikiPageInput = z.infer<typeof wikiPageInput>;
+export type WikiPageInput = v.InferOutput<typeof wikiPageInput>;
 
 /** The tokens a step's model requests used, and which model, for the generation's cost. */
-export const wikiUsage = z.object({
-	tokens: z.object({
-		input: z.number().int().min(0),
-		output: z.number().int().min(0),
-		cacheRead: z.number().int().min(0),
-		cacheWrite: z.number().int().min(0),
+export const wikiUsage = object({
+	tokens: object({
+		input: pipe(integer(), minValue(0)),
+		output: pipe(integer(), minValue(0)),
+		cacheRead: pipe(integer(), minValue(0)),
+		cacheWrite: pipe(integer(), minValue(0)),
 	}),
 });
-export type WikiUsage = z.infer<typeof wikiUsage>;
+export type WikiUsage = v.InferOutput<typeof wikiUsage>;
 
 /**
  * Starts a generation of the repository's wiki, unless one is being written. Returns its id, or
