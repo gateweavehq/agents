@@ -1,0 +1,2250 @@
+[
+	{
+		"input": "gitlabConnect",
+		"output": {
+			"slug": "acme",
+			"connection": { "baseUrl": "https://gitlab.com", "token": "tok-abcdefgh" }
+		}
+	},
+	{
+		"input": "gitlabConnect",
+		"output": {
+			"slug": "acme",
+			"connection": { "baseUrl": "https://gitlab.com", "token": "tok-abcdefgh" }
+		}
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"output": {
+			"slug": " ",
+			"connection": { "baseUrl": "https://gitlab.com", "token": "tok-abcdefgh" }
+		}
+	},
+	{
+		"input": "gitlabConnect",
+		"output": {
+			"slug": "😀",
+			"connection": { "baseUrl": "https://gitlab.com", "token": "tok-abcdefgh" }
+		}
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"output": {
+			"slug": "5",
+			"connection": { "baseUrl": "https://gitlab.com", "token": "tok-abcdefgh" }
+		}
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"code\": \"invalid_format\",\n    \"format\": \"url\",\n    \"note\": \"Invalid protocol\",\n    \"pattern\": \"^https$\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Enter the GitLab's address, starting with https://, such as https://gitlab.com\"\n  },\n  {\n    \"code\": \"custom\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Enter only the GitLab's address, without a token or a query\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 8,\n    \"inclusive\": true,\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"That is too short to be a token\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 500,\n    \"inclusive\": true,\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"That is too long to be a token\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[\\\\x21-\\\\x7e]+$/\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"A token has no spaces or special characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"output": {
+			"slug": "acme",
+			"connection": { "baseUrl": "https://gitlab.com", "token": "tok-abcdefgh" }
+		}
+	},
+	{
+		"input": "gitlabConnect",
+		"output": {
+			"slug": "acme",
+			"connection": { "baseUrl": "https://gitlab.com", "token": "tok-abcdefgh" }
+		}
+	},
+	{
+		"input": "gitlabConnect",
+		"output": {
+			"slug": "acme",
+			"connection": { "baseUrl": "https://gitlab.com", "token": "tok-abcdefgh" }
+		}
+	},
+	{
+		"input": "gitlabConnect",
+		"output": {
+			"slug": "acme",
+			"connection": { "baseUrl": "https://gitlab.com", "token": "tok-abcdefgh" }
+		}
+	},
+	{
+		"input": "gitlabConnect",
+		"output": {
+			"slug": "acme",
+			"connection": { "baseUrl": "https://gitlab.example.com/gitlab", "token": "tok-abcdefgh" }
+		}
+	},
+	{
+		"input": "gitlabConnect",
+		"output": {
+			"slug": "acme",
+			"connection": { "baseUrl": "https://gitlab.example.com/gitlab", "token": "tok-abcdefgh" }
+		}
+	},
+	{
+		"input": "gitlabConnect",
+		"output": {
+			"slug": "acme",
+			"connection": { "baseUrl": "https://gitlab.example.com:8443", "token": "tok-abcdefgh" }
+		}
+	},
+	{
+		"input": "gitlabConnect",
+		"output": {
+			"slug": "acme",
+			"connection": { "baseUrl": "https://gitlab.example.com/Path", "token": "tok-abcdefgh" }
+		}
+	},
+	{
+		"input": "gitlabConnect",
+		"output": {
+			"slug": "acme",
+			"connection": { "baseUrl": "https://gitlab.com", "token": "tok-abcdefgh" }
+		}
+	},
+	{
+		"input": "gitlabConnect",
+		"output": {
+			"slug": "acme",
+			"connection": { "baseUrl": "https://gitlab.com", "token": "tok-abcdefgh" }
+		}
+	},
+	{
+		"input": "gitlabConnect",
+		"output": {
+			"slug": "acme",
+			"connection": { "baseUrl": "https://gitlab.com", "token": "tok-abcdefgh" }
+		}
+	},
+	{
+		"input": "gitlabConnect",
+		"output": {
+			"slug": "acme",
+			"connection": { "baseUrl": "https://gitlab.com", "token": "tok-abcdefgh" }
+		}
+	},
+	{
+		"input": "gitlabConnect",
+		"output": {
+			"slug": "acme",
+			"connection": { "baseUrl": "https://gitlab.com/a%20b", "token": "tok-abcdefgh" }
+		}
+	},
+	{
+		"input": "gitlabConnect",
+		"output": {
+			"slug": "acme",
+			"connection": { "baseUrl": "https://gitlab.com/b", "token": "tok-abcdefgh" }
+		}
+	},
+	{
+		"input": "gitlabConnect",
+		"output": {
+			"slug": "acme",
+			"connection": { "baseUrl": "https://gitlab.com/path", "token": "tok-abcdefgh" }
+		}
+	},
+	{
+		"input": "gitlabConnect",
+		"output": {
+			"slug": "acme",
+			"connection": { "baseUrl": "https://gitlab.com/path", "token": "tok-abcdefgh" }
+		}
+	},
+	{
+		"input": "gitlabConnect",
+		"output": {
+			"slug": "acme",
+			"connection": { "baseUrl": "https://gitlab.com/path", "token": "tok-abcdefgh" }
+		}
+	},
+	{
+		"input": "gitlabConnect",
+		"output": {
+			"slug": "acme",
+			"connection": { "baseUrl": "https://xn--gitlab-9ua.com", "token": "tok-abcdefgh" }
+		}
+	},
+	{
+		"input": "gitlabConnect",
+		"output": {
+			"slug": "acme",
+			"connection": { "baseUrl": "https://xn--gitlb-jra.com", "token": "tok-abcdefgh" }
+		}
+	},
+	{
+		"input": "gitlabConnect",
+		"output": {
+			"slug": "acme",
+			"connection": { "baseUrl": "https://[::1]", "token": "tok-abcdefgh" }
+		}
+	},
+	{
+		"input": "gitlabConnect",
+		"output": {
+			"slug": "acme",
+			"connection": { "baseUrl": "https://127.0.0.1", "token": "tok-abcdefgh" }
+		}
+	},
+	{
+		"input": "gitlabConnect",
+		"output": {
+			"slug": "acme",
+			"connection": { "baseUrl": "https://localhost:3000", "token": "tok-abcdefgh" }
+		}
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"code\": \"invalid_format\",\n    \"format\": \"url\",\n    \"note\": \"Invalid protocol\",\n    \"pattern\": \"^https$\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Enter the GitLab's address, starting with https://, such as https://gitlab.com\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"code\": \"invalid_format\",\n    \"format\": \"url\",\n    \"note\": \"Invalid protocol\",\n    \"pattern\": \"^https$\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Enter the GitLab's address, starting with https://, such as https://gitlab.com\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"code\": \"invalid_format\",\n    \"format\": \"url\",\n    \"note\": \"Invalid protocol\",\n    \"pattern\": \"^https$\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Enter the GitLab's address, starting with https://, such as https://gitlab.com\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"code\": \"invalid_format\",\n    \"format\": \"url\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Enter the GitLab's address, starting with https://, such as https://gitlab.com\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"code\": \"invalid_format\",\n    \"format\": \"url\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Enter the GitLab's address, starting with https://, such as https://gitlab.com\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"code\": \"invalid_format\",\n    \"format\": \"url\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Enter the GitLab's address, starting with https://, such as https://gitlab.com\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"code\": \"custom\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Enter only the GitLab's address, without a token or a query\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"code\": \"custom\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Enter only the GitLab's address, without a token or a query\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"code\": \"custom\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Enter only the GitLab's address, without a token or a query\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"code\": \"custom\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Enter only the GitLab's address, without a token or a query\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"output": {
+			"slug": "acme",
+			"connection": { "baseUrl": "https://gitlab.com/@group", "token": "tok-abcdefgh" }
+		}
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"code\": \"invalid_format\",\n    \"format\": \"url\",\n    \"note\": \"Invalid protocol\",\n    \"pattern\": \"^https$\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Enter the GitLab's address, starting with https://, such as https://gitlab.com\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"code\": \"custom\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Enter only the GitLab's address, without a token or a query\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"code\": \"custom\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Enter only the GitLab's address, without a token or a query\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"code\": \"custom\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Enter only the GitLab's address, without a token or a query\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"code\": \"custom\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Enter only the GitLab's address, without a token or a query\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"code\": \"invalid_format\",\n    \"format\": \"url\",\n    \"note\": \"Invalid protocol\",\n    \"pattern\": \"^https$\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Enter the GitLab's address, starting with https://, such as https://gitlab.com\"\n  },\n  {\n    \"code\": \"custom\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Enter only the GitLab's address, without a token or a query\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"code\": \"invalid_format\",\n    \"format\": \"url\",\n    \"note\": \"Invalid protocol\",\n    \"pattern\": \"^https$\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Enter the GitLab's address, starting with https://, such as https://gitlab.com\"\n  },\n  {\n    \"code\": \"custom\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Enter only the GitLab's address, without a token or a query\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"code\": \"invalid_format\",\n    \"format\": \"url\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Enter the GitLab's address, starting with https://, such as https://gitlab.com\"\n  },\n  {\n    \"code\": \"custom\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Enter only the GitLab's address, without a token or a query\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"output": {
+			"slug": "acme",
+			"connection": {
+				"baseUrl": "https://gitlab.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"token": "tok-abcdefgh"
+			}
+		}
+	},
+	{
+		"input": "gitlabConnect",
+		"output": {
+			"slug": "acme",
+			"connection": {
+				"baseUrl": "https://gitlab.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"token": "tok-abcdefgh"
+			}
+		}
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 500,\n    \"inclusive\": true,\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Too big: expected string to have <=500 characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"output": {
+			"slug": "acme",
+			"connection": {
+				"baseUrl": "https://gitlab.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"token": "tok-abcdefgh"
+			}
+		}
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 500,\n    \"inclusive\": true,\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Too big: expected string to have <=500 characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 500,\n    \"inclusive\": true,\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Too big: expected string to have <=500 characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"output": {
+			"slug": "acme",
+			"connection": {
+				"baseUrl": "https://gitlab.com/%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80",
+				"token": "tok-abcdefgh"
+			}
+		}
+	},
+	{
+		"input": "gitlabConnect",
+		"output": {
+			"slug": "acme",
+			"connection": { "baseUrl": "https://gitlab.com/%F0%9F%98%80", "token": "tok-abcdefgh" }
+		}
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"code\": \"invalid_format\",\n    \"format\": \"url\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Enter the GitLab's address, starting with https://, such as https://gitlab.com\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"code\": \"invalid_format\",\n    \"format\": \"url\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Enter the GitLab's address, starting with https://, such as https://gitlab.com\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"code\": \"invalid_format\",\n    \"format\": \"url\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Enter the GitLab's address, starting with https://, such as https://gitlab.com\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"code\": \"invalid_format\",\n    \"format\": \"url\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Enter the GitLab's address, starting with https://, such as https://gitlab.com\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"output": {
+			"slug": "acme",
+			"connection": { "baseUrl": "https://gitlab.com", "token": "tok-abcdefgh" }
+		}
+	},
+	{
+		"input": "gitlabConnect",
+		"output": {
+			"slug": "acme",
+			"connection": { "baseUrl": "https://gitlab.com", "token": "tok-abcdefghijklmnopqrst" }
+		}
+	},
+	{
+		"input": "gitlabConnect",
+		"output": {
+			"slug": "acme",
+			"connection": { "baseUrl": "https://gitlab.com", "token": "abcdefgh" }
+		}
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 8,\n    \"inclusive\": true,\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"That is too short to be a token\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"output": {
+			"slug": "acme",
+			"connection": { "baseUrl": "https://gitlab.com", "token": "tok-abcdefgh" }
+		}
+	},
+	{
+		"input": "gitlabConnect",
+		"output": {
+			"slug": "acme",
+			"connection": { "baseUrl": "https://gitlab.com", "token": "tok-abcdefgh" }
+		}
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 8,\n    \"inclusive\": true,\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"That is too short to be a token\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[\\\\x21-\\\\x7e]+$/\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"A token has no spaces or special characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[\\\\x21-\\\\x7e]+$/\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"A token has no spaces or special characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[\\\\x21-\\\\x7e]+$/\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"A token has no spaces or special characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[\\\\x21-\\\\x7e]+$/\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"A token has no spaces or special characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[\\\\x21-\\\\x7e]+$/\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"A token has no spaces or special characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"output": {
+			"slug": "acme",
+			"connection": {
+				"baseUrl": "https://gitlab.com",
+				"token": "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~"
+			}
+		}
+	},
+	{
+		"input": "gitlabConnect",
+		"output": {
+			"slug": "acme",
+			"connection": {
+				"baseUrl": "https://gitlab.com",
+				"token": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			}
+		}
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 500,\n    \"inclusive\": true,\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"That is too long to be a token\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"output": {
+			"slug": "acme",
+			"connection": {
+				"baseUrl": "https://gitlab.com",
+				"token": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			}
+		}
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 500,\n    \"inclusive\": true,\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"That is too long to be a token\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[\\\\x21-\\\\x7e]+$/\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"A token has no spaces or special characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[\\\\x21-\\\\x7e]+$/\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"A token has no spaces or special characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 8,\n    \"inclusive\": true,\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"That is too short to be a token\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[\\\\x21-\\\\x7e]+$/\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"A token has no spaces or special characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 8,\n    \"inclusive\": true,\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"That is too short to be a token\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[\\\\x21-\\\\x7e]+$/\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"A token has no spaces or special characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 8,\n    \"inclusive\": true,\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"That is too short to be a token\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 8,\n    \"inclusive\": true,\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"That is too short to be a token\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 8,\n    \"inclusive\": true,\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"That is too short to be a token\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  },\n  {\n    \"code\": \"invalid_format\",\n    \"format\": \"url\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Enter the GitLab's address, starting with https://, such as https://gitlab.com\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"output": {
+			"slug": "acme",
+			"connection": { "baseUrl": "https://xn--gitlb-jra.com", "token": "tok-abcdefgh" }
+		}
+	},
+	{
+		"input": "gitlabConnect",
+		"output": {
+			"slug": "acme",
+			"connection": {
+				"baseUrl": "https://gitlab.com",
+				"token": "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~"
+			}
+		}
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"code\": \"invalid_format\",\n    \"format\": \"url\",\n    \"note\": \"Invalid protocol\",\n    \"pattern\": \"^https$\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Enter the GitLab's address, starting with https://, such as https://gitlab.com\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"output": {
+			"slug": "acme",
+			"connection": {
+				"baseUrl": "https://gitlab.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"token": "tok-abcdefgh"
+			}
+		}
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"code\": \"invalid_format\",\n    \"format\": \"url\",\n    \"note\": \"Invalid protocol\",\n    \"pattern\": \"^https$\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Enter the GitLab's address, starting with https://, such as https://gitlab.com\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  },\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 8,\n    \"inclusive\": true,\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"That is too short to be a token\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[\\\\x21-\\\\x7e]+$/\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"A token has no spaces or special characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"output": {
+			"slug": "acme",
+			"connection": { "baseUrl": "https://gitlab.com", "token": "tok-abcdefghijklmnopqrst" }
+		}
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 500,\n    \"inclusive\": true,\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"That is too long to be a token\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[\\\\x21-\\\\x7e]+$/\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"A token has no spaces or special characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"code\": \"invalid_format\",\n    \"format\": \"url\",\n    \"note\": \"Invalid protocol\",\n    \"pattern\": \"^https$\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Enter the GitLab's address, starting with https://, such as https://gitlab.com\"\n  },\n  {\n    \"code\": \"custom\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Enter only the GitLab's address, without a token or a query\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 8,\n    \"inclusive\": true,\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"That is too short to be a token\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[\\\\x21-\\\\x7e]+$/\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"A token has no spaces or special characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 500,\n    \"inclusive\": true,\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Too big: expected string to have <=500 characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  },\n  {\n    \"code\": \"invalid_format\",\n    \"format\": \"url\",\n    \"note\": \"Invalid protocol\",\n    \"pattern\": \"^https$\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Enter the GitLab's address, starting with https://, such as https://gitlab.com\"\n  },\n  {\n    \"code\": \"custom\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Enter only the GitLab's address, without a token or a query\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 8,\n    \"inclusive\": true,\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"That is too short to be a token\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"output": {
+			"slug": "acme",
+			"connection": {
+				"baseUrl": "https://gitlab.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"token": "tok-abcdefgh"
+			}
+		}
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  },\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 500,\n    \"inclusive\": true,\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"That is too long to be a token\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[\\\\x21-\\\\x7e]+$/\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"A token has no spaces or special characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[\\\\x21-\\\\x7e]+$/\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"A token has no spaces or special characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"code\": \"invalid_format\",\n    \"format\": \"url\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Enter the GitLab's address, starting with https://, such as https://gitlab.com\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 8,\n    \"inclusive\": true,\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"That is too short to be a token\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 500,\n    \"inclusive\": true,\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"That is too long to be a token\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 8,\n    \"inclusive\": true,\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"That is too short to be a token\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[\\\\x21-\\\\x7e]+$/\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"A token has no spaces or special characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[\\\\x21-\\\\x7e]+$/\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"A token has no spaces or special characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 8,\n    \"inclusive\": true,\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"That is too short to be a token\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  },\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"code\": \"invalid_format\",\n    \"format\": \"url\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Enter the GitLab's address, starting with https://, such as https://gitlab.com\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 500,\n    \"inclusive\": true,\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"That is too long to be a token\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[\\\\x21-\\\\x7e]+$/\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"A token has no spaces or special characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"output": {
+			"slug": "acme",
+			"connection": {
+				"baseUrl": "https://gitlab.com",
+				"token": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			}
+		}
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[\\\\x21-\\\\x7e]+$/\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"A token has no spaces or special characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[\\\\x21-\\\\x7e]+$/\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"A token has no spaces or special characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 500,\n    \"inclusive\": true,\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Too big: expected string to have <=500 characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"output": {
+			"slug": " ",
+			"connection": { "baseUrl": "https://gitlab.com", "token": "tok-abcdefgh" }
+		}
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 8,\n    \"inclusive\": true,\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"That is too short to be a token\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  },\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"code\": \"custom\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Enter only the GitLab's address, without a token or a query\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 500,\n    \"inclusive\": true,\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"That is too long to be a token\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[\\\\x21-\\\\x7e]+$/\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"A token has no spaces or special characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"output": {
+			"slug": "acme",
+			"connection": { "baseUrl": "https://gitlab.com", "token": "tok-abcdefgh" }
+		}
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[\\\\x21-\\\\x7e]+$/\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"A token has no spaces or special characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"code\": \"custom\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Enter only the GitLab's address, without a token or a query\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  },\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"code\": \"invalid_format\",\n    \"format\": \"url\",\n    \"note\": \"Invalid protocol\",\n    \"pattern\": \"^https$\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Enter the GitLab's address, starting with https://, such as https://gitlab.com\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 8,\n    \"inclusive\": true,\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"That is too short to be a token\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[\\\\x21-\\\\x7e]+$/\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"A token has no spaces or special characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 500,\n    \"inclusive\": true,\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"That is too long to be a token\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[\\\\x21-\\\\x7e]+$/\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"A token has no spaces or special characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  },\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 8,\n    \"inclusive\": true,\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"That is too short to be a token\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"code\": \"custom\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Enter only the GitLab's address, without a token or a query\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 8,\n    \"inclusive\": true,\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"That is too short to be a token\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"output": {
+			"slug": "acme",
+			"connection": { "baseUrl": "https://gitlab.example.com/Path", "token": "tok-abcdefgh" }
+		}
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[\\\\x21-\\\\x7e]+$/\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"A token has no spaces or special characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"code\": \"custom\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Enter only the GitLab's address, without a token or a query\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[\\\\x21-\\\\x7e]+$/\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"A token has no spaces or special characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"output": {
+			"slug": "acme",
+			"connection": { "baseUrl": "https://gitlab.com", "token": "tok-abcdefgh" }
+		}
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  },\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"code\": \"invalid_format\",\n    \"format\": \"url\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Enter the GitLab's address, starting with https://, such as https://gitlab.com\"\n  },\n  {\n    \"code\": \"custom\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Enter only the GitLab's address, without a token or a query\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 8,\n    \"inclusive\": true,\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"That is too short to be a token\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[\\\\x21-\\\\x7e]+$/\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"A token has no spaces or special characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  },\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[\\\\x21-\\\\x7e]+$/\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"A token has no spaces or special characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[\\\\x21-\\\\x7e]+$/\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"A token has no spaces or special characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[\\\\x21-\\\\x7e]+$/\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"A token has no spaces or special characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  },\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"code\": \"invalid_format\",\n    \"format\": \"url\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Enter the GitLab's address, starting with https://, such as https://gitlab.com\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 500,\n    \"inclusive\": true,\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"That is too long to be a token\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[\\\\x21-\\\\x7e]+$/\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"A token has no spaces or special characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"code\": \"invalid_format\",\n    \"format\": \"url\",\n    \"note\": \"Invalid protocol\",\n    \"pattern\": \"^https$\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Enter the GitLab's address, starting with https://, such as https://gitlab.com\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"code\": \"invalid_format\",\n    \"format\": \"url\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Enter the GitLab's address, starting with https://, such as https://gitlab.com\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"output": {
+			"slug": "acme",
+			"connection": { "baseUrl": "https://gitlab.com", "token": "tok-abcdefgh" }
+		}
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 500,\n    \"inclusive\": true,\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"That is too long to be a token\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"code\": \"invalid_format\",\n    \"format\": \"url\",\n    \"note\": \"Invalid protocol\",\n    \"pattern\": \"^https$\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Enter the GitLab's address, starting with https://, such as https://gitlab.com\"\n  },\n  {\n    \"code\": \"custom\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Enter only the GitLab's address, without a token or a query\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 8,\n    \"inclusive\": true,\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"That is too short to be a token\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[\\\\x21-\\\\x7e]+$/\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"A token has no spaces or special characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 8,\n    \"inclusive\": true,\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"That is too short to be a token\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[\\\\x21-\\\\x7e]+$/\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"A token has no spaces or special characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  },\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 500,\n    \"inclusive\": true,\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"That is too long to be a token\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[\\\\x21-\\\\x7e]+$/\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"A token has no spaces or special characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"output": {
+			"slug": "acme",
+			"connection": { "baseUrl": "https://gitlab.com/%F0%9F%98%80", "token": "tok-abcdefgh" }
+		}
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  },\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  },\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 8,\n    \"inclusive\": true,\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"That is too short to be a token\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[\\\\x21-\\\\x7e]+$/\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"A token has no spaces or special characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"output": {
+			"slug": "acme",
+			"connection": { "baseUrl": "https://gitlab.com", "token": "tok-abcdefgh" }
+		}
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"output": {
+			"slug": "5",
+			"connection": { "baseUrl": "https://gitlab.com", "token": "tok-abcdefgh" }
+		}
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"code\": \"invalid_format\",\n    \"format\": \"url\",\n    \"note\": \"Invalid protocol\",\n    \"pattern\": \"^https$\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Enter the GitLab's address, starting with https://, such as https://gitlab.com\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 500,\n    \"inclusive\": true,\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"That is too long to be a token\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[\\\\x21-\\\\x7e]+$/\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"A token has no spaces or special characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  },\n  {\n    \"code\": \"invalid_format\",\n    \"format\": \"url\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Enter the GitLab's address, starting with https://, such as https://gitlab.com\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  },\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"output": {
+			"slug": "5",
+			"connection": { "baseUrl": "https://gitlab.com", "token": "tok-abcdefgh" }
+		}
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[\\\\x21-\\\\x7e]+$/\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"A token has no spaces or special characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"output": {
+			"slug": "😀",
+			"connection": { "baseUrl": "https://gitlab.com", "token": "tok-abcdefgh" }
+		}
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"code\": \"invalid_format\",\n    \"format\": \"url\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Enter the GitLab's address, starting with https://, such as https://gitlab.com\"\n  },\n  {\n    \"code\": \"custom\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Enter only the GitLab's address, without a token or a query\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"output": {
+			"slug": "5",
+			"connection": { "baseUrl": "https://gitlab.com", "token": "tok-abcdefgh" }
+		}
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"output": {
+			"slug": "acme",
+			"connection": { "baseUrl": "https://localhost:3000", "token": "tok-abcdefgh" }
+		}
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  },\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"code\": \"invalid_format\",\n    \"format\": \"url\",\n    \"note\": \"Invalid protocol\",\n    \"pattern\": \"^https$\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Enter the GitLab's address, starting with https://, such as https://gitlab.com\"\n  },\n  {\n    \"code\": \"custom\",\n    \"path\": [\n      \"connection\",\n      \"baseUrl\"\n    ],\n    \"message\": \"Enter only the GitLab's address, without a token or a query\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[\\\\x21-\\\\x7e]+$/\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"A token has no spaces or special characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\"\n    ],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnect",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connection\",\n      \"token\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{ "input": "gitlabConnectionAction", "output": { "slug": "acme", "connectionId": "c-1" } },
+	{ "input": "gitlabConnectionAction", "output": { "slug": "acme", "connectionId": "c-1" } },
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{ "input": "gitlabConnectionAction", "output": { "slug": " ", "connectionId": "c-1" } },
+	{ "input": "gitlabConnectionAction", "output": { "slug": "😀", "connectionId": "c-1" } },
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{ "input": "gitlabConnectionAction", "output": { "slug": "5", "connectionId": "c-1" } },
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{ "input": "gitlabConnectionAction", "output": { "slug": "acme", "connectionId": "a-1" } },
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"output": {
+			"slug": "acme",
+			"connectionId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"output": {
+			"slug": "acme",
+			"connectionId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{ "input": "gitlabConnectionAction", "output": { "slug": "acme", "connectionId": "5" } },
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{ "input": "gitlabConnectionAction", "output": { "slug": " ", "connectionId": "a-1" } },
+	{ "input": "gitlabConnectionAction", "output": { "slug": "😀", "connectionId": "c-1" } },
+	{ "input": "gitlabConnectionAction", "output": { "slug": "acme", "connectionId": "a-1" } },
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"output": {
+			"slug": "acme",
+			"connectionId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"output": {
+			"slug": "acme",
+			"connectionId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{ "input": "gitlabConnectionAction", "output": { "slug": "acme", "connectionId": "5" } },
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{ "input": "gitlabConnectionAction", "output": { "slug": "acme", "connectionId": "5" } },
+	{ "input": "gitlabConnectionAction", "output": { "slug": "acme", "connectionId": "a-1" } },
+	{ "input": "gitlabConnectionAction", "output": { "slug": "acme", "connectionId": "5" } },
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{ "input": "gitlabConnectionAction", "output": { "slug": "5", "connectionId": "c-1" } },
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{ "input": "gitlabConnectionAction", "output": { "slug": "acme", "connectionId": "5" } },
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{ "input": "gitlabConnectionAction", "output": { "slug": "5", "connectionId": "c-1" } },
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{ "input": "gitlabConnectionAction", "output": { "slug": "acme", "connectionId": "a-1" } },
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{ "input": "gitlabConnectionAction", "output": { "slug": "acme", "connectionId": "a-1" } },
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{ "input": "gitlabConnectionAction", "output": { "slug": "acme", "connectionId": "5" } },
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"output": {
+			"slug": "acme",
+			"connectionId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{ "input": "gitlabConnectionAction", "output": { "slug": " ", "connectionId": "c-1" } },
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{ "input": "gitlabConnectionAction", "output": { "slug": "acme", "connectionId": "c-1" } },
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"output": {
+			"slug": "acme",
+			"connectionId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{ "input": "gitlabConnectionAction", "output": { "slug": "acme", "connectionId": "a-1" } },
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{ "input": "gitlabConnectionAction", "output": { "slug": " ", "connectionId": "a-1" } },
+	{ "input": "gitlabConnectionAction", "output": { "slug": "5", "connectionId": "5" } },
+	{ "input": "gitlabConnectionAction", "output": { "slug": "acme", "connectionId": "a-1" } },
+	{ "input": "gitlabConnectionAction", "output": { "slug": "5", "connectionId": "c-1" } },
+	{ "input": "gitlabConnectionAction", "output": { "slug": "acme", "connectionId": "a-1" } },
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"output": {
+			"slug": "acme",
+			"connectionId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{ "input": "gitlabConnectionAction", "output": { "slug": "😀", "connectionId": "c-1" } },
+	{ "input": "gitlabConnectionAction", "output": { "slug": "5", "connectionId": "c-1" } },
+	{ "input": "gitlabConnectionAction", "output": { "slug": " ", "connectionId": "c-1" } },
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{ "input": "gitlabConnectionAction", "output": { "slug": "acme", "connectionId": "a-1" } },
+	{ "input": "gitlabConnectionAction", "output": { "slug": "😀", "connectionId": "5" } },
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{ "input": "gitlabConnectionAction", "output": { "slug": "😀", "connectionId": "c-1" } },
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"output": {
+			"slug": "acme",
+			"connectionId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{ "input": "gitlabConnectionAction", "output": { "slug": "😀", "connectionId": "c-1" } },
+	{ "input": "gitlabConnectionAction", "output": { "slug": "5", "connectionId": "c-1" } },
+	{ "input": "gitlabConnectionAction", "output": { "slug": "😀", "connectionId": "c-1" } },
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{ "input": "gitlabConnectionAction", "output": { "slug": "acme", "connectionId": "a-1" } },
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{ "input": "gitlabConnectionAction", "output": { "slug": "acme", "connectionId": "a-1" } },
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{ "input": "gitlabConnectionAction", "output": { "slug": "5", "connectionId": "c-1" } },
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{ "input": "gitlabConnectionAction", "output": { "slug": "acme", "connectionId": "a-1" } },
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{ "input": "gitlabConnectionAction", "output": { "slug": "😀", "connectionId": "c-1" } },
+	{ "input": "gitlabConnectionAction", "output": { "slug": "acme", "connectionId": "a-1" } },
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{ "input": "gitlabConnectionAction", "output": { "slug": "😀", "connectionId": "c-1" } },
+	{
+		"input": "gitlabConnectionAction",
+		"output": {
+			"slug": "😀",
+			"connectionId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{ "input": "gitlabConnectionAction", "output": { "slug": "acme", "connectionId": "c-1" } },
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{ "input": "gitlabConnectionAction", "output": { "slug": " ", "connectionId": "c-1" } },
+	{ "input": "gitlabConnectionAction", "output": { "slug": " ", "connectionId": "a-1" } },
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"output": {
+			"slug": "acme",
+			"connectionId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{ "input": "gitlabConnectionAction", "output": { "slug": "acme", "connectionId": "c-1" } },
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{ "input": "gitlabConnectionAction", "output": { "slug": "acme", "connectionId": "a-1" } },
+	{ "input": "gitlabConnectionAction", "output": { "slug": "acme", "connectionId": "5" } },
+	{ "input": "gitlabConnectionAction", "output": { "slug": "acme", "connectionId": "a-1" } },
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{ "input": "gitlabConnectionAction", "output": { "slug": "5", "connectionId": "a-1" } },
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{ "input": "gitlabConnectionAction", "output": { "slug": " ", "connectionId": "c-1" } },
+	{ "input": "gitlabConnectionAction", "output": { "slug": "5", "connectionId": "c-1" } },
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"output": {
+			"slug": " ",
+			"connectionId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"output": {
+			"slug": "acme",
+			"connectionId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "gitlabConnectionAction",
+		"output": {
+			"slug": "acme",
+			"connectionId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{ "input": "gitlabConnectionAction", "output": { "slug": "5", "connectionId": "c-1" } },
+	{
+		"input": "gitlabConnectionAction",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"connectionId\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	}
+]

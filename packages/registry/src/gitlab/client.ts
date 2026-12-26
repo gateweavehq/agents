@@ -8,7 +8,8 @@
  * is read.
  */
 import { MAX_FILE_LENGTH } from "@gateweave/agents-model";
-import { z } from "zod";
+import { array, boolean, number, object, string, zodParse } from "@gateweave/agents-model/schema";
+import * as v from "valibot";
 import type { SourceFile } from "../scanner";
 
 export interface GitLabAccess {
@@ -36,31 +37,32 @@ const READS_AT_ONCE = 6;
 
 export class GitLabError extends Error {}
 
-const user = z.object({ username: z.string(), name: z.string().nullish() });
+/** GitLab's answers, as far as a scan reads them: what else they hold is dropped. */
+export const gitlabUserAnswer = object({ username: string(), name: v.nullish(string()) });
 
-const project = z.object({
-	id: z.number(),
-	path: z.string(),
-	path_with_namespace: z.string(),
-	namespace: z.object({ full_path: z.string() }),
+export const gitlabProjectAnswer = object({
+	id: number(),
+	path: string(),
+	path_with_namespace: string(),
+	namespace: object({ full_path: string() }),
 	// An empty repository has no default branch, and nothing to scan.
-	default_branch: z.string().nullish(),
-	visibility: z.string().nullish(),
-	archived: z.boolean().nullish(),
+	default_branch: v.nullish(string()),
+	visibility: v.nullish(string()),
+	archived: v.nullish(boolean()),
 });
 
-const branch = z.object({ commit: z.object({ id: z.string() }) });
+export const gitlabBranchAnswer = object({ commit: object({ id: string() }) });
 
-const treeEntry = z.object({
-	id: z.string(),
-	type: z.string(),
-	path: z.string(),
-	mode: z.string(),
+export const gitlabTreeEntryAnswer = object({
+	id: string(),
+	type: string(),
+	path: string(),
+	mode: string(),
 });
 
 /** Who the token acts as: a person, or a project's or group's bot. */
 export async function gitlabUser(access: GitLabAccess): Promise<string> {
-	const found = user.parse(await json(access, "/user"));
+	const found = zodParse(gitlabUserAnswer, await json(access, "/user"));
 	return found.username;
 }
 
@@ -78,7 +80,7 @@ export async function gitlabProjects(
 			access,
 			`/projects?membership=true&min_access_level=20&archived=false&order_by=id&sort=asc&per_page=100&page=${page}`,
 		);
-		for (const found of z.array(project).parse(await response.json())) {
+		for (const found of zodParse(array(gitlabProjectAnswer), await response.json())) {
 			if (!found.default_branch || found.archived) continue;
 			projects.push({
 				id: String(found.id),
@@ -102,7 +104,8 @@ export async function gitlabBranchHead(
 	projectId: string,
 	branchName: string,
 ): Promise<{ commit: string; tree: string }> {
-	const found = branch.parse(
+	const found = zodParse(
+		gitlabBranchAnswer,
 		await json(
 			access,
 			`/projects/${encodeURIComponent(projectId)}/repository/branches/${encodeURIComponent(branchName)}`,
@@ -123,7 +126,7 @@ export async function gitlabTree(
 		`/projects/${encodeURIComponent(projectId)}/repository/tree?ref=${encodeURIComponent(commit)}&recursive=true&per_page=100&pagination=keyset`;
 	while (next && entries < MAX_GITLAB_TREE_ENTRIES) {
 		const response = await request(access, next);
-		const page = z.array(treeEntry).parse(await response.json());
+		const page = zodParse(array(gitlabTreeEntryAnswer), await response.json());
 		entries += page.length;
 		for (const entry of page) {
 			if (entry.type !== "blob") continue;

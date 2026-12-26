@@ -19,6 +19,7 @@ import {
 	maxLength,
 	maxValue,
 	minLength,
+	number,
 	object,
 	type Problem,
 	picklist,
@@ -541,31 +542,60 @@ export type ModelKeyCapsInput = v.InferInput<typeof modelKeyCapsInput>;
  * Connecting a GitLab, gitlab.com or a self-managed one, with an access token an owner or admin
  * pastes: a project, group or personal token that can read the API and the repositories.
  */
-export const gitlabConnectionInput = z.object({
-	baseUrl: z
-		.string()
-		.trim()
-		.max(500)
-		.pipe(
-			z.url({
-				protocol: /^https$/,
-				normalize: true,
-				error: "Enter the GitLab's address, starting with https://, such as https://gitlab.com",
-			}),
-		)
-		.refine(
-			(url) => !/^https:\/\/[^/]*@/i.test(url) && !/[?#]/.test(url),
-			"Enter only the GitLab's address, without a token or a query",
-		)
-		.transform((url) => url.replace(/\/+$/, "")),
-	token: z
-		.string()
-		.trim()
-		.min(8, "That is too short to be a token")
-		.max(500, "That is too long to be a token")
-		.regex(/^[\x21-\x7e]+$/, "A token has no spaces or special characters"),
+const GITLAB_URL = "Enter the GitLab's address, starting with https://, such as https://gitlab.com";
+const GITLAB_PLAIN = "Enter only the GitLab's address, without a token or a query";
+const GITLAB_URL_LENGTH = 500;
+const HTTPS_ONLY = /^https$/;
+
+/**
+ * zod's `z.url({ protocol: /^https$/, normalize: true })` in a pipe after the address's length: the
+ * link the URL parser reads, whose protocol is https, kept as the parser writes it. Every problem
+ * with it has the one message. zod's pipe never read a text over its length as a link.
+ */
+const gitlabUrl = v.rawCheck<string>(({ dataset, addIssue }) => {
+	if (dataset.issues) return;
+	const url = URL.parse(dataset.value);
+	if (url?.protocol !== "https:") {
+		addIssue({ message: GITLAB_URL, expected: zodUrlExpected(url ? HTTPS_ONLY : undefined) });
+	}
 });
-export type GitLabConnectionInput = z.input<typeof gitlabConnectionInput>;
+
+/**
+ * zod's `.refine` after that pipe: it ran after a problem with the link, on the link as the parser
+ * wrote it, or on the text when it was no link; it did not run on a text over its length.
+ */
+const gitlabPlain = refineWith((text: string) => {
+	if (text.length > GITLAB_URL_LENGTH) return null;
+	const url = URL.parse(text)?.href ?? text;
+	return /^https:\/\/[^/]*@/i.test(url) || /[?#]/.test(url) ? GITLAB_PLAIN : null;
+});
+
+export const gitlabConnectionInput = object({
+	baseUrl: pipe(
+		string(),
+		v.trim(),
+		maxLength(GITLAB_URL_LENGTH),
+		gitlabUrl,
+		gitlabPlain,
+		v.transform((text) => (URL.parse(text) as URL).href.replace(/\/+$/, "")),
+	),
+	token: pipe(
+		string(),
+		v.trim(),
+		minLength(8, "That is too short to be a token"),
+		maxLength(500, "That is too long to be a token"),
+		matching(/^[\x21-\x7e]+$/, "A token has no spaces or special characters"),
+	),
+});
+export type GitLabConnectionInput = v.InferInput<typeof gitlabConnectionInput>;
+
+/** The part of GitLab's push event a scan needs. */
+export const gitlabPush = object({
+	object_kind: v.literal("push"),
+	ref: string(),
+	after: string(),
+	project: object({ id: number(), default_branch: string() }),
+});
 
 /** Most tools a check or pin keeps, and the longest tool name and check description kept. */
 export const MCP_CHECK_LIMITS = { tools: 200, name: 200, description: 500 };

@@ -1,0 +1,1352 @@
+[
+	{
+		"output": {
+			"baseUrl": "https://gitlab.com",
+			"token": "tok-abcdefgh"
+		}
+	},
+	{
+		"output": {
+			"baseUrl": "https://gitlab.com",
+			"token": "tok-abcdefgh"
+		}
+	},
+	{
+		"output": {
+			"baseUrl": "https://gitlab.com",
+			"token": "tok-abcdefgh"
+		}
+	},
+	{
+		"output": {
+			"baseUrl": "https://gitlab.com",
+			"token": "tok-abcdefgh"
+		}
+	},
+	{
+		"output": {
+			"baseUrl": "https://gitlab.com",
+			"token": "tok-abcdefgh"
+		}
+	},
+	{
+		"output": {
+			"baseUrl": "https://gitlab.example.com/gitlab",
+			"token": "tok-abcdefgh"
+		}
+	},
+	{
+		"output": {
+			"baseUrl": "https://gitlab.example.com/gitlab",
+			"token": "tok-abcdefgh"
+		}
+	},
+	{
+		"output": {
+			"baseUrl": "https://gitlab.example.com:8443",
+			"token": "tok-abcdefgh"
+		}
+	},
+	{
+		"output": {
+			"baseUrl": "https://gitlab.example.com/Path",
+			"token": "tok-abcdefgh"
+		}
+	},
+	{
+		"output": {
+			"baseUrl": "https://gitlab.com",
+			"token": "tok-abcdefgh"
+		}
+	},
+	{
+		"output": {
+			"baseUrl": "https://gitlab.com",
+			"token": "tok-abcdefgh"
+		}
+	},
+	{
+		"output": {
+			"baseUrl": "https://gitlab.com",
+			"token": "tok-abcdefgh"
+		}
+	},
+	{
+		"output": {
+			"baseUrl": "https://gitlab.com",
+			"token": "tok-abcdefgh"
+		}
+	},
+	{
+		"output": {
+			"baseUrl": "https://gitlab.com/a%20b",
+			"token": "tok-abcdefgh"
+		}
+	},
+	{
+		"output": {
+			"baseUrl": "https://gitlab.com/b",
+			"token": "tok-abcdefgh"
+		}
+	},
+	{
+		"output": {
+			"baseUrl": "https://gitlab.com/path",
+			"token": "tok-abcdefgh"
+		}
+	},
+	{
+		"output": {
+			"baseUrl": "https://gitlab.com/path",
+			"token": "tok-abcdefgh"
+		}
+	},
+	{
+		"output": {
+			"baseUrl": "https://gitlab.com/path",
+			"token": "tok-abcdefgh"
+		}
+	},
+	{
+		"output": {
+			"baseUrl": "https://xn--gitlab-9ua.com",
+			"token": "tok-abcdefgh"
+		}
+	},
+	{
+		"output": {
+			"baseUrl": "https://xn--gitlb-jra.com",
+			"token": "tok-abcdefgh"
+		}
+	},
+	{
+		"output": {
+			"baseUrl": "https://[::1]",
+			"token": "tok-abcdefgh"
+		}
+	},
+	{
+		"output": {
+			"baseUrl": "https://127.0.0.1",
+			"token": "tok-abcdefgh"
+		}
+	},
+	{
+		"output": {
+			"baseUrl": "https://localhost:3000",
+			"token": "tok-abcdefgh"
+		}
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_format",
+				"format": "url",
+				"note": "Invalid protocol",
+				"pattern": "^https$",
+				"path": ["baseUrl"],
+				"message": "Enter the GitLab's address, starting with https://, such as https://gitlab.com"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_format",
+				"format": "url",
+				"note": "Invalid protocol",
+				"pattern": "^https$",
+				"path": ["baseUrl"],
+				"message": "Enter the GitLab's address, starting with https://, such as https://gitlab.com"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_format",
+				"format": "url",
+				"note": "Invalid protocol",
+				"pattern": "^https$",
+				"path": ["baseUrl"],
+				"message": "Enter the GitLab's address, starting with https://, such as https://gitlab.com"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_format",
+				"format": "url",
+				"path": ["baseUrl"],
+				"message": "Enter the GitLab's address, starting with https://, such as https://gitlab.com"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_format",
+				"format": "url",
+				"path": ["baseUrl"],
+				"message": "Enter the GitLab's address, starting with https://, such as https://gitlab.com"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_format",
+				"format": "url",
+				"path": ["baseUrl"],
+				"message": "Enter the GitLab's address, starting with https://, such as https://gitlab.com"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["baseUrl"],
+				"message": "Enter only the GitLab's address, without a token or a query"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["baseUrl"],
+				"message": "Enter only the GitLab's address, without a token or a query"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["baseUrl"],
+				"message": "Enter only the GitLab's address, without a token or a query"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["baseUrl"],
+				"message": "Enter only the GitLab's address, without a token or a query"
+			}
+		]
+	},
+	{
+		"output": {
+			"baseUrl": "https://gitlab.com/@group",
+			"token": "tok-abcdefgh"
+		}
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_format",
+				"format": "url",
+				"note": "Invalid protocol",
+				"pattern": "^https$",
+				"path": ["baseUrl"],
+				"message": "Enter the GitLab's address, starting with https://, such as https://gitlab.com"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["baseUrl"],
+				"message": "Enter only the GitLab's address, without a token or a query"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["baseUrl"],
+				"message": "Enter only the GitLab's address, without a token or a query"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["baseUrl"],
+				"message": "Enter only the GitLab's address, without a token or a query"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["baseUrl"],
+				"message": "Enter only the GitLab's address, without a token or a query"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_format",
+				"format": "url",
+				"note": "Invalid protocol",
+				"pattern": "^https$",
+				"path": ["baseUrl"],
+				"message": "Enter the GitLab's address, starting with https://, such as https://gitlab.com"
+			},
+			{
+				"code": "custom",
+				"path": ["baseUrl"],
+				"message": "Enter only the GitLab's address, without a token or a query"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_format",
+				"format": "url",
+				"note": "Invalid protocol",
+				"pattern": "^https$",
+				"path": ["baseUrl"],
+				"message": "Enter the GitLab's address, starting with https://, such as https://gitlab.com"
+			},
+			{
+				"code": "custom",
+				"path": ["baseUrl"],
+				"message": "Enter only the GitLab's address, without a token or a query"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_format",
+				"format": "url",
+				"path": ["baseUrl"],
+				"message": "Enter the GitLab's address, starting with https://, such as https://gitlab.com"
+			},
+			{
+				"code": "custom",
+				"path": ["baseUrl"],
+				"message": "Enter only the GitLab's address, without a token or a query"
+			}
+		]
+	},
+	{
+		"output": {
+			"baseUrl": "https://gitlab.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"token": "tok-abcdefgh"
+		}
+	},
+	{
+		"output": {
+			"baseUrl": "https://gitlab.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"token": "tok-abcdefgh"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 500,
+				"inclusive": true,
+				"path": ["baseUrl"],
+				"message": "Too big: expected string to have <=500 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"baseUrl": "https://gitlab.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"token": "tok-abcdefgh"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 500,
+				"inclusive": true,
+				"path": ["baseUrl"],
+				"message": "Too big: expected string to have <=500 characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 500,
+				"inclusive": true,
+				"path": ["baseUrl"],
+				"message": "Too big: expected string to have <=500 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"baseUrl": "https://gitlab.com/%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80",
+			"token": "tok-abcdefgh"
+		}
+	},
+	{
+		"output": {
+			"baseUrl": "https://gitlab.com/%F0%9F%98%80",
+			"token": "tok-abcdefgh"
+		}
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_format",
+				"format": "url",
+				"path": ["baseUrl"],
+				"message": "Enter the GitLab's address, starting with https://, such as https://gitlab.com"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_format",
+				"format": "url",
+				"path": ["baseUrl"],
+				"message": "Enter the GitLab's address, starting with https://, such as https://gitlab.com"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_format",
+				"format": "url",
+				"path": ["baseUrl"],
+				"message": "Enter the GitLab's address, starting with https://, such as https://gitlab.com"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["baseUrl"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["baseUrl"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["baseUrl"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["baseUrl"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_format",
+				"format": "url",
+				"path": ["baseUrl"],
+				"message": "Enter the GitLab's address, starting with https://, such as https://gitlab.com"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["baseUrl"],
+				"message": "Invalid input: expected string, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["baseUrl"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["baseUrl"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"baseUrl": "https://gitlab.com",
+			"token": "tok-abcdefgh"
+		}
+	},
+	{
+		"output": {
+			"baseUrl": "https://gitlab.com",
+			"token": "tok-abcdefghijklmnopqrst"
+		}
+	},
+	{
+		"output": {
+			"baseUrl": "https://gitlab.com",
+			"token": "abcdefgh"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 8,
+				"inclusive": true,
+				"path": ["token"],
+				"message": "That is too short to be a token"
+			}
+		]
+	},
+	{
+		"output": {
+			"baseUrl": "https://gitlab.com",
+			"token": "tok-abcdefgh"
+		}
+	},
+	{
+		"output": {
+			"baseUrl": "https://gitlab.com",
+			"token": "tok-abcdefgh"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 8,
+				"inclusive": true,
+				"path": ["token"],
+				"message": "That is too short to be a token"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[\\x21-\\x7e]+$/",
+				"path": ["token"],
+				"message": "A token has no spaces or special characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[\\x21-\\x7e]+$/",
+				"path": ["token"],
+				"message": "A token has no spaces or special characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[\\x21-\\x7e]+$/",
+				"path": ["token"],
+				"message": "A token has no spaces or special characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[\\x21-\\x7e]+$/",
+				"path": ["token"],
+				"message": "A token has no spaces or special characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[\\x21-\\x7e]+$/",
+				"path": ["token"],
+				"message": "A token has no spaces or special characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"baseUrl": "https://gitlab.com",
+			"token": "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~"
+		}
+	},
+	{
+		"output": {
+			"baseUrl": "https://gitlab.com",
+			"token": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 500,
+				"inclusive": true,
+				"path": ["token"],
+				"message": "That is too long to be a token"
+			}
+		]
+	},
+	{
+		"output": {
+			"baseUrl": "https://gitlab.com",
+			"token": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 500,
+				"inclusive": true,
+				"path": ["token"],
+				"message": "That is too long to be a token"
+			},
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[\\x21-\\x7e]+$/",
+				"path": ["token"],
+				"message": "A token has no spaces or special characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[\\x21-\\x7e]+$/",
+				"path": ["token"],
+				"message": "A token has no spaces or special characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 8,
+				"inclusive": true,
+				"path": ["token"],
+				"message": "That is too short to be a token"
+			},
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[\\x21-\\x7e]+$/",
+				"path": ["token"],
+				"message": "A token has no spaces or special characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 8,
+				"inclusive": true,
+				"path": ["token"],
+				"message": "That is too short to be a token"
+			},
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[\\x21-\\x7e]+$/",
+				"path": ["token"],
+				"message": "A token has no spaces or special characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["token"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["token"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["token"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["token"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 8,
+				"inclusive": true,
+				"path": ["token"],
+				"message": "That is too short to be a token"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["token"],
+				"message": "Invalid input: expected string, received array"
+			},
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 8,
+				"inclusive": true,
+				"path": ["token"],
+				"message": "That is too short to be a token"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["token"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["token"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["baseUrl"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["token"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"output": {
+			"baseUrl": "https://gitlab.com",
+			"token": "tok-abcdefgh"
+		}
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_format",
+				"format": "url",
+				"note": "Invalid protocol",
+				"pattern": "^https$",
+				"path": ["baseUrl"],
+				"message": "Enter the GitLab's address, starting with https://, such as https://gitlab.com"
+			},
+			{
+				"code": "custom",
+				"path": ["baseUrl"],
+				"message": "Enter only the GitLab's address, without a token or a query"
+			},
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 8,
+				"inclusive": true,
+				"path": ["token"],
+				"message": "That is too short to be a token"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["baseUrl"],
+				"message": "Invalid input: expected string, received number"
+			},
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["token"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["baseUrl"],
+				"message": "Invalid input: expected string, received undefined"
+			},
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["token"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received NaN"
+			}
+		]
+	},
+	{
+		"output": "Yiğit"
+	},
+	{
+		"output": "someone@example.com"
+	},
+	{
+		"output": "Ada"
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": [],
+				"message": "Too small: expected string to have >=1 characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": [],
+				"message": "Too small: expected string to have >=1 characters"
+			}
+		]
+	},
+	{
+		"output": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 200,
+				"inclusive": true,
+				"path": [],
+				"message": "Too big: expected string to have <=200 characters"
+			}
+		]
+	},
+	{
+		"output": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": "5"
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected string, received array"
+			},
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": [],
+				"message": "Too small: expected array to have >=1 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"object_kind": "push",
+			"ref": "refs/heads/main",
+			"after": "0123456789abcdef0123456789abcdef01234567",
+			"project": {
+				"id": 42,
+				"default_branch": "main"
+			}
+		}
+	},
+	{
+		"output": {
+			"object_kind": "push",
+			"ref": "refs/heads/main",
+			"after": "0123456789abcdef0123456789abcdef01234567",
+			"project": {
+				"id": 42,
+				"default_branch": "main"
+			}
+		}
+	},
+	{
+		"output": {
+			"object_kind": "push",
+			"ref": "refs/heads/main",
+			"after": "0123456789abcdef0123456789abcdef01234567",
+			"project": {
+				"id": 42,
+				"default_branch": "main"
+			}
+		}
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"output": {
+			"object_kind": "push",
+			"ref": "refs/heads/dev",
+			"after": "0123456789abcdef0123456789abcdef01234567",
+			"project": {
+				"id": 42,
+				"default_branch": "main"
+			}
+		}
+	},
+	{
+		"output": {
+			"object_kind": "push",
+			"ref": "",
+			"after": "0123456789abcdef0123456789abcdef01234567",
+			"project": {
+				"id": 42,
+				"default_branch": "main"
+			}
+		}
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"output": {
+			"object_kind": "push",
+			"ref": "refs/heads/main",
+			"after": "0000000000000000000000000000000000000000",
+			"project": {
+				"id": 42,
+				"default_branch": "main"
+			}
+		}
+	},
+	{
+		"output": {
+			"object_kind": "push",
+			"ref": "refs/heads/main",
+			"after": "",
+			"project": {
+				"id": 42,
+				"default_branch": "main"
+			}
+		}
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"output": {
+			"object_kind": "push",
+			"ref": "refs/heads/main",
+			"after": "0123456789abcdef0123456789abcdef01234567",
+			"project": {
+				"id": 0,
+				"default_branch": "main"
+			}
+		}
+	},
+	{
+		"output": {
+			"object_kind": "push",
+			"ref": "refs/heads/main",
+			"after": "0123456789abcdef0123456789abcdef01234567",
+			"project": {
+				"id": -1,
+				"default_branch": "main"
+			}
+		}
+	},
+	{
+		"output": {
+			"object_kind": "push",
+			"ref": "refs/heads/main",
+			"after": "0123456789abcdef0123456789abcdef01234567",
+			"project": {
+				"id": 1.5,
+				"default_branch": "main"
+			}
+		}
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"output": {
+			"object_kind": "push",
+			"ref": "refs/heads/main",
+			"after": "0123456789abcdef0123456789abcdef01234567",
+			"project": {
+				"id": 42,
+				"default_branch": "dev"
+			}
+		}
+	},
+	{
+		"output": {
+			"object_kind": "push",
+			"ref": "refs/heads/main",
+			"after": "0123456789abcdef0123456789abcdef01234567",
+			"project": {
+				"id": 42,
+				"default_branch": ""
+			}
+		}
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	}
+]
