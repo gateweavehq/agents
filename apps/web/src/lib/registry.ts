@@ -43,6 +43,7 @@ import {
 	teamInput,
 	writtenAssetInput,
 } from "@gateweave/agents-model";
+import { maxLength, minLength, object, pipe, string } from "@gateweave/agents-model/schema";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { changedFields, hostOf } from "#/lib/audit-events";
@@ -470,7 +471,14 @@ export const scanRepository = createServerFn({ method: "POST" })
  * what ran is in each pull request.
  */
 export const setRepositoryChecks = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), repositoryId: id, checks: repositoryChecksInput }))
+	// The checks are a Valibot schema now, so their form is too: the same words as zod's.
+	.validator(
+		object({
+			slug: pipe(string(), minLength(1)),
+			repositoryId: pipe(string(), minLength(1), maxLength(64)),
+			checks: repositoryChecksInput,
+		}),
+	)
 	.handler(async ({ data }): Promise<string[]> => {
 		const { registry, audit, workspaceId } = await managedOf(data.slug);
 		const { latestRepositoryChecksDigest } = await import("#/server/audit");

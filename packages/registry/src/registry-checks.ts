@@ -3,6 +3,7 @@ import {
 	type RepositoryChecksInput,
 	repositoryChecksInput,
 } from "@gateweave/agents-model";
+import * as v from "valibot";
 import { z } from "zod";
 import { type ChecksSet, checksOfRepository, setRepositoryChecks } from "./checks";
 import type { Db } from "./state";
@@ -21,7 +22,7 @@ export class RegistryChecks {
 
 	set(repositoryId: string, checks: RepositoryChecksInput): ChecksSet | null {
 		const repository = id.parse(repositoryId);
-		const data = repositoryChecksInput.parse(checks);
+		const data = v.parse(repositoryChecksInput, checks);
 		return this.#write(() => setRepositoryChecks(this.#db, repository, data, Date.now()));
 	}
 

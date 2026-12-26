@@ -72,11 +72,26 @@ export const number = () =>
  * failed check but stops before a transformation, so a transformation that changes nothing comes
  * straight after the whole-number check. The range checks after it go on, as zod's did.
  */
+/** The builder's own transforms, which stand for zod checks rather than for a zod `.transform`. */
+const CHECKS = new WeakSet<object>();
+const asCheck = <T extends object>(action: T): T => {
+	CHECKS.add(action);
+	return action;
+};
+
+/**
+ * Whether a pipe item is what zod called a transform: zod wrote no default for a value with one
+ * inside, since a default is an output and the input differs. `trim` and `toLowerCase` were checks
+ * that rewrite the value, not transforms.
+ */
+export const zodTransform = (item: { type: string }): boolean =>
+	(item.type === "transform" || item.type === "raw_transform") && !CHECKS.has(item);
+
 export const integer = () =>
 	v.pipe(
 		number(),
 		v.integer(expected("int")),
-		v.transform((whole: number) => whole),
+		asCheck(v.transform((whole: number) => whole)),
 		v.minValue(
 			Number.MIN_SAFE_INTEGER,
 			`Too small: expected int to be >=${Number.MIN_SAFE_INTEGER}`,

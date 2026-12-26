@@ -13,16 +13,25 @@ export function loadModel() {
 		const reviewGit = fileURLToPath(
 			new URL("../../packages/runtime/src/review-git.ts", import.meta.url),
 		);
+		const toolSchema = fileURLToPath(
+			new URL("../../packages/runtime/src/tool-schema.ts", import.meta.url),
+		);
 		const from = (path) => JSON.stringify(path.replaceAll("\\", "/"));
 		const { outputFiles } = await build({
 			stdin: {
 				contents: `
-					import { z } from "zod";
+					import * as v from "valibot";
 					import { reviewInput } from ${from(entry)};
+					import { zodShapedJsonSchema } from ${from(toolSchema)};
 					export * from ${from(entry)};
 					export { lineOnDiff, parseDiff } from ${from(reviewGit)};
-					// What the submit_review tool takes, as a JSON Schema, from the schema the tool validates with.
-					export const reviewJsonSchema = z.toJSONSchema(reviewInput, { io: "input" });
+					export { v };
+					// What the submit_review tool takes, as a JSON Schema, from the schema the tool validates
+					// with: as zod's toJSONSchema wrote it, draft 2020-12 with objects left open.
+					export const reviewJsonSchema = zodShapedJsonSchema(reviewInput, {
+						target: "draft-2020-12",
+						close: false,
+					});
 				`,
 				resolveDir: dirname(entry),
 				sourcefile: "replay-model.ts",
