@@ -9,10 +9,10 @@ import {
 	TotalCost,
 	tokensUsed,
 } from "#/components/runs/run-labels";
+import { RelativeTime } from "#/components/time";
 import { Button } from "#/components/ui/button";
 import { useWorkspace } from "#/components/workspace/context";
 import { Notice } from "#/components/workspace/notice";
-import { formatDateTime, formatInZone, formatRelative } from "#/lib/dates";
 import { useRefreshWhile } from "#/lib/refresh";
 import { getRuns, type RunEntry } from "#/lib/runs";
 import { useDocumentTitle } from "#/lib/title";
@@ -112,13 +112,7 @@ function RunsPage() {
 								</span>
 								<span className="block truncate text-xs text-muted-foreground">
 									{data.everyone && `${run.startedByName} · `}
-									<span
-										title={
-											hydrated ? formatDateTime(run.startedAt) : formatInZone(run.startedAt, "UTC")
-										}
-									>
-										{formatRelative(run.startedAt, now)}
-									</span>
+									<RelativeTime at={run.startedAt} />
 									{run.pullRequest && (
 										<>
 											{" · "}

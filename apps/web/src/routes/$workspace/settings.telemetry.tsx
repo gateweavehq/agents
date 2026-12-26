@@ -2,6 +2,7 @@ import type { TelemetrySettings } from "@gateweave/agents-model";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
 import { toast } from "sonner";
+import { RelativeTime } from "#/components/time";
 import { Button } from "#/components/ui/button";
 import {
 	Dialog,
@@ -16,7 +17,6 @@ import { Label } from "#/components/ui/label";
 import { ConfirmDialog } from "#/components/workspace/confirm-dialog";
 import { isAdmin, useMyRole } from "#/components/workspace/context";
 import { Notice } from "#/components/workspace/notice";
-import { formatDateTime, formatRelative } from "#/lib/dates";
 import { getTelemetry, removeTelemetry, setTelemetry } from "#/lib/telemetry";
 import { useDocumentTitle } from "#/lib/title";
 
@@ -77,9 +77,8 @@ function TelemetryPage() {
 						</dd>
 					</dl>
 					<p className="text-xs text-muted-foreground">
-						Set by {settings.setBy}{" "}
-						<span title={formatDateTime(settings.setAt)}>{formatRelative(settings.setAt)}</span>.
-						Header values are encrypted, and nobody can read one back here.
+						Set by {settings.setBy} <RelativeTime at={settings.setAt} />. Header values are
+						encrypted, and nobody can read one back here.
 					</p>
 					{admin && (
 						<div className="flex gap-2">
@@ -146,7 +145,7 @@ function TelemetryPage() {
 function LastExport({ settings }: { settings: TelemetrySettings }) {
 	const last = settings.lastExport;
 	if (!last) return <span className="text-muted-foreground">None yet</span>;
-	const when = <span title={formatDateTime(last.at)}>{formatRelative(last.at)}</span>;
+	const when = <RelativeTime at={last.at} />;
 	return last.ok ? (
 		<span className="text-emerald-700 dark:text-emerald-400">Sent {when}</span>
 	) : (

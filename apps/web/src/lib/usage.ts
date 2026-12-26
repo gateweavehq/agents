@@ -1,8 +1,11 @@
 /** What runs used, as the Runs pages and the Overview show it. */
 
-const compact = new Intl.NumberFormat(undefined, { notation: "compact", maximumFractionDigits: 1 });
-const cents = new Intl.NumberFormat(undefined, { style: "currency", currency: "USD" });
-const fractions = new Intl.NumberFormat(undefined, {
+// English, as the dates are (dates.ts): the server and a browser in another language must agree.
+const LOCALE = "en-US";
+
+const compact = new Intl.NumberFormat(LOCALE, { notation: "compact", maximumFractionDigits: 1 });
+const cents = new Intl.NumberFormat(LOCALE, { style: "currency", currency: "USD" });
+const fractions = new Intl.NumberFormat(LOCALE, {
 	style: "currency",
 	currency: "USD",
 	maximumSignificantDigits: 2,

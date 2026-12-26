@@ -10,11 +10,11 @@ import {
 	SetupAssetsDialog,
 	SetupDialog,
 } from "#/components/registry/setup-dialogs";
+import { RelativeTime } from "#/components/time";
 import { Button } from "#/components/ui/button";
 import { ConfirmDialog } from "#/components/workspace/confirm-dialog";
 import { isAdmin, useMyRole, useWorkspace } from "#/components/workspace/context";
 import { Notice } from "#/components/workspace/notice";
-import { formatDateTime, formatRelative } from "#/lib/dates";
 import { useRefreshWhile } from "#/lib/refresh";
 import {
 	applySetup,
@@ -236,12 +236,7 @@ function Applications() {
 							<span className="text-xs text-amber-600 dark:text-amber-500">Pins moved since</span>
 						)}
 						<PullState state={application.state} />
-						<span
-							className="text-xs text-muted-foreground"
-							title={formatDateTime(application.updatedAt)}
-						>
-							{formatRelative(application.updatedAt)}
-						</span>
+						<RelativeTime className="text-xs text-muted-foreground" at={application.updatedAt} />
 					</li>
 				))}
 			</ul>

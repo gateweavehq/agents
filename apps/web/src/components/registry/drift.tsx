@@ -2,9 +2,9 @@ import type { DriftFileState, DriftState, Repository, SetupDrift } from "@gatewe
 import { useRouter } from "@tanstack/react-router";
 import { GitPullRequest } from "lucide-react";
 import { type ReactNode, useState } from "react";
+import { useReadersTime } from "#/components/time";
 import { Button } from "#/components/ui/button";
 import { useWorkspace } from "#/components/workspace/context";
-import { formatDateTime } from "#/lib/dates";
 import { applySetup } from "#/lib/registry";
 import { cn } from "#/lib/utils";
 import { ApplySetupDialog } from "./setup-dialogs";
@@ -80,6 +80,7 @@ export function DriftRow({
 	const router = useRouter();
 	const [applying, setApplying] = useState(false);
 	const { merged, open, files, state } = drift;
+	const mergedAt = useReadersTime(merged.mergedAt);
 	const differs = state === "missing" || state === "changed" || state === "behind";
 	const reachable = repository !== undefined && repository.installationId !== null;
 
@@ -92,7 +93,7 @@ export function DriftRow({
 						href={merged.pullUrl}
 						target="_blank"
 						rel="noreferrer"
-						title={`Merged ${formatDateTime(merged.mergedAt)}`}
+						title={`Merged ${mergedAt}`}
 						className="text-muted-foreground hover:underline"
 					>
 						#{merged.pullNumber}

@@ -7,7 +7,7 @@ import {
 	RUNTIME_NAMES,
 } from "@gateweave/agents-model";
 import { CircleAlert, LoaderCircle } from "lucide-react";
-import { formatDateTime, formatRelative } from "#/lib/dates";
+import { RelativeTime } from "#/components/time";
 import { cn } from "#/lib/utils";
 
 /** A color per runtime, so the same agent reads the same on every page. */
@@ -86,9 +86,7 @@ export function ScanStatus({ repository }: { repository: Repository }) {
 	}
 	if (scannedAt === null) return <span className="text-xs text-muted-foreground">Not scanned</span>;
 	return (
-		<span className="text-xs text-muted-foreground" title={formatDateTime(scannedAt)}>
-			Scanned {formatRelative(scannedAt)}
-		</span>
+		<RelativeTime className="text-xs text-muted-foreground" before="Scanned " at={scannedAt} />
 	);
 }
 

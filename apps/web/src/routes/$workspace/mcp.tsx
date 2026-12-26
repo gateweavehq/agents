@@ -13,11 +13,11 @@ import { toast } from "sonner";
 import * as v from "valibot";
 import { McpOAuthStatus, useMcpOAuthHealth } from "#/components/registry/mcp-oauth-health";
 import { type ToolRuleItem, ToolRules } from "#/components/registry/tool-rules";
+import { RelativeTime } from "#/components/time";
 import { Button } from "#/components/ui/button";
 import { Checkbox } from "#/components/ui/checkbox";
 import { isAdmin, useMyRole, useWorkspace } from "#/components/workspace/context";
 import { Notice } from "#/components/workspace/notice";
-import { formatDateTime, formatRelative } from "#/lib/dates";
 import {
 	acceptMcpToolPin,
 	checkMcpServer,
@@ -212,7 +212,12 @@ function ToolPolicy({ policy }: { policy: McpToolPolicy | null }) {
 				<p className="text-sm text-muted-foreground">
 					Off is the safe default: a tool that appears, changes or disappears after its server was
 					trusted is held out of turns until an owner or admin accepts the difference here.
-					{policy?.setAt ? ` Set by ${policy.setBy} ${formatRelative(policy.setAt)}.` : ""}
+					{policy?.setAt ? (
+						<>
+							{" "}
+							Set by {policy.setBy} <RelativeTime at={policy.setAt} />.
+						</>
+					) : null}
 				</p>
 			</div>
 		</section>
@@ -385,20 +390,15 @@ function ToolPin({ server, pin }: { server: McpServerEntry; pin: McpToolPin }) {
 			<p className="text-sm">
 				<span className="font-medium">v{pin.version}</span> · {pin.tools.length}{" "}
 				{pin.tools.length === 1 ? "tool" : "tools"} accepted{" "}
-				<span className="text-muted-foreground" title={formatDateTime(pin.acceptedAt)}>
-					{formatRelative(pin.acceptedAt)}
-				</span>{" "}
+				<RelativeTime className="text-muted-foreground" at={pin.acceptedAt} />{" "}
 				{pin.acceptedBy ? `by ${pin.acceptedBy}` : "automatically"}.
 			</p>
 			{pin.pending && (
 				<div className="space-y-3 rounded-md border border-amber-300 bg-amber-50 p-3 dark:border-amber-900 dark:bg-amber-950/30">
 					<div className="flex flex-wrap items-center justify-between gap-2">
 						<p className="text-sm text-amber-900 dark:text-amber-200">
-							Observed{" "}
-							<span title={formatDateTime(pin.pending.checkedAt)}>
-								{formatRelative(pin.pending.checkedAt)}
-							</span>
-							: new, changed or removed tools are held out of turns until accepted.
+							Observed <RelativeTime at={pin.pending.checkedAt} />: new, changed or removed tools
+							are held out of turns until accepted.
 						</p>
 						{admin && (
 							<Button variant="outline" size="sm" onClick={accept} disabled={pending}>
@@ -556,10 +556,8 @@ function OAuthConnection({
 					{oauth.current ? (
 						<>
 							Connected by {oauth.connectedBy}{" "}
-							<span className="text-muted-foreground" title={formatDateTime(oauth.connectedAt)}>
-								{formatRelative(oauth.connectedAt)}
-							</span>
-							. Agents that pin it act as them on the server.{" "}
+							<RelativeTime className="text-muted-foreground" at={oauth.connectedAt} />. Agents that
+							pin it act as them on the server.{" "}
 							<McpOAuthStatus
 								state={healthEntry?.state ?? (health ? "could-not-check" : "checking")}
 								checkedAt={healthEntry?.checkedAt}
@@ -632,8 +630,7 @@ function CheckResult({ check, current }: { check: McpCheck; current: number }) {
 					<span className="text-destructive">{check.error}</span>
 				)}{" "}
 				<span className="text-xs text-muted-foreground">
-					<span title={formatDateTime(check.checkedAt)}>{formatRelative(check.checkedAt)}</span>, v
-					{check.version}
+					<RelativeTime at={check.checkedAt} />, v{check.version}
 					{check.version < current && `; v${current} has not been checked`}
 				</span>
 			</p>

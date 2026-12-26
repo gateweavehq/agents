@@ -42,7 +42,6 @@ function loaded(tool: string, overrides: Partial<Loaded> = {}): Loaded {
 		everyone: true,
 		more: false,
 		loaderId: `loader-${tool}`,
-		observedAt: 1000,
 		...overrides,
 	};
 }

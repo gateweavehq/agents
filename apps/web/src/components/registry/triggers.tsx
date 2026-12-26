@@ -11,6 +11,7 @@ import { Link, useRouter } from "@tanstack/react-router";
 import { Clock, Copy, Ellipsis, GitPullRequest, Plus, Webhook } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { toast } from "sonner";
+import { RelativeTime } from "#/components/time";
 import { Button } from "#/components/ui/button";
 import { Checkbox } from "#/components/ui/checkbox";
 import {
@@ -33,7 +34,7 @@ import { Label } from "#/components/ui/label";
 import { Textarea } from "#/components/ui/textarea";
 import { ConfirmDialog } from "#/components/workspace/confirm-dialog";
 import { useWorkspace } from "#/components/workspace/context";
-import { formatDateTime, formatInZone, formatRelative } from "#/lib/dates";
+import { formatInZone } from "#/lib/dates";
 import {
 	createMailTrigger,
 	createTrigger,
@@ -409,11 +410,8 @@ function TriggerRow({
 						<span className="text-muted-foreground">No run is coming while it is paused.</span>
 					) : (
 						<>
-							Next run{" "}
-							<span title={formatDateTime(trigger.nextRunAt)}>
-								{formatRelative(trigger.nextRunAt)}
-							</span>
-							, at {formatInZone(trigger.nextRunAt, schedule.timeZone)}
+							Next run <RelativeTime at={trigger.nextRunAt} />, at{" "}
+							{formatInZone(trigger.nextRunAt, schedule.timeZone)}
 						</>
 					)}
 				</p>
@@ -518,13 +516,14 @@ const STATUSES: Record<TriggerDeliveryStatus, { label: string; className: string
 /** What came to the trigger lately: whether each event started a run, and why not. */
 function Deliveries({ deliveries }: { deliveries: TriggerDelivery[] }) {
 	const { slug } = useWorkspace();
-	if (deliveries.length === 0) {
+	const newest = deliveries[0];
+	if (!newest) {
 		return <p className="text-xs text-muted-foreground">Nothing has come to it yet.</p>;
 	}
 	return (
 		<details className="text-xs">
 			<summary className="cursor-pointer text-muted-foreground">
-				Latest deliveries · {formatRelative(deliveries[0]?.receivedAt ?? Date.now())}
+				Latest deliveries · <RelativeTime at={newest.receivedAt} />
 			</summary>
 			<ul className="mt-2 space-y-1">
 				{deliveries.map((delivery) => {
@@ -533,9 +532,7 @@ function Deliveries({ deliveries }: { deliveries: TriggerDelivery[] }) {
 						<li key={delivery.id} className="flex flex-wrap items-baseline gap-x-2">
 							<span className={cn("w-24 shrink-0", className)}>{label}</span>
 							<span className="font-mono">{delivery.event ?? "event"}</span>
-							<span className="text-muted-foreground" title={formatDateTime(delivery.receivedAt)}>
-								{formatRelative(delivery.receivedAt)}
-							</span>
+							<RelativeTime className="text-muted-foreground" at={delivery.receivedAt} />
 							{delivery.runId ? (
 								<Link
 									to="/$workspace/runs/$runId"

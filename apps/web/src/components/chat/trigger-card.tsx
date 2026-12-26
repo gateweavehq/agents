@@ -1,6 +1,6 @@
 import { CalendarClock, ChevronRight, Webhook } from "lucide-react";
 import { useMemo } from "react";
-import { formatDateTime } from "#/lib/dates";
+import { DateTime } from "#/components/time";
 import { describeEvent, prettyEvent, type TriggerMessage } from "#/lib/trigger-message";
 import { Markdown } from "./markdown";
 
@@ -49,11 +49,7 @@ export function TriggerCard({
 				<p className="mt-1 text-xs text-muted-foreground [overflow-wrap:anywhere]">
 					{view.actor && `By ${view.actor}`}
 					{view.actor && view.at !== null && " · "}
-					{view.at !== null && (
-						<time dateTime={new Date(view.at).toISOString()} suppressHydrationWarning>
-							{formatDateTime(view.at)}
-						</time>
-					)}
+					{view.at !== null && <DateTime at={view.at} />}
 				</p>
 			)}
 			{view.source !== "track" && message.prompt.trim() && (

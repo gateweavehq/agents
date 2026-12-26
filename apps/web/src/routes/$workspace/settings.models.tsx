@@ -13,6 +13,7 @@ import {
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
 import { toast } from "sonner";
+import { RelativeTime } from "#/components/time";
 import { Button } from "#/components/ui/button";
 import {
 	Dialog,
@@ -28,7 +29,6 @@ import { ConfirmDialog } from "#/components/workspace/confirm-dialog";
 import { isAdmin, useMyRole, useWorkspace } from "#/components/workspace/context";
 import { DerivedKeyNotice } from "#/components/workspace/derived-key-notice";
 import { Notice } from "#/components/workspace/notice";
-import { formatDateTime, formatRelative } from "#/lib/dates";
 import {
 	checkProviderKey,
 	getProviderKeys,
@@ -341,7 +341,7 @@ function ProviderRow({
 					<>
 						<p className="text-xs text-muted-foreground">
 							<span className="font-mono">{`••••${saved.hint}`}</span>, added by {saved.addedBy}{" "}
-							<span title={formatDateTime(saved.addedAt)}>{formatRelative(saved.addedAt)}</span>
+							<RelativeTime at={saved.addedAt} />
 						</p>
 						<CheckResult saved={saved} />
 					</>
@@ -395,9 +395,7 @@ function ProviderRow({
 function CheckResult({ saved }: { saved: ProviderKey }) {
 	const { check } = saved;
 	if (!check) return <p className="text-xs text-muted-foreground">Not checked yet</p>;
-	const when = (
-		<span title={formatDateTime(check.checkedAt)}>{formatRelative(check.checkedAt)}</span>
-	);
+	const when = <RelativeTime at={check.checkedAt} />;
 	return check.ok ? (
 		<p className="text-xs text-emerald-700 dark:text-emerald-400">
 			Worked {when}: {check.models === 1 ? "1 model" : `${check.models} models`} available

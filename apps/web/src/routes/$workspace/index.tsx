@@ -65,7 +65,7 @@ function Usage({ usage }: { usage: RunUsage }) {
 	const perSuccess =
 		usage.pricedSuccesses === 0 ? null : usage.succeededCost / usage.pricedSuccesses;
 	const items = [
-		{ label: "Runs", value: usage.runs.toLocaleString() },
+		{ label: "Runs", value: usage.runs.toLocaleString("en-US") },
 		{ label: "Input tokens", value: formatTokens(usage.inputTokens) },
 		{ label: "Output tokens", value: formatTokens(usage.outputTokens) },
 		{ label: "Estimated cost", value: formatCost(usage.cost) },

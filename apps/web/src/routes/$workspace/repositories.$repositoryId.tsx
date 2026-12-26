@@ -13,10 +13,10 @@ import {
 	ScanStatus,
 } from "#/components/registry/labels";
 import { RepositoryChecks } from "#/components/registry/repository-checks";
+import { RelativeTime } from "#/components/time";
 import { Button } from "#/components/ui/button";
 import { isAdmin, useMyRole, useWorkspace } from "#/components/workspace/context";
 import { Notice } from "#/components/workspace/notice";
-import { formatDateTime, formatRelative } from "#/lib/dates";
 import { useRefreshWhile } from "#/lib/refresh";
 import { getRepository, scanRepository, setRepositoryChecks } from "#/lib/registry";
 import { saveChecksAndRefresh } from "#/lib/repository-checks";
@@ -298,12 +298,7 @@ function Applications() {
 							</a>
 						</span>
 						<PullState state={application.state} />
-						<span
-							className="text-xs text-muted-foreground"
-							title={formatDateTime(application.updatedAt)}
-						>
-							{formatRelative(application.updatedAt)}
-						</span>
+						<RelativeTime className="text-xs text-muted-foreground" at={application.updatedAt} />
 					</li>
 				))}
 			</ul>
