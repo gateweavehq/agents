@@ -1,8 +1,10 @@
 import type { TrackSourceDestination } from "@gateweave/agents-model";
+import { object, picklist } from "@gateweave/agents-model/schema";
 import { useNavigate } from "@tanstack/react-router";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { z } from "zod";
+import * as v from "valibot";
+import { trackConnectEntries } from "#/components/registry/track-connect-notice";
 import { GATEWEAVE_TRACK } from "#/components/registry/track-connect-step";
 import { Button } from "#/components/ui/button";
 import {
@@ -18,9 +20,15 @@ import { Label } from "#/components/ui/label";
 import { ConfirmDialog } from "#/components/workspace/confirm-dialog";
 import { beginTrackSource, disconnectTrackSource, getTrackSources } from "#/lib/track-sources";
 
-export const trackSourceSearch = z.enum(["connected", "denied", "failed", "duplicate"]);
+export const trackSourceSearch = picklist(["connected", "denied", "failed", "duplicate"]);
 
-const messages: Record<z.infer<typeof trackSourceSearch>, string> = {
+/** The agents page's search: how a connection to Track or to a source ended. */
+export const agentsPageSearch = object({
+	...trackConnectEntries,
+	trackSource: v.optional(trackSourceSearch),
+});
+
+const messages: Record<v.InferOutput<typeof trackSourceSearch>, string> = {
 	connected: "Track run reporting destination connected.",
 	denied: "Track approval was canceled.",
 	failed: "Agents could not connect this Track source. Try again from Track run reporting.",
@@ -33,7 +41,7 @@ export function TrackSources({
 	notice,
 }: {
 	slug: string;
-	notice: z.infer<typeof trackSourceSearch> | undefined;
+	notice: v.InferOutput<typeof trackSourceSearch> | undefined;
 }) {
 	const navigate = useNavigate();
 	const [destinations, setDestinations] = useState<TrackSourceDestination[]>([]);

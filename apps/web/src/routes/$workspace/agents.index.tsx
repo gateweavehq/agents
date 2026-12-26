@@ -1,15 +1,14 @@
+import { zodParse } from "@gateweave/agents-model/schema";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import type * as v from "valibot";
 import { AgentDialog } from "#/components/registry/agent-dialogs";
 import { AgentList } from "#/components/registry/agent-list";
 import { ReadyMade } from "#/components/registry/ready-made";
-import {
-	trackConnectSearch,
-	useTrackConnectNotice,
-} from "#/components/registry/track-connect-notice";
-import { TrackSources, trackSourceSearch } from "#/components/registry/track-sources";
+import { useTrackConnectNotice } from "#/components/registry/track-connect-notice";
+import { agentsPageSearch, TrackSources } from "#/components/registry/track-sources";
 import { Button } from "#/components/ui/button";
 import { isAdmin, useMyRole, useWorkspace } from "#/components/workspace/context";
 import { availableProviders } from "#/lib/available-providers";
@@ -17,13 +16,11 @@ import { getProviderKeys } from "#/lib/providers";
 import { createAgent, getAgents, getLibrary } from "#/lib/registry";
 import { useDocumentTitle } from "#/lib/title";
 
-const pageSearch = trackConnectSearch.extend({ trackSource: trackSourceSearch.optional() });
-
 export const Route = createFileRoute("/$workspace/agents/")({
 	validateSearch: (
 		search: Record<string, unknown>,
-	): ReturnType<typeof pageSearch.parse> & { open?: "agent" | "review" } => ({
-		...pageSearch.parse(search),
+	): v.InferOutput<typeof agentsPageSearch> & { open?: "agent" | "review" } => ({
+		...zodParse(agentsPageSearch, search),
 		// The dialog a first step on the overview leads to.
 		...((search.open === "agent" || search.open === "review") && { open: search.open }),
 	}),

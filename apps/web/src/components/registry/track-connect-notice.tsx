@@ -1,14 +1,16 @@
+import { maxLength, object, picklist, pipe, string } from "@gateweave/agents-model/schema";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { toast } from "sonner";
-import { z } from "zod";
+import * as v from "valibot";
 
 /** How a connection to Track ended without making anything, as the callback names it. */
-export const trackConnectSearch = z.object({
-	trackConnect: z
-		.enum(["denied", "failed", "unreadable", "expired", "busy", "unreachable"])
-		.optional(),
-});
+export const trackConnectEntries = {
+	trackConnect: v.optional(
+		picklist(["denied", "failed", "unreadable", "expired", "busy", "unreachable"]),
+	),
+};
+export const trackConnectSearch = object(trackConnectEntries);
 
 /**
  * Track makes the agent member and its webhook when the person allows, before this server trades
@@ -38,11 +40,12 @@ export function useTrackConnectNotice(notice: keyof typeof WORDS | undefined) {
 }
 
 /** What the callback sends the agent's page: what was connected, and Track's names for it. */
-export const trackConnectedSearch = z.object({
-	trackConnected: z.enum(["work", "triage"]).optional(),
-	workspaceName: z.string().max(200).optional(),
-	workspaceSlug: z.string().max(100).optional(),
-	agentName: z.string().max(200).optional(),
+const textUpTo = (most: number) => v.optional(pipe(string(), maxLength(most)));
+export const trackConnectedSearch = object({
+	trackConnected: v.optional(picklist(["work", "triage"])),
+	workspaceName: textUpTo(200),
+	workspaceSlug: textUpTo(100),
+	agentName: textUpTo(200),
 });
 
 /**
@@ -51,7 +54,7 @@ export const trackConnectedSearch = z.object({
  * an address anyone can write is not a place to send people from here.
  */
 export function useTrackConnectedNotice(
-	search: z.infer<typeof trackConnectedSearch>,
+	search: v.InferOutput<typeof trackConnectedSearch>,
 	trackUrl: string | null,
 ) {
 	const navigate = useNavigate();

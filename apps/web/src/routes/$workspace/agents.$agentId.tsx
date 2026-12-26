@@ -41,9 +41,10 @@ import {
 import { sandboxCopy } from "#/lib/sandbox-copy";
 import { useDocumentTitle } from "#/lib/title";
 import { getTriggers } from "#/lib/triggers";
+import { zodShapedValidator } from "#/lib/validator";
 
 export const Route = createFileRoute("/$workspace/agents/$agentId")({
-	validateSearch: trackConnectedSearch,
+	validateSearch: zodShapedValidator(trackConnectedSearch),
 	loader: async ({ params }) => {
 		const [detail, library, keys, triggers] = await Promise.all([
 			getAgent({ data: { slug: params.workspace, agentId: params.agentId } }),

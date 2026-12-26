@@ -1,0 +1,1986 @@
+[
+	{
+		"input": "trackConnectedSearch",
+		"output": {
+			"trackConnected": "work",
+			"workspaceName": "Acme",
+			"workspaceSlug": "acme",
+			"agentName": "Reviewer"
+		}
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 200,\n    \"inclusive\": true,\n    \"path\": [\n      \"workspaceName\"\n    ],\n    \"message\": \"Too big: expected string to have <=200 characters\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspaceSlug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 200,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentName\"\n    ],\n    \"message\": \"Too big: expected string to have <=200 characters\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": {
+			"trackConnected": "work",
+			"workspaceName": "Acme",
+			"workspaceSlug": "acme",
+			"agentName": "Reviewer"
+		}
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": {
+			"trackConnected": "triage",
+			"workspaceName": "Acme",
+			"workspaceSlug": "acme",
+			"agentName": "Reviewer"
+		}
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": { "workspaceName": "Acme", "workspaceSlug": "acme", "agentName": "Reviewer" }
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": {
+			"trackConnected": "work",
+			"workspaceName": "",
+			"workspaceSlug": "acme",
+			"agentName": "Reviewer"
+		}
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": {
+			"trackConnected": "work",
+			"workspaceName": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"workspaceSlug": "acme",
+			"agentName": "Reviewer"
+		}
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 200,\n    \"inclusive\": true,\n    \"path\": [\n      \"workspaceName\"\n    ],\n    \"message\": \"Too big: expected string to have <=200 characters\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": {
+			"trackConnected": "work",
+			"workspaceName": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+			"workspaceSlug": "acme",
+			"agentName": "Reviewer"
+		}
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 200,\n    \"inclusive\": true,\n    \"path\": [\n      \"workspaceName\"\n    ],\n    \"message\": \"Too big: expected string to have <=200 characters\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspaceName\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspaceName\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspaceName\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": { "trackConnected": "work", "workspaceSlug": "acme", "agentName": "Reviewer" }
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": {
+			"trackConnected": "work",
+			"workspaceName": "Acme",
+			"workspaceSlug": "",
+			"agentName": "Reviewer"
+		}
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": {
+			"trackConnected": "work",
+			"workspaceName": "Acme",
+			"workspaceSlug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"agentName": "Reviewer"
+		}
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 100,\n    \"inclusive\": true,\n    \"path\": [\n      \"workspaceSlug\"\n    ],\n    \"message\": \"Too big: expected string to have <=100 characters\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": {
+			"trackConnected": "work",
+			"workspaceName": "Acme",
+			"workspaceSlug": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+			"agentName": "Reviewer"
+		}
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 100,\n    \"inclusive\": true,\n    \"path\": [\n      \"workspaceSlug\"\n    ],\n    \"message\": \"Too big: expected string to have <=100 characters\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspaceSlug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspaceSlug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": { "trackConnected": "work", "workspaceName": "Acme", "agentName": "Reviewer" }
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": {
+			"trackConnected": "work",
+			"workspaceName": "Acme",
+			"workspaceSlug": "acme",
+			"agentName": ""
+		}
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": {
+			"trackConnected": "work",
+			"workspaceName": "Acme",
+			"workspaceSlug": "acme",
+			"agentName": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 200,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentName\"\n    ],\n    \"message\": \"Too big: expected string to have <=200 characters\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": {
+			"trackConnected": "work",
+			"workspaceName": "Acme",
+			"workspaceSlug": "acme",
+			"agentName": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+		}
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 200,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentName\"\n    ],\n    \"message\": \"Too big: expected string to have <=200 characters\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentName\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentName\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": { "trackConnected": "work", "workspaceName": "Acme", "workspaceSlug": "acme" }
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": { "trackConnected": "work", "workspaceName": "Acme", "workspaceSlug": "acme" }
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": { "trackConnected": "work", "workspaceSlug": "acme", "agentName": "" }
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": {
+			"trackConnected": "triage",
+			"workspaceName": "Acme",
+			"workspaceSlug": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+			"agentName": ""
+		}
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": {
+			"trackConnected": "work",
+			"workspaceName": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+			"workspaceSlug": "",
+			"agentName": "Reviewer"
+		}
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 200,\n    \"inclusive\": true,\n    \"path\": [\n      \"workspaceName\"\n    ],\n    \"message\": \"Too big: expected string to have <=200 characters\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspaceSlug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 200,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentName\"\n    ],\n    \"message\": \"Too big: expected string to have <=200 characters\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": { "trackConnected": "work", "workspaceSlug": "acme", "agentName": "Reviewer" }
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 200,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentName\"\n    ],\n    \"message\": \"Too big: expected string to have <=200 characters\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": {
+			"trackConnected": "work",
+			"workspaceName": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"workspaceSlug": "acme",
+			"agentName": ""
+		}
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 200,\n    \"inclusive\": true,\n    \"path\": [\n      \"workspaceName\"\n    ],\n    \"message\": \"Too big: expected string to have <=200 characters\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspaceSlug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": {
+			"trackConnected": "work",
+			"workspaceName": "Acme",
+			"workspaceSlug": "acme",
+			"agentName": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 100,\n    \"inclusive\": true,\n    \"path\": [\n      \"workspaceSlug\"\n    ],\n    \"message\": \"Too big: expected string to have <=100 characters\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 200,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentName\"\n    ],\n    \"message\": \"Too big: expected string to have <=200 characters\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 200,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentName\"\n    ],\n    \"message\": \"Too big: expected string to have <=200 characters\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspaceName\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": {
+			"trackConnected": "work",
+			"workspaceName": "Acme",
+			"workspaceSlug": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+			"agentName": "Reviewer"
+		}
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": {
+			"trackConnected": "work",
+			"workspaceSlug": "acme",
+			"agentName": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+		}
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentName\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": { "trackConnected": "work", "workspaceName": "Acme", "agentName": "Reviewer" }
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": {
+			"trackConnected": "work",
+			"workspaceName": "Acme",
+			"workspaceSlug": "acme",
+			"agentName": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+		}
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspaceName\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": { "workspaceName": "Acme", "workspaceSlug": "acme", "agentName": "Reviewer" }
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": {
+			"trackConnected": "work",
+			"workspaceName": "Acme",
+			"workspaceSlug": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+			"agentName": "Reviewer"
+		}
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentName\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentName\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspaceSlug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": { "workspaceName": "Acme", "workspaceSlug": "acme", "agentName": "Reviewer" }
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 200,\n    \"inclusive\": true,\n    \"path\": [\n      \"workspaceName\"\n    ],\n    \"message\": \"Too big: expected string to have <=200 characters\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspaceName\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspaceSlug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": {
+			"trackConnected": "work",
+			"workspaceName": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+			"workspaceSlug": "acme",
+			"agentName": "Reviewer"
+		}
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspaceName\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 200,\n    \"inclusive\": true,\n    \"path\": [\n      \"workspaceName\"\n    ],\n    \"message\": \"Too big: expected string to have <=200 characters\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspaceSlug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspaceName\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspaceSlug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 100,\n    \"inclusive\": true,\n    \"path\": [\n      \"workspaceSlug\"\n    ],\n    \"message\": \"Too big: expected string to have <=100 characters\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 200,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentName\"\n    ],\n    \"message\": \"Too big: expected string to have <=200 characters\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": {
+			"trackConnected": "work",
+			"workspaceName": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"workspaceSlug": "acme",
+			"agentName": "Reviewer"
+		}
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 200,\n    \"inclusive\": true,\n    \"path\": [\n      \"workspaceName\"\n    ],\n    \"message\": \"Too big: expected string to have <=200 characters\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 100,\n    \"inclusive\": true,\n    \"path\": [\n      \"workspaceSlug\"\n    ],\n    \"message\": \"Too big: expected string to have <=100 characters\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentName\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": { "trackConnected": "work", "workspaceSlug": "acme", "agentName": "Reviewer" }
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentName\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": {
+			"trackConnected": "work",
+			"workspaceName": "Acme",
+			"workspaceSlug": "acme",
+			"agentName": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": {
+			"trackConnected": "work",
+			"workspaceName": "Acme",
+			"workspaceSlug": "acme",
+			"agentName": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 200,\n    \"inclusive\": true,\n    \"path\": [\n      \"workspaceName\"\n    ],\n    \"message\": \"Too big: expected string to have <=200 characters\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspaceSlug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": {
+			"trackConnected": "triage",
+			"workspaceName": "Acme",
+			"workspaceSlug": "acme",
+			"agentName": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 100,\n    \"inclusive\": true,\n    \"path\": [\n      \"workspaceSlug\"\n    ],\n    \"message\": \"Too big: expected string to have <=100 characters\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 200,\n    \"inclusive\": true,\n    \"path\": [\n      \"workspaceName\"\n    ],\n    \"message\": \"Too big: expected string to have <=200 characters\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspaceSlug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspaceName\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentName\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspaceSlug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": {
+			"trackConnected": "triage",
+			"workspaceName": "Acme",
+			"workspaceSlug": "acme",
+			"agentName": "Reviewer"
+		}
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspaceName\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspaceSlug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": {
+			"trackConnected": "work",
+			"workspaceName": "Acme",
+			"workspaceSlug": "acme",
+			"agentName": ""
+		}
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 200,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentName\"\n    ],\n    \"message\": \"Too big: expected string to have <=200 characters\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 200,\n    \"inclusive\": true,\n    \"path\": [\n      \"workspaceName\"\n    ],\n    \"message\": \"Too big: expected string to have <=200 characters\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 100,\n    \"inclusive\": true,\n    \"path\": [\n      \"workspaceSlug\"\n    ],\n    \"message\": \"Too big: expected string to have <=100 characters\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": {
+			"trackConnected": "work",
+			"workspaceName": "Acme",
+			"workspaceSlug": "acme",
+			"agentName": "Reviewer"
+		}
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspaceSlug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": { "workspaceName": "Acme", "workspaceSlug": "acme", "agentName": "Reviewer" }
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspaceSlug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": {
+			"trackConnected": "work",
+			"workspaceName": "Acme",
+			"workspaceSlug": "",
+			"agentName": "Reviewer"
+		}
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspaceSlug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 100,\n    \"inclusive\": true,\n    \"path\": [\n      \"workspaceSlug\"\n    ],\n    \"message\": \"Too big: expected string to have <=100 characters\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 200,\n    \"inclusive\": true,\n    \"path\": [\n      \"workspaceName\"\n    ],\n    \"message\": \"Too big: expected string to have <=200 characters\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 100,\n    \"inclusive\": true,\n    \"path\": [\n      \"workspaceSlug\"\n    ],\n    \"message\": \"Too big: expected string to have <=100 characters\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspaceName\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": { "workspaceName": "Acme", "workspaceSlug": "acme", "agentName": "Reviewer" }
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 200,\n    \"inclusive\": true,\n    \"path\": [\n      \"workspaceName\"\n    ],\n    \"message\": \"Too big: expected string to have <=200 characters\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspaceSlug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspaceName\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": {
+			"trackConnected": "work",
+			"workspaceName": "Acme",
+			"workspaceSlug": "acme",
+			"agentName": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+		}
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspaceName\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspaceSlug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": {
+			"trackConnected": "work",
+			"workspaceName": "",
+			"workspaceSlug": "acme",
+			"agentName": "Reviewer"
+		}
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": {
+			"trackConnected": "work",
+			"workspaceName": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+			"workspaceSlug": "acme",
+			"agentName": "Reviewer"
+		}
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 200,\n    \"inclusive\": true,\n    \"path\": [\n      \"workspaceName\"\n    ],\n    \"message\": \"Too big: expected string to have <=200 characters\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspaceSlug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 200,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentName\"\n    ],\n    \"message\": \"Too big: expected string to have <=200 characters\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspaceName\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspaceSlug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": { "trackConnected": "work", "workspaceName": "Acme", "agentName": "Reviewer" }
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": {
+			"trackConnected": "work",
+			"workspaceName": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+			"workspaceSlug": "acme",
+			"agentName": "Reviewer"
+		}
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 200,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentName\"\n    ],\n    \"message\": \"Too big: expected string to have <=200 characters\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": {
+			"trackConnected": "work",
+			"workspaceName": "Acme",
+			"workspaceSlug": "acme",
+			"agentName": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+		}
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": { "trackConnected": "work", "workspaceSlug": "acme", "agentName": "Reviewer" }
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 200,\n    \"inclusive\": true,\n    \"path\": [\n      \"workspaceName\"\n    ],\n    \"message\": \"Too big: expected string to have <=200 characters\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspaceSlug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 200,\n    \"inclusive\": true,\n    \"path\": [\n      \"workspaceName\"\n    ],\n    \"message\": \"Too big: expected string to have <=200 characters\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspaceName\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": {
+			"trackConnected": "work",
+			"workspaceName": "Acme",
+			"workspaceSlug": "",
+			"agentName": "Reviewer"
+		}
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": {
+			"trackConnected": "work",
+			"workspaceName": "Acme",
+			"workspaceSlug": "acme",
+			"agentName": "Reviewer"
+		}
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspaceSlug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": {
+			"trackConnected": "work",
+			"workspaceName": "Acme",
+			"workspaceSlug": "acme",
+			"agentName": ""
+		}
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 100,\n    \"inclusive\": true,\n    \"path\": [\n      \"workspaceSlug\"\n    ],\n    \"message\": \"Too big: expected string to have <=100 characters\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": {
+			"trackConnected": "work",
+			"workspaceName": "Acme",
+			"workspaceSlug": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+			"agentName": "Reviewer"
+		}
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspaceSlug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": { "trackConnected": "work", "workspaceName": "Acme", "agentName": "Reviewer" }
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 200,\n    \"inclusive\": true,\n    \"path\": [\n      \"workspaceName\"\n    ],\n    \"message\": \"Too big: expected string to have <=200 characters\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspaceSlug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 100,\n    \"inclusive\": true,\n    \"path\": [\n      \"workspaceSlug\"\n    ],\n    \"message\": \"Too big: expected string to have <=100 characters\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentName\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 200,\n    \"inclusive\": true,\n    \"path\": [\n      \"workspaceName\"\n    ],\n    \"message\": \"Too big: expected string to have <=200 characters\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": { "trackConnected": "work", "workspaceName": "Acme", "agentName": "Reviewer" }
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspaceName\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": {
+			"trackConnected": "triage",
+			"workspaceName": "Acme",
+			"workspaceSlug": "acme",
+			"agentName": "Reviewer"
+		}
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": {
+			"trackConnected": "work",
+			"workspaceName": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"workspaceSlug": "acme",
+			"agentName": "Reviewer"
+		}
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspaceSlug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspaceName\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": {
+			"trackConnected": "triage",
+			"workspaceName": "Acme",
+			"workspaceSlug": "",
+			"agentName": "Reviewer"
+		}
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 100,\n    \"inclusive\": true,\n    \"path\": [\n      \"workspaceSlug\"\n    ],\n    \"message\": \"Too big: expected string to have <=100 characters\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": {
+			"trackConnected": "work",
+			"workspaceName": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"workspaceSlug": "acme",
+			"agentName": "Reviewer"
+		}
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentName\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 200,\n    \"inclusive\": true,\n    \"path\": [\n      \"workspaceName\"\n    ],\n    \"message\": \"Too big: expected string to have <=200 characters\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspaceSlug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 200,\n    \"inclusive\": true,\n    \"path\": [\n      \"workspaceName\"\n    ],\n    \"message\": \"Too big: expected string to have <=200 characters\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspaceSlug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 200,\n    \"inclusive\": true,\n    \"path\": [\n      \"workspaceName\"\n    ],\n    \"message\": \"Too big: expected string to have <=200 characters\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspaceSlug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentName\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspaceSlug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": {
+			"trackConnected": "triage",
+			"workspaceName": "Acme",
+			"workspaceSlug": "acme",
+			"agentName": "Reviewer"
+		}
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspaceName\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 200,\n    \"inclusive\": true,\n    \"path\": [\n      \"workspaceName\"\n    ],\n    \"message\": \"Too big: expected string to have <=200 characters\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": {
+			"trackConnected": "work",
+			"workspaceName": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"workspaceSlug": "acme",
+			"agentName": "Reviewer"
+		}
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 200,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentName\"\n    ],\n    \"message\": \"Too big: expected string to have <=200 characters\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentName\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentName\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentName\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 200,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentName\"\n    ],\n    \"message\": \"Too big: expected string to have <=200 characters\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspaceName\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"output": {
+			"trackConnected": "work",
+			"workspaceName": "Acme",
+			"workspaceSlug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"agentName": "Reviewer"
+		}
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 100,\n    \"inclusive\": true,\n    \"path\": [\n      \"workspaceSlug\"\n    ],\n    \"message\": \"Too big: expected string to have <=100 characters\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 200,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentName\"\n    ],\n    \"message\": \"Too big: expected string to have <=200 characters\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspaceName\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"work\",\n      \"triage\"\n    ],\n    \"path\": [\n      \"trackConnected\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"work\\\"|\\\"triage\\\"\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 100,\n    \"inclusive\": true,\n    \"path\": [\n      \"workspaceSlug\"\n    ],\n    \"message\": \"Too big: expected string to have <=100 characters\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspaceName\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  }\n]"
+	},
+	{
+		"input": "trackConnectedSearch",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"workspaceSlug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"output": { "trackConnect": "denied", "trackSource": "connected" }
+	},
+	{ "input": "agentsPageSearch", "output": { "trackSource": "denied" } },
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"connected\",\n      \"denied\",\n      \"failed\",\n      \"duplicate\"\n    ],\n    \"path\": [\n      \"trackSource\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"connected\\\"|\\\"denied\\\"|\\\"failed\\\"|\\\"duplicate\\\"\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"connected\",\n      \"denied\",\n      \"failed\",\n      \"duplicate\"\n    ],\n    \"path\": [\n      \"trackSource\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"connected\\\"|\\\"denied\\\"|\\\"failed\\\"|\\\"duplicate\\\"\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"output": { "trackConnect": "denied", "trackSource": "connected" }
+	},
+	{
+		"input": "agentsPageSearch",
+		"output": { "trackConnect": "failed", "trackSource": "connected" }
+	},
+	{
+		"input": "agentsPageSearch",
+		"output": { "trackConnect": "unreadable", "trackSource": "connected" }
+	},
+	{
+		"input": "agentsPageSearch",
+		"output": { "trackConnect": "expired", "trackSource": "connected" }
+	},
+	{ "input": "agentsPageSearch", "output": { "trackConnect": "busy", "trackSource": "connected" } },
+	{
+		"input": "agentsPageSearch",
+		"output": { "trackConnect": "unreachable", "trackSource": "connected" }
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"denied\",\n      \"failed\",\n      \"unreadable\",\n      \"expired\",\n      \"busy\",\n      \"unreachable\"\n    ],\n    \"path\": [\n      \"trackConnect\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"denied\\\"|\\\"failed\\\"|\\\"unreadable\\\"|\\\"expired\\\"|\\\"busy\\\"|\\\"unreachable\\\"\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"denied\",\n      \"failed\",\n      \"unreadable\",\n      \"expired\",\n      \"busy\",\n      \"unreachable\"\n    ],\n    \"path\": [\n      \"trackConnect\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"denied\\\"|\\\"failed\\\"|\\\"unreadable\\\"|\\\"expired\\\"|\\\"busy\\\"|\\\"unreachable\\\"\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"denied\",\n      \"failed\",\n      \"unreadable\",\n      \"expired\",\n      \"busy\",\n      \"unreachable\"\n    ],\n    \"path\": [\n      \"trackConnect\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"denied\\\"|\\\"failed\\\"|\\\"unreadable\\\"|\\\"expired\\\"|\\\"busy\\\"|\\\"unreachable\\\"\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"denied\",\n      \"failed\",\n      \"unreadable\",\n      \"expired\",\n      \"busy\",\n      \"unreachable\"\n    ],\n    \"path\": [\n      \"trackConnect\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"denied\\\"|\\\"failed\\\"|\\\"unreadable\\\"|\\\"expired\\\"|\\\"busy\\\"|\\\"unreachable\\\"\"\n  }\n]"
+	},
+	{ "input": "agentsPageSearch", "output": { "trackSource": "connected" } },
+	{
+		"input": "agentsPageSearch",
+		"output": { "trackConnect": "denied", "trackSource": "connected" }
+	},
+	{ "input": "agentsPageSearch", "output": { "trackConnect": "denied", "trackSource": "denied" } },
+	{ "input": "agentsPageSearch", "output": { "trackConnect": "denied", "trackSource": "failed" } },
+	{
+		"input": "agentsPageSearch",
+		"output": { "trackConnect": "denied", "trackSource": "duplicate" }
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"connected\",\n      \"denied\",\n      \"failed\",\n      \"duplicate\"\n    ],\n    \"path\": [\n      \"trackSource\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"connected\\\"|\\\"denied\\\"|\\\"failed\\\"|\\\"duplicate\\\"\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"connected\",\n      \"denied\",\n      \"failed\",\n      \"duplicate\"\n    ],\n    \"path\": [\n      \"trackSource\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"connected\\\"|\\\"denied\\\"|\\\"failed\\\"|\\\"duplicate\\\"\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"connected\",\n      \"denied\",\n      \"failed\",\n      \"duplicate\"\n    ],\n    \"path\": [\n      \"trackSource\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"connected\\\"|\\\"denied\\\"|\\\"failed\\\"|\\\"duplicate\\\"\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"connected\",\n      \"denied\",\n      \"failed\",\n      \"duplicate\"\n    ],\n    \"path\": [\n      \"trackSource\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"connected\\\"|\\\"denied\\\"|\\\"failed\\\"|\\\"duplicate\\\"\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"connected\",\n      \"denied\",\n      \"failed\",\n      \"duplicate\"\n    ],\n    \"path\": [\n      \"trackSource\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"connected\\\"|\\\"denied\\\"|\\\"failed\\\"|\\\"duplicate\\\"\"\n  }\n]"
+	},
+	{ "input": "agentsPageSearch", "output": { "trackConnect": "denied" } },
+	{
+		"input": "agentsPageSearch",
+		"output": { "trackConnect": "denied", "trackSource": "connected" }
+	},
+	{ "input": "agentsPageSearch", "output": { "trackConnect": "denied", "trackSource": "denied" } },
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"denied\",\n      \"failed\",\n      \"unreadable\",\n      \"expired\",\n      \"busy\",\n      \"unreachable\"\n    ],\n    \"path\": [\n      \"trackConnect\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"denied\\\"|\\\"failed\\\"|\\\"unreadable\\\"|\\\"expired\\\"|\\\"busy\\\"|\\\"unreachable\\\"\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{ "input": "agentsPageSearch", "output": { "trackConnect": "denied", "trackSource": "denied" } },
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+	},
+	{ "input": "agentsPageSearch", "output": { "trackSource": "connected" } },
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"connected\",\n      \"denied\",\n      \"failed\",\n      \"duplicate\"\n    ],\n    \"path\": [\n      \"trackSource\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"connected\\\"|\\\"denied\\\"|\\\"failed\\\"|\\\"duplicate\\\"\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"connected\",\n      \"denied\",\n      \"failed\",\n      \"duplicate\"\n    ],\n    \"path\": [\n      \"trackSource\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"connected\\\"|\\\"denied\\\"|\\\"failed\\\"|\\\"duplicate\\\"\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"denied\",\n      \"failed\",\n      \"unreadable\",\n      \"expired\",\n      \"busy\",\n      \"unreachable\"\n    ],\n    \"path\": [\n      \"trackConnect\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"denied\\\"|\\\"failed\\\"|\\\"unreadable\\\"|\\\"expired\\\"|\\\"busy\\\"|\\\"unreachable\\\"\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"denied\",\n      \"failed\",\n      \"unreadable\",\n      \"expired\",\n      \"busy\",\n      \"unreachable\"\n    ],\n    \"path\": [\n      \"trackConnect\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"denied\\\"|\\\"failed\\\"|\\\"unreadable\\\"|\\\"expired\\\"|\\\"busy\\\"|\\\"unreachable\\\"\"\n  }\n]"
+	},
+	{ "input": "agentsPageSearch", "output": { "trackSource": "denied" } },
+	{ "input": "agentsPageSearch", "output": { "trackSource": "denied" } },
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"connected\",\n      \"denied\",\n      \"failed\",\n      \"duplicate\"\n    ],\n    \"path\": [\n      \"trackSource\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"connected\\\"|\\\"denied\\\"|\\\"failed\\\"|\\\"duplicate\\\"\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"connected\",\n      \"denied\",\n      \"failed\",\n      \"duplicate\"\n    ],\n    \"path\": [\n      \"trackSource\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"connected\\\"|\\\"denied\\\"|\\\"failed\\\"|\\\"duplicate\\\"\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"output": { "trackConnect": "unreadable", "trackSource": "connected" }
+	},
+	{
+		"input": "agentsPageSearch",
+		"output": { "trackConnect": "denied", "trackSource": "connected" }
+	},
+	{ "input": "agentsPageSearch", "output": { "trackSource": "denied" } },
+	{ "input": "agentsPageSearch", "output": { "trackSource": "denied" } },
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"connected\",\n      \"denied\",\n      \"failed\",\n      \"duplicate\"\n    ],\n    \"path\": [\n      \"trackSource\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"connected\\\"|\\\"denied\\\"|\\\"failed\\\"|\\\"duplicate\\\"\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"output": { "trackConnect": "unreadable", "trackSource": "connected" }
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"denied\",\n      \"failed\",\n      \"unreadable\",\n      \"expired\",\n      \"busy\",\n      \"unreachable\"\n    ],\n    \"path\": [\n      \"trackConnect\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"denied\\\"|\\\"failed\\\"|\\\"unreadable\\\"|\\\"expired\\\"|\\\"busy\\\"|\\\"unreachable\\\"\"\n  },\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"connected\",\n      \"denied\",\n      \"failed\",\n      \"duplicate\"\n    ],\n    \"path\": [\n      \"trackSource\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"connected\\\"|\\\"denied\\\"|\\\"failed\\\"|\\\"duplicate\\\"\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"denied\",\n      \"failed\",\n      \"unreadable\",\n      \"expired\",\n      \"busy\",\n      \"unreachable\"\n    ],\n    \"path\": [\n      \"trackConnect\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"denied\\\"|\\\"failed\\\"|\\\"unreadable\\\"|\\\"expired\\\"|\\\"busy\\\"|\\\"unreachable\\\"\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"connected\",\n      \"denied\",\n      \"failed\",\n      \"duplicate\"\n    ],\n    \"path\": [\n      \"trackSource\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"connected\\\"|\\\"denied\\\"|\\\"failed\\\"|\\\"duplicate\\\"\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"denied\",\n      \"failed\",\n      \"unreadable\",\n      \"expired\",\n      \"busy\",\n      \"unreachable\"\n    ],\n    \"path\": [\n      \"trackConnect\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"denied\\\"|\\\"failed\\\"|\\\"unreadable\\\"|\\\"expired\\\"|\\\"busy\\\"|\\\"unreachable\\\"\"\n  },\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"connected\",\n      \"denied\",\n      \"failed\",\n      \"duplicate\"\n    ],\n    \"path\": [\n      \"trackSource\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"connected\\\"|\\\"denied\\\"|\\\"failed\\\"|\\\"duplicate\\\"\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"denied\",\n      \"failed\",\n      \"unreadable\",\n      \"expired\",\n      \"busy\",\n      \"unreachable\"\n    ],\n    \"path\": [\n      \"trackConnect\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"denied\\\"|\\\"failed\\\"|\\\"unreadable\\\"|\\\"expired\\\"|\\\"busy\\\"|\\\"unreachable\\\"\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"connected\",\n      \"denied\",\n      \"failed\",\n      \"duplicate\"\n    ],\n    \"path\": [\n      \"trackSource\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"connected\\\"|\\\"denied\\\"|\\\"failed\\\"|\\\"duplicate\\\"\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"connected\",\n      \"denied\",\n      \"failed\",\n      \"duplicate\"\n    ],\n    \"path\": [\n      \"trackSource\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"connected\\\"|\\\"denied\\\"|\\\"failed\\\"|\\\"duplicate\\\"\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{ "input": "agentsPageSearch", "output": { "trackSource": "denied" } },
+	{
+		"input": "agentsPageSearch",
+		"output": { "trackConnect": "failed", "trackSource": "connected" }
+	},
+	{ "input": "agentsPageSearch", "output": { "trackConnect": "denied", "trackSource": "failed" } },
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"connected\",\n      \"denied\",\n      \"failed\",\n      \"duplicate\"\n    ],\n    \"path\": [\n      \"trackSource\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"connected\\\"|\\\"denied\\\"|\\\"failed\\\"|\\\"duplicate\\\"\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"connected\",\n      \"denied\",\n      \"failed\",\n      \"duplicate\"\n    ],\n    \"path\": [\n      \"trackSource\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"connected\\\"|\\\"denied\\\"|\\\"failed\\\"|\\\"duplicate\\\"\"\n  }\n]"
+	},
+	{ "input": "agentsPageSearch", "output": { "trackConnect": "denied" } },
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"denied\",\n      \"failed\",\n      \"unreadable\",\n      \"expired\",\n      \"busy\",\n      \"unreachable\"\n    ],\n    \"path\": [\n      \"trackConnect\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"denied\\\"|\\\"failed\\\"|\\\"unreadable\\\"|\\\"expired\\\"|\\\"busy\\\"|\\\"unreachable\\\"\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"connected\",\n      \"denied\",\n      \"failed\",\n      \"duplicate\"\n    ],\n    \"path\": [\n      \"trackSource\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"connected\\\"|\\\"denied\\\"|\\\"failed\\\"|\\\"duplicate\\\"\"\n  }\n]"
+	},
+	{ "input": "agentsPageSearch", "output": { "trackConnect": "failed", "trackSource": "denied" } },
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"connected\",\n      \"denied\",\n      \"failed\",\n      \"duplicate\"\n    ],\n    \"path\": [\n      \"trackSource\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"connected\\\"|\\\"denied\\\"|\\\"failed\\\"|\\\"duplicate\\\"\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"output": { "trackConnect": "unreadable", "trackSource": "connected" }
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"connected\",\n      \"denied\",\n      \"failed\",\n      \"duplicate\"\n    ],\n    \"path\": [\n      \"trackSource\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"connected\\\"|\\\"denied\\\"|\\\"failed\\\"|\\\"duplicate\\\"\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"denied\",\n      \"failed\",\n      \"unreadable\",\n      \"expired\",\n      \"busy\",\n      \"unreachable\"\n    ],\n    \"path\": [\n      \"trackConnect\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"denied\\\"|\\\"failed\\\"|\\\"unreadable\\\"|\\\"expired\\\"|\\\"busy\\\"|\\\"unreachable\\\"\"\n  },\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"connected\",\n      \"denied\",\n      \"failed\",\n      \"duplicate\"\n    ],\n    \"path\": [\n      \"trackSource\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"connected\\\"|\\\"denied\\\"|\\\"failed\\\"|\\\"duplicate\\\"\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{ "input": "agentsPageSearch", "output": { "trackSource": "denied" } },
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"denied\",\n      \"failed\",\n      \"unreadable\",\n      \"expired\",\n      \"busy\",\n      \"unreachable\"\n    ],\n    \"path\": [\n      \"trackConnect\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"denied\\\"|\\\"failed\\\"|\\\"unreadable\\\"|\\\"expired\\\"|\\\"busy\\\"|\\\"unreachable\\\"\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"denied\",\n      \"failed\",\n      \"unreadable\",\n      \"expired\",\n      \"busy\",\n      \"unreachable\"\n    ],\n    \"path\": [\n      \"trackConnect\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"denied\\\"|\\\"failed\\\"|\\\"unreadable\\\"|\\\"expired\\\"|\\\"busy\\\"|\\\"unreachable\\\"\"\n  },\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"connected\",\n      \"denied\",\n      \"failed\",\n      \"duplicate\"\n    ],\n    \"path\": [\n      \"trackSource\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"connected\\\"|\\\"denied\\\"|\\\"failed\\\"|\\\"duplicate\\\"\"\n  }\n]"
+	},
+	{ "input": "agentsPageSearch", "output": { "trackSource": "denied" } },
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{ "input": "agentsPageSearch", "output": { "trackSource": "connected" } },
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"connected\",\n      \"denied\",\n      \"failed\",\n      \"duplicate\"\n    ],\n    \"path\": [\n      \"trackSource\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"connected\\\"|\\\"denied\\\"|\\\"failed\\\"|\\\"duplicate\\\"\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"connected\",\n      \"denied\",\n      \"failed\",\n      \"duplicate\"\n    ],\n    \"path\": [\n      \"trackSource\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"connected\\\"|\\\"denied\\\"|\\\"failed\\\"|\\\"duplicate\\\"\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"connected\",\n      \"denied\",\n      \"failed\",\n      \"duplicate\"\n    ],\n    \"path\": [\n      \"trackSource\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"connected\\\"|\\\"denied\\\"|\\\"failed\\\"|\\\"duplicate\\\"\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"connected\",\n      \"denied\",\n      \"failed\",\n      \"duplicate\"\n    ],\n    \"path\": [\n      \"trackSource\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"connected\\\"|\\\"denied\\\"|\\\"failed\\\"|\\\"duplicate\\\"\"\n  }\n]"
+	},
+	{ "input": "agentsPageSearch", "output": { "trackConnect": "expired", "trackSource": "denied" } },
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"connected\",\n      \"denied\",\n      \"failed\",\n      \"duplicate\"\n    ],\n    \"path\": [\n      \"trackSource\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"connected\\\"|\\\"denied\\\"|\\\"failed\\\"|\\\"duplicate\\\"\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"connected\",\n      \"denied\",\n      \"failed\",\n      \"duplicate\"\n    ],\n    \"path\": [\n      \"trackSource\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"connected\\\"|\\\"denied\\\"|\\\"failed\\\"|\\\"duplicate\\\"\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{ "input": "agentsPageSearch", "output": { "trackSource": "denied" } },
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"connected\",\n      \"denied\",\n      \"failed\",\n      \"duplicate\"\n    ],\n    \"path\": [\n      \"trackSource\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"connected\\\"|\\\"denied\\\"|\\\"failed\\\"|\\\"duplicate\\\"\"\n  }\n]"
+	},
+	{ "input": "agentsPageSearch", "output": { "trackConnect": "denied", "trackSource": "failed" } },
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{ "input": "agentsPageSearch", "output": { "trackConnect": "denied", "trackSource": "failed" } },
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"connected\",\n      \"denied\",\n      \"failed\",\n      \"duplicate\"\n    ],\n    \"path\": [\n      \"trackSource\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"connected\\\"|\\\"denied\\\"|\\\"failed\\\"|\\\"duplicate\\\"\"\n  }\n]"
+	},
+	{ "input": "agentsPageSearch", "output": { "trackConnect": "denied", "trackSource": "denied" } },
+	{ "input": "agentsPageSearch", "output": { "trackConnect": "denied", "trackSource": "denied" } },
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"denied\",\n      \"failed\",\n      \"unreadable\",\n      \"expired\",\n      \"busy\",\n      \"unreachable\"\n    ],\n    \"path\": [\n      \"trackConnect\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"denied\\\"|\\\"failed\\\"|\\\"unreadable\\\"|\\\"expired\\\"|\\\"busy\\\"|\\\"unreachable\\\"\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"output": { "trackConnect": "denied", "trackSource": "duplicate" }
+	},
+	{
+		"input": "agentsPageSearch",
+		"output": { "trackConnect": "failed", "trackSource": "connected" }
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"output": { "trackConnect": "failed", "trackSource": "connected" }
+	},
+	{
+		"input": "agentsPageSearch",
+		"output": { "trackConnect": "denied", "trackSource": "duplicate" }
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"denied\",\n      \"failed\",\n      \"unreadable\",\n      \"expired\",\n      \"busy\",\n      \"unreachable\"\n    ],\n    \"path\": [\n      \"trackConnect\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"denied\\\"|\\\"failed\\\"|\\\"unreadable\\\"|\\\"expired\\\"|\\\"busy\\\"|\\\"unreachable\\\"\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"connected\",\n      \"denied\",\n      \"failed\",\n      \"duplicate\"\n    ],\n    \"path\": [\n      \"trackSource\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"connected\\\"|\\\"denied\\\"|\\\"failed\\\"|\\\"duplicate\\\"\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{ "input": "agentsPageSearch", "output": { "trackConnect": "denied", "trackSource": "denied" } },
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"connected\",\n      \"denied\",\n      \"failed\",\n      \"duplicate\"\n    ],\n    \"path\": [\n      \"trackSource\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"connected\\\"|\\\"denied\\\"|\\\"failed\\\"|\\\"duplicate\\\"\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"connected\",\n      \"denied\",\n      \"failed\",\n      \"duplicate\"\n    ],\n    \"path\": [\n      \"trackSource\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"connected\\\"|\\\"denied\\\"|\\\"failed\\\"|\\\"duplicate\\\"\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"output": { "trackConnect": "denied", "trackSource": "duplicate" }
+	},
+	{ "input": "agentsPageSearch", "output": { "trackConnect": "denied", "trackSource": "denied" } },
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"connected\",\n      \"denied\",\n      \"failed\",\n      \"duplicate\"\n    ],\n    \"path\": [\n      \"trackSource\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"connected\\\"|\\\"denied\\\"|\\\"failed\\\"|\\\"duplicate\\\"\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"connected\",\n      \"denied\",\n      \"failed\",\n      \"duplicate\"\n    ],\n    \"path\": [\n      \"trackSource\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"connected\\\"|\\\"denied\\\"|\\\"failed\\\"|\\\"duplicate\\\"\"\n  }\n]"
+	},
+	{ "input": "agentsPageSearch", "output": { "trackSource": "denied" } },
+	{
+		"input": "agentsPageSearch",
+		"output": { "trackConnect": "failed", "trackSource": "connected" }
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"connected\",\n      \"denied\",\n      \"failed\",\n      \"duplicate\"\n    ],\n    \"path\": [\n      \"trackSource\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"connected\\\"|\\\"denied\\\"|\\\"failed\\\"|\\\"duplicate\\\"\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"output": { "trackConnect": "expired", "trackSource": "connected" }
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"connected\",\n      \"denied\",\n      \"failed\",\n      \"duplicate\"\n    ],\n    \"path\": [\n      \"trackSource\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"connected\\\"|\\\"denied\\\"|\\\"failed\\\"|\\\"duplicate\\\"\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"denied\",\n      \"failed\",\n      \"unreadable\",\n      \"expired\",\n      \"busy\",\n      \"unreachable\"\n    ],\n    \"path\": [\n      \"trackConnect\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"denied\\\"|\\\"failed\\\"|\\\"unreadable\\\"|\\\"expired\\\"|\\\"busy\\\"|\\\"unreachable\\\"\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{ "input": "agentsPageSearch", "output": { "trackSource": "connected" } },
+	{
+		"input": "agentsPageSearch",
+		"output": { "trackConnect": "failed", "trackSource": "connected" }
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"connected\",\n      \"denied\",\n      \"failed\",\n      \"duplicate\"\n    ],\n    \"path\": [\n      \"trackSource\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"connected\\\"|\\\"denied\\\"|\\\"failed\\\"|\\\"duplicate\\\"\"\n  }\n]"
+	},
+	{ "input": "agentsPageSearch", "output": { "trackSource": "denied" } },
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"connected\",\n      \"denied\",\n      \"failed\",\n      \"duplicate\"\n    ],\n    \"path\": [\n      \"trackSource\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"connected\\\"|\\\"denied\\\"|\\\"failed\\\"|\\\"duplicate\\\"\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"output": { "trackConnect": "unreadable", "trackSource": "connected" }
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"connected\",\n      \"denied\",\n      \"failed\",\n      \"duplicate\"\n    ],\n    \"path\": [\n      \"trackSource\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"connected\\\"|\\\"denied\\\"|\\\"failed\\\"|\\\"duplicate\\\"\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"output": { "trackConnect": "failed", "trackSource": "connected" }
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"connected\",\n      \"denied\",\n      \"failed\",\n      \"duplicate\"\n    ],\n    \"path\": [\n      \"trackSource\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"connected\\\"|\\\"denied\\\"|\\\"failed\\\"|\\\"duplicate\\\"\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{ "input": "agentsPageSearch", "output": { "trackConnect": "busy", "trackSource": "duplicate" } },
+	{ "input": "agentsPageSearch", "output": { "trackConnect": "busy" } },
+	{
+		"input": "agentsPageSearch",
+		"output": { "trackConnect": "denied", "trackSource": "duplicate" }
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"output": { "trackConnect": "expired", "trackSource": "duplicate" }
+	},
+	{ "input": "agentsPageSearch", "output": { "trackConnect": "busy", "trackSource": "connected" } },
+	{ "input": "agentsPageSearch", "output": { "trackConnect": "denied", "trackSource": "denied" } },
+	{ "input": "agentsPageSearch", "output": { "trackConnect": "denied", "trackSource": "failed" } },
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"denied\",\n      \"failed\",\n      \"unreadable\",\n      \"expired\",\n      \"busy\",\n      \"unreachable\"\n    ],\n    \"path\": [\n      \"trackConnect\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"denied\\\"|\\\"failed\\\"|\\\"unreadable\\\"|\\\"expired\\\"|\\\"busy\\\"|\\\"unreachable\\\"\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"output": { "trackConnect": "unreachable", "trackSource": "connected" }
+	},
+	{
+		"input": "agentsPageSearch",
+		"output": { "trackConnect": "denied", "trackSource": "connected" }
+	},
+	{ "input": "agentsPageSearch", "output": { "trackConnect": "busy", "trackSource": "connected" } },
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"connected\",\n      \"denied\",\n      \"failed\",\n      \"duplicate\"\n    ],\n    \"path\": [\n      \"trackSource\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"connected\\\"|\\\"denied\\\"|\\\"failed\\\"|\\\"duplicate\\\"\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"denied\",\n      \"failed\",\n      \"unreadable\",\n      \"expired\",\n      \"busy\",\n      \"unreachable\"\n    ],\n    \"path\": [\n      \"trackConnect\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"denied\\\"|\\\"failed\\\"|\\\"unreadable\\\"|\\\"expired\\\"|\\\"busy\\\"|\\\"unreachable\\\"\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"output": { "trackConnect": "denied", "trackSource": "connected" }
+	},
+	{ "input": "agentsPageSearch", "output": { "trackSource": "denied" } },
+	{ "input": "agentsPageSearch", "output": { "trackSource": "denied" } },
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"output": { "trackConnect": "expired", "trackSource": "connected" }
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+	},
+	{ "input": "agentsPageSearch", "output": { "trackSource": "denied" } },
+	{
+		"input": "agentsPageSearch",
+		"output": { "trackConnect": "unreachable", "trackSource": "connected" }
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{ "input": "agentsPageSearch", "output": { "trackConnect": "denied", "trackSource": "denied" } },
+	{ "input": "agentsPageSearch", "output": { "trackConnect": "denied", "trackSource": "failed" } },
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"connected\",\n      \"denied\",\n      \"failed\",\n      \"duplicate\"\n    ],\n    \"path\": [\n      \"trackSource\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"connected\\\"|\\\"denied\\\"|\\\"failed\\\"|\\\"duplicate\\\"\"\n  }\n]"
+	},
+	{ "input": "agentsPageSearch", "output": { "trackConnect": "busy", "trackSource": "connected" } },
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"connected\",\n      \"denied\",\n      \"failed\",\n      \"duplicate\"\n    ],\n    \"path\": [\n      \"trackSource\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"connected\\\"|\\\"denied\\\"|\\\"failed\\\"|\\\"duplicate\\\"\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{ "input": "agentsPageSearch", "output": { "trackSource": "denied" } },
+	{ "input": "agentsPageSearch", "output": { "trackConnect": "denied", "trackSource": "failed" } },
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"connected\",\n      \"denied\",\n      \"failed\",\n      \"duplicate\"\n    ],\n    \"path\": [\n      \"trackSource\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"connected\\\"|\\\"denied\\\"|\\\"failed\\\"|\\\"duplicate\\\"\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{ "input": "agentsPageSearch", "output": { "trackConnect": "denied", "trackSource": "denied" } },
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"denied\",\n      \"failed\",\n      \"unreadable\",\n      \"expired\",\n      \"busy\",\n      \"unreachable\"\n    ],\n    \"path\": [\n      \"trackConnect\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"denied\\\"|\\\"failed\\\"|\\\"unreadable\\\"|\\\"expired\\\"|\\\"busy\\\"|\\\"unreachable\\\"\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"connected\",\n      \"denied\",\n      \"failed\",\n      \"duplicate\"\n    ],\n    \"path\": [\n      \"trackSource\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"connected\\\"|\\\"denied\\\"|\\\"failed\\\"|\\\"duplicate\\\"\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"output": { "trackConnect": "expired", "trackSource": "connected" }
+	},
+	{ "input": "agentsPageSearch", "output": { "trackSource": "denied" } },
+	{ "input": "agentsPageSearch", "output": { "trackSource": "denied" } },
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"connected\",\n      \"denied\",\n      \"failed\",\n      \"duplicate\"\n    ],\n    \"path\": [\n      \"trackSource\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"connected\\\"|\\\"denied\\\"|\\\"failed\\\"|\\\"duplicate\\\"\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"connected\",\n      \"denied\",\n      \"failed\",\n      \"duplicate\"\n    ],\n    \"path\": [\n      \"trackSource\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"connected\\\"|\\\"denied\\\"|\\\"failed\\\"|\\\"duplicate\\\"\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"output": { "trackConnect": "denied", "trackSource": "connected" }
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"connected\",\n      \"denied\",\n      \"failed\",\n      \"duplicate\"\n    ],\n    \"path\": [\n      \"trackSource\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"connected\\\"|\\\"denied\\\"|\\\"failed\\\"|\\\"duplicate\\\"\"\n  }\n]"
+	},
+	{
+		"input": "agentsPageSearch",
+		"output": { "trackConnect": "denied", "trackSource": "connected" }
+	},
+	{
+		"input": "agentsPageSearch",
+		"output": { "trackConnect": "unreachable", "trackSource": "connected" }
+	},
+	{
+		"input": "agentsPageSearch",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"denied\",\n      \"failed\",\n      \"unreadable\",\n      \"expired\",\n      \"busy\",\n      \"unreachable\"\n    ],\n    \"path\": [\n      \"trackConnect\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"denied\\\"|\\\"failed\\\"|\\\"unreadable\\\"|\\\"expired\\\"|\\\"busy\\\"|\\\"unreachable\\\"\"\n  },\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"connected\",\n      \"denied\",\n      \"failed\",\n      \"duplicate\"\n    ],\n    \"path\": [\n      \"trackSource\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"connected\\\"|\\\"denied\\\"|\\\"failed\\\"|\\\"duplicate\\\"\"\n  }\n]"
+	}
+]

@@ -123,6 +123,8 @@ export const INPUTS = [
 	"toolRuleList",
 	"toolRuleCreate",
 	"toolRuleEdit",
+	"trackConnectedSearch",
+	"agentsPageSearch",
 ] as const;
 export type InputName = (typeof INPUTS)[number];
 export type InputCase = { input: InputName; value: unknown };
@@ -1233,6 +1235,51 @@ const SHAPES: Record<InputName, Shape> = {
 	toolRuleEdit: {
 		base: () => ({ slug: "acme", id: "t-1", rule: rule() }),
 		pools: { slug: SLUGS, id: IDS, rule: otherOwn(), ...rulePools("rule.") },
+	},
+	// A page's search, as TanStack Router reads it from the address: text, numbers, flags, lists.
+	trackConnectedSearch: {
+		base: () => ({
+			trackConnected: "work",
+			workspaceName: "Acme",
+			workspaceSlug: "acme",
+			agentName: "Reviewer",
+		}),
+		pools: {
+			"": [{}, ...otherOwn()],
+			trackConnected: ["work", "triage", "Work", "", 1, true, ["work"], null],
+			workspaceName: ["", ...around(200), 5, null, ["a"]],
+			workspaceSlug: ["", ...around(100), 5, null],
+			agentName: ["", ...around(200), 5, false],
+		},
+	},
+	agentsPageSearch: {
+		base: () => ({ trackConnect: "denied", trackSource: "connected" }),
+		pools: {
+			"": [{}, { open: "agent" }, ...otherOwn()],
+			trackConnect: [
+				"denied",
+				"failed",
+				"unreadable",
+				"expired",
+				"busy",
+				"unreachable",
+				"ok",
+				"",
+				5,
+				null,
+			],
+			trackSource: [
+				"connected",
+				"denied",
+				"failed",
+				"duplicate",
+				"lost",
+				"",
+				5,
+				null,
+				["connected"],
+			],
+		},
 	},
 };
 

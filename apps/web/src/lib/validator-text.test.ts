@@ -1,5 +1,7 @@
 import { ZodShapedError, zodParse } from "@gateweave/agents-model/schema";
 import { describe, expect, it } from "vitest";
+import { trackConnectedSearch } from "#/components/registry/track-connect-notice";
+import { agentsPageSearch } from "#/components/registry/track-sources";
 import {
 	envSecretRemoveInput,
 	envSecretSetInput,
@@ -81,6 +83,7 @@ import registryRecorded from "./validator-registry-text.cases.json" with { type:
 import reviewRecorded from "./validator-review-text.cases.json" with { type: "json" };
 import rulesRecorded from "./validator-rules-text.cases.json" with { type: "json" };
 import runsRecorded from "./validator-runs-text.cases.json" with { type: "json" };
+import searchesRecorded from "./validator-searches-text.cases.json" with { type: "json" };
 import setupRecorded from "./validator-setup-text.cases.json" with { type: "json" };
 import teamRecorded from "./validator-team-text.cases.json" with { type: "json" };
 import recorded from "./validator-text.cases.json" with { type: "json" };
@@ -158,6 +161,8 @@ const SCHEMAS = {
 	toolRuleList: toolRuleListInput,
 	toolRuleCreate: toolRuleCreateInput,
 	toolRuleEdit: toolRuleEditInput,
+	trackConnectedSearch,
+	agentsPageSearch,
 } as const;
 
 /** What a server function got, or the message its refusal sent: TanStack Start's execValidator. */
@@ -187,6 +192,7 @@ describe("the server functions' refusals", () => {
 		...runsRecorded,
 		...registryRecorded,
 		...rulesRecorded,
+		...searchesRecorded,
 	] as Answer[];
 
 	it("are recorded for every case the generator makes", () => {
