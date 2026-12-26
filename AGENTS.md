@@ -23,6 +23,7 @@ Read [docs/spec.md](docs/spec.md) for what the product is meant to become and
 | `packages/registry` | `RegistryDO`: each workspace's projects, repositories, agents and assets    |
 | `packages/github`   | The GitHub App's client: JWT, installation tokens, OAuth, webhooks          |
 | `packages/runtime`  | `ConversationAgent`: each conversation with an agent, and its runs' traces  |
+| `packages/ui`       | Agent screen parts on AI Elements, and the catalog a model may draw from    |
 | `packages/cli`      | `@gateweave/agents`: applies and checks a setup in a working tree           |
 | `setups/`           | Ready-made setups any workspace adds in one click, bundled into the Worker  |
 | `sandbox/`          | The Dockerfile of the container each conversation's sandbox runs in         |

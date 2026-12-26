@@ -6,7 +6,8 @@ its source in a comment at the top.
 
 ## shadcn/ui
 
-Files: `apps/web/src/components/ui/*`. Source: <https://github.com/shadcn-ui/ui>.
+Files: `apps/web/src/components/ui/*`, `packages/ui/src/trace.tsx` and
+`packages/ui/src/collapsible.tsx`. Source: <https://github.com/shadcn-ui/ui>.
 
 ```text
 MIT License
