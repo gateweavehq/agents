@@ -24,7 +24,7 @@ Three screens are clearer: what a run did, what an agent answers in the chat, an
 
 ### Fixed
 
-- **Searching the sign-up list** no longer fails when the search is longer than 50 bytes.
+- **Searching the sign-up list and the MCP calls** no longer fails when the search is longer than 48 bytes. ([#619](https://github.com/gateweavehq/agents/pull/619))
 
 ### Internal
 
