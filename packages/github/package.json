@@ -14,8 +14,7 @@
 	},
 	"dependencies": {
 		"@gateweave/agents-model": "workspace:*",
-		"valibot": "catalog:",
-		"zod": "catalog:"
+		"valibot": "catalog:"
 	},
 	"devDependencies": {
 		"@types/node": "catalog:",
