@@ -81,6 +81,14 @@ describe("tool calls", () => {
 			expect.objectContaining({ runId: grace.runId }),
 		]);
 		expect(await stub.listToolCalls({ filter: { search: "missing" } })).toEqual([]);
+
+		// SQLite in a Durable Object refuses a LIKE pattern of more than 50 bytes.
+		const long = "export_every_open_issue_of_the_workspace_as_a_table";
+		await stub.recordToolCalls(grace.runId, [call({ tool: long, startedAt: 3000 })]);
+		expect(await stub.listToolCalls({ filter: { search: long.toUpperCase() } })).toEqual([
+			expect.objectContaining({ tool: long }),
+		]);
+		expect(await stub.listToolCalls({ filter: { search: `${long}s` } })).toEqual([]);
 	});
 
 	it("pages with a cursor and exports the same visible rows", async () => {

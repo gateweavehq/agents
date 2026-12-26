@@ -572,6 +572,13 @@ describe("a server that has an owner", () => {
 			// Characters that mean something to a search mean nothing here.
 			expect((await listing(agents, owner, { q: "%" })).matching).toBe(0);
 			expect((await listing(agents, owner, { q: "_" })).matching).toBe(0);
+			// D1 refuses a LIKE pattern of more than 50 bytes, and an address may be 254 characters long.
+			const long = `${"a".repeat(64)}@${"long-".repeat(10)}bulk.test`;
+			await allow(agents, owner, long, `Note ${"ü".repeat(40)}`);
+			for (const q of [long.toUpperCase(), `note ${"ü".repeat(40)}`]) {
+				expect((await listing(agents, owner, { q })).entries.map((e) => e.entry)).toEqual([long]);
+			}
+			expect((await listing(agents, owner, { q: `${long}x` })).matching).toBe(0);
 		});
 
 		it("holds the list to 5,000 entries, in the page and in the database", async () => {
