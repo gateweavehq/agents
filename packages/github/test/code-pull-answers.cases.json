@@ -1,0 +1,2110 @@
+[
+	{
+		"kept": {
+			"keys": [
+				"number",
+				"state",
+				"draft",
+				"merged",
+				"merged_at",
+				"title",
+				"body",
+				"changed_files",
+				"head",
+				"base"
+			],
+			"number": 7,
+			"state": "open",
+			"draft": false,
+			"merged": false,
+			"merged_at": null,
+			"title": "t",
+			"body": "b",
+			"changed_files": 2,
+			"head": {
+				"keys": ["sha", "repo"],
+				"sha": "cccccccccccccccccccccccccccccccccccccccc",
+				"repo": { "keys": ["id"], "id": 3 }
+			},
+			"base": {
+				"keys": ["sha", "repo"],
+				"sha": "cccccccccccccccccccccccccccccccccccccccc",
+				"repo": { "keys": ["id"], "id": 3 }
+			}
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"number\",\n    \"code\": \"too_small\",\n    \"minimum\": 0,\n    \"inclusive\": false,\n    \"path\": [\n      \"number\"\n    ],\n    \"message\": \"Too small: expected number to be >0\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"number",
+				"state",
+				"draft",
+				"merged",
+				"merged_at",
+				"title",
+				"body",
+				"changed_files",
+				"head",
+				"base"
+			],
+			"number": 1,
+			"state": "open",
+			"draft": false,
+			"merged": false,
+			"merged_at": null,
+			"title": "t",
+			"body": "b",
+			"changed_files": 2,
+			"head": {
+				"keys": ["sha", "repo"],
+				"sha": "cccccccccccccccccccccccccccccccccccccccc",
+				"repo": { "keys": ["id"], "id": 3 }
+			},
+			"base": {
+				"keys": ["sha", "repo"],
+				"sha": "cccccccccccccccccccccccccccccccccccccccc",
+				"repo": { "keys": ["id"], "id": 3 }
+			}
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"number\",\n    \"code\": \"too_small\",\n    \"minimum\": 0,\n    \"inclusive\": false,\n    \"path\": [\n      \"number\"\n    ],\n    \"message\": \"Too small: expected number to be >0\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"int\",\n    \"format\": \"safeint\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"number\"\n    ],\n    \"message\": \"Invalid input: expected int, received number\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"code\": \"too_big\",\n    \"maximum\": 9007199254740991,\n    \"note\": \"Integers must be within the safe integer range.\",\n    \"origin\": \"int\",\n    \"inclusive\": true,\n    \"path\": [\n      \"number\"\n    ],\n    \"message\": \"Too big: expected int to be <=9007199254740991\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"received\": \"NaN\",\n    \"path\": [\n      \"number\"\n    ],\n    \"message\": \"Invalid input: expected number, received NaN\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"number\"\n    ],\n    \"message\": \"Invalid input: expected number, received string\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"number\"\n    ],\n    \"message\": \"Invalid input: expected number, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"number\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"number",
+				"state",
+				"draft",
+				"merged",
+				"merged_at",
+				"title",
+				"body",
+				"changed_files",
+				"head",
+				"base"
+			],
+			"number": 2147483648,
+			"state": "open",
+			"draft": false,
+			"merged": false,
+			"merged_at": null,
+			"title": "t",
+			"body": "b",
+			"changed_files": 2,
+			"head": {
+				"keys": ["sha", "repo"],
+				"sha": "cccccccccccccccccccccccccccccccccccccccc",
+				"repo": { "keys": ["id"], "id": 3 }
+			},
+			"base": {
+				"keys": ["sha", "repo"],
+				"sha": "cccccccccccccccccccccccccccccccccccccccc",
+				"repo": { "keys": ["id"], "id": 3 }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"number",
+				"state",
+				"draft",
+				"merged",
+				"merged_at",
+				"title",
+				"body",
+				"changed_files",
+				"head",
+				"base"
+			],
+			"number": 7,
+			"state": "open",
+			"draft": false,
+			"merged": false,
+			"merged_at": null,
+			"title": "t",
+			"body": "b",
+			"changed_files": 2,
+			"head": {
+				"keys": ["sha", "repo"],
+				"sha": "cccccccccccccccccccccccccccccccccccccccc",
+				"repo": { "keys": ["id"], "id": 3 }
+			},
+			"base": {
+				"keys": ["sha", "repo"],
+				"sha": "cccccccccccccccccccccccccccccccccccccccc",
+				"repo": { "keys": ["id"], "id": 3 }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"number",
+				"state",
+				"draft",
+				"merged",
+				"merged_at",
+				"title",
+				"body",
+				"changed_files",
+				"head",
+				"base"
+			],
+			"number": 7,
+			"state": "closed",
+			"draft": false,
+			"merged": false,
+			"merged_at": null,
+			"title": "t",
+			"body": "b",
+			"changed_files": 2,
+			"head": {
+				"keys": ["sha", "repo"],
+				"sha": "cccccccccccccccccccccccccccccccccccccccc",
+				"repo": { "keys": ["id"], "id": 3 }
+			},
+			"base": {
+				"keys": ["sha", "repo"],
+				"sha": "cccccccccccccccccccccccccccccccccccccccc",
+				"repo": { "keys": ["id"], "id": 3 }
+			}
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"open\",\n      \"closed\"\n    ],\n    \"path\": [\n      \"state\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"open\\\"|\\\"closed\\\"\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"open\",\n      \"closed\"\n    ],\n    \"path\": [\n      \"state\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"open\\\"|\\\"closed\\\"\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"open\",\n      \"closed\"\n    ],\n    \"path\": [\n      \"state\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"open\\\"|\\\"closed\\\"\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"open\",\n      \"closed\"\n    ],\n    \"path\": [\n      \"state\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"open\\\"|\\\"closed\\\"\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"open\",\n      \"closed\"\n    ],\n    \"path\": [\n      \"state\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"open\\\"|\\\"closed\\\"\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"number",
+				"state",
+				"draft",
+				"merged",
+				"merged_at",
+				"title",
+				"body",
+				"changed_files",
+				"head",
+				"base"
+			],
+			"number": 7,
+			"state": "open",
+			"draft": true,
+			"merged": false,
+			"merged_at": null,
+			"title": "t",
+			"body": "b",
+			"changed_files": 2,
+			"head": {
+				"keys": ["sha", "repo"],
+				"sha": "cccccccccccccccccccccccccccccccccccccccc",
+				"repo": { "keys": ["id"], "id": 3 }
+			},
+			"base": {
+				"keys": ["sha", "repo"],
+				"sha": "cccccccccccccccccccccccccccccccccccccccc",
+				"repo": { "keys": ["id"], "id": 3 }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"number",
+				"state",
+				"draft",
+				"merged",
+				"merged_at",
+				"title",
+				"body",
+				"changed_files",
+				"head",
+				"base"
+			],
+			"number": 7,
+			"state": "open",
+			"draft": false,
+			"merged": false,
+			"merged_at": null,
+			"title": "t",
+			"body": "b",
+			"changed_files": 2,
+			"head": {
+				"keys": ["sha", "repo"],
+				"sha": "cccccccccccccccccccccccccccccccccccccccc",
+				"repo": { "keys": ["id"], "id": 3 }
+			},
+			"base": {
+				"keys": ["sha", "repo"],
+				"sha": "cccccccccccccccccccccccccccccccccccccccc",
+				"repo": { "keys": ["id"], "id": 3 }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"number",
+				"state",
+				"draft",
+				"merged",
+				"merged_at",
+				"title",
+				"body",
+				"changed_files",
+				"head",
+				"base"
+			],
+			"number": 7,
+			"state": "open",
+			"merged": false,
+			"merged_at": null,
+			"title": "t",
+			"body": "b",
+			"changed_files": 2,
+			"head": {
+				"keys": ["sha", "repo"],
+				"sha": "cccccccccccccccccccccccccccccccccccccccc",
+				"repo": { "keys": ["id"], "id": 3 }
+			},
+			"base": {
+				"keys": ["sha", "repo"],
+				"sha": "cccccccccccccccccccccccccccccccccccccccc",
+				"repo": { "keys": ["id"], "id": 3 }
+			}
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"boolean\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"draft\"\n    ],\n    \"message\": \"Invalid input: expected boolean, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"boolean\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"draft\"\n    ],\n    \"message\": \"Invalid input: expected boolean, received string\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"number",
+				"state",
+				"draft",
+				"merged",
+				"merged_at",
+				"title",
+				"body",
+				"changed_files",
+				"head",
+				"base"
+			],
+			"number": 7,
+			"state": "open",
+			"draft": false,
+			"merged": true,
+			"merged_at": null,
+			"title": "t",
+			"body": "b",
+			"changed_files": 2,
+			"head": {
+				"keys": ["sha", "repo"],
+				"sha": "cccccccccccccccccccccccccccccccccccccccc",
+				"repo": { "keys": ["id"], "id": 3 }
+			},
+			"base": {
+				"keys": ["sha", "repo"],
+				"sha": "cccccccccccccccccccccccccccccccccccccccc",
+				"repo": { "keys": ["id"], "id": 3 }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"number",
+				"state",
+				"draft",
+				"merged",
+				"merged_at",
+				"title",
+				"body",
+				"changed_files",
+				"head",
+				"base"
+			],
+			"number": 7,
+			"state": "open",
+			"draft": false,
+			"merged": false,
+			"merged_at": null,
+			"title": "t",
+			"body": "b",
+			"changed_files": 2,
+			"head": {
+				"keys": ["sha", "repo"],
+				"sha": "cccccccccccccccccccccccccccccccccccccccc",
+				"repo": { "keys": ["id"], "id": 3 }
+			},
+			"base": {
+				"keys": ["sha", "repo"],
+				"sha": "cccccccccccccccccccccccccccccccccccccccc",
+				"repo": { "keys": ["id"], "id": 3 }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"number",
+				"state",
+				"draft",
+				"merged",
+				"merged_at",
+				"title",
+				"body",
+				"changed_files",
+				"head",
+				"base"
+			],
+			"number": 7,
+			"state": "open",
+			"draft": false,
+			"merged_at": null,
+			"title": "t",
+			"body": "b",
+			"changed_files": 2,
+			"head": {
+				"keys": ["sha", "repo"],
+				"sha": "cccccccccccccccccccccccccccccccccccccccc",
+				"repo": { "keys": ["id"], "id": 3 }
+			},
+			"base": {
+				"keys": ["sha", "repo"],
+				"sha": "cccccccccccccccccccccccccccccccccccccccc",
+				"repo": { "keys": ["id"], "id": 3 }
+			}
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"boolean\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"merged\"\n    ],\n    \"message\": \"Invalid input: expected boolean, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"boolean\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"merged\"\n    ],\n    \"message\": \"Invalid input: expected boolean, received string\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"number",
+				"state",
+				"draft",
+				"merged",
+				"merged_at",
+				"title",
+				"body",
+				"changed_files",
+				"head",
+				"base"
+			],
+			"number": 7,
+			"state": "open",
+			"draft": false,
+			"merged": false,
+			"merged_at": "2026-12-26T18:00:00Z",
+			"title": "t",
+			"body": "b",
+			"changed_files": 2,
+			"head": {
+				"keys": ["sha", "repo"],
+				"sha": "cccccccccccccccccccccccccccccccccccccccc",
+				"repo": { "keys": ["id"], "id": 3 }
+			},
+			"base": {
+				"keys": ["sha", "repo"],
+				"sha": "cccccccccccccccccccccccccccccccccccccccc",
+				"repo": { "keys": ["id"], "id": 3 }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"number",
+				"state",
+				"draft",
+				"merged",
+				"merged_at",
+				"title",
+				"body",
+				"changed_files",
+				"head",
+				"base"
+			],
+			"number": 7,
+			"state": "open",
+			"draft": false,
+			"merged": false,
+			"merged_at": "",
+			"title": "t",
+			"body": "b",
+			"changed_files": 2,
+			"head": {
+				"keys": ["sha", "repo"],
+				"sha": "cccccccccccccccccccccccccccccccccccccccc",
+				"repo": { "keys": ["id"], "id": 3 }
+			},
+			"base": {
+				"keys": ["sha", "repo"],
+				"sha": "cccccccccccccccccccccccccccccccccccccccc",
+				"repo": { "keys": ["id"], "id": 3 }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"number",
+				"state",
+				"draft",
+				"merged",
+				"merged_at",
+				"title",
+				"body",
+				"changed_files",
+				"head",
+				"base"
+			],
+			"number": 7,
+			"state": "open",
+			"draft": false,
+			"merged": false,
+			"merged_at": "x",
+			"title": "t",
+			"body": "b",
+			"changed_files": 2,
+			"head": {
+				"keys": ["sha", "repo"],
+				"sha": "cccccccccccccccccccccccccccccccccccccccc",
+				"repo": { "keys": ["id"], "id": 3 }
+			},
+			"base": {
+				"keys": ["sha", "repo"],
+				"sha": "cccccccccccccccccccccccccccccccccccccccc",
+				"repo": { "keys": ["id"], "id": 3 }
+			}
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"merged_at\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"number",
+				"state",
+				"draft",
+				"merged",
+				"merged_at",
+				"title",
+				"body",
+				"changed_files",
+				"head",
+				"base"
+			],
+			"number": 7,
+			"state": "open",
+			"draft": false,
+			"merged": false,
+			"merged_at": null,
+			"title": "t",
+			"body": "b",
+			"changed_files": 2,
+			"head": {
+				"keys": ["sha", "repo"],
+				"sha": "cccccccccccccccccccccccccccccccccccccccc",
+				"repo": { "keys": ["id"], "id": 3 }
+			},
+			"base": {
+				"keys": ["sha", "repo"],
+				"sha": "cccccccccccccccccccccccccccccccccccccccc",
+				"repo": { "keys": ["id"], "id": 3 }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"number",
+				"state",
+				"draft",
+				"merged",
+				"merged_at",
+				"title",
+				"body",
+				"changed_files",
+				"head",
+				"base"
+			],
+			"number": 7,
+			"state": "open",
+			"draft": false,
+			"merged": false,
+			"title": "t",
+			"body": "b",
+			"changed_files": 2,
+			"head": {
+				"keys": ["sha", "repo"],
+				"sha": "cccccccccccccccccccccccccccccccccccccccc",
+				"repo": { "keys": ["id"], "id": 3 }
+			},
+			"base": {
+				"keys": ["sha", "repo"],
+				"sha": "cccccccccccccccccccccccccccccccccccccccc",
+				"repo": { "keys": ["id"], "id": 3 }
+			}
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"merged_at\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"number",
+				"state",
+				"draft",
+				"merged",
+				"merged_at",
+				"title",
+				"body",
+				"changed_files",
+				"head",
+				"base"
+			],
+			"number": 7,
+			"state": "open",
+			"draft": false,
+			"merged": false,
+			"merged_at": null,
+			"title": "",
+			"body": "b",
+			"changed_files": 2,
+			"head": {
+				"keys": ["sha", "repo"],
+				"sha": "cccccccccccccccccccccccccccccccccccccccc",
+				"repo": { "keys": ["id"], "id": 3 }
+			},
+			"base": {
+				"keys": ["sha", "repo"],
+				"sha": "cccccccccccccccccccccccccccccccccccccccc",
+				"repo": { "keys": ["id"], "id": 3 }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"number",
+				"state",
+				"draft",
+				"merged",
+				"merged_at",
+				"title",
+				"body",
+				"changed_files",
+				"head",
+				"base"
+			],
+			"number": 7,
+			"state": "open",
+			"draft": false,
+			"merged": false,
+			"merged_at": null,
+			"title": "x",
+			"body": "b",
+			"changed_files": 2,
+			"head": {
+				"keys": ["sha", "repo"],
+				"sha": "cccccccccccccccccccccccccccccccccccccccc",
+				"repo": { "keys": ["id"], "id": 3 }
+			},
+			"base": {
+				"keys": ["sha", "repo"],
+				"sha": "cccccccccccccccccccccccccccccccccccccccc",
+				"repo": { "keys": ["id"], "id": 3 }
+			}
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"title\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"title\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"title\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"number",
+				"state",
+				"draft",
+				"merged",
+				"merged_at",
+				"title",
+				"body",
+				"changed_files",
+				"head",
+				"base"
+			],
+			"number": 7,
+			"state": "open",
+			"draft": false,
+			"merged": false,
+			"merged_at": null,
+			"title": "t",
+			"body": "",
+			"changed_files": 2,
+			"head": {
+				"keys": ["sha", "repo"],
+				"sha": "cccccccccccccccccccccccccccccccccccccccc",
+				"repo": { "keys": ["id"], "id": 3 }
+			},
+			"base": {
+				"keys": ["sha", "repo"],
+				"sha": "cccccccccccccccccccccccccccccccccccccccc",
+				"repo": { "keys": ["id"], "id": 3 }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"number",
+				"state",
+				"draft",
+				"merged",
+				"merged_at",
+				"title",
+				"body",
+				"changed_files",
+				"head",
+				"base"
+			],
+			"number": 7,
+			"state": "open",
+			"draft": false,
+			"merged": false,
+			"merged_at": null,
+			"title": "t",
+			"body": "x",
+			"changed_files": 2,
+			"head": {
+				"keys": ["sha", "repo"],
+				"sha": "cccccccccccccccccccccccccccccccccccccccc",
+				"repo": { "keys": ["id"], "id": 3 }
+			},
+			"base": {
+				"keys": ["sha", "repo"],
+				"sha": "cccccccccccccccccccccccccccccccccccccccc",
+				"repo": { "keys": ["id"], "id": 3 }
+			}
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"body\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"number",
+				"state",
+				"draft",
+				"merged",
+				"merged_at",
+				"title",
+				"body",
+				"changed_files",
+				"head",
+				"base"
+			],
+			"number": 7,
+			"state": "open",
+			"draft": false,
+			"merged": false,
+			"merged_at": null,
+			"title": "t",
+			"body": null,
+			"changed_files": 2,
+			"head": {
+				"keys": ["sha", "repo"],
+				"sha": "cccccccccccccccccccccccccccccccccccccccc",
+				"repo": { "keys": ["id"], "id": 3 }
+			},
+			"base": {
+				"keys": ["sha", "repo"],
+				"sha": "cccccccccccccccccccccccccccccccccccccccc",
+				"repo": { "keys": ["id"], "id": 3 }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"number",
+				"state",
+				"draft",
+				"merged",
+				"merged_at",
+				"title",
+				"body",
+				"changed_files",
+				"head",
+				"base"
+			],
+			"number": 7,
+			"state": "open",
+			"draft": false,
+			"merged": false,
+			"merged_at": null,
+			"title": "t",
+			"changed_files": 2,
+			"head": {
+				"keys": ["sha", "repo"],
+				"sha": "cccccccccccccccccccccccccccccccccccccccc",
+				"repo": { "keys": ["id"], "id": 3 }
+			},
+			"base": {
+				"keys": ["sha", "repo"],
+				"sha": "cccccccccccccccccccccccccccccccccccccccc",
+				"repo": { "keys": ["id"], "id": 3 }
+			}
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"body\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"number",
+				"state",
+				"draft",
+				"merged",
+				"merged_at",
+				"title",
+				"body",
+				"changed_files",
+				"head",
+				"base"
+			],
+			"number": 7,
+			"state": "open",
+			"draft": false,
+			"merged": false,
+			"merged_at": null,
+			"title": "t",
+			"body": "b",
+			"changed_files": 0,
+			"head": {
+				"keys": ["sha", "repo"],
+				"sha": "cccccccccccccccccccccccccccccccccccccccc",
+				"repo": { "keys": ["id"], "id": 3 }
+			},
+			"base": {
+				"keys": ["sha", "repo"],
+				"sha": "cccccccccccccccccccccccccccccccccccccccc",
+				"repo": { "keys": ["id"], "id": 3 }
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"number",
+				"state",
+				"draft",
+				"merged",
+				"merged_at",
+				"title",
+				"body",
+				"changed_files",
+				"head",
+				"base"
+			],
+			"number": 7,
+			"state": "open",
+			"draft": false,
+			"merged": false,
+			"merged_at": null,
+			"title": "t",
+			"body": "b",
+			"changed_files": 1,
+			"head": {
+				"keys": ["sha", "repo"],
+				"sha": "cccccccccccccccccccccccccccccccccccccccc",
+				"repo": { "keys": ["id"], "id": 3 }
+			},
+			"base": {
+				"keys": ["sha", "repo"],
+				"sha": "cccccccccccccccccccccccccccccccccccccccc",
+				"repo": { "keys": ["id"], "id": 3 }
+			}
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"number\",\n    \"code\": \"too_small\",\n    \"minimum\": 0,\n    \"inclusive\": true,\n    \"path\": [\n      \"changed_files\"\n    ],\n    \"message\": \"Too small: expected number to be >=0\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"int\",\n    \"format\": \"safeint\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"changed_files\"\n    ],\n    \"message\": \"Invalid input: expected int, received number\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"code\": \"too_big\",\n    \"maximum\": 9007199254740991,\n    \"note\": \"Integers must be within the safe integer range.\",\n    \"origin\": \"int\",\n    \"inclusive\": true,\n    \"path\": [\n      \"changed_files\"\n    ],\n    \"message\": \"Too big: expected int to be <=9007199254740991\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"received\": \"NaN\",\n    \"path\": [\n      \"changed_files\"\n    ],\n    \"message\": \"Invalid input: expected number, received NaN\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"changed_files\"\n    ],\n    \"message\": \"Invalid input: expected number, received string\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"changed_files\"\n    ],\n    \"message\": \"Invalid input: expected number, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"changed_files\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"number",
+				"state",
+				"draft",
+				"merged",
+				"merged_at",
+				"title",
+				"body",
+				"changed_files",
+				"head",
+				"base"
+			],
+			"number": 7,
+			"state": "open",
+			"draft": false,
+			"merged": false,
+			"merged_at": null,
+			"title": "t",
+			"body": "b",
+			"changed_files": 2,
+			"head": {
+				"keys": ["sha", "repo"],
+				"sha": "cccccccccccccccccccccccccccccccccccccccc",
+				"repo": null
+			},
+			"base": {
+				"keys": ["sha", "repo"],
+				"sha": "cccccccccccccccccccccccccccccccccccccccc",
+				"repo": { "keys": ["id"], "id": 3 }
+			}
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"head\",\n      \"repo\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"head\",\n      \"repo\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"number",
+				"state",
+				"draft",
+				"merged",
+				"merged_at",
+				"title",
+				"body",
+				"changed_files",
+				"head",
+				"base"
+			],
+			"number": 7,
+			"state": "open",
+			"draft": false,
+			"merged": false,
+			"merged_at": null,
+			"title": "t",
+			"body": "b",
+			"changed_files": 2,
+			"head": {
+				"keys": ["sha", "repo"],
+				"sha": "cccccccccccccccccccccccccccccccccccccccc",
+				"repo": { "keys": ["id"], "id": 1.5 }
+			},
+			"base": {
+				"keys": ["sha", "repo"],
+				"sha": "cccccccccccccccccccccccccccccccccccccccc",
+				"repo": { "keys": ["id"], "id": 3 }
+			}
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"head\",\n      \"repo\",\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected number, received string\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"head\",\n      \"repo\",\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[0-9a-f]{40}$/\",\n    \"path\": [\n      \"head\",\n      \"sha\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^[0-9a-f]{40}$/\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"head\"\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"base\",\n      \"repo\"\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"received\": \"NaN\",\n    \"path\": [\n      \"base\",\n      \"repo\",\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected number, received NaN\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"base\",\n      \"repo\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"base\",\n      \"sha\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"base\"\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"number",
+				"state",
+				"draft",
+				"merged",
+				"merged_at",
+				"title",
+				"body",
+				"changed_files",
+				"head",
+				"base"
+			],
+			"number": 7,
+			"state": "open",
+			"draft": false,
+			"merged": false,
+			"merged_at": null,
+			"title": "t",
+			"body": "b",
+			"changed_files": 2,
+			"head": {
+				"keys": ["sha", "repo"],
+				"sha": "cccccccccccccccccccccccccccccccccccccccc",
+				"repo": { "keys": ["id"], "id": 3 }
+			},
+			"base": {
+				"keys": ["sha", "repo"],
+				"sha": "cccccccccccccccccccccccccccccccccccccccc",
+				"repo": { "keys": ["id"], "id": 3 }
+			}
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"number\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  },\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"open\",\n      \"closed\"\n    ],\n    \"path\": [\n      \"state\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"open\\\"|\\\"closed\\\"\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"title\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"changed_files\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  },\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"head\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  },\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"base\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+		}
+	},
+	{ "kept": [] },
+	{
+		"kept": [
+			{
+				"keys": [
+					"filename",
+					"status",
+					"additions",
+					"deletions",
+					"changes",
+					"previous_filename",
+					"patch",
+					"contents_url"
+				],
+				"filename": "a.ts",
+				"status": "modified",
+				"additions": 1,
+				"deletions": 2,
+				"changes": 3,
+				"previous_filename": "b.ts",
+				"patch": "@@",
+				"contents_url": "https://api.github.com/repos/a/b/contents/a.ts?ref=cccccccccccccccccccccccccccccccccccccccc"
+			},
+			{
+				"keys": [
+					"filename",
+					"status",
+					"additions",
+					"deletions",
+					"changes",
+					"previous_filename",
+					"patch",
+					"contents_url"
+				],
+				"filename": "a.ts",
+				"status": "modified",
+				"additions": 1,
+				"deletions": 2,
+				"changes": 3,
+				"previous_filename": "b.ts",
+				"patch": "@@",
+				"contents_url": "https://api.github.com/repos/a/b/contents/a.ts?ref=cccccccccccccccccccccccccccccccccccccccc"
+			}
+		]
+	},
+	{
+		"kept": [
+			{
+				"keys": [
+					"filename",
+					"status",
+					"additions",
+					"deletions",
+					"changes",
+					"previous_filename",
+					"patch",
+					"contents_url"
+				],
+				"filename": "a.ts",
+				"status": "modified",
+				"additions": 1,
+				"deletions": 2,
+				"changes": 3,
+				"previous_filename": "b.ts",
+				"patch": "@@",
+				"contents_url": "https://api.github.com/repos/a/b/contents/a.ts?ref=cccccccccccccccccccccccccccccccccccccccc"
+			}
+		]
+	},
+	{
+		"kept": [
+			{
+				"keys": [
+					"filename",
+					"status",
+					"additions",
+					"deletions",
+					"changes",
+					"previous_filename",
+					"patch",
+					"contents_url"
+				],
+				"filename": "",
+				"status": "modified",
+				"additions": 1,
+				"deletions": 2,
+				"changes": 3,
+				"previous_filename": "b.ts",
+				"patch": "@@",
+				"contents_url": "https://api.github.com/repos/a/b/contents/a.ts?ref=cccccccccccccccccccccccccccccccccccccccc"
+			}
+		]
+	},
+	{
+		"kept": [
+			{
+				"keys": [
+					"filename",
+					"status",
+					"additions",
+					"deletions",
+					"changes",
+					"previous_filename",
+					"patch",
+					"contents_url"
+				],
+				"filename": "x",
+				"status": "modified",
+				"additions": 1,
+				"deletions": 2,
+				"changes": 3,
+				"previous_filename": "b.ts",
+				"patch": "@@",
+				"contents_url": "https://api.github.com/repos/a/b/contents/a.ts?ref=cccccccccccccccccccccccccccccccccccccccc"
+			}
+		]
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      0,\n      \"filename\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      0,\n      \"filename\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      0,\n      \"filename\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"kept": [
+			{
+				"keys": [
+					"filename",
+					"status",
+					"additions",
+					"deletions",
+					"changes",
+					"previous_filename",
+					"patch",
+					"contents_url"
+				],
+				"filename": "a.ts",
+				"status": "",
+				"additions": 1,
+				"deletions": 2,
+				"changes": 3,
+				"previous_filename": "b.ts",
+				"patch": "@@",
+				"contents_url": "https://api.github.com/repos/a/b/contents/a.ts?ref=cccccccccccccccccccccccccccccccccccccccc"
+			}
+		]
+	},
+	{
+		"kept": [
+			{
+				"keys": [
+					"filename",
+					"status",
+					"additions",
+					"deletions",
+					"changes",
+					"previous_filename",
+					"patch",
+					"contents_url"
+				],
+				"filename": "a.ts",
+				"status": "x",
+				"additions": 1,
+				"deletions": 2,
+				"changes": 3,
+				"previous_filename": "b.ts",
+				"patch": "@@",
+				"contents_url": "https://api.github.com/repos/a/b/contents/a.ts?ref=cccccccccccccccccccccccccccccccccccccccc"
+			}
+		]
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      0,\n      \"status\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      0,\n      \"status\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      0,\n      \"status\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"kept": [
+			{
+				"keys": [
+					"filename",
+					"status",
+					"additions",
+					"deletions",
+					"changes",
+					"previous_filename",
+					"patch",
+					"contents_url"
+				],
+				"filename": "a.ts",
+				"status": "modified",
+				"additions": 0,
+				"deletions": 2,
+				"changes": 3,
+				"previous_filename": "b.ts",
+				"patch": "@@",
+				"contents_url": "https://api.github.com/repos/a/b/contents/a.ts?ref=cccccccccccccccccccccccccccccccccccccccc"
+			}
+		]
+	},
+	{
+		"kept": [
+			{
+				"keys": [
+					"filename",
+					"status",
+					"additions",
+					"deletions",
+					"changes",
+					"previous_filename",
+					"patch",
+					"contents_url"
+				],
+				"filename": "a.ts",
+				"status": "modified",
+				"additions": 1,
+				"deletions": 2,
+				"changes": 3,
+				"previous_filename": "b.ts",
+				"patch": "@@",
+				"contents_url": "https://api.github.com/repos/a/b/contents/a.ts?ref=cccccccccccccccccccccccccccccccccccccccc"
+			}
+		]
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"number\",\n    \"code\": \"too_small\",\n    \"minimum\": 0,\n    \"inclusive\": true,\n    \"path\": [\n      0,\n      \"additions\"\n    ],\n    \"message\": \"Too small: expected number to be >=0\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"int\",\n    \"format\": \"safeint\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      0,\n      \"additions\"\n    ],\n    \"message\": \"Invalid input: expected int, received number\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"code\": \"too_big\",\n    \"maximum\": 9007199254740991,\n    \"note\": \"Integers must be within the safe integer range.\",\n    \"origin\": \"int\",\n    \"inclusive\": true,\n    \"path\": [\n      0,\n      \"additions\"\n    ],\n    \"message\": \"Too big: expected int to be <=9007199254740991\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"received\": \"NaN\",\n    \"path\": [\n      0,\n      \"additions\"\n    ],\n    \"message\": \"Invalid input: expected number, received NaN\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      0,\n      \"additions\"\n    ],\n    \"message\": \"Invalid input: expected number, received string\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      0,\n      \"additions\"\n    ],\n    \"message\": \"Invalid input: expected number, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      0,\n      \"additions\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"kept": [
+			{
+				"keys": [
+					"filename",
+					"status",
+					"additions",
+					"deletions",
+					"changes",
+					"previous_filename",
+					"patch",
+					"contents_url"
+				],
+				"filename": "a.ts",
+				"status": "modified",
+				"additions": 1,
+				"deletions": 0,
+				"changes": 3,
+				"previous_filename": "b.ts",
+				"patch": "@@",
+				"contents_url": "https://api.github.com/repos/a/b/contents/a.ts?ref=cccccccccccccccccccccccccccccccccccccccc"
+			}
+		]
+	},
+	{
+		"kept": [
+			{
+				"keys": [
+					"filename",
+					"status",
+					"additions",
+					"deletions",
+					"changes",
+					"previous_filename",
+					"patch",
+					"contents_url"
+				],
+				"filename": "a.ts",
+				"status": "modified",
+				"additions": 1,
+				"deletions": 1,
+				"changes": 3,
+				"previous_filename": "b.ts",
+				"patch": "@@",
+				"contents_url": "https://api.github.com/repos/a/b/contents/a.ts?ref=cccccccccccccccccccccccccccccccccccccccc"
+			}
+		]
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"number\",\n    \"code\": \"too_small\",\n    \"minimum\": 0,\n    \"inclusive\": true,\n    \"path\": [\n      0,\n      \"deletions\"\n    ],\n    \"message\": \"Too small: expected number to be >=0\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"int\",\n    \"format\": \"safeint\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      0,\n      \"deletions\"\n    ],\n    \"message\": \"Invalid input: expected int, received number\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"code\": \"too_big\",\n    \"maximum\": 9007199254740991,\n    \"note\": \"Integers must be within the safe integer range.\",\n    \"origin\": \"int\",\n    \"inclusive\": true,\n    \"path\": [\n      0,\n      \"deletions\"\n    ],\n    \"message\": \"Too big: expected int to be <=9007199254740991\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"received\": \"NaN\",\n    \"path\": [\n      0,\n      \"deletions\"\n    ],\n    \"message\": \"Invalid input: expected number, received NaN\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      0,\n      \"deletions\"\n    ],\n    \"message\": \"Invalid input: expected number, received string\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      0,\n      \"deletions\"\n    ],\n    \"message\": \"Invalid input: expected number, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      0,\n      \"deletions\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"kept": [
+			{
+				"keys": [
+					"filename",
+					"status",
+					"additions",
+					"deletions",
+					"changes",
+					"previous_filename",
+					"patch",
+					"contents_url"
+				],
+				"filename": "a.ts",
+				"status": "modified",
+				"additions": 1,
+				"deletions": 2,
+				"changes": 0,
+				"previous_filename": "b.ts",
+				"patch": "@@",
+				"contents_url": "https://api.github.com/repos/a/b/contents/a.ts?ref=cccccccccccccccccccccccccccccccccccccccc"
+			}
+		]
+	},
+	{
+		"kept": [
+			{
+				"keys": [
+					"filename",
+					"status",
+					"additions",
+					"deletions",
+					"changes",
+					"previous_filename",
+					"patch",
+					"contents_url"
+				],
+				"filename": "a.ts",
+				"status": "modified",
+				"additions": 1,
+				"deletions": 2,
+				"changes": 1,
+				"previous_filename": "b.ts",
+				"patch": "@@",
+				"contents_url": "https://api.github.com/repos/a/b/contents/a.ts?ref=cccccccccccccccccccccccccccccccccccccccc"
+			}
+		]
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"number\",\n    \"code\": \"too_small\",\n    \"minimum\": 0,\n    \"inclusive\": true,\n    \"path\": [\n      0,\n      \"changes\"\n    ],\n    \"message\": \"Too small: expected number to be >=0\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"int\",\n    \"format\": \"safeint\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      0,\n      \"changes\"\n    ],\n    \"message\": \"Invalid input: expected int, received number\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"code\": \"too_big\",\n    \"maximum\": 9007199254740991,\n    \"note\": \"Integers must be within the safe integer range.\",\n    \"origin\": \"int\",\n    \"inclusive\": true,\n    \"path\": [\n      0,\n      \"changes\"\n    ],\n    \"message\": \"Too big: expected int to be <=9007199254740991\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"received\": \"NaN\",\n    \"path\": [\n      0,\n      \"changes\"\n    ],\n    \"message\": \"Invalid input: expected number, received NaN\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      0,\n      \"changes\"\n    ],\n    \"message\": \"Invalid input: expected number, received string\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      0,\n      \"changes\"\n    ],\n    \"message\": \"Invalid input: expected number, received null\"\n  }\n]"
+		}
+	},
+	{
+		"kept": [
+			{
+				"keys": [
+					"filename",
+					"status",
+					"additions",
+					"deletions",
+					"changes",
+					"previous_filename",
+					"patch",
+					"contents_url"
+				],
+				"filename": "a.ts",
+				"status": "modified",
+				"additions": 1,
+				"deletions": 2,
+				"previous_filename": "b.ts",
+				"patch": "@@",
+				"contents_url": "https://api.github.com/repos/a/b/contents/a.ts?ref=cccccccccccccccccccccccccccccccccccccccc"
+			}
+		]
+	},
+	{
+		"kept": [
+			{
+				"keys": [
+					"filename",
+					"status",
+					"additions",
+					"deletions",
+					"changes",
+					"previous_filename",
+					"patch",
+					"contents_url"
+				],
+				"filename": "a.ts",
+				"status": "modified",
+				"additions": 1,
+				"deletions": 2,
+				"changes": 3,
+				"previous_filename": "",
+				"patch": "@@",
+				"contents_url": "https://api.github.com/repos/a/b/contents/a.ts?ref=cccccccccccccccccccccccccccccccccccccccc"
+			}
+		]
+	},
+	{
+		"kept": [
+			{
+				"keys": [
+					"filename",
+					"status",
+					"additions",
+					"deletions",
+					"changes",
+					"previous_filename",
+					"patch",
+					"contents_url"
+				],
+				"filename": "a.ts",
+				"status": "modified",
+				"additions": 1,
+				"deletions": 2,
+				"changes": 3,
+				"previous_filename": "x",
+				"patch": "@@",
+				"contents_url": "https://api.github.com/repos/a/b/contents/a.ts?ref=cccccccccccccccccccccccccccccccccccccccc"
+			}
+		]
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      0,\n      \"previous_filename\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      0,\n      \"previous_filename\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+		}
+	},
+	{
+		"kept": [
+			{
+				"keys": [
+					"filename",
+					"status",
+					"additions",
+					"deletions",
+					"changes",
+					"previous_filename",
+					"patch",
+					"contents_url"
+				],
+				"filename": "a.ts",
+				"status": "modified",
+				"additions": 1,
+				"deletions": 2,
+				"changes": 3,
+				"patch": "@@",
+				"contents_url": "https://api.github.com/repos/a/b/contents/a.ts?ref=cccccccccccccccccccccccccccccccccccccccc"
+			}
+		]
+	},
+	{
+		"kept": [
+			{
+				"keys": [
+					"filename",
+					"status",
+					"additions",
+					"deletions",
+					"changes",
+					"previous_filename",
+					"patch",
+					"contents_url"
+				],
+				"filename": "a.ts",
+				"status": "modified",
+				"additions": 1,
+				"deletions": 2,
+				"changes": 3,
+				"previous_filename": "b.ts",
+				"patch": "",
+				"contents_url": "https://api.github.com/repos/a/b/contents/a.ts?ref=cccccccccccccccccccccccccccccccccccccccc"
+			}
+		]
+	},
+	{
+		"kept": [
+			{
+				"keys": [
+					"filename",
+					"status",
+					"additions",
+					"deletions",
+					"changes",
+					"previous_filename",
+					"patch",
+					"contents_url"
+				],
+				"filename": "a.ts",
+				"status": "modified",
+				"additions": 1,
+				"deletions": 2,
+				"changes": 3,
+				"previous_filename": "b.ts",
+				"patch": "x",
+				"contents_url": "https://api.github.com/repos/a/b/contents/a.ts?ref=cccccccccccccccccccccccccccccccccccccccc"
+			}
+		]
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      0,\n      \"patch\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      0,\n      \"patch\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+		}
+	},
+	{
+		"kept": [
+			{
+				"keys": [
+					"filename",
+					"status",
+					"additions",
+					"deletions",
+					"changes",
+					"previous_filename",
+					"patch",
+					"contents_url"
+				],
+				"filename": "a.ts",
+				"status": "modified",
+				"additions": 1,
+				"deletions": 2,
+				"changes": 3,
+				"previous_filename": "b.ts",
+				"contents_url": "https://api.github.com/repos/a/b/contents/a.ts?ref=cccccccccccccccccccccccccccccccccccccccc"
+			}
+		]
+	},
+	{
+		"kept": [
+			{
+				"keys": [
+					"filename",
+					"status",
+					"additions",
+					"deletions",
+					"changes",
+					"previous_filename",
+					"patch",
+					"contents_url"
+				],
+				"filename": "a.ts",
+				"status": "modified",
+				"additions": 1,
+				"deletions": 2,
+				"changes": 3,
+				"previous_filename": "b.ts",
+				"patch": "@@",
+				"contents_url": ""
+			}
+		]
+	},
+	{
+		"kept": [
+			{
+				"keys": [
+					"filename",
+					"status",
+					"additions",
+					"deletions",
+					"changes",
+					"previous_filename",
+					"patch",
+					"contents_url"
+				],
+				"filename": "a.ts",
+				"status": "modified",
+				"additions": 1,
+				"deletions": 2,
+				"changes": 3,
+				"previous_filename": "b.ts",
+				"patch": "@@",
+				"contents_url": "x"
+			}
+		]
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      0,\n      \"contents_url\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      0,\n      \"contents_url\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      0,\n      \"contents_url\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"kept": [
+			{
+				"keys": [
+					"filename",
+					"status",
+					"additions",
+					"deletions",
+					"changes",
+					"previous_filename",
+					"patch",
+					"contents_url"
+				],
+				"filename": "a.ts",
+				"status": "modified",
+				"additions": 1,
+				"deletions": 2,
+				"changes": 3,
+				"previous_filename": "b.ts",
+				"patch": "@@",
+				"contents_url": "https://api.github.com/repos/a/b/contents/a.ts?ref=cccccccccccccccccccccccccccccccccccccccc"
+			}
+		]
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      0\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      0\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      0\n    ],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      0\n    ],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      0\n    ],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      0\n    ],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      0,\n      \"filename\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      0,\n      \"status\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      0,\n      \"additions\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  },\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      0,\n      \"deletions\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      0,\n      \"contents_url\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      1\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"array\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected array, received string\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"array\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected array, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"array\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected array, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"array\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected array, received object\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["merge_base_commit"],
+			"merge_base_commit": { "keys": ["sha"], "sha": "cccccccccccccccccccccccccccccccccccccccc" }
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[0-9a-f]{40}$/\",\n    \"path\": [\n      \"merge_base_commit\",\n      \"sha\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^[0-9a-f]{40}$/\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"merge_base_commit\",\n      \"sha\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"merge_base_commit\"\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"merge_base_commit\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"merge_base_commit\"\n    ],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["merge_base_commit"],
+			"merge_base_commit": { "keys": ["sha"], "sha": "cccccccccccccccccccccccccccccccccccccccc" }
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"merge_base_commit\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+		}
+	}
+]

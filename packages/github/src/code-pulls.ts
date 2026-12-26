@@ -2,7 +2,21 @@
 // snapshot, its head and base named by commit, and the files it changes. The head is read before
 // and after the files are listed, and every file listed must name the commit it was listed at, so
 // a list is never a mix of two heads, even one that moved and came back.
-import { z } from "zod";
+import {
+	array,
+	boolean,
+	gtValue,
+	integer,
+	matching,
+	minValue,
+	number,
+	object,
+	picklist,
+	pipe,
+	string,
+	zodParse,
+} from "@gateweave/agents-model/schema";
+import * as v from "valibot";
 import { GitHubError, request } from "./app";
 import type { RepositoryName } from "./contents";
 
@@ -10,31 +24,36 @@ import type { RepositoryName } from "./contents";
 export const PULL_FILES_LIMIT = 3000;
 const PAGE = 100;
 
-const objectId = z.string().regex(/^[0-9a-f]{40}$/);
-const pullSchema = z.object({
-	number: z.number().int().positive(),
-	state: z.enum(["open", "closed"]),
-	draft: z.boolean().optional(),
-	merged: z.boolean().optional(),
-	merged_at: z.string().nullable().optional(),
-	title: z.string(),
-	body: z.string().nullable().optional(),
-	changed_files: z.number().int().nonnegative(),
-	head: z.object({ sha: objectId, repo: z.object({ id: z.number() }).nullable() }),
-	base: z.object({ sha: objectId, repo: z.object({ id: z.number() }) }),
+const objectId = pipe(string(), matching(/^[0-9a-f]{40}$/));
+const count = () => pipe(integer(), minValue(0));
+const pullSchema = object({
+	number: pipe(integer(), gtValue(0)),
+	state: picklist(["open", "closed"]),
+	draft: v.optional(boolean()),
+	merged: v.optional(boolean()),
+	merged_at: v.nullish(string()),
+	title: string(),
+	body: v.nullish(string()),
+	changed_files: count(),
+	head: object({ sha: objectId, repo: v.nullable(object({ id: number() })) }),
+	base: object({ sha: objectId, repo: object({ id: number() }) }),
 });
-const fileSchema = z.object({
-	filename: z.string(),
-	status: z.string(),
-	additions: z.number().int().nonnegative(),
-	deletions: z.number().int().nonnegative(),
-	changes: z.number().int().nonnegative().optional(),
-	previous_filename: z.string().optional(),
-	patch: z.string().optional(),
+const fileSchema = object({
+	filename: string(),
+	status: string(),
+	additions: count(),
+	deletions: count(),
+	changes: v.optional(count()),
+	previous_filename: v.optional(string()),
+	patch: v.optional(string()),
 	/** Ends in `?ref=` the commit the entry was listed at: the head, or the merge base for a removed file. */
-	contents_url: z.string(),
+	contents_url: string(),
 });
-const compareSchema = z.object({ merge_base_commit: z.object({ sha: objectId }) });
+const fileList = array(fileSchema);
+const compareSchema = object({ merge_base_commit: object({ sha: objectId }) });
+
+/** GitHub's answers this file reads, for the test that reads them as zod did. */
+export const codePullSchemas = { pullSchema, fileList, compareSchema };
 
 /** One file a pull request changes, with its patch when GitHub gives one. */
 export interface PullFile {
@@ -79,7 +98,10 @@ function repositoryPath({ owner, name }: RepositoryName) {
 
 async function pullAt(token: string, repository: RepositoryName, number: number) {
 	try {
-		return pullSchema.parse(await request(`${repositoryPath(repository)}/pulls/${number}`, token));
+		return zodParse(
+			pullSchema,
+			await request(`${repositoryPath(repository)}/pulls/${number}`, token),
+		);
 	} catch (error) {
 		if (error instanceof GitHubError && error.status === 404) return null;
 		throw error;
@@ -100,14 +122,13 @@ async function filesOf(token: string, repository: RepositoryName, number: number
 	const at: { removed: boolean; ref: string | null }[] = [];
 	const seen = new Set<string>();
 	for (let page = 1; page <= PULL_FILES_LIMIT / PAGE; page++) {
-		const listed = z
-			.array(fileSchema)
-			.parse(
-				await request(
-					`${repositoryPath(repository)}/pulls/${number}/files?per_page=${PAGE}&page=${page}`,
-					token,
-				),
-			);
+		const listed = zodParse(
+			fileList,
+			await request(
+				`${repositoryPath(repository)}/pulls/${number}/files?per_page=${PAGE}&page=${page}`,
+				token,
+			),
+		);
 		for (const file of listed) {
 			// A page that repeats a file is not a list Gateweave can trust.
 			if (seen.has(file.filename)) {
@@ -146,7 +167,8 @@ export async function pullSnapshot(
 		const after = await pullAt(token, repository, number);
 		if (!after) return { status: "missing" };
 		if (after.head.sha !== before.head.sha || after.base.sha !== before.base.sha) continue;
-		const { merge_base_commit } = compareSchema.parse(
+		const { merge_base_commit } = zodParse(
+			compareSchema,
 			await request(
 				`${repositoryPath(repository)}/compare/${after.base.sha}...${after.head.sha}?per_page=1&page=1`,
 				token,
