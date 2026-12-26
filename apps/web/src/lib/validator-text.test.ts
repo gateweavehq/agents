@@ -7,8 +7,15 @@ import {
 	memoryListInput,
 	memoryTargetInput,
 } from "./memory";
-import { repositoryChecksSaveInput } from "./registry";
+import {
+	agentCreateInput,
+	agentPinMoveInput,
+	agentUpdateInput,
+	repositoryChecksSaveInput,
+	reviewContinuationConsentInput,
+} from "./registry";
 import { workspaceSlug, zodShapedValidator } from "./validator";
+import agentRecorded from "./validator-agent-text.cases.json" with { type: "json" };
 import recorded from "./validator-text.cases.json" with { type: "json" };
 import { type InputName, inputCases } from "./validator-text.corpus";
 import { wikiPageInput, wikiStartSaveInput } from "./wiki";
@@ -26,6 +33,10 @@ const SCHEMAS = {
 	wikiPage: wikiPageInput,
 	wikiStart: wikiStartSaveInput,
 	repositoryChecksSave: repositoryChecksSaveInput,
+	reviewContinuationConsent: reviewContinuationConsentInput,
+	agentCreate: agentCreateInput,
+	agentUpdate: agentUpdateInput,
+	agentPinMove: agentPinMoveInput,
 } as const;
 
 /** What a server function got, or the message its refusal sent: TanStack Start's execValidator. */
@@ -37,7 +48,8 @@ async function answer(input: InputName, value: unknown): Promise<Answer> {
 
 describe("the server functions' refusals", () => {
 	const cases = inputCases(200);
-	const answers = recorded as Answer[];
+	// The agent forms' answers are a file of their own, to keep each under biome's size limit.
+	const answers = [...recorded, ...agentRecorded] as Answer[];
 
 	it("are recorded for every case the generator makes", () => {
 		expect(answers.map((a) => a.input)).toEqual(cases.map((c) => c.input));

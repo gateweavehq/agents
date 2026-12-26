@@ -8,7 +8,7 @@
  * (`apps/web/src/server/track-connect.ts`).
  */
 import { z } from "zod";
-import { agentDefinitionInput } from "./inputs";
+import { modelIdInput } from "./inputs";
 import {
 	TRACK_TRIAGE_EVENT,
 	TRACK_TRIAGE_NAMES,
@@ -40,7 +40,7 @@ export const TRACK_CONNECT_NAMES: Record<TrackConnectPurpose, string> = {
 const common = {
 	trackUrl: trackUrlInput,
 	provider: z.enum(MODEL_PROVIDERS),
-	model: agentDefinitionInput.shape.model,
+	model: modelIdInput,
 };
 
 /** What the person chooses before leaving for Track. */

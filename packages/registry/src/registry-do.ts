@@ -156,6 +156,7 @@ import {
 import { and, eq, isNull } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/durable-sqlite";
 import { migrate } from "drizzle-orm/durable-sqlite/migrator";
+import * as v from "valibot";
 import { z } from "zod";
 import migrations from "../drizzle/migrations";
 import { recordPullRequest } from "./apply";
@@ -2732,7 +2733,7 @@ export class RegistryDO extends DurableObject {
 	 */
 	recordRunPullRequest(runId: string, pullRequest: RunPullRequestInput): boolean {
 		const run = id.parse(runId);
-		const data = runPullRequest.parse(pullRequest);
+		const data = v.parse(runPullRequest, pullRequest);
 		return this.#write(() => recordRunPullRequest(this.#db, run, data));
 	}
 
@@ -4890,11 +4891,11 @@ export class RegistryDO extends DurableObject {
 			.regex(/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/)
 			.parse(reviewCommit);
 		// No canonical id, no receipt: refuse before insertion rather than throw downstream.
-		const review = canonicalGitHubId.safeParse(reviewId);
-		const reviewer = canonicalGitHubId.safeParse(reviewerId);
+		const review = v.safeParse(canonicalGitHubId, reviewId);
+		const reviewer = v.safeParse(canonicalGitHubId, reviewerId);
 		if (!review.success || !reviewer.success) return false;
 		const token = z.string().min(1).max(100).parse(connection);
-		const submitted = reviewTimestamp.nullable().parse(submittedAt);
+		const submitted = v.parse(v.nullable(reviewTimestamp), submittedAt);
 		return this.#write(() => {
 			if (moveStateNow(this.ctx.storage, Date.now()) || this.workspaceIsDeleted()) return false;
 			const repository = this.#db
@@ -4929,8 +4930,8 @@ export class RegistryDO extends DurableObject {
 				repositoryExternalId: external,
 				pullNumber: number,
 				reviewCommit: commit,
-				reviewId: review.data,
-				reviewerId: reviewer.data,
+				reviewId: review.output,
+				reviewerId: reviewer.output,
 				now: Date.now(),
 				installationConnection: confirmed ? token : null,
 				repositoryId: confirmed ? repository : null,
@@ -4973,14 +4974,14 @@ export class RegistryDO extends DurableObject {
 		);
 		if (!scope || this.#reviewContinuationConnectionRefusal(installationId, scope.token))
 			return null;
-		const binding = reviewContinuationRepositoryBinding.safeParse({
+		const binding = v.safeParse(reviewContinuationRepositoryBinding, {
 			repositoryId,
 			externalId: repository.externalId,
 			installationId,
 			connection: scope.token,
 			epoch: this.#evidenceLifetime(installationId, repository.externalId),
 		});
-		return binding.success ? binding.data : null;
+		return binding.success ? binding.output : null;
 	}
 
 	/** Only the authenticated owner action supplies the actor and the observed binding. */
@@ -4989,8 +4990,8 @@ export class RegistryDO extends DurableObject {
 		reviewerIds: string[],
 		by: string,
 	): boolean {
-		const expected = reviewContinuationObservation.parse(binding);
-		const reviewers = reviewContinuationReviewers.parse(reviewerIds);
+		const expected = v.parse(reviewContinuationObservation, binding);
+		const reviewers = v.parse(reviewContinuationReviewers, reviewerIds);
 		const actor = id.parse(by);
 		return this.#write(() => {
 			const live = this.#connectedGitHubRepository(expected.repositoryId);
@@ -5019,13 +5020,14 @@ export class RegistryDO extends DurableObject {
 	}
 
 	#storedReviewContinuationConsent(binding: ReviewContinuationRepositoryBinding) {
-		const policy = storedReviewContinuationConsent.safeParse(
+		const policy = v.safeParse(
+			storedReviewContinuationConsent,
 			this.ctx.storage.kv.get(REVIEW_CONTINUATION_CONSENT + binding.repositoryId),
 		);
 		return policy.success &&
-			policy.data.registryId === this.ctx.id.toString() &&
-			sameReviewContinuationBinding(policy.data, binding)
-			? policy.data
+			policy.output.registryId === this.ctx.id.toString() &&
+			sameReviewContinuationBinding(policy.output, binding)
+			? policy.output
 			: null;
 	}
 
@@ -5042,23 +5044,23 @@ export class RegistryDO extends DurableObject {
 		if (!current.eligible) return current;
 		const claim = readReviewReceipt(this.#db, input)?.admissionClaim;
 		if (!claim) return { eligible: false, reason: "claim_missing" } as const;
-		const parsed = reviewContinuationSnapshot.safeParse(claim.evidence);
-		const snapshot = reviewContinuationSnapshot.safeParse(current);
+		const parsed = v.safeParse(reviewContinuationSnapshot, claim.evidence);
+		const snapshot = v.safeParse(reviewContinuationSnapshot, current);
 		if (
 			!parsed.success ||
 			!snapshot.success ||
-			JSON.stringify(parsed.data) !== JSON.stringify(snapshot.data)
+			JSON.stringify(parsed.output) !== JSON.stringify(snapshot.output)
 		)
 			return { eligible: false, reason: "claim_changed" } as const;
-		return snapshot.data;
+		return snapshot.output;
 	}
 
 	/** Internal compare-and-write for a trusted caller's previously matched local observation. */
 	claimReviewContinuation(observed: ReviewContinuationSnapshot): ReviewContinuationClaimResult {
 		const refused = { status: "refused", reason: "evidence_changed" } as const;
-		const parsed = reviewContinuationSnapshot.safeParse(observed);
+		const parsed = v.safeParse(reviewContinuationSnapshot, observed);
 		if (!parsed.success || forgottenMove(this.ctx.storage)) return refused;
-		const snapshot = parsed.data;
+		const snapshot = parsed.output;
 		const { expected, installationId } = snapshot;
 		const input = {
 			provider: "github",
@@ -5081,10 +5083,10 @@ export class RegistryDO extends DurableObject {
 			const current = this.reviewContinuationEvidence(input);
 			// Parse both with the same schema so the comparison covers the entire snapshot
 			// in a fixed field order, independent of how the caller serialized it.
-			const matched = reviewContinuationSnapshot.safeParse(current);
-			if (!matched.success || JSON.stringify(snapshot) !== JSON.stringify(matched.data))
+			const matched = v.safeParse(reviewContinuationSnapshot, current);
+			if (!matched.success || JSON.stringify(snapshot) !== JSON.stringify(matched.output))
 				return refused;
-			const claim = { claimedAt: Date.now(), evidence: matched.data };
+			const claim = { claimedAt: Date.now(), evidence: matched.output };
 			return writeReviewContinuationClaim(this.#db, claim) ? { status: "claimed", claim } : refused;
 		});
 	}

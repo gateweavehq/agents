@@ -2,6 +2,7 @@ import { runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { agentDefinitionInput } from "@gateweave/agents-model";
 import { getAgentByName } from "agents";
+import * as v from "valibot";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { conversationName } from "../src";
 import { FakeMcpServer } from "./fake-mcp";
@@ -172,7 +173,7 @@ describe("replaying a run", () => {
 		// The agent changed since: the replay uses the new model.
 		await registry.updateAgent(
 			agent.id,
-			agentDefinitionInput.parse({ ...definition, model: "claude-opus-5-5" }),
+			v.parse(agentDefinitionInput, { ...definition, model: "claude-opus-5-5" }),
 			agent.updatedAt,
 		);
 

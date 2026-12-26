@@ -4,14 +4,14 @@ import type {
 	agentDefinitionInput,
 	PinnedAsset,
 } from "@gateweave/agents-model";
-import type { z } from "zod";
+import type * as v from "valibot";
 
 /**
  * An agent's definition with every field given, as the schema leaves it once its defaults are
  * filled. A save that sends less has the missing fields set to their defaults, which is how moving
  * a pin once turned an agent's engine and memory back.
  */
-export type WholeAgentInput = z.output<typeof agentDefinitionInput>;
+export type WholeAgentInput = v.InferOutput<typeof agentDefinitionInput>;
 
 /**
  * The update that leaves an agent as it is, with every pin where it is. Its type makes a field

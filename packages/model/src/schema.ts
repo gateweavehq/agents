@@ -62,11 +62,15 @@ export const unknown = () => v.unknown();
  * Numbers as zod checked them, taken from Gateweave Forms' packages/schema/src/shape.ts: finite only,
  * so `Infinity` and `NaN` are "expected number" and no bound is checked after it.
  */
-export const number = () =>
+export const number = (message?: string) =>
 	v.pipe(
-		v.custom<number>(
-			(input) => typeof input === "number" && Number.isFinite(input),
-			expected("number"),
+		// Expecting "number", so a problem names the type even under a form's own message.
+		Object.assign(
+			v.custom<number>(
+				(input) => typeof input === "number" && Number.isFinite(input),
+				message ?? expected("number"),
+			),
+			{ expects: "number" },
 		),
 		// What a JSON Schema writer cannot read from the check above.
 		v.metadata({ type: "number" }),
@@ -93,27 +97,36 @@ const asCheck = <T extends object>(action: T): T => {
 export const zodTransform = (item: { type: string }): boolean =>
 	(item.type === "transform" || item.type === "raw_transform") && !CHECKS.has(item);
 
-export const integer = () =>
+export const integer = (message?: string) =>
 	v.pipe(
-		number(),
-		v.integer(expected("int")),
+		number(message),
+		v.integer(message ?? expected("int")),
 		asCheck(v.transform((whole: number) => whole)),
 		v.minValue(
 			Number.MIN_SAFE_INTEGER,
-			`Too small: expected int to be >=${Number.MIN_SAFE_INTEGER}`,
+			message ?? `Too small: expected int to be >=${Number.MIN_SAFE_INTEGER}`,
 		),
-		v.maxValue(Number.MAX_SAFE_INTEGER, `Too big: expected int to be <=${Number.MAX_SAFE_INTEGER}`),
+		v.maxValue(
+			Number.MAX_SAFE_INTEGER,
+			message ?? `Too big: expected int to be <=${Number.MAX_SAFE_INTEGER}`,
+		),
 	);
 
 /**
  * Whether zod would still have run a refinement after these issues. A failed check (a length, a
- * pattern, a bound, a link) let zod go on; a wrong type, an option not on the list, or a number that
- * is not whole stopped it.
+ * pattern, a bound, a link) let zod go on; a wrong type, an option not on the list, a number that
+ * is not whole, a list over its maximum (measured before its items) or a problem a transform added
+ * itself stopped it. A raw transform that names what it expected (the link checks, `zodUrlExpected`)
+ * stands for a zod check, and goes on as one.
  */
 function zodWouldGoOn(issues: readonly v.BaseIssue<unknown>[] | undefined): boolean {
 	return (issues ?? []).every(
 		(issue) =>
-			(issue.kind === "validation" && issue.type !== "integer") || issue.kind === "transformation",
+			(issue.kind === "validation" &&
+				issue.type !== "integer" &&
+				!(issue.type === "max_length" && Array.isArray(issue.input))) ||
+			(issue.kind === "transformation" &&
+				(issue.type !== "raw_transform" || issue.expected !== null)),
 	);
 }
 
@@ -186,6 +199,24 @@ export const maxLength = <T extends Lengthable>(n: number, message?: string) => 
 /** zod's `.regex` without a message. */
 export const matching = (regex: RegExp, message?: string) =>
 	v.regex<string, Message>(regex, message ?? `Invalid string: must match pattern ${regex}`);
+
+// zod 4.6.7's `z.iso.datetime()`: a calendar date, then a time with seconds and "Z" (core
+// regexes.js, `datetime({})`).
+const ISO_DATE =
+	"(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))";
+const ISO_DATE_TIME = new RegExp(
+	`^${ISO_DATE}T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$`,
+);
+
+/** zod's `z.iso.datetime()`, in its words. */
+export const isoDateTime = () => v.pipe(string(), v.regex(ISO_DATE_TIME, "Invalid ISO datetime"));
+
+// zod 4.6.7's `z.uuid()`: any version from 1 to 8, the RFC variant, or the nil and max ids.
+const UUID =
+	/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/;
+
+/** zod's `z.uuid()`, in its words. */
+export const uuid = () => v.pipe(string(), v.regex(UUID, "Invalid UUID"));
 
 /** zod's `.refine`. */
 export const check = <T>(requirement: (value: T) => boolean, message: string) =>

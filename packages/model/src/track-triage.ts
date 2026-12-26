@@ -5,7 +5,7 @@
  * rest of what the setup makes is decided here.
  */
 import { z } from "zod";
-import { agentDefinitionInput, MAX_WRITTEN_LENGTH, mcpServerUrl } from "./inputs";
+import { MAX_WRITTEN_LENGTH, mcpServerUrl, modelIdInput } from "./inputs";
 import { MODEL_PROVIDERS } from "./vocabulary";
 
 /**
@@ -62,7 +62,7 @@ export const trackTriageInput = z.object({
 	agentKey: trackAgentKey,
 	name: z.string().trim().min(1).max(200).default(TRACK_TRIAGE_NAMES.agent),
 	provider: z.enum(MODEL_PROVIDERS),
-	model: agentDefinitionInput.shape.model,
+	model: modelIdInput,
 });
 export type TrackTriageInput = z.input<typeof trackTriageInput>;
 

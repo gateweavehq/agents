@@ -82,6 +82,8 @@ export function zodIssue(issue: v.BaseIssue<unknown>): ZodIssue {
 					...tail,
 				};
 			}
+			// A refine's problem names its path first; one a transform added names its message first.
+			if (issue.type === "raw_transform") return { code: "custom", message: issue.message, path };
 			return { code: "custom", ...tail };
 		}
 		case "regex":
@@ -101,7 +103,9 @@ export function zodIssue(issue: v.BaseIssue<unknown>): ZodIssue {
 			};
 		default: {
 			// A wrong type, in the builder's words, which name the type zod expected.
-			const expected = EXPECTED.exec(issue.message)?.[1] ?? issue.type;
+			// A builder type check of its own says the type zod named, for a message that does not.
+			const own = issue.type === "custom" ? issue.expected : null;
+			const expected = EXPECTED.exec(issue.message)?.[1] ?? own ?? issue.type;
 			// zod names NaN only where it expected a number.
 			if (expected === "number" && Number.isNaN(issue.input)) {
 				return { expected, code: "invalid_type", received: "NaN", ...tail };

@@ -1,28 +1,47 @@
 import { repositoryPathProblem } from "@gateweave/agents-github";
 import { canonicalGitHubId, canSaveEvaluationDraft } from "@gateweave/agents-model";
+import {
+	check,
+	matching,
+	maxLength,
+	pipe,
+	refine,
+	strictObject,
+	string,
+} from "@gateweave/agents-model/schema";
 import { eq, sql } from "drizzle-orm";
+import * as v from "valibot";
+// The evaluation family's own revision and installation binding are still zod (AGT-391).
 import { z } from "zod";
 import { evaluationDrafts, runs } from "./db/schema";
 import { getEvaluationSetup } from "./evaluation-setup";
 import type { Db } from "./state";
 
-const sha256 = z.string().regex(/^[0-9a-f]{64}$/);
-export const runEvaluationExpectation = z
-	.strictObject({
-		verifierVersion: z.literal(1),
-		repositoryId: canonicalGitHubId,
-		commit: z.string().regex(/^[0-9a-f]{40}$/),
-		setupDigest: sha256,
-		path: z
-			.string()
-			.max(4096)
-			.refine((path) => repositoryPathProblem(path) === null),
-		beforeHash: sha256,
-		expectedHash: sha256,
-	})
-	.refine(({ beforeHash, expectedHash }) => beforeHash !== expectedHash);
+const sha256 = pipe(string(), matching(/^[0-9a-f]{64}$/));
+const expectationFields = strictObject({
+	verifierVersion: v.literal(1, "Invalid input: expected 1"),
+	repositoryId: canonicalGitHubId,
+	commit: pipe(string(), matching(/^[0-9a-f]{40}$/)),
+	setupDigest: sha256,
+	path: pipe(
+		string(),
+		maxLength(4096),
+		check((path: string) => repositoryPathProblem(path) === null, "Invalid input"),
+	),
+	beforeHash: sha256,
+	expectedHash: sha256,
+});
+export const runEvaluationExpectation = pipe(
+	expectationFields,
+	refine(
+		({ beforeHash, expectedHash }: v.InferOutput<typeof expectationFields>) =>
+			beforeHash !== expectedHash,
+		"Invalid input",
+		[],
+	),
+);
 
-export type RunEvaluationExpectation = z.infer<typeof runEvaluationExpectation>;
+export type RunEvaluationExpectation = v.InferOutput<typeof runEvaluationExpectation>;
 
 export const evaluationEditRevision = z.string().regex(/^[0-9a-f]{32}$/);
 export const evaluationInstallationBinding = z.strictObject({
@@ -64,13 +83,13 @@ export function evaluationExpectationTarget(
 	if (setup?.status !== "pinnable") return null;
 	const { repositoryId, commit } = setup.startingRevision;
 	if (
-		!canonicalGitHubId.safeParse(repositoryId).success ||
+		!v.is(canonicalGitHubId, repositoryId) ||
 		!Number.isSafeInteger(Number(repositoryId)) ||
 		!/^[0-9a-f]{40}$/.test(commit)
 	)
 		return null;
 	const setupDigest = setup.manifest.digest;
-	const configured = runEvaluationExpectation.safeParse(draft.expectation);
+	const configured = v.safeParse(runEvaluationExpectation, draft.expectation);
 	return {
 		editRevision: draft.editRevision,
 		repositoryId,
@@ -78,9 +97,9 @@ export function evaluationExpectationTarget(
 		setupDigest,
 		configured:
 			configured.success &&
-			configured.data.repositoryId === repositoryId &&
-			configured.data.commit === commit &&
-			configured.data.setupDigest === setupDigest,
+			configured.output.repositoryId === repositoryId &&
+			configured.output.commit === commit &&
+			configured.output.setupDigest === setupDigest,
 	};
 }
 
@@ -104,7 +123,7 @@ export function evaluationOutcomeTarget(
 		.innerJoin(runs, eq(runs.id, evaluationDrafts.runId))
 		.where(eq(evaluationDrafts.runId, runId))
 		.get();
-	const expectation = runEvaluationExpectation.safeParse(draft?.expectation);
+	const expectation = v.safeParse(runEvaluationExpectation, draft?.expectation);
 	const artifactCommit = draft?.pullRequest?.head;
 	if (
 		!expectation.success ||
@@ -113,7 +132,7 @@ export function evaluationOutcomeTarget(
 		!/^[0-9a-f]{40}$/.test(artifactCommit)
 	)
 		return null;
-	return { ...target, expectation: expectation.data, artifactCommit };
+	return { ...target, expectation: expectation.output, artifactCommit };
 }
 
 export function writeEvaluationExpectation(
