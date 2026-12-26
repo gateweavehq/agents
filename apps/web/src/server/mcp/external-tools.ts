@@ -15,6 +15,7 @@ import {
 } from "@gateweave/agents-model/schema";
 import { type CallToolResult, McpServer } from "@modelcontextprotocol/server";
 import * as v from "valibot";
+import { type Figures, toolsFor } from "./figures";
 import { mcpSchema } from "./mcp-schema";
 import type { AgentsAccess } from "./tools";
 
@@ -24,9 +25,15 @@ export type Observe = (
 	call: () => Promise<CallToolResult>,
 ) => Promise<CallToolResult>;
 
-export function createExternalAgentsServer(access: AgentsAccess, observe: Observe): McpServer {
-	const server = new McpServer({ name: "gateweave-agents-external", version: "1.0.0" });
-	server.registerTool(
+export function createExternalAgentsServer(
+	access: AgentsAccess,
+	observe: Observe,
+	figures?: Figures,
+): McpServer {
+	const info = { name: "gateweave-agents-external", version: "1.0.0" };
+	const server = new McpServer(info);
+	const register = toolsFor(server, info, figures);
+	register(
 		"list_workspaces",
 		{
 			title: "List the approved workspace",
@@ -49,7 +56,7 @@ export function createExternalAgentsServer(access: AgentsAccess, observe: Observ
 				};
 			}),
 	);
-	server.registerTool(
+	register(
 		"get_run",
 		{
 			title: "Read run status",

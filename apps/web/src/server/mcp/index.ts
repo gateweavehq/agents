@@ -1,4 +1,4 @@
-import { env } from "cloudflare:workers";
+import { env, waitUntil } from "cloudflare:workers";
 import { createMcpHandler } from "@modelcontextprotocol/server";
 import { createDpopReplayStore, DPOP_SIGNING_ALGORITHMS } from "better-auth/oauth2";
 import type { JWTPayload } from "jose";
@@ -15,6 +15,7 @@ import { demoEnabled } from "../demo/mode";
 import { conversationFor, registryFor } from "../registry";
 import { findMembership, findMembershipById, listWorkspaces, workspaceIdsOf } from "../workspaces";
 import { codeAccessFor } from "./code-access";
+import { figuresFor } from "./figures";
 import { protectResource } from "./protect";
 import type { AgentsAccess } from "./tools";
 import { createAgentsServer } from "./tools";
@@ -87,6 +88,7 @@ function protect(resource: string) {
 			(env.CODE_MCP_OWNERS ?? "").split(",").map((owner) => owner.trim()),
 			// The pull request tools need a flag of their own on top of CODE_MCP.
 			env.CODE_MCP_PULLS === "1",
+			figuresFor(env, waitUntil),
 		);
 	});
 

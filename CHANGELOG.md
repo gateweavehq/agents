@@ -8,6 +8,13 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/agents/releases) carries the same
 notes. Publishing a release deploys it to Gateweave Cloud.
 
+## [Unreleased]
+
+### Added
+
+- Self-hosters can opt in to PostHog AI figures for model calls, including token counts, estimated cost, duration and error category.
+- The same settings enable PostHog MCP figures for tool calls, including duration and error category. Arguments, results and error messages stay private.
+
 ## [0.42.0] - 2026-12-26
 
 Three screens are clearer: what a run did, what an agent answers in the chat, and what to do first in a new workspace.

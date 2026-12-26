@@ -17,9 +17,10 @@ import {
 	pipe,
 	string,
 } from "@gateweave/agents-model/schema";
-import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
+import type { CallToolResult } from "@modelcontextprotocol/server";
 import * as v from "valibot";
 import { answerBytes, CODE_ANSWER_BYTES } from "./code-audit";
+import type { toolsFor } from "./figures";
 import { mcpSchema } from "./mcp-schema";
 
 /** What the code tools may do for one signed-in user. Each answer is already audited. */
@@ -308,11 +309,11 @@ const SHA = pipe(string(), matching(/^[0-9a-f]{40}$/, "a commit id of 40 hex dig
  * activation checks of their own (#545), so a deployment can offer file reads without them.
  */
 export function registerCodeTools(
-	server: McpServer,
+	register: ReturnType<typeof toolsFor>,
 	access: CodeAccess,
 	{ pulls = false }: { pulls?: boolean } = {},
 ): void {
-	server.registerTool(
+	register(
 		"list_code_repositories",
 		{
 			title: "List repositories you may read",
@@ -332,7 +333,7 @@ export function registerCodeTools(
 		({ workspace }) => access.repositories(workspace),
 	);
 
-	server.registerTool(
+	register(
 		"read_file",
 		{
 			title: "Read a file",
@@ -404,7 +405,7 @@ export function registerCodeTools(
 
 	if (!pulls) return;
 
-	server.registerTool(
+	register(
 		"read_pull_request",
 		{
 			title: "Read a pull request",
@@ -434,7 +435,7 @@ export function registerCodeTools(
 			access.readPullRequest({ workspace, repository, number }),
 	);
 
-	server.registerTool(
+	register(
 		"read_pull_request_diff",
 		{
 			title: "Read a pull request's diff",

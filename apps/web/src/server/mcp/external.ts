@@ -1,3 +1,4 @@
+import { env, waitUntil } from "cloudflare:workers";
 import { type CallToolResult, createMcpHandler } from "@modelcontextprotocol/server";
 import { createDpopReplayStore, DPOP_SIGNING_ALGORITHMS } from "better-auth/oauth2";
 import { and, eq } from "drizzle-orm";
@@ -10,6 +11,7 @@ import { schema } from "../db";
 import { allowExternalMcpCall, allowExternalMcpRefusalAudit } from "../rate-limit";
 import { findMembershipById } from "../workspaces";
 import { createExternalAgentsServer } from "./external-tools";
+import { figuresFor } from "./figures";
 import { accessFor } from "./index";
 import { protectResource } from "./protect";
 import type { AgentsAccess } from "./tools";
@@ -62,6 +64,7 @@ function protectExternal(resource: string) {
 			externalAccess(accessFor(userId, authInfo.clientId), pinned, userId),
 			(name, input, call) =>
 				observeExternalTool(userId, authInfo.clientId ?? "", consentId, pinned, name, input, call),
+			figuresFor(env, waitUntil),
 		);
 	});
 
