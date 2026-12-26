@@ -76,6 +76,9 @@ Dependabot updates the `bun` ecosystem, so its pull requests change `bun.lock` w
 proposes a fix for a known security hole at once. Bun still refuses such a version: add the package's
 name to `minimumReleaseAgeExcludes` in the same pull request, with the GHSA or CVE id in a comment,
 and take it out once the version is 3 days old.
+`repair:lock` cannot make the lock for such a fix, because it starts from `main` and takes no change to
+`bunfig.toml`. If the lock needs a repair, start a branch from the latest `main`, add the exception and the
+new version by hand, and run `bun install`.
 
 Dependabot's updates drop Linux binary filters, and sometimes whole optional packages, from
 `bun.lock`, while leaving the lockfile format number as it is. When the lock metadata test fails on
