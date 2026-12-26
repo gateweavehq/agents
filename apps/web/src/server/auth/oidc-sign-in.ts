@@ -1,9 +1,22 @@
+import {
+	check,
+	looseObject,
+	maxLength,
+	minLength,
+	never,
+	object,
+	pipe,
+	string,
+	ZodShapedError,
+	zodParse,
+} from "@gateweave/agents-model/schema";
 import type { Account, GenericEndpointContext, Session } from "better-auth";
 import { createAuthEndpoint, NO_STORE_HEADERS } from "better-auth/api";
 import { genericOAuth } from "better-auth/plugins/generic-oauth";
 import { and, eq } from "drizzle-orm";
 import { decodeJwt, errors, jwtVerify } from "jose";
-import { z } from "zod";
+import * as v from "valibot";
+import { zodShapedValidator } from "../../lib/validator";
 import type { Database } from "../db";
 import { schema } from "../db";
 
@@ -95,7 +108,7 @@ function backchannelLogout(db: Database) {
 				"/backchannel-logout/:id",
 				{
 					method: "POST",
-					body: z.object({ logout_token: z.string().max(MAX_LOGOUT_TOKEN_LENGTH).optional() }),
+					body: zodShapedValidator(logoutBody),
 					metadata: { allowedMediaTypes: ["application/x-www-form-urlencoded"] },
 				},
 				async (ctx) => {
@@ -129,7 +142,7 @@ function backchannelLogout(db: Database) {
 							clockTolerance: LOGOUT_TOKEN_CLOCK_TOLERANCE,
 						});
 						if (!isLogoutType(protectedHeader.typ)) return answer(400);
-						claims = logoutClaims.parse(payload);
+						claims = zodParse(logoutClaims, payload) as LogoutClaims;
 					} catch (error) {
 						// The reason only, never the token.
 						if (keysOutOfReach(error)) {
@@ -184,17 +197,28 @@ const LOGOUT_TOKEN_CLOCK_TOLERANCE = "30 seconds";
 
 const LOGOUT_EVENT = "http://schemas.openid.net/event/backchannel-logout";
 
-const logoutClaims = z
-	.object({
-		sub: z.string().min(1).optional(),
-		sid: z.string().min(1).optional(),
-		events: z.object({ [LOGOUT_EVENT]: z.looseObject({}) }),
-		// Which, with `events`, keeps an ID token from passing as a logout token.
-		nonce: z.never().optional(),
-	})
-	.refine((claims) => claims.sub || claims.sid);
+/** What a provider posts: the token, as a form. */
+const logoutBody = object({
+	logout_token: v.optional(pipe(string(), maxLength(MAX_LOGOUT_TOKEN_LENGTH))),
+});
 
-type LogoutClaims = z.infer<typeof logoutClaims>;
+const claimsShape = object({
+	sub: v.optional(pipe(string(), minLength(1))),
+	sid: v.optional(pipe(string(), minLength(1))),
+	events: object({ [LOGOUT_EVENT]: looseObject({}) }),
+	// Which, with `events`, keeps an ID token from passing as a logout token.
+	nonce: v.optional(never()),
+});
+
+type LogoutClaims = v.InferOutput<typeof claimsShape>;
+
+const logoutClaims = pipe(
+	claimsShape,
+	check((claims: LogoutClaims) => Boolean(claims.sub || claims.sid), "Invalid input"),
+);
+
+/** The back-channel logout's body and claims, for the test that reads them as zod did. */
+export const logoutReaders = { body: logoutBody, claims: logoutClaims };
 
 /** The specification only recommends the type, so a token may leave it out but not contradict it. */
 function isLogoutType(typ: string | undefined) {
@@ -216,7 +240,7 @@ function keysOutOfReach(error: unknown) {
 			error instanceof errors.JWKSInvalid
 		);
 	}
-	return !(error instanceof z.ZodError);
+	return !(error instanceof ZodShapedError);
 }
 
 function errorName(error: unknown) {
