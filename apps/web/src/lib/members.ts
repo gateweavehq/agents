@@ -9,7 +9,7 @@ import type { MemberRole } from "./roles";
  * so the page can say who invited whom before asking the recipient to sign in.
  */
 export const previewInvitation = createServerFn({ method: "POST" })
-	.validator(v.pipe(v.string(), v.minLength(1), v.maxLength(128)))
+	.validator(v.pipe(v.string(), v.minCodePoints(1), v.maxCodePoints(128)))
 	.handler(async ({ data: invitationId }) => {
 		const { getAuth, db, emailEnabled } = await import("#/server/auth");
 		const auth = getAuth();
@@ -51,7 +51,7 @@ export interface PendingInvitation {
  * invitations come along only for those who can invite. Null if the caller is not a member.
  */
 export const getWorkspaceMembers = createServerFn({ method: "GET" })
-	.validator(v.pipe(v.string(), v.minLength(1)))
+	.validator(v.pipe(v.string(), v.minCodePoints(1)))
 	.handler(async ({ data: slug }) => {
 		const { getAuth, db, emailEnabled } = await import("#/server/auth");
 		const auth = getAuth();

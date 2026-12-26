@@ -5,17 +5,18 @@ import cases from "./id-schema.cases.json" with { type: "json" };
 // The server functions that take only a workspace slug or another plain id moved from zod to
 // Valibot (AGT-391). id-schema.cases.json holds what zod 4.6.7 accepted, and gave back, for each
 // shape on texts at and past each limit and on values that are not text, recorded before the
-// move. Each schema below is the one in workspace.ts, derived-key-notice.ts, github.ts and
+// move. zod counted text in code points, so the cases put emoji (one character, two UTF-16 units)
+// and lone surrogates below, at and past each limit. Each schema below is the one in workspace.ts, derived-key-notice.ts, github.ts and
 // members.ts, and must accept and refuse the same.
 
-const slug = v.pipe(v.string(), v.minLength(1));
+const slug = v.pipe(v.string(), v.minCodePoints(1));
 
 const schemas: Record<string, v.GenericSchema> = {
 	slug,
-	member: v.pipe(v.string(), v.minLength(1), v.maxLength(128)),
+	member: v.pipe(v.string(), v.minCodePoints(1), v.maxCodePoints(128)),
 	installation: v.object({
 		slug,
-		installationId: v.pipe(v.string(), v.minLength(1), v.maxLength(32)),
+		installationId: v.pipe(v.string(), v.minCodePoints(1), v.maxCodePoints(32)),
 	}),
 };
 

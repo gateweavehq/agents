@@ -12,7 +12,7 @@ export interface GitHubInstallationSummary {
  * caller may change the connection, and the installations linked. Null for non-members.
  */
 export const getGitHubSettings = createServerFn({ method: "GET" })
-	.validator(v.pipe(v.string(), v.minLength(1)))
+	.validator(v.pipe(v.string(), v.minCodePoints(1)))
 	.handler(async ({ data: slug }) => {
 		const { currentMember } = await import("#/server/access");
 		const member = await currentMember(slug);
@@ -38,8 +38,8 @@ export const getGitHubSettings = createServerFn({ method: "GET" })
 export const disconnectGitHub = createServerFn({ method: "POST" })
 	.validator(
 		v.object({
-			slug: v.pipe(v.string(), v.minLength(1)),
-			installationId: v.pipe(v.string(), v.minLength(1), v.maxLength(32)),
+			slug: v.pipe(v.string(), v.minCodePoints(1)),
+			installationId: v.pipe(v.string(), v.minCodePoints(1), v.maxCodePoints(32)),
 		}),
 	)
 	.handler(async ({ data }) => {
