@@ -2,24 +2,24 @@ import { Check, Copy } from "lucide-react";
 import {
 	type ComponentProps,
 	isValidElement,
+	type JSX,
 	memo,
 	type ReactNode,
 	useEffect,
 	useRef,
 	useState,
 } from "react";
-import ReactMarkdown, { type Components } from "react-markdown";
-import remarkGfm from "remark-gfm";
 import { httpUrl } from "#/lib/safe-url";
 import { cn } from "#/lib/utils";
+import { type MarkdownComponents, renderMarkdown } from "./markdown-render";
 
 /**
  * An agent's reply, rendered as Markdown (GFM: tables, task lists, strikethrough).
  *
- * The text comes from a model, so it is untrusted. react-markdown turns Markdown into React
- * elements and shows any raw HTML as text; do not add `rehype-raw`, which would let the model
- * inject elements. Links go through `httpUrl`, which keeps only `http:` and `https:`: the default
- * `urlTransform` would also let `mailto:` and `irc:` through. GFM turns a bare address into a link.
+ * The text comes from a model, so it is untrusted. `renderMarkdown` turns Markdown into React
+ * elements and shows any raw HTML as text; never make it pass HTML through, which would let the
+ * model inject elements. Links go through `httpUrl`, which keeps only `http:` and `https:`. GFM
+ * turns a bare address into a link.
  *
  * Nothing in it may widen its container: long words and addresses wrap anywhere, and code blocks
  * and tables scroll on their own.
@@ -30,19 +30,19 @@ import { cn } from "#/lib/utils";
 export const Markdown = memo(function Markdown({ children }: { children: string }) {
 	return (
 		<div className="min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
-			<ReactMarkdown
-				remarkPlugins={[remarkGfm]}
-				components={components}
-				urlTransform={(url) => httpUrl(url) ?? ""}
-			>
-				{children}
-			</ReactMarkdown>
+			{renderMarkdown(children, components, (url) => httpUrl(url) ?? "")}
 		</div>
 	);
 });
 
-const components: Components = {
-	a: ({ node: _node, className, href, ...props }) =>
+/** Each element's own props, as the renderer passes them. */
+type Components = {
+	[Tag in keyof JSX.IntrinsicElements]?: (props: ComponentProps<Tag>) => ReactNode;
+};
+
+// The renderer takes any component per tag name; each one here gets the props of its own tag.
+const components = {
+	a: ({ className, href, ...props }) =>
 		href ? (
 			<a
 				{...props}
@@ -67,15 +67,15 @@ const components: Components = {
 		) : (
 			<span>{alt}</span>
 		),
-	h1: ({ node: _node, ...props }) => <h1 className="mt-5 text-lg font-semibold" {...props} />,
-	h2: ({ node: _node, ...props }) => <h2 className="mt-5 text-base font-semibold" {...props} />,
-	h3: ({ node: _node, ...props }) => <h3 className="mt-4 text-sm font-semibold" {...props} />,
-	h4: ({ node: _node, ...props }) => <h4 className="mt-4 text-sm font-semibold" {...props} />,
-	h5: ({ node: _node, ...props }) => <h5 className="mt-4 text-sm font-medium" {...props} />,
-	h6: ({ node: _node, ...props }) => (
+	h1: ({ ...props }) => <h1 className="mt-5 text-lg font-semibold" {...props} />,
+	h2: ({ ...props }) => <h2 className="mt-5 text-base font-semibold" {...props} />,
+	h3: ({ ...props }) => <h3 className="mt-4 text-sm font-semibold" {...props} />,
+	h4: ({ ...props }) => <h4 className="mt-4 text-sm font-semibold" {...props} />,
+	h5: ({ ...props }) => <h5 className="mt-4 text-sm font-medium" {...props} />,
+	h6: ({ ...props }) => (
 		<h6 className="mt-4 text-sm font-medium text-muted-foreground" {...props} />
 	),
-	ul: ({ node: _node, className, ...props }) => (
+	ul: ({ className, ...props }) => (
 		<ul
 			className={cn(
 				"list-disc space-y-1 pl-5",
@@ -86,26 +86,26 @@ const components: Components = {
 			{...props}
 		/>
 	),
-	ol: ({ node: _node, ...props }) => <ol className="list-decimal space-y-1 pl-5" {...props} />,
-	blockquote: ({ node: _node, ...props }) => (
+	ol: ({ ...props }) => <ol className="list-decimal space-y-1 pl-5" {...props} />,
+	blockquote: ({ ...props }) => (
 		<blockquote className="border-l-2 pl-3 text-muted-foreground" {...props} />
 	),
 	hr: () => <hr className="my-4 border-border" />,
-	table: ({ node: _node, ...props }) => (
+	table: ({ ...props }) => (
 		<div className="max-w-full overflow-x-auto rounded-lg border">
 			<table className="w-full border-collapse text-left text-sm" {...props} />
 		</div>
 	),
-	thead: ({ node: _node, ...props }) => <thead className="bg-muted/60" {...props} />,
-	th: ({ node: _node, ...props }) => (
+	thead: ({ ...props }) => <thead className="bg-muted/60" {...props} />,
+	th: ({ ...props }) => (
 		<th className="border-b px-3 py-1.5 font-medium whitespace-nowrap" {...props} />
 	),
-	td: ({ node: _node, ...props }) => (
+	td: ({ ...props }) => (
 		<td className="border-b px-3 py-1.5 align-top last-of-type:border-r-0" {...props} />
 	),
-	input: ({ node: _node, ...props }) => <input className="mr-2 align-middle" {...props} />,
+	input: ({ ...props }) => <input className="mr-2 align-middle" {...props} />,
 	pre: CodeBlock,
-	code: ({ node: _node, className, ...props }) => (
+	code: ({ className, ...props }) => (
 		// Block code sits inside a `pre`, which gives it its look; this styles inline code.
 		<code
 			className={cn(
@@ -115,7 +115,7 @@ const components: Components = {
 			{...props}
 		/>
 	),
-};
+} satisfies Components as MarkdownComponents;
 
 /**
  * A button that copies text to the clipboard and briefly shows a check mark.
@@ -160,11 +160,7 @@ export function CopyButton({
 	);
 }
 
-function CodeBlock({
-	node: _node,
-	children,
-	...props
-}: ComponentProps<"pre"> & { node?: unknown }) {
+function CodeBlock({ children, ...props }: ComponentProps<"pre">) {
 	return (
 		<div className="group relative min-w-0 max-w-full">
 			<pre
