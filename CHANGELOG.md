@@ -8,6 +8,30 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/agents/releases) carries the same
 notes. Publishing a release deploys it to Gateweave Cloud.
 
+## [0.41.2] - 2026-12-26
+
+A small release. A check round that could not be verified is no longer called failed, and the chat loads less JavaScript.
+
+### Fixed
+
+- **"Not verified" instead of "failed".** When no check failed but the sandbox could not say whether the checkout was still the same commit, the round was reported as failed. The tool's answer, the evidence and the chat card now say that it was not verified. It still counts toward the three rounds of a run, so what is pushed and when a draft opens stay the same. [#598](https://github.com/gateweavehq/agents/pull/598)
+
+### Changed
+
+- **The chat loads less.** The part that shows an agent's Markdown drops from 50 to 27 kB (gzip). Replies look the same, and links are still limited to http and https. [#601](https://github.com/gateweavehq/agents/pull/601)
+
+- **Sandboxes have Node 26.15.1**, instead of Node 24. pnpm and Yarn still come in the version a repository's `packageManager` names. [#604](https://github.com/gateweavehq/agents/pull/604)
+
+### Internal
+
+- Page addresses are read with Valibot instead of zod, with the same result for every recorded case. [#602](https://github.com/gateweavehq/agents/pull/602), [#604](https://github.com/gateweavehq/agents/pull/604)
+- 29 tests send hostile text through the MCP tools' text fields. [#597](https://github.com/gateweavehq/agents/pull/597)
+- Builds and tests run on Node 26, TypeScript is 7.1.2, and new package versions wait three days instead of fourteen. A security fix can be let in earlier by name. [#599](https://github.com/gateweavehq/agents/pull/599), [#604](https://github.com/gateweavehq/agents/pull/604)
+
+### Upgrade
+
+No migration in this release, and no new variable, secret or binding. Rolling back to 0.41.1 loses nothing but the changes above.
+
 ## [0.41.1] - 2026-12-25
 
 A small release of fixes. New set-ups start from the current DeepSeek model, and evidence statuses that GitHub refuses are no longer sent again every hour.

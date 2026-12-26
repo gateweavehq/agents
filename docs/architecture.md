@@ -1191,7 +1191,7 @@ until their operator opts in. Cloud offers them only to the workspaces it invite
 - **One container per conversation.** `RunnerSandbox` (`packages/runtime/src/sandbox.ts`) is a
   Durable Object with a container, named like its conversation and reached only by it, over RPC.
   It has no route. The container starts on the first call, from `sandbox/Dockerfile` (Debian
-  with Node.js 24, Python 3, git, ripgrep, curl, jq and the shim `@cloudflare/sandbox` 1.0 talks
+  with Node.js 26, Python 3, git, ripgrep, curl, jq and the shim `@cloudflare/sandbox` 1.0 talks
   to), as a `standard-1` instance (`SANDBOX_INSTANCE`), and stops after `SANDBOX_IDLE_MINUTES`
   (5 by default) without a call; its disk goes with it. Deleting the conversation stops it at once. pnpm and Yarn come
   through Corepack, in the version a repository's `packageManager` names, downloaded from npm on

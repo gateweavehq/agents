@@ -36,10 +36,14 @@ RUN npm install --global "opencode-linux-x64@${OPENCODE_VERSION}" \
 # pnpm and Yarn, through Corepack: a repository gets the version its `packageManager` names,
 # downloaded from npm when first used (packages/runtime/src/sandbox.ts tells Corepack to, without
 # asking). pnpm's current version comes with the image, with the native binary it fetches on its
-# first run, so a repository on it, or naming none, needs no download.
+# first run, so a repository on it, or naming none, needs no download. Node 26's image no longer
+# has Corepack, so npm installs it, with its pnpm and yarn commands.
+ARG COREPACK_VERSION=0.37.0
 ARG PNPM_VERSION=12.28.0
-RUN corepack enable \
+RUN npm install --global "corepack@${COREPACK_VERSION}" \
+  && npm cache clean --force \
   && COREPACK_ENABLE_DOWNLOAD_PROMPT=0 corepack install --global "pnpm@${PNPM_VERSION}" \
-  && pnpm --version
+  && pnpm --version \
+  && command -v yarn
 WORKDIR /workspace
 CMD ["sleep", "infinity"]
