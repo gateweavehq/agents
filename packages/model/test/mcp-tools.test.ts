@@ -1,3 +1,4 @@
+import * as v from "valibot";
 import { describe, expect, it } from "vitest";
 import {
 	canonicalJson,
@@ -66,21 +67,21 @@ describe("MCP tool pins", () => {
 
 	it("accepts bounded canonical observations and refuses repeated or non-canonical ones", () => {
 		const input = { assetId: "asset", version: 1, tools: [tool("search")] };
-		expect(mcpToolObservation.parse(input).tools).toHaveLength(1);
+		expect(v.parse(mcpToolObservation, input).tools).toHaveLength(1);
 		expect(
-			mcpToolObservation.safeParse({
+			v.safeParse(mcpToolObservation, {
 				...input,
 				tools: [tool("search"), tool("search")],
 			}).success,
 		).toBe(false);
 		expect(
-			mcpToolObservation.safeParse({
+			v.safeParse(mcpToolObservation, {
 				...input,
 				tools: [tool("search", "", `{ "type": "object" }`)],
 			}).success,
 		).toBe(false);
 		expect(
-			mcpToolObservation.safeParse({
+			v.safeParse(mcpToolObservation, {
 				...input,
 				tools: Array.from({ length: 51 }, (_, index) =>
 					tool(`tool_${index}`, "x".repeat(MCP_TOOL_PIN_LIMITS.description)),

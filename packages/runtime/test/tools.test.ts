@@ -12,6 +12,7 @@ import {
 	normalizeHost,
 } from "@gateweave/agents-model";
 import { getAgentByName } from "agents";
+import * as v from "valibot";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { checkMcpServer, checkTrackAgent, conversationName } from "../src";
 import { runTraces } from "../src/otlp";
@@ -1014,7 +1015,7 @@ describe("checkMcpServer", () => {
 
 		expect(result.ok && result.tools).toHaveLength(MCP_CHECK_LIMITS.tools);
 		expect(result.ok && result.tools[0]?.description).toBe("x");
-		expect(mcpCheckResult.safeParse(result).success).toBe(true);
+		expect(v.safeParse(mcpCheckResult, result).success).toBe(true);
 
 		fakeModel(() => anthropicStream("unused"), {
 			"mcp.acme.dev": new FakeMcpServer(

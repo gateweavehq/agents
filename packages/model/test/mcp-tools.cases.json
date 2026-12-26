@@ -1,0 +1,2503 @@
+[
+	{
+		"output": {
+			"name": "search",
+			"description": "Searches",
+			"inputSchema": "{\"type\":\"object\"}",
+			"outputSchema": null
+		}
+	},
+	{
+		"output": {
+			"name": "search",
+			"description": "Searches",
+			"inputSchema": "{\"type\":\"object\"}",
+			"outputSchema": "{\"type\":\"string\"}"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["name"],
+				"message": "Too small: expected string to have >=1 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"name": "x",
+			"description": "Searches",
+			"inputSchema": "{\"type\":\"object\"}",
+			"outputSchema": null
+		}
+	},
+	{
+		"output": {
+			"name": "  x  ",
+			"description": "Searches",
+			"inputSchema": "{\"type\":\"object\"}",
+			"outputSchema": null
+		}
+	},
+	{
+		"output": {
+			"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"description": "Searches",
+			"inputSchema": "{\"type\":\"object\"}",
+			"outputSchema": null
+		}
+	},
+	{
+		"output": {
+			"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"description": "Searches",
+			"inputSchema": "{\"type\":\"object\"}",
+			"outputSchema": null
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 200,
+				"inclusive": true,
+				"path": ["name"],
+				"message": "Too big: expected string to have <=200 characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["name"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["name"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["name"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["name"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"name": "5",
+			"description": "Searches",
+			"inputSchema": "{\"type\":\"object\"}",
+			"outputSchema": null
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["name"],
+				"message": "Invalid input: expected string, received array"
+			},
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["name"],
+				"message": "Too small: expected array to have >=1 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["name"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["name"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"name": "search",
+			"description": "",
+			"inputSchema": "{\"type\":\"object\"}",
+			"outputSchema": null
+		}
+	},
+	{
+		"output": {
+			"name": "search",
+			"description": "x",
+			"inputSchema": "{\"type\":\"object\"}",
+			"outputSchema": null
+		}
+	},
+	{
+		"output": {
+			"name": "search",
+			"description": "  x  ",
+			"inputSchema": "{\"type\":\"object\"}",
+			"outputSchema": null
+		}
+	},
+	{
+		"output": {
+			"name": "search",
+			"description": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"inputSchema": "{\"type\":\"object\"}",
+			"outputSchema": null
+		}
+	},
+	{
+		"output": {
+			"name": "search",
+			"description": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"inputSchema": "{\"type\":\"object\"}",
+			"outputSchema": null
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 2000,
+				"inclusive": true,
+				"path": ["description"],
+				"message": "Too big: expected string to have <=2000 characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["description"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["description"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["description"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["description"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"name": "search",
+			"description": "5",
+			"inputSchema": "{\"type\":\"object\"}",
+			"outputSchema": null
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["description"],
+				"message": "Invalid input: expected string, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["description"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["description"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"name": "search",
+			"description": "Searches",
+			"inputSchema": "{}",
+			"outputSchema": null
+		}
+	},
+	{
+		"output": {
+			"name": "search",
+			"description": "Searches",
+			"inputSchema": "{\"type\":\"object\"}",
+			"outputSchema": null
+		}
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["inputSchema"],
+				"message": "A tool schema is not canonical JSON"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["inputSchema"],
+				"message": "A tool schema is not canonical JSON"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["inputSchema"],
+				"message": "A tool schema is not canonical JSON"
+			}
+		]
+	},
+	{
+		"output": {
+			"name": "search",
+			"description": "Searches",
+			"inputSchema": "{\"a\":2,\"b\":1}",
+			"outputSchema": null
+		}
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["inputSchema"],
+				"message": "A tool schema is not canonical JSON"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["inputSchema"],
+				"message": "A tool schema is not canonical JSON"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["inputSchema"],
+				"message": "A tool schema is not canonical JSON"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["inputSchema"],
+				"message": "A tool schema is not canonical JSON"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 2,
+				"inclusive": true,
+				"path": ["inputSchema"],
+				"message": "Too small: expected string to have >=2 characters"
+			},
+			{
+				"code": "custom",
+				"path": ["inputSchema"],
+				"message": "A tool schema is not canonical JSON"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["inputSchema"],
+				"message": "A tool schema is not canonical JSON"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 2,
+				"inclusive": true,
+				"path": ["inputSchema"],
+				"message": "Too small: expected string to have >=2 characters"
+			},
+			{
+				"code": "custom",
+				"path": ["inputSchema"],
+				"message": "A tool schema is not canonical JSON"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 2,
+				"inclusive": true,
+				"path": ["inputSchema"],
+				"message": "Too small: expected string to have >=2 characters"
+			},
+			{
+				"code": "custom",
+				"path": ["inputSchema"],
+				"message": "A tool schema is not canonical JSON"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 2,
+				"inclusive": true,
+				"path": ["inputSchema"],
+				"message": "Too small: expected string to have >=2 characters"
+			},
+			{
+				"code": "custom",
+				"path": ["inputSchema"],
+				"message": "A tool schema is not canonical JSON"
+			}
+		]
+	},
+	{
+		"output": {
+			"name": "search",
+			"description": "Searches",
+			"inputSchema": {
+				"textOf": 9999,
+				"start": "{\"a\":\"xx",
+				"sha256": "642b9a3849b1691fd125b71d7b6766e8043507987043e69af564d709b76c28c6"
+			},
+			"outputSchema": null
+		}
+	},
+	{
+		"output": {
+			"name": "search",
+			"description": "Searches",
+			"inputSchema": {
+				"textOf": 10000,
+				"start": "{\"a\":\"xx",
+				"sha256": "62c6a9c5eaa5a7febbcdfd75e94aae62642373d7f1d400f1e757c1eb7e583bad"
+			},
+			"outputSchema": null
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 10000,
+				"inclusive": true,
+				"path": ["inputSchema"],
+				"message": "Too big: expected string to have <=10000 characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 10000,
+				"inclusive": true,
+				"path": ["inputSchema"],
+				"message": "Too big: expected string to have <=10000 characters"
+			},
+			{
+				"code": "custom",
+				"path": ["inputSchema"],
+				"message": "A tool schema is not canonical JSON"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["inputSchema"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["inputSchema"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["inputSchema"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["inputSchema"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 2,
+				"inclusive": true,
+				"path": ["inputSchema"],
+				"message": "Too small: expected string to have >=2 characters"
+			},
+			{
+				"code": "custom",
+				"path": ["inputSchema"],
+				"message": "A tool schema is not canonical JSON"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["inputSchema"],
+				"message": "Invalid input: expected string, received array"
+			},
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 2,
+				"inclusive": true,
+				"path": ["inputSchema"],
+				"message": "Too small: expected array to have >=2 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["inputSchema"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["inputSchema"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"name": "search",
+			"description": "Searches",
+			"inputSchema": "{\"type\":\"object\"}",
+			"outputSchema": "{}"
+		}
+	},
+	{
+		"output": {
+			"name": "search",
+			"description": "Searches",
+			"inputSchema": "{\"type\":\"object\"}",
+			"outputSchema": "{\"type\":\"object\"}"
+		}
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["outputSchema"],
+				"message": "A tool schema is not canonical JSON"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["outputSchema"],
+				"message": "A tool schema is not canonical JSON"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["outputSchema"],
+				"message": "A tool schema is not canonical JSON"
+			}
+		]
+	},
+	{
+		"output": {
+			"name": "search",
+			"description": "Searches",
+			"inputSchema": "{\"type\":\"object\"}",
+			"outputSchema": "{\"a\":2,\"b\":1}"
+		}
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["outputSchema"],
+				"message": "A tool schema is not canonical JSON"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["outputSchema"],
+				"message": "A tool schema is not canonical JSON"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["outputSchema"],
+				"message": "A tool schema is not canonical JSON"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["outputSchema"],
+				"message": "A tool schema is not canonical JSON"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 2,
+				"inclusive": true,
+				"path": ["outputSchema"],
+				"message": "Too small: expected string to have >=2 characters"
+			},
+			{
+				"code": "custom",
+				"path": ["outputSchema"],
+				"message": "A tool schema is not canonical JSON"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["outputSchema"],
+				"message": "A tool schema is not canonical JSON"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 2,
+				"inclusive": true,
+				"path": ["outputSchema"],
+				"message": "Too small: expected string to have >=2 characters"
+			},
+			{
+				"code": "custom",
+				"path": ["outputSchema"],
+				"message": "A tool schema is not canonical JSON"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 2,
+				"inclusive": true,
+				"path": ["outputSchema"],
+				"message": "Too small: expected string to have >=2 characters"
+			},
+			{
+				"code": "custom",
+				"path": ["outputSchema"],
+				"message": "A tool schema is not canonical JSON"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 2,
+				"inclusive": true,
+				"path": ["outputSchema"],
+				"message": "Too small: expected string to have >=2 characters"
+			},
+			{
+				"code": "custom",
+				"path": ["outputSchema"],
+				"message": "A tool schema is not canonical JSON"
+			}
+		]
+	},
+	{
+		"output": {
+			"name": "search",
+			"description": "Searches",
+			"inputSchema": "{\"type\":\"object\"}",
+			"outputSchema": {
+				"textOf": 9999,
+				"start": "{\"a\":\"xx",
+				"sha256": "642b9a3849b1691fd125b71d7b6766e8043507987043e69af564d709b76c28c6"
+			}
+		}
+	},
+	{
+		"output": {
+			"name": "search",
+			"description": "Searches",
+			"inputSchema": "{\"type\":\"object\"}",
+			"outputSchema": {
+				"textOf": 10000,
+				"start": "{\"a\":\"xx",
+				"sha256": "62c6a9c5eaa5a7febbcdfd75e94aae62642373d7f1d400f1e757c1eb7e583bad"
+			}
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 10000,
+				"inclusive": true,
+				"path": ["outputSchema"],
+				"message": "Too big: expected string to have <=10000 characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 10000,
+				"inclusive": true,
+				"path": ["outputSchema"],
+				"message": "Too big: expected string to have <=10000 characters"
+			},
+			{
+				"code": "custom",
+				"path": ["outputSchema"],
+				"message": "A tool schema is not canonical JSON"
+			}
+		]
+	},
+	{
+		"output": {
+			"name": "search",
+			"description": "Searches",
+			"inputSchema": "{\"type\":\"object\"}",
+			"outputSchema": null
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["outputSchema"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["outputSchema"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["outputSchema"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 2,
+				"inclusive": true,
+				"path": ["outputSchema"],
+				"message": "Too small: expected string to have >=2 characters"
+			},
+			{
+				"code": "custom",
+				"path": ["outputSchema"],
+				"message": "A tool schema is not canonical JSON"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["outputSchema"],
+				"message": "Invalid input: expected string, received array"
+			},
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 2,
+				"inclusive": true,
+				"path": ["outputSchema"],
+				"message": "Too small: expected array to have >=2 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["outputSchema"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["outputSchema"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["name"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["description"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["inputSchema"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["outputSchema"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"output": {
+			"name": "search",
+			"description": "Searches",
+			"inputSchema": "{\"type\":\"object\"}",
+			"outputSchema": null
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"issues": {
+			"length": 4,
+			"first": {
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["name"],
+				"message": "Invalid input: expected string, received undefined"
+			},
+			"sha256": "aa0b173737134adc1708eb7e34d6dff36df7c3221334fe1d6d507a883f89ff9c"
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"assetId": "asset-1",
+			"version": 1,
+			"tools": [
+				{
+					"name": "search",
+					"description": "Searches",
+					"inputSchema": "{\"type\":\"object\"}",
+					"outputSchema": null
+				}
+			]
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["assetId"],
+				"message": "Too small: expected string to have >=1 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"assetId": "x",
+			"version": 1,
+			"tools": [
+				{
+					"name": "search",
+					"description": "Searches",
+					"inputSchema": "{\"type\":\"object\"}",
+					"outputSchema": null
+				}
+			]
+		}
+	},
+	{
+		"output": {
+			"assetId": "  x  ",
+			"version": 1,
+			"tools": [
+				{
+					"name": "search",
+					"description": "Searches",
+					"inputSchema": "{\"type\":\"object\"}",
+					"outputSchema": null
+				}
+			]
+		}
+	},
+	{
+		"output": {
+			"assetId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"version": 1,
+			"tools": [
+				{
+					"name": "search",
+					"description": "Searches",
+					"inputSchema": "{\"type\":\"object\"}",
+					"outputSchema": null
+				}
+			]
+		}
+	},
+	{
+		"output": {
+			"assetId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"version": 1,
+			"tools": [
+				{
+					"name": "search",
+					"description": "Searches",
+					"inputSchema": "{\"type\":\"object\"}",
+					"outputSchema": null
+				}
+			]
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 64,
+				"inclusive": true,
+				"path": ["assetId"],
+				"message": "Too big: expected string to have <=64 characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["assetId"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["assetId"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["assetId"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["assetId"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"assetId": "5",
+			"version": 1,
+			"tools": [
+				{
+					"name": "search",
+					"description": "Searches",
+					"inputSchema": "{\"type\":\"object\"}",
+					"outputSchema": null
+				}
+			]
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["assetId"],
+				"message": "Invalid input: expected string, received array"
+			},
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["assetId"],
+				"message": "Too small: expected array to have >=1 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["assetId"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["assetId"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"assetId": "asset-1",
+			"version": 1,
+			"tools": [
+				{
+					"name": "search",
+					"description": "Searches",
+					"inputSchema": "{\"type\":\"object\"}",
+					"outputSchema": null
+				}
+			]
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": false,
+				"path": ["version"],
+				"message": "Too small: expected number to be >0"
+			}
+		]
+	},
+	{
+		"output": {
+			"assetId": "asset-1",
+			"version": 2,
+			"tools": [
+				{
+					"name": "search",
+					"description": "Searches",
+					"inputSchema": "{\"type\":\"object\"}",
+					"outputSchema": null
+				}
+			]
+		}
+	},
+	{
+		"output": {
+			"assetId": "asset-1",
+			"version": 10,
+			"tools": [
+				{
+					"name": "search",
+					"description": "Searches",
+					"inputSchema": "{\"type\":\"object\"}",
+					"outputSchema": null
+				}
+			]
+		}
+	},
+	{
+		"output": {
+			"assetId": "asset-1",
+			"version": 11,
+			"tools": [
+				{
+					"name": "search",
+					"description": "Searches",
+					"inputSchema": "{\"type\":\"object\"}",
+					"outputSchema": null
+				}
+			]
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "int",
+				"format": "safeint",
+				"code": "invalid_type",
+				"path": ["version"],
+				"message": "Invalid input: expected int, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "too_big",
+				"maximum": 9007199254740991,
+				"note": "Integers must be within the safe integer range.",
+				"origin": "int",
+				"inclusive": true,
+				"path": ["version"],
+				"message": "Too big: expected int to be <=9007199254740991"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"received": "Infinity",
+				"path": ["version"],
+				"message": "Invalid input: expected number, received Infinity"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"received": "-Infinity",
+				"path": ["version"],
+				"message": "Invalid input: expected number, received -Infinity"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["version"],
+				"message": "Invalid input: expected number, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["version"],
+				"message": "Invalid input: expected number, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["version"],
+				"message": "Invalid input: expected number, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["version"],
+				"message": "Invalid input: expected number, received boolean"
+			}
+		]
+	},
+	{
+		"output": {
+			"assetId": "asset-1",
+			"version": 5,
+			"tools": [
+				{
+					"name": "search",
+					"description": "Searches",
+					"inputSchema": "{\"type\":\"object\"}",
+					"outputSchema": null
+				}
+			]
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["version"],
+				"message": "Invalid input: expected number, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["version"],
+				"message": "Invalid input: expected number, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["version"],
+				"message": "Invalid input: expected number, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"received": "NaN",
+				"path": ["version"],
+				"message": "Invalid input: expected number, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"assetId": "asset-1",
+			"version": 1,
+			"tools": []
+		}
+	},
+	{
+		"output": {
+			"assetId": "asset-1",
+			"version": 1,
+			"tools": [
+				{
+					"name": "search",
+					"description": "Searches",
+					"inputSchema": "{\"type\":\"object\"}",
+					"outputSchema": null
+				}
+			]
+		}
+	},
+	{
+		"output": {
+			"assetId": "asset-1",
+			"version": 1,
+			"tools": [
+				{
+					"name": "search",
+					"description": "Searches",
+					"inputSchema": "{\"type\":\"object\"}",
+					"outputSchema": null
+				},
+				{
+					"name": "fetch",
+					"description": "Searches",
+					"inputSchema": "{\"type\":\"object\"}",
+					"outputSchema": null
+				}
+			]
+		}
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["tools"],
+				"message": "A tool is offered twice"
+			}
+		]
+	},
+	{
+		"output": {
+			"assetId": "asset-1",
+			"version": 1,
+			"tools": [
+				{
+					"name": "search",
+					"description": "Searches",
+					"inputSchema": "{\"type\":\"object\"}",
+					"outputSchema": null
+				},
+				{
+					"name": " search",
+					"description": "Searches",
+					"inputSchema": "{\"type\":\"object\"}",
+					"outputSchema": null
+				}
+			]
+		}
+	},
+	{
+		"output": {
+			"assetId": "asset-1",
+			"version": 1,
+			"tools": {
+				"length": 200,
+				"first": {
+					"name": "tool_0",
+					"description": "Searches",
+					"inputSchema": "{\"type\":\"object\"}",
+					"outputSchema": null
+				},
+				"sha256": "dd1bacb440c1c66bdeaa91d5a250a76cfece577d861f1a6ae2f22cdd42db1e1f"
+			}
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "array",
+				"code": "too_big",
+				"maximum": 200,
+				"inclusive": true,
+				"path": ["tools"],
+				"message": "Too big: expected array to have <=200 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "array",
+				"code": "too_big",
+				"maximum": 200,
+				"inclusive": true,
+				"path": ["tools"],
+				"message": "Too big: expected array to have <=200 items"
+			}
+		]
+	},
+	{
+		"output": {
+			"assetId": "asset-1",
+			"version": 1,
+			"tools": {
+				"length": 49,
+				"first": {
+					"name": "tool_0",
+					"description": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"inputSchema": "{\"type\":\"object\"}",
+					"outputSchema": null
+				},
+				"sha256": "b3a8321b1fcfca6a97f60918ad8265fecd733d13299ac8073807595078ddb862"
+			}
+		}
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["tools"],
+				"message": "The tool definitions are too large to pin"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["tools"],
+				"message": "The tool definitions are too large to pin"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["tools"],
+				"message": "A tool is offered twice"
+			},
+			{
+				"code": "custom",
+				"path": ["tools"],
+				"message": "The tool definitions are too large to pin"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 2,
+				"inclusive": true,
+				"path": ["tools", 1, "inputSchema"],
+				"message": "Too small: expected string to have >=2 characters"
+			},
+			{
+				"code": "custom",
+				"path": ["tools", 1, "inputSchema"],
+				"message": "A tool schema is not canonical JSON"
+			},
+			{
+				"code": "custom",
+				"path": ["tools"],
+				"message": "A tool is offered twice"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["tools", 2],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["tools", 51, "name"],
+				"message": "Too small: expected string to have >=1 characters"
+			},
+			{
+				"code": "custom",
+				"path": ["tools"],
+				"message": "The tool definitions are too large to pin"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "array",
+				"code": "too_big",
+				"maximum": 200,
+				"inclusive": true,
+				"path": ["tools"],
+				"message": "Too big: expected array to have <=200 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "array",
+				"code": "too_big",
+				"maximum": 200,
+				"inclusive": true,
+				"path": ["tools"],
+				"message": "Too big: expected array to have <=200 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": ["tools"],
+				"message": "Invalid input: expected array, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": ["tools"],
+				"message": "Invalid input: expected array, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": ["tools"],
+				"message": "Invalid input: expected array, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": ["tools"],
+				"message": "Invalid input: expected array, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": ["tools"],
+				"message": "Invalid input: expected array, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": ["tools"],
+				"message": "Invalid input: expected array, received string"
+			}
+		]
+	},
+	{
+		"output": {
+			"assetId": "asset-1",
+			"version": 1,
+			"tools": []
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": ["tools"],
+				"message": "Invalid input: expected array, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": ["tools"],
+				"message": "Invalid input: expected array, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["assetId"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["version"],
+				"message": "Invalid input: expected number, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": ["tools"],
+				"message": "Invalid input: expected array, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["assetId"],
+				"message": "Too small: expected string to have >=1 characters"
+			},
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": false,
+				"path": ["version"],
+				"message": "Too small: expected number to be >0"
+			},
+			{
+				"code": "custom",
+				"path": ["tools"],
+				"message": "A tool is offered twice"
+			}
+		]
+	},
+	{
+		"output": {
+			"assetId": "asset-1",
+			"version": 1,
+			"tools": [
+				{
+					"name": "search",
+					"description": "Searches",
+					"inputSchema": "{\"type\":\"object\"}",
+					"outputSchema": null
+				}
+			]
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["assetId"],
+				"message": "Invalid input: expected string, received undefined"
+			},
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["version"],
+				"message": "Invalid input: expected number, received undefined"
+			},
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": ["tools"],
+				"message": "Invalid input: expected array, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"ok": true,
+			"tools": []
+		}
+	},
+	{
+		"output": {
+			"ok": true,
+			"tools": [
+				{
+					"name": "search",
+					"description": "Searches",
+					"inputSchema": "{\"type\":\"object\"}",
+					"outputSchema": null
+				}
+			]
+		}
+	},
+	{
+		"output": {
+			"ok": true,
+			"tools": [
+				{
+					"name": "search",
+					"description": "Searches",
+					"inputSchema": "{\"type\":\"object\"}",
+					"outputSchema": null
+				},
+				{
+					"name": "fetch",
+					"description": "Searches",
+					"inputSchema": "{\"type\":\"object\"}",
+					"outputSchema": null
+				}
+			]
+		}
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["tools"],
+				"message": "A tool is offered twice"
+			}
+		]
+	},
+	{
+		"output": {
+			"ok": true,
+			"tools": [
+				{
+					"name": "search",
+					"description": "Searches",
+					"inputSchema": "{\"type\":\"object\"}",
+					"outputSchema": null
+				},
+				{
+					"name": " search",
+					"description": "Searches",
+					"inputSchema": "{\"type\":\"object\"}",
+					"outputSchema": null
+				}
+			]
+		}
+	},
+	{
+		"output": {
+			"ok": true,
+			"tools": {
+				"length": 200,
+				"first": {
+					"name": "tool_0",
+					"description": "Searches",
+					"inputSchema": "{\"type\":\"object\"}",
+					"outputSchema": null
+				},
+				"sha256": "dd1bacb440c1c66bdeaa91d5a250a76cfece577d861f1a6ae2f22cdd42db1e1f"
+			}
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "array",
+				"code": "too_big",
+				"maximum": 200,
+				"inclusive": true,
+				"path": ["tools"],
+				"message": "Too big: expected array to have <=200 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "array",
+				"code": "too_big",
+				"maximum": 200,
+				"inclusive": true,
+				"path": ["tools"],
+				"message": "Too big: expected array to have <=200 items"
+			}
+		]
+	},
+	{
+		"output": {
+			"ok": true,
+			"tools": {
+				"length": 49,
+				"first": {
+					"name": "tool_0",
+					"description": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"inputSchema": "{\"type\":\"object\"}",
+					"outputSchema": null
+				},
+				"sha256": "b3a8321b1fcfca6a97f60918ad8265fecd733d13299ac8073807595078ddb862"
+			}
+		}
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["tools"],
+				"message": "The tool definitions are too large to pin"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["tools"],
+				"message": "The tool definitions are too large to pin"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["tools"],
+				"message": "A tool is offered twice"
+			},
+			{
+				"code": "custom",
+				"path": ["tools"],
+				"message": "The tool definitions are too large to pin"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 2,
+				"inclusive": true,
+				"path": ["tools", 1, "inputSchema"],
+				"message": "Too small: expected string to have >=2 characters"
+			},
+			{
+				"code": "custom",
+				"path": ["tools", 1, "inputSchema"],
+				"message": "A tool schema is not canonical JSON"
+			},
+			{
+				"code": "custom",
+				"path": ["tools"],
+				"message": "A tool is offered twice"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["tools", 2],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["tools", 51, "name"],
+				"message": "Too small: expected string to have >=1 characters"
+			},
+			{
+				"code": "custom",
+				"path": ["tools"],
+				"message": "The tool definitions are too large to pin"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "array",
+				"code": "too_big",
+				"maximum": 200,
+				"inclusive": true,
+				"path": ["tools"],
+				"message": "Too big: expected array to have <=200 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "array",
+				"code": "too_big",
+				"maximum": 200,
+				"inclusive": true,
+				"path": ["tools"],
+				"message": "Too big: expected array to have <=200 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": ["tools"],
+				"message": "Invalid input: expected array, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": ["tools"],
+				"message": "Invalid input: expected array, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": ["tools"],
+				"message": "Invalid input: expected array, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": ["tools"],
+				"message": "Invalid input: expected array, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": ["tools"],
+				"message": "Invalid input: expected array, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": ["tools"],
+				"message": "Invalid input: expected array, received string"
+			}
+		]
+	},
+	{
+		"output": {
+			"ok": true,
+			"tools": []
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": ["tools"],
+				"message": "Invalid input: expected array, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": ["tools"],
+				"message": "Invalid input: expected array, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": ["tools"],
+				"message": "Invalid input: expected array, received undefined"
+			}
+		]
+	},
+	{
+		"output": {
+			"ok": true,
+			"tools": []
+		}
+	},
+	{
+		"output": {
+			"ok": false,
+			"error": ""
+		}
+	},
+	{
+		"output": {
+			"ok": false,
+			"error": "x"
+		}
+	},
+	{
+		"output": {
+			"ok": false,
+			"error": "  x  "
+		}
+	},
+	{
+		"output": {
+			"ok": false,
+			"error": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"output": {
+			"ok": false,
+			"error": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 1000,
+				"inclusive": true,
+				"path": ["error"],
+				"message": "Too big: expected string to have <=1000 characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["error"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["error"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["error"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["error"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"ok": false,
+			"error": "5"
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["error"],
+				"message": "Invalid input: expected string, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["error"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["error"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["error"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["error"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_union",
+				"errors": [],
+				"note": "No matching discriminator",
+				"discriminator": "ok",
+				"options": [true, false],
+				"path": ["ok"],
+				"message": "Invalid discriminator value. Expected 'true' | 'false'"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_union",
+				"errors": [],
+				"note": "No matching discriminator",
+				"discriminator": "ok",
+				"options": [true, false],
+				"path": ["ok"],
+				"message": "Invalid discriminator value. Expected 'true' | 'false'"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_union",
+				"errors": [],
+				"note": "No matching discriminator",
+				"discriminator": "ok",
+				"options": [true, false],
+				"path": ["ok"],
+				"message": "Invalid discriminator value. Expected 'true' | 'false'"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_type",
+				"expected": "object",
+				"path": [],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_type",
+				"expected": "object",
+				"path": [],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_type",
+				"expected": "object",
+				"path": [],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_type",
+				"expected": "object",
+				"path": [],
+				"message": "Invalid input: expected object, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_type",
+				"expected": "object",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_type",
+				"expected": "object",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_union",
+				"errors": [],
+				"note": "No matching discriminator",
+				"discriminator": "ok",
+				"options": [true, false],
+				"path": ["ok"],
+				"message": "Invalid discriminator value. Expected 'true' | 'false'"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_type",
+				"expected": "object",
+				"path": [],
+				"message": "Invalid input: expected object, received NaN"
+			}
+		]
+	}
+]

@@ -51,7 +51,7 @@ export class RegistryMcpTools {
 	/** Keeps how checking a server went as its last check. Null when it is not in the library. */
 	recordCheck(assetId: string, result: McpCheckResult, actorId?: string): McpCheck | null {
 		const asset = zodParse(id, assetId);
-		const data = mcpCheckResult.parse(result);
+		const data = zodParse(mcpCheckResult, result);
 		const actor = actorId === undefined ? null : zodParse(id, actorId);
 		const recorded = this.#write(() => recordMcpCheck(this.#db, asset, data, Date.now(), actor));
 		if (recorded) {
@@ -81,7 +81,7 @@ export class RegistryMcpTools {
 	observe(
 		input: McpToolObservationInput,
 	): Pick<McpToolObservationOutcome, "refs" | "state"> | null {
-		const data = mcpToolObservation.parse(input);
+		const data = zodParse(mcpToolObservation, input);
 		const observed = this.#write(() => observeMcpToolDefinitions(this.#db, data, Date.now()));
 		if (!observed) return null;
 		this.#noteEvents(observed.events);

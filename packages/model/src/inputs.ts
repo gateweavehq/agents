@@ -6,7 +6,7 @@
 import * as v from "valibot";
 import { z } from "zod";
 import { FILES_WITH_SANDBOX } from "./files";
-import { canonicalJson, mcpToolDefinitionsSize } from "./mcp-tools";
+import { canonicalJson, type McpToolDefinition, mcpToolDefinitionsSize } from "./mcp-tools";
 import { canonicalGitHubId, registryRowId } from "./review-continuation";
 import {
 	array,
@@ -650,50 +650,58 @@ export const MCP_CHECK_LIMITS = { tools: 200, name: 200, description: 500 };
 export const MCP_TOOL_PIN_LIMITS = { description: 2000, schema: 10_000, total: 100_000 };
 
 /** Canonical JSON of one schema object, bounded so an untrusted server cannot fill the registry. */
-const mcpSchemaText = z
-	.string()
-	.min(2)
-	.max(MCP_TOOL_PIN_LIMITS.schema)
-	.refine((text) => {
+const mcpSchemaText = pipe(
+	string(),
+	minLength(2),
+	maxLength(MCP_TOOL_PIN_LIMITS.schema),
+	refineWith((text: string) => {
 		try {
 			const parsed: unknown = JSON.parse(text);
-			return (
-				typeof parsed === "object" &&
+			return typeof parsed === "object" &&
 				parsed !== null &&
 				!Array.isArray(parsed) &&
 				canonicalJson(parsed) === text
-			);
+				? null
+				: "A tool schema is not canonical JSON";
 		} catch {
-			return false;
+			return "A tool schema is not canonical JSON";
 		}
-	}, "A tool schema is not canonical JSON");
+	}),
+);
 
 /** A tool definition as the registry pins it. */
-export const mcpToolDefinition = z.object({
-	name: z.string().min(1).max(MCP_CHECK_LIMITS.name),
-	description: z.string().max(MCP_TOOL_PIN_LIMITS.description),
+export const mcpToolDefinition = object({
+	name: pipe(string(), minLength(1), maxLength(MCP_CHECK_LIMITS.name)),
+	description: pipe(string(), maxLength(MCP_TOOL_PIN_LIMITS.description)),
 	inputSchema: mcpSchemaText,
-	outputSchema: mcpSchemaText.nullable(),
+	outputSchema: v.nullable(mcpSchemaText),
 });
-export type McpToolDefinitionInput = z.infer<typeof mcpToolDefinition>;
+export type McpToolDefinitionInput = v.InferOutput<typeof mcpToolDefinition>;
 
-const uniqueToolNames = (tools: readonly { name: string }[]) =>
-	new Set(tools.map((tool) => tool.name)).size === tools.length;
+/** The tools a check or an observation found: each named once, and small enough to pin. */
+const observedTools = () =>
+	pipe(
+		array(mcpToolDefinition),
+		maxLength(MCP_CHECK_LIMITS.tools),
+		refineWith((tools: McpToolDefinition[]) =>
+			new Set(tools.map((tool) => tool.name)).size === tools.length
+				? null
+				: "A tool is offered twice",
+		),
+		refineWith((tools: McpToolDefinition[]) =>
+			mcpToolDefinitionsSize(tools) <= MCP_TOOL_PIN_LIMITS.total
+				? null
+				: "The tool definitions are too large to pin",
+		),
+	);
 
 /** The tool definitions one observation of one server version carries. */
-export const mcpToolObservation = z.object({
-	assetId: z.string().min(1).max(64),
-	version: z.number().int().positive(),
-	tools: z
-		.array(mcpToolDefinition)
-		.max(MCP_CHECK_LIMITS.tools)
-		.refine(uniqueToolNames, "A tool is offered twice")
-		.refine(
-			(tools) => mcpToolDefinitionsSize(tools) <= MCP_TOOL_PIN_LIMITS.total,
-			"The tool definitions are too large to pin",
-		),
+export const mcpToolObservation = object({
+	assetId: pipe(string(), minLength(1), maxLength(64)),
+	version: pipe(integer(), gtValue(0)),
+	tools: observedTools(),
 });
-export type McpToolObservationInput = z.input<typeof mcpToolObservation>;
+export type McpToolObservationInput = v.InferInput<typeof mcpToolObservation>;
 
 /** A tool of an MCP server, by the name the server gives it. */
 const toolName = pipe(
@@ -1262,18 +1270,8 @@ export const turnVia = z.object({
 export type TurnVia = z.input<typeof turnVia>;
 
 /** What checking an MCP server found: its tools, or why it could not be reached. */
-export const mcpCheckResult = z.discriminatedUnion("ok", [
-	z.object({
-		ok: z.literal(true),
-		tools: z
-			.array(mcpToolDefinition)
-			.max(MCP_CHECK_LIMITS.tools)
-			.refine(uniqueToolNames, "A tool is offered twice")
-			.refine(
-				(tools) => mcpToolDefinitionsSize(tools) <= MCP_TOOL_PIN_LIMITS.total,
-				"The tool definitions are too large to pin",
-			),
-	}),
-	z.object({ ok: z.literal(false), error: z.string().max(1000) }),
+export const mcpCheckResult = discriminatedUnion("ok", [
+	object({ ok: v.literal(true), tools: observedTools() }),
+	object({ ok: v.literal(false), error: pipe(string(), maxLength(1000)) }),
 ]);
-export type McpCheckResult = z.infer<typeof mcpCheckResult>;
+export type McpCheckResult = v.InferOutput<typeof mcpCheckResult>;
