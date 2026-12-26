@@ -1809,7 +1809,7 @@ the CLI's requests, which answer a transient `503` that the CLI retries.
   block as code. No part acts: a choice puts its text into the message box,
   and the person sends it. The model of a person's chat is told of the parts
   (`packages/model/src/chat-parts.ts`); a trigger's turn and a team member's are not.
-- **Replies are Markdown**, rendered with `react-markdown` and GitHub's extensions. An image in
+- **Replies are Markdown**, drawn by our own `markdown-render.ts` with GitHub's extensions. An image in
   a reply shows as a link instead, so a reply cannot make the browser fetch an address it chose
   (which could carry the conversation away in its query).
 - **Deleting a conversation** removes its row, then destroys its Durable Object with the

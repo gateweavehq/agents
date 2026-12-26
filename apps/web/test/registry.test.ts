@@ -2,6 +2,7 @@ import type { RepositoryInput, ScanResult } from "@gateweave/agents-model";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { createWorkspace, signUp } from "./accounts";
 import { startAgents } from "./agents-worker";
+import { callServerFn, decodeServerFn } from "./server-fn";
 
 const origin = "https://agents.test";
 
@@ -257,6 +258,42 @@ it("shows the library, where each version is used, and which repositories are be
 	});
 	expect(response.status).toBe(404);
 	expect(await response.text()).not.toContain("House rules");
+});
+
+it("gives the search the names in a workspace, and each member's own chats only", async () => {
+	const { headers: ada } = await signUp(agents, origin, "ada-names");
+	const id = await createWorkspace(agents, origin, ada, "index");
+	const registry = await agents.registry(id);
+	const [web = ""] = await registry.syncRepositories([repository("1", "web")]);
+	await registry.applyScan(web, claudeSays("Be brief.\n"));
+	const found = await registry.getRepository(web);
+	const rules = await registry.addToLibrary(found?.assets[0]?.id ?? "", { name: "House rules" });
+	const project = await registry.createProject({ name: "Checkout", description: "Not sent" });
+	const names = async (cookie: string) => {
+		const { text } = await callServerFn(agents, origin, "getNames", {
+			data: "index",
+			cookie,
+			client: "203.0.113.70",
+			method: "GET",
+		});
+		return (decodeServerFn(JSON.parse(text)) as { result: unknown }).result;
+	};
+
+	const mine = await names(ada.cookie);
+	expect(mine).toEqual([
+		...(found?.agents ?? []).map((agent) => ({
+			kind: "agent",
+			id: agent.id,
+			name: agent.name,
+			hint: "acme/web",
+		})),
+		{ kind: "repository", id: web, name: "acme/web" },
+		{ kind: "project", id: project.id, name: "Checkout" },
+		{ kind: "asset", id: rules, name: "House rules", hint: "instructions" },
+	]);
+
+	const { headers: eve } = await signUp(agents, origin, "eve-names");
+	expect(await names(eve.cookie)).toBeNull();
 });
 
 it("shows a written library asset, its edited text and a way to compare its versions", async () => {

@@ -1,29 +1,15 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
-	Activity,
 	ArrowLeftRight,
-	BookOpen,
-	Bot,
-	Boxes,
-	Brain,
 	ChevronDown,
 	FileText,
-	FolderGit2,
-	KeyRound,
-	Layers,
-	LayoutDashboard,
-	Library,
 	LogOut,
 	Menu,
-	MessagesSquare,
-	Network,
-	Plug,
 	Scale,
 	Settings,
 	Shield,
 	UserPlus,
 	UserRound,
-	Wrench,
 } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
 import { DemoBar, useDemoBar } from "#/components/demo/demo-bar";
@@ -42,11 +28,17 @@ import { authClient } from "#/lib/auth-client";
 import { legalEntries } from "#/lib/legal";
 import { cn } from "#/lib/utils";
 import { isAdmin, useMyRole, useWorkspace } from "./context";
+import { PAGES } from "./pages";
+import { SearchButton, SearchIconButton } from "./search-button";
+import { useSearch } from "./use-search";
+
+const loadSearch = () => import("./workspace-search").then((module) => module.WorkspaceSearch);
 
 export function AppShell({ children }: { children: ReactNode }) {
 	const { name, demo } = useWorkspace();
 	const [menuOpen, setMenuOpen] = useState(false);
 	const demoBar = useDemoBar(demo);
+	const search = useSearch(loadSearch);
 	const pathname = useRouterState({ select: (state) => state.location.pathname });
 
 	// On small screens the sidebar is an overlay; close it once the user has gone somewhere.
@@ -65,11 +57,17 @@ export function AppShell({ children }: { children: ReactNode }) {
 			)}
 			<aside
 				className={cn(
-					"fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col border-r bg-background transition-transform md:static md:w-60 md:translate-x-0",
-					menuOpen ? "translate-x-0" : "-translate-x-full",
+					"fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col border-r bg-background transition-[translate,visibility] md:static md:w-60 md:translate-x-0",
+					// Out of sight it is also out of reach of the keyboard and a screen reader.
+					menuOpen ? "translate-x-0" : "-translate-x-full max-md:invisible",
 				)}
 			>
-				<Sidebar />
+				<Sidebar
+					onSearch={() => {
+						setMenuOpen(false);
+						search.open();
+					}}
+				/>
 			</aside>
 			<div className="flex min-w-0 flex-1 flex-col">
 				<div className="flex h-12 shrink-0 items-center gap-2 border-b px-2 md:hidden">
@@ -82,6 +80,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 						<Menu />
 					</Button>
 					<span className="truncate text-sm font-medium">{name}</span>
+					<SearchIconButton onClick={search.open} />
 				</div>
 				{/* Room under the demo bar, so it never covers a last row, the message box or a button. */}
 				<main
@@ -97,6 +96,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 			</div>
 			{demo && <DemoBar bar={demoBar} />}
 			{demo && <DemoWelcome />}
+			{search.dialog}
 		</div>
 	);
 }
@@ -105,7 +105,7 @@ const navLink =
 	"flex h-8 items-center gap-2 rounded-md px-2 text-sm text-foreground/80 hover:bg-accent hover:text-foreground";
 const activeNavLink = "bg-accent font-medium text-foreground";
 
-function Sidebar() {
+function Sidebar({ onSearch }: { onSearch: () => void }) {
 	const { slug, user } = useWorkspace();
 
 	return (
@@ -113,143 +113,23 @@ function Sidebar() {
 			<div className="p-2">
 				<WorkspaceMenu />
 			</div>
+			<div className="px-2 pb-0.5">
+				<SearchButton onClick={onSearch} className={cn(navLink, "w-full")} />
+			</div>
 			<nav aria-label="Workspace" className="min-h-0 flex-1 space-y-0.5 overflow-y-auto px-2">
-				<Link
-					to="/$workspace"
-					params={{ workspace: slug }}
-					activeOptions={{ exact: true }}
-					className={navLink}
-					activeProps={{ className: activeNavLink }}
-				>
-					<LayoutDashboard className="size-4" />
-					Overview
-				</Link>
-				<Link
-					to="/$workspace/projects"
-					params={{ workspace: slug }}
-					className={navLink}
-					activeProps={{ className: activeNavLink }}
-				>
-					<Boxes className="size-4" />
-					Projects
-				</Link>
-				<Link
-					to="/$workspace/repositories"
-					params={{ workspace: slug }}
-					className={navLink}
-					activeProps={{ className: activeNavLink }}
-				>
-					<FolderGit2 className="size-4" />
-					Repositories
-				</Link>
-				<Link
-					to="/$workspace/wiki"
-					params={{ workspace: slug }}
-					className={navLink}
-					activeProps={{ className: activeNavLink }}
-				>
-					<BookOpen className="size-4" />
-					Wiki
-				</Link>
-				<Link
-					to="/$workspace/agents"
-					params={{ workspace: slug }}
-					className={navLink}
-					activeProps={{ className: activeNavLink }}
-				>
-					<Bot className="size-4" />
-					Agents
-				</Link>
-				<Link
-					to="/$workspace/teams"
-					params={{ workspace: slug }}
-					className={navLink}
-					activeProps={{ className: activeNavLink }}
-				>
-					<Network className="size-4" />
-					Teams
-				</Link>
-				<Link
-					to="/$workspace/chat"
-					params={{ workspace: slug }}
-					className={navLink}
-					activeProps={{ className: activeNavLink }}
-				>
-					<MessagesSquare className="size-4" />
-					Chat
-				</Link>
-				<Link
-					to="/$workspace/runs"
-					params={{ workspace: slug }}
-					className={navLink}
-					activeProps={{ className: activeNavLink }}
-				>
-					<Activity className="size-4" />
-					Runs
-				</Link>
-				<Link
-					to="/$workspace/memory"
-					params={{ workspace: slug }}
-					className={navLink}
-					activeProps={{ className: activeNavLink }}
-				>
-					<Brain className="size-4" />
-					Memory
-				</Link>
-				<Link
-					to="/$workspace/library"
-					params={{ workspace: slug }}
-					className={navLink}
-					activeProps={{ className: activeNavLink }}
-				>
-					<Library className="size-4" />
-					Library
-				</Link>
-				<Link
-					to="/$workspace/mcp"
-					params={{ workspace: slug }}
-					className={navLink}
-					activeProps={{ className: activeNavLink }}
-				>
-					<Plug className="size-4" />
-					MCP
-				</Link>
-				<Link
-					to="/$workspace/mcp-calls"
-					params={{ workspace: slug }}
-					className={navLink}
-					activeProps={{ className: activeNavLink }}
-				>
-					<Wrench className="size-4" />
-					MCP calls
-				</Link>
-				<Link
-					to="/$workspace/environment"
-					params={{ workspace: slug }}
-					className={navLink}
-					activeProps={{ className: activeNavLink }}
-				>
-					<KeyRound className="size-4" />
-					Environment
-				</Link>
-				<Link
-					to="/$workspace/setups"
-					params={{ workspace: slug }}
-					className={navLink}
-					activeProps={{ className: activeNavLink }}
-				>
-					<Layers className="size-4" />
-					Setups
-				</Link>
-				<Link
-					to="/$workspace/settings"
-					params={{ workspace: slug }}
-					className={navLink}
-					activeProps={{ className: activeNavLink }}
-				>
-					<Settings className="size-4" />
-					Settings
-				</Link>
+				{PAGES.map(({ to, label, icon: Icon }) => (
+					<Link
+						key={to}
+						to={to}
+						params={{ workspace: slug }}
+						activeOptions={{ exact: to === "/$workspace" }}
+						className={navLink}
+						activeProps={{ className: activeNavLink }}
+					>
+						<Icon className="size-4" />
+						{label}
+					</Link>
+				))}
 			</nav>
 			<div className="flex items-center gap-2 border-t p-3">
 				<MemberAvatar member={user} className="size-6" />

@@ -28,7 +28,7 @@ Read [docs/spec.md](docs/spec.md) for what the product is meant to become and
 | `setups/`           | Ready-made setups any workspace adds in one click, bundled into the Worker  |
 | `sandbox/`          | The Dockerfile of the container each conversation's sandbox runs in         |
 | `docs/`             | The product spec, the architecture and setting up the GitHub App            |
-| `scripts/`          | Repository tooling (`doctor`, `update-copy`)                                |
+| `scripts/`          | Repository tooling (`doctor`, `update-copy`, `shared-parts`)                |
 | `.claude/skills/`   | Step-by-step playbooks for recurring tasks (plain Markdown, any agent)      |
 | `wrangler.jsonc`    | The Worker's config, at the root because the Deploy button reads it there   |
 
@@ -117,8 +117,10 @@ These are load-bearing. Breaking one breaks users' data or security, usually sil
 Auth, rate limiting, email, the Worker test harness and the UI primitives were copied from
 [gateweavehq/track](https://github.com/gateweavehq/track) at `96e2263` (v0.2.0) and are owned
 here now, the way shadcn/ui components are. When you fix a bug in one of them, check whether
-Track has the same bug, especially in auth and rate limiting. They become shared packages only
-when a third product needs them (see "Decisions" in `docs/spec.md`).
+Track has the same bug, especially in auth and rate limiting. `shared-parts.json` names the UI parts
+that are still the same as Track's, and why one differs; `bun run check` fails when a copy changes
+without a reason. `node scripts/shared-parts.mjs --update` brings Track's newest version. They become
+shared packages only when a third product needs them (see "Decisions" in `docs/spec.md`).
 
 ## Code style
 
