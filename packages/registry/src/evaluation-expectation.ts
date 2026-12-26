@@ -4,6 +4,7 @@ import {
 	check,
 	matching,
 	maxLength,
+	minLength,
 	pipe,
 	refine,
 	strictObject,
@@ -12,7 +13,6 @@ import {
 import { eq, sql } from "drizzle-orm";
 import * as v from "valibot";
 // The evaluation family's own revision and installation binding are still zod (AGT-391).
-import { z } from "zod";
 import { evaluationDrafts, runs } from "./db/schema";
 import { getEvaluationSetup } from "./evaluation-setup";
 import type { Db } from "./state";
@@ -43,13 +43,13 @@ export const runEvaluationExpectation = pipe(
 
 export type RunEvaluationExpectation = v.InferOutput<typeof runEvaluationExpectation>;
 
-export const evaluationEditRevision = z.string().regex(/^[0-9a-f]{32}$/);
-export const evaluationInstallationBinding = z.strictObject({
-	installationId: z.string().min(1).max(64),
-	connection: z.string().min(1).max(100),
-	epoch: z.string().max(100),
+export const evaluationEditRevision = pipe(string(), matching(/^[0-9a-f]{32}$/));
+export const evaluationInstallationBinding = strictObject({
+	installationId: pipe(string(), minLength(1), maxLength(64)),
+	connection: pipe(string(), minLength(1), maxLength(100)),
+	epoch: pipe(string(), maxLength(100)),
 });
-type EvaluationInstallationBinding = z.infer<typeof evaluationInstallationBinding>;
+type EvaluationInstallationBinding = v.InferOutput<typeof evaluationInstallationBinding>;
 
 export function sameEvaluationInstallation(
 	live: EvaluationInstallationBinding | null | undefined,

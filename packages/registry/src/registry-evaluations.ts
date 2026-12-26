@@ -5,10 +5,9 @@ import {
 	registryRowId as id,
 	runStartingRevision,
 } from "@gateweave/agents-model";
-import { zodParse } from "@gateweave/agents-model/schema";
+import { matching, pipe, string, zodParse } from "@gateweave/agents-model/schema";
 import { eq } from "drizzle-orm";
 import * as v from "valibot";
-import { z } from "zod";
 import * as schema from "./db/schema";
 import {
 	evaluationEditRevision,
@@ -29,6 +28,11 @@ import {
 	saveEvaluationDraft,
 } from "./runs";
 import type { Db } from "./state";
+
+const observedOutcomeHash = pipe(string(), matching(/^[0-9a-f]{64}$/));
+
+/** The hash an evaluation run reports, for the test that reads it as zod did. */
+export const observedOutcomeHashForTest = observedOutcomeHash;
 
 type Write = <T>(fn: () => T) => T;
 type Moving = () => boolean;
@@ -100,7 +104,7 @@ export class RegistryEvaluations {
 
 	getEvaluationExpectationSource(runId: string, editRevision: string) {
 		const run = zodParse(id, runId);
-		const edit = evaluationEditRevision.parse(editRevision);
+		const edit = zodParse(evaluationEditRevision, editRevision);
 		if (this.#moving() || this.#forgotten()) return null;
 		const source = this.#evaluationExpectationSource(run);
 		return source?.editRevision === edit ? source : null;
@@ -112,7 +116,7 @@ export class RegistryEvaluations {
 	 */
 	getEvaluationOutcomeTarget(runId: string, editRevision: string) {
 		const run = zodParse(id, runId);
-		const edit = evaluationEditRevision.parse(editRevision);
+		const edit = zodParse(evaluationEditRevision, editRevision);
 		if (this.#moving() || this.#forgotten()) return null;
 		const outcome = evaluationOutcomeTarget(this.#db, run);
 		const source = this.#evaluationExpectationSource(run, outcome);
@@ -131,8 +135,8 @@ export class RegistryEvaluations {
 
 	checkEvaluationOutcomeBinding(runId: string, editRevision: string, binding: unknown): boolean {
 		const run = zodParse(id, runId);
-		const edit = evaluationEditRevision.parse(editRevision);
-		const installation = evaluationInstallationBinding.parse(binding);
+		const edit = zodParse(evaluationEditRevision, editRevision);
+		const installation = zodParse(evaluationInstallationBinding, binding);
 		if (this.#moving() || this.#forgotten()) {
 			return false;
 		}
@@ -154,12 +158,9 @@ export class RegistryEvaluations {
 		observedHash: unknown,
 	): "pass" | "fail" | "stale" {
 		const run = zodParse(id, runId);
-		const edit = evaluationEditRevision.parse(editRevision);
-		const installation = evaluationInstallationBinding.parse(binding);
-		const observed = z
-			.string()
-			.regex(/^[0-9a-f]{64}$/)
-			.parse(observedHash);
+		const edit = zodParse(evaluationEditRevision, editRevision);
+		const installation = zodParse(evaluationInstallationBinding, binding);
+		const observed = zodParse(observedOutcomeHash, observedHash);
 		if (this.#moving() || this.#forgotten()) {
 			return "stale";
 		}
@@ -177,7 +178,7 @@ export class RegistryEvaluations {
 
 	checkEvaluationInstallation(externalId: string, binding: unknown): boolean {
 		const external = zodParse(canonicalGitHubId, externalId);
-		const expected = evaluationInstallationBinding.parse(binding);
+		const expected = zodParse(evaluationInstallationBinding, binding);
 		if (this.#forgotten()) return false;
 		const row = this.#liveRepositoryOf(external);
 		return (
@@ -193,8 +194,8 @@ export class RegistryEvaluations {
 		expectation: unknown,
 	) {
 		const run = zodParse(id, runId);
-		const edit = evaluationEditRevision.parse(editRevision);
-		const installation = evaluationInstallationBinding.parse(binding);
+		const edit = zodParse(evaluationEditRevision, editRevision);
+		const installation = zodParse(evaluationInstallationBinding, binding);
 		const data = zodParse(runEvaluationExpectation, expectation);
 		return this.#write(() => {
 			if (this.#moving()) return false;
