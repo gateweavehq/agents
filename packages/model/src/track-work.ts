@@ -9,7 +9,6 @@
 import { z } from "zod";
 import { MAX_WRITTEN_LENGTH, modelIdInput } from "./inputs";
 import { trackAgentKey, trackUrlInput } from "./track-triage";
-import { triggerAssignee, triggerAssigneeName } from "./triggers";
 import { AGENT_ENGINES, MODEL_PROVIDERS } from "./vocabulary";
 
 /**
@@ -68,9 +67,21 @@ export type TrackWorkInput = z.input<typeof trackWorkInput>;
  * What the registry takes to set it up: the input, with the instructions the app bundles and the
  * agent member's id and name in Track, which the app read with the key.
  */
+/**
+ * zod's copies of the trigger's assignee and its name (triggers.ts), without null, for this zod
+ * object; they go when Track work moves to Valibot (AGT-391).
+ */
+const zodMemberId = z
+	.string()
+	.trim()
+	.min(1, "Give the member's id")
+	.max(64, "A member's id is at most 64 characters")
+	.regex(/^[A-Za-z0-9_-]+$/, "Give the member's id as Track gives it: letters, digits, - and _");
+const zodMemberName = z.string().trim().min(1).max(200);
+
 export const trackWorkPlan = trackWorkInput.extend({
 	instructions: z.string().min(1).max(MAX_WRITTEN_LENGTH),
-	memberId: triggerAssignee.unwrap(),
-	memberName: triggerAssigneeName.unwrap(),
+	memberId: zodMemberId,
+	memberName: zodMemberName,
 });
 export type TrackWorkPlan = z.input<typeof trackWorkPlan>;

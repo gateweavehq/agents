@@ -36,6 +36,11 @@ export const INPUTS = [
 	"agentUpdate",
 	"agentPinMove",
 	"reviewSetup",
+	"triggerList",
+	"triggerCreate",
+	"triggerUpdate",
+	"triggerDelete",
+	"triggerSecretReplace",
 ] as const;
 export type InputName = (typeof INPUTS)[number];
 export type InputCase = { input: InputName; value: unknown };
@@ -237,6 +242,134 @@ const agentPools = (prefix: string): Record<string, readonly unknown[]> => ({
 	[`${prefix}anyTarget`]: FLAGS,
 });
 
+const TRIGGER_TARGETS: readonly unknown[] = [
+	{ kind: "team", teamId: "t-1" },
+	{ kind: "agent" },
+	{ kind: "team", agentId: "a-1" },
+	{ kind: "other", agentId: "a-1" },
+	{ kind: "agent", agentId: "" },
+	{ kind: "agent", agentId: text(65) },
+	{ kind: "agent", agentId: "a-1", teamId: "t-1" },
+	{},
+	"agent",
+	...OTHER,
+];
+const EVENT_TYPES: readonly unknown[] = [
+	null,
+	["issue.created"],
+	["issue.created", "issue.updated"],
+	["issue.created", "issue.created"],
+	["  issue.created  ", "issue.created"],
+	[],
+	[""],
+	["   "],
+	["issue created"],
+	[text(100)],
+	[text(101)],
+	Array.from({ length: 20 }, (_, n) => `e.${n}`),
+	Array.from({ length: 21 }, (_, n) => `e.${n}`),
+	Array.from({ length: 21 }, () => "e"),
+	["issue.created", 5],
+	["", ""],
+	["   ", "  "],
+	[text(101), text(101)],
+	["a b", "a b"],
+	["a b", "a b", 5],
+	"issue.created",
+	...OTHER,
+];
+const SCHEDULES: readonly unknown[] = [
+	null,
+	{ cron: "0 9 * * 1-5", timeZone: "Europe/Istanbul" },
+	{ cron: "*/5 * * * *", timeZone: "UTC" },
+	{ cron: "* * * * *", timeZone: "UTC" },
+	{ cron: "0 9 * *", timeZone: "UTC" },
+	{ cron: "0 0 31 2 *", timeZone: "UTC" },
+	{ cron: "0 9 * * 1-5", timeZone: "Mars/Base" },
+	{ cron: "", timeZone: "" },
+	{ cron: "  0 9 * * *  ", timeZone: " UTC " },
+	{ cron: text(101), timeZone: "UTC" },
+	{ cron: "0 9 * * *", timeZone: text(65) },
+	{ cron: "0 9 * * *" },
+	{ timeZone: "UTC" },
+	{ cron: 5, timeZone: "UTC" },
+	"0 9 * * *",
+	[],
+];
+const LABELS: readonly unknown[] = [
+	null,
+	"bug",
+	"  bug  ",
+	"",
+	"   ",
+	text(100),
+	text(101),
+	...OTHER,
+];
+const ASSIGNEES: readonly unknown[] = [
+	null,
+	"m_1",
+	"  m-1  ",
+	"",
+	"m 1",
+	"m.1",
+	text(64),
+	text(65),
+	...OTHER,
+];
+const ASSIGNEE_NAMES: readonly unknown[] = [
+	null,
+	"Ada",
+	"  Ada  ",
+	"",
+	"  ",
+	text(200),
+	text(201),
+	...OTHER,
+];
+const PER_DAY: readonly unknown[] = [1, 0, 50, 1000, 1001, 1.5, -1, "5", 2 ** 53, ...OTHER];
+const TRIGGER_FLAGS: readonly unknown[] = [true, false, "true", 0, null, undefined];
+const PROMPTS: readonly unknown[] = [
+	"Summarize {{data.issue.title}}",
+	"  padded  ",
+	"",
+	"   ",
+	text(10_000),
+	text(10_001),
+	text(10_000, EMOJI),
+	...OTHER,
+];
+const TRIGGER_NAMES: readonly unknown[] = ["  Nightly  ", "", "   ", ...around(80), ...OTHER];
+const SECRET = `whsec_${"A".repeat(32)}`;
+const SECRETS: readonly unknown[] = [
+	SECRET,
+	`${SECRET}==`,
+	`${SECRET}===`,
+	`  ${SECRET}  `,
+	`whsec_${"A".repeat(31)}`,
+	`whsec_${"A+/9".repeat(10)}`,
+	`whsec_${"A".repeat(31)}-`,
+	"A".repeat(40),
+	"whsec_",
+	"",
+	undefined,
+	null,
+	5,
+	[],
+];
+/** The fields a trigger and a trigger's change share, at `prefix`. */
+const triggerPools = (prefix: string): Record<string, readonly unknown[]> => ({
+	[`${prefix}name`]: TRIGGER_NAMES,
+	[`${prefix}prompt`]: PROMPTS,
+	[`${prefix}perDay`]: PER_DAY,
+	[`${prefix}events`]: EVENT_TYPES,
+	[`${prefix}label`]: LABELS,
+	[`${prefix}assignee`]: ASSIGNEES,
+	[`${prefix}assigneeName`]: ASSIGNEE_NAMES,
+	[`${prefix}perIssue`]: TRIGGER_FLAGS,
+	[`${prefix}schedule`]: SCHEDULES,
+});
+
 type Bag = Record<string, unknown>;
 type Shape = { base: () => Bag | string; pools: Record<string, readonly unknown[]> };
 
@@ -390,6 +523,46 @@ const SHAPES: Record<InputName, Shape> = {
 			"review.engine": [...AGENT_ENGINES, "", "other", ...OTHER],
 			"review.repositoryId": IDS,
 		},
+	},
+	triggerList: {
+		base: () => ({ slug: "acme", target: { kind: "agent", agentId: "a-1" } }),
+		pools: { slug: SLUGS, target: TRIGGER_TARGETS, "target.agentId": IDS },
+	},
+	triggerCreate: {
+		base: () => ({
+			slug: "acme",
+			trigger: {
+				name: "Nightly",
+				prompt: "Summarize the issue",
+				target: { kind: "agent", agentId: "a-1" },
+			},
+		}),
+		pools: {
+			slug: SLUGS,
+			trigger: [null, "x", []],
+			"trigger.target": TRIGGER_TARGETS,
+			"trigger.target.agentId": IDS,
+			...triggerPools("trigger."),
+			"trigger.pullRequest": TRIGGER_FLAGS,
+		},
+	},
+	triggerUpdate: {
+		base: () => ({ slug: "acme", triggerId: "t-1", patch: {} }),
+		pools: {
+			slug: SLUGS,
+			triggerId: IDS,
+			patch: [null, "x", [], {}],
+			...triggerPools("patch."),
+			"patch.active": TRIGGER_FLAGS,
+		},
+	},
+	triggerDelete: {
+		base: () => ({ slug: "acme", triggerId: "t-1" }),
+		pools: { slug: SLUGS, triggerId: IDS },
+	},
+	triggerSecretReplace: {
+		base: () => ({ slug: "acme", triggerId: "t-1" }),
+		pools: { slug: SLUGS, triggerId: IDS, secret: SECRETS },
 	},
 };
 

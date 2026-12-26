@@ -150,6 +150,22 @@ export function refine<T extends Record<string, unknown>>(
 	);
 }
 
+/**
+ * zod's `.refine` on any value, or its `.superRefine` adding one problem: `problem` says what is
+ * wrong, or null. It runs, as zod's did, after a failed check but not after a problem that stopped
+ * zod (`zodWouldGoOn`), and on what the value held then. With a path, the problem is there.
+ */
+export function refineWith<T>(problem: (input: T) => string | null, path: readonly string[] = []) {
+	const action = v.rawCheck<T>(({ dataset, addIssue }) => {
+		if (!(dataset.typed || zodWouldGoOn(dataset.issues))) return;
+		const message = problem(dataset.value as T);
+		if (message !== null) addIssue({ message });
+	});
+	return path.length === 0
+		? action
+		: (v.forward(action as never, path as never) as unknown as typeof action);
+}
+
 /** zod's `.min`, `.max` and `.positive` on a number, in its words unless given others. */
 export const minValue = (n: number, message?: string) =>
 	v.minValue<number, number, string>(n, message ?? `Too small: expected number to be >=${n}`);
@@ -354,6 +370,53 @@ export function union<const T extends readonly [v.GenericSchema, ...v.GenericSch
 				message: INVALID_INPUT,
 			};
 			return { typed: false, value: dataset.value, issues: [issue] };
+		},
+	);
+}
+
+/**
+ * zod's `z.discriminatedUnion(key, options)`: anything but an object is "expected object"; an
+ * object whose `key` names no option is refused at that key, naming the options; otherwise the
+ * option it names answers alone.
+ */
+export function discriminatedUnion<const K extends string, const T extends v.VariantOptions<K>>(
+	key: K,
+	options: T,
+) {
+	const named = options.map((option) => {
+		const entries = (option as unknown as { entries: Record<string, { literal: string }> }).entries;
+		const literal = entries[key] as { literal: string };
+		return [literal.literal, option] as const;
+	});
+	const values = named.map(([value]) => value);
+	return withRun(
+		v.variant(key, options, expected("object")),
+		(dataset: v.UnknownDataset, config: v.Config<v.BaseIssue<unknown>>) => {
+			const input = dataset.value;
+			const base = { kind: "schema" as const, input, received: received(input), path: undefined };
+			if (!input || typeof input !== "object" || Array.isArray(input)) {
+				const issue = {
+					...base,
+					type: "discriminated_object",
+					expected: "object",
+					message: expected("object")({ input } as v.BaseIssue<unknown>),
+				};
+				return { typed: false, value: input, issues: [issue] };
+			}
+			const value = (input as Record<string, unknown>)[key];
+			const option = named.find(([name]) => name === value)?.[1];
+			if (option) return option["~run"]({ value: input }, config);
+			const issue = {
+				...base,
+				type: "discriminator",
+				input: value,
+				received: received(value),
+				expected: key,
+				requirement: values,
+				path: [{ type: "object", origin: "value", input, key, value }],
+				message: `Invalid discriminator value. Expected ${values.map((name) => `'${name}'`).join(" | ")}`,
+			};
+			return { typed: false, value: input, issues: [issue] };
 		},
 	);
 }

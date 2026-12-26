@@ -94,6 +94,18 @@ export function zodIssue(issue: v.BaseIssue<unknown>): ZodIssue {
 				pattern: String(issue.requirement),
 				...tail,
 			};
+		// A discriminated union's own problems: no option named, or no object at all.
+		case "discriminator":
+			return {
+				code: "invalid_union",
+				errors: [],
+				note: "No matching discriminator",
+				discriminator: issue.expected,
+				options: issue.requirement,
+				...tail,
+			};
+		case "discriminated_object":
+			return { code: "invalid_type", expected: "object", ...tail };
 		case "strict_object":
 			return { code: "unrecognized_keys", keys: issue.requirement, ...tail };
 		default: {
