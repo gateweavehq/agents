@@ -2,7 +2,7 @@ import * as v from "valibot";
 
 export { type ZodIssue, zodIssue, zodUrlExpected } from "./zod-issue";
 
-import { ZOD_UNPATHED, type ZodIssue, zodIssue, zodUrlExpected } from "./zod-issue";
+import { ZOD_INSTANCEOF, ZOD_UNPATHED, type ZodIssue, zodIssue, zodUrlExpected } from "./zod-issue";
 
 /**
  * Schemas on Valibot with zod's words and zod's behaviour where the two differ, so every refusal a
@@ -312,6 +312,16 @@ function format<T extends v.RegexAction<string, string>>(action: T, type: string
 }
 
 export const uuid = () => v.pipe(string(), format(v.regex(UUID, "Invalid UUID"), "uuid_format"));
+
+/**
+ * zod's `z.instanceof(cls)`: anything not made by `cls` is "Invalid input", and no check after it
+ * runs.
+ */
+export const instance = <T>(cls: abstract new (...args: never[]) => T) =>
+	Object.assign(
+		v.custom<T>((input) => input instanceof cls, INVALID_INPUT),
+		{ expects: ZOD_INSTANCEOF },
+	);
 
 /** zod's `.refine`. */
 export const check = <T>(requirement: (value: T) => boolean, message: string) =>

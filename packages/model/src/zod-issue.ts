@@ -24,6 +24,12 @@ export const zodUrlExpected = (protocol?: RegExp): string =>
 export const ZOD_UNPATHED = "unpathed";
 
 /**
+ * What the builder's `instance` passes as `expected`: zod's `z.instanceof` was a check of its own,
+ * "Invalid input" with the code "custom", that stopped there.
+ */
+export const ZOD_INSTANCEOF = "instanceof";
+
+/**
  * A problem as zod reported it, fields in its order. Two readers see this list as JSON: the model,
  * when the ai SDK refuses a tool call, and a page, when a server function's validator refuses its
  * input (TanStack Start sends the list as the error's message). It says what zod said for the
@@ -152,6 +158,9 @@ export function zodIssue(issue: v.BaseIssue<unknown>): ZodIssue {
 		case "strict_object":
 			return { code: "unrecognized_keys", keys: issue.requirement, ...tail };
 		default: {
+			if (issue.type === "custom" && issue.expected === ZOD_INSTANCEOF) {
+				return { code: "custom", ...tail };
+			}
 			// A wrong type, in the builder's words, which name the type zod expected.
 			// A builder type check of its own says the type zod named, for a message that does not.
 			const own = issue.type === "custom" ? issue.expected : null;

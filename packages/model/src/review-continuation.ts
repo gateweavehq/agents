@@ -37,8 +37,5 @@ export const reviewContinuationReviewers = pipe(
 	),
 );
 
-/**
- * A registry row's id, as `registryId` in inputs.ts reads one. The registry reads its row ids
- * with this one; that one stays on zod only inside the zod objects that still hold it.
- */
+/** A registry row's id: 1 to 64 characters, as zod's `registryId` read one. */
 export const registryRowId = pipe(string(), minLength(1), maxLength(64));

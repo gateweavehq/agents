@@ -49,6 +49,9 @@ export const setupLink = v.optional(pipe(string(), link(), maxLength(2000)));
 /** The commit a pull request's evidence is about. */
 export const evidenceHead = pipe(string(), matching(/^[0-9a-f]{40}$/));
 
+/** A reviewed commit: SHA-1 or SHA-256, in lower case. */
+export const reviewedCommit = pipe(string(), matching(/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/));
+
 /** A pull request's number. */
 export const evidencePullNumber = pipe(integer(), gtValue(0), maxValue(Number.MAX_SAFE_INTEGER));
 

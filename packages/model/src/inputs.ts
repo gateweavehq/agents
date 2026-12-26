@@ -4,7 +4,6 @@
  * gateway with a bug cannot store something the pages would choke on.
  */
 import * as v from "valibot";
-import { z } from "zod";
 import { FILES_WITH_SANDBOX } from "./files";
 import { canonicalJson, type McpToolDefinition, mcpToolDefinitionsSize } from "./mcp-tools";
 import { canonicalGitHubId, registryRowId } from "./review-continuation";
@@ -488,13 +487,6 @@ export type SetupImportInput = v.InferInput<typeof setupImportInput>;
 /** Most members a team has, and most edges between them. */
 export const MAX_TEAM_MEMBERS = 50;
 export const MAX_TEAM_EDGES = 200;
-
-/**
- * zod's twin of `registryRowId` (review-continuation.ts), for the zod objects that still hold a
- * row id: the registry's outside-task and trigger-delivery objects. It goes when they move
- * (AGT-391).
- */
-export const registryId = z.string().min(1).max(64);
 
 /** A team's name and description. */
 export const teamInput = projectInput;

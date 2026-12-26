@@ -1,0 +1,7606 @@
+[
+	{
+		"output": {
+			"repository": "acme/app",
+			"number": 7,
+			"expiresAt": 1700000000000,
+			"sweptAt": 1700000000001
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["repository"],
+				"message": "Too small: expected string to have >=1 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"repository": " ",
+			"number": 7,
+			"expiresAt": 1700000000000,
+			"sweptAt": 1700000000001
+		}
+	},
+	{
+		"output": {
+			"repository": "a",
+			"number": 7,
+			"expiresAt": 1700000000000,
+			"sweptAt": 1700000000001
+		}
+	},
+	{
+		"output": {
+			"repository": "acme/app",
+			"number": 7,
+			"expiresAt": 1700000000000,
+			"sweptAt": 1700000000001
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["repository"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["repository"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["repository"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["repository"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["repository"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"repository": "5",
+			"number": 7,
+			"expiresAt": 1700000000000,
+			"sweptAt": 1700000000001
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["repository"],
+				"message": "Invalid input: expected string, received array"
+			},
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["repository"],
+				"message": "Too small: expected array to have >=1 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["repository"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["repository"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": false,
+				"path": ["number"],
+				"message": "Too small: expected number to be >0"
+			}
+		]
+	},
+	{
+		"output": {
+			"repository": "acme/app",
+			"number": 1,
+			"expiresAt": 1700000000000,
+			"sweptAt": 1700000000001
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": false,
+				"path": ["number"],
+				"message": "Too small: expected number to be >0"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "int",
+				"format": "safeint",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected int, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": false,
+				"path": ["number"],
+				"message": "Too small: expected number to be >0"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "too_big",
+				"maximum": 9007199254740991,
+				"note": "Integers must be within the safe integer range.",
+				"origin": "int",
+				"inclusive": true,
+				"path": ["number"],
+				"message": "Too big: expected int to be <=9007199254740991"
+			},
+			{
+				"origin": "number",
+				"code": "too_big",
+				"maximum": 9007199254740991,
+				"inclusive": true,
+				"path": ["number"],
+				"message": "Too big: expected number to be <=9007199254740991"
+			}
+		]
+	},
+	{
+		"output": {
+			"repository": "acme/app",
+			"number": 9007199254740991,
+			"expiresAt": 1700000000000,
+			"sweptAt": 1700000000001
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"received": "Infinity",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received Infinity"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received boolean"
+			}
+		]
+	},
+	{
+		"output": {
+			"repository": "acme/app",
+			"number": 5,
+			"expiresAt": 1700000000000,
+			"sweptAt": 1700000000001
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"received": "NaN",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": false,
+				"path": ["expiresAt"],
+				"message": "Too small: expected number to be >0"
+			}
+		]
+	},
+	{ "output": { "repository": "acme/app", "number": 7, "expiresAt": 1, "sweptAt": 1700000000001 } },
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": false,
+				"path": ["expiresAt"],
+				"message": "Too small: expected number to be >0"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "int",
+				"format": "safeint",
+				"code": "invalid_type",
+				"path": ["expiresAt"],
+				"message": "Invalid input: expected int, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": false,
+				"path": ["expiresAt"],
+				"message": "Too small: expected number to be >0"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "too_big",
+				"maximum": 9007199254740991,
+				"note": "Integers must be within the safe integer range.",
+				"origin": "int",
+				"inclusive": true,
+				"path": ["expiresAt"],
+				"message": "Too big: expected int to be <=9007199254740991"
+			}
+		]
+	},
+	{
+		"output": {
+			"repository": "acme/app",
+			"number": 7,
+			"expiresAt": 9007199254740991,
+			"sweptAt": 1700000000001
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"received": "Infinity",
+				"path": ["expiresAt"],
+				"message": "Invalid input: expected number, received Infinity"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["expiresAt"],
+				"message": "Invalid input: expected number, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["expiresAt"],
+				"message": "Invalid input: expected number, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["expiresAt"],
+				"message": "Invalid input: expected number, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["expiresAt"],
+				"message": "Invalid input: expected number, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["expiresAt"],
+				"message": "Invalid input: expected number, received boolean"
+			}
+		]
+	},
+	{ "output": { "repository": "acme/app", "number": 7, "expiresAt": 5, "sweptAt": 1700000000001 } },
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["expiresAt"],
+				"message": "Invalid input: expected number, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["expiresAt"],
+				"message": "Invalid input: expected number, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["expiresAt"],
+				"message": "Invalid input: expected number, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"received": "NaN",
+				"path": ["expiresAt"],
+				"message": "Invalid input: expected number, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": false,
+				"path": ["sweptAt"],
+				"message": "Too small: expected number to be >0"
+			}
+		]
+	},
+	{ "output": { "repository": "acme/app", "number": 7, "expiresAt": 1700000000000, "sweptAt": 1 } },
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": false,
+				"path": ["sweptAt"],
+				"message": "Too small: expected number to be >0"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "int",
+				"format": "safeint",
+				"code": "invalid_type",
+				"path": ["sweptAt"],
+				"message": "Invalid input: expected int, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": false,
+				"path": ["sweptAt"],
+				"message": "Too small: expected number to be >0"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "too_big",
+				"maximum": 9007199254740991,
+				"note": "Integers must be within the safe integer range.",
+				"origin": "int",
+				"inclusive": true,
+				"path": ["sweptAt"],
+				"message": "Too big: expected int to be <=9007199254740991"
+			}
+		]
+	},
+	{
+		"output": {
+			"repository": "acme/app",
+			"number": 7,
+			"expiresAt": 1700000000000,
+			"sweptAt": 9007199254740991
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"received": "Infinity",
+				"path": ["sweptAt"],
+				"message": "Invalid input: expected number, received Infinity"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["sweptAt"],
+				"message": "Invalid input: expected number, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["sweptAt"],
+				"message": "Invalid input: expected number, received null"
+			}
+		]
+	},
+	{ "output": { "repository": "acme/app", "number": 7, "expiresAt": 1700000000000 } },
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["sweptAt"],
+				"message": "Invalid input: expected number, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["sweptAt"],
+				"message": "Invalid input: expected number, received boolean"
+			}
+		]
+	},
+	{ "output": { "repository": "acme/app", "number": 7, "expiresAt": 1700000000000, "sweptAt": 5 } },
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["sweptAt"],
+				"message": "Invalid input: expected number, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["sweptAt"],
+				"message": "Invalid input: expected number, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["sweptAt"],
+				"message": "Invalid input: expected number, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"received": "NaN",
+				"path": ["sweptAt"],
+				"message": "Invalid input: expected number, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["repository"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["expiresAt"],
+				"message": "Invalid input: expected number, received undefined"
+			}
+		]
+	},
+	{ "output": { "repository": "acme/app", "number": 7, "expiresAt": 1700000000000 } },
+	{
+		"output": {
+			"repository": "acme/app",
+			"number": 7,
+			"expiresAt": 1700000000000,
+			"sweptAt": 1700000000001
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["repository"],
+				"message": "Invalid input: expected string, received undefined"
+			},
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received undefined"
+			},
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["expiresAt"],
+				"message": "Invalid input: expected number, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"output": {
+			"repository": "acme/app",
+			"number": 7,
+			"state": "open",
+			"observedAt": 1700000000000,
+			"observationVersion": 2
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["repository"],
+				"message": "Too small: expected string to have >=1 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"repository": " ",
+			"number": 7,
+			"state": "open",
+			"observedAt": 1700000000000,
+			"observationVersion": 2
+		}
+	},
+	{
+		"output": {
+			"repository": "a",
+			"number": 7,
+			"state": "open",
+			"observedAt": 1700000000000,
+			"observationVersion": 2
+		}
+	},
+	{
+		"output": {
+			"repository": "acme/app",
+			"number": 7,
+			"state": "open",
+			"observedAt": 1700000000000,
+			"observationVersion": 2
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["repository"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["repository"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["repository"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["repository"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["repository"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"repository": "5",
+			"number": 7,
+			"state": "open",
+			"observedAt": 1700000000000,
+			"observationVersion": 2
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["repository"],
+				"message": "Invalid input: expected string, received array"
+			},
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["repository"],
+				"message": "Too small: expected array to have >=1 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["repository"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["repository"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": false,
+				"path": ["number"],
+				"message": "Too small: expected number to be >0"
+			}
+		]
+	},
+	{
+		"output": {
+			"repository": "acme/app",
+			"number": 1,
+			"state": "open",
+			"observedAt": 1700000000000,
+			"observationVersion": 2
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": false,
+				"path": ["number"],
+				"message": "Too small: expected number to be >0"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "int",
+				"format": "safeint",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected int, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": false,
+				"path": ["number"],
+				"message": "Too small: expected number to be >0"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "too_big",
+				"maximum": 9007199254740991,
+				"note": "Integers must be within the safe integer range.",
+				"origin": "int",
+				"inclusive": true,
+				"path": ["number"],
+				"message": "Too big: expected int to be <=9007199254740991"
+			},
+			{
+				"origin": "number",
+				"code": "too_big",
+				"maximum": 9007199254740991,
+				"inclusive": true,
+				"path": ["number"],
+				"message": "Too big: expected number to be <=9007199254740991"
+			}
+		]
+	},
+	{
+		"output": {
+			"repository": "acme/app",
+			"number": 9007199254740991,
+			"state": "open",
+			"observedAt": 1700000000000,
+			"observationVersion": 2
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"received": "Infinity",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received Infinity"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received boolean"
+			}
+		]
+	},
+	{
+		"output": {
+			"repository": "acme/app",
+			"number": 5,
+			"state": "open",
+			"observedAt": 1700000000000,
+			"observationVersion": 2
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"received": "NaN",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"repository": "acme/app",
+			"number": 7,
+			"state": "open",
+			"observedAt": 1700000000000,
+			"observationVersion": 2
+		}
+	},
+	{
+		"output": {
+			"repository": "acme/app",
+			"number": 7,
+			"state": "merged",
+			"observedAt": 1700000000000,
+			"observationVersion": 2
+		}
+	},
+	{
+		"output": {
+			"repository": "acme/app",
+			"number": 7,
+			"state": "closed",
+			"observedAt": 1700000000000,
+			"observationVersion": 2
+		}
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open", "merged", "closed"],
+				"path": ["state"],
+				"message": "Invalid option: expected one of \"open\"|\"merged\"|\"closed\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open", "merged", "closed"],
+				"path": ["state"],
+				"message": "Invalid option: expected one of \"open\"|\"merged\"|\"closed\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open", "merged", "closed"],
+				"path": ["state"],
+				"message": "Invalid option: expected one of \"open\"|\"merged\"|\"closed\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open", "merged", "closed"],
+				"path": ["state"],
+				"message": "Invalid option: expected one of \"open\"|\"merged\"|\"closed\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open", "merged", "closed"],
+				"path": ["state"],
+				"message": "Invalid option: expected one of \"open\"|\"merged\"|\"closed\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open", "merged", "closed"],
+				"path": ["state"],
+				"message": "Invalid option: expected one of \"open\"|\"merged\"|\"closed\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open", "merged", "closed"],
+				"path": ["state"],
+				"message": "Invalid option: expected one of \"open\"|\"merged\"|\"closed\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open", "merged", "closed"],
+				"path": ["state"],
+				"message": "Invalid option: expected one of \"open\"|\"merged\"|\"closed\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open", "merged", "closed"],
+				"path": ["state"],
+				"message": "Invalid option: expected one of \"open\"|\"merged\"|\"closed\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open", "merged", "closed"],
+				"path": ["state"],
+				"message": "Invalid option: expected one of \"open\"|\"merged\"|\"closed\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open", "merged", "closed"],
+				"path": ["state"],
+				"message": "Invalid option: expected one of \"open\"|\"merged\"|\"closed\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": false,
+				"path": ["observedAt"],
+				"message": "Too small: expected number to be >0"
+			}
+		]
+	},
+	{
+		"output": {
+			"repository": "acme/app",
+			"number": 7,
+			"state": "open",
+			"observedAt": 1,
+			"observationVersion": 2
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": false,
+				"path": ["observedAt"],
+				"message": "Too small: expected number to be >0"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "int",
+				"format": "safeint",
+				"code": "invalid_type",
+				"path": ["observedAt"],
+				"message": "Invalid input: expected int, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": false,
+				"path": ["observedAt"],
+				"message": "Too small: expected number to be >0"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "too_big",
+				"maximum": 9007199254740991,
+				"note": "Integers must be within the safe integer range.",
+				"origin": "int",
+				"inclusive": true,
+				"path": ["observedAt"],
+				"message": "Too big: expected int to be <=9007199254740991"
+			}
+		]
+	},
+	{
+		"output": {
+			"repository": "acme/app",
+			"number": 7,
+			"state": "open",
+			"observedAt": 9007199254740991,
+			"observationVersion": 2
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"received": "Infinity",
+				"path": ["observedAt"],
+				"message": "Invalid input: expected number, received Infinity"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["observedAt"],
+				"message": "Invalid input: expected number, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["observedAt"],
+				"message": "Invalid input: expected number, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["observedAt"],
+				"message": "Invalid input: expected number, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["observedAt"],
+				"message": "Invalid input: expected number, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["observedAt"],
+				"message": "Invalid input: expected number, received boolean"
+			}
+		]
+	},
+	{
+		"output": {
+			"repository": "acme/app",
+			"number": 7,
+			"state": "open",
+			"observedAt": 5,
+			"observationVersion": 2
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["observedAt"],
+				"message": "Invalid input: expected number, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["observedAt"],
+				"message": "Invalid input: expected number, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["observedAt"],
+				"message": "Invalid input: expected number, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"received": "NaN",
+				"path": ["observedAt"],
+				"message": "Invalid input: expected number, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": false,
+				"path": ["observationVersion"],
+				"message": "Too small: expected number to be >0"
+			}
+		]
+	},
+	{
+		"output": {
+			"repository": "acme/app",
+			"number": 7,
+			"state": "open",
+			"observedAt": 1700000000000,
+			"observationVersion": 1
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": false,
+				"path": ["observationVersion"],
+				"message": "Too small: expected number to be >0"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "int",
+				"format": "safeint",
+				"code": "invalid_type",
+				"path": ["observationVersion"],
+				"message": "Invalid input: expected int, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": false,
+				"path": ["observationVersion"],
+				"message": "Too small: expected number to be >0"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "too_big",
+				"maximum": 9007199254740991,
+				"note": "Integers must be within the safe integer range.",
+				"origin": "int",
+				"inclusive": true,
+				"path": ["observationVersion"],
+				"message": "Too big: expected int to be <=9007199254740991"
+			}
+		]
+	},
+	{
+		"output": {
+			"repository": "acme/app",
+			"number": 7,
+			"state": "open",
+			"observedAt": 1700000000000,
+			"observationVersion": 9007199254740991
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"received": "Infinity",
+				"path": ["observationVersion"],
+				"message": "Invalid input: expected number, received Infinity"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["observationVersion"],
+				"message": "Invalid input: expected number, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["observationVersion"],
+				"message": "Invalid input: expected number, received null"
+			}
+		]
+	},
+	{
+		"output": {
+			"repository": "acme/app",
+			"number": 7,
+			"state": "open",
+			"observedAt": 1700000000000
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["observationVersion"],
+				"message": "Invalid input: expected number, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["observationVersion"],
+				"message": "Invalid input: expected number, received boolean"
+			}
+		]
+	},
+	{
+		"output": {
+			"repository": "acme/app",
+			"number": 7,
+			"state": "open",
+			"observedAt": 1700000000000,
+			"observationVersion": 5
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["observationVersion"],
+				"message": "Invalid input: expected number, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["observationVersion"],
+				"message": "Invalid input: expected number, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["observationVersion"],
+				"message": "Invalid input: expected number, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"received": "NaN",
+				"path": ["observationVersion"],
+				"message": "Invalid input: expected number, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["repository"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open", "merged", "closed"],
+				"path": ["state"],
+				"message": "Invalid option: expected one of \"open\"|\"merged\"|\"closed\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["observedAt"],
+				"message": "Invalid input: expected number, received undefined"
+			}
+		]
+	},
+	{
+		"output": {
+			"repository": "acme/app",
+			"number": 7,
+			"state": "open",
+			"observedAt": 1700000000000
+		}
+	},
+	{
+		"output": {
+			"repository": "acme/app",
+			"number": 7,
+			"state": "open",
+			"observedAt": 1700000000000,
+			"observationVersion": 2
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["repository"],
+				"message": "Invalid input: expected string, received undefined"
+			},
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received undefined"
+			},
+			{
+				"code": "invalid_value",
+				"values": ["open", "merged", "closed"],
+				"path": ["state"],
+				"message": "Invalid option: expected one of \"open\"|\"merged\"|\"closed\""
+			},
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["observedAt"],
+				"message": "Invalid input: expected number, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"output": {
+			"repository": "acme/app",
+			"number": 7,
+			"version": 1,
+			"installationId": "12",
+			"externalId": "34",
+			"connection": "c",
+			"lifetime": ""
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["repository"],
+				"message": "Too small: expected string to have >=1 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"repository": " ",
+			"number": 7,
+			"version": 1,
+			"installationId": "12",
+			"externalId": "34",
+			"connection": "c",
+			"lifetime": ""
+		}
+	},
+	{
+		"output": {
+			"repository": "a",
+			"number": 7,
+			"version": 1,
+			"installationId": "12",
+			"externalId": "34",
+			"connection": "c",
+			"lifetime": ""
+		}
+	},
+	{
+		"output": {
+			"repository": "acme/app",
+			"number": 7,
+			"version": 1,
+			"installationId": "12",
+			"externalId": "34",
+			"connection": "c",
+			"lifetime": ""
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["repository"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["repository"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["repository"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["repository"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["repository"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"repository": "5",
+			"number": 7,
+			"version": 1,
+			"installationId": "12",
+			"externalId": "34",
+			"connection": "c",
+			"lifetime": ""
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["repository"],
+				"message": "Invalid input: expected string, received array"
+			},
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["repository"],
+				"message": "Too small: expected array to have >=1 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["repository"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["repository"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": false,
+				"path": ["number"],
+				"message": "Too small: expected number to be >0"
+			}
+		]
+	},
+	{
+		"output": {
+			"repository": "acme/app",
+			"number": 1,
+			"version": 1,
+			"installationId": "12",
+			"externalId": "34",
+			"connection": "c",
+			"lifetime": ""
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": false,
+				"path": ["number"],
+				"message": "Too small: expected number to be >0"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "int",
+				"format": "safeint",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected int, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": false,
+				"path": ["number"],
+				"message": "Too small: expected number to be >0"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "too_big",
+				"maximum": 9007199254740991,
+				"note": "Integers must be within the safe integer range.",
+				"origin": "int",
+				"inclusive": true,
+				"path": ["number"],
+				"message": "Too big: expected int to be <=9007199254740991"
+			},
+			{
+				"origin": "number",
+				"code": "too_big",
+				"maximum": 9007199254740991,
+				"inclusive": true,
+				"path": ["number"],
+				"message": "Too big: expected number to be <=9007199254740991"
+			}
+		]
+	},
+	{
+		"output": {
+			"repository": "acme/app",
+			"number": 9007199254740991,
+			"version": 1,
+			"installationId": "12",
+			"externalId": "34",
+			"connection": "c",
+			"lifetime": ""
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"received": "Infinity",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received Infinity"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received boolean"
+			}
+		]
+	},
+	{
+		"output": {
+			"repository": "acme/app",
+			"number": 5,
+			"version": 1,
+			"installationId": "12",
+			"externalId": "34",
+			"connection": "c",
+			"lifetime": ""
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"received": "NaN",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": false,
+				"path": ["version"],
+				"message": "Too small: expected number to be >0"
+			}
+		]
+	},
+	{
+		"output": {
+			"repository": "acme/app",
+			"number": 7,
+			"version": 1,
+			"installationId": "12",
+			"externalId": "34",
+			"connection": "c",
+			"lifetime": ""
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": false,
+				"path": ["version"],
+				"message": "Too small: expected number to be >0"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "int",
+				"format": "safeint",
+				"code": "invalid_type",
+				"path": ["version"],
+				"message": "Invalid input: expected int, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": false,
+				"path": ["version"],
+				"message": "Too small: expected number to be >0"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "too_big",
+				"maximum": 9007199254740991,
+				"note": "Integers must be within the safe integer range.",
+				"origin": "int",
+				"inclusive": true,
+				"path": ["version"],
+				"message": "Too big: expected int to be <=9007199254740991"
+			}
+		]
+	},
+	{
+		"output": {
+			"repository": "acme/app",
+			"number": 7,
+			"version": 9007199254740991,
+			"installationId": "12",
+			"externalId": "34",
+			"connection": "c",
+			"lifetime": ""
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"received": "Infinity",
+				"path": ["version"],
+				"message": "Invalid input: expected number, received Infinity"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["version"],
+				"message": "Invalid input: expected number, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["version"],
+				"message": "Invalid input: expected number, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["version"],
+				"message": "Invalid input: expected number, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["version"],
+				"message": "Invalid input: expected number, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["version"],
+				"message": "Invalid input: expected number, received boolean"
+			}
+		]
+	},
+	{
+		"output": {
+			"repository": "acme/app",
+			"number": 7,
+			"version": 5,
+			"installationId": "12",
+			"externalId": "34",
+			"connection": "c",
+			"lifetime": ""
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["version"],
+				"message": "Invalid input: expected number, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["version"],
+				"message": "Invalid input: expected number, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["version"],
+				"message": "Invalid input: expected number, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"received": "NaN",
+				"path": ["version"],
+				"message": "Invalid input: expected number, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["installationId"],
+				"message": "Too small: expected string to have >=1 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"repository": "acme/app",
+			"number": 7,
+			"version": 1,
+			"installationId": " ",
+			"externalId": "34",
+			"connection": "c",
+			"lifetime": ""
+		}
+	},
+	{
+		"output": {
+			"repository": "acme/app",
+			"number": 7,
+			"version": 1,
+			"installationId": "a",
+			"externalId": "34",
+			"connection": "c",
+			"lifetime": ""
+		}
+	},
+	{
+		"output": {
+			"repository": "acme/app",
+			"number": 7,
+			"version": 1,
+			"installationId": "acme/app",
+			"externalId": "34",
+			"connection": "c",
+			"lifetime": ""
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["installationId"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"output": {
+			"repository": "acme/app",
+			"number": 7,
+			"version": 1,
+			"externalId": "34",
+			"connection": "c",
+			"lifetime": ""
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["installationId"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["installationId"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["installationId"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"repository": "acme/app",
+			"number": 7,
+			"version": 1,
+			"installationId": "5",
+			"externalId": "34",
+			"connection": "c",
+			"lifetime": ""
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["installationId"],
+				"message": "Invalid input: expected string, received array"
+			},
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["installationId"],
+				"message": "Too small: expected array to have >=1 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["installationId"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["installationId"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["externalId"],
+				"message": "Too small: expected string to have >=1 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"repository": "acme/app",
+			"number": 7,
+			"version": 1,
+			"installationId": "12",
+			"externalId": " ",
+			"connection": "c",
+			"lifetime": ""
+		}
+	},
+	{
+		"output": {
+			"repository": "acme/app",
+			"number": 7,
+			"version": 1,
+			"installationId": "12",
+			"externalId": "a",
+			"connection": "c",
+			"lifetime": ""
+		}
+	},
+	{
+		"output": {
+			"repository": "acme/app",
+			"number": 7,
+			"version": 1,
+			"installationId": "12",
+			"externalId": "acme/app",
+			"connection": "c",
+			"lifetime": ""
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["externalId"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"output": {
+			"repository": "acme/app",
+			"number": 7,
+			"version": 1,
+			"installationId": "12",
+			"connection": "c",
+			"lifetime": ""
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["externalId"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["externalId"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["externalId"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"repository": "acme/app",
+			"number": 7,
+			"version": 1,
+			"installationId": "12",
+			"externalId": "5",
+			"connection": "c",
+			"lifetime": ""
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["externalId"],
+				"message": "Invalid input: expected string, received array"
+			},
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["externalId"],
+				"message": "Too small: expected array to have >=1 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["externalId"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["externalId"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["connection"],
+				"message": "Too small: expected string to have >=1 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"repository": "acme/app",
+			"number": 7,
+			"version": 1,
+			"installationId": "12",
+			"externalId": "34",
+			"connection": " ",
+			"lifetime": ""
+		}
+	},
+	{
+		"output": {
+			"repository": "acme/app",
+			"number": 7,
+			"version": 1,
+			"installationId": "12",
+			"externalId": "34",
+			"connection": "a",
+			"lifetime": ""
+		}
+	},
+	{
+		"output": {
+			"repository": "acme/app",
+			"number": 7,
+			"version": 1,
+			"installationId": "12",
+			"externalId": "34",
+			"connection": "acme/app",
+			"lifetime": ""
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["connection"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"output": {
+			"repository": "acme/app",
+			"number": 7,
+			"version": 1,
+			"installationId": "12",
+			"externalId": "34",
+			"lifetime": ""
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["connection"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["connection"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["connection"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"repository": "acme/app",
+			"number": 7,
+			"version": 1,
+			"installationId": "12",
+			"externalId": "34",
+			"connection": "5",
+			"lifetime": ""
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["connection"],
+				"message": "Invalid input: expected string, received array"
+			},
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["connection"],
+				"message": "Too small: expected array to have >=1 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["connection"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["connection"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"repository": "acme/app",
+			"number": 7,
+			"version": 1,
+			"installationId": "12",
+			"externalId": "34",
+			"connection": "c",
+			"lifetime": ""
+		}
+	},
+	{
+		"output": {
+			"repository": "acme/app",
+			"number": 7,
+			"version": 1,
+			"installationId": "12",
+			"externalId": "34",
+			"connection": "c",
+			"lifetime": " "
+		}
+	},
+	{
+		"output": {
+			"repository": "acme/app",
+			"number": 7,
+			"version": 1,
+			"installationId": "12",
+			"externalId": "34",
+			"connection": "c",
+			"lifetime": "a"
+		}
+	},
+	{
+		"output": {
+			"repository": "acme/app",
+			"number": 7,
+			"version": 1,
+			"installationId": "12",
+			"externalId": "34",
+			"connection": "c",
+			"lifetime": "acme/app"
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["lifetime"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"output": {
+			"repository": "acme/app",
+			"number": 7,
+			"version": 1,
+			"installationId": "12",
+			"externalId": "34",
+			"connection": "c"
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["lifetime"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["lifetime"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["lifetime"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"repository": "acme/app",
+			"number": 7,
+			"version": 1,
+			"installationId": "12",
+			"externalId": "34",
+			"connection": "c",
+			"lifetime": "5"
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["lifetime"],
+				"message": "Invalid input: expected string, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["lifetime"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["lifetime"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["repository"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["version"],
+				"message": "Invalid input: expected number, received undefined"
+			}
+		]
+	},
+	{
+		"output": {
+			"repository": "acme/app",
+			"number": 7,
+			"version": 1,
+			"externalId": "34",
+			"connection": "c",
+			"lifetime": ""
+		}
+	},
+	{
+		"output": {
+			"repository": "acme/app",
+			"number": 7,
+			"version": 1,
+			"installationId": "12",
+			"connection": "c",
+			"lifetime": ""
+		}
+	},
+	{
+		"output": {
+			"repository": "acme/app",
+			"number": 7,
+			"version": 1,
+			"installationId": "12",
+			"externalId": "34",
+			"lifetime": ""
+		}
+	},
+	{
+		"output": {
+			"repository": "acme/app",
+			"number": 7,
+			"version": 1,
+			"installationId": "12",
+			"externalId": "34",
+			"connection": "c"
+		}
+	},
+	{
+		"output": {
+			"repository": "acme/app",
+			"number": 7,
+			"version": 1,
+			"installationId": "12",
+			"externalId": "34",
+			"connection": "c",
+			"lifetime": ""
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["repository"],
+				"message": "Invalid input: expected string, received undefined"
+			},
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received undefined"
+			},
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["version"],
+				"message": "Invalid input: expected number, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"output": {
+			"installationId": "12",
+			"externalId": "34",
+			"number": 7,
+			"attempts": 0,
+			"nextAt": 1700000000000,
+			"version": "0c8b9f1e-3a5d-4c2b-9e7f-1a2b3c4d5e6f",
+			"connection": "c",
+			"lifetime": "",
+			"observationVersion": 3,
+			"suspendedAt": 1700000000002
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["installationId"],
+				"message": "Too small: expected string to have >=1 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"installationId": " ",
+			"externalId": "34",
+			"number": 7,
+			"attempts": 0,
+			"nextAt": 1700000000000,
+			"version": "0c8b9f1e-3a5d-4c2b-9e7f-1a2b3c4d5e6f",
+			"connection": "c",
+			"lifetime": "",
+			"observationVersion": 3,
+			"suspendedAt": 1700000000002
+		}
+	},
+	{
+		"output": {
+			"installationId": "a",
+			"externalId": "34",
+			"number": 7,
+			"attempts": 0,
+			"nextAt": 1700000000000,
+			"version": "0c8b9f1e-3a5d-4c2b-9e7f-1a2b3c4d5e6f",
+			"connection": "c",
+			"lifetime": "",
+			"observationVersion": 3,
+			"suspendedAt": 1700000000002
+		}
+	},
+	{
+		"output": {
+			"installationId": "acme/app",
+			"externalId": "34",
+			"number": 7,
+			"attempts": 0,
+			"nextAt": 1700000000000,
+			"version": "0c8b9f1e-3a5d-4c2b-9e7f-1a2b3c4d5e6f",
+			"connection": "c",
+			"lifetime": "",
+			"observationVersion": 3,
+			"suspendedAt": 1700000000002
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["installationId"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["installationId"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["installationId"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["installationId"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["installationId"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"installationId": "5",
+			"externalId": "34",
+			"number": 7,
+			"attempts": 0,
+			"nextAt": 1700000000000,
+			"version": "0c8b9f1e-3a5d-4c2b-9e7f-1a2b3c4d5e6f",
+			"connection": "c",
+			"lifetime": "",
+			"observationVersion": 3,
+			"suspendedAt": 1700000000002
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["installationId"],
+				"message": "Invalid input: expected string, received array"
+			},
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["installationId"],
+				"message": "Too small: expected array to have >=1 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["installationId"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["installationId"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["externalId"],
+				"message": "Too small: expected string to have >=1 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"installationId": "12",
+			"externalId": " ",
+			"number": 7,
+			"attempts": 0,
+			"nextAt": 1700000000000,
+			"version": "0c8b9f1e-3a5d-4c2b-9e7f-1a2b3c4d5e6f",
+			"connection": "c",
+			"lifetime": "",
+			"observationVersion": 3,
+			"suspendedAt": 1700000000002
+		}
+	},
+	{
+		"output": {
+			"installationId": "12",
+			"externalId": "a",
+			"number": 7,
+			"attempts": 0,
+			"nextAt": 1700000000000,
+			"version": "0c8b9f1e-3a5d-4c2b-9e7f-1a2b3c4d5e6f",
+			"connection": "c",
+			"lifetime": "",
+			"observationVersion": 3,
+			"suspendedAt": 1700000000002
+		}
+	},
+	{
+		"output": {
+			"installationId": "12",
+			"externalId": "acme/app",
+			"number": 7,
+			"attempts": 0,
+			"nextAt": 1700000000000,
+			"version": "0c8b9f1e-3a5d-4c2b-9e7f-1a2b3c4d5e6f",
+			"connection": "c",
+			"lifetime": "",
+			"observationVersion": 3,
+			"suspendedAt": 1700000000002
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["externalId"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["externalId"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["externalId"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["externalId"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["externalId"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"installationId": "12",
+			"externalId": "5",
+			"number": 7,
+			"attempts": 0,
+			"nextAt": 1700000000000,
+			"version": "0c8b9f1e-3a5d-4c2b-9e7f-1a2b3c4d5e6f",
+			"connection": "c",
+			"lifetime": "",
+			"observationVersion": 3,
+			"suspendedAt": 1700000000002
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["externalId"],
+				"message": "Invalid input: expected string, received array"
+			},
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["externalId"],
+				"message": "Too small: expected array to have >=1 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["externalId"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["externalId"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": false,
+				"path": ["number"],
+				"message": "Too small: expected number to be >0"
+			}
+		]
+	},
+	{
+		"output": {
+			"installationId": "12",
+			"externalId": "34",
+			"number": 1,
+			"attempts": 0,
+			"nextAt": 1700000000000,
+			"version": "0c8b9f1e-3a5d-4c2b-9e7f-1a2b3c4d5e6f",
+			"connection": "c",
+			"lifetime": "",
+			"observationVersion": 3,
+			"suspendedAt": 1700000000002
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": false,
+				"path": ["number"],
+				"message": "Too small: expected number to be >0"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "int",
+				"format": "safeint",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected int, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": false,
+				"path": ["number"],
+				"message": "Too small: expected number to be >0"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "too_big",
+				"maximum": 9007199254740991,
+				"note": "Integers must be within the safe integer range.",
+				"origin": "int",
+				"inclusive": true,
+				"path": ["number"],
+				"message": "Too big: expected int to be <=9007199254740991"
+			},
+			{
+				"origin": "number",
+				"code": "too_big",
+				"maximum": 9007199254740991,
+				"inclusive": true,
+				"path": ["number"],
+				"message": "Too big: expected number to be <=9007199254740991"
+			}
+		]
+	},
+	{
+		"output": {
+			"installationId": "12",
+			"externalId": "34",
+			"number": 9007199254740991,
+			"attempts": 0,
+			"nextAt": 1700000000000,
+			"version": "0c8b9f1e-3a5d-4c2b-9e7f-1a2b3c4d5e6f",
+			"connection": "c",
+			"lifetime": "",
+			"observationVersion": 3,
+			"suspendedAt": 1700000000002
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"received": "Infinity",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received Infinity"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received boolean"
+			}
+		]
+	},
+	{
+		"output": {
+			"installationId": "12",
+			"externalId": "34",
+			"number": 5,
+			"attempts": 0,
+			"nextAt": 1700000000000,
+			"version": "0c8b9f1e-3a5d-4c2b-9e7f-1a2b3c4d5e6f",
+			"connection": "c",
+			"lifetime": "",
+			"observationVersion": 3,
+			"suspendedAt": 1700000000002
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"received": "NaN",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"installationId": "12",
+			"externalId": "34",
+			"number": 7,
+			"attempts": 0,
+			"nextAt": 1700000000000,
+			"version": "0c8b9f1e-3a5d-4c2b-9e7f-1a2b3c4d5e6f",
+			"connection": "c",
+			"lifetime": "",
+			"observationVersion": 3,
+			"suspendedAt": 1700000000002
+		}
+	},
+	{
+		"output": {
+			"installationId": "12",
+			"externalId": "34",
+			"number": 7,
+			"attempts": 1,
+			"nextAt": 1700000000000,
+			"version": "0c8b9f1e-3a5d-4c2b-9e7f-1a2b3c4d5e6f",
+			"connection": "c",
+			"lifetime": "",
+			"observationVersion": 3,
+			"suspendedAt": 1700000000002
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": true,
+				"path": ["attempts"],
+				"message": "Too small: expected number to be >=0"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "int",
+				"format": "safeint",
+				"code": "invalid_type",
+				"path": ["attempts"],
+				"message": "Invalid input: expected int, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"installationId": "12",
+			"externalId": "34",
+			"number": 7,
+			"attempts": 0,
+			"nextAt": 1700000000000,
+			"version": "0c8b9f1e-3a5d-4c2b-9e7f-1a2b3c4d5e6f",
+			"connection": "c",
+			"lifetime": "",
+			"observationVersion": 3,
+			"suspendedAt": 1700000000002
+		}
+	},
+	{
+		"issues": [
+			{
+				"code": "too_big",
+				"maximum": 9007199254740991,
+				"note": "Integers must be within the safe integer range.",
+				"origin": "int",
+				"inclusive": true,
+				"path": ["attempts"],
+				"message": "Too big: expected int to be <=9007199254740991"
+			}
+		]
+	},
+	{
+		"output": {
+			"installationId": "12",
+			"externalId": "34",
+			"number": 7,
+			"attempts": 9007199254740991,
+			"nextAt": 1700000000000,
+			"version": "0c8b9f1e-3a5d-4c2b-9e7f-1a2b3c4d5e6f",
+			"connection": "c",
+			"lifetime": "",
+			"observationVersion": 3,
+			"suspendedAt": 1700000000002
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"received": "Infinity",
+				"path": ["attempts"],
+				"message": "Invalid input: expected number, received Infinity"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["attempts"],
+				"message": "Invalid input: expected number, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["attempts"],
+				"message": "Invalid input: expected number, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["attempts"],
+				"message": "Invalid input: expected number, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["attempts"],
+				"message": "Invalid input: expected number, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["attempts"],
+				"message": "Invalid input: expected number, received boolean"
+			}
+		]
+	},
+	{
+		"output": {
+			"installationId": "12",
+			"externalId": "34",
+			"number": 7,
+			"attempts": 5,
+			"nextAt": 1700000000000,
+			"version": "0c8b9f1e-3a5d-4c2b-9e7f-1a2b3c4d5e6f",
+			"connection": "c",
+			"lifetime": "",
+			"observationVersion": 3,
+			"suspendedAt": 1700000000002
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["attempts"],
+				"message": "Invalid input: expected number, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["attempts"],
+				"message": "Invalid input: expected number, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["attempts"],
+				"message": "Invalid input: expected number, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"received": "NaN",
+				"path": ["attempts"],
+				"message": "Invalid input: expected number, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": false,
+				"path": ["nextAt"],
+				"message": "Too small: expected number to be >0"
+			}
+		]
+	},
+	{
+		"output": {
+			"installationId": "12",
+			"externalId": "34",
+			"number": 7,
+			"attempts": 0,
+			"nextAt": 1,
+			"version": "0c8b9f1e-3a5d-4c2b-9e7f-1a2b3c4d5e6f",
+			"connection": "c",
+			"lifetime": "",
+			"observationVersion": 3,
+			"suspendedAt": 1700000000002
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": false,
+				"path": ["nextAt"],
+				"message": "Too small: expected number to be >0"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "int",
+				"format": "safeint",
+				"code": "invalid_type",
+				"path": ["nextAt"],
+				"message": "Invalid input: expected int, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": false,
+				"path": ["nextAt"],
+				"message": "Too small: expected number to be >0"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "too_big",
+				"maximum": 9007199254740991,
+				"note": "Integers must be within the safe integer range.",
+				"origin": "int",
+				"inclusive": true,
+				"path": ["nextAt"],
+				"message": "Too big: expected int to be <=9007199254740991"
+			}
+		]
+	},
+	{
+		"output": {
+			"installationId": "12",
+			"externalId": "34",
+			"number": 7,
+			"attempts": 0,
+			"nextAt": 9007199254740991,
+			"version": "0c8b9f1e-3a5d-4c2b-9e7f-1a2b3c4d5e6f",
+			"connection": "c",
+			"lifetime": "",
+			"observationVersion": 3,
+			"suspendedAt": 1700000000002
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"received": "Infinity",
+				"path": ["nextAt"],
+				"message": "Invalid input: expected number, received Infinity"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["nextAt"],
+				"message": "Invalid input: expected number, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["nextAt"],
+				"message": "Invalid input: expected number, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["nextAt"],
+				"message": "Invalid input: expected number, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["nextAt"],
+				"message": "Invalid input: expected number, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["nextAt"],
+				"message": "Invalid input: expected number, received boolean"
+			}
+		]
+	},
+	{
+		"output": {
+			"installationId": "12",
+			"externalId": "34",
+			"number": 7,
+			"attempts": 0,
+			"nextAt": 5,
+			"version": "0c8b9f1e-3a5d-4c2b-9e7f-1a2b3c4d5e6f",
+			"connection": "c",
+			"lifetime": "",
+			"observationVersion": 3,
+			"suspendedAt": 1700000000002
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["nextAt"],
+				"message": "Invalid input: expected number, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["nextAt"],
+				"message": "Invalid input: expected number, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["nextAt"],
+				"message": "Invalid input: expected number, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"received": "NaN",
+				"path": ["nextAt"],
+				"message": "Invalid input: expected number, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"installationId": "12",
+			"externalId": "34",
+			"number": 7,
+			"attempts": 0,
+			"nextAt": 1700000000000,
+			"version": "0c8b9f1e-3a5d-4c2b-9e7f-1a2b3c4d5e6f",
+			"connection": "c",
+			"lifetime": "",
+			"observationVersion": 3,
+			"suspendedAt": 1700000000002
+		}
+	},
+	{
+		"output": {
+			"installationId": "12",
+			"externalId": "34",
+			"number": 7,
+			"attempts": 0,
+			"nextAt": 1700000000000,
+			"version": "0C8B9F1E-3A5D-4C2B-9E7F-1A2B3C4D5E6F",
+			"connection": "c",
+			"lifetime": "",
+			"observationVersion": 3,
+			"suspendedAt": 1700000000002
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "uuid",
+				"pattern": "/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/",
+				"path": ["version"],
+				"message": "Invalid UUID"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "uuid",
+				"pattern": "/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/",
+				"path": ["version"],
+				"message": "Invalid UUID"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "uuid",
+				"pattern": "/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/",
+				"path": ["version"],
+				"message": "Invalid UUID"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["version"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["version"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["version"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["version"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["version"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "uuid",
+				"pattern": "/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/",
+				"path": ["version"],
+				"message": "Invalid UUID"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["version"],
+				"message": "Invalid input: expected string, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["version"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["version"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["connection"],
+				"message": "Too small: expected string to have >=1 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"installationId": "12",
+			"externalId": "34",
+			"number": 7,
+			"attempts": 0,
+			"nextAt": 1700000000000,
+			"version": "0c8b9f1e-3a5d-4c2b-9e7f-1a2b3c4d5e6f",
+			"connection": " ",
+			"lifetime": "",
+			"observationVersion": 3,
+			"suspendedAt": 1700000000002
+		}
+	},
+	{
+		"output": {
+			"installationId": "12",
+			"externalId": "34",
+			"number": 7,
+			"attempts": 0,
+			"nextAt": 1700000000000,
+			"version": "0c8b9f1e-3a5d-4c2b-9e7f-1a2b3c4d5e6f",
+			"connection": "a",
+			"lifetime": "",
+			"observationVersion": 3,
+			"suspendedAt": 1700000000002
+		}
+	},
+	{
+		"output": {
+			"installationId": "12",
+			"externalId": "34",
+			"number": 7,
+			"attempts": 0,
+			"nextAt": 1700000000000,
+			"version": "0c8b9f1e-3a5d-4c2b-9e7f-1a2b3c4d5e6f",
+			"connection": "acme/app",
+			"lifetime": "",
+			"observationVersion": 3,
+			"suspendedAt": 1700000000002
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["connection"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"output": {
+			"installationId": "12",
+			"externalId": "34",
+			"number": 7,
+			"attempts": 0,
+			"nextAt": 1700000000000,
+			"version": "0c8b9f1e-3a5d-4c2b-9e7f-1a2b3c4d5e6f",
+			"lifetime": "",
+			"observationVersion": 3,
+			"suspendedAt": 1700000000002
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["connection"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["connection"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["connection"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"installationId": "12",
+			"externalId": "34",
+			"number": 7,
+			"attempts": 0,
+			"nextAt": 1700000000000,
+			"version": "0c8b9f1e-3a5d-4c2b-9e7f-1a2b3c4d5e6f",
+			"connection": "5",
+			"lifetime": "",
+			"observationVersion": 3,
+			"suspendedAt": 1700000000002
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["connection"],
+				"message": "Invalid input: expected string, received array"
+			},
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["connection"],
+				"message": "Too small: expected array to have >=1 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["connection"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["connection"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"installationId": "12",
+			"externalId": "34",
+			"number": 7,
+			"attempts": 0,
+			"nextAt": 1700000000000,
+			"version": "0c8b9f1e-3a5d-4c2b-9e7f-1a2b3c4d5e6f",
+			"connection": "c",
+			"lifetime": "",
+			"observationVersion": 3,
+			"suspendedAt": 1700000000002
+		}
+	},
+	{
+		"output": {
+			"installationId": "12",
+			"externalId": "34",
+			"number": 7,
+			"attempts": 0,
+			"nextAt": 1700000000000,
+			"version": "0c8b9f1e-3a5d-4c2b-9e7f-1a2b3c4d5e6f",
+			"connection": "c",
+			"lifetime": " ",
+			"observationVersion": 3,
+			"suspendedAt": 1700000000002
+		}
+	},
+	{
+		"output": {
+			"installationId": "12",
+			"externalId": "34",
+			"number": 7,
+			"attempts": 0,
+			"nextAt": 1700000000000,
+			"version": "0c8b9f1e-3a5d-4c2b-9e7f-1a2b3c4d5e6f",
+			"connection": "c",
+			"lifetime": "a",
+			"observationVersion": 3,
+			"suspendedAt": 1700000000002
+		}
+	},
+	{
+		"output": {
+			"installationId": "12",
+			"externalId": "34",
+			"number": 7,
+			"attempts": 0,
+			"nextAt": 1700000000000,
+			"version": "0c8b9f1e-3a5d-4c2b-9e7f-1a2b3c4d5e6f",
+			"connection": "c",
+			"lifetime": "acme/app",
+			"observationVersion": 3,
+			"suspendedAt": 1700000000002
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["lifetime"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"output": {
+			"installationId": "12",
+			"externalId": "34",
+			"number": 7,
+			"attempts": 0,
+			"nextAt": 1700000000000,
+			"version": "0c8b9f1e-3a5d-4c2b-9e7f-1a2b3c4d5e6f",
+			"connection": "c",
+			"observationVersion": 3,
+			"suspendedAt": 1700000000002
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["lifetime"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["lifetime"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["lifetime"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"installationId": "12",
+			"externalId": "34",
+			"number": 7,
+			"attempts": 0,
+			"nextAt": 1700000000000,
+			"version": "0c8b9f1e-3a5d-4c2b-9e7f-1a2b3c4d5e6f",
+			"connection": "c",
+			"lifetime": "5",
+			"observationVersion": 3,
+			"suspendedAt": 1700000000002
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["lifetime"],
+				"message": "Invalid input: expected string, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["lifetime"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["lifetime"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": false,
+				"path": ["observationVersion"],
+				"message": "Too small: expected number to be >0"
+			}
+		]
+	},
+	{
+		"output": {
+			"installationId": "12",
+			"externalId": "34",
+			"number": 7,
+			"attempts": 0,
+			"nextAt": 1700000000000,
+			"version": "0c8b9f1e-3a5d-4c2b-9e7f-1a2b3c4d5e6f",
+			"connection": "c",
+			"lifetime": "",
+			"observationVersion": 1,
+			"suspendedAt": 1700000000002
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": false,
+				"path": ["observationVersion"],
+				"message": "Too small: expected number to be >0"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "int",
+				"format": "safeint",
+				"code": "invalid_type",
+				"path": ["observationVersion"],
+				"message": "Invalid input: expected int, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": false,
+				"path": ["observationVersion"],
+				"message": "Too small: expected number to be >0"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "too_big",
+				"maximum": 9007199254740991,
+				"note": "Integers must be within the safe integer range.",
+				"origin": "int",
+				"inclusive": true,
+				"path": ["observationVersion"],
+				"message": "Too big: expected int to be <=9007199254740991"
+			}
+		]
+	},
+	{
+		"output": {
+			"installationId": "12",
+			"externalId": "34",
+			"number": 7,
+			"attempts": 0,
+			"nextAt": 1700000000000,
+			"version": "0c8b9f1e-3a5d-4c2b-9e7f-1a2b3c4d5e6f",
+			"connection": "c",
+			"lifetime": "",
+			"observationVersion": 9007199254740991,
+			"suspendedAt": 1700000000002
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"received": "Infinity",
+				"path": ["observationVersion"],
+				"message": "Invalid input: expected number, received Infinity"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["observationVersion"],
+				"message": "Invalid input: expected number, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["observationVersion"],
+				"message": "Invalid input: expected number, received null"
+			}
+		]
+	},
+	{
+		"output": {
+			"installationId": "12",
+			"externalId": "34",
+			"number": 7,
+			"attempts": 0,
+			"nextAt": 1700000000000,
+			"version": "0c8b9f1e-3a5d-4c2b-9e7f-1a2b3c4d5e6f",
+			"connection": "c",
+			"lifetime": "",
+			"suspendedAt": 1700000000002
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["observationVersion"],
+				"message": "Invalid input: expected number, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["observationVersion"],
+				"message": "Invalid input: expected number, received boolean"
+			}
+		]
+	},
+	{
+		"output": {
+			"installationId": "12",
+			"externalId": "34",
+			"number": 7,
+			"attempts": 0,
+			"nextAt": 1700000000000,
+			"version": "0c8b9f1e-3a5d-4c2b-9e7f-1a2b3c4d5e6f",
+			"connection": "c",
+			"lifetime": "",
+			"observationVersion": 5,
+			"suspendedAt": 1700000000002
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["observationVersion"],
+				"message": "Invalid input: expected number, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["observationVersion"],
+				"message": "Invalid input: expected number, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["observationVersion"],
+				"message": "Invalid input: expected number, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"received": "NaN",
+				"path": ["observationVersion"],
+				"message": "Invalid input: expected number, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": false,
+				"path": ["suspendedAt"],
+				"message": "Too small: expected number to be >0"
+			}
+		]
+	},
+	{
+		"output": {
+			"installationId": "12",
+			"externalId": "34",
+			"number": 7,
+			"attempts": 0,
+			"nextAt": 1700000000000,
+			"version": "0c8b9f1e-3a5d-4c2b-9e7f-1a2b3c4d5e6f",
+			"connection": "c",
+			"lifetime": "",
+			"observationVersion": 3,
+			"suspendedAt": 1
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": false,
+				"path": ["suspendedAt"],
+				"message": "Too small: expected number to be >0"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "int",
+				"format": "safeint",
+				"code": "invalid_type",
+				"path": ["suspendedAt"],
+				"message": "Invalid input: expected int, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": false,
+				"path": ["suspendedAt"],
+				"message": "Too small: expected number to be >0"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "too_big",
+				"maximum": 9007199254740991,
+				"note": "Integers must be within the safe integer range.",
+				"origin": "int",
+				"inclusive": true,
+				"path": ["suspendedAt"],
+				"message": "Too big: expected int to be <=9007199254740991"
+			}
+		]
+	},
+	{
+		"output": {
+			"installationId": "12",
+			"externalId": "34",
+			"number": 7,
+			"attempts": 0,
+			"nextAt": 1700000000000,
+			"version": "0c8b9f1e-3a5d-4c2b-9e7f-1a2b3c4d5e6f",
+			"connection": "c",
+			"lifetime": "",
+			"observationVersion": 3,
+			"suspendedAt": 9007199254740991
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"received": "Infinity",
+				"path": ["suspendedAt"],
+				"message": "Invalid input: expected number, received Infinity"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["suspendedAt"],
+				"message": "Invalid input: expected number, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["suspendedAt"],
+				"message": "Invalid input: expected number, received null"
+			}
+		]
+	},
+	{
+		"output": {
+			"installationId": "12",
+			"externalId": "34",
+			"number": 7,
+			"attempts": 0,
+			"nextAt": 1700000000000,
+			"version": "0c8b9f1e-3a5d-4c2b-9e7f-1a2b3c4d5e6f",
+			"connection": "c",
+			"lifetime": "",
+			"observationVersion": 3
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["suspendedAt"],
+				"message": "Invalid input: expected number, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["suspendedAt"],
+				"message": "Invalid input: expected number, received boolean"
+			}
+		]
+	},
+	{
+		"output": {
+			"installationId": "12",
+			"externalId": "34",
+			"number": 7,
+			"attempts": 0,
+			"nextAt": 1700000000000,
+			"version": "0c8b9f1e-3a5d-4c2b-9e7f-1a2b3c4d5e6f",
+			"connection": "c",
+			"lifetime": "",
+			"observationVersion": 3,
+			"suspendedAt": 5
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["suspendedAt"],
+				"message": "Invalid input: expected number, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["suspendedAt"],
+				"message": "Invalid input: expected number, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["suspendedAt"],
+				"message": "Invalid input: expected number, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"received": "NaN",
+				"path": ["suspendedAt"],
+				"message": "Invalid input: expected number, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["installationId"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["externalId"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["attempts"],
+				"message": "Invalid input: expected number, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["nextAt"],
+				"message": "Invalid input: expected number, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["version"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"output": {
+			"installationId": "12",
+			"externalId": "34",
+			"number": 7,
+			"attempts": 0,
+			"nextAt": 1700000000000,
+			"version": "0c8b9f1e-3a5d-4c2b-9e7f-1a2b3c4d5e6f",
+			"lifetime": "",
+			"observationVersion": 3,
+			"suspendedAt": 1700000000002
+		}
+	},
+	{
+		"output": {
+			"installationId": "12",
+			"externalId": "34",
+			"number": 7,
+			"attempts": 0,
+			"nextAt": 1700000000000,
+			"version": "0c8b9f1e-3a5d-4c2b-9e7f-1a2b3c4d5e6f",
+			"connection": "c",
+			"observationVersion": 3,
+			"suspendedAt": 1700000000002
+		}
+	},
+	{
+		"output": {
+			"installationId": "12",
+			"externalId": "34",
+			"number": 7,
+			"attempts": 0,
+			"nextAt": 1700000000000,
+			"version": "0c8b9f1e-3a5d-4c2b-9e7f-1a2b3c4d5e6f",
+			"connection": "c",
+			"lifetime": "",
+			"suspendedAt": 1700000000002
+		}
+	},
+	{
+		"output": {
+			"installationId": "12",
+			"externalId": "34",
+			"number": 7,
+			"attempts": 0,
+			"nextAt": 1700000000000,
+			"version": "0c8b9f1e-3a5d-4c2b-9e7f-1a2b3c4d5e6f",
+			"connection": "c",
+			"lifetime": "",
+			"observationVersion": 3
+		}
+	},
+	{
+		"output": {
+			"installationId": "12",
+			"externalId": "34",
+			"number": 7,
+			"attempts": 0,
+			"nextAt": 1700000000000,
+			"version": "0c8b9f1e-3a5d-4c2b-9e7f-1a2b3c4d5e6f",
+			"connection": "c",
+			"lifetime": "",
+			"observationVersion": 3,
+			"suspendedAt": 1700000000002
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["installationId"],
+				"message": "Invalid input: expected string, received undefined"
+			},
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["externalId"],
+				"message": "Invalid input: expected string, received undefined"
+			},
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received undefined"
+			},
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["attempts"],
+				"message": "Invalid input: expected number, received undefined"
+			},
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["nextAt"],
+				"message": "Invalid input: expected number, received undefined"
+			},
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["version"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{ "output": { "id": "delivery-1", "timestamp": "1700000000", "signature": "sha256=ab" } },
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["id"],
+				"message": "Too small: expected string to have >=1 characters"
+			},
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[\\x21-\\x7e]+$/",
+				"path": ["id"],
+				"message": "Invalid string: must match pattern /^[\\x21-\\x7e]+$/"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[\\x21-\\x7e]+$/",
+				"path": ["id"],
+				"message": "Invalid string: must match pattern /^[\\x21-\\x7e]+$/"
+			}
+		]
+	},
+	{
+		"output": {
+			"id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"timestamp": "1700000000",
+			"signature": "sha256=ab"
+		}
+	},
+	{
+		"output": {
+			"id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"timestamp": "1700000000",
+			"signature": "sha256=ab"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 256,
+				"inclusive": true,
+				"path": ["id"],
+				"message": "Too big: expected string to have <=256 characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[\\x21-\\x7e]+$/",
+				"path": ["id"],
+				"message": "Invalid string: must match pattern /^[\\x21-\\x7e]+$/"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["id"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["id"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["id"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["id"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["id"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{ "output": { "id": "5", "timestamp": "1700000000", "signature": "sha256=ab" } },
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["id"],
+				"message": "Invalid input: expected string, received array"
+			},
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["id"],
+				"message": "Too small: expected array to have >=1 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["id"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["id"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[\\x21-\\x7e]+$/",
+				"path": ["id"],
+				"message": "Invalid string: must match pattern /^[\\x21-\\x7e]+$/"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[\\x21-\\x7e]+$/",
+				"path": ["id"],
+				"message": "Invalid string: must match pattern /^[\\x21-\\x7e]+$/"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[\\x21-\\x7e]+$/",
+				"path": ["id"],
+				"message": "Invalid string: must match pattern /^[\\x21-\\x7e]+$/"
+			}
+		]
+	},
+	{ "output": { "id": "~!", "timestamp": "1700000000", "signature": "sha256=ab" } },
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[\\x21-\\x7e]+$/",
+				"path": ["id"],
+				"message": "Invalid string: must match pattern /^[\\x21-\\x7e]+$/"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["timestamp"],
+				"message": "Too small: expected string to have >=1 characters"
+			}
+		]
+	},
+	{ "output": { "id": "delivery-1", "timestamp": " ", "signature": "sha256=ab" } },
+	{
+		"output": { "id": "delivery-1", "timestamp": "aaaaaaaaaaaaaaaaaaa", "signature": "sha256=ab" }
+	},
+	{
+		"output": { "id": "delivery-1", "timestamp": "aaaaaaaaaaaaaaaaaaaa", "signature": "sha256=ab" }
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 20,
+				"inclusive": true,
+				"path": ["timestamp"],
+				"message": "Too big: expected string to have <=20 characters"
+			}
+		]
+	},
+	{
+		"output": { "id": "delivery-1", "timestamp": "aaaaaaaaaaaaaaaaaaa😀", "signature": "sha256=ab" }
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["timestamp"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["timestamp"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["timestamp"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["timestamp"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["timestamp"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{ "output": { "id": "delivery-1", "timestamp": "5", "signature": "sha256=ab" } },
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["timestamp"],
+				"message": "Invalid input: expected string, received array"
+			},
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["timestamp"],
+				"message": "Too small: expected array to have >=1 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["timestamp"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["timestamp"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["signature"],
+				"message": "Too small: expected string to have >=1 characters"
+			}
+		]
+	},
+	{ "output": { "id": "delivery-1", "timestamp": "1700000000", "signature": " " } },
+	{
+		"output": {
+			"id": "delivery-1",
+			"timestamp": "1700000000",
+			"signature": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"output": {
+			"id": "delivery-1",
+			"timestamp": "1700000000",
+			"signature": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 2000,
+				"inclusive": true,
+				"path": ["signature"],
+				"message": "Too big: expected string to have <=2000 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"id": "delivery-1",
+			"timestamp": "1700000000",
+			"signature": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa😀"
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["signature"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["signature"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["signature"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["signature"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["signature"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{ "output": { "id": "delivery-1", "timestamp": "1700000000", "signature": "5" } },
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["signature"],
+				"message": "Invalid input: expected string, received array"
+			},
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["signature"],
+				"message": "Too small: expected array to have >=1 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["signature"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["signature"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["id"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["timestamp"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["signature"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{ "output": { "id": "delivery-1", "timestamp": "1700000000", "signature": "sha256=ab" } },
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["id"],
+				"message": "Invalid input: expected string, received undefined"
+			},
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["timestamp"],
+				"message": "Invalid input: expected string, received undefined"
+			},
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["signature"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"output": {
+			"triggerId": "t1",
+			"headers": { "id": "delivery-1", "timestamp": "1700000000", "signature": "sha256=ab" },
+			"body": "{}"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["triggerId"],
+				"message": "Too small: expected string to have >=1 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"triggerId": " ",
+			"headers": { "id": "delivery-1", "timestamp": "1700000000", "signature": "sha256=ab" },
+			"body": "{}"
+		}
+	},
+	{
+		"output": {
+			"triggerId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"headers": { "id": "delivery-1", "timestamp": "1700000000", "signature": "sha256=ab" },
+			"body": "{}"
+		}
+	},
+	{
+		"output": {
+			"triggerId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"headers": { "id": "delivery-1", "timestamp": "1700000000", "signature": "sha256=ab" },
+			"body": "{}"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 64,
+				"inclusive": true,
+				"path": ["triggerId"],
+				"message": "Too big: expected string to have <=64 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"triggerId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa😀",
+			"headers": { "id": "delivery-1", "timestamp": "1700000000", "signature": "sha256=ab" },
+			"body": "{}"
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["triggerId"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["triggerId"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["triggerId"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["triggerId"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["triggerId"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"triggerId": "5",
+			"headers": { "id": "delivery-1", "timestamp": "1700000000", "signature": "sha256=ab" },
+			"body": "{}"
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["triggerId"],
+				"message": "Invalid input: expected string, received array"
+			},
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["triggerId"],
+				"message": "Too small: expected array to have >=1 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["triggerId"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["triggerId"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"triggerId": "t1",
+			"headers": { "id": "delivery-1", "timestamp": "1700000000", "signature": "sha256=ab" },
+			"body": "{}"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["headers", "id"],
+				"message": "Too small: expected string to have >=1 characters"
+			},
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[\\x21-\\x7e]+$/",
+				"path": ["headers", "id"],
+				"message": "Invalid string: must match pattern /^[\\x21-\\x7e]+$/"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["headers", "timestamp"],
+				"message": "Invalid input: expected string, received undefined"
+			},
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["headers", "signature"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["headers"],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["headers"],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["headers"],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["headers"],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["headers"],
+				"message": "Invalid input: expected object, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["headers"],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["headers"],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["headers", "id"],
+				"message": "Invalid input: expected string, received undefined"
+			},
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["headers", "timestamp"],
+				"message": "Invalid input: expected string, received undefined"
+			},
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["headers", "signature"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["headers"],
+				"message": "Invalid input: expected object, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"triggerId": "t1",
+			"headers": { "id": "delivery-1", "timestamp": "1700000000", "signature": "sha256=ab" },
+			"body": ""
+		}
+	},
+	{
+		"output": {
+			"triggerId": "t1",
+			"headers": { "id": "delivery-1", "timestamp": "1700000000", "signature": "sha256=ab" },
+			"body": {
+				"textOf": 65536,
+				"sha256": "bf718b6f653bebc184e1479f1935b8da974d701b893afcf49e701f3e2f9f9c5a"
+			}
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 65536,
+				"inclusive": true,
+				"path": ["body"],
+				"message": "Too big: expected string to have <=65536 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"triggerId": "t1",
+			"headers": { "id": "delivery-1", "timestamp": "1700000000", "signature": "sha256=ab" },
+			"body": {
+				"bytes": 0,
+				"sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+			}
+		}
+	},
+	{
+		"output": {
+			"triggerId": "t1",
+			"headers": { "id": "delivery-1", "timestamp": "1700000000", "signature": "sha256=ab" },
+			"body": {
+				"bytes": 3,
+				"sha256": "8a6ae15122001229edb8866f56e342af12ae8187203c3e3b33931743e7c0c48d"
+			}
+		}
+	},
+	{
+		"output": {
+			"triggerId": "t1",
+			"headers": { "id": "delivery-1", "timestamp": "1700000000", "signature": "sha256=ab" },
+			"body": {
+				"bytes": 65536,
+				"sha256": "fa054f9e77b50a9d00c7ea2157a90f0afb065d69be5c3b53dbeaecb62aebb452"
+			}
+		}
+	},
+	{ "issues": [{ "code": "custom", "path": ["body"], "message": "Invalid input" }] },
+	{
+		"issues": [
+			{
+				"code": "invalid_union",
+				"errors": [
+					[
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": [],
+							"message": "Invalid input: expected string, received Uint16Array"
+						}
+					],
+					[{ "code": "custom", "path": [], "message": "Invalid input" }]
+				],
+				"path": ["body"],
+				"message": "Invalid input"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_union",
+				"errors": [
+					[
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": [],
+							"message": "Invalid input: expected string, received object"
+						}
+					],
+					[{ "code": "custom", "path": [], "message": "Invalid input" }]
+				],
+				"path": ["body"],
+				"message": "Invalid input"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_union",
+				"errors": [
+					[
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": [],
+							"message": "Invalid input: expected string, received object"
+						}
+					],
+					[{ "code": "custom", "path": [], "message": "Invalid input" }]
+				],
+				"path": ["body"],
+				"message": "Invalid input"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_union",
+				"errors": [
+					[
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": [],
+							"message": "Invalid input: expected string, received number"
+						}
+					],
+					[{ "code": "custom", "path": [], "message": "Invalid input" }]
+				],
+				"path": ["body"],
+				"message": "Invalid input"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_union",
+				"errors": [
+					[
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": [],
+							"message": "Invalid input: expected string, received boolean"
+						}
+					],
+					[{ "code": "custom", "path": [], "message": "Invalid input" }]
+				],
+				"path": ["body"],
+				"message": "Invalid input"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_union",
+				"errors": [
+					[
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": [],
+							"message": "Invalid input: expected string, received array"
+						}
+					],
+					[{ "code": "custom", "path": [], "message": "Invalid input" }]
+				],
+				"path": ["body"],
+				"message": "Invalid input"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_union",
+				"errors": [
+					[
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": [],
+							"message": "Invalid input: expected string, received object"
+						}
+					],
+					[{ "code": "custom", "path": [], "message": "Invalid input" }]
+				],
+				"path": ["body"],
+				"message": "Invalid input"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_union",
+				"errors": [
+					[
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": [],
+							"message": "Invalid input: expected string, received null"
+						}
+					],
+					[{ "code": "custom", "path": [], "message": "Invalid input" }]
+				],
+				"path": ["body"],
+				"message": "Invalid input"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_union",
+				"errors": [
+					[
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": [],
+							"message": "Invalid input: expected string, received undefined"
+						}
+					],
+					[{ "code": "custom", "path": [], "message": "Invalid input" }]
+				],
+				"path": ["body"],
+				"message": "Invalid input"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["triggerId"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["headers"],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_union",
+				"errors": [
+					[
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": [],
+							"message": "Invalid input: expected string, received undefined"
+						}
+					],
+					[{ "code": "custom", "path": [], "message": "Invalid input" }]
+				],
+				"path": ["body"],
+				"message": "Invalid input"
+			}
+		]
+	},
+	{
+		"output": {
+			"triggerId": "t1",
+			"headers": { "id": "delivery-1", "timestamp": "1700000000", "signature": "sha256=ab" },
+			"body": "{}"
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["triggerId"],
+				"message": "Invalid input: expected string, received undefined"
+			},
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["headers"],
+				"message": "Invalid input: expected object, received undefined"
+			},
+			{
+				"code": "invalid_union",
+				"errors": [
+					[
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": [],
+							"message": "Invalid input: expected string, received undefined"
+						}
+					],
+					[{ "code": "custom", "path": [], "message": "Invalid input" }]
+				],
+				"path": ["body"],
+				"message": "Invalid input"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"output": {
+			"agent": "reviewer",
+			"requestId": "r1",
+			"askedBy": "p1",
+			"askedVia": "slack",
+			"task": "Look"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["agent"],
+				"message": "Too small: expected string to have >=1 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"agent": " ",
+			"requestId": "r1",
+			"askedBy": "p1",
+			"askedVia": "slack",
+			"task": "Look"
+		}
+	},
+	{
+		"output": {
+			"agent": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"requestId": "r1",
+			"askedBy": "p1",
+			"askedVia": "slack",
+			"task": "Look"
+		}
+	},
+	{
+		"output": {
+			"agent": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"requestId": "r1",
+			"askedBy": "p1",
+			"askedVia": "slack",
+			"task": "Look"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 200,
+				"inclusive": true,
+				"path": ["agent"],
+				"message": "Too big: expected string to have <=200 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"agent": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa😀",
+			"requestId": "r1",
+			"askedBy": "p1",
+			"askedVia": "slack",
+			"task": "Look"
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["agent"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["agent"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["agent"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["agent"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["agent"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"agent": "5",
+			"requestId": "r1",
+			"askedBy": "p1",
+			"askedVia": "slack",
+			"task": "Look"
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["agent"],
+				"message": "Invalid input: expected string, received array"
+			},
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["agent"],
+				"message": "Too small: expected array to have >=1 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["agent"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["agent"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["requestId"],
+				"message": "Too small: expected string to have >=1 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"agent": "reviewer",
+			"requestId": " ",
+			"askedBy": "p1",
+			"askedVia": "slack",
+			"task": "Look"
+		}
+	},
+	{
+		"output": {
+			"agent": "reviewer",
+			"requestId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"askedBy": "p1",
+			"askedVia": "slack",
+			"task": "Look"
+		}
+	},
+	{
+		"output": {
+			"agent": "reviewer",
+			"requestId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"askedBy": "p1",
+			"askedVia": "slack",
+			"task": "Look"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 64,
+				"inclusive": true,
+				"path": ["requestId"],
+				"message": "Too big: expected string to have <=64 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"agent": "reviewer",
+			"requestId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa😀",
+			"askedBy": "p1",
+			"askedVia": "slack",
+			"task": "Look"
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["requestId"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["requestId"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["requestId"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["requestId"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["requestId"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"agent": "reviewer",
+			"requestId": "5",
+			"askedBy": "p1",
+			"askedVia": "slack",
+			"task": "Look"
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["requestId"],
+				"message": "Invalid input: expected string, received array"
+			},
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["requestId"],
+				"message": "Too small: expected array to have >=1 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["requestId"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["requestId"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["askedBy"],
+				"message": "Too small: expected string to have >=1 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"agent": "reviewer",
+			"requestId": "r1",
+			"askedBy": " ",
+			"askedVia": "slack",
+			"task": "Look"
+		}
+	},
+	{
+		"output": {
+			"agent": "reviewer",
+			"requestId": "r1",
+			"askedBy": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"askedVia": "slack",
+			"task": "Look"
+		}
+	},
+	{
+		"output": {
+			"agent": "reviewer",
+			"requestId": "r1",
+			"askedBy": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"askedVia": "slack",
+			"task": "Look"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 64,
+				"inclusive": true,
+				"path": ["askedBy"],
+				"message": "Too big: expected string to have <=64 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"agent": "reviewer",
+			"requestId": "r1",
+			"askedBy": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa😀",
+			"askedVia": "slack",
+			"task": "Look"
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["askedBy"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["askedBy"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["askedBy"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["askedBy"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["askedBy"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"agent": "reviewer",
+			"requestId": "r1",
+			"askedBy": "5",
+			"askedVia": "slack",
+			"task": "Look"
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["askedBy"],
+				"message": "Invalid input: expected string, received array"
+			},
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["askedBy"],
+				"message": "Too small: expected array to have >=1 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["askedBy"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["askedBy"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"agent": "reviewer",
+			"requestId": "r1",
+			"askedBy": "p1",
+			"askedVia": " ",
+			"task": "Look"
+		}
+	},
+	{
+		"output": {
+			"agent": "reviewer",
+			"requestId": "r1",
+			"askedBy": "p1",
+			"askedVia": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"task": "Look"
+		}
+	},
+	{
+		"output": {
+			"agent": "reviewer",
+			"requestId": "r1",
+			"askedBy": "p1",
+			"askedVia": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"task": "Look"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 200,
+				"inclusive": true,
+				"path": ["askedVia"],
+				"message": "Too big: expected string to have <=200 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"agent": "reviewer",
+			"requestId": "r1",
+			"askedBy": "p1",
+			"askedVia": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa😀",
+			"task": "Look"
+		}
+	},
+	{
+		"output": {
+			"agent": "reviewer",
+			"requestId": "r1",
+			"askedBy": "p1",
+			"askedVia": null,
+			"task": "Look"
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["askedVia"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["askedVia"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["askedVia"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["askedVia"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"agent": "reviewer",
+			"requestId": "r1",
+			"askedBy": "p1",
+			"askedVia": "5",
+			"task": "Look"
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["askedVia"],
+				"message": "Invalid input: expected string, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["askedVia"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["askedVia"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["task"],
+				"message": "Too small: expected string to have >=1 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"agent": "reviewer",
+			"requestId": "r1",
+			"askedBy": "p1",
+			"askedVia": "slack",
+			"task": " "
+		}
+	},
+	{
+		"output": {
+			"agent": "reviewer",
+			"requestId": "r1",
+			"askedBy": "p1",
+			"askedVia": "slack",
+			"task": {
+				"textOf": 19999,
+				"sha256": "842ad077e67e32ac738a82ab382551cf73b17a4ab55daa3017f79f11e547eb81"
+			}
+		}
+	},
+	{
+		"output": {
+			"agent": "reviewer",
+			"requestId": "r1",
+			"askedBy": "p1",
+			"askedVia": "slack",
+			"task": {
+				"textOf": 20000,
+				"sha256": "cc17faaad36649c4603dda4d8ff97cb149722af0bcac0746305a2134ad2d0b97"
+			}
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 20000,
+				"inclusive": true,
+				"path": ["task"],
+				"message": "Too big: expected string to have <=20000 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"agent": "reviewer",
+			"requestId": "r1",
+			"askedBy": "p1",
+			"askedVia": "slack",
+			"task": {
+				"textOf": 20001,
+				"sha256": "8246aa3349f9e88d2196d4ed8bd7697da6fbdba155c08fb32cf8ecc280318678"
+			}
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["task"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["task"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["task"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["task"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["task"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"agent": "reviewer",
+			"requestId": "r1",
+			"askedBy": "p1",
+			"askedVia": "slack",
+			"task": "5"
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["task"],
+				"message": "Invalid input: expected string, received array"
+			},
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["task"],
+				"message": "Too small: expected array to have >=1 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["task"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["task"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["agent"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["requestId"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["askedBy"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["askedVia"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["task"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"output": {
+			"agent": "reviewer",
+			"requestId": "r1",
+			"askedBy": "p1",
+			"askedVia": "slack",
+			"task": "Look"
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["agent"],
+				"message": "Invalid input: expected string, received undefined"
+			},
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["requestId"],
+				"message": "Invalid input: expected string, received undefined"
+			},
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["askedBy"],
+				"message": "Invalid input: expected string, received undefined"
+			},
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["askedVia"],
+				"message": "Invalid input: expected string, received undefined"
+			},
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["task"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	}
+]
