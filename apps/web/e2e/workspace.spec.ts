@@ -11,7 +11,7 @@ import {
 	waitForHydration,
 } from "./helpers";
 
-// What every page's policy could break without any other suite noticing: `nothingRefused` in
+// What every page's policy could break without any other suite noticing: `everyPageSound` in
 // fixtures.ts fails any of these if a page was refused something.
 
 test("someone starts a workspace, adds an agent and talks to it", async ({ page }) => {
