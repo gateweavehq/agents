@@ -1,0 +1,50 @@
+[
+	{
+		"kept": {
+			"keys": ["id", "userId", "expiresAt"],
+			"id": "s-1",
+			"userId": "u-1",
+			"expiresAt": 1800000000000
+		}
+	},
+	{ "kept": { "keys": ["id", "userId", "expiresAt"], "id": "s", "userId": "u", "expiresAt": 0 } },
+	{
+		"kept": { "keys": ["id", "userId", "expiresAt"], "id": "s", "userId": "u", "expiresAt": -1.5 }
+	},
+	{
+		"kept": { "keys": ["id", "userId", "expiresAt"], "id": "s", "userId": "u", "expiresAt": 1e308 }
+	},
+	{ "kept": null },
+	{ "kept": null },
+	{
+		"kept": { "keys": ["id", "userId", "expiresAt"], "id": " ", "userId": "\u0000", "expiresAt": 1 }
+	},
+	{
+		"kept": {
+			"keys": ["id", "userId", "expiresAt"],
+			"id": "😀",
+			"userId": "\ud800",
+			"expiresAt": 1
+		}
+	},
+	{ "kept": null },
+	{ "kept": null },
+	{ "kept": null },
+	{ "kept": null },
+	{ "kept": null },
+	{ "kept": null },
+	{ "kept": null },
+	{ "kept": null },
+	{ "kept": null },
+	{ "kept": null },
+	{ "kept": null },
+	{ "kept": null },
+	{ "kept": null },
+	{ "kept": null },
+	{ "kept": null },
+	{ "kept": null },
+	{ "kept": null },
+	{ "kept": null },
+	{ "kept": null },
+	{ "kept": null }
+]
