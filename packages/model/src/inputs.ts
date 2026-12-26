@@ -507,27 +507,31 @@ export type TeamGraphInput = z.input<typeof teamGraphInput>;
  * A model provider's key, as an owner or admin pastes it. Keys are printable ASCII with no
  * spaces; trimming forgives the newline a copy often brings along.
  */
-export const providerKeyInput = z.object({
-	provider: z.enum(KEYED_PROVIDERS),
-	key: z
-		.string()
-		.trim()
-		.min(8, "That is too short to be a key")
-		.max(1000, "That is too long to be a key")
-		.regex(/^[\x21-\x7e]+$/, "A key has no spaces or special characters"),
+export const providerKeyInput = object({
+	provider: picklist(KEYED_PROVIDERS),
+	key: pipe(
+		string(),
+		v.trim(),
+		minLength(8, "That is too short to be a key"),
+		maxLength(1000, "That is too long to be a key"),
+		matching(/^[\x21-\x7e]+$/, "A key has no spaces or special characters"),
+	),
 });
-export type ProviderKeyInput = z.input<typeof providerKeyInput>;
+export type ProviderKeyInput = v.InferInput<typeof providerKeyInput>;
+
+/** Who saved a key, by name or email, as the registry records it. */
+export const keyAddedBy = pipe(string(), v.trim(), minLength(1), maxLength(200));
 
 /**
  * The workspace's daily and monthly caps on model use with its own provider keys, in US dollars
  * as typed. Empty means no cap; a value that is not a number is kept and allows nothing, so a
  * typo never lifts a cap.
  */
-export const modelKeyCapsInput = z.object({
-	daily: z.string().trim().max(100),
-	monthly: z.string().trim().max(100),
+export const modelKeyCapsInput = object({
+	daily: pipe(string(), v.trim(), maxLength(100)),
+	monthly: pipe(string(), v.trim(), maxLength(100)),
 });
-export type ModelKeyCapsInput = z.input<typeof modelKeyCapsInput>;
+export type ModelKeyCapsInput = v.InferInput<typeof modelKeyCapsInput>;
 
 /**
  * Connecting a GitLab, gitlab.com or a self-managed one, with an access token an owner or admin

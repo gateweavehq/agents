@@ -13,6 +13,7 @@ import {
 	MODEL_PROVIDERS,
 } from "@gateweave/agents-model";
 import { MCP_URLS } from "../../../../packages/model/test/mcp-server-url.corpus";
+import { CAPS, KEY_PROVIDERS, KEYS } from "../../../../packages/model/test/provider-keys.corpus";
 import {
 	AGENT_KEYS,
 	AGENT_NAMES,
@@ -61,6 +62,9 @@ export const INPUTS = [
 	"trackSourceBegin",
 	"trackSourceDisconnect",
 	"trackSourceList",
+	"providerKeySave",
+	"modelKeyCapsSave",
+	"providerKeyCheck",
 ] as const;
 export type InputName = (typeof INPUTS)[number];
 export type InputCase = { input: InputName; value: unknown };
@@ -815,6 +819,28 @@ const SHAPES: Record<InputName, Shape> = {
 		},
 	},
 	trackSourceList: { base: () => ({ slug: "acme" }), pools: { slug: SLUGS } },
+	providerKeySave: {
+		base: () => ({ slug: "acme", key: { provider: "anthropic", key: "sk-abcdefgh" } }),
+		pools: {
+			slug: SLUGS,
+			key: [{ provider: "google", key: "  AIzaSyExample1234  " }, ...otherOwn()],
+			"key.provider": KEY_PROVIDERS,
+			"key.key": KEYS,
+		},
+	},
+	modelKeyCapsSave: {
+		base: () => ({ slug: "acme", caps: { daily: "10", monthly: "" } }),
+		pools: {
+			slug: SLUGS,
+			caps: [{ daily: " 5 ", monthly: "50" }, ...otherOwn()],
+			"caps.daily": CAPS,
+			"caps.monthly": CAPS,
+		},
+	},
+	providerKeyCheck: {
+		base: () => ({ slug: "acme", provider: "openai" }),
+		pools: { slug: SLUGS, provider: KEY_PROVIDERS },
+	},
 };
 
 /** The value with `item` at `path` ("" for the whole value), or with that key left out. */

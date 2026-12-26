@@ -17,13 +17,19 @@ import {
 	type WorkersAiOffer,
 	workersAiDailyLimit,
 } from "@gateweave/agents-model";
+import { object, picklist } from "@gateweave/agents-model/schema";
 import type { SecretsProblem } from "@gateweave/agents-registry";
 import { createServerFn } from "@tanstack/react-start";
-import { z } from "zod";
 import { invitationLink } from "#/lib/invitation";
+import { workspaceSlug, zodShapedValidator } from "#/lib/validator";
 
 // Workers AI has no key to check or remove.
-const provider = z.enum(KEYED_PROVIDERS);
+const provider = picklist(KEYED_PROVIDERS);
+
+export const providerKeySaveInput = object({ slug: workspaceSlug, key: providerKeyInput });
+export const modelKeyCapsSaveInput = object({ slug: workspaceSlug, caps: modelKeyCapsInput });
+/** Checking a provider's key or removing it. */
+export const providerKeyTargetInput = object({ slug: workspaceSlug, provider });
 
 async function memberOf(slug: string, admin: boolean) {
 	const { currentMember } = await import("#/server/access");
@@ -61,7 +67,7 @@ export interface WorkersAiSpend {
  * workspace, which the deployment pays for too, with the workspace's usage today and this month.
  */
 export const getProviderKeys = createServerFn({ method: "GET" })
-	.validator(z.string().min(1))
+	.validator(zodShapedValidator(workspaceSlug))
 	.handler(
 		async ({
 			data: slug,
@@ -134,7 +140,7 @@ export const getProviderKeys = createServerFn({ method: "GET" })
  * server does not offer it, and the reason in the app's words when Cloudflare would not say.
  */
 export const getWorkersAiModels = createServerFn({ method: "GET" })
-	.validator(z.string().min(1))
+	.validator(zodShapedValidator(workspaceSlug))
 	.handler(async ({ data: slug }): Promise<ProviderModel[] | string | null> => {
 		const found = await memberOf(slug, false);
 		if (!found) return null;
@@ -146,7 +152,7 @@ export const getWorkersAiModels = createServerFn({ method: "GET" })
 	});
 
 export const saveProviderKey = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), key: providerKeyInput }))
+	.validator(zodShapedValidator(providerKeySaveInput))
 	.handler(async ({ data }): Promise<ProviderKey> => {
 		const found = await memberOf(data.slug, true);
 		if (!found) throw new Error("Workspace not found");
@@ -163,7 +169,7 @@ export const saveProviderKey = createServerFn({ method: "POST" })
 
 /** Saves the model-key spending caps. A fresh session is required, as for other sensitive settings. */
 export const saveModelKeyCaps = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), caps: modelKeyCapsInput }))
+	.validator(zodShapedValidator(modelKeyCapsSaveInput))
 	.handler(async ({ data }): Promise<boolean> => {
 		const found = await memberOf(data.slug, true);
 		if (!found) throw new Error("Workspace not found");
@@ -179,7 +185,7 @@ export const saveModelKeyCaps = createServerFn({ method: "POST" })
 
 /** Tries the key by listing the provider's models, which costs nothing. */
 export const checkProviderKey = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), provider }))
+	.validator(zodShapedValidator(providerKeyTargetInput))
 	.handler(async ({ data }): Promise<ProviderKey> => {
 		const found = await memberOf(data.slug, true);
 		if (!found) throw new Error("Workspace not found");
@@ -189,7 +195,7 @@ export const checkProviderKey = createServerFn({ method: "POST" })
 	});
 
 export const removeProviderKey = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), provider }))
+	.validator(zodShapedValidator(providerKeyTargetInput))
 	.handler(async ({ data }): Promise<boolean> => {
 		const found = await memberOf(data.slug, true);
 		if (!found) throw new Error("Workspace not found");

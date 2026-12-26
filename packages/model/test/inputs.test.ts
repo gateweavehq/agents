@@ -306,7 +306,8 @@ describe("model providers", () => {
 	});
 
 	it("keeps keys to the providers that have them", () => {
-		const key = (provider: string) => providerKeyInput.safeParse({ provider, key: "sk-abcdefgh" });
+		const key = (provider: string) =>
+			v.safeParse(providerKeyInput, { provider, key: "sk-abcdefgh" });
 		for (const provider of KEYED_PROVIDERS) expect(key(provider).success).toBe(true);
 		expect(key("workers-ai").success).toBe(false);
 		expect(MODEL_PROVIDERS).toEqual([...KEYED_PROVIDERS, "workers-ai"]);
