@@ -1,0 +1,4387 @@
+[
+	{
+		"output": {
+			"name": "Review guide"
+		}
+	},
+	{
+		"output": {
+			"name": "Review guide"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["name"],
+				"message": "Too small: expected string to have >=1 characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["name"],
+				"message": "Too small: expected string to have >=1 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 200,
+				"inclusive": true,
+				"path": ["name"],
+				"message": "Too big: expected string to have <=200 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"name": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 200,
+				"inclusive": true,
+				"path": ["name"],
+				"message": "Too big: expected string to have <=200 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_union",
+				"errors": [
+					[
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": ["name"],
+							"message": "Invalid input: expected string, received null"
+						}
+					],
+					[
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": ["libraryAssetId"],
+							"message": "Invalid input: expected string, received undefined"
+						}
+					]
+				],
+				"path": [],
+				"message": "Invalid input"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_union",
+				"errors": [
+					[
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": ["name"],
+							"message": "Invalid input: expected string, received undefined"
+						}
+					],
+					[
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": ["libraryAssetId"],
+							"message": "Invalid input: expected string, received undefined"
+						}
+					]
+				],
+				"path": [],
+				"message": "Invalid input"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_union",
+				"errors": [
+					[
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": ["name"],
+							"message": "Invalid input: expected string, received boolean"
+						}
+					],
+					[
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": ["libraryAssetId"],
+							"message": "Invalid input: expected string, received undefined"
+						}
+					]
+				],
+				"path": [],
+				"message": "Invalid input"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_union",
+				"errors": [
+					[
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": ["name"],
+							"message": "Invalid input: expected string, received number"
+						}
+					],
+					[
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": ["libraryAssetId"],
+							"message": "Invalid input: expected string, received undefined"
+						}
+					]
+				],
+				"path": [],
+				"message": "Invalid input"
+			}
+		]
+	},
+	{
+		"output": {
+			"name": "5"
+		}
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_union",
+				"errors": [
+					[
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": ["name"],
+							"message": "Invalid input: expected string, received array"
+						},
+						{
+							"origin": "array",
+							"code": "too_small",
+							"minimum": 1,
+							"inclusive": true,
+							"path": ["name"],
+							"message": "Too small: expected array to have >=1 items"
+						}
+					],
+					[
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": ["libraryAssetId"],
+							"message": "Invalid input: expected string, received undefined"
+						}
+					]
+				],
+				"path": [],
+				"message": "Invalid input"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_union",
+				"errors": [
+					[
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": ["name"],
+							"message": "Invalid input: expected string, received object"
+						}
+					],
+					[
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": ["libraryAssetId"],
+							"message": "Invalid input: expected string, received undefined"
+						}
+					]
+				],
+				"path": [],
+				"message": "Invalid input"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_union",
+				"errors": [
+					[
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": ["name"],
+							"message": "Invalid input: expected string, received NaN"
+						}
+					],
+					[
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": ["libraryAssetId"],
+							"message": "Invalid input: expected string, received undefined"
+						}
+					]
+				],
+				"path": [],
+				"message": "Invalid input"
+			}
+		]
+	},
+	{
+		"output": {
+			"libraryAssetId": "a-1"
+		}
+	},
+	{
+		"output": {
+			"libraryAssetId": "  a-1  "
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["libraryAssetId"],
+				"message": "Too small: expected string to have >=1 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"libraryAssetId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 64,
+				"inclusive": true,
+				"path": ["libraryAssetId"],
+				"message": "Too big: expected string to have <=64 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"libraryAssetId": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 64,
+				"inclusive": true,
+				"path": ["libraryAssetId"],
+				"message": "Too big: expected string to have <=64 characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_union",
+				"errors": [
+					[
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": ["name"],
+							"message": "Invalid input: expected string, received undefined"
+						}
+					],
+					[
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": ["libraryAssetId"],
+							"message": "Invalid input: expected string, received null"
+						}
+					]
+				],
+				"path": [],
+				"message": "Invalid input"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_union",
+				"errors": [
+					[
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": ["name"],
+							"message": "Invalid input: expected string, received undefined"
+						}
+					],
+					[
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": ["libraryAssetId"],
+							"message": "Invalid input: expected string, received undefined"
+						}
+					]
+				],
+				"path": [],
+				"message": "Invalid input"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_union",
+				"errors": [
+					[
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": ["name"],
+							"message": "Invalid input: expected string, received undefined"
+						}
+					],
+					[
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": ["libraryAssetId"],
+							"message": "Invalid input: expected string, received boolean"
+						}
+					]
+				],
+				"path": [],
+				"message": "Invalid input"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_union",
+				"errors": [
+					[
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": ["name"],
+							"message": "Invalid input: expected string, received undefined"
+						}
+					],
+					[
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": ["libraryAssetId"],
+							"message": "Invalid input: expected string, received number"
+						}
+					]
+				],
+				"path": [],
+				"message": "Invalid input"
+			}
+		]
+	},
+	{
+		"output": {
+			"libraryAssetId": "5"
+		}
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_union",
+				"errors": [
+					[
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": ["name"],
+							"message": "Invalid input: expected string, received undefined"
+						}
+					],
+					[
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": ["libraryAssetId"],
+							"message": "Invalid input: expected string, received array"
+						},
+						{
+							"origin": "array",
+							"code": "too_small",
+							"minimum": 1,
+							"inclusive": true,
+							"path": ["libraryAssetId"],
+							"message": "Too small: expected array to have >=1 items"
+						}
+					]
+				],
+				"path": [],
+				"message": "Invalid input"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_union",
+				"errors": [
+					[
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": ["name"],
+							"message": "Invalid input: expected string, received undefined"
+						}
+					],
+					[
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": ["libraryAssetId"],
+							"message": "Invalid input: expected string, received object"
+						}
+					]
+				],
+				"path": [],
+				"message": "Invalid input"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_union",
+				"errors": [
+					[
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": ["name"],
+							"message": "Invalid input: expected string, received undefined"
+						}
+					],
+					[
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": ["libraryAssetId"],
+							"message": "Invalid input: expected string, received NaN"
+						}
+					]
+				],
+				"path": [],
+				"message": "Invalid input"
+			}
+		]
+	},
+	{
+		"output": {
+			"name": "Review guide"
+		}
+	},
+	{
+		"output": {
+			"libraryAssetId": "a-1"
+		}
+	},
+	{
+		"output": {
+			"name": "Review guide"
+		}
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_union",
+				"errors": [
+					[
+						{
+							"origin": "string",
+							"code": "too_small",
+							"minimum": 1,
+							"inclusive": true,
+							"path": ["name"],
+							"message": "Too small: expected string to have >=1 characters"
+						}
+					],
+					[
+						{
+							"origin": "string",
+							"code": "too_small",
+							"minimum": 1,
+							"inclusive": true,
+							"path": ["libraryAssetId"],
+							"message": "Too small: expected string to have >=1 characters"
+						}
+					]
+				],
+				"path": [],
+				"message": "Invalid input"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_union",
+				"errors": [
+					[
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": ["name"],
+							"message": "Invalid input: expected string, received number"
+						}
+					],
+					[
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": ["libraryAssetId"],
+							"message": "Invalid input: expected string, received number"
+						}
+					]
+				],
+				"path": [],
+				"message": "Invalid input"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_union",
+				"errors": [
+					[
+						{
+							"origin": "string",
+							"code": "too_big",
+							"maximum": 200,
+							"inclusive": true,
+							"path": ["name"],
+							"message": "Too big: expected string to have <=200 characters"
+						}
+					],
+					[
+						{
+							"origin": "string",
+							"code": "too_big",
+							"maximum": 64,
+							"inclusive": true,
+							"path": ["libraryAssetId"],
+							"message": "Too big: expected string to have <=64 characters"
+						}
+					]
+				],
+				"path": [],
+				"message": "Invalid input"
+			}
+		]
+	},
+	{
+		"output": {
+			"name": "Review guide"
+		}
+	},
+	{
+		"output": {
+			"libraryAssetId": "a-1"
+		}
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_union",
+				"errors": [
+					[
+						{
+							"expected": "object",
+							"code": "invalid_type",
+							"path": [],
+							"message": "Invalid input: expected object, received null"
+						}
+					],
+					[
+						{
+							"expected": "object",
+							"code": "invalid_type",
+							"path": [],
+							"message": "Invalid input: expected object, received null"
+						}
+					]
+				],
+				"path": [],
+				"message": "Invalid input"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_union",
+				"errors": [
+					[
+						{
+							"expected": "object",
+							"code": "invalid_type",
+							"path": [],
+							"message": "Invalid input: expected object, received undefined"
+						}
+					],
+					[
+						{
+							"expected": "object",
+							"code": "invalid_type",
+							"path": [],
+							"message": "Invalid input: expected object, received undefined"
+						}
+					]
+				],
+				"path": [],
+				"message": "Invalid input"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_union",
+				"errors": [
+					[
+						{
+							"expected": "object",
+							"code": "invalid_type",
+							"path": [],
+							"message": "Invalid input: expected object, received boolean"
+						}
+					],
+					[
+						{
+							"expected": "object",
+							"code": "invalid_type",
+							"path": [],
+							"message": "Invalid input: expected object, received boolean"
+						}
+					]
+				],
+				"path": [],
+				"message": "Invalid input"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_union",
+				"errors": [
+					[
+						{
+							"expected": "object",
+							"code": "invalid_type",
+							"path": [],
+							"message": "Invalid input: expected object, received number"
+						}
+					],
+					[
+						{
+							"expected": "object",
+							"code": "invalid_type",
+							"path": [],
+							"message": "Invalid input: expected object, received number"
+						}
+					]
+				],
+				"path": [],
+				"message": "Invalid input"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_union",
+				"errors": [
+					[
+						{
+							"expected": "object",
+							"code": "invalid_type",
+							"path": [],
+							"message": "Invalid input: expected object, received string"
+						}
+					],
+					[
+						{
+							"expected": "object",
+							"code": "invalid_type",
+							"path": [],
+							"message": "Invalid input: expected object, received string"
+						}
+					]
+				],
+				"path": [],
+				"message": "Invalid input"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_union",
+				"errors": [
+					[
+						{
+							"expected": "object",
+							"code": "invalid_type",
+							"path": [],
+							"message": "Invalid input: expected object, received array"
+						}
+					],
+					[
+						{
+							"expected": "object",
+							"code": "invalid_type",
+							"path": [],
+							"message": "Invalid input: expected object, received array"
+						}
+					]
+				],
+				"path": [],
+				"message": "Invalid input"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_union",
+				"errors": [
+					[
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": ["name"],
+							"message": "Invalid input: expected string, received undefined"
+						}
+					],
+					[
+						{
+							"expected": "string",
+							"code": "invalid_type",
+							"path": ["libraryAssetId"],
+							"message": "Invalid input: expected string, received undefined"
+						}
+					]
+				],
+				"path": [],
+				"message": "Invalid input"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_union",
+				"errors": [
+					[
+						{
+							"expected": "object",
+							"code": "invalid_type",
+							"path": [],
+							"message": "Invalid input: expected object, received NaN"
+						}
+					],
+					[
+						{
+							"expected": "object",
+							"code": "invalid_type",
+							"path": [],
+							"message": "Invalid input: expected object, received NaN"
+						}
+					]
+				],
+				"path": [],
+				"message": "Invalid input"
+			}
+		]
+	},
+	{
+		"output": {
+			"kind": "prompt",
+			"name": "Review guide",
+			"text": "Be brief."
+		}
+	},
+	{
+		"output": {
+			"kind": "instructions",
+			"name": "Review guide",
+			"text": "Be brief."
+		}
+	},
+	{
+		"output": {
+			"kind": "prompt",
+			"name": "Review guide",
+			"text": "Be brief."
+		}
+	},
+	{
+		"output": {
+			"kind": "skill",
+			"name": "Review guide",
+			"text": "Be brief."
+		}
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["instructions", "prompt", "skill"],
+				"path": ["kind"],
+				"message": "Invalid option: expected one of \"instructions\"|\"prompt\"|\"skill\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["instructions", "prompt", "skill"],
+				"path": ["kind"],
+				"message": "Invalid option: expected one of \"instructions\"|\"prompt\"|\"skill\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["instructions", "prompt", "skill"],
+				"path": ["kind"],
+				"message": "Invalid option: expected one of \"instructions\"|\"prompt\"|\"skill\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["instructions", "prompt", "skill"],
+				"path": ["kind"],
+				"message": "Invalid option: expected one of \"instructions\"|\"prompt\"|\"skill\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["instructions", "prompt", "skill"],
+				"path": ["kind"],
+				"message": "Invalid option: expected one of \"instructions\"|\"prompt\"|\"skill\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["instructions", "prompt", "skill"],
+				"path": ["kind"],
+				"message": "Invalid option: expected one of \"instructions\"|\"prompt\"|\"skill\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["instructions", "prompt", "skill"],
+				"path": ["kind"],
+				"message": "Invalid option: expected one of \"instructions\"|\"prompt\"|\"skill\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["instructions", "prompt", "skill"],
+				"path": ["kind"],
+				"message": "Invalid option: expected one of \"instructions\"|\"prompt\"|\"skill\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["instructions", "prompt", "skill"],
+				"path": ["kind"],
+				"message": "Invalid option: expected one of \"instructions\"|\"prompt\"|\"skill\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["instructions", "prompt", "skill"],
+				"path": ["kind"],
+				"message": "Invalid option: expected one of \"instructions\"|\"prompt\"|\"skill\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["instructions", "prompt", "skill"],
+				"path": ["kind"],
+				"message": "Invalid option: expected one of \"instructions\"|\"prompt\"|\"skill\""
+			}
+		]
+	},
+	{
+		"output": {
+			"kind": "prompt",
+			"name": "Review guide",
+			"text": "Be brief."
+		}
+	},
+	{
+		"output": {
+			"kind": "prompt",
+			"name": "Review guide",
+			"text": "Be brief."
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["name"],
+				"message": "Too small: expected string to have >=1 characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["name"],
+				"message": "Too small: expected string to have >=1 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"kind": "prompt",
+			"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"text": "Be brief."
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 200,
+				"inclusive": true,
+				"path": ["name"],
+				"message": "Too big: expected string to have <=200 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"kind": "prompt",
+			"name": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+			"text": "Be brief."
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 200,
+				"inclusive": true,
+				"path": ["name"],
+				"message": "Too big: expected string to have <=200 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"kind": "prompt",
+			"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"text": "Be brief."
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["name"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["name"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["name"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["name"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"kind": "prompt",
+			"name": "5",
+			"text": "Be brief."
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["name"],
+				"message": "Invalid input: expected string, received array"
+			},
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["name"],
+				"message": "Too small: expected array to have >=1 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["name"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["name"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"kind": "prompt",
+			"name": "Review guide",
+			"text": "Be brief."
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["text"],
+				"message": "Too small: expected string to have >=1 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"kind": "prompt",
+			"name": "Review guide",
+			"text": "  "
+		}
+	},
+	{
+		"output": {
+			"kind": "prompt",
+			"name": "Review guide",
+			"text": "  padded  "
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["text"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["text"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["text"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["text"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"kind": "prompt",
+			"name": "Review guide",
+			"text": "5"
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["text"],
+				"message": "Invalid input: expected string, received array"
+			},
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["text"],
+				"message": "Too small: expected array to have >=1 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["text"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["text"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"kind": "prompt",
+			"name": "Review guide",
+			"text": {
+				"textOf": 262144,
+				"codePoints": 262144,
+				"start": "aaaaaaaa"
+			}
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 262144,
+				"inclusive": true,
+				"path": ["text"],
+				"message": "Too big: expected string to have <=262144 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"kind": "prompt",
+			"name": "Review guide",
+			"text": {
+				"textOf": 262144,
+				"codePoints": 131072,
+				"start": "😀😀😀😀"
+			}
+		}
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["instructions", "prompt", "skill"],
+				"path": ["kind"],
+				"message": "Invalid option: expected one of \"instructions\"|\"prompt\"|\"skill\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["name"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["text"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"output": {
+			"kind": "prompt",
+			"name": "Review guide",
+			"text": "Be brief."
+		}
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["instructions", "prompt", "skill"],
+				"path": ["kind"],
+				"message": "Invalid option: expected one of \"instructions\"|\"prompt\"|\"skill\""
+			},
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["name"],
+				"message": "Too small: expected string to have >=1 characters"
+			},
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["text"],
+				"message": "Too small: expected string to have >=1 characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["instructions", "prompt", "skill"],
+				"path": ["kind"],
+				"message": "Invalid option: expected one of \"instructions\"|\"prompt\"|\"skill\""
+			},
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["name"],
+				"message": "Invalid input: expected string, received undefined"
+			},
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["text"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"libraryAssetId": "a-1",
+			"files": [
+				{
+					"path": "README.md",
+					"content": "Hi"
+				}
+			]
+		}
+	},
+	{
+		"output": {
+			"libraryAssetId": "a-1",
+			"files": [
+				{
+					"path": "README.md",
+					"content": "Hi"
+				}
+			]
+		}
+	},
+	{
+		"output": {
+			"libraryAssetId": "  a-1  ",
+			"files": [
+				{
+					"path": "README.md",
+					"content": "Hi"
+				}
+			]
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["libraryAssetId"],
+				"message": "Too small: expected string to have >=1 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"libraryAssetId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"files": [
+				{
+					"path": "README.md",
+					"content": "Hi"
+				}
+			]
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 64,
+				"inclusive": true,
+				"path": ["libraryAssetId"],
+				"message": "Too big: expected string to have <=64 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"libraryAssetId": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+			"files": [
+				{
+					"path": "README.md",
+					"content": "Hi"
+				}
+			]
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 64,
+				"inclusive": true,
+				"path": ["libraryAssetId"],
+				"message": "Too big: expected string to have <=64 characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["libraryAssetId"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["libraryAssetId"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["libraryAssetId"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["libraryAssetId"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"libraryAssetId": "5",
+			"files": [
+				{
+					"path": "README.md",
+					"content": "Hi"
+				}
+			]
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["libraryAssetId"],
+				"message": "Invalid input: expected string, received array"
+			},
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["libraryAssetId"],
+				"message": "Too small: expected array to have >=1 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["libraryAssetId"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["libraryAssetId"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"libraryAssetId": "a-1",
+			"files": [
+				{
+					"path": "README.md",
+					"content": "Hi"
+				}
+			]
+		}
+	},
+	{
+		"output": {
+			"libraryAssetId": "a-1",
+			"files": [
+				{
+					"path": "docs/guide.md",
+					"content": "Hi"
+				}
+			]
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["files", 0, "path"],
+				"message": "Too small: expected string to have >=1 characters"
+			},
+			{
+				"code": "custom",
+				"path": ["files", 0, "path"],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["files", 0, "path"],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["files", 0, "path"],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["files", 0, "path"],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["files", 0, "path"],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["files", 0, "path"],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["files", 0, "path"],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["files", 0, "path"],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["files", 0, "path"],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"output": {
+			"libraryAssetId": "a-1",
+			"files": [
+				{
+					"path": " spaced name.md ",
+					"content": "Hi"
+				}
+			]
+		}
+	},
+	{
+		"output": {
+			"libraryAssetId": "a-1",
+			"files": [
+				{
+					"path": "ü/ß.md",
+					"content": "Hi"
+				}
+			]
+		}
+	},
+	{
+		"output": {
+			"libraryAssetId": "a-1",
+			"files": [
+				{
+					"path": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"content": "Hi"
+				}
+			]
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 1024,
+				"inclusive": true,
+				"path": ["files", 0, "path"],
+				"message": "Too big: expected string to have <=1024 characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 1024,
+				"inclusive": true,
+				"path": ["files", 0, "path"],
+				"message": "Too big: expected string to have <=1024 characters"
+			},
+			{
+				"code": "custom",
+				"path": ["files", 0, "path"],
+				"message": "Must be a relative path inside the repository"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["files", 0, "path"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["files", 0, "path"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["files", 0, "path"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["files", 0, "path"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"libraryAssetId": "a-1",
+			"files": [
+				{
+					"path": "5",
+					"content": "Hi"
+				}
+			]
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["files", 0, "path"],
+				"message": "Invalid input: expected string, received array"
+			},
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["files", 0, "path"],
+				"message": "Too small: expected array to have >=1 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["files", 0, "path"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["files", 0, "path"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"libraryAssetId": "a-1",
+			"files": [
+				{
+					"path": "README.md",
+					"content": "Hi"
+				}
+			]
+		}
+	},
+	{
+		"output": {
+			"libraryAssetId": "a-1",
+			"files": [
+				{
+					"path": "README.md",
+					"content": ""
+				}
+			]
+		}
+	},
+	{
+		"output": {
+			"libraryAssetId": "a-1",
+			"files": [
+				{
+					"path": "README.md",
+					"content": "  "
+				}
+			]
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["files", 0, "content"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"output": {
+			"libraryAssetId": "a-1",
+			"files": [
+				{
+					"path": "README.md",
+					"content": "Hi"
+				}
+			]
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["files", 0, "content"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["files", 0, "content"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"libraryAssetId": "a-1",
+			"files": [
+				{
+					"path": "README.md",
+					"content": "5"
+				}
+			]
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["files", 0, "content"],
+				"message": "Invalid input: expected string, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["files", 0, "content"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["files", 0, "content"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"libraryAssetId": "a-1",
+			"files": [
+				{
+					"path": "README.md",
+					"content": {
+						"textOf": 262144,
+						"codePoints": 262144,
+						"start": "aaaaaaaa"
+					}
+				}
+			]
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 262144,
+				"inclusive": true,
+				"path": ["files", 0, "content"],
+				"message": "Too big: expected string to have <=262144 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"libraryAssetId": "a-1",
+			"files": [
+				{
+					"path": "README.md",
+					"content": {
+						"textOf": 262144,
+						"codePoints": 131072,
+						"start": "😀😀😀😀"
+					}
+				}
+			]
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["files"],
+				"message": "Too small: expected array to have >=1 items"
+			}
+		]
+	},
+	{
+		"output": {
+			"libraryAssetId": "a-1",
+			"files": [
+				{
+					"path": "f1.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f2.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f3.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f4.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f5.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f6.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f7.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f8.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f9.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f10.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f11.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f12.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f13.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f14.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f15.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f16.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f17.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f18.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f19.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f20.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f21.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f22.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f23.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f24.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f25.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f26.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f27.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f28.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f29.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f30.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f31.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f32.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f33.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f34.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f35.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f36.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f37.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f38.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f39.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f40.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f41.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f42.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f43.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f44.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f45.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f46.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f47.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f48.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f49.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f50.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f51.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f52.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f53.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f54.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f55.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f56.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f57.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f58.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f59.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f60.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f61.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f62.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f63.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f64.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f65.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f66.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f67.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f68.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f69.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f70.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f71.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f72.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f73.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f74.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f75.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f76.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f77.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f78.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f79.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f80.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f81.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f82.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f83.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f84.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f85.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f86.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f87.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f88.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f89.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f90.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f91.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f92.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f93.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f94.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f95.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f96.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f97.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f98.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f99.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f100.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f101.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f102.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f103.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f104.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f105.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f106.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f107.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f108.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f109.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f110.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f111.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f112.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f113.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f114.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f115.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f116.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f117.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f118.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f119.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f120.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f121.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f122.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f123.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f124.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f125.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f126.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f127.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f128.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f129.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f130.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f131.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f132.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f133.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f134.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f135.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f136.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f137.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f138.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f139.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f140.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f141.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f142.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f143.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f144.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f145.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f146.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f147.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f148.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f149.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f150.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f151.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f152.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f153.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f154.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f155.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f156.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f157.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f158.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f159.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f160.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f161.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f162.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f163.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f164.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f165.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f166.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f167.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f168.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f169.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f170.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f171.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f172.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f173.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f174.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f175.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f176.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f177.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f178.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f179.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f180.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f181.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f182.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f183.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f184.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f185.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f186.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f187.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f188.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f189.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f190.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f191.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f192.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f193.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f194.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f195.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f196.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f197.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f198.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f199.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f200.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f201.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f202.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f203.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f204.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f205.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f206.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f207.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f208.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f209.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f210.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f211.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f212.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f213.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f214.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f215.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f216.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f217.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f218.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f219.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f220.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f221.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f222.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f223.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f224.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f225.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f226.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f227.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f228.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f229.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f230.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f231.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f232.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f233.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f234.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f235.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f236.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f237.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f238.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f239.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f240.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f241.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f242.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f243.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f244.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f245.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f246.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f247.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f248.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f249.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f250.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f251.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f252.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f253.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f254.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f255.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f256.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f257.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f258.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f259.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f260.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f261.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f262.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f263.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f264.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f265.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f266.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f267.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f268.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f269.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f270.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f271.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f272.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f273.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f274.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f275.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f276.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f277.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f278.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f279.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f280.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f281.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f282.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f283.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f284.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f285.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f286.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f287.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f288.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f289.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f290.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f291.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f292.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f293.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f294.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f295.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f296.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f297.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f298.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f299.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f300.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f301.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f302.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f303.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f304.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f305.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f306.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f307.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f308.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f309.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f310.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f311.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f312.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f313.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f314.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f315.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f316.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f317.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f318.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f319.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f320.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f321.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f322.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f323.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f324.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f325.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f326.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f327.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f328.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f329.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f330.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f331.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f332.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f333.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f334.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f335.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f336.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f337.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f338.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f339.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f340.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f341.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f342.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f343.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f344.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f345.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f346.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f347.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f348.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f349.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f350.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f351.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f352.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f353.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f354.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f355.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f356.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f357.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f358.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f359.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f360.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f361.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f362.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f363.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f364.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f365.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f366.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f367.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f368.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f369.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f370.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f371.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f372.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f373.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f374.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f375.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f376.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f377.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f378.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f379.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f380.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f381.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f382.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f383.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f384.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f385.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f386.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f387.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f388.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f389.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f390.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f391.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f392.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f393.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f394.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f395.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f396.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f397.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f398.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f399.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f400.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f401.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f402.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f403.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f404.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f405.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f406.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f407.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f408.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f409.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f410.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f411.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f412.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f413.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f414.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f415.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f416.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f417.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f418.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f419.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f420.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f421.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f422.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f423.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f424.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f425.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f426.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f427.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f428.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f429.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f430.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f431.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f432.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f433.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f434.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f435.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f436.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f437.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f438.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f439.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f440.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f441.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f442.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f443.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f444.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f445.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f446.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f447.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f448.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f449.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f450.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f451.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f452.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f453.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f454.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f455.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f456.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f457.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f458.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f459.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f460.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f461.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f462.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f463.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f464.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f465.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f466.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f467.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f468.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f469.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f470.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f471.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f472.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f473.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f474.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f475.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f476.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f477.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f478.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f479.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f480.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f481.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f482.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f483.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f484.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f485.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f486.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f487.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f488.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f489.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f490.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f491.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f492.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f493.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f494.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f495.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f496.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f497.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f498.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f499.md",
+					"content": "Hi"
+				},
+				{
+					"path": "f500.md",
+					"content": "Hi"
+				}
+			]
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "array",
+				"code": "too_big",
+				"maximum": 500,
+				"inclusive": true,
+				"path": ["files"],
+				"message": "Too big: expected array to have <=500 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "array",
+				"code": "too_big",
+				"maximum": 500,
+				"inclusive": true,
+				"path": ["files"],
+				"message": "Too big: expected array to have <=500 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["files"],
+				"message": "A file is listed twice"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["files"],
+				"message": "A file is listed twice"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 1024,
+				"inclusive": true,
+				"path": ["files", 0, "path"],
+				"message": "Too big: expected string to have <=1024 characters"
+			},
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 1024,
+				"inclusive": true,
+				"path": ["files", 1, "path"],
+				"message": "Too big: expected string to have <=1024 characters"
+			},
+			{
+				"code": "custom",
+				"path": ["files"],
+				"message": "A file is listed twice"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 262144,
+				"inclusive": true,
+				"path": ["files", 0, "content"],
+				"message": "Too big: expected string to have <=262144 characters"
+			},
+			{
+				"code": "custom",
+				"path": ["files"],
+				"message": "A file is listed twice"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["files", 0, "path"],
+				"message": "Must be a relative path inside the repository"
+			},
+			{
+				"code": "custom",
+				"path": ["files", 1, "path"],
+				"message": "Must be a relative path inside the repository"
+			},
+			{
+				"code": "custom",
+				"path": ["files"],
+				"message": "A file is listed twice"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["files", 2, "path"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["files", 2],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["files", 1, "content"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"output": {
+			"libraryAssetId": "a-1",
+			"files": [
+				{
+					"path": "a.md",
+					"content": "Hi"
+				}
+			]
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": ["files"],
+				"message": "Invalid input: expected array, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["libraryAssetId"],
+				"message": "Too small: expected string to have >=1 characters"
+			},
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["files"],
+				"message": "Too small: expected array to have >=1 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["libraryAssetId"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": ["files"],
+				"message": "Invalid input: expected array, received undefined"
+			}
+		]
+	},
+	{
+		"output": {
+			"libraryAssetId": "a-1",
+			"files": [
+				{
+					"path": "README.md",
+					"content": "Hi"
+				}
+			]
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["libraryAssetId"],
+				"message": "Invalid input: expected string, received undefined"
+			},
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": ["files"],
+				"message": "Invalid input: expected array, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received NaN"
+			}
+		]
+	}
+]

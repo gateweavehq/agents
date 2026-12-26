@@ -22,6 +22,14 @@ import {
 	VARIABLES,
 } from "../../../../packages/model/test/env.corpus";
 import { GITLAB_TOKENS, GITLAB_URLS } from "../../../../packages/model/test/gitlab.corpus";
+import {
+	edits,
+	LIBRARY_ASSET_IDS,
+	LIBRARY_NAMES,
+	targets,
+	WRITTEN_KINDS,
+	WRITTEN_TEXTS,
+} from "../../../../packages/model/test/library.corpus";
 import { MCP_URLS } from "../../../../packages/model/test/mcp-server-url.corpus";
 import { CAPS, KEY_PROVIDERS, KEYS } from "../../../../packages/model/test/provider-keys.corpus";
 import {
@@ -91,6 +99,9 @@ export const INPUTS = [
 	"teamGraphSet",
 	"projectCreate",
 	"projectUpdate",
+	"libraryAdd",
+	"libraryWrite",
+	"libraryEdit",
 ] as const;
 export type InputName = (typeof INPUTS)[number];
 export type InputCase = { input: InputName; value: unknown };
@@ -983,6 +994,42 @@ const SHAPES: Record<InputName, Shape> = {
 			project: otherOwn(),
 			"project.name": NAMES,
 			"project.description": DESCRIPTIONS,
+		},
+	},
+	libraryAdd: {
+		base: () => ({ slug: "acme", assetId: "r-1", target: { name: "Review guide" } }),
+		pools: {
+			slug: SLUGS,
+			assetId: IDS,
+			target: targets(),
+			"target.name": LIBRARY_NAMES,
+			"target.libraryAssetId": LIBRARY_ASSET_IDS,
+		},
+	},
+	libraryWrite: {
+		base: () => ({
+			slug: "acme",
+			asset: { kind: "prompt", name: "Review guide", text: "Be brief." },
+		}),
+		// The longest texts are in library.cases.json.
+		pools: {
+			slug: SLUGS,
+			asset: otherOwn(),
+			"asset.kind": WRITTEN_KINDS,
+			"asset.name": LIBRARY_NAMES,
+			"asset.text": WRITTEN_TEXTS,
+		},
+	},
+	libraryEdit: {
+		base: () => ({
+			slug: "acme",
+			edit: { libraryAssetId: "a-1", files: [{ path: "README.md", content: "Hi" }] },
+		}),
+		// The longest lists and texts are in library.cases.json.
+		pools: {
+			slug: SLUGS,
+			edit: edits().filter((edit) => (JSON.stringify(edit) ?? "").length < 1000),
+			"edit.libraryAssetId": LIBRARY_ASSET_IDS,
 		},
 	},
 };

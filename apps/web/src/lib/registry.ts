@@ -676,9 +676,18 @@ export const getLibrary = createServerFn({ method: "GET" })
 		return registry ? registry.listLibrary() : null;
 	});
 
+/** What the library pages send to add a repository asset, to write an asset, and to edit one. */
+export const libraryAddInput = object({
+	slug: workspaceSlug,
+	assetId: rowId,
+	target: libraryTarget,
+});
+export const libraryWriteInput = object({ slug: workspaceSlug, asset: writtenAssetInput });
+export const libraryEditFormInput = object({ slug: workspaceSlug, edit: libraryEditInput });
+
 /** Copies a repository asset into the library. Returns the library asset's id. */
 export const addToLibrary = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), assetId: id, target: libraryTarget }))
+	.validator(zodShapedValidator(libraryAddInput))
 	.handler(async ({ data }): Promise<string> => {
 		const registry = await managedRegistryOf(data.slug);
 		return registry.addToLibrary(data.assetId, data.target);
@@ -701,7 +710,7 @@ export const removeFromLibrary = createServerFn({ method: "POST" })
 
 /** Creates a library asset from text typed in the app. Returns its id. */
 export const createLibraryAsset = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), asset: writtenAssetInput }))
+	.validator(zodShapedValidator(libraryWriteInput))
 	.handler(async ({ data }): Promise<string> => {
 		const registry = await managedRegistryOf(data.slug);
 		return registry.createLibraryAsset(data.asset);
@@ -709,7 +718,7 @@ export const createLibraryAsset = createServerFn({ method: "POST" })
 
 /** Saves new text for a library asset's files. Returns the version it is at now. */
 export const editLibraryAsset = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), edit: libraryEditInput }))
+	.validator(zodShapedValidator(libraryEditFormInput))
 	.handler(async ({ data }): Promise<number> => {
 		const registry = await managedRegistryOf(data.slug);
 		return registry.editLibraryAsset(data.edit);

@@ -32,19 +32,19 @@ export class RegistryLibrary {
 	/** Copies a repository asset into the library. Returns the library asset's id. */
 	add(sourceAssetId: string, target: LibraryTarget): string {
 		const source = zodParse(id, sourceAssetId);
-		const into = libraryTarget.parse(target);
+		const into = zodParse(libraryTarget, target);
 		return this.#write(() => addToLibrary(this.#db, source, into, Date.now()));
 	}
 
 	/** Creates a library asset from text typed in the app. Returns its id. */
 	create(input: WrittenAssetInput): string {
-		const data = writtenAssetInput.parse(input);
+		const data = zodParse(writtenAssetInput, input);
 		return this.#write(() => createLibraryAsset(this.#db, data, Date.now()));
 	}
 
 	/** Saves new text for a library asset's files. Returns the asset's current version. */
 	edit(input: LibraryEditInput): number {
-		const data = libraryEditInput.parse(input);
+		const data = zodParse(libraryEditInput, input);
 		return this.#write(() => editLibraryAsset(this.#db, data, Date.now()));
 	}
 

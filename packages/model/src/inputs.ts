@@ -29,6 +29,7 @@ import {
 	refineAll,
 	refineWith,
 	string,
+	union,
 	zodUrlExpected,
 } from "./schema";
 import { normalizeAllowedTarget } from "./targets";
@@ -284,11 +285,11 @@ const zodProjectInput = z.object({
  * Where "Add to library" puts a repository asset: a new library asset with this name, or a new
  * version of a library asset of the same kind.
  */
-export const libraryTarget = z.union([
-	z.object({ name: z.string().trim().min(1).max(200) }),
-	z.object({ libraryAssetId: z.string().min(1).max(64) }),
+export const libraryTarget = union([
+	object({ name: pipe(string(), v.trim(), minLength(1), maxLength(200)) }),
+	object({ libraryAssetId: registryRowId }),
 ]);
-export type LibraryTarget = z.input<typeof libraryTarget>;
+export type LibraryTarget = v.InferInput<typeof libraryTarget>;
 
 /**
  * Most characters of text a person may write or save in the app. The registry keeps text of up to
@@ -300,26 +301,37 @@ export const MAX_WRITTEN_LENGTH = 256 * 1024;
 export const WRITTEN_ASSET_KINDS = ["instructions", "prompt", "skill"] as const;
 
 /** An asset typed into the library, with no repository behind it. */
-export const writtenAssetInput = z.object({
-	kind: z.enum(WRITTEN_ASSET_KINDS),
-	name: z.string().trim().min(1).max(200),
-	text: z.string().min(1).max(MAX_WRITTEN_LENGTH),
+export const writtenAssetInput = object({
+	kind: picklist(WRITTEN_ASSET_KINDS),
+	name: pipe(string(), v.trim(), minLength(1), maxLength(200)),
+	text: pipe(string(), minLength(1), maxLength(MAX_WRITTEN_LENGTH)),
 });
-export type WrittenAssetInput = z.input<typeof writtenAssetInput>;
+export type WrittenAssetInput = v.InferInput<typeof writtenAssetInput>;
 
 /** New text for some files of a library asset; the files not listed keep their text. */
-export const libraryEditInput = z.object({
-	libraryAssetId: z.string().min(1).max(64),
-	files: z
-		.array(z.object({ path: repositoryPath, content: z.string().max(MAX_WRITTEN_LENGTH) }))
-		.min(1)
-		.max(500)
-		.refine(
-			(files) => new Set(files.map((file) => file.path)).size === files.length,
-			"A file is listed twice",
+/** `repositoryPath`, for the Valibot schemas: a library asset's files. */
+const filePath = pipe(
+	string(),
+	minLength(1),
+	maxLength(1024),
+	refineWith((path: string) =>
+		isRepositoryPath(path) ? null : "Must be a relative path inside the repository",
+	),
+);
+
+const FILE_TWICE = "A file is listed twice";
+export const libraryEditInput = object({
+	libraryAssetId: registryRowId,
+	files: pipe(
+		array(object({ path: filePath, content: pipe(string(), maxLength(MAX_WRITTEN_LENGTH)) })),
+		minLength(1),
+		maxLength(500),
+		refineWith((files: { path: string; content: string }[]) =>
+			new Set(files.map((file) => file.path)).size === files.length ? null : FILE_TWICE,
 		),
+	),
 });
-export type LibraryEditInput = z.input<typeof libraryEditInput>;
+export type LibraryEditInput = v.InferInput<typeof libraryEditInput>;
 export const setupInput = zodProjectInput.extend({
 	/** The coding agents it configures, kept in the order of `SETUP_RUNTIMES`. */
 	runtimes: z

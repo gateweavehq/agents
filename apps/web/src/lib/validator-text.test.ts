@@ -21,6 +21,9 @@ import {
 	agentCreateInput,
 	agentPinMoveInput,
 	agentUpdateInput,
+	libraryAddInput,
+	libraryEditFormInput,
+	libraryWriteInput,
 	mcpServerCreateInput,
 	mcpServerEditFormInput,
 	projectCreateInput,
@@ -52,6 +55,7 @@ import { workspaceSlug, zodShapedValidator } from "./validator";
 import agentRecorded from "./validator-agent-text.cases.json" with { type: "json" };
 import envRecorded from "./validator-env-text.cases.json" with { type: "json" };
 import gitlabRecorded from "./validator-gitlab-text.cases.json" with { type: "json" };
+import libraryRecorded from "./validator-library-text.cases.json" with { type: "json" };
 import mcpRecorded from "./validator-mcp-text.cases.json" with { type: "json" };
 import projectRecorded from "./validator-project-text.cases.json" with { type: "json" };
 import providerRecorded from "./validator-provider-text.cases.json" with { type: "json" };
@@ -110,6 +114,9 @@ const SCHEMAS = {
 	teamGraphSet: teamGraphSetInput,
 	projectCreate: projectCreateInput,
 	projectUpdate: projectUpdateInput,
+	libraryAdd: libraryAddInput,
+	libraryWrite: libraryWriteInput,
+	libraryEdit: libraryEditFormInput,
 } as const;
 
 /** What a server function got, or the message its refusal sent: TanStack Start's execValidator. */
@@ -134,6 +141,7 @@ describe("the server functions' refusals", () => {
 		...gitlabRecorded,
 		...teamRecorded,
 		...projectRecorded,
+		...libraryRecorded,
 	] as Answer[];
 
 	it("are recorded for every case the generator makes", () => {

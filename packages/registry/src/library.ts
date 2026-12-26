@@ -11,6 +11,7 @@ import type {
 	writtenAssetInput,
 } from "@gateweave/agents-model";
 import { and, eq, isNotNull, isNull } from "drizzle-orm";
+import type * as v from "valibot";
 import type { z } from "zod";
 import { assets, assetVersions, blobs, type FileEntry, repositories } from "./db/schema";
 import { assetHash } from "./hash";
@@ -41,7 +42,7 @@ const MCP_FORM_ONLY =
 export function addToLibrary(
 	db: Db,
 	sourceAssetId: string,
-	target: z.output<typeof libraryTarget>,
+	target: v.InferOutput<typeof libraryTarget>,
 	now: number,
 ): string {
 	const source = db
@@ -189,7 +190,7 @@ function checkSize(path: string, text: string): void {
 /** Creates a library asset from text typed in the app: version 1, with one file. Returns its id. */
 export function createLibraryAsset(
 	db: Db,
-	input: z.output<typeof writtenAssetInput>,
+	input: v.InferOutput<typeof writtenAssetInput>,
 	now: number,
 ): string {
 	const key = libraryKey(input.kind, input.name);
@@ -234,7 +235,7 @@ export function createLibraryAsset(
  */
 export function editLibraryAsset(
 	db: Db,
-	input: z.output<typeof libraryEditInput>,
+	input: v.InferOutput<typeof libraryEditInput>,
 	now: number,
 ): number {
 	const asset = db

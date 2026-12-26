@@ -121,6 +121,16 @@ export function zodIssue(issue: v.BaseIssue<unknown>): ZodIssue {
 				pattern: String(issue.requirement),
 				...tail,
 			};
+		// The builder's union when no option took the value and more than one went on: every
+		// option's problems, as zod listed them.
+		case "union":
+			return {
+				code: "invalid_union",
+				errors: (issue.requirement as v.BaseIssue<unknown>[][]).map((issues) =>
+					issues.map(zodIssue),
+				),
+				...tail,
+			};
 		// A discriminated union's own problems: no option named, or no object at all.
 		case "discriminator":
 			return {

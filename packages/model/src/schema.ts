@@ -388,7 +388,8 @@ const zodStops = (issue: v.BaseIssue<unknown>) =>
 
 /**
  * zod's `z.union`: the first option that takes the value gives it back. Otherwise, if exactly one
- * option failed without stopping, its problems are the answer; if not, one problem, "Invalid input".
+ * option failed without stopping, its problems are the answer; if not, one problem, "Invalid input",
+ * that lists every option's problems.
  */
 export function union<const T extends readonly [v.GenericSchema, ...v.GenericSchema[]]>(
 	options: T,
@@ -407,6 +408,7 @@ export function union<const T extends readonly [v.GenericSchema, ...v.GenericSch
 			if (taken) return taken;
 			const going = results.filter((result) => !result.issues?.some(zodStops));
 			if (going.length === 1) return going[0];
+			// zod listed every option's problems, each list in its order, under the one problem.
 			const issue: v.BaseIssue<unknown> = {
 				kind: "schema",
 				type: "union",
@@ -414,6 +416,7 @@ export function union<const T extends readonly [v.GenericSchema, ...v.GenericSch
 				expected: null,
 				received: received(dataset.value),
 				message: INVALID_INPUT,
+				requirement: results.map((result) => result.issues ?? []),
 			};
 			return { typed: false, value: dataset.value, issues: [issue] };
 		},
