@@ -59,7 +59,7 @@ import {
 	sql,
 } from "drizzle-orm";
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
-import type { z } from "zod";
+import type * as v from "valibot";
 import {
 	agentDefinitions,
 	agents,
@@ -284,7 +284,7 @@ function toMemory(db: Db, row: MemoryRow): Memory {
  * A page of the workspace's memories in one state, the newest first, or the best match first for
  * a search. A search finds the memories that have every one of its words.
  */
-export function listMemories(db: Db, filter: z.output<typeof memoryFilter>): MemoryPage {
+export function listMemories(db: Db, filter: v.InferOutput<typeof memoryFilter>): MemoryPage {
 	const counts = memoryCounts(db);
 	const match = memoryMatch(filter.search, "all");
 	// Text without a single word, such as "?!", has nothing to match.
@@ -408,7 +408,7 @@ function replacementTarget(
 /** A memory a person typed on the Memory page, which is trusted: an owner or admin wrote it. */
 export function addMemory(
 	db: Db,
-	input: z.output<typeof memoryInput>,
+	input: v.InferOutput<typeof memoryInput>,
 	by: string,
 	now: number,
 ): Memory | MemoryRefusal {
@@ -455,7 +455,7 @@ export function addMemory(
  */
 export function editMemory(
 	db: Db,
-	input: z.output<typeof memoryEditInput>,
+	input: v.InferOutput<typeof memoryEditInput>,
 	by: string,
 	now: number,
 ): Memory | MemoryRefusal | null {
@@ -726,7 +726,7 @@ function runLimitRefusal(
 export function rememberInRun(
 	db: Db,
 	runId: string,
-	input: z.output<typeof rememberInput>,
+	input: v.InferOutput<typeof rememberInput>,
 	now: number,
 ): { outcome: RememberOutcome; event: MemoryAgentEvent } | MemoryRefusal {
 	const run = memoryRun(db, runId, now);
@@ -800,7 +800,7 @@ export function rememberInRun(
 export function recallInRun(
 	db: Db,
 	runId: string,
-	input: z.output<typeof recallInput>,
+	input: v.InferOutput<typeof recallInput>,
 	now: number,
 ): RecallOutcome | MemoryRefusal {
 	const run = memoryRun(db, runId, now);

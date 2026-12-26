@@ -1,0 +1,3917 @@
+[
+	{ "s": "memoryInput", "issues": [["sourceUrl", "A source's link starts with https://"]] },
+	{
+		"s": "memoryInput",
+		"issues": [
+			["sourceUrl", "A source's link starts with https://"],
+			["supersedes", "Invalid input: expected string, received array"],
+			["supersedes", "Too small: expected array to have >=1 items"]
+		]
+	},
+	{
+		"s": "memoryInput",
+		"issues": [["supersedes", "Too big: expected string to have <=64 characters"]]
+	},
+	{ "s": "memoryInput", "ok": "07070b1c" },
+	{
+		"s": "memoryInput",
+		"issues": [
+			["sourceUrl", "A source's link starts with https://"],
+			["topicKey", "A topic key uses letters, numbers, dot, colon, dash or underscore"]
+		]
+	},
+	{
+		"s": "memoryInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "ok": "44131bff" },
+	{ "s": "memoryInput", "ok": "754b66d8" },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "ok": "14b6d1ff" },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{
+		"s": "memoryInput",
+		"issues": [["expiresAt", "Invalid input: expected number, received array"]]
+	},
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "ok": "a454065b" },
+	{ "s": "memoryInput", "issues": [["scopeId", "Choose what the memory is about"]] },
+	{ "s": "memoryInput", "issues": [["expiresAt", "Invalid input: expected number, received NaN"]] },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "ok": "d8d18505" },
+	{
+		"s": "memoryInput",
+		"issues": [["sourceLabel", "Too big: expected string to have <=200 characters"]]
+	},
+	{ "s": "memoryInput", "ok": "15498720" },
+	{
+		"s": "memoryInput",
+		"issues": [
+			["scopeId", "Too big: expected string to have <=64 characters"],
+			["scopeId", "Choose what the memory is about"]
+		]
+	},
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{
+		"s": "memoryInput",
+		"issues": [["sourceLabel", "Too big: expected string to have <=200 characters"]]
+	},
+	{
+		"s": "memoryInput",
+		"issues": [
+			["scope", "Invalid option: expected one of \"workspace\"|\"agent\"|\"repository\"|\"person\""]
+		]
+	},
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "issues": [["scopeId", "Choose what the memory is about"]] },
+	{
+		"s": "memoryInput",
+		"issues": [["sourceUrl", "Too big: expected string to have <=2000 characters"]]
+	},
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "ok": "01f562a5" },
+	{ "s": "memoryInput", "issues": [["scopeId", "Choose what the memory is about"]] },
+	{
+		"s": "memoryInput",
+		"issues": [["topicKey", "A topic key uses letters, numbers, dot, colon, dash or underscore"]]
+	},
+	{ "s": "memoryInput", "ok": "5e7ee0f2" },
+	{ "s": "memoryInput", "issues": [["sourceUrl", "A source's link starts with https://"]] },
+	{
+		"s": "memoryInput",
+		"issues": [["topicKey", "A topic key uses letters, numbers, dot, colon, dash or underscore"]]
+	},
+	{ "s": "memoryInput", "ok": "15498720" },
+	{
+		"s": "memoryInput",
+		"issues": [["supersedes", "Too big: expected string to have <=64 characters"]]
+	},
+	{
+		"s": "memoryInput",
+		"issues": [["expiresAt", "Too big: expected int to be <=9007199254740991"]]
+	},
+	{ "s": "memoryInput", "ok": "15498720" },
+	{
+		"s": "memoryInput",
+		"issues": [["sourceLabel", "Too big: expected string to have <=200 characters"]]
+	},
+	{
+		"s": "memoryInput",
+		"issues": [
+			["expiresAt", "Invalid input: expected number, received string"],
+			["supersedes", "Too big: expected string to have <=64 characters"]
+		]
+	},
+	{ "s": "memoryInput", "ok": "2513dc85" },
+	{ "s": "memoryInput", "ok": "b2302473" },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{
+		"s": "memoryInput",
+		"issues": [["supersedes", "Too big: expected string to have <=64 characters"]]
+	},
+	{
+		"s": "memoryInput",
+		"issues": [
+			["scope", "Invalid option: expected one of \"workspace\"|\"agent\"|\"repository\"|\"person\""]
+		]
+	},
+	{ "s": "memoryInput", "issues": [["", "Invalid input: expected object, received number"]] },
+	{ "s": "memoryInput", "ok": "ba4adfc5" },
+	{
+		"s": "memoryInput",
+		"issues": [["sourceLabel", "Too big: expected string to have <=200 characters"]]
+	},
+	{
+		"s": "memoryInput",
+		"issues": [["sourceLabel", "Too big: expected string to have <=200 characters"]]
+	},
+	{ "s": "memoryInput", "ok": "15498720" },
+	{
+		"s": "memoryInput",
+		"issues": [
+			["scopeId", "Too big: expected string to have <=64 characters"],
+			["scopeId", "Choose what the memory is about"]
+		]
+	},
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "issues": [["expiresAt", "Too small: expected number to be >0"]] },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "ok": "335959ae" },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{
+		"s": "memoryInput",
+		"issues": [
+			["expiresAt", "Invalid input: expected number, received Infinity"],
+			["topicKey", "A topic key uses letters, numbers, dot, colon, dash or underscore"]
+		]
+	},
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{
+		"s": "memoryInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "memoryInput", "ok": "a454065b" },
+	{ "s": "memoryInput", "issues": [["text", "A memory needs some text"]] },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "issues": [["expiresAt", "Too small: expected number to be >0"]] },
+	{
+		"s": "memoryInput",
+		"issues": [
+			["scopeId", "Too big: expected string to have <=64 characters"],
+			["scopeId", "Choose what the memory is about"]
+		]
+	},
+	{ "s": "memoryInput", "ok": "15498720" },
+	{
+		"s": "memoryInput",
+		"issues": [["sourceLabel", "Too big: expected string to have <=200 characters"]]
+	},
+	{ "s": "memoryInput", "ok": "7cee8716" },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "ok": "a17a6264" },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{
+		"s": "memoryInput",
+		"issues": [["topicKey", "Too small: expected string to have >=1 characters"]]
+	},
+	{ "s": "memoryInput", "issues": [["scopeId", "Choose what the memory is about"]] },
+	{ "s": "memoryInput", "issues": [["expiresAt", "Too small: expected number to be >0"]] },
+	{
+		"s": "memoryInput",
+		"issues": [["topicKey", "Invalid input: expected string, received array"]]
+	},
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "issues": [["expiresAt", "Too small: expected number to be >0"]] },
+	{ "s": "memoryInput", "ok": "159796a4" },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{
+		"s": "memoryInput",
+		"issues": [["expiresAt", "Invalid input: expected number, received Infinity"]]
+	},
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "issues": [["scopeId", "Choose what the memory is about"]] },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "issues": [["expiresAt", "Too small: expected number to be >0"]] },
+	{
+		"s": "memoryInput",
+		"issues": [
+			["sourceLabel", "Too big: expected string to have <=200 characters"],
+			["expiresAt", "Too big: expected int to be <=9007199254740991"],
+			["supersedes", "Too big: expected string to have <=64 characters"]
+		]
+	},
+	{
+		"s": "memoryInput",
+		"issues": [
+			["scopeId", "Too big: expected string to have <=64 characters"],
+			["scopeId", "Choose what the memory is about"]
+		]
+	},
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{
+		"s": "memoryInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{
+		"s": "memoryInput",
+		"issues": [["sourceLabel", "Too big: expected string to have <=200 characters"]]
+	},
+	{ "s": "memoryInput", "issues": [["", "Invalid input: expected object, received array"]] },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{
+		"s": "memoryInput",
+		"issues": [
+			["text", "Invalid input: expected string, received undefined"],
+			["scope", "Invalid option: expected one of \"workspace\"|\"agent\"|\"repository\"|\"person\""]
+		]
+	},
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "issues": [["text", "A memory needs some text"]] },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{
+		"s": "memoryInput",
+		"issues": [
+			["scope", "Invalid option: expected one of \"workspace\"|\"agent\"|\"repository\"|\"person\""]
+		]
+	},
+	{
+		"s": "memoryInput",
+		"issues": [
+			["scopeId", "Too big: expected string to have <=64 characters"],
+			["scopeId", "Choose what the memory is about"]
+		]
+	},
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "ok": "32e84a60" },
+	{ "s": "memoryInput", "ok": "7cee8716" },
+	{
+		"s": "memoryInput",
+		"issues": [
+			["scopeId", "Too big: expected string to have <=64 characters"],
+			["scopeId", "Choose what the memory is about"]
+		]
+	},
+	{ "s": "memoryInput", "ok": "15498720" },
+	{
+		"s": "memoryInput",
+		"issues": [["text", "Invalid input: expected string, received undefined"]]
+	},
+	{ "s": "memoryInput", "ok": "15498720" },
+	{
+		"s": "memoryInput",
+		"issues": [["sourceLabel", "Too big: expected string to have <=200 characters"]]
+	},
+	{
+		"s": "memoryInput",
+		"issues": [
+			["expiresAt", "Too small: expected int to be >=-9007199254740991"],
+			["expiresAt", "Too small: expected number to be >0"],
+			["supersedes", "Too big: expected string to have <=64 characters"]
+		]
+	},
+	{ "s": "memoryInput", "ok": "e9514b78" },
+	{
+		"s": "memoryInput",
+		"issues": [["supersedes", "Too big: expected string to have <=64 characters"]]
+	},
+	{ "s": "memoryInput", "issues": [["sourceUrl", "A source's link starts with https://"]] },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "ok": "fc82923f" },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{
+		"s": "memoryInput",
+		"issues": [
+			["scopeId", "Too big: expected string to have <=64 characters"],
+			["scopeId", "Choose what the memory is about"]
+		]
+	},
+	{
+		"s": "memoryInput",
+		"issues": [["supersedes", "Too big: expected string to have <=64 characters"]]
+	},
+	{
+		"s": "memoryInput",
+		"issues": [
+			["scopeId", "Too big: expected string to have <=64 characters"],
+			["scopeId", "Choose what the memory is about"]
+		]
+	},
+	{ "s": "memoryInput", "ok": "01f562a5" },
+	{ "s": "memoryInput", "ok": "a454065b" },
+	{ "s": "memoryInput", "issues": [["sourceUrl", "A source's link starts with https://"]] },
+	{
+		"s": "memoryInput",
+		"issues": [["supersedes", "Too big: expected string to have <=64 characters"]]
+	},
+	{
+		"s": "memoryInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "memoryInput", "ok": "e9514b78" },
+	{ "s": "memoryInput", "ok": "74f583fb" },
+	{
+		"s": "memoryInput",
+		"issues": [
+			["text", "Invalid input: expected string, received undefined"],
+			["topicKey", "A topic key uses letters, numbers, dot, colon, dash or underscore"]
+		]
+	},
+	{
+		"s": "memoryInput",
+		"issues": [["scopeId", "Invalid input: expected string, received boolean"]]
+	},
+	{
+		"s": "memoryInput",
+		"issues": [["topicKey", "Invalid input: expected string, received boolean"]]
+	},
+	{
+		"s": "memoryInput",
+		"issues": [
+			["scopeId", "Too big: expected string to have <=64 characters"],
+			["scopeId", "Choose what the memory is about"]
+		]
+	},
+	{ "s": "memoryInput", "ok": "15498720" },
+	{
+		"s": "memoryInput",
+		"issues": [
+			["scopeId", "Too big: expected string to have <=64 characters"],
+			["scopeId", "Choose what the memory is about"]
+		]
+	},
+	{
+		"s": "memoryInput",
+		"issues": [["expiresAt", "Too big: expected int to be <=9007199254740991"]]
+	},
+	{ "s": "memoryInput", "ok": "15498720" },
+	{
+		"s": "memoryInput",
+		"issues": [
+			["scopeId", "Too big: expected string to have <=64 characters"],
+			["scopeId", "Choose what the memory is about"]
+		]
+	},
+	{
+		"s": "memoryInput",
+		"issues": [["sourceLabel", "Too big: expected string to have <=200 characters"]]
+	},
+	{
+		"s": "memoryInput",
+		"issues": [
+			["sourceLabel", "Too big: expected string to have <=200 characters"],
+			["supersedes", "Too big: expected string to have <=64 characters"]
+		]
+	},
+	{ "s": "memoryInput", "issues": [["sourceUrl", "A source's link starts with https://"]] },
+	{
+		"s": "memoryInput",
+		"issues": [
+			["scope", "Invalid option: expected one of \"workspace\"|\"agent\"|\"repository\"|\"person\""]
+		]
+	},
+	{
+		"s": "memoryInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "issues": [["text", "Invalid input: expected string, received null"]] },
+	{
+		"s": "memoryInput",
+		"issues": [["supersedes", "Too big: expected string to have <=64 characters"]]
+	},
+	{ "s": "memoryInput", "issues": [["", "Invalid input: expected object, received string"]] },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "ok": "a6a1f10a" },
+	{ "s": "memoryInput", "issues": [["scopeId", "Choose what the memory is about"]] },
+	{ "s": "memoryInput", "issues": [["expiresAt", "Too small: expected number to be >0"]] },
+	{
+		"s": "memoryInput",
+		"issues": [["text", "Invalid input: expected string, received undefined"]]
+	},
+	{
+		"s": "memoryInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{
+		"s": "memoryInput",
+		"issues": [["supersedes", "Too big: expected string to have <=64 characters"]]
+	},
+	{
+		"s": "memoryInput",
+		"issues": [["text", "Invalid input: expected string, received undefined"]]
+	},
+	{
+		"s": "memoryInput",
+		"issues": [
+			["sourceUrl", "Too big: expected string to have <=2000 characters"],
+			["expiresAt", "Invalid input: expected int, received number"]
+		]
+	},
+	{
+		"s": "memoryInput",
+		"issues": [
+			["text", "Invalid input: expected string, received array"],
+			["sourceUrl", "Invalid input: expected string, received array"],
+			["supersedes", "Too big: expected string to have <=64 characters"]
+		]
+	},
+	{
+		"s": "memoryInput",
+		"issues": [["expiresAt", "Invalid input: expected number, received Infinity"]]
+	},
+	{
+		"s": "memoryInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "memoryInput", "ok": "028f9882" },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{
+		"s": "memoryInput",
+		"issues": [["supersedes", "Too big: expected string to have <=64 characters"]]
+	},
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{
+		"s": "memoryInput",
+		"issues": [
+			["sourceUrl", "A source's link starts with https://"],
+			["supersedes", "Too small: expected string to have >=1 characters"]
+		]
+	},
+	{ "s": "memoryInput", "issues": [["scopeId", "Choose what the memory is about"]] },
+	{
+		"s": "memoryInput",
+		"issues": [["sourceLabel", "Too big: expected string to have <=200 characters"]]
+	},
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "ok": "5e7ee0f2" },
+	{
+		"s": "memoryInput",
+		"issues": [
+			["scopeId", "Too big: expected string to have <=64 characters"],
+			["sourceUrl", "A source's link starts with https://"],
+			["scopeId", "Choose what the memory is about"]
+		]
+	},
+	{ "s": "memoryInput", "ok": "a6a1f10a" },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{
+		"s": "memoryInput",
+		"issues": [["sourceLabel", "Too big: expected string to have <=200 characters"]]
+	},
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "ok": "5e7ee0f2" },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{
+		"s": "memoryInput",
+		"issues": [
+			["supersedes", "Too big: expected string to have <=64 characters"],
+			["scopeId", "Choose what the memory is about"]
+		]
+	},
+	{
+		"s": "memoryInput",
+		"issues": [["topicKey", "A topic key uses letters, numbers, dot, colon, dash or underscore"]]
+	},
+	{ "s": "memoryInput", "ok": "609e2433" },
+	{ "s": "memoryInput", "ok": "43b83ec7" },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "ok": "bfdd6709" },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{
+		"s": "memoryInput",
+		"issues": [
+			["expiresAt", "Invalid input: expected number, received Infinity"],
+			["topicKey", "Too small: expected string to have >=1 characters"]
+		]
+	},
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "ok": "25d8475d" },
+	{
+		"s": "memoryInput",
+		"issues": [
+			["scopeId", "Too big: expected string to have <=64 characters"],
+			["scopeId", "Choose what the memory is about"]
+		]
+	},
+	{
+		"s": "memoryInput",
+		"issues": [["topicKey", "Invalid input: expected string, received number"]]
+	},
+	{ "s": "memoryInput", "issues": [["text", "A memory needs some text"]] },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{
+		"s": "memoryInput",
+		"issues": [["text", "Invalid input: expected string, received undefined"]]
+	},
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "issues": [["", "Invalid input: expected object, received null"]] },
+	{ "s": "memoryInput", "issues": [["scopeId", "Choose what the memory is about"]] },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "issues": [["scopeId", "Choose what the memory is about"]] },
+	{ "s": "memoryInput", "ok": "022fc6da" },
+	{
+		"s": "memoryInput",
+		"issues": [
+			["sourceUrl", "A source's link starts with https://"],
+			["scopeId", "Choose what the memory is about"]
+		]
+	},
+	{
+		"s": "memoryInput",
+		"issues": [
+			["expiresAt", "Invalid input: expected number, received NaN"],
+			["supersedes", "Too big: expected string to have <=64 characters"]
+		]
+	},
+	{
+		"s": "memoryInput",
+		"issues": [
+			["sourceUrl", "Too big: expected string to have <=2000 characters"],
+			["scopeId", "Choose what the memory is about"]
+		]
+	},
+	{
+		"s": "memoryInput",
+		"issues": [
+			[
+				"scope",
+				"Invalid option: expected one of \"workspace\"|\"agent\"|\"repository\"|\"person\""
+			],
+			["expiresAt", "Invalid input: expected number, received NaN"]
+		]
+	},
+	{ "s": "memoryInput", "issues": [["expiresAt", "Too small: expected number to be >0"]] },
+	{
+		"s": "memoryInput",
+		"issues": [["supersedes", "Too big: expected string to have <=64 characters"]]
+	},
+	{ "s": "memoryInput", "issues": [["scopeId", "Choose what the memory is about"]] },
+	{
+		"s": "memoryInput",
+		"issues": [
+			["sourceUrl", "A source's link starts with https://"],
+			["topicKey", "A topic key uses letters, numbers, dot, colon, dash or underscore"]
+		]
+	},
+	{
+		"s": "memoryInput",
+		"issues": [
+			["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""],
+			["expiresAt", "Invalid input: expected int, received number"]
+		]
+	},
+	{
+		"s": "memoryInput",
+		"issues": [
+			["scopeId", "Too big: expected string to have <=64 characters"],
+			["scopeId", "Choose what the memory is about"]
+		]
+	},
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "ok": "f0e41a10" },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{
+		"s": "memoryInput",
+		"issues": [
+			["supersedes", "Too big: expected string to have <=64 characters"],
+			["scopeId", "Choose what the memory is about"]
+		]
+	},
+	{ "s": "memoryInput", "ok": "5e7ee0f2" },
+	{
+		"s": "memoryInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{
+		"s": "memoryInput",
+		"issues": [["supersedes", "Too big: expected string to have <=64 characters"]]
+	},
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{
+		"s": "memoryInput",
+		"issues": [
+			["scopeId", "Too big: expected string to have <=64 characters"],
+			["scopeId", "Choose what the memory is about"]
+		]
+	},
+	{
+		"s": "memoryInput",
+		"issues": [["topicKey", "Invalid input: expected string, received array"]]
+	},
+	{ "s": "memoryInput", "ok": "15498720" },
+	{
+		"s": "memoryInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{
+		"s": "memoryInput",
+		"issues": [["supersedes", "Too big: expected string to have <=64 characters"]]
+	},
+	{ "s": "memoryInput", "ok": "022fc6da" },
+	{
+		"s": "memoryInput",
+		"issues": [
+			["scopeId", "Too big: expected string to have <=64 characters"],
+			["scopeId", "Choose what the memory is about"]
+		]
+	},
+	{
+		"s": "memoryInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "memoryInput", "ok": "022fc6da" },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "ok": "a454065b" },
+	{
+		"s": "memoryInput",
+		"issues": [
+			["scopeId", "Too big: expected string to have <=64 characters"],
+			["expiresAt", "Too big: expected int to be <=9007199254740991"],
+			["scopeId", "Choose what the memory is about"]
+		]
+	},
+	{
+		"s": "memoryInput",
+		"issues": [["supersedes", "Too big: expected string to have <=64 characters"]]
+	},
+	{ "s": "memoryInput", "issues": [["scopeId", "Choose what the memory is about"]] },
+	{
+		"s": "memoryInput",
+		"issues": [
+			["scopeId", "Too big: expected string to have <=64 characters"],
+			["scopeId", "Choose what the memory is about"]
+		]
+	},
+	{
+		"s": "memoryInput",
+		"issues": [
+			["supersedes", "Too big: expected string to have <=64 characters"],
+			["scopeId", "Choose what the memory is about"]
+		]
+	},
+	{ "s": "memoryInput", "ok": "0239de25" },
+	{ "s": "memoryInput", "issues": [["sourceUrl", "A source's link starts with https://"]] },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "ok": "a454065b" },
+	{ "s": "memoryInput", "issues": [["text", "A memory has at most 2000 characters"]] },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{
+		"s": "memoryInput",
+		"issues": [["supersedes", "Too big: expected string to have <=64 characters"]]
+	},
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "issues": [["", "Invalid input: expected object, received null"]] },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{
+		"s": "memoryInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "memoryInput", "ok": "2c3f6017" },
+	{ "s": "memoryInput", "issues": [["expiresAt", "Too small: expected number to be >0"]] },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{
+		"s": "memoryInput",
+		"issues": [
+			["scopeId", "Too big: expected string to have <=64 characters"],
+			["scopeId", "Choose what the memory is about"]
+		]
+	},
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "issues": [["scopeId", "Choose what the memory is about"]] },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{
+		"s": "memoryInput",
+		"issues": [["sourceUrl", "Invalid input: expected string, received number"]]
+	},
+	{
+		"s": "memoryInput",
+		"issues": [["supersedes", "Too big: expected string to have <=64 characters"]]
+	},
+	{ "s": "memoryInput", "ok": "15498720" },
+	{
+		"s": "memoryInput",
+		"issues": [["expiresAt", "Invalid input: expected number, received string"]]
+	},
+	{ "s": "memoryInput", "issues": [["scopeId", "Choose what the memory is about"]] },
+	{ "s": "memoryInput", "ok": "7d8c5cc5" },
+	{
+		"s": "memoryInput",
+		"issues": [["expiresAt", "Too big: expected int to be <=9007199254740991"]]
+	},
+	{ "s": "memoryInput", "ok": "593f5c07" },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "issues": [["scopeId", "Choose what the memory is about"]] },
+	{ "s": "memoryInput", "ok": "f0e41a10" },
+	{
+		"s": "memoryInput",
+		"issues": [
+			["text", "A memory has at most 2000 characters"],
+			["topicKey", "A topic key uses letters, numbers, dot, colon, dash or underscore"]
+		]
+	},
+	{
+		"s": "memoryInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "memoryInput", "issues": [["sourceUrl", "A source's link starts with https://"]] },
+	{ "s": "memoryInput", "issues": [["expiresAt", "Too small: expected number to be >0"]] },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "ok": "af43a7ff" },
+	{ "s": "memoryInput", "ok": "afaede39" },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{
+		"s": "memoryInput",
+		"issues": [
+			["supersedes", "Too big: expected string to have <=64 characters"],
+			["scopeId", "Choose what the memory is about"]
+		]
+	},
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{
+		"s": "memoryInput",
+		"issues": [["sourceLabel", "Too big: expected string to have <=200 characters"]]
+	},
+	{ "s": "memoryInput", "issues": [["text", "A memory has at most 2000 characters"]] },
+	{ "s": "memoryInput", "ok": "f0e41a10" },
+	{ "s": "memoryInput", "ok": "9128b04a" },
+	{ "s": "memoryInput", "ok": "7cee8716" },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{
+		"s": "memoryInput",
+		"issues": [["text", "Invalid input: expected string, received undefined"]]
+	},
+	{ "s": "memoryInput", "ok": "3d7a33d5" },
+	{
+		"s": "memoryInput",
+		"issues": [["supersedes", "Too big: expected string to have <=64 characters"]]
+	},
+	{ "s": "memoryInput", "ok": "15498720" },
+	{
+		"s": "memoryInput",
+		"issues": [
+			["scopeId", "Too small: expected string to have >=1 characters"],
+			["scopeId", "Choose what the memory is about"]
+		]
+	},
+	{ "s": "memoryInput", "ok": "c2bb3aef" },
+	{
+		"s": "memoryInput",
+		"issues": [["expiresAt", "Invalid input: expected number, received string"]]
+	},
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{
+		"s": "memoryInput",
+		"issues": [["supersedes", "Too big: expected string to have <=64 characters"]]
+	},
+	{ "s": "memoryInput", "issues": [["", "Invalid input: expected object, received number"]] },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "issues": [["sourceUrl", "A source's link starts with https://"]] },
+	{
+		"s": "memoryInput",
+		"issues": [["supersedes", "Too small: expected string to have >=1 characters"]]
+	},
+	{
+		"s": "memoryInput",
+		"issues": [["topicKey", "A topic key uses letters, numbers, dot, colon, dash or underscore"]]
+	},
+	{
+		"s": "memoryInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "memoryInput", "ok": "15498720" },
+	{
+		"s": "memoryInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "memoryInput", "ok": "a17a6264" },
+	{ "s": "memoryInput", "ok": "f0e41a10" },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{
+		"s": "memoryInput",
+		"issues": [["topicKey", "A topic key uses letters, numbers, dot, colon, dash or underscore"]]
+	},
+	{
+		"s": "memoryInput",
+		"issues": [["supersedes", "Invalid input: expected string, received number"]]
+	},
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "issues": [["scopeId", "Choose what the memory is about"]] },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{
+		"s": "memoryInput",
+		"issues": [
+			["scope", "Invalid option: expected one of \"workspace\"|\"agent\"|\"repository\"|\"person\""]
+		]
+	},
+	{ "s": "memoryInput", "issues": [["scopeId", "Choose what the memory is about"]] },
+	{
+		"s": "memoryInput",
+		"issues": [
+			["scopeId", "Too big: expected string to have <=64 characters"],
+			["scopeId", "Choose what the memory is about"]
+		]
+	},
+	{ "s": "memoryInput", "ok": "15498720" },
+	{
+		"s": "memoryInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "memoryInput", "ok": "fede11db" },
+	{ "s": "memoryInput", "ok": "c04568ad" },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{
+		"s": "memoryInput",
+		"issues": [["expiresAt", "Invalid input: expected number, received string"]]
+	},
+	{
+		"s": "memoryInput",
+		"issues": [["sourceLabel", "Too big: expected string to have <=200 characters"]]
+	},
+	{ "s": "memoryInput", "ok": "15498720" },
+	{
+		"s": "memoryInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{
+		"s": "memoryInput",
+		"issues": [
+			["text", "Invalid input: expected string, received undefined"],
+			["scope", "Invalid option: expected one of \"workspace\"|\"agent\"|\"repository\"|\"person\""]
+		]
+	},
+	{
+		"s": "memoryInput",
+		"issues": [
+			["scopeId", "Too big: expected string to have <=64 characters"],
+			["scopeId", "Choose what the memory is about"]
+		]
+	},
+	{ "s": "memoryInput", "issues": [["scopeId", "Choose what the memory is about"]] },
+	{
+		"s": "memoryInput",
+		"issues": [["expiresAt", "Invalid input: expected number, received string"]]
+	},
+	{
+		"s": "memoryInput",
+		"issues": [
+			["text", "A memory needs some text"],
+			["topicKey", "A topic key uses letters, numbers, dot, colon, dash or underscore"]
+		]
+	},
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "ok": "7cee8716" },
+	{ "s": "memoryInput", "issues": [["scopeId", "Choose what the memory is about"]] },
+	{
+		"s": "memoryInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{
+		"s": "memoryInput",
+		"issues": [["topicKey", "A topic key uses letters, numbers, dot, colon, dash or underscore"]]
+	},
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "ok": "fc82923f" },
+	{ "s": "memoryInput", "ok": "de58f57f" },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "ok": "7c0f774d" },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "issues": [["", "Invalid input: expected object, received string"]] },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{
+		"s": "memoryInput",
+		"issues": [["sourceLabel", "Too big: expected string to have <=200 characters"]]
+	},
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "ok": "5e7ee0f2" },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{
+		"s": "memoryInput",
+		"issues": [
+			["sourceLabel", "Too big: expected string to have <=200 characters"],
+			["expiresAt", "Invalid input: expected int, received number"]
+		]
+	},
+	{
+		"s": "memoryInput",
+		"issues": [["expiresAt", "Invalid input: expected number, received string"]]
+	},
+	{
+		"s": "memoryInput",
+		"issues": [["sourceLabel", "Invalid input: expected string, received object"]]
+	},
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "issues": [["scopeId", "Choose what the memory is about"]] },
+	{
+		"s": "memoryInput",
+		"issues": [
+			["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""],
+			["sourceUrl", "A source's link starts with https://"]
+		]
+	},
+	{ "s": "memoryInput", "issues": [["text", "A memory has at most 2000 characters"]] },
+	{
+		"s": "memoryInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "memoryInput", "ok": "15498720" },
+	{
+		"s": "memoryInput",
+		"issues": [["sourceLabel", "Too big: expected string to have <=200 characters"]]
+	},
+	{ "s": "memoryInput", "ok": "e4113251" },
+	{ "s": "memoryInput", "issues": [["scopeId", "Choose what the memory is about"]] },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "ok": "ef7c615d" },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{
+		"s": "memoryInput",
+		"issues": [
+			["scopeId", "Too big: expected string to have <=64 characters"],
+			["scopeId", "Choose what the memory is about"]
+		]
+	},
+	{
+		"s": "memoryInput",
+		"issues": [
+			["scopeId", "Too big: expected string to have <=64 characters"],
+			["sourceUrl", "A source's link starts with https://"],
+			["scopeId", "Choose what the memory is about"]
+		]
+	},
+	{
+		"s": "memoryInput",
+		"issues": [
+			["scope", "Invalid option: expected one of \"workspace\"|\"agent\"|\"repository\"|\"person\""]
+		]
+	},
+	{ "s": "memoryInput", "issues": [["expiresAt", "Too small: expected number to be >0"]] },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{
+		"s": "memoryInput",
+		"issues": [["topicKey", "A topic key uses letters, numbers, dot, colon, dash or underscore"]]
+	},
+	{
+		"s": "memoryInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "memoryInput", "issues": [["expiresAt", "Invalid input: expected int, received number"]] },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{
+		"s": "memoryInput",
+		"issues": [
+			["scopeId", "Too big: expected string to have <=64 characters"],
+			["scopeId", "Choose what the memory is about"]
+		]
+	},
+	{
+		"s": "memoryInput",
+		"issues": [
+			["scopeId", "Too big: expected string to have <=64 characters"],
+			["topicKey", "A topic key uses letters, numbers, dot, colon, dash or underscore"],
+			["scopeId", "Choose what the memory is about"]
+		]
+	},
+	{
+		"s": "memoryInput",
+		"issues": [
+			["scope", "Invalid option: expected one of \"workspace\"|\"agent\"|\"repository\"|\"person\""]
+		]
+	},
+	{ "s": "memoryInput", "ok": "15498720" },
+	{
+		"s": "memoryInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "memoryInput", "ok": "bfdd6709" },
+	{
+		"s": "memoryInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "memoryInput", "ok": "15498720" },
+	{
+		"s": "memoryInput",
+		"issues": [["sourceLabel", "Too big: expected string to have <=200 characters"]]
+	},
+	{
+		"s": "memoryInput",
+		"issues": [
+			["expiresAt", "Too big: expected int to be <=9007199254740991"],
+			["supersedes", "Too big: expected string to have <=64 characters"],
+			["scopeId", "Choose what the memory is about"]
+		]
+	},
+	{ "s": "memoryInput", "issues": [["scopeId", "Choose what the memory is about"]] },
+	{ "s": "memoryInput", "ok": "52f46aa9" },
+	{
+		"s": "memoryInput",
+		"issues": [["topicKey", "A topic key uses letters, numbers, dot, colon, dash or underscore"]]
+	},
+	{ "s": "memoryInput", "ok": "e319a8cd" },
+	{
+		"s": "memoryInput",
+		"issues": [["supersedes", "Too big: expected string to have <=64 characters"]]
+	},
+	{ "s": "memoryInput", "ok": "5505e725" },
+	{ "s": "memoryInput", "ok": "15498720" },
+	{ "s": "memoryInput", "issues": [["", "Invalid input: expected object, received array"]] },
+	{ "s": "memoryEditInput", "ok": "2b10b90d" },
+	{
+		"s": "memoryEditInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{
+		"s": "memoryEditInput",
+		"issues": [["sourceLabel", "Too big: expected string to have <=200 characters"]]
+	},
+	{ "s": "memoryEditInput", "issues": [["sourceUrl", "A source's link starts with https://"]] },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{
+		"s": "memoryEditInput",
+		"issues": [["text", "Invalid input: expected string, received undefined"]]
+	},
+	{
+		"s": "memoryEditInput",
+		"issues": [["sourceLabel", "Too big: expected string to have <=200 characters"]]
+	},
+	{
+		"s": "memoryEditInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "issues": [["sourceUrl", "A source's link starts with https://"]] },
+	{
+		"s": "memoryEditInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{
+		"s": "memoryEditInput",
+		"issues": [["id", "Too big: expected string to have <=64 characters"]]
+	},
+	{ "s": "memoryEditInput", "issues": [["sourceUrl", "A source's link starts with https://"]] },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{
+		"s": "memoryEditInput",
+		"issues": [["sourceLabel", "Too big: expected string to have <=200 characters"]]
+	},
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "f7a36c0f" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "12dafb5c" },
+	{ "s": "memoryEditInput", "ok": "4b12b542" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "13bcda75" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{
+		"s": "memoryEditInput",
+		"issues": [["id", "Invalid input: expected string, received undefined"]]
+	},
+	{ "s": "memoryEditInput", "issues": [["text", "A memory has at most 2000 characters"]] },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{
+		"s": "memoryEditInput",
+		"issues": [
+			["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""],
+			["sourceUrl", "A source's link starts with https://"]
+		]
+	},
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "03cef3d7" },
+	{ "s": "memoryEditInput", "issues": [["text", "A memory needs some text"]] },
+	{ "s": "memoryEditInput", "ok": "37d3dc26" },
+	{
+		"s": "memoryEditInput",
+		"issues": [
+			["text", "A memory needs some text"],
+			["sourceLabel", "Too big: expected string to have <=200 characters"]
+		]
+	},
+	{ "s": "memoryEditInput", "ok": "1b411d04" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "issues": [["sourceUrl", "A source's link starts with https://"]] },
+	{ "s": "memoryEditInput", "issues": [["sourceUrl", "A source's link starts with https://"]] },
+	{ "s": "memoryEditInput", "ok": "89897329" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "9ae583f9" },
+	{
+		"s": "memoryEditInput",
+		"issues": [["id", "Too big: expected string to have <=64 characters"]]
+	},
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "cdff63fb" },
+	{ "s": "memoryEditInput", "issues": [["", "Invalid input: expected object, received number"]] },
+	{ "s": "memoryEditInput", "issues": [["text", "A memory has at most 2000 characters"]] },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{
+		"s": "memoryEditInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{
+		"s": "memoryEditInput",
+		"issues": [["text", "Invalid input: expected string, received undefined"]]
+	},
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "13bcda75" },
+	{
+		"s": "memoryEditInput",
+		"issues": [["expiresAt", "Invalid input: expected int, received number"]]
+	},
+	{ "s": "memoryEditInput", "ok": "4d32a1a5" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "345019d2" },
+	{
+		"s": "memoryEditInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "memoryEditInput", "ok": "859d24d2" },
+	{ "s": "memoryEditInput", "ok": "943099d9" },
+	{
+		"s": "memoryEditInput",
+		"issues": [
+			["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""],
+			["expiresAt", "Too small: expected int to be >=-9007199254740991"],
+			["expiresAt", "Too small: expected number to be >0"]
+		]
+	},
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{
+		"s": "memoryEditInput",
+		"issues": [["sourceLabel", "Too big: expected string to have <=200 characters"]]
+	},
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{
+		"s": "memoryEditInput",
+		"issues": [
+			["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""],
+			["expiresAt", "Invalid input: expected int, received number"]
+		]
+	},
+	{ "s": "memoryEditInput", "ok": "1b411d04" },
+	{ "s": "memoryEditInput", "issues": [["text", "A memory has at most 2000 characters"]] },
+	{ "s": "memoryEditInput", "ok": "1b411d04" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "issues": [["text", "A memory needs some text"]] },
+	{ "s": "memoryEditInput", "issues": [["text", "A memory needs some text"]] },
+	{
+		"s": "memoryEditInput",
+		"issues": [["id", "Too big: expected string to have <=64 characters"]]
+	},
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{
+		"s": "memoryEditInput",
+		"issues": [["id", "Invalid input: expected string, received undefined"]]
+	},
+	{ "s": "memoryEditInput", "ok": "58922d7b" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "issues": [["sourceUrl", "A source's link starts with https://"]] },
+	{ "s": "memoryEditInput", "issues": [["text", "A memory needs some text"]] },
+	{ "s": "memoryEditInput", "ok": "6bf73aef" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{
+		"s": "memoryEditInput",
+		"issues": [["id", "Too small: expected string to have >=1 characters"]]
+	},
+	{
+		"s": "memoryEditInput",
+		"issues": [["id", "Too big: expected string to have <=64 characters"]]
+	},
+	{
+		"s": "memoryEditInput",
+		"issues": [
+			["text", "A memory needs some text"],
+			["sourceLabel", "Too big: expected string to have <=200 characters"]
+		]
+	},
+	{
+		"s": "memoryEditInput",
+		"issues": [["id", "Too big: expected string to have <=64 characters"]]
+	},
+	{
+		"s": "memoryEditInput",
+		"issues": [
+			["id", "Too big: expected string to have <=64 characters"],
+			["expiresAt", "Too small: expected int to be >=-9007199254740991"],
+			["expiresAt", "Too small: expected number to be >0"]
+		]
+	},
+	{ "s": "memoryEditInput", "ok": "931b33ed" },
+	{ "s": "memoryEditInput", "issues": [["text", "Invalid input: expected string, received null"]] },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "issues": [["", "Invalid input: expected object, received array"]] },
+	{
+		"s": "memoryEditInput",
+		"issues": [
+			["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""],
+			["expiresAt", "Invalid input: expected int, received number"]
+		]
+	},
+	{
+		"s": "memoryEditInput",
+		"issues": [["sourceLabel", "Too big: expected string to have <=200 characters"]]
+	},
+	{ "s": "memoryEditInput", "ok": "4b12b542" },
+	{
+		"s": "memoryEditInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "8e32e51b" },
+	{ "s": "memoryEditInput", "ok": "89897329" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{
+		"s": "memoryEditInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{
+		"s": "memoryEditInput",
+		"issues": [
+			["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""],
+			["sourceLabel", "Too big: expected string to have <=200 characters"]
+		]
+	},
+	{ "s": "memoryEditInput", "ok": "f7a36c0f" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "issues": [["sourceUrl", "A source's link starts with https://"]] },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{
+		"s": "memoryEditInput",
+		"issues": [
+			["expiresAt", "Too small: expected int to be >=-9007199254740991"],
+			["expiresAt", "Too small: expected number to be >0"]
+		]
+	},
+	{
+		"s": "memoryEditInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{
+		"s": "memoryEditInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{
+		"s": "memoryEditInput",
+		"issues": [["id", "Too big: expected string to have <=64 characters"]]
+	},
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "425ea4cc" },
+	{ "s": "memoryEditInput", "ok": "9ae583f9" },
+	{
+		"s": "memoryEditInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "memoryEditInput", "ok": "b2e133b9" },
+	{
+		"s": "memoryEditInput",
+		"issues": [["expiresAt", "Invalid input: expected int, received number"]]
+	},
+	{
+		"s": "memoryEditInput",
+		"issues": [["id", "Invalid input: expected string, received undefined"]]
+	},
+	{
+		"s": "memoryEditInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{
+		"s": "memoryEditInput",
+		"issues": [["expiresAt", "Invalid input: expected int, received number"]]
+	},
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "issues": [["expiresAt", "Too small: expected number to be >0"]] },
+	{
+		"s": "memoryEditInput",
+		"issues": [["expiresAt", "Invalid input: expected number, received string"]]
+	},
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "b2e133b9" },
+	{ "s": "memoryEditInput", "ok": "b2e133b9" },
+	{ "s": "memoryEditInput", "ok": "89897329" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{
+		"s": "memoryEditInput",
+		"issues": [["expiresAt", "Invalid input: expected number, received NaN"]]
+	},
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{
+		"s": "memoryEditInput",
+		"issues": [
+			["sourceUrl", "A source's link starts with https://"],
+			["expiresAt", "Too small: expected int to be >=-9007199254740991"],
+			["expiresAt", "Too small: expected number to be >0"]
+		]
+	},
+	{ "s": "memoryEditInput", "issues": [["", "Invalid input: expected object, received array"]] },
+	{
+		"s": "memoryEditInput",
+		"issues": [
+			["id", "Invalid input: expected string, received undefined"],
+			["expiresAt", "Too small: expected number to be >0"]
+		]
+	},
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "b2e133b9" },
+	{ "s": "memoryEditInput", "ok": "1b411d04" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{
+		"s": "memoryEditInput",
+		"issues": [["sourceLabel", "Too big: expected string to have <=200 characters"]]
+	},
+	{ "s": "memoryEditInput", "ok": "5452ad4b" },
+	{ "s": "memoryEditInput", "ok": "b5ac25ce" },
+	{ "s": "memoryEditInput", "issues": [["sourceUrl", "A source's link starts with https://"]] },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{
+		"s": "memoryEditInput",
+		"issues": [["sourceLabel", "Too big: expected string to have <=200 characters"]]
+	},
+	{
+		"s": "memoryEditInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "memoryEditInput", "issues": [["sourceUrl", "A source's link starts with https://"]] },
+	{ "s": "memoryEditInput", "ok": "425ea4cc" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "3469678b" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{
+		"s": "memoryEditInput",
+		"issues": [["id", "Too big: expected string to have <=64 characters"]]
+	},
+	{ "s": "memoryEditInput", "ok": "5452ad4b" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{
+		"s": "memoryEditInput",
+		"issues": [["id", "Too big: expected string to have <=64 characters"]]
+	},
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "4056d326" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "issues": [["sourceUrl", "A source's link starts with https://"]] },
+	{
+		"s": "memoryEditInput",
+		"issues": [["id", "Too big: expected string to have <=64 characters"]]
+	},
+	{ "s": "memoryEditInput", "ok": "4056d326" },
+	{ "s": "memoryEditInput", "ok": "4b12b542" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "8e32e51b" },
+	{
+		"s": "memoryEditInput",
+		"issues": [["sourceUrl", "Too big: expected string to have <=2000 characters"]]
+	},
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{
+		"s": "memoryEditInput",
+		"issues": [
+			["text", "A memory needs some text"],
+			["sourceLabel", "Too big: expected string to have <=200 characters"]
+		]
+	},
+	{ "s": "memoryEditInput", "ok": "89897329" },
+	{
+		"s": "memoryEditInput",
+		"issues": [
+			["id", "Invalid input: expected string, received undefined"],
+			["expiresAt", "Invalid input: expected int, received number"]
+		]
+	},
+	{ "s": "memoryEditInput", "ok": "58922d7b" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{
+		"s": "memoryEditInput",
+		"issues": [["id", "Invalid input: expected string, received boolean"]]
+	},
+	{
+		"s": "memoryEditInput",
+		"issues": [["id", "Invalid input: expected string, received undefined"]]
+	},
+	{ "s": "memoryEditInput", "ok": "445e9b40" },
+	{ "s": "memoryEditInput", "issues": [["", "Invalid input: expected object, received array"]] },
+	{ "s": "memoryEditInput", "ok": "d2eefc60" },
+	{
+		"s": "memoryEditInput",
+		"issues": [["id", "Too big: expected string to have <=64 characters"]]
+	},
+	{ "s": "memoryEditInput", "issues": [["text", "A memory needs some text"]] },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{
+		"s": "memoryEditInput",
+		"issues": [["id", "Too big: expected string to have <=64 characters"]]
+	},
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "cdff63fb" },
+	{ "s": "memoryEditInput", "ok": "cdff63fb" },
+	{ "s": "memoryEditInput", "issues": [["sourceUrl", "A source's link starts with https://"]] },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "8aaa9ecf" },
+	{ "s": "memoryEditInput", "ok": "4c8a3926" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "3469678b" },
+	{ "s": "memoryEditInput", "ok": "304dd4ef" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "86e2c6a3" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{
+		"s": "memoryEditInput",
+		"issues": [["sourceLabel", "Invalid input: expected string, received number"]]
+	},
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "304dd4ef" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "4db58cd4" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "issues": [["sourceUrl", "A source's link starts with https://"]] },
+	{ "s": "memoryEditInput", "ok": "4b12b542" },
+	{ "s": "memoryEditInput", "ok": "5452ad4b" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{
+		"s": "memoryEditInput",
+		"issues": [["text", "Invalid input: expected string, received undefined"]]
+	},
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{
+		"s": "memoryEditInput",
+		"issues": [
+			["id", "Too big: expected string to have <=64 characters"],
+			["expiresAt", "Invalid input: expected number, received string"]
+		]
+	},
+	{
+		"s": "memoryEditInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "memoryEditInput", "ok": "03cef3d7" },
+	{
+		"s": "memoryEditInput",
+		"issues": [["id", "Too big: expected string to have <=64 characters"]]
+	},
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "issues": [["", "Invalid input: expected object, received null"]] },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{
+		"s": "memoryEditInput",
+		"issues": [["id", "Too big: expected string to have <=64 characters"]]
+	},
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "304dd4ef" },
+	{ "s": "memoryEditInput", "issues": [["sourceUrl", "A source's link starts with https://"]] },
+	{ "s": "memoryEditInput", "ok": "cdff63fb" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "3469678b" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{
+		"s": "memoryEditInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "issues": [["sourceUrl", "A source's link starts with https://"]] },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{
+		"s": "memoryEditInput",
+		"issues": [["expiresAt", "Invalid input: expected number, received string"]]
+	},
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "e012ab55" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{
+		"s": "memoryEditInput",
+		"issues": [["text", "Invalid input: expected string, received undefined"]]
+	},
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{
+		"s": "memoryEditInput",
+		"issues": [["sourceUrl", "Invalid input: expected string, received object"]]
+	},
+	{
+		"s": "memoryEditInput",
+		"issues": [["id", "Too big: expected string to have <=64 characters"]]
+	},
+	{ "s": "memoryEditInput", "ok": "1f97190d" },
+	{ "s": "memoryEditInput", "ok": "37d3dc26" },
+	{ "s": "memoryEditInput", "ok": "4b12b542" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{
+		"s": "memoryEditInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "memoryEditInput", "ok": "1b411d04" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{
+		"s": "memoryEditInput",
+		"issues": [["expiresAt", "Invalid input: expected number, received Infinity"]]
+	},
+	{
+		"s": "memoryEditInput",
+		"issues": [["id", "Too big: expected string to have <=64 characters"]]
+	},
+	{
+		"s": "memoryEditInput",
+		"issues": [["sourceLabel", "Too big: expected string to have <=200 characters"]]
+	},
+	{ "s": "memoryEditInput", "issues": [["expiresAt", "Too small: expected number to be >0"]] },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "issues": [["", "Invalid input: expected object, received array"]] },
+	{
+		"s": "memoryEditInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "804d1269" },
+	{ "s": "memoryEditInput", "ok": "4b12b542" },
+	{
+		"s": "memoryEditInput",
+		"issues": [
+			["id", "Too big: expected string to have <=64 characters"],
+			["sourceUrl", "Too big: expected string to have <=2000 characters"]
+		]
+	},
+	{ "s": "memoryEditInput", "ok": "f03a57ad" },
+	{ "s": "memoryEditInput", "ok": "fac5ed39" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{
+		"s": "memoryEditInput",
+		"issues": [["id", "Too big: expected string to have <=64 characters"]]
+	},
+	{ "s": "memoryEditInput", "issues": [["sourceUrl", "A source's link starts with https://"]] },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "334c32b5" },
+	{ "s": "memoryEditInput", "ok": "334c32b5" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{
+		"s": "memoryEditInput",
+		"issues": [["expiresAt", "Invalid input: expected number, received NaN"]]
+	},
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "024a92ff" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "issues": [["sourceUrl", "A source's link starts with https://"]] },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{
+		"s": "memoryEditInput",
+		"issues": [
+			["id", "Invalid input: expected string, received object"],
+			["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]
+		]
+	},
+	{
+		"s": "memoryEditInput",
+		"issues": [["id", "Too big: expected string to have <=64 characters"]]
+	},
+	{ "s": "memoryEditInput", "issues": [["text", "A memory has at most 2000 characters"]] },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "7211d2b4" },
+	{
+		"s": "memoryEditInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "memoryEditInput", "issues": [["sourceUrl", "A source's link starts with https://"]] },
+	{
+		"s": "memoryEditInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "memoryEditInput", "ok": "4b12b542" },
+	{
+		"s": "memoryEditInput",
+		"issues": [
+			["id", "Too big: expected string to have <=64 characters"],
+			["sourceLabel", "Too big: expected string to have <=200 characters"]
+		]
+	},
+	{
+		"s": "memoryEditInput",
+		"issues": [
+			["id", "Too big: expected string to have <=64 characters"],
+			["sourceLabel", "Too big: expected string to have <=200 characters"]
+		]
+	},
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "5452ad4b" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "9ae583f9" },
+	{ "s": "memoryEditInput", "ok": "0a9b2ee7" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{
+		"s": "memoryEditInput",
+		"issues": [["expiresAt", "Invalid input: expected int, received number"]]
+	},
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{
+		"s": "memoryEditInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "memoryEditInput", "issues": [["", "Invalid input: expected object, received array"]] },
+	{
+		"s": "memoryEditInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{
+		"s": "memoryEditInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "memoryEditInput", "ok": "69fcd625" },
+	{ "s": "memoryEditInput", "ok": "5452ad4b" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{
+		"s": "memoryEditInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "memoryEditInput", "issues": [["sourceUrl", "A source's link starts with https://"]] },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{
+		"s": "memoryEditInput",
+		"issues": [["text", "Invalid input: expected string, received undefined"]]
+	},
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{
+		"s": "memoryEditInput",
+		"issues": [["id", "Too big: expected string to have <=64 characters"]]
+	},
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{
+		"s": "memoryEditInput",
+		"issues": [["id", "Too big: expected string to have <=64 characters"]]
+	},
+	{
+		"s": "memoryEditInput",
+		"issues": [["expiresAt", "Invalid input: expected number, received array"]]
+	},
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "issues": [["text", "A memory needs some text"]] },
+	{
+		"s": "memoryEditInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "memoryEditInput", "ok": "804d1269" },
+	{
+		"s": "memoryEditInput",
+		"issues": [
+			["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""],
+			["expiresAt", "Invalid input: expected number, received Infinity"]
+		]
+	},
+	{
+		"s": "memoryEditInput",
+		"issues": [
+			["id", "Too big: expected string to have <=64 characters"],
+			["sourceLabel", "Invalid input: expected string, received number"]
+		]
+	},
+	{
+		"s": "memoryEditInput",
+		"issues": [["id", "Too big: expected string to have <=64 characters"]]
+	},
+	{
+		"s": "memoryEditInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "ok": "8a91398b" },
+	{
+		"s": "memoryEditInput",
+		"issues": [["sourceLabel", "Too big: expected string to have <=200 characters"]]
+	},
+	{
+		"s": "memoryEditInput",
+		"issues": [["id", "Too big: expected string to have <=64 characters"]]
+	},
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{ "s": "memoryEditInput", "issues": [["sourceUrl", "A source's link starts with https://"]] },
+	{
+		"s": "memoryEditInput",
+		"issues": [["expiresAt", "Invalid input: expected number, received string"]]
+	},
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{
+		"s": "memoryEditInput",
+		"issues": [["sourceLabel", "Too big: expected string to have <=200 characters"]]
+	},
+	{
+		"s": "memoryEditInput",
+		"issues": [["expiresAt", "Invalid input: expected number, received boolean"]]
+	},
+	{
+		"s": "memoryEditInput",
+		"issues": [["id", "Too big: expected string to have <=64 characters"]]
+	},
+	{
+		"s": "memoryEditInput",
+		"issues": [["sourceUrl", "Too big: expected string to have <=2000 characters"]]
+	},
+	{ "s": "memoryEditInput", "ok": "804d1269" },
+	{ "s": "memoryEditInput", "ok": "f7a36c0f" },
+	{ "s": "memoryEditInput", "ok": "77bfedca" },
+	{
+		"s": "memoryEditInput",
+		"issues": [["sourceLabel", "Too big: expected string to have <=200 characters"]]
+	},
+	{ "s": "memoryEditInput", "ok": "9ae583f9" },
+	{
+		"s": "memoryEditInput",
+		"issues": [["expiresAt", "Invalid input: expected number, received string"]]
+	},
+	{ "s": "memoryEditInput", "issues": [["", "Invalid input: expected object, received number"]] },
+	{ "s": "memoryFilter", "ok": "cf475e3a" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "issues": [["offset", "Invalid input: expected int, received number"]] },
+	{ "s": "memoryFilter", "ok": "4331d018" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{
+		"s": "memoryFilter",
+		"issues": [["search", "Too big: expected string to have <=500 characters"]]
+	},
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "issues": [["offset", "Invalid input: expected int, received number"]] },
+	{ "s": "memoryFilter", "ok": "6fdb0105" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "d8065844" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "00699729" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "issues": [["offset", "Too small: expected number to be >=0"]] },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "a23bdf6d" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{
+		"s": "memoryFilter",
+		"issues": [["state", "Invalid option: expected one of \"live\"|\"waiting\"|\"forgotten\""]]
+	},
+	{
+		"s": "memoryFilter",
+		"issues": [["state", "Invalid option: expected one of \"live\"|\"waiting\"|\"forgotten\""]]
+	},
+	{ "s": "memoryFilter", "ok": "4331d018" },
+	{ "s": "memoryFilter", "issues": [["offset", "Too small: expected number to be >=0"]] },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "issues": [["offset", "Too big: expected number to be <=100000"]] },
+	{ "s": "memoryFilter", "ok": "3c8b87d8" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{
+		"s": "memoryFilter",
+		"issues": [
+			["search", "Too big: expected string to have <=500 characters"],
+			["state", "Invalid option: expected one of \"live\"|\"waiting\"|\"forgotten\""]
+		]
+	},
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "4331d018" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "6db203a7" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "cab24ac3" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "issues": [["", "Invalid input: expected object, received array"]] },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{
+		"s": "memoryFilter",
+		"issues": [
+			["scope", "Invalid option: expected one of \"workspace\"|\"agent\"|\"repository\"|\"person\""]
+		]
+	},
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "6db203a7" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{
+		"s": "memoryFilter",
+		"issues": [
+			["state", "Invalid option: expected one of \"live\"|\"waiting\"|\"forgotten\""],
+			["offset", "Too small: expected number to be >=0"]
+		]
+	},
+	{ "s": "memoryFilter", "ok": "a1c905c1" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{
+		"s": "memoryFilter",
+		"issues": [["state", "Invalid option: expected one of \"live\"|\"waiting\"|\"forgotten\""]]
+	},
+	{ "s": "memoryFilter", "ok": "6db203a7" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{
+		"s": "memoryFilter",
+		"issues": [["search", "Invalid input: expected string, received boolean"]]
+	},
+	{
+		"s": "memoryFilter",
+		"issues": [["offset", "Invalid input: expected number, received string"]]
+	},
+	{
+		"s": "memoryFilter",
+		"issues": [["state", "Invalid option: expected one of \"live\"|\"waiting\"|\"forgotten\""]]
+	},
+	{
+		"s": "memoryFilter",
+		"issues": [["state", "Invalid option: expected one of \"live\"|\"waiting\"|\"forgotten\""]]
+	},
+	{ "s": "memoryFilter", "issues": [["offset", "Invalid input: expected int, received number"]] },
+	{
+		"s": "memoryFilter",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "cf475e3a" },
+	{ "s": "memoryFilter", "ok": "00699729" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{
+		"s": "memoryFilter",
+		"issues": [["search", "Too big: expected string to have <=500 characters"]]
+	},
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "a23bdf6d" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "a23bdf6d" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "6fdb0105" },
+	{ "s": "memoryFilter", "ok": "a23bdf6d" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "6db203a7" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "0c3089b7" },
+	{
+		"s": "memoryFilter",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "memoryFilter", "issues": [["", "Invalid input: expected object, received array"]] },
+	{
+		"s": "memoryFilter",
+		"issues": [["state", "Invalid option: expected one of \"live\"|\"waiting\"|\"forgotten\""]]
+	},
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "cf475e3a" },
+	{ "s": "memoryFilter", "ok": "5aa7ce93" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "cf475e3a" },
+	{
+		"s": "memoryFilter",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f18c49cc" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{
+		"s": "memoryFilter",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{
+		"s": "memoryFilter",
+		"issues": [["search", "Too big: expected string to have <=500 characters"]]
+	},
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "ac49aa88" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{
+		"s": "memoryFilter",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "cf475e3a" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{
+		"s": "memoryFilter",
+		"issues": [
+			["scope", "Invalid option: expected one of \"workspace\"|\"agent\"|\"repository\"|\"person\""]
+		]
+	},
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "0e17e86c" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{
+		"s": "memoryFilter",
+		"issues": [["offset", "Invalid input: expected number, received Infinity"]]
+	},
+	{ "s": "memoryFilter", "ok": "25c01363" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "issues": [["offset", "Too small: expected number to be >=0"]] },
+	{ "s": "memoryFilter", "ok": "a23bdf6d" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "28fd9c7b" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{
+		"s": "memoryFilter",
+		"issues": [["state", "Invalid option: expected one of \"live\"|\"waiting\"|\"forgotten\""]]
+	},
+	{ "s": "memoryFilter", "ok": "54aeac99" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "4331d018" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "issues": [["", "Invalid input: expected object, received string"]] },
+	{ "s": "memoryFilter", "ok": "5282cbf8" },
+	{ "s": "memoryFilter", "ok": "00699729" },
+	{
+		"s": "memoryFilter",
+		"issues": [["search", "Invalid input: expected string, received number"]]
+	},
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "0c3089b7" },
+	{ "s": "memoryFilter", "ok": "fdaf0c74" },
+	{ "s": "memoryFilter", "issues": [["offset", "Invalid input: expected int, received number"]] },
+	{
+		"s": "memoryFilter",
+		"issues": [["search", "Too big: expected string to have <=500 characters"]]
+	},
+	{
+		"s": "memoryFilter",
+		"issues": [
+			["offset", "Too big: expected int to be <=9007199254740991"],
+			["offset", "Too big: expected number to be <=100000"]
+		]
+	},
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{
+		"s": "memoryFilter",
+		"issues": [["search", "Too big: expected string to have <=500 characters"]]
+	},
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{
+		"s": "memoryFilter",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "a23bdf6d" },
+	{
+		"s": "memoryFilter",
+		"issues": [["state", "Invalid option: expected one of \"live\"|\"waiting\"|\"forgotten\""]]
+	},
+	{ "s": "memoryFilter", "ok": "ac49aa88" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{
+		"s": "memoryFilter",
+		"issues": [
+			["scope", "Invalid option: expected one of \"workspace\"|\"agent\"|\"repository\"|\"person\""]
+		]
+	},
+	{ "s": "memoryFilter", "ok": "cf475e3a" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "cf7ac1a6" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{
+		"s": "memoryFilter",
+		"issues": [["state", "Invalid option: expected one of \"live\"|\"waiting\"|\"forgotten\""]]
+	},
+	{ "s": "memoryFilter", "ok": "fdaf0c74" },
+	{ "s": "memoryFilter", "ok": "ac49aa88" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "28fd9c7b" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{
+		"s": "memoryFilter",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "issues": [["offset", "Too small: expected number to be >=0"]] },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "ac49aa88" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "issues": [["", "Invalid input: expected object, received null"]] },
+	{ "s": "memoryFilter", "ok": "4331d018" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "0c3089b7" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{
+		"s": "memoryFilter",
+		"issues": [["state", "Invalid option: expected one of \"live\"|\"waiting\"|\"forgotten\""]]
+	},
+	{
+		"s": "memoryFilter",
+		"issues": [["search", "Too big: expected string to have <=500 characters"]]
+	},
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{
+		"s": "memoryFilter",
+		"issues": [["state", "Invalid option: expected one of \"live\"|\"waiting\"|\"forgotten\""]]
+	},
+	{
+		"s": "memoryFilter",
+		"issues": [
+			["offset", "Too big: expected int to be <=9007199254740991"],
+			["offset", "Too big: expected number to be <=100000"]
+		]
+	},
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{
+		"s": "memoryFilter",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "memoryFilter", "issues": [["offset", "Too big: expected number to be <=100000"]] },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{
+		"s": "memoryFilter",
+		"issues": [["search", "Too big: expected string to have <=500 characters"]]
+	},
+	{ "s": "memoryFilter", "ok": "4331d018" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{
+		"s": "memoryFilter",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "fdaf0c74" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "issues": [["offset", "Invalid input: expected int, received number"]] },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "6db203a7" },
+	{
+		"s": "memoryFilter",
+		"issues": [
+			["offset", "Too small: expected int to be >=-9007199254740991"],
+			["offset", "Too small: expected number to be >=0"]
+		]
+	},
+	{ "s": "memoryFilter", "issues": [["offset", "Invalid input: expected number, received array"]] },
+	{
+		"s": "memoryFilter",
+		"issues": [["offset", "Invalid input: expected number, received object"]]
+	},
+	{ "s": "memoryFilter", "ok": "0e17e86c" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{
+		"s": "memoryFilter",
+		"issues": [["search", "Too big: expected string to have <=500 characters"]]
+	},
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "a23bdf6d" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{
+		"s": "memoryFilter",
+		"issues": [
+			["scope", "Invalid option: expected one of \"workspace\"|\"agent\"|\"repository\"|\"person\""]
+		]
+	},
+	{ "s": "memoryFilter", "issues": [["", "Invalid input: expected object, received string"]] },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{
+		"s": "memoryFilter",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "6fdb0105" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "6db203a7" },
+	{
+		"s": "memoryFilter",
+		"issues": [
+			["search", "Too big: expected string to have <=500 characters"],
+			["state", "Invalid option: expected one of \"live\"|\"waiting\"|\"forgotten\""],
+			["offset", "Too big: expected int to be <=9007199254740991"],
+			["offset", "Too big: expected number to be <=100000"]
+		]
+	},
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{
+		"s": "memoryFilter",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "memoryFilter", "ok": "a23bdf6d" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "6db203a7" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "4331d018" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "6fdb0105" },
+	{ "s": "memoryFilter", "issues": [["offset", "Invalid input: expected int, received number"]] },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "c6673797" },
+	{
+		"s": "memoryFilter",
+		"issues": [["state", "Invalid option: expected one of \"live\"|\"waiting\"|\"forgotten\""]]
+	},
+	{ "s": "memoryFilter", "issues": [["offset", "Too big: expected number to be <=100000"]] },
+	{
+		"s": "memoryFilter",
+		"issues": [["state", "Invalid option: expected one of \"live\"|\"waiting\"|\"forgotten\""]]
+	},
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{
+		"s": "memoryFilter",
+		"issues": [
+			["offset", "Too big: expected int to be <=9007199254740991"],
+			["offset", "Too big: expected number to be <=100000"]
+		]
+	},
+	{
+		"s": "memoryFilter",
+		"issues": [
+			["scope", "Invalid option: expected one of \"workspace\"|\"agent\"|\"repository\"|\"person\""]
+		]
+	},
+	{
+		"s": "memoryFilter",
+		"issues": [["search", "Too big: expected string to have <=500 characters"]]
+	},
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "00699729" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "0c3089b7" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{
+		"s": "memoryFilter",
+		"issues": [["search", "Too big: expected string to have <=500 characters"]]
+	},
+	{ "s": "memoryFilter", "ok": "a23bdf6d" },
+	{ "s": "memoryFilter", "ok": "6fdb0105" },
+	{
+		"s": "memoryFilter",
+		"issues": [
+			["search", "Too big: expected string to have <=500 characters"],
+			["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]
+		]
+	},
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{
+		"s": "memoryFilter",
+		"issues": [["offset", "Invalid input: expected number, received Infinity"]]
+	},
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "28fd9c7b" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "0c3089b7" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "issues": [["", "Invalid input: expected object, received null"]] },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "6fdb0105" },
+	{ "s": "memoryFilter", "ok": "6db203a7" },
+	{ "s": "memoryFilter", "ok": "cf475e3a" },
+	{ "s": "memoryFilter", "issues": [["offset", "Too big: expected number to be <=100000"]] },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "6fdb0105" },
+	{
+		"s": "memoryFilter",
+		"issues": [["search", "Too big: expected string to have <=500 characters"]]
+	},
+	{
+		"s": "memoryFilter",
+		"issues": [["search", "Too big: expected string to have <=500 characters"]]
+	},
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "6db203a7" },
+	{ "s": "memoryFilter", "ok": "0fd65f05" },
+	{ "s": "memoryFilter", "ok": "d8065844" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{
+		"s": "memoryFilter",
+		"issues": [
+			["offset", "Too big: expected int to be <=9007199254740991"],
+			["offset", "Too big: expected number to be <=100000"]
+		]
+	},
+	{ "s": "memoryFilter", "ok": "28fd9c7b" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "issues": [["offset", "Too big: expected number to be <=100000"]] },
+	{
+		"s": "memoryFilter",
+		"issues": [["state", "Invalid option: expected one of \"live\"|\"waiting\"|\"forgotten\""]]
+	},
+	{
+		"s": "memoryFilter",
+		"issues": [["search", "Too big: expected string to have <=500 characters"]]
+	},
+	{ "s": "memoryFilter", "ok": "a23bdf6d" },
+	{ "s": "memoryFilter", "ok": "fdaf0c74" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "d8065844" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "4331d018" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "14cfd5ff" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{
+		"s": "memoryFilter",
+		"issues": [["state", "Invalid option: expected one of \"live\"|\"waiting\"|\"forgotten\""]]
+	},
+	{ "s": "memoryFilter", "ok": "cf475e3a" },
+	{ "s": "memoryFilter", "issues": [["", "Invalid input: expected object, received number"]] },
+	{
+		"s": "memoryFilter",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "00699729" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{
+		"s": "memoryFilter",
+		"issues": [["offset", "Invalid input: expected number, received string"]]
+	},
+	{ "s": "memoryFilter", "ok": "3ba403b1" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{
+		"s": "memoryFilter",
+		"issues": [["search", "Too big: expected string to have <=500 characters"]]
+	},
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{
+		"s": "memoryFilter",
+		"issues": [["search", "Too big: expected string to have <=500 characters"]]
+	},
+	{
+		"s": "memoryFilter",
+		"issues": [
+			["offset", "Too big: expected int to be <=9007199254740991"],
+			["offset", "Too big: expected number to be <=100000"]
+		]
+	},
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{
+		"s": "memoryFilter",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{
+		"s": "memoryFilter",
+		"issues": [
+			["scope", "Invalid option: expected one of \"workspace\"|\"agent\"|\"repository\"|\"person\""]
+		]
+	},
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{
+		"s": "memoryFilter",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{
+		"s": "memoryFilter",
+		"issues": [
+			["search", "Too big: expected string to have <=500 characters"],
+			["state", "Invalid option: expected one of \"live\"|\"waiting\"|\"forgotten\""]
+		]
+	},
+	{ "s": "memoryFilter", "ok": "cf475e3a" },
+	{
+		"s": "memoryFilter",
+		"issues": [["state", "Invalid option: expected one of \"live\"|\"waiting\"|\"forgotten\""]]
+	},
+	{ "s": "memoryFilter", "ok": "00699729" },
+	{
+		"s": "memoryFilter",
+		"issues": [
+			["offset", "Too big: expected int to be <=9007199254740991"],
+			["offset", "Too big: expected number to be <=100000"]
+		]
+	},
+	{
+		"s": "memoryFilter",
+		"issues": [
+			["offset", "Too big: expected int to be <=9007199254740991"],
+			["offset", "Too big: expected number to be <=100000"]
+		]
+	},
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{
+		"s": "memoryFilter",
+		"issues": [["state", "Invalid option: expected one of \"live\"|\"waiting\"|\"forgotten\""]]
+	},
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{
+		"s": "memoryFilter",
+		"issues": [
+			["offset", "Too small: expected int to be >=-9007199254740991"],
+			["offset", "Too small: expected number to be >=0"]
+		]
+	},
+	{ "s": "memoryFilter", "ok": "a23bdf6d" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{
+		"s": "memoryFilter",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f45cfd5e" },
+	{
+		"s": "memoryFilter",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "a23bdf6d" },
+	{
+		"s": "memoryFilter",
+		"issues": [["state", "Invalid option: expected one of \"live\"|\"waiting\"|\"forgotten\""]]
+	},
+	{
+		"s": "memoryFilter",
+		"issues": [["state", "Invalid option: expected one of \"live\"|\"waiting\"|\"forgotten\""]]
+	},
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "ok": "f843a99f" },
+	{ "s": "memoryFilter", "issues": [["", "Invalid input: expected object, received number"]] },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "issues": [["text", "Invalid input: expected string, received object"]] },
+	{
+		"s": "rememberInput",
+		"issues": [
+			["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""],
+			["topicKey", "A topic key uses letters, numbers, dot, colon, dash or underscore"]
+		]
+	},
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "606293ca" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{
+		"s": "rememberInput",
+		"issues": [["expiresAt", "Invalid input: expected number, received string"]]
+	},
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{
+		"s": "rememberInput",
+		"issues": [
+			["scope", "Invalid option: expected one of \"workspace\"|\"agent\"|\"repository\"|\"person\""]
+		]
+	},
+	{
+		"s": "rememberInput",
+		"issues": [
+			["supersedes", "Invalid input: expected string, received array"],
+			["supersedes", "Too small: expected array to have >=1 items"]
+		]
+	},
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{
+		"s": "rememberInput",
+		"issues": [["expiresAt", "Invalid input: expected int, received number"]]
+	},
+	{ "s": "rememberInput", "ok": "7e22df3f" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{
+		"s": "rememberInput",
+		"issues": [["supersedes", "Too big: expected string to have <=64 characters"]]
+	},
+	{ "s": "rememberInput", "ok": "12967c5f" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "issues": [["text", "A memory has at most 2000 characters"]] },
+	{
+		"s": "rememberInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "rememberInput", "ok": "ddad34d7" },
+	{ "s": "rememberInput", "ok": "beddf1f8" },
+	{
+		"s": "rememberInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "758912c8" },
+	{
+		"s": "rememberInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{
+		"s": "rememberInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{
+		"s": "rememberInput",
+		"issues": [["expiresAt", "Invalid input: expected number, received Infinity"]]
+	},
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{
+		"s": "rememberInput",
+		"issues": [
+			[
+				"scope",
+				"Invalid option: expected one of \"workspace\"|\"agent\"|\"repository\"|\"person\""
+			],
+			["supersedes", "Too big: expected string to have <=64 characters"]
+		]
+	},
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{
+		"s": "rememberInput",
+		"issues": [["supersedes", "Too big: expected string to have <=64 characters"]]
+	},
+	{ "s": "rememberInput", "ok": "86003ec5" },
+	{ "s": "rememberInput", "issues": [["", "Invalid input: expected object, received null"]] },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "3cbc4e68" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "9e94d6f2" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{
+		"s": "rememberInput",
+		"issues": [["supersedes", "Too big: expected string to have <=64 characters"]]
+	},
+	{ "s": "rememberInput", "ok": "3ee6433f" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{
+		"s": "rememberInput",
+		"issues": [
+			["scope", "Invalid option: expected one of \"workspace\"|\"agent\"|\"repository\"|\"person\""]
+		]
+	},
+	{
+		"s": "rememberInput",
+		"issues": [["expiresAt", "Too big: expected int to be <=9007199254740991"]]
+	},
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{
+		"s": "rememberInput",
+		"issues": [["text", "Invalid input: expected string, received undefined"]]
+	},
+	{
+		"s": "rememberInput",
+		"issues": [["text", "Invalid input: expected string, received undefined"]]
+	},
+	{
+		"s": "rememberInput",
+		"issues": [["topicKey", "A topic key uses letters, numbers, dot, colon, dash or underscore"]]
+	},
+	{
+		"s": "rememberInput",
+		"issues": [["expiresAt", "Too big: expected int to be <=9007199254740991"]]
+	},
+	{ "s": "rememberInput", "ok": "761f84dc" },
+	{ "s": "rememberInput", "ok": "e82f5f37" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "issues": [["text", "A memory has at most 2000 characters"]] },
+	{ "s": "rememberInput", "ok": "12967c5f" },
+	{ "s": "rememberInput", "ok": "7f9c5104" },
+	{
+		"s": "rememberInput",
+		"issues": [
+			["scope", "Invalid option: expected one of \"workspace\"|\"agent\"|\"repository\"|\"person\""]
+		]
+	},
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "e82f5f37" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{
+		"s": "rememberInput",
+		"issues": [["expiresAt", "Invalid input: expected int, received number"]]
+	},
+	{ "s": "rememberInput", "ok": "9eb82dd3" },
+	{ "s": "rememberInput", "ok": "88b8c112" },
+	{ "s": "rememberInput", "ok": "7ee5491b" },
+	{
+		"s": "rememberInput",
+		"issues": [["supersedes", "Too small: expected string to have >=1 characters"]]
+	},
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{
+		"s": "rememberInput",
+		"issues": [["supersedes", "Too big: expected string to have <=64 characters"]]
+	},
+	{
+		"s": "rememberInput",
+		"issues": [["supersedes", "Too big: expected string to have <=64 characters"]]
+	},
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "d6d96d9a" },
+	{
+		"s": "rememberInput",
+		"issues": [["expiresAt", "Invalid input: expected int, received number"]]
+	},
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{
+		"s": "rememberInput",
+		"issues": [["supersedes", "Too big: expected string to have <=64 characters"]]
+	},
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "issues": [["text", "A memory needs some text"]] },
+	{
+		"s": "rememberInput",
+		"issues": [["supersedes", "Too big: expected string to have <=64 characters"]]
+	},
+	{ "s": "rememberInput", "issues": [["", "Invalid input: expected object, received null"]] },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "beddf1f8" },
+	{
+		"s": "rememberInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "rememberInput", "ok": "12967c5f" },
+	{
+		"s": "rememberInput",
+		"issues": [["topicKey", "Too small: expected string to have >=1 characters"]]
+	},
+	{ "s": "rememberInput", "ok": "7e22df3f" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "ed0e3a76" },
+	{
+		"s": "rememberInput",
+		"issues": [["expiresAt", "Invalid input: expected int, received number"]]
+	},
+	{
+		"s": "rememberInput",
+		"issues": [
+			["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""],
+			["supersedes", "Too big: expected string to have <=64 characters"]
+		]
+	},
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "e82f5f37" },
+	{
+		"s": "rememberInput",
+		"issues": [["supersedes", "Too big: expected string to have <=64 characters"]]
+	},
+	{ "s": "rememberInput", "ok": "c1d0daad" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{
+		"s": "rememberInput",
+		"issues": [["supersedes", "Too big: expected string to have <=64 characters"]]
+	},
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{
+		"s": "rememberInput",
+		"issues": [["expiresAt", "Invalid input: expected int, received number"]]
+	},
+	{ "s": "rememberInput", "ok": "13654012" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "2251a768" },
+	{
+		"s": "rememberInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{
+		"s": "rememberInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{
+		"s": "rememberInput",
+		"issues": [["expiresAt", "Too big: expected int to be <=9007199254740991"]]
+	},
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "9eb82dd3" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "d81e29c0" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "3cbc4e68" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{
+		"s": "rememberInput",
+		"issues": [["expiresAt", "Invalid input: expected number, received string"]]
+	},
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{
+		"s": "rememberInput",
+		"issues": [
+			["scope", "Invalid option: expected one of \"workspace\"|\"agent\"|\"repository\"|\"person\""]
+		]
+	},
+	{ "s": "rememberInput", "ok": "ec2fadb4" },
+	{
+		"s": "rememberInput",
+		"issues": [["topicKey", "A topic key uses letters, numbers, dot, colon, dash or underscore"]]
+	},
+	{
+		"s": "rememberInput",
+		"issues": [["topicKey", "A topic key uses letters, numbers, dot, colon, dash or underscore"]]
+	},
+	{ "s": "rememberInput", "ok": "e89dcb7f" },
+	{
+		"s": "rememberInput",
+		"issues": [["expiresAt", "Too big: expected int to be <=9007199254740991"]]
+	},
+	{
+		"s": "rememberInput",
+		"issues": [
+			["scope", "Invalid option: expected one of \"workspace\"|\"agent\"|\"repository\"|\"person\""]
+		]
+	},
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "issues": [["", "Invalid input: expected object, received string"]] },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{
+		"s": "rememberInput",
+		"issues": [["supersedes", "Too big: expected string to have <=64 characters"]]
+	},
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{
+		"s": "rememberInput",
+		"issues": [["topicKey", "A topic key uses letters, numbers, dot, colon, dash or underscore"]]
+	},
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{
+		"s": "rememberInput",
+		"issues": [["supersedes", "Too big: expected string to have <=64 characters"]]
+	},
+	{
+		"s": "rememberInput",
+		"issues": [["text", "Invalid input: expected string, received undefined"]]
+	},
+	{ "s": "rememberInput", "issues": [["text", "A memory has at most 2000 characters"]] },
+	{ "s": "rememberInput", "issues": [["text", "A memory has at most 2000 characters"]] },
+	{
+		"s": "rememberInput",
+		"issues": [["supersedes", "Too big: expected string to have <=64 characters"]]
+	},
+	{
+		"s": "rememberInput",
+		"issues": [["supersedes", "Too big: expected string to have <=64 characters"]]
+	},
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "1ec3d99c" },
+	{
+		"s": "rememberInput",
+		"issues": [
+			["expiresAt", "Invalid input: expected number, received boolean"],
+			["supersedes", "Too big: expected string to have <=64 characters"]
+		]
+	},
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{
+		"s": "rememberInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{
+		"s": "rememberInput",
+		"issues": [["expiresAt", "Invalid input: expected number, received string"]]
+	},
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "issues": [["text", "Invalid input: expected string, received null"]] },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{
+		"s": "rememberInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{
+		"s": "rememberInput",
+		"issues": [["expiresAt", "Invalid input: expected number, received Infinity"]]
+	},
+	{
+		"s": "rememberInput",
+		"issues": [["expiresAt", "Invalid input: expected number, received string"]]
+	},
+	{
+		"s": "rememberInput",
+		"issues": [["expiresAt", "Invalid input: expected int, received number"]]
+	},
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "3cbc4e68" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "2251a768" },
+	{ "s": "rememberInput", "ok": "9c3e7f56" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "e82f5f37" },
+	{
+		"s": "rememberInput",
+		"issues": [["supersedes", "Too big: expected string to have <=64 characters"]]
+	},
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{
+		"s": "rememberInput",
+		"issues": [["supersedes", "Too big: expected string to have <=64 characters"]]
+	},
+	{ "s": "rememberInput", "ok": "51d3611c" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "627b5b2e" },
+	{ "s": "rememberInput", "issues": [["expiresAt", "Too small: expected number to be >0"]] },
+	{ "s": "rememberInput", "ok": "ddad34d7" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "issues": [["", "Invalid input: expected object, received number"]] },
+	{
+		"s": "rememberInput",
+		"issues": [["expiresAt", "Invalid input: expected int, received number"]]
+	},
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{
+		"s": "rememberInput",
+		"issues": [["expiresAt", "Too big: expected int to be <=9007199254740991"]]
+	},
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{
+		"s": "rememberInput",
+		"issues": [["expiresAt", "Invalid input: expected number, received NaN"]]
+	},
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{
+		"s": "rememberInput",
+		"issues": [["supersedes", "Too big: expected string to have <=64 characters"]]
+	},
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{
+		"s": "rememberInput",
+		"issues": [["expiresAt", "Invalid input: expected number, received string"]]
+	},
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "issues": [["expiresAt", "Too small: expected number to be >0"]] },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "40df4191" },
+	{
+		"s": "rememberInput",
+		"issues": [
+			["scope", "Invalid option: expected one of \"workspace\"|\"agent\"|\"repository\"|\"person\""]
+		]
+	},
+	{
+		"s": "rememberInput",
+		"issues": [["supersedes", "Too big: expected string to have <=64 characters"]]
+	},
+	{
+		"s": "rememberInput",
+		"issues": [["text", "Invalid input: expected string, received undefined"]]
+	},
+	{
+		"s": "rememberInput",
+		"issues": [["text", "Invalid input: expected string, received undefined"]]
+	},
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "b4507c08" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "74d424b8" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{
+		"s": "rememberInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{
+		"s": "rememberInput",
+		"issues": [["expiresAt", "Too big: expected int to be <=9007199254740991"]]
+	},
+	{ "s": "rememberInput", "issues": [["text", "A memory needs some text"]] },
+	{ "s": "rememberInput", "ok": "b728a20b" },
+	{ "s": "rememberInput", "ok": "86003ec5" },
+	{
+		"s": "rememberInput",
+		"issues": [
+			["expiresAt", "Too small: expected int to be >=-9007199254740991"],
+			["expiresAt", "Too small: expected number to be >0"]
+		]
+	},
+	{
+		"s": "rememberInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "rememberInput", "ok": "ddad34d7" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "issues": [["text", "A memory has at most 2000 characters"]] },
+	{ "s": "rememberInput", "ok": "beddf1f8" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "beddf1f8" },
+	{
+		"s": "rememberInput",
+		"issues": [["text", "Invalid input: expected string, received boolean"]]
+	},
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{
+		"s": "rememberInput",
+		"issues": [["expiresAt", "Invalid input: expected int, received number"]]
+	},
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{
+		"s": "rememberInput",
+		"issues": [
+			["expiresAt", "Too small: expected number to be >0"],
+			["topicKey", "Too small: expected string to have >=1 characters"]
+		]
+	},
+	{
+		"s": "rememberInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "rememberInput", "issues": [["", "Invalid input: expected object, received number"]] },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{
+		"s": "rememberInput",
+		"issues": [["supersedes", "Too big: expected string to have <=64 characters"]]
+	},
+	{
+		"s": "rememberInput",
+		"issues": [["supersedes", "Too big: expected string to have <=64 characters"]]
+	},
+	{
+		"s": "rememberInput",
+		"issues": [["expiresAt", "Invalid input: expected number, received string"]]
+	},
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "54477c1f" },
+	{ "s": "rememberInput", "ok": "e82f5f37" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "ddad34d7" },
+	{
+		"s": "rememberInput",
+		"issues": [["expiresAt", "Invalid input: expected number, received string"]]
+	},
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "e82f5f37" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{
+		"s": "rememberInput",
+		"issues": [["supersedes", "Too big: expected string to have <=64 characters"]]
+	},
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{
+		"s": "rememberInput",
+		"issues": [["expiresAt", "Invalid input: expected number, received Infinity"]]
+	},
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "9eb82dd3" },
+	{ "s": "rememberInput", "issues": [["text", "A memory has at most 2000 characters"]] },
+	{
+		"s": "rememberInput",
+		"issues": [["expiresAt", "Invalid input: expected number, received Infinity"]]
+	},
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{
+		"s": "rememberInput",
+		"issues": [["supersedes", "Too big: expected string to have <=64 characters"]]
+	},
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{
+		"s": "rememberInput",
+		"issues": [
+			["scope", "Invalid option: expected one of \"workspace\"|\"agent\"|\"repository\"|\"person\""]
+		]
+	},
+	{ "s": "rememberInput", "ok": "dbadbe01" },
+	{
+		"s": "rememberInput",
+		"issues": [["expiresAt", "Invalid input: expected number, received array"]]
+	},
+	{
+		"s": "rememberInput",
+		"issues": [
+			["scope", "Invalid option: expected one of \"workspace\"|\"agent\"|\"repository\"|\"person\""]
+		]
+	},
+	{ "s": "rememberInput", "ok": "d3aff39d" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{
+		"s": "rememberInput",
+		"issues": [["supersedes", "Too big: expected string to have <=64 characters"]]
+	},
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{
+		"s": "rememberInput",
+		"issues": [["supersedes", "Too big: expected string to have <=64 characters"]]
+	},
+	{
+		"s": "rememberInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{
+		"s": "rememberInput",
+		"issues": [
+			["text", "Invalid input: expected string, received undefined"],
+			["expiresAt", "Too small: expected number to be >0"]
+		]
+	},
+	{
+		"s": "rememberInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{
+		"s": "rememberInput",
+		"issues": [["text", "Invalid input: expected string, received undefined"]]
+	},
+	{
+		"s": "rememberInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{
+		"s": "rememberInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{
+		"s": "rememberInput",
+		"issues": [["expiresAt", "Invalid input: expected number, received Infinity"]]
+	},
+	{
+		"s": "rememberInput",
+		"issues": [["topicKey", "A topic key uses letters, numbers, dot, colon, dash or underscore"]]
+	},
+	{
+		"s": "rememberInput",
+		"issues": [["supersedes", "Too big: expected string to have <=64 characters"]]
+	},
+	{ "s": "rememberInput", "ok": "3a25eaa6" },
+	{
+		"s": "rememberInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "rememberInput", "ok": "3a25eaa6" },
+	{
+		"s": "rememberInput",
+		"issues": [["expiresAt", "Invalid input: expected number, received string"]]
+	},
+	{ "s": "rememberInput", "issues": [["", "Invalid input: expected object, received string"]] },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "12967c5f" },
+	{
+		"s": "rememberInput",
+		"issues": [["expiresAt", "Invalid input: expected number, received Infinity"]]
+	},
+	{ "s": "rememberInput", "issues": [["expiresAt", "Too small: expected number to be >0"]] },
+	{ "s": "rememberInput", "ok": "ec2fadb4" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{
+		"s": "rememberInput",
+		"issues": [["expiresAt", "Invalid input: expected number, received string"]]
+	},
+	{ "s": "rememberInput", "ok": "74d424b8" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "issues": [["expiresAt", "Too small: expected number to be >0"]] },
+	{ "s": "rememberInput", "ok": "8bfe6447" },
+	{ "s": "rememberInput", "issues": [["text", "Invalid input: expected string, received array"]] },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{
+		"s": "rememberInput",
+		"issues": [
+			[
+				"scope",
+				"Invalid option: expected one of \"workspace\"|\"agent\"|\"repository\"|\"person\""
+			],
+			["supersedes", "Too big: expected string to have <=64 characters"]
+		]
+	},
+	{
+		"s": "rememberInput",
+		"issues": [["topicKey", "A topic key uses letters, numbers, dot, colon, dash or underscore"]]
+	},
+	{ "s": "rememberInput", "ok": "beddf1f8" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{
+		"s": "rememberInput",
+		"issues": [["topicKey", "A topic key uses letters, numbers, dot, colon, dash or underscore"]]
+	},
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{
+		"s": "rememberInput",
+		"issues": [["topicKey", "A topic key uses letters, numbers, dot, colon, dash or underscore"]]
+	},
+	{
+		"s": "rememberInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{
+		"s": "rememberInput",
+		"issues": [["supersedes", "Too big: expected string to have <=64 characters"]]
+	},
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{
+		"s": "rememberInput",
+		"issues": [["topicKey", "A topic key uses letters, numbers, dot, colon, dash or underscore"]]
+	},
+	{
+		"s": "rememberInput",
+		"issues": [["text", "Invalid input: expected string, received undefined"]]
+	},
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{
+		"s": "rememberInput",
+		"issues": [["text", "Invalid input: expected string, received undefined"]]
+	},
+	{
+		"s": "rememberInput",
+		"issues": [["topicKey", "A topic key uses letters, numbers, dot, colon, dash or underscore"]]
+	},
+	{
+		"s": "rememberInput",
+		"issues": [["expiresAt", "Invalid input: expected int, received number"]]
+	},
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "9eb82dd3" },
+	{
+		"s": "rememberInput",
+		"issues": [["supersedes", "Too big: expected string to have <=64 characters"]]
+	},
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "9eb82dd3" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{
+		"s": "rememberInput",
+		"issues": [["text", "Invalid input: expected string, received undefined"]]
+	},
+	{
+		"s": "rememberInput",
+		"issues": [["expiresAt", "Invalid input: expected number, received string"]]
+	},
+	{ "s": "rememberInput", "ok": "9eb82dd3" },
+	{
+		"s": "rememberInput",
+		"issues": [
+			["expiresAt", "Too big: expected int to be <=9007199254740991"],
+			["topicKey", "A topic key uses letters, numbers, dot, colon, dash or underscore"]
+		]
+	},
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{
+		"s": "rememberInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "issues": [["", "Invalid input: expected object, received array"]] },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{
+		"s": "rememberInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{
+		"s": "rememberInput",
+		"issues": [
+			["scope", "Invalid option: expected one of \"workspace\"|\"agent\"|\"repository\"|\"person\""]
+		]
+	},
+	{
+		"s": "rememberInput",
+		"issues": [
+			[
+				"scope",
+				"Invalid option: expected one of \"workspace\"|\"agent\"|\"repository\"|\"person\""
+			],
+			["supersedes", "Too big: expected string to have <=64 characters"]
+		]
+	},
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{
+		"s": "rememberInput",
+		"issues": [["expiresAt", "Invalid input: expected int, received number"]]
+	},
+	{
+		"s": "rememberInput",
+		"issues": [["expiresAt", "Invalid input: expected int, received number"]]
+	},
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{
+		"s": "rememberInput",
+		"issues": [
+			["scope", "Invalid option: expected one of \"workspace\"|\"agent\"|\"repository\"|\"person\""]
+		]
+	},
+	{ "s": "rememberInput", "ok": "ec2fadb4" },
+	{ "s": "rememberInput", "ok": "a6830179" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{
+		"s": "rememberInput",
+		"issues": [["supersedes", "Too big: expected string to have <=64 characters"]]
+	},
+	{ "s": "rememberInput", "ok": "fa4d310f" },
+	{ "s": "rememberInput", "issues": [["expiresAt", "Too small: expected number to be >0"]] },
+	{ "s": "rememberInput", "ok": "9c3e7f56" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "d6d96d9a" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{
+		"s": "rememberInput",
+		"issues": [["supersedes", "Too big: expected string to have <=64 characters"]]
+	},
+	{ "s": "rememberInput", "ok": "abbac9f4" },
+	{
+		"s": "rememberInput",
+		"issues": [["supersedes", "Too small: expected string to have >=1 characters"]]
+	},
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{
+		"s": "rememberInput",
+		"issues": [
+			["expiresAt", "Too big: expected int to be <=9007199254740991"],
+			["topicKey", "A topic key uses letters, numbers, dot, colon, dash or underscore"]
+		]
+	},
+	{
+		"s": "rememberInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "88b8c112" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{
+		"s": "rememberInput",
+		"issues": [
+			["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""],
+			["expiresAt", "Invalid input: expected number, received Infinity"]
+		]
+	},
+	{
+		"s": "rememberInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "issues": [["expiresAt", "Too small: expected number to be >0"]] },
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{
+		"s": "rememberInput",
+		"issues": [["topicKey", "A topic key uses letters, numbers, dot, colon, dash or underscore"]]
+	},
+	{ "s": "rememberInput", "ok": "347140ef" },
+	{ "s": "rememberInput", "issues": [["text", "A memory has at most 2000 characters"]] },
+	{
+		"s": "rememberInput",
+		"issues": [["kind", "Invalid option: expected one of \"fact\"|\"decision\"|\"preference\""]]
+	},
+	{ "s": "rememberInput", "issues": [["", "Invalid input: expected object, received null"]] },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "issues": [["limit", "Invalid input: expected number, received NaN"]] },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "22062200" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "481d40fd" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{
+		"s": "recallInput",
+		"issues": [["query", "Invalid input: expected string, received undefined"]]
+	},
+	{ "s": "recallInput", "ok": "87af11ff" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "e171f01d" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{
+		"s": "recallInput",
+		"issues": [["query", "Too big: expected string to have <=500 characters"]]
+	},
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{
+		"s": "recallInput",
+		"issues": [
+			["limit", "Too small: expected int to be >=-9007199254740991"],
+			["limit", "Too small: expected number to be >=1"]
+		]
+	},
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "9cbe0472" },
+	{ "s": "recallInput", "issues": [["limit", "Invalid input: expected number, received NaN"]] },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "699dfdcb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{
+		"s": "recallInput",
+		"issues": [["query", "Invalid input: expected string, received undefined"]]
+	},
+	{ "s": "recallInput", "issues": [["limit", "Invalid input: expected int, received number"]] },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "e171f01d" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{
+		"s": "recallInput",
+		"issues": [
+			["scope", "Invalid option: expected one of \"workspace\"|\"agent\"|\"repository\"|\"person\""]
+		]
+	},
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{
+		"s": "recallInput",
+		"issues": [["query", "Too big: expected string to have <=500 characters"]]
+	},
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{
+		"s": "recallInput",
+		"issues": [["query", "Invalid input: expected string, received undefined"]]
+	},
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "f9b18120" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "e7a4fec0" },
+	{
+		"s": "recallInput",
+		"issues": [
+			["scope", "Invalid option: expected one of \"workspace\"|\"agent\"|\"repository\"|\"person\""]
+		]
+	},
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "issues": [["", "Invalid input: expected object, received array"]] },
+	{ "s": "recallInput", "issues": [["limit", "Invalid input: expected int, received number"]] },
+	{ "s": "recallInput", "ok": "4facd6c1" },
+	{ "s": "recallInput", "ok": "22062200" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "e171f01d" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "issues": [["limit", "Invalid input: expected int, received number"]] },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "e171f01d" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "e7a4fec0" },
+	{
+		"s": "recallInput",
+		"issues": [["query", "Too big: expected string to have <=500 characters"]]
+	},
+	{ "s": "recallInput", "ok": "44330100" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "issues": [["limit", "Too small: expected number to be >=1"]] },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{
+		"s": "recallInput",
+		"issues": [["query", "Too big: expected string to have <=500 characters"]]
+	},
+	{ "s": "recallInput", "ok": "a9d58adc" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{
+		"s": "recallInput",
+		"issues": [["query", "Invalid input: expected string, received undefined"]]
+	},
+	{ "s": "recallInput", "ok": "61bb2c00" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "e171f01d" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "issues": [["limit", "Invalid input: expected int, received number"]] },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{
+		"s": "recallInput",
+		"issues": [["query", "Too big: expected string to have <=500 characters"]]
+	},
+	{
+		"s": "recallInput",
+		"issues": [["query", "Too big: expected string to have <=500 characters"]]
+	},
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "issues": [["", "Invalid input: expected object, received string"]] },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "issues": [["limit", "Invalid input: expected number, received object"]] },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{
+		"s": "recallInput",
+		"issues": [["query", "Invalid input: expected string, received undefined"]]
+	},
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{
+		"s": "recallInput",
+		"issues": [["query", "Too big: expected string to have <=500 characters"]]
+	},
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{
+		"s": "recallInput",
+		"issues": [
+			[
+				"scope",
+				"Invalid option: expected one of \"workspace\"|\"agent\"|\"repository\"|\"person\""
+			],
+			["limit", "Invalid input: expected number, received string"]
+		]
+	},
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "5f41272b" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "481d40fd" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{
+		"s": "recallInput",
+		"issues": [["query", "Too big: expected string to have <=500 characters"]]
+	},
+	{ "s": "recallInput", "ok": "d8bfcb1c" },
+	{ "s": "recallInput", "ok": "38941add" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "issues": [["limit", "Too big: expected int to be <=9007199254740991"]] },
+	{
+		"s": "recallInput",
+		"issues": [["query", "Invalid input: expected string, received undefined"]]
+	},
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "481d40fd" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "issues": [["limit", "Invalid input: expected int, received number"]] },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "699dfdcb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "issues": [["limit", "Invalid input: expected int, received number"]] },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "issues": [["", "Invalid input: expected object, received string"]] },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "5f41272b" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "issues": [["limit", "Invalid input: expected number, received array"]] },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "be7c639a" },
+	{ "s": "recallInput", "ok": "e171f01d" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "issues": [["limit", "Invalid input: expected int, received number"]] },
+	{ "s": "recallInput", "ok": "e7a4fec0" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{
+		"s": "recallInput",
+		"issues": [
+			["limit", "Too small: expected int to be >=-9007199254740991"],
+			["limit", "Too small: expected number to be >=1"]
+		]
+	},
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "issues": [["limit", "Invalid input: expected number, received string"]] },
+	{ "s": "recallInput", "ok": "be86f0f6" },
+	{ "s": "recallInput", "ok": "e171f01d" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "e8d43d8b" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "be86f0f6" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "issues": [["", "Invalid input: expected object, received null"]] },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "e171f01d" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "e8d43d8b" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "issues": [["limit", "Too big: expected int to be <=9007199254740991"]] },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "22062200" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "issues": [["limit", "Invalid input: expected number, received NaN"]] },
+	{ "s": "recallInput", "ok": "e171f01d" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{
+		"s": "recallInput",
+		"issues": [
+			["scope", "Invalid option: expected one of \"workspace\"|\"agent\"|\"repository\"|\"person\""]
+		]
+	},
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "481d40fd" },
+	{ "s": "recallInput", "ok": "4facd6c1" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "issues": [["limit", "Too big: expected int to be <=9007199254740991"]] },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{
+		"s": "recallInput",
+		"issues": [["query", "Too big: expected string to have <=500 characters"]]
+	},
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "0f68763e" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "699dfdcb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "issues": [["limit", "Invalid input: expected int, received number"]] },
+	{ "s": "recallInput", "issues": [["limit", "Too big: expected int to be <=9007199254740991"]] },
+	{ "s": "recallInput", "ok": "17b37ce1" },
+	{ "s": "recallInput", "issues": [["", "Invalid input: expected object, received number"]] },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "issues": [["limit", "Invalid input: expected number, received string"]] },
+	{ "s": "recallInput", "ok": "a632e2b9" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "issues": [["limit", "Invalid input: expected number, received string"]] },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "481d40fd" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "issues": [["limit", "Invalid input: expected int, received number"]] },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{
+		"s": "recallInput",
+		"issues": [
+			["scope", "Invalid option: expected one of \"workspace\"|\"agent\"|\"repository\"|\"person\""]
+		]
+	},
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{
+		"s": "recallInput",
+		"issues": [
+			["scope", "Invalid option: expected one of \"workspace\"|\"agent\"|\"repository\"|\"person\""]
+		]
+	},
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "321b078d" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "e171f01d" },
+	{ "s": "recallInput", "issues": [["query", "Invalid input: expected string, received array"]] },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{
+		"s": "recallInput",
+		"issues": [["limit", "Invalid input: expected number, received Infinity"]]
+	},
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{
+		"s": "recallInput",
+		"issues": [["query", "Too big: expected string to have <=500 characters"]]
+	},
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "issues": [["limit", "Invalid input: expected number, received NaN"]] },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "e8d43d8b" },
+	{ "s": "recallInput", "ok": "de92be7f" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "421f348b" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{
+		"s": "recallInput",
+		"issues": [["query", "Too big: expected string to have <=500 characters"]]
+	},
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "issues": [["", "Invalid input: expected object, received null"]] },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "87af11ff" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{
+		"s": "recallInput",
+		"issues": [["query", "Too big: expected string to have <=500 characters"]]
+	},
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "de92be7f" },
+	{ "s": "recallInput", "ok": "e171f01d" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "eba2c675" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "7ac858bf" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "de92be7f" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{
+		"s": "recallInput",
+		"issues": [["query", "Too big: expected string to have <=500 characters"]]
+	},
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "0f68763e" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "f9b18120" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "e171f01d" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{
+		"s": "recallInput",
+		"issues": [["query", "Too big: expected string to have <=500 characters"]]
+	},
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "0f68763e" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "e171f01d" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "issues": [["", "Invalid input: expected object, received null"]] },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "issues": [["limit", "Invalid input: expected number, received string"]] },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "issues": [["limit", "Invalid input: expected int, received number"]] },
+	{
+		"s": "recallInput",
+		"issues": [["query", "Too big: expected string to have <=500 characters"]]
+	},
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{
+		"s": "recallInput",
+		"issues": [
+			["scope", "Invalid option: expected one of \"workspace\"|\"agent\"|\"repository\"|\"person\""]
+		]
+	},
+	{
+		"s": "recallInput",
+		"issues": [
+			["scope", "Invalid option: expected one of \"workspace\"|\"agent\"|\"repository\"|\"person\""]
+		]
+	},
+	{ "s": "recallInput", "ok": "699dfdcb" },
+	{ "s": "recallInput", "ok": "39431a3f" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "be7c639a" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{
+		"s": "recallInput",
+		"issues": [
+			[
+				"scope",
+				"Invalid option: expected one of \"workspace\"|\"agent\"|\"repository\"|\"person\""
+			],
+			["limit", "Too small: expected number to be >=1"]
+		]
+	},
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "de92be7f" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "4facd6c1" },
+	{ "s": "recallInput", "issues": [["limit", "Invalid input: expected number, received string"]] },
+	{ "s": "recallInput", "ok": "0f68763e" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "4facd6c1" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "ba9833cb" },
+	{ "s": "recallInput", "ok": "39431a3f" },
+	{ "s": "recallInput", "issues": [["query", "Invalid input: expected string, received array"]] },
+	{ "s": "recallInput", "ok": "0f68763e" },
+	{
+		"s": "recallInput",
+		"issues": [
+			["scope", "Invalid option: expected one of \"workspace\"|\"agent\"|\"repository\"|\"person\""]
+		]
+	},
+	{ "s": "recallInput", "issues": [["", "Invalid input: expected object, received null"]] }
+]

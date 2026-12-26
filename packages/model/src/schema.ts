@@ -3,7 +3,7 @@ import * as v from "valibot";
 /**
  * Schemas on Valibot with zod's words and zod's behaviour where the two differ, so every refusal a
  * person or an API client reads stays as it was (AGT-391). The same builder as Gateweave ID's
- * apps/web/src/lib/schema.ts: fix both. Import it from this file; the package index leaves it out,
+ * apps/web/src/lib/schema.ts, with Forms' number checks added: fix both. Import it from this file; the package index leaves it out,
  * since its names (`string`, `object`, `array`) are plain.
  */
 
@@ -51,6 +51,72 @@ const NONOPTIONAL = "Invalid input: expected nonoptional, received undefined";
 export const string = (message?: Message) => v.string(message ?? expected("string"));
 export const boolean = () => v.boolean(expected("boolean"));
 export const unknown = () => v.unknown();
+
+/**
+ * Numbers as zod checked them, taken from Gateweave Forms' packages/schema/src/shape.ts: finite only,
+ * so `Infinity` and `NaN` are "expected number" and no bound is checked after it.
+ */
+export const number = () =>
+	v.custom<number>(
+		(input) => typeof input === "number" && Number.isFinite(input),
+		expected("number"),
+	);
+
+/**
+ * zod's `.int()`: a whole number within the safe range, which zod named "int". zod stops at a number
+ * that is not whole, so 1.5 under `min(2)` is "expected int" alone. Valibot's pipe goes on after a
+ * failed check but stops before a transformation, so a transformation that changes nothing comes
+ * straight after the whole-number check. The range checks after it go on, as zod's did.
+ */
+export const integer = () =>
+	v.pipe(
+		number(),
+		v.integer(expected("int")),
+		v.transform((whole: number) => whole),
+		v.minValue(
+			Number.MIN_SAFE_INTEGER,
+			`Too small: expected int to be >=${Number.MIN_SAFE_INTEGER}`,
+		),
+		v.maxValue(Number.MAX_SAFE_INTEGER, `Too big: expected int to be <=${Number.MAX_SAFE_INTEGER}`),
+	);
+
+/**
+ * Whether zod would still have run a refinement after these issues. A failed check (a length, a
+ * pattern, a bound, a link) let zod go on; a wrong type, an option not on the list, or a number that
+ * is not whole stopped it.
+ */
+function zodWouldGoOn(issues: readonly v.BaseIssue<unknown>[] | undefined): boolean {
+	return (issues ?? []).every(
+		(issue) =>
+			(issue.kind === "validation" && issue.type !== "integer") || issue.kind === "transformation",
+	);
+}
+
+/**
+ * zod's `.refine(requirement, { message, path })` on an object: it ran on what the fields held, even
+ * when a field had failed a check, unless a field's type was wrong.
+ */
+export function refine<T extends Record<string, unknown>>(
+	requirement: (input: T) => boolean,
+	message: string,
+	path: readonly string[],
+) {
+	return v.forward(
+		v.rawCheck<T>(({ dataset, addIssue }) => {
+			if (!(dataset.typed || zodWouldGoOn(dataset.issues))) return;
+			if (!requirement(dataset.value as T)) addIssue({ message });
+		}),
+		path as never,
+	);
+}
+
+/** zod's `.min`, `.max` and `.positive` on a number, in its words unless given others. */
+export const minValue = (n: number, message?: string) =>
+	v.minValue<number, number, string>(n, message ?? `Too small: expected number to be >=${n}`);
+export const maxValue = (n: number, message?: string) =>
+	v.maxValue<number, number, string>(n, message ?? `Too big: expected number to be <=${n}`);
+export const gtValue = (n: number, message?: string) =>
+	v.gtValue<number, number, string>(n, message ?? `Too small: expected number to be >${n}`);
 
 type Lengthable = string | unknown[];
 type LengthDataset<T> = v.OutputDataset<T, v.BaseIssue<unknown>>;
