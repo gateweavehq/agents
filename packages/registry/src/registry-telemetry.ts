@@ -117,7 +117,7 @@ export class RegistryTelemetry {
 	/** Keeps how exporting a trace went, for the settings page. */
 	recordExport(setAt: number, result: TelemetryExportResult): boolean {
 		const version = z.number().int().nonnegative().parse(setAt);
-		const data = telemetryExportResult.parse(result);
+		const data = zodParse(telemetryExportResult, result);
 		return this.#write(() => recordTelemetryExport(this.#db, version, data, Date.now()));
 	}
 }

@@ -8,6 +8,7 @@ import {
 } from "./environment";
 import { githubDisconnectInput } from "./github";
 import { gitlabConnectInput, gitlabConnectionAction } from "./gitlab";
+import { toolCallsInput } from "./mcp-call-ledger";
 import { invitationIdInput } from "./members";
 import {
 	memoryCreateInput,
@@ -37,6 +38,7 @@ import {
 	teamGraphSetInput,
 	teamUpdateInput,
 } from "./registry";
+import { runsPageInput } from "./runs";
 import { telemetrySetInput } from "./telemetry";
 import { trackConnectFormInput } from "./track-connect";
 import {
@@ -63,6 +65,7 @@ import mcpRecorded from "./validator-mcp-text.cases.json" with { type: "json" };
 import projectRecorded from "./validator-project-text.cases.json" with { type: "json" };
 import providerRecorded from "./validator-provider-text.cases.json" with { type: "json" };
 import reviewRecorded from "./validator-review-text.cases.json" with { type: "json" };
+import runsRecorded from "./validator-runs-text.cases.json" with { type: "json" };
 import setupRecorded from "./validator-setup-text.cases.json" with { type: "json" };
 import teamRecorded from "./validator-team-text.cases.json" with { type: "json" };
 import recorded from "./validator-text.cases.json" with { type: "json" };
@@ -124,6 +127,8 @@ const SCHEMAS = {
 	setupCreate: setupCreateInput,
 	setupUpdate: setupUpdateInput,
 	setupPinsSet: setupPinsSetInput,
+	toolCalls: toolCallsInput,
+	runsPage: runsPageInput,
 } as const;
 
 /** What a server function got, or the message its refusal sent: TanStack Start's execValidator. */
@@ -150,6 +155,7 @@ describe("the server functions' refusals", () => {
 		...projectRecorded,
 		...libraryRecorded,
 		...setupRecorded,
+		...runsRecorded,
 	] as Answer[];
 
 	it("are recorded for every case the generator makes", () => {

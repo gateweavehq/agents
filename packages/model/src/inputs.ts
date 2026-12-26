@@ -12,6 +12,7 @@ import {
 	array,
 	boolean,
 	check,
+	discriminatedUnion,
 	gtValue,
 	integer,
 	intersect,
@@ -43,6 +44,7 @@ import {
 	REPOSITORY_PROVIDERS,
 	REPOSITORY_RUNTIMES,
 	RUN_STATUSES,
+	type RunStatus,
 	SETUP_RUNTIMES,
 	type SetupRuntime,
 	TEAM_EDGE_KINDS,
@@ -997,11 +999,11 @@ export const telemetryInput = object({
 export type TelemetryInput = v.InferInput<typeof telemetryInput>;
 
 /** How exporting a run's trace went, as the runtime reports it. */
-export const telemetryExportResult = z.discriminatedUnion("ok", [
-	z.object({ ok: z.literal(true) }),
-	z.object({ ok: z.literal(false), error: z.string().min(1).max(500) }),
+export const telemetryExportResult = discriminatedUnion("ok", [
+	object({ ok: v.literal(true) }),
+	object({ ok: v.literal(false), error: pipe(string(), minLength(1), maxLength(500)) }),
 ]);
-export type TelemetryExportResult = z.input<typeof telemetryExportResult>;
+export type TelemetryExportResult = v.InferInput<typeof telemetryExportResult>;
 
 /** The one file of an environment set, as the library stores it. */
 export const ENV_FILE = "environment.json";
@@ -1082,59 +1084,67 @@ export const envSecretInput = object({
 });
 export type EnvSecretInput = v.InferInput<typeof envSecretInput>;
 
-const tokenCount = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER);
+const tokenCount = () => pipe(integer(), minValue(0), maxValue(Number.MAX_SAFE_INTEGER));
 
-const decisionCount = z.number().int().min(0).max(1_000_000);
-export const wouldRefuseCounts = z.object({
-	total: decisionCount,
-	email: decisionCount,
-	url: decisionCount,
-	ip: decisionCount,
+const decisionCount = () => pipe(integer(), minValue(0), maxValue(1_000_000));
+export const wouldRefuseCounts = object({
+	total: decisionCount(),
+	email: decisionCount(),
+	url: decisionCount(),
+	ip: decisionCount(),
 });
-export type WouldRefuseCounts = z.infer<typeof wouldRefuseCounts>;
+export type WouldRefuseCounts = v.InferOutput<typeof wouldRefuseCounts>;
 
-const byteCount = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER);
+const byteCount = tokenCount;
+/** A time in milliseconds since 1970, after it began. */
+const moment = () => pipe(integer(), gtValue(0));
 
 /** How one gateway MCP tool call ended, as metadata only: never its input, output or error text. */
-export const toolCallReport = z.object({
+export const toolCallReport = object({
 	/** The trace span's id, which makes a retried report idempotent. */
-	id: z.string().min(1).max(64),
-	server: z.string().min(1).max(200),
-	tool: z.string().min(1).max(200),
-	step: z.number().int().min(0).max(10_000),
-	status: z.enum(TOOL_CALL_STATUSES),
-	startedAt: z.number().int().positive(),
-	endedAt: z.number().int().positive().nullable(),
-	inputBytes: byteCount,
-	outputBytes: byteCount.nullable(),
+	id: pipe(string(), minLength(1), maxLength(64)),
+	server: pipe(string(), minLength(1), maxLength(200)),
+	tool: pipe(string(), minLength(1), maxLength(200)),
+	step: pipe(integer(), minValue(0), maxValue(10_000)),
+	status: picklist(TOOL_CALL_STATUSES),
+	startedAt: moment(),
+	endedAt: v.nullable(moment()),
+	inputBytes: byteCount(),
+	outputBytes: v.nullable(byteCount()),
 	/** The rule that decided the call, when one did; never its conditions. */
-	ruleId: z.string().min(1).max(64).nullable().optional(),
-	ruleEffect: z.enum(["refuse", "allow"]).nullable().optional(),
+	ruleId: v.optional(v.nullable(pipe(string(), minLength(1), maxLength(64)))),
+	ruleEffect: v.optional(v.nullable(picklist(["refuse", "allow"]))),
 });
-export type ToolCallReport = z.input<typeof toolCallReport>;
+export type ToolCallReport = v.InferInput<typeof toolCallReport>;
 
 export const TOOL_CALL_REPORT_CHUNK = 100;
 
 /** One chunk of a run's tool-call report. Chunks stay small because a long run can make many calls. */
-export const toolCallReportBatch = z.array(toolCallReport).max(TOOL_CALL_REPORT_CHUNK);
-export type ToolCallReportBatch = z.input<typeof toolCallReportBatch>;
+export const toolCallReportBatch = pipe(array(toolCallReport), maxLength(TOOL_CALL_REPORT_CHUNK));
+export type ToolCallReportBatch = v.InferInput<typeof toolCallReportBatch>;
+
+/** The statuses a run ends in: all but running. */
+const ENDED_STATUSES = RUN_STATUSES.filter((status) => status !== "running") as [
+	Exclude<RunStatus, "running">,
+	...Exclude<RunStatus, "running">[],
+];
 
 /** How a run ended, as the runtime reports it to the registry. */
-export const runFinish = z.object({
-	status: z.enum(RUN_STATUSES).exclude(["running"]),
+export const runFinish = object({
+	status: picklist(ENDED_STATUSES),
 	/** Why it failed, in the app's words; never a provider's message. */
-	error: z.string().max(500).nullable(),
+	error: v.nullable(pipe(string(), maxLength(500))),
 	/** Model requests it made. */
-	steps: z.number().int().min(0).max(10_000),
-	inputTokens: tokenCount,
-	outputTokens: tokenCount,
+	steps: pipe(integer(), minValue(0), maxValue(10_000)),
+	inputTokens: tokenCount(),
+	outputTokens: tokenCount(),
 	/** Input read from the provider's cache, counted in `inputTokens` too. */
-	cachedInputTokens: tokenCount,
+	cachedInputTokens: tokenCount(),
 	/** Estimated cost in millionths of a dollar; null when a model it used has no prices. */
-	cost: tokenCount.nullable(),
-	endedAt: z.number().int().positive(),
+	cost: v.nullable(tokenCount()),
+	endedAt: moment(),
 });
-export type RunFinish = z.input<typeof runFinish>;
+export type RunFinish = v.InferInput<typeof runFinish>;
 
 // A commit id: SHA-1, or SHA-256 once a repository moves to it.
 const COMMIT_ID = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
@@ -1210,26 +1220,26 @@ export const RUNS_PER_PAGE = 50;
 export const TOOL_CALLS_PER_PAGE = 50;
 export const TOOL_CALL_EXPORT_LIMIT = 5000;
 
-export const toolCallCursor = z.object({
-	startedAt: z.number().int().positive(),
-	id: z.string().min(1).max(64),
+export const toolCallCursor = object({
+	startedAt: moment(),
+	id: pipe(string(), minLength(1), maxLength(64)),
 });
-export type ToolCallCursor = z.input<typeof toolCallCursor>;
+export type ToolCallCursor = v.InferInput<typeof toolCallCursor>;
 
 /** Cross-run tool-call filters. `search` matches the agent, server or tool as contained text. */
-export const toolCallFilter = z.object({
-	search: z.string().trim().max(200).optional(),
-	status: z.enum(TOOL_CALL_STATUSES).optional(),
-	before: toolCallCursor.optional(),
+export const toolCallFilter = object({
+	search: v.optional(pipe(string(), v.trim(), maxLength(200))),
+	status: v.optional(picklist(TOOL_CALL_STATUSES)),
+	before: v.optional(toolCallCursor),
 });
-export type ToolCallFilter = z.input<typeof toolCallFilter>;
+export type ToolCallFilter = v.InferInput<typeof toolCallFilter>;
 
 /** Where a page of runs starts: right after this run, in the list's order. */
-export const runCursor = z.object({
-	startedAt: z.number().int().positive(),
-	id: z.string().min(1).max(64),
+export const runCursor = object({
+	startedAt: moment(),
+	id: pipe(string(), minLength(1), maxLength(64)),
 });
-export type RunCursor = z.infer<typeof runCursor>;
+export type RunCursor = v.InferOutput<typeof runCursor>;
 
 /**
  * How far one message to a team can go: how deep turns nest below the turn the message started,

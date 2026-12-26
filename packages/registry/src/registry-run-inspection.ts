@@ -61,7 +61,7 @@ export class RegistryRunInspection {
 	 */
 	listRuns(options: { startedBy?: string; before?: RunCursor } = {}): TotaledRun[] {
 		const startedBy = zodParse(v.optional(id), options.startedBy);
-		const before = runCursor.optional().parse(options.before);
+		const before = zodParse(v.optional(runCursor), options.before);
 		return this.#withExpiredRuns(() =>
 			listRuns(this.#db, { startedBy, before }, this.#idleMinutes()),
 		);
@@ -75,7 +75,7 @@ export class RegistryRunInspection {
 	/** Records one chunk of a run's gateway MCP calls. Idempotent by trace-span id. */
 	recordToolCalls(runId: string, calls: ToolCallReport[]): boolean {
 		const run = zodParse(id, runId);
-		const batch = toolCallReportBatch.parse(calls);
+		const batch = zodParse(toolCallReportBatch, calls);
 		if (batch.length === 0) return true;
 		return this.#write(() => writeToolCalls(this.#db, run, batch));
 	}
@@ -83,7 +83,7 @@ export class RegistryRunInspection {
 	/** Cross-run gateway MCP calls, newest first, with the same member visibility as run usage. */
 	listToolCalls(options: { startedBy?: string; filter?: ToolCallFilter } = {}): ToolCall[] {
 		const startedBy = zodParse(v.optional(id), options.startedBy);
-		const filter = toolCallFilter.optional().parse(options.filter) ?? {};
+		const filter = zodParse(v.optional(toolCallFilter), options.filter) ?? {};
 		return readToolCalls(this.#db, { startedBy, filter });
 	}
 
@@ -92,7 +92,7 @@ export class RegistryRunInspection {
 		options: { startedBy?: string; filter?: Omit<ToolCallFilter, "before"> } = {},
 	): ToolCall[] {
 		const startedBy = zodParse(v.optional(id), options.startedBy);
-		const parsed = toolCallFilter.optional().parse(options.filter) ?? {};
+		const parsed = zodParse(v.optional(toolCallFilter), options.filter) ?? {};
 		const { before: _, ...filter } = parsed;
 		return readToolCallExport(this.#db, { startedBy, filter });
 	}

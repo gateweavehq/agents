@@ -59,12 +59,16 @@ export function zodIssue(issue: v.BaseIssue<unknown>): ZodIssue {
 				? { origin, code: "too_small", minimum: n, inclusive: true, ...tail }
 				: { origin, code: "too_big", maximum: n, inclusive: true, ...tail };
 		}
+		// The safe-integer bounds zod's `.int()` adds, unless a `.min` or `.max` of the same number
+		// asked for them in zod's words for a number.
 		case "min_value":
-			return n === Number.MIN_SAFE_INTEGER
+			return n === Number.MIN_SAFE_INTEGER &&
+				issue.message !== `Too small: expected number to be >=${n}`
 				? { code: "too_small", minimum: n, note: SAFE, origin: "int", inclusive: true, ...tail }
 				: { origin: "number", code: "too_small", minimum: n, inclusive: true, ...tail };
 		case "max_value":
-			return n === Number.MAX_SAFE_INTEGER
+			return n === Number.MAX_SAFE_INTEGER &&
+				issue.message !== `Too big: expected number to be <=${n}`
 				? { code: "too_big", maximum: n, note: SAFE, origin: "int", inclusive: true, ...tail }
 				: { origin: "number", code: "too_big", maximum: n, inclusive: true, ...tail };
 		case "gt_value":

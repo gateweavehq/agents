@@ -2632,8 +2632,8 @@ export class RegistryDO extends DurableObject {
 	/** Closes a run the runtime began with `beginTurn`. False when it was closed already. */
 	finishRun(runId: string, finish: RunFinish & { wouldRefuse?: WouldRefuseCounts }): boolean {
 		const run = zodParse(id, runId);
-		const data = runFinish.parse(finish);
-		const counts = wouldRefuseCounts.optional().parse(finish.wouldRefuse);
+		const data = zodParse(runFinish, finish);
+		const counts = zodParse(v.optional(wouldRefuseCounts), finish.wouldRefuse);
 		const { monthlyBudget, monthlyMinutes } = sandboxLimits(this.env as SandboxSettings);
 		const cap = monthlyMinutes ?? 0;
 		let report: PendingTrackReport | undefined;

@@ -20,9 +20,15 @@ import {
 	type TotaledRun,
 	triggerOf,
 } from "@gateweave/agents-model";
+import { object } from "@gateweave/agents-model/schema";
 import { createServerFn } from "@tanstack/react-start";
+import * as v from "valibot";
 import { z } from "zod";
+import { workspaceSlug, zodShapedValidator } from "#/lib/validator";
 import { MAX_EVALUATION_FILE_BYTES } from "./evaluation-file";
+
+/** A page of the Runs list: the workspace, and the run it starts after. */
+export const runsPageInput = object({ slug: workspaceSlug, before: v.optional(runCursor) });
 
 /** What a reply's run used, for the line under it in Chat. */
 export interface RunSummary {
@@ -78,7 +84,7 @@ function named(run: TotaledRun, names: Map<string, string>): RunEntry {
  * `before`, each with the total of the runs it led to.
  */
 export const getRuns = createServerFn({ method: "GET" })
-	.validator(z.object({ slug: z.string().min(1), before: runCursor.optional() }))
+	.validator(zodShapedValidator(runsPageInput))
 	.handler(
 		async ({ data }): Promise<{ runs: RunEntry[]; everyone: boolean; more: boolean } | null> => {
 			const viewer = await viewerOf(data.slug);

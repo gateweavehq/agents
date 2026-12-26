@@ -1,0 +1,2069 @@
+[
+	{
+		"input": "toolCalls",
+		"output": { "slug": "acme", "filter": { "search": "github", "status": "error" } }
+	},
+	{
+		"input": "toolCalls",
+		"output": { "slug": "acme", "filter": { "search": "github", "status": "error" } }
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"output": { "slug": " ", "filter": { "search": "github", "status": "error" } }
+	},
+	{
+		"input": "toolCalls",
+		"output": { "slug": "😀", "filter": { "search": "github", "status": "error" } }
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"output": { "slug": "5", "filter": { "search": "github", "status": "error" } }
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{ "input": "toolCalls", "output": { "slug": "acme", "filter": {} } },
+	{ "input": "toolCalls", "output": { "slug": "acme", "filter": { "search": "github" } } },
+	{ "input": "toolCalls", "output": { "slug": "acme", "filter": { "search": "" } } },
+	{ "input": "toolCalls", "output": { "slug": "acme", "filter": { "search": "padded" } } },
+	{
+		"input": "toolCalls",
+		"output": {
+			"slug": "acme",
+			"filter": {
+				"search": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			}
+		}
+	},
+	{
+		"input": "toolCalls",
+		"output": {
+			"slug": "acme",
+			"filter": {
+				"search": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			}
+		}
+	},
+	{
+		"input": "toolCalls",
+		"output": {
+			"slug": "acme",
+			"filter": {
+				"search": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			}
+		}
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 200,\n    \"inclusive\": true,\n    \"path\": [\n      \"filter\",\n      \"search\"\n    ],\n    \"message\": \"Too big: expected string to have <=200 characters\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"search\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{ "input": "toolCalls", "output": { "slug": "acme", "filter": {} } },
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"search\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"search\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{ "input": "toolCalls", "output": { "slug": "acme", "filter": { "search": "5" } } },
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"search\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"search\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"search\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{ "input": "toolCalls", "output": { "slug": "acme", "filter": { "status": "ok" } } },
+	{ "input": "toolCalls", "output": { "slug": "acme", "filter": { "status": "error" } } },
+	{ "input": "toolCalls", "output": { "slug": "acme", "filter": { "status": "would_refuse" } } },
+	{ "input": "toolCalls", "output": { "slug": "acme", "filter": { "status": "refused" } } },
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"ok\",\n      \"error\",\n      \"would_refuse\",\n      \"refused\"\n    ],\n    \"path\": [\n      \"filter\",\n      \"status\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"ok\\\"|\\\"error\\\"|\\\"would_refuse\\\"|\\\"refused\\\"\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"ok\",\n      \"error\",\n      \"would_refuse\",\n      \"refused\"\n    ],\n    \"path\": [\n      \"filter\",\n      \"status\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"ok\\\"|\\\"error\\\"|\\\"would_refuse\\\"|\\\"refused\\\"\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"ok\",\n      \"error\",\n      \"would_refuse\",\n      \"refused\"\n    ],\n    \"path\": [\n      \"filter\",\n      \"status\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"ok\\\"|\\\"error\\\"|\\\"would_refuse\\\"|\\\"refused\\\"\"\n  }\n]"
+	},
+	{ "input": "toolCalls", "output": { "slug": "acme", "filter": {} } },
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"ok\",\n      \"error\",\n      \"would_refuse\",\n      \"refused\"\n    ],\n    \"path\": [\n      \"filter\",\n      \"status\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"ok\\\"|\\\"error\\\"|\\\"would_refuse\\\"|\\\"refused\\\"\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"ok\",\n      \"error\",\n      \"would_refuse\",\n      \"refused\"\n    ],\n    \"path\": [\n      \"filter\",\n      \"status\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"ok\\\"|\\\"error\\\"|\\\"would_refuse\\\"|\\\"refused\\\"\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"ok\",\n      \"error\",\n      \"would_refuse\",\n      \"refused\"\n    ],\n    \"path\": [\n      \"filter\",\n      \"status\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"ok\\\"|\\\"error\\\"|\\\"would_refuse\\\"|\\\"refused\\\"\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"ok\",\n      \"error\",\n      \"would_refuse\",\n      \"refused\"\n    ],\n    \"path\": [\n      \"filter\",\n      \"status\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"ok\\\"|\\\"error\\\"|\\\"would_refuse\\\"|\\\"refused\\\"\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"ok\",\n      \"error\",\n      \"would_refuse\",\n      \"refused\"\n    ],\n    \"path\": [\n      \"filter\",\n      \"status\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"ok\\\"|\\\"error\\\"|\\\"would_refuse\\\"|\\\"refused\\\"\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"ok\",\n      \"error\",\n      \"would_refuse\",\n      \"refused\"\n    ],\n    \"path\": [\n      \"filter\",\n      \"status\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"ok\\\"|\\\"error\\\"|\\\"would_refuse\\\"|\\\"refused\\\"\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"output": { "slug": "acme", "filter": { "before": { "startedAt": 1000, "id": "r-1" } } }
+	},
+	{
+		"input": "toolCalls",
+		"output": {
+			"slug": "acme",
+			"filter": { "before": { "startedAt": 1798243200000, "id": "r-1" } }
+		}
+	},
+	{
+		"input": "toolCalls",
+		"output": { "slug": "acme", "filter": { "before": { "startedAt": 1, "id": "r-1" } } }
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"origin\": \"number\",\n    \"code\": \"too_small\",\n    \"minimum\": 0,\n    \"inclusive\": false,\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Too small: expected number to be >0\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"origin\": \"number\",\n    \"code\": \"too_small\",\n    \"minimum\": 0,\n    \"inclusive\": false,\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Too small: expected number to be >0\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"int\",\n    \"format\": \"safeint\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected int, received number\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"output": {
+			"slug": "acme",
+			"filter": { "before": { "startedAt": 9007199254740991, "id": "r-1" } }
+		}
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"code\": \"too_big\",\n    \"maximum\": 9007199254740991,\n    \"note\": \"Integers must be within the safe integer range.\",\n    \"origin\": \"int\",\n    \"inclusive\": true,\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Too big: expected int to be <=9007199254740991\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received string\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received null\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"output": { "slug": "acme", "filter": { "before": { "startedAt": 5, "id": "r-1" } } }
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received string\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received array\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received object\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"received\": \"NaN\",\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"output": { "slug": "acme", "filter": { "before": { "startedAt": 1000, "id": "x" } } }
+	},
+	{
+		"input": "toolCalls",
+		"output": { "slug": "acme", "filter": { "before": { "startedAt": 1000, "id": "  x  " } } }
+	},
+	{
+		"input": "toolCalls",
+		"output": {
+			"slug": "acme",
+			"filter": {
+				"before": {
+					"startedAt": 1000,
+					"id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+				}
+			}
+		}
+	},
+	{
+		"input": "toolCalls",
+		"output": {
+			"slug": "acme",
+			"filter": {
+				"before": {
+					"startedAt": 1000,
+					"id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+				}
+			}
+		}
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"output": { "slug": "acme", "filter": { "before": { "startedAt": 1000, "id": "5" } } }
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"output": { "slug": "acme", "filter": { "before": { "startedAt": 1000, "id": "r-1" } } }
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"before\"\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{ "input": "toolCalls", "output": { "slug": "acme", "filter": {} } },
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"before\"\n    ],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"before\"\n    ],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"before\"\n    ],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"before\"\n    ],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"before\"\n    ],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{ "input": "toolCalls", "output": { "slug": "acme", "filter": {} } },
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\"\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{ "input": "toolCalls", "output": { "slug": "acme" } },
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\"\n    ],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\"\n    ],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\"\n    ],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\"\n    ],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{ "input": "toolCalls", "output": { "slug": "acme", "filter": {} } },
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\"\n    ],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"output": {
+			"slug": "acme",
+			"filter": {
+				"search": "github",
+				"status": "error",
+				"before": { "startedAt": 1000, "id": "r-1" }
+			}
+		}
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 200,\n    \"inclusive\": true,\n    \"path\": [\n      \"filter\",\n      \"search\"\n    ],\n    \"message\": \"Too big: expected string to have <=200 characters\"\n  },\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"ok\",\n      \"error\",\n      \"would_refuse\",\n      \"refused\"\n    ],\n    \"path\": [\n      \"filter\",\n      \"status\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"ok\\\"|\\\"error\\\"|\\\"would_refuse\\\"|\\\"refused\\\"\"\n  },\n  {\n    \"origin\": \"number\",\n    \"code\": \"too_small\",\n    \"minimum\": 0,\n    \"inclusive\": false,\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Too small: expected number to be >0\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{ "input": "toolCalls", "output": { "slug": "acme" } },
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"int\",\n    \"format\": \"safeint\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected int, received number\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"output": { "slug": "acme", "filter": { "search": "github", "status": "error" } }
+	},
+	{
+		"input": "toolCalls",
+		"output": { "slug": " ", "filter": { "search": "github", "status": "error" } }
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received string\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"ok\",\n      \"error\",\n      \"would_refuse\",\n      \"refused\"\n    ],\n    \"path\": [\n      \"filter\",\n      \"status\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"ok\\\"|\\\"error\\\"|\\\"would_refuse\\\"|\\\"refused\\\"\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"ok\",\n      \"error\",\n      \"would_refuse\",\n      \"refused\"\n    ],\n    \"path\": [\n      \"filter\",\n      \"status\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"ok\\\"|\\\"error\\\"|\\\"would_refuse\\\"|\\\"refused\\\"\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"output": { "slug": " ", "filter": { "search": "github", "status": "error" } }
+	},
+	{ "input": "toolCalls", "output": { "slug": "acme", "filter": { "status": "would_refuse" } } },
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received array\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\"\n    ],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received object\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"output": { "slug": "acme", "filter": { "before": { "startedAt": 1000, "id": "5" } } }
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"before\"\n    ],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"output": { "slug": " ", "filter": { "search": "github", "status": "error" } }
+	},
+	{
+		"input": "toolCalls",
+		"output": { "slug": "acme", "filter": { "before": { "startedAt": 1000, "id": "r-1" } } }
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"ok\",\n      \"error\",\n      \"would_refuse\",\n      \"refused\"\n    ],\n    \"path\": [\n      \"filter\",\n      \"status\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"ok\\\"|\\\"error\\\"|\\\"would_refuse\\\"|\\\"refused\\\"\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  },\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"ok\",\n      \"error\",\n      \"would_refuse\",\n      \"refused\"\n    ],\n    \"path\": [\n      \"filter\",\n      \"status\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"ok\\\"|\\\"error\\\"|\\\"would_refuse\\\"|\\\"refused\\\"\"\n  }\n]"
+	},
+	{ "input": "toolCalls", "output": { "slug": "acme" } },
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"output": { "slug": "acme", "filter": { "before": { "startedAt": 1000, "id": "x" } } }
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\"\n    ],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"received\": \"NaN\",\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  },\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"ok\",\n      \"error\",\n      \"would_refuse\",\n      \"refused\"\n    ],\n    \"path\": [\n      \"filter\",\n      \"status\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"ok\\\"|\\\"error\\\"|\\\"would_refuse\\\"|\\\"refused\\\"\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"output": { "slug": " ", "filter": { "search": "github", "status": "error" } }
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"output": {
+			"slug": "acme",
+			"filter": {
+				"before": {
+					"startedAt": 1000,
+					"id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+				}
+			}
+		}
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  },\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received array\"\n  }\n]"
+	},
+	{ "input": "toolCalls", "output": { "slug": "acme" } },
+	{
+		"input": "toolCalls",
+		"output": {
+			"slug": "acme",
+			"filter": {
+				"search": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			}
+		}
+	},
+	{
+		"input": "toolCalls",
+		"output": { "slug": "5", "filter": { "search": "github", "status": "error" } }
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\"\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  },\n  {\n    \"expected\": \"int\",\n    \"format\": \"safeint\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected int, received number\"\n  }\n]"
+	},
+	{ "input": "toolCalls", "output": { "slug": "acme" } },
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"output": { "slug": "5", "filter": { "before": { "startedAt": 1000, "id": "r-1" } } }
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"ok\",\n      \"error\",\n      \"would_refuse\",\n      \"refused\"\n    ],\n    \"path\": [\n      \"filter\",\n      \"status\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"ok\\\"|\\\"error\\\"|\\\"would_refuse\\\"|\\\"refused\\\"\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"code\": \"too_big\",\n    \"maximum\": 9007199254740991,\n    \"note\": \"Integers must be within the safe integer range.\",\n    \"origin\": \"int\",\n    \"inclusive\": true,\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Too big: expected int to be <=9007199254740991\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"search\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"before\"\n    ],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"origin\": \"number\",\n    \"code\": \"too_small\",\n    \"minimum\": 0,\n    \"inclusive\": false,\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Too small: expected number to be >0\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"received\": \"NaN\",\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"output": { "slug": "acme", "filter": { "before": { "startedAt": 1000, "id": "5" } } }
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"ok\",\n      \"error\",\n      \"would_refuse\",\n      \"refused\"\n    ],\n    \"path\": [\n      \"filter\",\n      \"status\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"ok\\\"|\\\"error\\\"|\\\"would_refuse\\\"|\\\"refused\\\"\"\n  }\n]"
+	},
+	{ "input": "toolCalls", "output": { "slug": "acme", "filter": { "search": "padded" } } },
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"search\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{ "input": "toolCalls", "output": { "slug": "acme", "filter": {} } },
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"before\"\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{ "input": "toolCalls", "output": { "slug": "acme" } },
+	{ "input": "toolCalls", "output": { "slug": "acme" } },
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"output": { "slug": "5", "filter": { "search": "github", "status": "error" } }
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"ok\",\n      \"error\",\n      \"would_refuse\",\n      \"refused\"\n    ],\n    \"path\": [\n      \"filter\",\n      \"status\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"ok\\\"|\\\"error\\\"|\\\"would_refuse\\\"|\\\"refused\\\"\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"code\": \"too_big\",\n    \"maximum\": 9007199254740991,\n    \"note\": \"Integers must be within the safe integer range.\",\n    \"origin\": \"int\",\n    \"inclusive\": true,\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Too big: expected int to be <=9007199254740991\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received string\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"output": { "slug": "acme", "filter": { "before": { "startedAt": 1000, "id": "r-1" } } }
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"search\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"output": { "slug": "acme", "filter": { "before": { "startedAt": 1000, "id": "  x  " } } }
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  },\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\"\n    ],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"search\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"search\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received object\"\n  }\n]"
+	},
+	{ "input": "toolCalls", "output": { "slug": "5" } },
+	{
+		"input": "toolCalls",
+		"output": { "slug": "acme", "filter": { "before": { "startedAt": 1, "id": "r-1" } } }
+	},
+	{
+		"input": "toolCalls",
+		"output": { "slug": "😀", "filter": { "search": "github", "status": "error" } }
+	},
+	{
+		"input": "toolCalls",
+		"output": {
+			"slug": "acme",
+			"filter": { "before": { "startedAt": 1798243200000, "id": "r-1" } }
+		}
+	},
+	{
+		"input": "toolCalls",
+		"output": { "slug": " ", "filter": { "before": { "startedAt": 1000, "id": "5" } } }
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"output": { "slug": "acme", "filter": { "before": { "startedAt": 1000, "id": "r-1" } } }
+	},
+	{
+		"input": "toolCalls",
+		"output": { "slug": " ", "filter": { "search": "github", "status": "error" } }
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\"\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 200,\n    \"inclusive\": true,\n    \"path\": [\n      \"filter\",\n      \"search\"\n    ],\n    \"message\": \"Too big: expected string to have <=200 characters\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\"\n    ],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{ "input": "toolCalls", "output": { "slug": "acme", "filter": { "search": "5" } } },
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"ok\",\n      \"error\",\n      \"would_refuse\",\n      \"refused\"\n    ],\n    \"path\": [\n      \"filter\",\n      \"status\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"ok\\\"|\\\"error\\\"|\\\"would_refuse\\\"|\\\"refused\\\"\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"before\"\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  },\n  {\n    \"origin\": \"number\",\n    \"code\": \"too_small\",\n    \"minimum\": 0,\n    \"inclusive\": false,\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Too small: expected number to be >0\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"before\"\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{ "input": "toolCalls", "output": { "slug": "acme", "filter": {} } },
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"received\": \"NaN\",\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  },\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"before\"\n    ],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"code\": \"too_big\",\n    \"maximum\": 9007199254740991,\n    \"note\": \"Integers must be within the safe integer range.\",\n    \"origin\": \"int\",\n    \"inclusive\": true,\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Too big: expected int to be <=9007199254740991\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\"\n    ],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"before\"\n    ],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"search\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"output": {
+			"slug": "acme",
+			"filter": {
+				"search": "github",
+				"status": "error",
+				"before": { "startedAt": 1000, "id": "r-1" }
+			}
+		}
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received string\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"origin\": \"number\",\n    \"code\": \"too_small\",\n    \"minimum\": 0,\n    \"inclusive\": false,\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Too small: expected number to be >0\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"output": { "slug": "acme", "filter": { "before": { "startedAt": 1000, "id": "r-1" } } }
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"ok\",\n      \"error\",\n      \"would_refuse\",\n      \"refused\"\n    ],\n    \"path\": [\n      \"filter\",\n      \"status\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"ok\\\"|\\\"error\\\"|\\\"would_refuse\\\"|\\\"refused\\\"\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"ok\",\n      \"error\",\n      \"would_refuse\",\n      \"refused\"\n    ],\n    \"path\": [\n      \"filter\",\n      \"status\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"ok\\\"|\\\"error\\\"|\\\"would_refuse\\\"|\\\"refused\\\"\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"output": { "slug": "😀", "filter": { "search": "github", "status": "error" } }
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 200,\n    \"inclusive\": true,\n    \"path\": [\n      \"filter\",\n      \"search\"\n    ],\n    \"message\": \"Too big: expected string to have <=200 characters\"\n  },\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"ok\",\n      \"error\",\n      \"would_refuse\",\n      \"refused\"\n    ],\n    \"path\": [\n      \"filter\",\n      \"status\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"ok\\\"|\\\"error\\\"|\\\"would_refuse\\\"|\\\"refused\\\"\"\n  },\n  {\n    \"origin\": \"number\",\n    \"code\": \"too_small\",\n    \"minimum\": 0,\n    \"inclusive\": false,\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Too small: expected number to be >0\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{ "input": "toolCalls", "output": { "slug": "acme", "filter": { "search": "5" } } },
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"output": { "slug": "acme", "filter": { "before": { "startedAt": 1000, "id": "5" } } }
+	},
+	{
+		"input": "toolCalls",
+		"output": { "slug": " ", "filter": { "search": "github", "status": "error" } }
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received string\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"search\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  },\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"ok\",\n      \"error\",\n      \"would_refuse\",\n      \"refused\"\n    ],\n    \"path\": [\n      \"filter\",\n      \"status\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"ok\\\"|\\\"error\\\"|\\\"would_refuse\\\"|\\\"refused\\\"\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"origin\": \"number\",\n    \"code\": \"too_small\",\n    \"minimum\": 0,\n    \"inclusive\": false,\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Too small: expected number to be >0\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  },\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"ok\",\n      \"error\",\n      \"would_refuse\",\n      \"refused\"\n    ],\n    \"path\": [\n      \"filter\",\n      \"status\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"ok\\\"|\\\"error\\\"|\\\"would_refuse\\\"|\\\"refused\\\"\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"output": { "slug": "😀", "filter": { "search": "github", "status": "error" } }
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  },\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"ok\",\n      \"error\",\n      \"would_refuse\",\n      \"refused\"\n    ],\n    \"path\": [\n      \"filter\",\n      \"status\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"ok\\\"|\\\"error\\\"|\\\"would_refuse\\\"|\\\"refused\\\"\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"before\"\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"origin\": \"number\",\n    \"code\": \"too_small\",\n    \"minimum\": 0,\n    \"inclusive\": false,\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Too small: expected number to be >0\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  },\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"ok\",\n      \"error\",\n      \"would_refuse\",\n      \"refused\"\n    ],\n    \"path\": [\n      \"filter\",\n      \"status\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"ok\\\"|\\\"error\\\"|\\\"would_refuse\\\"|\\\"refused\\\"\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"output": { "slug": "5", "filter": { "search": "github", "status": "error" } }
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{ "input": "toolCalls", "output": { "slug": "acme", "filter": { "status": "would_refuse" } } },
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 200,\n    \"inclusive\": true,\n    \"path\": [\n      \"filter\",\n      \"search\"\n    ],\n    \"message\": \"Too big: expected string to have <=200 characters\"\n  },\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"ok\",\n      \"error\",\n      \"would_refuse\",\n      \"refused\"\n    ],\n    \"path\": [\n      \"filter\",\n      \"status\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"ok\\\"|\\\"error\\\"|\\\"would_refuse\\\"|\\\"refused\\\"\"\n  },\n  {\n    \"origin\": \"number\",\n    \"code\": \"too_small\",\n    \"minimum\": 0,\n    \"inclusive\": false,\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Too small: expected number to be >0\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{ "input": "toolCalls", "output": { "slug": " " } },
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"output": { "slug": "acme", "filter": { "before": { "startedAt": 1000, "id": "r-1" } } }
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received string\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{ "input": "toolCalls", "output": { "slug": "acme", "filter": { "search": "padded" } } },
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"ok\",\n      \"error\",\n      \"would_refuse\",\n      \"refused\"\n    ],\n    \"path\": [\n      \"filter\",\n      \"status\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"ok\\\"|\\\"error\\\"|\\\"would_refuse\\\"|\\\"refused\\\"\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  }\n]"
+	},
+	{ "input": "toolCalls", "output": { "slug": "acme", "filter": {} } },
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"origin\": \"number\",\n    \"code\": \"too_small\",\n    \"minimum\": 0,\n    \"inclusive\": false,\n    \"path\": [\n      \"filter\",\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Too small: expected number to be >0\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\"\n    ],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"output": {
+			"slug": "acme",
+			"filter": {
+				"before": {
+					"startedAt": 1000,
+					"id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+				}
+			}
+		}
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"output": { "slug": "😀", "filter": { "search": "github", "status": "error" } }
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "toolCalls",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"filter\",\n      \"before\"\n    ],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"output": { "slug": "acme", "before": { "startedAt": 1000, "id": "r-1" } }
+	},
+	{
+		"input": "runsPage",
+		"output": { "slug": "acme", "before": { "startedAt": 1000, "id": "r-1" } }
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{ "input": "runsPage", "output": { "slug": " ", "before": { "startedAt": 1000, "id": "r-1" } } },
+	{ "input": "runsPage", "output": { "slug": "😀", "before": { "startedAt": 1000, "id": "r-1" } } },
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{ "input": "runsPage", "output": { "slug": "5", "before": { "startedAt": 1000, "id": "r-1" } } },
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"output": { "slug": "acme", "before": { "startedAt": 1000, "id": "r-1" } }
+	},
+	{
+		"input": "runsPage",
+		"output": { "slug": "acme", "before": { "startedAt": 1798243200000, "id": "r-1" } }
+	},
+	{ "input": "runsPage", "output": { "slug": "acme", "before": { "startedAt": 1, "id": "r-1" } } },
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"origin\": \"number\",\n    \"code\": \"too_small\",\n    \"minimum\": 0,\n    \"inclusive\": false,\n    \"path\": [\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Too small: expected number to be >0\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"origin\": \"number\",\n    \"code\": \"too_small\",\n    \"minimum\": 0,\n    \"inclusive\": false,\n    \"path\": [\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Too small: expected number to be >0\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"int\",\n    \"format\": \"safeint\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected int, received number\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"output": { "slug": "acme", "before": { "startedAt": 9007199254740991, "id": "r-1" } }
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"code\": \"too_big\",\n    \"maximum\": 9007199254740991,\n    \"note\": \"Integers must be within the safe integer range.\",\n    \"origin\": \"int\",\n    \"inclusive\": true,\n    \"path\": [\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Too big: expected int to be <=9007199254740991\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received string\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received null\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received boolean\"\n  }\n]"
+	},
+	{ "input": "runsPage", "output": { "slug": "acme", "before": { "startedAt": 5, "id": "r-1" } } },
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received string\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received array\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received object\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"received\": \"NaN\",\n    \"path\": [\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{ "input": "runsPage", "output": { "slug": "acme", "before": { "startedAt": 1000, "id": "x" } } },
+	{
+		"input": "runsPage",
+		"output": { "slug": "acme", "before": { "startedAt": 1000, "id": "  x  " } }
+	},
+	{
+		"input": "runsPage",
+		"output": {
+			"slug": "acme",
+			"before": {
+				"startedAt": 1000,
+				"id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			}
+		}
+	},
+	{
+		"input": "runsPage",
+		"output": {
+			"slug": "acme",
+			"before": {
+				"startedAt": 1000,
+				"id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			}
+		}
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{ "input": "runsPage", "output": { "slug": "acme", "before": { "startedAt": 1000, "id": "5" } } },
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"output": { "slug": "acme", "before": { "startedAt": 1000, "id": "r-1" } }
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\"\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{ "input": "runsPage", "output": { "slug": "acme" } },
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\"\n    ],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\"\n    ],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\"\n    ],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\"\n    ],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\"\n    ],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{ "input": "runsPage", "output": { "slug": "acme" } },
+	{ "input": "runsPage", "output": { "slug": "5", "before": { "startedAt": 1000, "id": "r-1" } } },
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"int\",\n    \"format\": \"safeint\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected int, received number\"\n  }\n]"
+	},
+	{ "input": "runsPage", "output": { "slug": " ", "before": { "startedAt": 1000, "id": "r-1" } } },
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  },\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received string\"\n  }\n]"
+	},
+	{ "input": "runsPage", "output": { "slug": "acme", "before": { "startedAt": 1000, "id": "5" } } },
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"code\": \"too_big\",\n    \"maximum\": 9007199254740991,\n    \"note\": \"Integers must be within the safe integer range.\",\n    \"origin\": \"int\",\n    \"inclusive\": true,\n    \"path\": [\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Too big: expected int to be <=9007199254740991\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"output": { "slug": "acme", "before": { "startedAt": 1000, "id": "r-1" } }
+	},
+	{ "input": "runsPage", "output": { "slug": "5", "before": { "startedAt": 1000, "id": "r-1" } } },
+	{
+		"input": "runsPage",
+		"output": {
+			"slug": "acme",
+			"before": {
+				"startedAt": 1000,
+				"id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			}
+		}
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{ "input": "runsPage", "output": { "slug": " ", "before": { "startedAt": 1000, "id": "r-1" } } },
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  },\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  },\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received string\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"code\": \"too_big\",\n    \"maximum\": 9007199254740991,\n    \"note\": \"Integers must be within the safe integer range.\",\n    \"origin\": \"int\",\n    \"inclusive\": true,\n    \"path\": [\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Too big: expected int to be <=9007199254740991\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{ "input": "runsPage", "output": { "slug": "5", "before": { "startedAt": 1000, "id": "r-1" } } },
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{ "input": "runsPage", "output": { "slug": "😀", "before": { "startedAt": 1000, "id": "r-1" } } },
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{ "input": "runsPage", "output": { "slug": "5", "before": { "startedAt": 1000, "id": "r-1" } } },
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received array\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  },\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{ "input": "runsPage", "output": { "slug": "acme", "before": { "startedAt": 1000, "id": "5" } } },
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{ "input": "runsPage", "output": { "slug": "5", "before": { "startedAt": 1000, "id": "r-1" } } },
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\"\n    ],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{ "input": "runsPage", "output": { "slug": "5", "before": { "startedAt": 5, "id": "r-1" } } },
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  },\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{ "input": "runsPage", "output": { "slug": " ", "before": { "startedAt": 1, "id": "r-1" } } },
+	{ "input": "runsPage", "output": { "slug": "😀", "before": { "startedAt": 1000, "id": "r-1" } } },
+	{
+		"input": "runsPage",
+		"output": { "slug": "acme", "before": { "startedAt": 1798243200000, "id": "r-1" } }
+	},
+	{ "input": "runsPage", "output": { "slug": "5" } },
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received null\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  },\n  {\n    \"origin\": \"number\",\n    \"code\": \"too_small\",\n    \"minimum\": 0,\n    \"inclusive\": false,\n    \"path\": [\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Too small: expected number to be >0\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received string\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"output": { "slug": "acme", "before": { "startedAt": 1000, "id": "r-1" } }
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"origin\": \"number\",\n    \"code\": \"too_small\",\n    \"minimum\": 0,\n    \"inclusive\": false,\n    \"path\": [\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Too small: expected number to be >0\"\n  }\n]"
+	},
+	{ "input": "runsPage", "output": { "slug": "5", "before": { "startedAt": 1000, "id": "r-1" } } },
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\"\n    ],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  },\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\"\n    ],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  },\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\"\n    ],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\"\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"int\",\n    \"format\": \"safeint\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected int, received number\"\n  }\n]"
+	},
+	{ "input": "runsPage", "output": { "slug": "5", "before": { "startedAt": 1000, "id": "r-1" } } },
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{ "input": "runsPage", "output": { "slug": "acme", "before": { "startedAt": 1, "id": "r-1" } } },
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"output": { "slug": "5", "before": { "startedAt": 9007199254740991, "id": "r-1" } }
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{ "input": "runsPage", "output": { "slug": "acme", "before": { "startedAt": 1000, "id": "x" } } },
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  },\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"output": { "slug": "acme", "before": { "startedAt": 1000, "id": "r-1" } }
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\"\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{ "input": "runsPage", "output": { "slug": " " } },
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"output": {
+			"slug": "acme",
+			"before": {
+				"startedAt": 1000,
+				"id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			}
+		}
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\"\n    ],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{ "input": "runsPage", "output": { "slug": "acme", "before": { "startedAt": 5, "id": "r-1" } } },
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"origin\": \"number\",\n    \"code\": \"too_small\",\n    \"minimum\": 0,\n    \"inclusive\": false,\n    \"path\": [\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Too small: expected number to be >0\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\"\n    ],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"int\",\n    \"format\": \"safeint\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected int, received number\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{ "input": "runsPage", "output": { "slug": " ", "before": { "startedAt": 1000, "id": "r-1" } } },
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\"\n    ],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"output": { "slug": "acme", "before": { "startedAt": 1000, "id": "r-1" } }
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received null\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"output": { "slug": "acme", "before": { "startedAt": 1000, "id": "r-1" } }
+	},
+	{
+		"input": "runsPage",
+		"output": { "slug": "acme", "before": { "startedAt": 9007199254740991, "id": "r-1" } }
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{ "input": "runsPage", "output": { "slug": "acme" } },
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{ "input": "runsPage", "output": { "slug": "acme" } },
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{ "input": "runsPage", "output": { "slug": " ", "before": { "startedAt": 1000, "id": "r-1" } } },
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"origin\": \"number\",\n    \"code\": \"too_small\",\n    \"minimum\": 0,\n    \"inclusive\": false,\n    \"path\": [\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Too small: expected number to be >0\"\n  }\n]"
+	},
+	{ "input": "runsPage", "output": { "slug": "5", "before": { "startedAt": 1000, "id": "r-1" } } },
+	{
+		"input": "runsPage",
+		"output": { "slug": "acme", "before": { "startedAt": 1798243200000, "id": "r-1" } }
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received null\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{ "input": "runsPage", "output": { "slug": "😀", "before": { "startedAt": 1000, "id": "r-1" } } },
+	{ "input": "runsPage", "output": { "slug": "5", "before": { "startedAt": 1000, "id": "r-1" } } },
+	{ "input": "runsPage", "output": { "slug": " ", "before": { "startedAt": 1000, "id": "r-1" } } },
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"origin\": \"number\",\n    \"code\": \"too_small\",\n    \"minimum\": 0,\n    \"inclusive\": false,\n    \"path\": [\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Too small: expected number to be >0\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"origin\": \"number\",\n    \"code\": \"too_small\",\n    \"minimum\": 0,\n    \"inclusive\": false,\n    \"path\": [\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Too small: expected number to be >0\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{ "input": "runsPage", "output": { "slug": " " } },
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{ "input": "runsPage", "output": { "slug": "😀", "before": { "startedAt": 1000, "id": "r-1" } } },
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\"\n    ],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  },\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\"\n    ],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  },\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"received\": \"NaN\",\n    \"path\": [\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received NaN\"\n  }\n]"
+	},
+	{ "input": "runsPage", "output": { "slug": "acme", "before": { "startedAt": 1000, "id": "5" } } },
+	{ "input": "runsPage", "output": { "slug": "😀", "before": { "startedAt": 1000, "id": "r-1" } } },
+	{ "input": "runsPage", "output": { "slug": "5", "before": { "startedAt": 1000, "id": "r-1" } } },
+	{ "input": "runsPage", "output": { "slug": "😀", "before": { "startedAt": 1000, "id": "r-1" } } },
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{ "input": "runsPage", "output": { "slug": "acme" } },
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"origin\": \"number\",\n    \"code\": \"too_small\",\n    \"minimum\": 0,\n    \"inclusive\": false,\n    \"path\": [\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Too small: expected number to be >0\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"output": { "slug": "acme", "before": { "startedAt": 1798243200000, "id": "r-1" } }
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"received\": \"NaN\",\n    \"path\": [\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received NaN\"\n  }\n]"
+	},
+	{ "input": "runsPage", "output": { "slug": "acme", "before": { "startedAt": 1, "id": "r-1" } } },
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{ "input": "runsPage", "output": { "slug": "5", "before": { "startedAt": 1000, "id": "r-1" } } },
+	{ "input": "runsPage", "output": { "slug": "😀" } },
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  },\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received array\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"origin\": \"number\",\n    \"code\": \"too_small\",\n    \"minimum\": 0,\n    \"inclusive\": false,\n    \"path\": [\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Too small: expected number to be >0\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{ "input": "runsPage", "output": { "slug": "acme" } },
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{ "input": "runsPage", "output": { "slug": "😀", "before": { "startedAt": 1000, "id": "r-1" } } },
+	{ "input": "runsPage", "output": { "slug": "acme", "before": { "startedAt": 1, "id": "r-1" } } },
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"before\",\n      \"id\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  }\n]"
+	},
+	{ "input": "runsPage", "output": { "slug": "😀", "before": { "startedAt": 1000, "id": "r-1" } } },
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received null\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"output": { "slug": "acme", "before": { "startedAt": 1000, "id": "r-1" } }
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{ "input": "runsPage", "output": { "slug": " ", "before": { "startedAt": 1000, "id": "r-1" } } },
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"origin\": \"number\",\n    \"code\": \"too_small\",\n    \"minimum\": 0,\n    \"inclusive\": false,\n    \"path\": [\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Too small: expected number to be >0\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "runsPage",
+		"message": "[\n  {\n    \"code\": \"too_big\",\n    \"maximum\": 9007199254740991,\n    \"note\": \"Integers must be within the safe integer range.\",\n    \"origin\": \"int\",\n    \"inclusive\": true,\n    \"path\": [\n      \"before\",\n      \"startedAt\"\n    ],\n    \"message\": \"Too big: expected int to be <=9007199254740991\"\n  }\n]"
+	}
+]

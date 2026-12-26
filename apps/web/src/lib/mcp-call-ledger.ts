@@ -9,8 +9,10 @@ import {
 	type ToolCall,
 	toolCallFilter,
 } from "@gateweave/agents-model";
+import { object } from "@gateweave/agents-model/schema";
 import { createServerFn } from "@tanstack/react-start";
-import { z } from "zod";
+import * as v from "valibot";
+import { workspaceSlug, zodShapedValidator } from "#/lib/validator";
 
 async function viewerOf(slug: string) {
 	const { currentMember } = await import("#/server/access");
@@ -27,13 +29,10 @@ async function viewerOf(slug: string) {
 	};
 }
 
-const input = z.object({
-	slug: z.string().min(1),
-	filter: toolCallFilter.optional(),
-});
+export const toolCallsInput = object({ slug: workspaceSlug, filter: v.optional(toolCallFilter) });
 
 export const getToolCalls = createServerFn({ method: "GET" })
-	.validator(input)
+	.validator(zodShapedValidator(toolCallsInput))
 	.handler(
 		async ({ data }): Promise<{ calls: ToolCall[]; everyone: boolean; more: boolean } | null> => {
 			const viewer = await viewerOf(data.slug);
@@ -48,7 +47,7 @@ export const getToolCalls = createServerFn({ method: "GET" })
 	);
 
 export const exportToolCalls = createServerFn({ method: "GET" })
-	.validator(input)
+	.validator(zodShapedValidator(toolCallsInput))
 	.handler(async ({ data }): Promise<{ csv: string; truncated: boolean } | null> => {
 		const viewer = await viewerOf(data.slug);
 		if (!viewer) return null;

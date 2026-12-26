@@ -32,6 +32,7 @@ import {
 } from "../../../../packages/model/test/library.corpus";
 import { MCP_URLS } from "../../../../packages/model/test/mcp-server-url.corpus";
 import { CAPS, KEY_PROVIDERS, KEYS } from "../../../../packages/model/test/provider-keys.corpus";
+import { cursors, filters } from "../../../../packages/model/test/runs.corpus";
 import { pinLists, RUNTIME_LISTS } from "../../../../packages/model/test/setups.corpus";
 import {
 	goodGraph,
@@ -106,6 +107,8 @@ export const INPUTS = [
 	"setupCreate",
 	"setupUpdate",
 	"setupPinsSet",
+	"toolCalls",
+	"runsPage",
 ] as const;
 export type InputName = (typeof INPUTS)[number];
 export type InputCase = { input: InputName; value: unknown };
@@ -1072,6 +1075,14 @@ const SHAPES: Record<InputName, Shape> = {
 			setupId: IDS,
 			pins: pinLists().filter((pins) => (JSON.stringify(pins) ?? "").length < 1000),
 		},
+	},
+	toolCalls: {
+		base: () => ({ slug: "acme", filter: { search: "github", status: "error" } }),
+		pools: { slug: SLUGS, filter: filters() },
+	},
+	runsPage: {
+		base: () => ({ slug: "acme", before: { startedAt: 1000, id: "r-1" } }),
+		pools: { slug: SLUGS, before: cursors() },
 	},
 };
 
