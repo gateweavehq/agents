@@ -1,0 +1,5 @@
+[install]
+# Wait 3 days (259200 seconds) before resolving a new release. Frozen installs use bun.lock.
+minimumReleaseAge = 259200
+# Keep pnpm's strict layout: a package sees only the dependencies it declares.
+linker = "isolated"

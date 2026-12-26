@@ -8,7 +8,7 @@
  * (`apps/web/src/server/track-connect.ts`).
  */
 import { z } from "zod";
-import { agentDefinitionInput } from "./inputs";
+import { modelIdInput } from "./inputs";
 import {
 	TRACK_TRIAGE_EVENT,
 	TRACK_TRIAGE_NAMES,
@@ -16,7 +16,6 @@ import {
 	trackUrlInput,
 } from "./track-triage";
 import { TRACK_WORK_EVENTS, TRACK_WORK_NAMES } from "./track-work";
-import { triggerSecret } from "./triggers";
 import { AGENT_ENGINES, MODEL_PROVIDERS } from "./vocabulary";
 
 export const TRACK_CONNECT_PURPOSES = ["work", "triage"] as const;
@@ -40,7 +39,7 @@ export const TRACK_CONNECT_NAMES: Record<TrackConnectPurpose, string> = {
 const common = {
 	trackUrl: trackUrlInput,
 	provider: z.enum(MODEL_PROVIDERS),
-	model: agentDefinitionInput.shape.model,
+	model: modelIdInput,
 };
 
 /** What the person chooses before leaving for Track. */
@@ -74,9 +73,21 @@ const trackWorkspace = z.object({
  * it: the key and the secret in the shapes Track makes, nothing missing, nothing oversized. The
  * `undo` token is opaque here.
  */
+/**
+ * zod's copy of a trigger's secret (`triggerSecret`, triggers.ts), for this zod object; it goes
+ * when Track connect moves to Valibot (AGT-391).
+ */
+const zodTriggerSecret = z
+	.string()
+	.trim()
+	.regex(
+		/^whsec_[A-Za-z0-9+/]{32,}={0,2}$/,
+		"Paste the whole secret, starting with whsec_, as the sender shows it",
+	);
+
 export const trackExchangeAnswer = z.object({
 	agentKey: trackAgentKey,
-	webhookSecret: triggerSecret,
+	webhookSecret: zodTriggerSecret,
 	agent: z.object({
 		/** The user id: what MCP, the webhook's "For agent" and an issue's assignee carry. */
 		id: trackId,

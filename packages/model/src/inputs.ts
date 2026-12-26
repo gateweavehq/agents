@@ -3,10 +3,29 @@
  * projects, library and setups people manage. The registry validates every call against these, so a scanner or a
  * gateway with a bug cannot store something the pages would choke on.
  */
+import * as v from "valibot";
 import { z } from "zod";
 import { FILES_WITH_SANDBOX } from "./files";
 import { canonicalJson, mcpToolDefinitionsSize } from "./mcp-tools";
 import { canonicalGitHubId } from "./review-continuation";
+import {
+	array,
+	boolean,
+	check,
+	gtValue,
+	integer,
+	matching,
+	maxLength,
+	maxValue,
+	minLength,
+	object,
+	picklist,
+	pipe,
+	refine,
+	refineWith,
+	string,
+	zodUrlExpected,
+} from "./schema";
 import { normalizeAllowedTarget } from "./targets";
 import {
 	AGENT_ENGINES,
@@ -416,6 +435,11 @@ export type SetupImportInput = z.input<typeof setupImportInput>;
 export const MAX_TEAM_MEMBERS = 50;
 export const MAX_TEAM_EDGES = 200;
 
+/**
+ * zod's twin of `registryRowId` (review-continuation.ts), for the zod objects that still hold a
+ * row id: teams here, and the registry's outside-task and trigger-delivery objects. It goes when
+ * they move (AGT-391).
+ */
 export const registryId = z.string().min(1).max(64);
 const memberId = registryId;
 
@@ -587,168 +611,203 @@ export const mcpToolObservation = z.object({
 });
 export type McpToolObservationInput = z.input<typeof mcpToolObservation>;
 
+/** A tool of an MCP server, by the name the server gives it. */
+const toolName = pipe(
+	string(),
+	v.trim(),
+	minLength(1, "A tool name cannot be empty"),
+	maxLength(MCP_CHECK_LIMITS.name, "A tool name is too long"),
+	matching(/^[^\s\p{Cc}]+$/u, "A tool name has no spaces or control characters"),
+);
+
+const chosenTools = pipe(
+	array(toolName),
+	minLength(1, "Choose at least one tool, or allow all of them"),
+	maxLength(
+		MCP_CHECK_LIMITS.tools,
+		`An agent can use up to ${MCP_CHECK_LIMITS.tools} tools of a server`,
+	),
+	check((tools: string[]) => new Set(tools).size === tools.length, "A tool is chosen twice"),
+);
+
 /**
  * The tools of a pinned MCP server an agent may use, by the name the server gives them. Null is
  * every tool the server offers; a list is only those, which keeps an agent that reads untrusted
  * text down to what its job needs.
  */
-export const mcpToolAllowlist = z
-	.array(
-		z
-			.string()
-			.trim()
-			.min(1, "A tool name cannot be empty")
-			.max(MCP_CHECK_LIMITS.name, "A tool name is too long")
-			.regex(/^[^\s\p{Cc}]+$/u, "A tool name has no spaces or control characters"),
-	)
-	.min(1, "Choose at least one tool, or allow all of them")
-	.max(MCP_CHECK_LIMITS.tools, `An agent can use up to ${MCP_CHECK_LIMITS.tools} tools of a server`)
-	.refine((tools) => new Set(tools).size === tools.length, "A tool is chosen twice")
-	.nullable()
-	.default(null);
+export const mcpToolAllowlist = v.optional(v.nullable(chosenTools), null);
 
 /** Most MCP servers one agent run by Gateweave uses. */
 export const MAX_AGENT_MCP_SERVERS = 10;
+
+/** A library asset pinned to one of its versions. */
+const assetPin = {
+	assetId: pipe(string(), minLength(1), maxLength(64)),
+	version: pipe(integer(), gtValue(0)),
+};
 
 /**
  * Moving one pin of an agent run by Gateweave (its instructions, its environment set or one of
  * its MCP servers) to another version of the asset it pins. It names the pin alone, so nothing
  * else of the agent can change with it, as a whole definition sent back could.
  */
-export const agentPinInput = z.object({
-	assetId: z.string().min(1).max(64),
-	version: z.number().int().positive(),
-});
-export type AgentPinInput = z.input<typeof agentPinInput>;
+export const agentPinInput = object(assetPin);
+export type AgentPinInput = v.InferInput<typeof agentPinInput>;
+
+const MODEL_ID = /^[\x21-\x7e]+$/;
+const CHOOSE_MODEL = "Choose a model";
+const MODEL_ID_CHARACTERS = "A model id has no spaces or special characters";
+
+/** The provider's id for the model, as its models API lists it (`@cf/…` for Workers AI). */
+export const agentModelId = pipe(
+	string(),
+	v.trim(),
+	minLength(1, CHOOSE_MODEL),
+	maxLength(200),
+	matching(MODEL_ID, MODEL_ID_CHARACTERS),
+);
+
+/**
+ * The same model id for the zod forms that still compose it: Track triage, Track work and Track
+ * connect. It goes when they move to Valibot (AGT-391).
+ */
+export const modelIdInput = z
+	.string()
+	.trim()
+	.min(1, CHOOSE_MODEL)
+	.max(200)
+	.regex(MODEL_ID, MODEL_ID_CHARACTERS);
+
+const MCP_SERVERS = `An agent can use up to ${MAX_AGENT_MCP_SERVERS} MCP servers`;
+const SERVER_TWICE = "An MCP server is chosen twice";
+const eachServerOnce = <T extends { assetId: string }>(pins: T[]) =>
+	new Set(pins.map((pin) => pin.assetId)).size === pins.length;
+
+const allowedTarget = pipe(
+	string(),
+	v.trim(),
+	minLength(1),
+	maxLength(512),
+	v.rawTransform<string, string>(({ dataset, addIssue, NEVER }) => {
+		const target = normalizeAllowedTarget(dataset.value);
+		if (target !== null) return target;
+		addIssue({ message: "Enter an email address, @domain or host" });
+		return NEVER;
+	}),
+);
+const allowedTargets = pipe(
+	array(allowedTarget),
+	maxLength(100, "An agent may have up to 100 allowed targets"),
+);
+
+/** A project's name and description, as `projectInput` checks them. */
+const projectFields = {
+	name: pipe(string(), v.trim(), minLength(1), maxLength(100)),
+	description: v.pipe(
+		v.nullable(pipe(string(), v.trim(), maxLength(2000))),
+		v.transform((description: string | null) => description || null),
+	),
+};
 
 /**
  * An agent defined in the app and run by Gateweave: the model it calls with the workspace's key
  * for that provider (Workers AI needs none), and what it always reads, a library asset pinned to
- * a version (one of `INSTRUCTION_KINDS`).
+ * a version (one of `INSTRUCTION_KINDS`). Each field after `instructions` has a default for a new
+ * agent; a full edit sends them all (`agentDefinitionUpdate`).
  */
-const agentDefinitionFields = projectInput.extend({
-	provider: z.enum(MODEL_PROVIDERS),
-	/** The provider's id for the model, as its models API lists it (`@cf/…` for Workers AI). */
-	model: z
-		.string()
-		.trim()
-		.min(1, "Choose a model")
-		.max(200)
-		.regex(/^[\x21-\x7e]+$/, "A model id has no spaces or special characters"),
-	instructions: z
-		.object({ assetId: z.string().min(1).max(64), version: z.number().int().positive() })
-		.nullable(),
+const agentFields = {
+	...projectFields,
+	provider: picklist(MODEL_PROVIDERS),
+	model: agentModelId,
+	instructions: v.nullable(object(assetPin)),
 	/** An environment set (an `env-set` library asset) pinned to a version; none by default. */
-	environment: z
-		.object({ assetId: z.string().min(1).max(64), version: z.number().int().positive() })
-		.nullable()
-		.default(null),
+	environment: v.nullable(object(assetPin)),
 	/** MCP servers (`mcp-server` library assets) whose tools it uses, each pinned to a version. */
-	mcpServers: z
-		.array(
-			z.object({
-				assetId: z.string().min(1).max(64),
-				version: z.number().int().positive(),
-				tools: mcpToolAllowlist,
-			}),
-		)
-		.max(MAX_AGENT_MCP_SERVERS, `An agent can use up to ${MAX_AGENT_MCP_SERVERS} MCP servers`)
-		.refine(
-			(pins) => new Set(pins.map((pin) => pin.assetId)).size === pins.length,
-			"An MCP server is chosen twice",
-		)
-		.default([]),
+	mcpServers: pipe(
+		array(object({ ...assetPin, tools: v.nullable(chosenTools) })),
+		maxLength(MAX_AGENT_MCP_SERVERS, MCP_SERVERS),
+		check(eachServerOnce, SERVER_TWICE),
+	),
 	/**
-	 * Whether its turns have a sandbox, where they run commands and edit files. Off by default; a
-	 * server that runs no sandboxes keeps the choice and refuses the agent's turns.
+	 * Whether its turns have a sandbox, where they run commands and edit files. A server that runs
+	 * no sandboxes keeps the choice and refuses the agent's turns.
 	 */
-	sandbox: z.boolean().default(false),
+	sandbox: boolean(),
 	/**
 	 * A repository of the workspace's, linked through its GitHub App, that the sandbox checks out
 	 * for each conversation. Only an agent with a sandbox has one.
 	 */
-	repositoryId: z.string().min(1).max(64).nullable().default(null),
+	repositoryId: v.nullable(pipe(string(), minLength(1), maxLength(64))),
 	/**
 	 * What takes its turns: Gateweave's own loop, or Claude Code in its sandbox. Its rules (a
 	 * sandbox, an Anthropic model, no MCP servers for Claude Code) are the registry's to enforce.
 	 */
-	engine: z.enum(AGENT_ENGINES).default("gateweave"),
+	engine: picklist(AGENT_ENGINES),
 	/**
-	 * Whether its turns can write to the workspace's memory and recall from it (`./memory.ts`). Off
-	 * by default, so an agent made before memory existed has none until someone turns it on.
+	 * Whether its turns can write to the workspace's memory and recall from it (`./memory.ts`), so
+	 * an agent made before memory existed has none until someone turns it on.
 	 */
-	memory: z.boolean().default(false),
+	memory: boolean(),
 	/**
 	 * Whether its turns work on its repository's files without a sandbox (`./files.ts`): they read
-	 * and edit them and open pull requests, and run nothing. Off by default. What it needs besides
-	 * no sandbox (a repository, Gateweave's own loop) the registry enforces, since it knows the
-	 * repository. No form offers it yet.
+	 * and edit them and open pull requests, and run nothing. What it needs besides no sandbox (a
+	 * repository, Gateweave's own loop) the registry enforces, since it knows the repository. No
+	 * form offers it yet.
 	 */
-	files: z.boolean().default(false),
+	files: boolean(),
 	/**
 	 * Whether an MCP client may hand it tasks from outside the app (`run_agent` and `get_run` on
-	 * /mcp), which spends the workspace's budget. Off by default, so an agent made before
-	 * the setting existed takes no outside tasks until someone turns it on.
+	 * /mcp), which spends the workspace's budget, so an agent made before the setting existed takes
+	 * no outside tasks until someone turns it on.
 	 */
-	outsideTasks: z.boolean().default(false),
-	allowedTargets: z
-		.array(
-			z
-				.string()
-				.trim()
-				.min(1)
-				.max(512)
-				.transform((value, ctx) => {
-					const target = normalizeAllowedTarget(value);
-					if (target !== null) return target;
-					ctx.addIssue({ code: "custom", message: "Enter an email address, @domain or host" });
-					return z.NEVER;
-				}),
-		)
-		.max(100, "An agent may have up to 100 allowed targets")
-		.default([]),
-	anyTarget: z.boolean().default(false),
-});
+	outsideTasks: boolean(),
+	allowedTargets,
+	anyTarget: boolean(),
+};
 
-/**
- * An agent's definition as it is saved. An agent has `files`, a sandbox or neither, never both:
- * the one rule about them that needs nothing but the input.
- */
-export const agentDefinitionInput = agentDefinitionFields.refine(
-	(agent) => !(agent.files && agent.sandbox),
-	{ message: FILES_WITH_SANDBOX, path: ["files"] },
+/** What a new agent is given for a field it was sent without. */
+const agentDefaults = {
+	environment: v.optional(agentFields.environment, null),
+	// A server sent without its tools may use every one of them.
+	mcpServers: v.optional(
+		pipe(
+			array(object({ ...assetPin, tools: mcpToolAllowlist })),
+			maxLength(MAX_AGENT_MCP_SERVERS, MCP_SERVERS),
+			check(eachServerOnce, SERVER_TWICE),
+		),
+		() => [],
+	),
+	sandbox: v.optional(agentFields.sandbox, false),
+	repositoryId: v.optional(agentFields.repositoryId, null),
+	engine: v.optional(agentFields.engine, "gateweave"),
+	memory: v.optional(agentFields.memory, false),
+	files: v.optional(agentFields.files, false),
+	outsideTasks: v.optional(agentFields.outsideTasks, false),
+	allowedTargets: v.optional(agentFields.allowedTargets, () => []),
+	anyTarget: v.optional(agentFields.anyTarget, false),
+};
+
+/** A new agent's fields, those it was sent without given their defaults. */
+export const agentDefinitionFields = object({ ...agentFields, ...agentDefaults });
+
+/** An agent has `files`, a sandbox or neither, never both: the one rule that needs only the input. */
+const filesOrSandbox = <T extends { files: boolean; sandbox: boolean }>(agent: T) =>
+	!(agent.files && agent.sandbox);
+
+/** An agent's definition as it is saved. */
+export const agentDefinitionInput = pipe(
+	agentDefinitionFields,
+	refine(filesOrSandbox, FILES_WITH_SANDBOX, ["files"]),
 );
-export type AgentDefinitionInput = z.input<typeof agentDefinitionInput>;
+export type AgentDefinitionInput = v.InferInput<typeof agentDefinitionInput>;
+export type AgentDefinitionOutput = v.InferOutput<typeof agentDefinitionInput>;
 
 /** A full edit must carry every saved field; creation alone supplies defaults. */
-export const agentDefinitionUpdate = agentDefinitionFields
-	.safeExtend({
-		environment: agentDefinitionFields.shape.environment.removeDefault(),
-		mcpServers: z
-			.array(
-				agentDefinitionFields.shape.mcpServers.removeDefault().element.safeExtend({
-					tools: mcpToolAllowlist.removeDefault(),
-				}),
-			)
-			.max(MAX_AGENT_MCP_SERVERS, `An agent can use up to ${MAX_AGENT_MCP_SERVERS} MCP servers`)
-			.refine(
-				(pins) => new Set(pins.map((pin) => pin.assetId)).size === pins.length,
-				"An MCP server is chosen twice",
-			),
-		sandbox: agentDefinitionFields.shape.sandbox.removeDefault(),
-		repositoryId: agentDefinitionFields.shape.repositoryId.removeDefault(),
-		engine: agentDefinitionFields.shape.engine.removeDefault(),
-		memory: agentDefinitionFields.shape.memory.removeDefault(),
-		files: agentDefinitionFields.shape.files.removeDefault(),
-		outsideTasks: agentDefinitionFields.shape.outsideTasks.removeDefault(),
-		allowedTargets: agentDefinitionFields.shape.allowedTargets.removeDefault(),
-		anyTarget: agentDefinitionFields.shape.anyTarget.removeDefault(),
-	})
-	.refine((agent) => !(agent.files && agent.sandbox), {
-		message: FILES_WITH_SANDBOX,
-		path: ["files"],
-	});
-export type AgentDefinitionUpdate = z.input<typeof agentDefinitionUpdate>;
+export const agentDefinitionUpdate = pipe(
+	object(agentFields),
+	refine(filesOrSandbox, FILES_WITH_SANDBOX, ["files"]),
+);
+export type AgentDefinitionUpdate = v.InferInput<typeof agentDefinitionUpdate>;
 
 /** The one file of an MCP server written in the app, in the format Claude Code reads. */
 export const MCP_SERVER_FILE = ".mcp.json";
@@ -762,70 +821,94 @@ export const MCP_HEADER_VALUE = /^[^$]*\$\{[A-Z_][A-Z0-9_]*\}$/;
 /** A plain-HTTP address on the machine itself, for local development. */
 const LOOPBACK = /^http:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?(?:\/|$)/;
 
+const MCP_URL = "Enter the server's full URL, starting with https://";
+const MCP_HTTPS = "The URL must start with https://";
+const MCP_PLAIN = "Send credentials and settings as headers, not in the URL";
+const HTTP_PROTOCOL = /^https?$/;
+
 /**
  * A remote MCP server's address: https, or http on the machine itself. Credentials and settings
- * go in headers, so it has no user, query or fragment.
+ * go in headers, so it has no user, query or fragment. As zod's
+ * `z.url({ protocol: /^https?$/, normalize: true })` and its two refines: they ran on the address
+ * the URL parser wrote, or on the text when it read none, and each said its own problem.
  */
-export const mcpServerUrl = z
-	.string()
-	.trim()
-	.max(2000)
-	.pipe(
-		z.url({
-			protocol: /^https?$/,
-			normalize: true,
-			error: "Enter the server's full URL, starting with https://",
-		}),
-	)
-	.refine(
-		(url) => url.startsWith("https://") || LOOPBACK.test(url),
-		"The URL must start with https://",
-	)
-	.refine(
-		(url) => !/^[a-z]+:\/\/[^/]*@/i.test(url) && !/[?#]/.test(url),
-		"Send credentials and settings as headers, not in the URL",
-	);
+export const mcpServerUrl = pipe(
+	string(),
+	v.trim(),
+	maxLength(2000),
+	v.rawCheck<string>(({ dataset, addIssue }) => {
+		// zod's pipe stopped at a text over its length; it never read it as an address.
+		if (dataset.issues) return;
+		const text = dataset.value as string;
+		const url = URL.parse(text);
+		const read = url?.protocol === "http:" || url?.protocol === "https:";
+		if (!read) {
+			addIssue({ message: MCP_URL, expected: zodUrlExpected(url ? HTTP_PROTOCOL : undefined) });
+		}
+		const written = url?.href ?? text;
+		if (!(written.startsWith("https://") || LOOPBACK.test(written))) {
+			addIssue({ message: MCP_HTTPS });
+		}
+		if (/^[a-z]+:\/\/[^/]*@/i.test(written) || /[?#]/.test(written)) {
+			addIssue({ message: MCP_PLAIN });
+		}
+	}),
+	v.transform((text) => (URL.parse(text) as URL).href),
+);
+
+/** The address mcpServerUrl keeps, or its first problem: for a reader that shows one. */
+export function readMcpServerUrl(value: unknown): { url: string } | { problem: string } {
+	const result = v.safeParse(mcpServerUrl, value);
+	return result.success ? { url: result.output } : { problem: result.issues[0].message };
+}
+
+const HEADER_NAME = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/;
+const headerName = pipe(
+	string(),
+	v.trim(),
+	minLength(1),
+	maxLength(100),
+	matching(HEADER_NAME, "A header's name has no spaces or symbols"),
+);
+const headerTwice = <T extends { name: string }>(headers: T[]) =>
+	new Set(headers.map((header) => header.name.toLowerCase())).size === headers.length
+		? null
+		: "A header is set twice";
+const headerList = <T extends v.GenericSchema<unknown, { name: string }>>(item: T, most: number) =>
+	v.optional(pipe(array(item), maxLength(most), refineWith(headerTwice)), () => []);
 
 /** An MCP server written in the app: reached over the network, so an agent run by Gateweave can use it. */
-export const mcpServerInput = z.object({
-	name: z.string().trim().min(1).max(200),
-	transport: z.enum(["http", "sse"]),
+const mcpServerFields = {
+	name: pipe(string(), v.trim(), minLength(1), maxLength(200)),
+	transport: picklist(["http", "sse"]),
 	url: mcpServerUrl,
-	headers: z
-		.array(
-			z.object({
-				name: z
-					.string()
-					.trim()
-					.min(1)
-					.max(100)
-					.regex(/^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/, "A header's name has no spaces or symbols"),
-				value: z
-					.string()
-					.trim()
-					.max(1000)
-					// biome-ignore lint/suspicious/noTemplateCurlyInString: the reference people write
-					.regex(MCP_HEADER_VALUE, "A header's value names a variable, as in Bearer ${API_TOKEN}"),
-			}),
-		)
-		.max(20)
-		.refine(
-			(headers) =>
-				new Set(headers.map((header) => header.name.toLowerCase())).size === headers.length,
-			"A header is set twice",
-		)
-		.default([]),
-});
-export type McpServerInput = z.input<typeof mcpServerInput>;
+	headers: headerList(
+		object({
+			name: headerName,
+			value: pipe(
+				string(),
+				v.trim(),
+				maxLength(1000),
+				// biome-ignore lint/suspicious/noTemplateCurlyInString: the reference people write
+				matching(MCP_HEADER_VALUE, "A header's value names a variable, as in Bearer ${API_TOKEN}"),
+			),
+		}),
+		20,
+	),
+};
+export const mcpServerInput = object(mcpServerFields);
+export type McpServerInput = v.InferInput<typeof mcpServerInput>;
 
 /**
  * New settings for an MCP server in the library; saved as its next version if they differ. Its
  * name stays: the name is how setups write it and how its tools are named.
  */
-export const mcpServerEditInput = mcpServerInput
-	.omit({ name: true })
-	.extend({ assetId: z.string().min(1).max(64) });
-export type McpServerEditInput = z.input<typeof mcpServerEditInput>;
+const { name: _name, ...mcpServerSettings } = mcpServerFields;
+export const mcpServerEditInput = object({
+	...mcpServerSettings,
+	assetId: pipe(string(), minLength(1), maxLength(64)),
+});
+export type McpServerEditInput = v.InferInput<typeof mcpServerEditInput>;
 
 /**
  * Where the workspace's run traces go over OpenTelemetry: an OTLP/HTTP endpoint, such as
@@ -833,34 +916,23 @@ export type McpServerEditInput = z.input<typeof mcpServerEditInput>;
  * headers it takes, such as an API key. The headers are sealed when stored, and pages see only
  * their names.
  */
-export const telemetryInput = z.object({
+export const telemetryInput = object({
 	endpoint: mcpServerUrl,
-	headers: z
-		.array(
-			z.object({
-				name: z
-					.string()
-					.trim()
-					.min(1)
-					.max(100)
-					.regex(/^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/, "A header's name has no spaces or symbols"),
-				value: z
-					.string()
-					.trim()
-					.min(1, "Enter the header's value")
-					.max(4000, "That value is too long")
-					.regex(/^[\x20-\x7e]+$/, "A header's value is plain text"),
-			}),
-		)
-		.max(10)
-		.refine(
-			(headers) =>
-				new Set(headers.map((header) => header.name.toLowerCase())).size === headers.length,
-			"A header is set twice",
-		)
-		.default([]),
+	headers: headerList(
+		object({
+			name: headerName,
+			value: pipe(
+				string(),
+				v.trim(),
+				minLength(1, "Enter the header's value"),
+				maxLength(4000, "That value is too long"),
+				matching(/^[\x20-\x7e]+$/, "A header's value is plain text"),
+			),
+		}),
+		10,
+	),
 });
-export type TelemetryInput = z.input<typeof telemetryInput>;
+export type TelemetryInput = v.InferInput<typeof telemetryInput>;
 
 /** How exporting a run's trace went, as the runtime reports it. */
 export const telemetryExportResult = z.discriminatedUnion("ok", [
@@ -995,68 +1067,74 @@ export const runFinish = z.object({
 });
 export type RunFinish = z.input<typeof runFinish>;
 
+// A commit id: SHA-1, or SHA-256 once a repository moves to it.
+const COMMIT_ID = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
+
 // GitHub's names: letters, digits, `-`, `_` and `.`, but never `.` or `..` alone.
 const repositorySegment = /^(?!\.\.?$)[A-Za-z0-9_.-]{1,100}$/;
 
 /** The pull request a run opened or pushed to, as the runtime reports it to the registry. */
-export const runPullRequest = z
-	.object({
-		repository: z
-			.string()
-			.max(201)
-			.refine((value) => {
+export const runPullRequest = pipe(
+	object({
+		repository: pipe(
+			string(),
+			maxLength(201),
+			check((value: string) => {
 				const [owner = "", name = "", ...rest] = value.split("/");
 				return rest.length === 0 && repositorySegment.test(owner) && repositorySegment.test(name);
 			}, "Not a repository's owner/name"),
+		),
 		// For continuation admission only, from a confirmed GitHub write response for this head.
-		repositoryExternalId: canonicalGitHubId.optional(),
-		number: z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
-		url: z.string().max(400),
+		repositoryExternalId: v.optional(canonicalGitHubId),
+		number: pipe(integer(), gtValue(0), maxValue(Number.MAX_SAFE_INTEGER)),
+		url: pipe(string(), maxLength(400)),
 		// What a review of the run's work needs: the commit the run left, and whether and why the
 		// pull request is a draft. Runs from before these were kept have none.
-		head: z
-			.string()
-			.regex(/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/)
-			.optional(),
+		head: v.optional(pipe(string(), matching(COMMIT_ID))),
 		// The branch the run pushed, as GitHub's headRef names it. What a continuation after an
 		// exact-head review is bound to; runs from before it was kept have none.
-		branch: z
-			.string()
-			.min(1)
-			.max(255)
-			.refine((value) => {
-				// What `git check-ref-format --branch` refuses, so a stored value can be
-				// matched exactly: `]` is fine, as git accepts it.
-				if (
-					value === "HEAD" ||
-					value.startsWith("-") ||
-					value.startsWith("/") ||
-					value.endsWith("/") ||
-					value.endsWith(".")
-				)
-					return false;
-				if (value.includes("..") || value.includes("//") || value.includes("@{")) return false;
-				for (const char of value) {
-					const code = char.codePointAt(0) ?? 0;
-					if (code <= 0x20 || code === 0x7f || "\\~^:?*[".includes(char)) return false;
-				}
-				for (const component of value.split("/")) {
-					if (component.length === 0 || component.startsWith(".") || component.endsWith(".lock"))
+		branch: v.optional(
+			pipe(
+				string(),
+				minLength(1),
+				maxLength(255),
+				check((value: string) => {
+					// What `git check-ref-format --branch` refuses, so a stored value can be
+					// matched exactly: `]` is fine, as git accepts it.
+					if (
+						value === "HEAD" ||
+						value.startsWith("-") ||
+						value.startsWith("/") ||
+						value.endsWith("/") ||
+						value.endsWith(".")
+					)
 						return false;
-				}
-				return true;
-			}, "Not a branch name")
-			.optional(),
-		state: z.enum(["open", "closed", "merged"]).optional(),
-		draft: z.boolean().optional(),
-		draftReason: z.string().max(2000).optional(),
-	})
+					if (value.includes("..") || value.includes("//") || value.includes("@{")) return false;
+					for (const char of value) {
+						const code = char.codePointAt(0) ?? 0;
+						if (code <= 0x20 || code === 0x7f || "\\~^:?*[".includes(char)) return false;
+					}
+					for (const component of value.split("/")) {
+						if (component.length === 0 || component.startsWith(".") || component.endsWith(".lock"))
+							return false;
+					}
+					return true;
+				}, "Not a branch name"),
+			),
+		),
+		state: v.optional(picklist(["open", "closed", "merged"])),
+		draft: v.optional(boolean()),
+		draftReason: v.optional(pipe(string(), maxLength(2000))),
+	}),
 	// The app links to it, so it must be the pull request's page on GitHub and nothing else.
-	.refine(
-		({ repository, number, url }) => url === `https://github.com/${repository}/pull/${number}`,
+	refine(
+		({ repository, number, url }: { repository: string; number: number; url: string }) =>
+			url === `https://github.com/${repository}/pull/${number}`,
 		"Not the pull request's page on GitHub",
-	);
-export type RunPullRequestInput = z.input<typeof runPullRequest>;
+		[],
+	),
+);
+export type RunPullRequestInput = v.InferInput<typeof runPullRequest>;
 
 /** Most runs one page of the Runs list shows. */
 export const RUNS_PER_PAGE = 50;

@@ -13,10 +13,10 @@
 		"test": "vitest run"
 	},
 	"dependencies": {
-		"@ai-sdk/anthropic": "4.0.115",
-		"@ai-sdk/google": "4.0.133",
-		"@ai-sdk/mcp": "2.0.110",
-		"@ai-sdk/openai": "4.0.130",
+		"@ai-sdk/anthropic": "4.0.119",
+		"@ai-sdk/google": "4.0.137",
+		"@ai-sdk/mcp": "2.0.113",
+		"@ai-sdk/openai": "4.0.133",
 		"@ai-sdk/openai-compatible": "catalog:",
 		"@ai-sdk/provider": "catalog:",
 		"@ai-sdk/react": "catalog:",
@@ -26,8 +26,10 @@
 		"@gateweave/agents-model": "workspace:*",
 		"@gateweave/agents-registry": "workspace:*",
 		"@modelcontextprotocol/server": "catalog:",
+		"@valibot/to-json-schema": "1.8.1",
 		"agents": "catalog:",
 		"ai": "catalog:",
+		"valibot": "catalog:",
 		"zod": "catalog:"
 	},
 	"devDependencies": {

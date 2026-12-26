@@ -1,0 +1,755 @@
+/**
+ * What pages send to the server functions whose validators moved to Valibot, made by a seeded
+ * generator. validator-text.cases.json holds what the zod validators answered at b71246b, before
+ * any of them moved (AGT-391): the exact error message TanStack Start built from their problems,
+ * or the value the handler got.
+ */
+import {
+	AGENT_ENGINES,
+	KEYED_PROVIDERS,
+	MEMORY_KINDS,
+	MEMORY_SCOPES,
+	MEMORY_STATES,
+	MODEL_PROVIDERS,
+} from "@gateweave/agents-model";
+import { MCP_URLS } from "../../../../packages/model/test/mcp-server-url.corpus";
+
+let seed = 606;
+function next(): number {
+	seed = (seed * 1_103_515_245 + 12_345) % 2_147_483_648;
+	return seed / 2_147_483_648;
+}
+const pick = <T>(list: readonly T[]): T => list[Math.floor(next() * list.length)] as T;
+
+export const INPUTS = [
+	"workspaceSlug",
+	"invitationId",
+	"githubDisconnect",
+	"memoryList",
+	"memoryCreate",
+	"memoryEdit",
+	"memoryTarget",
+	"wikiPage",
+	"wikiStart",
+	"repositoryChecksSave",
+	"reviewContinuationConsent",
+	"agentCreate",
+	"agentUpdate",
+	"agentPinMove",
+	"reviewSetup",
+	"triggerList",
+	"triggerCreate",
+	"triggerUpdate",
+	"triggerDelete",
+	"triggerSecretReplace",
+	"triggerMailCreate",
+	"mcpServerCreate",
+	"mcpServerEdit",
+	"telemetrySet",
+] as const;
+export type InputName = (typeof INPUTS)[number];
+export type InputCase = { input: InputName; value: unknown };
+
+const EMOJI = "\u{1F600}";
+const OTHER: readonly unknown[] = [null, undefined, true, 5, "5", [], {}, Number.NaN];
+const SLUGS: readonly unknown[] = ["acme", "", " ", EMOJI, ...OTHER];
+const text = (n: number, char = "a") => char.repeat(n);
+/** Text either side of a limit, counted in characters and in code points. */
+const around = (limit: number): unknown[] => [
+	text(limit),
+	text(limit + 1),
+	text(limit, EMOJI),
+	text(limit + 1, EMOJI),
+];
+const IDS: readonly unknown[] = ["m-1", "", ...around(64), ...OTHER];
+const KINDS: readonly unknown[] = [...MEMORY_KINDS, "", "Fact", ...OTHER];
+const SCOPES: readonly unknown[] = [...MEMORY_SCOPES, "", "team", ...OTHER];
+const MEMORY_TEXT: readonly unknown[] = [
+	"Ship on Fridays",
+	"  padded  ",
+	"",
+	"   ",
+	...around(2000),
+	` ${text(2000)} `,
+	...OTHER,
+];
+const SOURCE_LABELS: readonly unknown[] = ["Notes", "", "  ", ...around(200), ...OTHER];
+const SOURCE_URLS: readonly unknown[] = [
+	"https://example.com/a",
+	"  https://example.com/b  ",
+	"http://example.com",
+	"ftp://example.com",
+	"https://",
+	"not a link",
+	"",
+	`https://example.com/${text(1980)}`,
+	`https://example.com/${text(1981)}`,
+	...OTHER,
+];
+const TIMES: readonly unknown[] = [1, 0, -1, 1.5, 2 ** 53, Number.MAX_SAFE_INTEGER, ...OTHER];
+const TOPIC_KEYS: readonly unknown[] = [
+	"release:2026",
+	"Release.Notes",
+	"  key  ",
+	"",
+	"-dash-first",
+	"has space",
+	"ü",
+	...around(120),
+	...OTHER,
+];
+
+const REVIEWER_LISTS: readonly unknown[] = [
+	[],
+	["42"],
+	["42", "7", "42"],
+	["0"],
+	["01"],
+	["42", 7],
+	[String(2 ** 64), "1".repeat(20), "1".repeat(21)],
+	Array.from({ length: 20 }, (_, i) => String(i + 1)),
+	Array.from({ length: 21 }, (_, i) => String(i + 1)),
+	Array.from({ length: 21 }, () => "x"),
+	...OTHER,
+];
+
+const FLAGS: readonly unknown[] = [true, false, "true", 1, null];
+const PIN = (assetId: unknown, version: unknown) => ({ assetId, version });
+const PINS: readonly unknown[] = [
+	PIN("a-1", 1),
+	PIN("a-1", 7),
+	PIN("", 1),
+	PIN(text(64), 1),
+	PIN(text(65), 1),
+	PIN(text(65, EMOJI), 1),
+	PIN("a-1", 0),
+	PIN("a-1", -1),
+	PIN("a-1", 1.5),
+	PIN("a-1", 2 ** 53),
+	PIN("a-1", "1"),
+	{ assetId: "a-1" },
+	{ version: 1 },
+	{},
+	"a-1",
+];
+const server = (assetId: string, tools?: unknown) =>
+	tools === undefined ? { assetId, version: 1 } : { assetId, version: 1, tools };
+const many = (n: number, of: (i: number) => unknown) => Array.from({ length: n }, (_, i) => of(i));
+const SERVERS: readonly unknown[] = [
+	[],
+	[server("s-1")],
+	[server("s-1", null)],
+	[server("s-1", ["search"])],
+	[server("s-1", ["  search  "])],
+	[server("s-1", [])],
+	[server("s-1", [""])],
+	[server("s-1", ["   "])],
+	[server("s-1", ["has space"])],
+	[server("s-1", ["tab\tname"])],
+	[server("s-1", ["a", "a"])],
+	[server("s-1", [text(200)])],
+	[server("s-1", [text(201)])],
+	[server("s-1", [text(201, EMOJI)])],
+	[
+		server(
+			"s-1",
+			many(200, (i) => `t${i}`),
+		),
+	],
+	[
+		server(
+			"s-1",
+			many(201, (i) => `t${i}`),
+		),
+	],
+	[server("s-1", [5])],
+	[server("s-1"), server("s-1")],
+	[server("s-1"), server("s-2", ["x"])],
+	many(10, (i) => server(`s-${i}`)),
+	many(11, (i) => server(`s-${i}`)),
+	many(11, () => server("s-1")),
+	[PIN("", 0)],
+	[null],
+	...OTHER,
+];
+const TARGETS: readonly unknown[] = [
+	[],
+	["someone@example.com"],
+	["@example.com"],
+	["example.net"],
+	["  EXAMPLE.net  "],
+	["not a target!"],
+	[""],
+	["   "],
+	[text(512)],
+	[text(513)],
+	many(100, (i) => `host${i}.example.net`),
+	many(101, (i) => `host${i}.example.net`),
+	many(101, () => "bad target"),
+	[5],
+	...OTHER,
+];
+const MODELS: readonly unknown[] = [
+	"gpt-5",
+	"@cf/meta/llama-4",
+	"  gpt-5  ",
+	"",
+	"   ",
+	"gpt 5",
+	"gpt-é",
+	...around(200),
+	` ${text(200)} `,
+	...OTHER,
+];
+const DESCRIPTIONS: readonly unknown[] = [
+	"Reads code",
+	"",
+	"   ",
+	"  pad  ",
+	...around(2000),
+	...OTHER,
+];
+const NAMES: readonly unknown[] = ["Reviewer", "  pad  ", "", "   ", ...around(100), ...OTHER];
+/** Every field an agent's definition has, as an update must send them. */
+const wholeAgent = (): Bag => ({
+	name: "Reviewer",
+	description: null,
+	provider: MODEL_PROVIDERS[0],
+	model: "gpt-5",
+	instructions: PIN("a-1", 1),
+	environment: null,
+	mcpServers: [],
+	sandbox: false,
+	repositoryId: null,
+	engine: AGENT_ENGINES[0],
+	memory: false,
+	files: false,
+	outsideTasks: false,
+	allowedTargets: [],
+	anyTarget: false,
+});
+/** The fields of an agent and what each may be sent as, under `prefix`. */
+const agentPools = (prefix: string): Record<string, readonly unknown[]> => ({
+	[`${prefix}name`]: NAMES,
+	[`${prefix}description`]: DESCRIPTIONS,
+	[`${prefix}provider`]: [...MODEL_PROVIDERS, "", "OpenAI", ...OTHER],
+	[`${prefix}model`]: MODELS,
+	[`${prefix}instructions`]: PINS,
+	[`${prefix}environment`]: PINS,
+	[`${prefix}mcpServers`]: SERVERS,
+	[`${prefix}sandbox`]: FLAGS,
+	[`${prefix}repositoryId`]: IDS,
+	[`${prefix}engine`]: [...AGENT_ENGINES, "", "other", ...OTHER],
+	[`${prefix}memory`]: FLAGS,
+	[`${prefix}files`]: FLAGS,
+	[`${prefix}outsideTasks`]: FLAGS,
+	[`${prefix}allowedTargets`]: TARGETS,
+	[`${prefix}anyTarget`]: FLAGS,
+});
+
+const TRIGGER_TARGETS: readonly unknown[] = [
+	{ kind: "team", teamId: "t-1" },
+	{ kind: "agent" },
+	{ kind: "team", agentId: "a-1" },
+	{ kind: "other", agentId: "a-1" },
+	{ kind: "agent", agentId: "" },
+	{ kind: "agent", agentId: text(65) },
+	{ kind: "agent", agentId: "a-1", teamId: "t-1" },
+	{},
+	"agent",
+	...OTHER,
+];
+const EVENT_TYPES: readonly unknown[] = [
+	null,
+	["issue.created"],
+	["issue.created", "issue.updated"],
+	["issue.created", "issue.created"],
+	["  issue.created  ", "issue.created"],
+	[],
+	[""],
+	["   "],
+	["issue created"],
+	[text(100)],
+	[text(101)],
+	Array.from({ length: 20 }, (_, n) => `e.${n}`),
+	Array.from({ length: 21 }, (_, n) => `e.${n}`),
+	Array.from({ length: 21 }, () => "e"),
+	["issue.created", 5],
+	["", ""],
+	["   ", "  "],
+	[text(101), text(101)],
+	["a b", "a b"],
+	["a b", "a b", 5],
+	"issue.created",
+	...OTHER,
+];
+const SCHEDULES: readonly unknown[] = [
+	null,
+	{ cron: "0 9 * * 1-5", timeZone: "Europe/Istanbul" },
+	{ cron: "*/5 * * * *", timeZone: "UTC" },
+	{ cron: "* * * * *", timeZone: "UTC" },
+	{ cron: "0 9 * *", timeZone: "UTC" },
+	{ cron: "0 0 31 2 *", timeZone: "UTC" },
+	{ cron: "0 9 * * 1-5", timeZone: "Mars/Base" },
+	{ cron: "", timeZone: "" },
+	{ cron: "  0 9 * * *  ", timeZone: " UTC " },
+	{ cron: text(101), timeZone: "UTC" },
+	{ cron: "0 9 * * *", timeZone: text(65) },
+	{ cron: "0 9 * * *" },
+	{ timeZone: "UTC" },
+	{ cron: 5, timeZone: "UTC" },
+	"0 9 * * *",
+	[],
+];
+const LABELS: readonly unknown[] = [
+	null,
+	"bug",
+	"  bug  ",
+	"",
+	"   ",
+	text(100),
+	text(101),
+	...OTHER,
+];
+const ASSIGNEES: readonly unknown[] = [
+	null,
+	"m_1",
+	"  m-1  ",
+	"",
+	"m 1",
+	"m.1",
+	text(64),
+	text(65),
+	...OTHER,
+];
+const ASSIGNEE_NAMES: readonly unknown[] = [
+	null,
+	"Ada",
+	"  Ada  ",
+	"",
+	"  ",
+	text(200),
+	text(201),
+	...OTHER,
+];
+const PER_DAY: readonly unknown[] = [1, 0, 50, 1000, 1001, 1.5, -1, "5", 2 ** 53, ...OTHER];
+const TRIGGER_FLAGS: readonly unknown[] = [true, false, "true", 0, null, undefined];
+const PROMPTS: readonly unknown[] = [
+	"Summarize {{data.issue.title}}",
+	"  padded  ",
+	"",
+	"   ",
+	text(10_000),
+	text(10_001),
+	text(10_000, EMOJI),
+	...OTHER,
+];
+const TRIGGER_NAMES: readonly unknown[] = ["  Nightly  ", "", "   ", ...around(80), ...OTHER];
+const PIN_IDS: readonly unknown[] = [
+	"w_1",
+	"",
+	"w 1",
+	"w.1",
+	text(64),
+	text(65),
+	text(64, EMOJI),
+	...OTHER,
+];
+/** A reference to a variable of the environment, as an MCP header's value names one. */
+const ref = (name: string, before = "Bearer ") => [before, "$", "{", name, "}"].join("");
+const header = (name: unknown, value: unknown) => ({ name, value });
+const MCP_HEADERS: readonly unknown[] = [
+	[],
+	[header("Authorization", ref("API_TOKEN"))],
+	[header("  X-Key  ", `  ${ref("KEY", "")}  `)],
+	[header("X-Key", ref("KEY", "")), header("x-key", ref("OTHER", ""))],
+	[header("X Key", ref("KEY", ""))],
+	[header("", ref("KEY", ""))],
+	[header(text(100), ref("KEY", ""))],
+	[header(text(101), ref("KEY", ""))],
+	[header("X-Key", "Bearer abc")],
+	[header("X-Key", ref("lower", ""))],
+	[header("X-Key", `${ref("A", "")}${ref("B", "")}`)],
+	[header("X-Key", `${text(990)}${ref("KEY", "")}`)],
+	[header("X-Key", `${text(1000)}${ref("KEY", "")}`)],
+	[header("X-Key", "")],
+	[header("X-Key", ref("KEY", "")), header("X Bad", "plain")],
+	many(20, (i) => header(`X-${i}`, ref("KEY", ""))),
+	many(21, (i) => header(`X-${i}`, ref("KEY", ""))),
+	many(21, (i) => header("X-Same", i)),
+	[{ name: "X-Key" }],
+	[header(5, ref("KEY", ""))],
+	[header("X-Key", ref("KEY", "")), "header"],
+	[null],
+	...OTHER,
+];
+const TELEMETRY_HEADERS: readonly unknown[] = [
+	[],
+	[header("x-honeycomb-team", "abc123")],
+	[header("  X-Key  ", "  value  ")],
+	[header("X-Key", "a"), header("x-key", "b")],
+	[header("X Key", "a")],
+	[header(text(101), "a")],
+	[header("X-Key", "")],
+	[header("X-Key", "   ")],
+	[header("X-Key", text(4000))],
+	[header("X-Key", text(4001))],
+	[header("X-Key", "caf\u00e9")],
+	[header("X-Key", "line\nbreak")],
+	[header("X-Key", ""), header("X Key", "")],
+	many(10, (i) => header(`X-${i}`, "v")),
+	many(11, (i) => header(`X-${i}`, "v")),
+	many(11, () => header("X-Same", "v")),
+	[{ value: "v" }],
+	[null],
+	...OTHER,
+];
+const TRANSPORTS: readonly unknown[] = ["http", "sse", "stdio", "", "HTTP", ...OTHER];
+const SERVER_NAMES: readonly unknown[] = ["  Acme  ", "", "   ", ...around(200), ...OTHER];
+/**
+ * OTHER with objects of its own: the cases change a server's or settings' fields in place, and
+ * OTHER's objects are in cases recorded before these forms were.
+ */
+const otherOwn = (): unknown[] => [null, undefined, true, 5, "5", [], {}, Number.NaN];
+const mcpServer = (): Bag => ({
+	name: "Acme",
+	transport: "http",
+	url: "https://mcp.example.com/mcp",
+	headers: [header("Authorization", ref("API_TOKEN"))],
+});
+const mcpPools = (prefix: string): Record<string, readonly unknown[]> => ({
+	[`${prefix}transport`]: TRANSPORTS,
+	[`${prefix}url`]: MCP_URLS,
+	[`${prefix}headers`]: MCP_HEADERS,
+});
+const SECRET = `whsec_${"A".repeat(32)}`;
+const SECRETS: readonly unknown[] = [
+	SECRET,
+	`${SECRET}==`,
+	`${SECRET}===`,
+	`  ${SECRET}  `,
+	`whsec_${"A".repeat(31)}`,
+	`whsec_${"A+/9".repeat(10)}`,
+	`whsec_${"A".repeat(31)}-`,
+	"A".repeat(40),
+	"whsec_",
+	"",
+	undefined,
+	null,
+	5,
+	[],
+];
+/** The fields a trigger and a trigger's change share, at `prefix`. */
+const triggerPools = (prefix: string): Record<string, readonly unknown[]> => ({
+	[`${prefix}name`]: TRIGGER_NAMES,
+	[`${prefix}prompt`]: PROMPTS,
+	[`${prefix}perDay`]: PER_DAY,
+	[`${prefix}events`]: EVENT_TYPES,
+	[`${prefix}label`]: LABELS,
+	[`${prefix}assignee`]: ASSIGNEES,
+	[`${prefix}assigneeName`]: ASSIGNEE_NAMES,
+	[`${prefix}perIssue`]: TRIGGER_FLAGS,
+	[`${prefix}schedule`]: SCHEDULES,
+});
+
+type Bag = Record<string, unknown>;
+type Shape = { base: () => Bag | string; pools: Record<string, readonly unknown[]> };
+
+const SHAPES: Record<InputName, Shape> = {
+	workspaceSlug: { base: () => "acme", pools: { "": SLUGS } },
+	invitationId: { base: () => "inv-1", pools: { "": ["", ...around(128), ...OTHER] } },
+	githubDisconnect: {
+		base: () => ({ slug: "acme", installationId: "123" }),
+		pools: { slug: SLUGS, installationId: ["", ...around(32), ...OTHER] },
+	},
+	memoryList: {
+		base: () => ({ slug: "acme", filter: {} }),
+		pools: {
+			slug: SLUGS,
+			filter: [null, "x", [], { search: "a" }],
+			"filter.search": ["", "deploy", ...around(500), ...OTHER],
+			"filter.kind": KINDS,
+			"filter.scope": SCOPES,
+			"filter.state": [...MEMORY_STATES, "", "gone", ...OTHER],
+			"filter.offset": [0, 10, -1, 1.5, 100_000, 100_001, ...OTHER],
+		},
+	},
+	memoryCreate: {
+		base: () => ({ slug: "acme", memory: { text: "Ship on Fridays", kind: "fact" } }),
+		pools: {
+			slug: SLUGS,
+			memory: [null, "x", []],
+			"memory.text": MEMORY_TEXT,
+			"memory.kind": KINDS,
+			"memory.scope": SCOPES,
+			"memory.scopeId": IDS,
+			"memory.sourceLabel": SOURCE_LABELS,
+			"memory.sourceUrl": SOURCE_URLS,
+			"memory.expiresAt": TIMES,
+			"memory.topicKey": TOPIC_KEYS,
+			"memory.supersedes": IDS,
+		},
+	},
+	memoryEdit: {
+		base: () => ({ slug: "acme", memory: { id: "m-1", text: "Ship on Fridays", kind: "fact" } }),
+		pools: {
+			slug: SLUGS,
+			memory: [null, "x", []],
+			"memory.id": IDS,
+			"memory.text": MEMORY_TEXT,
+			"memory.kind": KINDS,
+			"memory.sourceLabel": SOURCE_LABELS,
+			"memory.sourceUrl": SOURCE_URLS,
+			"memory.expiresAt": TIMES,
+		},
+	},
+	memoryTarget: {
+		base: () => ({ slug: "acme", memoryId: "m-1" }),
+		pools: { slug: SLUGS, memoryId: IDS },
+	},
+	wikiPage: {
+		base: () => ({ slug: "acme", repositoryId: "repo-1" }),
+		pools: { slug: SLUGS, repositoryId: IDS, page: ["home", "", ...around(64), ...OTHER] },
+	},
+	wikiStart: {
+		base: () => ({
+			slug: "acme",
+			repositoryId: "repo-1",
+			choice: { provider: KEYED_PROVIDERS[0], model: "m" },
+		}),
+		pools: {
+			slug: SLUGS,
+			repositoryId: IDS,
+			choice: [null, "x", []],
+			"choice.provider": [...KEYED_PROVIDERS, "", "OpenAI", ...OTHER],
+			"choice.model": ["gpt-5", "  gpt-5  ", "", "   ", ...around(200), ` ${text(200)} `, ...OTHER],
+		},
+	},
+	repositoryChecksSave: {
+		base: () => ({ slug: "acme", repositoryId: "repo-1", checks: ["pnpm test"] }),
+		pools: {
+			slug: SLUGS,
+			repositoryId: IDS,
+			checks: [
+				[],
+				["  pnpm check  "],
+				[""],
+				["   "],
+				["pnpm\ttest"],
+				["a\nb"],
+				[text(300)],
+				[text(301)],
+				[text(301, EMOJI)],
+				["a", "b", "c", "d", "e"],
+				["a", "b", "c", "d", "e", "f"],
+				["", "", "", "", "", ""],
+				[5],
+				[null, "x"],
+				...OTHER,
+			],
+		},
+	},
+	reviewContinuationConsent: {
+		base: () => ({ slug: "acme", repositoryId: "repo-1", reviewers: ["42"] }),
+		pools: {
+			slug: SLUGS,
+			repositoryId: IDS,
+			reviewers: REVIEWER_LISTS,
+			extra: ["kept out"],
+			other: [1],
+		},
+	},
+	agentCreate: {
+		base: () => ({
+			slug: "acme",
+			agent: {
+				name: "Reviewer",
+				description: null,
+				provider: MODEL_PROVIDERS[0],
+				model: "gpt-5",
+				instructions: null,
+			},
+		}),
+		pools: { slug: SLUGS, agent: [null, "x", []], ...agentPools("agent.") },
+	},
+	agentUpdate: {
+		base: () => ({ slug: "acme", agentId: "a-1", agent: wholeAgent(), expectedRevision: 3 }),
+		pools: {
+			slug: SLUGS,
+			agentId: IDS,
+			agent: [null, "x", []],
+			...agentPools("agent."),
+			expectedRevision: [0, 3, -1, 1.5, "3", 2 ** 53, Number.MAX_SAFE_INTEGER, ...OTHER],
+		},
+	},
+	agentPinMove: {
+		base: () => ({ slug: "acme", agentId: "a-1", pin: PIN("a-1", 2) }),
+		pools: { slug: SLUGS, agentId: IDS, pin: PINS },
+	},
+	reviewSetup: {
+		base: () => ({
+			slug: "acme",
+			review: {
+				provider: MODEL_PROVIDERS[0],
+				model: "gpt-5",
+				engine: AGENT_ENGINES[0],
+				repositoryId: "r-1",
+			},
+		}),
+		pools: {
+			slug: SLUGS,
+			review: [null, "x", []],
+			"review.name": [...around(200), "  Reviewer  ", "   ", ...OTHER],
+			"review.provider": [...MODEL_PROVIDERS, "", "OpenAI", ...OTHER],
+			"review.model": MODELS,
+			"review.engine": [...AGENT_ENGINES, "", "other", ...OTHER],
+			"review.repositoryId": IDS,
+		},
+	},
+	triggerList: {
+		base: () => ({ slug: "acme", target: { kind: "agent", agentId: "a-1" } }),
+		pools: { slug: SLUGS, target: TRIGGER_TARGETS, "target.agentId": IDS },
+	},
+	triggerCreate: {
+		base: () => ({
+			slug: "acme",
+			trigger: {
+				name: "Nightly",
+				prompt: "Summarize the issue",
+				target: { kind: "agent", agentId: "a-1" },
+			},
+		}),
+		pools: {
+			slug: SLUGS,
+			trigger: [null, "x", []],
+			"trigger.target": TRIGGER_TARGETS,
+			"trigger.target.agentId": IDS,
+			...triggerPools("trigger."),
+			"trigger.pullRequest": TRIGGER_FLAGS,
+		},
+	},
+	triggerUpdate: {
+		base: () => ({ slug: "acme", triggerId: "t-1", patch: {} }),
+		pools: {
+			slug: SLUGS,
+			triggerId: IDS,
+			patch: [null, "x", [], {}],
+			...triggerPools("patch."),
+			"patch.active": TRIGGER_FLAGS,
+		},
+	},
+	triggerDelete: {
+		base: () => ({ slug: "acme", triggerId: "t-1" }),
+		pools: { slug: SLUGS, triggerId: IDS },
+	},
+	triggerSecretReplace: {
+		base: () => ({ slug: "acme", triggerId: "t-1" }),
+		pools: { slug: SLUGS, triggerId: IDS, secret: SECRETS },
+	},
+	triggerMailCreate: {
+		base: () => ({
+			slug: "acme",
+			agentId: "a-1",
+			name: "Inbox",
+			perDay: 20,
+			mail: { workspaceId: "w_1", mailboxId: "mb-1" },
+		}),
+		pools: {
+			slug: SLUGS,
+			agentId: IDS,
+			name: TRIGGER_NAMES,
+			perDay: PER_DAY,
+			mail: [
+				{ workspaceId: "w_1", mailboxId: "mb-1", notBefore: 1 },
+				{ workspaceId: "w_1" },
+				{ workspaceId: "w_1", mailboxId: "mb-1", other: true },
+				{},
+				...OTHER,
+			],
+			"mail.workspaceId": PIN_IDS,
+			"mail.mailboxId": PIN_IDS,
+		},
+	},
+	mcpServerCreate: {
+		base: () => ({ slug: "acme", server: mcpServer() }),
+		pools: {
+			slug: SLUGS,
+			server: [{ name: "Acme", transport: "sse", url: "https://mcp.example.com" }, ...otherOwn()],
+			"server.name": SERVER_NAMES,
+			...mcpPools("server."),
+		},
+	},
+	mcpServerEdit: {
+		base: () => {
+			const { name: _name, ...server } = mcpServer();
+			return { slug: "acme", server: { ...server, assetId: "a-1" } };
+		},
+		pools: {
+			slug: SLUGS,
+			server: [{ assetId: "a-1", transport: "http", url: "http://localhost:8787" }, ...otherOwn()],
+			"server.assetId": IDS,
+			"server.name": SERVER_NAMES,
+			...mcpPools("server."),
+		},
+	},
+	telemetrySet: {
+		base: () => ({
+			slug: "acme",
+			settings: {
+				endpoint: "https://api.honeycomb.io",
+				headers: [header("x-honeycomb-team", "abc123")],
+			},
+		}),
+		pools: {
+			slug: SLUGS,
+			settings: [{ endpoint: "https://otel.example.com/v1/traces" }, ...otherOwn()],
+			"settings.endpoint": MCP_URLS,
+			"settings.headers": TELEMETRY_HEADERS,
+		},
+	},
+};
+
+/** The value with `item` at `path` ("" for the whole value), or with that key left out. */
+function put(value: unknown, path: string, item: unknown, drop: boolean): unknown {
+	if (path === "") return item;
+	if (typeof value !== "object" || value === null || Array.isArray(value)) return value;
+	const bag = value as Bag;
+	const [head, rest] = path.split(".") as [string, string | undefined];
+	if (rest === undefined) {
+		if (drop) delete bag[head];
+		else bag[head] = item;
+	} else {
+		put(bag[head], rest, item, drop);
+	}
+	return value;
+}
+
+/** Every pool item once in the base value, each key left out once, then `random` mixed changes. */
+export function inputCases(random: number): InputCase[] {
+	seed = 606;
+	const out: InputCase[] = [];
+	for (const input of INPUTS) {
+		const { base, pools } = SHAPES[input];
+		const paths = Object.keys(pools);
+		out.push({ input, value: base() });
+		for (const path of paths) {
+			for (const item of pools[path] ?? []) {
+				out.push({ input, value: put(base(), path, item, false) });
+			}
+			if (path !== "") out.push({ input, value: put(base(), path, undefined, true) });
+		}
+		for (let i = 0; i < random; i++) {
+			let value: unknown = base();
+			const changes = 1 + Math.floor(next() * 3);
+			for (let j = 0; j < changes; j++) {
+				const path = pick(paths);
+				value = put(value, path, pick(pools[path] ?? []), path !== "" && next() < 0.12);
+			}
+			if (typeof value === "object" && value !== null && !Array.isArray(value) && next() < 0.1) {
+				(value as Bag).extra = "kept out";
+			}
+			out.push({ input, value });
+		}
+	}
+	return out;
+}

@@ -152,8 +152,8 @@ async function sessionIdsOf(agents: Agents, userId: string) {
 	const { results } = await agents.db
 		.prepare("SELECT oidc_sid FROM session WHERE user_id = ?")
 		.bind(userId)
-		.all();
-	return results.map((row: { oidc_sid: string | null }) => row.oidc_sid);
+		.all<{ oidc_sid: string | null }>();
+	return results.map((row) => row.oidc_sid);
 }
 
 describe("signing in through a provider", () => {
@@ -961,6 +961,12 @@ describe("the sign-in page", () => {
 
 	it("has no button without a provider", async () => {
 		expect(await page(0)).not.toContain("Continue with");
+	});
+
+	it("asks a newcomer to make an account where sign-up is open", async () => {
+		const html = await page(0);
+		expect(html).toContain("New to Gateweave Agents? ");
+		expect(html).not.toContain("Have an invitation?");
 	});
 
 	it("calls the button what the settings say", async () => {

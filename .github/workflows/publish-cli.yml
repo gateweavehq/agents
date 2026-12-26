@@ -40,20 +40,21 @@ jobs:
             echo "::error::$TAG does not match packages/cli/package.json ($version)"
             exit 1
           fi
-      - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version-file: .node-version
-          cache: pnpm
           registry-url: https://registry.npmjs.org
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @gateweave/agents build
-      - run: pnpm --filter @gateweave/agents test
-      # pnpm pack turns workspace: and catalog: references into versions. npm publishes, because
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: "1.5.0"
+      - run: bun install --frozen-lockfile
+      - run: bun run --cwd packages/cli build
+      - run: bun run --cwd packages/cli test
+      # bun pm pack turns workspace: and catalog: references into versions. npm publishes, because
       # trusted publishing needs npm 11.5.1 or later.
       - name: Publish
         working-directory: packages/cli
         run: |
           npm --version
-          pnpm pack --pack-destination "$RUNNER_TEMP"
+          bun pm pack --destination "$RUNNER_TEMP"
           npm publish "$RUNNER_TEMP"/gateweave-agents-*.tgz --access public

@@ -1,5 +1,5 @@
 import {
-	registryId as id,
+	registryRowId as id,
 	type MailIngressPin,
 	mailIngressPin,
 	type ReviewSetupPlan,
@@ -18,7 +18,10 @@ import {
 	triggerInput,
 	triggerPatch,
 	triggerSecret,
+	triggerTarget,
 } from "@gateweave/agents-model";
+import { zodParse } from "@gateweave/agents-model/schema";
+import * as v from "valibot";
 import { z } from "zod";
 import { secretPlace } from "./environment";
 import {
@@ -56,8 +59,8 @@ export interface ConnectedTrigger {
 function triggerOf(connected?: ConnectedTrigger): { triggerId: string; secret: string } {
 	if (!connected) return { triggerId: crypto.randomUUID(), secret: newTriggerSecret() };
 	return {
-		triggerId: id.parse(connected.triggerId),
-		secret: triggerSecret.parse(connected.webhookSecret),
+		triggerId: zodParse(id, connected.triggerId),
+		secret: zodParse(triggerSecret, connected.webhookSecret),
 	};
 }
 
@@ -87,7 +90,7 @@ export class RegistryTriggerAdmin {
 
 	/** The workspace's triggers with their latest deliveries; with `target`, one agent's or team's. */
 	listTriggers(target?: TriggerTarget): TriggerEntry[] {
-		const parsed = target === undefined ? undefined : triggerInput.shape.target.parse(target);
+		const parsed = target === undefined ? undefined : zodParse(triggerTarget, target);
 		return listTriggers(this.#db, parsed);
 	}
 
@@ -104,7 +107,7 @@ export class RegistryTriggerAdmin {
 		connected?: ConnectedTrigger,
 	): Promise<TrackTriageMade | TriggerRefusal> {
 		const { agentKey, ...plan } = trackTriagePlan.parse(input);
-		const member = id.parse(createdBy);
+		const member = zodParse(id, createdBy);
 		const by = z.string().trim().min(1).max(200).parse(setBy);
 		const sealer = await this.#sealerOf();
 		if ("unavailable" in sealer) return refused(sealer.unavailable);
@@ -144,7 +147,7 @@ export class RegistryTriggerAdmin {
 		connected?: ConnectedTrigger,
 	): Promise<TrackWorkMade | TriggerRefusal> {
 		const { agentKey, ...plan } = trackWorkPlan.parse(input);
-		const member = id.parse(createdBy);
+		const member = zodParse(id, createdBy);
 		const by = z.string().trim().min(1).max(200).parse(setBy);
 		const sealer = await this.#sealerOf();
 		if ("unavailable" in sealer) return refused(sealer.unavailable);
@@ -181,8 +184,8 @@ export class RegistryTriggerAdmin {
 		input: ReviewSetupPlan,
 		createdBy: string,
 	): PullRequestReviewSetupMade | TriggerRefusal {
-		const plan = reviewSetupPlan.parse(input);
-		const member = id.parse(createdBy);
+		const plan = zodParse(reviewSetupPlan, input);
+		const member = zodParse(id, createdBy);
 		const made = this.#write(() =>
 			setUpPullRequestReview(this.#db, { ...plan, createdBy: member }, Date.now()),
 		);
@@ -196,16 +199,16 @@ export class RegistryTriggerAdmin {
 		// Internal opt-in. The ordinary web form never supplies a pin.
 		mailIngress?: MailIngressPin,
 	): Promise<{ trigger: Trigger; secret: string } | TriggerRefusal> {
-		const data = triggerInput.parse(input);
+		const data = zodParse(triggerInput, input);
 		if (data.pullRequest) {
 			return refused("A pull request trigger is made with createReviewTrigger: it has no secret");
 		}
 		if (data.schedule !== null) {
 			return refused("A scheduled trigger is made with createScheduledTrigger: it has no secret");
 		}
-		const pin = mailIngressPin.optional().safeParse(mailIngress);
+		const pin = v.safeParse(v.optional(mailIngressPin), mailIngress);
 		if (!pin.success) return refused("The Mail receiver needs a valid source pin and cutoff");
-		const member = id.parse(createdBy);
+		const member = zodParse(id, createdBy);
 		const sealer = await this.#sealerOf();
 		if ("unavailable" in sealer) return refused(sealer.unavailable);
 		const triggerId = crypto.randomUUID();
@@ -217,7 +220,7 @@ export class RegistryTriggerAdmin {
 				{
 					id: triggerId,
 					...data,
-					...(pin.data && { mailIngress: pin.data }),
+					...(pin.output && { mailIngress: pin.output }),
 					sealed,
 					secretStart: secretStartOf(secret),
 					createdBy: member,
@@ -238,9 +241,9 @@ export class RegistryTriggerAdmin {
 		input: Omit<TriggerInput, "pullRequest">,
 		createdBy: string,
 	): Promise<{ trigger: Trigger } | TriggerRefusal> {
-		const data = triggerInput.parse({ ...input, pullRequest: false });
+		const data = zodParse(triggerInput, { ...input, pullRequest: false });
 		if (data.schedule === null) return refused("A scheduled trigger needs a schedule");
-		const member = id.parse(createdBy);
+		const member = zodParse(id, createdBy);
 		const made = this.#write(() =>
 			insertTrigger(
 				this.#db,
@@ -262,8 +265,8 @@ export class RegistryTriggerAdmin {
 		input: Omit<TriggerInput, "pullRequest">,
 		createdBy: string,
 	): Promise<{ trigger: Trigger } | TriggerRefusal> {
-		const data = triggerInput.parse({ ...input, pullRequest: true });
-		const member = id.parse(createdBy);
+		const data = zodParse(triggerInput, { ...input, pullRequest: true });
+		const member = zodParse(id, createdBy);
 		const made = this.#write(() =>
 			insertTrigger(
 				this.#db,
@@ -281,8 +284,8 @@ export class RegistryTriggerAdmin {
 	 * trigger.
 	 */
 	async updateTrigger(triggerId: string, patch: TriggerPatch): Promise<Trigger | null> {
-		const trigger = id.parse(triggerId);
-		const data = triggerPatch.parse(patch);
+		const trigger = zodParse(id, triggerId);
+		const data = zodParse(triggerPatch, patch);
 		const updated = this.#write(() => updateTrigger(this.#db, trigger, data, Date.now()));
 		await this.#scheduleAlarm();
 		return updated;
@@ -290,7 +293,7 @@ export class RegistryTriggerAdmin {
 
 	/** Deletes a trigger and its deliveries. Its conversations and runs stay. */
 	deleteTrigger(triggerId: string): boolean {
-		return this.#write(() => deleteTrigger(this.#db, id.parse(triggerId)));
+		return this.#write(() => deleteTrigger(this.#db, zodParse(id, triggerId)));
 	}
 
 	/**
@@ -301,8 +304,8 @@ export class RegistryTriggerAdmin {
 		triggerId: string,
 		secret?: string,
 	): Promise<{ trigger: Trigger; secret: string } | TriggerRefusal | null> {
-		const trigger = id.parse(triggerId);
-		const next = secret === undefined ? newTriggerSecret() : triggerSecret.parse(secret);
+		const trigger = zodParse(id, triggerId);
+		const next = secret === undefined ? newTriggerSecret() : zodParse(triggerSecret, secret);
 		// A trigger that takes no webhooks has no secret to give a new one to.
 		const current = triggerRow(this.#db, trigger);
 		if (current?.pullRequest || current?.schedule != null) {

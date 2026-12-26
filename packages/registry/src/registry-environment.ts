@@ -9,8 +9,9 @@ import {
 	envSecretInput,
 	envSetEditInput,
 	envSetInput,
-	registryId as id,
+	registryRowId as id,
 } from "@gateweave/agents-model";
+import { zodParse } from "@gateweave/agents-model/schema";
 import { z } from "zod";
 import {
 	checkEnvSecretName,
@@ -106,7 +107,7 @@ export class RegistryEnvironment {
 
 	/** Removes a stored value, even one for a name the set no longer declares. */
 	removeSecret(assetId: string, name: string): boolean {
-		const set = id.parse(assetId);
+		const set = zodParse(id, assetId);
 		const secret = envName.parse(name);
 		const removed = this.#write(() => removeEnvSecret(this.#db, set, secret));
 		if (removed) this.#clearAllMcpHealth();

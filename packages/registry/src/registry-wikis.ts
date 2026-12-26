@@ -1,5 +1,5 @@
 import {
-	registryId as id,
+	registryRowId as id,
 	type KeyedProvider,
 	type ProviderRefusal,
 	providerMissing,
@@ -12,6 +12,7 @@ import {
 	type WikiStartInput,
 	wikiStartInput,
 } from "@gateweave/agents-model";
+import { zodParse } from "@gateweave/agents-model/schema";
 import { z } from "zod";
 import type * as schema from "./db/schema";
 import { sealedKeyOf } from "./providers";
@@ -94,17 +95,17 @@ export class RegistryWikis {
 	}
 
 	get(repositoryId: string): WikiDetail | null {
-		return wikiDetail(this.#db, id.parse(repositoryId), Date.now());
+		return wikiDetail(this.#db, zodParse(id, repositoryId), Date.now());
 	}
 
 	getPage(repositoryId: string, number: string): WikiPage | null {
 		const page = z.string().regex(WIKI_PAGE_NUMBER).parse(number);
-		return wikiPage(this.#db, id.parse(repositoryId), page);
+		return wikiPage(this.#db, zodParse(id, repositoryId), page);
 	}
 
 	/** Every page of the wiki in reading order, with the repository's name as its host spells it. */
 	read(repositoryId: string): { repoName: string; pages: WikiPage[] } | null {
-		const detail = wikiDetail(this.#db, id.parse(repositoryId), Date.now());
+		const detail = wikiDetail(this.#db, zodParse(id, repositoryId), Date.now());
 		const pages = detail ? wikiPagesOf(this.#db, detail.repositoryId) : null;
 		if (!detail || !pages) return null;
 		return { repoName: `${detail.owner}/${detail.name}`, pages };
@@ -124,9 +125,9 @@ export class RegistryWikis {
 		input: WikiStartInput,
 		startedBy: string,
 	): Promise<{ generation: string } | ProviderRefusal> {
-		const repository = id.parse(repositoryId);
-		const choice = wikiStartInput.parse(input);
-		const member = id.parse(startedBy);
+		const repository = zodParse(id, repositoryId);
+		const choice = zodParse(wikiStartInput, input);
+		const member = zodParse(id, startedBy);
 		const workflows = this.#env().WIKI;
 		if (!workflows) {
 			return refused(
@@ -169,7 +170,7 @@ export class RegistryWikis {
 	async planContext(
 		generationId: string,
 	): Promise<WikiPlanContext | { planned: number } | ProviderRefusal> {
-		const generation = id.parse(generationId);
+		const generation = zodParse(id, generationId);
 		const underway = underwayGeneration(this.#db, generation);
 		if (underway?.generation.status === "writing") {
 			return { planned: underway.generation.pagesTotal };
@@ -216,7 +217,7 @@ export class RegistryWikis {
 		plan: WikiPlanInput,
 		usage: WikiUsage,
 	): Promise<number | ProviderRefusal> {
-		const generation = id.parse(generationId);
+		const generation = zodParse(id, generationId);
 		const data = wikiPlanInput.parse(plan);
 		const spent = wikiUsage.parse(usage);
 		const underway = underwayGeneration(this.#db, generation);
@@ -239,7 +240,7 @@ export class RegistryWikis {
 		generationId: string,
 		position: number,
 	): Promise<WikiPageContext | ProviderRefusal> {
-		const generation = id.parse(generationId);
+		const generation = zodParse(id, generationId);
 		const at = z.number().int().min(0).max(WIKI_MAX_PAGES).parse(position);
 		const underway = underwayGeneration(this.#db, generation);
 		if (!underway?.generation.commit || underway.generation.status !== "writing") {
@@ -271,7 +272,7 @@ export class RegistryWikis {
 
 	/** Keeps a page `WikiWorkflow` wrote, for it alone. False when the wiki is no longer written. */
 	savePage(generationId: string, position: number, page: WikiPageInput, usage: WikiUsage): boolean {
-		const generation = id.parse(generationId);
+		const generation = zodParse(id, generationId);
 		const at = z.number().int().min(0).max(WIKI_MAX_PAGES).parse(position);
 		const data = wikiPageInput.parse(page);
 		const spent = wikiUsage.parse(usage);
@@ -280,13 +281,13 @@ export class RegistryWikis {
 
 	/** Makes the finished wiki the one people read, for `WikiWorkflow` alone. */
 	finish(generationId: string): boolean {
-		const generation = id.parse(generationId);
+		const generation = zodParse(id, generationId);
 		return this.#write(() => finishWikiGeneration(this.#db, generation, Date.now()));
 	}
 
 	/** Records why the wiki was not written, for `WikiWorkflow` alone. */
 	fail(generationId: string, message: string): boolean {
-		const generation = id.parse(generationId);
+		const generation = zodParse(id, generationId);
 		const why = z.string().max(2000).parse(message);
 		return this.#write(() => failWikiGeneration(this.#db, generation, why, Date.now()));
 	}

@@ -177,6 +177,11 @@ export const MODEL_PRICES: Record<ModelProvider, Record<string, ModelPrice | Mod
 		"@cf/openai/gpt-oss-120b": { input: 0.35, output: 0.75, cacheRead: 0.35 },
 		"@cf/openai/gpt-oss-20b": { input: 0.2, output: 0.3, cacheRead: 0.2 },
 		"@cf/zai-org/glm-4.7-flash": { input: 0.0605, output: 0.4, cacheRead: 0.0605 },
+		// 1214 checked 2026-12-25, on its page and the pricing page. From 28 December 2026 Cloudflare
+		// serves requests for 1017 with 1214 at the same prices, so 1017 is not removed and keeps its
+		// prices: a saved agent on it still answers and still counts toward the daily limit.
+		// https://developers.cloudflare.com/changelog/post/2026-12-14-deepseek-v4.1-flash-1214-workers-ai/
+		"@cf/deepseek-ai/deepseek-v4.1-flash-1214": { input: 0.3, output: 1.2, cacheRead: 0.006 },
 		"@cf/deepseek-ai/deepseek-v4.1-flash-1017": { input: 0.3, output: 1.2, cacheRead: 0.006 },
 		"@cf/qwen/qwen3.8-27b": { input: 0.45, output: 3.2, cacheRead: 0.05 },
 		"@cf/google/gemma-4-26b-a4b-it": { input: 0.1, output: 0.3, cacheRead: 0.1 },

@@ -1,5 +1,5 @@
 import {
-	registryId as id,
+	registryRowId as id,
 	type McpCheck,
 	type McpCheckResult,
 	type McpToolObservationInput,
@@ -8,6 +8,7 @@ import {
 	mcpCheckResult,
 	mcpToolObservation,
 } from "@gateweave/agents-model";
+import { zodParse } from "@gateweave/agents-model/schema";
 import { z } from "zod";
 import { recordMcpCheck } from "./mcp-servers";
 import {
@@ -49,9 +50,9 @@ export class RegistryMcpTools {
 
 	/** Keeps how checking a server went as its last check. Null when it is not in the library. */
 	recordCheck(assetId: string, result: McpCheckResult, actorId?: string): McpCheck | null {
-		const asset = id.parse(assetId);
+		const asset = zodParse(id, assetId);
 		const data = mcpCheckResult.parse(result);
-		const actor = actorId === undefined ? null : id.parse(actorId);
+		const actor = actorId === undefined ? null : zodParse(id, actorId);
 		const recorded = this.#write(() => recordMcpCheck(this.#db, asset, data, Date.now(), actor));
 		if (recorded) {
 			this.#noteEvents(recorded.events);
@@ -68,7 +69,7 @@ export class RegistryMcpTools {
 	/** Saves the workspace's policy for changed MCP tool definitions. */
 	setPolicy(autoAccept: boolean, setBy: string): McpToolPolicy {
 		const accept = z.boolean().parse(autoAccept);
-		const actor = id.parse(setBy);
+		const actor = zodParse(id, setBy);
 		return this.#write(() => setMcpToolPolicy(this.#db, accept, actor, Date.now()));
 	}
 
@@ -89,8 +90,8 @@ export class RegistryMcpTools {
 
 	/** Accepts a server version's waiting tool definitions. Null when none wait. */
 	accept(assetId: string, version: number, pendingDigest: string, acceptedBy: string) {
-		const asset = id.parse(assetId);
-		const actor = id.parse(acceptedBy);
+		const asset = zodParse(id, assetId);
+		const actor = zodParse(id, acceptedBy);
 		const pinned = z.number().int().positive().parse(version);
 		const digest = z.string().length(64).parse(pendingDigest);
 		const accepted = this.#write(() =>

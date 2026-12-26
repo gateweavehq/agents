@@ -10,6 +10,7 @@ import {
 	FILES_WITH_SANDBOX,
 	MAX_WORKSPACE_SANDBOXES,
 } from "@gateweave/agents-model";
+import * as v from "valibot";
 import { describe, expect, it } from "vitest";
 import type { RegistryDO } from "../src";
 import { saveAgent } from "./agent-update";
@@ -177,7 +178,7 @@ describe("an agent that works on files without a sandbox", () => {
 			for (const save of [
 				(input: AgentDefinitionInput) => instance.createAgent(input),
 				(input: AgentDefinitionInput) =>
-					instance.updateAgent(agent.id, agentDefinitionInput.parse(input), agent.updatedAt),
+					instance.updateAgent(agent.id, v.parse(agentDefinitionInput, input), agent.updatedAt),
 			]) {
 				expect(() => save(onFiles(null))).toThrow(FILES_NEED_REPOSITORY);
 				expect(() => save(onFiles(null))).toThrow("Files only works on a repository: choose one");
@@ -206,7 +207,7 @@ describe("an agent that works on files without a sandbox", () => {
 			expect(() =>
 				instance.updateAgent(
 					agent.id,
-					agentDefinitionInput.parse(plain({ repositoryId: site })),
+					v.parse(agentDefinitionInput, plain({ repositoryId: site })),
 					agent.updatedAt,
 				),
 			).toThrow("Only an agent with a sandbox can have a repository: it is checked out there");

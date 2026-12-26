@@ -1,0 +1,5852 @@
+[
+	{
+		"ok": "012a777a"
+	},
+	{
+		"ok": "713eaf82"
+	},
+	{
+		"ok": "b9e21cd3"
+	},
+	{
+		"ok": "079b7bcd"
+	},
+	{
+		"ok": "3d66eb61"
+	},
+	{
+		"problems": [["", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [["", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [["", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [["", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [["", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [["", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [["", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [["", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [["", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [["", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [["", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [["", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [["", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [["", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected string, received number"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected string, received number"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected string, received number"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected string, received null"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected string, received undefined"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected string, received boolean"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected string, received number"]]
+	},
+	{
+		"ok": "69208dd6"
+	},
+	{
+		"problems": [["", "Invalid input: expected string, received array"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected string, received object"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected string, received NaN"]]
+	},
+	{
+		"ok": "340ca71c"
+	},
+	{
+		"problems": [["", "Too small: expected number to be >0"]]
+	},
+	{
+		"problems": [["", "Too small: expected number to be >0"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected int, received number"]]
+	},
+	{
+		"ok": "60081467"
+	},
+	{
+		"ok": "acb189ab"
+	},
+	{
+		"problems": [["", "Too big: expected int to be <=9007199254740991"]]
+	},
+	{
+		"problems": [["", "Too big: expected int to be <=9007199254740991"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected number, received Infinity"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected number, received -Infinity"]]
+	},
+	{
+		"problems": [["", "Too small: expected number to be >0"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected number, received null"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected number, received undefined"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected number, received boolean"]]
+	},
+	{
+		"ok": "300ca0d0"
+	},
+	{
+		"problems": [["", "Invalid input: expected number, received string"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected number, received array"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected number, received object"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected number, received NaN"]]
+	},
+	{
+		"ok": "8ebc188c"
+	},
+	{
+		"ok": "0d537eb7"
+	},
+	{
+		"ok": "014eeea5"
+	},
+	{
+		"ok": "fe4ee9ec"
+	},
+	{
+		"ok": "fe4ee9ec"
+	},
+	{
+		"ok": "fe4ee9ec"
+	},
+	{
+		"problems": [["", "Invalid input"]]
+	},
+	{
+		"problems": [["", "Invalid input"]]
+	},
+	{
+		"problems": [["", "Invalid ISO datetime"], ["", "Invalid input"]]
+	},
+	{
+		"problems": [["", "Invalid ISO datetime"], ["", "Invalid input"]]
+	},
+	{
+		"problems": [["", "Invalid ISO datetime"], ["", "Invalid input"]]
+	},
+	{
+		"problems": [["", "Invalid ISO datetime"], ["", "Invalid input"]]
+	},
+	{
+		"problems": [["", "Invalid ISO datetime"], ["", "Invalid input"]]
+	},
+	{
+		"problems": [["", "Invalid ISO datetime"]]
+	},
+	{
+		"problems": [["", "Invalid ISO datetime"]]
+	},
+	{
+		"problems": [["", "Invalid ISO datetime"]]
+	},
+	{
+		"problems": [["", "Invalid ISO datetime"]]
+	},
+	{
+		"problems": [["", "Invalid ISO datetime"]]
+	},
+	{
+		"ok": "24170cbf"
+	},
+	{
+		"problems": [["", "Invalid ISO datetime"]]
+	},
+	{
+		"ok": "9d7400e5"
+	},
+	{
+		"problems": [["", "Invalid ISO datetime"]]
+	},
+	{
+		"problems": [["", "Invalid ISO datetime"]]
+	},
+	{
+		"problems": [["", "Too small: expected number to be >0"]]
+	},
+	{
+		"ok": "c5fda87e"
+	},
+	{
+		"problems": [["", "Too small: expected number to be >0"]]
+	},
+	{
+		"ok": "340ca71c"
+	},
+	{
+		"problems": [["", "Too small: expected number to be >0"]]
+	},
+	{
+		"problems": [["", "Invalid ISO datetime"], ["", "Invalid input"]]
+	},
+	{
+		"problems": [["", "Invalid ISO datetime"]]
+	},
+	{
+		"problems": [["", "Invalid ISO datetime"], ["", "Invalid input"]]
+	},
+	{
+		"problems": [["", "Invalid ISO datetime"], ["", "Invalid input"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected string, received null"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected string, received undefined"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected string, received boolean"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected string, received number"]]
+	},
+	{
+		"problems": [["", "Invalid ISO datetime"], ["", "Invalid input"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected string, received array"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected string, received object"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected string, received NaN"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received null"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received undefined"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received boolean"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received number"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received string"]]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received object"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received NaN"]]
+	},
+	{
+		"ok": "c2c6ab3c"
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"ok": "7db328de"
+	},
+	{
+		"ok": "60f685b8"
+	},
+	{
+		"problems": [
+			["head", "Invalid input: expected string, received null"],
+			["branch", "Not a branch name"]
+		]
+	},
+	{
+		"ok": "deafb985"
+	},
+	{
+		"problems": [
+			["number", "Invalid input: expected number, received null"],
+			["head", "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"]
+		]
+	},
+	{
+		"problems": [["1", "Invalid input: expected string, received undefined"]]
+	},
+	{
+		"problems": [
+			["head", "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"],
+			["branch", "Not a branch name"],
+			["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]
+		]
+	},
+	{
+		"problems": [["0", "Invalid input: expected string, received number"]]
+	},
+	{
+		"problems": [
+			["repository", "Not a repository's owner/name"],
+			["", "Not the pull request's page on GitHub"]
+		]
+	},
+	{
+		"ok": "1a045c94"
+	},
+	{
+		"problems": [["draftReason", "Too big: expected string to have <=2000 characters"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received object"]]
+	},
+	{
+		"problems": [["draftReason", "Too big: expected string to have <=2000 characters"]]
+	},
+	{
+		"problems": [["4", "Invalid input: expected string, received array"]]
+	},
+	{
+		"ok": "3ddad5b5"
+	},
+	{
+		"problems": [["0", "Invalid input: expected string, received number"]]
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["", "Not the pull request's page on GitHub"]
+		]
+	},
+	{
+		"problems": [["1", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid input: expected string, received number"],
+			["url", "Invalid input: expected string, received undefined"],
+			["draft", "Invalid input: expected boolean, received number"]
+		]
+	},
+	{
+		"problems": [["1", "Invalid input: expected string, received undefined"]]
+	},
+	{
+		"ok": "1ec2cec1"
+	},
+	{
+		"ok": "e064325f"
+	},
+	{
+		"problems": [["repository", "Not a repository's owner/name"]]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]
+		]
+	},
+	{
+		"problems": [
+			["10", "Invalid input: expected string, received number"],
+			["11", "Invalid input: expected string, received null"],
+			["19", "Invalid input: expected string, received array"]
+		]
+	},
+	{
+		"problems": [["branch", "Not a branch name"]]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [["number", "Invalid input: expected number, received undefined"]]
+	},
+	{
+		"problems": [["3", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [["branch", "Not a branch name"]]
+	},
+	{
+		"ok": "1a045c94"
+	},
+	{
+		"problems": [["", "Not the pull request's page on GitHub"]]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [
+			["branch", "Invalid input: expected string, received number"],
+			["draftReason", "Invalid input: expected string, received null"]
+		]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [["repository", "Invalid input: expected string, received NaN"]]
+	},
+	{
+		"problems": [["1", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [["head", "Invalid input: expected string, received NaN"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received boolean"]]
+	},
+	{
+		"problems": [
+			["draft", "Invalid input: expected boolean, received NaN"],
+			["draftReason", "Invalid input: expected string, received null"]
+		]
+	},
+	{
+		"ok": "2beb76b8"
+	},
+	{
+		"problems": [["head", "Invalid input: expected string, received number"]]
+	},
+	{
+		"problems": [
+			["5", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["7", "Invalid input: expected string, received boolean"],
+			["13", "Invalid input: expected string, received number"],
+			["16", "Invalid input: expected string, received undefined"],
+			["18", "Invalid input: expected string, received array"]
+		]
+	},
+	{
+		"problems": [["draft", "Invalid input: expected boolean, received array"]]
+	},
+	{
+		"problems": [["3", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [
+			["6", "Invalid input: expected string, received NaN"],
+			["7", "Invalid input: expected string, received number"]
+		]
+	},
+	{
+		"problems": [["repositoryExternalId", "Invalid input: expected string, received null"]]
+	},
+	{
+		"ok": "32ea7571"
+	},
+	{
+		"problems": [
+			["number", "Invalid input: expected number, received null"],
+			["branch", "Not a branch name"]
+		]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received NaN"]]
+	},
+	{
+		"problems": [["branch", "Not a branch name"]]
+	},
+	{
+		"ok": "94991b16"
+	},
+	{
+		"problems": [["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received string"]]
+	},
+	{
+		"problems": [
+			["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""],
+			["draft", "Invalid input: expected boolean, received NaN"]
+		]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"ok": "7db328de"
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [["head", "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"]]
+	},
+	{
+		"problems": [
+			["6", "Invalid input: expected string, received undefined"],
+			["10", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["number", "Invalid input: expected int, received number"],
+			["draft", "Invalid input: expected boolean, received string"]
+		]
+	},
+	{
+		"ok": "e760246c"
+	},
+	{
+		"ok": "2f64314f"
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [
+			["branch", "Not a branch name"],
+			["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""],
+			["draft", "Invalid input: expected boolean, received string"]
+		]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [["draftReason", "Too big: expected string to have <=2000 characters"]]
+	},
+	{
+		"ok": "d05acb0e"
+	},
+	{
+		"problems": [["repository", "Invalid input: expected string, received null"]]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]]
+	},
+	{
+		"problems": [
+			["2", "Invalid input: expected string, received null"],
+			["7", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["8", "Invalid input: expected string, received number"],
+			["16", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["19", "Invalid input: expected string, received undefined"]
+		]
+	},
+	{
+		"problems": [["branch", "Not a branch name"]]
+	},
+	{
+		"problems": [
+			["9", "Invalid input: expected string, received undefined"],
+			["18", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"problems": [
+			["repository", "Not a repository's owner/name"],
+			["repositoryExternalId", "Invalid input: expected string, received object"],
+			["url", "Invalid input: expected string, received undefined"]
+		]
+	},
+	{
+		"problems": [
+			["1", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["6", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["16", "Invalid input: expected string, received number"]
+		]
+	},
+	{
+		"problems": [["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received object"]]
+	},
+	{
+		"problems": [["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]]
+	},
+	{
+		"ok": "f15cea17"
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["branch", "Too big: expected string to have <=255 characters"]
+		]
+	},
+	{
+		"problems": [["1", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [
+			["repository", "Invalid input: expected string, received object"],
+			["url", "Invalid input: expected string, received undefined"],
+			["branch", "Not a branch name"]
+		]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [["repository", "Invalid input: expected string, received number"]]
+	},
+	{
+		"problems": [
+			["10", "Invalid input: expected string, received null"],
+			["14", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"problems": [["draftReason", "Invalid input: expected string, received NaN"]]
+	},
+	{
+		"problems": [
+			["7", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["8", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"ok": "03f730e0"
+	},
+	{
+		"problems": [
+			["2", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["4", "Invalid input: expected string, received null"]
+		]
+	},
+	{
+		"ok": "7db328de"
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received undefined"]]
+	},
+	{
+		"problems": [["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"ok": "3ccebfa1"
+	},
+	{
+		"problems": [
+			["url", "Invalid input: expected string, received undefined"],
+			["branch", "Invalid input: expected string, received null"]
+		]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [["repository", "Not a repository's owner/name"]]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [["branch", "Not a branch name"], ["", "Not the pull request's page on GitHub"]]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [
+			["number", "Invalid input: expected number, received undefined"],
+			["draftReason", "Invalid input: expected string, received number"]
+		]
+	},
+	{
+		"problems": [["1", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"ok": "0f928c13"
+	},
+	{
+		"problems": [["2", "Invalid input: expected string, received number"]]
+	},
+	{
+		"problems": [
+			["repository", "Invalid input: expected string, received NaN"],
+			["number", "Invalid input: expected number, received undefined"]
+		]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [["repository", "Invalid input: expected string, received undefined"]]
+	},
+	{
+		"ok": "7b5a05cb"
+	},
+	{
+		"ok": "80a31a32"
+	},
+	{
+		"ok": "e064325f"
+	},
+	{
+		"problems": [["number", "Invalid input: expected number, received undefined"]]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"ok": "3297f2dd"
+	},
+	{
+		"ok": "95be341f"
+	},
+	{
+		"problems": [
+			["repository", "Invalid input: expected string, received undefined"],
+			["number", "Too small: expected number to be >0"]
+		]
+	},
+	{
+		"ok": "585b2557"
+	},
+	{
+		"ok": "e868d552"
+	},
+	{
+		"problems": [
+			["3", "Invalid input: expected string, received number"],
+			["16", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"problems": [["number", "Invalid input: expected number, received object"]]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [
+			["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""],
+			["draft", "Invalid input: expected boolean, received null"]
+		]
+	},
+	{
+		"ok": "46c91218"
+	},
+	{
+		"problems": [
+			["number", "Invalid input: expected number, received undefined"],
+			["branch", "Invalid input: expected string, received null"],
+			["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]
+		]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received undefined"]]
+	},
+	{
+		"problems": [["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [
+			["repository", "Too big: expected string to have <=201 characters"],
+			["repository", "Not a repository's owner/name"],
+			["url", "Invalid input: expected string, received undefined"]
+		]
+	},
+	{
+		"ok": "32ea7571"
+	},
+	{
+		"problems": [["draftReason", "Invalid input: expected string, received NaN"]]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [
+			["branch", "Not a branch name"],
+			["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]
+		]
+	},
+	{
+		"problems": [
+			["1", "Invalid input: expected string, received number"],
+			["5", "Invalid input: expected string, received number"],
+			["12", "Invalid input: expected string, received number"],
+			["14", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"problems": [
+			["repository", "Invalid input: expected string, received number"],
+			["number", "Too big: expected int to be <=9007199254740991"],
+			["number", "Too big: expected number to be <=9007199254740991"]
+		]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [["repository", "Invalid input: expected string, received object"]]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [
+			["repository", "Invalid input: expected string, received undefined"],
+			["number", "Invalid input: expected number, received string"]
+		]
+	},
+	{
+		"ok": "585b2557"
+	},
+	{
+		"problems": [["number", "Invalid input: expected number, received null"]]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [["draft", "Invalid input: expected boolean, received array"]]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [["repository", "Invalid input: expected string, received NaN"]]
+	},
+	{
+		"problems": [["2", "Invalid input: expected string, received boolean"]]
+	},
+	{
+		"problems": [
+			["repository", "Invalid input: expected string, received object"],
+			["number", "Invalid input: expected number, received string"]
+		]
+	},
+	{
+		"ok": "60f685b8"
+	},
+	{
+		"problems": [
+			["repository", "Not a repository's owner/name"],
+			["url", "Invalid input: expected string, received boolean"],
+			["branch", "Not a branch name"]
+		]
+	},
+	{
+		"problems": [
+			["0", "Invalid input: expected string, received number"],
+			["15", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"problems": [
+			["number", "Invalid input: expected number, received NaN"],
+			["draft", "Invalid input: expected boolean, received null"]
+		]
+	},
+	{
+		"ok": "585b2557"
+	},
+	{
+		"problems": [["head", "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"]]
+	},
+	{
+		"ok": "32720b55"
+	},
+	{
+		"ok": "1ec2cec1"
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [
+			["repository", "Not a repository's owner/name"],
+			["url", "Invalid input: expected string, received undefined"]
+		]
+	},
+	{
+		"ok": "e760246c"
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["draftReason", "Too big: expected string to have <=2000 characters"]
+		]
+	},
+	{
+		"ok": "94991b16"
+	},
+	{
+		"problems": [
+			["repository", "Invalid input: expected string, received undefined"],
+			["draft", "Invalid input: expected boolean, received NaN"]
+		]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]]
+	},
+	{
+		"problems": [["6", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"ok": "2150f93a"
+	},
+	{
+		"problems": [["3", "Invalid input: expected string, received array"]]
+	},
+	{
+		"problems": [
+			["number", "Invalid input: expected number, received NaN"],
+			["head", "Invalid input: expected string, received object"],
+			["draftReason", "Invalid input: expected string, received NaN"]
+		]
+	},
+	{
+		"ok": "60f685b8"
+	},
+	{
+		"problems": [
+			["url", "Invalid input: expected string, received undefined"],
+			["branch", "Too small: expected string to have >=1 characters"],
+			["branch", "Not a branch name"]
+		]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [["repository", "Invalid input: expected string, received NaN"]]
+	},
+	{
+		"ok": "60e1b3f3"
+	},
+	{
+		"problems": [["number", "Invalid input: expected number, received undefined"]]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [["draftReason", "Invalid input: expected string, received null"]]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"ok": "f7ce56df"
+	},
+	{
+		"ok": "72e768ae"
+	},
+	{
+		"problems": [["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received NaN"]]
+	},
+	{
+		"ok": "0485ffe8"
+	},
+	{
+		"problems": [
+			["3", "Invalid input: expected string, received array"],
+			["13", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"problems": [["repository", "Not a repository's owner/name"], ["branch", "Not a branch name"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received undefined"]]
+	},
+	{
+		"ok": "dc0029ad"
+	},
+	{
+		"ok": "a0de431c"
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["url", "Invalid input: expected string, received undefined"]
+		]
+	},
+	{
+		"ok": "1a045c94"
+	},
+	{
+		"problems": [
+			["repository", "Invalid input: expected string, received null"],
+			["number", "Invalid input: expected number, received array"]
+		]
+	},
+	{
+		"problems": [["0", "Invalid input: expected string, received number"]]
+	},
+	{
+		"problems": [
+			["head", "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"],
+			["draft", "Invalid input: expected boolean, received NaN"]
+		]
+	},
+	{
+		"ok": "f15cea17"
+	},
+	{
+		"problems": [["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]]
+	},
+	{
+		"ok": "647b3f91"
+	},
+	{
+		"problems": [
+			["draft", "Invalid input: expected boolean, received array"],
+			["draftReason", "Invalid input: expected string, received object"]
+		]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [
+			["number", "Too big: expected int to be <=9007199254740991"],
+			["number", "Too big: expected number to be <=9007199254740991"],
+			["draftReason", "Invalid input: expected string, received number"]
+		]
+	},
+	{
+		"ok": "32720b55"
+	},
+	{
+		"ok": "578065c9"
+	},
+	{
+		"problems": [["4", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [
+			["repository", "Too big: expected string to have <=201 characters"],
+			["repository", "Not a repository's owner/name"],
+			["number", "Invalid input: expected number, received undefined"]
+		]
+	},
+	{
+		"ok": "f15cea17"
+	},
+	{
+		"problems": [["draft", "Invalid input: expected boolean, received object"]]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [
+			["branch", "Invalid input: expected string, received array"],
+			["branch", "Too small: expected array to have >=1 items"],
+			["draft", "Invalid input: expected boolean, received null"]
+		]
+	},
+	{
+		"ok": "32ea7571"
+	},
+	{
+		"problems": [
+			["repository", "Invalid input: expected string, received undefined"],
+			["url", "Invalid input: expected string, received undefined"],
+			["draft", "Invalid input: expected boolean, received string"]
+		]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [
+			["number", "Invalid input: expected number, received array"],
+			["branch", "Not a branch name"],
+			["draftReason", "Too big: expected string to have <=2000 characters"]
+		]
+	},
+	{
+		"problems": [["9", "Invalid input: expected string, received object"]]
+	},
+	{
+		"problems": [
+			["repository", "Not a repository's owner/name"],
+			["number", "Invalid input: expected number, received array"]
+		]
+	},
+	{
+		"problems": [["3", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [["draft", "Invalid input: expected boolean, received string"]]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [["repository", "Not a repository's owner/name"]]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [
+			["branch", "Not a branch name"],
+			["draft", "Invalid input: expected boolean, received NaN"]
+		]
+	},
+	{
+		"ok": "cc98ccd2"
+	},
+	{
+		"problems": [["", "Not the pull request's page on GitHub"]]
+	},
+	{
+		"problems": [
+			["0", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["3", "Invalid input: expected string, received number"],
+			["4", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["9", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["17", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"problems": [["repository", "Not a repository's owner/name"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received NaN"]]
+	},
+	{
+		"problems": [["head", "Invalid input: expected string, received object"]]
+	},
+	{
+		"problems": [["0", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [["number", "Invalid input: expected number, received array"]]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]]
+	},
+	{
+		"ok": "94991b16"
+	},
+	{
+		"problems": [["branch", "Not a branch name"]]
+	},
+	{
+		"ok": "60f685b8"
+	},
+	{
+		"ok": "7db328de"
+	},
+	{
+		"ok": "b74bb921"
+	},
+	{
+		"problems": [["", "Not the pull request's page on GitHub"]]
+	},
+	{
+		"ok": "cc98ccd2"
+	},
+	{
+		"ok": "cca947fb"
+	},
+	{
+		"problems": [
+			["2", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["5", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["13", "Invalid input: expected string, received object"]
+		]
+	},
+	{
+		"ok": "71890092"
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [
+			["repository", "Invalid input: expected string, received array"],
+			["head", "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"]
+		]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [["branch", "Not a branch name"], ["", "Not the pull request's page on GitHub"]]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"ok": "3297f2dd"
+	},
+	{
+		"problems": [["9", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [
+			["branch", "Not a branch name"],
+			["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]
+		]
+	},
+	{
+		"ok": "32ea7571"
+	},
+	{
+		"problems": [["draft", "Invalid input: expected boolean, received array"]]
+	},
+	{
+		"ok": "12f17960"
+	},
+	{
+		"problems": [
+			["number", "Too small: expected number to be >0"],
+			["head", "Invalid input: expected string, received number"],
+			["draft", "Invalid input: expected boolean, received number"]
+		]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received string"]]
+	},
+	{
+		"problems": [
+			["number", "Invalid input: expected number, received array"],
+			["head", "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"]
+		]
+	},
+	{
+		"ok": "2beb76b8"
+	},
+	{
+		"problems": [["repository", "Invalid input: expected string, received NaN"]]
+	},
+	{
+		"ok": "05053faa"
+	},
+	{
+		"problems": [
+			["head", "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"],
+			["branch", "Not a branch name"],
+			["draft", "Invalid input: expected boolean, received array"]
+		]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [["url", "Invalid input: expected string, received undefined"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received null"]]
+	},
+	{
+		"problems": [["number", "Invalid input: expected number, received array"]]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [
+			["number", "Invalid input: expected number, received string"],
+			["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]
+		]
+	},
+	{
+		"ok": "cc98ccd2"
+	},
+	{
+		"ok": "b8dd2327"
+	},
+	{
+		"problems": [
+			["3", "Invalid input: expected string, received object"],
+			["7", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["15", "Invalid input: expected string, received number"],
+			["16", "Invalid input: expected string, received number"]
+		]
+	},
+	{
+		"problems": [["number", "Invalid input: expected number, received string"]]
+	},
+	{
+		"ok": "b74bb921"
+	},
+	{
+		"problems": [
+			["number", "Invalid input: expected number, received object"],
+			["url", "Invalid input: expected string, received undefined"]
+		]
+	},
+	{
+		"problems": [
+			["11", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["17", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"problems": [
+			["number", "Too big: expected int to be <=9007199254740991"],
+			["number", "Too big: expected number to be <=9007199254740991"],
+			["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]
+		]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received string"]]
+	},
+	{
+		"problems": [["", "Not the pull request's page on GitHub"]]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [
+			["repository", "Invalid input: expected string, received undefined"],
+			["url", "Invalid input: expected string, received boolean"],
+			["draft", "Invalid input: expected boolean, received number"]
+		]
+	},
+	{
+		"ok": "2beb76b8"
+	},
+	{
+		"problems": [["head", "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"]]
+	},
+	{
+		"problems": [["2", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [
+			["repository", "Too big: expected string to have <=201 characters"],
+			["repository", "Not a repository's owner/name"],
+			["draftReason", "Too big: expected string to have <=2000 characters"],
+			["", "Not the pull request's page on GitHub"]
+		]
+	},
+	{
+		"ok": "32ea7571"
+	},
+	{
+		"problems": [
+			["number", "Invalid input: expected number, received undefined"],
+			["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]
+		]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [["repository", "Not a repository's owner/name"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received string"]]
+	},
+	{
+		"problems": [["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received NaN"]]
+	},
+	{
+		"problems": [["number", "Invalid input: expected number, received undefined"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received boolean"]]
+	},
+	{
+		"problems": [["draftReason", "Invalid input: expected string, received number"]]
+	},
+	{
+		"ok": "5afa1b80"
+	},
+	{
+		"ok": "7db328de"
+	},
+	{
+		"problems": [
+			["12", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["17", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"problems": [
+			["number", "Invalid input: expected number, received NaN"],
+			["url", "Invalid input: expected string, received undefined"],
+			["head", "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"],
+			["draft", "Invalid input: expected boolean, received string"]
+		]
+	},
+	{
+		"problems": [
+			["3", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["4", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"problems": [
+			["number", "Invalid input: expected number, received undefined"],
+			["branch", "Not a branch name"]
+		]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"ok": "7db328de"
+	},
+	{
+		"problems": [["0", "Invalid input: expected string, received boolean"]]
+	},
+	{
+		"problems": [["number", "Too small: expected number to be >0"], ["branch", "Not a branch name"]]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"ok": "2fb037b7"
+	},
+	{
+		"ok": "e760246c"
+	},
+	{
+		"problems": [
+			["repository", "Invalid input: expected string, received undefined"],
+			["number", "Too small: expected number to be >0"],
+			["head", "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"]
+		]
+	},
+	{
+		"ok": "ef3b2cfe"
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid input: expected string, received number"],
+			["url", "Invalid input: expected string, received undefined"]
+		]
+	},
+	{
+		"ok": "a3adf33c"
+	},
+	{
+		"problems": [
+			["number", "Invalid input: expected number, received undefined"],
+			["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]
+		]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]]
+	},
+	{
+		"problems": [
+			["4", "Invalid input: expected string, received boolean"],
+			["12", "Invalid input: expected string, received number"],
+			["14", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"problems": [["draftReason", "Invalid input: expected string, received number"]]
+	},
+	{
+		"problems": [["0", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [["draft", "Invalid input: expected boolean, received number"]]
+	},
+	{
+		"problems": [
+			["0", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["5", "Invalid input: expected string, received number"],
+			["7", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"problems": [
+			["number", "Invalid input: expected number, received undefined"],
+			["url", "Invalid input: expected string, received undefined"]
+		]
+	},
+	{
+		"problems": [["0", "Invalid input: expected string, received number"]]
+	},
+	{
+		"problems": [["", "Not the pull request's page on GitHub"]]
+	},
+	{
+		"ok": "dd440eb7"
+	},
+	{
+		"problems": [["number", "Invalid input: expected int, received number"]]
+	},
+	{
+		"problems": [["15", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [["branch", "Not a branch name"]]
+	},
+	{
+		"problems": [["1", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [
+			["draft", "Invalid input: expected boolean, received object"],
+			["draftReason", "Invalid input: expected string, received number"]
+		]
+	},
+	{
+		"problems": [
+			["0", "Invalid input: expected string, received NaN"],
+			["3", "Invalid input: expected string, received number"],
+			["4", "Invalid input: expected string, received number"]
+		]
+	},
+	{
+		"problems": [
+			["number", "Invalid input: expected number, received boolean"],
+			["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]
+		]
+	},
+	{
+		"ok": "72e768ae"
+	},
+	{
+		"problems": [
+			["number", "Invalid input: expected number, received null"],
+			["draft", "Invalid input: expected boolean, received string"]
+		]
+	},
+	{
+		"ok": "32ea7571"
+	},
+	{
+		"problems": [["repositoryExternalId", "Invalid input: expected string, received null"]]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [["repository", "Invalid input: expected string, received object"]]
+	},
+	{
+		"ok": "76fc747d"
+	},
+	{
+		"problems": [["branch", "Invalid input: expected string, received object"]]
+	},
+	{
+		"ok": "3ccebfa1"
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["head", "Invalid input: expected string, received boolean"]
+		]
+	},
+	{
+		"problems": [["0", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid input: expected string, received object"],
+			["number", "Invalid input: expected int, received number"]
+		]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [
+			["number", "Invalid input: expected number, received null"],
+			["head", "Invalid input: expected string, received null"]
+		]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"ok": "7db328de"
+	},
+	{
+		"ok": "5afa1b80"
+	},
+	{
+		"problems": [["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]]
+	},
+	{
+		"problems": [
+			["4", "Invalid input: expected string, received NaN"],
+			["12", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"problems": [
+			["url", "Invalid input: expected string, received undefined"],
+			["branch", "Invalid input: expected string, received boolean"],
+			["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]
+		]
+	},
+	{
+		"ok": "af626dc3"
+	},
+	{
+		"problems": [
+			["repository", "Not a repository's owner/name"],
+			["number", "Invalid input: expected number, received boolean"]
+		]
+	},
+	{
+		"ok": "585b2557"
+	},
+	{
+		"problems": [["repository", "Invalid input: expected string, received undefined"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received boolean"]]
+	},
+	{
+		"ok": "67ba7662"
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received null"]]
+	},
+	{
+		"problems": [["draftReason", "Too big: expected string to have <=2000 characters"]]
+	},
+	{
+		"problems": [
+			["2", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["13", "Invalid input: expected string, received boolean"],
+			["14", "Invalid input: expected string, received null"]
+		]
+	},
+	{
+		"problems": [["number", "Invalid input: expected number, received undefined"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received number"]]
+	},
+	{
+		"problems": [
+			["repository", "Not a repository's owner/name"],
+			["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]
+		]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [["draftReason", "Invalid input: expected string, received NaN"]]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [["branch", "Not a branch name"]]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [["branch", "Not a branch name"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received number"]]
+	},
+	{
+		"problems": [
+			["repository", "Not a repository's owner/name"],
+			["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["draftReason", "Too big: expected string to have <=2000 characters"]
+		]
+	},
+	{
+		"ok": "c7481e3e"
+	},
+	{
+		"problems": [["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"ok": "1a045c94"
+	},
+	{
+		"problems": [
+			["url", "Invalid input: expected string, received null"],
+			["head", "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"]
+		]
+	},
+	{
+		"ok": "2beb76b8"
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["branch", "Not a branch name"],
+			["", "Not the pull request's page on GitHub"]
+		]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received null"]]
+	},
+	{
+		"problems": [["head", "Invalid input: expected string, received array"]]
+	},
+	{
+		"problems": [
+			["6", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["8", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["14", "Invalid input: expected string, received number"]
+		]
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid input: expected string, received number"],
+			["branch", "Not a branch name"]
+		]
+	},
+	{
+		"problems": [["15", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [["branch", "Invalid input: expected string, received number"]]
+	},
+	{
+		"ok": "32ea7571"
+	},
+	{
+		"problems": [["branch", "Not a branch name"]]
+	},
+	{
+		"problems": [["0", "Invalid input: expected string, received object"]]
+	},
+	{
+		"problems": [
+			["repository", "Too big: expected string to have <=201 characters"],
+			["repository", "Not a repository's owner/name"]
+		]
+	},
+	{
+		"problems": [["0", "Invalid input: expected string, received object"]]
+	},
+	{
+		"problems": [
+			["head", "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"],
+			["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""],
+			["draft", "Invalid input: expected boolean, received string"]
+		]
+	},
+	{
+		"ok": "60f685b8"
+	},
+	{
+		"ok": "82247399"
+	},
+	{
+		"problems": [["3", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [["repositoryExternalId", "Invalid input: expected string, received boolean"]]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["url", "Invalid input: expected string, received NaN"]
+		]
+	},
+	{
+		"problems": [["1", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [["head", "Invalid input: expected string, received null"]]
+	},
+	{
+		"ok": "b74bb921"
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["url", "Invalid input: expected string, received number"],
+			["head", "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"],
+			["draftReason", "Too big: expected string to have <=2000 characters"]
+		]
+	},
+	{
+		"problems": [["2", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["branch", "Not a branch name"],
+			["", "Not the pull request's page on GitHub"]
+		]
+	},
+	{
+		"problems": [
+			["10", "Invalid input: expected string, received boolean"],
+			["13", "Invalid input: expected string, received number"],
+			["14", "Invalid input: expected string, received number"],
+			["17", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["18", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"problems": [["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]]
+	},
+	{
+		"ok": "cd7f813a"
+	},
+	{
+		"ok": "7db328de"
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid input: expected string, received number"],
+			["branch", "Invalid input: expected string, received NaN"]
+		]
+	},
+	{
+		"problems": [["9", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [
+			["number", "Invalid input: expected number, received object"],
+			["draftReason", "Invalid input: expected string, received array"]
+		]
+	},
+	{
+		"problems": [["2", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [
+			["branch", "Invalid input: expected string, received null"],
+			["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]
+		]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["head", "Invalid input: expected string, received object"]
+		]
+	},
+	{
+		"problems": [["2", "Invalid input: expected string, received number"]]
+	},
+	{
+		"problems": [
+			["head", "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"],
+			["", "Not the pull request's page on GitHub"]
+		]
+	},
+	{
+		"ok": "647b3f91"
+	},
+	{
+		"problems": [
+			["head", "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"],
+			["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]
+		]
+	},
+	{
+		"ok": "76fc747d"
+	},
+	{
+		"problems": [["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]]
+	},
+	{
+		"problems": [
+			["1", "Invalid input: expected string, received NaN"],
+			["2", "Invalid input: expected string, received array"],
+			["4", "Invalid input: expected string, received number"]
+		]
+	},
+	{
+		"ok": "bcae3fee"
+	},
+	{
+		"problems": [
+			["3", "Invalid input: expected string, received number"],
+			["8", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["15", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["17", "Invalid input: expected string, received number"]
+		]
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["branch", "Invalid input: expected string, received NaN"],
+			["draft", "Invalid input: expected boolean, received string"]
+		]
+	},
+	{
+		"ok": "76fc747d"
+	},
+	{
+		"problems": [["head", "Invalid input: expected string, received boolean"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received object"]]
+	},
+	{
+		"problems": [["repository", "Not a repository's owner/name"]]
+	},
+	{
+		"problems": [
+			["6", "Invalid input: expected string, received number"],
+			["7", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["8", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["12", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["13", "Invalid input: expected string, received number"],
+			["17", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"problems": [
+			["repository", "Invalid input: expected string, received boolean"],
+			["draft", "Invalid input: expected boolean, received array"]
+		]
+	},
+	{
+		"problems": [["1", "Invalid input: expected string, received boolean"]]
+	},
+	{
+		"problems": [["number", "Invalid input: expected number, received undefined"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received null"]]
+	},
+	{
+		"ok": "7db328de"
+	},
+	{
+		"problems": [
+			["2", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["4", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid input: expected string, received number"],
+			["draft", "Invalid input: expected boolean, received string"],
+			["draftReason", "Too big: expected string to have <=2000 characters"]
+		]
+	},
+	{
+		"ok": "32ea7571"
+	},
+	{
+		"problems": [["number", "Too small: expected number to be >0"]]
+	},
+	{
+		"ok": "777bf94a"
+	},
+	{
+		"problems": [
+			["repository", "Invalid input: expected string, received NaN"],
+			["repositoryExternalId", "Invalid input: expected string, received number"],
+			["draft", "Invalid input: expected boolean, received number"]
+		]
+	},
+	{
+		"problems": [
+			["1", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["3", "Invalid input: expected string, received number"],
+			["6", "Invalid input: expected string, received boolean"],
+			["7", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["8", "Invalid input: expected string, received undefined"],
+			["13", "Invalid input: expected string, received number"],
+			["16", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["17", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid input: expected string, received array"],
+			["draft", "Invalid input: expected boolean, received string"],
+			["draftReason", "Too big: expected string to have <=2000 characters"]
+		]
+	},
+	{
+		"ok": "975b831a"
+	},
+	{
+		"problems": [["head", "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"]]
+	},
+	{
+		"problems": [
+			["0", "Invalid input: expected string, received number"],
+			["1", "Invalid input: expected string, received array"],
+			["3", "Invalid input: expected string, received boolean"],
+			["4", "Invalid input: expected string, received number"]
+		]
+	},
+	{
+		"problems": [
+			["repository", "Invalid input: expected string, received undefined"],
+			["branch", "Not a branch name"]
+		]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [
+			["repository", "Invalid input: expected string, received boolean"],
+			["draftReason", "Too big: expected string to have <=2000 characters"]
+		]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [["", "Not the pull request's page on GitHub"]]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"ok": "7c68e4b6"
+	},
+	{
+		"ok": "76fc747d"
+	},
+	{
+		"ok": "5618d567"
+	},
+	{
+		"problems": [
+			["6", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["7", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["10", "Invalid input: expected string, received number"],
+			["11", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"problems": [["number", "Invalid input: expected number, received string"]]
+	},
+	{
+		"problems": [
+			["2", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["7", "Invalid input: expected string, received array"],
+			["11", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["16", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid input: expected string, received array"],
+			["draftReason", "Too big: expected string to have <=2000 characters"]
+		]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received boolean"]]
+	},
+	{
+		"problems": [
+			["number", "Invalid input: expected number, received string"],
+			["draftReason", "Invalid input: expected string, received object"]
+		]
+	},
+	{
+		"problems": [
+			["5", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["6", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["16", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"problems": [["branch", "Not a branch name"]]
+	},
+	{
+		"problems": [
+			["12", "Invalid input: expected string, received number"],
+			["13", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"problems": [["head", "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"]]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["url", "Invalid input: expected string, received array"],
+			["head", "Invalid input: expected string, received object"]
+		]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [
+			["url", "Invalid input: expected string, received NaN"],
+			["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]
+		]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [
+			["url", "Invalid input: expected string, received undefined"],
+			["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]
+		]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"ok": "3ec9c4fa"
+	},
+	{
+		"ok": "687a6bcb"
+	},
+	{
+		"problems": [
+			["url", "Invalid input: expected string, received object"],
+			["branch", "Not a branch name"]
+		]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [
+			["number", "Invalid input: expected number, received boolean"],
+			["head", "Invalid input: expected string, received null"],
+			["draftReason", "Invalid input: expected string, received boolean"]
+		]
+	},
+	{
+		"problems": [
+			["7", "Invalid input: expected string, received NaN"],
+			["16", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"problems": [
+			["repository", "Not a repository's owner/name"],
+			["draft", "Invalid input: expected boolean, received NaN"]
+		]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]]
+	},
+	{
+		"ok": "585b2557"
+	},
+	{
+		"problems": [
+			["head", "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"],
+			["draftReason", "Invalid input: expected string, received boolean"]
+		]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received number"]]
+	},
+	{
+		"problems": [
+			["repository", "Not a repository's owner/name"],
+			["repositoryExternalId", "Invalid input: expected string, received number"]
+		]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [["draft", "Invalid input: expected boolean, received number"]]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [
+			["url", "Invalid input: expected string, received undefined"],
+			["head", "Invalid input: expected string, received number"]
+		]
+	},
+	{
+		"problems": [
+			["0", "Invalid input: expected string, received array"],
+			["2", "Invalid input: expected string, received NaN"]
+		]
+	},
+	{
+		"problems": [
+			["repository", "Too big: expected string to have <=201 characters"],
+			["repository", "Not a repository's owner/name"],
+			["url", "Invalid input: expected string, received object"],
+			["head", "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"]
+		]
+	},
+	{
+		"ok": "5afa1b80"
+	},
+	{
+		"problems": [
+			["repository", "Invalid input: expected string, received undefined"],
+			["url", "Invalid input: expected string, received boolean"]
+		]
+	},
+	{
+		"problems": [
+			["2", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["3", "Invalid input: expected string, received undefined"],
+			["4", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["11", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["17", "Invalid input: expected string, received number"]
+		]
+	},
+	{
+		"problems": [
+			["repository", "Not a repository's owner/name"],
+			["number", "Invalid input: expected number, received string"],
+			["head", "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"]
+		]
+	},
+	{
+		"problems": [["0", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [["url", "Invalid input: expected string, received undefined"]]
+	},
+	{
+		"problems": [["1", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [["repository", "Invalid input: expected string, received number"]]
+	},
+	{
+		"problems": [
+			["9", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["19", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["draft", "Invalid input: expected boolean, received null"]
+		]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"ok": "7db328de"
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [
+			["branch", "Not a branch name"],
+			["draft", "Invalid input: expected boolean, received array"]
+		]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["url", "Invalid input: expected string, received undefined"]
+		]
+	},
+	{
+		"problems": [["11", "Invalid input: expected string, received boolean"]]
+	},
+	{
+		"ok": "3c077ade"
+	},
+	{
+		"ok": "95be341f"
+	},
+	{
+		"problems": [["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]]
+	},
+	{
+		"problems": [
+			["1", "Invalid input: expected string, received undefined"],
+			["2", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["13", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["18", "Invalid input: expected string, received number"]
+		]
+	},
+	{
+		"problems": [["draft", "Invalid input: expected boolean, received NaN"]]
+	},
+	{
+		"ok": "76fc747d"
+	},
+	{
+		"problems": [["number", "Invalid input: expected number, received object"]]
+	},
+	{
+		"ok": "a0de431c"
+	},
+	{
+		"problems": [
+			["draft", "Invalid input: expected boolean, received number"],
+			["draftReason", "Invalid input: expected string, received boolean"]
+		]
+	},
+	{
+		"problems": [
+			["9", "Invalid input: expected string, received number"],
+			["10", "Invalid input: expected string, received number"]
+		]
+	},
+	{
+		"problems": [["", "Not the pull request's page on GitHub"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received string"]]
+	},
+	{
+		"problems": [["repositoryExternalId", "Invalid input: expected string, received boolean"]]
+	},
+	{
+		"ok": "60f685b8"
+	},
+	{
+		"problems": [["draftReason", "Invalid input: expected string, received null"]]
+	},
+	{
+		"problems": [["4", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [["repository", "Invalid input: expected string, received undefined"]]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [["number", "Invalid input: expected int, received number"]]
+	},
+	{
+		"ok": "4069ba85"
+	},
+	{
+		"problems": [["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]]
+	},
+	{
+		"problems": [["1", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"ok": "5618d567"
+	},
+	{
+		"problems": [["3", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [
+			["repository", "Invalid input: expected string, received undefined"],
+			["repositoryExternalId", "Invalid input: expected string, received number"],
+			["url", "Invalid input: expected string, received undefined"]
+		]
+	},
+	{
+		"problems": [["2", "Invalid input: expected string, received number"]]
+	},
+	{
+		"ok": "f8782405"
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["branch", "Not a branch name"],
+			["draft", "Invalid input: expected boolean, received string"]
+		]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [["branch", "Not a branch name"]]
+	},
+	{
+		"problems": [
+			["0", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["3", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["4", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["18", "Invalid input: expected string, received number"]
+		]
+	},
+	{
+		"problems": [["repository", "Not a repository's owner/name"]]
+	},
+	{
+		"problems": [["3", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [["draft", "Invalid input: expected boolean, received number"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received boolean"]]
+	},
+	{
+		"problems": [["number", "Invalid input: expected number, received string"]]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [["draftReason", "Invalid input: expected string, received boolean"]]
+	},
+	{
+		"problems": [
+			["1", "Invalid input: expected string, received number"],
+			["6", "Invalid input: expected string, received array"],
+			["16", "Invalid input: expected string, received boolean"]
+		]
+	},
+	{
+		"problems": [["number", "Invalid input: expected number, received array"]]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [["number", "Invalid input: expected number, received array"]]
+	},
+	{
+		"ok": "e993296f"
+	},
+	{
+		"ok": "cca947fb"
+	},
+	{
+		"ok": "60f685b8"
+	},
+	{
+		"problems": [["number", "Invalid input: expected number, received undefined"]]
+	},
+	{
+		"problems": [["0", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"ok": "e4fcb23a"
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received object"]]
+	},
+	{
+		"problems": [["head", "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"]]
+	},
+	{
+		"ok": "32ea7571"
+	},
+	{
+		"problems": [["draftReason", "Invalid input: expected string, received null"]]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [["number", "Too small: expected number to be >0"]]
+	},
+	{
+		"problems": [
+			["4", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["6", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"problems": [["head", "Invalid input: expected string, received boolean"]]
+	},
+	{
+		"ok": "a35a1c0d"
+	},
+	{
+		"problems": [
+			["repository", "Invalid input: expected string, received object"],
+			["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"problems": [
+			["3", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["10", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["12", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"problems": [
+			["url", "Invalid input: expected string, received array"],
+			["head", "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"]
+		]
+	},
+	{
+		"ok": "3c2dd97b"
+	},
+	{
+		"problems": [["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]]
+	},
+	{
+		"problems": [
+			["2", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["7", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["15", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"problems": [
+			["repository", "Invalid input: expected string, received object"],
+			["head", "Invalid input: expected string, received boolean"],
+			["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]
+		]
+	},
+	{
+		"problems": [["0", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [["branch", "Not a branch name"]]
+	},
+	{
+		"ok": "5afa1b80"
+	},
+	{
+		"problems": [["repository", "Not a repository's owner/name"]]
+	},
+	{
+		"problems": [["0", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]]
+	},
+	{
+		"ok": "174ed2e8"
+	},
+	{
+		"problems": [["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]]
+	},
+	{
+		"problems": [
+			["1", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["2", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["13", "Invalid input: expected string, received number"]
+		]
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["", "Not the pull request's page on GitHub"]
+		]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"ok": "82247399"
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [["draft", "Invalid input: expected boolean, received string"]]
+	},
+	{
+		"ok": "76fc747d"
+	},
+	{
+		"problems": [["head", "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"]]
+	},
+	{
+		"ok": "1a045c94"
+	},
+	{
+		"problems": [["", "Not the pull request's page on GitHub"]]
+	},
+	{
+		"ok": "32ea7571"
+	},
+	{
+		"problems": [
+			["branch", "Invalid input: expected string, received object"],
+			["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]
+		]
+	},
+	{
+		"problems": [["2", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [["number", "Invalid input: expected number, received undefined"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received string"]]
+	},
+	{
+		"problems": [
+			["number", "Invalid input: expected number, received string"],
+			["url", "Invalid input: expected string, received undefined"]
+		]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [["draft", "Invalid input: expected boolean, received object"]]
+	},
+	{
+		"problems": [["1", "Invalid input: expected string, received array"]]
+	},
+	{
+		"problems": [["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]]
+	},
+	{
+		"problems": [
+			["0", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["8", "Invalid input: expected string, received number"],
+			["16", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"ok": "a65d2b82"
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [["repositoryExternalId", "Invalid input: expected string, received object"]]
+	},
+	{
+		"ok": "fdb31dd9"
+	},
+	{
+		"problems": [
+			["number", "Invalid input: expected number, received undefined"],
+			["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]
+		]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"ok": "cca947fb"
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received number"]]
+	},
+	{
+		"problems": [["repository", "Not a repository's owner/name"]]
+	},
+	{
+		"problems": [["0", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [
+			["number", "Too big: expected int to be <=9007199254740991"],
+			["number", "Too big: expected number to be <=9007199254740991"],
+			["head", "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"],
+			["", "Not the pull request's page on GitHub"]
+		]
+	},
+	{
+		"ok": "1a045c94"
+	},
+	{
+		"problems": [["draft", "Invalid input: expected boolean, received string"]]
+	},
+	{
+		"ok": "1a045c94"
+	},
+	{
+		"problems": [["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"ok": "72e768ae"
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["branch", "Invalid input: expected string, received number"],
+			["draft", "Invalid input: expected boolean, received array"]
+		]
+	},
+	{
+		"problems": [
+			["2", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["9", "Invalid input: expected string, received number"]
+		]
+	},
+	{
+		"problems": [
+			["number", "Invalid input: expected number, received undefined"],
+			["draft", "Invalid input: expected boolean, received string"]
+		]
+	},
+	{
+		"problems": [
+			["6", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["9", "Invalid input: expected string, received undefined"],
+			["13", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"problems": [["repository", "Invalid input: expected string, received undefined"]]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [
+			["url", "Invalid input: expected string, received undefined"],
+			["head", "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"]
+		]
+	},
+	{
+		"ok": "975b831a"
+	},
+	{
+		"problems": [["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"ok": "ccbcf3f9"
+	},
+	{
+		"ok": "1ec2cec1"
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [
+			["number", "Invalid input: expected number, received array"],
+			["head", "Invalid input: expected string, received number"]
+		]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [["head", "Invalid input: expected string, received array"]]
+	},
+	{
+		"problems": [["0", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [["branch", "Not a branch name"]]
+	},
+	{
+		"ok": "e760246c"
+	},
+	{
+		"ok": "11f7312b"
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"ok": "16103425"
+	},
+	{
+		"problems": [
+			["url", "Invalid input: expected string, received undefined"],
+			["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""],
+			["draft", "Invalid input: expected boolean, received number"]
+		]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [
+			["repository", "Not a repository's owner/name"],
+			["head", "Invalid input: expected string, received array"],
+			["draftReason", "Invalid input: expected string, received array"]
+		]
+	},
+	{
+		"ok": "975b831a"
+	},
+	{
+		"problems": [["branch", "Not a branch name"], ["", "Not the pull request's page on GitHub"]]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["branch", "Not a branch name"],
+			["draftReason", "Invalid input: expected string, received null"]
+		]
+	},
+	{
+		"problems": [["1", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [
+			["draftReason", "Too big: expected string to have <=2000 characters"],
+			["", "Not the pull request's page on GitHub"]
+		]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [["number", "Invalid input: expected number, received array"]]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["url", "Invalid input: expected string, received undefined"]
+		]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [
+			["head", "Invalid input: expected string, received object"],
+			["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]
+		]
+	},
+	{
+		"ok": "60f685b8"
+	},
+	{
+		"problems": [
+			["repository", "Invalid input: expected string, received undefined"],
+			["head", "Invalid input: expected string, received null"],
+			["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]
+		]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received null"]]
+	},
+	{
+		"problems": [
+			["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""],
+			["draft", "Invalid input: expected boolean, received number"]
+		]
+	},
+	{
+		"ok": "331834aa"
+	},
+	{
+		"problems": [["url", "Invalid input: expected string, received object"]]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [["draftReason", "Too big: expected string to have <=2000 characters"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received NaN"]]
+	},
+	{
+		"problems": [["", "Not the pull request's page on GitHub"]]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["branch", "Invalid input: expected string, received array"],
+			["branch", "Too small: expected array to have >=1 items"]
+		]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received string"]]
+	},
+	{
+		"problems": [["draftReason", "Invalid input: expected string, received object"]]
+	},
+	{
+		"ok": "3c2dd97b"
+	},
+	{
+		"problems": [["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]]
+	},
+	{
+		"ok": "95be341f"
+	},
+	{
+		"ok": "7db328de"
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received number"]]
+	},
+	{
+		"ok": "35e463be"
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]]
+	},
+	{
+		"ok": "c2c6ab3c"
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["branch", "Not a branch name"]
+		]
+	},
+	{
+		"problems": [["11", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [["head", "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"]]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [["number", "Invalid input: expected number, received null"]]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [["", "Not the pull request's page on GitHub"]]
+	},
+	{
+		"problems": [["0", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid input: expected string, received number"],
+			["branch", "Not a branch name"],
+			["draft", "Invalid input: expected boolean, received null"]
+		]
+	},
+	{
+		"ok": "585b2557"
+	},
+	{
+		"problems": [["number", "Invalid input: expected number, received NaN"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received boolean"]]
+	},
+	{
+		"problems": [
+			["repository", "Invalid input: expected string, received undefined"],
+			["draftReason", "Too big: expected string to have <=2000 characters"]
+		]
+	},
+	{
+		"problems": [
+			["2", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["3", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["17", "Invalid input: expected string, received number"]
+		]
+	},
+	{
+		"problems": [
+			["number", "Too big: expected int to be <=9007199254740991"],
+			["number", "Too big: expected number to be <=9007199254740991"],
+			["", "Not the pull request's page on GitHub"]
+		]
+	},
+	{
+		"problems": [["17", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [["draft", "Invalid input: expected boolean, received string"]]
+	},
+	{
+		"ok": "94541698"
+	},
+	{
+		"problems": [["number", "Invalid input: expected number, received boolean"]]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"ok": "03f730e0"
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received object"]]
+	},
+	{
+		"problems": [
+			["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""],
+			["draft", "Invalid input: expected boolean, received object"]
+		]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received null"]]
+	},
+	{
+		"problems": [["repository", "Not a repository's owner/name"]]
+	},
+	{
+		"ok": "76fc747d"
+	},
+	{
+		"problems": [["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]]
+	},
+	{
+		"problems": [
+			["2", "Invalid input: expected string, received number"],
+			["10", "Invalid input: expected string, received number"],
+			["13", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"problems": [
+			["repository", "Not a repository's owner/name"],
+			["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""],
+			["draft", "Invalid input: expected boolean, received NaN"]
+		]
+	},
+	{
+		"problems": [["0", "Invalid input: expected string, received number"]]
+	},
+	{
+		"problems": [["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [["number", "Invalid input: expected number, received string"]]
+	},
+	{
+		"problems": [["1", "Invalid input: expected string, received number"]]
+	},
+	{
+		"problems": [["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]]
+	},
+	{
+		"ok": "ccbcf3f9"
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]
+		]
+	},
+	{
+		"ok": "60e1b3f3"
+	},
+	{
+		"problems": [["repository", "Not a repository's owner/name"]]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["url", "Invalid input: expected string, received undefined"]
+		]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["number", "Invalid input: expected number, received boolean"]
+		]
+	},
+	{
+		"problems": [["0", "Invalid input: expected string, received array"]]
+	},
+	{
+		"problems": [["draft", "Invalid input: expected boolean, received object"]]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [
+			["head", "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"],
+			["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]
+		]
+	},
+	{
+		"problems": [["1", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]]
+	},
+	{
+		"problems": [
+			["4", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["17", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"ok": "7db328de"
+	},
+	{
+		"ok": "1a045c94"
+	},
+	{
+		"problems": [
+			["number", "Invalid input: expected number, received NaN"],
+			["branch", "Invalid input: expected string, received null"]
+		]
+	},
+	{
+		"ok": "60f685b8"
+	},
+	{
+		"problems": [["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]]
+	},
+	{
+		"problems": [
+			["5", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["9", "Invalid input: expected string, received object"],
+			["11", "Invalid input: expected string, received array"],
+			["14", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"problems": [["head", "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"]]
+	},
+	{
+		"ok": "758d75d8"
+	},
+	{
+		"problems": [
+			["number", "Invalid input: expected number, received boolean"],
+			["branch", "Not a branch name"]
+		]
+	},
+	{
+		"problems": [
+			["16", "Invalid input: expected string, received boolean"],
+			["17", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"ok": "081b1dbe"
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received NaN"]]
+	},
+	{
+		"problems": [
+			["repository", "Not a repository's owner/name"],
+			["repositoryExternalId", "Invalid input: expected string, received number"]
+		]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"ok": "7011a416"
+	},
+	{
+		"ok": "40a75b88"
+	},
+	{
+		"problems": [["repository", "Not a repository's owner/name"]]
+	},
+	{
+		"problems": [
+			["2", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["4", "Invalid input: expected string, received null"],
+			["10", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["14", "Invalid input: expected string, received array"],
+			["16", "Invalid input: expected string, received boolean"]
+		]
+	},
+	{
+		"problems": [["draftReason", "Invalid input: expected string, received null"]]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [
+			["repository", "Invalid input: expected string, received undefined"],
+			["head", "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"]
+		]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [["number", "Invalid input: expected number, received undefined"]]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]]
+	},
+	{
+		"ok": "53fd09ac"
+	},
+	{
+		"ok": "1ec2cec1"
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [
+			["repository", "Invalid input: expected string, received undefined"],
+			["number", "Invalid input: expected number, received undefined"]
+		]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [
+			["repository", "Not a repository's owner/name"],
+			["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]
+		]
+	},
+	{
+		"problems": [["2", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [["draftReason", "Invalid input: expected string, received null"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received boolean"]]
+	},
+	{
+		"problems": [["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]]
+	},
+	{
+		"ok": "585b2557"
+	},
+	{
+		"problems": [["repositoryExternalId", "Invalid input: expected string, received number"]]
+	},
+	{
+		"ok": "94541698"
+	},
+	{
+		"problems": [["number", "Invalid input: expected int, received number"]]
+	},
+	{
+		"ok": "94991b16"
+	},
+	{
+		"ok": "51160014"
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [
+			["repository", "Not a repository's owner/name"],
+			["branch", "Not a branch name"],
+			["draftReason", "Invalid input: expected string, received array"]
+		]
+	},
+	{
+		"problems": [
+			["4", "Invalid input: expected string, received array"],
+			["8", "Invalid input: expected string, received NaN"]
+		]
+	},
+	{
+		"problems": [["url", "Invalid input: expected string, received undefined"]]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [["draft", "Invalid input: expected boolean, received string"]]
+	},
+	{
+		"problems": [
+			["0", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["6", "Invalid input: expected string, received boolean"],
+			["14", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["18", "Invalid input: expected string, received array"]
+		]
+	},
+	{
+		"problems": [["repository", "Invalid input: expected string, received array"]]
+	},
+	{
+		"ok": "af626dc3"
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid input: expected string, received number"],
+			["number", "Invalid input: expected number, received string"],
+			["branch", "Not a branch name"]
+		]
+	},
+	{
+		"problems": [
+			["0", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["1", "Invalid input: expected string, received undefined"],
+			["5", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["7", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"problems": [["draftReason", "Invalid input: expected string, received null"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received number"]]
+	},
+	{
+		"problems": [
+			["repository", "Too big: expected string to have <=201 characters"],
+			["repository", "Not a repository's owner/name"],
+			["draftReason", "Too big: expected string to have <=2000 characters"]
+		]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [["repository", "Invalid input: expected string, received null"]]
+	},
+	{
+		"ok": "c7481e3e"
+	},
+	{
+		"problems": [["", "Not the pull request's page on GitHub"]]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [["", "Not the pull request's page on GitHub"]]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [["draftReason", "Too big: expected string to have <=2000 characters"]]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [["url", "Invalid input: expected string, received undefined"]]
+	},
+	{
+		"ok": "60f685b8"
+	},
+	{
+		"problems": [
+			["number", "Invalid input: expected number, received undefined"],
+			["draft", "Invalid input: expected boolean, received number"]
+		]
+	},
+	{
+		"ok": "174ed2e8"
+	},
+	{
+		"problems": [
+			["repository", "Invalid input: expected string, received array"],
+			["url", "Invalid input: expected string, received undefined"]
+		]
+	},
+	{
+		"problems": [["2", "Invalid input: expected string, received array"]]
+	},
+	{
+		"problems": [["draft", "Invalid input: expected boolean, received null"]]
+	},
+	{
+		"ok": "94991b16"
+	},
+	{
+		"ok": "7db328de"
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]]
+	},
+	{
+		"problems": [["18", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [
+			["repository", "Not a repository's owner/name"],
+			["head", "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"]
+		]
+	},
+	{
+		"problems": [
+			["4", "Invalid input: expected string, received undefined"],
+			["8", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"problems": [
+			["repository", "Invalid input: expected string, received undefined"],
+			["head", "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"]
+		]
+	},
+	{
+		"problems": [
+			["7", "Invalid input: expected string, received null"],
+			["12", "Invalid input: expected string, received number"]
+		]
+	},
+	{
+		"problems": [
+			["repository", "Not a repository's owner/name"],
+			["", "Not the pull request's page on GitHub"]
+		]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [["branch", "Invalid input: expected string, received object"]]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [
+			["number", "Too small: expected number to be >0"],
+			["", "Not the pull request's page on GitHub"]
+		]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [
+			["head", "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"],
+			["", "Not the pull request's page on GitHub"]
+		]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]]
+	},
+	{
+		"ok": "05053faa"
+	},
+	{
+		"problems": [
+			["url", "Invalid input: expected string, received undefined"],
+			["draftReason", "Invalid input: expected string, received array"]
+		]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [["branch", "Not a branch name"], ["", "Not the pull request's page on GitHub"]]
+	},
+	{
+		"ok": "585b2557"
+	},
+	{
+		"problems": [
+			["number", "Too small: expected number to be >0"],
+			["draftReason", "Invalid input: expected string, received null"]
+		]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [
+			["repository", "Invalid input: expected string, received undefined"],
+			["head", "Invalid input: expected string, received number"]
+		]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"ok": "4df404cf"
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received boolean"]]
+	},
+	{
+		"problems": [
+			["repository", "Not a repository's owner/name"],
+			["draft", "Invalid input: expected boolean, received array"]
+		]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [["head", "Invalid input: expected string, received number"]]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [
+			["repository", "Invalid input: expected string, received number"],
+			["url", "Invalid input: expected string, received undefined"],
+			["head", "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"]
+		]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received number"]]
+	},
+	{
+		"problems": [["head", "Invalid input: expected string, received array"]]
+	},
+	{
+		"ok": "a0de431c"
+	},
+	{
+		"ok": "9f74b9b6"
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received undefined"]]
+	},
+	{
+		"problems": [["head", "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"]]
+	},
+	{
+		"problems": [
+			["0", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["17", "Invalid input: expected string, received number"]
+		]
+	},
+	{
+		"problems": [
+			["url", "Invalid input: expected string, received undefined"],
+			["head", "Invalid input: expected string, received number"],
+			["branch", "Not a branch name"]
+		]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"ok": "44e79ac9"
+	},
+	{
+		"ok": "f15cea17"
+	},
+	{
+		"problems": [["", "Not the pull request's page on GitHub"]]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"ok": "51160014"
+	},
+	{
+		"problems": [["0", "Invalid input: expected string, received number"]]
+	},
+	{
+		"problems": [["draft", "Invalid input: expected boolean, received object"]]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [
+			["url", "Invalid input: expected string, received object"],
+			["head", "Invalid input: expected string, received object"],
+			["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]
+		]
+	},
+	{
+		"ok": "4069ba85"
+	},
+	{
+		"problems": [["url", "Invalid input: expected string, received undefined"]]
+	},
+	{
+		"problems": [["3", "Invalid input: expected string, received undefined"]]
+	},
+	{
+		"ok": "e4fcb23a"
+	},
+	{
+		"problems": [
+			["1", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["2", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"problems": [["repository", "Not a repository's owner/name"]]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [["number", "Invalid input: expected number, received array"]]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"ok": "49b0eaf3"
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [
+			["number", "Invalid input: expected int, received number"],
+			["head", "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"]
+		]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [["head", "Invalid input: expected string, received boolean"]]
+	},
+	{
+		"ok": "10221e13"
+	},
+	{
+		"problems": [
+			["number", "Invalid input: expected number, received null"],
+			["branch", "Not a branch name"],
+			["draft", "Invalid input: expected boolean, received NaN"]
+		]
+	},
+	{
+		"ok": "94541698"
+	},
+	{
+		"problems": [["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received NaN"]]
+	},
+	{
+		"problems": [["draft", "Invalid input: expected boolean, received string"]]
+	},
+	{
+		"ok": "5afa1b80"
+	},
+	{
+		"ok": "7db328de"
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received undefined"]]
+	},
+	{
+		"problems": [["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [["repository", "Not a repository's owner/name"]]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [
+			["head", "Invalid input: expected string, received boolean"],
+			["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]
+		]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["number", "Too small: expected number to be >0"],
+			["branch", "Invalid input: expected string, received array"],
+			["branch", "Too small: expected array to have >=1 items"]
+		]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [
+			["repository", "Invalid input: expected string, received boolean"],
+			["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"ok": "e4fcb23a"
+	},
+	{
+		"problems": [
+			["2", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["8", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"problems": [
+			["repository", "Not a repository's owner/name"],
+			["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]
+		]
+	},
+	{
+		"ok": "5afa1b80"
+	},
+	{
+		"problems": [
+			["repository", "Not a repository's owner/name"],
+			["url", "Invalid input: expected string, received number"],
+			["branch", "Invalid input: expected string, received null"]
+		]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [
+			["branch", "Not a branch name"],
+			["draftReason", "Invalid input: expected string, received array"]
+		]
+	},
+	{
+		"ok": "95be341f"
+	},
+	{
+		"ok": "f80cb48c"
+	},
+	{
+		"problems": [["10", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [["branch", "Not a branch name"], ["", "Not the pull request's page on GitHub"]]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [["draft", "Invalid input: expected boolean, received number"]]
+	},
+	{
+		"problems": [
+			["10", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["14", "Invalid input: expected string, received null"],
+			["15", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["18", "Invalid input: expected string, received array"]
+		]
+	},
+	{
+		"problems": [
+			["number", "Invalid input: expected number, received undefined"],
+			["draftReason", "Too big: expected string to have <=2000 characters"]
+		]
+	},
+	{
+		"ok": "dd440eb7"
+	},
+	{
+		"problems": [
+			["repository", "Invalid input: expected string, received boolean"],
+			["head", "Invalid input: expected string, received object"]
+		]
+	},
+	{
+		"ok": "e760246c"
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid input: expected string, received number"],
+			["branch", "Not a branch name"]
+		]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received NaN"]]
+	},
+	{
+		"problems": [["url", "Invalid input: expected string, received undefined"]]
+	},
+	{
+		"problems": [
+			["2", "Invalid input: expected string, received boolean"],
+			["6", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["12", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["13", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["15", "Invalid input: expected string, received number"]
+		]
+	},
+	{
+		"problems": [["branch", "Invalid input: expected string, received NaN"]]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"ok": "7db328de"
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [["repository", "Invalid input: expected string, received undefined"]]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [["repositoryExternalId", "Invalid input: expected string, received NaN"]]
+	},
+	{
+		"ok": "585b2557"
+	},
+	{
+		"ok": "7db328de"
+	},
+	{
+		"problems": [
+			["14", "Invalid input: expected string, received boolean"],
+			["16", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"ok": "7db328de"
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [["head", "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"]]
+	},
+	{
+		"problems": [
+			["3", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["15", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"problems": [
+			["branch", "Too small: expected string to have >=1 characters"],
+			["branch", "Not a branch name"]
+		]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [["url", "Invalid input: expected string, received undefined"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received null"]]
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["draftReason", "Invalid input: expected string, received null"]
+		]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received object"]]
+	},
+	{
+		"problems": [["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"ok": "60f685b8"
+	},
+	{
+		"problems": [["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]]
+	},
+	{
+		"problems": [
+			["10", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["12", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"ok": "848cce69"
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"ok": "7db328de"
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [["head", "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"]]
+	},
+	{
+		"ok": "b5f70f0a"
+	},
+	{
+		"problems": [
+			["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""],
+			["draftReason", "Too big: expected string to have <=2000 characters"]
+		]
+	},
+	{
+		"ok": "5deea788"
+	},
+	{
+		"problems": [["branch", "Not a branch name"]]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"ok": "5f422199"
+	},
+	{
+		"ok": "ef3b2cfe"
+	},
+	{
+		"ok": "3ec9c4fa"
+	},
+	{
+		"problems": [["4", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [
+			["repository", "Not a repository's owner/name"],
+			["head", "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"],
+			["draftReason", "Too big: expected string to have <=2000 characters"]
+		]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [["number", "Invalid input: expected number, received object"]]
+	},
+	{
+		"ok": "32ea7571"
+	},
+	{
+		"problems": [
+			["head", "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"],
+			["draft", "Invalid input: expected boolean, received array"]
+		]
+	},
+	{
+		"ok": "94541698"
+	},
+	{
+		"ok": "fd3cf66a"
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [["branch", "Not a branch name"]]
+	},
+	{
+		"problems": [
+			["0", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["2", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"problems": [
+			["number", "Invalid input: expected number, received string"],
+			["url", "Invalid input: expected string, received number"]
+		]
+	},
+	{
+		"ok": "1a045c94"
+	},
+	{
+		"problems": [["draftReason", "Invalid input: expected string, received number"]]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"ok": "2aa053c7"
+	},
+	{
+		"problems": [
+			["14", "Invalid input: expected string, received undefined"],
+			["18", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["head", "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"]
+		]
+	},
+	{
+		"ok": "e760246c"
+	},
+	{
+		"ok": "7db328de"
+	},
+	{
+		"ok": "76fc747d"
+	},
+	{
+		"problems": [
+			["number", "Invalid input: expected int, received number"],
+			["draftReason", "Invalid input: expected string, received NaN"]
+		]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received null"]]
+	},
+	{
+		"problems": [["number", "Invalid input: expected number, received string"]]
+	},
+	{
+		"problems": [["0", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"ok": "1ec2cec1"
+	},
+	{
+		"ok": "95a66809"
+	},
+	{
+		"problems": [
+			["repository", "Invalid input: expected string, received number"],
+			["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["url", "Invalid input: expected string, received NaN"]
+		]
+	},
+	{
+		"ok": "e35e8c0d"
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["number", "Too big: expected int to be <=9007199254740991"],
+			["number", "Too big: expected number to be <=9007199254740991"]
+		]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received number"]]
+	},
+	{
+		"problems": [["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"ok": "29164ad5"
+	},
+	{
+		"problems": [["draft", "Invalid input: expected boolean, received number"]]
+	},
+	{
+		"ok": "b74bb921"
+	},
+	{
+		"ok": "7db328de"
+	},
+	{
+		"ok": "5afa1b80"
+	},
+	{
+		"ok": "82247399"
+	},
+	{
+		"ok": "e760246c"
+	},
+	{
+		"problems": [
+			["head", "Invalid input: expected string, received null"],
+			["branch", "Invalid input: expected string, received array"],
+			["branch", "Too small: expected array to have >=1 items"]
+		]
+	},
+	{
+		"ok": "5afa1b80"
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid input: expected string, received number"],
+			["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]
+		]
+	},
+	{
+		"ok": "58a7849d"
+	},
+	{
+		"ok": "7db328de"
+	},
+	{
+		"problems": [["0", "Invalid input: expected string, received number"]]
+	},
+	{
+		"problems": [
+			["repository", "Invalid input: expected string, received undefined"],
+			["draftReason", "Invalid input: expected string, received NaN"]
+		]
+	},
+	{
+		"ok": "60f685b8"
+	},
+	{
+		"ok": "1414a672"
+	},
+	{
+		"ok": "10221e13"
+	},
+	{
+		"problems": [["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [
+			["number", "Too big: expected int to be <=9007199254740991"],
+			["number", "Too big: expected number to be <=9007199254740991"]
+		]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid input: expected string, received boolean"],
+			["head", "Invalid input: expected string, received NaN"]
+		]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received null"]]
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["url", "Invalid input: expected string, received undefined"]
+		]
+	},
+	{
+		"ok": "deafb985"
+	},
+	{
+		"problems": [
+			["repository", "Not a repository's owner/name"],
+			["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]
+		]
+	},
+	{
+		"problems": [
+			["3", "Invalid input: expected string, received undefined"],
+			["12", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["15", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["16", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["17", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"problems": [["branch", "Not a branch name"]]
+	},
+	{
+		"ok": "e064325f"
+	},
+	{
+		"problems": [["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received object"]]
+	},
+	{
+		"problems": [["draft", "Invalid input: expected boolean, received number"]]
+	},
+	{
+		"problems": [["0", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [
+			["number", "Too big: expected int to be <=9007199254740991"],
+			["number", "Too big: expected number to be <=9007199254740991"]
+		]
+	},
+	{
+		"ok": "e064325f"
+	},
+	{
+		"problems": [["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"ok": "ef3b2cfe"
+	},
+	{
+		"problems": [["draftReason", "Invalid input: expected string, received null"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received boolean"]]
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid input: expected string, received object"],
+			["number", "Invalid input: expected int, received number"]
+		]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]
+		]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [["draftReason", "Invalid input: expected string, received object"]]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"ok": "a4f58792"
+	},
+	{
+		"ok": "585b2557"
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid input: expected string, received object"],
+			["draftReason", "Invalid input: expected string, received object"]
+		]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [["draftReason", "Too big: expected string to have <=2000 characters"]]
+	},
+	{
+		"ok": "082d8e9a"
+	},
+	{
+		"problems": [["repositoryExternalId", "Invalid input: expected string, received number"]]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [
+			["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""],
+			["draftReason", "Invalid input: expected string, received null"]
+		]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [["repository", "Not a repository's owner/name"]]
+	},
+	{
+		"ok": "95a66809"
+	},
+	{
+		"problems": [
+			["url", "Invalid input: expected string, received array"],
+			["draft", "Invalid input: expected boolean, received null"]
+		]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [
+			["number", "Invalid input: expected number, received undefined"],
+			["url", "Invalid input: expected string, received boolean"]
+		]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [["branch", "Not a branch name"], ["", "Not the pull request's page on GitHub"]]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [
+			["head", "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"],
+			["draft", "Invalid input: expected boolean, received array"]
+		]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]]
+	},
+	{
+		"problems": [
+			["2", "Invalid input: expected string, received number"],
+			["3", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"problems": [
+			["branch", "Too small: expected string to have >=1 characters"],
+			["branch", "Not a branch name"]
+		]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["", "Not the pull request's page on GitHub"]
+		]
+	},
+	{
+		"ok": "76fc747d"
+	},
+	{
+		"problems": [
+			["number", "Too small: expected number to be >0"],
+			["draft", "Invalid input: expected boolean, received string"]
+		]
+	},
+	{
+		"problems": [["1", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [["", "Not the pull request's page on GitHub"]]
+	},
+	{
+		"problems": [["0", "Invalid input: expected string, received number"]]
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["branch", "Not a branch name"]
+		]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received undefined"]]
+	},
+	{
+		"ok": "7db328de"
+	},
+	{
+		"problems": [["3", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"ok": "3297f2dd"
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [["repository", "Not a repository's owner/name"]]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [
+			["repository", "Too big: expected string to have <=201 characters"],
+			["repository", "Not a repository's owner/name"],
+			["url", "Invalid input: expected string, received undefined"],
+			["head", "Invalid input: expected string, received number"]
+		]
+	},
+	{
+		"problems": [["4", "Invalid input: expected string, received NaN"]]
+	},
+	{
+		"problems": [["draft", "Invalid input: expected boolean, received string"]]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [["9", "Invalid input: expected string, received number"]]
+	},
+	{
+		"problems": [["repository", "Invalid input: expected string, received NaN"]]
+	},
+	{
+		"ok": "60f685b8"
+	},
+	{
+		"problems": [
+			["number", "Invalid input: expected number, received NaN"],
+			["head", "Invalid input: expected string, received null"]
+		]
+	},
+	{
+		"problems": [["2", "Invalid input: expected string, received number"]]
+	},
+	{
+		"problems": [["number", "Invalid input: expected number, received null"]]
+	},
+	{
+		"ok": "94541698"
+	},
+	{
+		"problems": [
+			["repository", "Invalid input: expected string, received undefined"],
+			["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]
+		]
+	},
+	{
+		"ok": "cd7f813a"
+	},
+	{
+		"problems": [["head", "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"]]
+	},
+	{
+		"problems": [["1", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [["branch", "Invalid input: expected string, received number"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received object"]]
+	},
+	{
+		"problems": [["branch", "Not a branch name"]]
+	},
+	{
+		"problems": [["0", "Invalid input: expected string, received object"]]
+	},
+	{
+		"problems": [
+			["repository", "Too big: expected string to have <=201 characters"],
+			["repository", "Not a repository's owner/name"]
+		]
+	},
+	{
+		"problems": [["0", "Invalid input: expected string, received object"]]
+	},
+	{
+		"problems": [
+			["head", "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"],
+			["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""],
+			["draft", "Invalid input: expected boolean, received string"]
+		]
+	},
+	{
+		"ok": "60f685b8"
+	},
+	{
+		"ok": "82247399"
+	},
+	{
+		"problems": [["3", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [["repositoryExternalId", "Invalid input: expected string, received boolean"]]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["url", "Invalid input: expected string, received NaN"]
+		]
+	},
+	{
+		"problems": [["1", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [["head", "Invalid input: expected string, received null"]]
+	},
+	{
+		"ok": "b74bb921"
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["url", "Invalid input: expected string, received number"],
+			["head", "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"],
+			["draftReason", "Too big: expected string to have <=2000 characters"]
+		]
+	},
+	{
+		"problems": [["2", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["branch", "Not a branch name"],
+			["", "Not the pull request's page on GitHub"]
+		]
+	},
+	{
+		"problems": [
+			["10", "Invalid input: expected string, received boolean"],
+			["13", "Invalid input: expected string, received number"],
+			["14", "Invalid input: expected string, received number"],
+			["17", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["18", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"problems": [["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]]
+	},
+	{
+		"ok": "cd7f813a"
+	},
+	{
+		"ok": "7db328de"
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid input: expected string, received number"],
+			["branch", "Invalid input: expected string, received NaN"]
+		]
+	},
+	{
+		"problems": [["9", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [
+			["number", "Invalid input: expected number, received object"],
+			["draftReason", "Invalid input: expected string, received array"]
+		]
+	},
+	{
+		"problems": [["2", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [
+			["branch", "Invalid input: expected string, received null"],
+			["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]
+		]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["head", "Invalid input: expected string, received object"]
+		]
+	},
+	{
+		"problems": [["2", "Invalid input: expected string, received number"]]
+	},
+	{
+		"problems": [
+			["head", "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"],
+			["", "Not the pull request's page on GitHub"]
+		]
+	},
+	{
+		"ok": "647b3f91"
+	},
+	{
+		"problems": [
+			["head", "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"],
+			["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]
+		]
+	},
+	{
+		"ok": "76fc747d"
+	},
+	{
+		"problems": [["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]]
+	},
+	{
+		"problems": [
+			["1", "Invalid input: expected string, received NaN"],
+			["2", "Invalid input: expected string, received array"],
+			["4", "Invalid input: expected string, received number"]
+		]
+	},
+	{
+		"ok": "bcae3fee"
+	},
+	{
+		"problems": [
+			["3", "Invalid input: expected string, received number"],
+			["8", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["15", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["17", "Invalid input: expected string, received number"]
+		]
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["branch", "Invalid input: expected string, received NaN"],
+			["draft", "Invalid input: expected boolean, received string"]
+		]
+	},
+	{
+		"ok": "76fc747d"
+	},
+	{
+		"problems": [["head", "Invalid input: expected string, received boolean"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received object"]]
+	},
+	{
+		"problems": [["repository", "Not a repository's owner/name"]]
+	},
+	{
+		"problems": [
+			["6", "Invalid input: expected string, received number"],
+			["7", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["8", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["12", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["13", "Invalid input: expected string, received number"],
+			["17", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"problems": [
+			["repository", "Invalid input: expected string, received boolean"],
+			["draft", "Invalid input: expected boolean, received array"]
+		]
+	},
+	{
+		"problems": [["1", "Invalid input: expected string, received boolean"]]
+	},
+	{
+		"problems": [["number", "Invalid input: expected number, received undefined"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received null"]]
+	},
+	{
+		"ok": "7db328de"
+	},
+	{
+		"problems": [
+			["2", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["4", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid input: expected string, received number"],
+			["draft", "Invalid input: expected boolean, received string"],
+			["draftReason", "Too big: expected string to have <=2000 characters"]
+		]
+	},
+	{
+		"ok": "32ea7571"
+	},
+	{
+		"problems": [["number", "Too small: expected number to be >0"]]
+	},
+	{
+		"ok": "777bf94a"
+	},
+	{
+		"problems": [
+			["repository", "Invalid input: expected string, received NaN"],
+			["repositoryExternalId", "Invalid input: expected string, received number"],
+			["draft", "Invalid input: expected boolean, received number"]
+		]
+	},
+	{
+		"problems": [
+			["1", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["3", "Invalid input: expected string, received number"],
+			["6", "Invalid input: expected string, received boolean"],
+			["7", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["8", "Invalid input: expected string, received undefined"],
+			["13", "Invalid input: expected string, received number"],
+			["16", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["17", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid input: expected string, received array"],
+			["draft", "Invalid input: expected boolean, received string"],
+			["draftReason", "Too big: expected string to have <=2000 characters"]
+		]
+	},
+	{
+		"ok": "975b831a"
+	},
+	{
+		"problems": [["head", "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"]]
+	},
+	{
+		"problems": [
+			["0", "Invalid input: expected string, received number"],
+			["1", "Invalid input: expected string, received array"],
+			["3", "Invalid input: expected string, received boolean"],
+			["4", "Invalid input: expected string, received number"]
+		]
+	},
+	{
+		"problems": [
+			["repository", "Invalid input: expected string, received undefined"],
+			["branch", "Not a branch name"]
+		]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [
+			["repository", "Invalid input: expected string, received boolean"],
+			["draftReason", "Too big: expected string to have <=2000 characters"]
+		]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [["", "Not the pull request's page on GitHub"]]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"ok": "7c68e4b6"
+	},
+	{
+		"ok": "76fc747d"
+	},
+	{
+		"ok": "5618d567"
+	},
+	{
+		"problems": [
+			["6", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["7", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["10", "Invalid input: expected string, received number"],
+			["11", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"problems": [["number", "Invalid input: expected number, received string"]]
+	},
+	{
+		"problems": [
+			["2", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["7", "Invalid input: expected string, received array"],
+			["11", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["16", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid input: expected string, received array"],
+			["draftReason", "Too big: expected string to have <=2000 characters"]
+		]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received boolean"]]
+	},
+	{
+		"problems": [
+			["number", "Invalid input: expected number, received string"],
+			["draftReason", "Invalid input: expected string, received object"]
+		]
+	},
+	{
+		"problems": [
+			["5", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["6", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["16", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"problems": [["branch", "Not a branch name"]]
+	},
+	{
+		"problems": [
+			["12", "Invalid input: expected string, received number"],
+			["13", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"problems": [["head", "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"]]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["url", "Invalid input: expected string, received array"],
+			["head", "Invalid input: expected string, received object"]
+		]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [
+			["url", "Invalid input: expected string, received NaN"],
+			["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]
+		]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [
+			["url", "Invalid input: expected string, received undefined"],
+			["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]
+		]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"ok": "3ec9c4fa"
+	},
+	{
+		"ok": "687a6bcb"
+	},
+	{
+		"problems": [
+			["url", "Invalid input: expected string, received object"],
+			["branch", "Not a branch name"]
+		]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [
+			["number", "Invalid input: expected number, received boolean"],
+			["head", "Invalid input: expected string, received null"],
+			["draftReason", "Invalid input: expected string, received boolean"]
+		]
+	},
+	{
+		"problems": [
+			["7", "Invalid input: expected string, received NaN"],
+			["16", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"problems": [
+			["repository", "Not a repository's owner/name"],
+			["draft", "Invalid input: expected boolean, received NaN"]
+		]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]]
+	},
+	{
+		"ok": "585b2557"
+	},
+	{
+		"problems": [
+			["head", "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"],
+			["draftReason", "Invalid input: expected string, received boolean"]
+		]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received number"]]
+	},
+	{
+		"problems": [
+			["repository", "Not a repository's owner/name"],
+			["repositoryExternalId", "Invalid input: expected string, received number"]
+		]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [["draft", "Invalid input: expected boolean, received number"]]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [
+			["url", "Invalid input: expected string, received undefined"],
+			["head", "Invalid input: expected string, received number"]
+		]
+	},
+	{
+		"problems": [
+			["0", "Invalid input: expected string, received array"],
+			["2", "Invalid input: expected string, received NaN"]
+		]
+	},
+	{
+		"problems": [
+			["repository", "Too big: expected string to have <=201 characters"],
+			["repository", "Not a repository's owner/name"],
+			["url", "Invalid input: expected string, received object"],
+			["head", "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"]
+		]
+	},
+	{
+		"ok": "5afa1b80"
+	},
+	{
+		"problems": [
+			["repository", "Invalid input: expected string, received undefined"],
+			["url", "Invalid input: expected string, received boolean"]
+		]
+	},
+	{
+		"problems": [
+			["2", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["3", "Invalid input: expected string, received undefined"],
+			["4", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["11", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["17", "Invalid input: expected string, received number"]
+		]
+	},
+	{
+		"problems": [
+			["repository", "Not a repository's owner/name"],
+			["number", "Invalid input: expected number, received string"],
+			["head", "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"]
+		]
+	},
+	{
+		"problems": [["0", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [["url", "Invalid input: expected string, received undefined"]]
+	},
+	{
+		"problems": [["1", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [["repository", "Invalid input: expected string, received number"]]
+	},
+	{
+		"problems": [
+			["9", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["19", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["draft", "Invalid input: expected boolean, received null"]
+		]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"ok": "7db328de"
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [
+			["branch", "Not a branch name"],
+			["draft", "Invalid input: expected boolean, received array"]
+		]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["url", "Invalid input: expected string, received undefined"]
+		]
+	},
+	{
+		"problems": [["11", "Invalid input: expected string, received boolean"]]
+	},
+	{
+		"ok": "3c077ade"
+	},
+	{
+		"ok": "95be341f"
+	},
+	{
+		"problems": [["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]]
+	},
+	{
+		"problems": [
+			["1", "Invalid input: expected string, received undefined"],
+			["2", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["13", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["18", "Invalid input: expected string, received number"]
+		]
+	},
+	{
+		"problems": [["draft", "Invalid input: expected boolean, received NaN"]]
+	},
+	{
+		"ok": "76fc747d"
+	},
+	{
+		"problems": [["number", "Invalid input: expected number, received object"]]
+	},
+	{
+		"ok": "a0de431c"
+	},
+	{
+		"problems": [
+			["draft", "Invalid input: expected boolean, received number"],
+			["draftReason", "Invalid input: expected string, received boolean"]
+		]
+	},
+	{
+		"problems": [
+			["9", "Invalid input: expected string, received number"],
+			["10", "Invalid input: expected string, received number"]
+		]
+	},
+	{
+		"problems": [["", "Not the pull request's page on GitHub"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received string"]]
+	},
+	{
+		"problems": [["repositoryExternalId", "Invalid input: expected string, received boolean"]]
+	},
+	{
+		"ok": "60f685b8"
+	},
+	{
+		"problems": [["draftReason", "Invalid input: expected string, received null"]]
+	},
+	{
+		"problems": [["4", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [["repository", "Invalid input: expected string, received undefined"]]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [["number", "Invalid input: expected int, received number"]]
+	},
+	{
+		"ok": "4069ba85"
+	},
+	{
+		"problems": [["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]]
+	},
+	{
+		"problems": [["1", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"ok": "5618d567"
+	},
+	{
+		"problems": [["3", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [
+			["repository", "Invalid input: expected string, received undefined"],
+			["repositoryExternalId", "Invalid input: expected string, received number"],
+			["url", "Invalid input: expected string, received undefined"]
+		]
+	},
+	{
+		"problems": [["2", "Invalid input: expected string, received number"]]
+	},
+	{
+		"ok": "f8782405"
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["branch", "Not a branch name"],
+			["draft", "Invalid input: expected boolean, received string"]
+		]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [["branch", "Not a branch name"]]
+	},
+	{
+		"problems": [
+			["0", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["3", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["4", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["18", "Invalid input: expected string, received number"]
+		]
+	},
+	{
+		"problems": [["repository", "Not a repository's owner/name"]]
+	},
+	{
+		"problems": [["3", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [["draft", "Invalid input: expected boolean, received number"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received boolean"]]
+	},
+	{
+		"problems": [["number", "Invalid input: expected number, received string"]]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [["draftReason", "Invalid input: expected string, received boolean"]]
+	},
+	{
+		"problems": [
+			["1", "Invalid input: expected string, received number"],
+			["6", "Invalid input: expected string, received array"],
+			["16", "Invalid input: expected string, received boolean"]
+		]
+	},
+	{
+		"problems": [["number", "Invalid input: expected number, received array"]]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [["number", "Invalid input: expected number, received array"]]
+	},
+	{
+		"ok": "e993296f"
+	},
+	{
+		"ok": "cca947fb"
+	},
+	{
+		"ok": "60f685b8"
+	},
+	{
+		"problems": [["number", "Invalid input: expected number, received undefined"]]
+	},
+	{
+		"problems": [["0", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"ok": "e4fcb23a"
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received object"]]
+	},
+	{
+		"problems": [["head", "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"]]
+	},
+	{
+		"ok": "32ea7571"
+	},
+	{
+		"problems": [["draftReason", "Invalid input: expected string, received null"]]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [["number", "Too small: expected number to be >0"]]
+	},
+	{
+		"problems": [
+			["4", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["6", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"problems": [["head", "Invalid input: expected string, received boolean"]]
+	},
+	{
+		"ok": "a35a1c0d"
+	},
+	{
+		"problems": [
+			["repository", "Invalid input: expected string, received object"],
+			["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"problems": [
+			["3", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["10", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["12", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"problems": [
+			["url", "Invalid input: expected string, received array"],
+			["head", "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"]
+		]
+	},
+	{
+		"ok": "3c2dd97b"
+	},
+	{
+		"problems": [["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]]
+	},
+	{
+		"problems": [
+			["2", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["7", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["15", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"problems": [
+			["repository", "Invalid input: expected string, received object"],
+			["head", "Invalid input: expected string, received boolean"],
+			["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]
+		]
+	},
+	{
+		"problems": [["0", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [["branch", "Not a branch name"]]
+	},
+	{
+		"ok": "5afa1b80"
+	},
+	{
+		"problems": [["repository", "Not a repository's owner/name"]]
+	},
+	{
+		"problems": [["0", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]]
+	},
+	{
+		"ok": "174ed2e8"
+	},
+	{
+		"problems": [["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]]
+	},
+	{
+		"problems": [
+			["1", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["2", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["13", "Invalid input: expected string, received number"]
+		]
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["", "Not the pull request's page on GitHub"]
+		]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"ok": "82247399"
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [["draft", "Invalid input: expected boolean, received string"]]
+	},
+	{
+		"ok": "76fc747d"
+	},
+	{
+		"problems": [["head", "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"]]
+	},
+	{
+		"ok": "1a045c94"
+	},
+	{
+		"problems": [["", "Not the pull request's page on GitHub"]]
+	},
+	{
+		"ok": "32ea7571"
+	},
+	{
+		"problems": [
+			["branch", "Invalid input: expected string, received object"],
+			["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]
+		]
+	},
+	{
+		"problems": [["2", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [["number", "Invalid input: expected number, received undefined"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received string"]]
+	},
+	{
+		"problems": [
+			["number", "Invalid input: expected number, received string"],
+			["url", "Invalid input: expected string, received undefined"]
+		]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [["draft", "Invalid input: expected boolean, received object"]]
+	},
+	{
+		"problems": [["1", "Invalid input: expected string, received array"]]
+	},
+	{
+		"problems": [["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]]
+	},
+	{
+		"problems": [
+			["0", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["8", "Invalid input: expected string, received number"],
+			["16", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"ok": "a65d2b82"
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [["repositoryExternalId", "Invalid input: expected string, received object"]]
+	},
+	{
+		"ok": "fdb31dd9"
+	},
+	{
+		"problems": [
+			["number", "Invalid input: expected number, received undefined"],
+			["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]
+		]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"ok": "cca947fb"
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received number"]]
+	},
+	{
+		"problems": [["repository", "Not a repository's owner/name"]]
+	},
+	{
+		"problems": [["0", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [
+			["number", "Too big: expected int to be <=9007199254740991"],
+			["number", "Too big: expected number to be <=9007199254740991"],
+			["head", "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"],
+			["", "Not the pull request's page on GitHub"]
+		]
+	},
+	{
+		"ok": "1a045c94"
+	},
+	{
+		"problems": [["draft", "Invalid input: expected boolean, received string"]]
+	},
+	{
+		"ok": "1a045c94"
+	},
+	{
+		"problems": [["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"ok": "72e768ae"
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["branch", "Invalid input: expected string, received number"],
+			["draft", "Invalid input: expected boolean, received array"]
+		]
+	},
+	{
+		"problems": [
+			["2", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["9", "Invalid input: expected string, received number"]
+		]
+	},
+	{
+		"problems": [
+			["number", "Invalid input: expected number, received undefined"],
+			["draft", "Invalid input: expected boolean, received string"]
+		]
+	},
+	{
+		"problems": [
+			["6", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["9", "Invalid input: expected string, received undefined"],
+			["13", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"problems": [["repository", "Invalid input: expected string, received undefined"]]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [
+			["url", "Invalid input: expected string, received undefined"],
+			["head", "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"]
+		]
+	},
+	{
+		"ok": "975b831a"
+	},
+	{
+		"problems": [["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"ok": "ccbcf3f9"
+	},
+	{
+		"ok": "1ec2cec1"
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [
+			["number", "Invalid input: expected number, received array"],
+			["head", "Invalid input: expected string, received number"]
+		]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [["head", "Invalid input: expected string, received array"]]
+	},
+	{
+		"problems": [["0", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [["branch", "Not a branch name"]]
+	},
+	{
+		"ok": "e760246c"
+	},
+	{
+		"ok": "11f7312b"
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"ok": "16103425"
+	},
+	{
+		"problems": [
+			["url", "Invalid input: expected string, received undefined"],
+			["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""],
+			["draft", "Invalid input: expected boolean, received number"]
+		]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [
+			["repository", "Not a repository's owner/name"],
+			["head", "Invalid input: expected string, received array"],
+			["draftReason", "Invalid input: expected string, received array"]
+		]
+	},
+	{
+		"ok": "975b831a"
+	},
+	{
+		"problems": [["branch", "Not a branch name"], ["", "Not the pull request's page on GitHub"]]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["branch", "Not a branch name"],
+			["draftReason", "Invalid input: expected string, received null"]
+		]
+	},
+	{
+		"problems": [["1", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [
+			["draftReason", "Too big: expected string to have <=2000 characters"],
+			["", "Not the pull request's page on GitHub"]
+		]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [["number", "Invalid input: expected number, received array"]]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["url", "Invalid input: expected string, received undefined"]
+		]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [
+			["head", "Invalid input: expected string, received object"],
+			["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]
+		]
+	},
+	{
+		"ok": "60f685b8"
+	},
+	{
+		"problems": [
+			["repository", "Invalid input: expected string, received undefined"],
+			["head", "Invalid input: expected string, received null"],
+			["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]
+		]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received null"]]
+	},
+	{
+		"problems": [
+			["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""],
+			["draft", "Invalid input: expected boolean, received number"]
+		]
+	},
+	{
+		"ok": "331834aa"
+	},
+	{
+		"problems": [["url", "Invalid input: expected string, received object"]]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [["draftReason", "Too big: expected string to have <=2000 characters"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received NaN"]]
+	},
+	{
+		"problems": [["", "Not the pull request's page on GitHub"]]
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["branch", "Invalid input: expected string, received array"],
+			["branch", "Too small: expected array to have >=1 items"]
+		]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received string"]]
+	},
+	{
+		"problems": [["draftReason", "Invalid input: expected string, received object"]]
+	},
+	{
+		"ok": "3c2dd97b"
+	},
+	{
+		"problems": [["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]]
+	},
+	{
+		"ok": "95be341f"
+	},
+	{
+		"ok": "7db328de"
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received number"]]
+	},
+	{
+		"ok": "35e463be"
+	},
+	{
+		"problems": [["", "Too big: expected array to have <=20 items"]]
+	},
+	{
+		"problems": [["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]]
+	},
+	{
+		"ok": "c2c6ab3c"
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["branch", "Not a branch name"]
+		]
+	},
+	{
+		"problems": [["11", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [["head", "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"]]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [["number", "Invalid input: expected number, received null"]]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [["", "Not the pull request's page on GitHub"]]
+	},
+	{
+		"problems": [["0", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [
+			["repositoryExternalId", "Invalid input: expected string, received number"],
+			["branch", "Not a branch name"],
+			["draft", "Invalid input: expected boolean, received null"]
+		]
+	},
+	{
+		"ok": "585b2557"
+	},
+	{
+		"problems": [["number", "Invalid input: expected number, received NaN"]]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received boolean"]]
+	},
+	{
+		"problems": [
+			["repository", "Invalid input: expected string, received undefined"],
+			["draftReason", "Too big: expected string to have <=2000 characters"]
+		]
+	},
+	{
+		"problems": [
+			["2", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["3", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"],
+			["17", "Invalid input: expected string, received number"]
+		]
+	},
+	{
+		"problems": [
+			["number", "Too big: expected int to be <=9007199254740991"],
+			["number", "Too big: expected number to be <=9007199254740991"],
+			["", "Not the pull request's page on GitHub"]
+		]
+	},
+	{
+		"problems": [["17", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"problems": [["draft", "Invalid input: expected boolean, received string"]]
+	},
+	{
+		"ok": "94541698"
+	},
+	{
+		"problems": [["number", "Invalid input: expected number, received boolean"]]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"ok": "03f730e0"
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received object"]]
+	},
+	{
+		"problems": [
+			["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""],
+			["draft", "Invalid input: expected boolean, received object"]
+		]
+	},
+	{
+		"problems": [["", "Invalid input: expected array, received null"]]
+	},
+	{
+		"problems": [["repository", "Not a repository's owner/name"]]
+	},
+	{
+		"ok": "76fc747d"
+	},
+	{
+		"problems": [["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""]]
+	},
+	{
+		"problems": [
+			["2", "Invalid input: expected string, received number"],
+			["10", "Invalid input: expected string, received number"],
+			["13", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]
+		]
+	},
+	{
+		"problems": [
+			["repository", "Not a repository's owner/name"],
+			["state", "Invalid option: expected one of \"open\"|\"closed\"|\"merged\""],
+			["draft", "Invalid input: expected boolean, received NaN"]
+		]
+	},
+	{
+		"problems": [["0", "Invalid input: expected string, received number"]]
+	},
+	{
+		"problems": [["repositoryExternalId", "Invalid string: must match pattern /^[1-9]\\d{0,19}$/"]]
+	},
+	{
+		"ok": "741638a5"
+	},
+	{
+		"problems": [["number", "Invalid input: expected number, received string"]]
+	}
+]

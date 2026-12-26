@@ -1,22 +1,26 @@
 import { type MailDraftScope, type MailIngressPin, mailIngressPin } from "@gateweave/agents-model";
-import { z } from "zod";
+import { check, isoDateTime, object, picklist, pipe, uuid } from "@gateweave/agents-model/schema";
+import * as v from "valibot";
 
 export const MAIL_RECEIVED = "message.received";
 export const MAIL_INGRESS_PROMPT = "Review the incoming Gateweave Mail message identified below.";
 // Mail's scheduled retries fit within a day. A receipt outlives that window from admission.
 export const MAIL_INGRESS_WINDOW_MS = 24 * 60 * 60 * 1000;
 export const MAIL_INGRESS_KEY_PREFIX = "mail-received:";
-const lowercaseMessageId = z.uuid().refine((id) => id === id.toLowerCase());
+const lowercaseMessageId = pipe(
+	uuid(),
+	check((id: string) => id === id.toLowerCase(), "Invalid input"),
+);
 const ingressPrefix = (pin: MailIngressPin) =>
 	`${MAIL_INGRESS_KEY_PREFIX}${pin.workspaceId}:${pin.mailboxId}:`;
-const arrival = z.iso.datetime({ precision: 3 });
-const incoming = z.object({
-	type: z.literal(MAIL_RECEIVED),
+const arrival = isoDateTime(3);
+const incoming = object({
+	type: picklist([MAIL_RECEIVED]),
 	timestamp: arrival,
-	data: z.object({
-		workspace: z.object({ id: mailIngressPin.shape.workspaceId }),
-		mailbox: z.object({ id: mailIngressPin.shape.mailboxId }),
-		message: z.object({
+	data: object({
+		workspace: object({ id: mailIngressPin.entries.workspaceId }),
+		mailbox: object({ id: mailIngressPin.entries.mailboxId }),
+		message: object({
 			id: lowercaseMessageId,
 			arrivedAt: arrival,
 		}),
@@ -27,8 +31,8 @@ const incoming = z.object({
 export function mailDraftScope(id: string, pin: MailIngressPin): MailDraftScope | null {
 	const prefix = ingressPrefix(pin);
 	if (!id.startsWith(prefix)) return null;
-	const message = lowercaseMessageId.safeParse(id.slice(prefix.length));
-	return message.success ? { mailboxId: pin.mailboxId, messageId: message.data } : null;
+	const message = v.safeParse(lowercaseMessageId, id.slice(prefix.length));
+	return message.success ? { mailboxId: pin.mailboxId, messageId: message.output } : null;
 }
 
 /** Call only with the verified bytes. The projection deliberately keeps only known identifiers. */
@@ -43,9 +47,9 @@ export function projectMailIngress(raw: string | Uint8Array, pin: MailIngressPin
 	} catch {
 		return null;
 	}
-	const event = incoming.safeParse(payload);
+	const event = v.safeParse(incoming, payload);
 	if (!event.success) return null;
-	const { timestamp, data } = event.data;
+	const { timestamp, data } = event.output;
 	const arrivedAt = Date.parse(data.message.arrivedAt);
 	if (
 		data.workspace.id !== pin.workspaceId ||

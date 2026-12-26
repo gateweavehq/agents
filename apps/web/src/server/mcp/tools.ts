@@ -10,10 +10,23 @@ import {
 	wikiPageText,
 	wikiStructureText,
 } from "@gateweave/agents-model";
+import {
+	array,
+	matching,
+	maxLength,
+	minLength,
+	number,
+	object,
+	picklist,
+	pipe,
+	string,
+	union,
+} from "@gateweave/agents-model/schema";
 import { type CallToolResult, McpServer } from "@modelcontextprotocol/server";
-import { z } from "zod";
+import * as v from "valibot";
 import { MEMBER_ROLES, type MemberRole } from "#/lib/roles";
 import { type CodeAccess, codeInstructions, registerCodeTools } from "./code-tools";
+import { mcpSchema } from "./mcp-schema";
 
 // Agents' MCP tools. They only reach Agents through AgentsAccess, which offers what the signed-in
 // user can see, and nothing more. Free of `cloudflare:workers` imports so the tools can be tested
@@ -114,24 +127,22 @@ function text(value: string, isError = false): CallToolResult {
 
 // DeepWiki's tools take `repoName` alone. An Agents server holds many workspaces, so `workspace`
 // is there for the rare repository in more than one of the person's, and is otherwise left out.
-const wikiInput = z.object({
-	repoName: z
-		.string()
-		.trim()
-		.min(3)
-		.max(300)
-		.describe(
-			'The repository, as owner/name (e.g. "acme/app"). For GitLab, its full path, such as "group/subgroup/app".',
-		),
-	workspace: z
-		.string()
-		.min(1)
-		.max(100)
-		.optional()
-		.describe(
-			"The workspace's slug, from list_workspaces. Needed only when more than one of your workspaces has the repository.",
-		),
-});
+const repoName = pipe(
+	string(),
+	v.trim(),
+	minLength(3),
+	maxLength(300),
+	v.description(
+		'The repository, as owner/name (e.g. "acme/app"). For GitLab, its full path, such as "group/subgroup/app".',
+	),
+);
+const workspaceIfMany = v.pipe(
+	v.optional(pipe(string(), minLength(1), maxLength(100))),
+	v.description(
+		"The workspace's slug, from list_workspaces. Needed only when more than one of your workspaces has the repository.",
+	),
+);
+const wikiEntries = { repoName, workspace: workspaceIfMany };
 
 /**
  * The wiki a call means: the one match that has a wiki, or why there is none. A repository whose
@@ -239,6 +250,7 @@ export function createAgentsServer(
 	canRun = false,
 	code: CodeAccess | null = null,
 	codeOwners: readonly string[] = [],
+	codePulls = false,
 ): McpServer {
 	const server = new McpServer(
 		{ name: "gateweave-agents", version: "1.0.0" },
@@ -253,39 +265,51 @@ export function createAgentsServer(
 				title: "Give an agent a task",
 				description:
 					"Gives an agent of one of your workspaces a task and starts its run, the way a trigger would. The agent must have allowed tasks from outside (\"Tasks from MCP clients\" on its page), and the run spends the workspace's budget. The answer names the run and its conversation, which is in your chat list, where the run's state and answer can be read.",
-				inputSchema: z.object({
-					workspace: z
-						.string()
-						.min(1)
-						.max(100)
-						.describe("The workspace's slug, from list_workspaces."),
-					agent: z
-						.string()
-						.min(1)
-						.max(200)
-						.describe("The agent's id or exact name, as its page in Gateweave Agents shows it."),
-					task: z
-						.string()
-						.trim()
-						.min(1)
-						.max(OUTSIDE_TASK_TEXT_MAX)
-						.describe(
-							"What the agent should do, in full: it sees this text and nothing else of the ask.",
+				inputSchema: mcpSchema(
+					object({
+						workspace: pipe(
+							string(),
+							minLength(1),
+							maxLength(100),
+							v.description("The workspace's slug, from list_workspaces."),
 						),
-					requestId: z
-						.string()
-						.regex(/^[\w-]{1,64}$/)
-						.describe(
-							"Your own id for this task. Send the same id on a retry, and the same run answers instead of a second one starting.",
+						agent: pipe(
+							string(),
+							minLength(1),
+							maxLength(200),
+							v.description(
+								"The agent's id or exact name, as its page in Gateweave Agents shows it.",
+							),
 						),
-				}),
-				outputSchema: z.looseObject({
-					status: z.enum(["started", "duplicate", "starting", "limited", "refused"]),
-					runId: z.string().nullable().optional(),
-					conversationId: z.string().optional(),
-					retryAfter: z.number().optional(),
-					message: z.string().optional(),
-				}),
+						task: pipe(
+							string(),
+							v.trim(),
+							minLength(1),
+							maxLength(OUTSIDE_TASK_TEXT_MAX),
+							v.description(
+								"What the agent should do, in full: it sees this text and nothing else of the ask.",
+							),
+						),
+						requestId: pipe(
+							string(),
+							matching(/^[\w-]{1,64}$/),
+							v.description(
+								"Your own id for this task. Send the same id on a retry, and the same run answers instead of a second one starting.",
+							),
+						),
+					}),
+					"input",
+				),
+				outputSchema: mcpSchema(
+					v.looseObject({
+						status: picklist(["started", "duplicate", "starting", "limited", "refused"]),
+						runId: v.optional(v.nullable(string())),
+						conversationId: v.optional(string()),
+						retryAfter: v.optional(number()),
+						message: v.optional(string()),
+					}),
+					"output",
+				),
 				annotations: { readOnlyHint: false, openWorldHint: true },
 			},
 			async ({ workspace, agent, task, requestId }) => {
@@ -305,35 +329,47 @@ export function createAgentsServer(
 				title: "Read a run",
 				description:
 					"Reads a run of one of your workspaces: its state, the agent's answer once it has one, its steps and tokens, and its link on the Runs page. A run another member started is an owner's or admin's to read.",
-				inputSchema: z.object({
-					workspace: z
-						.string()
-						.min(1)
-						.max(100)
-						.describe("The workspace's slug, from list_workspaces."),
-					runId: z.string().min(1).max(64).describe("The run's id, as run_agent answered it."),
-				}),
-				outputSchema: z.looseObject({
-					status: z.enum(["ok", "refused"]),
-					message: z.string().optional(),
-					run: z
-						.looseObject({
-							runId: z.string(),
-							state: z.enum(RUN_STATUSES),
-							error: z.string().nullable(),
-							agent: z.string(),
-							steps: z.number(),
-							inputTokens: z.number(),
-							outputTokens: z.number(),
-							cost: z.number().nullable(),
-							startedAt: z.number(),
-							endedAt: z.number().nullable(),
-							answer: z.string().nullable(),
-							conversationId: z.string().nullable(),
-							link: z.string(),
-						})
-						.optional(),
-				}),
+				inputSchema: mcpSchema(
+					object({
+						workspace: pipe(
+							string(),
+							minLength(1),
+							maxLength(100),
+							v.description("The workspace's slug, from list_workspaces."),
+						),
+						runId: pipe(
+							string(),
+							minLength(1),
+							maxLength(64),
+							v.description("The run's id, as run_agent answered it."),
+						),
+					}),
+					"input",
+				),
+				outputSchema: mcpSchema(
+					v.looseObject({
+						status: picklist(["ok", "refused"]),
+						message: v.optional(string()),
+						run: v.optional(
+							v.looseObject({
+								runId: string(),
+								state: picklist(RUN_STATUSES),
+								error: v.nullable(string()),
+								agent: string(),
+								steps: number(),
+								inputTokens: number(),
+								outputTokens: number(),
+								cost: v.nullable(number()),
+								startedAt: number(),
+								endedAt: v.nullable(number()),
+								answer: v.nullable(string()),
+								conversationId: v.nullable(string()),
+								link: string(),
+							}),
+						),
+					}),
+					"output",
+				),
 				annotations: { readOnlyHint: true, openWorldHint: false },
 			},
 			async ({ workspace, runId }) => {
@@ -353,11 +389,14 @@ export function createAgentsServer(
 		{
 			title: "List workspaces",
 			description: "Lists the Agents workspaces you belong to. Start here to find a slug.",
-			outputSchema: z.looseObject({
-				workspaces: z.array(
-					z.looseObject({ slug: z.string(), name: z.string(), role: z.enum(MEMBER_ROLES) }),
-				),
-			}),
+			outputSchema: mcpSchema(
+				v.looseObject({
+					workspaces: array(
+						v.looseObject({ slug: string(), name: string(), role: picklist(MEMBER_ROLES) }),
+					),
+				}),
+				"output",
+			),
 			annotations: { readOnlyHint: true, openWorldHint: false },
 		},
 		() => run(async () => ({ workspaces: await access.workspaces() })),
@@ -371,7 +410,7 @@ export function createAgentsServer(
 			title: "Read a wiki's pages",
 			description:
 				"Lists the pages of a repository's wiki, numbered, in one of your workspaces. Read them with read_wiki_contents.",
-			inputSchema: wikiInput,
+			inputSchema: mcpSchema(object(wikiEntries), "input"),
 			annotations: { readOnlyHint: true, openWorldHint: false },
 		},
 		async ({ repoName, workspace }) => {
@@ -387,15 +426,18 @@ export function createAgentsServer(
 			title: "Read a wiki",
 			description:
 				"Gives a repository's wiki in one of your workspaces: every page, or the one asked for, each headed by its number, with the source files it was written from and citations of their lines.",
-			inputSchema: wikiInput.extend({
-				page: z
-					.string()
-					.regex(WIKI_PAGE_NUMBER)
-					.optional()
-					.describe(
-						'One page\'s number, as its heading or read_wiki_structure shows it, such as "2.1", to read only it.',
+			inputSchema: mcpSchema(
+				object({
+					...wikiEntries,
+					page: v.pipe(
+						v.optional(pipe(string(), matching(WIKI_PAGE_NUMBER))),
+						v.description(
+							'One page\'s number, as its heading or read_wiki_structure shows it, such as "2.1", to read only it.',
+						),
 					),
-			}),
+				}),
+				"input",
+			),
 			annotations: { readOnlyHint: true, openWorldHint: false },
 		},
 		async ({ repoName, workspace, page }) => {
@@ -419,15 +461,25 @@ export function createAgentsServer(
 			title: "Ask a wiki",
 			description:
 				"Finds the pages of a repository's wiki, or of up to 10 repositories' wikis, that bear on a question, and gives them, best first, for you to answer from. No model answers on the server: you read the pages and answer, citing their sources.",
-			inputSchema: z.object({
-				repoName: z
-					.union([wikiInput.shape.repoName, z.array(wikiInput.shape.repoName).min(1).max(10)])
-					.describe(
-						'The repository as owner/name (e.g. "acme/app"), or a list of up to 10. For GitLab, its full path.',
+			inputSchema: mcpSchema(
+				object({
+					repoName: v.pipe(
+						union([repoName, pipe(array(repoName), minLength(1), maxLength(10))]),
+						v.description(
+							'The repository as owner/name (e.g. "acme/app"), or a list of up to 10. For GitLab, its full path.',
+						),
 					),
-				question: z.string().trim().min(1).max(2000).describe("The question about the code."),
-				workspace: wikiInput.shape.workspace,
-			}),
+					question: pipe(
+						string(),
+						v.trim(),
+						minLength(1),
+						maxLength(2000),
+						v.description("The question about the code."),
+					),
+					workspace: workspaceIfMany,
+				}),
+				"input",
+			),
 			annotations: { readOnlyHint: true, openWorldHint: false },
 		},
 		async ({ repoName, question, workspace }) => {
@@ -451,13 +503,13 @@ export function createAgentsServer(
 			title: "List wikis",
 			description:
 				"Lists the repositories that have a wiki in your workspaces, or in the one named, with how many pages each has and the commit it was written from.",
-			inputSchema: z.object({ workspace: wikiInput.shape.workspace }),
+			inputSchema: mcpSchema(object({ workspace: workspaceIfMany }), "input"),
 			annotations: { readOnlyHint: true, openWorldHint: false },
 		},
 		async ({ workspace }) => text(wikiReposText(await access.wikiRepos(workspace))),
 	);
 
-	if (code) registerCodeTools(server, code);
+	if (code) registerCodeTools(server, code, { pulls: codePulls });
 
 	return server;
 }

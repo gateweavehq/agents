@@ -1,4 +1,6 @@
-import { resolve } from "node:path";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { unstable_readConfig } from "wrangler";
 
@@ -50,5 +52,51 @@ describe("the public demo's environment", () => {
 		expect(
 			demo.durable_objects.bindings.map((binding: { name: string }) => binding.name).sort(),
 		).toEqual(["CONVERSATIONS", "RATE_LIMITER", "REGISTRY"]);
+	});
+});
+
+describe("turning sandboxes on for a self-hosted deploy", () => {
+	// docs/self-hosting.md tells an operator to remove `// sandbox: ` from the marked lines. What that
+	// leaves has to be a valid config that binds the sandbox as staging does, or the first deploy
+	// with sandboxes fails, or deploys without them.
+	const config = resolve(import.meta.dirname, "../../../wrangler.jsonc");
+	const MARK = "// sandbox: ";
+
+	it("deploys without a sandbox as the file stands", () => {
+		const top = unstable_readConfig({ config });
+		expect(top.durable_objects.bindings.map((binding) => binding.name)).not.toContain("SANDBOX");
+		expect(top.containers ?? []).toEqual([]);
+	});
+
+	it("binds the sandbox and its container as staging does once the marks are removed", () => {
+		const text = readFileSync(config, "utf8");
+		expect(text.split(MARK).length - 1).toBe(8);
+		const dir = mkdtempSync(join(tmpdir(), "agents-sandbox-"));
+		try {
+			const on = join(dir, "wrangler.jsonc");
+			writeFileSync(on, text.replaceAll(MARK, ""));
+			const top = unstable_readConfig({ config: on });
+			const staging = unstable_readConfig({ config, env: "staging" });
+			expect(top.durable_objects.bindings).toContainEqual({
+				name: "SANDBOX",
+				class_name: "RunnerSandbox",
+			});
+			expect(
+				top.containers?.map(({ class_name, scheduling_policy, image }) => ({
+					class_name,
+					scheduling_policy,
+					image,
+				})),
+			).toEqual(
+				staging.containers?.map(({ class_name, scheduling_policy, image }) => ({
+					class_name,
+					scheduling_policy,
+					image,
+				})),
+			);
+			expect(top.containers).toHaveLength(1);
+		} finally {
+			rmSync(dir, { recursive: true, force: true });
+		}
 	});
 });

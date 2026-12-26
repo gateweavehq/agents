@@ -248,7 +248,7 @@ export function AgentDialog({
 						<DialogTitle>{agent ? "Edit agent" : "New agent"}</DialogTitle>
 						<DialogDescription>
 							An agent run by Gateweave calls a model with the workspace's key for its provider
-							(Workers AI needs none), and always reads its instructions from the library.
+							(Workers AI needs none), and reads its instructions, if it has any, from the library.
 						</DialogDescription>
 					</DialogHeader>
 					<div className="space-y-2">
@@ -321,7 +321,16 @@ export function AgentDialog({
 						</select>
 						{choices.length === 0 && !pinned && (
 							<p className="text-xs text-muted-foreground">
-								Write instructions or a prompt in the library first.
+								Optional: an agent runs without them. To pin some, write instructions or a prompt in
+								the{" "}
+								<Link
+									to="/$workspace/library"
+									params={{ workspace: slug }}
+									className="underline underline-offset-2"
+								>
+									Library
+								</Link>{" "}
+								first.
 							</p>
 						)}
 					</div>

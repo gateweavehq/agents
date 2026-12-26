@@ -1,4 +1,5 @@
 // biome-ignore-all lint/suspicious/noTemplateCurlyInString: "${VAR}" references are what is under test
+import * as v from "valibot";
 import { describe, expect, it } from "vitest";
 import {
 	agentDefinitionInput,
@@ -65,6 +66,10 @@ function scan(agents: DetectedAgent[], assets: DetectedAsset[]) {
 		files: [],
 	});
 }
+
+/** What a Valibot schema gave back, or nothing when it refused. */
+const outputOf = <T extends v.GenericSchema>(result: v.SafeParseResult<T>) =>
+	result.success ? result.output : undefined;
 
 describe("repositoryPath", () => {
 	it("accepts relative paths and refuses anything that leaves the repository", () => {
@@ -140,7 +145,7 @@ describe("scanResult", () => {
 
 describe("mcpServerInput", () => {
 	const server = (fields: Record<string, unknown>) =>
-		mcpServerInput.safeParse({
+		v.safeParse(mcpServerInput, {
 			name: "acme",
 			transport: "http",
 			url: "https://mcp.acme.dev/mcp",
@@ -148,13 +153,17 @@ describe("mcpServerInput", () => {
 		});
 	const refusal = (fields: Record<string, unknown>) => {
 		const parsed = server(fields);
-		return parsed.success ? null : parsed.error.issues[0]?.message;
+		return parsed.success ? null : parsed.issues[0]?.message;
 	};
 
 	it("takes an https address, or a plain one on the machine itself", () => {
-		expect(server({ url: " https://MCP.acme.dev/mcp " }).data?.url).toBe(
-			"https://mcp.acme.dev/mcp",
-		);
+		expect(
+			v.parse(mcpServerInput, {
+				name: "acme",
+				transport: "http",
+				url: " https://MCP.acme.dev/mcp ",
+			}).url,
+		).toBe("https://mcp.acme.dev/mcp");
 		expect(server({ url: "http://localhost:8787/mcp" }).success).toBe(true);
 		expect(server({ url: "http://127.0.0.1/mcp" }).success).toBe(true);
 		expect(refusal({ url: "http://mcp.acme.dev/mcp" })).toBe("The URL must start with https://");
@@ -202,7 +211,7 @@ describe("mcpServerInput", () => {
 
 describe("agentDefinitionInput", () => {
 	it("keeps creation defaults while a full update requires every field", () => {
-		const created = agentDefinitionInput.parse({
+		const created = v.parse(agentDefinitionInput, {
 			name: "Triage",
 			description: null,
 			provider: "anthropic",
@@ -210,21 +219,21 @@ describe("agentDefinitionInput", () => {
 			instructions: null,
 		});
 		expect(created.outsideTasks).toBe(false);
-		expect(agentDefinitionUpdate.safeParse(created).success).toBe(true);
+		expect(v.safeParse(agentDefinitionUpdate, created).success).toBe(true);
 		for (const field of Object.keys(created)) {
 			const short = { ...created };
 			delete (short as Record<string, unknown>)[field];
-			expect(agentDefinitionUpdate.safeParse(short).success, field).toBe(false);
+			expect(v.safeParse(agentDefinitionUpdate, short).success, field).toBe(false);
 		}
 		expect(
-			agentDefinitionUpdate.safeParse({
+			v.safeParse(agentDefinitionUpdate, {
 				...created,
 				mcpServers: [{ assetId: "server", version: 1 }],
 			}).success,
 		).toBe(false);
 	});
 	const withTools = (tools: unknown) =>
-		agentDefinitionInput.safeParse({
+		v.safeParse(agentDefinitionInput, {
 			name: "Triage",
 			description: null,
 			provider: "anthropic",
@@ -234,7 +243,7 @@ describe("agentDefinitionInput", () => {
 		});
 
 	it("allows every tool of a server unless a list says otherwise", () => {
-		const parsed = agentDefinitionInput.parse({
+		const parsed = v.parse(agentDefinitionInput, {
 			name: "Triage",
 			description: null,
 			provider: "anthropic",
@@ -243,14 +252,14 @@ describe("agentDefinitionInput", () => {
 			mcpServers: [{ assetId: "a", version: 1 }],
 		});
 		expect(parsed.mcpServers[0]?.tools).toBeNull();
-		expect(withTools([" get_issue ", "search_issues"]).data?.mcpServers[0]?.tools).toEqual([
+		expect(outputOf(withTools([" get_issue ", "search_issues"]))?.mcpServers[0]?.tools).toEqual([
 			"get_issue",
 			"search_issues",
 		]);
 	});
 
 	it("refuses a tool list that is empty, repeats a tool or has a name no server could give", () => {
-		const message = (tools: unknown) => withTools(tools).error?.issues[0]?.message;
+		const message = (tools: unknown) => withTools(tools).issues?.[0]?.message;
 		expect(message([])).toBe("Choose at least one tool, or allow all of them");
 		expect(message(["a", "a"])).toBe("A tool is chosen twice");
 		expect(message(["a b"])).toBe("A tool name has no spaces or control characters");
@@ -263,7 +272,7 @@ describe("agentDefinitionInput", () => {
 	});
 
 	it("pins each MCP server once", () => {
-		const parsed = agentDefinitionInput.safeParse({
+		const parsed = v.safeParse(agentDefinitionInput, {
 			name: "Reviewer",
 			description: null,
 			provider: "anthropic",
@@ -274,15 +283,13 @@ describe("agentDefinitionInput", () => {
 				{ assetId: "a", version: 2 },
 			],
 		});
-		expect(parsed.success ? null : parsed.error.issues[0]?.message).toBe(
-			"An MCP server is chosen twice",
-		);
+		expect(parsed.success ? null : parsed.issues[0]?.message).toBe("An MCP server is chosen twice");
 	});
 });
 
 describe("model providers", () => {
 	const definition = (provider: string, model: string) =>
-		agentDefinitionInput.safeParse({
+		v.safeParse(agentDefinitionInput, {
 			name: "Triage",
 			description: null,
 			provider,
@@ -292,8 +299,8 @@ describe("model providers", () => {
 
 	it("lets an agent use Workers AI, with its own model ids", () => {
 		const parsed = definition("workers-ai", "@cf/meta/llama-4-scout-17b-16e-instruct");
-		expect(parsed.data?.provider).toBe("workers-ai");
-		expect(parsed.data?.model).toBe("@cf/meta/llama-4-scout-17b-16e-instruct");
+		expect(outputOf(parsed)?.provider).toBe("workers-ai");
+		expect(outputOf(parsed)?.model).toBe("@cf/meta/llama-4-scout-17b-16e-instruct");
 		expect(definition("workers-ai", "@cf/meta/llama 4").success).toBe(false);
 		expect(definition("cloudflare", "x").success).toBe(false);
 	});
@@ -355,9 +362,9 @@ describe("a run's pull request", () => {
 	};
 
 	it("is a pull request's page on GitHub, which the app links to, and nothing else", () => {
-		expect(runPullRequest.safeParse(pullRequest).success).toBe(true);
+		expect(v.safeParse(runPullRequest, pullRequest).success).toBe(true);
 		expect(
-			runPullRequest.safeParse({
+			v.safeParse(runPullRequest, {
 				...pullRequest,
 				repository: "a-b/c.d_e",
 				url: "https://github.com/a-b/c.d_e/pull/12",
@@ -369,7 +376,7 @@ describe("a run's pull request", () => {
 			"http://github.com/acme/site/pull/12",
 			"javascript:alert(1)//https://github.com/acme/site/pull/12",
 		]) {
-			expect(runPullRequest.safeParse({ ...pullRequest, url }).success).toBe(false);
+			expect(v.safeParse(runPullRequest, { ...pullRequest, url }).success).toBe(false);
 		}
 		for (const repository of [
 			"acme",
@@ -381,17 +388,18 @@ describe("a run's pull request", () => {
 			"/site",
 		]) {
 			const url = `https://github.com/${repository}/pull/12`;
-			expect(runPullRequest.safeParse({ ...pullRequest, repository, url }).success).toBe(false);
+			expect(v.safeParse(runPullRequest, { ...pullRequest, repository, url }).success).toBe(false);
 		}
-		expect(runPullRequest.safeParse({ ...pullRequest, number: 0 }).success).toBe(false);
+		expect(v.safeParse(runPullRequest, { ...pullRequest, number: 0 }).success).toBe(false);
 	});
 
 	it("keeps the branch the run pushed, when it is a ref name and nothing else", () => {
-		expect(runPullRequest.safeParse({ ...pullRequest, branch: "gateweave/conv-1" }).success).toBe(
-			true,
-		);
 		expect(
-			runPullRequest.safeParse({ ...pullRequest, branch: "dependabot/npm_and_yarn/x-1.0" }).success,
+			v.safeParse(runPullRequest, { ...pullRequest, branch: "gateweave/conv-1" }).success,
+		).toBe(true);
+		expect(
+			v.safeParse(runPullRequest, { ...pullRequest, branch: "dependabot/npm_and_yarn/x-1.0" })
+				.success,
 		).toBe(true);
 		// The boundary is what `git check-ref-format --branch` decides, checked against it.
 		for (const branch of [
@@ -420,7 +428,7 @@ describe("a run's pull request", () => {
 			"-dash",
 			"HEAD",
 		]) {
-			expect(runPullRequest.safeParse({ ...pullRequest, branch }).success).toBe(false);
+			expect(v.safeParse(runPullRequest, { ...pullRequest, branch }).success).toBe(false);
 		}
 		for (const branch of [
 			"main",
@@ -433,14 +441,14 @@ describe("a run's pull request", () => {
 			"head",
 			"HEAD/topic",
 		]) {
-			expect(runPullRequest.safeParse({ ...pullRequest, branch }).success).toBe(true);
+			expect(v.safeParse(runPullRequest, { ...pullRequest, branch }).success).toBe(true);
 		}
 	});
 });
 
 describe("agent engines", () => {
 	const definition = (fields: Record<string, unknown>) =>
-		agentDefinitionInput.safeParse({
+		v.safeParse(agentDefinitionInput, {
 			name: "Builder",
 			description: null,
 			provider: "anthropic",
@@ -450,9 +458,9 @@ describe("agent engines", () => {
 		});
 
 	it("default to Gateweave's own loop, and refuse an unknown one", () => {
-		expect(definition({}).data?.engine).toBe("gateweave");
-		expect(definition({ engine: "claude-code" }).data?.engine).toBe("claude-code");
-		expect(definition({ engine: "codex" }).data?.engine).toBe("codex");
+		expect(outputOf(definition({}))?.engine).toBe("gateweave");
+		expect(outputOf(definition({ engine: "claude-code" }))?.engine).toBe("claude-code");
+		expect(outputOf(definition({ engine: "codex" }))?.engine).toBe("codex");
 		expect(definition({ engine: "aider" }).success).toBe(false);
 	});
 });

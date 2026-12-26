@@ -15,7 +15,7 @@ fresh self-hosted server and written down what happened.
 | [1. Deploy](#1-deploy)                        | A Cloudflare account, a GitHub or GitLab account             | Yes       | About 67 s     |
 | [2. A first chat](#2-a-first-chat)            | A model provider's API key                                   | Yes       | Under a minute |
 | [3. Connect GitHub](#3-connect-github)        | A GitHub account or organization where you may create an App | Not tried | Not timed      |
-| [4. Turn sandboxes on](#4-turn-sandboxes-on)  | Workers Paid; a machine with Docker, Node.js and pnpm        | Not tried | Not timed      |
+| [4. Turn sandboxes on](#4-turn-sandboxes-on)  | Workers Paid; a machine with Docker, Node.js and Bun         | Not tried | Not timed      |
 | [5. A pull request](#5-a-pull-request)        | Steps 1 to 4                                                 | Not tried | Not timed      |
 | [6. From an issue](#6-from-an-issue-optional) | A Gateweave Track server, steps 1 to 4                       | Not tried | Not timed      |
 
@@ -48,8 +48,13 @@ within the Free plan's limits in daily use has not been tried.
 **Docker** comes in at step 4, and only there: a deploy that includes sandboxes builds their
 image from `sandbox/Dockerfile` on the machine that deploys.
 
-Model usage is never on your Cloudflare bill. It goes to the provider whose key the workspace
-adds.
+Who pays for model usage depends on the model. A **Workers AI** model, such as the one the
+[quickstart](quickstart.md) uses, is billed to the Cloudflare account that `WORKERS_AI_TOKEN` and
+`CLOUDFLARE_ACCOUNT_ID` name, by the token, on that account's Cloudflare bill. With
+`WORKERS_AI_DAILY_DOLLARS` set, each workspace may spend that much on it in a day (UTC), checked as
+each turn starts, so a turn already let in can go past it; unset, as in the quickstart, there is no
+limit. **Any other model** goes to the provider whose key the workspace adds, and is never on your
+Cloudflare bill.
 
 ## 1. Deploy
 
@@ -103,7 +108,7 @@ Each server has a GitHub App of its own, because the app's addresses point at th
 2. Note the App ID, the Client ID and the slug, generate a client secret, and generate a private
    key.
 3. Give the server the six `GITHUB_APP_*` settings as secrets: in the dashboard under Workers &
-   Pages › your Worker › Settings › Variables and Secrets, or with `pnpm wrangler secret put` from
+   Pages › your Worker › Settings › Variables and Secrets, or with `bun run wrangler secret put` from
    a checkout of your copy.
 4. In the workspace, choose **Settings > GitHub**, then **Connect GitHub**, and pick the
    repositories on GitHub.
@@ -119,32 +124,27 @@ server, but agents cannot open merge requests on GitLab yet. For a pull request,
 ## 4. Turn sandboxes on
 
 Needs the Workers Paid plan, and a machine with Docker running, Node.js 24 (22+ works) and
-pnpm 12. Not tried in the rehearsal.
+Bun 1.5. Not tried in the rehearsal.
 
-1. Clone your copy of the repository and run `pnpm install`.
-2. In `wrangler.jsonc`, at the top level, add the sandbox to the Durable Object bindings and add
-   the container, as the `staging` environment further down the file has them:
+1. Clone your copy of the repository and run `bun install`.
+2. In `wrangler.jsonc`, at the top level, remove the `// sandbox:` mark, with the space after it,
+   from the eight lines that start with it. One is the sandbox's Durable Object binding, the
+   others its container:
 
    ```jsonc
-   "durable_objects": {
-   	"bindings": [
-   		{ "name": "REGISTRY", "class_name": "RegistryDO" },
-   		{ "name": "CONVERSATIONS", "class_name": "ConversationAgent" },
-   		{ "name": "RATE_LIMITER", "class_name": "RateLimiter" },
-   		{ "name": "SANDBOX", "class_name": "RunnerSandbox" },
-   		{ "name": "SANDBOX_METER", "class_name": "SandboxMeterDO" }
-   	]
-   },
-   "containers": [
-   	{
-   		"class_name": "RunnerSandbox",
-   		"scheduling_policy": "durable_object",
-   		"images": { "sandbox": { "dockerfile": "./sandbox/Dockerfile" } }
-   	}
-   ],
+   // sandbox: { "name": "SANDBOX", "class_name": "RunnerSandbox" },
    ```
 
-3. Run `pnpm wrangler login`, then `pnpm run deploy`. It builds the image and deploys.
+   becomes
+
+   ```jsonc
+   { "name": "SANDBOX", "class_name": "RunnerSandbox" },
+   ```
+
+   and the `containers` entry under the comment that begins "RunnerSandbox is each conversation's
+   sandbox" the same way.
+
+3. Run `bun run wrangler login`, then `bun run deploy`. It builds the image and deploys.
 4. Set the limits you want before anyone uses them: `SANDBOX_WORKSPACES`,
    `SANDBOX_DAILY_MINUTES` and `SANDBOX_MONTHLY_BUDGET`
    ([Sandboxes](self-hosting.md#sandboxes)). Without them, every workspace on the server may use

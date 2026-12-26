@@ -9,7 +9,8 @@
  * them yet, so what an agent wrote in its working tree, or an issue's text, never decides what
  * runs.
  */
-import { z } from "zod";
+import * as v from "valibot";
+import { array, check, maxLength, pipe, string } from "./schema";
 
 /** The limits of a repository's checks, which need no person to keep. */
 export const CHECK_LIMITS = {
@@ -54,16 +55,21 @@ function hasControlCharacter(text: string): boolean {
 }
 
 /** One check: a bash command line, run in the repository's root. */
-export const checkCommand = z
-	.string()
-	.max(CHECK_LIMITS.commandLength, `A check is at most ${CHECK_LIMITS.commandLength} characters`)
-	.refine((command) => !hasControlCharacter(command), CHECK_ONE_LINE)
-	.refine((command) => command.trim() !== "", "A check cannot be empty")
-	.transform((command) => command.trim());
+export const checkCommand = pipe(
+	string(),
+	maxLength(
+		CHECK_LIMITS.commandLength,
+		`A check is at most ${CHECK_LIMITS.commandLength} characters`,
+	),
+	check((command: string) => !hasControlCharacter(command), CHECK_ONE_LINE),
+	check((command: string) => command.trim() !== "", "A check cannot be empty"),
+	v.transform((command: string) => command.trim()),
+);
 
 /** A repository's checks, in the order they run. None means no checks. */
-export const repositoryChecksInput = z
-	.array(checkCommand)
-	.max(CHECK_LIMITS.commands, `A repository has at most ${CHECK_LIMITS.commands} checks`);
+export const repositoryChecksInput = pipe(
+	array(checkCommand),
+	maxLength(CHECK_LIMITS.commands, `A repository has at most ${CHECK_LIMITS.commands} checks`),
+);
 
-export type RepositoryChecksInput = z.input<typeof repositoryChecksInput>;
+export type RepositoryChecksInput = v.InferInput<typeof repositoryChecksInput>;

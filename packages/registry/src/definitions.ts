@@ -18,7 +18,7 @@ import {
 	type SandboxRepository,
 } from "@gateweave/agents-model";
 import { and, eq, isNull } from "drizzle-orm";
-import type { z } from "zod";
+import type * as v from "valibot";
 import { forgetAgentReaders } from "./code-readers";
 import {
 	agentAssets,
@@ -35,7 +35,7 @@ import { type Db, toAgent } from "./state";
 /** A change to an agent that is refused, with a message fit to show the person who asked. */
 export class AgentError extends Error {}
 
-type Definition = z.output<typeof agentDefinitionInput>;
+type Definition = v.InferOutput<typeof agentDefinitionInput>;
 
 export function createAgent(db: Db, input: Definition, now: number): Agent {
 	checkInstructions(db, input.instructions, null);

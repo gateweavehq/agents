@@ -6,10 +6,23 @@ import {
 	type WikiPage,
 	wikiStartInput,
 } from "@gateweave/agents-model";
+import { maxLength, object, pipe, string } from "@gateweave/agents-model/schema";
 import { createServerFn } from "@tanstack/react-start";
-import { z } from "zod";
+import * as v from "valibot";
 
-const id = z.string().min(1).max(64);
+import { rowId, workspaceSlug, zodShapedValidator } from "#/lib/validator";
+
+/** What the wiki page sends to read a page, and to start a wiki. */
+export const wikiPageInput = object({
+	slug: workspaceSlug,
+	repositoryId: rowId,
+	page: v.optional(pipe(string(), maxLength(64))),
+});
+export const wikiStartSaveInput = object({
+	slug: workspaceSlug,
+	repositoryId: rowId,
+	choice: wikiStartInput,
+});
 
 /** The registry of the workspace `slug`, or null if the caller may not see the workspace. */
 async function registryOf(slug: string) {
@@ -22,7 +35,7 @@ async function registryOf(slug: string) {
 
 /** Every repository with its wiki. */
 export const getWikis = createServerFn({ method: "GET" })
-	.validator(z.string().min(1))
+	.validator(zodShapedValidator(workspaceSlug))
 	.handler(async ({ data: slug }): Promise<WikiEntry[] | null> => {
 		const registry = await registryOf(slug);
 		return registry ? registry.listWikis() : null;
@@ -30,9 +43,7 @@ export const getWikis = createServerFn({ method: "GET" })
 
 /** A repository's wiki and one of its pages: the one asked for, or the first. */
 export const getWiki = createServerFn({ method: "GET" })
-	.validator(
-		z.object({ slug: z.string().min(1), repositoryId: id, page: z.string().max(64).optional() }),
-	)
+	.validator(zodShapedValidator(wikiPageInput))
 	.handler(async ({ data }): Promise<{ wiki: WikiDetail; page: WikiPage | null } | null> => {
 		const registry = await registryOf(data.slug);
 		if (!registry) return null;
@@ -49,7 +60,7 @@ export const getWiki = createServerFn({ method: "GET" })
 
 /** Has the repository's wiki written by the model chosen, with the workspace's key. */
 export const startWiki = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), repositoryId: id, choice: wikiStartInput }))
+	.validator(zodShapedValidator(wikiStartSaveInput))
 	.handler(async ({ data }): Promise<{ generation: string }> => {
 		const { currentMember } = await import("#/server/access");
 		const member = await currentMember(data.slug);

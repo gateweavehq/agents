@@ -43,10 +43,12 @@ import {
 	teamInput,
 	writtenAssetInput,
 } from "@gateweave/agents-model";
+import { integer, minValue, object, pipe, strictObject } from "@gateweave/agents-model/schema";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { changedFields, hostOf } from "#/lib/audit-events";
 import { saveChecksWithAudit } from "#/lib/repository-checks-audit";
+import { rowId, workspaceSlug, zodShapedValidator } from "#/lib/validator";
 import type { FileDiff } from "#/lib/version-diff";
 import type { McpOAuthHealth } from "#/server/mcp-health";
 
@@ -179,9 +181,26 @@ export const getAgent = createServerFn({ method: "GET" })
 		return registry ? registry.getAgent(data.agentId) : null;
 	});
 
+const RELOAD_AGENT = "Reload this page and reopen the agent before saving.";
+
+/** What the agent page sends to define an agent, to save a whole edit, and to move one pin. */
+export const agentCreateInput = object({ slug: workspaceSlug, agent: agentDefinitionInput });
+export const agentUpdateInput = object({
+	slug: workspaceSlug,
+	agentId: rowId,
+	agent: agentDefinitionUpdate,
+	// zod's `error` on the number was every problem's message, the whole-number check's included.
+	expectedRevision: pipe(integer(RELOAD_AGENT), minValue(0, RELOAD_AGENT)),
+});
+export const agentPinMoveInput = object({
+	slug: workspaceSlug,
+	agentId: rowId,
+	pin: agentPinInput,
+});
+
 /** Defines an agent run by Gateweave. */
 export const createAgent = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), agent: agentDefinitionInput }))
+	.validator(zodShapedValidator(agentCreateInput))
 	.handler(async ({ data }): Promise<Agent> => {
 		const { registry, audit } = await managedOf(data.slug);
 		const agent = await registry.createAgent(data.agent);
@@ -209,17 +228,7 @@ function changedTargets(values: string[], previous: string[]): string[] {
 }
 
 export const updateAgent = createServerFn({ method: "POST" })
-	.validator(
-		z.object({
-			slug: z.string().min(1),
-			agentId: id,
-			agent: agentDefinitionUpdate,
-			expectedRevision: z
-				.number({ error: "Reload this page and reopen the agent before saving." })
-				.int()
-				.nonnegative(),
-		}),
-	)
+	.validator(zodShapedValidator(agentUpdateInput))
 	.handler(async ({ data }): Promise<Agent> => {
 		const { registry, audit } = await managedOf(data.slug);
 		const before = await registry.getAgent(data.agentId);
@@ -262,7 +271,7 @@ export const updateAgent = createServerFn({ method: "POST" })
  * short of a field.
  */
 export const moveAgentPin = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), agentId: id, pin: agentPinInput }))
+	.validator(zodShapedValidator(agentPinMoveInput))
 	.handler(async ({ data }): Promise<Agent> => {
 		const { registry, audit } = await managedOf(data.slug);
 		const moved = await registry.moveAgentPin(data.agentId, data.pin);
@@ -469,8 +478,15 @@ export const scanRepository = createServerFn({ method: "POST" })
  * and how many there were, before and after. Not the commands: the log keeps no free text, and
  * what ran is in each pull request.
  */
+/** What an admin sends to save a repository's checks. */
+export const repositoryChecksSaveInput = object({
+	slug: workspaceSlug,
+	repositoryId: rowId,
+	checks: repositoryChecksInput,
+});
+
 export const setRepositoryChecks = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), repositoryId: id, checks: repositoryChecksInput }))
+	.validator(zodShapedValidator(repositoryChecksSaveInput))
 	.handler(async ({ data }): Promise<string[]> => {
 		const { registry, audit, workspaceId } = await managedOf(data.slug);
 		const { latestRepositoryChecksDigest } = await import("#/server/audit");
@@ -489,15 +505,16 @@ export const setRepositoryChecks = createServerFn({ method: "POST" })
 		return checks;
 	});
 
+/** What the owner sends to grant or revoke review continuation for one repository. */
+export const reviewContinuationConsentInput = strictObject({
+	slug: workspaceSlug,
+	repositoryId: rowId,
+	reviewers: reviewContinuationReviewers,
+});
+
 /** An empty list revokes the workspace owner's consent for this repository. */
 export const setReviewContinuationConsent = createServerFn({ method: "POST" })
-	.validator(
-		z.strictObject({
-			slug: z.string().min(1),
-			repositoryId: id,
-			reviewers: reviewContinuationReviewers,
-		}),
-	)
+	.validator(zodShapedValidator(reviewContinuationConsentInput))
 	.handler(async ({ data }): Promise<boolean> => {
 		const { demoEnabled, OFF_IN_DEMO } = await import("#/server/demo/mode");
 		if (demoEnabled()) throw new Error(OFF_IN_DEMO);
@@ -642,9 +659,12 @@ export const editLibraryAsset = createServerFn({ method: "POST" })
 		return registry.editLibraryAsset(data.edit);
 	});
 
+export const mcpServerCreateInput = object({ slug: workspaceSlug, server: mcpServerInput });
+export const mcpServerEditFormInput = object({ slug: workspaceSlug, server: mcpServerEditInput });
+
 /** Adds a remote MCP server to the library from its settings. Returns its id. */
 export const createMcpServer = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), server: mcpServerInput }))
+	.validator(zodShapedValidator(mcpServerCreateInput))
 	.handler(async ({ data }): Promise<string> => {
 		const { registry, audit } = await managedOf(data.slug);
 		const assetId = await registry.createMcpServer(data.server);
@@ -658,7 +678,7 @@ export const createMcpServer = createServerFn({ method: "POST" })
 
 /** Saves a library MCP server's settings as its next version. Returns the version it is at now. */
 export const editMcpServer = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), server: mcpServerEditInput }))
+	.validator(zodShapedValidator(mcpServerEditFormInput))
 	.handler(async ({ data }): Promise<number> => {
 		const { registry, audit } = await managedOf(data.slug);
 		const version = await registry.editMcpServer(data.server);

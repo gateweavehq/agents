@@ -1,0 +1,163 @@
+{
+	"pins": [
+		{
+			"taken": null
+		},
+		{
+			"taken": {
+				"workspaceId": "w_1",
+				"mailboxId": "mb-1",
+				"notBefore": 1700000000000
+			}
+		},
+		{
+			"taken": {
+				"workspaceId": "w_1",
+				"mailboxId": "mb-1",
+				"notBefore": 0
+			}
+		},
+		{
+			"taken": false
+		},
+		{
+			"taken": false
+		},
+		{
+			"taken": false
+		},
+		{
+			"taken": false
+		},
+		{
+			"taken": false
+		},
+		{
+			"taken": false
+		},
+		{
+			"taken": {
+				"workspaceId": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+				"mailboxId": "mb-1",
+				"notBefore": 1700000000000
+			}
+		},
+		{
+			"taken": false
+		},
+		{
+			"taken": false
+		},
+		{
+			"taken": false
+		},
+		{
+			"taken": false
+		},
+		{
+			"taken": false
+		},
+		{
+			"taken": false
+		},
+		{
+			"taken": false
+		}
+	],
+	"scopes": [
+		{
+			"taken": {
+				"workspaceId": "w-1",
+				"triggerId": "0f6d897e-1b2c-4d5e-8f90-123456789abc",
+				"repository": "gateweave-fixture/mmo-71",
+				"flowRevision": "rev.1:a_b-c"
+			}
+		},
+		{
+			"taken": false
+		},
+		{
+			"taken": false
+		},
+		{
+			"taken": {
+				"workspaceId": "w-1",
+				"triggerId": "0F6D897E-1B2C-4D5E-8F90-123456789ABC",
+				"repository": "gateweave-fixture/mmo-71",
+				"flowRevision": "rev.1:a_b-c"
+			}
+		},
+		{
+			"taken": false
+		},
+		{
+			"taken": false
+		},
+		{
+			"taken": {
+				"workspaceId": "w-1",
+				"triggerId": "00000000-0000-0000-0000-000000000000",
+				"repository": "gateweave-fixture/mmo-71",
+				"flowRevision": "rev.1:a_b-c"
+			}
+		},
+		{
+			"taken": false
+		},
+		{
+			"taken": false
+		},
+		{
+			"taken": false
+		},
+		{
+			"taken": false
+		},
+		{
+			"taken": false
+		},
+		{
+			"taken": false
+		},
+		{
+			"taken": false
+		},
+		{
+			"taken": false
+		},
+		{
+			"taken": false
+		}
+	],
+	"bodies": [
+		{
+			"id": "mail-received:w_1:mb-1:7c9e6679-7425-40de-944b-e07fc1f90ae7",
+			"body": "{\"type\":\"message.received\",\"data\":{\"workspaceId\":\"w_1\",\"mailboxId\":\"mb-1\",\"messageId\":\"7c9e6679-7425-40de-944b-e07fc1f90ae7\"}}",
+			"text": "Review the incoming Gateweave Mail message identified below.\n\n{\"workspaceId\":\"w_1\",\"mailboxId\":\"mb-1\",\"messageId\":\"7c9e6679-7425-40de-944b-e07fc1f90ae7\"}"
+		},
+		null,
+		null,
+		null,
+		null,
+		null,
+		null,
+		null,
+		null,
+		null,
+		null,
+		null,
+		null,
+		null,
+		null,
+		null,
+		{
+			"id": "mail-received:w_1:mb-1:7c9e6679-7425-40de-944b-e07fc1f90ae7",
+			"body": "{\"type\":\"message.received\",\"data\":{\"workspaceId\":\"w_1\",\"mailboxId\":\"mb-1\",\"messageId\":\"7c9e6679-7425-40de-944b-e07fc1f90ae7\"}}",
+			"text": "Review the incoming Gateweave Mail message identified below.\n\n{\"workspaceId\":\"w_1\",\"mailboxId\":\"mb-1\",\"messageId\":\"7c9e6679-7425-40de-944b-e07fc1f90ae7\"}"
+		},
+		null,
+		null,
+		null,
+		null
+	]
+}

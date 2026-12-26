@@ -8,6 +8,181 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/agents/releases) carries the same
 notes. Publishing a release deploys it to Gateweave Cloud.
 
+## [0.41.3] - 2026-12-26
+
+A small release. A refused request no longer repeats what was sent.
+
+### Fixed
+
+- **Refusals name the field, not the value.** Since 0.41.2, when the server refused a request from the web app because a value had the wrong form, its answer to that browser contained the whole input. It now names the field and the rule only, in the words used before. [#606](https://github.com/gateweavehq/agents/pull/606)
+
+### Internal
+
+- The tools an agent calls, the MCP tools and the review findings are described and checked with Valibot instead of zod. What the model and every MCP client see is the same, compared over more than 5,800 recorded inputs. [#606](https://github.com/gateweavehq/agents/pull/606)
+
+### Upgrade
+
+No migration in this release, and no new variable, secret or binding. Rolling back to 0.41.2 loses nothing but the changes above.
+
+## [0.41.2] - 2026-12-26
+
+A small release. A check round that could not be verified is no longer called failed, and the chat loads less JavaScript.
+
+### Fixed
+
+- **"Not verified" instead of "failed".** When no check failed but the sandbox could not say whether the checkout was still the same commit, the round was reported as failed. The tool's answer, the evidence and the chat card now say that it was not verified. It still counts toward the three rounds of a run, so what is pushed and when a draft opens stay the same. [#598](https://github.com/gateweavehq/agents/pull/598)
+
+### Changed
+
+- **The chat loads less.** The part that shows an agent's Markdown drops from 50 to 27 kB (gzip). Replies look the same, and links are still limited to http and https. [#601](https://github.com/gateweavehq/agents/pull/601)
+
+- **Sandboxes have Node 26.15.1**, instead of Node 24. pnpm and Yarn still come in the version a repository's `packageManager` names. [#604](https://github.com/gateweavehq/agents/pull/604)
+
+### Internal
+
+- Page addresses are read with Valibot instead of zod, with the same result for every recorded case. [#602](https://github.com/gateweavehq/agents/pull/602), [#604](https://github.com/gateweavehq/agents/pull/604)
+- 29 tests send hostile text through the MCP tools' text fields. [#597](https://github.com/gateweavehq/agents/pull/597)
+- Builds and tests run on Node 26, TypeScript is 7.1.2, and new package versions wait three days instead of fourteen. A security fix can be let in earlier by name. [#599](https://github.com/gateweavehq/agents/pull/599), [#604](https://github.com/gateweavehq/agents/pull/604)
+
+### Upgrade
+
+No migration in this release, and no new variable, secret or binding. Rolling back to 0.41.1 loses nothing but the changes above.
+
+## [0.41.1] - 2026-12-25
+
+A small release of fixes. New set-ups start from the current DeepSeek model, and evidence statuses that GitHub refuses are no longer sent again every hour.
+
+### Changed
+
+- **DeepSeek V4.1 Flash 1214 for new set-ups.** From 28 December 2026 Cloudflare serves requests for `deepseek-v4.1-flash-1017` with 1214, at the same prices. The review dialog, the Track connect step and the Track triage dialog now preselect 1214. Saved agents are not changed and keep working. [#595](https://github.com/gateweavehq/agents/pull/595)
+- **A shorter way to a first answer.** The quickstart offers a workspace's own Anthropic, OpenAI or Google key before the Workers AI token. A copy turns sandboxes on by removing a mark in `wrangler.jsonc`; as the file stands, a deploy has no sandbox, as before. [#591](https://github.com/gateweavehq/agents/pull/591)
+
+### Fixed
+
+- **Statuses GitHub refuses.** When the GitHub App lacks the "Commit statuses" permission, each check evidence status failed and was tried again every hour without end. A refusal that a retry cannot heal now ends the job, is logged once, and that installation takes no new status jobs for a day. Other failures are still tried again. [#593](https://github.com/gateweavehq/agents/pull/593)
+- **Connect Track.** When Track's MCP endpoint is off, the step says which setting to change. [#591](https://github.com/gateweavehq/agents/pull/591)
+- **Sandbox idle minutes.** Settings › Models named 5 minutes even where `SANDBOX_IDLE_MINUTES` sets another number. It now shows the server's value. [#592](https://github.com/gateweavehq/agents/pull/592)
+
+### Upgrade
+
+No migration in this release, and no new variable, secret or binding. Rolling back to 0.41.0 loses nothing but the fixes above.
+
+## [0.41.0] - 2026-12-25
+
+A small release of fixes. A new workspace's overview now offers the quickstart's first run, every page has a tab title of its own again, and a failed Claude Code or Codex turn says why it stopped.
+
+### Fixed
+
+- **A new workspace's first run.** With no repositories, the overview offered only Connect GitHub or GitLab, though the quickstart's first run needs no repository. An owner or admin now also gets "Talk to an agent": choose a model, define an agent, open Chat. A member gets Open Chat and is told who defines agents and who connects repositories. Once agents exist, it says "Chat with your agents". The New agent dialog says that instructions are optional and links the library. [#586](https://github.com/gateweavehq/agents/pull/586)
+- **Tab titles.** The workspace list, sign-in, the invitation pages and "Page not found" kept the tab title of the page before them, which a screen reader announces as the page's name. A page without a title of its own now shows "Gateweave Agents". [#584](https://github.com/gateweavehq/agents/pull/584)
+- **Why a Claude Code turn failed.** When Claude Code's result carried a list of errors, the outcome said only that Claude Code could not finish. It now quotes those errors, with any key in them masked. [#585](https://github.com/gateweavehq/agents/pull/585)
+- **Why a Codex turn stopped.** A Codex turn cut off by its time or memory limit after any warning blamed the warning. It now names the limit, and still quotes the warning when Codex stopped by itself. [#583](https://github.com/gateweavehq/agents/pull/583)
+
+### Internal
+
+- agents 0.36.0, @cloudflare/ai-chat 0.12.6, Wrangler 4.173.1, Miniflare 5.20261208.1, the Workers plugin for Vitest 1.11.3, Playwright 1.66.0 and @types/node 26.6.12. The MCP server package stays at 2.4.0, the version agents 0.36.0 pins, so it is not installed twice. [#579](https://github.com/gateweavehq/agents/pull/579)
+- The review replay records the tokens, cost and time of each model call, per row and per run. [#581](https://github.com/gateweavehq/agents/pull/581)
+- The lock repair says why it cannot go on when main no longer has a file it patches. [#578](https://github.com/gateweavehq/agents/pull/578)
+- Docs-only: why Wrangler stays on Node.js, and how deployed copies build. [#580](https://github.com/gateweavehq/agents/pull/580)
+
+### Upgrade
+
+No migration in this release, and no new variable, secret or binding. Rolling back to 0.40.0 loses nothing but the fixes above.
+
+## [0.40.0] - 2026-12-24
+
+**Before you update a copy that Workers Builds deploys:** this release builds with Bun. If the build command under the Worker's Settings › Build starts with `pnpm`, change it to `npm run build` and the deploy command to `npm run deploy` first. Both also work with the release you run now. Otherwise the build stops and your copy keeps its old version. See [Updating](https://github.com/gateweavehq/agents/blob/main/docs/self-hosting.md#updating).
+
+Agents is now installed and run with Bun 1.5 instead of pnpm. Agents itself works as before.
+
+### Changed
+
+- **Built with Bun.** `bun install` and `bun run deploy` take the place of `pnpm install` and `pnpm run deploy`, and `bun run wrangler` that of `pnpm wrangler`. The locked versions, the overrides and the patch are the same, and Node.js stays: Wrangler, the build and the tests run on it. A new version of a package still has to be 14 days old before an install takes it. See [docs/bun.md](https://github.com/gateweavehq/agents/blob/main/docs/bun.md). [#572](https://github.com/gateweavehq/agents/pull/572)
+
+### Security
+
+- **Stored values sealed with a key derived from `BETTER_AUTH_SECRET`.** Since 0.37.0, owners and admins see a notice on the Models settings page while a workspace still has values encrypted with a key derived from `BETTER_AUTH_SECRET`; 0.37.0 to 0.39.1 left this note out. Changing `BETTER_AUTH_SECRET` makes those values unreadable. Self-hosters should set a `SECRETS_KEY` and keep a copy of it securely: each such value is then sealed again with `SECRETS_KEY` the next time it is used. Keep `BETTER_AUTH_SECRET` unchanged until the notice is gone. See [The key that encrypts workspaces' secrets](docs/self-hosting.md#the-key-that-encrypts-workspaces-secrets). [#435](https://github.com/gateweavehq/agents/pull/435)
+
+### Upgrade
+
+Install [Bun](https://bun.com/docs/installation) 1.5 if you deploy from the command line, then run `bun install` and `bun run deploy`. The first `bun install` replaces what pnpm put in `node_modules`. There is no migration, and no new variable, secret or binding, so you can go back to 0.39.1 without losing anything.
+
+## [0.39.1] - 2026-12-24
+
+A corrections release: two small fixes in the interface, truthful sandbox timing on the agent page, and the guides corrected where they were wrong — above all about who pays for model usage. The sign-in library and the AI SDKs are updated.
+
+### Fixed
+
+- The agent page now says how many minutes this server actually keeps a sandbox awake while an agent is idle, reading the server's own `SANDBOX_IDLE_MINUTES` instead of naming the default. [#567](https://github.com/gateweavehq/agents/pull/567)
+- Where sign-up is closed, the sign-in page asks for an invitation instead of offering a sign-up that cannot succeed. [#563](https://github.com/gateweavehq/agents/pull/563)
+- When the settings page cannot reach the server, it says so instead of showing empty settings. [`fb2bb2c`](https://github.com/gateweavehq/agents/commit/fb2bb2c8)
+
+### Documentation
+
+- **Who pays for model usage, stated plainly.** A Workers AI model is billed to the Cloudflare account that `WORKERS_AI_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` name, by the token, on that account's bill; usage of a provider key a workspace adds is paid to that provider, never to Cloudflare. With `WORKERS_AI_DAILY_DOLLARS` set, each workspace may spend that much on Workers AI in a day (UTC), checked as each turn starts — a turn already let in can go past it. The guides previously said model usage is never on the Cloudflare bill, which is wrong for Workers AI. [#564](https://github.com/gateweavehq/agents/pull/564)
+- Five smaller corrections in the same pass: the wiki Workflow's name is unique per account, so a second deployment must rename it too; the removed Workers AI models are written of in the past tense, as they no longer answer; and three smaller points. The Track guides name the settings menu Models. [#564](https://github.com/gateweavehq/agents/pull/564), [#566](https://github.com/gateweavehq/agents/pull/566)
+
+### Internal
+
+- **Sign-in library updated.** better-auth and its plugins move from 1.7.29 to 1.7.30, and the patch Gateweave carries on `@better-auth/oauth-provider` — which keeps the consent a token was granted under on the token itself — is ported to 1.7.30. `jose` 6.3.0 to 6.3.1. The AI SDKs for Anthropic, Google, OpenAI and MCP are updated, as are the smaller development dependencies. [#565](https://github.com/gateweavehq/agents/pull/565)
+- Dependabot waits 14 days before proposing a version, matching the install-time minimum age. [#562](https://github.com/gateweavehq/agents/pull/562)
+
+### Upgrade
+
+No migration in this release, and no new setting or secret. The existing optional `AGENTS_MAIL_ORIGIN` is now listed in the self-hosting guide's settings table and in `.dev.vars.example`. Rolling back to 0.39.0 loses nothing but the corrections above.
+
+## [0.39.0] - 2026-12-24
+
+Gateweave Agents adds rules on MCP tool calls: a workspace can refuse or allow an agent's call by the input it carries, and each enforced decision is noted in the call's ledger. It also stages reading a repository's code and pull requests over MCP for people an owner or admin names. That work ships off: no tool reads code unless the deployment sets `CODE_MCP`. HTML pages now refuse camera, microphone, location, payment and USB access.
+
+### Added
+
+- **Rules on MCP tool calls.** On the MCP page, owners and admins can write rules that refuse or allow an agent's MCP tool calls by their input. A rule can name an agent, a server and a tool, and holds up to eight conditions on the input: equals, contains, prefix and exists, and their negations. Refuse rules always win. Once an allow rule matches a call's scope, a call in that scope that no allow rule accepts is refused; the page warns before the workspace's first allow rule is saved. A rule whose agent or server is removed, or whose tool leaves the server's accepted pin, goes inert and is shown struck through. Each workspace can have up to 100 rules. Every enforced decision is recorded on the call (`rule_id`, `rule_effect`); members cannot read rule conditions. This is a guardrail against mistakes, not a security boundary: a prefix match on a URL is not a host check. [#532](https://github.com/gateweavehq/agents/pull/532)
+- **Reading code over MCP, staged and off.** A new OAuth scope, `agents:code`, is granted only when a client asks for it beside `agents` and the person approves it; it is never a default, and registration or a refresh does not add it. [#541](https://github.com/gateweavehq/agents/pull/541), [#542](https://github.com/gateweavehq/agents/pull/542)
+  - **Opening a repository.** On a GitHub repository's page, the person who linked its installation, while still an owner or admin, can make it "Readable over MCP" and name readers. Any owner or admin can close it or remove a reader. A repository closes, and its readers are dropped, when it leaves the installation or is reached through another one. A member who leaves loses their grants. Four audit actions record these changes. [#540](https://github.com/gateweavehq/agents/pull/540), [#546](https://github.com/gateweavehq/agents/pull/546)
+  - **The tools.** With `CODE_MCP=1`, a token with `agents:code` can use `list_code_repositories` and `read_file`. The pull request tools, `read_pull_request` and `read_pull_request_diff`, also need `CODE_MCP_PULLS=1`. They read branches, tags and pull request heads, never write, and return content as untrusted repository data. [#544](https://github.com/gateweavehq/agents/pull/544), [#545](https://github.com/gateweavehq/agents/pull/545), [#560](https://github.com/gateweavehq/agents/pull/560)
+  - **Checks on every read.** Each read checks:
+    - the caller's membership and grant;
+    - that the installation is still linked by the person who opened the repository;
+    - that this person is still an owner or admin;
+    - that the repository is still reached through the installation it was opened under.
+
+    Reads are limited per person and per day, recorded in a D1 audit table, and the records are pruned after 30 days. Only members can be readers today; named agents are shown as not reading yet. [#543](https://github.com/gateweavehq/agents/pull/543), [#547](https://github.com/gateweavehq/agents/pull/547)
+
+### Fixed
+
+- HTML pages send `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()`. Agents uses none of these features, so nothing in use changes. Passkeys, the clipboard and notifications are not affected. [#556](https://github.com/gateweavehq/agents/pull/556)
+- An expanded event payload on the Runs page can be scrolled with the keyboard and shows a focus outline. [#534](https://github.com/gateweavehq/agents/pull/534)
+
+### Internal
+
+- Dependencies must be 14 days old before an install accepts them, and the old exceptions are gone. The dependency audit fails closed on output it cannot read. 27 dependency updates, and `tsx`, which nothing ran, is dropped from the web app. [#555](https://github.com/gateweavehq/agents/pull/555), [#550](https://github.com/gateweavehq/agents/pull/550), [#528](https://github.com/gateweavehq/agents/pull/528), [#525](https://github.com/gateweavehq/agents/pull/525), [#537](https://github.com/gateweavehq/agents/pull/537), [#558](https://github.com/gateweavehq/agents/pull/558)
+- Staging-only: the Devin dispatcher checks Track and provider evidence before resuming a session. [#533](https://github.com/gateweavehq/agents/pull/533)
+- CI and deploy jobs can run on self-hosted runners when the repository variable `CI_RUNNER` is `self`. Four unused copied UI components are removed. pnpm 12.28.0. [#549](https://github.com/gateweavehq/agents/pull/549), [#548](https://github.com/gateweavehq/agents/pull/548), [#552](https://github.com/gateweavehq/agents/pull/552)
+- Docs and test-only changes: [#531](https://github.com/gateweavehq/agents/pull/531), [#551](https://github.com/gateweavehq/agents/pull/551), [#529](https://github.com/gateweavehq/agents/pull/529), [#530](https://github.com/gateweavehq/agents/pull/530), [#538](https://github.com/gateweavehq/agents/pull/538).
+
+### Upgrade
+
+This version adds one D1 migration, 0019, and three Registry migrations, 0076 to 0078. `pnpm run deploy` applies the D1 migration before it deploys. The Registry migrations run inside each workspace's registry when it next wakes after the deploy. Finish workspace moves before deploying, because a registry frozen for a move refuses migration writes. Every migration only adds; none rewrites or removes a row.
+
+- **Existing data.**
+  - **D1 0019** adds an empty `code_mcp_audit` table.
+  - **Registry 0076** adds an empty `tool_call_rules` table, and two empty columns on `tool_calls`. Earlier calls show no rule. A workspace has no rules until an owner or admin writes one, so tool calls behave as before.
+  - **Registry 0077** adds an empty `code_readers` table and two empty columns on `repositories`. Every existing repository starts closed for reading over MCP.
+  - **Registry 0078** adds one more column. It fills that column only for repositories already open for reading, and an upgrade from 0.38.0 has none.
+- **New optional settings.** `CODE_MCP` (`1` offers `list_code_repositories` and `read_file`), `CODE_MCP_PULLS` (`1` also offers the pull request tools, and only together with `CODE_MCP`) and `CODE_MCP_OWNERS` (GitHub accounts named to clients that may read code). All are unset by default, which keeps reading code over MCP off. Nothing has to be set.
+- **Rolling back to 0.38.0.** 0.38.0 runs on the new schema:
+  - it applies no migration over newer ones;
+  - it names its columns when it reads and writes;
+  - it leaves the new tables alone.
+
+  Its registry tests pass on a database migrated to 0078. The only extra failures are two tests that rewind the schema by hand and do not know the new tables. What you lose:
+  - **Rules on tool calls are no longer enforced.** A refuse rule stops refusing, and an allow list stops closing.
+  - The code-reading tools are gone. 0.38.0 ignores `agents:code` on tokens it accepts.
+  - While old code runs, a workspace move refuses to start ("The two objects' tables differ"), so no data is lost. Moves resume after the newer version is deployed again.
+
+  Never drop the added tables, columns or migration rows by hand.
+
 ## [0.38.0] - 2026-12-10
 
 Gateweave Agents now pins the tools of each library MCP server: once a server's tools are first seen, a new or changed tool is kept away from the model until an owner or admin accepts it, unless the workspace chooses to accept changes automatically. Also new are a workspace-wide page of MCP calls, replaceable memory notes and a way to check whether a coding run's pull request matches an expected file.

@@ -5,6 +5,7 @@ import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promise
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { jsonIn } from "./engines.mjs";
+import { addCall, emptyMeter, meterLine, perRowLine, runUsage } from "./usage.mjs";
 
 const REPO = /^\w[\w.-]*(\/\w[\w.-]*)?$/;
 const REVISION = /^[0-9a-f]{7,40}$/i;
@@ -82,15 +83,18 @@ ${model.reviewMessage(diff, view.criteria)}`;
 
 /** The reply as the product's tool takes it: the whole submission is valid, or none of it is. */
 export function parseFindings(model, reply) {
-	const parsed = model.reviewInput.safeParse(jsonIn(reply));
+	const parsed = model.v.safeParse(model.reviewInput, jsonIn(reply));
 	if (!parsed.success) {
-		const why = parsed.error.issues
+		const why = parsed.issues
 			.slice(0, 3)
-			.map((issue) => `${issue.path.join(".") || "reply"}: ${issue.message}`)
+			.map((issue) => {
+				const path = (issue.path ?? []).map((step) => step.key).join(".");
+				return `${path || "reply"}: ${issue.message}`;
+			})
 			.join("; ");
 		throw new Error(`The reply is not a valid ${model.REVIEW_TOOL} input: ${why}`);
 	}
-	return parsed.data.findings;
+	return parsed.output.findings;
 }
 
 /** `fix` is `{ diff, reason }`: a null diff says why the judge has no patch. */
@@ -223,6 +227,16 @@ export function summaryOf(rows, totals, { reviewer, judge }) {
 		`- Precision of the top 5 of each row: ${pct(totals.topPrecision)} (${totals.topFindings} findings shown).`,
 		`- Findings: ${totals.real} real, ${totals.unsure} unsure, ${totals.false} false.`,
 	);
+	// What the run used: the figure a cheaper model is compared by (AGT-377, P1 and P2).
+	const used = runUsage(rows);
+	lines.push(
+		"",
+		"## Cost and time",
+		"",
+		meterLine("Reviewer", reviewer, used.reviewer),
+		meterLine("Judge", judge, used.judge),
+		perRowLine(used.reviewer, used.reviewed),
+	);
 	const failed = rows.filter((row) => row.status === "failed");
 	lines.push("", "## Rows that failed to run, counted as misses", "");
 	if (failed.length === 0) lines.push("None.");
@@ -271,7 +285,8 @@ async function readResults(file) {
 
 // 3: a diff the product skips is a skipped row (an older file may hold such a row as done), and the
 // prompts and the organization are part of what a resume has to match.
-const RESULTS_VERSION = 3;
+// 4: each row keeps the tokens, cost and time of its model calls, so a run's total covers every row.
+const RESULTS_VERSION = 4;
 
 /** The product does not review this pull request, so the row is a miss with no findings. */
 class SkippedByProduct extends Error {}
@@ -302,8 +317,9 @@ const asFix = (fix) => (typeof fix === "string" ? { diff: fix, reason: null } : 
 /**
  * Runs every row of the set and writes `results.json` and `summary.md` to `out`.
  * `deps.prepare(view, dir)` builds the clean history in `dir` and returns the diff and a way to
- * read the fix for the judge; `deps.review(prompt, dir)` and `deps.judge(prompt, dir)` return a
- * model's reply. A row that fails is a miss with no findings, and runs again on a resume.
+ * read the fix for the judge; `deps.review(prompt, dir, { onUsage })` and `deps.judge(prompt, dir,
+ * { onUsage })` return a model's reply and report each call's usage. A row that fails is a miss
+ * with no findings, and runs again on a resume; what its calls used is kept with it.
  *
  * A row's id is only a label the set gives it. The rows are kept in a Map and saved as a list, and
  * every row works in a folder the system names, so no id decides a path or a property.
@@ -366,13 +382,24 @@ export async function runReplay({
 			const base = { id: entry.id, repo, pr, pre_fix };
 			const rowDir = await mkdtemp(join(scratch, "row-"));
 			const dir = join(rowDir, "repo");
+			// What this row's calls used, by role. A role with no call stays null: not recorded.
+			const usage = { reviewer: null, judge: null };
+			const meterFor = (role) => ({
+				onUsage: (call) => {
+					usage[role] = addCall(usage[role] ?? emptyMeter(), call);
+				},
+			});
 			try {
 				const history = await deps.prepare(entry.reviewer, dir);
 				const skipped = skipReason(model, history, entry.reviewer.criteria);
 				if (skipped) throw new SkippedByProduct(skipped);
 				const submitted = parseFindings(
 					model,
-					await deps.review(reviewPrompt(model, entry.reviewer, history.diff), dir),
+					await deps.review(
+						reviewPrompt(model, entry.reviewer, history.diff),
+						dir,
+						meterFor("reviewer"),
+					),
 				);
 				// Whether a finding sits on the diff the reviewer was given, as the product decides it.
 				const parsedDiff = model.parseDiff(history.diff);
@@ -386,7 +413,7 @@ export async function runReplay({
 					const fix = asFix(await history.fixDiff(entry.judge));
 					fixPatch = { available: fix.diff !== null, reason: fix.reason ?? null };
 					verdicts = parseVerdicts(
-						await deps.judge(judgePromptFor(entry.judge, findings, fix), dir),
+						await deps.judge(judgePromptFor(entry.judge, findings, fix), dir, meterFor("judge")),
 						findings.length,
 					);
 				}
@@ -395,6 +422,7 @@ export async function runReplay({
 					status: "done",
 					fixPatch,
 					findings: findings.map((f, i) => ({ ...f, ...verdicts[i] })),
+					usage,
 				});
 			} catch (error) {
 				// A row that stopped because the run was interrupted is not a failed row.
@@ -404,6 +432,7 @@ export async function runReplay({
 					status: error instanceof SkippedByProduct ? "skipped" : "failed",
 					error: error instanceof Error ? error.message : String(error),
 					findings: [],
+					usage,
 				});
 			}
 			log(`row ${entry.id}: ${done.get(entry.id)?.status}`);
@@ -421,9 +450,10 @@ export async function runReplay({
 
 	const rows = entries.map((entry) => done.get(entry.id));
 	const totals = score(model, rows);
+	const used = runUsage(rows);
 	await writeAtomic(
 		file,
-		`${JSON.stringify({ version: RESULTS_VERSION, set: setHash, prompts: promptHash, org, reviewer, judge, rows, totals }, null, 2)}\n`,
+		`${JSON.stringify({ version: RESULTS_VERSION, set: setHash, prompts: promptHash, org, reviewer, judge, rows, totals, usage: used }, null, 2)}\n`,
 	);
 	await writeAtomic(join(out, "summary.md"), summaryOf(rows, totals, { reviewer, judge }));
 	return { totals, rows };

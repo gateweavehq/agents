@@ -14,6 +14,7 @@ import { namesFile, oracleKind } from "./oracles";
 import type { ProofRun } from "./proof-scripts";
 import { lineOnDiff, parseDiff, readReviewDiff, restoreHead } from "./review-git";
 import { SANDBOX_SERVER, type WriteResult } from "./sandbox-tools";
+import { parseToolInput, toolInput } from "./tool-schema";
 import { traced } from "./tools";
 import type { RunRecorder } from "./trace";
 
@@ -322,11 +323,11 @@ export function reviewTools({
 	const submit = tool({
 		description:
 			"Submit the review once. The tool runs each proposed test itself and decides whether the finding is proven. Supply a test file and a command that names it.",
-		inputSchema: reviewInput,
+		inputSchema: toolInput(reviewInput),
 		execute: async (input) => {
 			// Parsed before the state changes, so a call the model must correct does not use up the
 			// review; the state changes before the first `await`, so two calls cannot both run.
-			const { findings } = reviewInput.parse(input);
+			const { findings } = parseToolInput(reviewInput, input);
 			if (state !== "idle") throw new Error("The review was already submitted");
 			state = "busy";
 			try {

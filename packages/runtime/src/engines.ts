@@ -117,7 +117,9 @@ export interface ChunkSink {
 export type EngineOutcome =
 	| { status: "succeeded" }
 	| { status: "failed"; error: string }
-	| { status: "unfinished" };
+	// `said`: how the turn would fail from what the CLI said last, a warning it went on from, for
+	// when it then stopped on its own. A time limit or a kill found in its exit comes first.
+	| { status: "unfinished"; said?: string };
 
 /** Follows one turn of an engine, a line of its output at a time. */
 export interface EngineTurn {
@@ -283,7 +285,8 @@ export async function settle(
 ): Promise<SettledOutcome> {
 	if (outcome.status !== "unfinished") return outcome;
 	const exit = await sandbox.engineExit().catch(() => null);
-	return { status: "failed", error: describeUnfinished(name, exit) };
+	const stopped = stoppedFromOutside(name, exit);
+	return { status: "failed", error: stopped ?? outcome.said ?? describeUnfinished(name, exit) };
 }
 
 /** Most lines, and characters, of the CLI's log that a turn it left unfinished quotes. */
@@ -310,8 +313,8 @@ export function logTail(log: string): string {
 export const TIMED_OUT_STATUS = 124;
 const KILLED = 137;
 
-/** Why a turn failed whose CLI ended without saying why, from how it ended. */
-export function describeUnfinished(name: string, exit: EngineExit | null): string {
+/** Why the CLI stopped when the sandbox's time limit or the kernel stopped it, else null. */
+function stoppedFromOutside(name: string, exit: EngineExit | null): string | null {
 	if (
 		exit?.code === TIMED_OUT_STATUS ||
 		(exit?.code === KILLED && exit.seconds >= ENGINE_SECONDS)
@@ -322,6 +325,13 @@ export function describeUnfinished(name: string, exit: EngineExit | null): strin
 	if (exit?.code === KILLED) {
 		return `${name} was killed before it finished, most likely because the sandbox ran out of memory.`;
 	}
+	return null;
+}
+
+/** Why a turn failed whose CLI ended without saying why, from how it ended. */
+export function describeUnfinished(name: string, exit: EngineExit | null): string {
+	const stopped = stoppedFromOutside(name, exit);
+	if (stopped !== null) return stopped;
 	const status = exit === null || exit.code === null ? "" : ` (exit status ${exit.code})`;
 	const said = exit && exit.log !== "" ? `. The end of its log:\n${exit.log}` : ".";
 	return `${name} stopped before it finished${status}${said}`;

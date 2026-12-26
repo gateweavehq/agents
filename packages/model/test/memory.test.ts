@@ -1,3 +1,4 @@
+import * as v from "valibot";
 import { expect, it } from "vitest";
 import {
 	agentDefinitionInput,
@@ -87,7 +88,7 @@ it("keeps the start of a memory for the audit log, and nothing of one about a pe
 });
 
 it("takes a memory of up to 2,000 characters about the workspace or one named thing", () => {
-	expect(memoryInput.parse({ text: "  The API is written in Rust.  ", kind: "fact" })).toEqual({
+	expect(v.parse(memoryInput, { text: "  The API is written in Rust.  ", kind: "fact" })).toEqual({
 		text: "The API is written in Rust.",
 		kind: "fact",
 		scope: "workspace",
@@ -98,7 +99,7 @@ it("takes a memory of up to 2,000 characters about the workspace or one named th
 		topicKey: null,
 		supersedes: null,
 	});
-	const refused = (input: unknown) => memoryInput.safeParse(input).success === false;
+	const refused = (input: unknown) => v.safeParse(memoryInput, input).success === false;
 	expect(refused({ text: "   ", kind: "fact" })).toBe(true);
 	expect(refused({ text: "x".repeat(MEMORY_LIMITS.text + 1), kind: "fact" })).toBe(true);
 	expect(refused({ text: "x".repeat(MEMORY_LIMITS.text), kind: "fact" })).toBe(false);
@@ -112,35 +113,35 @@ it("takes a memory of up to 2,000 characters about the workspace or one named th
 	expect(refused({ text: "x", kind: "fact", sourceUrl: "http://example.com" })).toBe(true);
 	expect(refused({ text: "x", kind: "fact", sourceUrl: "https://example.com/notes" })).toBe(false);
 	expect(
-		memoryEditInput.parse({ id: "m-1", text: "x", kind: "fact", sourceLabel: " " }),
+		v.parse(memoryEditInput, { id: "m-1", text: "x", kind: "fact", sourceLabel: " " }),
 	).toMatchObject({ sourceLabel: null });
 });
 
 it("gives an agent's note its own scope unless it names another, and memory to no agent unasked", () => {
-	expect(rememberInput.parse({ text: "x", kind: "fact" })).toMatchObject({
+	expect(v.parse(rememberInput, { text: "x", kind: "fact" })).toMatchObject({
 		scope: "agent",
 		expiresAt: null,
 		topicKey: null,
 		supersedes: null,
 	});
 	expect(
-		rememberInput.parse({ text: "x", kind: "fact", expiresAt: 1_800_000_000_000 }),
+		v.parse(rememberInput, { text: "x", kind: "fact", expiresAt: 1_800_000_000_000 }),
 	).toMatchObject({
 		expiresAt: 1_800_000_000_000,
 	});
-	expect(memoryInput.safeParse({ text: "x", kind: "fact", topicKey: "Bad Key" }).success).toBe(
+	expect(v.safeParse(memoryInput, { text: "x", kind: "fact", topicKey: "Bad Key" }).success).toBe(
 		false,
 	);
-	expect(memoryInput.safeParse({ text: "x", kind: "fact", topicKey: "staging-url" }).success).toBe(
-		true,
-	);
-	expect(recallInput.parse({ query: "" })).toEqual({
+	expect(
+		v.safeParse(memoryInput, { text: "x", kind: "fact", topicKey: "staging-url" }).success,
+	).toBe(true);
+	expect(v.parse(recallInput, { query: "" })).toEqual({
 		query: "",
 		scope: null,
 		limit: MEMORY_LIMITS.recallDefault,
 	});
 	expect(
-		agentDefinitionInput.parse({
+		v.parse(agentDefinitionInput, {
 			name: "Scout",
 			description: null,
 			provider: "anthropic",

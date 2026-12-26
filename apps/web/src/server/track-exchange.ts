@@ -53,6 +53,34 @@ export async function readCapped(response: Response, max: number): Promise<strin
 	return new TextDecoder().decode(bytes);
 }
 
+/**
+ * Whether Track's MCP endpoint is there, asked before the person leaves for Track's approval page.
+ * A self-hosted Track serves `/mcp` only once `BETTER_AUTH_URL` names its address, and answers 404
+ * until then, so only a 404 means "off". Anything else, a failure to reach it included, is left to
+ * the checks after the approval, which already say what went wrong.
+ */
+export async function trackMcpEndpoint(
+	mcpUrl: string,
+	fetcher = fetch,
+): Promise<"off" | "unknown"> {
+	try {
+		const response = await fetcher(mcpUrl, {
+			method: "POST",
+			redirect: "manual",
+			signal: AbortSignal.timeout(TRACK_CALL_TIMEOUT_MS),
+			headers: {
+				"content-type": "application/json",
+				accept: "application/json, text/event-stream",
+			},
+			body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "ping" }),
+		});
+		await response.body?.cancel().catch(() => {});
+		return response.status === 404 ? "off" : "unknown";
+	} catch {
+		return "unknown";
+	}
+}
+
 async function post(
 	trackOrigin: string,
 	path: string,

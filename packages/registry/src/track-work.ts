@@ -14,6 +14,7 @@ import {
 	TRACK_WORK_TOOLS,
 	type TrackWorkPlan,
 } from "@gateweave/agents-model";
+import { zodParse } from "@gateweave/agents-model/schema";
 import { createAgent } from "./definitions";
 import type { Db } from "./state";
 import { makeTrackAccess, type TrackTriageMade } from "./track-triage";
@@ -48,7 +49,7 @@ export function setUpTrackWork(
 	// which undoes the whole write.
 	const agent = createAgent(
 		db,
-		agentDefinitionInput.parse({
+		zodParse(agentDefinitionInput, {
 			name: plan.name,
 			description: `Works on the issues assigned to it in Gateweave Track (${new URL(plan.trackUrl).host}), and opens a pull request of its work.`,
 			provider: plan.provider,

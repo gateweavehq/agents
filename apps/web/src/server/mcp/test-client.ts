@@ -11,8 +11,9 @@ export async function connect(
 	access: AgentsAccess,
 	canRun = false,
 	code: CodeAccess | null = null,
+	codePulls = false,
 ) {
-	const handler = createMcpHandler(() => createAgentsServer(access, canRun, code));
+	const handler = createMcpHandler(() => createAgentsServer(access, canRun, code, [], codePulls));
 	const client = new Client({ name: "test", version: "1.0.0" });
 	await client.connect(
 		new StreamableHTTPClientTransport(new URL("https://agents.example.com/mcp"), {

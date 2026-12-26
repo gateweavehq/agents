@@ -50,7 +50,7 @@ own URL. A Preview gets none of the Worker's bindings or secrets, so its address
 is not set up, and it cannot reach your data. To make Previews work, create another D1 database and
 apply the migrations to it, name it and the Durable Objects under `previews` in `wrangler.jsonc` as
 [Cloudflare's guide](https://developers.cloudflare.com/workers/previews/resources/) shows, and give
-them a secret of their own with `pnpm wrangler preview base-config secret put BETTER_AUTH_SECRET`.
+them a secret of their own with `bun run wrangler preview base-config secret put BETTER_AUTH_SECRET`.
 If you don't need them, untick **Enable Preview builds** on the form, or turn them off later under
 Settings › Build › Branch control.
 
@@ -61,20 +61,22 @@ file unless you want them, and close what it opened.
 
 ## Deploy from the command line
 
-Requirements: Node.js 24 (22+ works) and pnpm 12. [The quickstart](quickstart.md) walks through
+Requirements: Node.js 24 (22+ works) and Bun 1.5. [The quickstart](quickstart.md) walks through
 these steps and on to an agent's first answer through Workers AI.
 
 ```sh
 git clone https://github.com/gateweavehq/agents.git
 cd agents
-pnpm install
-pnpm wrangler login
-pnpm run deploy
+bun install
+bun run wrangler login
+bun run deploy
 ```
 
-`pnpm wrangler` runs the Wrangler version Agents pins, from the repository root. The Worker and its
-database are named `gateweave-agents`. To use other names, change `name` and `database_name` in
-`wrangler.jsonc` before the first deploy.
+`bun run wrangler` runs the Wrangler version Agents pins, from the repository root. The Worker and its
+database are named `gateweave-agents`, and the Workflow that writes wikis `gateweave-agents-wiki`.
+To use other names, change `name`, `database_name` and the Workflow's `name` under `workflows` in
+`wrangler.jsonc` before the first deploy. A second deployment on the same account needs all three:
+a Workflow's name is unique in the account, so the second deployment cannot use the first one's.
 
 The first deploy does three things:
 
@@ -82,7 +84,7 @@ The first deploy does three things:
 2. It generates `BETTER_AUTH_SECRET`, which is never shown.
 3. It applies the migrations.
 
-Every later `pnpm run deploy` builds, applies new migrations, and only then deploys. Durable
+Every later `bun run deploy` builds, applies new migrations, and only then deploys. Durable
 Objects migrate their own storage when each one wakes.
 
 Registry migrations are additive, so rolling code back leaves their columns in place. That is not
@@ -103,7 +105,7 @@ a copy of before workspaces save anything:
 
 ```sh
 openssl rand -base64 32   # keep this value somewhere safe, then give it to the server:
-pnpm wrangler secret put SECRETS_KEY
+bun run wrangler secret put SECRETS_KEY
 ```
 
 [The key that encrypts workspaces' secrets](#the-key-that-encrypts-workspaces-secrets) has the
@@ -126,7 +128,7 @@ To choose, make the database yourself before the first deploy, with a location h
 `weur`, `eeur`, `apac` or `oc`):
 
 ```sh
-pnpm wrangler d1 create gateweave-agents --location apac
+bun run wrangler d1 create gateweave-agents --location apac
 ```
 
 Then pick it instead of **+ Create new** on the button's form, or put its id in `wrangler.jsonc` as
@@ -137,7 +139,7 @@ Then pick it instead of **+ Create new** on the button's form, or put its id in 
 Cloudflare can keep data inside the EU, the US or FedRAMP data centers. Each part of Agents is set
 on its own:
 
-- **The database**: `pnpm wrangler d1 create gateweave-agents --jurisdiction eu`, before the first
+- **The database**: `bun run wrangler d1 create gateweave-agents --jurisdiction eu`, before the first
   deploy, then use it as above. A database's jurisdiction can't change once it exists.
 - **Workspaces**: set `DURABLE_OBJECT_JURISDICTION` to `eu`. Each workspace's registry and
   conversations, their sandboxes, the sandbox meter and the rate limits are kept there. New
@@ -157,7 +159,7 @@ on its own:
 
 If your team works far from the database, the Worker can run near it instead of near each
 visitor, so the queries a page makes one after another don't each cross an ocean. Find where the
-database answers with `pnpm wrangler d1 execute DB --remote --command "select 1" --json`, whose
+database answers with `bun run wrangler d1 execute DB --remote --command "select 1" --json`, whose
 `served_by_colo` is an airport code, then set `"placement": { "region": "…" }` in
 `wrangler.jsonc` to a cloud region near it. Gateweave Cloud's databases answer from Frankfurt, so
 it uses `aws:eu-central-1`. Static files are still served from near each visitor. See
@@ -169,7 +171,7 @@ Everything except `BETTER_AUTH_SECRET` is optional. Set them in the Cloudflare d
 Pages › your Worker › Settings › Variables and Secrets), or from the repository root:
 
 ```sh
-pnpm wrangler secret put BETTER_AUTH_URL
+bun run wrangler secret put BETTER_AUTH_URL
 ```
 
 Keep tokens, keys and email addresses as secrets. The limits can be plain variables, and both stay
@@ -183,6 +185,7 @@ after updating.
 | `BETTER_AUTH_URL`                   | The address people use, such as `https://agents.example.com`. Inferred from each request when unset, and then `/mcp` is off.                                                                                                                                                                                                                          |
 | `EXTERNAL_MCP`                      | `1` serves the staging-only read-only external MCP façade at `/mcp/external`. Leave it unset in production while the client compatibility matrix is unfinished.                                                                                                                                                                                       |
 | `CODE_MCP`                          | `1` offers the tools that read a workspace's code over MCP (`list_code_repositories`, `read_file`) to tokens with `agents:code`. On a GitHub repository's page, the person who connected its installation opens it under "Readable over MCP" and names its readers.                                                                                   |
+| `CODE_MCP_PULLS`                    | `1`, together with `CODE_MCP`, adds the pull request tools (`read_pull_request`, `read_pull_request_diff`). Leave it unset until their own activation checks are done; without `CODE_MCP` it does nothing.                                                                                                                                            |
 | `CODE_MCP_OWNERS`                   | GitHub accounts, comma-separated, such as `acme,acme-labs`. The initialize result of a client that may read code names them, so its model reads their code with these tools rather than a GitHub connector. Optional.                                                                                                                                 |
 | `OAUTH_CIMD`                        | `1` accepts OAuth Client ID Metadata Documents beside dynamic client registration. It needs `BETTER_AUTH_URL`; without one the setting is ignored. Leave it unset in production until the client compatibility matrix verifies CIMD sign-in, refresh, revoke and rollback.                                                                            |
 | `SECRETS_KEY`                       | Encrypts what workspaces entrust to the server (32 random bytes, base64). Set it for anything beyond a first try; see [below](#the-key-that-encrypts-workspaces-secrets).                                                                                                                                                                             |
@@ -220,6 +223,7 @@ after updating.
 | `SANDBOX_TURN_SECONDS`              | Seconds a turn reserves at sandbox admission, including projected idle time. No reservation when unset.                                                                                                                                                                                                                                               |
 | `TARGET_RULE`                       | `log` (the default) or `enforce` for destinations the agent learned only from outside content. See [below](#tool-destinations).                                                                                                                                                                                                                       |
 | `FILES_ONLY_RUNS`                   | `1` lets through turns of agents set to work on a repository's files without a sandbox. Unset everywhere for now.                                                                                                                                                                                                                                     |
+| `AGENTS_MAIL_ORIGIN`                | The exact HTTPS origin of the Gateweave Mail deployment whose signed events a drafting agent takes, with no trailing slash. See [below](#email).                                                                                                                                                                                                      |
 | `AGENTS_DEMO`                       | Never for self-hosting. `1` is Gateweave's public demo switch, set by the demo environment.                                                                                                                                                                                                                                                           |
 | `AGENTS_RELEASE_PILOT`              | Private synthetic Flows staging pilot only. One JSON scope with `workspaceId`, `triggerId`, repository `gateweave-fixture/mmo-71`, and an exact `flowRevision` (1–128 letters, digits, dots, underscores, colons or hyphens). Leave unset in normal deployments.                                                                                      |
 | `AGENTS_RELEASE_PILOT_SCRIPTED`     | Private text-only release script. Set the exact same JSON scope as `AGENTS_RELEASE_PILOT` on Agents staging with demo mode off. Use a fresh signed release tag to enroll the trigger. Removing the setting leaves the enrolled trigger blocked until its exact scope is restored.                                                                     |
@@ -312,7 +316,7 @@ secrets.
 
 ```sh
 openssl rand -base64 32   # keep this value somewhere safe, then give it to the server:
-pnpm wrangler secret put SECRETS_KEY
+bun run wrangler secret put SECRETS_KEY
 ```
 
 Or add it as a secret in the dashboard, under Workers & Pages › your Worker › Settings ›
@@ -330,7 +334,7 @@ server works with nothing more to set. Know what that means before you rely on i
   suspected leak. Here it also makes everything workspaces stored unreadable: each place says so
   in a sentence, such as "The key for OpenAI cannot be opened on this server; add it again", and
   every workspace enters its values again.
-- **From the command line, nobody has a copy.** `pnpm run deploy` generates the secret and never
+- **From the command line, nobody has a copy.** `bun run deploy` generates the secret and never
   shows it, and Cloudflare does not show a secret again. Delete or recreate the Worker and what
   workspaces stored is gone for good.
 - **It must be a generated value.** The server derives a key only from a `BETTER_AUTH_SECRET` of
@@ -397,7 +401,7 @@ Both tools are bound to the signed mailbox and message. Previously provisioned M
 pause on upgrade and need their sender secret reinstalled before an admin can turn them on again.
 
 Agents sends email through [Cloudflare Email Service](https://developers.cloudflare.com/email-service/).
-Onboard the sender's domain once with `pnpm wrangler email sending enable example.com`, then set
+Onboard the sender's domain once with `bun run wrangler email sending enable example.com`, then set
 `EMAIL_FROM` to an address on it. Without email, Agents works, but invitations have to be accepted
 from a link that an admin copies, and nobody can reset a forgotten password for themselves.
 
@@ -405,7 +409,7 @@ As you hold the database, you can do it for them, from the repository root. Find
 list. Don't paste an address someone sent you into a command, as it could run as part of it:
 
 ```sh
-pnpm wrangler d1 execute DB --remote --command "SELECT id, email FROM user ORDER BY email"
+bun run wrangler d1 execute DB --remote --command "SELECT id, email FROM user ORDER BY email"
 ```
 
 Then make a link for that `id`. It works once, for an hour, and using it signs them out everywhere.
@@ -417,7 +421,7 @@ TOKEN=$(openssl rand -hex 32)
 IDENTIFIER="reset-password:$TOKEN"
 HASH=$(printf %s "$IDENTIFIER" | openssl dgst -sha256 -binary | openssl base64 -A | tr '+/' '-_' | tr -d '=')
 ROW_ID=$(openssl rand -hex 16)
-pnpm wrangler d1 execute DB --remote --command \
+bun run wrangler d1 execute DB --remote --command \
   "INSERT INTO verification (id, identifier, value, expires_at) VALUES ('$ROW_ID', '$HASH', '$PERSON', (unixepoch() + 3600) * 1000)"
 echo "https://your-server/reset-password#$TOKEN"
 ```
@@ -516,8 +520,10 @@ A sandbox is a Linux machine for each conversation with an agent that has one. T
 commands and edits files there, and Claude Code, Codex and OpenCode run there too. To turn
 sandboxes on:
 
-1. Add the `SANDBOX` binding and the `containers` entry that the `staging` environment in
-   `wrangler.jsonc` has to the environment you deploy.
+1. In the top level of `wrangler.jsonc`, remove the `// sandbox:` mark, with the space after it,
+   from the eight lines that start with it: the `SANDBOX` binding and the `containers` entry. They
+   are the ones the `staging` environment has, and a test keeps them so. To turn sandboxes on for
+   another environment, copy them from `staging` into it.
 2. Deploy from a machine with Docker, which builds `sandbox/Dockerfile`.
 
 Your account pays for the [Containers](https://developers.cloudflare.com/containers/pricing/) time,
@@ -585,13 +591,13 @@ The disclosure and trailer cannot be turned off.
 
 Cloudflare retires Workers AI models, with a few weeks' notice in its
 [changelog](https://developers.cloudflare.com/changelog/product/workers-ai/). Sixteen text models
-stop answering on 20 November 2026, among them Kimi K2.6 and K2.7 Code, GLM-5.2, GLM-5.3 Flash,
+stopped answering on 20 November 2026, among them Kimi K2.6 and K2.7 Code, GLM-5.2, GLM-5.3 Flash,
 DeepSeek V4 Flash and Pro, Nemotron 3 and Qwen3 30B; the changelog entry of 5 November 2026 lists
 them all.
 
-Agents leaves the models Cloudflare has announced out of its model lists, and prices their runs
-until that day, so they count toward `WORKERS_AI_DAILY_DOLLARS` to the end. An agent
-that is still set to one keeps it, and its runs then fail with "Cloudflare removed … from Workers
+Agents leaves these models out of its model lists, and priced their runs until that day, so they
+counted toward `WORKERS_AI_DAILY_DOLLARS` to the end. No default names one. An agent that is still
+set to one keeps it, and its runs fail with "Cloudflare removed … from Workers
 AI on 20 November 2026. Choose another model in the agent's settings." Nothing changes an
 agent's model for you, because the next one costs something else: an owner or admin opens the
 agent under **Agents**, chooses **Edit**, and picks another model. Failed runs on the Runs page
@@ -726,11 +732,20 @@ connect them again wherever you rebuild.
 
 ```sh
 git pull
-pnpm install
-pnpm run deploy
+bun install
+bun run deploy
 ```
 
 The deploy applies new D1 migrations before the new code goes live.
+
+**From a release that used pnpm:** releases up to 0.39.1 were installed with pnpm, and later ones
+are installed with Bun. On the command line, install [Bun](https://bun.com/docs/installation) 1.5
+first and keep Node.js. The first `bun install` replaces what pnpm put in `node_modules`. If
+Workers Builds deploys your copy, open the Worker's Settings › Build before you push the update,
+and set the build command to `npm run build` and the deploy command to `npm run deploy`. Both work
+before and after the update. A build command that starts with `pnpm` stops with `Unsupported
+package manager specification (bun@1.5.0)`, and nothing is deployed. Workers Builds takes the Bun
+version from `package.json`.
 
 **Button:** your copy does not follow this repository on its own, and shares no history with it,
 so `git pull` refuses. This takes the latest release into your copy instead, as one commit on top

@@ -1,7 +1,7 @@
 import { createFileRoute, Link, redirect, useRouter } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
 import { toast } from "sonner";
-import { z } from "zod";
+import * as v from "valibot";
 import { DemoStart } from "#/components/demo/demo-start";
 import { LegalLinks } from "#/components/legal-links";
 import { LiveButton } from "#/components/live-button";
@@ -9,19 +9,20 @@ import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { authClient, inAuthorizationFlow } from "#/lib/auth-client";
 import { safeRedirect } from "#/lib/redirect";
+import { optionalOrDropped } from "#/lib/search-schema";
 import { getAuthOptions, getSession } from "#/lib/session";
 import { signInRefusal } from "#/lib/sign-in-refusal";
 
 // Loose, so the parameters of an agent's authorization request stay in the URL. The OAuth client
 // plugin reads them from there when signing in.
-const loginSearch = z.looseObject({
+const loginSearch = v.looseObject({
 	/** Where to go once signed in, such as the invitation that sent the user here. */
-	redirect: z.string().optional().catch(undefined),
+	redirect: optionalOrDropped(v.string()),
 	/** Prefills the email field, for example with the address an invitation was sent to. */
-	email: z.string().optional().catch(undefined),
-	mode: z.enum(["sign-in", "sign-up"]).optional().catch(undefined),
+	email: optionalOrDropped(v.string()),
+	mode: optionalOrDropped(v.picklist(["sign-in", "sign-up"])),
 	/** Why a sign-in through GitHub or another provider came back here. */
-	error: z.string().optional().catch(undefined),
+	error: optionalOrDropped(v.string()),
 });
 
 export const Route = createFileRoute("/login")({
@@ -241,7 +242,11 @@ function SignInForm() {
 				</form>
 
 				<p className="text-center text-sm text-muted-foreground">
-					{mode === "sign-in" ? "New to Gateweave Agents? " : "Already have an account? "}
+					{mode === "sign-up"
+						? "Already have an account? "
+						: options.signUpClosed
+							? "Have an invitation? "
+							: "New to Gateweave Agents? "}
 					<button
 						type="button"
 						className="font-medium text-foreground underline-offset-4 hover:underline"

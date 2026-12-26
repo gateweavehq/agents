@@ -8,6 +8,7 @@ import {
 	providerMissing,
 	sandboxOfferTo,
 	trackConnectInput,
+	trackMcpUrl,
 } from "@gateweave/agents-model";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
@@ -48,6 +49,15 @@ export const beginTrackConnect = createServerFn({ method: "POST" })
 		}
 		if (data.connect.purpose === "work" && sandboxOfferTo(env, workspaceId) !== "offered") {
 			throw new Error("This server does not run sandboxes for this workspace.");
+		}
+
+		// The agent reads and writes Track through its MCP endpoint, and the key is checked there after
+		// the approval. A Track without it would let the person approve and then fail with no reason.
+		const { trackMcpEndpoint } = await import("#/server/track-exchange");
+		if ((await trackMcpEndpoint(trackMcpUrl(data.connect.trackUrl))) === "off") {
+			throw new Error(
+				"This Track's MCP endpoint is off. Set BETTER_AUTH_URL to Track's own address in that Track's settings, then connect again.",
+			);
 		}
 
 		const { beginConnect } = await import("#/server/track-connect");

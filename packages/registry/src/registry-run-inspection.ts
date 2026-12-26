@@ -1,5 +1,5 @@
 import {
-	registryId as id,
+	registryRowId as id,
 	type ProviderRefusal,
 	RELEASE_SCRIPT_PROVIDER,
 	type Run,
@@ -13,6 +13,8 @@ import {
 	toolCallFilter,
 	toolCallReportBatch,
 } from "@gateweave/agents-model";
+import { zodParse } from "@gateweave/agents-model/schema";
+import * as v from "valibot";
 import { z } from "zod";
 import { conversationParties, startReplay } from "./conversations";
 import { getAgent } from "./queries";
@@ -58,7 +60,7 @@ export class RegistryRunInspection {
 	 * in its total; one member's with `startedBy`.
 	 */
 	listRuns(options: { startedBy?: string; before?: RunCursor } = {}): TotaledRun[] {
-		const startedBy = id.optional().parse(options.startedBy);
+		const startedBy = zodParse(v.optional(id), options.startedBy);
 		const before = runCursor.optional().parse(options.before);
 		return this.#withExpiredRuns(() =>
 			listRuns(this.#db, { startedBy, before }, this.#idleMinutes()),
@@ -66,13 +68,13 @@ export class RegistryRunInspection {
 	}
 
 	getRun(runId: string): TotaledRun | null {
-		const run = id.parse(runId);
+		const run = zodParse(id, runId);
 		return this.#withExpiredRuns(() => getRun(this.#db, run, this.#idleMinutes()));
 	}
 
 	/** Records one chunk of a run's gateway MCP calls. Idempotent by trace-span id. */
 	recordToolCalls(runId: string, calls: ToolCallReport[]): boolean {
-		const run = id.parse(runId);
+		const run = zodParse(id, runId);
 		const batch = toolCallReportBatch.parse(calls);
 		if (batch.length === 0) return true;
 		return this.#write(() => writeToolCalls(this.#db, run, batch));
@@ -80,7 +82,7 @@ export class RegistryRunInspection {
 
 	/** Cross-run gateway MCP calls, newest first, with the same member visibility as run usage. */
 	listToolCalls(options: { startedBy?: string; filter?: ToolCallFilter } = {}): ToolCall[] {
-		const startedBy = id.optional().parse(options.startedBy);
+		const startedBy = zodParse(v.optional(id), options.startedBy);
 		const filter = toolCallFilter.optional().parse(options.filter) ?? {};
 		return readToolCalls(this.#db, { startedBy, filter });
 	}
@@ -89,7 +91,7 @@ export class RegistryRunInspection {
 	exportToolCalls(
 		options: { startedBy?: string; filter?: Omit<ToolCallFilter, "before"> } = {},
 	): ToolCall[] {
-		const startedBy = id.optional().parse(options.startedBy);
+		const startedBy = zodParse(v.optional(id), options.startedBy);
 		const parsed = toolCallFilter.optional().parse(options.filter) ?? {};
 		const { before: _, ...filter } = parsed;
 		return readToolCallExport(this.#db, { startedBy, filter });
@@ -108,9 +110,9 @@ export class RegistryRunInspection {
 		member: string,
 		admin: boolean,
 	): { conversationId: string } | ProviderRefusal {
-		const run = getRun(this.#db, id.parse(runId), this.#idleMinutes());
+		const run = getRun(this.#db, zodParse(id, runId), this.#idleMinutes());
 		const at = z.number().int().nonnegative().parse(step);
-		const by = id.parse(member);
+		const by = zodParse(id, member);
 		if (!run || (run.startedBy !== by && !(admin === true && run.triggerId !== null))) {
 			return refused("Only whoever started a run can replay it, and owners and admins a trigger's");
 		}
@@ -146,12 +148,12 @@ export class RegistryRunInspection {
 
 	/** The runs that replay a run, oldest first. */
 	listReplays(runId: string): TotaledRun[] {
-		return listReplays(this.#db, id.parse(runId), this.#idleMinutes());
+		return listReplays(this.#db, zodParse(id, runId), this.#idleMinutes());
 	}
 
 	/** The runs one run called over its team's edges, in the order it called them. */
 	listNestedRuns(runId: string): TotaledRun[] {
-		const run = id.parse(runId);
+		const run = zodParse(id, runId);
 		return this.#withExpiredRuns(() => listNestedRuns(this.#db, run, this.#idleMinutes()));
 	}
 
@@ -160,8 +162,8 @@ export class RegistryRunInspection {
 	 * to show who is at work. Null when the conversation is not theirs, or not one a person had.
 	 */
 	activeRuns(conversationId: string, startedBy: string): Run[] | null {
-		const conversation = id.parse(conversationId);
-		const member = id.parse(startedBy);
+		const conversation = zodParse(id, conversationId);
+		const member = zodParse(id, startedBy);
 		const parties = conversationParties(this.#db, conversation);
 		if (!parties || parties.startedBy !== member || parties.rootId !== null) return null;
 		return this.#withExpiredRuns(() => activeRuns(this.#db, conversation, this.#idleMinutes()));

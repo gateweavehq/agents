@@ -5,17 +5,31 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # Waits 3 days, the age the install requires of a package, so it proposes no version the
+    # install would refuse. Security updates come at once.
+    cooldown:
+      default-days: 3
     commit-message:
       prefix: ci
     groups:
       actions:
         patterns: ["*"]
+    ignore:
+      # A major version comes by hand, in a reviewed pull request of its own.
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
-  # One weekly pull request for npm updates, so pinned versions do not drift far.
-  - package-ecosystem: npm
+  # One weekly pull request that updates the pinned packages and bun.lock together, so pinned
+  # versions do not drift far. With `npm`, Dependabot would look for package-lock.json, find none
+  # and propose nothing.
+  - package-ecosystem: bun
     directory: /
     schedule:
       interval: weekly
+    # Waits 3 days, the age the install requires of a package, so it proposes no version the
+    # install would refuse. Security updates come at once.
+    cooldown:
+      default-days: 3
     commit-message:
       prefix: chore
       include: scope
@@ -24,6 +38,9 @@ updates:
         patterns: ["*"]
         update-types: [minor, patch]
     ignore:
+      # A major version comes by hand, in a reviewed pull request of its own.
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
       - dependency-name: "@cloudflare/vite-plugin"
         update-types: ["version-update:semver-major"]
       # Under vitest 5.1.0 a timer set inside a Durable Object in the Workers pool never fires, so a
@@ -31,4 +48,16 @@ updates:
       # changes outside tests. Try the next release.
       - dependency-name: vitest
         versions: ["5.1.0"]
+      # agents@0.36.0 pins the client and the server at exactly 2.4.0; a newer one here resolves
+      # as a second copy and check-one-agents fails. Hold until agents itself moves the pin.
+      - dependency-name: "@modelcontextprotocol/client"
+      - dependency-name: "@modelcontextprotocol/server"
+      # Main patches @better-auth/oauth-provider to carry consentId (patchedDependencies,
+      # AGT-324). Every automatic bump of the group would strand the patch, so the group moves
+      # by hand, with the patch re-ported, until upstream carries the lineage itself.
+      - dependency-name: "better-auth"
+      - dependency-name: "@better-auth/cimd"
+      - dependency-name: "@better-auth/core"
+      - dependency-name: "@better-auth/mcp"
+      - dependency-name: "@better-auth/oauth-provider"
     open-pull-requests-limit: 5

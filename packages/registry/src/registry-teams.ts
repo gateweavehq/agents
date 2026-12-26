@@ -1,5 +1,5 @@
 import {
-	registryId as id,
+	registryRowId as id,
 	type NewTeamInput,
 	newTeamInput,
 	type Team,
@@ -10,6 +10,7 @@ import {
 	teamGraphInput,
 	teamInput,
 } from "@gateweave/agents-model";
+import { zodParse } from "@gateweave/agents-model/schema";
 import type { Db } from "./state";
 import { createTeam, deleteTeam, getTeam, listTeams, setTeamGraph, updateTeam } from "./teams";
 import { deleteTeamTriggers } from "./triggers";
@@ -31,7 +32,7 @@ export class RegistryTeams {
 	}
 
 	get(teamId: string): TeamDetail | null {
-		return getTeam(this.#db, id.parse(teamId));
+		return getTeam(this.#db, zodParse(id, teamId));
 	}
 
 	create(input: NewTeamInput): Team {
@@ -41,12 +42,12 @@ export class RegistryTeams {
 
 	update(teamId: string, input: TeamInput): Team | null {
 		const data = teamInput.parse(input);
-		return this.#write(() => updateTeam(this.#db, id.parse(teamId), data, Date.now()));
+		return this.#write(() => updateTeam(this.#db, zodParse(id, teamId), data, Date.now()));
 	}
 
 	/** Deletes a team with its triggers. */
 	delete(teamId: string): boolean {
-		const team = id.parse(teamId);
+		const team = zodParse(id, teamId);
 		return this.#write(() => {
 			const deleted = deleteTeam(this.#db, team);
 			if (deleted) deleteTeamTriggers(this.#db, team);
@@ -56,7 +57,7 @@ export class RegistryTeams {
 
 	/** Gives a team these members, edges and lead, checked against the rules in `teams.ts`. */
 	setGraph(teamId: string, graph: TeamGraphInput): Team | null {
-		const team = id.parse(teamId);
+		const team = zodParse(id, teamId);
 		const data = teamGraphInput.parse(graph);
 		return this.#write(() => setTeamGraph(this.#db, team, data, Date.now()));
 	}

@@ -52,9 +52,9 @@ your browser, choose **Set it up by hand** in the dialog and follow the steps be
      for your own Track, its address.
    - **Agent key**: the key from step 1.
    - **Provider and model**: a fast model does the job, such as Claude Haiku. The workspace
-     needs a key for the provider (**Settings → Model providers**) before the agent can answer.
+     needs a key for the provider (**Settings → Models**) before the agent can answer.
      Workers AI needs none where the server offers it, which it pays for itself; the dialog
-     starts from DeepSeek V4.1 Flash (`@cf/deepseek-ai/deepseek-v4.1-flash-1017`) there. Gemma 4
+     starts from DeepSeek V4.1 Flash (`@cf/deepseek-ai/deepseek-v4.1-flash-1214`) there. Gemma 4
      (`@cf/google/gemma-4-26b-a4b-it`) costs about a fifth as much a run and is slower.
 3. Choose **Set up**. Agents first asks Track's MCP server, with the key, for its tools, so a
    wrong address or key is reported at once and nothing is made. Then it makes everything below

@@ -82,8 +82,8 @@ export async function main(argv, overrides = {}) {
 					}),
 			};
 		},
-		review: (prompt, dir) => askModel(reviewer, prompt, dir, { role: "reviewer" }),
-		judge: (prompt, dir) => askModel(judge, prompt, dir, { role: "judge" }),
+		review: (prompt, dir, meter) => askModel(reviewer, prompt, dir, { role: "reviewer", ...meter }),
+		judge: (prompt, dir, meter) => askModel(judge, prompt, dir, { role: "judge", ...meter }),
 	};
 
 	const { totals } = await runReplay({

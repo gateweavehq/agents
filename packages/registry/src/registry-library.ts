@@ -1,5 +1,5 @@
 import {
-	registryId as id,
+	registryRowId as id,
 	type LibraryEditInput,
 	type LibraryEntry,
 	type LibraryTarget,
@@ -8,6 +8,7 @@ import {
 	type WrittenAssetInput,
 	writtenAssetInput,
 } from "@gateweave/agents-model";
+import { zodParse } from "@gateweave/agents-model/schema";
 import { addToLibrary, createLibraryAsset, editLibraryAsset, removeFromLibrary } from "./library";
 import { listLibrary } from "./queries";
 import type { Db } from "./state";
@@ -30,7 +31,7 @@ export class RegistryLibrary {
 
 	/** Copies a repository asset into the library. Returns the library asset's id. */
 	add(sourceAssetId: string, target: LibraryTarget): string {
-		const source = id.parse(sourceAssetId);
+		const source = zodParse(id, sourceAssetId);
 		const into = libraryTarget.parse(target);
 		return this.#write(() => addToLibrary(this.#db, source, into, Date.now()));
 	}
@@ -48,6 +49,6 @@ export class RegistryLibrary {
 	}
 
 	remove(assetId: string): boolean {
-		return this.#write(() => removeFromLibrary(this.#db, id.parse(assetId), Date.now()));
+		return this.#write(() => removeFromLibrary(this.#db, zodParse(id, assetId), Date.now()));
 	}
 }

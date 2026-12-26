@@ -3,29 +3,51 @@ import {
 	githubReviewSubmissionTime,
 	reviewTimestamp,
 } from "@gateweave/agents-model";
+import {
+	check,
+	gtValue,
+	integer,
+	matching,
+	maxValue,
+	minLength,
+	object,
+	pipe,
+	string,
+} from "@gateweave/agents-model/schema";
+import * as v from "valibot";
+// GitHub's own answers (the pull request, its reviews, a permission) are read with zod, as the
+// provider ids in provider-id.ts are: that family has not moved yet (AGT-391).
 import { z } from "zod";
 import { send } from "./app";
 import { positiveNumber, providerId, providerRepository } from "./provider-id";
 
-const segment = z
-	.string()
-	.regex(/^[A-Za-z0-9_.-]+$/)
-	.refine((value) => value !== "." && value !== "..");
-const commitSha = z.string().regex(/^[0-9a-f]{40}$/);
-const expectedSchema = z.object({
+const segment = pipe(
+	string(),
+	matching(/^[A-Za-z0-9_.-]+$/),
+	check((value: string) => value !== "." && value !== "..", "Invalid input"),
+);
+const COMMIT_SHA = /^[0-9a-f]{40}$/;
+const commitSha = pipe(string(), matching(COMMIT_SHA));
+export const reviewAdmissionExpected = object({
 	owner: segment,
 	repo: segment,
 	repositoryId: canonicalGitHubId,
-	pullNumber: positiveNumber,
+	// positiveNumber's rule (provider-id.ts), which reads GitHub's own answers and stays on zod:
+	// its `.safe()` checked the int's bound a second time, in the same words.
+	pullNumber: pipe(
+		integer(),
+		gtValue(0),
+		maxValue(Number.MAX_SAFE_INTEGER, `Too big: expected int to be <=${Number.MAX_SAFE_INTEGER}`),
+	),
 	commitSha,
-	branchRef: z.string().min(1),
+	branchRef: pipe(string(), minLength(1)),
 	reviewId: canonicalGitHubId,
 	reviewerId: canonicalGitHubId,
 	submittedAt: reviewTimestamp,
 });
 
 /** Coordinates supplied by a trusted caller; this package does not establish local ownership. */
-export type ReviewAdmissionExpected = z.infer<typeof expectedSchema>;
+export type ReviewAdmissionExpected = v.InferOutput<typeof reviewAdmissionExpected>;
 
 export type ReviewAdmissionOutcome =
 	| { eligible: true; verified: ReviewAdmissionExpected }
@@ -35,7 +57,7 @@ const pullSchema = z.object({
 	number: positiveNumber,
 	state: z.literal("open"),
 	draft: z.literal(false),
-	head: z.object({ sha: commitSha, ref: z.string(), repo: providerRepository }),
+	head: z.object({ sha: z.string().regex(COMMIT_SHA), ref: z.string(), repo: providerRepository }),
 	base: z.object({ repo: providerRepository }),
 });
 
@@ -85,9 +107,9 @@ export async function checkReviewAdmission(
 	token: string,
 	expected: ReviewAdmissionExpected,
 ): Promise<ReviewAdmissionOutcome> {
-	const parsed = expectedSchema.safeParse(expected);
+	const parsed = v.safeParse(reviewAdmissionExpected, expected);
 	if (!parsed.success) return { eligible: false, reason: "invalid_expected" };
-	const coordinates = parsed.data;
+	const coordinates = parsed.output;
 	const root = `/repos/${encodeURIComponent(coordinates.owner)}/${encodeURIComponent(coordinates.repo)}`;
 	const pullPath = `${root}/pulls/${coordinates.pullNumber}`;
 	const init: RequestInit = { redirect: "manual" };
@@ -131,14 +153,14 @@ export async function checkReviewAdmission(
 				seen.add(review.id);
 				if (review.user?.id !== coordinates.reviewerId) continue;
 				if (review.state === "COMMENTED" || review.state === "PENDING") continue;
-				const submission = githubReviewSubmissionTime.safeParse(review.submitted_at);
+				const submission = v.safeParse(githubReviewSubmissionTime, review.submitted_at);
 				if (
 					!decisiveState.safeParse(review.state).success ||
-					!commitSha.safeParse(review.commit_id).success ||
+					!v.is(commitSha, review.commit_id) ||
 					!submission.success
 				)
 					return { eligible: false, reason: "reviews" };
-				selected = { ...review, submittedAt: submission.data };
+				selected = { ...review, submittedAt: submission.output };
 			}
 			if (!links.next) break;
 			if (page === 5) return { eligible: false, reason: "reviews" };
@@ -149,7 +171,7 @@ export async function checkReviewAdmission(
 			selected.commit_id !== coordinates.commitSha ||
 			selected.submittedAt !== coordinates.submittedAt ||
 			selected.user?.type !== "User" ||
-			!segment.safeParse(selected.user.login).success
+			!v.is(segment, selected.user.login)
 		)
 			return { eligible: false, reason: "reviews" };
 	} catch {

@@ -11,6 +11,7 @@ import {
 	createCommitStatus,
 	createReview,
 	GitHubApp,
+	type GitHubError,
 	importAppKey,
 	moveBranch,
 	openPullRequest,
@@ -26,6 +27,7 @@ import {
 	userInstallations,
 	verifyWebhook,
 } from "../src";
+import { request } from "../src/app";
 import { FakeGit } from "./fake-git";
 
 const { privateKey: pkcs1, publicKey } = generateKeyPairSync("rsa", {
@@ -507,6 +509,33 @@ describe("repository writes", () => {
 		await expect(createBranch("ghs_x", repository, "x", sha("d"))).rejects.toMatchObject({
 			status: 403,
 		});
+	});
+});
+
+describe("GitHub's answers", () => {
+	const answer = (status: number, body: string, headers: Record<string, string> = {}) =>
+		vi.stubGlobal("fetch", async () => new Response(body, { status, headers }));
+	const failure = async () =>
+		request("/repos/acme/site", "token").then(
+			() => {
+				throw new Error("expected a failure");
+			},
+			(error: unknown) => error as GitHubError,
+		);
+
+	it("marks GitHub's rate limits, which also answer 403, apart from a refusal", async () => {
+		answer(403, '{"message":"API rate limit exceeded"}', { "x-ratelimit-remaining": "0" });
+		expect(await failure()).toMatchObject({ status: 403, rateLimited: true });
+		answer(429, "{}", { "retry-after": "60" });
+		expect(await failure()).toMatchObject({ status: 429, rateLimited: true });
+		answer(403, '{"message":"You have exceeded a secondary rate limit."}');
+		expect(await failure()).toMatchObject({ status: 403, rateLimited: true });
+		answer(403, '{"message":"Resource not accessible by integration"}', {
+			"x-ratelimit-remaining": "4999",
+		});
+		expect(await failure()).toMatchObject({ status: 403, rateLimited: false });
+		answer(500, '{"message":"rate limit"}');
+		expect(await failure()).toMatchObject({ status: 500, rateLimited: false });
 	});
 });
 

@@ -23,7 +23,7 @@ import {
 	type TurnMcpServer,
 } from "@gateweave/agents-model";
 import { and, asc, eq, isNull } from "drizzle-orm";
-import type { z } from "zod";
+import * as v from "valibot";
 import {
 	agentDefinitions,
 	agentMcpServers,
@@ -51,7 +51,7 @@ import { type Db, toAsset } from "./state";
 /** A change to an MCP server that is refused, with a message fit to show the person who asked. */
 export class McpServerError extends Error {}
 
-type Settings = Omit<z.output<typeof mcpServerInput>, "name">;
+type Settings = Omit<v.InferOutput<typeof mcpServerInput>, "name">;
 
 const compare = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
@@ -80,7 +80,7 @@ function metadataOf({ transport, url, headers }: Settings): Metadata {
 /** Adds a server to the library: version 1 of an `mcp-server` asset. Returns its id. */
 export function createMcpServer(
 	db: Db,
-	input: z.output<typeof mcpServerInput>,
+	input: v.InferOutput<typeof mcpServerInput>,
 	now: number,
 ): string {
 	const key = libraryKey("mcp-server", input.name);
@@ -121,7 +121,7 @@ export function createMcpServer(
  */
 export function editMcpServer(
 	db: Db,
-	input: z.output<typeof mcpServerEditInput>,
+	input: v.InferOutput<typeof mcpServerEditInput>,
 	now: number,
 ): number {
 	const asset = db
@@ -190,8 +190,8 @@ export function storedServer(
 	if (!reading.ok) return { problem: reading.message };
 	const { connection } = reading;
 	if (connection.transport === "stdio") return { server: connection };
-	const url = mcpServerUrl.safeParse(connection.url);
-	if (!url.success) return { problem: url.error.issues[0]?.message ?? "Its URL is not supported" };
+	const url = v.safeParse(mcpServerUrl, connection.url);
+	if (!url.success) return { problem: url.issues[0]?.message ?? "Its URL is not supported" };
 	return { server: connection };
 }
 

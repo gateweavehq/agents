@@ -85,6 +85,8 @@ function protect(resource: string) {
 			authInfo.scopes.includes(MCP_RUN_SCOPE),
 			readsCode ? codeAccessFor(userId, authInfo.clientId, consentId) : null,
 			(env.CODE_MCP_OWNERS ?? "").split(",").map((owner) => owner.trim()),
+			// The pull request tools need a flag of their own on top of CODE_MCP.
+			env.CODE_MCP_PULLS === "1",
 		);
 	});
 

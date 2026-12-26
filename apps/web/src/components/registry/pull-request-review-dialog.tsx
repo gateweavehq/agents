@@ -33,7 +33,7 @@ const SELECT = "h-9 w-full rounded-md border bg-transparent px-2 text-sm";
 const SUGGESTED_MODELS: Partial<Record<ModelProvider, string>> = {
 	anthropic: "claude-sonnet-5-5",
 	openai: "gpt-5.5",
-	"workers-ai": "@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+	"workers-ai": "@cf/deepseek-ai/deepseek-v4.1-flash-1214",
 };
 
 /** What the reviewer is and who pays for it, shown whether or not the server offers sandboxes. */

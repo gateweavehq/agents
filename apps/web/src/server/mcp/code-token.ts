@@ -8,32 +8,48 @@
  * A token is never an access check of its own: every use runs the whole check again.
  * Free of `cloudflare:workers` imports; the caller hands in the server's secret.
  */
-import { z } from "zod";
+import {
+	gtValue,
+	integer,
+	matching,
+	minValue,
+	number,
+	object,
+	picklist,
+	pipe,
+	string,
+} from "@gateweave/agents-model/schema";
+import type * as v from "valibot";
+import { safeParse } from "valibot";
 
 /** How long a token is good for. */
 export const CODE_TOKEN_LIFETIME_MS = 15 * 60 * 1000;
 
-const binding = z.object({
-	aud: z.enum(["read_file", "read_pull_request_diff"]),
-	uid: z.string(),
-	cid: z.string(),
+const COMMIT = /^[0-9a-f]{40}$/;
+
+const binding = {
+	aud: picklist(["read_file", "read_pull_request_diff"]),
+	uid: string(),
+	cid: string(),
 	/** The exact approval (OAuth consent) the token was issued under. */
-	cons: z.string(),
-	inst: z.string(),
-	repo: z.string(),
+	cons: string(),
+	inst: string(),
+	repo: string(),
 	/** The repository's GitHub id: a link to another repository of the same name is another. */
-	ext: z.string(),
-	grant: z.string(),
-	pr: z.number().int().positive(),
-	head: z.string().regex(/^[0-9a-f]{40}$/),
-	base: z.string().regex(/^[0-9a-f]{40}$/),
+	ext: string(),
+	grant: string(),
+	pr: pipe(integer(), gtValue(0)),
+	head: pipe(string(), matching(COMMIT)),
+	base: pipe(string(), matching(COMMIT)),
 	/** A digest of the options a cursor was issued for, such as the paths asked. */
-	opts: z.string(),
+	opts: string(),
 	/** Where a cursor goes on from. */
-	at: z.number().int().nonnegative(),
-});
-export type CodeTokenBinding = z.infer<typeof binding>;
-const signed = binding.extend({ exp: z.number() });
+	at: pipe(integer(), minValue(0)),
+};
+export type CodeTokenBinding = v.InferOutput<ReturnType<typeof object<typeof binding>>>;
+
+/** What a signed token carries: its binding and when it ends. Exported for its test. */
+export const codeTokenPayload = object({ ...binding, exp: number() });
 
 const encoder = new TextEncoder();
 const keys = new Map<string, Promise<CryptoKey>>();
@@ -102,9 +118,12 @@ export async function readCodeToken(
 			encoder.encode(payload),
 		);
 		if (!valid) return null;
-		const parsed = signed.safeParse(JSON.parse(new TextDecoder().decode(fromBase64url(payload))));
-		if (!parsed.success || parsed.data.exp < now) return null;
-		const { exp: _exp, at, ...bound } = parsed.data;
+		const parsed = safeParse(
+			codeTokenPayload,
+			JSON.parse(new TextDecoder().decode(fromBase64url(payload))),
+		);
+		if (!parsed.success || parsed.output.exp < now) return null;
+		const { exp: _exp, at, ...bound } = parsed.output;
 		for (const [field, value] of Object.entries(expected)) {
 			if (bound[field as keyof typeof bound] !== value) return null;
 		}

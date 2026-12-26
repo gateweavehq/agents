@@ -2,10 +2,10 @@
 
 A fresh clone gets you Agents on your own Cloudflare account, at a workers.dev address, deployed
 from the command line, with you signed in as its first account and a workspace that holds an agent
-that answers your first message through Workers AI. Following this page on 26 November 2026 took
-about 3 minutes up to your first workspace, starting from an empty package cache, not counting
-installing the tools below or signing in to Cloudflare. The steps after that, from the Workers AI
-token to the first answer, weren't timed.
+that answers your first message, with your own key from Anthropic, OpenAI or Google or through
+Workers AI. Following this page on 26 November 2026 took about 3 minutes up to your first workspace,
+starting from an empty package cache, not counting installing the tools below or signing in to
+Cloudflare. The steps after that, from the model to the first answer, weren't timed.
 
 This is the shortest path: no custom domain, no sign-in provider, no email, no GitHub App and no
 sandboxes. The rest is in [self-hosting.md](self-hosting.md).
@@ -19,7 +19,8 @@ sandboxes. The rest is in [self-hosting.md](self-hosting.md).
   the plans change.
 - [Git](https://git-scm.com/downloads).
 - [Node.js](https://nodejs.org) 24, the version in `.node-version`, and
-  [pnpm](https://pnpm.io/installation) 12.
+  [Bun](https://bun.com/docs/installation) 1.5, the version `packageManager` names in
+  `package.json`.
 - A browser, for signing in to Cloudflare and for Agents itself.
 
 Docker is not needed: sandboxes are off until you turn them on.
@@ -45,32 +46,30 @@ Docker is not needed: sandboxes are off until you turn them on.
 2. Install the dependencies.
 
    ```sh
-   pnpm install
+   bun install
    ```
 
    <details>
    <summary>Expected output</summary>
 
    ```text
-   Scope: all … workspace projects
-   ✓ Lockfile passes supply-chain policies (verified …)
-   Lockfile is up to date, resolution step is skipped
+   bun install v1.5.0 (…)
+   Resolving dependencies
+   Resolved, downloaded and extracted […]
    ...
-   Packages: +…
-   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-   Progress: resolved …, reused …, downloaded …, added …, done
-   ...
-   devDependencies:
-   + @biomejs/biome 2.6.10
-   + typescript 7.0.2
+   + @biomejs/biome@2.6.10
+   + typescript@7.0.2
 
-   Done in …s using pnpm v12.28.0
+   … packages installed […s]
+
+   Blocked 1 postinstall. Run `bun pm untrusted` for details.
    ```
 
    This is a machine whose package store is empty. The counts and the time vary: they change from
    release to release and with your connection, and a machine that has installed these packages
    before reuses them and finishes sooner. Lines about downloads and from the packages' own
-   postinstall scripts may appear among them.
+   postinstall scripts may appear among them. The blocked postinstall is core-js-pure's, which only
+   prints a banner.
 
    </details>
 
@@ -78,7 +77,7 @@ Docker is not needed: sandboxes are off until you turn them on.
    its request there.
 
    ```sh
-   pnpm wrangler login
+   bun run wrangler login
    ```
 
    <details>
@@ -95,11 +94,11 @@ Docker is not needed: sandboxes are off until you turn them on.
 4. Deploy.
 
    If your Cloudflare login can reach more than one account, the deploy cannot ask which to use.
-   Run `pnpm wrangler whoami` to see them with their ids, then `export CLOUDFLARE_ACCOUNT_ID=<id>`
+   Run `bun run wrangler whoami` to see them with their ids, then `export CLOUDFLARE_ACCOUNT_ID=<id>`
    for the one to deploy to.
 
    ```sh
-   pnpm run deploy
+   bun run deploy
    ```
 
    Nothing needs setting first. The deploy builds Agents, creates the database, the Durable Object
@@ -218,6 +217,17 @@ Docker is not needed: sandboxes are off until you turn them on.
 
 <!-- timed run stops here -->
 
+The agent needs a model. Choose one of two routes:
+
+- **You have an API key from Anthropic, OpenAI or Google.** Choose **Settings** in the sidebar,
+  then **Models**. Under **Model providers**, choose **Add key** beside the provider, paste the key
+  and choose **Save key**. The row then shows the key's last four characters. Go on at step 11.
+  This needs no command line and no change on Cloudflare, and the provider bills the agent's runs
+  to your account with them.
+- **You have no such key.** Steps 7 to 10 turn on Workers AI, which this server's Cloudflare account
+  pays for. It needs a token made in the dashboard and a Workers Paid plan, because the model below
+  is not offered on Free.
+
 7. Make a Cloudflare API token for Workers AI, and copy your account id while you are there. In the
    [Cloudflare dashboard](https://dash.cloudflare.com), open the **Workers AI** page and choose
    **Use REST API**. Choose **Create a Workers AI API Token**, check the prefilled permissions,
@@ -236,12 +246,12 @@ Docker is not needed: sandboxes are off until you turn them on.
 
 8. Give the server the token. Skip this step only if this server is an earlier Agents of yours
    whose token is known to work for its account, for example because its chats already answer. A
-   `WORKERS_AI_TOKEN` that `pnpm wrangler secret list` shows may have expired or may not reach the
+   `WORKERS_AI_TOKEN` that `bun run wrangler secret list` shows may have expired or may not reach the
    account. Otherwise Wrangler asks for the value; paste the token, which shows nothing as you
    paste, and press Enter.
 
    ```sh
-   pnpm wrangler secret put WORKERS_AI_TOKEN
+   bun run wrangler secret put WORKERS_AI_TOKEN
    ```
 
    The token is a secret: Cloudflare does not show a secret again. The command takes effect at
@@ -270,7 +280,7 @@ Docker is not needed: sandboxes are off until you turn them on.
    and the token reaches it. It is not confidential, but a secret keeps `wrangler.jsonc` as it is.
 
    ```sh
-   pnpm wrangler secret put CLOUDFLARE_ACCOUNT_ID
+   bun run wrangler secret put CLOUDFLARE_ACCOUNT_ID
    ```
 
    <details>
@@ -301,13 +311,15 @@ Docker is not needed: sandboxes are off until you turn them on.
     </details>
 
 11. Choose **Agents** in the sidebar, then **New agent**. Enter `Helper` as the **Name**. The
-    **Provider** already reads **Workers AI**, because no other provider has a key. In **Model**,
-    enter `@cf/deepseek-ai/deepseek-v4.1-flash-1017`, a model Cloudflare lists as current, billed at
-    the prices above. Leave **Instructions** at **None**, then choose **Create agent**.
+    **Provider** already reads the provider you added a key for, or **Workers AI** if you took steps
+    7 to 10, because no other provider has a key. With your own key, choose one of the provider's
+    models in **Model**. With Workers AI, enter `@cf/deepseek-ai/deepseek-v4.1-flash-1214`, a model
+    Cloudflare lists as current, billed at the prices above. Leave **Instructions** at **None**, then
+    choose **Create agent**.
 
-    Choose the model this page names rather than one you remember: Cloudflare removed sixteen
-    Workers AI text models on 20 November 2026, and an agent set to one of them fails with a message
-    that says so. [When Cloudflare removes a Workers AI
+    For Workers AI, choose the model this page names rather than one you remember: Cloudflare
+    removed sixteen Workers AI text models on 20 November 2026, and an agent set to one of them
+    fails with a message that says so. [When Cloudflare removes a Workers AI
 model](self-hosting.md#when-cloudflare-removes-a-workers-ai-model) has the rest.
 
     <details>
@@ -319,7 +331,8 @@ model](self-hosting.md#when-cloudflare-removes-a-workers-ai-model) has the rest.
     </details>
 
 12. Choose **Chat** in the sidebar. Under **Start a conversation**, the list **Agents** shows
-    **Helper** with "Workers AI" and the model's id under its name. Choose **Chat** beside it.
+    **Helper** with the provider's name, such as "Workers AI", and the model's id under its name.
+    Choose **Chat** beside it.
 
     <details>
     <summary>Expected output</summary>

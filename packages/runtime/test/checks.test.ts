@@ -7,7 +7,9 @@ import { CHECK_LIMITS, type PullRequestOutcome } from "@gateweave/agents-model";
 import { asSchema } from "ai";
 import { describe, expect, it, vi } from "vitest";
 import {
+	type Comparison,
 	lastBytes,
+	observedChecksAfter,
 	pullRequestBody,
 	runChecks,
 	SHORTENED,
@@ -329,6 +331,44 @@ describe("a repository's checks", () => {
 			vi.useRealTimers();
 		}
 	});
+	it("a round whose checks all exited with 0 but could not be compared is unverified, not failed", async () => {
+		const recorder = {
+			targets: { tainted: false },
+			toolStarted: () => "span",
+			toolEnded: () => {},
+		} as unknown as RunRecorder;
+		const round = async (exitCode: number, comparison: Comparison) =>
+			runChecks(
+				["pnpm test", "pnpm build"],
+				{
+					run: async () => ({ exitCode, output: "", timedOut: false }),
+					changedSince: async () => comparison,
+				},
+				"1".repeat(40),
+				recorder,
+				{ failedRounds: 0, seconds: 0 },
+			);
+
+		const unverified = await round(0, { unverified: "The checkout could not be read." });
+		expect(unverified.status).toBe("unverified");
+		expect(unverified.unverified).toBe("The checkout could not be read.");
+		expect(unverified.results.map((result) => result.outcome.kind)).toEqual(["exited", "not-run"]);
+		expect(observedChecksAfter(unverified)).toBe(
+			"not verified; the checks that ran exited with 0, but whether they ran on the pushed commit could not be told",
+		);
+
+		// A change somebody saw, and a check that exited with another code, still fail.
+		const changed = await round(0, { changed: " M src/app.ts" });
+		expect(changed.status).toBe("failed");
+		expect(observedChecksAfter(changed)).toBe("failed; the commands and results are above");
+		const failed = await round(1, null);
+		expect(failed.status).toBe("failed");
+		expect(failed.unverified).toBeUndefined();
+
+		const passed = await round(0, null);
+		expect(passed.status).toBe("passed");
+		expect(observedChecksAfter(passed)).toBe("passed on the pushed commit");
+	});
 	it("R2: run in the repository's root on the commit, in order, before that commit is pushed", async () => {
 		const { sandbox, proposed, call } = setup(["pnpm check", "pnpm test"]);
 		const outcome = await call();
@@ -432,14 +472,22 @@ describe("a repository's checks", () => {
 		sandbox.changes.push(lost, lost, lost);
 		await refused();
 		await refused();
-		expect(await call()).toMatchObject({ checks: "failed", draft: true });
+		// Its own result: not "failed", since no check failed and nobody saw one change a file.
+		const outcome = await call();
+		expect(outcome).toMatchObject({ checks: "unverified", draft: true });
+		expect(outcome.note).toContain(
+			"The repository's checks did not pass in 3 rounds of this run, and in the last whether they ran on the commit could not be told",
+		);
+		expect(outcome.note).not.toContain("which check failed");
 		const body = proposed[0]?.body ?? "";
 		expect(body).toContain(
 			[
 				"- `pnpm test`: passed, exit code 0, 0.0 s\n- `pnpm build`: not run (it could not be told whether the repository's files were still the commit's)",
 				"A check exited with 0, but Gateweave could not make sure that the repository's files were still this commit's afterwards. That counts as a failed round.",
+				"The checks did not pass in 3 rounds of this run, and in the last whether they ran on the commit could not be told, so Gateweave opens the pull request as a draft. One that was open already stays as it was.",
 			].join("\n\n"),
 		);
+		expect(body).not.toContain("The checks failed in");
 		expect(body).not.toContain("left the repository's files different");
 		expect(sandbox.commands.map(({ command }) => command)).toEqual([
 			"pnpm test",

@@ -5,7 +5,7 @@
  * rest of what the setup makes is decided here.
  */
 import { z } from "zod";
-import { agentDefinitionInput, MAX_WRITTEN_LENGTH, mcpServerUrl } from "./inputs";
+import { MAX_WRITTEN_LENGTH, modelIdInput } from "./inputs";
 import { MODEL_PROVIDERS } from "./vocabulary";
 
 /**
@@ -49,6 +49,31 @@ export const trackAgentKey = z
  * Where people open Track, such as https://track.gateweave.com; its MCP server is at `/mcp`. Any
  * page of Track will do, so the address bar can be pasted as it is.
  */
+const LOOPBACK = /^http:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?(?:\/|$)/;
+/**
+ * inputs.ts's mcpServerUrl as zod still holds it for the Track forms, which pipe into it. It goes
+ * when they move to Valibot (AGT-391).
+ */
+const mcpServerUrl = z
+	.string()
+	.trim()
+	.max(2000)
+	.pipe(
+		z.url({
+			protocol: /^https?$/,
+			normalize: true,
+			error: "Enter the server's full URL, starting with https://",
+		}),
+	)
+	.refine(
+		(url) => url.startsWith("https://") || LOOPBACK.test(url),
+		"The URL must start with https://",
+	)
+	.refine(
+		(url) => !/^[a-z]+:\/\/[^/]*@/i.test(url) && !/[?#]/.test(url),
+		"Send credentials and settings as headers, not in the URL",
+	);
+
 export const trackUrlInput = z
 	.string()
 	.trim()
@@ -62,7 +87,7 @@ export const trackTriageInput = z.object({
 	agentKey: trackAgentKey,
 	name: z.string().trim().min(1).max(200).default(TRACK_TRIAGE_NAMES.agent),
 	provider: z.enum(MODEL_PROVIDERS),
-	model: agentDefinitionInput.shape.model,
+	model: modelIdInput,
 });
 export type TrackTriageInput = z.input<typeof trackTriageInput>;
 

@@ -1,3 +1,4 @@
+import * as v from "valibot";
 import { describe, expect, it } from "vitest";
 import {
 	REVIEW_RETRY_MINUTES,
@@ -51,10 +52,10 @@ describe("what a run records of its pull request", () => {
 
 	it("may carry the head, its state and whether and why it is a draft", () => {
 		const recorded = { ...pull, head: HEAD, state: "open", draft: true, draftReason: "Checks." };
-		expect(runPullRequest.parse(recorded)).toEqual(recorded);
-		expect(runPullRequest.safeParse(pull).success).toBe(true);
-		expect(runPullRequest.safeParse({ ...pull, head: "main" }).success).toBe(false);
-		expect(runPullRequest.safeParse({ ...pull, state: "gone" }).success).toBe(false);
+		expect(v.parse(runPullRequest, recorded)).toEqual(recorded);
+		expect(v.safeParse(runPullRequest, pull).success).toBe(true);
+		expect(v.safeParse(runPullRequest, { ...pull, head: "main" }).success).toBe(false);
+		expect(v.safeParse(runPullRequest, { ...pull, state: "gone" }).success).toBe(false);
 	});
 });
 
@@ -66,8 +67,8 @@ describe("a pull request trigger", () => {
 	};
 
 	it("starts on pull requests alone", () => {
-		expect(triggerInput.parse({ ...base, pullRequest: true }).pullRequest).toBe(true);
-		expect(triggerInput.parse(base).pullRequest).toBe(false);
+		expect(v.parse(triggerInput, { ...base, pullRequest: true }).pullRequest).toBe(true);
+		expect(v.parse(triggerInput, base).pullRequest).toBe(false);
 		for (const more of [
 			{ schedule: { cron: "0 9 * * *", timeZone: "UTC" } },
 			{ events: ["issue.created"] },
@@ -75,7 +76,9 @@ describe("a pull request trigger", () => {
 			{ assignee: "member-1" },
 			{ perIssue: true },
 		]) {
-			expect(triggerInput.safeParse({ ...base, pullRequest: true, ...more }).success).toBe(false);
+			expect(v.safeParse(triggerInput, { ...base, pullRequest: true, ...more }).success).toBe(
+				false,
+			);
 		}
 	});
 });

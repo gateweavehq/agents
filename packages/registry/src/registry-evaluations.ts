@@ -2,9 +2,10 @@ import {
 	canonicalGitHubId,
 	type EvaluationExpectationStatus,
 	evaluationRuntimePolicy,
-	registryId as id,
+	registryRowId as id,
 	runStartingRevision,
 } from "@gateweave/agents-model";
+import { zodParse } from "@gateweave/agents-model/schema";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import * as schema from "./db/schema";
@@ -69,19 +70,19 @@ export class RegistryEvaluations {
 	}
 
 	getEvaluationDraft(runId: string) {
-		const run = id.parse(runId);
+		const run = zodParse(id, runId);
 		if (this.#forgotten()) return null;
 		return getEvaluationDraft(this.#db, run);
 	}
 
 	getEvaluationSetup(runId: string) {
-		const run = id.parse(runId);
+		const run = zodParse(id, runId);
 		if (this.#moving() || this.#forgotten()) return null;
 		return getEvaluationSetup(this.#db, run);
 	}
 
 	getEvaluationDefinition(runId: string) {
-		const run = id.parse(runId);
+		const run = zodParse(id, runId);
 		if (this.#moving() || this.#forgotten()) return null;
 		const setup = getEvaluationSetup(this.#db, run);
 		if (!setup) return null;
@@ -97,7 +98,7 @@ export class RegistryEvaluations {
 	}
 
 	getEvaluationExpectationSource(runId: string, editRevision: string) {
-		const run = id.parse(runId);
+		const run = zodParse(id, runId);
 		const edit = evaluationEditRevision.parse(editRevision);
 		if (this.#moving() || this.#forgotten()) return null;
 		const source = this.#evaluationExpectationSource(run);
@@ -109,7 +110,7 @@ export class RegistryEvaluations {
 	 * expectation hashes never leave the registry through this method.
 	 */
 	getEvaluationOutcomeTarget(runId: string, editRevision: string) {
-		const run = id.parse(runId);
+		const run = zodParse(id, runId);
 		const edit = evaluationEditRevision.parse(editRevision);
 		if (this.#moving() || this.#forgotten()) return null;
 		const outcome = evaluationOutcomeTarget(this.#db, run);
@@ -128,7 +129,7 @@ export class RegistryEvaluations {
 	}
 
 	checkEvaluationOutcomeBinding(runId: string, editRevision: string, binding: unknown): boolean {
-		const run = id.parse(runId);
+		const run = zodParse(id, runId);
 		const edit = evaluationEditRevision.parse(editRevision);
 		const installation = evaluationInstallationBinding.parse(binding);
 		if (this.#moving() || this.#forgotten()) {
@@ -151,7 +152,7 @@ export class RegistryEvaluations {
 		binding: unknown,
 		observedHash: unknown,
 	): "pass" | "fail" | "stale" {
-		const run = id.parse(runId);
+		const run = zodParse(id, runId);
 		const edit = evaluationEditRevision.parse(editRevision);
 		const installation = evaluationInstallationBinding.parse(binding);
 		const observed = z
@@ -174,7 +175,7 @@ export class RegistryEvaluations {
 	}
 
 	checkEvaluationInstallation(externalId: string, binding: unknown): boolean {
-		const external = canonicalGitHubId.parse(externalId);
+		const external = zodParse(canonicalGitHubId, externalId);
 		const expected = evaluationInstallationBinding.parse(binding);
 		if (this.#forgotten()) return false;
 		const row = this.#liveRepositoryOf(external);
@@ -190,10 +191,10 @@ export class RegistryEvaluations {
 		binding: unknown,
 		expectation: unknown,
 	) {
-		const run = id.parse(runId);
+		const run = zodParse(id, runId);
 		const edit = evaluationEditRevision.parse(editRevision);
 		const installation = evaluationInstallationBinding.parse(binding);
-		const data = runEvaluationExpectation.parse(expectation);
+		const data = zodParse(runEvaluationExpectation, expectation);
 		return this.#write(() => {
 			if (this.#moving()) return false;
 			const source = this.#evaluationExpectationSource(run);
@@ -240,23 +241,23 @@ export class RegistryEvaluations {
 	}
 
 	saveEvaluationDraft(runId: string) {
-		const run = id.parse(runId);
+		const run = zodParse(id, runId);
 		return this.#write(() => saveEvaluationDraft(this.#db, run, Date.now()));
 	}
 
 	removeEvaluationDraft(runId: string): void {
-		const run = id.parse(runId);
+		const run = zodParse(id, runId);
 		this.#write(() => removeEvaluationDraft(this.#db, run));
 	}
 
 	getRunStartingRevision(runId: string) {
-		const run = id.parse(runId);
+		const run = zodParse(id, runId);
 		if (this.#moving() || this.#forgotten()) return null;
 		return getRunStartingRevision(this.#db, run);
 	}
 
 	recordRunStartingRevision(runId: string, revision: unknown, runtimePolicy?: unknown): void {
-		const run = id.parse(runId);
+		const run = zodParse(id, runId);
 		const start = runStartingRevision.parse(revision);
 		const policy = evaluationRuntimePolicy.safeParse(runtimePolicy);
 		this.#write(() =>

@@ -1,4 +1,5 @@
 import { repositoryChecksInput } from "@gateweave/agents-model";
+import * as v from "valibot";
 
 /**
  * A repository's checks as the form on its page holds them: one command to a line. No server
@@ -56,6 +57,6 @@ export async function saveChecksAndRefresh(
 
 /** Why the form's text cannot be saved, in the schema's own words; null when it can. */
 export function checksProblem(text: string): string | null {
-	const read = repositoryChecksInput.safeParse(checksOfText(text));
-	return read.success ? null : (read.error.issues[0]?.message ?? "These checks cannot be saved");
+	const read = v.safeParse(repositoryChecksInput, checksOfText(text));
+	return read.success ? null : (read.issues[0]?.message ?? "These checks cannot be saved");
 }

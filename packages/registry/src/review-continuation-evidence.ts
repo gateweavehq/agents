@@ -5,9 +5,21 @@
  * after provider I/O and treat any change as a skip.
  */
 
-import { canonicalGitHubId, registryId, reviewTimestamp } from "@gateweave/agents-model";
+import { canonicalGitHubId, registryRowId, reviewTimestamp } from "@gateweave/agents-model";
+import {
+	gtValue,
+	integer,
+	matching,
+	maxLength,
+	minLength,
+	object,
+	picklist,
+	pipe,
+	string,
+	uuid,
+} from "@gateweave/agents-model/schema";
 import { and, eq, isNull, sql } from "drizzle-orm";
-import { z } from "zod";
+import * as v from "valibot";
 import { conversations, pullRequestReviews, repositories, runs, triggers } from "./db/schema";
 import { agentRepository, agentSnapshot } from "./definitions";
 import { agentPauseById } from "./queries";
@@ -15,12 +27,12 @@ import { readReviewReceipt } from "./review-continuations";
 import type { Db } from "./state";
 import { teamTurnPlan } from "./team-turns";
 
-const installationId = z.string().min(1).max(100);
-const commitSha = z.string().regex(/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/);
-const pullNumber = z.number().int().positive();
+const installationId = pipe(string(), minLength(1), maxLength(100));
+const commitSha = pipe(string(), matching(/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/));
+const pullNumber = pipe(integer(), gtValue(0));
 
-const inputSchema = z.object({
-	provider: z.literal("github"),
+export const reviewContinuationInput = object({
+	provider: picklist(["github"]),
 	repositoryExternalId: canonicalGitHubId,
 	installationId,
 	pullNumber,
@@ -28,7 +40,7 @@ const inputSchema = z.object({
 	reviewId: canonicalGitHubId,
 	reviewerId: canonicalGitHubId,
 });
-export type ReviewContinuationInput = z.input<typeof inputSchema>;
+export type ReviewContinuationInput = v.InferInput<typeof reviewContinuationInput>;
 
 /** The signed receipt's immutable repository binding at intake. */
 export interface ReviewContinuationBinding {
@@ -37,33 +49,33 @@ export interface ReviewContinuationBinding {
 	epoch: string;
 }
 
-export const reviewContinuationSnapshot = z.object({
-	eligible: z.literal(true),
-	receiptId: registryId,
+export const reviewContinuationSnapshot = object({
+	eligible: v.literal(true, "Invalid input: expected true"),
+	receiptId: registryRowId,
 	installationId,
-	expected: z.object({
-		owner: z.string(),
-		repo: z.string(),
+	expected: object({
+		owner: string(),
+		repo: string(),
 		repositoryId: canonicalGitHubId,
 		pullNumber,
 		commitSha,
-		branchRef: z.string().min(1),
+		branchRef: pipe(string(), minLength(1)),
 		reviewId: canonicalGitHubId,
 		reviewerId: canonicalGitHubId,
 	}),
-	conversationId: registryId,
-	runId: registryId,
-	provenance: z.object({
-		connection: z.string().min(1).max(100),
-		repositoryId: registryId,
-		epoch: z.string().max(100),
+	conversationId: registryRowId,
+	runId: registryRowId,
+	provenance: object({
+		connection: pipe(string(), minLength(1), maxLength(100)),
+		repositoryId: registryRowId,
+		epoch: pipe(string(), maxLength(100)),
 		submittedAt: reviewTimestamp,
 		receivedAt: reviewTimestamp,
 	}),
-	policyRevision: z.uuid(),
+	policyRevision: uuid(),
 	consentedAt: reviewTimestamp,
 });
-export type ReviewContinuationSnapshot = z.infer<typeof reviewContinuationSnapshot>;
+export type ReviewContinuationSnapshot = v.InferOutput<typeof reviewContinuationSnapshot>;
 
 export type ReviewContinuationRefusal = Extract<ReviewContinuationEvidence, { eligible: false }>;
 
@@ -107,9 +119,9 @@ export function readReviewContinuationEvidence(
 		binding: ReviewContinuationBinding,
 	) => ReviewContinuationRefusal | { policyRevision: string; consentedAt: number },
 ): ReviewContinuationEvidence {
-	const parsed = inputSchema.safeParse(input);
+	const parsed = v.safeParse(reviewContinuationInput, input);
 	if (!parsed.success) return { eligible: false, reason: "invalid_input" };
-	const receiptInput = parsed.data;
+	const receiptInput = parsed.output;
 
 	const repository = db
 		.select({
@@ -152,8 +164,8 @@ export function readReviewContinuationEvidence(
 	const { submittedAt, receivedAt } = receipt;
 	if (
 		submittedAt === null ||
-		!reviewTimestamp.safeParse(submittedAt).success ||
-		!reviewTimestamp.safeParse(receivedAt).success ||
+		!v.is(reviewTimestamp, submittedAt) ||
+		!v.is(reviewTimestamp, receivedAt) ||
 		submittedAt <= consent.consentedAt ||
 		submittedAt > receivedAt
 	)

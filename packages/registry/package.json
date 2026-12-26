@@ -18,6 +18,7 @@
 		"@gateweave/agents-github": "workspace:*",
 		"@gateweave/agents-model": "workspace:*",
 		"drizzle-orm": "catalog:",
+		"valibot": "catalog:",
 		"zod": "catalog:"
 	},
 	"devDependencies": {
