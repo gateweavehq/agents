@@ -8,6 +8,32 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/agents/releases) carries the same
 notes. Publishing a release deploys it to Gateweave Cloud.
 
+## [0.42.0] - 2026-12-26
+
+Three screens are clearer: what a run did, what an agent answers in the chat, and what to do first in a new workspace.
+
+### Added
+
+- **First steps.** The Overview of a new workspace asks what you want to do first and shows the steps of that goal, with a button on the next one. A step is ticked when the workspace holds what it asks for, and a step you may not do names who can. ([#616](https://github.com/gateweavehq/agents/pull/616))
+- **Plans, figures and choices in the chat.** An agent can show a plan, a few figures or a list of choices as a drawn part of its reply. It can only name parts of our own catalog: anything else stays plain text. A choice fills your message box, and you send it. Text from a person, a tool or a trigger is never drawn. ([#615](https://github.com/gateweavehq/agents/pull/615))
+
+### Changed
+
+- **The run page** shows steps, nested runs, test results and policy findings as cards of one kind. Long tool names stay inside their card, also on a phone. ([#613](https://github.com/gateweavehq/agents/pull/613))
+- The message box grows with its text.
+
+### Fixed
+
+- **Searching the sign-up list** no longer fails when the search is longer than 50 bytes.
+
+### Internal
+
+- Provider keys and spending caps, the Track setups, the review setup and row ids are checked with Valibot instead of zod. Each refusal says the same words as before.
+
+### Upgrade
+
+No migration in this release, and no new variable, secret or binding. Rolling back to 0.41.3 loses nothing but the changes above.
+
 ## [0.41.3] - 2026-12-26
 
 A small release. A refused request no longer repeats what was sent.
