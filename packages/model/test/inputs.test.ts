@@ -145,7 +145,7 @@ describe("scanResult", () => {
 
 describe("mcpServerInput", () => {
 	const server = (fields: Record<string, unknown>) =>
-		mcpServerInput.safeParse({
+		v.safeParse(mcpServerInput, {
 			name: "acme",
 			transport: "http",
 			url: "https://mcp.acme.dev/mcp",
@@ -153,13 +153,17 @@ describe("mcpServerInput", () => {
 		});
 	const refusal = (fields: Record<string, unknown>) => {
 		const parsed = server(fields);
-		return parsed.success ? null : parsed.error.issues[0]?.message;
+		return parsed.success ? null : parsed.issues[0]?.message;
 	};
 
 	it("takes an https address, or a plain one on the machine itself", () => {
-		expect(server({ url: " https://MCP.acme.dev/mcp " }).data?.url).toBe(
-			"https://mcp.acme.dev/mcp",
-		);
+		expect(
+			v.parse(mcpServerInput, {
+				name: "acme",
+				transport: "http",
+				url: " https://MCP.acme.dev/mcp ",
+			}).url,
+		).toBe("https://mcp.acme.dev/mcp");
 		expect(server({ url: "http://localhost:8787/mcp" }).success).toBe(true);
 		expect(server({ url: "http://127.0.0.1/mcp" }).success).toBe(true);
 		expect(refusal({ url: "http://mcp.acme.dev/mcp" })).toBe("The URL must start with https://");

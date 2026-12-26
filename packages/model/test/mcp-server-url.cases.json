@@ -1,0 +1,438 @@
+[
+	{
+		"output": "https://mcp.example.com/mcp"
+	},
+	{
+		"output": "https://mcp.example.com/mcp"
+	},
+	{
+		"output": "https://mcp.example.com/b"
+	},
+	{
+		"output": "https://mcp.example.com/"
+	},
+	{
+		"output": "https://mcp.example.com/mcp"
+	},
+	{
+		"output": "https://mcp.example.com/"
+	},
+	{
+		"output": "https://xn--bcher-kva.example/mcp"
+	},
+	{
+		"output": "https://mcp.example.com/a%20b"
+	},
+	{
+		"output": "https://mcp.example.com/mcp"
+	},
+	{
+		"output": "https://mcp.example.com/path"
+	},
+	{
+		"output": "https://mcp.example.com:8443/mcp"
+	},
+	{
+		"output": "http://localhost/"
+	},
+	{
+		"output": "http://localhost:8787/mcp"
+	},
+	{
+		"output": "http://127.0.0.1:3000/"
+	},
+	{
+		"output": "http://[::1]:3000/mcp"
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": [],
+				"message": "The URL must start with https://"
+			}
+		]
+	},
+	{
+		"output": "http://localhost:8787/"
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": [],
+				"message": "The URL must start with https://"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_format",
+				"format": "url",
+				"note": "Invalid protocol",
+				"pattern": "^https?$",
+				"path": [],
+				"message": "Enter the server's full URL, starting with https://"
+			},
+			{
+				"code": "custom",
+				"path": [],
+				"message": "The URL must start with https://"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_format",
+				"format": "url",
+				"note": "Invalid protocol",
+				"pattern": "^https?$",
+				"path": [],
+				"message": "Enter the server's full URL, starting with https://"
+			},
+			{
+				"code": "custom",
+				"path": [],
+				"message": "The URL must start with https://"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_format",
+				"format": "url",
+				"note": "Invalid protocol",
+				"pattern": "^https?$",
+				"path": [],
+				"message": "Enter the server's full URL, starting with https://"
+			},
+			{
+				"code": "custom",
+				"path": [],
+				"message": "The URL must start with https://"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_format",
+				"format": "url",
+				"note": "Invalid protocol",
+				"pattern": "^https?$",
+				"path": [],
+				"message": "Enter the server's full URL, starting with https://"
+			},
+			{
+				"code": "custom",
+				"path": [],
+				"message": "The URL must start with https://"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": [],
+				"message": "Send credentials and settings as headers, not in the URL"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": [],
+				"message": "Send credentials and settings as headers, not in the URL"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": [],
+				"message": "The URL must start with https://"
+			},
+			{
+				"code": "custom",
+				"path": [],
+				"message": "Send credentials and settings as headers, not in the URL"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": [],
+				"message": "Send credentials and settings as headers, not in the URL"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": [],
+				"message": "Send credentials and settings as headers, not in the URL"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": [],
+				"message": "Send credentials and settings as headers, not in the URL"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_format",
+				"format": "url",
+				"note": "Invalid protocol",
+				"pattern": "^https?$",
+				"path": [],
+				"message": "Enter the server's full URL, starting with https://"
+			},
+			{
+				"code": "custom",
+				"path": [],
+				"message": "The URL must start with https://"
+			},
+			{
+				"code": "custom",
+				"path": [],
+				"message": "Send credentials and settings as headers, not in the URL"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": [],
+				"message": "The URL must start with https://"
+			},
+			{
+				"code": "custom",
+				"path": [],
+				"message": "Send credentials and settings as headers, not in the URL"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_format",
+				"format": "url",
+				"path": [],
+				"message": "Enter the server's full URL, starting with https://"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_format",
+				"format": "url",
+				"path": [],
+				"message": "Enter the server's full URL, starting with https://"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_format",
+				"format": "url",
+				"path": [],
+				"message": "Enter the server's full URL, starting with https://"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_format",
+				"format": "url",
+				"path": [],
+				"message": "Enter the server's full URL, starting with https://"
+			},
+			{
+				"code": "custom",
+				"path": [],
+				"message": "The URL must start with https://"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_format",
+				"format": "url",
+				"path": [],
+				"message": "Enter the server's full URL, starting with https://"
+			},
+			{
+				"code": "custom",
+				"path": [],
+				"message": "The URL must start with https://"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_format",
+				"format": "url",
+				"path": [],
+				"message": "Enter the server's full URL, starting with https://"
+			},
+			{
+				"code": "custom",
+				"path": [],
+				"message": "The URL must start with https://"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_format",
+				"format": "url",
+				"path": [],
+				"message": "Enter the server's full URL, starting with https://"
+			},
+			{
+				"code": "custom",
+				"path": [],
+				"message": "The URL must start with https://"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_format",
+				"format": "url",
+				"path": [],
+				"message": "Enter the server's full URL, starting with https://"
+			},
+			{
+				"code": "custom",
+				"path": [],
+				"message": "The URL must start with https://"
+			}
+		]
+	},
+	{
+		"output": "https://mcp.example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 2000,
+				"inclusive": true,
+				"path": [],
+				"message": "Too big: expected string to have <=2000 characters"
+			}
+		]
+	},
+	{
+		"output": "https://mcp.example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 2000,
+				"inclusive": true,
+				"path": [],
+				"message": "Too big: expected string to have <=2000 characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 2000,
+				"inclusive": true,
+				"path": [],
+				"message": "Too big: expected string to have <=2000 characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected string, received array"
+			}
+		]
+	}
+]

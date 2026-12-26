@@ -12,6 +12,7 @@ import {
 	MEMORY_STATES,
 	MODEL_PROVIDERS,
 } from "@gateweave/agents-model";
+import { MCP_URLS } from "../../../../packages/model/test/mcp-server-url.corpus";
 
 let seed = 606;
 function next(): number {
@@ -42,6 +43,9 @@ export const INPUTS = [
 	"triggerDelete",
 	"triggerSecretReplace",
 	"triggerMailCreate",
+	"mcpServerCreate",
+	"mcpServerEdit",
+	"telemetrySet",
 ] as const;
 export type InputName = (typeof INPUTS)[number];
 export type InputCase = { input: InputName; value: unknown };
@@ -351,6 +355,73 @@ const PIN_IDS: readonly unknown[] = [
 	text(64, EMOJI),
 	...OTHER,
 ];
+/** A reference to a variable of the environment, as an MCP header's value names one. */
+const ref = (name: string, before = "Bearer ") => [before, "$", "{", name, "}"].join("");
+const header = (name: unknown, value: unknown) => ({ name, value });
+const MCP_HEADERS: readonly unknown[] = [
+	[],
+	[header("Authorization", ref("API_TOKEN"))],
+	[header("  X-Key  ", `  ${ref("KEY", "")}  `)],
+	[header("X-Key", ref("KEY", "")), header("x-key", ref("OTHER", ""))],
+	[header("X Key", ref("KEY", ""))],
+	[header("", ref("KEY", ""))],
+	[header(text(100), ref("KEY", ""))],
+	[header(text(101), ref("KEY", ""))],
+	[header("X-Key", "Bearer abc")],
+	[header("X-Key", ref("lower", ""))],
+	[header("X-Key", `${ref("A", "")}${ref("B", "")}`)],
+	[header("X-Key", `${text(990)}${ref("KEY", "")}`)],
+	[header("X-Key", `${text(1000)}${ref("KEY", "")}`)],
+	[header("X-Key", "")],
+	[header("X-Key", ref("KEY", "")), header("X Bad", "plain")],
+	many(20, (i) => header(`X-${i}`, ref("KEY", ""))),
+	many(21, (i) => header(`X-${i}`, ref("KEY", ""))),
+	many(21, (i) => header("X-Same", i)),
+	[{ name: "X-Key" }],
+	[header(5, ref("KEY", ""))],
+	[header("X-Key", ref("KEY", "")), "header"],
+	[null],
+	...OTHER,
+];
+const TELEMETRY_HEADERS: readonly unknown[] = [
+	[],
+	[header("x-honeycomb-team", "abc123")],
+	[header("  X-Key  ", "  value  ")],
+	[header("X-Key", "a"), header("x-key", "b")],
+	[header("X Key", "a")],
+	[header(text(101), "a")],
+	[header("X-Key", "")],
+	[header("X-Key", "   ")],
+	[header("X-Key", text(4000))],
+	[header("X-Key", text(4001))],
+	[header("X-Key", "caf\u00e9")],
+	[header("X-Key", "line\nbreak")],
+	[header("X-Key", ""), header("X Key", "")],
+	many(10, (i) => header(`X-${i}`, "v")),
+	many(11, (i) => header(`X-${i}`, "v")),
+	many(11, () => header("X-Same", "v")),
+	[{ value: "v" }],
+	[null],
+	...OTHER,
+];
+const TRANSPORTS: readonly unknown[] = ["http", "sse", "stdio", "", "HTTP", ...OTHER];
+const SERVER_NAMES: readonly unknown[] = ["  Acme  ", "", "   ", ...around(200), ...OTHER];
+/**
+ * OTHER with objects of its own: the cases change a server's or settings' fields in place, and
+ * OTHER's objects are in cases recorded before these forms were.
+ */
+const otherOwn = (): unknown[] => [null, undefined, true, 5, "5", [], {}, Number.NaN];
+const mcpServer = (): Bag => ({
+	name: "Acme",
+	transport: "http",
+	url: "https://mcp.example.com/mcp",
+	headers: [header("Authorization", ref("API_TOKEN"))],
+});
+const mcpPools = (prefix: string): Record<string, readonly unknown[]> => ({
+	[`${prefix}transport`]: TRANSPORTS,
+	[`${prefix}url`]: MCP_URLS,
+	[`${prefix}headers`]: MCP_HEADERS,
+});
 const SECRET = `whsec_${"A".repeat(32)}`;
 const SECRETS: readonly unknown[] = [
 	SECRET,
@@ -597,6 +668,43 @@ const SHAPES: Record<InputName, Shape> = {
 			],
 			"mail.workspaceId": PIN_IDS,
 			"mail.mailboxId": PIN_IDS,
+		},
+	},
+	mcpServerCreate: {
+		base: () => ({ slug: "acme", server: mcpServer() }),
+		pools: {
+			slug: SLUGS,
+			server: [{ name: "Acme", transport: "sse", url: "https://mcp.example.com" }, ...otherOwn()],
+			"server.name": SERVER_NAMES,
+			...mcpPools("server."),
+		},
+	},
+	mcpServerEdit: {
+		base: () => {
+			const { name: _name, ...server } = mcpServer();
+			return { slug: "acme", server: { ...server, assetId: "a-1" } };
+		},
+		pools: {
+			slug: SLUGS,
+			server: [{ assetId: "a-1", transport: "http", url: "http://localhost:8787" }, ...otherOwn()],
+			"server.assetId": IDS,
+			"server.name": SERVER_NAMES,
+			...mcpPools("server."),
+		},
+	},
+	telemetrySet: {
+		base: () => ({
+			slug: "acme",
+			settings: {
+				endpoint: "https://api.honeycomb.io",
+				headers: [header("x-honeycomb-team", "abc123")],
+			},
+		}),
+		pools: {
+			slug: SLUGS,
+			settings: [{ endpoint: "https://otel.example.com/v1/traces" }, ...otherOwn()],
+			"settings.endpoint": MCP_URLS,
+			"settings.headers": TELEMETRY_HEADERS,
 		},
 	},
 };

@@ -4,8 +4,10 @@
  * values go to the registry, sealed, and never come back.
  */
 import { type TelemetrySettings, telemetryInput } from "@gateweave/agents-model";
+import { object } from "@gateweave/agents-model/schema";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { workspaceSlug, zodShapedValidator } from "./validator";
 
 async function memberOf(slug: string, admin: boolean) {
 	const { currentMember } = await import("#/server/access");
@@ -33,8 +35,10 @@ export const getTelemetry = createServerFn({ method: "GET" })
 		},
 	);
 
+export const telemetrySetInput = object({ slug: workspaceSlug, settings: telemetryInput });
+
 export const setTelemetry = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), settings: telemetryInput }))
+	.validator(zodShapedValidator(telemetrySetInput))
 	.handler(async ({ data }): Promise<TelemetrySettings> => {
 		const found = await memberOf(data.slug, true);
 		if (!found) throw new Error("Workspace not found");

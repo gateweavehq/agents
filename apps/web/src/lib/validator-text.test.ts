@@ -13,9 +13,12 @@ import {
 	agentCreateInput,
 	agentPinMoveInput,
 	agentUpdateInput,
+	mcpServerCreateInput,
+	mcpServerEditFormInput,
 	repositoryChecksSaveInput,
 	reviewContinuationConsentInput,
 } from "./registry";
+import { telemetrySetInput } from "./telemetry";
 import {
 	triggerCreateInput,
 	triggerDeleteInput,
@@ -26,6 +29,7 @@ import {
 } from "./triggers";
 import { workspaceSlug, zodShapedValidator } from "./validator";
 import agentRecorded from "./validator-agent-text.cases.json" with { type: "json" };
+import mcpRecorded from "./validator-mcp-text.cases.json" with { type: "json" };
 import reviewRecorded from "./validator-review-text.cases.json" with { type: "json" };
 import recorded from "./validator-text.cases.json" with { type: "json" };
 import { type InputName, inputCases } from "./validator-text.corpus";
@@ -56,6 +60,9 @@ const SCHEMAS = {
 	triggerDelete: triggerDeleteInput,
 	triggerSecretReplace: triggerSecretReplaceInput,
 	triggerMailCreate: triggerMailCreateInput,
+	mcpServerCreate: mcpServerCreateInput,
+	mcpServerEdit: mcpServerEditFormInput,
+	telemetrySet: telemetrySetInput,
 } as const;
 
 /** What a server function got, or the message its refusal sent: TanStack Start's execValidator. */
@@ -73,6 +80,7 @@ describe("the server functions' refusals", () => {
 		...agentRecorded,
 		...reviewRecorded,
 		...triggerRecorded,
+		...mcpRecorded,
 	] as Answer[];
 
 	it("are recorded for every case the generator makes", () => {

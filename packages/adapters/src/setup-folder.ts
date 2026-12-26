@@ -3,7 +3,7 @@
  * its assets. Ready-made setups ship this way, so contributors propose one as a folder, and the
  * CLI reads one from disk. Pure, so both read it the same way.
  */
-import { mcpServerUrl, type SetupRuntime, setupManifest } from "@gateweave/agents-model";
+import { readMcpServerUrl, type SetupRuntime, setupManifest } from "@gateweave/agents-model";
 import { basename, compare, isPlainObject } from "./util";
 import type { AssetToWrite } from "./write";
 import { readMcpConnection } from "./write-mcp";
@@ -113,11 +113,9 @@ function askedUrl(files: AssetToWrite["files"]): string | { problem: string } {
 	) {
 		return { problem: "askUrl needs the server in a JSON file with a url" };
 	}
-	const example = mcpServerUrl.safeParse(value.url);
-	if (!example.success) {
-		return { problem: `its example address: ${example.error.issues[0]?.message ?? "not valid"}` };
-	}
-	return example.data;
+	const example = readMcpServerUrl(value.url);
+	if ("problem" in example) return { problem: `its example address: ${example.problem}` };
+	return example.url;
 }
 
 function parsePlainJson(text: string): unknown {
@@ -148,9 +146,9 @@ export function withAddresses(
 			problems.push(`${server}: give its address (${label})`);
 			continue;
 		}
-		const url = mcpServerUrl.safeParse(value);
-		if (url.success) answers.set(server, url.data);
-		else problems.push(`${server}: ${url.error.issues[0]?.message ?? "not a valid address"}`);
+		const url = readMcpServerUrl(value);
+		if ("url" in url) answers.set(server, url.url);
+		else problems.push(`${server}: ${url.problem}`);
 	}
 	if (problems.length > 0) return { ok: false, problems };
 

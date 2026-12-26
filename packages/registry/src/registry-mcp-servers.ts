@@ -143,13 +143,13 @@ export class RegistryMcpServers {
 
 	/** Adds a remote MCP server to the library. Returns its id. */
 	create(input: McpServerInput): string {
-		const data = mcpServerInput.parse(input);
+		const data = zodParse(mcpServerInput, input);
 		return this.#write(() => createMcpServer(this.#db, data, Date.now()));
 	}
 
 	/** Saves a library MCP server's settings as its next version. Returns its current version. */
 	edit(input: McpServerEditInput): number {
-		const data = mcpServerEditInput.parse(input);
+		const data = zodParse(mcpServerEditInput, input);
 		const version = this.#write(() => editMcpServer(this.#db, data, Date.now()));
 		this.clearHealth(data.assetId);
 		return version;
