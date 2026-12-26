@@ -1,0 +1,1412 @@
+[
+	{ "input": "allowSearch", "kept": {} },
+	{ "input": "allowSearch", "kept": { "q": "ada" } },
+	{ "input": "allowSearch", "kept": { "q": "ada" } },
+	{ "input": "allowSearch", "kept": { "q": "" } },
+	{
+		"input": "allowSearch",
+		"kept": {
+			"q": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+		}
+	},
+	{
+		"input": "allowSearch",
+		"kept": {
+			"q": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+		}
+	},
+	{
+		"input": "allowSearch",
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 254,
+				"inclusive": true,
+				"path": ["q"],
+				"message": "Too big: expected string to have <=254 characters"
+			}
+		]
+	},
+	{
+		"input": "allowSearch",
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["q"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"input": "allowSearch",
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["q"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{ "input": "allowSearch", "kept": { "offset": 0 } },
+	{ "input": "allowSearch", "kept": { "offset": 50 } },
+	{ "input": "allowSearch", "kept": { "offset": 50 } },
+	{ "input": "allowSearch", "kept": { "offset": 5000 } },
+	{
+		"input": "allowSearch",
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_big",
+				"maximum": 5000,
+				"inclusive": true,
+				"path": ["offset"],
+				"message": "Too big: expected number to be <=5000"
+			}
+		]
+	},
+	{
+		"input": "allowSearch",
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": true,
+				"path": ["offset"],
+				"message": "Too small: expected number to be >=0"
+			}
+		]
+	},
+	{
+		"input": "allowSearch",
+		"issues": [
+			{
+				"expected": "int",
+				"format": "safeint",
+				"code": "invalid_type",
+				"path": ["offset"],
+				"message": "Invalid input: expected int, received number"
+			}
+		]
+	},
+	{
+		"input": "allowSearch",
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"received": "NaN",
+				"path": ["offset"],
+				"message": "Invalid input: expected number, received NaN"
+			}
+		]
+	},
+	{ "input": "allowSearch", "kept": { "offset": 0 } },
+	{ "input": "allowSearch", "kept": { "offset": 7 } },
+	{ "input": "allowSearch", "kept": { "offset": 1000 } },
+	{ "input": "allowSearch", "kept": { "offset": 16 } },
+	{ "input": "allowSearch", "kept": { "offset": 0 } },
+	{ "input": "allowSearch", "kept": { "offset": 1 } },
+	{ "input": "allowSearch", "kept": { "offset": 0 } },
+	{ "input": "allowSearch", "kept": { "offset": 3 } },
+	{
+		"input": "allowSearch",
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"received": "Infinity",
+				"path": ["offset"],
+				"message": "Invalid input: expected number, received Infinity"
+			}
+		]
+	},
+	{ "input": "allowSearch", "kept": { "q": "a", "offset": 2 } },
+	{
+		"input": "allowSearch",
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"input": "allowSearch",
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"input": "allowSearch",
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"input": "allowSearch",
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received number"
+			}
+		]
+	},
+	{
+		"input": "allowSearch",
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"input": "allowSearch",
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{ "input": "allowSearch", "kept": {} },
+	{
+		"input": "allowSearch",
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received NaN"
+			}
+		]
+	},
+	{ "input": "signUp", "kept": { "signUp": "open" } },
+	{ "input": "signUp", "kept": { "signUp": "closed" } },
+	{
+		"input": "signUp",
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open", "closed"],
+				"path": ["signUp"],
+				"message": "Invalid option: expected one of \"open\"|\"closed\""
+			}
+		]
+	},
+	{
+		"input": "signUp",
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open", "closed"],
+				"path": ["signUp"],
+				"message": "Invalid option: expected one of \"open\"|\"closed\""
+			}
+		]
+	},
+	{
+		"input": "signUp",
+		"issues": [
+			{
+				"code": "unrecognized_keys",
+				"keys": ["other"],
+				"path": [],
+				"message": "Unrecognized key: \"other\""
+			}
+		]
+	},
+	{
+		"input": "signUp",
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open", "closed"],
+				"path": ["signUp"],
+				"message": "Invalid option: expected one of \"open\"|\"closed\""
+			}
+		]
+	},
+	{
+		"input": "signUp",
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open", "closed"],
+				"path": ["signUp"],
+				"message": "Invalid option: expected one of \"open\"|\"closed\""
+			}
+		]
+	},
+	{
+		"input": "signUp",
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open", "closed"],
+				"path": ["signUp"],
+				"message": "Invalid option: expected one of \"open\"|\"closed\""
+			}
+		]
+	},
+	{
+		"input": "signUp",
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open", "closed"],
+				"path": ["signUp"],
+				"message": "Invalid option: expected one of \"open\"|\"closed\""
+			}
+		]
+	},
+	{
+		"input": "signUp",
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open", "closed"],
+				"path": ["signUp"],
+				"message": "Invalid option: expected one of \"open\"|\"closed\""
+			}
+		]
+	},
+	{
+		"input": "signUp",
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open", "closed"],
+				"path": ["signUp"],
+				"message": "Invalid option: expected one of \"open\"|\"closed\""
+			}
+		]
+	},
+	{
+		"input": "signUp",
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open", "closed"],
+				"path": ["signUp"],
+				"message": "Invalid option: expected one of \"open\"|\"closed\""
+			}
+		]
+	},
+	{
+		"input": "signUp",
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open", "closed"],
+				"path": ["signUp"],
+				"message": "Invalid option: expected one of \"open\"|\"closed\""
+			}
+		]
+	},
+	{
+		"input": "signUp",
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open", "closed"],
+				"path": ["signUp"],
+				"message": "Invalid option: expected one of \"open\"|\"closed\""
+			}
+		]
+	},
+	{
+		"input": "signUp",
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"input": "signUp",
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"input": "signUp",
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"input": "signUp",
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received number"
+			}
+		]
+	},
+	{
+		"input": "signUp",
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"input": "signUp",
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"input": "signUp",
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open", "closed"],
+				"path": ["signUp"],
+				"message": "Invalid option: expected one of \"open\"|\"closed\""
+			}
+		]
+	},
+	{
+		"input": "signUp",
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received NaN"
+			}
+		]
+	},
+	{ "input": "trust", "kept": { "trust": true } },
+	{ "input": "trust", "kept": { "trust": false } },
+	{
+		"input": "trust",
+		"issues": [
+			{
+				"expected": "boolean",
+				"code": "invalid_type",
+				"path": ["trust"],
+				"message": "Invalid input: expected boolean, received string"
+			}
+		]
+	},
+	{
+		"input": "trust",
+		"issues": [
+			{
+				"code": "unrecognized_keys",
+				"keys": ["other"],
+				"path": [],
+				"message": "Unrecognized key: \"other\""
+			}
+		]
+	},
+	{
+		"input": "trust",
+		"issues": [
+			{
+				"expected": "boolean",
+				"code": "invalid_type",
+				"path": ["trust"],
+				"message": "Invalid input: expected boolean, received undefined"
+			}
+		]
+	},
+	{
+		"input": "trust",
+		"issues": [
+			{
+				"expected": "boolean",
+				"code": "invalid_type",
+				"path": ["trust"],
+				"message": "Invalid input: expected boolean, received null"
+			}
+		]
+	},
+	{
+		"input": "trust",
+		"issues": [
+			{
+				"expected": "boolean",
+				"code": "invalid_type",
+				"path": ["trust"],
+				"message": "Invalid input: expected boolean, received undefined"
+			}
+		]
+	},
+	{ "input": "trust", "kept": { "trust": true } },
+	{
+		"input": "trust",
+		"issues": [
+			{
+				"expected": "boolean",
+				"code": "invalid_type",
+				"path": ["trust"],
+				"message": "Invalid input: expected boolean, received number"
+			}
+		]
+	},
+	{
+		"input": "trust",
+		"issues": [
+			{
+				"expected": "boolean",
+				"code": "invalid_type",
+				"path": ["trust"],
+				"message": "Invalid input: expected boolean, received string"
+			}
+		]
+	},
+	{
+		"input": "trust",
+		"issues": [
+			{
+				"expected": "boolean",
+				"code": "invalid_type",
+				"path": ["trust"],
+				"message": "Invalid input: expected boolean, received array"
+			}
+		]
+	},
+	{
+		"input": "trust",
+		"issues": [
+			{
+				"expected": "boolean",
+				"code": "invalid_type",
+				"path": ["trust"],
+				"message": "Invalid input: expected boolean, received object"
+			}
+		]
+	},
+	{
+		"input": "trust",
+		"issues": [
+			{
+				"expected": "boolean",
+				"code": "invalid_type",
+				"path": ["trust"],
+				"message": "Invalid input: expected boolean, received NaN"
+			}
+		]
+	},
+	{
+		"input": "trust",
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"input": "trust",
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"input": "trust",
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"input": "trust",
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received number"
+			}
+		]
+	},
+	{
+		"input": "trust",
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"input": "trust",
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"input": "trust",
+		"issues": [
+			{
+				"expected": "boolean",
+				"code": "invalid_type",
+				"path": ["trust"],
+				"message": "Invalid input: expected boolean, received undefined"
+			}
+		]
+	},
+	{
+		"input": "trust",
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received NaN"
+			}
+		]
+	},
+	{ "input": "allowAdd", "kept": { "entry": "ada@example.com", "note": "n" } },
+	{ "input": "allowAdd", "kept": { "entry": "ada@example.com", "note": "n" } },
+	{ "input": "allowAdd", "kept": { "entry": "@example.com", "note": "n" } },
+	{ "input": "allowAdd", "kept": { "entry": "@mail.example.co.uk", "note": "n" } },
+	{ "input": "allowAdd", "kept": { "entry": "@xn--bcher-kva.example", "note": "n" } },
+	{
+		"input": "allowAdd",
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["entry"],
+				"message": "Enter an email address such as ada@example.com, or a domain such as @example.com."
+			}
+		]
+	},
+	{
+		"input": "allowAdd",
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["entry"],
+				"message": "Enter an email address such as ada@example.com, or a domain such as @example.com."
+			}
+		]
+	},
+	{
+		"input": "allowAdd",
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["entry"],
+				"message": "Enter an email address such as ada@example.com, or a domain such as @example.com."
+			}
+		]
+	},
+	{
+		"input": "allowAdd",
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["entry"],
+				"message": "Enter an email address such as ada@example.com, or a domain such as @example.com."
+			}
+		]
+	},
+	{
+		"input": "allowAdd",
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["entry"],
+				"message": "Enter an email address such as ada@example.com, or a domain such as @example.com."
+			}
+		]
+	},
+	{
+		"input": "allowAdd",
+		"kept": {
+			"entry": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.com",
+			"note": "n"
+		}
+	},
+	{
+		"input": "allowAdd",
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["entry"],
+				"message": "Enter an email address such as ada@example.com, or a domain such as @example.com."
+			}
+		]
+	},
+	{
+		"input": "allowAdd",
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["entry"],
+				"message": "Enter an email address such as ada@example.com, or a domain such as @example.com."
+			}
+		]
+	},
+	{
+		"input": "allowAdd",
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["entry"],
+				"message": "Enter an email address such as ada@example.com, or a domain such as @example.com."
+			}
+		]
+	},
+	{
+		"input": "allowAdd",
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["entry"],
+				"message": "Enter an email address such as ada@example.com, or a domain such as @example.com."
+			}
+		]
+	},
+	{
+		"input": "allowAdd",
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["entry"],
+				"message": "Enter an email address such as ada@example.com, or a domain such as @example.com."
+			}
+		]
+	},
+	{
+		"input": "allowAdd",
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["entry"],
+				"message": "Enter an email address such as ada@example.com, or a domain such as @example.com."
+			}
+		]
+	},
+	{ "input": "allowAdd", "kept": { "entry": "ada@example.com", "note": "n" } },
+	{ "input": "allowAdd", "kept": { "entry": "ada+tag@example.com", "note": "n" } },
+	{
+		"input": "allowAdd",
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["entry"],
+				"message": "Enter an email address such as ada@example.com, or a domain such as @example.com."
+			}
+		]
+	},
+	{
+		"input": "allowAdd",
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["entry"],
+				"message": "Enter an email address such as ada@example.com, or a domain such as @example.com."
+			}
+		]
+	},
+	{
+		"input": "allowAdd",
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["entry"],
+				"message": "Enter an email address such as ada@example.com, or a domain such as @example.com."
+			}
+		]
+	},
+	{
+		"input": "allowAdd",
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["entry"],
+				"message": "Enter an email address such as ada@example.com, or a domain such as @example.com."
+			}
+		]
+	},
+	{
+		"input": "allowAdd",
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["entry"],
+				"message": "Enter an email address such as ada@example.com, or a domain such as @example.com."
+			}
+		]
+	},
+	{
+		"input": "allowAdd",
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["entry"],
+				"message": "Enter an email address such as ada@example.com, or a domain such as @example.com."
+			}
+		]
+	},
+	{
+		"input": "allowAdd",
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["entry"],
+				"message": "Enter an email address such as ada@example.com, or a domain such as @example.com."
+			}
+		]
+	},
+	{
+		"input": "allowAdd",
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["entry"],
+				"message": "Enter an email address such as ada@example.com, or a domain such as @example.com."
+			}
+		]
+	},
+	{
+		"input": "allowAdd",
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["entry"],
+				"message": "Enter an email address such as ada@example.com, or a domain such as @example.com."
+			}
+		]
+	},
+	{ "input": "allowAdd", "kept": { "entry": "ada@example.com", "note": "from the waitlist" } },
+	{ "input": "allowAdd", "kept": { "entry": "ada@example.com", "note": "from the waitlist" } },
+	{ "input": "allowAdd", "kept": { "entry": "ada@example.com", "note": null } },
+	{ "input": "allowAdd", "kept": { "entry": "ada@example.com", "note": null } },
+	{
+		"input": "allowAdd",
+		"kept": {
+			"entry": "ada@example.com",
+			"note": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+		}
+	},
+	{
+		"input": "allowAdd",
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 200,
+				"inclusive": true,
+				"path": ["note"],
+				"message": "Keep the note to 200 characters."
+			}
+		]
+	},
+	{
+		"input": "allowAdd",
+		"kept": {
+			"entry": "ada@example.com",
+			"note": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+		}
+	},
+	{
+		"input": "allowAdd",
+		"kept": {
+			"entry": "ada@example.com",
+			"note": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+		}
+	},
+	{
+		"input": "allowAdd",
+		"kept": {
+			"entry": "ada@example.com",
+			"note": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+		}
+	},
+	{ "input": "allowAdd", "kept": { "entry": "ada@example.com", "note": null } },
+	{ "input": "allowAdd", "kept": { "entry": "ada@example.com", "note": null } },
+	{
+		"input": "allowAdd",
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["note"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"input": "allowAdd",
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["note"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{ "input": "allowAdd", "kept": { "entry": "ada@example.com", "note": "5" } },
+	{
+		"input": "allowAdd",
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["note"],
+				"message": "Invalid input: expected string, received array"
+			}
+		]
+	},
+	{
+		"input": "allowAdd",
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["note"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"input": "allowAdd",
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["note"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{ "input": "allowAdd", "kept": { "entry": "ada@example.com", "note": null } },
+	{
+		"input": "allowAdd",
+		"issues": [
+			{
+				"code": "unrecognized_keys",
+				"keys": ["other"],
+				"path": [],
+				"message": "Unrecognized key: \"other\""
+			}
+		]
+	},
+	{
+		"input": "allowAdd",
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["entry"],
+				"message": "Enter an email address such as ada@example.com, or a domain such as @example.com."
+			},
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 200,
+				"inclusive": true,
+				"path": ["note"],
+				"message": "Keep the note to 200 characters."
+			}
+		]
+	},
+	{
+		"input": "allowAdd",
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["entry"],
+				"message": "Enter an email address such as ada@example.com, or a domain such as @example.com."
+			}
+		]
+	},
+	{
+		"input": "allowAdd",
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"input": "allowAdd",
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"input": "allowAdd",
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"input": "allowAdd",
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received number"
+			}
+		]
+	},
+	{
+		"input": "allowAdd",
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"input": "allowAdd",
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"input": "allowAdd",
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["entry"],
+				"message": "Enter an email address such as ada@example.com, or a domain such as @example.com."
+			}
+		]
+	},
+	{
+		"input": "allowAdd",
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received NaN"
+			}
+		]
+	},
+	{ "input": "allowRemove", "kept": { "entry": "ada@example.com" } },
+	{ "input": "allowRemove", "kept": { "entry": "ada@example.com" } },
+	{ "input": "allowRemove", "kept": { "entry": "@example.com" } },
+	{ "input": "allowRemove", "kept": { "entry": "@mail.example.co.uk" } },
+	{ "input": "allowRemove", "kept": { "entry": "@xn--bcher-kva.example" } },
+	{
+		"input": "allowRemove",
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["entry"],
+				"message": "Enter an email address such as ada@example.com, or a domain such as @example.com."
+			}
+		]
+	},
+	{
+		"input": "allowRemove",
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["entry"],
+				"message": "Enter an email address such as ada@example.com, or a domain such as @example.com."
+			}
+		]
+	},
+	{
+		"input": "allowRemove",
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["entry"],
+				"message": "Enter an email address such as ada@example.com, or a domain such as @example.com."
+			}
+		]
+	},
+	{
+		"input": "allowRemove",
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["entry"],
+				"message": "Enter an email address such as ada@example.com, or a domain such as @example.com."
+			}
+		]
+	},
+	{
+		"input": "allowRemove",
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["entry"],
+				"message": "Enter an email address such as ada@example.com, or a domain such as @example.com."
+			}
+		]
+	},
+	{
+		"input": "allowRemove",
+		"kept": {
+			"entry": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.com"
+		}
+	},
+	{
+		"input": "allowRemove",
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["entry"],
+				"message": "Enter an email address such as ada@example.com, or a domain such as @example.com."
+			}
+		]
+	},
+	{
+		"input": "allowRemove",
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["entry"],
+				"message": "Enter an email address such as ada@example.com, or a domain such as @example.com."
+			}
+		]
+	},
+	{
+		"input": "allowRemove",
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["entry"],
+				"message": "Enter an email address such as ada@example.com, or a domain such as @example.com."
+			}
+		]
+	},
+	{
+		"input": "allowRemove",
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["entry"],
+				"message": "Enter an email address such as ada@example.com, or a domain such as @example.com."
+			}
+		]
+	},
+	{
+		"input": "allowRemove",
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["entry"],
+				"message": "Enter an email address such as ada@example.com, or a domain such as @example.com."
+			}
+		]
+	},
+	{
+		"input": "allowRemove",
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["entry"],
+				"message": "Enter an email address such as ada@example.com, or a domain such as @example.com."
+			}
+		]
+	},
+	{ "input": "allowRemove", "kept": { "entry": "ada@example.com" } },
+	{ "input": "allowRemove", "kept": { "entry": "ada+tag@example.com" } },
+	{
+		"input": "allowRemove",
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["entry"],
+				"message": "Enter an email address such as ada@example.com, or a domain such as @example.com."
+			}
+		]
+	},
+	{
+		"input": "allowRemove",
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["entry"],
+				"message": "Enter an email address such as ada@example.com, or a domain such as @example.com."
+			}
+		]
+	},
+	{
+		"input": "allowRemove",
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["entry"],
+				"message": "Enter an email address such as ada@example.com, or a domain such as @example.com."
+			}
+		]
+	},
+	{
+		"input": "allowRemove",
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["entry"],
+				"message": "Enter an email address such as ada@example.com, or a domain such as @example.com."
+			}
+		]
+	},
+	{
+		"input": "allowRemove",
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["entry"],
+				"message": "Enter an email address such as ada@example.com, or a domain such as @example.com."
+			}
+		]
+	},
+	{
+		"input": "allowRemove",
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["entry"],
+				"message": "Enter an email address such as ada@example.com, or a domain such as @example.com."
+			}
+		]
+	},
+	{
+		"input": "allowRemove",
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["entry"],
+				"message": "Enter an email address such as ada@example.com, or a domain such as @example.com."
+			}
+		]
+	},
+	{
+		"input": "allowRemove",
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["entry"],
+				"message": "Enter an email address such as ada@example.com, or a domain such as @example.com."
+			}
+		]
+	},
+	{
+		"input": "allowRemove",
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["entry"],
+				"message": "Enter an email address such as ada@example.com, or a domain such as @example.com."
+			}
+		]
+	},
+	{
+		"input": "allowRemove",
+		"issues": [
+			{
+				"code": "unrecognized_keys",
+				"keys": ["note"],
+				"path": [],
+				"message": "Unrecognized key: \"note\""
+			}
+		]
+	},
+	{
+		"input": "allowRemove",
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["entry"],
+				"message": "Enter an email address such as ada@example.com, or a domain such as @example.com."
+			}
+		]
+	},
+	{
+		"input": "allowRemove",
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"input": "allowRemove",
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"input": "allowRemove",
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"input": "allowRemove",
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received number"
+			}
+		]
+	},
+	{
+		"input": "allowRemove",
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"input": "allowRemove",
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"input": "allowRemove",
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["entry"],
+				"message": "Enter an email address such as ada@example.com, or a domain such as @example.com."
+			}
+		]
+	},
+	{
+		"input": "allowRemove",
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received NaN"
+			}
+		]
+	}
+]
