@@ -1,7 +1,7 @@
 # Bun
 
 Agents installs its packages and runs its scripts with Bun 1.5.0, the version `packageManager`
-names in `package.json`. Node.js 24 still runs the tools. In a clean checkout, CI runs:
+names in `package.json`. Node.js 26 still runs the tools. In a clean checkout, CI runs:
 
 ```sh
 bun install --frozen-lockfile

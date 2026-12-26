@@ -123,7 +123,7 @@ server, but agents cannot open merge requests on GitLab yet. For a pull request,
 
 ## 4. Turn sandboxes on
 
-Needs the Workers Paid plan, and a machine with Docker running, Node.js 24 (22+ works) and
+Needs the Workers Paid plan, and a machine with Docker running, Node.js 26 (22+ works) and
 Bun 1.5. Not tried in the rehearsal.
 
 1. Clone your copy of the repository and run `bun install`.
