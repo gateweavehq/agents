@@ -1,0 +1,934 @@
+[
+	{ "schema": "text", "input": { "other": "kept?" }, "output": {} },
+	{ "schema": "text", "input": { "other": "kept?", "part": null }, "output": {} },
+	{ "schema": "text", "input": { "other": "kept?", "part": "" }, "output": { "part": "" } },
+	{ "schema": "text", "input": { "other": "kept?", "part": " " }, "output": { "part": " " } },
+	{ "schema": "text", "input": { "other": "kept?", "part": "x" }, "output": { "part": "x" } },
+	{
+		"schema": "text",
+		"input": { "other": "kept?", "part": "sign-in" },
+		"output": { "part": "sign-in" }
+	},
+	{
+		"schema": "text",
+		"input": { "other": "kept?", "part": "sign-up" },
+		"output": { "part": "sign-up" }
+	},
+	{
+		"schema": "text",
+		"input": { "other": "kept?", "part": "connected" },
+		"output": { "part": "connected" }
+	},
+	{
+		"schema": "text",
+		"input": { "other": "kept?", "part": "denied" },
+		"output": { "part": "denied" }
+	},
+	{
+		"schema": "text",
+		"input": { "other": "kept?", "part": "taken" },
+		"output": { "part": "taken" }
+	},
+	{ "schema": "text", "input": { "other": "kept?", "part": "fact" }, "output": { "part": "fact" } },
+	{
+		"schema": "text",
+		"input": { "other": "kept?", "part": "agent" },
+		"output": { "part": "agent" }
+	},
+	{ "schema": "text", "input": { "other": "kept?", "part": "live" }, "output": { "part": "live" } },
+	{
+		"schema": "text",
+		"input": { "other": "kept?", "part": { "repeat": "q", "times": 500 } },
+		"output": { "part": { "repeat": "q", "times": 500 } }
+	},
+	{
+		"schema": "text",
+		"input": { "other": "kept?", "part": { "repeat": "q", "times": 501 } },
+		"output": { "part": { "repeat": "q", "times": 501 } }
+	},
+	{ "schema": "text", "input": { "other": "kept?", "part": 0 }, "output": {} },
+	{ "schema": "text", "input": { "other": "kept?", "part": 1 }, "output": {} },
+	{ "schema": "text", "input": { "other": "kept?", "part": 2 }, "output": {} },
+	{ "schema": "text", "input": { "other": "kept?", "part": -1 }, "output": {} },
+	{ "schema": "text", "input": { "other": "kept?", "part": 1.5 }, "output": {} },
+	{ "schema": "text", "input": { "other": "kept?", "part": 9007199254740992 }, "output": {} },
+	{ "schema": "text", "input": { "other": "kept?", "part": { "number": "NaN" } }, "output": {} },
+	{
+		"schema": "text",
+		"input": { "other": "kept?", "part": { "number": "Infinity" } },
+		"output": {}
+	},
+	{ "schema": "text", "input": { "other": "kept?", "part": true }, "output": {} },
+	{ "schema": "text", "input": { "other": "kept?", "part": false }, "output": {} },
+	{ "schema": "text", "input": { "other": "kept?", "part": [] }, "output": {} },
+	{ "schema": "text", "input": { "other": "kept?", "part": ["x"] }, "output": {} },
+	{ "schema": "text", "input": { "other": "kept?", "part": {} }, "output": {} },
+	{ "schema": "text", "input": { "other": "kept?", "part": { "a": 1 } }, "output": {} },
+	{ "schema": "login", "input": { "other": "kept?" }, "output": { "other": "kept?" } },
+	{
+		"schema": "login",
+		"input": { "other": "kept?", "redirect": null, "email": null, "mode": null, "error": null },
+		"output": { "other": "kept?" }
+	},
+	{
+		"schema": "login",
+		"input": { "other": "kept?", "redirect": "", "email": "", "mode": "", "error": "" },
+		"output": { "redirect": "", "email": "", "error": "", "other": "kept?" }
+	},
+	{
+		"schema": "login",
+		"input": { "other": "kept?", "redirect": " ", "email": " ", "mode": " ", "error": " " },
+		"output": { "redirect": " ", "email": " ", "error": " ", "other": "kept?" }
+	},
+	{
+		"schema": "login",
+		"input": { "other": "kept?", "redirect": "x", "email": "x", "mode": "x", "error": "x" },
+		"output": { "redirect": "x", "email": "x", "error": "x", "other": "kept?" }
+	},
+	{
+		"schema": "login",
+		"input": {
+			"other": "kept?",
+			"redirect": "sign-in",
+			"email": "sign-in",
+			"mode": "sign-in",
+			"error": "sign-in"
+		},
+		"output": {
+			"redirect": "sign-in",
+			"email": "sign-in",
+			"mode": "sign-in",
+			"error": "sign-in",
+			"other": "kept?"
+		}
+	},
+	{
+		"schema": "login",
+		"input": {
+			"other": "kept?",
+			"redirect": "sign-up",
+			"email": "sign-up",
+			"mode": "sign-up",
+			"error": "sign-up"
+		},
+		"output": {
+			"redirect": "sign-up",
+			"email": "sign-up",
+			"mode": "sign-up",
+			"error": "sign-up",
+			"other": "kept?"
+		}
+	},
+	{
+		"schema": "login",
+		"input": {
+			"other": "kept?",
+			"redirect": "connected",
+			"email": "connected",
+			"mode": "connected",
+			"error": "connected"
+		},
+		"output": {
+			"redirect": "connected",
+			"email": "connected",
+			"error": "connected",
+			"other": "kept?"
+		}
+	},
+	{
+		"schema": "login",
+		"input": {
+			"other": "kept?",
+			"redirect": "denied",
+			"email": "denied",
+			"mode": "denied",
+			"error": "denied"
+		},
+		"output": { "redirect": "denied", "email": "denied", "error": "denied", "other": "kept?" }
+	},
+	{
+		"schema": "login",
+		"input": {
+			"other": "kept?",
+			"redirect": "taken",
+			"email": "taken",
+			"mode": "taken",
+			"error": "taken"
+		},
+		"output": { "redirect": "taken", "email": "taken", "error": "taken", "other": "kept?" }
+	},
+	{
+		"schema": "login",
+		"input": {
+			"other": "kept?",
+			"redirect": "fact",
+			"email": "fact",
+			"mode": "fact",
+			"error": "fact"
+		},
+		"output": { "redirect": "fact", "email": "fact", "error": "fact", "other": "kept?" }
+	},
+	{
+		"schema": "login",
+		"input": {
+			"other": "kept?",
+			"redirect": "agent",
+			"email": "agent",
+			"mode": "agent",
+			"error": "agent"
+		},
+		"output": { "redirect": "agent", "email": "agent", "error": "agent", "other": "kept?" }
+	},
+	{
+		"schema": "login",
+		"input": {
+			"other": "kept?",
+			"redirect": "live",
+			"email": "live",
+			"mode": "live",
+			"error": "live"
+		},
+		"output": { "redirect": "live", "email": "live", "error": "live", "other": "kept?" }
+	},
+	{
+		"schema": "login",
+		"input": {
+			"other": "kept?",
+			"redirect": { "repeat": "q", "times": 500 },
+			"email": { "repeat": "q", "times": 500 },
+			"mode": { "repeat": "q", "times": 500 },
+			"error": { "repeat": "q", "times": 500 }
+		},
+		"output": {
+			"redirect": { "repeat": "q", "times": 500 },
+			"email": { "repeat": "q", "times": 500 },
+			"error": { "repeat": "q", "times": 500 },
+			"other": "kept?"
+		}
+	},
+	{
+		"schema": "login",
+		"input": {
+			"other": "kept?",
+			"redirect": { "repeat": "q", "times": 501 },
+			"email": { "repeat": "q", "times": 501 },
+			"mode": { "repeat": "q", "times": 501 },
+			"error": { "repeat": "q", "times": 501 }
+		},
+		"output": {
+			"redirect": { "repeat": "q", "times": 501 },
+			"email": { "repeat": "q", "times": 501 },
+			"error": { "repeat": "q", "times": 501 },
+			"other": "kept?"
+		}
+	},
+	{
+		"schema": "login",
+		"input": { "other": "kept?", "redirect": 0, "email": 0, "mode": 0, "error": 0 },
+		"output": { "other": "kept?" }
+	},
+	{
+		"schema": "login",
+		"input": { "other": "kept?", "redirect": 1, "email": 1, "mode": 1, "error": 1 },
+		"output": { "other": "kept?" }
+	},
+	{
+		"schema": "login",
+		"input": { "other": "kept?", "redirect": 2, "email": 2, "mode": 2, "error": 2 },
+		"output": { "other": "kept?" }
+	},
+	{
+		"schema": "login",
+		"input": { "other": "kept?", "redirect": -1, "email": -1, "mode": -1, "error": -1 },
+		"output": { "other": "kept?" }
+	},
+	{
+		"schema": "login",
+		"input": { "other": "kept?", "redirect": 1.5, "email": 1.5, "mode": 1.5, "error": 1.5 },
+		"output": { "other": "kept?" }
+	},
+	{
+		"schema": "login",
+		"input": {
+			"other": "kept?",
+			"redirect": 9007199254740992,
+			"email": 9007199254740992,
+			"mode": 9007199254740992,
+			"error": 9007199254740992
+		},
+		"output": { "other": "kept?" }
+	},
+	{
+		"schema": "login",
+		"input": {
+			"other": "kept?",
+			"redirect": { "number": "NaN" },
+			"email": { "number": "NaN" },
+			"mode": { "number": "NaN" },
+			"error": { "number": "NaN" }
+		},
+		"output": { "other": "kept?" }
+	},
+	{
+		"schema": "login",
+		"input": {
+			"other": "kept?",
+			"redirect": { "number": "Infinity" },
+			"email": { "number": "Infinity" },
+			"mode": { "number": "Infinity" },
+			"error": { "number": "Infinity" }
+		},
+		"output": { "other": "kept?" }
+	},
+	{
+		"schema": "login",
+		"input": { "other": "kept?", "redirect": true, "email": true, "mode": true, "error": true },
+		"output": { "other": "kept?" }
+	},
+	{
+		"schema": "login",
+		"input": { "other": "kept?", "redirect": false, "email": false, "mode": false, "error": false },
+		"output": { "other": "kept?" }
+	},
+	{
+		"schema": "login",
+		"input": { "other": "kept?", "redirect": [], "email": [], "mode": [], "error": [] },
+		"output": { "other": "kept?" }
+	},
+	{
+		"schema": "login",
+		"input": { "other": "kept?", "redirect": ["x"], "email": ["x"], "mode": ["x"], "error": ["x"] },
+		"output": { "other": "kept?" }
+	},
+	{
+		"schema": "login",
+		"input": { "other": "kept?", "redirect": {}, "email": {}, "mode": {}, "error": {} },
+		"output": { "other": "kept?" }
+	},
+	{
+		"schema": "login",
+		"input": {
+			"other": "kept?",
+			"redirect": { "a": 1 },
+			"email": { "a": 1 },
+			"mode": { "a": 1 },
+			"error": { "a": 1 }
+		},
+		"output": { "other": "kept?" }
+	},
+	{
+		"schema": "consent",
+		"input": { "other": "kept?" },
+		"output": { "client_id": "", "other": "kept?" }
+	},
+	{
+		"schema": "consent",
+		"input": { "other": "kept?", "client_id": null, "redirect_uri": null },
+		"output": { "client_id": "", "other": "kept?" }
+	},
+	{
+		"schema": "consent",
+		"input": { "other": "kept?", "client_id": "", "redirect_uri": "" },
+		"output": { "client_id": "", "redirect_uri": "", "other": "kept?" }
+	},
+	{
+		"schema": "consent",
+		"input": { "other": "kept?", "client_id": " ", "redirect_uri": " " },
+		"output": { "client_id": " ", "redirect_uri": " ", "other": "kept?" }
+	},
+	{
+		"schema": "consent",
+		"input": { "other": "kept?", "client_id": "x", "redirect_uri": "x" },
+		"output": { "client_id": "x", "redirect_uri": "x", "other": "kept?" }
+	},
+	{
+		"schema": "consent",
+		"input": { "other": "kept?", "client_id": "sign-in", "redirect_uri": "sign-in" },
+		"output": { "client_id": "sign-in", "redirect_uri": "sign-in", "other": "kept?" }
+	},
+	{
+		"schema": "consent",
+		"input": { "other": "kept?", "client_id": "sign-up", "redirect_uri": "sign-up" },
+		"output": { "client_id": "sign-up", "redirect_uri": "sign-up", "other": "kept?" }
+	},
+	{
+		"schema": "consent",
+		"input": { "other": "kept?", "client_id": "connected", "redirect_uri": "connected" },
+		"output": { "client_id": "connected", "redirect_uri": "connected", "other": "kept?" }
+	},
+	{
+		"schema": "consent",
+		"input": { "other": "kept?", "client_id": "denied", "redirect_uri": "denied" },
+		"output": { "client_id": "denied", "redirect_uri": "denied", "other": "kept?" }
+	},
+	{
+		"schema": "consent",
+		"input": { "other": "kept?", "client_id": "taken", "redirect_uri": "taken" },
+		"output": { "client_id": "taken", "redirect_uri": "taken", "other": "kept?" }
+	},
+	{
+		"schema": "consent",
+		"input": { "other": "kept?", "client_id": "fact", "redirect_uri": "fact" },
+		"output": { "client_id": "fact", "redirect_uri": "fact", "other": "kept?" }
+	},
+	{
+		"schema": "consent",
+		"input": { "other": "kept?", "client_id": "agent", "redirect_uri": "agent" },
+		"output": { "client_id": "agent", "redirect_uri": "agent", "other": "kept?" }
+	},
+	{
+		"schema": "consent",
+		"input": { "other": "kept?", "client_id": "live", "redirect_uri": "live" },
+		"output": { "client_id": "live", "redirect_uri": "live", "other": "kept?" }
+	},
+	{
+		"schema": "consent",
+		"input": {
+			"other": "kept?",
+			"client_id": { "repeat": "q", "times": 500 },
+			"redirect_uri": { "repeat": "q", "times": 500 }
+		},
+		"output": {
+			"client_id": { "repeat": "q", "times": 500 },
+			"redirect_uri": { "repeat": "q", "times": 500 },
+			"other": "kept?"
+		}
+	},
+	{
+		"schema": "consent",
+		"input": {
+			"other": "kept?",
+			"client_id": { "repeat": "q", "times": 501 },
+			"redirect_uri": { "repeat": "q", "times": 501 }
+		},
+		"output": {
+			"client_id": { "repeat": "q", "times": 501 },
+			"redirect_uri": { "repeat": "q", "times": 501 },
+			"other": "kept?"
+		}
+	},
+	{
+		"schema": "consent",
+		"input": { "other": "kept?", "client_id": 0, "redirect_uri": 0 },
+		"output": { "client_id": "", "other": "kept?" }
+	},
+	{
+		"schema": "consent",
+		"input": { "other": "kept?", "client_id": 1, "redirect_uri": 1 },
+		"output": { "client_id": "", "other": "kept?" }
+	},
+	{
+		"schema": "consent",
+		"input": { "other": "kept?", "client_id": 2, "redirect_uri": 2 },
+		"output": { "client_id": "", "other": "kept?" }
+	},
+	{
+		"schema": "consent",
+		"input": { "other": "kept?", "client_id": -1, "redirect_uri": -1 },
+		"output": { "client_id": "", "other": "kept?" }
+	},
+	{
+		"schema": "consent",
+		"input": { "other": "kept?", "client_id": 1.5, "redirect_uri": 1.5 },
+		"output": { "client_id": "", "other": "kept?" }
+	},
+	{
+		"schema": "consent",
+		"input": { "other": "kept?", "client_id": 9007199254740992, "redirect_uri": 9007199254740992 },
+		"output": { "client_id": "", "other": "kept?" }
+	},
+	{
+		"schema": "consent",
+		"input": {
+			"other": "kept?",
+			"client_id": { "number": "NaN" },
+			"redirect_uri": { "number": "NaN" }
+		},
+		"output": { "client_id": "", "other": "kept?" }
+	},
+	{
+		"schema": "consent",
+		"input": {
+			"other": "kept?",
+			"client_id": { "number": "Infinity" },
+			"redirect_uri": { "number": "Infinity" }
+		},
+		"output": { "client_id": "", "other": "kept?" }
+	},
+	{
+		"schema": "consent",
+		"input": { "other": "kept?", "client_id": true, "redirect_uri": true },
+		"output": { "client_id": "", "other": "kept?" }
+	},
+	{
+		"schema": "consent",
+		"input": { "other": "kept?", "client_id": false, "redirect_uri": false },
+		"output": { "client_id": "", "other": "kept?" }
+	},
+	{
+		"schema": "consent",
+		"input": { "other": "kept?", "client_id": [], "redirect_uri": [] },
+		"output": { "client_id": "", "other": "kept?" }
+	},
+	{
+		"schema": "consent",
+		"input": { "other": "kept?", "client_id": ["x"], "redirect_uri": ["x"] },
+		"output": { "client_id": "", "other": "kept?" }
+	},
+	{
+		"schema": "consent",
+		"input": { "other": "kept?", "client_id": {}, "redirect_uri": {} },
+		"output": { "client_id": "", "other": "kept?" }
+	},
+	{
+		"schema": "consent",
+		"input": { "other": "kept?", "client_id": { "a": 1 }, "redirect_uri": { "a": 1 } },
+		"output": { "client_id": "", "other": "kept?" }
+	},
+	{ "schema": "workspace", "input": { "other": "kept?" }, "output": { "other": "kept?" } },
+	{ "schema": "workspace", "input": { "other": "kept?" }, "output": { "other": "kept?" } },
+	{ "schema": "workspace", "input": { "other": "kept?" }, "output": { "other": "kept?" } },
+	{ "schema": "workspace", "input": { "other": "kept?" }, "output": { "other": "kept?" } },
+	{ "schema": "workspace", "input": { "other": "kept?" }, "output": { "other": "kept?" } },
+	{ "schema": "workspace", "input": { "other": "kept?" }, "output": { "other": "kept?" } },
+	{ "schema": "workspace", "input": { "other": "kept?" }, "output": { "other": "kept?" } },
+	{ "schema": "workspace", "input": { "other": "kept?" }, "output": { "other": "kept?" } },
+	{ "schema": "workspace", "input": { "other": "kept?" }, "output": { "other": "kept?" } },
+	{ "schema": "workspace", "input": { "other": "kept?" }, "output": { "other": "kept?" } },
+	{ "schema": "workspace", "input": { "other": "kept?" }, "output": { "other": "kept?" } },
+	{ "schema": "workspace", "input": { "other": "kept?" }, "output": { "other": "kept?" } },
+	{ "schema": "workspace", "input": { "other": "kept?" }, "output": { "other": "kept?" } },
+	{ "schema": "workspace", "input": { "other": "kept?" }, "output": { "other": "kept?" } },
+	{ "schema": "workspace", "input": { "other": "kept?" }, "output": { "other": "kept?" } },
+	{ "schema": "workspace", "input": { "other": "kept?" }, "output": { "other": "kept?" } },
+	{ "schema": "workspace", "input": { "other": "kept?" }, "output": { "other": "kept?" } },
+	{ "schema": "workspace", "input": { "other": "kept?" }, "output": { "other": "kept?" } },
+	{ "schema": "workspace", "input": { "other": "kept?" }, "output": { "other": "kept?" } },
+	{ "schema": "workspace", "input": { "other": "kept?" }, "output": { "other": "kept?" } },
+	{ "schema": "workspace", "input": { "other": "kept?" }, "output": { "other": "kept?" } },
+	{ "schema": "workspace", "input": { "other": "kept?" }, "output": { "other": "kept?" } },
+	{ "schema": "workspace", "input": { "other": "kept?" }, "output": { "other": "kept?" } },
+	{ "schema": "workspace", "input": { "other": "kept?" }, "output": { "other": "kept?" } },
+	{ "schema": "workspace", "input": { "other": "kept?" }, "output": { "other": "kept?" } },
+	{ "schema": "workspace", "input": { "other": "kept?" }, "output": { "other": "kept?" } },
+	{ "schema": "workspace", "input": { "other": "kept?" }, "output": { "other": "kept?" } },
+	{ "schema": "workspace", "input": { "other": "kept?" }, "output": { "other": "kept?" } },
+	{ "schema": "workspace", "input": { "other": "kept?" }, "output": { "other": "kept?" } },
+	{ "schema": "members", "input": { "other": "kept?" }, "output": {} },
+	{ "schema": "members", "input": { "other": "kept?", "invite": null }, "output": {} },
+	{ "schema": "members", "input": { "other": "kept?", "invite": "" }, "output": {} },
+	{ "schema": "members", "input": { "other": "kept?", "invite": " " }, "output": {} },
+	{ "schema": "members", "input": { "other": "kept?", "invite": "x" }, "output": {} },
+	{ "schema": "members", "input": { "other": "kept?", "invite": "sign-in" }, "output": {} },
+	{ "schema": "members", "input": { "other": "kept?", "invite": "sign-up" }, "output": {} },
+	{ "schema": "members", "input": { "other": "kept?", "invite": "connected" }, "output": {} },
+	{ "schema": "members", "input": { "other": "kept?", "invite": "denied" }, "output": {} },
+	{ "schema": "members", "input": { "other": "kept?", "invite": "taken" }, "output": {} },
+	{ "schema": "members", "input": { "other": "kept?", "invite": "fact" }, "output": {} },
+	{ "schema": "members", "input": { "other": "kept?", "invite": "agent" }, "output": {} },
+	{ "schema": "members", "input": { "other": "kept?", "invite": "live" }, "output": {} },
+	{
+		"schema": "members",
+		"input": { "other": "kept?", "invite": { "repeat": "q", "times": 500 } },
+		"output": {}
+	},
+	{
+		"schema": "members",
+		"input": { "other": "kept?", "invite": { "repeat": "q", "times": 501 } },
+		"output": {}
+	},
+	{ "schema": "members", "input": { "other": "kept?", "invite": 0 }, "output": {} },
+	{ "schema": "members", "input": { "other": "kept?", "invite": 1 }, "output": {} },
+	{ "schema": "members", "input": { "other": "kept?", "invite": 2 }, "output": {} },
+	{ "schema": "members", "input": { "other": "kept?", "invite": -1 }, "output": {} },
+	{ "schema": "members", "input": { "other": "kept?", "invite": 1.5 }, "output": {} },
+	{ "schema": "members", "input": { "other": "kept?", "invite": 9007199254740992 }, "output": {} },
+	{
+		"schema": "members",
+		"input": { "other": "kept?", "invite": { "number": "NaN" } },
+		"output": {}
+	},
+	{
+		"schema": "members",
+		"input": { "other": "kept?", "invite": { "number": "Infinity" } },
+		"output": {}
+	},
+	{
+		"schema": "members",
+		"input": { "other": "kept?", "invite": true },
+		"output": { "invite": true }
+	},
+	{
+		"schema": "members",
+		"input": { "other": "kept?", "invite": false },
+		"output": { "invite": false }
+	},
+	{ "schema": "members", "input": { "other": "kept?", "invite": [] }, "output": {} },
+	{ "schema": "members", "input": { "other": "kept?", "invite": ["x"] }, "output": {} },
+	{ "schema": "members", "input": { "other": "kept?", "invite": {} }, "output": {} },
+	{ "schema": "members", "input": { "other": "kept?", "invite": { "a": 1 } }, "output": {} },
+	{ "schema": "github", "input": { "other": "kept?" }, "output": {} },
+	{ "schema": "github", "input": { "other": "kept?", "github": null }, "output": {} },
+	{ "schema": "github", "input": { "other": "kept?", "github": "" }, "output": {} },
+	{ "schema": "github", "input": { "other": "kept?", "github": " " }, "output": {} },
+	{ "schema": "github", "input": { "other": "kept?", "github": "x" }, "output": {} },
+	{ "schema": "github", "input": { "other": "kept?", "github": "sign-in" }, "output": {} },
+	{ "schema": "github", "input": { "other": "kept?", "github": "sign-up" }, "output": {} },
+	{
+		"schema": "github",
+		"input": { "other": "kept?", "github": "connected" },
+		"output": { "github": "connected" }
+	},
+	{
+		"schema": "github",
+		"input": { "other": "kept?", "github": "denied" },
+		"output": { "github": "denied" }
+	},
+	{
+		"schema": "github",
+		"input": { "other": "kept?", "github": "taken" },
+		"output": { "github": "taken" }
+	},
+	{ "schema": "github", "input": { "other": "kept?", "github": "fact" }, "output": {} },
+	{ "schema": "github", "input": { "other": "kept?", "github": "agent" }, "output": {} },
+	{ "schema": "github", "input": { "other": "kept?", "github": "live" }, "output": {} },
+	{
+		"schema": "github",
+		"input": { "other": "kept?", "github": { "repeat": "q", "times": 500 } },
+		"output": {}
+	},
+	{
+		"schema": "github",
+		"input": { "other": "kept?", "github": { "repeat": "q", "times": 501 } },
+		"output": {}
+	},
+	{ "schema": "github", "input": { "other": "kept?", "github": 0 }, "output": {} },
+	{ "schema": "github", "input": { "other": "kept?", "github": 1 }, "output": {} },
+	{ "schema": "github", "input": { "other": "kept?", "github": 2 }, "output": {} },
+	{ "schema": "github", "input": { "other": "kept?", "github": -1 }, "output": {} },
+	{ "schema": "github", "input": { "other": "kept?", "github": 1.5 }, "output": {} },
+	{ "schema": "github", "input": { "other": "kept?", "github": 9007199254740992 }, "output": {} },
+	{
+		"schema": "github",
+		"input": { "other": "kept?", "github": { "number": "NaN" } },
+		"output": {}
+	},
+	{
+		"schema": "github",
+		"input": { "other": "kept?", "github": { "number": "Infinity" } },
+		"output": {}
+	},
+	{ "schema": "github", "input": { "other": "kept?", "github": true }, "output": {} },
+	{ "schema": "github", "input": { "other": "kept?", "github": false }, "output": {} },
+	{ "schema": "github", "input": { "other": "kept?", "github": [] }, "output": {} },
+	{ "schema": "github", "input": { "other": "kept?", "github": ["x"] }, "output": {} },
+	{ "schema": "github", "input": { "other": "kept?", "github": {} }, "output": {} },
+	{ "schema": "github", "input": { "other": "kept?", "github": { "a": 1 } }, "output": {} },
+	{ "schema": "mcp", "input": { "other": "kept?" }, "output": {} },
+	{ "schema": "mcp", "input": { "other": "kept?", "oauth": null }, "output": {} },
+	{ "schema": "mcp", "input": { "other": "kept?", "oauth": "" }, "output": {} },
+	{ "schema": "mcp", "input": { "other": "kept?", "oauth": " " }, "output": {} },
+	{ "schema": "mcp", "input": { "other": "kept?", "oauth": "x" }, "output": {} },
+	{ "schema": "mcp", "input": { "other": "kept?", "oauth": "sign-in" }, "output": {} },
+	{ "schema": "mcp", "input": { "other": "kept?", "oauth": "sign-up" }, "output": {} },
+	{
+		"schema": "mcp",
+		"input": { "other": "kept?", "oauth": "connected" },
+		"output": { "oauth": "connected" }
+	},
+	{
+		"schema": "mcp",
+		"input": { "other": "kept?", "oauth": "denied" },
+		"output": { "oauth": "denied" }
+	},
+	{ "schema": "mcp", "input": { "other": "kept?", "oauth": "taken" }, "output": {} },
+	{ "schema": "mcp", "input": { "other": "kept?", "oauth": "fact" }, "output": {} },
+	{ "schema": "mcp", "input": { "other": "kept?", "oauth": "agent" }, "output": {} },
+	{ "schema": "mcp", "input": { "other": "kept?", "oauth": "live" }, "output": {} },
+	{
+		"schema": "mcp",
+		"input": { "other": "kept?", "oauth": { "repeat": "q", "times": 500 } },
+		"output": {}
+	},
+	{
+		"schema": "mcp",
+		"input": { "other": "kept?", "oauth": { "repeat": "q", "times": 501 } },
+		"output": {}
+	},
+	{ "schema": "mcp", "input": { "other": "kept?", "oauth": 0 }, "output": {} },
+	{ "schema": "mcp", "input": { "other": "kept?", "oauth": 1 }, "output": {} },
+	{ "schema": "mcp", "input": { "other": "kept?", "oauth": 2 }, "output": {} },
+	{ "schema": "mcp", "input": { "other": "kept?", "oauth": -1 }, "output": {} },
+	{ "schema": "mcp", "input": { "other": "kept?", "oauth": 1.5 }, "output": {} },
+	{ "schema": "mcp", "input": { "other": "kept?", "oauth": 9007199254740992 }, "output": {} },
+	{ "schema": "mcp", "input": { "other": "kept?", "oauth": { "number": "NaN" } }, "output": {} },
+	{
+		"schema": "mcp",
+		"input": { "other": "kept?", "oauth": { "number": "Infinity" } },
+		"output": {}
+	},
+	{ "schema": "mcp", "input": { "other": "kept?", "oauth": true }, "output": {} },
+	{ "schema": "mcp", "input": { "other": "kept?", "oauth": false }, "output": {} },
+	{ "schema": "mcp", "input": { "other": "kept?", "oauth": [] }, "output": {} },
+	{ "schema": "mcp", "input": { "other": "kept?", "oauth": ["x"] }, "output": {} },
+	{ "schema": "mcp", "input": { "other": "kept?", "oauth": {} }, "output": {} },
+	{ "schema": "mcp", "input": { "other": "kept?", "oauth": { "a": 1 } }, "output": {} },
+	{ "schema": "memory", "input": { "other": "kept?" }, "output": {} },
+	{
+		"schema": "memory",
+		"input": { "other": "kept?", "q": null, "kind": null, "scope": null, "state": null },
+		"output": {}
+	},
+	{
+		"schema": "memory",
+		"input": { "other": "kept?", "q": "", "kind": "", "scope": "", "state": "" },
+		"output": { "q": "" }
+	},
+	{
+		"schema": "memory",
+		"input": { "other": "kept?", "q": " ", "kind": " ", "scope": " ", "state": " " },
+		"output": { "q": " " }
+	},
+	{
+		"schema": "memory",
+		"input": { "other": "kept?", "q": "x", "kind": "x", "scope": "x", "state": "x" },
+		"output": { "q": "x" }
+	},
+	{
+		"schema": "memory",
+		"input": {
+			"other": "kept?",
+			"q": "sign-in",
+			"kind": "sign-in",
+			"scope": "sign-in",
+			"state": "sign-in"
+		},
+		"output": { "q": "sign-in" }
+	},
+	{
+		"schema": "memory",
+		"input": {
+			"other": "kept?",
+			"q": "sign-up",
+			"kind": "sign-up",
+			"scope": "sign-up",
+			"state": "sign-up"
+		},
+		"output": { "q": "sign-up" }
+	},
+	{
+		"schema": "memory",
+		"input": {
+			"other": "kept?",
+			"q": "connected",
+			"kind": "connected",
+			"scope": "connected",
+			"state": "connected"
+		},
+		"output": { "q": "connected" }
+	},
+	{
+		"schema": "memory",
+		"input": {
+			"other": "kept?",
+			"q": "denied",
+			"kind": "denied",
+			"scope": "denied",
+			"state": "denied"
+		},
+		"output": { "q": "denied" }
+	},
+	{
+		"schema": "memory",
+		"input": {
+			"other": "kept?",
+			"q": "taken",
+			"kind": "taken",
+			"scope": "taken",
+			"state": "taken"
+		},
+		"output": { "q": "taken" }
+	},
+	{
+		"schema": "memory",
+		"input": { "other": "kept?", "q": "fact", "kind": "fact", "scope": "fact", "state": "fact" },
+		"output": { "q": "fact", "kind": "fact" }
+	},
+	{
+		"schema": "memory",
+		"input": {
+			"other": "kept?",
+			"q": "agent",
+			"kind": "agent",
+			"scope": "agent",
+			"state": "agent"
+		},
+		"output": { "q": "agent", "scope": "agent" }
+	},
+	{
+		"schema": "memory",
+		"input": { "other": "kept?", "q": "live", "kind": "live", "scope": "live", "state": "live" },
+		"output": { "q": "live", "state": "live" }
+	},
+	{
+		"schema": "memory",
+		"input": {
+			"other": "kept?",
+			"q": { "repeat": "q", "times": 500 },
+			"kind": { "repeat": "q", "times": 500 },
+			"scope": { "repeat": "q", "times": 500 },
+			"state": { "repeat": "q", "times": 500 }
+		},
+		"output": { "q": { "repeat": "q", "times": 500 } }
+	},
+	{
+		"schema": "memory",
+		"input": {
+			"other": "kept?",
+			"q": { "repeat": "q", "times": 501 },
+			"kind": { "repeat": "q", "times": 501 },
+			"scope": { "repeat": "q", "times": 501 },
+			"state": { "repeat": "q", "times": 501 }
+		},
+		"output": {}
+	},
+	{
+		"schema": "memory",
+		"input": { "other": "kept?", "q": 0, "kind": 0, "scope": 0, "state": 0 },
+		"output": {}
+	},
+	{
+		"schema": "memory",
+		"input": { "other": "kept?", "q": 1, "kind": 1, "scope": 1, "state": 1 },
+		"output": {}
+	},
+	{
+		"schema": "memory",
+		"input": { "other": "kept?", "q": 2, "kind": 2, "scope": 2, "state": 2 },
+		"output": {}
+	},
+	{
+		"schema": "memory",
+		"input": { "other": "kept?", "q": -1, "kind": -1, "scope": -1, "state": -1 },
+		"output": {}
+	},
+	{
+		"schema": "memory",
+		"input": { "other": "kept?", "q": 1.5, "kind": 1.5, "scope": 1.5, "state": 1.5 },
+		"output": {}
+	},
+	{
+		"schema": "memory",
+		"input": {
+			"other": "kept?",
+			"q": 9007199254740992,
+			"kind": 9007199254740992,
+			"scope": 9007199254740992,
+			"state": 9007199254740992
+		},
+		"output": {}
+	},
+	{
+		"schema": "memory",
+		"input": {
+			"other": "kept?",
+			"q": { "number": "NaN" },
+			"kind": { "number": "NaN" },
+			"scope": { "number": "NaN" },
+			"state": { "number": "NaN" }
+		},
+		"output": {}
+	},
+	{
+		"schema": "memory",
+		"input": {
+			"other": "kept?",
+			"q": { "number": "Infinity" },
+			"kind": { "number": "Infinity" },
+			"scope": { "number": "Infinity" },
+			"state": { "number": "Infinity" }
+		},
+		"output": {}
+	},
+	{
+		"schema": "memory",
+		"input": { "other": "kept?", "q": true, "kind": true, "scope": true, "state": true },
+		"output": {}
+	},
+	{
+		"schema": "memory",
+		"input": { "other": "kept?", "q": false, "kind": false, "scope": false, "state": false },
+		"output": {}
+	},
+	{
+		"schema": "memory",
+		"input": { "other": "kept?", "q": [], "kind": [], "scope": [], "state": [] },
+		"output": {}
+	},
+	{
+		"schema": "memory",
+		"input": { "other": "kept?", "q": ["x"], "kind": ["x"], "scope": ["x"], "state": ["x"] },
+		"output": {}
+	},
+	{
+		"schema": "memory",
+		"input": { "other": "kept?", "q": {}, "kind": {}, "scope": {}, "state": {} },
+		"output": {}
+	},
+	{
+		"schema": "memory",
+		"input": {
+			"other": "kept?",
+			"q": { "a": 1 },
+			"kind": { "a": 1 },
+			"scope": { "a": 1 },
+			"state": { "a": 1 }
+		},
+		"output": {}
+	},
+	{ "schema": "asset", "input": { "other": "kept?" }, "output": {} },
+	{ "schema": "asset", "input": { "other": "kept?", "version": null }, "output": {} },
+	{ "schema": "asset", "input": { "other": "kept?", "version": "" }, "output": {} },
+	{ "schema": "asset", "input": { "other": "kept?", "version": " " }, "output": {} },
+	{ "schema": "asset", "input": { "other": "kept?", "version": "x" }, "output": {} },
+	{ "schema": "asset", "input": { "other": "kept?", "version": "sign-in" }, "output": {} },
+	{ "schema": "asset", "input": { "other": "kept?", "version": "sign-up" }, "output": {} },
+	{ "schema": "asset", "input": { "other": "kept?", "version": "connected" }, "output": {} },
+	{ "schema": "asset", "input": { "other": "kept?", "version": "denied" }, "output": {} },
+	{ "schema": "asset", "input": { "other": "kept?", "version": "taken" }, "output": {} },
+	{ "schema": "asset", "input": { "other": "kept?", "version": "fact" }, "output": {} },
+	{ "schema": "asset", "input": { "other": "kept?", "version": "agent" }, "output": {} },
+	{ "schema": "asset", "input": { "other": "kept?", "version": "live" }, "output": {} },
+	{
+		"schema": "asset",
+		"input": { "other": "kept?", "version": { "repeat": "q", "times": 500 } },
+		"output": {}
+	},
+	{
+		"schema": "asset",
+		"input": { "other": "kept?", "version": { "repeat": "q", "times": 501 } },
+		"output": {}
+	},
+	{ "schema": "asset", "input": { "other": "kept?", "version": 0 }, "output": {} },
+	{ "schema": "asset", "input": { "other": "kept?", "version": 1 }, "output": { "version": 1 } },
+	{ "schema": "asset", "input": { "other": "kept?", "version": 2 }, "output": { "version": 2 } },
+	{ "schema": "asset", "input": { "other": "kept?", "version": -1 }, "output": {} },
+	{ "schema": "asset", "input": { "other": "kept?", "version": 1.5 }, "output": {} },
+	{ "schema": "asset", "input": { "other": "kept?", "version": 9007199254740992 }, "output": {} },
+	{
+		"schema": "asset",
+		"input": { "other": "kept?", "version": { "number": "NaN" } },
+		"output": {}
+	},
+	{
+		"schema": "asset",
+		"input": { "other": "kept?", "version": { "number": "Infinity" } },
+		"output": {}
+	},
+	{ "schema": "asset", "input": { "other": "kept?", "version": true }, "output": {} },
+	{ "schema": "asset", "input": { "other": "kept?", "version": false }, "output": {} },
+	{ "schema": "asset", "input": { "other": "kept?", "version": [] }, "output": {} },
+	{ "schema": "asset", "input": { "other": "kept?", "version": ["x"] }, "output": {} },
+	{ "schema": "asset", "input": { "other": "kept?", "version": {} }, "output": {} },
+	{ "schema": "asset", "input": { "other": "kept?", "version": { "a": 1 } }, "output": {} }
+]

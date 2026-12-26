@@ -1,17 +1,18 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
-import { z } from "zod";
+import * as v from "valibot";
 import { Button } from "#/components/ui/button";
 import { ConfirmDialog } from "#/components/workspace/confirm-dialog";
 import { Notice } from "#/components/workspace/notice";
 import { disconnectGitHub, type GitHubInstallationSummary, getGitHubSettings } from "#/lib/github";
+import { optionalOrDropped } from "#/lib/search-schema";
 import { useDocumentTitle } from "#/lib/title";
 
 const RESULTS = ["connected", "denied", "taken", "requested", "failed", "forbidden"] as const;
 
 export const Route = createFileRoute("/$workspace/settings/github")({
-	validateSearch: z.object({ github: z.enum(RESULTS).optional().catch(undefined) }),
+	validateSearch: v.object({ github: optionalOrDropped(v.picklist(RESULTS)) }),
 	loader: ({ params }) => getGitHubSettings({ data: params.workspace }),
 	component: GitHubPage,
 });
