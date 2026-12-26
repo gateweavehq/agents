@@ -1,4 +1,16 @@
-import { z } from "zod";
+import {
+	array,
+	booleanLiteral,
+	gtValue,
+	integer,
+	matching,
+	maxLength,
+	minLength,
+	pipe,
+	strictObject,
+	string,
+} from "@gateweave/agents-model/schema";
+import * as v from "valibot";
 import type { DevinDispatcherLane, DevinTrackAdmissionEvidence } from "./devin-dispatcher";
 import {
 	type DevinTrackAdmissionReReadPins,
@@ -6,12 +18,12 @@ import {
 	readTrackAdmissionConfig,
 } from "./track-admission-read";
 
-const opaque = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._:-]*$/);
-const laneName = z.string().regex(/^[a-z][a-z0-9-]{0,63}$/);
-const bindingId = z.string().regex(/^[a-z][a-z0-9-]{0,31}$/);
-/** Track protocol ids verbatim (`z.string().min(1).max(64)`): punctuation is legal. */
-const trackId = z.string().min(1).max(64);
-const stateName = z.string().min(1).max(64);
+const opaqueUpTo128 = pipe(string(), matching(/^[A-Za-z0-9][A-Za-z0-9._:-]*$/), maxLength(128));
+const laneName = pipe(string(), matching(/^[a-z][a-z0-9-]{0,63}$/));
+const bindingId = pipe(string(), matching(/^[a-z][a-z0-9-]{0,31}$/));
+/** Track protocol ids verbatim (1 to 64 characters): punctuation is legal. */
+const trackId = pipe(string(), minLength(1), maxLength(64));
+const stateName = pipe(string(), minLength(1), maxLength(64));
 
 /**
  * One dispatcher lane's exact pins: the lane/binding/session it must be the same triple as,
@@ -19,12 +31,12 @@ const stateName = z.string().min(1).max(64);
  * and approval exactly as Track issued them. Anything read for a lane that is not pinned here
  * is no evidence at all.
  */
-const hookLane = z.strictObject({
+const hookLane = strictObject({
 	lane: laneName,
 	bindingId,
-	sessionHandle: opaque.max(128),
-	taskKey: opaque.max(128),
-	taskRevision: z.number().int().positive(),
+	sessionHandle: opaqueUpTo128,
+	taskKey: opaqueUpTo128,
+	taskRevision: pipe(integer(), gtValue(0)),
 	registrationGeneration: trackId,
 	approvalId: trackId,
 });
@@ -34,19 +46,19 @@ const hookLane = z.strictObject({
  * anything but this exact workspace and lane triple means the read never happens and the
  * composition fails closed. The credential is a separate binding, never part of this config.
  */
-const hookConfig = z.strictObject({
-	enabled: z.literal(true),
-	admissionUrl: z.string().max(512),
-	workspaceSlug: opaque.max(128),
-	agentsWorkspaceId: opaque.max(128),
-	trackWorkspaceId: opaque.max(128),
-	admittedStates: z.array(stateName).min(1).max(8),
-	lanes: z.array(hookLane).min(1).max(8),
+const hookConfig = strictObject({
+	enabled: booleanLiteral(true),
+	admissionUrl: pipe(string(), maxLength(512)),
+	workspaceSlug: opaqueUpTo128,
+	agentsWorkspaceId: opaqueUpTo128,
+	trackWorkspaceId: opaqueUpTo128,
+	admittedStates: pipe(array(stateName), minLength(1), maxLength(8)),
+	lanes: pipe(array(hookLane), minLength(1), maxLength(8)),
 });
 
-export type DevinTrackHookLane = Readonly<z.infer<typeof hookLane>>;
+export type DevinTrackHookLane = Readonly<v.InferOutput<typeof hookLane>>;
 export type DevinTrackHookConfig = Readonly<
-	Omit<z.infer<typeof hookConfig>, "lanes"> & { lanes: readonly DevinTrackHookLane[] }
+	Omit<v.InferOutput<typeof hookConfig>, "lanes"> & { lanes: readonly DevinTrackHookLane[] }
 >;
 
 export interface DevinTrackHookEnv {
@@ -55,17 +67,17 @@ export interface DevinTrackHookEnv {
 }
 
 function immutableHookConfig(input: unknown): DevinTrackHookConfig | null {
-	const parsed = hookConfig.safeParse(input);
+	const parsed = v.safeParse(hookConfig, input);
 	if (!parsed.success) return null;
 	const lanes = new Set<string>();
-	for (const row of parsed.data.lanes) {
+	for (const row of parsed.output.lanes) {
 		if (lanes.has(row.bindingId)) return null;
 		lanes.add(row.bindingId);
 		Object.freeze(row);
 	}
-	Object.freeze(parsed.data.lanes);
-	Object.freeze(parsed.data.admittedStates);
-	return Object.freeze(parsed.data) as DevinTrackHookConfig;
+	Object.freeze(parsed.output.lanes);
+	Object.freeze(parsed.output.admittedStates);
+	return Object.freeze(parsed.output) as DevinTrackHookConfig;
 }
 
 /** Reads the explicit server-side opt-in; absent or malformed is no configuration. */
@@ -182,3 +194,6 @@ export async function readDevinTrackHookPositive(
 		? { evidence: outcome.evidence, reReadPins: outcome.reReadPins }
 		: null;
 }
+
+/** The hook's setting, for the test that reads it as zod did. */
+export const devinTrackHookSetting = hookConfig;

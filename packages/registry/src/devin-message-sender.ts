@@ -1,41 +1,52 @@
-import { z } from "zod";
+import {
+	array,
+	booleanLiteral,
+	length,
+	matching,
+	maxLength,
+	minLength,
+	pipe,
+	strictObject,
+	string,
+} from "@gateweave/agents-model/schema";
+import * as v from "valibot";
 
 const DEVIN_API = "https://api.devin.ai/v3";
 const DEVIN_SEND_TIMEOUT_MS = 5_000;
 const MESSAGE_BYTES = 16_000;
 const ACKNOWLEDGMENT_BYTES = 64 * 1024;
 
-const bindingId = z.string().regex(/^[a-z][a-z0-9-]{0,31}$/);
-const sessionId = z.string().regex(/^devin-[A-Za-z0-9][A-Za-z0-9-]{8,127}$/);
-const orgId = z.string().regex(/^org-[A-Za-z0-9][A-Za-z0-9-]{8,127}$/);
-const dispatchIdSchema = z.string().regex(/^dsp_[0-9a-f]{32}$/);
-const binding = z.strictObject({ bindingId, sessionId });
-const senderConfig = z.strictObject({
-	enabled: z.literal(true),
+const bindingId = pipe(string(), matching(/^[a-z][a-z0-9-]{0,31}$/));
+const sessionId = pipe(string(), matching(/^devin-[A-Za-z0-9][A-Za-z0-9-]{8,127}$/));
+const orgId = pipe(string(), matching(/^org-[A-Za-z0-9][A-Za-z0-9-]{8,127}$/));
+const dispatchIdSchema = pipe(string(), matching(/^dsp_[0-9a-f]{32}$/));
+const binding = strictObject({ bindingId, sessionId });
+const senderConfig = strictObject({
+	enabled: booleanLiteral(true),
 	orgId,
-	sessions: z.array(binding).length(2),
+	sessions: pipe(array(binding), length(2)),
 });
-const preparedDispatch = z.strictObject({
+const preparedDispatch = strictObject({
 	orgId,
 	bindingId,
 	dispatchId: dispatchIdSchema,
-	message: z.string().min(1).max(MESSAGE_BYTES),
+	message: pipe(string(), minLength(1), maxLength(MESSAGE_BYTES)),
 });
 
-export type DevinMessageSenderBinding = Readonly<z.infer<typeof binding>>;
+export type DevinMessageSenderBinding = Readonly<v.InferOutput<typeof binding>>;
 export type DevinMessageSenderConfig = Readonly<
-	Omit<z.infer<typeof senderConfig>, "sessions"> & {
+	Omit<v.InferOutput<typeof senderConfig>, "sessions"> & {
 		sessions: readonly DevinMessageSenderBinding[];
 	}
 >;
-export type PreparedDevinMessageDispatch = z.infer<typeof preparedDispatch>;
+export type PreparedDevinMessageDispatch = v.InferOutput<typeof preparedDispatch>;
 
 export interface DevinMessageSenderEnv {
 	AGENTS_DEVIN_MESSAGE_SENDER?: string;
 	AGENTS_DEVIN_MESSAGE_SENDER_TOKEN?: string;
 }
 
-function distinctPins(input: z.infer<typeof senderConfig>): boolean {
+function distinctPins(input: v.InferOutput<typeof senderConfig>): boolean {
 	const bindings = new Set<string>();
 	const sessions = new Set<string>();
 	for (const row of input.sessions) {
@@ -47,11 +58,11 @@ function distinctPins(input: z.infer<typeof senderConfig>): boolean {
 }
 
 function immutableSenderConfig(input: unknown): DevinMessageSenderConfig | null {
-	const parsed = senderConfig.safeParse(input);
-	if (!parsed.success || !distinctPins(parsed.data)) return null;
-	for (const row of parsed.data.sessions) Object.freeze(row);
-	Object.freeze(parsed.data.sessions);
-	return Object.freeze(parsed.data) as DevinMessageSenderConfig;
+	const parsed = v.safeParse(senderConfig, input);
+	if (!parsed.success || !distinctPins(parsed.output)) return null;
+	for (const row of parsed.output.sessions) Object.freeze(row);
+	Object.freeze(parsed.output.sessions);
+	return Object.freeze(parsed.output) as DevinMessageSenderConfig;
 }
 
 /**
@@ -75,7 +86,7 @@ const anyDispatchId = /(^|[^A-Za-z0-9_])dsp_[0-9a-f]{32}(?![A-Za-z0-9_])/;
 
 /** The single receipt line shared by the outbound message and the provider-history reader. */
 export function devinDispatchReceiptLine(dispatchId: string): string | null {
-	return dispatchIdSchema.safeParse(dispatchId).success
+	return v.safeParse(dispatchIdSchema, dispatchId).success
 		? `${DEVIN_DISPATCH_RECEIPT_PREFIX} ${dispatchId}`
 		: null;
 }
@@ -205,9 +216,9 @@ export async function sendPreparedDevinMessage(
 	const sender = immutableSenderConfig(config);
 	if (!sender) return { kind: "refused", reason: "disabled" };
 	if (!token) return { kind: "refused", reason: "missing_credential" };
-	const parsed = preparedDispatch.safeParse(dispatchInput);
+	const parsed = v.safeParse(preparedDispatch, dispatchInput);
 	if (!parsed.success) return { kind: "refused", reason: "invalid_dispatch" };
-	const dispatch = parsed.data;
+	const dispatch = parsed.output;
 	const binding = sender.sessions.find((row) => row.bindingId === dispatch.bindingId);
 	if (dispatch.orgId !== sender.orgId || !binding)
 		return { kind: "refused", reason: "out_of_scope" };
@@ -249,3 +260,10 @@ export async function sendPreparedDevinMessage(
 export function devinMessageSendIsUncertain(outcome: DevinMessageSendOutcome): boolean {
 	return outcome.kind === "ambiguous";
 }
+
+/** The sender's schemas, for the test that reads them as zod did. */
+export const devinMessageSenderSchemas = {
+	senderConfig,
+	preparedDispatch,
+	dispatchId: dispatchIdSchema,
+};
