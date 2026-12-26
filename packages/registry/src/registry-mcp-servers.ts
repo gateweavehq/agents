@@ -8,8 +8,24 @@ import {
 	type ProviderRefusal,
 	type TurnMcpServer,
 } from "@gateweave/agents-model";
-import { zodParse } from "@gateweave/agents-model/schema";
-import { z } from "zod";
+import {
+	array,
+	boolean,
+	integer,
+	maxLength,
+	minLength,
+	minValue,
+	nullValue,
+	number,
+	object,
+	picklist,
+	pipe,
+	record,
+	string,
+	uuid,
+	zodParse,
+} from "@gateweave/agents-model/schema";
+import * as v from "valibot";
 import {
 	beginOAuth,
 	forgetOAuth,
@@ -42,8 +58,41 @@ type Open = (
 ) => Promise<{ plaintext: string; sealed: string }>;
 type OpenEnvironment = (agentId: string) => Promise<OpenedEnvironment | null>;
 
+type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
+
+/** zod's `z.json()`: a value JSON can write, with only finite numbers. */
+const jsonValue: v.GenericSchema<JsonValue> = v.lazy(() =>
+	v.union([
+		string(),
+		number(),
+		boolean(),
+		nullValue(),
+		array(jsonValue),
+		record(string(), jsonValue),
+	]),
+);
+
 /** What the OAuth client kept for a server, opened for the app's provider. */
-const mcpOAuthJson = z.record(z.string(), z.json());
+const mcpOAuthJson = record(string(), jsonValue);
+
+const oauthState = pipe(string(), minLength(1), maxLength(200));
+const healthGeneration = pipe(integer(), minValue(0));
+const leaseId = uuid();
+const checkedTime = number();
+const healthResult = object({
+	state: picklist(["connected", "needs-reconnecting", "could-not-check"]),
+	reason: v.optional(pipe(string(), maxLength(1000))),
+});
+
+/** What the MCP servers read, for the test that reads it as zod did. */
+export const mcpServerReaders = {
+	mcpOAuthJson,
+	oauthState,
+	healthGeneration,
+	leaseId,
+	checkedTime,
+	healthResult,
+};
 
 function canonicalOAuthJson(value: unknown): string | undefined {
 	const ordered = (item: unknown): unknown => {
@@ -203,7 +252,7 @@ export class RegistryMcpServers {
 	/** Uses up the flow's state as the server sends it back: true when it is good, for `by`. */
 	oauthTakeState(assetId: string, state: string, by: string): boolean {
 		const asset = zodParse(id, assetId);
-		const given = z.string().min(1).max(200).parse(state);
+		const given = zodParse(oauthState, state);
 		const member = zodParse(id, by);
 		return this.#write(() => takeState(this.#db, asset, given, member, Date.now()));
 	}
@@ -244,15 +293,10 @@ export class RegistryMcpServers {
 	): boolean {
 		const connection = zodParse(id, assetId);
 		const agent = agentId === undefined ? undefined : zodParse(id, agentId);
-		const parsedGeneration = z.number().int().nonnegative().parse(generation);
-		const parsedLease = z.uuid().parse(lease);
-		const checked = z.number().finite().parse(checkedAt);
-		const data = z
-			.object({
-				state: z.enum(["connected", "needs-reconnecting", "could-not-check"]),
-				reason: z.string().max(1000).optional(),
-			})
-			.parse(result);
+		const parsedGeneration = zodParse(healthGeneration, generation);
+		const parsedLease = zodParse(leaseId, lease);
+		const checked = zodParse(checkedTime, checkedAt);
+		const data = zodParse(healthResult, result);
 		const current = this.#healthRunning.get(connection);
 		if (!current || current.lease !== parsedLease || current.generation !== parsedGeneration)
 			return false;
@@ -265,7 +309,7 @@ export class RegistryMcpServers {
 
 	healthRelease(assetId: string, lease: string): void {
 		const asset = zodParse(id, assetId);
-		if (this.#healthRunning.get(asset)?.lease === z.uuid().parse(lease))
+		if (this.#healthRunning.get(asset)?.lease === zodParse(leaseId, lease))
 			this.#healthRunning.delete(asset);
 	}
 
@@ -285,7 +329,7 @@ export class RegistryMcpServers {
 
 	refreshRelease(assetId: string, lease: string): void {
 		const asset = zodParse(id, assetId);
-		if (this.#refreshRunning.get(asset)?.lease === z.uuid().parse(lease))
+		if (this.#refreshRunning.get(asset)?.lease === zodParse(leaseId, lease))
 			this.#refreshRunning.delete(asset);
 	}
 
@@ -310,8 +354,8 @@ export class RegistryMcpServers {
 			}
 		};
 		const jsonObject = (value: unknown, part: string): McpOAuthJson | null => {
-			const parsed = mcpOAuthJson.safeParse(value);
-			if (parsed.success) return parsed.data as McpOAuthJson;
+			const parsed = v.safeParse(mcpOAuthJson, value);
+			if (parsed.success) return parsed.output as McpOAuthJson;
 			if (value !== null) console.warn("mcp-oauth-invalid-json", { part });
 			return null;
 		};
