@@ -36,12 +36,12 @@ export class RegistryTeams {
 	}
 
 	create(input: NewTeamInput): Team {
-		const data = newTeamInput.parse(input);
+		const data = zodParse(newTeamInput, input);
 		return this.#write(() => createTeam(this.#db, data, Date.now()));
 	}
 
 	update(teamId: string, input: TeamInput): Team | null {
-		const data = teamInput.parse(input);
+		const data = zodParse(teamInput, input);
 		return this.#write(() => updateTeam(this.#db, zodParse(id, teamId), data, Date.now()));
 	}
 
@@ -58,7 +58,7 @@ export class RegistryTeams {
 	/** Gives a team these members, edges and lead, checked against the rules in `teams.ts`. */
 	setGraph(teamId: string, graph: TeamGraphInput): Team | null {
 		const team = zodParse(id, teamId);
-		const data = teamGraphInput.parse(graph);
+		const data = zodParse(teamGraphInput, graph);
 		return this.#write(() => setTeamGraph(this.#db, team, data, Date.now()));
 	}
 }

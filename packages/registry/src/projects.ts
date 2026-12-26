@@ -1,11 +1,15 @@
 import type { Project, projectInput, projectPatch } from "@gateweave/agents-model";
 import { and, eq, isNull } from "drizzle-orm";
-import type { z } from "zod";
+import type * as v from "valibot";
 import { projectRepositories, projects, repositories } from "./db/schema";
 import { findProject } from "./queries";
 import type { Db } from "./state";
 
-export function createProject(db: Db, input: z.output<typeof projectInput>, now: number): Project {
+export function createProject(
+	db: Db,
+	input: v.InferOutput<typeof projectInput>,
+	now: number,
+): Project {
 	const row = { id: crypto.randomUUID(), ...input, createdAt: now, updatedAt: now };
 	db.insert(projects).values(row).run();
 	return { ...row, repositoryIds: [] };
@@ -14,7 +18,7 @@ export function createProject(db: Db, input: z.output<typeof projectInput>, now:
 export function updateProject(
 	db: Db,
 	id: string,
-	patch: z.output<typeof projectPatch>,
+	patch: v.InferOutput<typeof projectPatch>,
 	now: number,
 ): Project | null {
 	const updated = db

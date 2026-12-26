@@ -25,6 +25,11 @@ import { GITLAB_TOKENS, GITLAB_URLS } from "../../../../packages/model/test/gitl
 import { MCP_URLS } from "../../../../packages/model/test/mcp-server-url.corpus";
 import { CAPS, KEY_PROVIDERS, KEYS } from "../../../../packages/model/test/provider-keys.corpus";
 import {
+	goodGraph,
+	graphs,
+	MEMBER_IDS as TEAM_MEMBER_IDS,
+} from "../../../../packages/model/test/teams.corpus";
+import {
 	AGENT_KEYS,
 	AGENT_NAMES,
 	ENGINES,
@@ -81,6 +86,11 @@ export const INPUTS = [
 	"envSecretRemove",
 	"gitlabConnect",
 	"gitlabConnectionAction",
+	"teamCreate",
+	"teamUpdate",
+	"teamGraphSet",
+	"projectCreate",
+	"projectUpdate",
 ] as const;
 export type InputName = (typeof INPUTS)[number];
 export type InputCase = { input: InputName; value: unknown };
@@ -917,6 +927,63 @@ const SHAPES: Record<InputName, Shape> = {
 	gitlabConnectionAction: {
 		base: () => ({ slug: "acme", connectionId: "c-1" }),
 		pools: { slug: SLUGS, connectionId: ASSET_IDS },
+	},
+	teamCreate: {
+		base: () => ({ slug: "acme", team: { name: "Reviewers", description: null, lead: "a-1" } }),
+		pools: {
+			slug: SLUGS,
+			team: otherOwn(),
+			"team.name": NAMES,
+			"team.description": DESCRIPTIONS,
+			"team.lead": TEAM_MEMBER_IDS,
+		},
+	},
+	teamUpdate: {
+		base: () => ({
+			slug: "acme",
+			teamId: "t-1",
+			team: { name: "Reviewers", description: "Reviews code" },
+		}),
+		pools: {
+			slug: SLUGS,
+			teamId: IDS,
+			team: otherOwn(),
+			"team.name": NAMES,
+			"team.description": DESCRIPTIONS,
+		},
+	},
+	teamGraphSet: {
+		base: () => ({ slug: "acme", teamId: "t-1", graph: goodGraph() }),
+		// The long lists of members and edges are in teams.cases.json.
+		pools: {
+			slug: SLUGS,
+			teamId: IDS,
+			graph: graphs().filter((graph) => (JSON.stringify(graph) ?? "").length < 1000),
+			"graph.lead": TEAM_MEMBER_IDS,
+		},
+	},
+	projectCreate: {
+		base: () => ({ slug: "acme", project: { name: "Billing", description: null } }),
+		pools: {
+			slug: SLUGS,
+			project: otherOwn(),
+			"project.name": NAMES,
+			"project.description": DESCRIPTIONS,
+		},
+	},
+	projectUpdate: {
+		base: () => ({
+			slug: "acme",
+			projectId: "p-1",
+			project: { name: "Billing", description: "Our billing services" },
+		}),
+		pools: {
+			slug: SLUGS,
+			projectId: IDS,
+			project: otherOwn(),
+			"project.name": NAMES,
+			"project.description": DESCRIPTIONS,
+		},
 	},
 };
 

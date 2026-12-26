@@ -34,12 +34,12 @@ export class RegistryProjects {
 	}
 
 	create(input: ProjectInput): Project {
-		const data = projectInput.parse(input);
+		const data = zodParse(projectInput, input);
 		return this.#write(() => createProject(this.#db, data, Date.now()));
 	}
 
 	update(projectId: string, patch: ProjectPatch): Project | null {
-		const data = projectPatch.parse(patch);
+		const data = zodParse(projectPatch, patch);
 		return this.#write(() => updateProject(this.#db, zodParse(id, projectId), data, Date.now()));
 	}
 
