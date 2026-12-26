@@ -1,6 +1,7 @@
 import {
 	maxLength,
 	minLength,
+	object,
 	pipe,
 	string,
 	type ZodIssue,
@@ -13,6 +14,12 @@ export const workspaceSlug = pipe(string(), minLength(1));
 
 /** The id of a row the registry keeps: an agent, a repository, a memory. */
 export const rowId = pipe(string(), minLength(1), maxLength(64));
+
+/** A workspace and one of its rows, under `key`. */
+export const rowOf = <const K extends string>(key: K) =>
+	object({ slug: workspaceSlug, [key]: rowId } as { slug: typeof workspaceSlug } & {
+		[P in K]: typeof rowId;
+	});
 
 /** A Standard Schema, the form TanStack Start reads a validator in, that refuses in zod's words. */
 export type ZodShapedValidator<T extends v.GenericSchema> = {

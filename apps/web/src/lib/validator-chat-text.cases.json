@@ -1,0 +1,2578 @@
+[
+	{ "input": "chatConversation", "output": { "slug": "acme", "conversationId": "c-1" } },
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{ "input": "chatConversation", "output": { "slug": "acme", "conversationId": "c-1" } },
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{ "input": "chatConversation", "output": { "slug": " ", "conversationId": "c-1" } },
+	{ "input": "chatConversation", "output": { "slug": "😀", "conversationId": "c-1" } },
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{ "input": "chatConversation", "output": { "slug": "5", "conversationId": "c-1" } },
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{ "input": "chatConversation", "output": { "slug": "acme", "conversationId": "m-1" } },
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"output": {
+			"slug": "acme",
+			"conversationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"output": {
+			"slug": "acme",
+			"conversationId": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+		}
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{ "input": "chatConversation", "output": { "slug": "acme", "conversationId": "5" } },
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{ "input": "chatConversation", "output": { "slug": "acme", "conversationId": "c-1" } },
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{ "input": "chatConversation", "output": { "slug": " ", "conversationId": "c-1" } },
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"output": {
+			"slug": "acme",
+			"conversationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{ "input": "chatConversation", "output": { "slug": "😀", "conversationId": "c-1" } },
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"output": {
+			"slug": "5",
+			"conversationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{ "input": "chatConversation", "output": { "slug": "😀", "conversationId": "c-1" } },
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{ "input": "chatConversation", "output": { "slug": "5", "conversationId": "c-1" } },
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{ "input": "chatConversation", "output": { "slug": "acme", "conversationId": "m-1" } },
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"output": {
+			"slug": "acme",
+			"conversationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"output": {
+			"slug": "acme",
+			"conversationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{ "input": "chatConversation", "output": { "slug": "5", "conversationId": "c-1" } },
+	{ "input": "chatConversation", "output": { "slug": "5", "conversationId": "c-1" } },
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{ "input": "chatConversation", "output": { "slug": "😀", "conversationId": "c-1" } },
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{ "input": "chatConversation", "output": { "slug": " ", "conversationId": "c-1" } },
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  }\n]"
+	},
+	{ "input": "chatConversation", "output": { "slug": "acme", "conversationId": "c-1" } },
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+	},
+	{ "input": "chatConversation", "output": { "slug": "acme", "conversationId": "c-1" } },
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"conversationId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatConversation",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{ "input": "chatAgent", "output": { "slug": "acme", "agentId": "a-1" } },
+	{ "input": "chatAgent", "output": { "slug": "acme", "agentId": "a-1" } },
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{ "input": "chatAgent", "output": { "slug": " ", "agentId": "a-1" } },
+	{ "input": "chatAgent", "output": { "slug": "😀", "agentId": "a-1" } },
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{ "input": "chatAgent", "output": { "slug": "5", "agentId": "a-1" } },
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{ "input": "chatAgent", "output": { "slug": "acme", "agentId": "m-1" } },
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"output": {
+			"slug": "acme",
+			"agentId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"output": {
+			"slug": "acme",
+			"agentId": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+		}
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{ "input": "chatAgent", "output": { "slug": "acme", "agentId": "5" } },
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{ "input": "chatAgent", "output": { "slug": "5", "agentId": "a-1" } },
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{ "input": "chatAgent", "output": { "slug": "acme", "agentId": "5" } },
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{ "input": "chatAgent", "output": { "slug": "acme", "agentId": "a-1" } },
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{ "input": "chatAgent", "output": { "slug": " ", "agentId": "a-1" } },
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{ "input": "chatAgent", "output": { "slug": "acme", "agentId": "5" } },
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  }\n]"
+	},
+	{ "input": "chatAgent", "output": { "slug": "acme", "agentId": "5" } },
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{ "input": "chatAgent", "output": { "slug": "😀", "agentId": "a-1" } },
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  }\n]"
+	},
+	{ "input": "chatAgent", "output": { "slug": " ", "agentId": "a-1" } },
+	{
+		"input": "chatAgent",
+		"output": {
+			"slug": "acme",
+			"agentId": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+		}
+	},
+	{ "input": "chatAgent", "output": { "slug": "5", "agentId": "a-1" } },
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{ "input": "chatAgent", "output": { "slug": "😀", "agentId": "a-1" } },
+	{ "input": "chatAgent", "output": { "slug": "5", "agentId": "a-1" } },
+	{ "input": "chatAgent", "output": { "slug": "acme", "agentId": "5" } },
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{ "input": "chatAgent", "output": { "slug": "acme", "agentId": "5" } },
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"output": {
+			"slug": "acme",
+			"agentId": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+		}
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{ "input": "chatAgent", "output": { "slug": "acme", "agentId": "a-1" } },
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{ "input": "chatAgent", "output": { "slug": " ", "agentId": "a-1" } },
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{ "input": "chatAgent", "output": { "slug": "acme", "agentId": "5" } },
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"output": {
+			"slug": "acme",
+			"agentId": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+		}
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{ "input": "chatAgent", "output": { "slug": "acme", "agentId": "5" } },
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{ "input": "chatAgent", "output": { "slug": "acme", "agentId": "5" } },
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{ "input": "chatAgent", "output": { "slug": "5", "agentId": "a-1" } },
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{ "input": "chatAgent", "output": { "slug": "acme", "agentId": "a-1" } },
+	{ "input": "chatAgent", "output": { "slug": " ", "agentId": "a-1" } },
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{ "input": "chatAgent", "output": { "slug": "acme", "agentId": "a-1" } },
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{ "input": "chatAgent", "output": { "slug": "acme", "agentId": "5" } },
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{ "input": "chatAgent", "output": { "slug": "acme", "agentId": "5" } },
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{ "input": "chatAgent", "output": { "slug": " ", "agentId": "a-1" } },
+	{ "input": "chatAgent", "output": { "slug": "😀", "agentId": "a-1" } },
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{ "input": "chatAgent", "output": { "slug": "😀", "agentId": "m-1" } },
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{ "input": "chatAgent", "output": { "slug": "acme", "agentId": "m-1" } },
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{ "input": "chatAgent", "output": { "slug": "😀", "agentId": "a-1" } },
+	{ "input": "chatAgent", "output": { "slug": "acme", "agentId": "5" } },
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{ "input": "chatAgent", "output": { "slug": " ", "agentId": "a-1" } },
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{ "input": "chatAgent", "output": { "slug": "5", "agentId": "a-1" } },
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"output": {
+			"slug": "5",
+			"agentId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  }\n]"
+	},
+	{ "input": "chatAgent", "output": { "slug": " ", "agentId": "a-1" } },
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"output": {
+			"slug": "😀",
+			"agentId": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+		}
+	},
+	{
+		"input": "chatAgent",
+		"output": {
+			"slug": "acme",
+			"agentId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{ "input": "chatAgent", "output": { "slug": "5", "agentId": "a-1" } },
+	{ "input": "chatAgent", "output": { "slug": "😀", "agentId": "5" } },
+	{ "input": "chatAgent", "output": { "slug": "acme", "agentId": "a-1" } },
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "chatAgent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{ "input": "chatTeam", "output": { "slug": "acme", "teamId": "t-1" } },
+	{ "input": "chatTeam", "output": { "slug": "acme", "teamId": "t-1" } },
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{ "input": "chatTeam", "output": { "slug": " ", "teamId": "t-1" } },
+	{ "input": "chatTeam", "output": { "slug": "😀", "teamId": "t-1" } },
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{ "input": "chatTeam", "output": { "slug": "5", "teamId": "t-1" } },
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{ "input": "chatTeam", "output": { "slug": "acme", "teamId": "m-1" } },
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"output": {
+			"slug": "acme",
+			"teamId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"output": {
+			"slug": "acme",
+			"teamId": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+		}
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{ "input": "chatTeam", "output": { "slug": "acme", "teamId": "5" } },
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{ "input": "chatTeam", "output": { "slug": " ", "teamId": "m-1" } },
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{ "input": "chatTeam", "output": { "slug": " ", "teamId": "t-1" } },
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{ "input": "chatTeam", "output": { "slug": "5", "teamId": "t-1" } },
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{ "input": "chatTeam", "output": { "slug": "acme", "teamId": "5" } },
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{ "input": "chatTeam", "output": { "slug": "acme", "teamId": "5" } },
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{ "input": "chatTeam", "output": { "slug": " ", "teamId": "t-1" } },
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"output": {
+			"slug": "acme",
+			"teamId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{ "input": "chatTeam", "output": { "slug": " ", "teamId": "t-1" } },
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{ "input": "chatTeam", "output": { "slug": "😀", "teamId": "t-1" } },
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"output": {
+			"slug": "acme",
+			"teamId": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+		}
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{ "input": "chatTeam", "output": { "slug": " ", "teamId": "5" } },
+	{ "input": "chatTeam", "output": { "slug": "acme", "teamId": "m-1" } },
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{ "input": "chatTeam", "output": { "slug": " ", "teamId": "t-1" } },
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{ "input": "chatTeam", "output": { "slug": " ", "teamId": "t-1" } },
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"output": {
+			"slug": "acme",
+			"teamId": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+		}
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"output": {
+			"slug": "😀",
+			"teamId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"output": {
+			"slug": "acme",
+			"teamId": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+		}
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"output": {
+			"slug": "😀",
+			"teamId": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+		}
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{ "input": "chatTeam", "output": { "slug": "acme", "teamId": "t-1" } },
+	{ "input": "chatTeam", "output": { "slug": " ", "teamId": "t-1" } },
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"output": {
+			"slug": "acme",
+			"teamId": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+		}
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{ "input": "chatTeam", "output": { "slug": " ", "teamId": "t-1" } },
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{ "input": "chatTeam", "output": { "slug": " ", "teamId": "t-1" } },
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"output": {
+			"slug": "acme",
+			"teamId": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+		}
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{ "input": "chatTeam", "output": { "slug": "acme", "teamId": "5" } },
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{ "input": "chatTeam", "output": { "slug": " ", "teamId": "t-1" } },
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{ "input": "chatTeam", "output": { "slug": "5", "teamId": "t-1" } },
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"output": {
+			"slug": "acme",
+			"teamId": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+		}
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"output": {
+			"slug": "5",
+			"teamId": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+		}
+	},
+	{ "input": "chatTeam", "output": { "slug": "acme", "teamId": "m-1" } },
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{ "input": "chatTeam", "output": { "slug": "acme", "teamId": "5" } },
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{ "input": "chatTeam", "output": { "slug": "acme", "teamId": "5" } },
+	{ "input": "chatTeam", "output": { "slug": "5", "teamId": "t-1" } },
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  }\n]"
+	},
+	{ "input": "chatTeam", "output": { "slug": "acme", "teamId": "5" } },
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{ "input": "chatTeam", "output": { "slug": "acme", "teamId": "5" } },
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "chatTeam",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"teamId\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	}
+]

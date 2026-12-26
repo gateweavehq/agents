@@ -125,6 +125,9 @@ export const INPUTS = [
 	"toolRuleEdit",
 	"trackConnectedSearch",
 	"agentsPageSearch",
+	"chatConversation",
+	"chatAgent",
+	"chatTeam",
 ] as const;
 export type InputName = (typeof INPUTS)[number];
 export type InputCase = { input: InputName; value: unknown };
@@ -1280,6 +1283,18 @@ const SHAPES: Record<InputName, Shape> = {
 				["connected"],
 			],
 		},
+	},
+	chatConversation: {
+		base: () => ({ slug: "acme", conversationId: "c-1" }),
+		pools: { "": otherOwn(), slug: SLUGS, conversationId: IDS },
+	},
+	chatAgent: {
+		base: () => ({ slug: "acme", agentId: "a-1" }),
+		pools: { slug: SLUGS, agentId: IDS },
+	},
+	chatTeam: {
+		base: () => ({ slug: "acme", teamId: "t-1" }),
+		pools: { slug: SLUGS, teamId: IDS },
 	},
 };
 

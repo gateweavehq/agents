@@ -65,15 +65,9 @@ import * as v from "valibot";
 import { changedFields, hostOf } from "#/lib/audit-events";
 import type { FirstStepsFacts } from "#/lib/first-steps";
 import { saveChecksWithAudit } from "#/lib/repository-checks-audit";
-import { rowId, workspaceSlug, zodShapedValidator } from "#/lib/validator";
+import { rowId, rowOf, workspaceSlug, zodShapedValidator } from "#/lib/validator";
 import type { FileDiff } from "#/lib/version-diff";
 import type { McpOAuthHealth } from "#/server/mcp-health";
-
-/** A workspace and one of its rows, under `key`. */
-export const rowOf = <const K extends string>(key: K) =>
-	object({ slug: workspaceSlug, [key]: rowId } as { slug: typeof workspaceSlug } & {
-		[P in K]: typeof rowId;
-	});
 
 /** A version or a count from 1. */
 const positive = pipe(integer(), gtValue(0));

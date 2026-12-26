@@ -2,6 +2,7 @@ import { ZodShapedError, zodParse } from "@gateweave/agents-model/schema";
 import { describe, expect, it } from "vitest";
 import { trackConnectedSearch } from "#/components/registry/track-connect-notice";
 import { agentsPageSearch } from "#/components/registry/track-sources";
+import { chatAgentInput, chatConversationInput, chatTeamInput } from "./chat";
 import {
 	envSecretRemoveInput,
 	envSecretSetInput,
@@ -39,7 +40,6 @@ import {
 	readyMadeSetupInput,
 	repositoryChecksSaveInput,
 	reviewContinuationConsentInput,
-	rowOf,
 	setupCreateInput,
 	setupPinsSetInput,
 	setupRepositoryInput,
@@ -71,8 +71,9 @@ import {
 	triggerSecretReplaceInput,
 	triggerUpdateInput,
 } from "./triggers";
-import { workspaceSlug, zodShapedValidator } from "./validator";
+import { rowOf, workspaceSlug, zodShapedValidator } from "./validator";
 import agentRecorded from "./validator-agent-text.cases.json" with { type: "json" };
+import chatRecorded from "./validator-chat-text.cases.json" with { type: "json" };
 import envRecorded from "./validator-env-text.cases.json" with { type: "json" };
 import gitlabRecorded from "./validator-gitlab-text.cases.json" with { type: "json" };
 import libraryRecorded from "./validator-library-text.cases.json" with { type: "json" };
@@ -163,6 +164,9 @@ const SCHEMAS = {
 	toolRuleEdit: toolRuleEditInput,
 	trackConnectedSearch,
 	agentsPageSearch,
+	chatConversation: chatConversationInput,
+	chatAgent: chatAgentInput,
+	chatTeam: chatTeamInput,
 } as const;
 
 /** What a server function got, or the message its refusal sent: TanStack Start's execValidator. */
@@ -193,6 +197,7 @@ describe("the server functions' refusals", () => {
 		...registryRecorded,
 		...rulesRecorded,
 		...searchesRecorded,
+		...chatRecorded,
 	] as Answer[];
 
 	it("are recorded for every case the generator makes", () => {

@@ -5,9 +5,12 @@
  */
 import type { Conversation, ModelProvider, Run, TeamDetail } from "@gateweave/agents-model";
 import { createServerFn } from "@tanstack/react-start";
-import { z } from "zod";
+import { rowOf, workspaceSlug, zodShapedValidator } from "#/lib/validator";
 
-const id = z.string().min(1).max(64);
+/** One of the caller's conversations, an agent or a team to start one with, in a workspace. */
+export const chatConversationInput = rowOf("conversationId");
+export const chatAgentInput = rowOf("agentId");
+export const chatTeamInput = rowOf("teamId");
 
 /**
  * An agent someone can talk to, and whether it can answer: the workspace has a key for its
@@ -77,7 +80,7 @@ async function chatAgents(
  * The caller's conversations, the latest first, and the agents and teams they can start one with.
  */
 export const getChats = createServerFn({ method: "GET" })
-	.validator(z.string().min(1))
+	.validator(zodShapedValidator(workspaceSlug))
 	.handler(
 		async ({
 			data: slug,
@@ -121,7 +124,7 @@ export const getChats = createServerFn({ method: "GET" })
  * for a conversation with one agent, and once the team was deleted.
  */
 export const getChat = createServerFn({ method: "GET" })
-	.validator(z.object({ slug: z.string().min(1), conversationId: id }))
+	.validator(zodShapedValidator(chatConversationInput))
 	.handler(
 		async ({
 			data,
@@ -155,7 +158,7 @@ export const getChat = createServerFn({ method: "GET" })
  * when it is not theirs.
  */
 export const getChatActivity = createServerFn({ method: "GET" })
-	.validator(z.object({ slug: z.string().min(1), conversationId: id }))
+	.validator(zodShapedValidator(chatConversationInput))
 	.handler(async ({ data }): Promise<ChatActivity[] | null> => {
 		const member = await memberOf(data.slug);
 		if (!member) return null;
@@ -172,7 +175,7 @@ export const getChatActivity = createServerFn({ method: "GET" })
 	});
 
 export const startChat = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), agentId: id }))
+	.validator(zodShapedValidator(chatAgentInput))
 	.handler(async ({ data }): Promise<Conversation> => {
 		const member = await memberOf(data.slug);
 		if (!member) throw new Error("Workspace not found");
@@ -182,7 +185,7 @@ export const startChat = createServerFn({ method: "POST" })
 	});
 
 export const startTeamChat = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), teamId: id }))
+	.validator(zodShapedValidator(chatTeamInput))
 	.handler(async ({ data }): Promise<Conversation> => {
 		const member = await memberOf(data.slug);
 		if (!member) throw new Error("Workspace not found");
@@ -196,7 +199,7 @@ export const startTeamChat = createServerFn({ method: "POST" })
  * nested turns ran in.
  */
 export const removeChat = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), conversationId: id }))
+	.validator(zodShapedValidator(chatConversationInput))
 	.handler(async ({ data }): Promise<void> => {
 		const member = await memberOf(data.slug);
 		if (!member) throw new Error("Workspace not found");
