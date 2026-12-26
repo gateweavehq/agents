@@ -1,0 +1,2817 @@
+[
+	{ "schema": "slug", "input": "", "ok": false },
+	{ "schema": "slug", "input": " ", "ok": true, "output": " " },
+	{ "schema": "slug", "input": "a", "ok": true, "output": "a" },
+	{ "schema": "slug", "input": "acme", "ok": true, "output": "acme" },
+	{
+		"schema": "slug",
+		"input": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+		"ok": true,
+		"output": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+	},
+	{
+		"schema": "slug",
+		"input": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+		"ok": true,
+		"output": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+	},
+	{
+		"schema": "slug",
+		"input": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+		"ok": true,
+		"output": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+	},
+	{
+		"schema": "slug",
+		"input": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+		"ok": true,
+		"output": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+	},
+	{ "schema": "slug", "input": "😀", "ok": true, "output": "😀" },
+	{ "schema": "slug", "input": "é", "ok": true, "output": "é" },
+	{ "schema": "slug", "ok": false },
+	{ "schema": "slug", "input": null, "ok": false },
+	{ "schema": "slug", "input": 0, "ok": false },
+	{ "schema": "slug", "input": 1, "ok": false },
+	{ "schema": "slug", "input": true, "ok": false },
+	{ "schema": "slug", "input": [], "ok": false },
+	{ "schema": "slug", "input": ["a"], "ok": false },
+	{ "schema": "slug", "input": {}, "ok": false },
+	{ "schema": "member", "input": "", "ok": false },
+	{ "schema": "member", "input": " ", "ok": true, "output": " " },
+	{ "schema": "member", "input": "a", "ok": true, "output": "a" },
+	{ "schema": "member", "input": "acme", "ok": true, "output": "acme" },
+	{
+		"schema": "member",
+		"input": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+		"ok": true,
+		"output": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+	},
+	{
+		"schema": "member",
+		"input": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+		"ok": true,
+		"output": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+	},
+	{
+		"schema": "member",
+		"input": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+		"ok": true,
+		"output": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+	},
+	{
+		"schema": "member",
+		"input": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+		"ok": false
+	},
+	{ "schema": "member", "input": "😀", "ok": true, "output": "😀" },
+	{ "schema": "member", "input": "é", "ok": true, "output": "é" },
+	{ "schema": "member", "ok": false },
+	{ "schema": "member", "input": null, "ok": false },
+	{ "schema": "member", "input": 0, "ok": false },
+	{ "schema": "member", "input": 1, "ok": false },
+	{ "schema": "member", "input": true, "ok": false },
+	{ "schema": "member", "input": [], "ok": false },
+	{ "schema": "member", "input": ["a"], "ok": false },
+	{ "schema": "member", "input": {}, "ok": false },
+	{
+		"schema": "installation",
+		"input": { "slug": "", "installationId": "", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "", "installationId": " ", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "", "installationId": "a", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "", "installationId": "acme", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "", "installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "", "installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "",
+			"installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"extra": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "",
+			"installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"extra": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "", "installationId": "😀", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "", "installationId": "é", "extra": 1 },
+		"ok": false
+	},
+	{ "schema": "installation", "input": { "slug": "", "extra": 1 }, "ok": false },
+	{
+		"schema": "installation",
+		"input": { "slug": "", "installationId": null, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "", "installationId": 0, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "", "installationId": 1, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "", "installationId": true, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "", "installationId": [], "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "", "installationId": ["a"], "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "", "installationId": {}, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": " ", "installationId": "", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": " ", "installationId": " ", "extra": 1 },
+		"ok": true,
+		"output": { "slug": " ", "installationId": " " }
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": " ", "installationId": "a", "extra": 1 },
+		"ok": true,
+		"output": { "slug": " ", "installationId": "a" }
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": " ", "installationId": "acme", "extra": 1 },
+		"ok": true,
+		"output": { "slug": " ", "installationId": "acme" }
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": " ", "installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "extra": 1 },
+		"ok": true,
+		"output": { "slug": " ", "installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": " ", "installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": " ",
+			"installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"extra": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": " ",
+			"installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"extra": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": " ", "installationId": "😀", "extra": 1 },
+		"ok": true,
+		"output": { "slug": " ", "installationId": "😀" }
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": " ", "installationId": "é", "extra": 1 },
+		"ok": true,
+		"output": { "slug": " ", "installationId": "é" }
+	},
+	{ "schema": "installation", "input": { "slug": " ", "extra": 1 }, "ok": false },
+	{
+		"schema": "installation",
+		"input": { "slug": " ", "installationId": null, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": " ", "installationId": 0, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": " ", "installationId": 1, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": " ", "installationId": true, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": " ", "installationId": [], "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": " ", "installationId": ["a"], "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": " ", "installationId": {}, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "a", "installationId": "", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "a", "installationId": " ", "extra": 1 },
+		"ok": true,
+		"output": { "slug": "a", "installationId": " " }
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "a", "installationId": "a", "extra": 1 },
+		"ok": true,
+		"output": { "slug": "a", "installationId": "a" }
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "a", "installationId": "acme", "extra": 1 },
+		"ok": true,
+		"output": { "slug": "a", "installationId": "acme" }
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "a", "installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "extra": 1 },
+		"ok": true,
+		"output": { "slug": "a", "installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "a", "installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "a",
+			"installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"extra": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "a",
+			"installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"extra": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "a", "installationId": "😀", "extra": 1 },
+		"ok": true,
+		"output": { "slug": "a", "installationId": "😀" }
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "a", "installationId": "é", "extra": 1 },
+		"ok": true,
+		"output": { "slug": "a", "installationId": "é" }
+	},
+	{ "schema": "installation", "input": { "slug": "a", "extra": 1 }, "ok": false },
+	{
+		"schema": "installation",
+		"input": { "slug": "a", "installationId": null, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "a", "installationId": 0, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "a", "installationId": 1, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "a", "installationId": true, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "a", "installationId": [], "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "a", "installationId": ["a"], "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "a", "installationId": {}, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "acme", "installationId": "", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "acme", "installationId": " ", "extra": 1 },
+		"ok": true,
+		"output": { "slug": "acme", "installationId": " " }
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "acme", "installationId": "a", "extra": 1 },
+		"ok": true,
+		"output": { "slug": "acme", "installationId": "a" }
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "acme", "installationId": "acme", "extra": 1 },
+		"ok": true,
+		"output": { "slug": "acme", "installationId": "acme" }
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "acme", "installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "extra": 1 },
+		"ok": true,
+		"output": { "slug": "acme", "installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "acme", "installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "acme",
+			"installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"extra": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "acme",
+			"installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"extra": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "acme", "installationId": "😀", "extra": 1 },
+		"ok": true,
+		"output": { "slug": "acme", "installationId": "😀" }
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "acme", "installationId": "é", "extra": 1 },
+		"ok": true,
+		"output": { "slug": "acme", "installationId": "é" }
+	},
+	{ "schema": "installation", "input": { "slug": "acme", "extra": 1 }, "ok": false },
+	{
+		"schema": "installation",
+		"input": { "slug": "acme", "installationId": null, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "acme", "installationId": 0, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "acme", "installationId": 1, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "acme", "installationId": true, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "acme", "installationId": [], "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "acme", "installationId": ["a"], "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "acme", "installationId": {}, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "installationId": "", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "installationId": " ", "extra": 1 },
+		"ok": true,
+		"output": { "slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "installationId": " " }
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "installationId": "a", "extra": 1 },
+		"ok": true,
+		"output": { "slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "installationId": "a" }
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "installationId": "acme", "extra": 1 },
+		"ok": true,
+		"output": { "slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "installationId": "acme" }
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"extra": 1
+		},
+		"ok": true,
+		"output": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"extra": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"extra": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"extra": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "installationId": "😀", "extra": 1 },
+		"ok": true,
+		"output": { "slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "installationId": "😀" }
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "installationId": "é", "extra": 1 },
+		"ok": true,
+		"output": { "slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "installationId": "é" }
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "installationId": null, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "installationId": 0, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "installationId": 1, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "installationId": true, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "installationId": [], "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "installationId": ["a"], "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "installationId": {}, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "installationId": "", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "installationId": " ", "extra": 1 },
+		"ok": true,
+		"output": { "slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "installationId": " " }
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "installationId": "a", "extra": 1 },
+		"ok": true,
+		"output": { "slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "installationId": "a" }
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "installationId": "acme", "extra": 1 },
+		"ok": true,
+		"output": { "slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "installationId": "acme" }
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"extra": 1
+		},
+		"ok": true,
+		"output": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"extra": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"extra": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"extra": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "installationId": "😀", "extra": 1 },
+		"ok": true,
+		"output": { "slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "installationId": "😀" }
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "installationId": "é", "extra": 1 },
+		"ok": true,
+		"output": { "slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "installationId": "é" }
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "installationId": null, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "installationId": 0, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "installationId": 1, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "installationId": true, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "installationId": [], "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "installationId": ["a"], "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "installationId": {}, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"installationId": "",
+			"extra": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"installationId": " ",
+			"extra": 1
+		},
+		"ok": true,
+		"output": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"installationId": " "
+		}
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"installationId": "a",
+			"extra": 1
+		},
+		"ok": true,
+		"output": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"installationId": "a"
+		}
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"installationId": "acme",
+			"extra": 1
+		},
+		"ok": true,
+		"output": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"installationId": "acme"
+		}
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"extra": 1
+		},
+		"ok": true,
+		"output": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"extra": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"extra": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"extra": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"installationId": "😀",
+			"extra": 1
+		},
+		"ok": true,
+		"output": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"installationId": "😀"
+		}
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"installationId": "é",
+			"extra": 1
+		},
+		"ok": true,
+		"output": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"installationId": "é"
+		}
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"extra": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"installationId": null,
+			"extra": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"installationId": 0,
+			"extra": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"installationId": 1,
+			"extra": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"installationId": true,
+			"extra": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"installationId": [],
+			"extra": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"installationId": ["a"],
+			"extra": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"installationId": {},
+			"extra": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"installationId": "",
+			"extra": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"installationId": " ",
+			"extra": 1
+		},
+		"ok": true,
+		"output": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"installationId": " "
+		}
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"installationId": "a",
+			"extra": 1
+		},
+		"ok": true,
+		"output": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"installationId": "a"
+		}
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"installationId": "acme",
+			"extra": 1
+		},
+		"ok": true,
+		"output": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"installationId": "acme"
+		}
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"extra": 1
+		},
+		"ok": true,
+		"output": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"extra": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"extra": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"extra": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"installationId": "😀",
+			"extra": 1
+		},
+		"ok": true,
+		"output": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"installationId": "😀"
+		}
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"installationId": "é",
+			"extra": 1
+		},
+		"ok": true,
+		"output": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"installationId": "é"
+		}
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"extra": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"installationId": null,
+			"extra": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"installationId": 0,
+			"extra": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"installationId": 1,
+			"extra": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"installationId": true,
+			"extra": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"installationId": [],
+			"extra": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"installationId": ["a"],
+			"extra": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"installationId": {},
+			"extra": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "😀", "installationId": "", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "😀", "installationId": " ", "extra": 1 },
+		"ok": true,
+		"output": { "slug": "😀", "installationId": " " }
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "😀", "installationId": "a", "extra": 1 },
+		"ok": true,
+		"output": { "slug": "😀", "installationId": "a" }
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "😀", "installationId": "acme", "extra": 1 },
+		"ok": true,
+		"output": { "slug": "😀", "installationId": "acme" }
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "😀", "installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "extra": 1 },
+		"ok": true,
+		"output": { "slug": "😀", "installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "😀", "installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "😀",
+			"installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"extra": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "😀",
+			"installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"extra": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "😀", "installationId": "😀", "extra": 1 },
+		"ok": true,
+		"output": { "slug": "😀", "installationId": "😀" }
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "😀", "installationId": "é", "extra": 1 },
+		"ok": true,
+		"output": { "slug": "😀", "installationId": "é" }
+	},
+	{ "schema": "installation", "input": { "slug": "😀", "extra": 1 }, "ok": false },
+	{
+		"schema": "installation",
+		"input": { "slug": "😀", "installationId": null, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "😀", "installationId": 0, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "😀", "installationId": 1, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "😀", "installationId": true, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "😀", "installationId": [], "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "😀", "installationId": ["a"], "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "😀", "installationId": {}, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "é", "installationId": "", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "é", "installationId": " ", "extra": 1 },
+		"ok": true,
+		"output": { "slug": "é", "installationId": " " }
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "é", "installationId": "a", "extra": 1 },
+		"ok": true,
+		"output": { "slug": "é", "installationId": "a" }
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "é", "installationId": "acme", "extra": 1 },
+		"ok": true,
+		"output": { "slug": "é", "installationId": "acme" }
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "é", "installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "extra": 1 },
+		"ok": true,
+		"output": { "slug": "é", "installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "é", "installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "é",
+			"installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"extra": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "é",
+			"installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"extra": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "é", "installationId": "😀", "extra": 1 },
+		"ok": true,
+		"output": { "slug": "é", "installationId": "😀" }
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "é", "installationId": "é", "extra": 1 },
+		"ok": true,
+		"output": { "slug": "é", "installationId": "é" }
+	},
+	{ "schema": "installation", "input": { "slug": "é", "extra": 1 }, "ok": false },
+	{
+		"schema": "installation",
+		"input": { "slug": "é", "installationId": null, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "é", "installationId": 0, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "é", "installationId": 1, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "é", "installationId": true, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "é", "installationId": [], "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "é", "installationId": ["a"], "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "é", "installationId": {}, "extra": 1 },
+		"ok": false
+	},
+	{ "schema": "installation", "input": { "installationId": "", "extra": 1 }, "ok": false },
+	{ "schema": "installation", "input": { "installationId": " ", "extra": 1 }, "ok": false },
+	{ "schema": "installation", "input": { "installationId": "a", "extra": 1 }, "ok": false },
+	{ "schema": "installation", "input": { "installationId": "acme", "extra": 1 }, "ok": false },
+	{
+		"schema": "installation",
+		"input": { "installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"extra": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"extra": 1
+		},
+		"ok": false
+	},
+	{ "schema": "installation", "input": { "installationId": "😀", "extra": 1 }, "ok": false },
+	{ "schema": "installation", "input": { "installationId": "é", "extra": 1 }, "ok": false },
+	{ "schema": "installation", "input": { "extra": 1 }, "ok": false },
+	{ "schema": "installation", "input": { "installationId": null, "extra": 1 }, "ok": false },
+	{ "schema": "installation", "input": { "installationId": 0, "extra": 1 }, "ok": false },
+	{ "schema": "installation", "input": { "installationId": 1, "extra": 1 }, "ok": false },
+	{ "schema": "installation", "input": { "installationId": true, "extra": 1 }, "ok": false },
+	{ "schema": "installation", "input": { "installationId": [], "extra": 1 }, "ok": false },
+	{ "schema": "installation", "input": { "installationId": ["a"], "extra": 1 }, "ok": false },
+	{ "schema": "installation", "input": { "installationId": {}, "extra": 1 }, "ok": false },
+	{
+		"schema": "installation",
+		"input": { "slug": null, "installationId": "", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": null, "installationId": " ", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": null, "installationId": "a", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": null, "installationId": "acme", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": null, "installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": null, "installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": null,
+			"installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"extra": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": null,
+			"installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"extra": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": null, "installationId": "😀", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": null, "installationId": "é", "extra": 1 },
+		"ok": false
+	},
+	{ "schema": "installation", "input": { "slug": null, "extra": 1 }, "ok": false },
+	{
+		"schema": "installation",
+		"input": { "slug": null, "installationId": null, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": null, "installationId": 0, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": null, "installationId": 1, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": null, "installationId": true, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": null, "installationId": [], "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": null, "installationId": ["a"], "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": null, "installationId": {}, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": 0, "installationId": "", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": 0, "installationId": " ", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": 0, "installationId": "a", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": 0, "installationId": "acme", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": 0, "installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": 0, "installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": 0,
+			"installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"extra": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": 0,
+			"installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"extra": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": 0, "installationId": "😀", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": 0, "installationId": "é", "extra": 1 },
+		"ok": false
+	},
+	{ "schema": "installation", "input": { "slug": 0, "extra": 1 }, "ok": false },
+	{
+		"schema": "installation",
+		"input": { "slug": 0, "installationId": null, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": 0, "installationId": 0, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": 0, "installationId": 1, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": 0, "installationId": true, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": 0, "installationId": [], "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": 0, "installationId": ["a"], "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": 0, "installationId": {}, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": 1, "installationId": "", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": 1, "installationId": " ", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": 1, "installationId": "a", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": 1, "installationId": "acme", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": 1, "installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": 1, "installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": 1,
+			"installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"extra": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": 1,
+			"installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"extra": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": 1, "installationId": "😀", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": 1, "installationId": "é", "extra": 1 },
+		"ok": false
+	},
+	{ "schema": "installation", "input": { "slug": 1, "extra": 1 }, "ok": false },
+	{
+		"schema": "installation",
+		"input": { "slug": 1, "installationId": null, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": 1, "installationId": 0, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": 1, "installationId": 1, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": 1, "installationId": true, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": 1, "installationId": [], "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": 1, "installationId": ["a"], "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": 1, "installationId": {}, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": true, "installationId": "", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": true, "installationId": " ", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": true, "installationId": "a", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": true, "installationId": "acme", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": true, "installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": true, "installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": true,
+			"installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"extra": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": true,
+			"installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"extra": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": true, "installationId": "😀", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": true, "installationId": "é", "extra": 1 },
+		"ok": false
+	},
+	{ "schema": "installation", "input": { "slug": true, "extra": 1 }, "ok": false },
+	{
+		"schema": "installation",
+		"input": { "slug": true, "installationId": null, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": true, "installationId": 0, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": true, "installationId": 1, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": true, "installationId": true, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": true, "installationId": [], "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": true, "installationId": ["a"], "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": true, "installationId": {}, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": [], "installationId": "", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": [], "installationId": " ", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": [], "installationId": "a", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": [], "installationId": "acme", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": [], "installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": [], "installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": [],
+			"installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"extra": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": [],
+			"installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"extra": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": [], "installationId": "😀", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": [], "installationId": "é", "extra": 1 },
+		"ok": false
+	},
+	{ "schema": "installation", "input": { "slug": [], "extra": 1 }, "ok": false },
+	{
+		"schema": "installation",
+		"input": { "slug": [], "installationId": null, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": [], "installationId": 0, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": [], "installationId": 1, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": [], "installationId": true, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": [], "installationId": [], "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": [], "installationId": ["a"], "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": [], "installationId": {}, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": ["a"], "installationId": "", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": ["a"], "installationId": " ", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": ["a"], "installationId": "a", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": ["a"], "installationId": "acme", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": ["a"], "installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": ["a"], "installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": ["a"],
+			"installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"extra": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": ["a"],
+			"installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"extra": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": ["a"], "installationId": "😀", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": ["a"], "installationId": "é", "extra": 1 },
+		"ok": false
+	},
+	{ "schema": "installation", "input": { "slug": ["a"], "extra": 1 }, "ok": false },
+	{
+		"schema": "installation",
+		"input": { "slug": ["a"], "installationId": null, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": ["a"], "installationId": 0, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": ["a"], "installationId": 1, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": ["a"], "installationId": true, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": ["a"], "installationId": [], "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": ["a"], "installationId": ["a"], "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": ["a"], "installationId": {}, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": {}, "installationId": "", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": {}, "installationId": " ", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": {}, "installationId": "a", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": {}, "installationId": "acme", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": {}, "installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": {}, "installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": {},
+			"installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"extra": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": {},
+			"installationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"extra": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": {}, "installationId": "😀", "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": {}, "installationId": "é", "extra": 1 },
+		"ok": false
+	},
+	{ "schema": "installation", "input": { "slug": {}, "extra": 1 }, "ok": false },
+	{
+		"schema": "installation",
+		"input": { "slug": {}, "installationId": null, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": {}, "installationId": 0, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": {}, "installationId": 1, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": {}, "installationId": true, "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": {}, "installationId": [], "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": {}, "installationId": ["a"], "extra": 1 },
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": {}, "installationId": {}, "extra": 1 },
+		"ok": false
+	},
+	{ "schema": "installation", "ok": false },
+	{ "schema": "installation", "input": null, "ok": false },
+	{ "schema": "installation", "input": 0, "ok": false },
+	{ "schema": "installation", "input": 1, "ok": false },
+	{ "schema": "installation", "input": true, "ok": false },
+	{ "schema": "installation", "input": [], "ok": false },
+	{ "schema": "installation", "input": ["a"], "ok": false },
+	{ "schema": "installation", "input": {}, "ok": false },
+	{ "schema": "slug", "input": "\ud83d\ude00", "ok": true, "output": "\ud83d\ude00" },
+	{ "schema": "slug", "input": "\ud83d", "ok": true, "output": "\ud83d" },
+	{
+		"schema": "slug",
+		"input": "\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00",
+		"ok": true,
+		"output": "\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00"
+	},
+	{ "schema": "member", "input": "\ud83d\ude00", "ok": true, "output": "\ud83d\ude00" },
+	{ "schema": "member", "input": "\ud83d", "ok": true, "output": "\ud83d" },
+	{
+		"schema": "member",
+		"input": "\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00",
+		"ok": true,
+		"output": "\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00"
+	},
+	{
+		"schema": "member",
+		"input": "\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00",
+		"ok": true,
+		"output": "\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00"
+	},
+	{
+		"schema": "member",
+		"input": "\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00",
+		"ok": false
+	},
+	{
+		"schema": "member",
+		"input": "a\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00",
+		"ok": true,
+		"output": "a\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00"
+	},
+	{
+		"schema": "member",
+		"input": "a\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00",
+		"ok": false
+	},
+	{
+		"schema": "member",
+		"input": "\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d",
+		"ok": true,
+		"output": "\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d"
+	},
+	{
+		"schema": "member",
+		"input": "\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d",
+		"ok": false
+	},
+	{
+		"schema": "member",
+		"input": "\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d",
+		"ok": true,
+		"output": "\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d"
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "acme", "installationId": "\ud83d\ude00" },
+		"ok": true,
+		"output": { "slug": "acme", "installationId": "\ud83d\ude00" }
+	},
+	{
+		"schema": "installation",
+		"input": { "slug": "acme", "installationId": "\ud83d" },
+		"ok": true,
+		"output": { "slug": "acme", "installationId": "\ud83d" }
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "acme",
+			"installationId": "\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00"
+		},
+		"ok": true,
+		"output": {
+			"slug": "acme",
+			"installationId": "\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00"
+		}
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "acme",
+			"installationId": "\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00"
+		},
+		"ok": true,
+		"output": {
+			"slug": "acme",
+			"installationId": "\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00"
+		}
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "acme",
+			"installationId": "\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00"
+		},
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "acme",
+			"installationId": "a\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00"
+		},
+		"ok": true,
+		"output": {
+			"slug": "acme",
+			"installationId": "a\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00"
+		}
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "acme",
+			"installationId": "a\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00"
+		},
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "acme",
+			"installationId": "\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d"
+		},
+		"ok": true,
+		"output": {
+			"slug": "acme",
+			"installationId": "\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d"
+		}
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "acme",
+			"installationId": "\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d"
+		},
+		"ok": false
+	},
+	{
+		"schema": "installation",
+		"input": {
+			"slug": "acme",
+			"installationId": "\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d"
+		},
+		"ok": true,
+		"output": {
+			"slug": "acme",
+			"installationId": "\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d"
+		}
+	},
+	{ "schema": "wiki", "input": { "slug": "acme", "repositoryId": "" }, "ok": false },
+	{
+		"schema": "wiki",
+		"input": { "slug": "acme", "repositoryId": " " },
+		"ok": true,
+		"output": { "slug": "acme", "repositoryId": " " }
+	},
+	{
+		"schema": "wiki",
+		"input": { "slug": "acme", "repositoryId": "r1" },
+		"ok": true,
+		"output": { "slug": "acme", "repositoryId": "r1" }
+	},
+	{
+		"schema": "wiki",
+		"input": {
+			"slug": "acme",
+			"repositoryId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		},
+		"ok": true,
+		"output": {
+			"slug": "acme",
+			"repositoryId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"schema": "wiki",
+		"input": {
+			"slug": "acme",
+			"repositoryId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		},
+		"ok": false
+	},
+	{
+		"schema": "wiki",
+		"input": { "slug": "acme", "repositoryId": "\ud83d\ude00" },
+		"ok": true,
+		"output": { "slug": "acme", "repositoryId": "\ud83d\ude00" }
+	},
+	{
+		"schema": "wiki",
+		"input": {
+			"slug": "acme",
+			"repositoryId": "\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00"
+		},
+		"ok": true,
+		"output": {
+			"slug": "acme",
+			"repositoryId": "\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00"
+		}
+	},
+	{
+		"schema": "wiki",
+		"input": {
+			"slug": "acme",
+			"repositoryId": "\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00"
+		},
+		"ok": false
+	},
+	{
+		"schema": "wiki",
+		"input": {
+			"slug": "acme",
+			"repositoryId": "a\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00"
+		},
+		"ok": true,
+		"output": {
+			"slug": "acme",
+			"repositoryId": "a\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00"
+		}
+	},
+	{
+		"schema": "wiki",
+		"input": {
+			"slug": "acme",
+			"repositoryId": "a\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00"
+		},
+		"ok": false
+	},
+	{
+		"schema": "wiki",
+		"input": {
+			"slug": "acme",
+			"repositoryId": "\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d"
+		},
+		"ok": true,
+		"output": {
+			"slug": "acme",
+			"repositoryId": "\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d"
+		}
+	},
+	{
+		"schema": "wiki",
+		"input": {
+			"slug": "acme",
+			"repositoryId": "\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d"
+		},
+		"ok": false
+	},
+	{ "schema": "wiki", "input": { "slug": "acme", "repositoryId": 5 }, "ok": false },
+	{ "schema": "wiki", "input": { "slug": "acme", "repositoryId": null }, "ok": false },
+	{ "schema": "wiki", "input": { "slug": "acme" }, "ok": false },
+	{ "schema": "wiki", "input": { "slug": "acme", "repositoryId": ["r"] }, "ok": false },
+	{
+		"schema": "wiki",
+		"input": { "slug": "acme", "repositoryId": "r1", "page": "", "other": 1 },
+		"ok": true,
+		"output": { "slug": "acme", "repositoryId": "r1", "page": "" }
+	},
+	{
+		"schema": "wiki",
+		"input": { "slug": "acme", "repositoryId": "r1", "page": " ", "other": 1 },
+		"ok": true,
+		"output": { "slug": "acme", "repositoryId": "r1", "page": " " }
+	},
+	{
+		"schema": "wiki",
+		"input": { "slug": "acme", "repositoryId": "r1", "page": "r1", "other": 1 },
+		"ok": true,
+		"output": { "slug": "acme", "repositoryId": "r1", "page": "r1" }
+	},
+	{
+		"schema": "wiki",
+		"input": {
+			"slug": "acme",
+			"repositoryId": "r1",
+			"page": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"other": 1
+		},
+		"ok": true,
+		"output": {
+			"slug": "acme",
+			"repositoryId": "r1",
+			"page": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"schema": "wiki",
+		"input": {
+			"slug": "acme",
+			"repositoryId": "r1",
+			"page": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"other": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "wiki",
+		"input": { "slug": "acme", "repositoryId": "r1", "page": "\ud83d\ude00", "other": 1 },
+		"ok": true,
+		"output": { "slug": "acme", "repositoryId": "r1", "page": "\ud83d\ude00" }
+	},
+	{
+		"schema": "wiki",
+		"input": {
+			"slug": "acme",
+			"repositoryId": "r1",
+			"page": "\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00",
+			"other": 1
+		},
+		"ok": true,
+		"output": {
+			"slug": "acme",
+			"repositoryId": "r1",
+			"page": "\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00"
+		}
+	},
+	{
+		"schema": "wiki",
+		"input": {
+			"slug": "acme",
+			"repositoryId": "r1",
+			"page": "\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00",
+			"other": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "wiki",
+		"input": {
+			"slug": "acme",
+			"repositoryId": "r1",
+			"page": "a\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00",
+			"other": 1
+		},
+		"ok": true,
+		"output": {
+			"slug": "acme",
+			"repositoryId": "r1",
+			"page": "a\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00"
+		}
+	},
+	{
+		"schema": "wiki",
+		"input": {
+			"slug": "acme",
+			"repositoryId": "r1",
+			"page": "a\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00",
+			"other": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "wiki",
+		"input": {
+			"slug": "acme",
+			"repositoryId": "r1",
+			"page": "\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d",
+			"other": 1
+		},
+		"ok": true,
+		"output": {
+			"slug": "acme",
+			"repositoryId": "r1",
+			"page": "\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d"
+		}
+	},
+	{
+		"schema": "wiki",
+		"input": {
+			"slug": "acme",
+			"repositoryId": "r1",
+			"page": "\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d",
+			"other": 1
+		},
+		"ok": false
+	},
+	{
+		"schema": "wiki",
+		"input": { "slug": "acme", "repositoryId": "r1", "page": 5, "other": 1 },
+		"ok": false
+	},
+	{
+		"schema": "wiki",
+		"input": { "slug": "acme", "repositoryId": "r1", "page": null, "other": 1 },
+		"ok": false
+	},
+	{
+		"schema": "wiki",
+		"input": { "slug": "acme", "repositoryId": "r1", "other": 1 },
+		"ok": true,
+		"output": { "slug": "acme", "repositoryId": "r1" }
+	},
+	{
+		"schema": "wiki",
+		"input": { "slug": "acme", "repositoryId": "r1", "page": ["r"], "other": 1 },
+		"ok": false
+	},
+	{ "schema": "wiki", "input": { "slug": "", "repositoryId": "r1" }, "ok": false },
+	{
+		"schema": "wiki",
+		"input": { "slug": " ", "repositoryId": "r1" },
+		"ok": true,
+		"output": { "slug": " ", "repositoryId": "r1" }
+	},
+	{
+		"schema": "wiki",
+		"input": { "slug": "r1", "repositoryId": "r1" },
+		"ok": true,
+		"output": { "slug": "r1", "repositoryId": "r1" }
+	},
+	{
+		"schema": "wiki",
+		"input": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repositoryId": "r1"
+		},
+		"ok": true,
+		"output": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repositoryId": "r1"
+		}
+	},
+	{
+		"schema": "wiki",
+		"input": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repositoryId": "r1"
+		},
+		"ok": true,
+		"output": {
+			"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"repositoryId": "r1"
+		}
+	},
+	{
+		"schema": "wiki",
+		"input": { "slug": "\ud83d\ude00", "repositoryId": "r1" },
+		"ok": true,
+		"output": { "slug": "\ud83d\ude00", "repositoryId": "r1" }
+	},
+	{
+		"schema": "wiki",
+		"input": {
+			"slug": "\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00",
+			"repositoryId": "r1"
+		},
+		"ok": true,
+		"output": {
+			"slug": "\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00",
+			"repositoryId": "r1"
+		}
+	},
+	{
+		"schema": "wiki",
+		"input": {
+			"slug": "\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00",
+			"repositoryId": "r1"
+		},
+		"ok": true,
+		"output": {
+			"slug": "\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00",
+			"repositoryId": "r1"
+		}
+	},
+	{
+		"schema": "wiki",
+		"input": {
+			"slug": "a\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00",
+			"repositoryId": "r1"
+		},
+		"ok": true,
+		"output": {
+			"slug": "a\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00",
+			"repositoryId": "r1"
+		}
+	},
+	{
+		"schema": "wiki",
+		"input": {
+			"slug": "a\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00",
+			"repositoryId": "r1"
+		},
+		"ok": true,
+		"output": {
+			"slug": "a\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00",
+			"repositoryId": "r1"
+		}
+	},
+	{
+		"schema": "wiki",
+		"input": {
+			"slug": "\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d",
+			"repositoryId": "r1"
+		},
+		"ok": true,
+		"output": {
+			"slug": "\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d",
+			"repositoryId": "r1"
+		}
+	},
+	{
+		"schema": "wiki",
+		"input": {
+			"slug": "\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d",
+			"repositoryId": "r1"
+		},
+		"ok": true,
+		"output": {
+			"slug": "\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d",
+			"repositoryId": "r1"
+		}
+	},
+	{ "schema": "wiki", "input": { "slug": 5, "repositoryId": "r1" }, "ok": false },
+	{ "schema": "wiki", "input": { "slug": null, "repositoryId": "r1" }, "ok": false },
+	{ "schema": "wiki", "input": { "repositoryId": "r1" }, "ok": false },
+	{ "schema": "wiki", "input": { "slug": ["r"], "repositoryId": "r1" }, "ok": false },
+	{ "schema": "wiki", "input": null, "ok": false },
+	{ "schema": "wiki", "input": [], "ok": false },
+	{
+		"schema": "wikiStart",
+		"input": {
+			"slug": "acme",
+			"repositoryId": "",
+			"choice": { "provider": "anthropic", "model": "m" }
+		},
+		"ok": false
+	},
+	{
+		"schema": "wikiStart",
+		"input": {
+			"slug": "acme",
+			"repositoryId": " ",
+			"choice": { "provider": "anthropic", "model": "m" }
+		},
+		"ok": true,
+		"output": {
+			"slug": "acme",
+			"repositoryId": " ",
+			"choice": { "provider": "anthropic", "model": "m" }
+		}
+	},
+	{
+		"schema": "wikiStart",
+		"input": {
+			"slug": "acme",
+			"repositoryId": "r1",
+			"choice": { "provider": "anthropic", "model": "m" }
+		},
+		"ok": true,
+		"output": {
+			"slug": "acme",
+			"repositoryId": "r1",
+			"choice": { "provider": "anthropic", "model": "m" }
+		}
+	},
+	{
+		"schema": "wikiStart",
+		"input": {
+			"slug": "acme",
+			"repositoryId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"choice": { "provider": "anthropic", "model": "m" }
+		},
+		"ok": true,
+		"output": {
+			"slug": "acme",
+			"repositoryId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"choice": { "provider": "anthropic", "model": "m" }
+		}
+	},
+	{
+		"schema": "wikiStart",
+		"input": {
+			"slug": "acme",
+			"repositoryId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"choice": { "provider": "anthropic", "model": "m" }
+		},
+		"ok": false
+	},
+	{
+		"schema": "wikiStart",
+		"input": {
+			"slug": "acme",
+			"repositoryId": "\ud83d\ude00",
+			"choice": { "provider": "anthropic", "model": "m" }
+		},
+		"ok": true,
+		"output": {
+			"slug": "acme",
+			"repositoryId": "\ud83d\ude00",
+			"choice": { "provider": "anthropic", "model": "m" }
+		}
+	},
+	{
+		"schema": "wikiStart",
+		"input": {
+			"slug": "acme",
+			"repositoryId": "\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00",
+			"choice": { "provider": "anthropic", "model": "m" }
+		},
+		"ok": true,
+		"output": {
+			"slug": "acme",
+			"repositoryId": "\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00",
+			"choice": { "provider": "anthropic", "model": "m" }
+		}
+	},
+	{
+		"schema": "wikiStart",
+		"input": {
+			"slug": "acme",
+			"repositoryId": "\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00",
+			"choice": { "provider": "anthropic", "model": "m" }
+		},
+		"ok": false
+	},
+	{
+		"schema": "wikiStart",
+		"input": {
+			"slug": "acme",
+			"repositoryId": "a\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00",
+			"choice": { "provider": "anthropic", "model": "m" }
+		},
+		"ok": true,
+		"output": {
+			"slug": "acme",
+			"repositoryId": "a\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00",
+			"choice": { "provider": "anthropic", "model": "m" }
+		}
+	},
+	{
+		"schema": "wikiStart",
+		"input": {
+			"slug": "acme",
+			"repositoryId": "a\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00",
+			"choice": { "provider": "anthropic", "model": "m" }
+		},
+		"ok": false
+	},
+	{
+		"schema": "wikiStart",
+		"input": {
+			"slug": "acme",
+			"repositoryId": "\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d",
+			"choice": { "provider": "anthropic", "model": "m" }
+		},
+		"ok": true,
+		"output": {
+			"slug": "acme",
+			"repositoryId": "\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d",
+			"choice": { "provider": "anthropic", "model": "m" }
+		}
+	},
+	{
+		"schema": "wikiStart",
+		"input": {
+			"slug": "acme",
+			"repositoryId": "\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d",
+			"choice": { "provider": "anthropic", "model": "m" }
+		},
+		"ok": false
+	},
+	{
+		"schema": "wikiStart",
+		"input": {
+			"slug": "acme",
+			"repositoryId": 5,
+			"choice": { "provider": "anthropic", "model": "m" }
+		},
+		"ok": false
+	},
+	{
+		"schema": "wikiStart",
+		"input": {
+			"slug": "acme",
+			"repositoryId": null,
+			"choice": { "provider": "anthropic", "model": "m" }
+		},
+		"ok": false
+	},
+	{
+		"schema": "wikiStart",
+		"input": { "slug": "acme", "choice": { "provider": "anthropic", "model": "m" } },
+		"ok": false
+	},
+	{
+		"schema": "wikiStart",
+		"input": {
+			"slug": "acme",
+			"repositoryId": ["r"],
+			"choice": { "provider": "anthropic", "model": "m" }
+		},
+		"ok": false
+	},
+	{
+		"schema": "wikiStart",
+		"input": {
+			"slug": "acme",
+			"repositoryId": "r1",
+			"choice": { "provider": "openai", "model": "" }
+		},
+		"ok": false
+	},
+	{
+		"schema": "wikiStart",
+		"input": {
+			"slug": "acme",
+			"repositoryId": "r1",
+			"choice": { "provider": "openai", "model": " m " }
+		},
+		"ok": true,
+		"output": {
+			"slug": "acme",
+			"repositoryId": "r1",
+			"choice": { "provider": "openai", "model": "m" }
+		}
+	},
+	{
+		"schema": "wikiStart",
+		"input": {
+			"slug": "acme",
+			"repositoryId": "r1",
+			"choice": {
+				"provider": "openai",
+				"model": "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"
+			}
+		},
+		"ok": true,
+		"output": {
+			"slug": "acme",
+			"repositoryId": "r1",
+			"choice": {
+				"provider": "openai",
+				"model": "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"
+			}
+		}
+	},
+	{
+		"schema": "wikiStart",
+		"input": {
+			"slug": "acme",
+			"repositoryId": "r1",
+			"choice": {
+				"provider": "openai",
+				"model": "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"
+			}
+		},
+		"ok": false
+	},
+	{
+		"schema": "wikiStart",
+		"input": {
+			"slug": "acme",
+			"repositoryId": "r1",
+			"choice": {
+				"provider": "openai",
+				"model": "\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00"
+			}
+		},
+		"ok": true,
+		"output": {
+			"slug": "acme",
+			"repositoryId": "r1",
+			"choice": {
+				"provider": "openai",
+				"model": "\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00"
+			}
+		}
+	},
+	{
+		"schema": "wikiStart",
+		"input": {
+			"slug": "acme",
+			"repositoryId": "r1",
+			"choice": {
+				"provider": "openai",
+				"model": "\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00"
+			}
+		},
+		"ok": false
+	},
+	{
+		"schema": "wikiStart",
+		"input": {
+			"slug": "acme",
+			"repositoryId": "r1",
+			"choice": {
+				"provider": "openai",
+				"model": " \ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00 "
+			}
+		},
+		"ok": true,
+		"output": {
+			"slug": "acme",
+			"repositoryId": "r1",
+			"choice": {
+				"provider": "openai",
+				"model": "\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00"
+			}
+		}
+	},
+	{
+		"schema": "wikiStart",
+		"input": {
+			"slug": "acme",
+			"repositoryId": "r1",
+			"choice": { "provider": "openai", "model": 5 }
+		},
+		"ok": false
+	},
+	{
+		"schema": "wikiStart",
+		"input": {
+			"slug": "acme",
+			"repositoryId": "r1",
+			"choice": { "provider": "google", "model": "m" }
+		},
+		"ok": true,
+		"output": {
+			"slug": "acme",
+			"repositoryId": "r1",
+			"choice": { "provider": "google", "model": "m" }
+		}
+	},
+	{
+		"schema": "wikiStart",
+		"input": {
+			"slug": "acme",
+			"repositoryId": "r1",
+			"choice": { "provider": "other", "model": "m" }
+		},
+		"ok": false
+	},
+	{
+		"schema": "wikiStart",
+		"input": { "slug": "acme", "repositoryId": "r1", "choice": { "provider": 1, "model": "m" } },
+		"ok": false
+	},
+	{ "schema": "wikiStart", "input": { "slug": "acme", "repositoryId": "r1" }, "ok": false }
+]

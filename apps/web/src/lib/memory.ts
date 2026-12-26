@@ -17,9 +17,10 @@ import {
 	triggerOf,
 } from "@gateweave/agents-model";
 import { createServerFn } from "@tanstack/react-start";
-import { z } from "zod";
+import * as v from "valibot";
 
-const id = z.string().min(1).max(64);
+const id = v.pipe(v.string(), v.minCodePoints(1), v.maxCodePoints(64));
+const slug = v.pipe(v.string(), v.minCodePoints(1));
 
 /** What someone whose account is gone, or who left, is called on what they wrote. */
 const FORMER_MEMBER = "A former member";
@@ -128,7 +129,7 @@ function removed(action: "memory.deleted" | "memory.dismissed", memory: Memory) 
 
 /** A page of the workspace's memory. Null when the caller is not a member. */
 export const getMemory = createServerFn({ method: "GET" })
-	.validator(z.object({ slug: z.string().min(1), filter: memoryFilter }))
+	.validator(v.object({ slug, filter: memoryFilter }))
 	.handler(async ({ data }): Promise<MemoryList | null> => {
 		const found = await memberOf(data.slug, false);
 		if (!found) return null;
@@ -167,7 +168,7 @@ export const getMemory = createServerFn({ method: "GET" })
 
 /** Adds a memory, which is trusted: an owner or admin wrote it. Returns its id. */
 export const addMemory = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), memory: memoryInput }))
+	.validator(v.object({ slug, memory: memoryInput }))
 	.handler(async ({ data }): Promise<string> => {
 		const found = await memberOf(data.slug, true);
 		if (!found) throw new Error("Workspace not found");
@@ -186,7 +187,7 @@ export const addMemory = createServerFn({ method: "POST" })
 	});
 
 export const editMemory = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), memory: memoryEditInput }))
+	.validator(v.object({ slug, memory: memoryEditInput }))
 	.handler(async ({ data }): Promise<void> => {
 		const found = await memberOf(data.slug, true);
 		if (!found) throw new Error("Workspace not found");
@@ -198,7 +199,7 @@ export const editMemory = createServerFn({ method: "POST" })
 
 /** Makes a memory that waits trusted, so agents recall it. */
 export const approveMemory = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), memoryId: id }))
+	.validator(v.object({ slug, memoryId: id }))
 	.handler(async ({ data }): Promise<void> => {
 		const found = await memberOf(data.slug, true);
 		if (!found) throw new Error("Workspace not found");
@@ -210,7 +211,7 @@ export const approveMemory = createServerFn({ method: "POST" })
 
 /** Removes a memory that waits. */
 export const dismissMemory = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), memoryId: id }))
+	.validator(v.object({ slug, memoryId: id }))
 	.handler(async ({ data }): Promise<void> => {
 		const found = await memberOf(data.slug, true);
 		if (!found) throw new Error("Workspace not found");
@@ -225,7 +226,7 @@ export const dismissMemory = createServerFn({ method: "POST" })
  * text from when it was added, which the page says before anyone confirms.
  */
 export const deleteMemory = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), memoryId: id }))
+	.validator(v.object({ slug, memoryId: id }))
 	.handler(async ({ data }): Promise<boolean> => {
 		const found = await memberOf(data.slug, true);
 		if (!found) throw new Error("Workspace not found");

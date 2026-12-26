@@ -1,0 +1,1460 @@
+[
+	{
+		"check": "min",
+		"n": 1,
+		"text": "",
+		"zod": "Too small: expected string to have >=1 characters"
+	},
+	{
+		"check": "max",
+		"n": 1,
+		"text": "",
+		"zod": "ok"
+	},
+	{
+		"check": "trimmed",
+		"n": 1,
+		"text": "",
+		"zod": "Too small: expected string to have >=1 characters"
+	},
+	{
+		"check": "codePoints",
+		"n": 1,
+		"text": "",
+		"zod": "refused"
+	},
+	{
+		"check": "min",
+		"n": 1,
+		"text": "a",
+		"zod": "ok"
+	},
+	{
+		"check": "max",
+		"n": 1,
+		"text": "a",
+		"zod": "ok"
+	},
+	{
+		"check": "trimmed",
+		"n": 1,
+		"text": "a",
+		"zod": "ok"
+	},
+	{
+		"check": "codePoints",
+		"n": 1,
+		"text": "a",
+		"zod": "ok"
+	},
+	{
+		"check": "min",
+		"n": 1,
+		"text": "ab",
+		"zod": "ok"
+	},
+	{
+		"check": "max",
+		"n": 1,
+		"text": "ab",
+		"zod": "Too big: expected string to have <=1 characters"
+	},
+	{
+		"check": "trimmed",
+		"n": 1,
+		"text": "ab",
+		"zod": "Too big: expected string to have <=1 characters"
+	},
+	{
+		"check": "codePoints",
+		"n": 1,
+		"text": "ab",
+		"zod": "refused"
+	},
+	{
+		"check": "min",
+		"n": 1,
+		"text": "abc",
+		"zod": "ok"
+	},
+	{
+		"check": "max",
+		"n": 1,
+		"text": "abc",
+		"zod": "Too big: expected string to have <=1 characters"
+	},
+	{
+		"check": "trimmed",
+		"n": 1,
+		"text": "abc",
+		"zod": "Too big: expected string to have <=1 characters"
+	},
+	{
+		"check": "codePoints",
+		"n": 1,
+		"text": "abc",
+		"zod": "refused"
+	},
+	{
+		"check": "min",
+		"n": 1,
+		"text": "😀",
+		"zod": "ok"
+	},
+	{
+		"check": "max",
+		"n": 1,
+		"text": "😀",
+		"zod": "ok"
+	},
+	{
+		"check": "trimmed",
+		"n": 1,
+		"text": "😀",
+		"zod": "ok"
+	},
+	{
+		"check": "codePoints",
+		"n": 1,
+		"text": "😀",
+		"zod": "ok"
+	},
+	{
+		"check": "min",
+		"n": 1,
+		"text": "😀😀",
+		"zod": "ok"
+	},
+	{
+		"check": "max",
+		"n": 1,
+		"text": "😀😀",
+		"zod": "Too big: expected string to have <=1 characters"
+	},
+	{
+		"check": "trimmed",
+		"n": 1,
+		"text": "😀😀",
+		"zod": "Too big: expected string to have <=1 characters"
+	},
+	{
+		"check": "codePoints",
+		"n": 1,
+		"text": "😀😀",
+		"zod": "refused"
+	},
+	{
+		"check": "min",
+		"n": 1,
+		"text": "😀😀😀",
+		"zod": "ok"
+	},
+	{
+		"check": "max",
+		"n": 1,
+		"text": "😀😀😀",
+		"zod": "Too big: expected string to have <=1 characters"
+	},
+	{
+		"check": "trimmed",
+		"n": 1,
+		"text": "😀😀😀",
+		"zod": "Too big: expected string to have <=1 characters"
+	},
+	{
+		"check": "codePoints",
+		"n": 1,
+		"text": "😀😀😀",
+		"zod": "refused"
+	},
+	{
+		"check": "min",
+		"n": 1,
+		"text": "😀😀😀😀",
+		"zod": "ok"
+	},
+	{
+		"check": "max",
+		"n": 1,
+		"text": "😀😀😀😀",
+		"zod": "Too big: expected string to have <=1 characters"
+	},
+	{
+		"check": "trimmed",
+		"n": 1,
+		"text": "😀😀😀😀",
+		"zod": "Too big: expected string to have <=1 characters"
+	},
+	{
+		"check": "codePoints",
+		"n": 1,
+		"text": "😀😀😀😀",
+		"zod": "refused"
+	},
+	{
+		"check": "min",
+		"n": 1,
+		"text": "a😀",
+		"zod": "ok"
+	},
+	{
+		"check": "max",
+		"n": 1,
+		"text": "a😀",
+		"zod": "Too big: expected string to have <=1 characters"
+	},
+	{
+		"check": "trimmed",
+		"n": 1,
+		"text": "a😀",
+		"zod": "Too big: expected string to have <=1 characters"
+	},
+	{
+		"check": "codePoints",
+		"n": 1,
+		"text": "a😀",
+		"zod": "refused"
+	},
+	{
+		"check": "min",
+		"n": 1,
+		"text": "a😀😀",
+		"zod": "ok"
+	},
+	{
+		"check": "max",
+		"n": 1,
+		"text": "a😀😀",
+		"zod": "Too big: expected string to have <=1 characters"
+	},
+	{
+		"check": "trimmed",
+		"n": 1,
+		"text": "a😀😀",
+		"zod": "Too big: expected string to have <=1 characters"
+	},
+	{
+		"check": "codePoints",
+		"n": 1,
+		"text": "a😀😀",
+		"zod": "refused"
+	},
+	{
+		"check": "min",
+		"n": 1,
+		"text": "  😀😀😀  ",
+		"zod": "ok"
+	},
+	{
+		"check": "max",
+		"n": 1,
+		"text": "  😀😀😀  ",
+		"zod": "Too big: expected string to have <=1 characters"
+	},
+	{
+		"check": "trimmed",
+		"n": 1,
+		"text": "  😀😀😀  ",
+		"zod": "Too big: expected string to have <=1 characters"
+	},
+	{
+		"check": "codePoints",
+		"n": 1,
+		"text": "  😀😀😀  ",
+		"zod": "refused"
+	},
+	{
+		"check": "min",
+		"n": 1,
+		"text": "  😀  ",
+		"zod": "ok"
+	},
+	{
+		"check": "max",
+		"n": 1,
+		"text": "  😀  ",
+		"zod": "Too big: expected string to have <=1 characters"
+	},
+	{
+		"check": "trimmed",
+		"n": 1,
+		"text": "  😀  ",
+		"zod": "ok"
+	},
+	{
+		"check": "codePoints",
+		"n": 1,
+		"text": "  😀  ",
+		"zod": "refused"
+	},
+	{
+		"check": "min",
+		"n": 1,
+		"text": "\ud83d",
+		"zod": "ok"
+	},
+	{
+		"check": "max",
+		"n": 1,
+		"text": "\ud83d",
+		"zod": "ok"
+	},
+	{
+		"check": "trimmed",
+		"n": 1,
+		"text": "\ud83d",
+		"zod": "ok"
+	},
+	{
+		"check": "codePoints",
+		"n": 1,
+		"text": "\ud83d",
+		"zod": "ok"
+	},
+	{
+		"check": "min",
+		"n": 1,
+		"text": "\ud83d\ud83d",
+		"zod": "ok"
+	},
+	{
+		"check": "max",
+		"n": 1,
+		"text": "\ud83d\ud83d",
+		"zod": "Too big: expected string to have <=1 characters"
+	},
+	{
+		"check": "trimmed",
+		"n": 1,
+		"text": "\ud83d\ud83d",
+		"zod": "Too big: expected string to have <=1 characters"
+	},
+	{
+		"check": "codePoints",
+		"n": 1,
+		"text": "\ud83d\ud83d",
+		"zod": "refused"
+	},
+	{
+		"check": "min",
+		"n": 1,
+		"text": "\ud83d\ud83d\ud83d",
+		"zod": "ok"
+	},
+	{
+		"check": "max",
+		"n": 1,
+		"text": "\ud83d\ud83d\ud83d",
+		"zod": "Too big: expected string to have <=1 characters"
+	},
+	{
+		"check": "trimmed",
+		"n": 1,
+		"text": "\ud83d\ud83d\ud83d",
+		"zod": "Too big: expected string to have <=1 characters"
+	},
+	{
+		"check": "codePoints",
+		"n": 1,
+		"text": "\ud83d\ud83d\ud83d",
+		"zod": "refused"
+	},
+	{
+		"check": "min",
+		"n": 1,
+		"text": "\ude00\ud83d",
+		"zod": "ok"
+	},
+	{
+		"check": "max",
+		"n": 1,
+		"text": "\ude00\ud83d",
+		"zod": "Too big: expected string to have <=1 characters"
+	},
+	{
+		"check": "trimmed",
+		"n": 1,
+		"text": "\ude00\ud83d",
+		"zod": "Too big: expected string to have <=1 characters"
+	},
+	{
+		"check": "codePoints",
+		"n": 1,
+		"text": "\ude00\ud83d",
+		"zod": "refused"
+	},
+	{
+		"check": "min",
+		"n": 1,
+		"text": "😀\ud83d",
+		"zod": "ok"
+	},
+	{
+		"check": "max",
+		"n": 1,
+		"text": "😀\ud83d",
+		"zod": "Too big: expected string to have <=1 characters"
+	},
+	{
+		"check": "trimmed",
+		"n": 1,
+		"text": "😀\ud83d",
+		"zod": "Too big: expected string to have <=1 characters"
+	},
+	{
+		"check": "codePoints",
+		"n": 1,
+		"text": "😀\ud83d",
+		"zod": "refused"
+	},
+	{
+		"check": "min",
+		"n": 1,
+		"text": "éé",
+		"zod": "ok"
+	},
+	{
+		"check": "max",
+		"n": 1,
+		"text": "éé",
+		"zod": "Too big: expected string to have <=1 characters"
+	},
+	{
+		"check": "trimmed",
+		"n": 1,
+		"text": "éé",
+		"zod": "Too big: expected string to have <=1 characters"
+	},
+	{
+		"check": "codePoints",
+		"n": 1,
+		"text": "éé",
+		"zod": "refused"
+	},
+	{
+		"check": "min",
+		"n": 1,
+		"text": "👨‍👩",
+		"zod": "ok"
+	},
+	{
+		"check": "max",
+		"n": 1,
+		"text": "👨‍👩",
+		"zod": "Too big: expected string to have <=1 characters"
+	},
+	{
+		"check": "trimmed",
+		"n": 1,
+		"text": "👨‍👩",
+		"zod": "Too big: expected string to have <=1 characters"
+	},
+	{
+		"check": "codePoints",
+		"n": 1,
+		"text": "👨‍👩",
+		"zod": "refused"
+	},
+	{
+		"check": "list",
+		"n": 1,
+		"text": "",
+		"zod": "Too small: expected array to have >=1 items"
+	},
+	{
+		"check": "list",
+		"n": 1,
+		"text": "😀",
+		"zod": "ok"
+	},
+	{
+		"check": "list",
+		"n": 1,
+		"text": "😀|😀",
+		"zod": "Too big: expected array to have <=1 items"
+	},
+	{
+		"check": "list",
+		"n": 1,
+		"text": "a|😀|b",
+		"zod": "Too big: expected array to have <=1 items"
+	},
+	{
+		"check": "list",
+		"n": 1,
+		"text": "😀|😀|😀|😀",
+		"zod": "Too big: expected array to have <=1 items"
+	},
+	{
+		"check": "min",
+		"n": 2,
+		"text": "",
+		"zod": "Too small: expected string to have >=2 characters"
+	},
+	{
+		"check": "max",
+		"n": 2,
+		"text": "",
+		"zod": "ok"
+	},
+	{
+		"check": "trimmed",
+		"n": 2,
+		"text": "",
+		"zod": "Too small: expected string to have >=2 characters"
+	},
+	{
+		"check": "codePoints",
+		"n": 2,
+		"text": "",
+		"zod": "refused"
+	},
+	{
+		"check": "min",
+		"n": 2,
+		"text": "a",
+		"zod": "Too small: expected string to have >=2 characters"
+	},
+	{
+		"check": "max",
+		"n": 2,
+		"text": "a",
+		"zod": "ok"
+	},
+	{
+		"check": "trimmed",
+		"n": 2,
+		"text": "a",
+		"zod": "Too small: expected string to have >=2 characters"
+	},
+	{
+		"check": "codePoints",
+		"n": 2,
+		"text": "a",
+		"zod": "refused"
+	},
+	{
+		"check": "min",
+		"n": 2,
+		"text": "ab",
+		"zod": "ok"
+	},
+	{
+		"check": "max",
+		"n": 2,
+		"text": "ab",
+		"zod": "ok"
+	},
+	{
+		"check": "trimmed",
+		"n": 2,
+		"text": "ab",
+		"zod": "ok"
+	},
+	{
+		"check": "codePoints",
+		"n": 2,
+		"text": "ab",
+		"zod": "ok"
+	},
+	{
+		"check": "min",
+		"n": 2,
+		"text": "abc",
+		"zod": "ok"
+	},
+	{
+		"check": "max",
+		"n": 2,
+		"text": "abc",
+		"zod": "Too big: expected string to have <=2 characters"
+	},
+	{
+		"check": "trimmed",
+		"n": 2,
+		"text": "abc",
+		"zod": "Too big: expected string to have <=2 characters"
+	},
+	{
+		"check": "codePoints",
+		"n": 2,
+		"text": "abc",
+		"zod": "refused"
+	},
+	{
+		"check": "min",
+		"n": 2,
+		"text": "😀",
+		"zod": "Too small: expected string to have >=2 characters"
+	},
+	{
+		"check": "max",
+		"n": 2,
+		"text": "😀",
+		"zod": "ok"
+	},
+	{
+		"check": "trimmed",
+		"n": 2,
+		"text": "😀",
+		"zod": "Too small: expected string to have >=2 characters"
+	},
+	{
+		"check": "codePoints",
+		"n": 2,
+		"text": "😀",
+		"zod": "refused"
+	},
+	{
+		"check": "min",
+		"n": 2,
+		"text": "😀😀",
+		"zod": "ok"
+	},
+	{
+		"check": "max",
+		"n": 2,
+		"text": "😀😀",
+		"zod": "ok"
+	},
+	{
+		"check": "trimmed",
+		"n": 2,
+		"text": "😀😀",
+		"zod": "ok"
+	},
+	{
+		"check": "codePoints",
+		"n": 2,
+		"text": "😀😀",
+		"zod": "ok"
+	},
+	{
+		"check": "min",
+		"n": 2,
+		"text": "😀😀😀",
+		"zod": "ok"
+	},
+	{
+		"check": "max",
+		"n": 2,
+		"text": "😀😀😀",
+		"zod": "Too big: expected string to have <=2 characters"
+	},
+	{
+		"check": "trimmed",
+		"n": 2,
+		"text": "😀😀😀",
+		"zod": "Too big: expected string to have <=2 characters"
+	},
+	{
+		"check": "codePoints",
+		"n": 2,
+		"text": "😀😀😀",
+		"zod": "refused"
+	},
+	{
+		"check": "min",
+		"n": 2,
+		"text": "😀😀😀😀",
+		"zod": "ok"
+	},
+	{
+		"check": "max",
+		"n": 2,
+		"text": "😀😀😀😀",
+		"zod": "Too big: expected string to have <=2 characters"
+	},
+	{
+		"check": "trimmed",
+		"n": 2,
+		"text": "😀😀😀😀",
+		"zod": "Too big: expected string to have <=2 characters"
+	},
+	{
+		"check": "codePoints",
+		"n": 2,
+		"text": "😀😀😀😀",
+		"zod": "refused"
+	},
+	{
+		"check": "min",
+		"n": 2,
+		"text": "a😀",
+		"zod": "ok"
+	},
+	{
+		"check": "max",
+		"n": 2,
+		"text": "a😀",
+		"zod": "ok"
+	},
+	{
+		"check": "trimmed",
+		"n": 2,
+		"text": "a😀",
+		"zod": "ok"
+	},
+	{
+		"check": "codePoints",
+		"n": 2,
+		"text": "a😀",
+		"zod": "ok"
+	},
+	{
+		"check": "min",
+		"n": 2,
+		"text": "a😀😀",
+		"zod": "ok"
+	},
+	{
+		"check": "max",
+		"n": 2,
+		"text": "a😀😀",
+		"zod": "Too big: expected string to have <=2 characters"
+	},
+	{
+		"check": "trimmed",
+		"n": 2,
+		"text": "a😀😀",
+		"zod": "Too big: expected string to have <=2 characters"
+	},
+	{
+		"check": "codePoints",
+		"n": 2,
+		"text": "a😀😀",
+		"zod": "refused"
+	},
+	{
+		"check": "min",
+		"n": 2,
+		"text": "  😀😀😀  ",
+		"zod": "ok"
+	},
+	{
+		"check": "max",
+		"n": 2,
+		"text": "  😀😀😀  ",
+		"zod": "Too big: expected string to have <=2 characters"
+	},
+	{
+		"check": "trimmed",
+		"n": 2,
+		"text": "  😀😀😀  ",
+		"zod": "Too big: expected string to have <=2 characters"
+	},
+	{
+		"check": "codePoints",
+		"n": 2,
+		"text": "  😀😀😀  ",
+		"zod": "refused"
+	},
+	{
+		"check": "min",
+		"n": 2,
+		"text": "  😀  ",
+		"zod": "ok"
+	},
+	{
+		"check": "max",
+		"n": 2,
+		"text": "  😀  ",
+		"zod": "Too big: expected string to have <=2 characters"
+	},
+	{
+		"check": "trimmed",
+		"n": 2,
+		"text": "  😀  ",
+		"zod": "Too small: expected string to have >=2 characters"
+	},
+	{
+		"check": "codePoints",
+		"n": 2,
+		"text": "  😀  ",
+		"zod": "refused"
+	},
+	{
+		"check": "min",
+		"n": 2,
+		"text": "\ud83d",
+		"zod": "Too small: expected string to have >=2 characters"
+	},
+	{
+		"check": "max",
+		"n": 2,
+		"text": "\ud83d",
+		"zod": "ok"
+	},
+	{
+		"check": "trimmed",
+		"n": 2,
+		"text": "\ud83d",
+		"zod": "Too small: expected string to have >=2 characters"
+	},
+	{
+		"check": "codePoints",
+		"n": 2,
+		"text": "\ud83d",
+		"zod": "refused"
+	},
+	{
+		"check": "min",
+		"n": 2,
+		"text": "\ud83d\ud83d",
+		"zod": "ok"
+	},
+	{
+		"check": "max",
+		"n": 2,
+		"text": "\ud83d\ud83d",
+		"zod": "ok"
+	},
+	{
+		"check": "trimmed",
+		"n": 2,
+		"text": "\ud83d\ud83d",
+		"zod": "ok"
+	},
+	{
+		"check": "codePoints",
+		"n": 2,
+		"text": "\ud83d\ud83d",
+		"zod": "ok"
+	},
+	{
+		"check": "min",
+		"n": 2,
+		"text": "\ud83d\ud83d\ud83d",
+		"zod": "ok"
+	},
+	{
+		"check": "max",
+		"n": 2,
+		"text": "\ud83d\ud83d\ud83d",
+		"zod": "Too big: expected string to have <=2 characters"
+	},
+	{
+		"check": "trimmed",
+		"n": 2,
+		"text": "\ud83d\ud83d\ud83d",
+		"zod": "Too big: expected string to have <=2 characters"
+	},
+	{
+		"check": "codePoints",
+		"n": 2,
+		"text": "\ud83d\ud83d\ud83d",
+		"zod": "refused"
+	},
+	{
+		"check": "min",
+		"n": 2,
+		"text": "\ude00\ud83d",
+		"zod": "ok"
+	},
+	{
+		"check": "max",
+		"n": 2,
+		"text": "\ude00\ud83d",
+		"zod": "ok"
+	},
+	{
+		"check": "trimmed",
+		"n": 2,
+		"text": "\ude00\ud83d",
+		"zod": "ok"
+	},
+	{
+		"check": "codePoints",
+		"n": 2,
+		"text": "\ude00\ud83d",
+		"zod": "ok"
+	},
+	{
+		"check": "min",
+		"n": 2,
+		"text": "😀\ud83d",
+		"zod": "ok"
+	},
+	{
+		"check": "max",
+		"n": 2,
+		"text": "😀\ud83d",
+		"zod": "ok"
+	},
+	{
+		"check": "trimmed",
+		"n": 2,
+		"text": "😀\ud83d",
+		"zod": "ok"
+	},
+	{
+		"check": "codePoints",
+		"n": 2,
+		"text": "😀\ud83d",
+		"zod": "ok"
+	},
+	{
+		"check": "min",
+		"n": 2,
+		"text": "éé",
+		"zod": "ok"
+	},
+	{
+		"check": "max",
+		"n": 2,
+		"text": "éé",
+		"zod": "Too big: expected string to have <=2 characters"
+	},
+	{
+		"check": "trimmed",
+		"n": 2,
+		"text": "éé",
+		"zod": "Too big: expected string to have <=2 characters"
+	},
+	{
+		"check": "codePoints",
+		"n": 2,
+		"text": "éé",
+		"zod": "refused"
+	},
+	{
+		"check": "min",
+		"n": 2,
+		"text": "👨‍👩",
+		"zod": "ok"
+	},
+	{
+		"check": "max",
+		"n": 2,
+		"text": "👨‍👩",
+		"zod": "Too big: expected string to have <=2 characters"
+	},
+	{
+		"check": "trimmed",
+		"n": 2,
+		"text": "👨‍👩",
+		"zod": "Too big: expected string to have <=2 characters"
+	},
+	{
+		"check": "codePoints",
+		"n": 2,
+		"text": "👨‍👩",
+		"zod": "refused"
+	},
+	{
+		"check": "list",
+		"n": 2,
+		"text": "",
+		"zod": "Too small: expected array to have >=2 items"
+	},
+	{
+		"check": "list",
+		"n": 2,
+		"text": "😀",
+		"zod": "Too small: expected array to have >=2 items"
+	},
+	{
+		"check": "list",
+		"n": 2,
+		"text": "😀|😀",
+		"zod": "ok"
+	},
+	{
+		"check": "list",
+		"n": 2,
+		"text": "a|😀|b",
+		"zod": "Too big: expected array to have <=2 items"
+	},
+	{
+		"check": "list",
+		"n": 2,
+		"text": "😀|😀|😀|😀",
+		"zod": "Too big: expected array to have <=2 items"
+	},
+	{
+		"check": "min",
+		"n": 3,
+		"text": "",
+		"zod": "Too small: expected string to have >=3 characters"
+	},
+	{
+		"check": "max",
+		"n": 3,
+		"text": "",
+		"zod": "ok"
+	},
+	{
+		"check": "trimmed",
+		"n": 3,
+		"text": "",
+		"zod": "Too small: expected string to have >=3 characters"
+	},
+	{
+		"check": "codePoints",
+		"n": 3,
+		"text": "",
+		"zod": "refused"
+	},
+	{
+		"check": "min",
+		"n": 3,
+		"text": "a",
+		"zod": "Too small: expected string to have >=3 characters"
+	},
+	{
+		"check": "max",
+		"n": 3,
+		"text": "a",
+		"zod": "ok"
+	},
+	{
+		"check": "trimmed",
+		"n": 3,
+		"text": "a",
+		"zod": "Too small: expected string to have >=3 characters"
+	},
+	{
+		"check": "codePoints",
+		"n": 3,
+		"text": "a",
+		"zod": "refused"
+	},
+	{
+		"check": "min",
+		"n": 3,
+		"text": "ab",
+		"zod": "Too small: expected string to have >=3 characters"
+	},
+	{
+		"check": "max",
+		"n": 3,
+		"text": "ab",
+		"zod": "ok"
+	},
+	{
+		"check": "trimmed",
+		"n": 3,
+		"text": "ab",
+		"zod": "Too small: expected string to have >=3 characters"
+	},
+	{
+		"check": "codePoints",
+		"n": 3,
+		"text": "ab",
+		"zod": "refused"
+	},
+	{
+		"check": "min",
+		"n": 3,
+		"text": "abc",
+		"zod": "ok"
+	},
+	{
+		"check": "max",
+		"n": 3,
+		"text": "abc",
+		"zod": "ok"
+	},
+	{
+		"check": "trimmed",
+		"n": 3,
+		"text": "abc",
+		"zod": "ok"
+	},
+	{
+		"check": "codePoints",
+		"n": 3,
+		"text": "abc",
+		"zod": "ok"
+	},
+	{
+		"check": "min",
+		"n": 3,
+		"text": "😀",
+		"zod": "Too small: expected string to have >=3 characters"
+	},
+	{
+		"check": "max",
+		"n": 3,
+		"text": "😀",
+		"zod": "ok"
+	},
+	{
+		"check": "trimmed",
+		"n": 3,
+		"text": "😀",
+		"zod": "Too small: expected string to have >=3 characters"
+	},
+	{
+		"check": "codePoints",
+		"n": 3,
+		"text": "😀",
+		"zod": "refused"
+	},
+	{
+		"check": "min",
+		"n": 3,
+		"text": "😀😀",
+		"zod": "Too small: expected string to have >=3 characters"
+	},
+	{
+		"check": "max",
+		"n": 3,
+		"text": "😀😀",
+		"zod": "ok"
+	},
+	{
+		"check": "trimmed",
+		"n": 3,
+		"text": "😀😀",
+		"zod": "Too small: expected string to have >=3 characters"
+	},
+	{
+		"check": "codePoints",
+		"n": 3,
+		"text": "😀😀",
+		"zod": "refused"
+	},
+	{
+		"check": "min",
+		"n": 3,
+		"text": "😀😀😀",
+		"zod": "ok"
+	},
+	{
+		"check": "max",
+		"n": 3,
+		"text": "😀😀😀",
+		"zod": "ok"
+	},
+	{
+		"check": "trimmed",
+		"n": 3,
+		"text": "😀😀😀",
+		"zod": "ok"
+	},
+	{
+		"check": "codePoints",
+		"n": 3,
+		"text": "😀😀😀",
+		"zod": "ok"
+	},
+	{
+		"check": "min",
+		"n": 3,
+		"text": "😀😀😀😀",
+		"zod": "ok"
+	},
+	{
+		"check": "max",
+		"n": 3,
+		"text": "😀😀😀😀",
+		"zod": "Too big: expected string to have <=3 characters"
+	},
+	{
+		"check": "trimmed",
+		"n": 3,
+		"text": "😀😀😀😀",
+		"zod": "Too big: expected string to have <=3 characters"
+	},
+	{
+		"check": "codePoints",
+		"n": 3,
+		"text": "😀😀😀😀",
+		"zod": "refused"
+	},
+	{
+		"check": "min",
+		"n": 3,
+		"text": "a😀",
+		"zod": "Too small: expected string to have >=3 characters"
+	},
+	{
+		"check": "max",
+		"n": 3,
+		"text": "a😀",
+		"zod": "ok"
+	},
+	{
+		"check": "trimmed",
+		"n": 3,
+		"text": "a😀",
+		"zod": "Too small: expected string to have >=3 characters"
+	},
+	{
+		"check": "codePoints",
+		"n": 3,
+		"text": "a😀",
+		"zod": "refused"
+	},
+	{
+		"check": "min",
+		"n": 3,
+		"text": "a😀😀",
+		"zod": "ok"
+	},
+	{
+		"check": "max",
+		"n": 3,
+		"text": "a😀😀",
+		"zod": "ok"
+	},
+	{
+		"check": "trimmed",
+		"n": 3,
+		"text": "a😀😀",
+		"zod": "ok"
+	},
+	{
+		"check": "codePoints",
+		"n": 3,
+		"text": "a😀😀",
+		"zod": "ok"
+	},
+	{
+		"check": "min",
+		"n": 3,
+		"text": "  😀😀😀  ",
+		"zod": "ok"
+	},
+	{
+		"check": "max",
+		"n": 3,
+		"text": "  😀😀😀  ",
+		"zod": "Too big: expected string to have <=3 characters"
+	},
+	{
+		"check": "trimmed",
+		"n": 3,
+		"text": "  😀😀😀  ",
+		"zod": "ok"
+	},
+	{
+		"check": "codePoints",
+		"n": 3,
+		"text": "  😀😀😀  ",
+		"zod": "refused"
+	},
+	{
+		"check": "min",
+		"n": 3,
+		"text": "  😀  ",
+		"zod": "ok"
+	},
+	{
+		"check": "max",
+		"n": 3,
+		"text": "  😀  ",
+		"zod": "Too big: expected string to have <=3 characters"
+	},
+	{
+		"check": "trimmed",
+		"n": 3,
+		"text": "  😀  ",
+		"zod": "Too small: expected string to have >=3 characters"
+	},
+	{
+		"check": "codePoints",
+		"n": 3,
+		"text": "  😀  ",
+		"zod": "refused"
+	},
+	{
+		"check": "min",
+		"n": 3,
+		"text": "\ud83d",
+		"zod": "Too small: expected string to have >=3 characters"
+	},
+	{
+		"check": "max",
+		"n": 3,
+		"text": "\ud83d",
+		"zod": "ok"
+	},
+	{
+		"check": "trimmed",
+		"n": 3,
+		"text": "\ud83d",
+		"zod": "Too small: expected string to have >=3 characters"
+	},
+	{
+		"check": "codePoints",
+		"n": 3,
+		"text": "\ud83d",
+		"zod": "refused"
+	},
+	{
+		"check": "min",
+		"n": 3,
+		"text": "\ud83d\ud83d",
+		"zod": "Too small: expected string to have >=3 characters"
+	},
+	{
+		"check": "max",
+		"n": 3,
+		"text": "\ud83d\ud83d",
+		"zod": "ok"
+	},
+	{
+		"check": "trimmed",
+		"n": 3,
+		"text": "\ud83d\ud83d",
+		"zod": "Too small: expected string to have >=3 characters"
+	},
+	{
+		"check": "codePoints",
+		"n": 3,
+		"text": "\ud83d\ud83d",
+		"zod": "refused"
+	},
+	{
+		"check": "min",
+		"n": 3,
+		"text": "\ud83d\ud83d\ud83d",
+		"zod": "ok"
+	},
+	{
+		"check": "max",
+		"n": 3,
+		"text": "\ud83d\ud83d\ud83d",
+		"zod": "ok"
+	},
+	{
+		"check": "trimmed",
+		"n": 3,
+		"text": "\ud83d\ud83d\ud83d",
+		"zod": "ok"
+	},
+	{
+		"check": "codePoints",
+		"n": 3,
+		"text": "\ud83d\ud83d\ud83d",
+		"zod": "ok"
+	},
+	{
+		"check": "min",
+		"n": 3,
+		"text": "\ude00\ud83d",
+		"zod": "Too small: expected string to have >=3 characters"
+	},
+	{
+		"check": "max",
+		"n": 3,
+		"text": "\ude00\ud83d",
+		"zod": "ok"
+	},
+	{
+		"check": "trimmed",
+		"n": 3,
+		"text": "\ude00\ud83d",
+		"zod": "Too small: expected string to have >=3 characters"
+	},
+	{
+		"check": "codePoints",
+		"n": 3,
+		"text": "\ude00\ud83d",
+		"zod": "refused"
+	},
+	{
+		"check": "min",
+		"n": 3,
+		"text": "😀\ud83d",
+		"zod": "Too small: expected string to have >=3 characters"
+	},
+	{
+		"check": "max",
+		"n": 3,
+		"text": "😀\ud83d",
+		"zod": "ok"
+	},
+	{
+		"check": "trimmed",
+		"n": 3,
+		"text": "😀\ud83d",
+		"zod": "Too small: expected string to have >=3 characters"
+	},
+	{
+		"check": "codePoints",
+		"n": 3,
+		"text": "😀\ud83d",
+		"zod": "refused"
+	},
+	{
+		"check": "min",
+		"n": 3,
+		"text": "éé",
+		"zod": "ok"
+	},
+	{
+		"check": "max",
+		"n": 3,
+		"text": "éé",
+		"zod": "Too big: expected string to have <=3 characters"
+	},
+	{
+		"check": "trimmed",
+		"n": 3,
+		"text": "éé",
+		"zod": "Too big: expected string to have <=3 characters"
+	},
+	{
+		"check": "codePoints",
+		"n": 3,
+		"text": "éé",
+		"zod": "refused"
+	},
+	{
+		"check": "min",
+		"n": 3,
+		"text": "👨‍👩",
+		"zod": "ok"
+	},
+	{
+		"check": "max",
+		"n": 3,
+		"text": "👨‍👩",
+		"zod": "ok"
+	},
+	{
+		"check": "trimmed",
+		"n": 3,
+		"text": "👨‍👩",
+		"zod": "ok"
+	},
+	{
+		"check": "codePoints",
+		"n": 3,
+		"text": "👨‍👩",
+		"zod": "ok"
+	},
+	{
+		"check": "list",
+		"n": 3,
+		"text": "",
+		"zod": "Too small: expected array to have >=3 items"
+	},
+	{
+		"check": "list",
+		"n": 3,
+		"text": "😀",
+		"zod": "Too small: expected array to have >=3 items"
+	},
+	{
+		"check": "list",
+		"n": 3,
+		"text": "😀|😀",
+		"zod": "Too small: expected array to have >=3 items"
+	},
+	{
+		"check": "list",
+		"n": 3,
+		"text": "a|😀|b",
+		"zod": "ok"
+	},
+	{
+		"check": "list",
+		"n": 3,
+		"text": "😀|😀|😀|😀",
+		"zod": "Too big: expected array to have <=3 items"
+	}
+]
