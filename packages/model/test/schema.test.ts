@@ -1,6 +1,7 @@
 import * as v from "valibot";
 import { describe, expect, it } from "vitest";
-import { array, maxLength, minLength, pipe, strictObject, string } from "../src/schema";
+import { z } from "zod";
+import { array, maxLength, minLength, pipe, strictObject, string, zodIssue } from "../src/schema";
 import lengthRecord from "./text-length.cases.json" with { type: "json" };
 
 /** The messages a schema gives, read through Standard Schema as better-call and TanStack do. */
@@ -77,4 +78,26 @@ describe("a text's length is counted in code points, as zod counted it", () => {
 			expect(check === "codePoints" ? (ours === "ok" ? "ok" : "refused") : ours).toBe(zod);
 		},
 	);
+});
+
+describe("an unknown key is reported under its own name, as zod reported it", () => {
+	const ours = strictObject({ name: string() });
+	const zod = z.strictObject({ name: z.string() });
+
+	it.each([
+		[["extra"]],
+		[['a"b']],
+		[["a | b"]],
+		[['a" | "b']],
+		[["a\\b"]],
+		[["C:\\new"]],
+		[["line\nbreak"]],
+		[[""]],
+		[["constructor"]],
+		[["one", 'two"', "three | four", ""]],
+	])("%j", (keys) => {
+		const input = { name: "a", ...Object.fromEntries(keys.map((key) => [key, 1])) };
+		const issues = v.safeParse(ours, input).issues?.map(zodIssue);
+		expect(JSON.stringify(issues)).toBe(JSON.stringify(zod.safeParse(input).error?.issues));
+	});
 });

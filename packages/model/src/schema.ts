@@ -430,9 +430,10 @@ function objectOf<T extends v.ObjectEntries>(kind: Kind, entries: T) {
 					type: "strict_object",
 					input,
 					expected: "never",
-					received: keys.map((key) => `"${key}"`).join(" | "),
+					received: "unknown keys",
 					message: `${UNRECOGNIZED}${keys.length > 1 ? "s" : ""}: ${keys.map((key) => `"${key}"`).join(", ")}`,
-					requirement: undefined,
+					// The names as they are: zodIssue reports each one.
+					requirement: keys,
 					path: undefined,
 					issues: undefined,
 					lang: config.lang,

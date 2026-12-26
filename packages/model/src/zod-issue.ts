@@ -95,12 +95,7 @@ export function zodIssue(issue: v.BaseIssue<unknown>): ZodIssue {
 				...tail,
 			};
 		case "strict_object":
-			// The builder names the keys zod refused, each as JSON, in `received`.
-			return {
-				code: "unrecognized_keys",
-				keys: (issue.received ?? "").split(" | ").map((key) => JSON.parse(key) as unknown),
-				...tail,
-			};
+			return { code: "unrecognized_keys", keys: issue.requirement, ...tail };
 		default: {
 			// A wrong type, in the builder's words, which name the type zod expected.
 			// A builder type check of its own says the type zod named, for a message that does not.
