@@ -128,6 +128,12 @@ export const INPUTS = [
 	"chatConversation",
 	"chatAgent",
 	"chatTeam",
+	"runRow",
+	"runDraft",
+	"runExpectation",
+	"runVerify",
+	"runReplay",
+	"runExpectationLimit",
 ] as const;
 export type InputName = (typeof INPUTS)[number];
 export type InputCase = { input: InputName; value: unknown };
@@ -142,6 +148,17 @@ const around = (limit: number): unknown[] => [
 	text(limit + 1),
 	text(limit, EMOJI),
 	text(limit + 1, EMOJI),
+];
+const REVISION = "0123456789abcdef0123456789abcdef";
+const REVISIONS: readonly unknown[] = [
+	REVISION,
+	REVISION.toUpperCase(),
+	REVISION.slice(1),
+	`${REVISION}0`,
+	` ${REVISION}`,
+	"",
+	5,
+	null,
 ];
 const IDS: readonly unknown[] = ["m-1", "", ...around(64), ...OTHER];
 const KINDS: readonly unknown[] = [...MEMORY_KINDS, "", "Fact", ...OTHER];
@@ -550,7 +567,12 @@ const triggerPools = (prefix: string): Record<string, readonly unknown[]> => ({
 });
 
 type Bag = Record<string, unknown>;
-type Shape = { base: () => Bag | string; pools: Record<string, readonly unknown[]> };
+type Shape = {
+	base: () => Bag | string;
+	pools: Record<string, readonly unknown[]>;
+	/** How many random mixes, when not inputCases' own number: none for values too long to repeat. */
+	random?: number;
+};
 
 const VERSIONS: readonly unknown[] = [1, 0, -1, 1.5, -0, 2 ** 53, "1", ...OTHER];
 const ID_LISTS: readonly unknown[] = [
@@ -1296,6 +1318,62 @@ const SHAPES: Record<InputName, Shape> = {
 		base: () => ({ slug: "acme", teamId: "t-1" }),
 		pools: { slug: SLUGS, teamId: IDS },
 	},
+	runRow: {
+		base: () => ({ slug: "acme", runId: "r-1" }),
+		pools: { "": otherOwn(), slug: SLUGS, runId: IDS },
+	},
+	runDraft: {
+		base: () => ({ slug: "acme", runId: "r-1", saved: true }),
+		pools: {
+			"": [{ slug: "acme", runId: "r-1", saved: false, extra: 1 }, ...otherOwn()],
+			runId: IDS,
+			saved: [false, "true", 1, null, undefined],
+		},
+	},
+	runExpectation: {
+		base: () => ({
+			slug: "acme",
+			runId: "r-1",
+			editRevision: REVISION,
+			path: "src/a.ts",
+			expected: "ok",
+		}),
+		pools: {
+			"": [{ slug: "acme", runId: "r-1", editRevision: REVISION, path: "a", expected: "", x: 1 }],
+			editRevision: REVISIONS,
+			path: ["", "a", ...around(4096), 5, null],
+			expected: ["", "x", EMOJI, 5, null],
+		},
+	},
+	runVerify: {
+		base: () => ({ slug: "acme", runId: "r-1", editRevision: REVISION }),
+		pools: {
+			"": [{ slug: "acme", runId: "r-1", editRevision: REVISION, saved: true }],
+			slug: SLUGS,
+			editRevision: REVISIONS,
+		},
+	},
+	runReplay: {
+		base: () => ({ slug: "acme", runId: "r-1", step: 3 }),
+		pools: {
+			"": [{ slug: "acme", runId: "r-1", step: 0, extra: 1 }],
+			step: [0, 1000, 1001, -1, -0, 1.5, "3", Number.NaN, Number.POSITIVE_INFINITY, null],
+		},
+	},
+	// Text at the limit, counted in UTF-16 units as zod and Valibot count it: each once, unmixed,
+	// so that the kept answers, which repeat it, stay small.
+	runExpectationLimit: {
+		base: () => ({ slug: "acme", runId: "r-1", editRevision: REVISION, path: "a", expected: "" }),
+		pools: {
+			expected: [
+				text(64 * 1024),
+				text(64 * 1024 + 1),
+				text(32 * 1024, EMOJI),
+				text(32 * 1024 + 1, EMOJI),
+			],
+		},
+		random: 0,
+	},
 };
 
 /** The value with `item` at `path` ("" for the whole value), or with that key left out. */
@@ -1318,7 +1396,7 @@ export function inputCases(random: number): InputCase[] {
 	seed = 606;
 	const out: InputCase[] = [];
 	for (const input of INPUTS) {
-		const { base, pools } = SHAPES[input];
+		const { base, pools, random: mixes = random } = SHAPES[input];
 		const paths = Object.keys(pools);
 		out.push({ input, value: base() });
 		for (const path of paths) {
@@ -1327,7 +1405,7 @@ export function inputCases(random: number): InputCase[] {
 			}
 			if (path !== "") out.push({ input, value: put(base(), path, undefined, true) });
 		}
-		for (let i = 0; i < random; i++) {
+		for (let i = 0; i < mixes; i++) {
 			let value: unknown = base();
 			const changes = 1 + Math.floor(next() * 3);
 			for (let j = 0; j < changes; j++) {

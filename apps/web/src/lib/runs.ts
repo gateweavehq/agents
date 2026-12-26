@@ -20,15 +20,47 @@ import {
 	type TotaledRun,
 	triggerOf,
 } from "@gateweave/agents-model";
-import { object } from "@gateweave/agents-model/schema";
+import {
+	boolean,
+	integer,
+	matching,
+	maxLength,
+	maxValue,
+	minLength,
+	minValue,
+	object,
+	pipe,
+	strictObject,
+	string,
+} from "@gateweave/agents-model/schema";
 import { createServerFn } from "@tanstack/react-start";
 import * as v from "valibot";
-import { z } from "zod";
-import { workspaceSlug, zodShapedValidator } from "#/lib/validator";
+import { rowId, rowOf, workspaceSlug, zodShapedValidator } from "#/lib/validator";
 import { MAX_EVALUATION_FILE_BYTES } from "./evaluation-file";
 
 /** A page of the Runs list: the workspace, and the run it starts after. */
 export const runsPageInput = object({ slug: workspaceSlug, before: v.optional(runCursor) });
+
+/** A workspace and one of its runs. */
+export const runRowInput = rowOf("runId");
+
+/** The edit of an evaluation draft that a change answers, so two edits never cross. */
+const editRevision = pipe(string(), matching(/^[0-9a-f]{32}$/));
+
+export const runDraftInput = strictObject({ slug: workspaceSlug, runId: rowId, saved: boolean() });
+export const runExpectationInput = strictObject({
+	slug: workspaceSlug,
+	runId: rowId,
+	editRevision,
+	path: pipe(string(), minLength(1), maxLength(4096)),
+	expected: pipe(string(), maxLength(MAX_EVALUATION_FILE_BYTES)),
+});
+export const runVerifyInput = strictObject({ slug: workspaceSlug, runId: rowId, editRevision });
+export const runReplayInput = object({
+	slug: workspaceSlug,
+	runId: rowId,
+	step: pipe(integer(), minValue(0), maxValue(1000)),
+});
 
 /** What a reply's run used, for the line under it in Chat. */
 export interface RunSummary {
@@ -113,7 +145,7 @@ export const getRuns = createServerFn({ method: "GET" })
  * be anything; null for any other run, and once the conversation is deleted.
  */
 export const getRun = createServerFn({ method: "GET" })
-	.validator(z.object({ slug: z.string().min(1), runId: z.string().min(1).max(64) }))
+	.validator(zodShapedValidator(runRowInput))
 	.handler(
 		async ({
 			data,
@@ -179,13 +211,7 @@ export const getRun = createServerFn({ method: "GET" })
 	);
 
 export const setRunEvaluationDraft = createServerFn({ method: "POST" })
-	.validator(
-		z.strictObject({
-			slug: z.string().min(1),
-			runId: z.string().min(1).max(64),
-			saved: z.boolean(),
-		}),
-	)
+	.validator(zodShapedValidator(runDraftInput))
 	.handler(async ({ data }): Promise<EvaluationDraft | null> => {
 		const viewer = await viewerOf(data.slug);
 		if (!viewer) throw new Error("Workspace not found");
@@ -202,15 +228,7 @@ export const setRunEvaluationDraft = createServerFn({ method: "POST" })
 	});
 
 export const setRunEvaluationExpectation = createServerFn({ method: "POST" })
-	.validator(
-		z.strictObject({
-			slug: z.string().min(1),
-			runId: z.string().min(1).max(64),
-			editRevision: z.string().regex(/^[0-9a-f]{32}$/),
-			path: z.string().min(1).max(4096),
-			expected: z.string().max(MAX_EVALUATION_FILE_BYTES),
-		}),
-	)
+	.validator(zodShapedValidator(runExpectationInput))
 	.handler(async ({ data }) => {
 		const viewer = await viewerOf(data.slug);
 		if (!viewer) throw new Error("Workspace not found");
@@ -282,13 +300,7 @@ export const setRunEvaluationExpectation = createServerFn({ method: "POST" })
 	});
 
 export const verifyRunEvaluationOutcome = createServerFn({ method: "POST" })
-	.validator(
-		z.strictObject({
-			slug: z.string().min(1),
-			runId: z.string().min(1).max(64),
-			editRevision: z.string().regex(/^[0-9a-f]{32}$/),
-		}),
-	)
+	.validator(zodShapedValidator(runVerifyInput))
 	.handler(async ({ data }): Promise<{ status: "pass" | "fail" | "invalid" | "blocked" }> => {
 		const viewer = await viewerOf(data.slug);
 		if (!viewer) throw new Error("Workspace not found");
@@ -363,7 +375,7 @@ export const verifyRunEvaluationOutcome = createServerFn({ method: "POST" })
  * see the run, as `getRun` decides.
  */
 export const runSummary = createServerFn({ method: "GET" })
-	.validator(z.object({ slug: z.string().min(1), runId: z.string().min(1).max(64) }))
+	.validator(zodShapedValidator(runRowInput))
 	.handler(async ({ data }): Promise<RunSummary | null> => {
 		const viewer = await viewerOf(data.slug);
 		if (!viewer) return null;
@@ -385,13 +397,7 @@ export const runSummary = createServerFn({ method: "GET" })
  * Returns the new run, whose page links back to this one.
  */
 export const replayRun = createServerFn({ method: "POST" })
-	.validator(
-		z.object({
-			slug: z.string().min(1),
-			runId: z.string().min(1).max(64),
-			step: z.number().int().nonnegative().max(1000),
-		}),
-	)
+	.validator(zodShapedValidator(runReplayInput))
 	.handler(async ({ data }): Promise<{ runId: string }> => {
 		const viewer = await viewerOf(data.slug);
 		if (!viewer) throw new Error("Workspace not found");

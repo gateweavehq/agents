@@ -53,7 +53,14 @@ import {
 	toolRuleListInput,
 	versionDiffInput,
 } from "./registry";
-import { runsPageInput } from "./runs";
+import {
+	runDraftInput,
+	runExpectationInput,
+	runReplayInput,
+	runRowInput,
+	runsPageInput,
+	runVerifyInput,
+} from "./runs";
 import { telemetrySetInput } from "./telemetry";
 import { trackConnectFormInput } from "./track-connect";
 import {
@@ -83,6 +90,7 @@ import providerRecorded from "./validator-provider-text.cases.json" with { type:
 import registryRecorded from "./validator-registry-text.cases.json" with { type: "json" };
 import reviewRecorded from "./validator-review-text.cases.json" with { type: "json" };
 import rulesRecorded from "./validator-rules-text.cases.json" with { type: "json" };
+import runRowsRecorded from "./validator-run-rows-text.cases.json" with { type: "json" };
 import runsRecorded from "./validator-runs-text.cases.json" with { type: "json" };
 import searchesRecorded from "./validator-searches-text.cases.json" with { type: "json" };
 import setupRecorded from "./validator-setup-text.cases.json" with { type: "json" };
@@ -167,6 +175,12 @@ const SCHEMAS = {
 	chatConversation: chatConversationInput,
 	chatAgent: chatAgentInput,
 	chatTeam: chatTeamInput,
+	runRow: runRowInput,
+	runDraft: runDraftInput,
+	runExpectation: runExpectationInput,
+	runVerify: runVerifyInput,
+	runReplay: runReplayInput,
+	runExpectationLimit: runExpectationInput,
 } as const;
 
 /** What a server function got, or the message its refusal sent: TanStack Start's execValidator. */
@@ -198,6 +212,7 @@ describe("the server functions' refusals", () => {
 		...rulesRecorded,
 		...searchesRecorded,
 		...chatRecorded,
+		...runRowsRecorded,
 	] as Answer[];
 
 	it("are recorded for every case the generator makes", () => {
