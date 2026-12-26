@@ -26,7 +26,16 @@
  * - the events' shapes: `SDKMessage` in `sdk.d.ts` of @anthropic-ai/claude-agent-sdk 0.3.312
  */
 import { type AgentSnapshot, MODEL_PROVIDER_NAMES } from "@gateweave/agents-model";
-import { z } from "zod";
+import {
+	array,
+	boolean,
+	number,
+	object,
+	picklist,
+	string,
+	union,
+} from "@gateweave/agents-model/schema";
+import * as v from "valibot";
 import { ENGINE_TOOLS_SERVER, ENGINE_TOOLS_URL } from "./engine-tools";
 import {
 	byteSize,
@@ -197,45 +206,48 @@ const SYNTHETIC_MODEL = "<synthetic>";
 /** The longest part of Claude Code's own words a failure it has no name for quotes. */
 const FAILURE_DETAIL_LIMIT = 300;
 
-const assistantEvent = z.object({
-	type: z.literal("assistant"),
-	parent_tool_use_id: z.string().nullish(),
-	error: z.string().optional(),
-	message: z.object({
-		id: z.string(),
-		model: z.string().optional(),
-		content: z.array(z.unknown()),
+/** A literal event or block type, as zod's `z.literal` read it. */
+const kind = <const T extends string>(name: T) => picklist([name]);
+const assistantEvent = object({
+	type: kind("assistant"),
+	parent_tool_use_id: v.nullish(string()),
+	error: v.optional(string()),
+	message: object({
+		id: string(),
+		model: v.optional(string()),
+		content: array(v.unknown()),
 	}),
 });
 
-const userEvent = z.object({
-	type: z.literal("user"),
-	parent_tool_use_id: z.string().nullish(),
-	message: z.object({ content: z.union([z.string(), z.array(z.unknown())]) }),
+const userEvent = object({
+	type: kind("user"),
+	parent_tool_use_id: v.nullish(string()),
+	message: object({ content: union([string(), array(v.unknown())]) }),
 });
 
-const resultEvent = z.object({
-	type: z.literal("result"),
-	subtype: z.string(),
-	is_error: z.boolean(),
-	num_turns: z.number().optional(),
-	errors: z.array(z.string()).optional(),
+const resultEvent = object({
+	type: kind("result"),
+	subtype: string(),
+	is_error: boolean(),
+	num_turns: v.optional(number()),
+	errors: v.optional(array(string())),
 });
 
-const textBlock = z.object({ type: z.literal("text"), text: z.string() });
+const textBlock = object({ type: kind("text"), text: string() });
 
-const toolUseBlock = z.object({
-	type: z.literal("tool_use"),
-	id: z.string(),
-	name: z.string(),
-	input: z.unknown(),
+// `input` and `content` must be there, whatever they hold, as zod asked.
+const toolUseBlock = object({
+	type: kind("tool_use"),
+	id: string(),
+	name: string(),
+	input: v.unknown(),
 });
 
-const toolResultBlock = z.object({
-	type: z.literal("tool_result"),
-	tool_use_id: z.string(),
-	is_error: z.boolean().optional(),
-	content: z.unknown(),
+const toolResultBlock = object({
+	type: kind("tool_result"),
+	tool_use_id: string(),
+	is_error: v.optional(boolean()),
+	content: v.unknown(),
 });
 
 /**
@@ -261,7 +273,7 @@ export class ClaudeCodeTurn implements EngineTurn {
 	readonly #tools = new Map<string, ToolCall>();
 	/** Whether the chat has a step open, from the main conversation's answer it shows. */
 	#stepOpen = false;
-	#result: z.infer<typeof resultEvent> | null = null;
+	#result: v.InferOutput<typeof resultEvent> | null = null;
 	/** Why a model request failed, as Claude Code names it. */
 	#apiError: string | null = null;
 	/** What Claude Code last said itself, which a failure it has no name for quotes. */
@@ -281,18 +293,18 @@ export class ClaudeCodeTurn implements EngineTurn {
 		} catch {
 			return;
 		}
-		const assistant = assistantEvent.safeParse(event);
+		const assistant = v.safeParse(assistantEvent, event);
 		if (assistant.success) {
-			this.#assistant(assistant.data, now);
+			this.#assistant(assistant.output, now);
 			return;
 		}
-		const user = userEvent.safeParse(event);
+		const user = v.safeParse(userEvent, event);
 		if (user.success) {
-			this.#user(user.data, now);
+			this.#user(user.output, now);
 			return;
 		}
-		const result = resultEvent.safeParse(event);
-		if (result.success) this.#result = result.data;
+		const result = v.safeParse(resultEvent, event);
+		if (result.success) this.#result = result.output;
 	}
 
 	/** Ends what is still open and says how the turn went. */
@@ -320,15 +332,15 @@ export class ClaudeCodeTurn implements EngineTurn {
 		return { status: "succeeded" };
 	}
 
-	#assistant(event: z.infer<typeof assistantEvent>, now: number): void {
+	#assistant(event: v.InferOutput<typeof assistantEvent>, now: number): void {
 		const { message } = event;
 		const parent = event.parent_tool_use_id ?? null;
 		if (event.error && event.error !== "max_output_tokens") this.#apiError = event.error;
 		if (message.model === SYNTHETIC_MODEL) {
 			// Neither the model's answer nor a request: the turn's outcome says what went wrong.
 			const text = message.content.flatMap((content) => {
-				const block = textBlock.safeParse(content);
-				return block.success ? [block.data.text] : [];
+				const block = v.safeParse(textBlock, content);
+				return block.success ? [block.output.text] : [];
 			});
 			this.#detail = text.join("\n").trim() || this.#detail;
 			return;
@@ -342,65 +354,65 @@ export class ClaudeCodeTurn implements EngineTurn {
 			}
 		}
 		for (const content of message.content) {
-			const text = textBlock.safeParse(content);
-			if (text.success && parent === null && text.data.text !== "") {
+			const text = v.safeParse(textBlock, content);
+			if (text.success && parent === null && text.output.text !== "") {
 				const id = crypto.randomUUID();
 				this.#sink.write({ type: "text-start", id });
-				this.#sink.write({ type: "text-delta", id, delta: text.data.text });
+				this.#sink.write({ type: "text-delta", id, delta: text.output.text });
 				this.#sink.write({ type: "text-end", id });
 				continue;
 			}
-			const call = toolUseBlock.safeParse(content);
-			if (!call.success || this.#tools.has(call.data.id)) continue;
-			const { name } = call.data;
+			const call = v.safeParse(toolUseBlock, content);
+			if (!call.success || this.#tools.has(call.output.id)) continue;
+			const { name } = call.output;
 			const gateweave = name.startsWith(CLAUDE_CODE_TOOL_PREFIX);
 			const span = gateweave
 				? null
-				: this.#run.toolStarted(CLAUDE_CODE_SERVER, name, byteSize(call.data.input), now);
-			this.#tools.set(call.data.id, { span, shown: parent === null, gateweave });
+				: this.#run.toolStarted(CLAUDE_CODE_SERVER, name, byteSize(call.output.input), now);
+			this.#tools.set(call.output.id, { span, shown: parent === null, gateweave });
 			if (parent === null) {
 				this.#sink.write({
 					type: "tool-input-available",
-					toolCallId: call.data.id,
+					toolCallId: call.output.id,
 					// Gateweave's tools go by their own names, so the chat shows them as it does in
 					// Gateweave's loop: a pull request as its link, an edge as the member it reached.
 					toolName: gateweave
 						? name.slice(CLAUDE_CODE_TOOL_PREFIX.length)
 						: `${CLAUDE_CODE_SERVER}__${name}`,
-					input: call.data.input,
+					input: call.output.input,
 					dynamic: true,
 				});
 			}
 		}
 	}
 
-	#user(event: z.infer<typeof userEvent>, now: number): void {
+	#user(event: v.InferOutput<typeof userEvent>, now: number): void {
 		const { content } = event.message;
 		if (typeof content === "string") return;
 		for (const block of content) {
-			const result = toolResultBlock.safeParse(block);
+			const result = v.safeParse(toolResultBlock, block);
 			if (!result.success) continue;
-			const call = this.#tools.get(result.data.tool_use_id);
+			const call = this.#tools.get(result.output.tool_use_id);
 			if (!call) continue;
-			this.#tools.delete(result.data.tool_use_id);
-			const text = contentText(result.data.content);
-			if (call.span !== null && result.data.is_error) {
+			this.#tools.delete(result.output.tool_use_id);
+			const text = contentText(result.output.content);
+			if (call.span !== null && result.output.is_error) {
 				this.#run.toolEnded(call.span, { error: clip(text, TRACE_ERROR_LIMIT) }, now);
 			} else if (call.span !== null) {
 				this.#run.toolEnded(call.span, { outputBytes: byteSize(text), error: null }, now);
 			}
 			if (!call.shown) continue;
-			if (result.data.is_error) {
+			if (result.output.is_error) {
 				this.#sink.write({
 					type: "tool-output-error",
-					toolCallId: result.data.tool_use_id,
+					toolCallId: result.output.tool_use_id,
 					errorText: clip(text, MAX_CHAT_OUTPUT),
 					dynamic: true,
 				});
 			} else {
 				this.#sink.write({
 					type: "tool-output-available",
-					toolCallId: result.data.tool_use_id,
+					toolCallId: result.output.tool_use_id,
 					output: (call.gateweave && outputOf(text)) || { text: clip(text, MAX_CHAT_OUTPUT) },
 					dynamic: true,
 				});
@@ -440,3 +452,13 @@ function describeApiError(
 				: "Claude Code could not finish.";
 	}
 }
+
+/** The events and blocks this file reads, for the test that reads them as zod did. */
+export const claudeCodeEventSchemas = {
+	assistantEvent,
+	userEvent,
+	resultEvent,
+	textBlock,
+	toolUseBlock,
+	toolResultBlock,
+};
