@@ -61,7 +61,7 @@ file unless you want them, and close what it opened.
 
 ## Deploy from the command line
 
-Requirements: Node.js 24 (22+ works) and Bun 1.5. [The quickstart](quickstart.md) walks through
+Requirements: Node.js 26 (22+ works) and Bun 1.5. [The quickstart](quickstart.md) walks through
 these steps and on to an agent's first answer through Workers AI.
 
 ```sh
