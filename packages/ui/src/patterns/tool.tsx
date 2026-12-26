@@ -22,18 +22,25 @@ export function Tool({
 	meta?: ReactNode;
 }) {
 	return (
-		<TraceLine status={lineStatus(status)} data-pattern="tool">
+		// A finding goes below the name on a phone, where beside it the name would shrink to a letter.
+		<TraceLine
+			status={lineStatus(status)}
+			data-pattern="tool"
+			className={warning === undefined ? undefined : "flex-wrap gap-y-1"}
+		>
 			<TraceIcon>
 				<Wrench />
 			</TraceIcon>
-			<TraceTitle className="text-foreground">
+			<TraceTitle className="max-w-[calc(100%-1.5rem)] self-baseline text-foreground">
 				{server}
 				<span className="mx-1 text-muted-foreground">·</span>
 				<span className="font-mono text-xs">{tool}</span>
 			</TraceTitle>
 			<span className="sr-only">{STATUS_WORDS[status]}</span>
 			{warning !== undefined && (
-				<span className="text-amber-700 text-xs dark:text-amber-300">{warning}</span>
+				<span className="text-amber-700 text-xs max-sm:basis-full dark:text-amber-300">
+					{warning}
+				</span>
 			)}
 			{meta !== undefined && <TraceDescription className="text-xs">{meta}</TraceDescription>}
 		</TraceLine>

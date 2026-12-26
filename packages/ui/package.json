@@ -14,10 +14,11 @@
 	},
 	"dependencies": {
 		"@base-ui/react": "1.9.0",
+		"@gateweave/agents-model": "workspace:*",
 		"clsx": "2.1.1",
 		"lucide-react": "1.89.0",
 		"tailwind-merge": "3.7.3",
-		"zod": "catalog:"
+		"valibot": "catalog:"
 	},
 	"peerDependencies": {
 		"react": "19.3.1",
