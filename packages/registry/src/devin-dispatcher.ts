@@ -1,4 +1,21 @@
-import { z } from "zod";
+import {
+	array,
+	boolean,
+	booleanLiteral,
+	check,
+	gtValue,
+	integer,
+	length,
+	matching,
+	maxLength,
+	minLength,
+	number,
+	picklist,
+	pipe,
+	strictObject,
+	string,
+} from "@gateweave/agents-model/schema";
+import * as v from "valibot";
 import { bindDispatchId, evaluateDispatch } from "./devin-dispatch-policy";
 import {
 	type DevinMessageSendOutcome,
@@ -17,51 +34,55 @@ import type {
 } from "./dispatch-claim";
 import { releaseStagingConfigured } from "./release-links";
 
-const opaque = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._:-]*$/);
-const laneName = z.string().regex(/^[a-z][a-z0-9-]{0,63}$/);
-const bindingId = z.string().regex(/^[a-z][a-z0-9-]{0,31}$/);
-const sessionHandle = opaque
-	.max(128)
-	.refine((value) => !value.startsWith("devin-"), "raw provider session ids are not handles");
-const dispatcherLane = z.strictObject({
+const opaque = pipe(string(), matching(/^[A-Za-z0-9][A-Za-z0-9._:-]*$/));
+const opaqueUpTo128 = pipe(opaque, maxLength(128));
+const laneName = pipe(string(), matching(/^[a-z][a-z0-9-]{0,63}$/));
+const bindingId = pipe(string(), matching(/^[a-z][a-z0-9-]{0,31}$/));
+const textUpTo = (most: number) => pipe(string(), minLength(1), maxLength(most));
+const sessionHandle = pipe(
+	opaqueUpTo128,
+	check((value) => !value.startsWith("devin-"), "raw provider session ids are not handles"),
+);
+const dispatcherLane = strictObject({
 	bindingId,
 	lane: laneName,
 	sessionHandle,
-	dispatcherSender: opaque.max(128),
+	dispatcherSender: opaqueUpTo128,
 });
-const dispatcherConfig = z.strictObject({
-	enabled: z.literal(true),
-	workspaceId: opaque.max(128),
-	lanes: z.array(dispatcherLane).length(2),
+const dispatcherConfig = strictObject({
+	enabled: booleanLiteral(true),
+	workspaceId: opaqueUpTo128,
+	lanes: pipe(array(dispatcherLane), length(2)),
 });
-const standbyEvidence = z.strictObject({
-	primaryTaskKey: opaque.max(128),
-	primaryEpisodeId: z.string().min(1).max(256),
-	blockedBy: z.enum(["worker-authored", "provider", "policy", "unknown"]),
-	scanComplete: z.boolean(),
-	preapprovedPositive: z.boolean(),
+const standbyEvidence = strictObject({
+	primaryTaskKey: opaqueUpTo128,
+	primaryEpisodeId: textUpTo(256),
+	blockedBy: picklist(["worker-authored", "provider", "policy", "unknown"]),
+	scanComplete: boolean(),
+	preapprovedPositive: boolean(),
 });
-const trackEvidence = z.strictObject({
-	authenticated: z.literal(true),
-	workspaceId: opaque.max(128),
+const revision = pipe(integer(), gtValue(0));
+const trackEvidence = strictObject({
+	authenticated: booleanLiteral(true),
+	workspaceId: opaqueUpTo128,
 	lane: laneName,
 	bindingId,
 	ownerLane: laneName,
 	ownerBindingId: bindingId,
-	taskKey: opaque.max(128),
-	taskRevision: z.number().int().positive(),
-	trackTaskState: z.string().min(1).max(64),
-	trackApprovalPositive: z.boolean(),
-	evidenceAt: z.number().finite(),
-	approvalExpiresAt: z.number().finite(),
-	holds: z.array(opaque.max(128)).max(16),
-	standby: standbyEvidence.optional(),
+	taskKey: opaqueUpTo128,
+	taskRevision: revision,
+	trackTaskState: textUpTo(64),
+	trackApprovalPositive: boolean(),
+	evidenceAt: number(),
+	approvalExpiresAt: number(),
+	holds: pipe(array(opaqueUpTo128), maxLength(16)),
+	standby: v.optional(standbyEvidence),
 });
-const providerEvidence = z.strictObject({
-	billing: z.enum(["free", "paid", "unknown"]),
-	freeEligibilityConfirmed: z.boolean(),
-	providerEvidenceAt: z.number().finite(),
-	tokenPresent: z.boolean(),
+const providerEvidence = strictObject({
+	billing: picklist(["free", "paid", "unknown"]),
+	freeEligibilityConfirmed: boolean(),
+	providerEvidenceAt: number(),
+	tokenPresent: boolean(),
 });
 
 /**
@@ -69,18 +90,18 @@ const providerEvidence = z.strictObject({
  * configured workspace/task/revision and the lane registration's generation and approval
  * exactly as validated. Track protocol ids — never tokens — and never browser-facing.
  */
-const reReadPins = z.strictObject({
-	trackWorkspaceId: opaque.max(128),
-	taskKey: opaque.max(128),
-	registrationGeneration: z.string().min(1).max(64),
-	approvalId: z.string().min(1).max(64),
-	approvalExpiresAt: z.number().finite(),
-	taskRevision: z.number().int().positive(),
-	evidenceAt: z.number().finite(),
+const reReadPins = strictObject({
+	trackWorkspaceId: opaqueUpTo128,
+	taskKey: opaqueUpTo128,
+	registrationGeneration: textUpTo(64),
+	approvalId: textUpTo(64),
+	approvalExpiresAt: number(),
+	taskRevision: revision,
+	evidenceAt: number(),
 });
 
 /** One lane's fresh positive admission read inside the final boundary. */
-const finalLaneRead = z.strictObject({
+const finalLaneRead = strictObject({
 	lane: laneName,
 	bindingId,
 	evidence: trackEvidence,
@@ -88,7 +109,16 @@ const finalLaneRead = z.strictObject({
 	reReadPins,
 });
 
-export type DevinFinalLaneRead = z.infer<typeof finalLaneRead>;
+/** The schemas above, for the test that reads them as zod did. */
+export const devinDispatcherSchemas = {
+	dispatcherConfig,
+	trackEvidence,
+	providerEvidence,
+	reReadPins,
+	finalLaneRead,
+};
+
+export type DevinFinalLaneRead = v.InferOutput<typeof finalLaneRead>;
 
 /**
  * What the bounded final read returns: a fresh positive admission for every configured lane
@@ -102,12 +132,12 @@ export interface DevinFinalEvidenceRead {
 	episode: DevinWatchdogObservation | null;
 }
 
-export type DevinDispatcherLane = Readonly<z.infer<typeof dispatcherLane>>;
+export type DevinDispatcherLane = Readonly<v.InferOutput<typeof dispatcherLane>>;
 export type DevinDispatcherConfig = Readonly<
-	Omit<z.infer<typeof dispatcherConfig>, "lanes"> & { lanes: readonly DevinDispatcherLane[] }
+	Omit<v.InferOutput<typeof dispatcherConfig>, "lanes"> & { lanes: readonly DevinDispatcherLane[] }
 >;
-export type DevinTrackAdmissionEvidence = z.infer<typeof trackEvidence>;
-export type DevinProviderEvidence = z.infer<typeof providerEvidence>;
+export type DevinTrackAdmissionEvidence = v.InferOutput<typeof trackEvidence>;
+export type DevinProviderEvidence = v.InferOutput<typeof providerEvidence>;
 
 export interface DevinDispatcherEnv {
 	BETTER_AUTH_URL?: string;
@@ -117,7 +147,7 @@ export interface DevinDispatcherEnv {
 	AGENTS_DEVIN_MESSAGE_SENDER_TOKEN?: string;
 }
 
-function distinctLanes(input: z.infer<typeof dispatcherConfig>): boolean {
+function distinctLanes(input: v.InferOutput<typeof dispatcherConfig>): boolean {
 	const lanes = new Set<string>();
 	const bindings = new Set<string>();
 	const handles = new Set<string>();
@@ -133,11 +163,11 @@ function distinctLanes(input: z.infer<typeof dispatcherConfig>): boolean {
 }
 
 function immutableDispatcherConfig(input: unknown): DevinDispatcherConfig | null {
-	const parsed = dispatcherConfig.safeParse(input);
-	if (!parsed.success || !distinctLanes(parsed.data)) return null;
-	for (const row of parsed.data.lanes) Object.freeze(row);
-	Object.freeze(parsed.data.lanes);
-	return Object.freeze(parsed.data) as DevinDispatcherConfig;
+	const parsed = v.safeParse(dispatcherConfig, input);
+	if (!parsed.success || !distinctLanes(parsed.output)) return null;
+	for (const row of parsed.output.lanes) Object.freeze(row);
+	Object.freeze(parsed.output.lanes);
+	return Object.freeze(parsed.output) as DevinDispatcherConfig;
 }
 
 /**
@@ -222,9 +252,9 @@ function validateTrackEvidence(
 	lane: DevinDispatcherLane,
 	trackInput: unknown,
 ): ValidatedTrack {
-	const parsedTrack = trackEvidence.safeParse(trackInput);
+	const parsedTrack = v.safeParse(trackEvidence, trackInput);
 	if (!parsedTrack.success) return { kind: "inactive", reason: "track-authorization-missing" };
-	const track = parsedTrack.data;
+	const track = parsedTrack.output;
 	return track.workspaceId === workspaceId &&
 		track.lane === lane.lane &&
 		track.bindingId === lane.bindingId
@@ -273,9 +303,9 @@ export function parseDevinProviderEvidenceEligibility(
 	now: number,
 	freshnessMs: number,
 ): DevinProviderEvidence | null {
-	const parsed = providerEvidence.safeParse(input);
+	const parsed = v.safeParse(providerEvidence, input);
 	if (!parsed.success) return null;
-	const evidence = parsed.data;
+	const evidence = parsed.output;
 	if (evidence.billing !== "free" || !evidence.freeEligibilityConfirmed || !evidence.tokenPresent) {
 		return null;
 	}
@@ -453,9 +483,9 @@ export async function runDevinDispatch(
 	}
 	if (!input.observation.episodeKey) return { kind: "blocked", reasons: ["episode-missing"] };
 
-	const parsedProvider = providerEvidence.safeParse(input.providerInput);
+	const parsedProvider = v.safeParse(providerEvidence, input.providerInput);
 	if (!parsedProvider.success) return { kind: "inactive", reason: "billing-evidence-missing" };
-	const provider = parsedProvider.data;
+	const provider = parsedProvider.output;
 	const eligibility = evaluateDispatch({
 		scope: {
 			lane: input.lane.lane,
@@ -621,15 +651,15 @@ export async function runDevinDispatch(
 	// a missing, extra or duplicate row is rejected before any map is built, because a
 	// lookup table silently forgives all three.
 	const requiredKeys = new Set(input.requiredLanes.map((row) => `${row.lane}:${row.bindingId}`));
-	const freshTracks = new Map<string, z.infer<typeof finalLaneRead>>();
+	const freshTracks = new Map<string, v.InferOutput<typeof finalLaneRead>>();
 	for (const row of finalRead.tracks) {
-		const parsedRow = finalLaneRead.safeParse(row);
+		const parsedRow = v.safeParse(finalLaneRead, row);
 		if (!parsedRow.success) return { kind: "blocked", reasons: ["final-evidence-malformed"] };
-		const key = `${parsedRow.data.lane}:${parsedRow.data.bindingId}`;
+		const key = `${parsedRow.output.lane}:${parsedRow.output.bindingId}`;
 		if (freshTracks.has(key) || !requiredKeys.has(key)) {
 			return { kind: "blocked", reasons: ["final-evidence-set-mismatch"] };
 		}
-		freshTracks.set(key, parsedRow.data);
+		freshTracks.set(key, parsedRow.output);
 	}
 	if (freshTracks.size !== requiredKeys.size) {
 		return { kind: "blocked", reasons: ["final-evidence-set-mismatch"] };
@@ -638,19 +668,19 @@ export async function runDevinDispatch(
 	// configured set, and every row carrying the full pins of its original read.
 	const baselines = new Map<
 		string,
-		{ evidence: DevinTrackAdmissionEvidence; reReadPins: z.infer<typeof reReadPins> }
+		{ evidence: DevinTrackAdmissionEvidence; reReadPins: v.InferOutput<typeof reReadPins> }
 	>();
 	for (const row of input.laneTrackBaselines) {
 		const key = `${row.lane}:${row.bindingId}`;
 		if (baselines.has(key) || !requiredKeys.has(key)) {
 			return { kind: "blocked", reasons: ["final-baseline-invalid"] };
 		}
-		const evidence = trackEvidence.safeParse(row.evidence);
-		const pins = reReadPins.safeParse(row.reReadPins);
+		const evidence = v.safeParse(trackEvidence, row.evidence);
+		const pins = v.safeParse(reReadPins, row.reReadPins);
 		if (!evidence.success || !pins.success) {
 			return { kind: "blocked", reasons: ["final-baseline-invalid"] };
 		}
-		baselines.set(key, { evidence: evidence.data, reReadPins: pins.data });
+		baselines.set(key, { evidence: evidence.output, reReadPins: pins.output });
 	}
 	if (baselines.size !== requiredKeys.size) {
 		return { kind: "blocked", reasons: ["final-baseline-invalid"] };
@@ -710,19 +740,19 @@ export async function runDevinDispatch(
 
 	// The candidate's provider authorization, fresh: same content or nothing, with the
 	// same non-regressing clock discipline.
-	const freshProvider = providerEvidence.safeParse(finalRead.provider);
+	const freshProvider = v.safeParse(providerEvidence, finalRead.provider);
 	if (!freshProvider.success) return { kind: "blocked", reasons: ["final-evidence-missing"] };
 	if (
-		freshProvider.data.billing !== provider.billing ||
-		freshProvider.data.freeEligibilityConfirmed !== provider.freeEligibilityConfirmed ||
-		freshProvider.data.tokenPresent !== provider.tokenPresent
+		freshProvider.output.billing !== provider.billing ||
+		freshProvider.output.freeEligibilityConfirmed !== provider.freeEligibilityConfirmed ||
+		freshProvider.output.tokenPresent !== provider.tokenPresent
 	) {
 		return { kind: "blocked", reasons: ["final-evidence-changed"] };
 	}
 	if (
 		!clockNonRegressing(
 			provider.providerEvidenceAt,
-			freshProvider.data.providerEvidenceAt,
+			freshProvider.output.providerEvidenceAt,
 			boundaryNow,
 			input.freshnessMs,
 		)
@@ -774,7 +804,7 @@ export async function runDevinDispatch(
 	if (!batch.written) return { kind: "blocked", reasons: [batch.reason ?? "final-ingest-refused"] };
 
 	const authorizedTrack = candidateFresh.evidence;
-	const authorizedProvider = freshProvider.data;
+	const authorizedProvider = freshProvider.output;
 	claimNow = boundaryNow;
 
 	// Eligibility is re-evaluated on the fresh evidence at the boundary's own moment:

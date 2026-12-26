@@ -1,0 +1,2714 @@
+[
+	{
+		"kept": {
+			"enabled": true,
+			"workspaceId": "ws-1",
+			"lanes": [
+				{
+					"bindingId": "devin",
+					"lane": "review",
+					"sessionHandle": "h-review",
+					"dispatcherSender": "sender-1"
+				},
+				{
+					"bindingId": "codex",
+					"lane": "build",
+					"sessionHandle": "h-build",
+					"dispatcherSender": "sender-1"
+				}
+			]
+		}
+	},
+	{
+		"kept": {
+			"enabled": true,
+			"workspaceId": "ws-1",
+			"lanes": [
+				{
+					"bindingId": "devin",
+					"lane": "review",
+					"sessionHandle": "h-review",
+					"dispatcherSender": "sender-1"
+				},
+				{
+					"bindingId": "codex",
+					"lane": "build",
+					"sessionHandle": "h-build",
+					"dispatcherSender": "sender-1"
+				}
+			]
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"enabled": true,
+			"workspaceId": "a",
+			"lanes": [
+				{
+					"bindingId": "devin",
+					"lane": "review",
+					"sessionHandle": "h-review",
+					"dispatcherSender": "sender-1"
+				},
+				{
+					"bindingId": "codex",
+					"lane": "build",
+					"sessionHandle": "h-build",
+					"dispatcherSender": "sender-1"
+				}
+			]
+		}
+	},
+	{
+		"kept": {
+			"enabled": true,
+			"workspaceId": "A1._:-",
+			"lanes": [
+				{
+					"bindingId": "devin",
+					"lane": "review",
+					"sessionHandle": "h-review",
+					"dispatcherSender": "sender-1"
+				},
+				{
+					"bindingId": "codex",
+					"lane": "build",
+					"sessionHandle": "h-build",
+					"dispatcherSender": "sender-1"
+				}
+			]
+		}
+	},
+	{
+		"kept": {
+			"enabled": true,
+			"workspaceId": "1abc",
+			"lanes": [
+				{
+					"bindingId": "devin",
+					"lane": "review",
+					"sessionHandle": "h-review",
+					"dispatcherSender": "sender-1"
+				},
+				{
+					"bindingId": "codex",
+					"lane": "build",
+					"sessionHandle": "h-build",
+					"dispatcherSender": "sender-1"
+				}
+			]
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"enabled": true,
+			"workspaceId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"lanes": [
+				{
+					"bindingId": "devin",
+					"lane": "review",
+					"sessionHandle": "h-review",
+					"dispatcherSender": "sender-1"
+				},
+				{
+					"bindingId": "codex",
+					"lane": "build",
+					"sessionHandle": "h-build",
+					"dispatcherSender": "sender-1"
+				}
+			]
+		}
+	},
+	{ "kept": false },
+	{
+		"kept": {
+			"enabled": true,
+			"workspaceId": "devin-1",
+			"lanes": [
+				{
+					"bindingId": "devin",
+					"lane": "review",
+					"sessionHandle": "h-review",
+					"dispatcherSender": "sender-1"
+				},
+				{
+					"bindingId": "codex",
+					"lane": "build",
+					"sessionHandle": "h-build",
+					"dispatcherSender": "sender-1"
+				}
+			]
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"enabled": true,
+			"workspaceId": "5",
+			"lanes": [
+				{
+					"bindingId": "devin",
+					"lane": "review",
+					"sessionHandle": "h-review",
+					"dispatcherSender": "sender-1"
+				},
+				{
+					"bindingId": "codex",
+					"lane": "build",
+					"sessionHandle": "h-build",
+					"dispatcherSender": "sender-1"
+				}
+			]
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"enabled": true,
+			"workspaceId": "ws-1",
+			"lanes": [
+				{
+					"bindingId": "devin",
+					"lane": "review",
+					"sessionHandle": "a",
+					"dispatcherSender": "sender-1"
+				},
+				{
+					"bindingId": "codex",
+					"lane": "build",
+					"sessionHandle": "h-build",
+					"dispatcherSender": "sender-1"
+				}
+			]
+		}
+	},
+	{
+		"kept": {
+			"enabled": true,
+			"workspaceId": "ws-1",
+			"lanes": [
+				{
+					"bindingId": "devin",
+					"lane": "review",
+					"sessionHandle": "A1._:-",
+					"dispatcherSender": "sender-1"
+				},
+				{
+					"bindingId": "codex",
+					"lane": "build",
+					"sessionHandle": "h-build",
+					"dispatcherSender": "sender-1"
+				}
+			]
+		}
+	},
+	{
+		"kept": {
+			"enabled": true,
+			"workspaceId": "ws-1",
+			"lanes": [
+				{
+					"bindingId": "devin",
+					"lane": "review",
+					"sessionHandle": "1abc",
+					"dispatcherSender": "sender-1"
+				},
+				{
+					"bindingId": "codex",
+					"lane": "build",
+					"sessionHandle": "h-build",
+					"dispatcherSender": "sender-1"
+				}
+			]
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"enabled": true,
+			"workspaceId": "ws-1",
+			"lanes": [
+				{
+					"bindingId": "devin",
+					"lane": "review",
+					"sessionHandle": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"dispatcherSender": "sender-1"
+				},
+				{
+					"bindingId": "codex",
+					"lane": "build",
+					"sessionHandle": "h-build",
+					"dispatcherSender": "sender-1"
+				}
+			]
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"enabled": true,
+			"workspaceId": "ws-1",
+			"lanes": [
+				{
+					"bindingId": "devin",
+					"lane": "review",
+					"sessionHandle": "h-review",
+					"dispatcherSender": "sender-1"
+				},
+				{
+					"bindingId": "codex",
+					"lane": "build",
+					"sessionHandle": "h-build",
+					"dispatcherSender": "sender-1"
+				}
+			]
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"enabled": true,
+			"workspaceId": "ws-1",
+			"lanes": [
+				{
+					"bindingId": "devin",
+					"lane": "review",
+					"sessionHandle": "5",
+					"dispatcherSender": "sender-1"
+				},
+				{
+					"bindingId": "codex",
+					"lane": "build",
+					"sessionHandle": "h-build",
+					"dispatcherSender": "sender-1"
+				}
+			]
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"enabled": true,
+			"workspaceId": "ws-1",
+			"lanes": [
+				{
+					"bindingId": "devin",
+					"lane": "review",
+					"sessionHandle": "h-review",
+					"dispatcherSender": "sender-1"
+				},
+				{
+					"bindingId": "codex",
+					"lane": "build",
+					"sessionHandle": "h-build",
+					"dispatcherSender": "sender-1"
+				}
+			]
+		}
+	},
+	{
+		"kept": {
+			"enabled": true,
+			"workspaceId": "ws-1",
+			"lanes": [
+				{
+					"bindingId": "devin",
+					"lane": "a",
+					"sessionHandle": "h-a",
+					"dispatcherSender": "sender-1"
+				},
+				{
+					"bindingId": "codex",
+					"lane": "build",
+					"sessionHandle": "h-build",
+					"dispatcherSender": "sender-1"
+				}
+			]
+		}
+	},
+	{
+		"kept": {
+			"enabled": true,
+			"workspaceId": "ws-1",
+			"lanes": [
+				{
+					"bindingId": "devin",
+					"lane": "a-1",
+					"sessionHandle": "h-a-1",
+					"dispatcherSender": "sender-1"
+				},
+				{
+					"bindingId": "codex",
+					"lane": "build",
+					"sessionHandle": "h-build",
+					"dispatcherSender": "sender-1"
+				}
+			]
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"enabled": true,
+			"workspaceId": "ws-1",
+			"lanes": [
+				{
+					"bindingId": "devin",
+					"lane": "abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+					"sessionHandle": "h-abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+					"dispatcherSender": "sender-1"
+				},
+				{
+					"bindingId": "codex",
+					"lane": "build",
+					"sessionHandle": "h-build",
+					"dispatcherSender": "sender-1"
+				}
+			]
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"enabled": true,
+			"workspaceId": "ws-1",
+			"lanes": [
+				{
+					"bindingId": "devin",
+					"lane": "review",
+					"sessionHandle": "h-review",
+					"dispatcherSender": "sender-1"
+				},
+				{
+					"bindingId": "codex",
+					"lane": "build",
+					"sessionHandle": "h-build",
+					"dispatcherSender": "sender-1"
+				}
+			]
+		}
+	},
+	{
+		"kept": {
+			"enabled": true,
+			"workspaceId": "ws-1",
+			"lanes": [
+				{
+					"bindingId": "a",
+					"lane": "review",
+					"sessionHandle": "h-review",
+					"dispatcherSender": "sender-1"
+				},
+				{
+					"bindingId": "codex",
+					"lane": "build",
+					"sessionHandle": "h-build",
+					"dispatcherSender": "sender-1"
+				}
+			]
+		}
+	},
+	{
+		"kept": {
+			"enabled": true,
+			"workspaceId": "ws-1",
+			"lanes": [
+				{
+					"bindingId": "a-1",
+					"lane": "review",
+					"sessionHandle": "h-review",
+					"dispatcherSender": "sender-1"
+				},
+				{
+					"bindingId": "codex",
+					"lane": "build",
+					"sessionHandle": "h-build",
+					"dispatcherSender": "sender-1"
+				}
+			]
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"enabled": true,
+			"workspaceId": "ws-1",
+			"lanes": [
+				{
+					"bindingId": "abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+					"lane": "review",
+					"sessionHandle": "h-review",
+					"dispatcherSender": "sender-1"
+				},
+				{
+					"bindingId": "codex",
+					"lane": "build",
+					"sessionHandle": "h-build",
+					"dispatcherSender": "sender-1"
+				}
+			]
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"authenticated": true,
+			"workspaceId": "ws-1",
+			"lane": "review",
+			"bindingId": "devin",
+			"ownerLane": "build",
+			"ownerBindingId": "codex",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"trackTaskState": "in progress",
+			"trackApprovalPositive": true,
+			"evidenceAt": 1700000000000,
+			"approvalExpiresAt": 1700000600000,
+			"holds": ["hold-1"],
+			"standby": {
+				"primaryTaskKey": "AGT-1",
+				"primaryEpisodeId": "episode 1",
+				"blockedBy": "provider",
+				"scanComplete": true,
+				"preapprovedPositive": false
+			}
+		}
+	},
+	{
+		"kept": {
+			"authenticated": true,
+			"workspaceId": "ws-1",
+			"lane": "review",
+			"bindingId": "devin",
+			"ownerLane": "build",
+			"ownerBindingId": "codex",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"trackTaskState": "in progress",
+			"trackApprovalPositive": true,
+			"evidenceAt": 1700000000000,
+			"approvalExpiresAt": 1700000600000,
+			"holds": ["hold-1"],
+			"standby": {
+				"primaryTaskKey": "AGT-1",
+				"primaryEpisodeId": "episode 1",
+				"blockedBy": "provider",
+				"scanComplete": true,
+				"preapprovedPositive": false
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"authenticated": true,
+			"workspaceId": "a",
+			"lane": "review",
+			"bindingId": "devin",
+			"ownerLane": "build",
+			"ownerBindingId": "codex",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"trackTaskState": "in progress",
+			"trackApprovalPositive": true,
+			"evidenceAt": 1700000000000,
+			"approvalExpiresAt": 1700000600000,
+			"holds": ["hold-1"],
+			"standby": {
+				"primaryTaskKey": "AGT-1",
+				"primaryEpisodeId": "episode 1",
+				"blockedBy": "provider",
+				"scanComplete": true,
+				"preapprovedPositive": false
+			}
+		}
+	},
+	{
+		"kept": {
+			"authenticated": true,
+			"workspaceId": "A1._:-",
+			"lane": "review",
+			"bindingId": "devin",
+			"ownerLane": "build",
+			"ownerBindingId": "codex",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"trackTaskState": "in progress",
+			"trackApprovalPositive": true,
+			"evidenceAt": 1700000000000,
+			"approvalExpiresAt": 1700000600000,
+			"holds": ["hold-1"],
+			"standby": {
+				"primaryTaskKey": "AGT-1",
+				"primaryEpisodeId": "episode 1",
+				"blockedBy": "provider",
+				"scanComplete": true,
+				"preapprovedPositive": false
+			}
+		}
+	},
+	{
+		"kept": {
+			"authenticated": true,
+			"workspaceId": "1abc",
+			"lane": "review",
+			"bindingId": "devin",
+			"ownerLane": "build",
+			"ownerBindingId": "codex",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"trackTaskState": "in progress",
+			"trackApprovalPositive": true,
+			"evidenceAt": 1700000000000,
+			"approvalExpiresAt": 1700000600000,
+			"holds": ["hold-1"],
+			"standby": {
+				"primaryTaskKey": "AGT-1",
+				"primaryEpisodeId": "episode 1",
+				"blockedBy": "provider",
+				"scanComplete": true,
+				"preapprovedPositive": false
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"authenticated": true,
+			"workspaceId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"lane": "review",
+			"bindingId": "devin",
+			"ownerLane": "build",
+			"ownerBindingId": "codex",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"trackTaskState": "in progress",
+			"trackApprovalPositive": true,
+			"evidenceAt": 1700000000000,
+			"approvalExpiresAt": 1700000600000,
+			"holds": ["hold-1"],
+			"standby": {
+				"primaryTaskKey": "AGT-1",
+				"primaryEpisodeId": "episode 1",
+				"blockedBy": "provider",
+				"scanComplete": true,
+				"preapprovedPositive": false
+			}
+		}
+	},
+	{ "kept": false },
+	{
+		"kept": {
+			"authenticated": true,
+			"workspaceId": "devin-1",
+			"lane": "review",
+			"bindingId": "devin",
+			"ownerLane": "build",
+			"ownerBindingId": "codex",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"trackTaskState": "in progress",
+			"trackApprovalPositive": true,
+			"evidenceAt": 1700000000000,
+			"approvalExpiresAt": 1700000600000,
+			"holds": ["hold-1"],
+			"standby": {
+				"primaryTaskKey": "AGT-1",
+				"primaryEpisodeId": "episode 1",
+				"blockedBy": "provider",
+				"scanComplete": true,
+				"preapprovedPositive": false
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"authenticated": true,
+			"workspaceId": "5",
+			"lane": "review",
+			"bindingId": "devin",
+			"ownerLane": "build",
+			"ownerBindingId": "codex",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"trackTaskState": "in progress",
+			"trackApprovalPositive": true,
+			"evidenceAt": 1700000000000,
+			"approvalExpiresAt": 1700000600000,
+			"holds": ["hold-1"],
+			"standby": {
+				"primaryTaskKey": "AGT-1",
+				"primaryEpisodeId": "episode 1",
+				"blockedBy": "provider",
+				"scanComplete": true,
+				"preapprovedPositive": false
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"authenticated": true,
+			"workspaceId": "ws-1",
+			"lane": "review",
+			"bindingId": "devin",
+			"ownerLane": "build",
+			"ownerBindingId": "codex",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"trackTaskState": "in progress",
+			"trackApprovalPositive": true,
+			"evidenceAt": 1700000000000,
+			"approvalExpiresAt": 1700000600000,
+			"holds": ["hold-1"],
+			"standby": {
+				"primaryTaskKey": "AGT-1",
+				"primaryEpisodeId": "episode 1",
+				"blockedBy": "provider",
+				"scanComplete": true,
+				"preapprovedPositive": false
+			}
+		}
+	},
+	{
+		"kept": {
+			"authenticated": true,
+			"workspaceId": "ws-1",
+			"lane": "a",
+			"bindingId": "devin",
+			"ownerLane": "build",
+			"ownerBindingId": "codex",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"trackTaskState": "in progress",
+			"trackApprovalPositive": true,
+			"evidenceAt": 1700000000000,
+			"approvalExpiresAt": 1700000600000,
+			"holds": ["hold-1"],
+			"standby": {
+				"primaryTaskKey": "AGT-1",
+				"primaryEpisodeId": "episode 1",
+				"blockedBy": "provider",
+				"scanComplete": true,
+				"preapprovedPositive": false
+			}
+		}
+	},
+	{
+		"kept": {
+			"authenticated": true,
+			"workspaceId": "ws-1",
+			"lane": "a-1",
+			"bindingId": "devin",
+			"ownerLane": "build",
+			"ownerBindingId": "codex",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"trackTaskState": "in progress",
+			"trackApprovalPositive": true,
+			"evidenceAt": 1700000000000,
+			"approvalExpiresAt": 1700000600000,
+			"holds": ["hold-1"],
+			"standby": {
+				"primaryTaskKey": "AGT-1",
+				"primaryEpisodeId": "episode 1",
+				"blockedBy": "provider",
+				"scanComplete": true,
+				"preapprovedPositive": false
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"authenticated": true,
+			"workspaceId": "ws-1",
+			"lane": "abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+			"bindingId": "devin",
+			"ownerLane": "build",
+			"ownerBindingId": "codex",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"trackTaskState": "in progress",
+			"trackApprovalPositive": true,
+			"evidenceAt": 1700000000000,
+			"approvalExpiresAt": 1700000600000,
+			"holds": ["hold-1"],
+			"standby": {
+				"primaryTaskKey": "AGT-1",
+				"primaryEpisodeId": "episode 1",
+				"blockedBy": "provider",
+				"scanComplete": true,
+				"preapprovedPositive": false
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"authenticated": true,
+			"workspaceId": "ws-1",
+			"lane": "review",
+			"bindingId": "devin",
+			"ownerLane": "build",
+			"ownerBindingId": "codex",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"trackTaskState": "in progress",
+			"trackApprovalPositive": true,
+			"evidenceAt": 1700000000000,
+			"approvalExpiresAt": 1700000600000,
+			"holds": ["hold-1"],
+			"standby": {
+				"primaryTaskKey": "AGT-1",
+				"primaryEpisodeId": "episode 1",
+				"blockedBy": "provider",
+				"scanComplete": true,
+				"preapprovedPositive": false
+			}
+		}
+	},
+	{
+		"kept": {
+			"authenticated": true,
+			"workspaceId": "ws-1",
+			"lane": "review",
+			"bindingId": "a",
+			"ownerLane": "build",
+			"ownerBindingId": "codex",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"trackTaskState": "in progress",
+			"trackApprovalPositive": true,
+			"evidenceAt": 1700000000000,
+			"approvalExpiresAt": 1700000600000,
+			"holds": ["hold-1"],
+			"standby": {
+				"primaryTaskKey": "AGT-1",
+				"primaryEpisodeId": "episode 1",
+				"blockedBy": "provider",
+				"scanComplete": true,
+				"preapprovedPositive": false
+			}
+		}
+	},
+	{
+		"kept": {
+			"authenticated": true,
+			"workspaceId": "ws-1",
+			"lane": "review",
+			"bindingId": "a-1",
+			"ownerLane": "build",
+			"ownerBindingId": "codex",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"trackTaskState": "in progress",
+			"trackApprovalPositive": true,
+			"evidenceAt": 1700000000000,
+			"approvalExpiresAt": 1700000600000,
+			"holds": ["hold-1"],
+			"standby": {
+				"primaryTaskKey": "AGT-1",
+				"primaryEpisodeId": "episode 1",
+				"blockedBy": "provider",
+				"scanComplete": true,
+				"preapprovedPositive": false
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"authenticated": true,
+			"workspaceId": "ws-1",
+			"lane": "review",
+			"bindingId": "abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+			"ownerLane": "build",
+			"ownerBindingId": "codex",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"trackTaskState": "in progress",
+			"trackApprovalPositive": true,
+			"evidenceAt": 1700000000000,
+			"approvalExpiresAt": 1700000600000,
+			"holds": ["hold-1"],
+			"standby": {
+				"primaryTaskKey": "AGT-1",
+				"primaryEpisodeId": "episode 1",
+				"blockedBy": "provider",
+				"scanComplete": true,
+				"preapprovedPositive": false
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"authenticated": true,
+			"workspaceId": "ws-1",
+			"lane": "review",
+			"bindingId": "devin",
+			"ownerLane": "review",
+			"ownerBindingId": "codex",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"trackTaskState": "in progress",
+			"trackApprovalPositive": true,
+			"evidenceAt": 1700000000000,
+			"approvalExpiresAt": 1700000600000,
+			"holds": ["hold-1"],
+			"standby": {
+				"primaryTaskKey": "AGT-1",
+				"primaryEpisodeId": "episode 1",
+				"blockedBy": "provider",
+				"scanComplete": true,
+				"preapprovedPositive": false
+			}
+		}
+	},
+	{
+		"kept": {
+			"authenticated": true,
+			"workspaceId": "ws-1",
+			"lane": "review",
+			"bindingId": "devin",
+			"ownerLane": "a",
+			"ownerBindingId": "codex",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"trackTaskState": "in progress",
+			"trackApprovalPositive": true,
+			"evidenceAt": 1700000000000,
+			"approvalExpiresAt": 1700000600000,
+			"holds": ["hold-1"],
+			"standby": {
+				"primaryTaskKey": "AGT-1",
+				"primaryEpisodeId": "episode 1",
+				"blockedBy": "provider",
+				"scanComplete": true,
+				"preapprovedPositive": false
+			}
+		}
+	},
+	{
+		"kept": {
+			"authenticated": true,
+			"workspaceId": "ws-1",
+			"lane": "review",
+			"bindingId": "devin",
+			"ownerLane": "a-1",
+			"ownerBindingId": "codex",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"trackTaskState": "in progress",
+			"trackApprovalPositive": true,
+			"evidenceAt": 1700000000000,
+			"approvalExpiresAt": 1700000600000,
+			"holds": ["hold-1"],
+			"standby": {
+				"primaryTaskKey": "AGT-1",
+				"primaryEpisodeId": "episode 1",
+				"blockedBy": "provider",
+				"scanComplete": true,
+				"preapprovedPositive": false
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"authenticated": true,
+			"workspaceId": "ws-1",
+			"lane": "review",
+			"bindingId": "devin",
+			"ownerLane": "abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+			"ownerBindingId": "codex",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"trackTaskState": "in progress",
+			"trackApprovalPositive": true,
+			"evidenceAt": 1700000000000,
+			"approvalExpiresAt": 1700000600000,
+			"holds": ["hold-1"],
+			"standby": {
+				"primaryTaskKey": "AGT-1",
+				"primaryEpisodeId": "episode 1",
+				"blockedBy": "provider",
+				"scanComplete": true,
+				"preapprovedPositive": false
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"authenticated": true,
+			"workspaceId": "ws-1",
+			"lane": "review",
+			"bindingId": "devin",
+			"ownerLane": "build",
+			"ownerBindingId": "devin",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"trackTaskState": "in progress",
+			"trackApprovalPositive": true,
+			"evidenceAt": 1700000000000,
+			"approvalExpiresAt": 1700000600000,
+			"holds": ["hold-1"],
+			"standby": {
+				"primaryTaskKey": "AGT-1",
+				"primaryEpisodeId": "episode 1",
+				"blockedBy": "provider",
+				"scanComplete": true,
+				"preapprovedPositive": false
+			}
+		}
+	},
+	{
+		"kept": {
+			"authenticated": true,
+			"workspaceId": "ws-1",
+			"lane": "review",
+			"bindingId": "devin",
+			"ownerLane": "build",
+			"ownerBindingId": "a",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"trackTaskState": "in progress",
+			"trackApprovalPositive": true,
+			"evidenceAt": 1700000000000,
+			"approvalExpiresAt": 1700000600000,
+			"holds": ["hold-1"],
+			"standby": {
+				"primaryTaskKey": "AGT-1",
+				"primaryEpisodeId": "episode 1",
+				"blockedBy": "provider",
+				"scanComplete": true,
+				"preapprovedPositive": false
+			}
+		}
+	},
+	{
+		"kept": {
+			"authenticated": true,
+			"workspaceId": "ws-1",
+			"lane": "review",
+			"bindingId": "devin",
+			"ownerLane": "build",
+			"ownerBindingId": "a-1",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"trackTaskState": "in progress",
+			"trackApprovalPositive": true,
+			"evidenceAt": 1700000000000,
+			"approvalExpiresAt": 1700000600000,
+			"holds": ["hold-1"],
+			"standby": {
+				"primaryTaskKey": "AGT-1",
+				"primaryEpisodeId": "episode 1",
+				"blockedBy": "provider",
+				"scanComplete": true,
+				"preapprovedPositive": false
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"authenticated": true,
+			"workspaceId": "ws-1",
+			"lane": "review",
+			"bindingId": "devin",
+			"ownerLane": "build",
+			"ownerBindingId": "abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"trackTaskState": "in progress",
+			"trackApprovalPositive": true,
+			"evidenceAt": 1700000000000,
+			"approvalExpiresAt": 1700000600000,
+			"holds": ["hold-1"],
+			"standby": {
+				"primaryTaskKey": "AGT-1",
+				"primaryEpisodeId": "episode 1",
+				"blockedBy": "provider",
+				"scanComplete": true,
+				"preapprovedPositive": false
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"authenticated": true,
+			"workspaceId": "ws-1",
+			"lane": "review",
+			"bindingId": "devin",
+			"ownerLane": "build",
+			"ownerBindingId": "codex",
+			"taskKey": "a",
+			"taskRevision": 3,
+			"trackTaskState": "in progress",
+			"trackApprovalPositive": true,
+			"evidenceAt": 1700000000000,
+			"approvalExpiresAt": 1700000600000,
+			"holds": ["hold-1"],
+			"standby": {
+				"primaryTaskKey": "AGT-1",
+				"primaryEpisodeId": "episode 1",
+				"blockedBy": "provider",
+				"scanComplete": true,
+				"preapprovedPositive": false
+			}
+		}
+	},
+	{
+		"kept": {
+			"authenticated": true,
+			"workspaceId": "ws-1",
+			"lane": "review",
+			"bindingId": "devin",
+			"ownerLane": "build",
+			"ownerBindingId": "codex",
+			"taskKey": "A1._:-",
+			"taskRevision": 3,
+			"trackTaskState": "in progress",
+			"trackApprovalPositive": true,
+			"evidenceAt": 1700000000000,
+			"approvalExpiresAt": 1700000600000,
+			"holds": ["hold-1"],
+			"standby": {
+				"primaryTaskKey": "AGT-1",
+				"primaryEpisodeId": "episode 1",
+				"blockedBy": "provider",
+				"scanComplete": true,
+				"preapprovedPositive": false
+			}
+		}
+	},
+	{
+		"kept": {
+			"authenticated": true,
+			"workspaceId": "ws-1",
+			"lane": "review",
+			"bindingId": "devin",
+			"ownerLane": "build",
+			"ownerBindingId": "codex",
+			"taskKey": "1abc",
+			"taskRevision": 3,
+			"trackTaskState": "in progress",
+			"trackApprovalPositive": true,
+			"evidenceAt": 1700000000000,
+			"approvalExpiresAt": 1700000600000,
+			"holds": ["hold-1"],
+			"standby": {
+				"primaryTaskKey": "AGT-1",
+				"primaryEpisodeId": "episode 1",
+				"blockedBy": "provider",
+				"scanComplete": true,
+				"preapprovedPositive": false
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"authenticated": true,
+			"workspaceId": "ws-1",
+			"lane": "review",
+			"bindingId": "devin",
+			"ownerLane": "build",
+			"ownerBindingId": "codex",
+			"taskKey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"taskRevision": 3,
+			"trackTaskState": "in progress",
+			"trackApprovalPositive": true,
+			"evidenceAt": 1700000000000,
+			"approvalExpiresAt": 1700000600000,
+			"holds": ["hold-1"],
+			"standby": {
+				"primaryTaskKey": "AGT-1",
+				"primaryEpisodeId": "episode 1",
+				"blockedBy": "provider",
+				"scanComplete": true,
+				"preapprovedPositive": false
+			}
+		}
+	},
+	{ "kept": false },
+	{
+		"kept": {
+			"authenticated": true,
+			"workspaceId": "ws-1",
+			"lane": "review",
+			"bindingId": "devin",
+			"ownerLane": "build",
+			"ownerBindingId": "codex",
+			"taskKey": "devin-1",
+			"taskRevision": 3,
+			"trackTaskState": "in progress",
+			"trackApprovalPositive": true,
+			"evidenceAt": 1700000000000,
+			"approvalExpiresAt": 1700000600000,
+			"holds": ["hold-1"],
+			"standby": {
+				"primaryTaskKey": "AGT-1",
+				"primaryEpisodeId": "episode 1",
+				"blockedBy": "provider",
+				"scanComplete": true,
+				"preapprovedPositive": false
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"authenticated": true,
+			"workspaceId": "ws-1",
+			"lane": "review",
+			"bindingId": "devin",
+			"ownerLane": "build",
+			"ownerBindingId": "codex",
+			"taskKey": "5",
+			"taskRevision": 3,
+			"trackTaskState": "in progress",
+			"trackApprovalPositive": true,
+			"evidenceAt": 1700000000000,
+			"approvalExpiresAt": 1700000600000,
+			"holds": ["hold-1"],
+			"standby": {
+				"primaryTaskKey": "AGT-1",
+				"primaryEpisodeId": "episode 1",
+				"blockedBy": "provider",
+				"scanComplete": true,
+				"preapprovedPositive": false
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"authenticated": true,
+			"workspaceId": "ws-1",
+			"lane": "review",
+			"bindingId": "devin",
+			"ownerLane": "build",
+			"ownerBindingId": "codex",
+			"taskKey": "AGT-1",
+			"taskRevision": 1,
+			"trackTaskState": "in progress",
+			"trackApprovalPositive": true,
+			"evidenceAt": 1700000000000,
+			"approvalExpiresAt": 1700000600000,
+			"holds": ["hold-1"],
+			"standby": {
+				"primaryTaskKey": "AGT-1",
+				"primaryEpisodeId": "episode 1",
+				"blockedBy": "provider",
+				"scanComplete": true,
+				"preapprovedPositive": false
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"authenticated": true,
+			"workspaceId": "ws-1",
+			"lane": "review",
+			"bindingId": "devin",
+			"ownerLane": "build",
+			"ownerBindingId": "codex",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"trackTaskState": "x",
+			"trackApprovalPositive": true,
+			"evidenceAt": 1700000000000,
+			"approvalExpiresAt": 1700000600000,
+			"holds": ["hold-1"],
+			"standby": {
+				"primaryTaskKey": "AGT-1",
+				"primaryEpisodeId": "episode 1",
+				"blockedBy": "provider",
+				"scanComplete": true,
+				"preapprovedPositive": false
+			}
+		}
+	},
+	{
+		"kept": {
+			"authenticated": true,
+			"workspaceId": "ws-1",
+			"lane": "review",
+			"bindingId": "devin",
+			"ownerLane": "build",
+			"ownerBindingId": "codex",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"trackTaskState": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+			"trackApprovalPositive": true,
+			"evidenceAt": 1700000000000,
+			"approvalExpiresAt": 1700000600000,
+			"holds": ["hold-1"],
+			"standby": {
+				"primaryTaskKey": "AGT-1",
+				"primaryEpisodeId": "episode 1",
+				"blockedBy": "provider",
+				"scanComplete": true,
+				"preapprovedPositive": false
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"authenticated": true,
+			"workspaceId": "ws-1",
+			"lane": "review",
+			"bindingId": "devin",
+			"ownerLane": "build",
+			"ownerBindingId": "codex",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"trackTaskState": "in progress",
+			"trackApprovalPositive": true,
+			"evidenceAt": 1700000000000,
+			"approvalExpiresAt": 1700000600000,
+			"holds": ["hold-1"],
+			"standby": {
+				"primaryTaskKey": "AGT-1",
+				"primaryEpisodeId": "episode 1",
+				"blockedBy": "provider",
+				"scanComplete": true,
+				"preapprovedPositive": false
+			}
+		}
+	},
+	{
+		"kept": {
+			"authenticated": true,
+			"workspaceId": "ws-1",
+			"lane": "review",
+			"bindingId": "devin",
+			"ownerLane": "build",
+			"ownerBindingId": "codex",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"trackTaskState": "in progress",
+			"trackApprovalPositive": false,
+			"evidenceAt": 1700000000000,
+			"approvalExpiresAt": 1700000600000,
+			"holds": ["hold-1"],
+			"standby": {
+				"primaryTaskKey": "AGT-1",
+				"primaryEpisodeId": "episode 1",
+				"blockedBy": "provider",
+				"scanComplete": true,
+				"preapprovedPositive": false
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"authenticated": true,
+			"workspaceId": "ws-1",
+			"lane": "review",
+			"bindingId": "devin",
+			"ownerLane": "build",
+			"ownerBindingId": "codex",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"trackTaskState": "in progress",
+			"trackApprovalPositive": true,
+			"evidenceAt": 0,
+			"approvalExpiresAt": 1700000600000,
+			"holds": ["hold-1"],
+			"standby": {
+				"primaryTaskKey": "AGT-1",
+				"primaryEpisodeId": "episode 1",
+				"blockedBy": "provider",
+				"scanComplete": true,
+				"preapprovedPositive": false
+			}
+		}
+	},
+	{
+		"kept": {
+			"authenticated": true,
+			"workspaceId": "ws-1",
+			"lane": "review",
+			"bindingId": "devin",
+			"ownerLane": "build",
+			"ownerBindingId": "codex",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"trackTaskState": "in progress",
+			"trackApprovalPositive": true,
+			"evidenceAt": -1,
+			"approvalExpiresAt": 1700000600000,
+			"holds": ["hold-1"],
+			"standby": {
+				"primaryTaskKey": "AGT-1",
+				"primaryEpisodeId": "episode 1",
+				"blockedBy": "provider",
+				"scanComplete": true,
+				"preapprovedPositive": false
+			}
+		}
+	},
+	{
+		"kept": {
+			"authenticated": true,
+			"workspaceId": "ws-1",
+			"lane": "review",
+			"bindingId": "devin",
+			"ownerLane": "build",
+			"ownerBindingId": "codex",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"trackTaskState": "in progress",
+			"trackApprovalPositive": true,
+			"evidenceAt": 1.5,
+			"approvalExpiresAt": 1700000600000,
+			"holds": ["hold-1"],
+			"standby": {
+				"primaryTaskKey": "AGT-1",
+				"primaryEpisodeId": "episode 1",
+				"blockedBy": "provider",
+				"scanComplete": true,
+				"preapprovedPositive": false
+			}
+		}
+	},
+	{
+		"kept": {
+			"authenticated": true,
+			"workspaceId": "ws-1",
+			"lane": "review",
+			"bindingId": "devin",
+			"ownerLane": "build",
+			"ownerBindingId": "codex",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"trackTaskState": "in progress",
+			"trackApprovalPositive": true,
+			"evidenceAt": 1e300,
+			"approvalExpiresAt": 1700000600000,
+			"holds": ["hold-1"],
+			"standby": {
+				"primaryTaskKey": "AGT-1",
+				"primaryEpisodeId": "episode 1",
+				"blockedBy": "provider",
+				"scanComplete": true,
+				"preapprovedPositive": false
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"authenticated": true,
+			"workspaceId": "ws-1",
+			"lane": "review",
+			"bindingId": "devin",
+			"ownerLane": "build",
+			"ownerBindingId": "codex",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"trackTaskState": "in progress",
+			"trackApprovalPositive": true,
+			"evidenceAt": 1700000000000,
+			"approvalExpiresAt": 0,
+			"holds": ["hold-1"],
+			"standby": {
+				"primaryTaskKey": "AGT-1",
+				"primaryEpisodeId": "episode 1",
+				"blockedBy": "provider",
+				"scanComplete": true,
+				"preapprovedPositive": false
+			}
+		}
+	},
+	{
+		"kept": {
+			"authenticated": true,
+			"workspaceId": "ws-1",
+			"lane": "review",
+			"bindingId": "devin",
+			"ownerLane": "build",
+			"ownerBindingId": "codex",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"trackTaskState": "in progress",
+			"trackApprovalPositive": true,
+			"evidenceAt": 1700000000000,
+			"approvalExpiresAt": -1,
+			"holds": ["hold-1"],
+			"standby": {
+				"primaryTaskKey": "AGT-1",
+				"primaryEpisodeId": "episode 1",
+				"blockedBy": "provider",
+				"scanComplete": true,
+				"preapprovedPositive": false
+			}
+		}
+	},
+	{
+		"kept": {
+			"authenticated": true,
+			"workspaceId": "ws-1",
+			"lane": "review",
+			"bindingId": "devin",
+			"ownerLane": "build",
+			"ownerBindingId": "codex",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"trackTaskState": "in progress",
+			"trackApprovalPositive": true,
+			"evidenceAt": 1700000000000,
+			"approvalExpiresAt": 1.5,
+			"holds": ["hold-1"],
+			"standby": {
+				"primaryTaskKey": "AGT-1",
+				"primaryEpisodeId": "episode 1",
+				"blockedBy": "provider",
+				"scanComplete": true,
+				"preapprovedPositive": false
+			}
+		}
+	},
+	{
+		"kept": {
+			"authenticated": true,
+			"workspaceId": "ws-1",
+			"lane": "review",
+			"bindingId": "devin",
+			"ownerLane": "build",
+			"ownerBindingId": "codex",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"trackTaskState": "in progress",
+			"trackApprovalPositive": true,
+			"evidenceAt": 1700000000000,
+			"approvalExpiresAt": 1e300,
+			"holds": ["hold-1"],
+			"standby": {
+				"primaryTaskKey": "AGT-1",
+				"primaryEpisodeId": "episode 1",
+				"blockedBy": "provider",
+				"scanComplete": true,
+				"preapprovedPositive": false
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"authenticated": true,
+			"workspaceId": "ws-1",
+			"lane": "review",
+			"bindingId": "devin",
+			"ownerLane": "build",
+			"ownerBindingId": "codex",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"trackTaskState": "in progress",
+			"trackApprovalPositive": true,
+			"evidenceAt": 1700000000000,
+			"approvalExpiresAt": 1700000600000,
+			"holds": [],
+			"standby": {
+				"primaryTaskKey": "AGT-1",
+				"primaryEpisodeId": "episode 1",
+				"blockedBy": "provider",
+				"scanComplete": true,
+				"preapprovedPositive": false
+			}
+		}
+	},
+	{
+		"kept": {
+			"authenticated": true,
+			"workspaceId": "ws-1",
+			"lane": "review",
+			"bindingId": "devin",
+			"ownerLane": "build",
+			"ownerBindingId": "codex",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"trackTaskState": "in progress",
+			"trackApprovalPositive": true,
+			"evidenceAt": 1700000000000,
+			"approvalExpiresAt": 1700000600000,
+			"holds": ["h", "h", "h", "h", "h", "h", "h", "h", "h", "h", "h", "h", "h", "h", "h", "h"],
+			"standby": {
+				"primaryTaskKey": "AGT-1",
+				"primaryEpisodeId": "episode 1",
+				"blockedBy": "provider",
+				"scanComplete": true,
+				"preapprovedPositive": false
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"authenticated": true,
+			"workspaceId": "ws-1",
+			"lane": "review",
+			"bindingId": "devin",
+			"ownerLane": "build",
+			"ownerBindingId": "codex",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"trackTaskState": "in progress",
+			"trackApprovalPositive": true,
+			"evidenceAt": 1700000000000,
+			"approvalExpiresAt": 1700000600000,
+			"holds": ["hold-1"]
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"authenticated": true,
+			"workspaceId": "ws-1",
+			"lane": "review",
+			"bindingId": "devin",
+			"ownerLane": "build",
+			"ownerBindingId": "codex",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"trackTaskState": "in progress",
+			"trackApprovalPositive": true,
+			"evidenceAt": 1700000000000,
+			"approvalExpiresAt": 1700000600000,
+			"holds": ["hold-1"],
+			"standby": {
+				"primaryTaskKey": "AGT-1",
+				"primaryEpisodeId": "episode 1",
+				"blockedBy": "worker-authored",
+				"scanComplete": true,
+				"preapprovedPositive": false
+			}
+		}
+	},
+	{
+		"kept": {
+			"authenticated": true,
+			"workspaceId": "ws-1",
+			"lane": "review",
+			"bindingId": "devin",
+			"ownerLane": "build",
+			"ownerBindingId": "codex",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"trackTaskState": "in progress",
+			"trackApprovalPositive": true,
+			"evidenceAt": 1700000000000,
+			"approvalExpiresAt": 1700000600000,
+			"holds": ["hold-1"],
+			"standby": {
+				"primaryTaskKey": "AGT-1",
+				"primaryEpisodeId": "episode 1",
+				"blockedBy": "policy",
+				"scanComplete": true,
+				"preapprovedPositive": false
+			}
+		}
+	},
+	{
+		"kept": {
+			"authenticated": true,
+			"workspaceId": "ws-1",
+			"lane": "review",
+			"bindingId": "devin",
+			"ownerLane": "build",
+			"ownerBindingId": "codex",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"trackTaskState": "in progress",
+			"trackApprovalPositive": true,
+			"evidenceAt": 1700000000000,
+			"approvalExpiresAt": 1700000600000,
+			"holds": ["hold-1"],
+			"standby": {
+				"primaryTaskKey": "AGT-1",
+				"primaryEpisodeId": "episode 1",
+				"blockedBy": "unknown",
+				"scanComplete": true,
+				"preapprovedPositive": false
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"authenticated": true,
+			"workspaceId": "ws-1",
+			"lane": "review",
+			"bindingId": "devin",
+			"ownerLane": "build",
+			"ownerBindingId": "codex",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"trackTaskState": "in progress",
+			"trackApprovalPositive": true,
+			"evidenceAt": 1700000000000,
+			"approvalExpiresAt": 1700000600000,
+			"holds": ["hold-1"]
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"authenticated": true,
+			"workspaceId": "ws-1",
+			"lane": "review",
+			"bindingId": "devin",
+			"ownerLane": "build",
+			"ownerBindingId": "codex",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"trackTaskState": "in progress",
+			"trackApprovalPositive": true,
+			"evidenceAt": 1700000000000,
+			"approvalExpiresAt": 1700000600000,
+			"holds": ["hold-1"]
+		}
+	},
+	{
+		"kept": {
+			"billing": "free",
+			"freeEligibilityConfirmed": true,
+			"providerEvidenceAt": 1700000000000,
+			"tokenPresent": true
+		}
+	},
+	{
+		"kept": {
+			"billing": "free",
+			"freeEligibilityConfirmed": true,
+			"providerEvidenceAt": 1700000000000,
+			"tokenPresent": true
+		}
+	},
+	{
+		"kept": {
+			"billing": "paid",
+			"freeEligibilityConfirmed": true,
+			"providerEvidenceAt": 1700000000000,
+			"tokenPresent": true
+		}
+	},
+	{
+		"kept": {
+			"billing": "unknown",
+			"freeEligibilityConfirmed": true,
+			"providerEvidenceAt": 1700000000000,
+			"tokenPresent": true
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"billing": "free",
+			"freeEligibilityConfirmed": true,
+			"providerEvidenceAt": 1700000000000,
+			"tokenPresent": true
+		}
+	},
+	{
+		"kept": {
+			"billing": "free",
+			"freeEligibilityConfirmed": false,
+			"providerEvidenceAt": 1700000000000,
+			"tokenPresent": true
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"billing": "free",
+			"freeEligibilityConfirmed": true,
+			"providerEvidenceAt": 0,
+			"tokenPresent": true
+		}
+	},
+	{
+		"kept": {
+			"billing": "free",
+			"freeEligibilityConfirmed": true,
+			"providerEvidenceAt": -1,
+			"tokenPresent": true
+		}
+	},
+	{
+		"kept": {
+			"billing": "free",
+			"freeEligibilityConfirmed": true,
+			"providerEvidenceAt": 1.5,
+			"tokenPresent": true
+		}
+	},
+	{
+		"kept": {
+			"billing": "free",
+			"freeEligibilityConfirmed": true,
+			"providerEvidenceAt": 1e300,
+			"tokenPresent": true
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"billing": "free",
+			"freeEligibilityConfirmed": true,
+			"providerEvidenceAt": 1700000000000,
+			"tokenPresent": true
+		}
+	},
+	{
+		"kept": {
+			"billing": "free",
+			"freeEligibilityConfirmed": true,
+			"providerEvidenceAt": 1700000000000,
+			"tokenPresent": false
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"trackWorkspaceId": "ws-1",
+			"taskKey": "AGT-1",
+			"registrationGeneration": "g-1",
+			"approvalId": "approval-1",
+			"approvalExpiresAt": 1700000600000,
+			"taskRevision": 3,
+			"evidenceAt": 1700000000000
+		}
+	},
+	{
+		"kept": {
+			"trackWorkspaceId": "a",
+			"taskKey": "AGT-1",
+			"registrationGeneration": "g-1",
+			"approvalId": "approval-1",
+			"approvalExpiresAt": 1700000600000,
+			"taskRevision": 3,
+			"evidenceAt": 1700000000000
+		}
+	},
+	{
+		"kept": {
+			"trackWorkspaceId": "A1._:-",
+			"taskKey": "AGT-1",
+			"registrationGeneration": "g-1",
+			"approvalId": "approval-1",
+			"approvalExpiresAt": 1700000600000,
+			"taskRevision": 3,
+			"evidenceAt": 1700000000000
+		}
+	},
+	{
+		"kept": {
+			"trackWorkspaceId": "1abc",
+			"taskKey": "AGT-1",
+			"registrationGeneration": "g-1",
+			"approvalId": "approval-1",
+			"approvalExpiresAt": 1700000600000,
+			"taskRevision": 3,
+			"evidenceAt": 1700000000000
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"trackWorkspaceId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"taskKey": "AGT-1",
+			"registrationGeneration": "g-1",
+			"approvalId": "approval-1",
+			"approvalExpiresAt": 1700000600000,
+			"taskRevision": 3,
+			"evidenceAt": 1700000000000
+		}
+	},
+	{ "kept": false },
+	{
+		"kept": {
+			"trackWorkspaceId": "devin-1",
+			"taskKey": "AGT-1",
+			"registrationGeneration": "g-1",
+			"approvalId": "approval-1",
+			"approvalExpiresAt": 1700000600000,
+			"taskRevision": 3,
+			"evidenceAt": 1700000000000
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"trackWorkspaceId": "5",
+			"taskKey": "AGT-1",
+			"registrationGeneration": "g-1",
+			"approvalId": "approval-1",
+			"approvalExpiresAt": 1700000600000,
+			"taskRevision": 3,
+			"evidenceAt": 1700000000000
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"trackWorkspaceId": "ws-1",
+			"taskKey": "a",
+			"registrationGeneration": "g-1",
+			"approvalId": "approval-1",
+			"approvalExpiresAt": 1700000600000,
+			"taskRevision": 3,
+			"evidenceAt": 1700000000000
+		}
+	},
+	{
+		"kept": {
+			"trackWorkspaceId": "ws-1",
+			"taskKey": "A1._:-",
+			"registrationGeneration": "g-1",
+			"approvalId": "approval-1",
+			"approvalExpiresAt": 1700000600000,
+			"taskRevision": 3,
+			"evidenceAt": 1700000000000
+		}
+	},
+	{
+		"kept": {
+			"trackWorkspaceId": "ws-1",
+			"taskKey": "1abc",
+			"registrationGeneration": "g-1",
+			"approvalId": "approval-1",
+			"approvalExpiresAt": 1700000600000,
+			"taskRevision": 3,
+			"evidenceAt": 1700000000000
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"trackWorkspaceId": "ws-1",
+			"taskKey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"registrationGeneration": "g-1",
+			"approvalId": "approval-1",
+			"approvalExpiresAt": 1700000600000,
+			"taskRevision": 3,
+			"evidenceAt": 1700000000000
+		}
+	},
+	{ "kept": false },
+	{
+		"kept": {
+			"trackWorkspaceId": "ws-1",
+			"taskKey": "devin-1",
+			"registrationGeneration": "g-1",
+			"approvalId": "approval-1",
+			"approvalExpiresAt": 1700000600000,
+			"taskRevision": 3,
+			"evidenceAt": 1700000000000
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"trackWorkspaceId": "ws-1",
+			"taskKey": "5",
+			"registrationGeneration": "g-1",
+			"approvalId": "approval-1",
+			"approvalExpiresAt": 1700000600000,
+			"taskRevision": 3,
+			"evidenceAt": 1700000000000
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"trackWorkspaceId": "ws-1",
+			"taskKey": "AGT-1",
+			"registrationGeneration": "x",
+			"approvalId": "approval-1",
+			"approvalExpiresAt": 1700000600000,
+			"taskRevision": 3,
+			"evidenceAt": 1700000000000
+		}
+	},
+	{
+		"kept": {
+			"trackWorkspaceId": "ws-1",
+			"taskKey": "AGT-1",
+			"registrationGeneration": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+			"approvalId": "approval-1",
+			"approvalExpiresAt": 1700000600000,
+			"taskRevision": 3,
+			"evidenceAt": 1700000000000
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"trackWorkspaceId": "ws-1",
+			"taskKey": "AGT-1",
+			"registrationGeneration": "g-1",
+			"approvalId": "x",
+			"approvalExpiresAt": 1700000600000,
+			"taskRevision": 3,
+			"evidenceAt": 1700000000000
+		}
+	},
+	{
+		"kept": {
+			"trackWorkspaceId": "ws-1",
+			"taskKey": "AGT-1",
+			"registrationGeneration": "g-1",
+			"approvalId": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+			"approvalExpiresAt": 1700000600000,
+			"taskRevision": 3,
+			"evidenceAt": 1700000000000
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"trackWorkspaceId": "ws-1",
+			"taskKey": "AGT-1",
+			"registrationGeneration": "g-1",
+			"approvalId": "approval-1",
+			"approvalExpiresAt": 0,
+			"taskRevision": 3,
+			"evidenceAt": 1700000000000
+		}
+	},
+	{
+		"kept": {
+			"trackWorkspaceId": "ws-1",
+			"taskKey": "AGT-1",
+			"registrationGeneration": "g-1",
+			"approvalId": "approval-1",
+			"approvalExpiresAt": -1,
+			"taskRevision": 3,
+			"evidenceAt": 1700000000000
+		}
+	},
+	{
+		"kept": {
+			"trackWorkspaceId": "ws-1",
+			"taskKey": "AGT-1",
+			"registrationGeneration": "g-1",
+			"approvalId": "approval-1",
+			"approvalExpiresAt": 1.5,
+			"taskRevision": 3,
+			"evidenceAt": 1700000000000
+		}
+	},
+	{
+		"kept": {
+			"trackWorkspaceId": "ws-1",
+			"taskKey": "AGT-1",
+			"registrationGeneration": "g-1",
+			"approvalId": "approval-1",
+			"approvalExpiresAt": 1e300,
+			"taskRevision": 3,
+			"evidenceAt": 1700000000000
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"trackWorkspaceId": "ws-1",
+			"taskKey": "AGT-1",
+			"registrationGeneration": "g-1",
+			"approvalId": "approval-1",
+			"approvalExpiresAt": 1700000600000,
+			"taskRevision": 1,
+			"evidenceAt": 1700000000000
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"trackWorkspaceId": "ws-1",
+			"taskKey": "AGT-1",
+			"registrationGeneration": "g-1",
+			"approvalId": "approval-1",
+			"approvalExpiresAt": 1700000600000,
+			"taskRevision": 3,
+			"evidenceAt": 0
+		}
+	},
+	{
+		"kept": {
+			"trackWorkspaceId": "ws-1",
+			"taskKey": "AGT-1",
+			"registrationGeneration": "g-1",
+			"approvalId": "approval-1",
+			"approvalExpiresAt": 1700000600000,
+			"taskRevision": 3,
+			"evidenceAt": -1
+		}
+	},
+	{
+		"kept": {
+			"trackWorkspaceId": "ws-1",
+			"taskKey": "AGT-1",
+			"registrationGeneration": "g-1",
+			"approvalId": "approval-1",
+			"approvalExpiresAt": 1700000600000,
+			"taskRevision": 3,
+			"evidenceAt": 1.5
+		}
+	},
+	{
+		"kept": {
+			"trackWorkspaceId": "ws-1",
+			"taskKey": "AGT-1",
+			"registrationGeneration": "g-1",
+			"approvalId": "approval-1",
+			"approvalExpiresAt": 1700000600000,
+			"taskRevision": 3,
+			"evidenceAt": 1e300
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"lane": "review",
+			"bindingId": "devin",
+			"evidence": {
+				"authenticated": true,
+				"workspaceId": "ws-1",
+				"lane": "review",
+				"bindingId": "devin",
+				"ownerLane": "build",
+				"ownerBindingId": "codex",
+				"taskKey": "AGT-1",
+				"taskRevision": 3,
+				"trackTaskState": "in progress",
+				"trackApprovalPositive": true,
+				"evidenceAt": 1700000000000,
+				"approvalExpiresAt": 1700000600000,
+				"holds": ["hold-1"],
+				"standby": {
+					"primaryTaskKey": "AGT-1",
+					"primaryEpisodeId": "episode 1",
+					"blockedBy": "provider",
+					"scanComplete": true,
+					"preapprovedPositive": false
+				}
+			},
+			"reReadPins": {
+				"trackWorkspaceId": "ws-1",
+				"taskKey": "AGT-1",
+				"registrationGeneration": "g-1",
+				"approvalId": "approval-1",
+				"approvalExpiresAt": 1700000600000,
+				"taskRevision": 3,
+				"evidenceAt": 1700000000000
+			}
+		}
+	},
+	{
+		"kept": {
+			"lane": "review",
+			"bindingId": "devin",
+			"evidence": {
+				"authenticated": true,
+				"workspaceId": "ws-1",
+				"lane": "review",
+				"bindingId": "devin",
+				"ownerLane": "build",
+				"ownerBindingId": "codex",
+				"taskKey": "AGT-1",
+				"taskRevision": 3,
+				"trackTaskState": "in progress",
+				"trackApprovalPositive": true,
+				"evidenceAt": 1700000000000,
+				"approvalExpiresAt": 1700000600000,
+				"holds": ["hold-1"],
+				"standby": {
+					"primaryTaskKey": "AGT-1",
+					"primaryEpisodeId": "episode 1",
+					"blockedBy": "provider",
+					"scanComplete": true,
+					"preapprovedPositive": false
+				}
+			},
+			"reReadPins": {
+				"trackWorkspaceId": "ws-1",
+				"taskKey": "AGT-1",
+				"registrationGeneration": "g-1",
+				"approvalId": "approval-1",
+				"approvalExpiresAt": 1700000600000,
+				"taskRevision": 3,
+				"evidenceAt": 1700000000000
+			}
+		}
+	},
+	{
+		"kept": {
+			"lane": "a",
+			"bindingId": "devin",
+			"evidence": {
+				"authenticated": true,
+				"workspaceId": "ws-1",
+				"lane": "review",
+				"bindingId": "devin",
+				"ownerLane": "build",
+				"ownerBindingId": "codex",
+				"taskKey": "AGT-1",
+				"taskRevision": 3,
+				"trackTaskState": "in progress",
+				"trackApprovalPositive": true,
+				"evidenceAt": 1700000000000,
+				"approvalExpiresAt": 1700000600000,
+				"holds": ["hold-1"],
+				"standby": {
+					"primaryTaskKey": "AGT-1",
+					"primaryEpisodeId": "episode 1",
+					"blockedBy": "provider",
+					"scanComplete": true,
+					"preapprovedPositive": false
+				}
+			},
+			"reReadPins": {
+				"trackWorkspaceId": "ws-1",
+				"taskKey": "AGT-1",
+				"registrationGeneration": "g-1",
+				"approvalId": "approval-1",
+				"approvalExpiresAt": 1700000600000,
+				"taskRevision": 3,
+				"evidenceAt": 1700000000000
+			}
+		}
+	},
+	{
+		"kept": {
+			"lane": "a-1",
+			"bindingId": "devin",
+			"evidence": {
+				"authenticated": true,
+				"workspaceId": "ws-1",
+				"lane": "review",
+				"bindingId": "devin",
+				"ownerLane": "build",
+				"ownerBindingId": "codex",
+				"taskKey": "AGT-1",
+				"taskRevision": 3,
+				"trackTaskState": "in progress",
+				"trackApprovalPositive": true,
+				"evidenceAt": 1700000000000,
+				"approvalExpiresAt": 1700000600000,
+				"holds": ["hold-1"],
+				"standby": {
+					"primaryTaskKey": "AGT-1",
+					"primaryEpisodeId": "episode 1",
+					"blockedBy": "provider",
+					"scanComplete": true,
+					"preapprovedPositive": false
+				}
+			},
+			"reReadPins": {
+				"trackWorkspaceId": "ws-1",
+				"taskKey": "AGT-1",
+				"registrationGeneration": "g-1",
+				"approvalId": "approval-1",
+				"approvalExpiresAt": 1700000600000,
+				"taskRevision": 3,
+				"evidenceAt": 1700000000000
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"lane": "abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+			"bindingId": "devin",
+			"evidence": {
+				"authenticated": true,
+				"workspaceId": "ws-1",
+				"lane": "review",
+				"bindingId": "devin",
+				"ownerLane": "build",
+				"ownerBindingId": "codex",
+				"taskKey": "AGT-1",
+				"taskRevision": 3,
+				"trackTaskState": "in progress",
+				"trackApprovalPositive": true,
+				"evidenceAt": 1700000000000,
+				"approvalExpiresAt": 1700000600000,
+				"holds": ["hold-1"],
+				"standby": {
+					"primaryTaskKey": "AGT-1",
+					"primaryEpisodeId": "episode 1",
+					"blockedBy": "provider",
+					"scanComplete": true,
+					"preapprovedPositive": false
+				}
+			},
+			"reReadPins": {
+				"trackWorkspaceId": "ws-1",
+				"taskKey": "AGT-1",
+				"registrationGeneration": "g-1",
+				"approvalId": "approval-1",
+				"approvalExpiresAt": 1700000600000,
+				"taskRevision": 3,
+				"evidenceAt": 1700000000000
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"lane": "review",
+			"bindingId": "devin",
+			"evidence": {
+				"authenticated": true,
+				"workspaceId": "ws-1",
+				"lane": "review",
+				"bindingId": "devin",
+				"ownerLane": "build",
+				"ownerBindingId": "codex",
+				"taskKey": "AGT-1",
+				"taskRevision": 3,
+				"trackTaskState": "in progress",
+				"trackApprovalPositive": true,
+				"evidenceAt": 1700000000000,
+				"approvalExpiresAt": 1700000600000,
+				"holds": ["hold-1"],
+				"standby": {
+					"primaryTaskKey": "AGT-1",
+					"primaryEpisodeId": "episode 1",
+					"blockedBy": "provider",
+					"scanComplete": true,
+					"preapprovedPositive": false
+				}
+			},
+			"reReadPins": {
+				"trackWorkspaceId": "ws-1",
+				"taskKey": "AGT-1",
+				"registrationGeneration": "g-1",
+				"approvalId": "approval-1",
+				"approvalExpiresAt": 1700000600000,
+				"taskRevision": 3,
+				"evidenceAt": 1700000000000
+			}
+		}
+	},
+	{
+		"kept": {
+			"lane": "review",
+			"bindingId": "a",
+			"evidence": {
+				"authenticated": true,
+				"workspaceId": "ws-1",
+				"lane": "review",
+				"bindingId": "devin",
+				"ownerLane": "build",
+				"ownerBindingId": "codex",
+				"taskKey": "AGT-1",
+				"taskRevision": 3,
+				"trackTaskState": "in progress",
+				"trackApprovalPositive": true,
+				"evidenceAt": 1700000000000,
+				"approvalExpiresAt": 1700000600000,
+				"holds": ["hold-1"],
+				"standby": {
+					"primaryTaskKey": "AGT-1",
+					"primaryEpisodeId": "episode 1",
+					"blockedBy": "provider",
+					"scanComplete": true,
+					"preapprovedPositive": false
+				}
+			},
+			"reReadPins": {
+				"trackWorkspaceId": "ws-1",
+				"taskKey": "AGT-1",
+				"registrationGeneration": "g-1",
+				"approvalId": "approval-1",
+				"approvalExpiresAt": 1700000600000,
+				"taskRevision": 3,
+				"evidenceAt": 1700000000000
+			}
+		}
+	},
+	{
+		"kept": {
+			"lane": "review",
+			"bindingId": "a-1",
+			"evidence": {
+				"authenticated": true,
+				"workspaceId": "ws-1",
+				"lane": "review",
+				"bindingId": "devin",
+				"ownerLane": "build",
+				"ownerBindingId": "codex",
+				"taskKey": "AGT-1",
+				"taskRevision": 3,
+				"trackTaskState": "in progress",
+				"trackApprovalPositive": true,
+				"evidenceAt": 1700000000000,
+				"approvalExpiresAt": 1700000600000,
+				"holds": ["hold-1"],
+				"standby": {
+					"primaryTaskKey": "AGT-1",
+					"primaryEpisodeId": "episode 1",
+					"blockedBy": "provider",
+					"scanComplete": true,
+					"preapprovedPositive": false
+				}
+			},
+			"reReadPins": {
+				"trackWorkspaceId": "ws-1",
+				"taskKey": "AGT-1",
+				"registrationGeneration": "g-1",
+				"approvalId": "approval-1",
+				"approvalExpiresAt": 1700000600000,
+				"taskRevision": 3,
+				"evidenceAt": 1700000000000
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"lane": "review",
+			"bindingId": "abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+			"evidence": {
+				"authenticated": true,
+				"workspaceId": "ws-1",
+				"lane": "review",
+				"bindingId": "devin",
+				"ownerLane": "build",
+				"ownerBindingId": "codex",
+				"taskKey": "AGT-1",
+				"taskRevision": 3,
+				"trackTaskState": "in progress",
+				"trackApprovalPositive": true,
+				"evidenceAt": 1700000000000,
+				"approvalExpiresAt": 1700000600000,
+				"holds": ["hold-1"],
+				"standby": {
+					"primaryTaskKey": "AGT-1",
+					"primaryEpisodeId": "episode 1",
+					"blockedBy": "provider",
+					"scanComplete": true,
+					"preapprovedPositive": false
+				}
+			},
+			"reReadPins": {
+				"trackWorkspaceId": "ws-1",
+				"taskKey": "AGT-1",
+				"registrationGeneration": "g-1",
+				"approvalId": "approval-1",
+				"approvalExpiresAt": 1700000600000,
+				"taskRevision": 3,
+				"evidenceAt": 1700000000000
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"lane": "review",
+			"bindingId": "devin",
+			"evidence": {
+				"authenticated": true,
+				"workspaceId": "ws-1",
+				"lane": "review",
+				"bindingId": "devin",
+				"ownerLane": "build",
+				"ownerBindingId": "codex",
+				"taskKey": "AGT-1",
+				"taskRevision": 3,
+				"trackTaskState": "in progress",
+				"trackApprovalPositive": true,
+				"evidenceAt": 1700000000000,
+				"approvalExpiresAt": 1700000600000,
+				"holds": ["hold-1"]
+			},
+			"reReadPins": {
+				"trackWorkspaceId": "ws-1",
+				"taskKey": "AGT-1",
+				"registrationGeneration": "g-1",
+				"approvalId": "approval-1",
+				"approvalExpiresAt": 1700000600000,
+				"taskRevision": 3,
+				"evidenceAt": 1700000000000
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false }
+]
