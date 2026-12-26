@@ -1,5 +1,14 @@
 import type { RepositoryInput } from "@gateweave/agents-model";
-import { z } from "zod";
+import {
+	array,
+	boolean,
+	integer,
+	number,
+	object,
+	string,
+	zodParse,
+} from "@gateweave/agents-model/schema";
+import * as v from "valibot";
 import { appJwt, importAppKey } from "./jwt";
 
 export const API_URL = "https://api.github.com";
@@ -34,25 +43,27 @@ export interface Installation {
 	suspendedAtDeclared: boolean;
 }
 
-const installationSchema = z.object({
-	id: z.number().int(),
-	account: z.object({ login: z.string(), type: z.string() }),
-	suspended_at: z.string().nullish(),
+const installationSchema = object({
+	id: integer(),
+	account: object({ login: string(), type: string() }),
+	suspended_at: v.nullish(string()),
 });
 
-const repositorySchema = z.object({
-	id: z.number().int(),
-	name: z.string(),
-	owner: z.object({ login: z.string() }),
-	default_branch: z.string(),
-	private: z.boolean(),
+const repositorySchema = object({
+	id: integer(),
+	name: string(),
+	owner: object({ login: string() }),
+	default_branch: string(),
+	private: boolean(),
 });
 
-const tokenSchema = z.object({ token: z.string(), expires_at: z.string() });
+const tokenSchema = object({ token: string(), expires_at: string() });
 
-const appSchema = z.object({ slug: z.string() });
+const appSchema = object({ slug: string() });
 
-const botSchema = z.object({ id: z.number().int(), login: z.string() });
+const botSchema = object({ id: integer(), login: string() });
+
+const repositoryPage = object({ total_count: number(), repositories: array(repositorySchema) });
 
 /** The account a GitHub App's commits are by: GitHub links a commit with this address to it. */
 export interface BotIdentity {
@@ -81,7 +92,8 @@ export class GitHubApp {
 	/** The installation's account. Throws a 404 `GitHubError` if it does not exist. */
 	async installation(installationId: string): Promise<Installation> {
 		const jwt = await appJwt(this.#appId, await this.#key);
-		const found = installationSchema.parse(
+		const found = zodParse(
+			installationSchema,
 			await request(`/app/installations/${encodeURIComponent(installationId)}`, jwt),
 		);
 		return {
@@ -95,10 +107,10 @@ export class GitHubApp {
 	/** Every repository the installation reaches, as the registry takes them. */
 	async repositories(installationId: string): Promise<RepositoryInput[]> {
 		const token = await this.installationToken(installationId);
-		const page = z.object({ total_count: z.number(), repositories: z.array(repositorySchema) });
 		const found: RepositoryInput[] = [];
 		for (let number = 1; ; number++) {
-			const { total_count, repositories } = page.parse(
+			const { total_count, repositories } = zodParse(
+				repositoryPage,
 				await request(`/installation/repositories?per_page=100&page=${number}`, token),
 			);
 			for (const repository of repositories) {
@@ -134,9 +146,10 @@ export class GitHubApp {
 
 	async #lookupBot(installationId: string): Promise<BotIdentity> {
 		const jwt = await appJwt(this.#appId, await this.#key);
-		const app = appSchema.parse(await request("/app", jwt));
+		const app = zodParse(appSchema, await request("/app", jwt));
 		const token = await this.installationToken(installationId);
-		const bot = botSchema.parse(
+		const bot = zodParse(
+			botSchema,
 			await request(`/users/${encodeURIComponent(`${app.slug}[bot]`)}`, token),
 		);
 		return { login: bot.login, email: `${bot.id}+${app.slug}[bot]@users.noreply.github.com` };
@@ -167,7 +180,8 @@ export class GitHubApp {
 		const cached = this.#tokens.get(cacheKey);
 		if (cached && cached.expiresAt - TOKEN_MARGIN_MS > Date.now()) return cached.token;
 		const jwt = await appJwt(this.#appId, await this.#key);
-		const { token, expires_at } = tokenSchema.parse(
+		const { token, expires_at } = zodParse(
+			tokenSchema,
 			await request(`/app/installations/${encodeURIComponent(installationId)}/access_tokens`, jwt, {
 				method: "POST",
 				...(scope === undefined ? {} : { body: JSON.stringify(scope) }),
@@ -200,12 +214,14 @@ export interface UserInstallation {
 
 // An account GitHub describes some other way (an enterprise's has no login) is kept as null, so
 // one odd entry does not fail the whole list.
-const userInstallationSchema = z.object({
-	id: z.number().int(),
-	account: z
-		.object({ id: z.number().int(), login: z.string(), type: z.string() })
-		.nullable()
-		.catch(null),
+const userInstallationSchema = object({
+	id: integer(),
+	account: v.fallback(v.nullable(object({ id: integer(), login: string(), type: string() })), null),
+});
+
+const userInstallationPage = object({
+	total_count: number(),
+	installations: array(userInstallationSchema),
 });
 
 /**
@@ -215,13 +231,10 @@ const userInstallationSchema = z.object({
  * theirs to link: see `controlsInstallation`.
  */
 export async function userInstallations(userToken: string): Promise<UserInstallation[]> {
-	const page = z.object({
-		total_count: z.number(),
-		installations: z.array(userInstallationSchema),
-	});
 	const found = new Map<string, UserInstallation>();
 	for (let number = 1; ; number++) {
-		const { total_count, installations } = page.parse(
+		const { total_count, installations } = zodParse(
+			userInstallationPage,
 			await request(`/user/installations?per_page=100&page=${number}`, userToken),
 		);
 		for (const { id, account } of installations) {
@@ -235,9 +248,9 @@ export async function userInstallations(userToken: string): Promise<UserInstalla
 	}
 }
 
-const userSchema = z.object({ id: z.number().int() });
+const userSchema = object({ id: integer() });
 
-const membershipSchema = z.object({ state: z.string(), role: z.string() });
+const membershipSchema = object({ state: string(), role: string() });
 
 /**
  * Whether the user behind a user access token controls the installation's account: they are
@@ -252,13 +265,14 @@ export async function controlsInstallation(
 ): Promise<boolean> {
 	const { account } = installation;
 	if (account.type === "User") {
-		const user = userSchema.parse(await request("/user", userToken));
+		const user = zodParse(userSchema, await request("/user", userToken));
 		return String(user.id) === account.id;
 	}
 	if (account.type !== "Organization") return false;
-	let membership: z.infer<typeof membershipSchema>;
+	let membership: v.InferOutput<typeof membershipSchema>;
 	try {
-		membership = membershipSchema.parse(
+		membership = zodParse(
+			membershipSchema,
 			await request(`/user/memberships/orgs/${encodeURIComponent(account.login)}`, userToken),
 		);
 	} catch (error) {
@@ -323,3 +337,15 @@ export async function send(
 	}
 	return response;
 }
+
+/** GitHub's answers this file reads, for the test that reads them as zod did. */
+export const appSchemas = {
+	installationSchema,
+	repositoryPage,
+	tokenSchema,
+	appSchema,
+	botSchema,
+	userInstallationPage,
+	userSchema,
+	membershipSchema,
+};

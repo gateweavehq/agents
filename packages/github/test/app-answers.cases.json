@@ -1,0 +1,1073 @@
+[
+	{
+		"kept": {
+			"keys": ["id", "account", "suspended_at"],
+			"id": 11,
+			"account": { "keys": ["login", "type"], "login": "gateweavehq", "type": "Organization" },
+			"suspended_at": null
+		}
+	},
+	{
+		"kept": {
+			"keys": ["id", "account", "suspended_at"],
+			"id": 1,
+			"account": { "keys": ["login", "type"], "login": "gateweavehq", "type": "Organization" },
+			"suspended_at": null
+		}
+	},
+	{
+		"kept": {
+			"keys": ["id", "account", "suspended_at"],
+			"id": 0,
+			"account": { "keys": ["login", "type"], "login": "gateweavehq", "type": "Organization" },
+			"suspended_at": null
+		}
+	},
+	{
+		"kept": {
+			"keys": ["id", "account", "suspended_at"],
+			"id": -1,
+			"account": { "keys": ["login", "type"], "login": "gateweavehq", "type": "Organization" },
+			"suspended_at": null
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"int\",\n    \"format\": \"safeint\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected int, received number\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"code\": \"too_big\",\n    \"maximum\": 9007199254740991,\n    \"note\": \"Integers must be within the safe integer range.\",\n    \"origin\": \"int\",\n    \"inclusive\": true,\n    \"path\": [\n      \"id\"\n    ],\n    \"message\": \"Too big: expected int to be <=9007199254740991\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"received\": \"NaN\",\n    \"path\": [\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected number, received NaN\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected number, received string\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected number, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["id", "account", "suspended_at"],
+			"id": 11,
+			"account": { "keys": ["login", "type"], "login": "a", "type": "User" },
+			"suspended_at": null
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"account\",\n      \"login\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"account\",\n      \"type\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"account\"\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"account\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"account\"\n    ],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["id", "account", "suspended_at"],
+			"id": 11,
+			"account": { "keys": ["login", "type"], "login": "gateweavehq", "type": "Organization" },
+			"suspended_at": "2026-12-26T18:00:00Z"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["id", "account", "suspended_at"],
+			"id": 11,
+			"account": { "keys": ["login", "type"], "login": "gateweavehq", "type": "Organization" },
+			"suspended_at": ""
+		}
+	},
+	{
+		"kept": {
+			"keys": ["id", "account", "suspended_at"],
+			"id": 11,
+			"account": { "keys": ["login", "type"], "login": "gateweavehq", "type": "Organization" },
+			"suspended_at": null
+		}
+	},
+	{
+		"kept": {
+			"keys": ["id", "account", "suspended_at"],
+			"id": 11,
+			"account": { "keys": ["login", "type"], "login": "gateweavehq", "type": "Organization" }
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"suspended_at\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["id", "account", "suspended_at"],
+			"id": 11,
+			"account": { "keys": ["login", "type"], "login": "gateweavehq", "type": "Organization" },
+			"suspended_at": null
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  },\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"account\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["total_count", "repositories"],
+			"total_count": 1,
+			"repositories": [
+				{
+					"keys": ["id", "name", "owner", "default_branch", "private"],
+					"id": 1,
+					"name": "agents",
+					"owner": { "keys": ["login"], "login": "gateweavehq" },
+					"default_branch": "main",
+					"private": true
+				}
+			]
+		}
+	},
+	{
+		"kept": {
+			"keys": ["total_count", "repositories"],
+			"total_count": 0,
+			"repositories": [
+				{
+					"keys": ["id", "name", "owner", "default_branch", "private"],
+					"id": 1,
+					"name": "agents",
+					"owner": { "keys": ["login"], "login": "gateweavehq" },
+					"default_branch": "main",
+					"private": true
+				}
+			]
+		}
+	},
+	{
+		"kept": {
+			"keys": ["total_count", "repositories"],
+			"total_count": -1,
+			"repositories": [
+				{
+					"keys": ["id", "name", "owner", "default_branch", "private"],
+					"id": 1,
+					"name": "agents",
+					"owner": { "keys": ["login"], "login": "gateweavehq" },
+					"default_branch": "main",
+					"private": true
+				}
+			]
+		}
+	},
+	{
+		"kept": {
+			"keys": ["total_count", "repositories"],
+			"total_count": 1.5,
+			"repositories": [
+				{
+					"keys": ["id", "name", "owner", "default_branch", "private"],
+					"id": 1,
+					"name": "agents",
+					"owner": { "keys": ["login"], "login": "gateweavehq" },
+					"default_branch": "main",
+					"private": true
+				}
+			]
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"received\": \"NaN\",\n    \"path\": [\n      \"total_count\"\n    ],\n    \"message\": \"Invalid input: expected number, received NaN\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"received\": \"Infinity\",\n    \"path\": [\n      \"total_count\"\n    ],\n    \"message\": \"Invalid input: expected number, received Infinity\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"total_count\"\n    ],\n    \"message\": \"Invalid input: expected number, received string\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"total_count\"\n    ],\n    \"message\": \"Invalid input: expected number, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"total_count\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  }\n]"
+		}
+	},
+	{ "kept": { "keys": ["total_count", "repositories"], "total_count": 1, "repositories": [] } },
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"int\",\n    \"format\": \"safeint\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"repositories\",\n      0,\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected int, received number\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"repositories\",\n      0,\n      \"owner\",\n      \"login\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"boolean\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"repositories\",\n      0,\n      \"private\"\n    ],\n    \"message\": \"Invalid input: expected boolean, received string\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"boolean\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"repositories\",\n      0,\n      \"private\"\n    ],\n    \"message\": \"Invalid input: expected boolean, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"boolean\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"repositories\",\n      0,\n      \"private\"\n    ],\n    \"message\": \"Invalid input: expected boolean, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"repositories\",\n      0,\n      \"default_branch\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"repositories\",\n      0,\n      \"name\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"repositories\",\n      1\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"array\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"repositories\"\n    ],\n    \"message\": \"Invalid input: expected array, received string\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"array\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"repositories\"\n    ],\n    \"message\": \"Invalid input: expected array, received null\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["total_count", "repositories"],
+			"total_count": 1,
+			"repositories": [
+				{
+					"keys": ["id", "name", "owner", "default_branch", "private"],
+					"id": 1,
+					"name": "agents",
+					"owner": { "keys": ["login"], "login": "gateweavehq" },
+					"default_branch": "main",
+					"private": true
+				}
+			]
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"total_count\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  },\n  {\n    \"expected\": \"array\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"repositories\"\n    ],\n    \"message\": \"Invalid input: expected array, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["token", "expires_at"],
+			"token": "ghs_x",
+			"expires_at": "2026-12-26T19:00:00Z"
+		}
+	},
+	{
+		"kept": { "keys": ["token", "expires_at"], "token": "", "expires_at": "2026-12-26T19:00:00Z" }
+	},
+	{
+		"kept": { "keys": ["token", "expires_at"], "token": "x", "expires_at": "2026-12-26T19:00:00Z" }
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"token\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"token\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"token\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+		}
+	},
+	{ "kept": { "keys": ["token", "expires_at"], "token": "ghs_x", "expires_at": "" } },
+	{ "kept": { "keys": ["token", "expires_at"], "token": "ghs_x", "expires_at": "x" } },
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"expires_at\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"expires_at\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"expires_at\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["token", "expires_at"],
+			"token": "ghs_x",
+			"expires_at": "2026-12-26T19:00:00Z"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"token\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"expires_at\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+		}
+	},
+	{ "kept": { "keys": ["slug"], "slug": "gateweave-agents" } },
+	{ "kept": { "keys": ["slug"], "slug": "" } },
+	{ "kept": { "keys": ["slug"], "slug": "x" } },
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+		}
+	},
+	{ "kept": { "keys": ["slug"], "slug": "gateweave-agents" } },
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+		}
+	},
+	{ "kept": { "keys": ["id", "login"], "id": 5, "login": "gateweave-agents[bot]" } },
+	{ "kept": { "keys": ["id", "login"], "id": 1, "login": "gateweave-agents[bot]" } },
+	{ "kept": { "keys": ["id", "login"], "id": 0, "login": "gateweave-agents[bot]" } },
+	{ "kept": { "keys": ["id", "login"], "id": -1, "login": "gateweave-agents[bot]" } },
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"int\",\n    \"format\": \"safeint\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected int, received number\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"code\": \"too_big\",\n    \"maximum\": 9007199254740991,\n    \"note\": \"Integers must be within the safe integer range.\",\n    \"origin\": \"int\",\n    \"inclusive\": true,\n    \"path\": [\n      \"id\"\n    ],\n    \"message\": \"Too big: expected int to be <=9007199254740991\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"received\": \"NaN\",\n    \"path\": [\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected number, received NaN\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected number, received string\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected number, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  }\n]"
+		}
+	},
+	{ "kept": { "keys": ["id", "login"], "id": 5, "login": "" } },
+	{ "kept": { "keys": ["id", "login"], "id": 5, "login": "x" } },
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"login\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"login\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"login\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+		}
+	},
+	{ "kept": { "keys": ["id", "login"], "id": 5, "login": "gateweave-agents[bot]" } },
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"login\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["total_count", "installations"],
+			"total_count": 1,
+			"installations": [
+				{
+					"keys": ["id", "account"],
+					"id": 11,
+					"account": {
+						"keys": ["id", "login", "type"],
+						"id": 2,
+						"login": "gateweavehq",
+						"type": "Organization"
+					}
+				}
+			]
+		}
+	},
+	{
+		"kept": {
+			"keys": ["total_count", "installations"],
+			"total_count": 0,
+			"installations": [
+				{
+					"keys": ["id", "account"],
+					"id": 11,
+					"account": {
+						"keys": ["id", "login", "type"],
+						"id": 2,
+						"login": "gateweavehq",
+						"type": "Organization"
+					}
+				}
+			]
+		}
+	},
+	{
+		"kept": {
+			"keys": ["total_count", "installations"],
+			"total_count": 1.5,
+			"installations": [
+				{
+					"keys": ["id", "account"],
+					"id": 11,
+					"account": {
+						"keys": ["id", "login", "type"],
+						"id": 2,
+						"login": "gateweavehq",
+						"type": "Organization"
+					}
+				}
+			]
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"received\": \"NaN\",\n    \"path\": [\n      \"total_count\"\n    ],\n    \"message\": \"Invalid input: expected number, received NaN\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"total_count\"\n    ],\n    \"message\": \"Invalid input: expected number, received string\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"total_count\"\n    ],\n    \"message\": \"Invalid input: expected number, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"total_count\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  }\n]"
+		}
+	},
+	{ "kept": { "keys": ["total_count", "installations"], "total_count": 1, "installations": [] } },
+	{
+		"kept": {
+			"keys": ["total_count", "installations"],
+			"total_count": 1,
+			"installations": [{ "keys": ["id", "account"], "id": 11, "account": null }]
+		}
+	},
+	{
+		"kept": {
+			"keys": ["total_count", "installations"],
+			"total_count": 1,
+			"installations": [{ "keys": ["id", "account"], "id": 11, "account": null }]
+		}
+	},
+	{
+		"kept": {
+			"keys": ["total_count", "installations"],
+			"total_count": 1,
+			"installations": [{ "keys": ["id", "account"], "id": 11, "account": null }]
+		}
+	},
+	{
+		"kept": {
+			"keys": ["total_count", "installations"],
+			"total_count": 1,
+			"installations": [{ "keys": ["id", "account"], "id": 11, "account": null }]
+		}
+	},
+	{
+		"kept": {
+			"keys": ["total_count", "installations"],
+			"total_count": 1,
+			"installations": [{ "keys": ["id", "account"], "id": 11, "account": null }]
+		}
+	},
+	{
+		"kept": {
+			"keys": ["total_count", "installations"],
+			"total_count": 1,
+			"installations": [{ "keys": ["id", "account"], "id": 11, "account": null }]
+		}
+	},
+	{
+		"kept": {
+			"keys": ["total_count", "installations"],
+			"total_count": 1,
+			"installations": [{ "keys": ["id", "account"], "id": 11, "account": null }]
+		}
+	},
+	{
+		"kept": {
+			"keys": ["total_count", "installations"],
+			"total_count": 1,
+			"installations": [{ "keys": ["id", "account"], "id": 11, "account": null }]
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"int\",\n    \"format\": \"safeint\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"installations\",\n      0,\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected int, received number\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"installations\",\n      0,\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected number, received string\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"installations\",\n      0,\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"installations\",\n      0\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"array\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"installations\"\n    ],\n    \"message\": \"Invalid input: expected array, received string\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"array\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"installations\"\n    ],\n    \"message\": \"Invalid input: expected array, received null\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["total_count", "installations"],
+			"total_count": 1,
+			"installations": [
+				{
+					"keys": ["id", "account"],
+					"id": 11,
+					"account": {
+						"keys": ["id", "login", "type"],
+						"id": 2,
+						"login": "gateweavehq",
+						"type": "Organization"
+					}
+				}
+			]
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"total_count\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  },\n  {\n    \"expected\": \"array\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"installations\"\n    ],\n    \"message\": \"Invalid input: expected array, received undefined\"\n  }\n]"
+		}
+	},
+	{ "kept": { "keys": ["id"], "id": 4 } },
+	{ "kept": { "keys": ["id"], "id": 1 } },
+	{ "kept": { "keys": ["id"], "id": 0 } },
+	{ "kept": { "keys": ["id"], "id": -1 } },
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"int\",\n    \"format\": \"safeint\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected int, received number\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"code\": \"too_big\",\n    \"maximum\": 9007199254740991,\n    \"note\": \"Integers must be within the safe integer range.\",\n    \"origin\": \"int\",\n    \"inclusive\": true,\n    \"path\": [\n      \"id\"\n    ],\n    \"message\": \"Too big: expected int to be <=9007199254740991\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"received\": \"NaN\",\n    \"path\": [\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected number, received NaN\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected number, received string\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected number, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  }\n]"
+		}
+	},
+	{ "kept": { "keys": ["id"], "id": 4 } },
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"id\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  }\n]"
+		}
+	},
+	{ "kept": { "keys": ["state", "role"], "state": "active", "role": "admin" } },
+	{ "kept": { "keys": ["state", "role"], "state": "", "role": "admin" } },
+	{ "kept": { "keys": ["state", "role"], "state": "x", "role": "admin" } },
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"state\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"state\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"state\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+		}
+	},
+	{ "kept": { "keys": ["state", "role"], "state": "active", "role": "" } },
+	{ "kept": { "keys": ["state", "role"], "state": "active", "role": "x" } },
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"role\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"role\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"role\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+		}
+	},
+	{ "kept": { "keys": ["state", "role"], "state": "active", "role": "admin" } },
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"state\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"role\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+		}
+	}
+]
