@@ -20,6 +20,8 @@ A small release. A check round that could not be verified is no longer called fa
 
 - **The chat loads less.** The part that shows an agent's Markdown drops from 50 to 27 kB (gzip). Replies look the same, and links are still limited to http and https. [#601](https://github.com/gateweavehq/agents/pull/601)
 
+- **Sandboxes have Node 26.15.1**, instead of Node 24. pnpm and Yarn still come in the version a repository's `packageManager` names. [#604](https://github.com/gateweavehq/agents/pull/604)
+
 ### Internal
 
 - Page addresses are read with Valibot instead of zod, with the same result for every recorded case. [#602](https://github.com/gateweavehq/agents/pull/602), [#604](https://github.com/gateweavehq/agents/pull/604)
