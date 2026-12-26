@@ -661,8 +661,8 @@ export const agentModelId = pipe(
 );
 
 /**
- * The same model id for the zod forms that still compose it: Track triage, Track work, Track
- * connect and pull request review. It goes when they move to Valibot (AGT-391).
+ * The same model id for the zod forms that still compose it: Track triage, Track work and Track
+ * connect. It goes when they move to Valibot (AGT-391).
  */
 export const modelIdInput = z
 	.string()

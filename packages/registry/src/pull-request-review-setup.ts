@@ -12,8 +12,8 @@ import {
 	type ReviewSetupPlan,
 	type Trigger,
 } from "@gateweave/agents-model";
+import { zodParse } from "@gateweave/agents-model/schema";
 import { and, eq, isNull } from "drizzle-orm";
-import * as v from "valibot";
 import { assets } from "./db/schema";
 import { createAgent } from "./definitions";
 import { createLibraryAsset, libraryKey } from "./library";
@@ -51,7 +51,7 @@ export function setUpPullRequestReview(
 	// which undoes the whole write.
 	const agent = createAgent(
 		db,
-		v.parse(agentDefinitionInput, {
+		zodParse(agentDefinitionInput, {
 			name: plan.name,
 			description:
 				"Reviews pull requests this workspace's agents open, as a second reader, never the approval.",

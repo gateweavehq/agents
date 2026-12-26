@@ -5,8 +5,8 @@ import {
 	registryId as id,
 	runStartingRevision,
 } from "@gateweave/agents-model";
+import { zodParse } from "@gateweave/agents-model/schema";
 import { eq } from "drizzle-orm";
-import * as v from "valibot";
 import { z } from "zod";
 import * as schema from "./db/schema";
 import {
@@ -175,7 +175,7 @@ export class RegistryEvaluations {
 	}
 
 	checkEvaluationInstallation(externalId: string, binding: unknown): boolean {
-		const external = v.parse(canonicalGitHubId, externalId);
+		const external = zodParse(canonicalGitHubId, externalId);
 		const expected = evaluationInstallationBinding.parse(binding);
 		if (this.#forgotten()) return false;
 		const row = this.#liveRepositoryOf(external);
@@ -194,7 +194,7 @@ export class RegistryEvaluations {
 		const run = id.parse(runId);
 		const edit = evaluationEditRevision.parse(editRevision);
 		const installation = evaluationInstallationBinding.parse(binding);
-		const data = v.parse(runEvaluationExpectation, expectation);
+		const data = zodParse(runEvaluationExpectation, expectation);
 		return this.#write(() => {
 			if (this.#moving()) return false;
 			const source = this.#evaluationExpectationSource(run);

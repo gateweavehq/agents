@@ -2,6 +2,8 @@ import * as v from "valibot";
 
 export { type ZodIssue, zodIssue, zodUrlExpected } from "./zod-issue";
 
+import { type ZodIssue, zodIssue } from "./zod-issue";
+
 /**
  * Schemas on Valibot with zod's words and zod's behaviour where the two differ, so every refusal a
  * person or an API client reads stays as it was (AGT-391). The same builder as Gateweave ID's
@@ -453,3 +455,24 @@ export const object = <T extends v.ObjectEntries>(entries: T) => objectOf("strip
 /** A part of the address that is dropped, not refused, when it is not what it should be. */
 export const optionalOrDropped = <T extends v.GenericSchema>(schema: T) =>
 	v.fallback(v.optional(schema), undefined);
+
+/**
+ * A refusal thrown with zod's words: its message is the JSON of zod's problems, indented by two,
+ * as a `ZodError`'s message was, and as a caller that shows the message still reads it.
+ */
+export class ZodShapedError extends Error {
+	readonly issues: readonly ZodIssue[];
+
+	constructor(issues: readonly ZodIssue[]) {
+		super(JSON.stringify(issues, undefined, 2));
+		this.name = "ZodError";
+		this.issues = issues;
+	}
+}
+
+/** zod's `.parse`: the value the schema gives back, or a `ZodShapedError` with zod's problems. */
+export function zodParse<T extends v.GenericSchema>(schema: T, input: unknown): v.InferOutput<T> {
+	const read = v.safeParse(schema, input);
+	if (read.success) return read.output;
+	throw new ZodShapedError(read.issues.map(zodIssue));
+}

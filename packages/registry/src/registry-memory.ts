@@ -17,7 +17,7 @@ import {
 	recallInput,
 	rememberInput,
 } from "@gateweave/agents-model";
-import * as v from "valibot";
+import { zodParse } from "@gateweave/agents-model/schema";
 import {
 	addMemory,
 	approveMemory,
@@ -62,19 +62,19 @@ export class RegistryMemory {
 
 	/** A page of the workspace's memory in one state, for the Memory page (`./memory.ts`). */
 	list(filter: MemoryFilter): MemoryPage {
-		return listMemories(this.#db, v.parse(memoryFilter, filter));
+		return listMemories(this.#db, zodParse(memoryFilter, filter));
 	}
 
 	/** Adds a memory a person typed, which is trusted. */
 	add(input: MemoryInput, by: string): Memory | MemoryRefusal {
-		const data = v.parse(memoryInput, input);
+		const data = zodParse(memoryInput, input);
 		const member = id.parse(by);
 		return this.#write(() => addMemory(this.#db, data, member, Date.now()));
 	}
 
 	/** Null when there is no such memory. Editing one that waits does not approve it. */
 	edit(input: MemoryEditInput, by: string): Memory | MemoryRefusal | null {
-		const data = v.parse(memoryEditInput, input);
+		const data = zodParse(memoryEditInput, input);
 		const member = id.parse(by);
 		return this.#write(() => editMemory(this.#db, data, member, Date.now()));
 	}
@@ -101,7 +101,7 @@ export class RegistryMemory {
 	/** An agent's `remember`, for the runtime alone. */
 	remember(runId: string, input: RememberInput): RememberOutcome | MemoryRefusal {
 		const run = id.parse(runId);
-		const data = v.parse(rememberInput, input);
+		const data = zodParse(rememberInput, input);
 		const written = this.#write(() => rememberInRun(this.#db, run, data, Date.now()));
 		if ("status" in written) return written;
 		this.#note(written.event);
@@ -110,7 +110,7 @@ export class RegistryMemory {
 
 	/** An agent's `recall`, for the runtime alone: trusted memories its run's agent may see. */
 	recall(runId: string, input: RecallInput): RecallOutcome | MemoryRefusal {
-		return recallInRun(this.#db, id.parse(runId), v.parse(recallInput, input), Date.now());
+		return recallInRun(this.#db, id.parse(runId), zodParse(recallInput, input), Date.now());
 	}
 
 	/** An agent's `forget`, for the runtime alone: only what its run's agent wrote itself. */

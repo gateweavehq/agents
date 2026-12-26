@@ -16,8 +16,8 @@ import {
 	type Trigger,
 	trackMcpUrl,
 } from "@gateweave/agents-model";
+import { zodParse } from "@gateweave/agents-model/schema";
 import { and, eq, isNull } from "drizzle-orm";
-import * as v from "valibot";
 import { assets } from "./db/schema";
 import { createAgent } from "./definitions";
 import { createEnvSet, storeEnvSecret } from "./environment";
@@ -57,7 +57,7 @@ export function setUpTrackTriage(
 	);
 	const agent = createAgent(
 		db,
-		v.parse(agentDefinitionInput, {
+		zodParse(agentDefinitionInput, {
 			name: plan.name,
 			description: `Triages each new issue in Gateweave Track (${new URL(plan.trackUrl).host}).`,
 			provider: plan.provider,
