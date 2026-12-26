@@ -538,25 +538,44 @@ function noArray<T extends v.GenericSchema>(schema: T, type = "object"): T {
 }
 
 /**
- * zod's `z.record(key, value)`. Each key is checked in turn: one the key schema refuses is a
- * single "Invalid key in record" problem holding the key's own problems, and its value is not
- * read; otherwise the value's problems are under the key.
+ * zod's test of a plain object: one whose constructor, if it has one, is a function whose prototype
+ * has its own `isPrototypeOf`, as Object's does. A Date, a Map or a class's instance is not.
+ */
+function zodPlainObject(input: object): boolean {
+	const made = (input as { constructor?: unknown }).constructor;
+	if (made === undefined || typeof made !== "function") return true;
+	const prototype = (made as { prototype?: unknown }).prototype;
+	if (!prototype || typeof prototype !== "object") return false;
+	return Object.hasOwn(prototype, "isPrototypeOf");
+}
+
+/**
+ * zod's `z.record(key, value)`. Only a plain object is a record. Each enumerable key is checked in
+ * turn, its symbols after its names: one the key schema refuses is a single "Invalid key in record"
+ * problem holding the key's own problems, and its value is not read; otherwise the value's problems
+ * are under the key.
  */
 export const record = <K extends v.GenericSchema<string, string>, T extends v.GenericSchema>(
 	key: K,
 	value: T,
 ) => {
 	const base = v.record(key, value, expected("record"));
+	const notRecord = v.custom(() => false, expected("record"));
 	const checked = withRun(
 		base,
 		(dataset: v.UnknownDataset, config: v.Config<v.BaseIssue<unknown>>) => {
 			const input = dataset.value;
-			if (!input || typeof input !== "object") return base["~run"](dataset, config);
-			const entries = input as Record<string, unknown>;
+			if (!input || typeof input !== "object" || Array.isArray(input))
+				return base["~run"](dataset, config);
+			if (!zodPlainObject(input)) return notRecord["~run"](dataset, config);
+			const entries = input as Record<PropertyKey, unknown>;
 			const issues: v.BaseIssue<unknown>[] = [];
 			const output: Record<string, unknown> = {};
 			let typed = true;
-			for (const name of Object.keys(entries)) {
+			const symbols = Object.getOwnPropertySymbols(entries).filter((symbol) =>
+				Object.prototype.propertyIsEnumerable.call(entries, symbol),
+			);
+			for (const name of [...Object.keys(entries), ...symbols]) {
 				if (name === "__proto__") continue;
 				const item = entries[name];
 				const step = { type: "object", origin: "value", input, key: name, value: item };
@@ -568,7 +587,7 @@ export const record = <K extends v.GenericSchema<string, string>, T extends v.Ge
 						type: "invalid_key",
 						input: name,
 						expected: null,
-						received: `"${name}"`,
+						received: typeof name === "symbol" ? String(name) : `"${name}"`,
 						message: "Invalid key in record",
 						requirement: keyed.issues,
 						path: [step],
