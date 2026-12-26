@@ -12,8 +12,20 @@
  * to the model at `FileWords`.
  */
 import { SANDBOX_IDLE_MINUTES, SANDBOX_REPOSITORY_PATH } from "@gateweave/agents-model";
+import {
+	boolean,
+	integer,
+	maxLength,
+	maxValue,
+	minLength,
+	minValue,
+	object,
+	pipe,
+	string,
+} from "@gateweave/agents-model/schema";
 import { type ToolSet, tool } from "ai";
-import { z } from "zod";
+import * as v from "valibot";
+import { toolInput } from "./tool-schema";
 import { traced } from "./tools";
 import type { RunRecorder } from "./trace";
 
@@ -197,23 +209,26 @@ export function sandboxTools(
 	const tools: ToolSet = {
 		run_command: tool({
 			description: `Runs a bash command line on this conversation's Linux machine and returns its exit code and output, stdout and stderr together; long output keeps its start and end and may give the path to its complete log. It is Debian with Node.js 24, npm, Python 3, git, ripgrep (rg), curl and jq. Package registries (npm, PyPI, crates.io, Go modules) can be downloaded from; no other address can be reached. Files stay between turns while the machine is in use; after ${idleMinutes} minutes without use it stops, and the next command starts on an empty one. Nothing reads from stdin, so commands that ask questions must be told the answers.`,
-			inputSchema: z.object({
-				command: z.string().min(1).max(SANDBOX_LIMITS.command).describe("The command line"),
-				cwd: z
-					.string()
-					.max(1_000)
-					.optional()
-					.describe(`The directory it runs in; ${SANDBOX_ROOT} when left out`),
-				timeout_seconds: z
-					.number()
-					.int()
-					.min(1)
-					.max(SANDBOX_LIMITS.maxCommandSeconds)
-					.optional()
-					.describe(
-						`When to stop it, in seconds; ${SANDBOX_LIMITS.commandSeconds} when left out, at most ${SANDBOX_LIMITS.maxCommandSeconds}`,
+			inputSchema: toolInput(
+				object({
+					command: pipe(
+						string(),
+						minLength(1),
+						maxLength(SANDBOX_LIMITS.command),
+						v.description("The command line"),
 					),
-			}),
+					cwd: v.pipe(
+						v.optional(pipe(string(), maxLength(1_000))),
+						v.description(`The directory it runs in; ${SANDBOX_ROOT} when left out`),
+					),
+					timeout_seconds: v.pipe(
+						v.optional(v.pipe(integer(), minValue(1), maxValue(SANDBOX_LIMITS.maxCommandSeconds))),
+						v.description(
+							`When to stop it, in seconds; ${SANDBOX_LIMITS.commandSeconds} when left out, at most ${SANDBOX_LIMITS.maxCommandSeconds}`,
+						),
+					),
+				}),
+			),
 			execute: async ({ command, cwd, timeout_seconds }) => {
 				const seconds = timeout_seconds ?? SANDBOX_LIMITS.commandSeconds;
 				const result = await sandbox.run(command, within(cwd ?? SANDBOX_ROOT), seconds, true);
@@ -230,22 +245,24 @@ export function fileTools(files: FilePort, run: RunRecorder, writes = pathWrites
 	const tools: ToolSet = {
 		read_file: tool({
 			description: `Reads a text file, each line after its number and a tab, up to ${SANDBOX_LIMITS.readLines} lines and ${SANDBOX_LIMITS.readBytes} UTF-8 bytes at a time. The numbers are not part of the file: leave them out of edit_file.`,
-			inputSchema: z.object({
-				path: z.string().min(1).max(1_000).describe(`Absolute, or from ${SANDBOX_ROOT}`),
-				offset: z
-					.number()
-					.int()
-					.min(1)
-					.optional()
-					.describe("The first line to read; 1 when left out"),
-				limit: z
-					.number()
-					.int()
-					.min(1)
-					.max(SANDBOX_LIMITS.readLines)
-					.optional()
-					.describe(`How many lines; ${SANDBOX_LIMITS.readLines} when left out`),
-			}),
+			inputSchema: toolInput(
+				object({
+					path: pipe(
+						string(),
+						minLength(1),
+						maxLength(1_000),
+						v.description(`Absolute, or from ${SANDBOX_ROOT}`),
+					),
+					offset: v.pipe(
+						v.optional(v.pipe(integer(), minValue(1))),
+						v.description("The first line to read; 1 when left out"),
+					),
+					limit: v.pipe(
+						v.optional(v.pipe(integer(), minValue(1), maxValue(SANDBOX_LIMITS.readLines))),
+						v.description(`How many lines; ${SANDBOX_LIMITS.readLines} when left out`),
+					),
+				}),
+			),
 			execute: async ({ path, offset = 1, limit = SANDBOX_LIMITS.readLines }) => {
 				const file = within(path);
 				return numbered(file, await readText(files, file), offset, limit);
@@ -254,10 +271,21 @@ export function fileTools(files: FilePort, run: RunRecorder, writes = pathWrites
 		write_file: tool({
 			description:
 				"Writes a file whole, making it and its directories when they do not exist, and replacing what it held when it does. To change part of a file, use edit_file.",
-			inputSchema: z.object({
-				path: z.string().min(1).max(1_000).describe(`Absolute, or from ${SANDBOX_ROOT}`),
-				content: z.string().max(SANDBOX_LIMITS.written).describe("Everything the file holds"),
-			}),
+			inputSchema: toolInput(
+				object({
+					path: pipe(
+						string(),
+						minLength(1),
+						maxLength(1_000),
+						v.description(`Absolute, or from ${SANDBOX_ROOT}`),
+					),
+					content: pipe(
+						string(),
+						maxLength(SANDBOX_LIMITS.written),
+						v.description("Everything the file holds"),
+					),
+				}),
+			),
 			execute: async ({ path, content }) => {
 				const file = within(path);
 				return writes(file, async () => {
@@ -270,15 +298,31 @@ export function fileTools(files: FilePort, run: RunRecorder, writes = pathWrites
 		edit_file: tool({
 			description:
 				"Replaces text in a file with new text. The old text must be in the file exactly as written there, whitespace included, and only once unless replace_all is set; read the file first.",
-			inputSchema: z.object({
-				path: z.string().min(1).max(1_000).describe(`Absolute, or from ${SANDBOX_ROOT}`),
-				old_text: z.string().min(1).max(SANDBOX_LIMITS.written).describe("The text to replace"),
-				new_text: z.string().max(SANDBOX_LIMITS.written).describe("What replaces it"),
-				replace_all: z
-					.boolean()
-					.optional()
-					.describe("Replace every place it is found, not just one"),
-			}),
+			inputSchema: toolInput(
+				object({
+					path: pipe(
+						string(),
+						minLength(1),
+						maxLength(1_000),
+						v.description(`Absolute, or from ${SANDBOX_ROOT}`),
+					),
+					old_text: pipe(
+						string(),
+						minLength(1),
+						maxLength(SANDBOX_LIMITS.written),
+						v.description("The text to replace"),
+					),
+					new_text: pipe(
+						string(),
+						maxLength(SANDBOX_LIMITS.written),
+						v.description("What replaces it"),
+					),
+					replace_all: v.pipe(
+						v.optional(boolean()),
+						v.description("Replace every place it is found, not just one"),
+					),
+				}),
+			),
 			execute: async ({ path, old_text, new_text, replace_all = false }) => {
 				const file = within(path);
 				if (old_text === new_text) throw new Error("The new text is the same as the old.");
@@ -308,14 +352,15 @@ export function fileTools(files: FilePort, run: RunRecorder, writes = pathWrites
 		}),
 		find_files: tool({
 			description: words.findFiles,
-			inputSchema: z.object({
-				pattern: z.string().min(1).max(1_000).describe("The glob"),
-				path: z
-					.string()
-					.max(1_000)
-					.optional()
-					.describe(`The directory to look in; ${SANDBOX_ROOT} when left out`),
-			}),
+			inputSchema: toolInput(
+				object({
+					pattern: pipe(string(), minLength(1), maxLength(1_000), v.description("The glob")),
+					path: v.pipe(
+						v.optional(pipe(string(), maxLength(1_000))),
+						v.description(`The directory to look in; ${SANDBOX_ROOT} when left out`),
+					),
+				}),
+			),
 			execute: async ({ pattern, path }) => {
 				const directory = within(path ?? SANDBOX_ROOT);
 				return foundOr("No files match.", await files.findFiles(pattern, directory));
@@ -323,20 +368,20 @@ export function fileTools(files: FilePort, run: RunRecorder, writes = pathWrites
 		}),
 		search: tool({
 			description: words.search,
-			inputSchema: z.object({
-				pattern: z.string().min(1).max(1_000).describe(words.pattern),
-				path: z
-					.string()
-					.max(1_000)
-					.optional()
-					.describe(`A file or directory to search; ${SANDBOX_ROOT} when left out`),
-				glob: z
-					.string()
-					.max(1_000)
-					.optional()
-					.describe("Only files whose paths match this glob, such as *.ts"),
-				ignore_case: z.boolean().optional().describe("Match regardless of case"),
-			}),
+			inputSchema: toolInput(
+				object({
+					pattern: pipe(string(), minLength(1), maxLength(1_000), v.description(words.pattern)),
+					path: v.pipe(
+						v.optional(pipe(string(), maxLength(1_000))),
+						v.description(`A file or directory to search; ${SANDBOX_ROOT} when left out`),
+					),
+					glob: v.pipe(
+						v.optional(pipe(string(), maxLength(1_000))),
+						v.description("Only files whose paths match this glob, such as *.ts"),
+					),
+					ignore_case: v.pipe(v.optional(boolean()), v.description("Match regardless of case")),
+				}),
+			),
 			execute: async ({ pattern, path, glob, ignore_case = false }) => {
 				const target = within(path ?? SANDBOX_ROOT);
 				const query = { pattern, path: target, glob, ignoreCase: ignore_case };
@@ -357,9 +402,16 @@ export function deletingFileTools(files: DeletingFilePort, run: RunRecorder): To
 		delete_file: tool({
 			description:
 				"Deletes a file. A directory is gone once the files in it are; it is not deleted by its own path.",
-			inputSchema: z.object({
-				path: z.string().min(1).max(1_000).describe(`Absolute, or from ${SANDBOX_ROOT}`),
-			}),
+			inputSchema: toolInput(
+				object({
+					path: pipe(
+						string(),
+						minLength(1),
+						maxLength(1_000),
+						v.description(`Absolute, or from ${SANDBOX_ROOT}`),
+					),
+				}),
+			),
 			execute: async ({ path }) => {
 				const file = within(path);
 				return writes(file, async () => {

@@ -39,8 +39,9 @@ import {
 	SANDBOX_REPOSITORY_PATH,
 	type SandboxRepository,
 } from "@gateweave/agents-model";
+import { maxLength, minLength, object, pipe, string } from "@gateweave/agents-model/schema";
 import { type ToolSet, tool } from "ai";
-import { z } from "zod";
+import * as v from "valibot";
 import {
 	type CheckEditEvidence,
 	type CheckRound,
@@ -64,6 +65,7 @@ import {
 import { failureForLogs } from "./models";
 import { type OracleReview, reviewOracles } from "./oracles";
 import { SANDBOX_SERVER } from "./sandbox-tools";
+import { toolInput } from "./tool-schema";
 import { type SummarizedFailure, traced } from "./tools";
 import type { RunRecorder } from "./trace";
 
@@ -454,43 +456,57 @@ export function pullRequestTools(options: PullRequestToolOptions): ToolSet {
 		description: withoutMachine
 			? `Proposes your work on ${name} as a pull request against ${repository.defaultBranch}. It commits every file you wrote, changed or deleted with the title as the message, pushes the branch ${branch}, and opens a pull request from it; called again, it pushes the new work and updates that pull request. You cannot run commands or the repository's checks here: say in the body what changed and that nothing was run.`
 			: `Proposes your work on ${name} as a pull request against ${repository.defaultBranch}. It commits every change in ${SANDBOX_REPOSITORY_PATH} (git add --all) with the title as the message, pushes the branch ${branch}, and opens a pull request from it; called again, it pushes the new work and updates that pull request. To split the work into several commits, commit with git first. Run the project's checks before you call it. git push does not work in the sandbox: this is the only way to push.`,
-		inputSchema: z.object({
-			title: z
-				.string()
-				.trim()
-				.min(1)
-				.max(250)
-				.describe("The pull request's title, and the commit message if it commits"),
-			body: z
-				.string()
-				.max(60_000)
-				.describe("What changed and why, and how it was checked, in Markdown"),
-			checkEdits: z
-				.object({
-					why: z
-						.string()
-						.trim()
-						.max(2000)
-						.describe(
-							"Required when the work changes tests, CI, lint or type configuration, or check scripts: why they had to change",
-						),
-					expectedEffect: z
-						.string()
-						.trim()
-						.max(1000)
-						.describe("What effect those changes are expected to have on the checks"),
-					observedBefore: z
-						.string()
-						.trim()
-						.max(1000)
-						.describe("What the checks did before those changes, when you ran them"),
-				})
-				.partial()
-				.optional()
-				.describe(
-					"Evidence for edits to tests, CI, lint or type configuration, or check scripts. A flagged pull request without why, or one whose comparison cannot be verified, stays a draft.",
+		inputSchema: toolInput(
+			object({
+				title: pipe(
+					string(),
+					v.trim(),
+					minLength(1),
+					maxLength(250),
+					v.description("The pull request's title, and the commit message if it commits"),
 				),
-		}),
+				body: pipe(
+					string(),
+					maxLength(60_000),
+					v.description("What changed and why, and how it was checked, in Markdown"),
+				),
+				checkEdits: v.pipe(
+					v.optional(
+						object({
+							why: v.optional(
+								pipe(
+									string(),
+									v.trim(),
+									maxLength(2000),
+									v.description(
+										"Required when the work changes tests, CI, lint or type configuration, or check scripts: why they had to change",
+									),
+								),
+							),
+							expectedEffect: v.optional(
+								pipe(
+									string(),
+									v.trim(),
+									maxLength(1000),
+									v.description("What effect those changes are expected to have on the checks"),
+								),
+							),
+							observedBefore: v.optional(
+								pipe(
+									string(),
+									v.trim(),
+									maxLength(1000),
+									v.description("What the checks did before those changes, when you ran them"),
+								),
+							),
+						}),
+					),
+					v.description(
+						"Evidence for edits to tests, CI, lint or type configuration, or check scripts. A flagged pull request without why, or one whose comparison cannot be verified, stays a draft.",
+					),
+				),
+			}),
+		),
 		execute: ({ title, body, checkEdits }, { abortSignal }) =>
 			inTurn(() => {
 				// A call that waited its turn while the turn was stopped does not begin.

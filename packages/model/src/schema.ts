@@ -57,9 +57,13 @@ export const unknown = () => v.unknown();
  * so `Infinity` and `NaN` are "expected number" and no bound is checked after it.
  */
 export const number = () =>
-	v.custom<number>(
-		(input) => typeof input === "number" && Number.isFinite(input),
-		expected("number"),
+	v.pipe(
+		v.custom<number>(
+			(input) => typeof input === "number" && Number.isFinite(input),
+			expected("number"),
+		),
+		// What a JSON Schema writer cannot read from the check above.
+		v.metadata({ type: "number" }),
 	);
 
 /**
