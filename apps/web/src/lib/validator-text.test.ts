@@ -8,6 +8,7 @@ import {
 	memoryListInput,
 	memoryTargetInput,
 } from "./memory";
+import { modelKeyCapsSaveInput, providerKeySaveInput, providerKeyTargetInput } from "./providers";
 import { reviewSetupFormInput } from "./pull-request-review";
 import {
 	agentCreateInput,
@@ -38,6 +39,7 @@ import {
 import { workspaceSlug, zodShapedValidator } from "./validator";
 import agentRecorded from "./validator-agent-text.cases.json" with { type: "json" };
 import mcpRecorded from "./validator-mcp-text.cases.json" with { type: "json" };
+import providerRecorded from "./validator-provider-text.cases.json" with { type: "json" };
 import reviewRecorded from "./validator-review-text.cases.json" with { type: "json" };
 import recorded from "./validator-text.cases.json" with { type: "json" };
 import { type InputName, inputCases } from "./validator-text.corpus";
@@ -78,6 +80,9 @@ const SCHEMAS = {
 	trackSourceBegin: trackSourceBeginInput,
 	trackSourceDisconnect: trackSourceDisconnectInput,
 	trackSourceList: trackSourceListInput,
+	providerKeySave: providerKeySaveInput,
+	modelKeyCapsSave: modelKeyCapsSaveInput,
+	providerKeyCheck: providerKeyTargetInput,
 } as const;
 
 /** What a server function got, or the message its refusal sent: TanStack Start's execValidator. */
@@ -97,6 +102,7 @@ describe("the server functions' refusals", () => {
 		...triggerRecorded,
 		...mcpRecorded,
 		...trackRecorded,
+		...providerRecorded,
 	] as Answer[];
 
 	it("are recorded for every case the generator makes", () => {

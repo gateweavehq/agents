@@ -34,6 +34,7 @@ import {
 	type SetupDetail,
 	type SetupEntry,
 	type SetupRuntime,
+	sandboxOfferTo,
 	setupInput,
 	setupPins,
 	type Team,
@@ -47,6 +48,7 @@ import { integer, minValue, object, pipe, strictObject } from "@gateweave/agents
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { changedFields, hostOf } from "#/lib/audit-events";
+import type { FirstStepsFacts } from "#/lib/first-steps";
 import { saveChecksWithAudit } from "#/lib/repository-checks-audit";
 import { rowId, workspaceSlug, zodShapedValidator } from "#/lib/validator";
 import type { FileDiff } from "#/lib/version-diff";
@@ -124,15 +126,52 @@ export const getOverview = createServerFn({ method: "GET" })
 	.handler(
 		async ({
 			data: slug,
-		}): Promise<{ counts: Overview; repositories: Repository[]; usage: RunUsage } | null> => {
-			const registry = await registryOf(slug);
-			if (!registry) return null;
-			const [{ projects, repositories, agents, assets }, list, usage] = await Promise.all([
-				registry.overview(),
-				registry.listRepositories(),
-				registry.runUsage(Date.now() - USAGE_PERIOD),
-			]);
-			return { counts: { projects, repositories, agents, assets }, repositories: list, usage };
+		}): Promise<{
+			counts: Overview;
+			repositories: Repository[];
+			usage: RunUsage;
+			firstSteps: FirstStepsFacts;
+		} | null> => {
+			const { currentMember } = await import("#/server/access");
+			const member = await currentMember(slug);
+			if (!member) return null;
+			const { workspaceId } = member.membership;
+			const [{ registryFor }, { offersWorkersAi }, { deploymentReviewGate }, { env }] =
+				await Promise.all([
+					import("#/server/registry"),
+					import("#/server/workers-ai"),
+					import("#/server/review-gate"),
+					import("cloudflare:workers"),
+				]);
+			const registry = registryFor(member.membership);
+			const [{ projects, repositories, agents, assets }, list, usage, own, keys, chats, triggers] =
+				await Promise.all([
+					registry.overview(),
+					registry.listRepositories(),
+					registry.runUsage(Date.now() - USAGE_PERIOD),
+					registry.listRunnableAgents(),
+					registry.listProviderKeys(),
+					registry.listConversations(member.user.id),
+					registry.listTriggers(),
+				]);
+			const offersReview =
+				deploymentReviewGate(env).passed !== null && sandboxOfferTo(env, workspaceId) === "offered";
+			return {
+				counts: { projects, repositories, agents, assets },
+				repositories: list,
+				usage,
+				firstSteps: {
+					hasModels: keys.length > 0 || offersWorkersAi(workspaceId),
+					hasAgent: own.length > 0,
+					// A conversation gets its title from the first message.
+					hasChatted: chats.some((chat) => chat.title !== null),
+					hasRepository: list.length > 0,
+					hasScanned: list.some((repository) => repository.scannedAt !== null),
+					hasReview: offersReview
+						? triggers.some((trigger) => trigger.pullRequest && trigger.active)
+						: null,
+				},
+			};
 		},
 	);
 
