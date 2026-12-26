@@ -2,7 +2,18 @@
 // (AGT-324). A file is read only at a commit this repository names: a branch or tag is
 // resolved through its exact ref first, never handed to GitHub as it is, because a fork
 // network shares objects and an arbitrary commit id could read another fork through this one.
-import { z } from "zod";
+import {
+	array,
+	boolean,
+	integer,
+	matching,
+	minValue,
+	object,
+	pipe,
+	string,
+	zodParse,
+} from "@gateweave/agents-model/schema";
+import * as v from "valibot";
 import { GitHubError, request } from "./app";
 import type { RepositoryName } from "./contents";
 import { readBlob } from "./contents";
@@ -13,12 +24,12 @@ export const FILE_READ_MAX_BYTES = 1024 * 1024;
 /** How many tag objects may stand between a tag's ref and its commit. */
 const TAG_DEPTH = 4;
 
-const objectId = z.string().regex(/^[0-9a-f]{40}$/);
-const refSchema = z.object({
-	ref: z.string(),
-	object: z.object({ type: z.string(), sha: objectId }),
+const objectId = pipe(string(), matching(/^[0-9a-f]{40}$/));
+const refSchema = object({
+	ref: string(),
+	object: object({ type: string(), sha: objectId }),
 });
-const tagSchema = z.object({ object: z.object({ type: z.string(), sha: objectId }) });
+const tagSchema = object({ object: object({ type: string(), sha: objectId }) });
 
 function repositoryPath({ owner, name }: RepositoryName) {
 	return `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}`;
@@ -29,7 +40,10 @@ const encodeRef = (name: string) => name.split("/").map(encodeURIComponent).join
 
 async function exactRef(token: string, repository: RepositoryName, ref: string) {
 	try {
-		return refSchema.parse(await request(`${repositoryPath(repository)}/git/ref/${ref}`, token));
+		return zodParse(
+			refSchema,
+			await request(`${repositoryPath(repository)}/git/ref/${ref}`, token),
+		);
 	} catch (error) {
 		if (error instanceof GitHubError && error.status === 404) return null;
 		throw error;
@@ -57,7 +71,8 @@ export async function resolveRef(
 	let object = tag.object;
 	for (let depth = 0; object.type === "tag"; depth++) {
 		if (depth === TAG_DEPTH) return null;
-		object = tagSchema.parse(
+		object = zodParse(
+			tagSchema,
 			await request(`${repositoryPath(repository)}/git/tags/${object.sha}`, token),
 		).object;
 	}
@@ -87,21 +102,24 @@ const FOLDER = "040000";
  */
 export const PATH_WALK_MAX_DEPTH = 24;
 
-const commitSchema = z.object({ tree: z.object({ sha: objectId }) });
-const levelSchema = z.object({
-	truncated: z.boolean(),
-	tree: z.array(
-		z.object({
-			path: z.string(),
-			mode: z.string(),
-			type: z.string(),
+const commitSchema = object({ tree: object({ sha: objectId }) });
+const levelSchema = object({
+	truncated: boolean(),
+	tree: array(
+		object({
+			path: string(),
+			mode: string(),
+			type: string(),
 			sha: objectId,
-			size: z.number().int().nonnegative().optional(),
+			size: v.optional(pipe(integer(), minValue(0))),
 		}),
 	),
 });
 
-type Entry = z.infer<typeof levelSchema>["tree"][number];
+/** GitHub's answers and the ids this file reads, for the test that reads them as zod did. */
+export const codeReadSchemas = { objectId, refSchema, tagSchema, commitSchema, levelSchema };
+
+type Entry = v.InferOutput<typeof levelSchema>["tree"][number];
 
 /** A tree's entries: one level, or with `recursive` every entry under it by its full path. */
 async function listing(
@@ -111,8 +129,12 @@ async function listing(
 	recursive: boolean,
 ) {
 	const query = recursive ? "?recursive=1" : "";
-	return levelSchema.parse(
-		await request(`${repositoryPath(repository)}/git/trees/${objectId.parse(tree)}${query}`, token),
+	return zodParse(
+		levelSchema,
+		await request(
+			`${repositoryPath(repository)}/git/trees/${zodParse(objectId, tree)}${query}`,
+			token,
+		),
 	);
 }
 
@@ -132,8 +154,9 @@ export async function fileAt(
 	commit: string,
 	path: string,
 ): Promise<FileRead> {
-	const at = objectId.parse(commit);
-	const root = commitSchema.parse(
+	const at = zodParse(objectId, commit);
+	const root = zodParse(
+		commitSchema,
 		await request(`${repositoryPath(repository)}/git/commits/${at}`, token),
 	).tree.sha;
 	const whole = await listing(token, repository, root, true);
