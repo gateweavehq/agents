@@ -15,10 +15,19 @@ import {
 	triggerSecret,
 	triggerTarget as triggerTargetInput,
 } from "@gateweave/agents-model";
-import { object } from "@gateweave/agents-model/schema";
+import {
+	integer,
+	maxLength,
+	maxValue,
+	minLength,
+	minValue,
+	object,
+	pipe,
+	strictObject,
+	string,
+} from "@gateweave/agents-model/schema";
 import { createServerFn } from "@tanstack/react-start";
 import * as v from "valibot";
-import { z } from "zod";
 import { workspaceSlug, zodShapedValidator } from "./validator";
 
 /**
@@ -42,7 +51,6 @@ export interface CredentiallessTriggerMade {
 	secret: null;
 }
 
-const id = z.string().min(1).max(64);
 /** What each trigger form sends; validator-text checks them against zod's recorded answers. */
 export const triggerListInput = object({ slug: workspaceSlug, target: triggerTargetInput });
 export const triggerCreateInput = object({ slug: workspaceSlug, trigger: triggerInput });
@@ -52,6 +60,16 @@ export const triggerUpdateInput = object({
 	patch: triggerPatch,
 });
 export const triggerDeleteInput = object({ slug: workspaceSlug, triggerId: registryRowId });
+export const triggerMailCreateInput = strictObject({
+	slug: workspaceSlug,
+	agentId: registryRowId,
+	name: pipe(string(), v.trim(), minLength(1), maxLength(80)),
+	perDay: pipe(integer(), minValue(1), maxValue(TRIGGER_LIMITS.maxPerDay)),
+	mail: strictObject({
+		workspaceId: mailIngressPin.entries.workspaceId,
+		mailboxId: mailIngressPin.entries.mailboxId,
+	}),
+});
 export const triggerSecretReplaceInput = object({
 	slug: workspaceSlug,
 	triggerId: registryRowId,
@@ -142,15 +160,7 @@ export const createTrigger = createServerFn({ method: "POST" })
 	});
 
 export const createMailTrigger = createServerFn({ method: "POST" })
-	.validator(
-		z.strictObject({
-			slug: z.string().min(1),
-			agentId: id,
-			name: z.string().trim().min(1).max(80),
-			perDay: z.number().int().min(1).max(TRIGGER_LIMITS.maxPerDay),
-			mail: mailIngressPin.pick({ workspaceId: true, mailboxId: true }),
-		}),
-	)
+	.validator(zodShapedValidator(triggerMailCreateInput))
 	.handler(async ({ data }): Promise<MailReceiverMade> => {
 		const found = await requireAdmin(data.slug);
 		const made = await found.registry.createTrigger(

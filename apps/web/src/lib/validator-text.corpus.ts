@@ -41,6 +41,7 @@ export const INPUTS = [
 	"triggerUpdate",
 	"triggerDelete",
 	"triggerSecretReplace",
+	"triggerMailCreate",
 ] as const;
 export type InputName = (typeof INPUTS)[number];
 export type InputCase = { input: InputName; value: unknown };
@@ -340,6 +341,16 @@ const PROMPTS: readonly unknown[] = [
 	...OTHER,
 ];
 const TRIGGER_NAMES: readonly unknown[] = ["  Nightly  ", "", "   ", ...around(80), ...OTHER];
+const PIN_IDS: readonly unknown[] = [
+	"w_1",
+	"",
+	"w 1",
+	"w.1",
+	text(64),
+	text(65),
+	text(64, EMOJI),
+	...OTHER,
+];
 const SECRET = `whsec_${"A".repeat(32)}`;
 const SECRETS: readonly unknown[] = [
 	SECRET,
@@ -563,6 +574,30 @@ const SHAPES: Record<InputName, Shape> = {
 	triggerSecretReplace: {
 		base: () => ({ slug: "acme", triggerId: "t-1" }),
 		pools: { slug: SLUGS, triggerId: IDS, secret: SECRETS },
+	},
+	triggerMailCreate: {
+		base: () => ({
+			slug: "acme",
+			agentId: "a-1",
+			name: "Inbox",
+			perDay: 20,
+			mail: { workspaceId: "w_1", mailboxId: "mb-1" },
+		}),
+		pools: {
+			slug: SLUGS,
+			agentId: IDS,
+			name: TRIGGER_NAMES,
+			perDay: PER_DAY,
+			mail: [
+				{ workspaceId: "w_1", mailboxId: "mb-1", notBefore: 1 },
+				{ workspaceId: "w_1" },
+				{ workspaceId: "w_1", mailboxId: "mb-1", other: true },
+				{},
+				...OTHER,
+			],
+			"mail.workspaceId": PIN_IDS,
+			"mail.mailboxId": PIN_IDS,
+		},
 	},
 };
 

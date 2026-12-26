@@ -7596,5 +7596,1492 @@
 	{
 		"input": "triggerSecretReplace",
 		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"output": {
+			"slug": "acme",
+			"agentId": "a-1",
+			"name": "Inbox",
+			"perDay": 20,
+			"mail": { "workspaceId": "w_1", "mailboxId": "mb-1" }
+		}
+	},
+	{
+		"input": "triggerMailCreate",
+		"output": {
+			"slug": "acme",
+			"agentId": "a-1",
+			"name": "Inbox",
+			"perDay": 20,
+			"mail": { "workspaceId": "w_1", "mailboxId": "mb-1" }
+		}
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"output": {
+			"slug": " ",
+			"agentId": "a-1",
+			"name": "Inbox",
+			"perDay": 20,
+			"mail": { "workspaceId": "w_1", "mailboxId": "mb-1" }
+		}
+	},
+	{
+		"input": "triggerMailCreate",
+		"output": {
+			"slug": "😀",
+			"agentId": "a-1",
+			"name": "Inbox",
+			"perDay": 20,
+			"mail": { "workspaceId": "w_1", "mailboxId": "mb-1" }
+		}
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"output": {
+			"slug": "5",
+			"agentId": "a-1",
+			"name": "Inbox",
+			"perDay": 20,
+			"mail": { "workspaceId": "w_1", "mailboxId": "mb-1" }
+		}
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"output": {
+			"slug": "acme",
+			"agentId": "m-1",
+			"name": "Inbox",
+			"perDay": 20,
+			"mail": { "workspaceId": "w_1", "mailboxId": "mb-1" }
+		}
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"output": {
+			"slug": "acme",
+			"agentId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"name": "Inbox",
+			"perDay": 20,
+			"mail": { "workspaceId": "w_1", "mailboxId": "mb-1" }
+		}
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"output": {
+			"slug": "acme",
+			"agentId": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+			"name": "Inbox",
+			"perDay": 20,
+			"mail": { "workspaceId": "w_1", "mailboxId": "mb-1" }
+		}
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"output": {
+			"slug": "acme",
+			"agentId": "5",
+			"name": "Inbox",
+			"perDay": 20,
+			"mail": { "workspaceId": "w_1", "mailboxId": "mb-1" }
+		}
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"output": {
+			"slug": "acme",
+			"agentId": "a-1",
+			"name": "Nightly",
+			"perDay": 20,
+			"mail": { "workspaceId": "w_1", "mailboxId": "mb-1" }
+		}
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"name\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"name\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"output": {
+			"slug": "acme",
+			"agentId": "a-1",
+			"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"perDay": 20,
+			"mail": { "workspaceId": "w_1", "mailboxId": "mb-1" }
+		}
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 80,\n    \"inclusive\": true,\n    \"path\": [\n      \"name\"\n    ],\n    \"message\": \"Too big: expected string to have <=80 characters\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"output": {
+			"slug": "acme",
+			"agentId": "a-1",
+			"name": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+			"perDay": 20,
+			"mail": { "workspaceId": "w_1", "mailboxId": "mb-1" }
+		}
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 80,\n    \"inclusive\": true,\n    \"path\": [\n      \"name\"\n    ],\n    \"message\": \"Too big: expected string to have <=80 characters\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"name\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"name\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"name\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"name\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"output": {
+			"slug": "acme",
+			"agentId": "a-1",
+			"name": "5",
+			"perDay": 20,
+			"mail": { "workspaceId": "w_1", "mailboxId": "mb-1" }
+		}
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"name\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"name\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"name\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"name\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"name\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"output": {
+			"slug": "acme",
+			"agentId": "a-1",
+			"name": "Inbox",
+			"perDay": 1,
+			"mail": { "workspaceId": "w_1", "mailboxId": "mb-1" }
+		}
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"origin\": \"number\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Too small: expected number to be >=1\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"output": {
+			"slug": "acme",
+			"agentId": "a-1",
+			"name": "Inbox",
+			"perDay": 50,
+			"mail": { "workspaceId": "w_1", "mailboxId": "mb-1" }
+		}
+	},
+	{
+		"input": "triggerMailCreate",
+		"output": {
+			"slug": "acme",
+			"agentId": "a-1",
+			"name": "Inbox",
+			"perDay": 1000,
+			"mail": { "workspaceId": "w_1", "mailboxId": "mb-1" }
+		}
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"origin\": \"number\",\n    \"code\": \"too_big\",\n    \"maximum\": 1000,\n    \"inclusive\": true,\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Too big: expected number to be <=1000\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"int\",\n    \"format\": \"safeint\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Invalid input: expected int, received number\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"origin\": \"number\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Too small: expected number to be >=1\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Invalid input: expected number, received string\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"code\": \"too_big\",\n    \"maximum\": 9007199254740991,\n    \"note\": \"Integers must be within the safe integer range.\",\n    \"origin\": \"int\",\n    \"inclusive\": true,\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Too big: expected int to be <=9007199254740991\"\n  },\n  {\n    \"origin\": \"number\",\n    \"code\": \"too_big\",\n    \"maximum\": 1000,\n    \"inclusive\": true,\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Too big: expected number to be <=1000\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Invalid input: expected number, received null\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Invalid input: expected number, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"output": {
+			"slug": "acme",
+			"agentId": "a-1",
+			"name": "Inbox",
+			"perDay": 5,
+			"mail": { "workspaceId": "w_1", "mailboxId": "mb-1" }
+		}
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Invalid input: expected number, received string\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Invalid input: expected number, received array\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Invalid input: expected number, received object\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"received\": \"NaN\",\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Invalid input: expected number, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[A-Za-z0-9_-]{1,64}$/\",\n    \"path\": [\n      \"mail\",\n      \"workspaceId\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^[A-Za-z0-9_-]{1,64}$/\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"notBefore\"\n    ],\n    \"path\": [\n      \"mail\"\n    ],\n    \"message\": \"Unrecognized key: \\\"notBefore\\\"\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"mailboxId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"workspaceId\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\"\n    ],\n    \"path\": [\n      \"mail\"\n    ],\n    \"message\": \"Unrecognized key: \\\"other\\\"\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"workspaceId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"mailboxId\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\"\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\"\n    ],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\"\n    ],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\"\n    ],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\"\n    ],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"workspaceId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[A-Za-z0-9_-]{1,64}$/\",\n    \"path\": [\n      \"mail\",\n      \"mailboxId\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^[A-Za-z0-9_-]{1,64}$/\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [\n      \"mail\"\n    ],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\"\n    ],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"output": {
+			"slug": "acme",
+			"agentId": "a-1",
+			"name": "Inbox",
+			"perDay": 20,
+			"mail": { "workspaceId": "w_1", "mailboxId": "mb-1" }
+		}
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[A-Za-z0-9_-]{1,64}$/\",\n    \"path\": [\n      \"mail\",\n      \"workspaceId\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^[A-Za-z0-9_-]{1,64}$/\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[A-Za-z0-9_-]{1,64}$/\",\n    \"path\": [\n      \"mail\",\n      \"workspaceId\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^[A-Za-z0-9_-]{1,64}$/\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[A-Za-z0-9_-]{1,64}$/\",\n    \"path\": [\n      \"mail\",\n      \"workspaceId\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^[A-Za-z0-9_-]{1,64}$/\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"output": {
+			"slug": "acme",
+			"agentId": "a-1",
+			"name": "Inbox",
+			"perDay": 20,
+			"mail": {
+				"workspaceId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"mailboxId": "mb-1"
+			}
+		}
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[A-Za-z0-9_-]{1,64}$/\",\n    \"path\": [\n      \"mail\",\n      \"workspaceId\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^[A-Za-z0-9_-]{1,64}$/\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[A-Za-z0-9_-]{1,64}$/\",\n    \"path\": [\n      \"mail\",\n      \"workspaceId\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^[A-Za-z0-9_-]{1,64}$/\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"workspaceId\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"workspaceId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"workspaceId\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"workspaceId\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"output": {
+			"slug": "acme",
+			"agentId": "a-1",
+			"name": "Inbox",
+			"perDay": 20,
+			"mail": { "workspaceId": "5", "mailboxId": "mb-1" }
+		}
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"workspaceId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"workspaceId\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"workspaceId\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"workspaceId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"output": {
+			"slug": "acme",
+			"agentId": "a-1",
+			"name": "Inbox",
+			"perDay": 20,
+			"mail": { "workspaceId": "w_1", "mailboxId": "w_1" }
+		}
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[A-Za-z0-9_-]{1,64}$/\",\n    \"path\": [\n      \"mail\",\n      \"mailboxId\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^[A-Za-z0-9_-]{1,64}$/\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[A-Za-z0-9_-]{1,64}$/\",\n    \"path\": [\n      \"mail\",\n      \"mailboxId\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^[A-Za-z0-9_-]{1,64}$/\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[A-Za-z0-9_-]{1,64}$/\",\n    \"path\": [\n      \"mail\",\n      \"mailboxId\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^[A-Za-z0-9_-]{1,64}$/\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"output": {
+			"slug": "acme",
+			"agentId": "a-1",
+			"name": "Inbox",
+			"perDay": 20,
+			"mail": {
+				"workspaceId": "w_1",
+				"mailboxId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			}
+		}
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[A-Za-z0-9_-]{1,64}$/\",\n    \"path\": [\n      \"mail\",\n      \"mailboxId\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^[A-Za-z0-9_-]{1,64}$/\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[A-Za-z0-9_-]{1,64}$/\",\n    \"path\": [\n      \"mail\",\n      \"mailboxId\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^[A-Za-z0-9_-]{1,64}$/\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"mailboxId\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"mailboxId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"mailboxId\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"mailboxId\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"output": {
+			"slug": "acme",
+			"agentId": "a-1",
+			"name": "Inbox",
+			"perDay": 20,
+			"mail": { "workspaceId": "w_1", "mailboxId": "5" }
+		}
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"mailboxId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"mailboxId\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"mailboxId\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"mailboxId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"output": {
+			"slug": "acme",
+			"agentId": "5",
+			"name": "Inbox",
+			"perDay": 20,
+			"mail": { "workspaceId": "w_1", "mailboxId": "mb-1" }
+		}
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Invalid input: expected number, received object\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Invalid input: expected number, received object\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"received\": \"NaN\",\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Invalid input: expected number, received NaN\"\n  },\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\"\n    ],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[A-Za-z0-9_-]{1,64}$/\",\n    \"path\": [\n      \"mail\",\n      \"mailboxId\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^[A-Za-z0-9_-]{1,64}$/\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"output": {
+			"slug": "acme",
+			"agentId": "5",
+			"name": "Inbox",
+			"perDay": 20,
+			"mail": { "workspaceId": "w_1", "mailboxId": "mb-1" }
+		}
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"workspaceId\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"code\": \"too_big\",\n    \"maximum\": 9007199254740991,\n    \"note\": \"Integers must be within the safe integer range.\",\n    \"origin\": \"int\",\n    \"inclusive\": true,\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Too big: expected int to be <=9007199254740991\"\n  },\n  {\n    \"origin\": \"number\",\n    \"code\": \"too_big\",\n    \"maximum\": 1000,\n    \"inclusive\": true,\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Too big: expected number to be <=1000\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"name\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"name\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Invalid input: expected number, received array\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"mailboxId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"output": {
+			"slug": "acme",
+			"agentId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"name": "Inbox",
+			"perDay": 20,
+			"mail": { "workspaceId": "w_1", "mailboxId": "mb-1" }
+		}
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"workspaceId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"name\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\"\n    ],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"code\": \"too_big\",\n    \"maximum\": 9007199254740991,\n    \"note\": \"Integers must be within the safe integer range.\",\n    \"origin\": \"int\",\n    \"inclusive\": true,\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Too big: expected int to be <=9007199254740991\"\n  },\n  {\n    \"origin\": \"number\",\n    \"code\": \"too_big\",\n    \"maximum\": 1000,\n    \"inclusive\": true,\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Too big: expected number to be <=1000\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"workspaceId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"name\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Invalid input: expected number, received array\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"mailboxId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"workspaceId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"mailboxId\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"mailboxId\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"output": {
+			"slug": "acme",
+			"agentId": "a-1",
+			"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"perDay": 20,
+			"mail": { "workspaceId": "w_1", "mailboxId": "mb-1" }
+		}
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"name\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"int\",\n    \"format\": \"safeint\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Invalid input: expected int, received number\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"workspaceId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"mailboxId\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"origin\": \"number\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Too small: expected number to be >=1\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"workspaceId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  },\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"workspaceId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\"\n    ],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"workspaceId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"mailboxId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"workspaceId\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"code\": \"too_big\",\n    \"maximum\": 9007199254740991,\n    \"note\": \"Integers must be within the safe integer range.\",\n    \"origin\": \"int\",\n    \"inclusive\": true,\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Too big: expected int to be <=9007199254740991\"\n  },\n  {\n    \"origin\": \"number\",\n    \"code\": \"too_big\",\n    \"maximum\": 1000,\n    \"inclusive\": true,\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Too big: expected number to be <=1000\"\n  },\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"workspaceId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"output": {
+			"slug": "acme",
+			"agentId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"name": "Inbox",
+			"perDay": 20,
+			"mail": { "workspaceId": "w_1", "mailboxId": "mb-1" }
+		}
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"mailboxId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[A-Za-z0-9_-]{1,64}$/\",\n    \"path\": [\n      \"mail\",\n      \"workspaceId\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^[A-Za-z0-9_-]{1,64}$/\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"notBefore\"\n    ],\n    \"path\": [\n      \"mail\"\n    ],\n    \"message\": \"Unrecognized key: \\\"notBefore\\\"\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"output": {
+			"slug": "acme",
+			"agentId": "a-1",
+			"name": "Inbox",
+			"perDay": 5,
+			"mail": { "workspaceId": "w_1", "mailboxId": "mb-1" }
+		}
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"mailboxId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 80,\n    \"inclusive\": true,\n    \"path\": [\n      \"name\"\n    ],\n    \"message\": \"Too big: expected string to have <=80 characters\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"mailboxId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[A-Za-z0-9_-]{1,64}$/\",\n    \"path\": [\n      \"mail\",\n      \"mailboxId\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^[A-Za-z0-9_-]{1,64}$/\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"mailboxId\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"output": {
+			"slug": " ",
+			"agentId": "a-1",
+			"name": "Inbox",
+			"perDay": 20,
+			"mail": { "workspaceId": "w_1", "mailboxId": "5" }
+		}
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"workspaceId\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  },\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Invalid input: expected number, received string\"\n  },\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\"\n    ],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 80,\n    \"inclusive\": true,\n    \"path\": [\n      \"name\"\n    ],\n    \"message\": \"Too big: expected string to have <=80 characters\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"mailboxId\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\"\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"mailboxId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[A-Za-z0-9_-]{1,64}$/\",\n    \"path\": [\n      \"mail\",\n      \"mailboxId\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^[A-Za-z0-9_-]{1,64}$/\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\"\n    ],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[A-Za-z0-9_-]{1,64}$/\",\n    \"path\": [\n      \"mail\",\n      \"workspaceId\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^[A-Za-z0-9_-]{1,64}$/\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Invalid input: expected number, received string\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 80,\n    \"inclusive\": true,\n    \"path\": [\n      \"name\"\n    ],\n    \"message\": \"Too big: expected string to have <=80 characters\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"name\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"name\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"mailboxId\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"mailboxId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"workspaceId\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[A-Za-z0-9_-]{1,64}$/\",\n    \"path\": [\n      \"mail\",\n      \"mailboxId\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^[A-Za-z0-9_-]{1,64}$/\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\"\n    ],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"mailboxId\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  },\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"name\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"code\": \"too_big\",\n    \"maximum\": 9007199254740991,\n    \"note\": \"Integers must be within the safe integer range.\",\n    \"origin\": \"int\",\n    \"inclusive\": true,\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Too big: expected int to be <=9007199254740991\"\n  },\n  {\n    \"origin\": \"number\",\n    \"code\": \"too_big\",\n    \"maximum\": 1000,\n    \"inclusive\": true,\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Too big: expected number to be <=1000\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"mailboxId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"workspaceId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  },\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"workspaceId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"workspaceId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[A-Za-z0-9_-]{1,64}$/\",\n    \"path\": [\n      \"mail\",\n      \"mailboxId\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^[A-Za-z0-9_-]{1,64}$/\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [\n      \"mail\"\n    ],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"name\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"workspaceId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[A-Za-z0-9_-]{1,64}$/\",\n    \"path\": [\n      \"mail\",\n      \"mailboxId\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^[A-Za-z0-9_-]{1,64}$/\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [\n      \"mail\"\n    ],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  },\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"workspaceId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[A-Za-z0-9_-]{1,64}$/\",\n    \"path\": [\n      \"mail\",\n      \"mailboxId\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^[A-Za-z0-9_-]{1,64}$/\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\"\n    ],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"mailboxId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"name\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"int\",\n    \"format\": \"safeint\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Invalid input: expected int, received number\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  },\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Invalid input: expected number, received boolean\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[A-Za-z0-9_-]{1,64}$/\",\n    \"path\": [\n      \"mail\",\n      \"mailboxId\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^[A-Za-z0-9_-]{1,64}$/\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\"\n    ],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"workspaceId\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\"\n    ],\n    \"path\": [\n      \"mail\"\n    ],\n    \"message\": \"Unrecognized key: \\\"other\\\"\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[A-Za-z0-9_-]{1,64}$/\",\n    \"path\": [\n      \"mail\",\n      \"mailboxId\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^[A-Za-z0-9_-]{1,64}$/\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  },\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Invalid input: expected number, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"output": {
+			"slug": "acme",
+			"agentId": "a-1",
+			"name": "5",
+			"perDay": 20,
+			"mail": { "workspaceId": "w_1", "mailboxId": "mb-1" }
+		}
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[A-Za-z0-9_-]{1,64}$/\",\n    \"path\": [\n      \"mail\",\n      \"mailboxId\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^[A-Za-z0-9_-]{1,64}$/\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"workspaceId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"mailboxId\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Invalid input: expected number, received null\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"workspaceId\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\"\n    ],\n    \"path\": [\n      \"mail\"\n    ],\n    \"message\": \"Unrecognized key: \\\"other\\\"\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"output": {
+			"slug": "acme",
+			"agentId": "5",
+			"name": "Inbox",
+			"perDay": 20,
+			"mail": { "workspaceId": "w_1", "mailboxId": "mb-1" }
+		}
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  },\n  {\n    \"expected\": \"int\",\n    \"format\": \"safeint\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Invalid input: expected int, received number\"\n  },\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[A-Za-z0-9_-]{1,64}$/\",\n    \"path\": [\n      \"mail\",\n      \"mailboxId\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^[A-Za-z0-9_-]{1,64}$/\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"int\",\n    \"format\": \"safeint\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Invalid input: expected int, received number\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\"\n    ],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"name\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"name\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  },\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"mailboxId\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  },\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\"\n    ],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"name\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"origin\": \"number\",\n    \"code\": \"too_big\",\n    \"maximum\": 1000,\n    \"inclusive\": true,\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Too big: expected number to be <=1000\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[A-Za-z0-9_-]{1,64}$/\",\n    \"path\": [\n      \"mail\",\n      \"workspaceId\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^[A-Za-z0-9_-]{1,64}$/\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"name\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"name\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  },\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\"\n    ],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"name\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"output": {
+			"slug": "acme",
+			"agentId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"name": "Inbox",
+			"perDay": 20,
+			"mail": { "workspaceId": "w_1", "mailboxId": "mb-1" }
+		}
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"name\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"output": {
+			"slug": "acme",
+			"agentId": "a-1",
+			"name": "Nightly",
+			"perDay": 20,
+			"mail": { "workspaceId": "w_1", "mailboxId": "mb-1" }
+		}
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[A-Za-z0-9_-]{1,64}$/\",\n    \"path\": [\n      \"mail\",\n      \"workspaceId\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^[A-Za-z0-9_-]{1,64}$/\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"notBefore\"\n    ],\n    \"path\": [\n      \"mail\"\n    ],\n    \"message\": \"Unrecognized key: \\\"notBefore\\\"\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"name\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Invalid input: expected number, received string\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"mailboxId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"name\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[A-Za-z0-9_-]{1,64}$/\",\n    \"path\": [\n      \"mail\",\n      \"mailboxId\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^[A-Za-z0-9_-]{1,64}$/\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"name\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"name\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"origin\": \"number\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Too small: expected number to be >=1\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Invalid input: expected number, received array\"\n  },\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\"\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"name\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"workspaceId\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\"\n    ],\n    \"path\": [\n      \"mail\"\n    ],\n    \"message\": \"Unrecognized key: \\\"other\\\"\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[A-Za-z0-9_-]{1,64}$/\",\n    \"path\": [\n      \"mail\",\n      \"workspaceId\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^[A-Za-z0-9_-]{1,64}$/\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"notBefore\"\n    ],\n    \"path\": [\n      \"mail\"\n    ],\n    \"message\": \"Unrecognized key: \\\"notBefore\\\"\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"mailboxId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  },\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\"\n    ],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[A-Za-z0-9_-]{1,64}$/\",\n    \"path\": [\n      \"mail\",\n      \"workspaceId\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^[A-Za-z0-9_-]{1,64}$/\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[A-Za-z0-9_-]{1,64}$/\",\n    \"path\": [\n      \"mail\",\n      \"workspaceId\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^[A-Za-z0-9_-]{1,64}$/\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"workspaceId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"name\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"workspaceId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[A-Za-z0-9_-]{1,64}$/\",\n    \"path\": [\n      \"mail\",\n      \"mailboxId\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^[A-Za-z0-9_-]{1,64}$/\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [\n      \"mail\"\n    ],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"workspaceId\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"name\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"name\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"output": {
+			"slug": "acme",
+			"agentId": "a-1",
+			"name": "Inbox",
+			"perDay": 5,
+			"mail": { "workspaceId": "w_1", "mailboxId": "mb-1" }
+		}
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"name\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  },\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"name\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  },\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\"\n    ],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Invalid input: expected number, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"mailboxId\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"output": {
+			"slug": "acme",
+			"agentId": "a-1",
+			"name": "Inbox",
+			"perDay": 20,
+			"mail": {
+				"workspaceId": "w_1",
+				"mailboxId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			}
+		}
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Invalid input: expected number, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Invalid input: expected number, received string\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"workspaceId\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\"\n    ],\n    \"path\": [\n      \"mail\"\n    ],\n    \"message\": \"Unrecognized key: \\\"other\\\"\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"mailboxId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"name\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"output": {
+			"slug": "acme",
+			"agentId": "a-1",
+			"name": "Inbox",
+			"perDay": 1000,
+			"mail": { "workspaceId": "w_1", "mailboxId": "mb-1" }
+		}
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"workspaceId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"output": {
+			"slug": "acme",
+			"agentId": "a-1",
+			"name": "Inbox",
+			"perDay": 20,
+			"mail": { "workspaceId": "w_1", "mailboxId": "mb-1" }
+		}
+	},
+	{
+		"input": "triggerMailCreate",
+		"output": {
+			"slug": "acme",
+			"agentId": "a-1",
+			"name": "Inbox",
+			"perDay": 1000,
+			"mail": { "workspaceId": "w_1", "mailboxId": "mb-1" }
+		}
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  },\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Invalid input: expected number, received boolean\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"mailboxId\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"mailboxId\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\"\n    ],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"origin\": \"number\",\n    \"code\": \"too_big\",\n    \"maximum\": 1000,\n    \"inclusive\": true,\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Too big: expected number to be <=1000\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"name\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\"\n    ],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Invalid input: expected number, received array\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"workspaceId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"origin\": \"number\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Too small: expected number to be >=1\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"workspaceId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[A-Za-z0-9_-]{1,64}$/\",\n    \"path\": [\n      \"mail\",\n      \"mailboxId\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^[A-Za-z0-9_-]{1,64}$/\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [\n      \"mail\"\n    ],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"name\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[A-Za-z0-9_-]{1,64}$/\",\n    \"path\": [\n      \"mail\",\n      \"workspaceId\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^[A-Za-z0-9_-]{1,64}$/\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[A-Za-z0-9_-]{1,64}$/\",\n    \"path\": [\n      \"mail\",\n      \"workspaceId\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^[A-Za-z0-9_-]{1,64}$/\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[A-Za-z0-9_-]{1,64}$/\",\n    \"path\": [\n      \"mail\",\n      \"mailboxId\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^[A-Za-z0-9_-]{1,64}$/\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"mailboxId\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"name\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"name\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  },\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\"\n    ],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\"\n    ],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"output": {
+			"slug": "acme",
+			"agentId": "a-1",
+			"name": "Inbox",
+			"perDay": 20,
+			"mail": { "workspaceId": "w_1", "mailboxId": "w_1" }
+		}
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  },\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\"\n    ],\n    \"message\": \"Invalid input: expected object, received NaN\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"received\": \"NaN\",\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Invalid input: expected number, received NaN\"\n  },\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\"\n    ],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  },\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"perDay\"\n    ],\n    \"message\": \"Invalid input: expected number, received null\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"mailboxId\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"output": {
+			"slug": "acme",
+			"agentId": "a-1",
+			"name": "Inbox",
+			"perDay": 1,
+			"mail": { "workspaceId": "w_1", "mailboxId": "mb-1" }
+		}
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"mail\",\n      \"mailboxId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[A-Za-z0-9_-]{1,64}$/\",\n    \"path\": [\n      \"mail\",\n      \"workspaceId\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^[A-Za-z0-9_-]{1,64}$/\"\n  }\n]"
+	},
+	{
+		"input": "triggerMailCreate",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"agentId\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[A-Za-z0-9_-]{1,64}$/\",\n    \"path\": [\n      \"mail\",\n      \"mailboxId\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^[A-Za-z0-9_-]{1,64}$/\"\n  }\n]"
 	}
 ]

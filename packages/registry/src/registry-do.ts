@@ -3324,11 +3324,11 @@ export class RegistryDO extends DurableObject {
 		if (!(await verifyDelivery(secret, delivery.headers, signedBody, Date.now()))) {
 			return { status: "unauthorized" };
 		}
-		const scope = pilot === undefined ? null : releasePilotScope.safeParse(pilot);
+		const scope = pilot === undefined ? null : v.safeParse(releasePilotScope, pilot);
 		if (scope && !scope.success)
 			return { status: "refused", message: "Invalid release pilot scope" };
 		const evidence = genericBody === null ? null : await releaseEvidence(genericBody);
-		if (scope?.success && (!evidence || scope.data.triggerId !== trigger.id)) {
+		if (scope?.success && (!evidence || scope.output.triggerId !== trigger.id)) {
 			return { status: "refused", message: "The event is outside the release pilot" };
 		}
 		let report: PendingTrackReport | undefined;
@@ -3351,7 +3351,7 @@ export class RegistryDO extends DurableObject {
 				gateway.origin === AGENTS_STAGING &&
 				scope?.success === true &&
 				liveScope !== null &&
-				sameReleaseScope(scope.data, liveScope) &&
+				sameReleaseScope(scope.output, liveScope) &&
 				current.mailIngress === null;
 			const stagingFixture =
 				evidence !== null &&
@@ -3377,7 +3377,7 @@ export class RegistryDO extends DurableObject {
 				return admitted.status === "start" ? { ...admitted, text: projected.text } : admitted;
 			}
 			if (genericBody === null) return { status: "unauthorized" };
-			if (scope?.success && scope.data.workspaceId !== this.ctx.id.name) {
+			if (scope?.success && scope.output.workspaceId !== this.ctx.id.name) {
 				return { status: "refused", message: "The release pilot workspace changed" };
 			}
 			if (enrollment && !scope?.success) {
@@ -3386,8 +3386,8 @@ export class RegistryDO extends DurableObject {
 			if (
 				scope?.success &&
 				enrollment &&
-				(enrollment.repository !== scope.data.repository ||
-					enrollment.flowRevision !== scope.data.flowRevision)
+				(enrollment.repository !== scope.output.repository ||
+					enrollment.flowRevision !== scope.output.flowRevision)
 			) {
 				return { status: "refused", message: "The enrolled release flow changed" };
 			}
@@ -3397,7 +3397,7 @@ export class RegistryDO extends DurableObject {
 					this.#db,
 					current,
 					{ id: delivery.headers.id, body: genericBody },
-					scope.data,
+					scope.output,
 					evidence,
 					now,
 					scripted,

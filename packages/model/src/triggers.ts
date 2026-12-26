@@ -6,7 +6,6 @@
  */
 import { Cron } from "croner";
 import * as v from "valibot";
-import { z } from "zod";
 import {
 	array,
 	boolean,
@@ -18,10 +17,13 @@ import {
 	minLength,
 	minValue,
 	object,
+	picklist,
 	pipe,
 	refine,
 	refineWith,
+	strictObject,
 	string,
+	uuid,
 } from "./schema";
 
 /** How a delivery to a trigger went. */
@@ -181,12 +183,13 @@ export interface TriggerHeaders {
 }
 
 /** An immutable source pin for an opt-in Mail receiver. The cutoff is Unix milliseconds. */
-export const mailIngressPin = z.strictObject({
-	workspaceId: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/),
-	mailboxId: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/),
-	notBefore: z.number().int().nonnegative(),
+const MAIL_PIN_ID = /^[A-Za-z0-9_-]{1,64}$/;
+export const mailIngressPin = strictObject({
+	workspaceId: pipe(string(), matching(MAIL_PIN_ID)),
+	mailboxId: pipe(string(), matching(MAIL_PIN_ID)),
+	notBefore: pipe(integer(), minValue(0)),
 });
-export type MailIngressPin = z.infer<typeof mailIngressPin>;
+export type MailIngressPin = v.InferOutput<typeof mailIngressPin>;
 
 /** The exact message a verified Mail event authorizes a drafting turn to use. */
 export interface MailDraftScope {
@@ -195,13 +198,13 @@ export interface MailDraftScope {
 }
 
 /** One server-owned, complete scope for the private synthetic release pilot. */
-export const releasePilotScope = z.strictObject({
-	workspaceId: z.string().regex(/^[\w-]{1,64}$/),
-	triggerId: z.string().uuid(),
-	repository: z.literal("gateweave-fixture/mmo-71"),
-	flowRevision: z.string().regex(/^[A-Za-z0-9._:-]{1,128}$/),
+export const releasePilotScope = strictObject({
+	workspaceId: pipe(string(), matching(/^[\w-]{1,64}$/)),
+	triggerId: uuid(),
+	repository: picklist(["gateweave-fixture/mmo-71"]),
+	flowRevision: pipe(string(), matching(/^[A-Za-z0-9._:-]{1,128}$/)),
 });
-export type ReleasePilotScope = z.infer<typeof releasePilotScope>;
+export type ReleasePilotScope = v.InferOutput<typeof releasePilotScope>;
 
 /** What the registry made of a delivery, which the gateway answers the sender by. */
 export type TriggerReceipt =

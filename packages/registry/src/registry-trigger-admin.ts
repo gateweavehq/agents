@@ -21,6 +21,7 @@ import {
 	triggerTarget,
 } from "@gateweave/agents-model";
 import { zodParse } from "@gateweave/agents-model/schema";
+import * as v from "valibot";
 import { z } from "zod";
 import { secretPlace } from "./environment";
 import {
@@ -205,7 +206,7 @@ export class RegistryTriggerAdmin {
 		if (data.schedule !== null) {
 			return refused("A scheduled trigger is made with createScheduledTrigger: it has no secret");
 		}
-		const pin = mailIngressPin.optional().safeParse(mailIngress);
+		const pin = v.safeParse(v.optional(mailIngressPin), mailIngress);
 		if (!pin.success) return refused("The Mail receiver needs a valid source pin and cutoff");
 		const member = zodParse(id, createdBy);
 		const sealer = await this.#sealerOf();
@@ -219,7 +220,7 @@ export class RegistryTriggerAdmin {
 				{
 					id: triggerId,
 					...data,
-					...(pin.data && { mailIngress: pin.data }),
+					...(pin.output && { mailIngress: pin.output }),
 					sealed,
 					secretStart: secretStartOf(secret),
 					createdBy: member,

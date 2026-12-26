@@ -20,6 +20,7 @@ import {
 	triggerCreateInput,
 	triggerDeleteInput,
 	triggerListInput,
+	triggerMailCreateInput,
 	triggerSecretReplaceInput,
 	triggerUpdateInput,
 } from "./triggers";
@@ -54,6 +55,7 @@ const SCHEMAS = {
 	triggerUpdate: triggerUpdateInput,
 	triggerDelete: triggerDeleteInput,
 	triggerSecretReplace: triggerSecretReplaceInput,
+	triggerMailCreate: triggerMailCreateInput,
 } as const;
 
 /** What a server function got, or the message its refusal sent: TanStack Start's execValidator. */

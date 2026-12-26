@@ -226,8 +226,19 @@ const ISO_DATE_TIME = new RegExp(
 	`^${ISO_DATE}T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$`,
 );
 
-/** zod's `z.iso.datetime()`, in its words. */
-export const isoDateTime = () => v.pipe(string(), v.regex(ISO_DATE_TIME, "Invalid ISO datetime"));
+/** zod's `z.iso.datetime({ precision })` for a precision above 0: seconds and that many digits. */
+const isoDateTimeOf = (precision: number) =>
+	new RegExp(`^${ISO_DATE}T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{${precision}}(?:Z))$`);
+
+/** zod's `z.iso.datetime()`, or with `{ precision }` when given one, in its words. */
+export const isoDateTime = (precision?: number) =>
+	v.pipe(
+		string(),
+		v.regex(
+			precision === undefined ? ISO_DATE_TIME : isoDateTimeOf(precision),
+			"Invalid ISO datetime",
+		),
+	);
 
 // zod 4.6.7's `z.uuid()`: any version from 1 to 8, the RFC variant, or the nil and max ids.
 const UUID =

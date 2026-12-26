@@ -1,5 +1,6 @@
 import { type ReleasePilotScope, releasePilotScope } from "@gateweave/agents-model";
 import { and, eq, gt, isNotNull, lte } from "drizzle-orm";
+import * as v from "valibot";
 import { z } from "zod";
 import { releaseLinks, type releaseReceipts } from "./db/schema";
 import type { Db } from "./state";
@@ -50,7 +51,7 @@ export type PendingReleaseLink = typeof releaseLinks.$inferSelect;
 
 export function readReleaseScope(setting: string | undefined): ReleasePilotScope | null {
 	try {
-		return releasePilotScope.parse(JSON.parse(setting ?? "null"));
+		return v.parse(releasePilotScope, JSON.parse(setting ?? "null"));
 	} catch {
 		return null;
 	}
