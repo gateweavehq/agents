@@ -1,0 +1,252 @@
+[
+	{
+		"kept": {
+			"keys": ["workspaces"],
+			"workspaces": [{ "keys": ["slug", "role"], "slug": "gateweave", "role": "agent" }]
+		}
+	},
+	{ "kept": { "keys": ["workspaces"], "workspaces": [] } },
+	{
+		"kept": {
+			"keys": ["workspaces"],
+			"workspaces": [
+				{ "keys": ["slug", "role"], "slug": "gateweave", "role": "agent" },
+				{ "keys": ["slug", "role"], "slug": "b", "role": "member" }
+			]
+		}
+	},
+	{ "kept": false, "said": null },
+	{
+		"kept": {
+			"keys": ["workspaces"],
+			"workspaces": [{ "keys": ["slug", "role"], "slug": "😀", "role": "" }]
+		}
+	},
+	{ "kept": false, "said": null },
+	{ "kept": false, "said": null },
+	{ "kept": false, "said": null },
+	{ "kept": false, "said": null },
+	{ "kept": false, "said": null },
+	{ "kept": false, "said": null },
+	{
+		"kept": {
+			"keys": ["workspaces"],
+			"workspaces": [{ "keys": ["slug", "role"], "slug": "gateweave", "role": "agent" }]
+		}
+	},
+	{ "kept": false, "said": null },
+	{ "kept": false, "said": null },
+	{ "kept": false, "said": null },
+	{ "kept": false, "said": null },
+	{ "kept": false, "said": null },
+	{ "kept": false, "said": null },
+	{ "kept": false, "said": null },
+	{
+		"kept": {
+			"keys": ["you"],
+			"you": {
+				"keys": ["id", "name", "role"],
+				"id": "165df7b5-364b-483e-86e9-847bef7974cb",
+				"name": "Pipeline",
+				"role": "agent"
+			}
+		}
+	},
+	{ "kept": false, "said": null },
+	{
+		"kept": {
+			"keys": ["you"],
+			"you": {
+				"keys": ["id", "name", "role"],
+				"id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"name": "Pipeline",
+				"role": "agent"
+			}
+		}
+	},
+	{ "kept": false, "said": null },
+	{
+		"kept": {
+			"keys": ["you"],
+			"you": {
+				"keys": ["id", "name", "role"],
+				"id": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+				"name": "Pipeline",
+				"role": "agent"
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": ["you"],
+			"you": {
+				"keys": ["id", "name", "role"],
+				"id": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+				"name": "Pipeline",
+				"role": "agent"
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": ["you"],
+			"you": {
+				"keys": ["id", "name", "role"],
+				"id": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+				"name": "Pipeline",
+				"role": "agent"
+			}
+		}
+	},
+	{ "kept": false, "said": null },
+	{ "kept": false, "said": null },
+	{
+		"kept": {
+			"keys": ["you"],
+			"you": {
+				"keys": ["id", "name", "role"],
+				"id": "165df7b5-364b-483e-86e9-847bef7974cb",
+				"name": "",
+				"role": "agent"
+			}
+		}
+	},
+	{ "kept": false, "said": null },
+	{ "kept": false, "said": null },
+	{ "kept": false, "said": null },
+	{ "kept": false, "said": null },
+	{
+		"kept": {
+			"keys": ["you"],
+			"you": {
+				"keys": ["id", "name", "role"],
+				"id": "165df7b5-364b-483e-86e9-847bef7974cb",
+				"name": "Pipeline",
+				"role": "agent"
+			}
+		}
+	},
+	{ "kept": false, "said": null },
+	{ "kept": false, "said": null },
+	{ "kept": false, "said": null },
+	{ "kept": false, "said": null },
+	{ "kept": false, "said": null },
+	{ "kept": false, "said": null },
+	{ "kept": false, "said": null },
+	{
+		"kept": {
+			"keys": ["annotations"],
+			"annotations": {
+				"keys": ["readOnlyHint", "openWorldHint"],
+				"readOnlyHint": true,
+				"openWorldHint": false
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": ["annotations"],
+			"annotations": {
+				"keys": ["readOnlyHint", "openWorldHint"],
+				"readOnlyHint": true,
+				"openWorldHint": false
+			}
+		}
+	},
+	{ "kept": false, "said": null },
+	{ "kept": false, "said": null },
+	{ "kept": false, "said": null },
+	{ "kept": false, "said": null },
+	{ "kept": false, "said": null },
+	{ "kept": false, "said": null },
+	{ "kept": false, "said": null },
+	{ "kept": false, "said": null },
+	{ "kept": false, "said": null },
+	{ "kept": false, "said": null },
+	{ "kept": false, "said": null },
+	{ "kept": false, "said": null },
+	{ "kept": false, "said": null },
+	{ "kept": false, "said": null },
+	{ "kept": { "keys": ["mailbox", "messageId"], "mailbox": "mbx_1", "messageId": "msg_1" } },
+	{ "kept": false, "said": "Use only the incoming message identified by this Mail event." },
+	{ "kept": false, "said": "Use only the incoming message identified by this Mail event." },
+	{ "kept": false, "said": "Use only the incoming message identified by this Mail event." },
+	{ "kept": false, "said": "Use only the incoming message identified by this Mail event." },
+	{ "kept": false, "said": "Use only the incoming message identified by this Mail event." },
+	{ "kept": false, "said": "Use only the incoming message identified by this Mail event." },
+	{ "kept": false, "said": "Use only the incoming message identified by this Mail event." },
+	{ "kept": false, "said": "Use only the incoming message identified by this Mail event." },
+	{ "kept": false, "said": "Use only the incoming message identified by this Mail event." },
+	{ "kept": false, "said": "Use only the incoming message identified by this Mail event." },
+	{ "kept": false, "said": "Use only the incoming message identified by this Mail event." },
+	{ "kept": false, "said": "Use only the incoming message identified by this Mail event." },
+	{ "kept": false, "said": "Use only the incoming message identified by this Mail event." },
+	{ "kept": false, "said": "Use only the incoming message identified by this Mail event." },
+	{
+		"kept": {
+			"keys": ["mailbox", "messageId", "text", "draftId"],
+			"mailbox": "mbx_1",
+			"messageId": "msg_1",
+			"text": "Thanks",
+			"draftId": "msg_1"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["mailbox", "messageId", "text", "draftId"],
+			"mailbox": "mbx_1",
+			"messageId": "msg_1",
+			"text": "",
+			"draftId": "msg_1"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["mailbox", "messageId", "draftId", "text"],
+			"mailbox": "mbx_1",
+			"messageId": "msg_1",
+			"draftId": "msg_1",
+			"text": "Thanks"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["mailbox", "messageId", "draftId", "text"],
+			"mailbox": "mbx_1",
+			"messageId": "msg_1",
+			"draftId": "msg_1",
+			"text": "Thanks"
+		}
+	},
+	{ "kept": false, "said": "Use only the incoming message identified by this Mail event." },
+	{ "kept": false, "said": "Use only the incoming message identified by this Mail event." },
+	{
+		"kept": {
+			"keys": ["mailbox", "messageId", "draftId", "text"],
+			"mailbox": "mbx_1",
+			"messageId": "msg_1",
+			"draftId": "msg_1",
+			"text": "Thanks"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["mailbox", "messageId", "text", "draftId"],
+			"mailbox": "mbx_1",
+			"messageId": "msg_1",
+			"text": "Thanks",
+			"draftId": "msg_1"
+		}
+	},
+	{ "kept": false, "said": "Use only the incoming message identified by this Mail event." },
+	{ "kept": false, "said": "Use only the incoming message identified by this Mail event." },
+	{ "kept": false, "said": "Use only the incoming message identified by this Mail event." },
+	{ "kept": false, "said": "Use only the incoming message identified by this Mail event." },
+	{ "kept": false, "said": "Use only the incoming message identified by this Mail event." },
+	{ "kept": false, "said": "Use only the incoming message identified by this Mail event." },
+	{ "kept": false, "said": "Use only the incoming message identified by this Mail event." },
+	{ "kept": false, "said": "Use only the incoming message identified by this Mail event." },
+	{ "kept": false, "said": "Use only the incoming message identified by this Mail event." },
+	{ "kept": false, "said": "Use only the incoming message identified by this Mail event." },
+	{ "kept": false, "said": "Use only the incoming message identified by this Mail event." }
+]

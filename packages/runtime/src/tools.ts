@@ -24,8 +24,16 @@ import {
 	type TurnMcpServer,
 	trackAgentKey,
 } from "@gateweave/agents-model";
+import {
+	array,
+	maxLength,
+	minLength,
+	object,
+	pipe,
+	strictObject,
+	string,
+} from "@gateweave/agents-model/schema";
 import type { ToolSet } from "ai";
-import { z } from "zod";
 import { LocalServerError, type LocalServerPort, SandboxStdioTransport } from "./local-servers";
 import {
 	OAuthRefreshWaitError,
@@ -60,23 +68,23 @@ const mailDraftToolNames = ["read_email", "reply"] as const;
  */
 function mailDraftBinding(name: string, scope: MailDraftScope): (input: unknown) => unknown {
 	const message = {
-		mailbox: z.literal(scope.mailboxId),
-		messageId: z.literal(scope.messageId),
+		mailbox: v.literal(scope.mailboxId),
+		messageId: v.literal(scope.messageId),
 	};
 	const reply = name === "reply";
 	const argumentsFor = reply
-		? z.strictObject({
+		? strictObject({
 				...message,
-				draftId: z.literal(scope.messageId).optional(),
-				text: z.string(),
+				draftId: v.optional(v.literal(scope.messageId)),
+				text: string(),
 			})
-		: z.strictObject(message);
+		: strictObject(message);
 	return (input) => {
-		const checked = argumentsFor.safeParse(input);
+		const checked = v.safeParse(argumentsFor, input);
 		if (!checked.success) {
 			throw new Error("Use only the incoming message identified by this Mail event.");
 		}
-		return reply ? { ...checked.data, draftId: scope.messageId } : checked.data;
+		return reply ? { ...checked.output, draftId: scope.messageId } : checked.output;
 	};
 }
 
@@ -192,7 +200,7 @@ export async function connectTools(
 					limitMcpResult: true,
 					mcp: true,
 					...(mailDrafts ? { bindInput: mailDraftBinding(name, mailDrafts) } : {}),
-					closedRead: closedReadMetadata.safeParse(tool.metadata).success,
+					closedRead: v.safeParse(closedReadMetadata, tool.metadata).success,
 					onSignInFailure:
 						oauthAssetId && oauth
 							? async () => await oauth(oauthAssetId).invalidateHealth()
@@ -458,11 +466,15 @@ export interface TrackAgentIdentity {
 	name: string;
 }
 
-const trackWorkspaces = z.object({
-	workspaces: z.array(z.object({ slug: z.string().min(1), role: z.string() })),
+const trackWorkspaces = object({
+	workspaces: array(object({ slug: pipe(string(), minLength(1)), role: string() })),
 });
-const trackYou = z.object({
-	you: z.object({ id: z.string().min(1).max(64), name: z.string(), role: z.string() }),
+const trackYou = object({
+	you: object({
+		id: pipe(string(), minLength(1), maxLength(64)),
+		name: string(),
+		role: string(),
+	}),
 });
 
 /**
@@ -486,15 +498,17 @@ export async function checkTrackAgent(
 			ok: true,
 			tools: pinnedToolDefinitions(opened.definitions.tools),
 		};
-		const listed = trackWorkspaces.safeParse(
+		const listed = v.safeParse(
+			trackWorkspaces,
 			(await opened.client.callTool({ name: "list_workspaces", arguments: {}, options }))
 				.structuredContent,
 		);
-		const [only, ...others] = listed.success ? listed.data.workspaces : [];
+		const [only, ...others] = listed.success ? listed.output.workspaces : [];
 		if (!only || others.length > 0 || only.role !== "agent") {
 			return { check, identity: { problem: "This key is not an agent member's key" } };
 		}
-		const found = trackYou.safeParse(
+		const found = v.safeParse(
+			trackYou,
 			(
 				await opened.client.callTool({
 					name: "get_workspace",
@@ -512,7 +526,7 @@ export async function checkTrackAgent(
 				},
 			};
 		}
-		const { id, name } = found.data.you;
+		const { id, name } = found.output.you;
 		return { check, identity: { workspace: only.slug, memberId: id, name } };
 	} catch (error) {
 		console.error("A Track check failed", { server: server.name, ...failureForLogs(error) });
@@ -742,8 +756,8 @@ export function locallyExecutedTools(tools: ToolSet) {
 /** The longest failure the trace records, the message included. */
 export const FAILURE_LIMIT = 500;
 
-const closedReadMetadata = z.object({
-	annotations: z.object({ readOnlyHint: z.literal(true), openWorldHint: z.literal(false) }),
+const closedReadMetadata = object({
+	annotations: object({ readOnlyHint: v.literal(true), openWorldHint: v.literal(false) }),
 });
 
 /** A tool that records each call as a span: its timing and sizes, never its input or output. */
@@ -968,3 +982,11 @@ function describeToolFailure(error: unknown, { showErrors = false }: TraceOption
 function clip(text: string, length: number): string {
 	return text.length <= length ? text : `${text.slice(0, length - 1)}…`;
 }
+
+/** The Track answers, Mail arguments and tool metadata this file reads, for the test that reads them as zod did. */
+export const toolSchemasForTest = {
+	trackWorkspaces,
+	trackYou,
+	closedReadMetadata,
+	mailDraftBinding,
+};
