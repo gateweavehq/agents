@@ -25,11 +25,11 @@ import {
 	tokensUsed,
 } from "#/components/runs/run-labels";
 import { RunTrace } from "#/components/runs/run-trace";
+import { DateTime } from "#/components/time";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { useWorkspace } from "#/components/workspace/context";
 import { Notice } from "#/components/workspace/notice";
-import { formatDateTime } from "#/lib/dates";
 import { readExpectedEvaluationFile } from "#/lib/evaluation-file";
 import { useRefreshWhile } from "#/lib/refresh";
 import {
@@ -83,7 +83,7 @@ function RunPage() {
 					</div>
 					<p className="flex items-center gap-1.5 text-sm text-muted-foreground">
 						{run.triggerId !== null && <Webhook aria-hidden className="size-3.5 shrink-0" />}
-						Started by {run.startedByName} on {formatDateTime(run.startedAt)}
+						Started by {run.startedByName} on <DateTime at={run.startedAt} />
 					</p>
 					{run.pullRequest && (
 						<p className="flex items-center gap-1.5 text-sm text-muted-foreground">
@@ -199,7 +199,7 @@ function RunPage() {
 									params={{ workspace: slug, runId: each.id }}
 									className="underline underline-offset-4"
 								>
-									{formatDateTime(each.startedAt)}
+									<DateTime at={each.startedAt} />
 								</Link>
 								<span className="text-muted-foreground">
 									{each.model} · {tokensUsed(each.total)}

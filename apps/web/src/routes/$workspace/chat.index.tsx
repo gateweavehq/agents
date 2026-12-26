@@ -56,7 +56,7 @@ function NewChat() {
 	}
 
 	return (
-		<div className="h-full overflow-y-auto">
+		<div id="new" className="h-full overflow-y-auto">
 			<div className="mx-auto max-w-2xl space-y-8 px-4 py-10 sm:px-6">
 				<div className="space-y-1">
 					<h2 className="text-lg font-semibold tracking-tight">Start a conversation</h2>

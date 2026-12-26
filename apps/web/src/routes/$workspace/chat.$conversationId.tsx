@@ -60,7 +60,7 @@ function ChatPage() {
 	return (
 		<div className="flex h-full min-h-0 flex-col">
 			<header className="flex h-12 shrink-0 items-center gap-2 border-b px-2 sm:px-4">
-				<Button asChild variant="ghost" size="icon" className="md:hidden">
+				<Button asChild variant="ghost" size="icon" className="lg:hidden">
 					<Link to="/$workspace/chat" params={{ workspace: slug }} aria-label="All conversations">
 						<ArrowLeft />
 					</Link>
