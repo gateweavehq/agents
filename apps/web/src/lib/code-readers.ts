@@ -1,6 +1,14 @@
+import {
+	matching,
+	maxLength,
+	minLength,
+	pipe,
+	strictObject,
+	string,
+} from "@gateweave/agents-model/schema";
 import { createServerFn } from "@tanstack/react-start";
-import { z } from "zod";
 import type { AuditDetail } from "#/lib/audit-events";
+import { zodShapedValidator } from "./validator";
 
 /**
  * A repository's "Readable over MCP" switch and its code readers (AGT-324), on its page. Only
@@ -10,9 +18,11 @@ import type { AuditDetail } from "#/lib/audit-events";
  * since that only narrows who reads. Off in the demo.
  */
 
-const id = z.string().min(1).max(64);
-const subject = z.string().regex(/^(member|agent):[A-Za-z0-9_-]{1,100}$/);
-const target = z.strictObject({ slug: z.string().min(1), repositoryId: id });
+const id = pipe(string(), minLength(1), maxLength(64));
+const subject = pipe(string(), matching(/^(member|agent):[A-Za-z0-9_-]{1,100}$/));
+const target = { slug: pipe(string(), minLength(1)), repositoryId: id };
+export const codeReaderTargetInput = strictObject(target);
+export const codeReaderSubjectInput = strictObject({ ...target, subject });
 
 export interface CodeReaderEntry {
 	subject: string;
@@ -99,7 +109,7 @@ async function membersOf(manager: Manager) {
  * membership row is gone, as after leaving or deleting their account, is forgotten here.
  */
 export const getCodeReading = createServerFn({ method: "GET" })
-	.validator(target)
+	.validator(zodShapedValidator(codeReaderTargetInput))
 	.handler(async ({ data }): Promise<CodeReadingState | null> => {
 		// The demo, a member who is not an owner or admin, or no member at all: nothing to show.
 		const manager = await managerOf(data.slug).catch(() => null);
@@ -164,7 +174,7 @@ export const getCodeReading = createServerFn({ method: "GET" })
 
 /** Opens the repository's code to the readers who will be named. Sharing authority only. */
 export const openRepositoryCode = createServerFn({ method: "POST" })
-	.validator(target)
+	.validator(zodShapedValidator(codeReaderTargetInput))
 	.handler(async ({ data }): Promise<void> => {
 		const manager = await managerOf(data.slug);
 		const { label, reading } = await repositoryOf(manager, data.repositoryId);
@@ -184,7 +194,7 @@ export const openRepositoryCode = createServerFn({ method: "POST" })
 
 /** Closes the repository's code and forgets every reader. Any owner or admin. */
 export const closeRepositoryCode = createServerFn({ method: "POST" })
-	.validator(target)
+	.validator(zodShapedValidator(codeReaderTargetInput))
 	.handler(async ({ data }): Promise<void> => {
 		const manager = await managerOf(data.slug);
 		const { label } = await repositoryOf(manager, data.repositoryId);
@@ -214,7 +224,7 @@ async function readerDetail(manager: Manager, reader: string): Promise<AuditDeta
  * Sharing authority only.
  */
 export const addCodeReader = createServerFn({ method: "POST" })
-	.validator(target.extend({ subject }))
+	.validator(zodShapedValidator(codeReaderSubjectInput))
 	.handler(async ({ data }): Promise<void> => {
 		const manager = await managerOf(data.slug);
 		const { label, reading } = await repositoryOf(manager, data.repositoryId);
@@ -257,7 +267,7 @@ export const addCodeReader = createServerFn({ method: "POST" })
 
 /** Takes a reader's grant on this repository away. Any owner or admin. */
 export const removeCodeReader = createServerFn({ method: "POST" })
-	.validator(target.extend({ subject }))
+	.validator(zodShapedValidator(codeReaderSubjectInput))
 	.handler(async ({ data }): Promise<void> => {
 		const manager = await managerOf(data.slug);
 		const { label } = await repositoryOf(manager, data.repositoryId);

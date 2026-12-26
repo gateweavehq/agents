@@ -134,6 +134,13 @@ export const INPUTS = [
 	"runVerify",
 	"runReplay",
 	"runExpectationLimit",
+	"telemetrySlug",
+	"telemetryRemove",
+	"auditLog",
+	"consentRequest",
+	"oauthClientId",
+	"codeReaderTarget",
+	"codeReaderSubject",
 ] as const;
 export type InputName = (typeof INPUTS)[number];
 export type InputCase = { input: InputName; value: unknown };
@@ -1373,6 +1380,67 @@ const SHAPES: Record<InputName, Shape> = {
 			],
 		},
 		random: 0,
+	},
+	telemetrySlug: { base: () => "acme", pools: { "": SLUGS } },
+	telemetryRemove: { base: () => ({ slug: "acme" }), pools: { "": otherOwn(), slug: SLUGS } },
+	auditLog: {
+		base: () => ({ slug: "acme", before: 10 }),
+		pools: {
+			"": otherOwn(),
+			slug: SLUGS,
+			before: [
+				1,
+				0,
+				-1,
+				1.5,
+				Number.MAX_SAFE_INTEGER,
+				Number.MAX_SAFE_INTEGER + 1,
+				Number.NaN,
+				"1",
+				null,
+			],
+		},
+	},
+	consentRequest: {
+		base: () => ({ clientId: "https://app.example/client.json", oauthQuery: "a=1" }),
+		pools: {
+			"": otherOwn(),
+			clientId: ["c", "", ...around(2048), " ", 5, null],
+			oauthQuery: ["", "q", ...around(16_384), text(8192, EMOJI), text(8193, EMOJI), 5],
+		},
+		random: 20,
+	},
+	oauthClientId: {
+		base: () => "client",
+		pools: { "": ["c", "", ...around(2048), ...OTHER] },
+		random: 0,
+	},
+	codeReaderTarget: {
+		base: () => ({ slug: "acme", repositoryId: "repo-1" }),
+		pools: {
+			"": [{ slug: "acme", repositoryId: "repo-1", subject: "member:m" }, ...otherOwn()],
+			slug: SLUGS,
+			repositoryId: IDS,
+		},
+	},
+	codeReaderSubject: {
+		base: () => ({ slug: "acme", repositoryId: "repo-1", subject: "member:m-1" }),
+		pools: {
+			"": [{ slug: "acme", repositoryId: "repo-1", subject: "agent:a", extra: 1 }, ...otherOwn()],
+			repositoryId: IDS,
+			subject: [
+				"agent:a_b-C",
+				`member:${"x".repeat(100)}`,
+				`member:${"x".repeat(101)}`,
+				"member:",
+				"team:t",
+				"member:a.b",
+				"member:a\n",
+				" member:a",
+				"",
+				...OTHER,
+			],
+		},
 	},
 };
 

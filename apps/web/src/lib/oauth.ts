@@ -1,10 +1,12 @@
+import { maxLength, minLength, object, pipe, string } from "@gateweave/agents-model/schema";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeaders } from "@tanstack/react-start/server";
-import { z } from "zod";
+import * as v from "valibot";
+import { zodShapedValidator } from "./validator";
 
 /** CIMD ids are URLs, not opaque generated ids; keep long metadata paths usable but bounded. */
 const CLIENT_ID_MAX_LENGTH = 2048;
-const clientIdInput = z.string().min(1).max(CLIENT_ID_MAX_LENGTH);
+export const clientIdInput = pipe(string(), minLength(1), maxLength(CLIENT_ID_MAX_LENGTH));
 
 /** The host a URL client identifies itself with, when it is one. */
 export function clientHost(clientId: string): string | null {
@@ -23,14 +25,14 @@ export interface ConsentRequest {
 	externalResource: string | null;
 }
 
+export const consentRequestInput = object({
+	clientId: clientIdInput,
+	oauthQuery: v.nullable(pipe(string(), minLength(1), maxLength(16_384))),
+});
+
 /** What the consent page shows. Null when the client does not exist or was disabled. */
 export const getConsentRequest = createServerFn({ method: "GET" })
-	.validator(
-		z.object({
-			clientId: clientIdInput,
-			oauthQuery: z.string().min(1).max(16_384).nullable(),
-		}),
-	)
+	.validator(zodShapedValidator(consentRequestInput))
 	.handler(async ({ data: { clientId, oauthQuery } }): Promise<ConsentRequest | null> => {
 		const { externalMcpResource, externalWorkspaceNameOf, getAuth } = await import("#/server/auth");
 		const auth = getAuth();
@@ -143,7 +145,7 @@ export type TakeBackAssistantResult = {
  * must not call that a successful take-back, because nothing was removed.
  */
 export const takeBackAssistant = createServerFn({ method: "POST" })
-	.validator(clientIdInput)
+	.validator(zodShapedValidator(clientIdInput))
 	.handler(async ({ data: clientId }): Promise<TakeBackAssistantResult> => {
 		const { db, getAuth } = await import("#/server/auth");
 		const { takeBack } = await import("#/server/auth/grants");
