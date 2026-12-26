@@ -1,0 +1,444 @@
+[
+	{ "kept": { "keys": ["type"], "type": "step_start" } },
+	{ "kept": { "keys": ["type"], "type": "step_start" } },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": { "keys": ["type"], "type": "step_start" } },
+	{ "kept": { "keys": ["type"], "type": "step_start" } },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "part"],
+			"type": "step_finish",
+			"part": { "keys": ["reason"], "reason": "stop" }
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "part"],
+			"type": "step_finish",
+			"part": { "keys": ["reason"], "reason": "stop" }
+		}
+	},
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "part"],
+			"type": "step_finish",
+			"part": { "keys": ["reason"], "reason": "tool-calls" }
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "part"],
+			"type": "step_finish",
+			"part": { "keys": ["reason"], "reason": "" }
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "part"],
+			"type": "step_finish",
+			"part": { "keys": ["reason"], "reason": null }
+		}
+	},
+	{ "kept": { "keys": ["type", "part"], "type": "step_finish", "part": { "keys": ["reason"] } } },
+	{ "kept": { "keys": ["type", "part"], "type": "step_finish", "part": { "keys": [] } } },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "part"],
+			"type": "step_finish",
+			"part": { "keys": ["reason"], "reason": "stop" }
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "part"],
+			"type": "text",
+			"part": { "keys": ["text"], "text": "hello" }
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "part"],
+			"type": "text",
+			"part": { "keys": ["text"], "text": "hello" }
+		}
+	},
+	{ "kept": false },
+	{
+		"kept": { "keys": ["type", "part"], "type": "text", "part": { "keys": ["text"], "text": "" } }
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "part"],
+			"type": "text",
+			"part": { "keys": ["text"], "text": "hello" }
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "part"],
+			"type": "tool_use",
+			"part": {
+				"keys": ["callID", "tool", "state"],
+				"callID": "c-1",
+				"tool": "read",
+				"state": {
+					"keys": ["status", "input", "output", "time"],
+					"status": "completed",
+					"input": { "keys": ["path"], "path": "a" },
+					"output": "ok",
+					"time": { "keys": ["start", "end"], "start": 1, "end": 2 }
+				}
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "part"],
+			"type": "tool_use",
+			"part": {
+				"keys": ["callID", "tool", "state"],
+				"callID": "c-1",
+				"tool": "read",
+				"state": {
+					"keys": ["status", "input", "output", "time"],
+					"status": "completed",
+					"input": { "keys": ["path"], "path": "a" },
+					"output": "ok",
+					"time": { "keys": ["start", "end"], "start": 1, "end": 2 }
+				}
+			}
+		}
+	},
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "part"],
+			"type": "tool_use",
+			"part": {
+				"keys": ["callID", "tool", "state"],
+				"callID": "c-1",
+				"tool": "read",
+				"state": {
+					"keys": ["status", "input", "error", "time"],
+					"status": "error",
+					"input": { "keys": ["path"], "path": "a" },
+					"error": "no",
+					"time": { "keys": ["start", "end"], "start": 1, "end": 2 }
+				}
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "part"],
+			"type": "tool_use",
+			"part": {
+				"keys": ["callID", "tool", "state"],
+				"callID": "c-1",
+				"tool": "read",
+				"state": {
+					"keys": ["status", "input", "error", "time"],
+					"status": "error",
+					"input": { "keys": ["path"], "path": "a" },
+					"error": "no",
+					"time": { "keys": ["start", "end"], "start": 1, "end": 2 }
+				}
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "part"],
+			"type": "tool_use",
+			"part": {
+				"keys": ["callID", "tool", "state"],
+				"callID": "c-1",
+				"tool": "read",
+				"state": {
+					"keys": ["status", "input", "output", "time"],
+					"status": "completed",
+					"input": { "keys": ["path"], "path": "a" },
+					"output": "ok",
+					"time": { "keys": ["start", "end"], "start": 1, "end": 2 }
+				}
+			}
+		}
+	},
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "part"],
+			"type": "tool_use",
+			"part": {
+				"keys": ["callID", "tool", "state"],
+				"callID": "c-1",
+				"tool": "read",
+				"state": {
+					"keys": ["status", "input", "output", "time"],
+					"status": "completed",
+					"output": "ok",
+					"time": { "keys": ["start", "end"], "start": 1, "end": 2 }
+				}
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "part"],
+			"type": "tool_use",
+			"part": {
+				"keys": ["callID", "tool", "state"],
+				"callID": "c-1",
+				"tool": "read",
+				"state": {
+					"keys": ["status", "input", "output", "time"],
+					"status": "completed",
+					"input": null,
+					"output": "ok",
+					"time": { "keys": ["start", "end"], "start": 1, "end": 2 }
+				}
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "part"],
+			"type": "tool_use",
+			"part": {
+				"keys": ["callID", "tool", "state"],
+				"callID": "c-1",
+				"tool": "read",
+				"state": {
+					"keys": ["status", "input", "output", "time"],
+					"status": "completed",
+					"input": { "keys": ["path"], "path": "a" },
+					"output": "ok",
+					"time": { "keys": ["start", "end"], "start": 1, "end": 2 }
+				}
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "part"],
+			"type": "tool_use",
+			"part": {
+				"keys": ["callID", "tool", "state"],
+				"callID": "c-1",
+				"tool": "read",
+				"state": {
+					"keys": ["status", "input", "output", "time"],
+					"status": "completed",
+					"input": { "keys": ["path"], "path": "a" },
+					"output": "ok",
+					"time": { "keys": ["start", "end"], "start": 1, "end": 2 }
+				}
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "error"],
+			"type": "error",
+			"error": {
+				"keys": ["name", "data"],
+				"name": "APIError",
+				"data": {
+					"keys": ["message", "statusCode", "responseBody", "isRetryable"],
+					"message": "bad",
+					"statusCode": 401,
+					"responseBody": "{}",
+					"isRetryable": false
+				}
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "error"],
+			"type": "error",
+			"error": {
+				"keys": ["name", "data"],
+				"name": "APIError",
+				"data": {
+					"keys": ["message", "statusCode", "responseBody", "isRetryable"],
+					"message": "bad",
+					"statusCode": 401,
+					"responseBody": "{}",
+					"isRetryable": false
+				}
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": { "keys": ["type", "error"], "type": "error", "error": { "keys": [] } } },
+	{
+		"kept": {
+			"keys": ["type", "error"],
+			"type": "error",
+			"error": { "keys": ["name"], "name": "UnknownError" }
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "error"],
+			"type": "error",
+			"error": { "keys": ["name", "data"], "name": "x" }
+		}
+	},
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "error"],
+			"type": "error",
+			"error": { "keys": ["name", "data"], "name": "x", "data": { "keys": [] } }
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "error"],
+			"type": "error",
+			"error": {
+				"keys": ["name", "data"],
+				"name": "x",
+				"data": { "keys": ["message", "other"], "other": { "keys": ["deep"], "deep": [1] } }
+			}
+		}
+	},
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "error"],
+			"type": "error",
+			"error": { "keys": ["name"], "name": "x" }
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "error"],
+			"type": "error",
+			"error": {
+				"keys": ["name", "data"],
+				"name": "APIError",
+				"data": {
+					"keys": ["message", "statusCode", "responseBody", "isRetryable"],
+					"message": "bad",
+					"statusCode": 401,
+					"responseBody": "{}",
+					"isRetryable": false
+				}
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "error"],
+			"type": "error",
+			"error": {
+				"keys": ["name", "data"],
+				"name": "APIError",
+				"data": {
+					"keys": ["message", "statusCode", "responseBody", "isRetryable"],
+					"message": "bad",
+					"statusCode": 401,
+					"responseBody": "{}",
+					"isRetryable": false
+				}
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false }
+]

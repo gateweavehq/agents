@@ -35,7 +35,15 @@ import {
 	MODEL_PROVIDER_NAMES,
 	type ModelProvider,
 } from "@gateweave/agents-model";
-import { z } from "zod";
+import {
+	discriminatedUnion,
+	looseObject,
+	number,
+	object,
+	picklist,
+	string,
+} from "@gateweave/agents-model/schema";
+import * as v from "valibot";
 import { ENGINE_TOOLS_SERVER, ENGINE_TOOLS_URL } from "./engine-tools";
 import {
 	byteSize,
@@ -167,52 +175,54 @@ const TRACE_ERROR_LIMIT = 500;
 /** The longest part of OpenCode's own words a failure it has no name for quotes. */
 const FAILURE_DETAIL_LIMIT = 300;
 
-const timeSchema = z.object({ start: z.number(), end: z.number() });
+const timeSchema = object({ start: number(), end: number() });
 
-const stepStart = z.object({ type: z.literal("step_start") });
-const stepFinish = z.object({
-	type: z.literal("step_finish"),
-	part: z.object({ reason: z.string().nullish() }),
+/** A literal event type, as zod's `z.literal` read it. */
+const kind = <const T extends string>(name: T) => picklist([name]);
+const stepStart = object({ type: kind("step_start") });
+const stepFinish = object({
+	type: kind("step_finish"),
+	part: object({ reason: v.nullish(string()) }),
 });
-const textEvent = z.object({
-	type: z.literal("text"),
-	part: z.object({ text: z.string() }),
+const textEvent = object({
+	type: kind("text"),
+	part: object({ text: string() }),
 });
-const toolUse = z.object({
-	type: z.literal("tool_use"),
-	part: z.object({
-		callID: z.string(),
-		tool: z.string(),
-		state: z.discriminatedUnion("status", [
-			z.object({
-				status: z.literal("completed"),
-				input: z.unknown(),
-				output: z.string(),
+// `input` must be there, whatever it holds, as zod asked.
+const toolUse = object({
+	type: kind("tool_use"),
+	part: object({
+		callID: string(),
+		tool: string(),
+		state: discriminatedUnion("status", [
+			object({
+				status: v.literal("completed"),
+				input: v.unknown(),
+				output: string(),
 				time: timeSchema,
 			}),
-			z.object({
-				status: z.literal("error"),
-				input: z.unknown(),
-				error: z.string(),
+			object({
+				status: v.literal("error"),
+				input: v.unknown(),
+				error: string(),
 				time: timeSchema,
 			}),
 		]),
 	}),
 });
-const errorSchema = z.object({
-	name: z.string().optional(),
-	data: z
-		.object({
-			message: z.string().optional(),
-			statusCode: z.number().optional(),
-			responseBody: z.string().optional(),
-		})
-		.loose()
-		.optional(),
+const errorSchema = object({
+	name: v.optional(string()),
+	data: v.optional(
+		looseObject({
+			message: v.optional(string()),
+			statusCode: v.optional(number()),
+			responseBody: v.optional(string()),
+		}),
+	),
 });
-const errorEvent = z.object({ type: z.literal("error"), error: errorSchema });
+const errorEvent = object({ type: kind("error"), error: errorSchema });
 
-type OpenCodeError = z.infer<typeof errorSchema>;
+type OpenCodeError = v.InferOutput<typeof errorSchema>;
 
 /**
  * Follows one turn of OpenCode, an event at a time. Its text and tool calls go to the chat, and its
@@ -245,36 +255,36 @@ export class OpenCodeTurn implements EngineTurn {
 		} catch {
 			return;
 		}
-		if (stepStart.safeParse(event).success) {
+		if (v.safeParse(stepStart, event).success) {
 			this.#closeStep();
 			this.#open = true;
 			this.#stepFrom = now;
 			this.#sink.write({ type: "start-step" });
 			return;
 		}
-		const tool = toolUse.safeParse(event);
+		const tool = v.safeParse(toolUse, event);
 		if (tool.success) {
-			this.#tool(tool.data.part, now);
+			this.#tool(tool.output.part, now);
 			return;
 		}
-		const text = textEvent.safeParse(event);
+		const text = v.safeParse(textEvent, event);
 		if (text.success) {
-			if (text.data.part.text.trim() === "") return;
+			if (text.output.part.text.trim() === "") return;
 			const id = crypto.randomUUID();
 			this.#sink.write({ type: "text-start", id });
-			this.#sink.write({ type: "text-delta", id, delta: text.data.part.text });
+			this.#sink.write({ type: "text-delta", id, delta: text.output.part.text });
 			this.#sink.write({ type: "text-end", id });
 			return;
 		}
-		const finish = stepFinish.safeParse(event);
+		const finish = v.safeParse(stepFinish, event);
 		if (finish.success) {
 			if (this.#open) this.#answered = true;
 			this.#closeStep();
 			return;
 		}
-		const error = errorEvent.safeParse(event);
+		const error = v.safeParse(errorEvent, event);
 		if (error.success) {
-			this.#failure = error.data.error;
+			this.#failure = error.output.error;
 			this.#closeStep();
 		}
 	}
@@ -291,7 +301,7 @@ export class OpenCodeTurn implements EngineTurn {
 	 * A tool call, which OpenCode prints once it has its result: its span starts back when it began,
 	 * by how long it took, so the clocks of the sandbox and the Worker need not agree.
 	 */
-	#tool(part: z.infer<typeof toolUse>["part"], now: number): void {
+	#tool(part: v.InferOutput<typeof toolUse>["part"], now: number): void {
 		const { callID: id, tool, state } = part;
 		const took = Math.max(0, state.time.end - state.time.start);
 		const started = Math.max(this.#stepFrom, now - took);
@@ -364,3 +374,6 @@ function describeFailure(agent: AgentSnapshot, failure: OpenCodeError | null): s
 	if (words === "") return "OpenCode could not finish.";
 	return `OpenCode could not finish: ${clip(withoutKeys(words), FAILURE_DETAIL_LIMIT)}`;
 }
+
+/** The events this file reads, for the test that reads them as zod did. */
+export const openCodeEventSchemas = { stepStart, stepFinish, textEvent, toolUse, errorEvent };
