@@ -74,7 +74,7 @@ describe("apply", () => {
 
 	it("keeps a directory containing spaces or a leading dash in one argument", async () => {
 		const spaced = await cli("check", "./setup", "--dir", "my repo");
-		expect(spaced.out).toContain("apply ./setup --dir 'my repo'`");
+		expect(spaced.out).toContain(`apply ./setup${directoryFlag("my repo")}\``);
 		const dashed = await cli("check", "./setup", "--dir=-repo");
 		expect(dashed.out).toContain("apply ./setup --dir=-repo`");
 	});
@@ -84,6 +84,8 @@ describe("apply", () => {
 		expect(directoryFlag("a'b", "posix")).toBe(" --dir 'a'\\''b'");
 		expect(directoryFlag("my repo", "cmd")).toBe(' --dir "my repo"');
 		expect(directoryFlag("a'b", "cmd")).toBe(' --dir "a\'b"');
+		expect(directoryFlag("C:\\my repo\\", "cmd")).toBe(' --dir "C:\\my repo\\\\"');
+		expect(directoryFlag("C:\\my repo\\inner", "cmd")).toBe(' --dir "C:\\my repo\\inner"');
 		expect(directoryFlag("-repo", "cmd")).toBe(" --dir=-repo");
 		expect(directoryFlag("my repo", "powershell")).toBe(" --dir 'my repo'");
 		expect(directoryFlag("a'b", "powershell")).toBe(" --dir 'a''b'");

@@ -30,5 +30,8 @@ function quote(dir: string, shell: HintShell): string {
 		return BARE_WINDOWS.test(dir) ? dir : `'${dir.replaceAll("'", "''")}'`;
 	}
 	// Windows file names cannot contain double quotes, but escape any anyway for argv parsing.
-	return BARE_WINDOWS.test(dir) ? dir : `"${dir.replaceAll('"', '\\"')}"`;
+	// Trailing backslashes would escape the closing quote, so double only that final run.
+	return BARE_WINDOWS.test(dir)
+		? dir
+		: `"${dir.replaceAll('"', '\\"').replace(/\\+$/, (run) => run + run)}"`;
 }
