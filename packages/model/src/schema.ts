@@ -605,12 +605,13 @@ export function intersect<A extends v.GenericSchema, B extends v.GenericSchema>(
 	});
 }
 
-type Kind = "strict" | "strip";
+type Kind = "strict" | "strip" | "loose";
 
 /**
  * An object, checked as zod did: a missing key is checked against its own schema ("expected string,
  * received undefined"), and an array is not an object. A strict one names every unknown key at once,
- * on the object, after the problems of its keys, and an unknown key stops nothing else.
+ * on the object, after the problems of its keys, and an unknown key stops nothing else. A loose one
+ * keeps its unknown keys, as zod's `.loose()` did.
  */
 function objectOf<T extends v.ObjectEntries>(kind: Kind, entries: T) {
 	const message = (issue: v.BaseIssue<unknown>): string =>
@@ -680,6 +681,7 @@ function objectOf<T extends v.ObjectEntries>(kind: Kind, entries: T) {
 
 export const strictObject = <T extends v.ObjectEntries>(entries: T) => objectOf("strict", entries);
 export const object = <T extends v.ObjectEntries>(entries: T) => objectOf("strip", entries);
+export const looseObject = <T extends v.ObjectEntries>(entries: T) => objectOf("loose", entries);
 
 /** A part of the address that is dropped, not refused, when it is not what it should be. */
 export const optionalOrDropped = <T extends v.GenericSchema>(schema: T) =>

@@ -1,3 +1,4 @@
+import * as v from "valibot";
 import { describe, expect, it } from "vitest";
 import {
 	type EngineMeter,
@@ -54,7 +55,7 @@ describe("a model request metered where it leaves the sandbox", () => {
 				error: null,
 			},
 		]);
-		expect(meteredRequest.safeParse(reports[0]).success).toBe(true);
+		expect(v.safeParse(meteredRequest, reports[0]).success).toBe(true);
 	});
 
 	it("reads Anthropic's answer that is not a stream", async () => {

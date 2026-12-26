@@ -13,7 +13,21 @@ import {
 	type ModelProvider,
 	type RequestTokens,
 } from "@gateweave/agents-model";
-import { z } from "zod";
+import {
+	array,
+	integer,
+	looseObject,
+	maxLength,
+	maxValue,
+	minValue,
+	number,
+	object,
+	picklist,
+	pipe,
+	string,
+	union,
+} from "@gateweave/agents-model/schema";
+import * as v from "valibot";
 import { failureForLogs } from "./models";
 
 /** A request for the model as it left the sandbox, which the conversation records as a span. */
@@ -30,17 +44,24 @@ export interface MeteredRequest {
 	error: string | null;
 }
 
-const count = z.number().int().nonnegative().max(1e12);
+const count = pipe(integer(), minValue(0), maxValue(1e12));
+const textUpTo = (most: number) => v.nullable(pipe(string(), maxLength(most)));
 
 /** What the conversation accepts as a metered request: it comes over RPC, from the Worker. */
-export const meteredRequest = z.object({
-	model: z.string().max(200).nullable(),
-	tokens: z.object({ input: count, output: count, cacheRead: count, cacheWrite: count }),
-	finishReason: z.string().max(40).nullable(),
-	firstTokenMs: count.nullable(),
-	gatewayLogId: z.string().max(200).nullable(),
-	error: z.string().max(500).nullable(),
+export const meteredRequest = object({
+	model: textUpTo(200),
+	tokens: object({ input: count, output: count, cacheRead: count, cacheWrite: count }),
+	finishReason: textUpTo(40),
+	firstTokenMs: v.nullable(count),
+	gatewayLogId: textUpTo(200),
+	error: textUpTo(500),
 });
+
+/** A provider's count, a text it may leave out, and one it may send as null too. */
+const reported = v.nullish(number());
+const maybeText = v.optional(string());
+const maybeNullText = v.nullish(string());
+const kind = <const T extends string>(name: T) => picklist([name]);
 
 /** Where the sandbox's requests for the model are recorded: the conversation of the turn. */
 export interface EngineMeter {
@@ -345,31 +366,32 @@ class BaseUsage implements UsageReader {
 	}
 }
 
-const anthropicUsage = z.object({
-	input_tokens: z.number().nullish(),
-	output_tokens: z.number().nullish(),
-	cache_creation_input_tokens: z.number().nullish(),
-	cache_read_input_tokens: z.number().nullish(),
+const anthropicUsage = object({
+	input_tokens: reported,
+	output_tokens: reported,
+	cache_creation_input_tokens: reported,
+	cache_read_input_tokens: reported,
 });
+type AnthropicCounts = v.InferOutput<typeof anthropicUsage>;
 
-const anthropicEvent = z.union([
-	z.object({
-		type: z.literal("message_start"),
-		message: z.object({ model: z.string().optional(), usage: anthropicUsage.optional() }),
+export const anthropicEvent = union([
+	object({
+		type: kind("message_start"),
+		message: object({ model: maybeText, usage: v.optional(anthropicUsage) }),
 	}),
-	z.object({
-		type: z.literal("message_delta"),
-		delta: z.object({ stop_reason: z.string().nullish() }).optional(),
-		usage: anthropicUsage.optional(),
+	object({
+		type: kind("message_delta"),
+		delta: v.optional(object({ stop_reason: maybeNullText })),
+		usage: v.optional(anthropicUsage),
 	}),
 	// An answer that is not a stream.
-	z.object({
-		type: z.literal("message"),
-		model: z.string().optional(),
-		stop_reason: z.string().nullish(),
-		usage: anthropicUsage.optional(),
+	object({
+		type: kind("message"),
+		model: maybeText,
+		stop_reason: maybeNullText,
+		usage: v.optional(anthropicUsage),
 	}),
-	z.object({ type: z.literal("error"), error: z.object({ type: z.string() }).optional() }),
+	object({ type: kind("error"), error: v.optional(object({ type: string() })) }),
 ]);
 
 const ANTHROPIC_FINISH: Record<string, string> = {
@@ -385,12 +407,12 @@ const ANTHROPIC_FINISH: Record<string, string> = {
  * at each `message_delta`. Each count only grows, so the most seen is the request's.
  */
 class AnthropicUsage extends BaseUsage {
-	#usage: z.infer<typeof anthropicUsage> = {};
+	#usage: AnthropicCounts = {};
 
 	override take(event: unknown): void {
-		const parsed = anthropicEvent.safeParse(event);
+		const parsed = v.safeParse(anthropicEvent, event);
 		if (!parsed.success) return;
-		const data = parsed.data;
+		const data = parsed.output;
 		switch (data.type) {
 			case "message_start":
 				this.model = data.message.model ?? this.model;
@@ -414,7 +436,7 @@ class AnthropicUsage extends BaseUsage {
 		if (reason) this.finishReason = ANTHROPIC_FINISH[reason] ?? "other";
 	}
 
-	#merge(next: z.infer<typeof anthropicUsage> | undefined): void {
+	#merge(next: AnthropicCounts | undefined): void {
 		if (!next) return;
 		const known = this.#usage;
 		const most = (a: number | null | undefined, b: number | null | undefined) =>
@@ -440,29 +462,30 @@ class AnthropicUsage extends BaseUsage {
 	}
 }
 
-const openAIResponse = z.object({
-	model: z.string().optional(),
-	status: z.string().optional(),
-	output: z.array(z.object({ type: z.string() }).loose()).optional(),
-	usage: z
-		.object({
-			input_tokens: z.number().nullish(),
-			input_tokens_details: z.object({ cached_tokens: z.number().nullish() }).nullish(),
-			output_tokens: z.number().nullish(),
-		})
-		.nullish(),
-	error: z.object({ code: z.string().nullish() }).nullish(),
-	incomplete_details: z.object({ reason: z.string().nullish() }).nullish(),
-});
+const openAIResponseEntries = {
+	model: maybeText,
+	status: maybeText,
+	output: v.optional(array(looseObject({ type: string() }))),
+	usage: v.nullish(
+		object({
+			input_tokens: reported,
+			input_tokens_details: v.nullish(object({ cached_tokens: reported })),
+			output_tokens: reported,
+		}),
+	),
+	error: v.nullish(object({ code: maybeNullText })),
+	incomplete_details: v.nullish(object({ reason: maybeNullText })),
+};
+const openAIResponse = object(openAIResponseEntries);
 
-const openAIEvent = z.union([
-	z.object({
-		type: z.enum(["response.completed", "response.incomplete", "response.failed"]),
+export const openAIEvent = union([
+	object({
+		type: picklist(["response.completed", "response.incomplete", "response.failed"]),
 		response: openAIResponse,
 	}),
-	z.object({ type: z.literal("error"), code: z.string().nullish() }),
+	object({ type: kind("error"), code: maybeNullText }),
 	// An answer that is not a stream.
-	openAIResponse.extend({ object: z.literal("response") }),
+	object({ ...openAIResponseEntries, object: kind("response") }),
 ]);
 
 /**
@@ -472,14 +495,15 @@ const openAIEvent = z.union([
  */
 class OpenAIUsage extends BaseUsage {
 	override take(event: unknown): void {
-		const parsed = openAIEvent.safeParse(event);
+		const parsed = v.safeParse(openAIEvent, event);
 		if (!parsed.success) return;
-		const data = parsed.data;
+		const data = parsed.output;
 		if ("type" in data && data.type === "error") {
 			this.failure = data.code ?? "error";
 			return;
 		}
-		const response = "response" in data ? data.response : (data as z.infer<typeof openAIResponse>);
+		const response =
+			"response" in data ? data.response : (data as v.InferOutput<typeof openAIResponse>);
 		this.model = response.model ?? this.model;
 		const { usage } = response;
 		if (usage) {
@@ -502,25 +526,25 @@ class OpenAIUsage extends BaseUsage {
 	}
 }
 
-const googleChunk = z.object({
-	modelVersion: z.string().optional(),
-	candidates: z
-		.array(
-			z.object({
-				finishReason: z.string().optional(),
-				content: z.object({ parts: z.array(z.object({}).loose()).optional() }).optional(),
+export const googleChunk = object({
+	modelVersion: maybeText,
+	candidates: v.optional(
+		array(
+			object({
+				finishReason: maybeText,
+				content: v.optional(object({ parts: v.optional(array(looseObject({}))) })),
 			}),
-		)
-		.optional(),
-	usageMetadata: z
-		.object({
-			promptTokenCount: z.number().nullish(),
-			candidatesTokenCount: z.number().nullish(),
-			cachedContentTokenCount: z.number().nullish(),
-			thoughtsTokenCount: z.number().nullish(),
-		})
-		.optional(),
-	error: z.object({ status: z.string().optional() }).optional(),
+		),
+	),
+	usageMetadata: v.optional(
+		object({
+			promptTokenCount: reported,
+			candidatesTokenCount: reported,
+			cachedContentTokenCount: reported,
+			thoughtsTokenCount: reported,
+		}),
+	),
+	error: v.optional(object({ status: maybeText })),
 });
 
 /**
@@ -531,9 +555,9 @@ class GoogleUsage extends BaseUsage {
 	#calls = false;
 
 	override take(event: unknown): void {
-		const parsed = googleChunk.safeParse(event);
+		const parsed = v.safeParse(googleChunk, event);
 		if (!parsed.success) return;
-		const data = parsed.data;
+		const data = parsed.output;
 		if (data.error) {
 			this.failure = data.error.status ?? "error";
 			return;

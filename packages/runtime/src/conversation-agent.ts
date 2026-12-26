@@ -86,6 +86,7 @@ import {
 	type UIMessage,
 	wrapLanguageModel,
 } from "ai";
+import * as v from "valibot";
 import type { ChangesPort } from "./changes";
 import { type ChatSession, sessionOpening } from "./chat-session";
 import {
@@ -942,12 +943,12 @@ ${runPageNote(runs, turn.runId)}`
 	engineRequestEnded(token: string, step: number, request: MeteredRequest): void {
 		const turn = this.#engineTurnFor(token);
 		if (!turn?.requests.has(step)) return;
-		const checked = meteredRequest.safeParse(request);
+		const checked = v.safeParse(meteredRequest, request);
 		turn.requests.delete(step);
 		turn.run.meteredEnded(
 			step,
 			checked.success
-				? checked.data
+				? checked.output
 				: { ...UNREAD_REQUEST, error: "What the answer reported could not be read." },
 		);
 	}
