@@ -27,6 +27,7 @@ import {
 	type GitLabConnection,
 	type GitLabConnectionInput,
 	registryRowId as id,
+	installationRepositories,
 	isKeyedProvider,
 	type LibraryEditInput,
 	type LibraryEntry,
@@ -86,7 +87,7 @@ import {
 	type RunPullRequestInput,
 	type RunUsage,
 	releasePilotScope,
-	repositoryInput,
+	repositoryInputs,
 	reviewContinuationReviewers,
 	reviewTimestamp,
 	runFinish,
@@ -4104,7 +4105,7 @@ export class RegistryDO extends DurableObject {
 	}
 
 	syncRepositories(inputs: RepositoryInput[]): string[] {
-		const data = z.array(repositoryInput).max(1000).parse(inputs);
+		const data = zodParse(repositoryInputs, inputs);
 		return this.#write(() =>
 			syncRepositories(this.#db, data, Date.now(), (externalId) =>
 				this.#advanceRepositoryEvidenceEpoch(externalId),
@@ -4122,10 +4123,7 @@ export class RegistryDO extends DurableObject {
 		const installation = zodParse(id, installationId);
 		const token = connection === undefined ? undefined : z.string().max(100).parse(connection);
 		const request = generation === undefined ? undefined : z.string().uuid().parse(generation);
-		const data = z
-			.array(repositoryInput.refine((input) => input.installationId === installation))
-			.max(5000)
-			.parse(inputs);
+		const data = zodParse(installationRepositories(installation), inputs);
 		if (this.#evidenceDisconnecting.has(installation)) return [];
 		const scopeKey = `check-evidence-connection:${installation}`;
 		const retiredKey = token && `check-evidence-retired:${installation}:${token}`;

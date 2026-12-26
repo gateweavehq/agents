@@ -11,6 +11,7 @@ import {
 	repositoryInput,
 } from "@gateweave/agents-model";
 import { and, count, eq, isNull } from "drizzle-orm";
+import * as v from "valibot";
 import { gitlabConnections, repositories } from "../db/schema";
 import type { Db } from "../state";
 import type { GitLabProject } from "./client";
@@ -44,7 +45,7 @@ export function projectInputs(
 	projects: readonly GitLabProject[],
 ): RepositoryInput[] {
 	return projects.flatMap((project) => {
-		const input = repositoryInput.safeParse({
+		const input = v.safeParse(repositoryInput, {
 			provider: "gitlab",
 			externalId: gitlabExternalId(baseUrl, project.id),
 			installationId: connectionId,
@@ -56,7 +57,7 @@ export function projectInputs(
 			defaultBranch: project.defaultBranch,
 			private: project.private,
 		});
-		return input.success ? [input.data] : [];
+		return input.success ? [input.output] : [];
 	});
 }
 

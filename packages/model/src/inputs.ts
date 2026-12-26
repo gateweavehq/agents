@@ -101,24 +101,52 @@ const assetMetadata = pipe(
 	refineWith((fields: Metadata) => (Object.keys(fields).length <= 50 ? null : "At most 50 fields")),
 );
 
-export const repositoryInput = z.object({
-	provider: z.enum(REPOSITORY_PROVIDERS),
-	/** The provider's own id, which survives renames and transfers. */
-	externalId: z.string().min(1).max(100),
-	/** What reaches it, which the registry scans it through: a GitHub App installation or a GitLab connection. */
-	installationId: z.string().min(1).max(100),
-	owner: z.string().min(1).max(255),
-	name: z.string().min(1).max(255),
-	/** Its page, for a GitLab, which may be self-managed. */
-	webUrl: z
-		.url({ protocol: /^https$/ })
-		.max(1000)
-		.nullable()
-		.default(null),
-	defaultBranch: z.string().min(1).max(255),
-	private: z.boolean(),
+/**
+ * zod's `z.url({ protocol: /^https$/ })` without `normalize`. zod read the text trimmed as a link,
+ * kept it trimmed when it was a link of any protocol, then checked the protocol, and the length
+ * after: `keepLink`, then `httpsLink`, before the length.
+ */
+const linkOf = (text: string) => URL.parse(text.trim());
+const keepLink = v.transform((text: string) => (linkOf(text) ? text.trim() : text));
+const httpsLink = v.rawCheck<string>(({ dataset, addIssue }) => {
+	if (dataset.issues) return;
+	const url = linkOf(dataset.value);
+	if (url?.protocol === "https:") return;
+	addIssue({ message: "Invalid URL", expected: zodUrlExpected(url ? /^https$/ : undefined) });
 });
-export type RepositoryInput = z.input<typeof repositoryInput>;
+
+export const repositoryInput = object({
+	provider: picklist(REPOSITORY_PROVIDERS),
+	/** The provider's own id, which survives renames and transfers. */
+	externalId: pipe(string(), minLength(1), maxLength(100)),
+	/** What reaches it, which the registry scans it through: a GitHub App installation or a GitLab connection. */
+	installationId: pipe(string(), minLength(1), maxLength(100)),
+	owner: pipe(string(), minLength(1), maxLength(255)),
+	name: pipe(string(), minLength(1), maxLength(255)),
+	/** Its page, for a GitLab, which may be self-managed. */
+	webUrl: v.optional(v.nullable(pipe(string(), keepLink, httpsLink, maxLength(1000))), null),
+	defaultBranch: pipe(string(), minLength(1), maxLength(255)),
+	private: boolean(),
+});
+export type RepositoryInput = v.InferInput<typeof repositoryInput>;
+
+/** Repositories the registry syncs at once: those of a provider's answer. */
+export const repositoryInputs = pipe(array(repositoryInput), maxLength(1000));
+
+/** An installation's or a connection's repositories, each of which must name it. */
+export function installationRepositories(installation: string) {
+	return pipe(
+		array(
+			pipe(
+				repositoryInput,
+				refineWith((input: v.InferOutput<typeof repositoryInput>) =>
+					input.installationId === installation ? null : "Invalid input",
+				),
+			),
+		),
+		maxLength(5000),
+	);
+}
 
 /** Longest file text a scan may carry. Agent configuration is far smaller. */
 export const MAX_FILE_LENGTH = 1_000_000;
