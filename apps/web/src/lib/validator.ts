@@ -14,13 +14,6 @@ export const workspaceSlug = pipe(string(), minLength(1));
 /** The id of a row the registry keeps: an agent, a repository, a memory. */
 export const rowId = pipe(string(), minLength(1), maxLength(64));
 
-/**
- * A server function's validator from a Valibot schema. When it refuses, TanStack Start sends the
- * list of problems as the error's message, as JSON, and pages show that message. This list is in
- * zod's words, as the validators wrote it before they moved, and never repeats the input, which
- * Valibot's own problems carry in full. Pass every Valibot validator through it: a test refuses a
- * bare one.
- */
 /** A Standard Schema, the form TanStack Start reads a validator in, that refuses in zod's words. */
 export type ZodShapedValidator<T extends v.GenericSchema> = {
 	readonly "~standard": {
@@ -33,6 +26,13 @@ export type ZodShapedValidator<T extends v.GenericSchema> = {
 	};
 };
 
+/**
+ * A server function's validator from a Valibot schema. When it refuses, TanStack Start sends the
+ * list of problems as the error's message, as JSON, and pages show that message. This list is in
+ * zod's words, as the validators wrote it before they moved, and never repeats the input, which
+ * Valibot's own problems carry in full. Pass every Valibot validator through it: a test refuses a
+ * bare one.
+ */
 export function zodShapedValidator<T extends v.GenericSchema>(schema: T): ZodShapedValidator<T> {
 	return {
 		"~standard": {
