@@ -1,0 +1,2087 @@
+[
+	{
+		"path": "/organization/invite-member",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "invitation.created",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "invitation",
+					"id": "i-1",
+					"label": "ada@example.com"
+				},
+				"detail": { "keys": ["role"], "role": "member" }
+			}
+		}
+	},
+	{
+		"path": "/organization/invite-member",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "invitation.created",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "invitation",
+					"id": "i-1",
+					"label": "ada@example.com"
+				},
+				"detail": { "keys": ["role"], "role": "member" }
+			}
+		}
+	},
+	{
+		"path": "/organization/invite-member",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "invitation.created",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "invitation",
+					"id": "x",
+					"label": "ada@example.com"
+				},
+				"detail": { "keys": ["role"], "role": "member" }
+			}
+		}
+	},
+	{
+		"path": "/organization/invite-member",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "invitation.created",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "invitation",
+					"id": "",
+					"label": "ada@example.com"
+				},
+				"detail": { "keys": ["role"], "role": "member" }
+			}
+		}
+	},
+	{ "path": "/organization/invite-member", "made": null },
+	{ "path": "/organization/invite-member", "made": null },
+	{ "path": "/organization/invite-member", "made": null },
+	{ "path": "/organization/invite-member", "made": null },
+	{
+		"path": "/organization/invite-member",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "invitation.created",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "invitation",
+					"id": "5",
+					"label": "ada@example.com"
+				},
+				"detail": { "keys": ["role"], "role": "member" }
+			}
+		}
+	},
+	{ "path": "/organization/invite-member", "made": null },
+	{ "path": "/organization/invite-member", "made": null },
+	{ "path": "/organization/invite-member", "made": null },
+	{ "path": "/organization/invite-member", "made": null },
+	{
+		"path": "/organization/invite-member",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "invitation.created",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "invitation",
+					"id": "i-1",
+					"label": "x"
+				},
+				"detail": { "keys": ["role"], "role": "member" }
+			}
+		}
+	},
+	{
+		"path": "/organization/invite-member",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "invitation.created",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "invitation",
+					"id": "i-1",
+					"label": ""
+				},
+				"detail": { "keys": ["role"], "role": "member" }
+			}
+		}
+	},
+	{ "path": "/organization/invite-member", "made": null },
+	{ "path": "/organization/invite-member", "made": null },
+	{ "path": "/organization/invite-member", "made": null },
+	{ "path": "/organization/invite-member", "made": null },
+	{
+		"path": "/organization/invite-member",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "invitation.created",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "invitation",
+					"id": "i-1",
+					"label": "5"
+				},
+				"detail": { "keys": ["role"], "role": "member" }
+			}
+		}
+	},
+	{ "path": "/organization/invite-member", "made": null },
+	{ "path": "/organization/invite-member", "made": null },
+	{ "path": "/organization/invite-member", "made": null },
+	{ "path": "/organization/invite-member", "made": null },
+	{
+		"path": "/organization/invite-member",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "invitation.created",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "invitation",
+					"id": "i-1",
+					"label": "ada@example.com"
+				},
+				"detail": { "keys": ["role"], "role": "x" }
+			}
+		}
+	},
+	{
+		"path": "/organization/invite-member",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "invitation.created",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "invitation",
+					"id": "i-1",
+					"label": "ada@example.com"
+				},
+				"detail": { "keys": ["role"], "role": "" }
+			}
+		}
+	},
+	{ "path": "/organization/invite-member", "made": null },
+	{ "path": "/organization/invite-member", "made": null },
+	{ "path": "/organization/invite-member", "made": null },
+	{ "path": "/organization/invite-member", "made": null },
+	{
+		"path": "/organization/invite-member",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "invitation.created",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "invitation",
+					"id": "i-1",
+					"label": "ada@example.com"
+				},
+				"detail": { "keys": ["role"], "role": "5" }
+			}
+		}
+	},
+	{ "path": "/organization/invite-member", "made": null },
+	{ "path": "/organization/invite-member", "made": null },
+	{ "path": "/organization/invite-member", "made": null },
+	{ "path": "/organization/invite-member", "made": null },
+	{
+		"path": "/organization/invite-member",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "x",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "invitation.created",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "invitation",
+					"id": "i-1",
+					"label": "ada@example.com"
+				},
+				"detail": { "keys": ["role"], "role": "member" }
+			}
+		}
+	},
+	{
+		"path": "/organization/invite-member",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "invitation.created",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "invitation",
+					"id": "i-1",
+					"label": "ada@example.com"
+				},
+				"detail": { "keys": ["role"], "role": "member" }
+			}
+		}
+	},
+	{ "path": "/organization/invite-member", "made": null },
+	{ "path": "/organization/invite-member", "made": null },
+	{ "path": "/organization/invite-member", "made": null },
+	{ "path": "/organization/invite-member", "made": null },
+	{
+		"path": "/organization/invite-member",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "5",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "invitation.created",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "invitation",
+					"id": "i-1",
+					"label": "ada@example.com"
+				},
+				"detail": { "keys": ["role"], "role": "member" }
+			}
+		}
+	},
+	{ "path": "/organization/invite-member", "made": null },
+	{ "path": "/organization/invite-member", "made": null },
+	{ "path": "/organization/invite-member", "made": null },
+	{ "path": "/organization/invite-member", "made": null },
+	{ "path": "/organization/invite-member", "made": null },
+	{ "path": "/organization/invite-member", "made": null },
+	{ "path": "/organization/invite-member", "made": null },
+	{ "path": "/organization/invite-member", "made": null },
+	{ "path": "/organization/invite-member", "made": null },
+	{ "path": "/organization/invite-member", "made": null },
+	{ "path": "/organization/invite-member", "made": null },
+	{ "path": "/organization/invite-member", "made": null },
+	{
+		"path": "/organization/invite-member",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "invitation.created",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "invitation",
+					"id": "i-1",
+					"label": "ada@example.com"
+				},
+				"detail": { "keys": ["role", "resent"], "role": "member", "resent": true }
+			}
+		}
+	},
+	{
+		"path": "/organization/invite-member",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "invitation.created",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "invitation",
+					"id": "i-1",
+					"label": "ada@example.com"
+				},
+				"detail": { "keys": ["role"], "role": "member" }
+			}
+		}
+	},
+	{
+		"path": "/organization/invite-member",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "invitation.created",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "invitation",
+					"id": "i-1",
+					"label": "ada@example.com"
+				},
+				"detail": { "keys": ["role"], "role": "member" }
+			}
+		}
+	},
+	{
+		"path": "/organization/invite-member",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "invitation.created",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "invitation",
+					"id": "i-1",
+					"label": "ada@example.com"
+				},
+				"detail": { "keys": ["role"], "role": "member" }
+			}
+		}
+	},
+	{
+		"path": "/organization/invite-member",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "invitation.created",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "invitation",
+					"id": "i-1",
+					"label": "ada@example.com"
+				},
+				"detail": { "keys": ["role", "resent"], "role": "member", "resent": true }
+			}
+		}
+	},
+	{
+		"path": "/organization/invite-member",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "invitation.created",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "invitation",
+					"id": "i-1",
+					"label": "ada@example.com"
+				},
+				"detail": { "keys": ["role"], "role": "member" }
+			}
+		}
+	},
+	{
+		"path": "/organization/invite-member",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "invitation.created",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "invitation",
+					"id": "i-1",
+					"label": "ada@example.com"
+				},
+				"detail": { "keys": ["role"], "role": "member" }
+			}
+		}
+	},
+	{
+		"path": "/organization/invite-member",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "invitation.created",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "invitation",
+					"id": "i-1",
+					"label": "ada@example.com"
+				},
+				"detail": { "keys": ["role"], "role": "member" }
+			}
+		}
+	},
+	{
+		"path": "/organization/invite-member",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "invitation.created",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "invitation",
+					"id": "i-1",
+					"label": "ada@example.com"
+				},
+				"detail": { "keys": ["role"], "role": "member" }
+			}
+		}
+	},
+	{
+		"path": "/organization/invite-member",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "invitation.created",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "invitation",
+					"id": "i-1",
+					"label": "ada@example.com"
+				},
+				"detail": { "keys": ["role"], "role": "member" }
+			}
+		}
+	},
+	{
+		"path": "/organization/invite-member",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "invitation.created",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "invitation",
+					"id": "i-1",
+					"label": "ada@example.com"
+				},
+				"detail": { "keys": ["role"], "role": "member" }
+			}
+		}
+	},
+	{
+		"path": "/organization/invite-member",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "invitation.created",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "invitation",
+					"id": "i-1",
+					"label": "ada@example.com"
+				},
+				"detail": { "keys": ["role"], "role": "member" }
+			}
+		}
+	},
+	{
+		"path": "/organization/invite-member",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "invitation.created",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "invitation",
+					"id": "i-1",
+					"label": "ada@example.com"
+				},
+				"detail": { "keys": ["role"], "role": "member" }
+			}
+		}
+	},
+	{
+		"path": "/organization/invite-member",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "invitation.created",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "invitation",
+					"id": "i-1",
+					"label": "ada@example.com"
+				},
+				"detail": { "keys": ["role"], "role": "member" }
+			}
+		}
+	},
+	{
+		"path": "/organization/cancel-invitation",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "invitation.canceled",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "invitation",
+					"id": "i-1",
+					"label": "ada@example.com"
+				},
+				"detail": { "keys": [] }
+			}
+		}
+	},
+	{
+		"path": "/organization/cancel-invitation",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "invitation.canceled",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "invitation",
+					"id": "x",
+					"label": "ada@example.com"
+				},
+				"detail": { "keys": [] }
+			}
+		}
+	},
+	{
+		"path": "/organization/cancel-invitation",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "invitation.canceled",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "invitation",
+					"id": "",
+					"label": "ada@example.com"
+				},
+				"detail": { "keys": [] }
+			}
+		}
+	},
+	{ "path": "/organization/cancel-invitation", "made": null },
+	{ "path": "/organization/cancel-invitation", "made": null },
+	{ "path": "/organization/cancel-invitation", "made": null },
+	{ "path": "/organization/cancel-invitation", "made": null },
+	{
+		"path": "/organization/cancel-invitation",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "invitation.canceled",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "invitation",
+					"id": "5",
+					"label": "ada@example.com"
+				},
+				"detail": { "keys": [] }
+			}
+		}
+	},
+	{ "path": "/organization/cancel-invitation", "made": null },
+	{ "path": "/organization/cancel-invitation", "made": null },
+	{ "path": "/organization/cancel-invitation", "made": null },
+	{ "path": "/organization/cancel-invitation", "made": null },
+	{
+		"path": "/organization/cancel-invitation",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "invitation.canceled",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "invitation",
+					"id": "i-1",
+					"label": "x"
+				},
+				"detail": { "keys": [] }
+			}
+		}
+	},
+	{
+		"path": "/organization/cancel-invitation",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "invitation.canceled",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "invitation",
+					"id": "i-1",
+					"label": ""
+				},
+				"detail": { "keys": [] }
+			}
+		}
+	},
+	{ "path": "/organization/cancel-invitation", "made": null },
+	{ "path": "/organization/cancel-invitation", "made": null },
+	{ "path": "/organization/cancel-invitation", "made": null },
+	{ "path": "/organization/cancel-invitation", "made": null },
+	{
+		"path": "/organization/cancel-invitation",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "invitation.canceled",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "invitation",
+					"id": "i-1",
+					"label": "5"
+				},
+				"detail": { "keys": [] }
+			}
+		}
+	},
+	{ "path": "/organization/cancel-invitation", "made": null },
+	{ "path": "/organization/cancel-invitation", "made": null },
+	{ "path": "/organization/cancel-invitation", "made": null },
+	{ "path": "/organization/cancel-invitation", "made": null },
+	{
+		"path": "/organization/cancel-invitation",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "x",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "invitation.canceled",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "invitation",
+					"id": "i-1",
+					"label": "ada@example.com"
+				},
+				"detail": { "keys": [] }
+			}
+		}
+	},
+	{
+		"path": "/organization/cancel-invitation",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "invitation.canceled",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "invitation",
+					"id": "i-1",
+					"label": "ada@example.com"
+				},
+				"detail": { "keys": [] }
+			}
+		}
+	},
+	{ "path": "/organization/cancel-invitation", "made": null },
+	{ "path": "/organization/cancel-invitation", "made": null },
+	{ "path": "/organization/cancel-invitation", "made": null },
+	{ "path": "/organization/cancel-invitation", "made": null },
+	{
+		"path": "/organization/cancel-invitation",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "5",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "invitation.canceled",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "invitation",
+					"id": "i-1",
+					"label": "ada@example.com"
+				},
+				"detail": { "keys": [] }
+			}
+		}
+	},
+	{ "path": "/organization/cancel-invitation", "made": null },
+	{ "path": "/organization/cancel-invitation", "made": null },
+	{ "path": "/organization/cancel-invitation", "made": null },
+	{ "path": "/organization/cancel-invitation", "made": null },
+	{ "path": "/organization/cancel-invitation", "made": null },
+	{ "path": "/organization/cancel-invitation", "made": null },
+	{ "path": "/organization/cancel-invitation", "made": null },
+	{ "path": "/organization/cancel-invitation", "made": null },
+	{ "path": "/organization/cancel-invitation", "made": null },
+	{ "path": "/organization/cancel-invitation", "made": null },
+	{ "path": "/organization/cancel-invitation", "made": null },
+	{ "path": "/organization/cancel-invitation", "made": null },
+	{
+		"path": "/organization/accept-invitation",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "member.joined",
+				"target": { "keys": ["type", "id", "label"], "type": "member", "id": "u-1", "label": null },
+				"detail": { "keys": ["role"], "role": "admin" }
+			}
+		}
+	},
+	{
+		"path": "/organization/accept-invitation",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "member.joined",
+				"target": { "keys": ["type", "id", "label"], "type": "member", "id": "u-1", "label": null },
+				"detail": { "keys": ["role"], "role": "admin" }
+			}
+		}
+	},
+	{
+		"path": "/organization/accept-invitation",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "member.joined",
+				"target": { "keys": ["type", "id", "label"], "type": "member", "id": "x", "label": null },
+				"detail": { "keys": ["role"], "role": "admin" }
+			}
+		}
+	},
+	{
+		"path": "/organization/accept-invitation",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "member.joined",
+				"target": { "keys": ["type", "id", "label"], "type": "member", "id": "", "label": null },
+				"detail": { "keys": ["role"], "role": "admin" }
+			}
+		}
+	},
+	{ "path": "/organization/accept-invitation", "made": null },
+	{ "path": "/organization/accept-invitation", "made": null },
+	{ "path": "/organization/accept-invitation", "made": null },
+	{ "path": "/organization/accept-invitation", "made": null },
+	{
+		"path": "/organization/accept-invitation",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "member.joined",
+				"target": { "keys": ["type", "id", "label"], "type": "member", "id": "5", "label": null },
+				"detail": { "keys": ["role"], "role": "admin" }
+			}
+		}
+	},
+	{ "path": "/organization/accept-invitation", "made": null },
+	{ "path": "/organization/accept-invitation", "made": null },
+	{ "path": "/organization/accept-invitation", "made": null },
+	{ "path": "/organization/accept-invitation", "made": null },
+	{
+		"path": "/organization/accept-invitation",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "x",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "member.joined",
+				"target": { "keys": ["type", "id", "label"], "type": "member", "id": "u-1", "label": null },
+				"detail": { "keys": ["role"], "role": "admin" }
+			}
+		}
+	},
+	{
+		"path": "/organization/accept-invitation",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "member.joined",
+				"target": { "keys": ["type", "id", "label"], "type": "member", "id": "u-1", "label": null },
+				"detail": { "keys": ["role"], "role": "admin" }
+			}
+		}
+	},
+	{ "path": "/organization/accept-invitation", "made": null },
+	{ "path": "/organization/accept-invitation", "made": null },
+	{ "path": "/organization/accept-invitation", "made": null },
+	{ "path": "/organization/accept-invitation", "made": null },
+	{
+		"path": "/organization/accept-invitation",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "5",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "member.joined",
+				"target": { "keys": ["type", "id", "label"], "type": "member", "id": "u-1", "label": null },
+				"detail": { "keys": ["role"], "role": "admin" }
+			}
+		}
+	},
+	{ "path": "/organization/accept-invitation", "made": null },
+	{ "path": "/organization/accept-invitation", "made": null },
+	{ "path": "/organization/accept-invitation", "made": null },
+	{ "path": "/organization/accept-invitation", "made": null },
+	{
+		"path": "/organization/accept-invitation",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "member.joined",
+				"target": { "keys": ["type", "id", "label"], "type": "member", "id": "u-1", "label": null },
+				"detail": { "keys": ["role"], "role": "x" }
+			}
+		}
+	},
+	{
+		"path": "/organization/accept-invitation",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "member.joined",
+				"target": { "keys": ["type", "id", "label"], "type": "member", "id": "u-1", "label": null },
+				"detail": { "keys": ["role"], "role": "" }
+			}
+		}
+	},
+	{ "path": "/organization/accept-invitation", "made": null },
+	{ "path": "/organization/accept-invitation", "made": null },
+	{ "path": "/organization/accept-invitation", "made": null },
+	{ "path": "/organization/accept-invitation", "made": null },
+	{
+		"path": "/organization/accept-invitation",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "member.joined",
+				"target": { "keys": ["type", "id", "label"], "type": "member", "id": "u-1", "label": null },
+				"detail": { "keys": ["role"], "role": "5" }
+			}
+		}
+	},
+	{ "path": "/organization/accept-invitation", "made": null },
+	{ "path": "/organization/accept-invitation", "made": null },
+	{ "path": "/organization/accept-invitation", "made": null },
+	{ "path": "/organization/accept-invitation", "made": null },
+	{ "path": "/organization/accept-invitation", "made": null },
+	{ "path": "/organization/accept-invitation", "made": null },
+	{ "path": "/organization/accept-invitation", "made": null },
+	{ "path": "/organization/accept-invitation", "made": null },
+	{ "path": "/organization/accept-invitation", "made": null },
+	{ "path": "/organization/accept-invitation", "made": null },
+	{ "path": "/organization/accept-invitation", "made": null },
+	{ "path": "/organization/accept-invitation", "made": null },
+	{ "path": "/organization/accept-invitation", "made": null },
+	{ "path": "/organization/accept-invitation", "made": null },
+	{ "path": "/organization/accept-invitation", "made": null },
+	{ "path": "/organization/accept-invitation", "made": null },
+	{ "path": "/organization/accept-invitation", "made": null },
+	{ "path": "/organization/accept-invitation", "made": null },
+	{ "path": "/organization/accept-invitation", "made": null },
+	{ "path": "/organization/accept-invitation", "made": null },
+	{
+		"path": "/organization/remove-member",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "member.removed",
+				"target": { "keys": ["type", "id", "label"], "type": "member", "id": "u-1", "label": null },
+				"detail": { "keys": [] }
+			}
+		}
+	},
+	{
+		"path": "/organization/remove-member",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "member.removed",
+				"target": { "keys": ["type", "id", "label"], "type": "member", "id": "x", "label": null },
+				"detail": { "keys": [] }
+			}
+		}
+	},
+	{
+		"path": "/organization/remove-member",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "member.removed",
+				"target": { "keys": ["type", "id", "label"], "type": "member", "id": "", "label": null },
+				"detail": { "keys": [] }
+			}
+		}
+	},
+	{ "path": "/organization/remove-member", "made": null },
+	{ "path": "/organization/remove-member", "made": null },
+	{ "path": "/organization/remove-member", "made": null },
+	{ "path": "/organization/remove-member", "made": null },
+	{
+		"path": "/organization/remove-member",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "member.removed",
+				"target": { "keys": ["type", "id", "label"], "type": "member", "id": "5", "label": null },
+				"detail": { "keys": [] }
+			}
+		}
+	},
+	{ "path": "/organization/remove-member", "made": null },
+	{ "path": "/organization/remove-member", "made": null },
+	{ "path": "/organization/remove-member", "made": null },
+	{ "path": "/organization/remove-member", "made": null },
+	{
+		"path": "/organization/remove-member",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "x",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "member.removed",
+				"target": { "keys": ["type", "id", "label"], "type": "member", "id": "u-1", "label": null },
+				"detail": { "keys": [] }
+			}
+		}
+	},
+	{
+		"path": "/organization/remove-member",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "member.removed",
+				"target": { "keys": ["type", "id", "label"], "type": "member", "id": "u-1", "label": null },
+				"detail": { "keys": [] }
+			}
+		}
+	},
+	{ "path": "/organization/remove-member", "made": null },
+	{ "path": "/organization/remove-member", "made": null },
+	{ "path": "/organization/remove-member", "made": null },
+	{ "path": "/organization/remove-member", "made": null },
+	{
+		"path": "/organization/remove-member",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "5",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "member.removed",
+				"target": { "keys": ["type", "id", "label"], "type": "member", "id": "u-1", "label": null },
+				"detail": { "keys": [] }
+			}
+		}
+	},
+	{ "path": "/organization/remove-member", "made": null },
+	{ "path": "/organization/remove-member", "made": null },
+	{ "path": "/organization/remove-member", "made": null },
+	{ "path": "/organization/remove-member", "made": null },
+	{ "path": "/organization/remove-member", "made": null },
+	{ "path": "/organization/remove-member", "made": null },
+	{ "path": "/organization/remove-member", "made": null },
+	{ "path": "/organization/remove-member", "made": null },
+	{ "path": "/organization/remove-member", "made": null },
+	{ "path": "/organization/remove-member", "made": null },
+	{ "path": "/organization/remove-member", "made": null },
+	{ "path": "/organization/remove-member", "made": null },
+	{ "path": "/organization/remove-member", "made": null },
+	{ "path": "/organization/remove-member", "made": null },
+	{ "path": "/organization/remove-member", "made": null },
+	{ "path": "/organization/remove-member", "made": null },
+	{ "path": "/organization/remove-member", "made": null },
+	{ "path": "/organization/remove-member", "made": null },
+	{ "path": "/organization/remove-member", "made": null },
+	{ "path": "/organization/remove-member", "made": null },
+	{
+		"path": "/organization/update-member-role",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "member.roleChanged",
+				"target": { "keys": ["type", "id", "label"], "type": "member", "id": "u-1", "label": null },
+				"detail": { "keys": ["to"], "to": "admin" }
+			}
+		}
+	},
+	{
+		"path": "/organization/update-member-role",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "member.roleChanged",
+				"target": { "keys": ["type", "id", "label"], "type": "member", "id": "x", "label": null },
+				"detail": { "keys": ["to"], "to": "admin" }
+			}
+		}
+	},
+	{
+		"path": "/organization/update-member-role",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "member.roleChanged",
+				"target": { "keys": ["type", "id", "label"], "type": "member", "id": "", "label": null },
+				"detail": { "keys": ["to"], "to": "admin" }
+			}
+		}
+	},
+	{ "path": "/organization/update-member-role", "made": null },
+	{ "path": "/organization/update-member-role", "made": null },
+	{ "path": "/organization/update-member-role", "made": null },
+	{ "path": "/organization/update-member-role", "made": null },
+	{
+		"path": "/organization/update-member-role",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "member.roleChanged",
+				"target": { "keys": ["type", "id", "label"], "type": "member", "id": "5", "label": null },
+				"detail": { "keys": ["to"], "to": "admin" }
+			}
+		}
+	},
+	{ "path": "/organization/update-member-role", "made": null },
+	{ "path": "/organization/update-member-role", "made": null },
+	{ "path": "/organization/update-member-role", "made": null },
+	{ "path": "/organization/update-member-role", "made": null },
+	{
+		"path": "/organization/update-member-role",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "x",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "member.roleChanged",
+				"target": { "keys": ["type", "id", "label"], "type": "member", "id": "u-1", "label": null },
+				"detail": { "keys": ["to"], "to": "admin" }
+			}
+		}
+	},
+	{
+		"path": "/organization/update-member-role",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "member.roleChanged",
+				"target": { "keys": ["type", "id", "label"], "type": "member", "id": "u-1", "label": null },
+				"detail": { "keys": ["to"], "to": "admin" }
+			}
+		}
+	},
+	{ "path": "/organization/update-member-role", "made": null },
+	{ "path": "/organization/update-member-role", "made": null },
+	{ "path": "/organization/update-member-role", "made": null },
+	{ "path": "/organization/update-member-role", "made": null },
+	{
+		"path": "/organization/update-member-role",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "5",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "member.roleChanged",
+				"target": { "keys": ["type", "id", "label"], "type": "member", "id": "u-1", "label": null },
+				"detail": { "keys": ["to"], "to": "admin" }
+			}
+		}
+	},
+	{ "path": "/organization/update-member-role", "made": null },
+	{ "path": "/organization/update-member-role", "made": null },
+	{ "path": "/organization/update-member-role", "made": null },
+	{ "path": "/organization/update-member-role", "made": null },
+	{
+		"path": "/organization/update-member-role",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "member.roleChanged",
+				"target": { "keys": ["type", "id", "label"], "type": "member", "id": "u-1", "label": null },
+				"detail": { "keys": ["to"], "to": "x" }
+			}
+		}
+	},
+	{
+		"path": "/organization/update-member-role",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "member.roleChanged",
+				"target": { "keys": ["type", "id", "label"], "type": "member", "id": "u-1", "label": null },
+				"detail": { "keys": ["to"], "to": "" }
+			}
+		}
+	},
+	{ "path": "/organization/update-member-role", "made": null },
+	{ "path": "/organization/update-member-role", "made": null },
+	{ "path": "/organization/update-member-role", "made": null },
+	{ "path": "/organization/update-member-role", "made": null },
+	{
+		"path": "/organization/update-member-role",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "member.roleChanged",
+				"target": { "keys": ["type", "id", "label"], "type": "member", "id": "u-1", "label": null },
+				"detail": { "keys": ["to"], "to": "5" }
+			}
+		}
+	},
+	{ "path": "/organization/update-member-role", "made": null },
+	{ "path": "/organization/update-member-role", "made": null },
+	{ "path": "/organization/update-member-role", "made": null },
+	{ "path": "/organization/update-member-role", "made": null },
+	{ "path": "/organization/update-member-role", "made": null },
+	{ "path": "/organization/update-member-role", "made": null },
+	{ "path": "/organization/update-member-role", "made": null },
+	{ "path": "/organization/update-member-role", "made": null },
+	{ "path": "/organization/update-member-role", "made": null },
+	{ "path": "/organization/update-member-role", "made": null },
+	{ "path": "/organization/update-member-role", "made": null },
+	{ "path": "/organization/update-member-role", "made": null },
+	{ "path": "/organization/update-member-role", "made": null },
+	{
+		"path": "/organization/update-member-role",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "member.roleChanged",
+				"target": { "keys": ["type", "id", "label"], "type": "member", "id": "u-1", "label": null },
+				"detail": { "keys": ["from", "to"], "from": "member", "to": "admin" }
+			}
+		}
+	},
+	{
+		"path": "/organization/update-member-role",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "member.roleChanged",
+				"target": { "keys": ["type", "id", "label"], "type": "member", "id": "u-1", "label": null },
+				"detail": { "keys": ["to"], "to": "admin" }
+			}
+		}
+	},
+	{
+		"path": "/organization/leave",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "member.left",
+				"target": { "keys": ["type", "id", "label"], "type": "member", "id": "u-1", "label": null },
+				"detail": { "keys": [] }
+			}
+		}
+	},
+	{
+		"path": "/organization/leave",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "member.left",
+				"target": { "keys": ["type", "id", "label"], "type": "member", "id": "x", "label": null },
+				"detail": { "keys": [] }
+			}
+		}
+	},
+	{
+		"path": "/organization/leave",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "member.left",
+				"target": { "keys": ["type", "id", "label"], "type": "member", "id": "", "label": null },
+				"detail": { "keys": [] }
+			}
+		}
+	},
+	{ "path": "/organization/leave", "made": null },
+	{ "path": "/organization/leave", "made": null },
+	{ "path": "/organization/leave", "made": null },
+	{ "path": "/organization/leave", "made": null },
+	{
+		"path": "/organization/leave",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "member.left",
+				"target": { "keys": ["type", "id", "label"], "type": "member", "id": "5", "label": null },
+				"detail": { "keys": [] }
+			}
+		}
+	},
+	{ "path": "/organization/leave", "made": null },
+	{ "path": "/organization/leave", "made": null },
+	{ "path": "/organization/leave", "made": null },
+	{ "path": "/organization/leave", "made": null },
+	{
+		"path": "/organization/leave",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "x",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "member.left",
+				"target": { "keys": ["type", "id", "label"], "type": "member", "id": "u-1", "label": null },
+				"detail": { "keys": [] }
+			}
+		}
+	},
+	{
+		"path": "/organization/leave",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "member.left",
+				"target": { "keys": ["type", "id", "label"], "type": "member", "id": "u-1", "label": null },
+				"detail": { "keys": [] }
+			}
+		}
+	},
+	{ "path": "/organization/leave", "made": null },
+	{ "path": "/organization/leave", "made": null },
+	{ "path": "/organization/leave", "made": null },
+	{ "path": "/organization/leave", "made": null },
+	{
+		"path": "/organization/leave",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "5",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "member.left",
+				"target": { "keys": ["type", "id", "label"], "type": "member", "id": "u-1", "label": null },
+				"detail": { "keys": [] }
+			}
+		}
+	},
+	{ "path": "/organization/leave", "made": null },
+	{ "path": "/organization/leave", "made": null },
+	{ "path": "/organization/leave", "made": null },
+	{ "path": "/organization/leave", "made": null },
+	{ "path": "/organization/leave", "made": null },
+	{ "path": "/organization/leave", "made": null },
+	{ "path": "/organization/leave", "made": null },
+	{ "path": "/organization/leave", "made": null },
+	{ "path": "/organization/leave", "made": null },
+	{ "path": "/organization/leave", "made": null },
+	{ "path": "/organization/leave", "made": null },
+	{ "path": "/organization/leave", "made": null },
+	{
+		"path": "/organization/update",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "workspace.updated",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "workspace",
+					"id": "o-1",
+					"label": "Acme"
+				},
+				"detail": { "keys": ["name", "slug"], "name": "Acme", "slug": "acme" }
+			}
+		}
+	},
+	{
+		"path": "/organization/update",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "x",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "workspace.updated",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "workspace",
+					"id": "x",
+					"label": "Acme"
+				},
+				"detail": { "keys": ["name", "slug"], "name": "Acme", "slug": "acme" }
+			}
+		}
+	},
+	{
+		"path": "/organization/update",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "workspace.updated",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "workspace",
+					"id": "",
+					"label": "Acme"
+				},
+				"detail": { "keys": ["name", "slug"], "name": "Acme", "slug": "acme" }
+			}
+		}
+	},
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{
+		"path": "/organization/update",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "5",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "workspace.updated",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "workspace",
+					"id": "5",
+					"label": "Acme"
+				},
+				"detail": { "keys": ["name", "slug"], "name": "Acme", "slug": "acme" }
+			}
+		}
+	},
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{
+		"path": "/organization/update",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "workspace.updated",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "workspace",
+					"id": "o-1",
+					"label": "x"
+				},
+				"detail": { "keys": ["name", "slug"], "name": "x", "slug": "acme" }
+			}
+		}
+	},
+	{
+		"path": "/organization/update",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "workspace.updated",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "workspace",
+					"id": "o-1",
+					"label": ""
+				},
+				"detail": { "keys": ["name", "slug"], "name": "", "slug": "acme" }
+			}
+		}
+	},
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{
+		"path": "/organization/update",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "workspace.updated",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "workspace",
+					"id": "o-1",
+					"label": "5"
+				},
+				"detail": { "keys": ["name", "slug"], "name": "5", "slug": "acme" }
+			}
+		}
+	},
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{
+		"path": "/organization/update",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "workspace.updated",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "workspace",
+					"id": "o-1",
+					"label": "Acme"
+				},
+				"detail": { "keys": ["name", "slug"], "name": "Acme", "slug": "x" }
+			}
+		}
+	},
+	{
+		"path": "/organization/update",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "workspace.updated",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "workspace",
+					"id": "o-1",
+					"label": "Acme"
+				},
+				"detail": { "keys": ["name", "slug"], "name": "Acme", "slug": "" }
+			}
+		}
+	},
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{
+		"path": "/organization/update",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "workspace.updated",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "workspace",
+					"id": "o-1",
+					"label": "Acme"
+				},
+				"detail": { "keys": ["name", "slug"], "name": "Acme", "slug": "5" }
+			}
+		}
+	},
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{
+		"path": "/organization/update",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "workspace.updated",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "workspace",
+					"id": "o-1",
+					"label": "Acme"
+				},
+				"detail": { "keys": ["name"], "name": "Acme" }
+			}
+		}
+	},
+	{
+		"path": "/organization/update",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "workspace.updated",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "workspace",
+					"id": "o-1",
+					"label": "Acme"
+				},
+				"detail": { "keys": ["name", "previousName"], "name": "Acme", "previousName": "Old" }
+			}
+		}
+	},
+	{ "path": "/organization/update", "made": null },
+	{
+		"path": "/organization/update",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "workspace.updated",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "workspace",
+					"id": "o-1",
+					"label": "Acme"
+				},
+				"detail": { "keys": ["name", "previousName"], "name": "Acme", "previousName": "Old" }
+			}
+		}
+	},
+	{
+		"path": "/organization/update",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "workspace.updated",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "workspace",
+					"id": "o-1",
+					"label": "Acme"
+				},
+				"detail": { "keys": ["slug"], "slug": "acme" }
+			}
+		}
+	},
+	{
+		"path": "/organization/update",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "workspace.updated",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "workspace",
+					"id": "o-1",
+					"label": "Acme"
+				},
+				"detail": { "keys": ["slug", "previousSlug"], "slug": "acme", "previousSlug": "old" }
+			}
+		}
+	},
+	{ "path": "/organization/update", "made": null },
+	{
+		"path": "/organization/update",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "workspace.updated",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "workspace",
+					"id": "o-1",
+					"label": "Acme"
+				},
+				"detail": { "keys": ["slug"], "slug": "acme" }
+			}
+		}
+	},
+	{
+		"path": "/organization/update",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "workspace.updated",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "workspace",
+					"id": "o-1",
+					"label": "Acme"
+				},
+				"detail": { "keys": ["name"], "name": "Acme" }
+			}
+		}
+	},
+	{
+		"path": "/organization/update",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "workspace.updated",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "workspace",
+					"id": "o-1",
+					"label": "Acme"
+				},
+				"detail": { "keys": ["name", "previousName"], "name": "Acme", "previousName": "Old" }
+			}
+		}
+	},
+	{ "path": "/organization/update", "made": null },
+	{
+		"path": "/organization/update",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "workspace.updated",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "workspace",
+					"id": "o-1",
+					"label": "Acme"
+				},
+				"detail": { "keys": ["name", "previousName"], "name": "Acme", "previousName": "Old" }
+			}
+		}
+	},
+	{
+		"path": "/organization/update",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "workspace.updated",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "workspace",
+					"id": "o-1",
+					"label": "Acme"
+				},
+				"detail": { "keys": ["name"], "name": "Acme" }
+			}
+		}
+	},
+	{
+		"path": "/organization/update",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "workspace.updated",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "workspace",
+					"id": "o-1",
+					"label": "Acme"
+				},
+				"detail": { "keys": ["name", "previousName"], "name": "Acme", "previousName": "Old" }
+			}
+		}
+	},
+	{ "path": "/organization/update", "made": null },
+	{
+		"path": "/organization/update",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "workspace.updated",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "workspace",
+					"id": "o-1",
+					"label": "Acme"
+				},
+				"detail": { "keys": ["name", "previousName"], "name": "Acme", "previousName": "Old" }
+			}
+		}
+	},
+	{
+		"path": "/organization/update",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "workspace.updated",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "workspace",
+					"id": "o-1",
+					"label": "Acme"
+				},
+				"detail": { "keys": ["name"], "name": "Acme" }
+			}
+		}
+	},
+	{
+		"path": "/organization/update",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "workspace.updated",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "workspace",
+					"id": "o-1",
+					"label": "Acme"
+				},
+				"detail": { "keys": ["name", "previousName"], "name": "Acme", "previousName": "Old" }
+			}
+		}
+	},
+	{ "path": "/organization/update", "made": null },
+	{
+		"path": "/organization/update",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "workspace.updated",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "workspace",
+					"id": "o-1",
+					"label": "Acme"
+				},
+				"detail": { "keys": ["name", "previousName"], "name": "Acme", "previousName": "Old" }
+			}
+		}
+	},
+	{
+		"path": "/organization/update",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "workspace.updated",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "workspace",
+					"id": "o-1",
+					"label": "Acme"
+				},
+				"detail": { "keys": ["name", "slug"], "name": "Acme", "slug": "acme" }
+			}
+		}
+	},
+	{
+		"path": "/organization/update",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "workspace.updated",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "workspace",
+					"id": "o-1",
+					"label": "Acme"
+				},
+				"detail": {
+					"keys": ["name", "previousName", "slug", "previousSlug"],
+					"name": "Acme",
+					"previousName": "Old",
+					"slug": "acme",
+					"previousSlug": "old"
+				}
+			}
+		}
+	},
+	{ "path": "/organization/update", "made": null },
+	{
+		"path": "/organization/update",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "workspace.updated",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "workspace",
+					"id": "o-1",
+					"label": "Acme"
+				},
+				"detail": {
+					"keys": ["name", "previousName", "slug"],
+					"name": "Acme",
+					"previousName": "Old",
+					"slug": "acme"
+				}
+			}
+		}
+	},
+	{
+		"path": "/organization/update",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "workspace.updated",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "workspace",
+					"id": "o-1",
+					"label": "Acme"
+				},
+				"detail": { "keys": ["slug"], "slug": "acme" }
+			}
+		}
+	},
+	{
+		"path": "/organization/update",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "workspace.updated",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "workspace",
+					"id": "o-1",
+					"label": "Acme"
+				},
+				"detail": { "keys": ["slug", "previousSlug"], "slug": "acme", "previousSlug": "old" }
+			}
+		}
+	},
+	{ "path": "/organization/update", "made": null },
+	{
+		"path": "/organization/update",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "workspace.updated",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "workspace",
+					"id": "o-1",
+					"label": "Acme"
+				},
+				"detail": { "keys": ["slug"], "slug": "acme" }
+			}
+		}
+	},
+	{
+		"path": "/organization/update",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "workspace.updated",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "workspace",
+					"id": "o-1",
+					"label": "Acme"
+				},
+				"detail": { "keys": ["slug"], "slug": "acme" }
+			}
+		}
+	},
+	{
+		"path": "/organization/update",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "workspace.updated",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "workspace",
+					"id": "o-1",
+					"label": "Acme"
+				},
+				"detail": { "keys": ["slug", "previousSlug"], "slug": "acme", "previousSlug": "old" }
+			}
+		}
+	},
+	{ "path": "/organization/update", "made": null },
+	{
+		"path": "/organization/update",
+		"made": {
+			"keys": ["workspaceId", "record"],
+			"workspaceId": "o-1",
+			"record": {
+				"keys": ["action", "target", "detail"],
+				"action": "workspace.updated",
+				"target": {
+					"keys": ["type", "id", "label"],
+					"type": "workspace",
+					"id": "o-1",
+					"label": "Acme"
+				},
+				"detail": { "keys": ["slug"], "slug": "acme" }
+			}
+		}
+	},
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null },
+	{ "path": "/organization/update", "made": null }
+]
