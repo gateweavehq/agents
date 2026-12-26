@@ -2,12 +2,10 @@ import * as v from "valibot";
 import { describe, expect, it } from "vitest";
 import {
 	agentDefinitionInput,
-	agentModelId,
 	FILES_WITH_SANDBOX,
 	filesOffered,
 	MAX_SANDBOX_STEPS,
 	MAX_STEPS,
-	modelIdInput,
 } from "../src";
 
 const agent = (fields: object = {}) => ({
@@ -80,19 +78,6 @@ describe("an agent's files setting", () => {
 		expect(paths({ allowedTargets: ["bad target"] })).toEqual(["allowedTargets.0"]);
 		expect(paths({ allowedTargets: Array(101).fill("example.net") })).toEqual(["allowedTargets"]);
 		expect(paths({ name: "x".repeat(101) })).toEqual(["name", "files"]);
-	});
-
-	it("checks a model id the same way for the zod forms that still compose it", () => {
-		for (const model of ["claude-sonnet-5-5", " @cf/meta/llama-4 ", "", "a b", "x".repeat(201)]) {
-			const own = v.safeParse(agentModelId, model);
-			const zod = modelIdInput.safeParse(model);
-			expect(zod.success, model).toBe(own.success);
-			expect(zod.data, model).toEqual(own.success ? own.output : undefined);
-			expect(
-				zod.error?.issues.map((issue) => issue.message),
-				model,
-			).toEqual(own.issues?.map((issue) => issue.message));
-		}
 	});
 });
 

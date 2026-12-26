@@ -86,6 +86,16 @@ export function zodIssue(issue: v.BaseIssue<unknown>): ZodIssue {
 			if (issue.type === "raw_transform") return { code: "custom", message: issue.message, path };
 			return { code: "custom", ...tail };
 		}
+		// The builder's uuid and datetime checks: a regex each, named as zod's formats.
+		case "uuid_format":
+		case "iso_date_time":
+			return {
+				origin: "string",
+				code: "invalid_format",
+				format: issue.type === "uuid_format" ? "uuid" : "datetime",
+				pattern: String(issue.requirement),
+				...tail,
+			};
 		case "regex":
 			return {
 				origin: "string",

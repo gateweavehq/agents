@@ -5,6 +5,7 @@ import {
 	trackSourceOrigin,
 } from "@gateweave/agents-model";
 import { and, eq } from "drizzle-orm";
+import * as v from "valibot";
 import { z } from "zod";
 import { agents, trackSourceDestinations } from "./db/schema";
 import { pinnedEnvironment, secretSends } from "./environment";
@@ -58,6 +59,17 @@ const trackEvent = z.object({
 	}),
 });
 
+/**
+ * Whether the key was sent to a Track origin over https, exactly as the reporting source keeps
+ * one. Valibot hands back what it was given when it refuses, where zod gave nothing, so a refused
+ * origin must not pass for one kept unchanged.
+ */
+export function keptTrackOrigin(origin: string | null | undefined): origin is string {
+	if (!origin?.startsWith("https://")) return false;
+	const read = v.safeParse(trackSourceOrigin, origin);
+	return read.success && read.output === origin;
+}
+
 /** Called only after the signature and the trigger's filters have held. */
 export function trackRunTarget(
 	db: Db,
@@ -98,9 +110,7 @@ export function trackRunTarget(
 		return null;
 	}
 	const origin = secretSends(db, pinned.assetId).get(TRACK_KEY_VARIABLE)?.sentTo;
-	if (!origin?.startsWith("https://") || trackSourceOrigin.safeParse(origin).data !== origin) {
-		return null;
-	}
+	if (!keptTrackOrigin(origin)) return null;
 	const path = `/${encodeURIComponent(workspace.slug)}/issue/${encodeURIComponent(issue.key)}`;
 	if (issue.url !== `${origin}${path}`) return null;
 

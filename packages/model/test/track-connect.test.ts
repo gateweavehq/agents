@@ -1,3 +1,4 @@
+import * as v from "valibot";
 import { describe, expect, it } from "vitest";
 import {
 	trackConnectInput,
@@ -18,10 +19,10 @@ const ANSWER = {
 
 describe("a verifier", () => {
 	it("is what PKCE allows", () => {
-		expect(trackConnectVerifier.safeParse("a".repeat(64)).success).toBe(true);
-		expect(trackConnectVerifier.safeParse("short").success).toBe(false);
-		expect(trackConnectVerifier.safeParse(`${"a".repeat(42)}!`).success).toBe(false);
-		expect(trackConnectVerifier.safeParse("a".repeat(129)).success).toBe(false);
+		expect(v.safeParse(trackConnectVerifier, "a".repeat(64)).success).toBe(true);
+		expect(v.safeParse(trackConnectVerifier, "short").success).toBe(false);
+		expect(v.safeParse(trackConnectVerifier, `${"a".repeat(42)}!`).success).toBe(false);
+		expect(v.safeParse(trackConnectVerifier, "a".repeat(129)).success).toBe(false);
 	});
 });
 
@@ -33,7 +34,7 @@ describe("what is chosen before leaving", () => {
 			model: "m",
 		};
 		expect(
-			trackConnectInput.safeParse({
+			v.safeParse(trackConnectInput, {
 				...base,
 				purpose: "work",
 				engine: "gateweave",
@@ -41,17 +42,17 @@ describe("what is chosen before leaving", () => {
 			}).success,
 		).toBe(true);
 		expect(
-			trackConnectInput.safeParse({ ...base, purpose: "work", engine: "gateweave" }).success,
+			v.safeParse(trackConnectInput, { ...base, purpose: "work", engine: "gateweave" }).success,
 		).toBe(false);
-		const triage = trackConnectInput.parse({ ...base, purpose: "triage" });
+		const triage = v.parse(trackConnectInput, { ...base, purpose: "triage" });
 		expect(triage.trackUrl).toBe("https://track.example.com");
-		expect(trackConnectInput.safeParse({ ...base, purpose: "mail" }).success).toBe(false);
+		expect(v.safeParse(trackConnectInput, { ...base, purpose: "mail" }).success).toBe(false);
 	});
 });
 
 describe("Track's answer to the exchange", () => {
 	it("accepts what Track makes", () => {
-		expect(trackExchangeAnswer.parse(ANSWER).agent.id).toBe(ANSWER.agent.id);
+		expect(v.parse(trackExchangeAnswer, ANSWER).agent.id).toBe(ANSWER.agent.id);
 	});
 
 	it.each([
@@ -63,12 +64,12 @@ describe("Track's answer to the exchange", () => {
 		["undo", undefined],
 	])("refuses an answer without %s", (field) => {
 		const { [field]: _gone, ...rest } = ANSWER as Record<string, unknown>;
-		expect(trackExchangeAnswer.safeParse(rest).success).toBe(false);
+		expect(v.safeParse(trackExchangeAnswer, rest).success).toBe(false);
 	});
 
 	it("refuses a key or a secret in another shape, and wrong types", () => {
 		const refuses = (patch: Record<string, unknown>) =>
-			expect(trackExchangeAnswer.safeParse({ ...ANSWER, ...patch }).success).toBe(false);
+			expect(v.safeParse(trackExchangeAnswer, { ...ANSWER, ...patch }).success).toBe(false);
 		refuses({ agentKey: "sk-ant-api03-nope" });
 		refuses({ agentKey: `gwt_${"k".repeat(42)}` });
 		refuses({ webhookSecret: "whsec_short" });
@@ -96,11 +97,11 @@ describe("Track source approval", () => {
 	};
 
 	it("takes the exact source shape and keeps it separate from agent approval", () => {
-		expect(schema.parse(answer)).toEqual(answer);
-		expect(schema.safeParse({ ...answer, undo: "x" }).success).toBe(true);
-		expect(schema.safeParse(ANSWER).success).toBe(false);
-		expect(trackExchangeAnswer.safeParse(answer).success).toBe(false);
-		expect(trackConnectInput.safeParse({ purpose: "source", trackUrl: origin }).success).toBe(
+		expect(v.parse(schema, answer)).toEqual(answer);
+		expect(v.safeParse(schema, { ...answer, undo: "x" }).success).toBe(true);
+		expect(v.safeParse(schema, ANSWER).success).toBe(false);
+		expect(v.safeParse(trackExchangeAnswer, answer).success).toBe(false);
+		expect(v.safeParse(trackConnectInput, { purpose: "source", trackUrl: origin }).success).toBe(
 			false,
 		);
 	});
@@ -119,11 +120,11 @@ describe("Track source approval", () => {
 		{ undo: "u".repeat(513) },
 		{ undoUntil: "2026-11-24T10:00:00+00:00" },
 	])("refuses a malformed answer %o", (patch) => {
-		expect(schema.safeParse({ ...answer, ...patch }).success).toBe(false);
+		expect(v.safeParse(schema, { ...answer, ...patch }).success).toBe(false);
 	});
 
 	it("normalizes a pasted Track page and refuses unsafe or ambiguous origins", () => {
-		expect(trackSourceOrigin.parse(" HTTPS://Track.example.com:443/acme?q=1 ")).toBe(
+		expect(v.parse(trackSourceOrigin, " HTTPS://Track.example.com:443/acme?q=1 ")).toBe(
 			"https://track.example.com",
 		);
 		for (const url of [
@@ -135,7 +136,7 @@ describe("Track source approval", () => {
 			"https://127.1",
 			"https:///track.example.com",
 		]) {
-			expect(trackSourceOrigin.safeParse(url).success, url).toBe(false);
+			expect(v.safeParse(trackSourceOrigin, url).success, url).toBe(false);
 		}
 	});
 });

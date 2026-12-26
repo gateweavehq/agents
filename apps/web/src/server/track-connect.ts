@@ -30,6 +30,7 @@ import {
 	trackSourceOrigin,
 } from "@gateweave/agents-model";
 import { checkMcpServer, checkTrackAgent } from "@gateweave/agents-runtime";
+import * as v from "valibot";
 import { isAdmin } from "#/lib/roles";
 import { trackConnectAddress, trackSourceAddress } from "#/lib/track-connect-address";
 import { hostOf } from "../lib/audit-events";
@@ -79,7 +80,7 @@ export async function beginSourceConnect(
 	trackUrl: string,
 	origin: string,
 ): Promise<string> {
-	if (!origin.startsWith("https://") || !trackSourceOrigin.safeParse(origin).success) {
+	if (!origin.startsWith("https://") || !v.is(trackSourceOrigin, origin)) {
 		throw new Error("Connecting a Track source requires a public HTTPS address for Agents.");
 	}
 	if (origin === trackUrl) throw new Error("Track and Agents must have different origins.");

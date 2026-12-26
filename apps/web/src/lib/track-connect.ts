@@ -10,11 +10,14 @@ import {
 	trackConnectInput,
 	trackMcpUrl,
 } from "@gateweave/agents-model";
+import { object } from "@gateweave/agents-model/schema";
 import { createServerFn } from "@tanstack/react-start";
-import { z } from "zod";
+import { workspaceSlug, zodShapedValidator } from "#/lib/validator";
+
+export const trackConnectFormInput = object({ slug: workspaceSlug, connect: trackConnectInput });
 
 export const beginTrackConnect = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), connect: trackConnectInput }))
+	.validator(zodShapedValidator(trackConnectFormInput))
 	.handler(async ({ data }): Promise<string> => {
 		// On the demo, before the visitor's address is given a challenge and a webhook URL.
 		const { demoEnabled, OFF_IN_DEMO } = await import("#/server/demo/mode");

@@ -11,7 +11,7 @@ import {
 	trackSourceAnswer,
 	trackSourceUndo,
 } from "@gateweave/agents-model";
-import type { ZodType } from "zod";
+import * as v from "valibot";
 
 export const TRACK_CALL_TIMEOUT_MS = 10_000;
 
@@ -131,7 +131,7 @@ async function exchange<Answer>(
 	code: string,
 	verifier: string,
 	fetcher: typeof fetch,
-	schema: ZodType<Answer>,
+	schema: v.GenericSchema<unknown, Answer>,
 	source = false,
 ): Promise<Exchange<Answer>> {
 	const answered = await post(trackOrigin, "/api/connect/exchange", { code, verifier }, fetcher);
@@ -151,13 +151,13 @@ async function exchange<Answer>(
 		return { ok: false, why };
 	}
 	if (status === 200) {
-		const parsed = schema.safeParse(json);
-		if (parsed.success) return { ok: true, answer: parsed.data };
+		const parsed = v.safeParse(schema, json);
+		if (parsed.success) return { ok: true, answer: parsed.output };
 	}
 	const undo = (json as { undo?: unknown } | null)?.undo;
 	if (source) {
-		const token = trackSourceUndo.safeParse(undo);
-		return token.success ? { ok: false, why, undo: token.data } : { ok: false, why };
+		const token = v.safeParse(trackSourceUndo, undo);
+		return token.success ? { ok: false, why, undo: token.output } : { ok: false, why };
 	}
 	return {
 		ok: false,
