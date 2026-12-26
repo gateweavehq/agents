@@ -100,15 +100,11 @@ function beforeCursor(before: ToolCallCursor) {
 }
 
 function searchCondition(search: string) {
-	const escaped = search
-		.trim()
-		.replaceAll("\\", "\\\\")
-		.replaceAll("%", "\\%")
-		.replaceAll("_", "\\_");
-	const needle = `%${escaped}%`;
+	const text = search.trim();
+	// Not LIKE: SQLite in a Durable Object refuses a pattern of more than 50 bytes.
 	return or(
-		sql`lower(${agents.name}) like lower(${needle}) escape '\\'`,
-		sql`lower(${toolCalls.server}) like lower(${needle}) escape '\\'`,
-		sql`lower(${toolCalls.tool}) like lower(${needle}) escape '\\'`,
+		sql`instr(lower(${agents.name}), lower(${text})) > 0`,
+		sql`instr(lower(${toolCalls.server}), lower(${text})) > 0`,
+		sql`instr(lower(${toolCalls.tool}), lower(${text})) > 0`,
 	);
 }
