@@ -30,6 +30,42 @@ test("someone starts a workspace, adds an agent and talks to it", async ({ page 
 	await expect(messages(page).getByText(words)).toBeVisible();
 });
 
+test("a new workspace's first steps open what they name and tick themselves off", async ({
+	page,
+}) => {
+	const { slug } = await startWorkspace(page);
+	const start = page.getByRole("region", { name: "What do you want to do first?" });
+	const overview = async () => {
+		await page.goto(`/${slug}`);
+		await waitForHydration(page);
+	};
+	await overview();
+	await start.getByRole("button", { name: /Talk to an agent/ }).click();
+	await start.getByRole("link", { name: "Choose a model" }).click();
+	await expect(page).toHaveURL(new RegExp(`/${slug}/settings/models$`));
+
+	await addAgent(page, slug);
+	await overview();
+	await expect(start.getByText("2 of 3 done")).toBeVisible();
+	await start.getByRole("link", { name: "Open Chat" }).click();
+	await expect(page).toHaveURL(new RegExp(`/${slug}/chat$`));
+
+	// The dialog opens from the address once, and a reload does not open it again.
+	await page.goto(`/${slug}/agents?open=agent`);
+	await expect(page.getByRole("dialog").getByLabel("Name")).toBeVisible();
+	await expect(page).toHaveURL(new RegExp(`/${slug}/agents$`));
+	await page.reload();
+	await waitForHydration(page);
+	await expect(page.getByRole("dialog")).toHaveCount(0);
+
+	await overview();
+	await start.getByRole("button", { name: "Hide" }).click();
+	await expect(start).toHaveCount(0);
+	await page.reload();
+	await page.getByRole("button", { name: "Show first steps" }).click();
+	await expect(start).toBeVisible();
+});
+
 test("the other pages of a workspace load", async ({ page }) => {
 	const { slug } = await startWorkspace(page);
 	const pages: [string, string][] = [

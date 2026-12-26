@@ -1,10 +1,13 @@
+import { CHAT_PART_LANGUAGE } from "@gateweave/agents-model/chat-parts";
 import { Check, Copy } from "lucide-react";
 import {
 	type ComponentProps,
 	isValidElement,
 	type JSX,
+	lazy,
 	memo,
 	type ReactNode,
+	Suspense,
 	useEffect,
 	useRef,
 	useState,
@@ -12,6 +15,11 @@ import {
 import { httpUrl } from "#/lib/safe-url";
 import { cn } from "#/lib/utils";
 import { type MarkdownComponents, renderMarkdown } from "./markdown-render";
+
+const ChatPart = lazy(() => import("./chat-part"));
+
+/** Most parts one reply may have drawn; a block after them stays code. */
+const MAX_PARTS = 10;
 
 /**
  * An agent's reply, rendered as Markdown (GFM: tables, task lists, strikethrough).
@@ -26,14 +34,46 @@ import { type MarkdownComponents, renderMarkdown } from "./markdown-render";
  *
  * Images become links instead of loading. A model can be talked into writing an image whose URL
  * carries what it read, and the browser would send it off the moment the reply showed.
+ *
+ * With `parts`, a code block in the language `gateweave-ui` may be drawn as a part of our catalog
+ * (`chat-part.tsx`), only at the top level: inside a quote or a list it is somebody's example. A
+ * part says that the agent wrote it, so only the text of an agent's own reply may have them: a
+ * trigger's message holds an outside sender's words, and a tool's result anybody's.
  */
-export const Markdown = memo(function Markdown({ children }: { children: string }) {
+export const Markdown = memo(function Markdown({
+	children,
+	parts = false,
+}: {
+	children: string;
+	parts?: boolean;
+}) {
+	const blocks = renderMarkdown(children, components, (url) => httpUrl(url) ?? "");
 	return (
 		<div className="min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
-			{renderMarkdown(children, components, (url) => httpUrl(url) ?? "")}
+			{parts ? withParts(blocks) : blocks}
 		</div>
 	);
 });
+
+function withParts(blocks: ReactNode[]): ReactNode[] {
+	let parts = 0;
+	return blocks.map((block) => {
+		if (!isValidElement<{ children?: ReactNode }>(block) || block.type !== CodeBlock) return block;
+		const code = block.props.children;
+		if (
+			!isValidElement<{ className?: string }>(code) ||
+			code.props.className !== `language-${CHAT_PART_LANGUAGE}` ||
+			parts++ >= MAX_PARTS
+		) {
+			return block;
+		}
+		return (
+			<Suspense key={block.key} fallback={block}>
+				<ChatPart source={textOf(code)} fallback={block} />
+			</Suspense>
+		);
+	});
+}
 
 /** Each element's own props, as the renderer passes them. */
 type Components = {

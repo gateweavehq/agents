@@ -236,6 +236,7 @@ describe("an agent whose engine is Claude Code", () => {
 			`acme/site is checked out at /workspace/repo, on the branch ${branch}`,
 		);
 		expect(system.indexOf("Be brief.")).toBeLessThan(system.indexOf("acme/site"));
+		expect(system).toContain("gateweave-ui");
 
 		const [run] = await registry.listRuns();
 		// Cached input counts in the input, as Gateweave's own runs count it.

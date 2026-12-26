@@ -1,6 +1,6 @@
 import type { ModelProvider, ReviewGatePass, SandboxOffer } from "@gateweave/agents-model";
 import { GitPullRequest, type LucideIcon, ScanSearch, Tags } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { PullRequestReviewDialog } from "#/components/registry/pull-request-review-dialog";
 import { TrackTriageDialog } from "#/components/registry/track-triage-dialog";
@@ -11,7 +11,16 @@ import { availableProviders } from "#/lib/available-providers";
 import { getProviderKeys } from "#/lib/providers";
 
 /** Agents set up in one step, with everything they need around them. */
-export function ReadyMade({ gate }: { gate: ReviewGatePass | null }) {
+export function ReadyMade({
+	gate,
+	openReview = false,
+	onOpened,
+}: {
+	gate: ReviewGatePass | null;
+	/** Opens the review's dialog at once: a first step on the overview leads to it. */
+	openReview?: boolean;
+	onOpened?: () => void;
+}) {
 	const { slug } = useWorkspace();
 	const [open, setOpen] = useState<{
 		which: "triage" | "work" | "review";
@@ -32,6 +41,12 @@ export function ReadyMade({ gate }: { gate: ReviewGatePass | null }) {
 			setLoading(false);
 		}
 	}
+	// biome-ignore lint/correctness/useExhaustiveDependencies: once for each time the address asks
+	useEffect(() => {
+		if (!openReview) return;
+		if (reviewGate) void choose("review");
+		onOpened?.();
+	}, [openReview]);
 
 	return (
 		<section className="space-y-3">

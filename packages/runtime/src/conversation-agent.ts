@@ -38,6 +38,7 @@ import {
 	type TurnVia,
 	type WorkersAiSettings,
 } from "@gateweave/agents-model";
+import { CHAT_PARTS_NOTE } from "@gateweave/agents-model/chat-parts";
 import {
 	type BackupRow,
 	beginImport,
@@ -989,6 +990,9 @@ ${runPageNote(runs, turn.runId)}`
 		// Keep the transcript but omit the replay source even for older web servers.
 		if (turn.scriptedRelease) return this.#scriptedReleaseTurn(turn, options?.abortSignal);
 		const { agent, key, mcpServers, edges, repository, runId } = turn;
+		// Only a person's chat draws parts: a nested turn's answer goes to a model, and a trigger's
+		// may go onto a card, where the block would stand as code.
+		const partsNote = begun ? null : CHAT_PARTS_NOTE;
 		recordRunMessage(this.#sql, runId, this.messages);
 		const sandbox = turn.sandbox ? this.#sandbox() : null;
 		const branch = conversationBranch(conversationId);
@@ -1007,7 +1011,7 @@ ${runPageNote(runs, turn.runId)}`
 			begun?.parentTargets,
 		);
 		if (agent.engine !== "gateweave") {
-			return this.#engineTurn(agent.engine, turn, run, options?.abortSignal);
+			return this.#engineTurn(agent.engine, turn, run, partsNote, options?.abortSignal);
 		}
 		// The reply's stream opens before the turn's slow parts — connecting the servers, the
 		// repository's checkout on the first tool call, the model's first token — so the chat can
@@ -1237,6 +1241,7 @@ ${runPageNote(runs, turn.runId)}`
 								: filesOnly && repository
 									? fileRepositoryNote(repository, branch)
 									: null,
+						partsNote,
 					]
 						.filter((part) => typeof part === "string")
 						.join("\n\n");
@@ -1480,6 +1485,7 @@ ${runPageNote(runs, turn.runId)}`
 			| "sandbox"
 		>,
 		run: RunRecorder,
+		partsNote: string | null,
 		signal: AbortSignal | undefined,
 	): Response {
 		const env = this.env as unknown as RuntimeEnv;
@@ -1634,7 +1640,7 @@ ${runPageNote(runs, turn.runId)}`
 						author,
 						prompt: lastUserText(this.messages),
 						history: historyOf(this.messages, agent.name),
-						system: [agent.instructions, note]
+						system: [agent.instructions, note, partsNote]
 							.filter((part) => typeof part === "string")
 							.join("\n\n"),
 						provider: agent.provider,

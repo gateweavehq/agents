@@ -73,6 +73,8 @@ describe("a trigger's turn", () => {
 		);
 		expect(requests).toHaveLength(1);
 		const sent = JSON.stringify(requests[0]?.body.messages);
+		// Nobody reads it in a chat, so the model is not told of the parts one draws.
+		expect(JSON.stringify(requests[0]?.body)).not.toContain("gateweave-ui");
 		expect(sent).toContain("Triage this issue: Login fails");
 		expect(sent).toContain("issue.created");
 

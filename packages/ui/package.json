@@ -1,0 +1,35 @@
+{
+	"name": "@gateweave/ui",
+	"version": "0.0.0",
+	"private": true,
+	"license": "AGPL-3.0-only",
+	"type": "module",
+	"exports": {
+		".": "./src/index.ts",
+		"./catalog": "./src/catalog.tsx"
+	},
+	"scripts": {
+		"typecheck": "tsc",
+		"test": "vitest run"
+	},
+	"dependencies": {
+		"@base-ui/react": "1.9.0",
+		"@gateweave/agents-model": "workspace:*",
+		"clsx": "2.1.1",
+		"lucide-react": "1.89.0",
+		"tailwind-merge": "3.7.3",
+		"valibot": "catalog:"
+	},
+	"peerDependencies": {
+		"react": "19.3.1",
+		"react-dom": "19.3.1"
+	},
+	"devDependencies": {
+		"@types/react": "19.3.3",
+		"@types/react-dom": "19.3.0",
+		"react": "19.3.1",
+		"react-dom": "19.3.1",
+		"typescript": "catalog:",
+		"vitest": "catalog:"
+	}
+}
