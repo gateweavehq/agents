@@ -7,6 +7,8 @@ import cases from "./search-schema.cases.json" with { type: "json" };
 // The pages' search params moved from zod to Valibot (AGT-391). search-schema.cases.json holds
 // what zod 4.6.7 gave for each page's schema on 29 kinds of value, recorded before the move; each
 // schema below is the route's, and must give the same. A long run of "q" is stored as its length.
+// The memory cases include emoji and lone surrogates at and past the query's limit: zod counted
+// text in code points, so an emoji is one character, though it is two UTF-16 units.
 
 const text = optionalOrDropped(v.string());
 
@@ -33,7 +35,7 @@ const schemas: Record<string, v.GenericSchema> = {
 		oauth: optionalOrDropped(v.picklist(["connected", "denied", "failed", "forbidden", "expired"])),
 	}),
 	memory: v.object({
-		q: optionalOrDropped(v.pipe(v.string(), v.maxLength(MEMORY_LIMITS.query))),
+		q: optionalOrDropped(v.pipe(v.string(), v.maxCodePoints(MEMORY_LIMITS.query))),
 		kind: optionalOrDropped(v.picklist(MEMORY_KINDS)),
 		scope: optionalOrDropped(v.picklist(MEMORY_SCOPES)),
 		state: optionalOrDropped(v.picklist(MEMORY_STATES)),

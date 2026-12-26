@@ -39,7 +39,7 @@ import { useDocumentTitle } from "#/lib/title";
 import { cn } from "#/lib/utils";
 
 const search = v.object({
-	q: optionalOrDropped(v.pipe(v.string(), v.maxLength(MEMORY_LIMITS.query))),
+	q: optionalOrDropped(v.pipe(v.string(), v.maxCodePoints(MEMORY_LIMITS.query))),
 	kind: optionalOrDropped(v.picklist(MEMORY_KINDS)),
 	scope: optionalOrDropped(v.picklist(MEMORY_SCOPES)),
 	state: optionalOrDropped(v.picklist(MEMORY_STATES)),

@@ -930,5 +930,40 @@
 	{ "schema": "asset", "input": { "other": "kept?", "version": [] }, "output": {} },
 	{ "schema": "asset", "input": { "other": "kept?", "version": ["x"] }, "output": {} },
 	{ "schema": "asset", "input": { "other": "kept?", "version": {} }, "output": {} },
-	{ "schema": "asset", "input": { "other": "kept?", "version": { "a": 1 } }, "output": {} }
+	{ "schema": "asset", "input": { "other": "kept?", "version": { "a": 1 } }, "output": {} },
+	{
+		"schema": "memory",
+		"input": { "q": { "repeat": "\ud83d\ude00", "times": 499 }, "kind": "fact" },
+		"output": { "q": { "repeat": "\ud83d\ude00", "times": 499 }, "kind": "fact" }
+	},
+	{
+		"schema": "memory",
+		"input": { "q": { "repeat": "\ud83d\ude00", "times": 500 }, "kind": "fact" },
+		"output": { "q": { "repeat": "\ud83d\ude00", "times": 500 }, "kind": "fact" }
+	},
+	{
+		"schema": "memory",
+		"input": { "q": { "repeat": "\ud83d\ude00", "times": 501 }, "kind": "fact" },
+		"output": { "kind": "fact" }
+	},
+	{
+		"schema": "memory",
+		"input": { "q": { "repeat": "\ud83d", "times": 500 }, "kind": "fact" },
+		"output": { "q": { "repeat": "\ud83d", "times": 500 }, "kind": "fact" }
+	},
+	{
+		"schema": "memory",
+		"input": { "q": { "repeat": "\ud83d", "times": 501 }, "kind": "fact" },
+		"output": { "kind": "fact" }
+	},
+	{
+		"schema": "memory",
+		"input": { "q": { "repeat": "\ude00\ud83d", "times": 300 }, "kind": "fact" },
+		"output": { "q": { "repeat": "\ude00\ud83d", "times": 300 }, "kind": "fact" }
+	},
+	{
+		"schema": "memory",
+		"input": { "q": "\ud83d\ude00", "kind": "fact" },
+		"output": { "q": "\ud83d\ude00", "kind": "fact" }
+	}
 ]
