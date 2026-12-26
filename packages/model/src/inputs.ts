@@ -14,14 +14,18 @@ import {
 	check,
 	gtValue,
 	integer,
+	intersect,
 	matching,
 	maxLength,
 	maxValue,
 	minLength,
 	object,
+	type Problem,
 	picklist,
 	pipe,
+	record,
 	refine,
+	refineAll,
 	refineWith,
 	string,
 	zodUrlExpected,
@@ -944,67 +948,74 @@ export const MAX_ENV_ENTRIES = 200;
 export const MAX_ENV_VALUE_LENGTH = 10_000;
 
 /** An environment variable's name, as shells and runtimes read it. */
-export const envName = z
-	.string()
-	.max(100)
-	.regex(
+export const envName = pipe(
+	string(),
+	maxLength(100),
+	matching(
 		/^[A-Z_][A-Z0-9_]*$/,
 		"Names use capital letters, digits and underscores, and do not start with a digit",
-	);
+	),
+);
 
 /**
- * What an environment set holds, as `environment.json` has it: variables with their values, and
- * the names of the secrets whose values live sealed in the registry, never in the file. A name is
- * a variable or a secret, not both.
+ * An environment set's variables and the names of its secrets. A name is a variable or a secret,
+ * never both, and a set holds at most MAX_ENV_ENTRIES of them.
  */
-export const envSetContent = z
-	.object({
-		variables: z.record(envName, z.string().max(MAX_ENV_VALUE_LENGTH)),
-		secrets: z.array(envName),
-	})
-	.superRefine((content, ctx) => {
+export const envSetContent = pipe(
+	object({
+		variables: record(envName, pipe(string(), maxLength(MAX_ENV_VALUE_LENGTH))),
+		secrets: array(envName),
+	}),
+	refineAll((content: { variables: Record<string, string>; secrets: string[] }) => {
+		const problems: Problem[] = [];
 		const names = Object.keys(content.variables);
 		if (names.length + content.secrets.length > MAX_ENV_ENTRIES) {
-			ctx.addIssue({
-				code: "custom",
-				message: `At most ${MAX_ENV_ENTRIES} variables and secrets`,
-			});
+			problems.push({ message: `At most ${MAX_ENV_ENTRIES} variables and secrets` });
 		}
 		const seen = new Set(names);
 		for (const [index, name] of content.secrets.entries()) {
 			if (seen.has(name)) {
-				ctx.addIssue({
-					code: "custom",
+				problems.push({
 					path: ["secrets", index],
 					message: `${name} is listed twice: a name is a variable or a secret`,
 				});
 			}
 			seen.add(name);
 		}
-	});
-export type EnvSetContent = z.infer<typeof envSetContent>;
+		return problems;
+	}),
+);
+export type EnvSetContent = v.InferOutput<typeof envSetContent>;
 
 /** A new environment set: a library asset of kind `env-set`. */
-export const envSetInput = envSetContent.and(z.object({ name: z.string().trim().min(1).max(200) }));
-export type EnvSetInput = z.input<typeof envSetInput>;
+export const envSetInput = intersect(
+	envSetContent,
+	object({ name: pipe(string(), v.trim(), minLength(1), maxLength(200)) }),
+);
+export type EnvSetInput = v.InferInput<typeof envSetInput>;
 
 /** New content for an environment set; saved as its next version only if it differs. */
-export const envSetEditInput = envSetContent.and(z.object({ assetId: z.string().min(1).max(64) }));
-export type EnvSetEditInput = z.input<typeof envSetEditInput>;
+export const envSetEditInput = intersect(
+	envSetContent,
+	object({ assetId: pipe(string(), minLength(1), maxLength(64)) }),
+);
+export type EnvSetEditInput = v.InferInput<typeof envSetEditInput>;
 
 /**
  * A secret's value, as an owner or admin types it. Only one trailing newline is dropped, the one
  * a paste often brings; spaces and other newlines may be part of the value.
  */
-export const envSecretInput = z.object({
-	assetId: z.string().min(1).max(64),
+export const envSecretInput = object({
+	assetId: pipe(string(), minLength(1), maxLength(64)),
 	name: envName,
-	value: z
-		.string()
-		.transform((value) => value.replace(/\r?\n$/, ""))
-		.pipe(z.string().min(1, "A value cannot be empty").max(MAX_ENV_VALUE_LENGTH)),
+	value: pipe(
+		string(),
+		v.transform((value: string) => value.replace(/\r?\n$/, "")),
+		minLength(1, "A value cannot be empty"),
+		maxLength(MAX_ENV_VALUE_LENGTH),
+	),
 });
-export type EnvSecretInput = z.input<typeof envSecretInput>;
+export type EnvSecretInput = v.InferInput<typeof envSecretInput>;
 
 const tokenCount = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER);
 

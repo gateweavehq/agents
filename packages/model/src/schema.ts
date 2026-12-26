@@ -2,7 +2,7 @@ import * as v from "valibot";
 
 export { type ZodIssue, zodIssue, zodUrlExpected } from "./zod-issue";
 
-import { type ZodIssue, zodIssue } from "./zod-issue";
+import { ZOD_UNPATHED, type ZodIssue, zodIssue } from "./zod-issue";
 
 /**
  * Schemas on Valibot with zod's words and zod's behaviour where the two differ, so every refusal a
@@ -166,6 +166,31 @@ export function refineWith<T>(problem: (input: T) => string | null, path: readon
 		: (v.forward(action as never, path as never) as unknown as typeof action);
 }
 
+/** One problem a `refineAll` finds: its message, and where it is, as keys and indexes. */
+export type Problem = { message: string; path?: readonly PropertyKey[] };
+
+/**
+ * zod's `.superRefine` adding any number of problems, each at a path of its own. It runs when
+ * `refineWith` would, on what the value held then.
+ */
+export function refineAll<T>(problems: (input: T) => readonly Problem[]) {
+	return v.rawCheck<T>(({ dataset, addIssue }) => {
+		if (!(dataset.typed || zodWouldGoOn(dataset.issues))) return;
+		for (const { message, path = [] } of problems(dataset.value as T)) {
+			// zodIssue reads only each step's key.
+			const steps = path.map((key) => ({
+				type: "unknown",
+				origin: "value",
+				input: undefined,
+				key,
+			}));
+			addIssue(
+				steps.length ? { message, path: steps as never } : { message, expected: ZOD_UNPATHED },
+			);
+		}
+	});
+}
+
 /** zod's `.min`, `.max` and `.positive` on a number, in its words unless given others. */
 export const minValue = (n: number, message?: string) =>
 	v.minValue<number, number, string>(n, message ?? `Too small: expected number to be >=${n}`);
@@ -321,6 +346,9 @@ export const pipe = ((
 		) as v.GenericValidation[];
 	if (lengths.length === 0) return piped;
 	const ceilings = lengths.filter((item) => item.type === "max_length");
+	// zod's `.transform` stopped at a wrong type, so a length after one is not measured on it.
+	const stop = items.findIndex((item, index) => index > 0 && item.type === "transform");
+	const measured = stop === -1 ? lengths : lengths.filter((item) => items.indexOf(item) < stop);
 	const list = items[0].type === "array";
 	const schema = withRun(
 		piped as v.GenericSchema,
@@ -338,11 +366,11 @@ export const pipe = ((
 			}
 			// Measured already: the checks ran, and a transform after them left the value untyped.
 			if (out.issues?.some((issue) => issue.kind === "validation" && !issue.path)) return out;
-			for (const action of lengths) {
-				const measured = action["~run"]({ typed: true, value: input }, config);
-				if (measured.issues) {
+			for (const action of measured) {
+				const length = action["~run"]({ typed: true, value: input }, config);
+				if (length.issues) {
 					const found = out as { issues?: v.BaseIssue<unknown>[] };
-					found.issues = [...(found.issues ?? []), ...measured.issues];
+					found.issues = [...(found.issues ?? []), ...length.issues];
 				}
 			}
 			return out;
@@ -456,13 +484,77 @@ function noArray<T extends v.GenericSchema>(schema: T, type = "object"): T {
 	return guarded;
 }
 
-export const record = <
-	K extends v.GenericSchema<string, string | number | symbol>,
-	T extends v.GenericSchema,
->(
+/**
+ * zod's `z.record(key, value)`. Each key is checked in turn: one the key schema refuses is a
+ * single "Invalid key in record" problem holding the key's own problems, and its value is not
+ * read; otherwise the value's problems are under the key.
+ */
+export const record = <K extends v.GenericSchema<string, string>, T extends v.GenericSchema>(
 	key: K,
 	value: T,
-) => noArray(v.record(key, value, expected("record")), "record");
+) => {
+	const base = v.record(key, value, expected("record"));
+	const checked = withRun(
+		base,
+		(dataset: v.UnknownDataset, config: v.Config<v.BaseIssue<unknown>>) => {
+			const input = dataset.value;
+			if (!input || typeof input !== "object") return base["~run"](dataset, config);
+			const entries = input as Record<string, unknown>;
+			const issues: v.BaseIssue<unknown>[] = [];
+			const output: Record<string, unknown> = {};
+			let typed = true;
+			for (const name of Object.keys(entries)) {
+				if (name === "__proto__") continue;
+				const item = entries[name];
+				const step = { type: "object", origin: "value", input, key: name, value: item };
+				const keyed = key["~run"]({ value: name }, config);
+				if (keyed.issues) {
+					typed = false;
+					issues.push({
+						kind: "schema",
+						type: "invalid_key",
+						input: name,
+						expected: null,
+						received: `"${name}"`,
+						message: "Invalid key in record",
+						requirement: keyed.issues,
+						path: [step],
+					} as unknown as v.BaseIssue<unknown>);
+					continue;
+				}
+				const read = value["~run"]({ value: item }, config);
+				for (const issue of read.issues ?? []) {
+					issues.push({ ...issue, path: [step, ...(issue.path ?? [])] } as v.BaseIssue<unknown>);
+				}
+				if (!read.typed) typed = false;
+				output[keyed.value as string] = read.value;
+			}
+			return (
+				issues.length ? { typed, value: output, issues } : { typed: true, value: output }
+			) as v.OutputDataset<v.InferOutput<typeof base>, v.BaseIssue<unknown>>;
+		},
+	);
+	return noArray(checked, "record");
+};
+
+/**
+ * zod's `.and` of two objects that are not strict: each reads the whole input, the left's
+ * problems come before the right's, and what each kept is put together.
+ */
+export function intersect<A extends v.GenericSchema, B extends v.GenericSchema>(left: A, right: B) {
+	const base = v.intersect([left, right]);
+	return withRun(base, (dataset: v.UnknownDataset, config: v.Config<v.BaseIssue<unknown>>) => {
+		const a = left["~run"]({ value: dataset.value }, config);
+		const b = right["~run"]({ value: dataset.value }, config);
+		const issues = [...(a.issues ?? []), ...(b.issues ?? [])];
+		const both = (x: unknown) => typeof x === "object" && x !== null;
+		const value =
+			both(a.value) && both(b.value) ? { ...(a.value as object), ...(b.value as object) } : a.value;
+		return (
+			issues.length ? { typed: false, value, issues } : { typed: true, value }
+		) as v.OutputDataset<v.InferOutput<typeof base>, v.BaseIssue<unknown>>;
+	});
+}
 
 type Kind = "strict" | "strip";
 
@@ -491,8 +583,11 @@ function objectOf<T extends v.ObjectEntries>(kind: Kind, entries: T) {
 							? entries[String(place.key)]
 							: undefined
 						: undefined;
+					// Valibot's own problem for a key that is not there: a key that holds undefined was
+					// already read by its schema, and keeps that schema's problems.
 					const absent =
-						place && (input as Record<string, unknown>)[String(place.key)] === undefined;
+						place?.origin === "key" &&
+						(input as Record<string, unknown>)[String(place.key)] === undefined;
 					if (
 						!(place && entry && absent && issue.kind === "schema" && issue.type.endsWith("object"))
 					) {

@@ -12,6 +12,15 @@ import {
 	MEMORY_STATES,
 	MODEL_PROVIDERS,
 } from "@gateweave/agents-model";
+import {
+	ASSET_IDS,
+	ENV_NAMES,
+	SECRETS as ENV_SECRETS,
+	ENV_VALUES,
+	SECRET_VALUES,
+	SET_NAMES,
+	VARIABLES,
+} from "../../../../packages/model/test/env.corpus";
 import { MCP_URLS } from "../../../../packages/model/test/mcp-server-url.corpus";
 import { CAPS, KEY_PROVIDERS, KEYS } from "../../../../packages/model/test/provider-keys.corpus";
 import {
@@ -65,6 +74,10 @@ export const INPUTS = [
 	"providerKeySave",
 	"modelKeyCapsSave",
 	"providerKeyCheck",
+	"envSetCreate",
+	"envSetEdit",
+	"envSecretSet",
+	"envSecretRemove",
 ] as const;
 export type InputName = (typeof INPUTS)[number];
 export type InputCase = { input: InputName; value: unknown };
@@ -840,6 +853,48 @@ const SHAPES: Record<InputName, Shape> = {
 	providerKeyCheck: {
 		base: () => ({ slug: "acme", provider: "openai" }),
 		pools: { slug: SLUGS, provider: KEY_PROVIDERS },
+	},
+	envSetCreate: {
+		base: () => ({
+			slug: "acme",
+			set: { name: "Staging", variables: { MODE: "test" }, secrets: ["API_TOKEN"] },
+		}),
+		pools: {
+			slug: SLUGS,
+			set: [{ name: " Prod ", variables: {}, secrets: [] }, ...otherOwn()],
+			"set.name": SET_NAMES,
+			"set.variables": VARIABLES,
+			"set.secrets": ENV_SECRETS,
+			"set.variables.MODE": ENV_VALUES,
+		},
+	},
+	envSetEdit: {
+		base: () => ({
+			slug: "acme",
+			set: { assetId: "a-1", variables: { MODE: "test" }, secrets: ["API_TOKEN"] },
+		}),
+		pools: {
+			slug: SLUGS,
+			set: [{ assetId: "a-2", variables: { A: "1" }, secrets: ["A"] }, ...otherOwn()],
+			"set.assetId": ASSET_IDS,
+			"set.variables": VARIABLES,
+			"set.secrets": ENV_SECRETS,
+			"set.variables.MODE": ENV_VALUES,
+		},
+	},
+	envSecretSet: {
+		base: () => ({ slug: "acme", secret: { assetId: "a-1", name: "API_TOKEN", value: "s3cret" } }),
+		pools: {
+			slug: SLUGS,
+			secret: [{ assetId: "a-2", name: "_X", value: "v\n" }, ...otherOwn()],
+			"secret.assetId": ASSET_IDS,
+			"secret.name": ENV_NAMES,
+			"secret.value": SECRET_VALUES,
+		},
+	},
+	envSecretRemove: {
+		base: () => ({ slug: "acme", assetId: "a-1", name: "API_TOKEN" }),
+		pools: { slug: SLUGS, assetId: ASSET_IDS, name: ENV_NAMES },
 	},
 };
 

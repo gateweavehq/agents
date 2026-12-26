@@ -1,5 +1,11 @@
 import { ZodShapedError, zodParse } from "@gateweave/agents-model/schema";
 import { describe, expect, it } from "vitest";
+import {
+	envSecretRemoveInput,
+	envSecretSetInput,
+	envSetCreateInput,
+	envSetEditFormInput,
+} from "./environment";
 import { githubDisconnectInput } from "./github";
 import { invitationIdInput } from "./members";
 import {
@@ -38,6 +44,7 @@ import {
 } from "./triggers";
 import { workspaceSlug, zodShapedValidator } from "./validator";
 import agentRecorded from "./validator-agent-text.cases.json" with { type: "json" };
+import envRecorded from "./validator-env-text.cases.json" with { type: "json" };
 import mcpRecorded from "./validator-mcp-text.cases.json" with { type: "json" };
 import providerRecorded from "./validator-provider-text.cases.json" with { type: "json" };
 import reviewRecorded from "./validator-review-text.cases.json" with { type: "json" };
@@ -83,6 +90,10 @@ const SCHEMAS = {
 	providerKeySave: providerKeySaveInput,
 	modelKeyCapsSave: modelKeyCapsSaveInput,
 	providerKeyCheck: providerKeyTargetInput,
+	envSetCreate: envSetCreateInput,
+	envSetEdit: envSetEditFormInput,
+	envSecretSet: envSecretSetInput,
+	envSecretRemove: envSecretRemoveInput,
 } as const;
 
 /** What a server function got, or the message its refusal sent: TanStack Start's execValidator. */
@@ -103,6 +114,7 @@ describe("the server functions' refusals", () => {
 		...mcpRecorded,
 		...trackRecorded,
 		...providerRecorded,
+		...envRecorded,
 	] as Answer[];
 
 	it("are recorded for every case the generator makes", () => {
