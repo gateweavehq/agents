@@ -17,6 +17,7 @@ import {
 	pipe,
 	refine,
 	string,
+	zodUrlExpected,
 } from "./schema";
 
 export const MEMORY_KINDS = ["fact", "decision", "preference"] as const;
@@ -116,10 +117,12 @@ const TAB_OR_NEWLINE = /[\t\n\r]/g;
  * zod's `z.url({ protocol: /^https$/ })`: a link the URL parser reads, whose protocol is https, kept
  * as written but for tabs and line breaks. Every problem with it has the one message.
  */
+const HTTPS = /^https$/;
 const httpsLink = v.rawTransform<string, string>(({ dataset, addIssue, NEVER }) => {
 	const url = URL.parse(dataset.value);
 	if (url?.protocol !== "https:") {
-		addIssue({ message: SOURCE_URL });
+		// Zod checked a link's protocol against /^https$/ once the text parsed as a link.
+		addIssue({ message: SOURCE_URL, expected: zodUrlExpected(url ? HTTPS : undefined) });
 		return NEVER;
 	}
 	return dataset.value.replace(TAB_OR_NEWLINE, "");

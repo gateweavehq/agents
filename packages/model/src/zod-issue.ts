@@ -1,0 +1,112 @@
+import type * as v from "valibot";
+
+/** One problem in zod's words: its fields in zod's order, the path as keys, then the message. */
+export type ZodIssue = { [key: string]: unknown; path: PropertyKey[]; message: string };
+
+const SAFE = "Integers must be within the safe integer range.";
+const OPTIONS = /^\(|\)$/g;
+const EXPECTED = /^Invalid input: expected (\w+),/;
+const URL_CHECK = "url";
+const URL_PROTOCOL = "url protocol ";
+
+/**
+ * What a raw check passes as `expected` when it stands for zod's url check, so its problem reads
+ * as zod's: the protocol's pattern when the text is a link with another protocol, none when the
+ * text is no link at all.
+ */
+export const zodUrlExpected = (protocol?: RegExp): string =>
+	protocol ? `${URL_PROTOCOL}${protocol.source}` : URL_CHECK;
+
+/**
+ * A problem as zod reported it, fields in its order. Two readers see this list as JSON: the model,
+ * when the ai SDK refuses a tool call, and a page, when a server function's validator refuses its
+ * input (TanStack Start sends the list as the error's message). It says what zod said for the
+ * checks the builder makes, and never repeats the input.
+ */
+export function zodIssue(issue: v.BaseIssue<unknown>): ZodIssue {
+	// Object keys and array indexes: the only paths the builder's schemas make.
+	const path = (issue.path?.map((step) => step.key) ?? []) as PropertyKey[];
+	const tail = { path, message: issue.message };
+	const n = issue.requirement as number;
+	switch (issue.type) {
+		case "integer":
+			return { expected: "int", format: "safeint", code: "invalid_type", ...tail };
+		// The builder measures text in code points, as zod did, and lists in items.
+		case "min_length":
+		case "max_length":
+		case "min_code_points":
+		case "max_code_points": {
+			const origin = Array.isArray(issue.input)
+				? "array"
+				: typeof issue.input === "string"
+					? "string"
+					: "unknown";
+			return issue.type.startsWith("min_")
+				? { origin, code: "too_small", minimum: n, inclusive: true, ...tail }
+				: { origin, code: "too_big", maximum: n, inclusive: true, ...tail };
+		}
+		case "min_value":
+			return n === Number.MIN_SAFE_INTEGER
+				? { code: "too_small", minimum: n, note: SAFE, origin: "int", inclusive: true, ...tail }
+				: { origin: "number", code: "too_small", minimum: n, inclusive: true, ...tail };
+		case "max_value":
+			return n === Number.MAX_SAFE_INTEGER
+				? { code: "too_big", maximum: n, note: SAFE, origin: "int", inclusive: true, ...tail }
+				: { origin: "number", code: "too_big", maximum: n, inclusive: true, ...tail };
+		case "gt_value":
+			return { origin: "number", code: "too_small", minimum: n, inclusive: false, ...tail };
+		case "picklist":
+			return {
+				code: "invalid_value",
+				// Valibot names the options as `("a" | "b")`, each as JSON.
+				values: issue.expected
+					?.replace(OPTIONS, "")
+					.split(" | ")
+					.map((option) => JSON.parse(option) as unknown),
+				...tail,
+			};
+		case "check":
+			return { code: "custom", ...tail };
+		case "raw_check":
+		case "raw_transform": {
+			// A refine, unless the check said it stands for zod's url check.
+			const expected = issue.expected ?? "";
+			if (expected === URL_CHECK) return { code: "invalid_format", format: "url", ...tail };
+			if (expected.startsWith(URL_PROTOCOL)) {
+				const pattern = expected.slice(URL_PROTOCOL.length);
+				return {
+					code: "invalid_format",
+					format: "url",
+					note: "Invalid protocol",
+					pattern,
+					...tail,
+				};
+			}
+			return { code: "custom", ...tail };
+		}
+		case "regex":
+			return {
+				origin: "string",
+				code: "invalid_format",
+				format: "regex",
+				pattern: String(issue.requirement),
+				...tail,
+			};
+		case "strict_object":
+			// The builder names the keys zod refused, each as JSON, in `received`.
+			return {
+				code: "unrecognized_keys",
+				keys: (issue.received ?? "").split(" | ").map((key) => JSON.parse(key) as unknown),
+				...tail,
+			};
+		default: {
+			// A wrong type, in the builder's words, which name the type zod expected.
+			const expected = EXPECTED.exec(issue.message)?.[1] ?? issue.type;
+			// zod names NaN only where it expected a number.
+			if (expected === "number" && Number.isNaN(issue.input)) {
+				return { expected, code: "invalid_type", received: "NaN", ...tail };
+			}
+			return { expected, code: "invalid_type", ...tail };
+		}
+	}
+}

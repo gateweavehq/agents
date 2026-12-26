@@ -1,0 +1,409 @@
+{
+	"ask__b": {
+		"$schema": "http://json-schema.org/draft-07/schema#",
+		"type": "object",
+		"properties": {
+			"question": {
+				"type": "string",
+				"minLength": 1,
+				"maxLength": 100000,
+				"description": "The question, with what is needed to answer it"
+			}
+		},
+		"required": ["question"],
+		"additionalProperties": false
+	},
+	"delegate__a": {
+		"$schema": "http://json-schema.org/draft-07/schema#",
+		"type": "object",
+		"properties": {
+			"task": {
+				"type": "string",
+				"minLength": 1,
+				"maxLength": 100000,
+				"description": "The task, with everything needed to do it"
+			}
+		},
+		"required": ["task"],
+		"additionalProperties": false
+	},
+	"delete_file": {
+		"$schema": "http://json-schema.org/draft-07/schema#",
+		"type": "object",
+		"properties": {
+			"path": {
+				"type": "string",
+				"minLength": 1,
+				"maxLength": 1000,
+				"description": "Absolute, or from /workspace"
+			}
+		},
+		"required": ["path"],
+		"additionalProperties": false
+	},
+	"edit_file": {
+		"$schema": "http://json-schema.org/draft-07/schema#",
+		"type": "object",
+		"properties": {
+			"path": {
+				"type": "string",
+				"minLength": 1,
+				"maxLength": 1000,
+				"description": "Absolute, or from /workspace"
+			},
+			"old_text": {
+				"type": "string",
+				"minLength": 1,
+				"maxLength": 1000000,
+				"description": "The text to replace"
+			},
+			"new_text": {
+				"type": "string",
+				"maxLength": 1000000,
+				"description": "What replaces it"
+			},
+			"replace_all": {
+				"description": "Replace every place it is found, not just one",
+				"type": "boolean"
+			}
+		},
+		"required": ["path", "old_text", "new_text"],
+		"additionalProperties": false
+	},
+	"find_files": {
+		"$schema": "http://json-schema.org/draft-07/schema#",
+		"type": "object",
+		"properties": {
+			"pattern": {
+				"type": "string",
+				"minLength": 1,
+				"maxLength": 1000,
+				"description": "The glob"
+			},
+			"path": {
+				"description": "The directory to look in; /workspace when left out",
+				"type": "string",
+				"maxLength": 1000
+			}
+		},
+		"required": ["pattern"],
+		"additionalProperties": false
+	},
+	"forget": {
+		"$schema": "http://json-schema.org/draft-07/schema#",
+		"type": "object",
+		"properties": {
+			"id": {
+				"type": "string",
+				"minLength": 1,
+				"maxLength": 64,
+				"description": "The note's id"
+			}
+		},
+		"required": ["id"],
+		"additionalProperties": false
+	},
+	"open_pull_request": {
+		"$schema": "http://json-schema.org/draft-07/schema#",
+		"type": "object",
+		"properties": {
+			"title": {
+				"type": "string",
+				"minLength": 1,
+				"maxLength": 250,
+				"description": "The pull request's title, and the commit message if it commits"
+			},
+			"body": {
+				"type": "string",
+				"maxLength": 60000,
+				"description": "What changed and why, and how it was checked, in Markdown"
+			},
+			"checkEdits": {
+				"description": "Evidence for edits to tests, CI, lint or type configuration, or check scripts. A flagged pull request without why, or one whose comparison cannot be verified, stays a draft.",
+				"type": "object",
+				"properties": {
+					"why": {
+						"type": "string",
+						"maxLength": 2000,
+						"description": "Required when the work changes tests, CI, lint or type configuration, or check scripts: why they had to change"
+					},
+					"expectedEffect": {
+						"type": "string",
+						"maxLength": 1000,
+						"description": "What effect those changes are expected to have on the checks"
+					},
+					"observedBefore": {
+						"type": "string",
+						"maxLength": 1000,
+						"description": "What the checks did before those changes, when you ran them"
+					}
+				},
+				"additionalProperties": false
+			}
+		},
+		"required": ["title", "body"],
+		"additionalProperties": false
+	},
+	"read_file": {
+		"$schema": "http://json-schema.org/draft-07/schema#",
+		"type": "object",
+		"properties": {
+			"path": {
+				"type": "string",
+				"minLength": 1,
+				"maxLength": 1000,
+				"description": "Absolute, or from /workspace"
+			},
+			"offset": {
+				"description": "The first line to read; 1 when left out",
+				"type": "integer",
+				"minimum": 1,
+				"maximum": 9007199254740991
+			},
+			"limit": {
+				"description": "How many lines; 2000 when left out",
+				"type": "integer",
+				"minimum": 1,
+				"maximum": 2000
+			}
+		},
+		"required": ["path"],
+		"additionalProperties": false
+	},
+	"recall": {
+		"$schema": "http://json-schema.org/draft-07/schema#",
+		"type": "object",
+		"properties": {
+			"query": {
+				"type": "string",
+				"maxLength": 500,
+				"description": "Words the notes you are looking for would contain"
+			},
+			"scope": {
+				"description": "Only notes about this agent alone (agent), the whole workspace (workspace), the repository this agent works in (repository), or the person whose message started this run (person). Without it, all the notes this agent may see.",
+				"type": "string",
+				"enum": ["workspace", "agent", "repository", "person"]
+			},
+			"limit": {
+				"description": "How many notes to return: 8 without it, at most 20",
+				"type": "integer",
+				"minimum": 1,
+				"maximum": 20
+			}
+		},
+		"required": ["query"],
+		"additionalProperties": false
+	},
+	"remember": {
+		"$schema": "http://json-schema.org/draft-07/schema#",
+		"type": "object",
+		"properties": {
+			"text": {
+				"type": "string",
+				"minLength": 1,
+				"maxLength": 2000,
+				"description": "The note, complete without the conversation around it"
+			},
+			"kind": {
+				"type": "string",
+				"enum": ["fact", "decision", "preference"],
+				"description": "What kind of note it is"
+			},
+			"scope": {
+				"description": "What the note is about, and so who recalls it: this agent alone (agent), the whole workspace (workspace), the repository this agent works in (repository), or the person whose message started this run (person). Without it, this agent alone.",
+				"type": "string",
+				"enum": ["workspace", "agent", "repository", "person"]
+			},
+			"expiresAt": {
+				"description": "Optional Unix time in milliseconds after which the note is no longer recalled. Use it for a fact with a known end date.",
+				"type": "integer",
+				"exclusiveMinimum": 0,
+				"maximum": 9007199254740991
+			},
+			"topicKey": {
+				"description": "Optional stable lowercase subject key for a fact that may change, such as staging-url. If a current note already uses it, replace that note instead of adding a second one.",
+				"type": "string",
+				"maxLength": 120
+			},
+			"supersedes": {
+				"description": "Optional id of the current note this replaces. The replacement does not inherit trust or approval; while it waits, agents still recall the older trusted note.",
+				"type": "string",
+				"minLength": 1,
+				"maxLength": 64
+			}
+		},
+		"required": ["text", "kind"],
+		"additionalProperties": false
+	},
+	"report__c": {
+		"$schema": "http://json-schema.org/draft-07/schema#",
+		"type": "object",
+		"properties": {
+			"message": {
+				"type": "string",
+				"minLength": 1,
+				"maxLength": 100000,
+				"description": "The message"
+			}
+		},
+		"required": ["message"],
+		"additionalProperties": false
+	},
+	"run_command": {
+		"$schema": "http://json-schema.org/draft-07/schema#",
+		"type": "object",
+		"properties": {
+			"command": {
+				"type": "string",
+				"minLength": 1,
+				"maxLength": 20000,
+				"description": "The command line"
+			},
+			"cwd": {
+				"description": "The directory it runs in; /workspace when left out",
+				"type": "string",
+				"maxLength": 1000
+			},
+			"timeout_seconds": {
+				"description": "When to stop it, in seconds; 120 when left out, at most 600",
+				"type": "integer",
+				"minimum": 1,
+				"maximum": 600
+			}
+		},
+		"required": ["command"],
+		"additionalProperties": false
+	},
+	"search": {
+		"$schema": "http://json-schema.org/draft-07/schema#",
+		"type": "object",
+		"properties": {
+			"pattern": {
+				"type": "string",
+				"minLength": 1,
+				"maxLength": 1000
+			},
+			"path": {
+				"description": "A file or directory to search; /workspace when left out",
+				"type": "string",
+				"maxLength": 1000
+			},
+			"glob": {
+				"description": "Only files whose paths match this glob, such as *.ts",
+				"type": "string",
+				"maxLength": 1000
+			},
+			"ignore_case": {
+				"description": "Match regardless of case",
+				"type": "boolean"
+			}
+		},
+		"required": ["pattern"],
+		"additionalProperties": false
+	},
+	"submit_review": {
+		"$schema": "http://json-schema.org/draft-07/schema#",
+		"type": "object",
+		"properties": {
+			"findings": {
+				"maxItems": 20,
+				"type": "array",
+				"items": {
+					"type": "object",
+					"properties": {
+						"severity": {
+							"type": "string",
+							"enum": ["critical", "high", "medium", "low"]
+						},
+						"path": {
+							"type": "string",
+							"minLength": 1
+						},
+						"line": {
+							"type": "integer",
+							"exclusiveMinimum": 0,
+							"maximum": 9007199254740991
+						},
+						"side": {
+							"default": "RIGHT",
+							"type": "string",
+							"enum": ["LEFT", "RIGHT"]
+						},
+						"title": {
+							"type": "string",
+							"minLength": 1,
+							"maxLength": 200
+						},
+						"failingCase": {
+							"type": "string",
+							"minLength": 1,
+							"maxLength": 4000
+						},
+						"criterion": {
+							"default": null,
+							"anyOf": [
+								{
+									"type": "string",
+									"maxLength": 500
+								},
+								{
+									"type": "null"
+								}
+							]
+						},
+						"test": {
+							"anyOf": [
+								{
+									"type": "object",
+									"properties": {
+										"path": {
+											"type": "string",
+											"minLength": 1,
+											"maxLength": 300
+										},
+										"content": {
+											"type": "string",
+											"maxLength": 100000
+										},
+										"command": {
+											"type": "string",
+											"maxLength": 300
+										}
+									},
+									"required": ["path", "content", "command"],
+									"additionalProperties": false
+								},
+								{
+									"type": "null"
+								}
+							]
+						}
+					},
+					"required": ["severity", "path", "line", "title", "failingCase"],
+					"additionalProperties": {}
+				}
+			}
+		},
+		"required": ["findings"],
+		"additionalProperties": false
+	},
+	"write_file": {
+		"$schema": "http://json-schema.org/draft-07/schema#",
+		"type": "object",
+		"properties": {
+			"path": {
+				"type": "string",
+				"minLength": 1,
+				"maxLength": 1000,
+				"description": "Absolute, or from /workspace"
+			},
+			"content": {
+				"type": "string",
+				"maxLength": 1000000,
+				"description": "Everything the file holds"
+			}
+		},
+		"required": ["path", "content"],
+		"additionalProperties": false
+	}
+}

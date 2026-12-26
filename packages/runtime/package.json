@@ -26,8 +26,10 @@
 		"@gateweave/agents-model": "workspace:*",
 		"@gateweave/agents-registry": "workspace:*",
 		"@modelcontextprotocol/server": "catalog:",
+		"@valibot/to-json-schema": "1.8.1",
 		"agents": "catalog:",
 		"ai": "catalog:",
+		"valibot": "catalog:",
 		"zod": "catalog:"
 	},
 	"devDependencies": {

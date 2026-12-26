@@ -1,20 +1,21 @@
+import * as v from "valibot";
 import { describe, expect, it } from "vitest";
 import { CHECK_LIMITS, CHECK_ONE_LINE, repositoryChecksInput } from "../src";
 
 const problem = (checks: unknown) => {
-	const read = repositoryChecksInput.safeParse(checks);
-	return read.success ? null : (read.error.issues[0]?.message ?? "");
+	const read = v.safeParse(repositoryChecksInput, checks);
+	return read.success ? null : (read.issues[0]?.message ?? "");
 };
 
 describe("a repository's checks", () => {
 	it("R1: are a short list of command lines, kept in order, without the space around each", () => {
-		expect(repositoryChecksInput.parse([])).toEqual([]);
+		expect(v.parse(repositoryChecksInput, [])).toEqual([]);
 		expect(
-			repositoryChecksInput.parse(["  pnpm check ", "pnpm test -- --run", "pnpm test -- --run"]),
+			v.parse(repositoryChecksInput, ["  pnpm check ", "pnpm test -- --run", "pnpm test -- --run"]),
 		).toEqual(["pnpm check", "pnpm test -- --run", "pnpm test -- --run"]);
 		// Whatever bash takes on one line is a command: pipes, quotes, backticks, other scripts.
 		const line = "cd web && npm run lint | tee `date +%s`.log; echo \"done\" 'here'";
-		expect(repositoryChecksInput.parse([line])).toEqual([line]);
+		expect(v.parse(repositoryChecksInput, [line])).toEqual([line]);
 	});
 
 	it("R1: are five at most, each of 300 characters at most", () => {
@@ -50,9 +51,9 @@ describe("a repository's checks", () => {
 	it("R1: are never empty, and nothing but text", () => {
 		expect(problem([""])).toBe("A check cannot be empty");
 		expect(problem(["   "])).toBe("A check cannot be empty");
-		expect(repositoryChecksInput.safeParse([["pnpm", "test"]]).success).toBe(false);
-		expect(repositoryChecksInput.safeParse("pnpm test").success).toBe(false);
-		expect(repositoryChecksInput.safeParse([{ command: "pnpm test" }]).success).toBe(false);
+		expect(v.safeParse(repositoryChecksInput, [["pnpm", "test"]]).success).toBe(false);
+		expect(v.safeParse(repositoryChecksInput, "pnpm test").success).toBe(false);
+		expect(v.safeParse(repositoryChecksInput, [{ command: "pnpm test" }]).success).toBe(false);
 	});
 
 	it("R5: have the limits the issue names, in one place", () => {

@@ -1,0 +1,585 @@
+{
+	"agents": {
+		"run_agent": {
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"workspace": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 100,
+						"description": "The workspace's slug, from list_workspaces."
+					},
+					"agent": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 200,
+						"description": "The agent's id or exact name, as its page in Gateweave Agents shows it."
+					},
+					"task": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 20000,
+						"description": "What the agent should do, in full: it sees this text and nothing else of the ask."
+					},
+					"requestId": {
+						"type": "string",
+						"pattern": "^[\\w-]{1,64}$",
+						"description": "Your own id for this task. Send the same id on a retry, and the same run answers instead of a second one starting."
+					}
+				},
+				"required": ["workspace", "agent", "task", "requestId"],
+				"$schema": "https://json-schema.org/draft/2020-12/schema"
+			},
+			"outputSchema": {
+				"type": "object",
+				"properties": {
+					"status": {
+						"type": "string",
+						"enum": ["started", "duplicate", "starting", "limited", "refused"]
+					},
+					"runId": {
+						"type": ["string", "null"]
+					},
+					"conversationId": {
+						"type": "string"
+					},
+					"retryAfter": {
+						"type": "number"
+					},
+					"message": {
+						"type": "string"
+					}
+				},
+				"required": ["status"],
+				"$schema": "https://json-schema.org/draft/2020-12/schema",
+				"additionalProperties": {}
+			}
+		},
+		"get_run": {
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"workspace": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 100,
+						"description": "The workspace's slug, from list_workspaces."
+					},
+					"runId": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 64,
+						"description": "The run's id, as run_agent answered it."
+					}
+				},
+				"required": ["workspace", "runId"],
+				"$schema": "https://json-schema.org/draft/2020-12/schema"
+			},
+			"outputSchema": {
+				"type": "object",
+				"properties": {
+					"status": {
+						"type": "string",
+						"enum": ["ok", "refused"]
+					},
+					"message": {
+						"type": "string"
+					},
+					"run": {
+						"type": "object",
+						"properties": {
+							"runId": {
+								"type": "string"
+							},
+							"state": {
+								"type": "string",
+								"enum": [
+									"running",
+									"succeeded",
+									"failed",
+									"stopped",
+									"interrupted",
+									"step-limit",
+									"refused"
+								]
+							},
+							"error": {
+								"type": ["string", "null"]
+							},
+							"agent": {
+								"type": "string"
+							},
+							"steps": {
+								"type": "number"
+							},
+							"inputTokens": {
+								"type": "number"
+							},
+							"outputTokens": {
+								"type": "number"
+							},
+							"cost": {
+								"type": ["number", "null"]
+							},
+							"startedAt": {
+								"type": "number"
+							},
+							"endedAt": {
+								"type": ["number", "null"]
+							},
+							"answer": {
+								"type": ["string", "null"]
+							},
+							"conversationId": {
+								"type": ["string", "null"]
+							},
+							"link": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"runId",
+							"state",
+							"error",
+							"agent",
+							"steps",
+							"inputTokens",
+							"outputTokens",
+							"cost",
+							"startedAt",
+							"endedAt",
+							"answer",
+							"conversationId",
+							"link"
+						],
+						"additionalProperties": {}
+					}
+				},
+				"required": ["status"],
+				"$schema": "https://json-schema.org/draft/2020-12/schema",
+				"additionalProperties": {}
+			}
+		},
+		"list_workspaces": {
+			"inputSchema": {
+				"type": "object",
+				"properties": {}
+			},
+			"outputSchema": {
+				"type": "object",
+				"properties": {
+					"workspaces": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"slug": {
+									"type": "string"
+								},
+								"name": {
+									"type": "string"
+								},
+								"role": {
+									"type": "string",
+									"enum": ["owner", "admin", "member"]
+								}
+							},
+							"required": ["slug", "name", "role"],
+							"additionalProperties": {}
+						}
+					}
+				},
+				"required": ["workspaces"],
+				"$schema": "https://json-schema.org/draft/2020-12/schema",
+				"additionalProperties": {}
+			}
+		},
+		"read_wiki_structure": {
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"repoName": {
+						"type": "string",
+						"minLength": 3,
+						"maxLength": 300,
+						"description": "The repository, as owner/name (e.g. \"acme/app\"). For GitLab, its full path, such as \"group/subgroup/app\"."
+					},
+					"workspace": {
+						"description": "The workspace's slug, from list_workspaces. Needed only when more than one of your workspaces has the repository.",
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 100
+					}
+				},
+				"required": ["repoName"],
+				"$schema": "https://json-schema.org/draft/2020-12/schema"
+			}
+		},
+		"read_wiki_contents": {
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"repoName": {
+						"type": "string",
+						"minLength": 3,
+						"maxLength": 300,
+						"description": "The repository, as owner/name (e.g. \"acme/app\"). For GitLab, its full path, such as \"group/subgroup/app\"."
+					},
+					"workspace": {
+						"description": "The workspace's slug, from list_workspaces. Needed only when more than one of your workspaces has the repository.",
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 100
+					},
+					"page": {
+						"description": "One page's number, as its heading or read_wiki_structure shows it, such as \"2.1\", to read only it.",
+						"type": "string",
+						"pattern": "^\\d{1,2}(\\.\\d{1,2}){0,4}$"
+					}
+				},
+				"required": ["repoName"],
+				"$schema": "https://json-schema.org/draft/2020-12/schema"
+			}
+		},
+		"ask_wiki_question": {
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"repoName": {
+						"anyOf": [
+							{
+								"type": "string",
+								"minLength": 3,
+								"maxLength": 300,
+								"description": "The repository, as owner/name (e.g. \"acme/app\"). For GitLab, its full path, such as \"group/subgroup/app\"."
+							},
+							{
+								"minItems": 1,
+								"maxItems": 10,
+								"type": "array",
+								"items": {
+									"type": "string",
+									"minLength": 3,
+									"maxLength": 300,
+									"description": "The repository, as owner/name (e.g. \"acme/app\"). For GitLab, its full path, such as \"group/subgroup/app\"."
+								}
+							}
+						],
+						"description": "The repository as owner/name (e.g. \"acme/app\"), or a list of up to 10. For GitLab, its full path."
+					},
+					"question": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 2000,
+						"description": "The question about the code."
+					},
+					"workspace": {
+						"description": "The workspace's slug, from list_workspaces. Needed only when more than one of your workspaces has the repository.",
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 100
+					}
+				},
+				"required": ["repoName", "question"],
+				"$schema": "https://json-schema.org/draft/2020-12/schema"
+			}
+		},
+		"list_wiki_repos": {
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"workspace": {
+						"description": "The workspace's slug, from list_workspaces. Needed only when more than one of your workspaces has the repository.",
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 100
+					}
+				},
+				"$schema": "https://json-schema.org/draft/2020-12/schema"
+			}
+		},
+		"list_code_repositories": {
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"workspace": {
+						"description": "A workspace's slug, to list only its repositories.",
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 100
+					}
+				},
+				"$schema": "https://json-schema.org/draft/2020-12/schema"
+			}
+		},
+		"read_file": {
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"workspace": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 100,
+						"description": "The workspace's slug."
+					},
+					"repository": {
+						"type": "string",
+						"minLength": 3,
+						"maxLength": 200,
+						"description": "The repository as owner/name, from list_code_repositories."
+					},
+					"path": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 4096,
+						"description": "The file's path from the repository's root, such as src/index.ts."
+					},
+					"ref": {
+						"description": "A branch or tag of this repository, such as main. A commit id is not taken: name a branch or tag that points to it.",
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 255
+					},
+					"snapshot": {
+						"description": "In place of ref: the snapshot read_pull_request gave, to read a file at that pull request's head. One that expired, or that was given for another reader, approval, grant or repository, answers invalid_cursor: read the pull request again.",
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 4096
+					},
+					"expected_commit": {
+						"description": "With ref, for a continuation: the sha an earlier part was read at. Checked against what ref resolves to now, never used as a ref.",
+						"type": "string",
+						"pattern": "^[0-9a-f]{40}$"
+					},
+					"start_line": {
+						"description": "The first line to return.",
+						"type": "integer",
+						"minimum": 1,
+						"maximum": 9007199254740991
+					},
+					"end_line": {
+						"description": "The last line to return.",
+						"type": "integer",
+						"minimum": 1,
+						"maximum": 9007199254740991
+					}
+				},
+				"required": ["workspace", "repository", "path"],
+				"$schema": "https://json-schema.org/draft/2020-12/schema"
+			}
+		},
+		"read_pull_request": {
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"workspace": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 100,
+						"description": "The workspace's slug."
+					},
+					"repository": {
+						"type": "string",
+						"minLength": 3,
+						"maxLength": 200,
+						"description": "The repository as owner/name."
+					},
+					"number": {
+						"type": "integer",
+						"exclusiveMinimum": 0,
+						"maximum": 9007199254740991,
+						"description": "The pull request's number."
+					}
+				},
+				"required": ["workspace", "repository", "number"],
+				"$schema": "https://json-schema.org/draft/2020-12/schema"
+			}
+		},
+		"read_pull_request_diff": {
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"workspace": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 100,
+						"description": "The workspace's slug."
+					},
+					"repository": {
+						"type": "string",
+						"minLength": 3,
+						"maxLength": 200,
+						"description": "The repository as owner/name."
+					},
+					"number": {
+						"type": "integer",
+						"exclusiveMinimum": 0,
+						"maximum": 9007199254740991,
+						"description": "The pull request's number."
+					},
+					"head_sha": {
+						"type": "string",
+						"pattern": "^[0-9a-f]{40}$",
+						"description": "The head_sha read_pull_request gave."
+					},
+					"base_sha": {
+						"type": "string",
+						"pattern": "^[0-9a-f]{40}$",
+						"description": "The base_sha read_pull_request gave."
+					},
+					"paths": {
+						"description": "Only these files' patches.",
+						"maxItems": 100,
+						"type": "array",
+						"items": {
+							"type": "string",
+							"minLength": 1,
+							"maxLength": 4096
+						}
+					},
+					"cursor": {
+						"description": "The next_cursor of the last part. One that expired, or that was given for other options, another pull request or another tool, answers invalid_cursor.",
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 4096
+					}
+				},
+				"required": ["workspace", "repository", "number", "head_sha", "base_sha"],
+				"$schema": "https://json-schema.org/draft/2020-12/schema"
+			}
+		}
+	},
+	"external": {
+		"list_workspaces": {
+			"inputSchema": {
+				"type": "object",
+				"properties": {}
+			},
+			"outputSchema": {
+				"type": "object",
+				"properties": {
+					"workspaces": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"slug": {
+									"type": "string"
+								},
+								"name": {
+									"type": "string"
+								},
+								"role": {
+									"type": "string"
+								}
+							},
+							"required": ["slug", "name", "role"],
+							"additionalProperties": {}
+						}
+					}
+				},
+				"required": ["workspaces"],
+				"$schema": "https://json-schema.org/draft/2020-12/schema",
+				"additionalProperties": {}
+			}
+		},
+		"get_run": {
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"workspace": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 100,
+						"description": "The approved workspace's slug."
+					},
+					"runId": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 64,
+						"description": "The run's id."
+					}
+				},
+				"required": ["workspace", "runId"],
+				"$schema": "https://json-schema.org/draft/2020-12/schema"
+			},
+			"outputSchema": {
+				"type": "object",
+				"properties": {
+					"status": {
+						"type": "string",
+						"enum": ["ok", "refused"]
+					},
+					"message": {
+						"type": "string"
+					},
+					"run": {
+						"type": "object",
+						"properties": {
+							"runId": {
+								"type": "string"
+							},
+							"state": {
+								"type": "string",
+								"enum": [
+									"running",
+									"succeeded",
+									"failed",
+									"stopped",
+									"interrupted",
+									"step-limit",
+									"refused"
+								]
+							},
+							"agent": {
+								"type": "string"
+							},
+							"steps": {
+								"type": "number"
+							},
+							"inputTokens": {
+								"type": "number"
+							},
+							"outputTokens": {
+								"type": "number"
+							},
+							"cost": {
+								"type": ["number", "null"]
+							},
+							"startedAt": {
+								"type": "number"
+							},
+							"endedAt": {
+								"type": ["number", "null"]
+							},
+							"hasError": {
+								"type": "boolean"
+							},
+							"summary": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"runId",
+							"state",
+							"agent",
+							"steps",
+							"inputTokens",
+							"outputTokens",
+							"cost",
+							"startedAt",
+							"endedAt",
+							"hasError",
+							"summary"
+						],
+						"additionalProperties": {}
+					}
+				},
+				"required": ["status"],
+				"$schema": "https://json-schema.org/draft/2020-12/schema",
+				"additionalProperties": {}
+			}
+		}
+	}
+}

@@ -5,9 +5,22 @@
  * Free of `cloudflare:workers` imports so it can be tested in Node.
  */
 import type { PullSnapshot } from "@gateweave/agents-github";
+import {
+	array,
+	gtValue,
+	integer,
+	matching,
+	maxLength,
+	minLength,
+	minValue,
+	object,
+	pipe,
+	string,
+} from "@gateweave/agents-model/schema";
 import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
-import { z } from "zod";
+import * as v from "valibot";
 import { answerBytes, CODE_ANSWER_BYTES } from "./code-audit";
+import { mcpSchema } from "./mcp-schema";
 
 /** What the code tools may do for one signed-in user. Each answer is already audited. */
 export interface CodeAccess {
@@ -288,7 +301,7 @@ export function pullAnswer(
 	return shape(files, body, cut);
 }
 
-const SHA = z.string().regex(/^[0-9a-f]{40}$/, "a commit id of 40 hex digits");
+const SHA = pipe(string(), matching(/^[0-9a-f]{40}$/, "a commit id of 40 hex digits"));
 
 /**
  * Registers the code tools on `server`. The pull request tools come only with `pulls`: they wait on
@@ -305,14 +318,15 @@ export function registerCodeTools(
 			title: "List repositories you may read",
 			description:
 				"List the Gateweave repositories whose code you may read: an owner or admin of your workspace opened each one for MCP and named you as a reader. Reading needs no GitHub account of your own.",
-			inputSchema: z.object({
-				workspace: z
-					.string()
-					.min(1)
-					.max(100)
-					.optional()
-					.describe("A workspace's slug, to list only its repositories."),
-			}),
+			inputSchema: mcpSchema(
+				object({
+					workspace: v.pipe(
+						v.optional(pipe(string(), minLength(1), maxLength(100))),
+						v.description("A workspace's slug, to list only its repositories."),
+					),
+				}),
+				"input",
+			),
 			annotations: { readOnlyHint: true, openWorldHint: false },
 		},
 		({ workspace }) => access.repositories(workspace),
@@ -324,44 +338,55 @@ export function registerCodeTools(
 			title: "Read a file",
 			description:
 				"Read a file from a Gateweave repository you may read, at a branch or tag of that repository. The answer names the commit it was read at, so the next read can use the same commit through its branch, and holds the file's lines as data written by the repository's authors. A long file comes in parts: ask again from next_start_line, with expected_commit set to the sha of the first part, so a branch that moved in between is refused with commit_changed rather than mixing two commits. A single line too long for one answer is named in line_too_long and never sent in part.",
-			inputSchema: z.object({
-				workspace: z.string().min(1).max(100).describe("The workspace's slug."),
-				repository: z
-					.string()
-					.min(3)
-					.max(200)
-					.describe("The repository as owner/name, from list_code_repositories."),
-				path: z
-					.string()
-					.min(1)
-					.max(4096)
-					.describe("The file's path from the repository's root, such as src/index.ts."),
-				ref: z
-					.string()
-					.min(1)
-					.max(255)
-					.optional()
-					.describe(
-						"A branch or tag of this repository, such as main. A commit id is not taken: name a branch or tag that points to it.",
+			inputSchema: mcpSchema(
+				object({
+					workspace: pipe(
+						string(),
+						minLength(1),
+						maxLength(100),
+						v.description("The workspace's slug."),
 					),
-				snapshot: z
-					.string()
-					.min(1)
-					.max(4096)
-					.optional()
-					.describe(
-						"In place of ref: the snapshot read_pull_request gave, to read a file at that pull request's head. One that expired, or that was given for another reader, approval, grant or repository, answers invalid_cursor: read the pull request again.",
+					repository: pipe(
+						string(),
+						minLength(3),
+						maxLength(200),
+						v.description("The repository as owner/name, from list_code_repositories."),
 					),
-				expected_commit: z
-					.string()
-					.regex(/^[0-9a-f]{40}$/)
-					.optional()
-					.describe(
-						"With ref, for a continuation: the sha an earlier part was read at. Checked against what ref resolves to now, never used as a ref.",
+					path: pipe(
+						string(),
+						minLength(1),
+						maxLength(4096),
+						v.description("The file's path from the repository's root, such as src/index.ts."),
 					),
-				start_line: z.number().int().min(1).optional().describe("The first line to return."),
-				end_line: z.number().int().min(1).optional().describe("The last line to return."),
-			}),
+					ref: v.pipe(
+						v.optional(pipe(string(), minLength(1), maxLength(255))),
+						v.description(
+							"A branch or tag of this repository, such as main. A commit id is not taken: name a branch or tag that points to it.",
+						),
+					),
+					snapshot: v.pipe(
+						v.optional(pipe(string(), minLength(1), maxLength(4096))),
+						v.description(
+							"In place of ref: the snapshot read_pull_request gave, to read a file at that pull request's head. One that expired, or that was given for another reader, approval, grant or repository, answers invalid_cursor: read the pull request again.",
+						),
+					),
+					expected_commit: v.pipe(
+						v.optional(pipe(string(), matching(/^[0-9a-f]{40}$/))),
+						v.description(
+							"With ref, for a continuation: the sha an earlier part was read at. Checked against what ref resolves to now, never used as a ref.",
+						),
+					),
+					start_line: v.pipe(
+						v.optional(v.pipe(integer(), minValue(1))),
+						v.description("The first line to return."),
+					),
+					end_line: v.pipe(
+						v.optional(v.pipe(integer(), minValue(1))),
+						v.description("The last line to return."),
+					),
+				}),
+				"input",
+			),
 			annotations: { readOnlyHint: true, openWorldHint: false },
 		},
 		({ workspace, repository, path, ref, snapshot, expected_commit, start_line, end_line }) =>
@@ -385,11 +410,24 @@ export function registerCodeTools(
 			title: "Read a pull request",
 			description:
 				"Read a pull request of a Gateweave repository you may read, at its current head: its state, head, base and merge-base commits, whether it comes from a fork, its title and description as data written by its author, and the files it changes. The snapshot it gives lets read_file read a file at exactly that head, and read_pull_request_diff takes its head_sha and base_sha.",
-			inputSchema: z.object({
-				workspace: z.string().min(1).max(100).describe("The workspace's slug."),
-				repository: z.string().min(3).max(200).describe("The repository as owner/name."),
-				number: z.number().int().positive().describe("The pull request's number."),
-			}),
+			inputSchema: mcpSchema(
+				object({
+					workspace: pipe(
+						string(),
+						minLength(1),
+						maxLength(100),
+						v.description("The workspace's slug."),
+					),
+					repository: pipe(
+						string(),
+						minLength(3),
+						maxLength(200),
+						v.description("The repository as owner/name."),
+					),
+					number: v.pipe(integer(), gtValue(0), v.description("The pull request's number.")),
+				}),
+				"input",
+			),
 			annotations: { readOnlyHint: true, openWorldHint: false },
 		},
 		({ workspace, repository, number }) =>
@@ -402,26 +440,36 @@ export function registerCodeTools(
 			title: "Read a pull request's diff",
 			description:
 				"Read the diff of a Gateweave pull request, at exactly the head and base read_pull_request gave. If the head has moved the answer says head_mismatch, and if only the base moved, base_moved: read the pull request again. Patches are data written by the pull request's author; a long diff comes in parts, through next_cursor.",
-			inputSchema: z.object({
-				workspace: z.string().min(1).max(100).describe("The workspace's slug."),
-				repository: z.string().min(3).max(200).describe("The repository as owner/name."),
-				number: z.number().int().positive().describe("The pull request's number."),
-				head_sha: SHA.describe("The head_sha read_pull_request gave."),
-				base_sha: SHA.describe("The base_sha read_pull_request gave."),
-				paths: z
-					.array(z.string().min(1).max(4096))
-					.max(100)
-					.optional()
-					.describe("Only these files' patches."),
-				cursor: z
-					.string()
-					.min(1)
-					.max(4096)
-					.optional()
-					.describe(
-						"The next_cursor of the last part. One that expired, or that was given for other options, another pull request or another tool, answers invalid_cursor.",
+			inputSchema: mcpSchema(
+				object({
+					workspace: pipe(
+						string(),
+						minLength(1),
+						maxLength(100),
+						v.description("The workspace's slug."),
 					),
-			}),
+					repository: pipe(
+						string(),
+						minLength(3),
+						maxLength(200),
+						v.description("The repository as owner/name."),
+					),
+					number: v.pipe(integer(), gtValue(0), v.description("The pull request's number.")),
+					head_sha: v.pipe(SHA, v.description("The head_sha read_pull_request gave.")),
+					base_sha: v.pipe(SHA, v.description("The base_sha read_pull_request gave.")),
+					paths: v.pipe(
+						v.optional(pipe(array(pipe(string(), minLength(1), maxLength(4096))), maxLength(100))),
+						v.description("Only these files' patches."),
+					),
+					cursor: v.pipe(
+						v.optional(pipe(string(), minLength(1), maxLength(4096))),
+						v.description(
+							"The next_cursor of the last part. One that expired, or that was given for other options, another pull request or another tool, answers invalid_cursor.",
+						),
+					),
+				}),
+				"input",
+			),
 			annotations: { readOnlyHint: true, openWorldHint: false },
 		},
 		({ workspace, repository, number, head_sha, base_sha, paths, cursor }) =>

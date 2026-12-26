@@ -1,3 +1,4 @@
+import * as v from "valibot";
 import { describe, expect, it, vi } from "vitest";
 import {
 	REVIEW_LIMITS,
@@ -27,8 +28,8 @@ const finding = {
 
 describe("a review submission", () => {
 	it("accepts a complete finding and a clean review", () => {
-		expect(reviewFinding.parse(finding)).toEqual({ ...finding, side: "RIGHT" });
-		expect(reviewInput.parse({ findings: [] })).toEqual({ findings: [] });
+		expect(v.parse(reviewFinding, finding)).toEqual({ ...finding, side: "RIGHT" });
+		expect(v.parse(reviewInput, { findings: [] })).toEqual({ findings: [] });
 	});
 	it.each([
 		["path", undefined],
@@ -41,14 +42,14 @@ describe("a review submission", () => {
 		["severity", undefined],
 		["severity", "urgent"],
 	])("rejects %s set to %s", (key, value) => {
-		expect(reviewFinding.safeParse({ ...finding, [String(key)]: value }).success).toBe(false);
+		expect(v.safeParse(reviewFinding, { ...finding, [String(key)]: value }).success).toBe(false);
 	});
 	it("accepts twenty findings and refuses twenty-one", () => {
-		expect(reviewInput.safeParse({ findings: Array(20).fill(finding) }).success).toBe(true);
-		expect(reviewInput.safeParse({ findings: Array(21).fill(finding) }).success).toBe(false);
+		expect(v.safeParse(reviewInput, { findings: Array(20).fill(finding) }).success).toBe(true);
+		expect(v.safeParse(reviewInput, { findings: Array(21).fill(finding) }).success).toBe(false);
 	});
 	const acceptsCommand = (command: string) =>
-		reviewFinding.safeParse({ ...finding, test: { ...finding.test, command } }).success;
+		v.safeParse(reviewFinding, { ...finding, test: { ...finding.test, command } }).success;
 	it("accepts a 300-character command and refuses 301", () => {
 		expect(acceptsCommand("x".repeat(300))).toBe(true);
 		expect(acceptsCommand("x".repeat(301))).toBe(false);
@@ -61,15 +62,17 @@ describe("a review submission", () => {
 	);
 	it("reads an omitted test or criterion as null and keeps its sibling findings", () => {
 		const { test: _test, criterion: _criterion, ...incomplete } = finding;
-		expect(reviewFinding.parse(incomplete)).toMatchObject({ test: null, criterion: null });
-		const { findings } = reviewInput.parse({ findings: [incomplete, finding] });
+		expect(v.parse(reviewFinding, incomplete)).toMatchObject({ test: null, criterion: null });
+		const { findings } = v.parse(reviewInput, { findings: [incomplete, finding] });
 		expect(findings.map((f) => f.test)).toEqual([null, finding.test]);
 	});
 	it("still refuses a test that is present but incomplete", () => {
-		expect(() => reviewFinding.parse({ ...finding, test: { path: "test/a.test.ts" } })).toThrow();
+		expect(() =>
+			v.parse(reviewFinding, { ...finding, test: { path: "test/a.test.ts" } }),
+		).toThrow();
 	});
 	it("strips a submitted proof claim", () => {
-		expect(reviewFinding.parse({ ...finding, proven: true })).not.toHaveProperty("proven");
+		expect(v.parse(reviewFinding, { ...finding, proven: true })).not.toHaveProperty("proven");
 	});
 });
 

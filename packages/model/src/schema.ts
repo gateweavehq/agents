@@ -1,5 +1,7 @@
 import * as v from "valibot";
 
+export { type ZodIssue, zodIssue, zodUrlExpected } from "./zod-issue";
+
 /**
  * Schemas on Valibot with zod's words and zod's behaviour where the two differ, so every refusal a
  * person or an API client reads stays as it was (AGT-391). The same builder as Gateweave ID's
@@ -40,8 +42,12 @@ const expected =
 	(issue: v.BaseIssue<unknown>): string =>
 		`Invalid input: expected ${type}, received ${received(issue.input)}`;
 
-const units = { string: "characters", array: "items" } as const;
-const lengthOf = (input: unknown) => (typeof input === "string" ? "string" : "array");
+/** The start of zod's words about a length. Another value that has a `length` was "unknown", without a unit. */
+const lengthWords = (input: unknown, bound: string): string => {
+	if (typeof input === "string") return `expected string to have ${bound} characters`;
+	if (Array.isArray(input)) return `expected array to have ${bound} items`;
+	return `expected unknown to be ${bound}`;
+};
 
 const INVALID_INPUT = "Invalid input";
 const INVALID_EMAIL = "Invalid email address";
@@ -57,9 +63,13 @@ export const unknown = () => v.unknown();
  * so `Infinity` and `NaN` are "expected number" and no bound is checked after it.
  */
 export const number = () =>
-	v.custom<number>(
-		(input) => typeof input === "number" && Number.isFinite(input),
-		expected("number"),
+	v.pipe(
+		v.custom<number>(
+			(input) => typeof input === "number" && Number.isFinite(input),
+			expected("number"),
+		),
+		// What a JSON Schema writer cannot read from the check above.
+		v.metadata({ type: "number" }),
 	);
 
 /**
@@ -68,11 +78,26 @@ export const number = () =>
  * failed check but stops before a transformation, so a transformation that changes nothing comes
  * straight after the whole-number check. The range checks after it go on, as zod's did.
  */
+/** The builder's own transforms, which stand for zod checks rather than for a zod `.transform`. */
+const CHECKS = new WeakSet<object>();
+const asCheck = <T extends object>(action: T): T => {
+	CHECKS.add(action);
+	return action;
+};
+
+/**
+ * Whether a pipe item is what zod called a transform: zod wrote no default for a value with one
+ * inside, since a default is an output and the input differs. `trim` and `toLowerCase` were checks
+ * that rewrite the value, not transforms.
+ */
+export const zodTransform = (item: { type: string }): boolean =>
+	(item.type === "transform" || item.type === "raw_transform") && !CHECKS.has(item);
+
 export const integer = () =>
 	v.pipe(
 		number(),
 		v.integer(expected("int")),
-		v.transform((whole: number) => whole),
+		asCheck(v.transform((whole: number) => whole)),
 		v.minValue(
 			Number.MIN_SAFE_INTEGER,
 			`Too small: expected int to be >=${Number.MIN_SAFE_INTEGER}`,
@@ -144,20 +169,14 @@ function measured<T extends Lengthable, A extends { "~run": (...args: never[]) =
 
 /** zod measured the length of whatever kind of value it had, and named that kind. */
 export const minLength = <T extends Lengthable>(n: number, message?: string) => {
-	const words: Message =
-		message ??
-		((issue) =>
-			`Too small: expected ${lengthOf(issue.input)} to have >=${n} ${units[lengthOf(issue.input)]}`);
+	const words: Message = message ?? ((issue) => `Too small: ${lengthWords(issue.input, `>=${n}`)}`);
 	return measured<T, v.MinLengthAction<T, number, Message>>(
 		v.minLength<T, number, Message>(n, words),
 		v.minCodePoints<string, number, Message>(n, words),
 	);
 };
 export const maxLength = <T extends Lengthable>(n: number, message?: string) => {
-	const words: Message =
-		message ??
-		((issue) =>
-			`Too big: expected ${lengthOf(issue.input)} to have <=${n} ${units[lengthOf(issue.input)]}`);
+	const words: Message = message ?? ((issue) => `Too big: ${lengthWords(issue.input, `<=${n}`)}`);
 	return measured<T, v.MaxLengthAction<T, number, Message>>(
 		v.maxLength<T, number, Message>(n, words),
 		v.maxCodePoints<string, number, Message>(n, words),
@@ -264,6 +283,47 @@ export const pipe = ((
 	);
 	return schema;
 }) as unknown as typeof v.pipe;
+
+/**
+ * Whether zod 4.6.7 stopped an option of a union at this problem: a wrong type, and a list over its
+ * maximum (its other length and pattern checks went on).
+ */
+const zodStops = (issue: v.BaseIssue<unknown>) =>
+	issue.kind === "schema" || (issue.type === "max_length" && Array.isArray(issue.input));
+
+/**
+ * zod's `z.union`: the first option that takes the value gives it back. Otherwise, if exactly one
+ * option failed without stopping, its problems are the answer; if not, one problem, "Invalid input".
+ */
+export function union<const T extends readonly [v.GenericSchema, ...v.GenericSchema[]]>(
+	options: T,
+) {
+	return withRun(
+		v.union(options, INVALID_INPUT),
+		(dataset: v.UnknownDataset, config: v.Config<v.BaseIssue<unknown>>) => {
+			const results = options.map(
+				(option) =>
+					option["~run"]({ value: dataset.value }, config) as v.OutputDataset<
+						unknown,
+						v.BaseIssue<unknown>
+					>,
+			);
+			const taken = results.find((result) => !result.issues);
+			if (taken) return taken;
+			const going = results.filter((result) => !result.issues?.some(zodStops));
+			if (going.length === 1) return going[0];
+			const issue: v.BaseIssue<unknown> = {
+				kind: "schema",
+				type: "union",
+				input: dataset.value,
+				expected: null,
+				received: received(dataset.value),
+				message: INVALID_INPUT,
+			};
+			return { typed: false, value: dataset.value, issues: [issue] };
+		},
+	);
+}
 
 /** zod refused an array where it wanted an object or a record; Valibot's take one. */
 function noArray<T extends v.GenericSchema>(schema: T, type = "object"): T {

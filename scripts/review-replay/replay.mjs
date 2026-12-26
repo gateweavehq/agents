@@ -83,15 +83,18 @@ ${model.reviewMessage(diff, view.criteria)}`;
 
 /** The reply as the product's tool takes it: the whole submission is valid, or none of it is. */
 export function parseFindings(model, reply) {
-	const parsed = model.reviewInput.safeParse(jsonIn(reply));
+	const parsed = model.v.safeParse(model.reviewInput, jsonIn(reply));
 	if (!parsed.success) {
-		const why = parsed.error.issues
+		const why = parsed.issues
 			.slice(0, 3)
-			.map((issue) => `${issue.path.join(".") || "reply"}: ${issue.message}`)
+			.map((issue) => {
+				const path = (issue.path ?? []).map((step) => step.key).join(".");
+				return `${path || "reply"}: ${issue.message}`;
+			})
 			.join("; ");
 		throw new Error(`The reply is not a valid ${model.REVIEW_TOOL} input: ${why}`);
 	}
-	return parsed.data.findings;
+	return parsed.output.findings;
 }
 
 /** `fix` is `{ diff, reason }`: a null diff says why the judge has no patch. */

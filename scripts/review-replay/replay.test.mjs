@@ -403,6 +403,15 @@ test("a missing verdict is unsure", async () => {
 	);
 });
 
+test("the reviewer reads submit_review's JSON Schema as zod's toJSONSchema wrote it", async () => {
+	// Recorded from zod 4.6.7 before the schema moved to Valibot.
+	const recorded = JSON.parse(
+		await readFile(new URL("./review-json-schema.json", import.meta.url), "utf8"),
+	);
+	// Key order survives JSON.parse, so this compares the prompt's text byte for byte.
+	assert.equal(JSON.stringify(model.reviewJsonSchema, null, 2), JSON.stringify(recorded, null, 2));
+});
+
 test("the reviewer's prompt names the pull request and carries the product's schema", () => {
 	const [entry] = splitSet([row(1)]);
 	const prompt = reviewPrompt(model, entry.reviewer, "diff --git a/x b/x\n");

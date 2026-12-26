@@ -1,5 +1,17 @@
-import { z } from "zod";
+import * as v from "valibot";
 import { CHECK_LIMITS, checkCommand } from "./checks";
+import {
+	array,
+	check,
+	gtValue,
+	integer,
+	maxLength,
+	minLength,
+	object,
+	picklist,
+	pipe,
+	string,
+} from "./schema";
 import { type AgentEngine, ENGINE_NAMES } from "./vocabulary";
 
 export const REVIEW_TOOL = "submit_review";
@@ -61,35 +73,37 @@ export function reviewGateLine(pass: ReviewGatePass): string {
 	return `The replay gate passed on ${pass.date} with ${ENGINE_NAMES[pass.engine]} on ${pass.model}: ${pass.hits} of ${REVIEW_GATE.bar.rows} seeded defects found, and ${pass.findings.real} of ${pass.findings.total} findings judged real by a reviewer from another model family (${pass.checked.real} of ${pass.checked.sample} in a blind check). Other models have not been measured.`;
 }
 
-export const reviewTest = z.object({
-	path: z.string().trim().min(1).max(REVIEW_LIMITS.testPath),
-	content: z.string().max(REVIEW_LIMITS.testContent),
+export const reviewTest = object({
+	path: pipe(string(), v.trim(), minLength(1), maxLength(REVIEW_LIMITS.testPath)),
+	content: pipe(string(), maxLength(REVIEW_LIMITS.testContent)),
 	command: checkCommand,
 });
 
-export const reviewFinding = z
-	.object({
-		severity: z.enum(REVIEW_SEVERITIES),
-		path: z
-			.string()
-			.min(1)
-			.refine((path) => !path.startsWith("./"), "Use a repository path without ./"),
-		line: z.number().int().positive(),
-		side: z.enum(["LEFT", "RIGHT"]).default("RIGHT"),
-		title: z.string().trim().min(1).max(REVIEW_LIMITS.title),
-		failingCase: z.string().trim().min(1).max(REVIEW_LIMITS.failingCase),
+export const reviewFinding = v.pipe(
+	object({
+		severity: picklist(REVIEW_SEVERITIES),
+		path: pipe(
+			string(),
+			minLength(1),
+			check((path: string) => !path.startsWith("./"), "Use a repository path without ./"),
+		),
+		line: v.pipe(integer(), gtValue(0)),
+		side: v.optional(picklist(["LEFT", "RIGHT"]), "RIGHT"),
+		title: pipe(string(), v.trim(), minLength(1), maxLength(REVIEW_LIMITS.title)),
+		failingCase: pipe(string(), v.trim(), minLength(1), maxLength(REVIEW_LIMITS.failingCase)),
 		// An omitted value is the same as null, so one incomplete finding does not refuse the rest.
-		criterion: z.string().max(REVIEW_LIMITS.criterion).nullable().default(null),
-		test: reviewTest.nullable().default(null),
-	})
-	// An empty schema accepts extra keys in the MCP catalog. Zod strips them on input.
-	.meta({ additionalProperties: {} });
+		criterion: v.optional(v.nullable(pipe(string(), maxLength(REVIEW_LIMITS.criterion))), null),
+		test: v.optional(v.nullable(reviewTest), null),
+	}),
+	// An empty schema accepts extra keys in the MCP catalog. The check strips them on input.
+	v.metadata({ additionalProperties: {} }),
+);
 
-export const reviewInput = z.object({
-	findings: z.array(reviewFinding).max(REVIEW_LIMITS.findings),
+export const reviewInput = object({
+	findings: pipe(array(reviewFinding), maxLength(REVIEW_LIMITS.findings)),
 });
-export type ReviewFinding = z.output<typeof reviewFinding>;
-export type ReviewInput = z.output<typeof reviewInput>;
+export type ReviewFinding = v.InferOutput<typeof reviewFinding>;
+export type ReviewInput = v.InferOutput<typeof reviewInput>;
 export type ReviewProof =
 	| { proven: true; exitCode: number; output: string }
 	| { proven: false; reason: string; exitCode?: number; output?: string };
