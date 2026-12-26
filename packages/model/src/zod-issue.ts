@@ -36,7 +36,11 @@ export function zodIssue(issue: v.BaseIssue<unknown>): ZodIssue {
 		case "max_length":
 		case "min_code_points":
 		case "max_code_points": {
-			const origin = Array.isArray(issue.input) ? "array" : "string";
+			const origin = Array.isArray(issue.input)
+				? "array"
+				: typeof issue.input === "string"
+					? "string"
+					: "unknown";
 			return issue.type.startsWith("min_")
 				? { origin, code: "too_small", minimum: n, inclusive: true, ...tail }
 				: { origin, code: "too_big", maximum: n, inclusive: true, ...tail };

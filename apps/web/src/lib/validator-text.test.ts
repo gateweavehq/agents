@@ -57,6 +57,39 @@ describe("the server functions' refusals", () => {
 		expect(differ.slice(0, 20)).toEqual([]);
 	});
 
+	it("name the length of a value that is neither text nor a list as zod 4.6.7 did", async () => {
+		const wrongType = {
+			expected: "string",
+			code: "invalid_type",
+			path: [],
+			message: "Invalid input: expected string, received object",
+		};
+		const empty = await answer("workspaceSlug", { length: 0 });
+		expect(JSON.parse(empty.message ?? "")).toEqual([
+			wrongType,
+			{
+				origin: "unknown",
+				code: "too_small",
+				minimum: 1,
+				inclusive: true,
+				path: [],
+				message: "Too small: expected unknown to be >=1",
+			},
+		]);
+		const long = await answer("invitationId", { length: 129 });
+		expect(JSON.parse(long.message ?? "")).toEqual([
+			wrongType,
+			{
+				origin: "unknown",
+				code: "too_big",
+				maximum: 128,
+				inclusive: true,
+				path: [],
+				message: "Too big: expected unknown to be <=128",
+			},
+		]);
+	});
+
 	it("never send the input back", async () => {
 		const secret = "kept-to-the-server";
 		const got = await answer("memoryCreate", {

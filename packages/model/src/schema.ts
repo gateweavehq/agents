@@ -42,8 +42,12 @@ const expected =
 	(issue: v.BaseIssue<unknown>): string =>
 		`Invalid input: expected ${type}, received ${received(issue.input)}`;
 
-const units = { string: "characters", array: "items" } as const;
-const lengthOf = (input: unknown) => (typeof input === "string" ? "string" : "array");
+/** The start of zod's words about a length. Another value that has a `length` was "unknown", without a unit. */
+const lengthWords = (input: unknown, bound: string): string => {
+	if (typeof input === "string") return `expected string to have ${bound} characters`;
+	if (Array.isArray(input)) return `expected array to have ${bound} items`;
+	return `expected unknown to be ${bound}`;
+};
 
 const INVALID_INPUT = "Invalid input";
 const INVALID_EMAIL = "Invalid email address";
@@ -165,20 +169,14 @@ function measured<T extends Lengthable, A extends { "~run": (...args: never[]) =
 
 /** zod measured the length of whatever kind of value it had, and named that kind. */
 export const minLength = <T extends Lengthable>(n: number, message?: string) => {
-	const words: Message =
-		message ??
-		((issue) =>
-			`Too small: expected ${lengthOf(issue.input)} to have >=${n} ${units[lengthOf(issue.input)]}`);
+	const words: Message = message ?? ((issue) => `Too small: ${lengthWords(issue.input, `>=${n}`)}`);
 	return measured<T, v.MinLengthAction<T, number, Message>>(
 		v.minLength<T, number, Message>(n, words),
 		v.minCodePoints<string, number, Message>(n, words),
 	);
 };
 export const maxLength = <T extends Lengthable>(n: number, message?: string) => {
-	const words: Message =
-		message ??
-		((issue) =>
-			`Too big: expected ${lengthOf(issue.input)} to have <=${n} ${units[lengthOf(issue.input)]}`);
+	const words: Message = message ?? ((issue) => `Too big: ${lengthWords(issue.input, `<=${n}`)}`);
 	return measured<T, v.MaxLengthAction<T, number, Message>>(
 		v.maxLength<T, number, Message>(n, words),
 		v.maxCodePoints<string, number, Message>(n, words),
