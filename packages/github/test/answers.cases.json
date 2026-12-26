@@ -1,0 +1,7333 @@
+[
+	{ "output": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" },
+	{ "output": "0123456789abcdef0123456789abcdef01234567" },
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{40}$/",
+				"path": [],
+				"message": "Invalid string: must match pattern /^[0-9a-f]{40}$/"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{40}$/",
+				"path": [],
+				"message": "Invalid string: must match pattern /^[0-9a-f]{40}$/"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{40}$/",
+				"path": [],
+				"message": "Invalid string: must match pattern /^[0-9a-f]{40}$/"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{40}$/",
+				"path": [],
+				"message": "Invalid string: must match pattern /^[0-9a-f]{40}$/"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{40}$/",
+				"path": [],
+				"message": "Invalid string: must match pattern /^[0-9a-f]{40}$/"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{40}$/",
+				"path": [],
+				"message": "Invalid string: must match pattern /^[0-9a-f]{40}$/"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{40}$/",
+				"path": [],
+				"message": "Invalid string: must match pattern /^[0-9a-f]{40}$/"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected string, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{ "output": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" } },
+	{ "output": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" } },
+	{ "output": { "sha": "0123456789abcdef0123456789abcdef01234567" } },
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{40}$/",
+				"path": ["sha"],
+				"message": "Invalid string: must match pattern /^[0-9a-f]{40}$/"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{40}$/",
+				"path": ["sha"],
+				"message": "Invalid string: must match pattern /^[0-9a-f]{40}$/"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{40}$/",
+				"path": ["sha"],
+				"message": "Invalid string: must match pattern /^[0-9a-f]{40}$/"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{40}$/",
+				"path": ["sha"],
+				"message": "Invalid string: must match pattern /^[0-9a-f]{40}$/"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{40}$/",
+				"path": ["sha"],
+				"message": "Invalid string: must match pattern /^[0-9a-f]{40}$/"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{40}$/",
+				"path": ["sha"],
+				"message": "Invalid string: must match pattern /^[0-9a-f]{40}$/"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["sha"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["sha"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["sha"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["sha"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{40}$/",
+				"path": ["sha"],
+				"message": "Invalid string: must match pattern /^[0-9a-f]{40}$/"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["sha"],
+				"message": "Invalid input: expected string, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["sha"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["sha"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["sha"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{ "output": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" } },
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["sha"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{ "output": { "object": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" } } },
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{40}$/",
+				"path": ["object", "sha"],
+				"message": "Invalid string: must match pattern /^[0-9a-f]{40}$/"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["object", "sha"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["object"],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["object"],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["object"],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["object"],
+				"message": "Invalid input: expected object, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["object"],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["object"],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["object", "sha"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["object"],
+				"message": "Invalid input: expected object, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["object"],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{ "output": { "object": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" } } },
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["object"],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{ "output": { "tree": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" } } },
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{40}$/",
+				"path": ["tree", "sha"],
+				"message": "Invalid string: must match pattern /^[0-9a-f]{40}$/"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["tree", "sha"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["tree"],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["tree"],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["tree"],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["tree"],
+				"message": "Invalid input: expected object, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["tree"],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["tree"],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["tree", "sha"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["tree"],
+				"message": "Invalid input: expected object, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["tree"],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{ "output": { "tree": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" } } },
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["tree"],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{ "output": { "status": "ahead" } },
+	{ "output": { "status": "diverged" } },
+	{ "output": { "status": "ahead" } },
+	{ "output": { "status": "behind" } },
+	{ "output": { "status": "identical" } },
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["diverged", "ahead", "behind", "identical"],
+				"path": ["status"],
+				"message": "Invalid option: expected one of \"diverged\"|\"ahead\"|\"behind\"|\"identical\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["diverged", "ahead", "behind", "identical"],
+				"path": ["status"],
+				"message": "Invalid option: expected one of \"diverged\"|\"ahead\"|\"behind\"|\"identical\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["diverged", "ahead", "behind", "identical"],
+				"path": ["status"],
+				"message": "Invalid option: expected one of \"diverged\"|\"ahead\"|\"behind\"|\"identical\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["diverged", "ahead", "behind", "identical"],
+				"path": ["status"],
+				"message": "Invalid option: expected one of \"diverged\"|\"ahead\"|\"behind\"|\"identical\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["diverged", "ahead", "behind", "identical"],
+				"path": ["status"],
+				"message": "Invalid option: expected one of \"diverged\"|\"ahead\"|\"behind\"|\"identical\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["diverged", "ahead", "behind", "identical"],
+				"path": ["status"],
+				"message": "Invalid option: expected one of \"diverged\"|\"ahead\"|\"behind\"|\"identical\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["diverged", "ahead", "behind", "identical"],
+				"path": ["status"],
+				"message": "Invalid option: expected one of \"diverged\"|\"ahead\"|\"behind\"|\"identical\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["diverged", "ahead", "behind", "identical"],
+				"path": ["status"],
+				"message": "Invalid option: expected one of \"diverged\"|\"ahead\"|\"behind\"|\"identical\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["diverged", "ahead", "behind", "identical"],
+				"path": ["status"],
+				"message": "Invalid option: expected one of \"diverged\"|\"ahead\"|\"behind\"|\"identical\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["diverged", "ahead", "behind", "identical"],
+				"path": ["status"],
+				"message": "Invalid option: expected one of \"diverged\"|\"ahead\"|\"behind\"|\"identical\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["diverged", "ahead", "behind", "identical"],
+				"path": ["status"],
+				"message": "Invalid option: expected one of \"diverged\"|\"ahead\"|\"behind\"|\"identical\""
+			}
+		]
+	},
+	{ "output": { "status": "ahead" } },
+	{ "output": { "status": "ahead" } },
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["diverged", "ahead", "behind", "identical"],
+				"path": ["status"],
+				"message": "Invalid option: expected one of \"diverged\"|\"ahead\"|\"behind\"|\"identical\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"output": {
+			"number": 7,
+			"html_url": "https://github.com/acme/app/pull/7",
+			"title": "Add a thing",
+			"state": "open",
+			"merged": false,
+			"merged_at": null,
+			"head": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "ref": "feature" },
+			"base": { "ref": "main" },
+			"draft": false,
+			"body": null,
+			"node_id": "PR_1",
+			"updated_at": "2026-12-26T17:00:00Z",
+			"additions": 3,
+			"deletions": 1,
+			"changed_files": 2
+		}
+	},
+	{
+		"output": {
+			"number": 1,
+			"html_url": "https://github.com/acme/app/pull/7",
+			"title": "Add a thing",
+			"state": "open",
+			"merged": false,
+			"merged_at": null,
+			"head": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "ref": "feature" },
+			"base": { "ref": "main" },
+			"draft": false,
+			"body": null,
+			"node_id": "PR_1",
+			"updated_at": "2026-12-26T17:00:00Z",
+			"additions": 3,
+			"deletions": 1,
+			"changed_files": 2
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": false,
+				"path": ["number"],
+				"message": "Too small: expected number to be >0"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": false,
+				"path": ["number"],
+				"message": "Too small: expected number to be >0"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "int",
+				"format": "safeint",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected int, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": false,
+				"path": ["number"],
+				"message": "Too small: expected number to be >0"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "too_big",
+				"maximum": 9007199254740991,
+				"note": "Integers must be within the safe integer range.",
+				"origin": "int",
+				"inclusive": true,
+				"path": ["number"],
+				"message": "Too big: expected int to be <=9007199254740991"
+			}
+		]
+	},
+	{
+		"output": {
+			"number": 9007199254740991,
+			"html_url": "https://github.com/acme/app/pull/7",
+			"title": "Add a thing",
+			"state": "open",
+			"merged": false,
+			"merged_at": null,
+			"head": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "ref": "feature" },
+			"base": { "ref": "main" },
+			"draft": false,
+			"body": null,
+			"node_id": "PR_1",
+			"updated_at": "2026-12-26T17:00:00Z",
+			"additions": 3,
+			"deletions": 1,
+			"changed_files": 2
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"received": "Infinity",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received Infinity"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received boolean"
+			}
+		]
+	},
+	{
+		"output": {
+			"number": 5,
+			"html_url": "https://github.com/acme/app/pull/7",
+			"title": "Add a thing",
+			"state": "open",
+			"merged": false,
+			"merged_at": null,
+			"head": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "ref": "feature" },
+			"base": { "ref": "main" },
+			"draft": false,
+			"body": null,
+			"node_id": "PR_1",
+			"updated_at": "2026-12-26T17:00:00Z",
+			"additions": 3,
+			"deletions": 1,
+			"changed_files": 2
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"received": "NaN",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"number": 7,
+			"html_url": "https://github.com/acme/app/pull/7",
+			"title": "Add a thing",
+			"state": "open",
+			"merged": false,
+			"merged_at": null,
+			"head": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "ref": "feature" },
+			"base": { "ref": "main" },
+			"draft": false,
+			"body": null,
+			"node_id": "PR_1",
+			"updated_at": "2026-12-26T17:00:00Z",
+			"additions": 3,
+			"deletions": 1,
+			"changed_files": 2
+		}
+	},
+	{
+		"output": {
+			"number": 7,
+			"html_url": "https://github.com/acme/app/pull/7",
+			"title": "Add a thing",
+			"state": "open",
+			"merged": false,
+			"merged_at": null,
+			"head": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "ref": "feature" },
+			"base": { "ref": "main" },
+			"draft": false,
+			"body": null,
+			"node_id": "PR_1",
+			"updated_at": "2026-12-26T17:00:00Z",
+			"additions": 3,
+			"deletions": 1,
+			"changed_files": 2
+		}
+	},
+	{
+		"output": {
+			"number": 7,
+			"html_url": "https://github.com/acme/app/pull/7",
+			"title": "Add a thing",
+			"state": "open",
+			"merged": false,
+			"merged_at": null,
+			"head": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "ref": "feature" },
+			"base": { "ref": "main" },
+			"draft": false,
+			"body": null,
+			"node_id": "PR_1",
+			"updated_at": "2026-12-26T17:00:00Z",
+			"additions": 3,
+			"deletions": 1,
+			"changed_files": 2
+		}
+	},
+	{
+		"output": {
+			"number": 7,
+			"html_url": "http://example.com",
+			"title": "Add a thing",
+			"state": "open",
+			"merged": false,
+			"merged_at": null,
+			"head": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "ref": "feature" },
+			"base": { "ref": "main" },
+			"draft": false,
+			"body": null,
+			"node_id": "PR_1",
+			"updated_at": "2026-12-26T17:00:00Z",
+			"additions": 3,
+			"deletions": 1,
+			"changed_files": 2
+		}
+	},
+	{
+		"output": {
+			"number": 7,
+			"html_url": "mailto:a@b.c",
+			"title": "Add a thing",
+			"state": "open",
+			"merged": false,
+			"merged_at": null,
+			"head": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "ref": "feature" },
+			"base": { "ref": "main" },
+			"draft": false,
+			"body": null,
+			"node_id": "PR_1",
+			"updated_at": "2026-12-26T17:00:00Z",
+			"additions": 3,
+			"deletions": 1,
+			"changed_files": 2
+		}
+	},
+	{
+		"issues": [
+			{ "code": "invalid_format", "format": "url", "path": ["html_url"], "message": "Invalid URL" }
+		]
+	},
+	{
+		"issues": [
+			{ "code": "invalid_format", "format": "url", "path": ["html_url"], "message": "Invalid URL" }
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["html_url"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["html_url"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["html_url"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["html_url"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{ "code": "invalid_format", "format": "url", "path": ["html_url"], "message": "Invalid URL" }
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["html_url"],
+				"message": "Invalid input: expected string, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["html_url"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["html_url"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"number": 7,
+			"html_url": "https://github.com/acme/app/pull/7",
+			"title": "",
+			"state": "open",
+			"merged": false,
+			"merged_at": null,
+			"head": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "ref": "feature" },
+			"base": { "ref": "main" },
+			"draft": false,
+			"body": null,
+			"node_id": "PR_1",
+			"updated_at": "2026-12-26T17:00:00Z",
+			"additions": 3,
+			"deletions": 1,
+			"changed_files": 2
+		}
+	},
+	{
+		"output": {
+			"number": 7,
+			"html_url": "https://github.com/acme/app/pull/7",
+			"title": "x",
+			"state": "open",
+			"merged": false,
+			"merged_at": null,
+			"head": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "ref": "feature" },
+			"base": { "ref": "main" },
+			"draft": false,
+			"body": null,
+			"node_id": "PR_1",
+			"updated_at": "2026-12-26T17:00:00Z",
+			"additions": 3,
+			"deletions": 1,
+			"changed_files": 2
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["title"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["title"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["title"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["title"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"output": {
+			"number": 7,
+			"html_url": "https://github.com/acme/app/pull/7",
+			"title": "Add a thing",
+			"state": "open",
+			"merged": false,
+			"merged_at": null,
+			"head": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "ref": "feature" },
+			"base": { "ref": "main" },
+			"draft": false,
+			"body": null,
+			"node_id": "PR_1",
+			"updated_at": "2026-12-26T17:00:00Z",
+			"additions": 3,
+			"deletions": 1,
+			"changed_files": 2
+		}
+	},
+	{
+		"output": {
+			"number": 7,
+			"html_url": "https://github.com/acme/app/pull/7",
+			"title": "Add a thing",
+			"state": "closed",
+			"merged": false,
+			"merged_at": null,
+			"head": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "ref": "feature" },
+			"base": { "ref": "main" },
+			"draft": false,
+			"body": null,
+			"node_id": "PR_1",
+			"updated_at": "2026-12-26T17:00:00Z",
+			"additions": 3,
+			"deletions": 1,
+			"changed_files": 2
+		}
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open", "closed"],
+				"path": ["state"],
+				"message": "Invalid option: expected one of \"open\"|\"closed\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open", "closed"],
+				"path": ["state"],
+				"message": "Invalid option: expected one of \"open\"|\"closed\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open", "closed"],
+				"path": ["state"],
+				"message": "Invalid option: expected one of \"open\"|\"closed\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open", "closed"],
+				"path": ["state"],
+				"message": "Invalid option: expected one of \"open\"|\"closed\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open", "closed"],
+				"path": ["state"],
+				"message": "Invalid option: expected one of \"open\"|\"closed\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open", "closed"],
+				"path": ["state"],
+				"message": "Invalid option: expected one of \"open\"|\"closed\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open", "closed"],
+				"path": ["state"],
+				"message": "Invalid option: expected one of \"open\"|\"closed\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open", "closed"],
+				"path": ["state"],
+				"message": "Invalid option: expected one of \"open\"|\"closed\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open", "closed"],
+				"path": ["state"],
+				"message": "Invalid option: expected one of \"open\"|\"closed\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open", "closed"],
+				"path": ["state"],
+				"message": "Invalid option: expected one of \"open\"|\"closed\""
+			}
+		]
+	},
+	{
+		"output": {
+			"number": 7,
+			"html_url": "https://github.com/acme/app/pull/7",
+			"title": "Add a thing",
+			"state": "open",
+			"merged": true,
+			"merged_at": null,
+			"head": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "ref": "feature" },
+			"base": { "ref": "main" },
+			"draft": false,
+			"body": null,
+			"node_id": "PR_1",
+			"updated_at": "2026-12-26T17:00:00Z",
+			"additions": 3,
+			"deletions": 1,
+			"changed_files": 2
+		}
+	},
+	{
+		"output": {
+			"number": 7,
+			"html_url": "https://github.com/acme/app/pull/7",
+			"title": "Add a thing",
+			"state": "open",
+			"merged": false,
+			"merged_at": null,
+			"head": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "ref": "feature" },
+			"base": { "ref": "main" },
+			"draft": false,
+			"body": null,
+			"node_id": "PR_1",
+			"updated_at": "2026-12-26T17:00:00Z",
+			"additions": 3,
+			"deletions": 1,
+			"changed_files": 2
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "boolean",
+				"code": "invalid_type",
+				"path": ["merged"],
+				"message": "Invalid input: expected boolean, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "boolean",
+				"code": "invalid_type",
+				"path": ["merged"],
+				"message": "Invalid input: expected boolean, received null"
+			}
+		]
+	},
+	{
+		"output": {
+			"number": 7,
+			"html_url": "https://github.com/acme/app/pull/7",
+			"title": "Add a thing",
+			"state": "open",
+			"merged": false,
+			"merged_at": "2026-12-26T17:00:00Z",
+			"head": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "ref": "feature" },
+			"base": { "ref": "main" },
+			"draft": false,
+			"body": null,
+			"node_id": "PR_1",
+			"updated_at": "2026-12-26T17:00:00Z",
+			"additions": 3,
+			"deletions": 1,
+			"changed_files": 2
+		}
+	},
+	{
+		"output": {
+			"number": 7,
+			"html_url": "https://github.com/acme/app/pull/7",
+			"title": "Add a thing",
+			"state": "open",
+			"merged": false,
+			"merged_at": null,
+			"head": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "ref": "feature" },
+			"base": { "ref": "main" },
+			"draft": false,
+			"body": null,
+			"node_id": "PR_1",
+			"updated_at": "2026-12-26T17:00:00Z",
+			"additions": 3,
+			"deletions": 1,
+			"changed_files": 2
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["merged_at"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"number": 7,
+			"html_url": "https://github.com/acme/app/pull/7",
+			"title": "Add a thing",
+			"state": "open",
+			"merged": false,
+			"merged_at": "",
+			"head": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "ref": "feature" },
+			"base": { "ref": "main" },
+			"draft": false,
+			"body": null,
+			"node_id": "PR_1",
+			"updated_at": "2026-12-26T17:00:00Z",
+			"additions": 3,
+			"deletions": 1,
+			"changed_files": 2
+		}
+	},
+	{
+		"output": {
+			"number": 7,
+			"html_url": "https://github.com/acme/app/pull/7",
+			"title": "Add a thing",
+			"state": "open",
+			"merged": false,
+			"merged_at": null,
+			"head": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "ref": "x" },
+			"base": { "ref": "main" },
+			"draft": false,
+			"body": null,
+			"node_id": "PR_1",
+			"updated_at": "2026-12-26T17:00:00Z",
+			"additions": 3,
+			"deletions": 1,
+			"changed_files": 2
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{40}$/",
+				"path": ["head", "sha"],
+				"message": "Invalid string: must match pattern /^[0-9a-f]{40}$/"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["head", "ref"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["head", "ref"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["head"],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["head"],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["head"],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["head"],
+				"message": "Invalid input: expected object, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["head"],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["head"],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["head", "sha"],
+				"message": "Invalid input: expected string, received undefined"
+			},
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["head", "ref"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["head"],
+				"message": "Invalid input: expected object, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"number": 7,
+			"html_url": "https://github.com/acme/app/pull/7",
+			"title": "Add a thing",
+			"state": "open",
+			"merged": false,
+			"merged_at": null,
+			"head": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "ref": "feature" },
+			"base": { "ref": "main" },
+			"draft": false,
+			"body": null,
+			"node_id": "PR_1",
+			"updated_at": "2026-12-26T17:00:00Z",
+			"additions": 3,
+			"deletions": 1,
+			"changed_files": 2
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["base", "ref"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["base", "ref"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["base"],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["base"],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"output": {
+			"number": 7,
+			"html_url": "https://github.com/acme/app/pull/7",
+			"title": "Add a thing",
+			"state": "open",
+			"merged": false,
+			"merged_at": null,
+			"head": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "ref": "feature" },
+			"base": { "ref": "main" },
+			"draft": true,
+			"body": null,
+			"node_id": "PR_1",
+			"updated_at": "2026-12-26T17:00:00Z",
+			"additions": 3,
+			"deletions": 1,
+			"changed_files": 2
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "boolean",
+				"code": "invalid_type",
+				"path": ["draft"],
+				"message": "Invalid input: expected boolean, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "boolean",
+				"code": "invalid_type",
+				"path": ["draft"],
+				"message": "Invalid input: expected boolean, received null"
+			}
+		]
+	},
+	{
+		"output": {
+			"number": 7,
+			"html_url": "https://github.com/acme/app/pull/7",
+			"title": "Add a thing",
+			"state": "open",
+			"merged": false,
+			"merged_at": null,
+			"head": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "ref": "feature" },
+			"base": { "ref": "main" },
+			"draft": false,
+			"body": "",
+			"node_id": "PR_1",
+			"updated_at": "2026-12-26T17:00:00Z",
+			"additions": 3,
+			"deletions": 1,
+			"changed_files": 2
+		}
+	},
+	{
+		"output": {
+			"number": 7,
+			"html_url": "https://github.com/acme/app/pull/7",
+			"title": "Add a thing",
+			"state": "open",
+			"merged": false,
+			"merged_at": null,
+			"head": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "ref": "feature" },
+			"base": { "ref": "main" },
+			"draft": false,
+			"body": "text",
+			"node_id": "PR_1",
+			"updated_at": "2026-12-26T17:00:00Z",
+			"additions": 3,
+			"deletions": 1,
+			"changed_files": 2
+		}
+	},
+	{
+		"output": {
+			"number": 7,
+			"html_url": "https://github.com/acme/app/pull/7",
+			"title": "Add a thing",
+			"state": "open",
+			"merged": false,
+			"merged_at": null,
+			"head": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "ref": "feature" },
+			"base": { "ref": "main" },
+			"draft": false,
+			"body": null,
+			"node_id": "PR_1",
+			"updated_at": "2026-12-26T17:00:00Z",
+			"additions": 3,
+			"deletions": 1,
+			"changed_files": 2
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["body"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"number": 7,
+			"html_url": "https://github.com/acme/app/pull/7",
+			"title": "Add a thing",
+			"state": "open",
+			"merged": false,
+			"merged_at": null,
+			"head": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "ref": "feature" },
+			"base": { "ref": "main" },
+			"draft": false,
+			"body": null,
+			"node_id": "",
+			"updated_at": "2026-12-26T17:00:00Z",
+			"additions": 3,
+			"deletions": 1,
+			"changed_files": 2
+		}
+	},
+	{
+		"output": {
+			"number": 7,
+			"html_url": "https://github.com/acme/app/pull/7",
+			"title": "Add a thing",
+			"state": "open",
+			"merged": false,
+			"merged_at": null,
+			"head": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "ref": "feature" },
+			"base": { "ref": "main" },
+			"draft": false,
+			"body": null,
+			"node_id": "x",
+			"updated_at": "2026-12-26T17:00:00Z",
+			"additions": 3,
+			"deletions": 1,
+			"changed_files": 2
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["node_id"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["node_id"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"output": {
+			"number": 7,
+			"html_url": "https://github.com/acme/app/pull/7",
+			"title": "Add a thing",
+			"state": "open",
+			"merged": false,
+			"merged_at": null,
+			"head": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "ref": "feature" },
+			"base": { "ref": "main" },
+			"draft": false,
+			"body": null,
+			"updated_at": "2026-12-26T17:00:00Z",
+			"additions": 3,
+			"deletions": 1,
+			"changed_files": 2
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["node_id"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"output": {
+			"number": 7,
+			"html_url": "https://github.com/acme/app/pull/7",
+			"title": "Add a thing",
+			"state": "open",
+			"merged": false,
+			"merged_at": null,
+			"head": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "ref": "feature" },
+			"base": { "ref": "main" },
+			"draft": false,
+			"body": null,
+			"node_id": "PR_1",
+			"updated_at": "2026-12-26T17:00:00Z",
+			"additions": 3,
+			"deletions": 1,
+			"changed_files": 2
+		}
+	},
+	{
+		"output": {
+			"number": 7,
+			"html_url": "https://github.com/acme/app/pull/7",
+			"title": "Add a thing",
+			"state": "open",
+			"merged": false,
+			"merged_at": null,
+			"head": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "ref": "feature" },
+			"base": { "ref": "main" },
+			"draft": false,
+			"body": null,
+			"node_id": "PR_1",
+			"updated_at": "2026-12-26T17:00:00.123Z",
+			"additions": 3,
+			"deletions": 1,
+			"changed_files": 2
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "datetime",
+				"pattern": "/^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$/",
+				"path": ["updated_at"],
+				"message": "Invalid ISO datetime"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "datetime",
+				"pattern": "/^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$/",
+				"path": ["updated_at"],
+				"message": "Invalid ISO datetime"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "datetime",
+				"pattern": "/^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$/",
+				"path": ["updated_at"],
+				"message": "Invalid ISO datetime"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "datetime",
+				"pattern": "/^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$/",
+				"path": ["updated_at"],
+				"message": "Invalid ISO datetime"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["updated_at"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["updated_at"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"output": {
+			"number": 7,
+			"html_url": "https://github.com/acme/app/pull/7",
+			"title": "Add a thing",
+			"state": "open",
+			"merged": false,
+			"merged_at": null,
+			"head": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "ref": "feature" },
+			"base": { "ref": "main" },
+			"draft": false,
+			"body": null,
+			"node_id": "PR_1",
+			"updated_at": "2026-12-26T17:00:00Z",
+			"additions": 0,
+			"deletions": 1,
+			"changed_files": 2
+		}
+	},
+	{
+		"output": {
+			"number": 7,
+			"html_url": "https://github.com/acme/app/pull/7",
+			"title": "Add a thing",
+			"state": "open",
+			"merged": false,
+			"merged_at": null,
+			"head": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "ref": "feature" },
+			"base": { "ref": "main" },
+			"draft": false,
+			"body": null,
+			"node_id": "PR_1",
+			"updated_at": "2026-12-26T17:00:00Z",
+			"additions": 3,
+			"deletions": 1,
+			"changed_files": 2
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": true,
+				"path": ["additions"],
+				"message": "Too small: expected number to be >=0"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "int",
+				"format": "safeint",
+				"code": "invalid_type",
+				"path": ["additions"],
+				"message": "Invalid input: expected int, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "too_big",
+				"maximum": 9007199254740991,
+				"note": "Integers must be within the safe integer range.",
+				"origin": "int",
+				"inclusive": true,
+				"path": ["additions"],
+				"message": "Too big: expected int to be <=9007199254740991"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["additions"],
+				"message": "Invalid input: expected number, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["additions"],
+				"message": "Invalid input: expected number, received null"
+			}
+		]
+	},
+	{
+		"output": {
+			"number": 7,
+			"html_url": "https://github.com/acme/app/pull/7",
+			"title": "Add a thing",
+			"state": "open",
+			"merged": false,
+			"merged_at": null,
+			"head": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "ref": "feature" },
+			"base": { "ref": "main" },
+			"draft": false,
+			"body": null,
+			"node_id": "PR_1",
+			"updated_at": "2026-12-26T17:00:00Z",
+			"additions": 3,
+			"deletions": 0,
+			"changed_files": 2
+		}
+	},
+	{
+		"output": {
+			"number": 7,
+			"html_url": "https://github.com/acme/app/pull/7",
+			"title": "Add a thing",
+			"state": "open",
+			"merged": false,
+			"merged_at": null,
+			"head": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "ref": "feature" },
+			"base": { "ref": "main" },
+			"draft": false,
+			"body": null,
+			"node_id": "PR_1",
+			"updated_at": "2026-12-26T17:00:00Z",
+			"additions": 3,
+			"deletions": 3,
+			"changed_files": 2
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": true,
+				"path": ["deletions"],
+				"message": "Too small: expected number to be >=0"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "int",
+				"format": "safeint",
+				"code": "invalid_type",
+				"path": ["deletions"],
+				"message": "Invalid input: expected int, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "too_big",
+				"maximum": 9007199254740991,
+				"note": "Integers must be within the safe integer range.",
+				"origin": "int",
+				"inclusive": true,
+				"path": ["deletions"],
+				"message": "Too big: expected int to be <=9007199254740991"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["deletions"],
+				"message": "Invalid input: expected number, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["deletions"],
+				"message": "Invalid input: expected number, received null"
+			}
+		]
+	},
+	{
+		"output": {
+			"number": 7,
+			"html_url": "https://github.com/acme/app/pull/7",
+			"title": "Add a thing",
+			"state": "open",
+			"merged": false,
+			"merged_at": null,
+			"head": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "ref": "feature" },
+			"base": { "ref": "main" },
+			"draft": false,
+			"body": null,
+			"node_id": "PR_1",
+			"updated_at": "2026-12-26T17:00:00Z",
+			"additions": 3,
+			"deletions": 1,
+			"changed_files": 0
+		}
+	},
+	{
+		"output": {
+			"number": 7,
+			"html_url": "https://github.com/acme/app/pull/7",
+			"title": "Add a thing",
+			"state": "open",
+			"merged": false,
+			"merged_at": null,
+			"head": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "ref": "feature" },
+			"base": { "ref": "main" },
+			"draft": false,
+			"body": null,
+			"node_id": "PR_1",
+			"updated_at": "2026-12-26T17:00:00Z",
+			"additions": 3,
+			"deletions": 1,
+			"changed_files": 3
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": true,
+				"path": ["changed_files"],
+				"message": "Too small: expected number to be >=0"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "int",
+				"format": "safeint",
+				"code": "invalid_type",
+				"path": ["changed_files"],
+				"message": "Invalid input: expected int, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "too_big",
+				"maximum": 9007199254740991,
+				"note": "Integers must be within the safe integer range.",
+				"origin": "int",
+				"inclusive": true,
+				"path": ["changed_files"],
+				"message": "Too big: expected int to be <=9007199254740991"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["changed_files"],
+				"message": "Invalid input: expected number, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["changed_files"],
+				"message": "Invalid input: expected number, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["html_url"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["title"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open", "closed"],
+				"path": ["state"],
+				"message": "Invalid option: expected one of \"open\"|\"closed\""
+			}
+		]
+	},
+	{
+		"output": {
+			"number": 7,
+			"html_url": "https://github.com/acme/app/pull/7",
+			"title": "Add a thing",
+			"state": "open",
+			"merged_at": null,
+			"head": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "ref": "feature" },
+			"base": { "ref": "main" },
+			"draft": false,
+			"body": null,
+			"node_id": "PR_1",
+			"updated_at": "2026-12-26T17:00:00Z",
+			"additions": 3,
+			"deletions": 1,
+			"changed_files": 2
+		}
+	},
+	{
+		"output": {
+			"number": 7,
+			"html_url": "https://github.com/acme/app/pull/7",
+			"title": "Add a thing",
+			"state": "open",
+			"merged": false,
+			"head": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "ref": "feature" },
+			"base": { "ref": "main" },
+			"draft": false,
+			"body": null,
+			"node_id": "PR_1",
+			"updated_at": "2026-12-26T17:00:00Z",
+			"additions": 3,
+			"deletions": 1,
+			"changed_files": 2
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["head"],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"output": {
+			"number": 7,
+			"html_url": "https://github.com/acme/app/pull/7",
+			"title": "Add a thing",
+			"state": "open",
+			"merged": false,
+			"merged_at": null,
+			"head": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "ref": "feature" },
+			"draft": false,
+			"body": null,
+			"node_id": "PR_1",
+			"updated_at": "2026-12-26T17:00:00Z",
+			"additions": 3,
+			"deletions": 1,
+			"changed_files": 2
+		}
+	},
+	{
+		"output": {
+			"number": 7,
+			"html_url": "https://github.com/acme/app/pull/7",
+			"title": "Add a thing",
+			"state": "open",
+			"merged": false,
+			"merged_at": null,
+			"head": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "ref": "feature" },
+			"base": { "ref": "main" },
+			"body": null,
+			"node_id": "PR_1",
+			"updated_at": "2026-12-26T17:00:00Z",
+			"additions": 3,
+			"deletions": 1,
+			"changed_files": 2
+		}
+	},
+	{
+		"output": {
+			"number": 7,
+			"html_url": "https://github.com/acme/app/pull/7",
+			"title": "Add a thing",
+			"state": "open",
+			"merged": false,
+			"merged_at": null,
+			"head": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "ref": "feature" },
+			"base": { "ref": "main" },
+			"draft": false,
+			"node_id": "PR_1",
+			"updated_at": "2026-12-26T17:00:00Z",
+			"additions": 3,
+			"deletions": 1,
+			"changed_files": 2
+		}
+	},
+	{
+		"output": {
+			"number": 7,
+			"html_url": "https://github.com/acme/app/pull/7",
+			"title": "Add a thing",
+			"state": "open",
+			"merged": false,
+			"merged_at": null,
+			"head": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "ref": "feature" },
+			"base": { "ref": "main" },
+			"draft": false,
+			"body": null,
+			"updated_at": "2026-12-26T17:00:00Z",
+			"additions": 3,
+			"deletions": 1,
+			"changed_files": 2
+		}
+	},
+	{
+		"output": {
+			"number": 7,
+			"html_url": "https://github.com/acme/app/pull/7",
+			"title": "Add a thing",
+			"state": "open",
+			"merged": false,
+			"merged_at": null,
+			"head": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "ref": "feature" },
+			"base": { "ref": "main" },
+			"draft": false,
+			"body": null,
+			"node_id": "PR_1",
+			"additions": 3,
+			"deletions": 1,
+			"changed_files": 2
+		}
+	},
+	{
+		"output": {
+			"number": 7,
+			"html_url": "https://github.com/acme/app/pull/7",
+			"title": "Add a thing",
+			"state": "open",
+			"merged": false,
+			"merged_at": null,
+			"head": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "ref": "feature" },
+			"base": { "ref": "main" },
+			"draft": false,
+			"body": null,
+			"node_id": "PR_1",
+			"updated_at": "2026-12-26T17:00:00Z",
+			"deletions": 1,
+			"changed_files": 2
+		}
+	},
+	{
+		"output": {
+			"number": 7,
+			"html_url": "https://github.com/acme/app/pull/7",
+			"title": "Add a thing",
+			"state": "open",
+			"merged": false,
+			"merged_at": null,
+			"head": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "ref": "feature" },
+			"base": { "ref": "main" },
+			"draft": false,
+			"body": null,
+			"node_id": "PR_1",
+			"updated_at": "2026-12-26T17:00:00Z",
+			"additions": 3,
+			"changed_files": 2
+		}
+	},
+	{
+		"output": {
+			"number": 7,
+			"html_url": "https://github.com/acme/app/pull/7",
+			"title": "Add a thing",
+			"state": "open",
+			"merged": false,
+			"merged_at": null,
+			"head": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "ref": "feature" },
+			"base": { "ref": "main" },
+			"draft": false,
+			"body": null,
+			"node_id": "PR_1",
+			"updated_at": "2026-12-26T17:00:00Z",
+			"additions": 3,
+			"deletions": 1
+		}
+	},
+	{
+		"output": {
+			"number": 7,
+			"html_url": "https://github.com/acme/app/pull/7",
+			"title": "Add a thing",
+			"state": "open",
+			"merged": false,
+			"merged_at": null,
+			"head": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "ref": "feature" },
+			"base": { "ref": "main" },
+			"draft": false,
+			"body": null,
+			"node_id": "PR_1",
+			"updated_at": "2026-12-26T17:00:00Z",
+			"additions": 3,
+			"deletions": 1,
+			"changed_files": 2
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received undefined"
+			},
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["html_url"],
+				"message": "Invalid input: expected string, received undefined"
+			},
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["title"],
+				"message": "Invalid input: expected string, received undefined"
+			},
+			{
+				"code": "invalid_value",
+				"values": ["open", "closed"],
+				"path": ["state"],
+				"message": "Invalid option: expected one of \"open\"|\"closed\""
+			},
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["head"],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{ "output": { "head": { "repo": { "id": "42" } }, "base": { "repo": { "id": "43" } } } },
+	{ "output": { "head": { "repo": { "id": "42" } }, "base": { "repo": { "id": "43" } } } },
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": false,
+				"path": ["head", "repo", "id"],
+				"message": "Too small: expected number to be >0"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "too_big",
+				"maximum": 9007199254740991,
+				"note": "Integers must be within the safe integer range.",
+				"origin": "int",
+				"inclusive": true,
+				"path": ["head", "repo", "id"],
+				"message": "Too big: expected int to be <=9007199254740991"
+			},
+			{
+				"code": "too_big",
+				"maximum": 9007199254740991,
+				"note": "Integers must be within the safe integer range.",
+				"origin": "int",
+				"inclusive": true,
+				"path": ["head", "repo", "id"],
+				"message": "Too big: expected int to be <=9007199254740991"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["head", "repo", "id"],
+				"message": "Invalid input: expected number, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["head", "repo", "id"],
+				"message": "Invalid input: expected number, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["head", "repo"],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["head", "repo"],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["head", "repo"],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["head"],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["head"],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["head"],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["head"],
+				"message": "Invalid input: expected object, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["head"],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["head"],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["head", "repo"],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["head"],
+				"message": "Invalid input: expected object, received NaN"
+			}
+		]
+	},
+	{ "output": { "head": { "repo": { "id": "42" } }, "base": { "repo": { "id": "42" } } } },
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": false,
+				"path": ["base", "repo", "id"],
+				"message": "Too small: expected number to be >0"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "too_big",
+				"maximum": 9007199254740991,
+				"note": "Integers must be within the safe integer range.",
+				"origin": "int",
+				"inclusive": true,
+				"path": ["base", "repo", "id"],
+				"message": "Too big: expected int to be <=9007199254740991"
+			},
+			{
+				"code": "too_big",
+				"maximum": 9007199254740991,
+				"note": "Integers must be within the safe integer range.",
+				"origin": "int",
+				"inclusive": true,
+				"path": ["base", "repo", "id"],
+				"message": "Too big: expected int to be <=9007199254740991"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["base", "repo", "id"],
+				"message": "Invalid input: expected number, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["base", "repo", "id"],
+				"message": "Invalid input: expected number, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["base", "repo"],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["base", "repo"],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["base", "repo"],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["base"],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["base"],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["base"],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["base"],
+				"message": "Invalid input: expected object, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["base"],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["base"],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["base", "repo"],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["base"],
+				"message": "Invalid input: expected object, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["head"],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["base"],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{ "output": { "head": { "repo": { "id": "42" } }, "base": { "repo": { "id": "43" } } } },
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["head"],
+				"message": "Invalid input: expected object, received undefined"
+			},
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["base"],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{ "output": [] },
+	{
+		"output": [
+			{ "commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "body": "x", "state": "COMMENTED" }
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": [0, "body"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{40}$/",
+				"path": [0, "commit_id"],
+				"message": "Invalid string: must match pattern /^[0-9a-f]{40}$/"
+			},
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": [0, "state"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [0],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected array, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected array, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected array, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected array, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected array, received string"
+			}
+		]
+	},
+	{ "output": [] },
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected array, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected array, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"number": 7,
+			"state": "open",
+			"head": {
+				"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"ref": "feature",
+				"repo": { "id": 42 }
+			}
+		}
+	},
+	{
+		"output": {
+			"number": 1,
+			"state": "open",
+			"head": {
+				"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"ref": "feature",
+				"repo": { "id": 42 }
+			}
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": false,
+				"path": ["number"],
+				"message": "Too small: expected number to be >0"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": false,
+				"path": ["number"],
+				"message": "Too small: expected number to be >0"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "int",
+				"format": "safeint",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected int, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": false,
+				"path": ["number"],
+				"message": "Too small: expected number to be >0"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "too_big",
+				"maximum": 9007199254740991,
+				"note": "Integers must be within the safe integer range.",
+				"origin": "int",
+				"inclusive": true,
+				"path": ["number"],
+				"message": "Too big: expected int to be <=9007199254740991"
+			}
+		]
+	},
+	{
+		"output": {
+			"number": 9007199254740991,
+			"state": "open",
+			"head": {
+				"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"ref": "feature",
+				"repo": { "id": 42 }
+			}
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"received": "Infinity",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received Infinity"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received boolean"
+			}
+		]
+	},
+	{
+		"output": {
+			"number": 5,
+			"state": "open",
+			"head": {
+				"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"ref": "feature",
+				"repo": { "id": 42 }
+			}
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"received": "NaN",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"number": 7,
+			"state": "open",
+			"head": {
+				"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"ref": "feature",
+				"repo": { "id": 42 }
+			}
+		}
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open"],
+				"path": ["state"],
+				"message": "Invalid input: expected \"open\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open"],
+				"path": ["state"],
+				"message": "Invalid input: expected \"open\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open"],
+				"path": ["state"],
+				"message": "Invalid input: expected \"open\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open"],
+				"path": ["state"],
+				"message": "Invalid input: expected \"open\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open"],
+				"path": ["state"],
+				"message": "Invalid input: expected \"open\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open"],
+				"path": ["state"],
+				"message": "Invalid input: expected \"open\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open"],
+				"path": ["state"],
+				"message": "Invalid input: expected \"open\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open"],
+				"path": ["state"],
+				"message": "Invalid input: expected \"open\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open"],
+				"path": ["state"],
+				"message": "Invalid input: expected \"open\""
+			}
+		]
+	},
+	{
+		"output": {
+			"number": 7,
+			"state": "open",
+			"head": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "ref": "x" }
+		}
+	},
+	{
+		"output": {
+			"number": 7,
+			"state": "open",
+			"head": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "ref": "x", "repo": null }
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["head", "ref"],
+				"message": "Too small: expected string to have >=1 characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["head", "ref"],
+				"message": "Too small: expected string to have >=1 characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": false,
+				"path": ["head", "repo", "id"],
+				"message": "Too small: expected number to be >0"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["head", "repo", "id"],
+				"message": "Invalid input: expected number, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{40}$/",
+				"path": ["head", "sha"],
+				"message": "Invalid string: must match pattern /^[0-9a-f]{40}$/"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["head"],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["head"],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["head"],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["head"],
+				"message": "Invalid input: expected object, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["head"],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["head"],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["head", "sha"],
+				"message": "Invalid input: expected string, received undefined"
+			},
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["head", "ref"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["head"],
+				"message": "Invalid input: expected object, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open"],
+				"path": ["state"],
+				"message": "Invalid input: expected \"open\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["head"],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"output": {
+			"number": 7,
+			"state": "open",
+			"head": {
+				"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"ref": "feature",
+				"repo": { "id": 42 }
+			}
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received undefined"
+			},
+			{
+				"code": "invalid_value",
+				"values": ["open"],
+				"path": ["state"],
+				"message": "Invalid input: expected \"open\""
+			},
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["head"],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"output": {
+			"state": "closed",
+			"head": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "repo": { "id": 42 } }
+		}
+	},
+	{
+		"output": {
+			"state": "open",
+			"head": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "repo": { "id": 42 } }
+		}
+	},
+	{
+		"output": {
+			"state": "closed",
+			"head": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "repo": { "id": 42 } }
+		}
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open", "closed"],
+				"path": ["state"],
+				"message": "Invalid option: expected one of \"open\"|\"closed\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open", "closed"],
+				"path": ["state"],
+				"message": "Invalid option: expected one of \"open\"|\"closed\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open", "closed"],
+				"path": ["state"],
+				"message": "Invalid option: expected one of \"open\"|\"closed\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open", "closed"],
+				"path": ["state"],
+				"message": "Invalid option: expected one of \"open\"|\"closed\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open", "closed"],
+				"path": ["state"],
+				"message": "Invalid option: expected one of \"open\"|\"closed\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open", "closed"],
+				"path": ["state"],
+				"message": "Invalid option: expected one of \"open\"|\"closed\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open", "closed"],
+				"path": ["state"],
+				"message": "Invalid option: expected one of \"open\"|\"closed\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open", "closed"],
+				"path": ["state"],
+				"message": "Invalid option: expected one of \"open\"|\"closed\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open", "closed"],
+				"path": ["state"],
+				"message": "Invalid option: expected one of \"open\"|\"closed\""
+			}
+		]
+	},
+	{
+		"output": {
+			"state": "closed",
+			"head": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "repo": null }
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["head", "repo"],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": false,
+				"path": ["head", "repo", "id"],
+				"message": "Too small: expected number to be >0"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["head"],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["head"],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["head"],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["head"],
+				"message": "Invalid input: expected object, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["head"],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["head"],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["head", "sha"],
+				"message": "Invalid input: expected string, received undefined"
+			},
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["head", "repo"],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["head"],
+				"message": "Invalid input: expected object, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open", "closed"],
+				"path": ["state"],
+				"message": "Invalid option: expected one of \"open\"|\"closed\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["head"],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"output": {
+			"state": "closed",
+			"head": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "repo": { "id": 42 } }
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open", "closed"],
+				"path": ["state"],
+				"message": "Invalid option: expected one of \"open\"|\"closed\""
+			},
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["head"],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"output": {
+			"merge_base_commit": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" },
+			"files": [
+				{ "filename": "a.ts", "status": "modified" },
+				{ "filename": "a.ts", "status": "renamed", "previous_filename": "b.ts" }
+			]
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{40}$/",
+				"path": ["merge_base_commit", "sha"],
+				"message": "Invalid string: must match pattern /^[0-9a-f]{40}$/"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["merge_base_commit", "sha"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["merge_base_commit"],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["merge_base_commit"],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["merge_base_commit"],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["merge_base_commit"],
+				"message": "Invalid input: expected object, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["merge_base_commit"],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["merge_base_commit"],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["merge_base_commit", "sha"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["merge_base_commit"],
+				"message": "Invalid input: expected object, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"merge_base_commit": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" },
+			"files": []
+		}
+	},
+	{
+		"output": {
+			"merge_base_commit": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" },
+			"files": [{ "filename": "a.ts", "status": "unchanged" }]
+		}
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["added", "removed", "modified", "renamed", "copied", "changed", "unchanged"],
+				"path": ["files", 0, "status"],
+				"message": "Invalid option: expected one of \"added\"|\"removed\"|\"modified\"|\"renamed\"|\"copied\"|\"changed\"|\"unchanged\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["files", 0, "previous_filename"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["files", 0, "filename"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["files", 0],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": ["files"],
+				"message": "Invalid input: expected array, received null"
+			}
+		]
+	},
+	{
+		"output": {
+			"merge_base_commit": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" },
+			"files": []
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": ["files"],
+				"message": "Invalid input: expected array, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": ["files"],
+				"message": "Invalid input: expected array, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": ["files"],
+				"message": "Invalid input: expected array, received string"
+			}
+		]
+	},
+	{
+		"output": {
+			"merge_base_commit": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" },
+			"files": []
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": ["files"],
+				"message": "Invalid input: expected array, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": ["files"],
+				"message": "Invalid input: expected array, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["merge_base_commit"],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"output": {
+			"merge_base_commit": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" },
+			"files": []
+		}
+	},
+	{
+		"output": {
+			"merge_base_commit": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" },
+			"files": [
+				{ "filename": "a.ts", "status": "modified" },
+				{ "filename": "a.ts", "status": "renamed", "previous_filename": "b.ts" }
+			]
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["merge_base_commit"],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"output": {
+			"data": { "convertPullRequestToDraft": { "pullRequest": { "id": "PR_1", "isDraft": true } } }
+		}
+	},
+	{ "output": { "data": null } },
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["data", "convertPullRequestToDraft"],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["data", "convertPullRequestToDraft"],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["data", "convertPullRequestToDraft"],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["data"],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"output": {
+			"data": { "convertPullRequestToDraft": { "pullRequest": { "id": "PR_1", "isDraft": true } } },
+			"errors": []
+		}
+	},
+	{
+		"output": {
+			"data": { "convertPullRequestToDraft": { "pullRequest": { "id": "PR_1", "isDraft": true } } },
+			"errors": [{ "message": "Not allowed" }]
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["errors", 0, "message"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["errors", 0, "message"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": ["errors"],
+				"message": "Invalid input: expected array, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": ["errors"],
+				"message": "Invalid input: expected array, received string"
+			}
+		]
+	},
+	{ "output": {} },
+	{
+		"output": {
+			"data": { "convertPullRequestToDraft": { "pullRequest": { "id": "PR_1", "isDraft": true } } }
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{ "output": {} },
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"output": {
+			"number": 7,
+			"state": "open",
+			"draft": false,
+			"head": {
+				"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"ref": "feature",
+				"repo": { "id": "42" }
+			},
+			"base": { "repo": { "id": "42" } }
+		}
+	},
+	{
+		"output": {
+			"number": 1,
+			"state": "open",
+			"draft": false,
+			"head": {
+				"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"ref": "feature",
+				"repo": { "id": "42" }
+			},
+			"base": { "repo": { "id": "42" } }
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": false,
+				"path": ["number"],
+				"message": "Too small: expected number to be >0"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": false,
+				"path": ["number"],
+				"message": "Too small: expected number to be >0"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "int",
+				"format": "safeint",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected int, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": false,
+				"path": ["number"],
+				"message": "Too small: expected number to be >0"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "too_big",
+				"maximum": 9007199254740991,
+				"note": "Integers must be within the safe integer range.",
+				"origin": "int",
+				"inclusive": true,
+				"path": ["number"],
+				"message": "Too big: expected int to be <=9007199254740991"
+			},
+			{
+				"code": "too_big",
+				"maximum": 9007199254740991,
+				"note": "Integers must be within the safe integer range.",
+				"origin": "int",
+				"inclusive": true,
+				"path": ["number"],
+				"message": "Too big: expected int to be <=9007199254740991"
+			}
+		]
+	},
+	{
+		"output": {
+			"number": 9007199254740991,
+			"state": "open",
+			"draft": false,
+			"head": {
+				"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"ref": "feature",
+				"repo": { "id": "42" }
+			},
+			"base": { "repo": { "id": "42" } }
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"received": "Infinity",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received Infinity"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received boolean"
+			}
+		]
+	},
+	{
+		"output": {
+			"number": 5,
+			"state": "open",
+			"draft": false,
+			"head": {
+				"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"ref": "feature",
+				"repo": { "id": "42" }
+			},
+			"base": { "repo": { "id": "42" } }
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"received": "NaN",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"number": 7,
+			"state": "open",
+			"draft": false,
+			"head": {
+				"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"ref": "feature",
+				"repo": { "id": "42" }
+			},
+			"base": { "repo": { "id": "42" } }
+		}
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open"],
+				"path": ["state"],
+				"message": "Invalid input: expected \"open\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open"],
+				"path": ["state"],
+				"message": "Invalid input: expected \"open\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open"],
+				"path": ["state"],
+				"message": "Invalid input: expected \"open\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open"],
+				"path": ["state"],
+				"message": "Invalid input: expected \"open\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open"],
+				"path": ["state"],
+				"message": "Invalid input: expected \"open\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open"],
+				"path": ["state"],
+				"message": "Invalid input: expected \"open\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open"],
+				"path": ["state"],
+				"message": "Invalid input: expected \"open\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open"],
+				"path": ["state"],
+				"message": "Invalid input: expected \"open\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open"],
+				"path": ["state"],
+				"message": "Invalid input: expected \"open\""
+			}
+		]
+	},
+	{
+		"output": {
+			"number": 7,
+			"state": "open",
+			"draft": false,
+			"head": {
+				"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"ref": "feature",
+				"repo": { "id": "42" }
+			},
+			"base": { "repo": { "id": "42" } }
+		}
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": [false],
+				"path": ["draft"],
+				"message": "Invalid input: expected false"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": [false],
+				"path": ["draft"],
+				"message": "Invalid input: expected false"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": [false],
+				"path": ["draft"],
+				"message": "Invalid input: expected false"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": [false],
+				"path": ["draft"],
+				"message": "Invalid input: expected false"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": [false],
+				"path": ["draft"],
+				"message": "Invalid input: expected false"
+			}
+		]
+	},
+	{
+		"output": {
+			"number": 7,
+			"state": "open",
+			"draft": false,
+			"head": {
+				"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"ref": "x",
+				"repo": { "id": "42" }
+			},
+			"base": { "repo": { "id": "42" } }
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["head", "repo"],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": false,
+				"path": ["head", "repo", "id"],
+				"message": "Too small: expected number to be >0"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{40}$/",
+				"path": ["head", "sha"],
+				"message": "Invalid string: must match pattern /^[0-9a-f]{40}$/"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["head"],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["head"],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["head"],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["head"],
+				"message": "Invalid input: expected object, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["head"],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["head"],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["head", "sha"],
+				"message": "Invalid input: expected string, received undefined"
+			},
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["head", "ref"],
+				"message": "Invalid input: expected string, received undefined"
+			},
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["head", "repo"],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["head"],
+				"message": "Invalid input: expected object, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"number": 7,
+			"state": "open",
+			"draft": false,
+			"head": {
+				"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"ref": "feature",
+				"repo": { "id": "42" }
+			},
+			"base": { "repo": { "id": "42" } }
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["base", "repo"],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["base", "repo"],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["base"],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["base"],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["base"],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["base"],
+				"message": "Invalid input: expected object, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["base"],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["base"],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["base", "repo"],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["base"],
+				"message": "Invalid input: expected object, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received undefined"
+			}
+		]
+	},
+	{
+		"output": {
+			"number": 7,
+			"state": "open",
+			"draft": false,
+			"head": {
+				"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"ref": "feature",
+				"repo": { "id": "42" }
+			},
+			"base": { "repo": { "id": "42" } }
+		}
+	},
+	{
+		"output": {
+			"number": 7,
+			"state": "open",
+			"draft": false,
+			"head": {
+				"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"ref": "feature",
+				"repo": { "id": "42" }
+			},
+			"base": { "repo": { "id": "42" } }
+		}
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["open"],
+				"path": ["state"],
+				"message": "Invalid input: expected \"open\""
+			}
+		]
+	},
+	{
+		"output": {
+			"number": 7,
+			"state": "open",
+			"draft": false,
+			"head": {
+				"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"ref": "feature",
+				"repo": { "id": "42" }
+			},
+			"base": { "repo": { "id": "42" } }
+		}
+	},
+	{
+		"output": {
+			"number": 7,
+			"state": "open",
+			"draft": false,
+			"head": {
+				"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"ref": "feature",
+				"repo": { "id": "42" }
+			},
+			"base": { "repo": { "id": "42" } }
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["head"],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["base"],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": [false],
+				"path": ["draft"],
+				"message": "Invalid input: expected false"
+			}
+		]
+	},
+	{
+		"output": {
+			"number": 7,
+			"state": "open",
+			"draft": false,
+			"head": {
+				"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"ref": "feature",
+				"repo": { "id": "42" }
+			},
+			"base": { "repo": { "id": "42" } }
+		}
+	},
+	{
+		"output": {
+			"number": 7,
+			"state": "open",
+			"draft": false,
+			"head": {
+				"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"ref": "feature",
+				"repo": { "id": "42" }
+			},
+			"base": { "repo": { "id": "42" } }
+		}
+	},
+	{
+		"output": {
+			"number": 7,
+			"state": "open",
+			"draft": false,
+			"head": {
+				"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"ref": "feature",
+				"repo": { "id": "42" }
+			},
+			"base": { "repo": { "id": "42" } }
+		}
+	},
+	{
+		"output": {
+			"number": 7,
+			"state": "open",
+			"draft": false,
+			"head": {
+				"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"ref": "feature",
+				"repo": { "id": "42" }
+			},
+			"base": { "repo": { "id": "42" } }
+		}
+	},
+	{
+		"output": {
+			"number": 7,
+			"state": "open",
+			"draft": false,
+			"head": {
+				"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"ref": "feature",
+				"repo": { "id": "42" }
+			},
+			"base": { "repo": { "id": "42" } }
+		}
+	},
+	{
+		"output": {
+			"number": 7,
+			"state": "open",
+			"draft": false,
+			"head": {
+				"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"ref": "feature",
+				"repo": { "id": "42" }
+			},
+			"base": { "repo": { "id": "42" } }
+		}
+	},
+	{
+		"output": {
+			"number": 7,
+			"state": "open",
+			"draft": false,
+			"head": {
+				"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"ref": "feature",
+				"repo": { "id": "42" }
+			},
+			"base": { "repo": { "id": "42" } }
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["number"],
+				"message": "Invalid input: expected number, received undefined"
+			},
+			{
+				"code": "invalid_value",
+				"values": ["open"],
+				"path": ["state"],
+				"message": "Invalid input: expected \"open\""
+			},
+			{
+				"code": "invalid_value",
+				"values": [false],
+				"path": ["draft"],
+				"message": "Invalid input: expected false"
+			},
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["head"],
+				"message": "Invalid input: expected object, received undefined"
+			},
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["base"],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{ "output": [] },
+	{
+		"output": [
+			{
+				"id": "9",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": [0, "id"],
+				"message": "Invalid input: expected number, received string"
+			}
+		]
+	},
+	{
+		"output": [
+			{
+				"id": "9",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": null,
+				"submitted_at": null,
+				"user": null
+			}
+		]
+	},
+	{
+		"output": [
+			{
+				"id": "9",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": [0, "user", "type"],
+				"message": "Invalid input: expected string, received undefined"
+			},
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": [0, "user", "login"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": [0, "state"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": [
+			{
+				"id": "1",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "2",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "3",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "4",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "5",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "6",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "7",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "8",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "9",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "10",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "11",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "12",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "13",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "14",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "15",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "16",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "17",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "18",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "19",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "20",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "21",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "22",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "23",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "24",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "25",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "26",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "27",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "28",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "29",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "30",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "31",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "32",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "33",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "34",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "35",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "36",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "37",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "38",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "39",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "40",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "41",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "42",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "43",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "44",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "45",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "46",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "47",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "48",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "49",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "50",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "51",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "52",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "53",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "54",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "55",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "56",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "57",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "58",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "59",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "60",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "61",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "62",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "63",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "64",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "65",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "66",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "67",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "68",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "69",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "70",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "71",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "72",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "73",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "74",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "75",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "76",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "77",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "78",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "79",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "80",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "81",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "82",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "83",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "84",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "85",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "86",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "87",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "88",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "89",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "90",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "91",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "92",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "93",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "94",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "95",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "96",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "97",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "98",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "99",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			},
+			{
+				"id": "100",
+				"state": "CHANGES_REQUESTED",
+				"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"submitted_at": "2026-12-26T17:00:00Z",
+				"user": { "id": "5", "type": "User", "login": "octo" }
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "array",
+				"code": "too_big",
+				"maximum": 100,
+				"inclusive": true,
+				"path": [],
+				"message": "Too big: expected array to have <=100 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [0],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected array, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected array, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected array, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected array, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected array, received string"
+			}
+		]
+	},
+	{ "output": [] },
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected array, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected array, received NaN"
+			}
+		]
+	},
+	{ "output": { "permission": "write", "user": { "id": "5" } } },
+	{ "output": { "permission": "", "user": { "id": "5" } } },
+	{ "output": { "permission": "x", "user": { "id": "5" } } },
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["permission"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["permission"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["permission"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["permission"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": false,
+				"path": ["user", "id"],
+				"message": "Too small: expected number to be >0"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["user", "id"],
+				"message": "Invalid input: expected number, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "too_big",
+				"maximum": 9007199254740991,
+				"note": "Integers must be within the safe integer range.",
+				"origin": "int",
+				"inclusive": true,
+				"path": ["user", "id"],
+				"message": "Too big: expected int to be <=9007199254740991"
+			},
+			{
+				"code": "too_big",
+				"maximum": 9007199254740991,
+				"note": "Integers must be within the safe integer range.",
+				"origin": "int",
+				"inclusive": true,
+				"path": ["user", "id"],
+				"message": "Too big: expected int to be <=9007199254740991"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["user", "id"],
+				"message": "Invalid input: expected number, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["user"],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["user"],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["user"],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["user"],
+				"message": "Invalid input: expected object, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["user"],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["user"],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["user", "id"],
+				"message": "Invalid input: expected number, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["user"],
+				"message": "Invalid input: expected object, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["permission"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["user"],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{ "output": { "permission": "write", "user": { "id": "5" } } },
+	{ "output": { "permission": "write", "user": { "id": "5" } } },
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["permission"],
+				"message": "Invalid input: expected string, received undefined"
+			},
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["user"],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{ "output": { "id": "42" } },
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": false,
+				"path": ["id"],
+				"message": "Too small: expected number to be >0"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "too_big",
+				"maximum": 9007199254740991,
+				"note": "Integers must be within the safe integer range.",
+				"origin": "int",
+				"inclusive": true,
+				"path": ["id"],
+				"message": "Too big: expected int to be <=9007199254740991"
+			},
+			{
+				"code": "too_big",
+				"maximum": 9007199254740991,
+				"note": "Integers must be within the safe integer range.",
+				"origin": "int",
+				"inclusive": true,
+				"path": ["id"],
+				"message": "Too big: expected int to be <=9007199254740991"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["id"],
+				"message": "Invalid input: expected number, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["id"],
+				"message": "Invalid input: expected number, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["id"],
+				"message": "Invalid input: expected number, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received NaN"
+			}
+		]
+	}
+]

@@ -4,20 +4,18 @@ import {
 	reviewTimestamp,
 } from "@gateweave/agents-model";
 import {
+	array,
+	booleanLiteral,
 	check,
-	gtValue,
-	integer,
 	matching,
-	maxValue,
+	maxLength,
 	minLength,
 	object,
+	picklist,
 	pipe,
 	string,
 } from "@gateweave/agents-model/schema";
 import * as v from "valibot";
-// GitHub's own answers (the pull request, its reviews, a permission) are read with zod, as the
-// provider ids in provider-id.ts are: that family has not moved yet (AGT-391).
-import { z } from "zod";
 import { send } from "./app";
 import { positiveNumber, providerId, providerRepository } from "./provider-id";
 
@@ -32,13 +30,8 @@ export const reviewAdmissionExpected = object({
 	owner: segment,
 	repo: segment,
 	repositoryId: canonicalGitHubId,
-	// positiveNumber's rule (provider-id.ts), which reads GitHub's own answers and stays on zod:
-	// its `.safe()` checked the int's bound a second time, in the same words.
-	pullNumber: pipe(
-		integer(),
-		gtValue(0),
-		maxValue(Number.MAX_SAFE_INTEGER, `Too big: expected int to be <=${Number.MAX_SAFE_INTEGER}`),
-	),
+	// GitHub's own rule for a number (provider-id.ts).
+	pullNumber: positiveNumber,
 	commitSha,
 	branchRef: pipe(string(), minLength(1)),
 	reviewId: canonicalGitHubId,
@@ -53,27 +46,27 @@ export type ReviewAdmissionOutcome =
 	| { eligible: true; verified: ReviewAdmissionExpected }
 	| { eligible: false; reason: "invalid_expected" | "pull_request" | "reviews" | "permission" };
 
-const pullSchema = z.object({
+export const admissionPull = object({
 	number: positiveNumber,
-	state: z.literal("open"),
-	draft: z.literal(false),
-	head: z.object({ sha: z.string().regex(COMMIT_SHA), ref: z.string(), repo: providerRepository }),
-	base: z.object({ repo: providerRepository }),
+	state: picklist(["open"]),
+	draft: booleanLiteral(false),
+	head: object({ sha: commitSha, ref: string(), repo: providerRepository }),
+	base: object({ repo: providerRepository }),
 });
 
-const reviewSchema = z.object({
+const reviewSchema = object({
 	id: providerId,
-	state: z.string(),
-	commit_id: z.string().nullable(),
-	submitted_at: z.string().nullish(),
-	user: z.object({ id: providerId, type: z.string(), login: z.string() }).nullable(),
+	state: string(),
+	commit_id: v.nullable(string()),
+	submitted_at: v.nullish(string()),
+	user: v.nullable(object({ id: providerId, type: string(), login: string() })),
 });
-const reviewPageSchema = z.array(reviewSchema).max(100);
-const decisiveState = z.enum(["APPROVED", "CHANGES_REQUESTED", "DISMISSED"]);
+export const reviewPage = pipe(array(reviewSchema), maxLength(100));
+const decisiveState = picklist(["APPROVED", "CHANGES_REQUESTED", "DISMISSED"]);
 
-const permissionSchema = z.object({
-	permission: z.string(),
-	user: z.object({ id: providerId }),
+export const permissionAnswer = object({
+	permission: string(),
+	user: object({ id: providerId }),
 });
 
 // GitHub's reviews are chronological. A malformed continuation is refused instead of guessing
@@ -116,46 +109,46 @@ export async function checkReviewAdmission(
 
 	try {
 		// Parse only after the body has been read; neither parsing errors nor provider text escape.
-		const result = pullSchema.safeParse(await (await send(pullPath, token, init)).json());
+		const result = v.safeParse(admissionPull, await (await send(pullPath, token, init)).json());
 		if (
 			!result.success ||
-			result.data.number !== coordinates.pullNumber ||
-			result.data.head.sha !== coordinates.commitSha ||
-			result.data.head.ref !== coordinates.branchRef ||
-			result.data.head.repo.id !== coordinates.repositoryId ||
-			result.data.base.repo.id !== coordinates.repositoryId
+			result.output.number !== coordinates.pullNumber ||
+			result.output.head.sha !== coordinates.commitSha ||
+			result.output.head.ref !== coordinates.branchRef ||
+			result.output.head.repo.id !== coordinates.repositoryId ||
+			result.output.base.repo.id !== coordinates.repositoryId
 		)
 			return { eligible: false, reason: "pull_request" };
 	} catch {
 		return { eligible: false, reason: "pull_request" };
 	}
 
-	let selected: (z.infer<typeof reviewSchema> & { submittedAt: number }) | undefined;
+	let selected: (v.InferOutput<typeof reviewSchema> & { submittedAt: number }) | undefined;
 	try {
 		const seen = new Set<string>();
 		let knownLast = 1;
 		for (let page = 1; page <= 5; page++) {
 			const response = await send(`${pullPath}/reviews?per_page=100&page=${page}`, token, init);
-			const parsedReviews = reviewPageSchema.safeParse(await response.json());
+			const parsedReviews = v.safeParse(reviewPage, await response.json());
 			const links = pagination(response.headers.get("link"), page);
 			if (!parsedReviews.success || links === null) {
 				return { eligible: false, reason: "reviews" };
 			}
 			knownLast = Math.max(knownLast, links.last ?? page, links.next ? page + 1 : page);
 			if (
-				((page > 1 || links.next) && parsedReviews.data.length === 0) ||
+				((page > 1 || links.next) && parsedReviews.output.length === 0) ||
 				(!links.next && knownLast > page)
 			) {
 				return { eligible: false, reason: "reviews" };
 			}
-			for (const review of parsedReviews.data) {
+			for (const review of parsedReviews.output) {
 				if (seen.has(review.id)) return { eligible: false, reason: "reviews" };
 				seen.add(review.id);
 				if (review.user?.id !== coordinates.reviewerId) continue;
 				if (review.state === "COMMENTED" || review.state === "PENDING") continue;
 				const submission = v.safeParse(githubReviewSubmissionTime, review.submitted_at);
 				if (
-					!decisiveState.safeParse(review.state).success ||
+					!v.is(decisiveState, review.state) ||
 					!v.is(commitSha, review.commit_id) ||
 					!submission.success
 				)
@@ -184,11 +177,11 @@ export async function checkReviewAdmission(
 			token,
 			init,
 		);
-		const permission = permissionSchema.safeParse(await response.json());
+		const permission = v.safeParse(permissionAnswer, await response.json());
 		if (
 			!permission.success ||
-			permission.data.user.id !== coordinates.reviewerId ||
-			(permission.data.permission !== "write" && permission.data.permission !== "admin")
+			permission.output.user.id !== coordinates.reviewerId ||
+			(permission.output.permission !== "write" && permission.output.permission !== "admin")
 		)
 			return { eligible: false, reason: "permission" };
 	} catch {

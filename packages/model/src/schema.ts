@@ -336,6 +336,10 @@ export const picklist = <const T extends readonly [string | number, ...(string |
 			: `Invalid option: expected one of ${values.map(primitive).join("|")}`,
 	);
 
+/** zod's `z.literal(true)` or `z.literal(false)`, in its words. */
+export const booleanLiteral = <const T extends boolean>(value: T) =>
+	picklist([value as unknown as string]) as unknown as v.GenericSchema<T, T>;
+
 export const array = <T extends v.GenericSchema>(item: T) => v.array(item, expected("array"));
 
 /** zod's address pattern, so ID accepts exactly what it did. */

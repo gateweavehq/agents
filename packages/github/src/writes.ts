@@ -1,7 +1,24 @@
 // Writing to a repository with an installation token: a commit on top of a branch's head, a
 // branch that points at it, and the pull request that proposes it. Files go into the new tree as
 // content, so a commit takes two requests however many files it changes.
-import { z } from "zod";
+import {
+	array,
+	boolean,
+	gtValue,
+	integer,
+	isoDateTime,
+	link,
+	looseObject,
+	matching,
+	minLength,
+	minValue,
+	object,
+	picklist,
+	pipe,
+	string,
+	zodParse,
+} from "@gateweave/agents-model/schema";
+import * as v from "valibot";
 import { GitHubError, request, send } from "./app";
 import { gitBlobId, type RepositoryName, TREE_MODES, type TreeItem } from "./contents";
 import { encoder } from "./encoding";
@@ -118,33 +135,38 @@ interface WrittenPullRequest extends PullRequest {
 	repositoryId?: string;
 }
 
-const objectId = z.string().regex(/^[0-9a-f]{40}$/);
-const shaSchema = z.object({ sha: objectId });
-const refSchema = z.object({ object: z.object({ sha: objectId }) });
-const commitSchema = z.object({ tree: z.object({ sha: objectId }) });
-const compareSchema = z.object({ status: z.enum(["diverged", "ahead", "behind", "identical"]) });
-const pullSchema = z.object({
-	number: z.number().int().positive(),
-	html_url: z.string().url(),
-	title: z.string(),
-	state: z.enum(["open", "closed"]),
-	merged: z.boolean().optional(),
-	merged_at: z.string().nullable().optional(),
-	head: z.object({ sha: objectId, ref: z.string() }),
-	base: z.object({ ref: z.string() }).optional(),
-	draft: z.boolean().optional(),
-	body: z.string().nullable().optional(),
-	node_id: z.string().optional(),
-	updated_at: z.iso.datetime().optional(),
+export const objectId = pipe(string(), matching(/^[0-9a-f]{40}$/));
+export const shaSchema = object({ sha: objectId });
+export const refSchema = object({ object: object({ sha: objectId }) });
+export const commitSchema = object({ tree: object({ sha: objectId }) });
+export const compareSchema = object({
+	status: picklist(["diverged", "ahead", "behind", "identical"]),
+});
+const positive = pipe(integer(), gtValue(0));
+const counted = v.optional(pipe(integer(), minValue(0)));
+const maybeNullText = v.optional(v.nullable(string()));
+export const pullSchema = object({
+	number: positive,
+	html_url: pipe(string(), link()),
+	title: string(),
+	state: picklist(["open", "closed"]),
+	merged: v.optional(boolean()),
+	merged_at: maybeNullText,
+	head: object({ sha: objectId, ref: string() }),
+	base: v.optional(object({ ref: string() })),
+	draft: v.optional(boolean()),
+	body: maybeNullText,
+	node_id: v.optional(string()),
+	updated_at: v.optional(isoDateTime()),
 	// Only an answer about one pull request counts changes; the list leaves them out.
-	additions: z.number().int().nonnegative().optional(),
-	deletions: z.number().int().nonnegative().optional(),
-	changed_files: z.number().int().nonnegative().optional(),
+	additions: counted,
+	deletions: counted,
+	changed_files: counted,
 });
 
-const pullRepositories = z.object({
-	head: z.object({ repo: providerRepository }),
-	base: z.object({ repo: providerRepository }),
+export const pullRepositories = object({
+	head: object({ repo: providerRepository }),
+	base: object({ repo: providerRepository }),
 });
 
 function repositoryPath({ owner, name }: RepositoryName) {
@@ -156,7 +178,7 @@ function headRef(branch: string) {
 	return `heads/${branch.split("/").map(encodeURIComponent).join("/")}`;
 }
 
-function toPullRequest(found: z.infer<typeof pullSchema>): PullRequest {
+function toPullRequest(found: v.InferOutput<typeof pullSchema>): PullRequest {
 	// The list and webhook payloads may leave out `merged`; `merged_at` is always there.
 	const merged = found.merged ?? (found.merged_at !== null && found.merged_at !== undefined);
 	// The counts come together or not at all: an endpoint that counts changes gives all three.
@@ -187,11 +209,12 @@ function toPullRequest(found: z.infer<typeof pullSchema>): PullRequest {
 }
 
 function toWrittenPullRequest(response: unknown, expectedNumber?: number): WrittenPullRequest {
-	const pull = toPullRequest(pullSchema.parse(response));
+	const pull = toPullRequest(zodParse(pullSchema, response));
 	if (expectedNumber !== undefined && pull.number !== expectedNumber) return pull;
-	const identity = pullRepositories.safeParse(response);
-	if (!identity.success || identity.data.head.repo.id !== identity.data.base.repo.id) return pull;
-	return { ...pull, repositoryId: identity.data.head.repo.id };
+	const identity = v.safeParse(pullRepositories, response);
+	if (!identity.success || identity.output.head.repo.id !== identity.output.base.repo.id)
+		return pull;
+	return { ...pull, repositoryId: identity.output.head.repo.id };
 }
 
 /** Commits the files on top of `parent` and returns the new commit. No branch moves yet. */
@@ -209,11 +232,12 @@ async function createTree(
 	repository: RepositoryName,
 	input: Pick<CommitInput, "tree" | "files" | "deleted">,
 ): Promise<string> {
-	const tree = shaSchema.parse(
+	const tree = zodParse(
+		shaSchema,
 		await request(`${repositoryPath(repository)}/git/trees`, token, {
 			method: "POST",
 			body: JSON.stringify({
-				base_tree: objectId.parse(input.tree),
+				base_tree: zodParse(objectId, input.tree),
 				tree: [
 					...input.files.map((file) => ({
 						path: file.path,
@@ -241,13 +265,14 @@ async function commitTree(
 	tree: string,
 	input: Pick<CommitInput, "parent" | "message" | "author">,
 ): Promise<string> {
-	const commit = shaSchema.parse(
+	const commit = zodParse(
+		shaSchema,
 		await request(`${repositoryPath(repository)}/git/commits`, token, {
 			method: "POST",
 			body: JSON.stringify({
 				message: input.message,
 				tree,
-				parents: [objectId.parse(input.parent)],
+				parents: [zodParse(objectId, input.parent)],
 				// GitHub takes the committer from the author when only the author is given.
 				...(input.author ? { author: input.author } : {}),
 			}),
@@ -306,10 +331,11 @@ export async function commitChanges(
 		if (input.expected !== null) {
 			// The tree below is the base's with the changes, on top of the branch's tip. Were the
 			// base not behind the tip, the commit would hold whatever lies between them as its own.
-			const base = objectId.parse(input.base.commit);
-			const compared = compareSchema.parse(
+			const base = zodParse(objectId, input.base.commit);
+			const compared = zodParse(
+				compareSchema,
 				await request(
-					`${repositoryPath(repository)}/compare/${base}...${objectId.parse(input.expected)}?per_page=1`,
+					`${repositoryPath(repository)}/compare/${base}...${zodParse(objectId, input.expected)}?per_page=1`,
 					token,
 				),
 			);
@@ -321,11 +347,12 @@ export async function commitChanges(
 		// so what an earlier commit on the branch did is in them already.
 		const tree = changed
 			? await createTree(token, repository, { tree: input.base.tree, ...planned })
-			: objectId.parse(input.base.tree);
+			: zodParse(objectId, input.base.tree);
 		if (input.expected !== null) {
-			const held = commitSchema.parse(
+			const held = zodParse(
+				commitSchema,
 				await request(
-					`${repositoryPath(repository)}/git/commits/${objectId.parse(input.expected)}`,
+					`${repositoryPath(repository)}/git/commits/${zodParse(objectId, input.expected)}`,
 					token,
 				),
 			);
@@ -507,7 +534,8 @@ export async function branchCommit(
 	branch: string,
 ): Promise<string | null> {
 	try {
-		const found = refSchema.parse(
+		const found = zodParse(
+			refSchema,
 			await request(`${repositoryPath(repository)}/git/ref/${headRef(branch)}`, token),
 		);
 		return found.object.sha;
@@ -526,7 +554,7 @@ export async function createBranch(
 ): Promise<void> {
 	await request(`${repositoryPath(repository)}/git/refs`, token, {
 		method: "POST",
-		body: JSON.stringify({ ref: `refs/heads/${branch}`, sha: objectId.parse(commit) }),
+		body: JSON.stringify({ ref: `refs/heads/${branch}`, sha: zodParse(objectId, commit) }),
 	});
 }
 
@@ -543,7 +571,7 @@ export async function moveBranch(
 ): Promise<void> {
 	await request(`${repositoryPath(repository)}/git/refs/${headRef(branch)}`, token, {
 		method: "PATCH",
-		body: JSON.stringify({ sha: objectId.parse(commit), force }),
+		body: JSON.stringify({ sha: zodParse(objectId, commit), force }),
 	});
 }
 
@@ -576,7 +604,7 @@ export interface CreateReviewInput {
 	comments: readonly PullRequestReviewComment[];
 }
 
-const pullReviewSchema = z.object({ commit_id: objectId, body: z.string(), state: z.string() });
+export const pullReviewSchema = object({ commit_id: objectId, body: string(), state: string() });
 
 /** Whether the exact comment-only review is already on the pull request. */
 export async function pullRequestReviewExists(
@@ -586,14 +614,13 @@ export async function pullRequestReviewExists(
 	input: { commitId: string; body: string },
 ): Promise<boolean> {
 	for (let page = 1; ; page += 1) {
-		const answer = z
-			.array(pullReviewSchema)
-			.parse(
-				await request(
-					`${repositoryPath(repository)}/pulls/${number}/reviews?per_page=100&page=${page}`,
-					token,
-				),
-			);
+		const answer = zodParse(
+			array(pullReviewSchema),
+			await request(
+				`${repositoryPath(repository)}/pulls/${number}/reviews?per_page=100&page=${page}`,
+				token,
+			),
+		);
 		if (
 			answer.some(
 				(review) =>
@@ -617,7 +644,7 @@ export async function createReview(
 	await send(`${repositoryPath(repository)}/pulls/${number}/reviews`, token, {
 		method: "POST",
 		body: JSON.stringify({
-			commit_id: objectId.parse(input.commitId),
+			commit_id: zodParse(objectId, input.commitId),
 			body: input.body,
 			// Pinned here as well as typed: a runtime value outside the type can never become an approval.
 			event: "COMMENT",
@@ -634,7 +661,7 @@ export async function pullRequest(
 ): Promise<PullRequest | null> {
 	try {
 		return toPullRequest(
-			pullSchema.parse(await request(`${repositoryPath(repository)}/pulls/${number}`, token)),
+			zodParse(pullSchema, await request(`${repositoryPath(repository)}/pulls/${number}`, token)),
 		);
 	} catch (error) {
 		if (error instanceof GitHubError && error.status === 404) return null;
@@ -659,7 +686,7 @@ export async function commitDiff(
 	let response: Response;
 	try {
 		response = await send(
-			`${repositoryPath(repository)}/compare/${objectId.parse(base)}...${objectId.parse(head)}`,
+			`${repositoryPath(repository)}/compare/${zodParse(objectId, base)}...${zodParse(objectId, head)}`,
 			token,
 			{},
 			"application/vnd.github.v3.diff",
@@ -704,11 +731,27 @@ export async function openPullRequestFrom(
 		state: "open",
 		per_page: "1",
 	});
-	const [found] = z
-		.array(pullSchema)
-		.parse(await request(`${repositoryPath(repository)}/pulls?${query}`, token));
+	const [found] = zodParse(
+		array(pullSchema),
+		await request(`${repositoryPath(repository)}/pulls?${query}`, token),
+	);
 	return found ? toPullRequest(found) : null;
 }
+
+const repositoryRef = object({ id: positive });
+export const openPullRow = object({
+	number: positive,
+	state: picklist(["open"]),
+	head: object({
+		sha: objectId,
+		ref: pipe(string(), v.trim(), minLength(1)),
+		repo: v.optional(v.nullable(repositoryRef)),
+	}),
+});
+export const observedPull = object({
+	state: picklist(["open", "closed"]),
+	head: object({ sha: objectId, repo: v.nullable(repositoryRef) }),
+});
 
 /** All open PRs in repository order. A full final page at the cap is incomplete. */
 export async function openPullRequestsForHead(
@@ -719,22 +762,13 @@ export async function openPullRequestsForHead(
 	| { complete: true; pulls: { number: number; headRepoId: string | null; headRef: string }[] }
 	| { complete: false }
 > {
-	const shape = z.array(
-		z.object({
-			number: z.number().int().positive(),
-			state: z.literal("open"),
-			head: z.object({
-				sha: objectId,
-				ref: z.string().trim().min(1),
-				repo: z.object({ id: z.number().int().positive() }).nullable().optional(),
-			}),
-		}),
-	);
+	const shape = array(openPullRow);
 	const pulls: { number: number; headRepoId: string | null; headRef: string }[] = [];
 	const seen = new Set<number>();
 	try {
 		for (let page = 1; page <= 20; page++) {
-			const rows = shape.parse(
+			const rows = zodParse(
+				shape,
 				await request(
 					`${repositoryPath(repository)}/pulls?state=open&per_page=100&page=${page}`,
 					token,
@@ -765,15 +799,10 @@ export async function observedPullRequest(
 	number: number,
 ): Promise<{ state: "open" | "closed"; head: string; headRepoId: string | null } | null> {
 	try {
-		const row = z
-			.object({
-				state: z.enum(["open", "closed"]),
-				head: z.object({
-					sha: objectId,
-					repo: z.object({ id: z.number().int().positive() }).nullable(),
-				}),
-			})
-			.parse(await request(`${repositoryPath(repository)}/pulls/${number}`, token));
+		const row = zodParse(
+			observedPull,
+			await request(`${repositoryPath(repository)}/pulls/${number}`, token),
+		);
 		return {
 			state: row.state,
 			head: row.head.sha,
@@ -799,7 +828,7 @@ export async function createCommitStatus(
 		context: string;
 	},
 ): Promise<void> {
-	await send(`${repositoryPath(repository)}/statuses/${objectId.parse(head)}`, token, {
+	await send(`${repositoryPath(repository)}/statuses/${zodParse(objectId, head)}`, token, {
 		method: "POST",
 		body: JSON.stringify({
 			state: input.state,
@@ -833,13 +862,13 @@ export interface ChangedFile {
 	previousPath?: string;
 }
 
-const changedFilesSchema = z.object({
-	merge_base_commit: z.object({ sha: objectId }),
-	files: z
-		.array(
-			z.object({
-				filename: z.string(),
-				status: z.enum([
+export const changedFilesSchema = object({
+	merge_base_commit: object({ sha: objectId }),
+	files: v.optional(
+		array(
+			object({
+				filename: string(),
+				status: picklist([
 					"added",
 					"removed",
 					"modified",
@@ -848,10 +877,11 @@ const changedFilesSchema = z.object({
 					"changed",
 					"unchanged",
 				]),
-				previous_filename: z.string().optional(),
+				previous_filename: v.optional(string()),
 			}),
-		)
-		.default([]),
+		),
+		() => [],
+	),
 });
 
 /** The most files GitHub's comparison lists; a branch with this many may have more. */
@@ -871,7 +901,8 @@ export async function changedFiles(
 ): Promise<{ files: ChangedFile[]; mergeBase: string; complete: boolean }> {
 	const range = `${encodeURIComponent(base)}...${encodeURIComponent(branch)}`;
 	// per_page counts commits, which are not read, so the smallest page is the cheapest.
-	const compared = changedFilesSchema.parse(
+	const compared = zodParse(
+		changedFilesSchema,
 		await request(`${repositoryPath(repository)}/compare/${range}?per_page=1&page=1`, token),
 	);
 	const files: ChangedFile[] = compared.files.map((file) => ({
@@ -927,12 +958,9 @@ export async function textAt(
 	}
 }
 
-const convertSchema = z.object({
-	data: z
-		.object({ convertPullRequestToDraft: z.object({}).passthrough() })
-		.nullable()
-		.optional(),
-	errors: z.array(z.object({ message: z.string() })).optional(),
+export const convertSchema = object({
+	data: v.optional(v.nullable(object({ convertPullRequestToDraft: looseObject({}) }))),
+	errors: v.optional(array(object({ message: string() }))),
 });
 
 /**
@@ -940,7 +968,8 @@ const convertSchema = z.object({
  * as a draft but cannot convert one. `nodeId` is the pull request's `nodeId`.
  */
 export async function convertPullRequestToDraft(token: string, nodeId: string): Promise<void> {
-	const answer = convertSchema.parse(
+	const answer = zodParse(
+		convertSchema,
 		await request("/graphql", token, {
 			method: "POST",
 			body: JSON.stringify({
