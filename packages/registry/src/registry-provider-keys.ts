@@ -1,6 +1,7 @@
 import {
 	KEYED_PROVIDERS,
 	type KeyedProvider,
+	keyAddedBy,
 	MODEL_PROVIDER_NAMES,
 	type ModelKeyCaps,
 	type ModelKeyCapsInput,
@@ -11,7 +12,7 @@ import {
 	type ProviderRefusal,
 	providerKeyInput,
 } from "@gateweave/agents-model";
-import { z } from "zod";
+import { picklist, zodParse } from "@gateweave/agents-model/schema";
 import {
 	keyPlace,
 	listProviderKeys,
@@ -35,7 +36,7 @@ type Open = (
 ) => Promise<{ plaintext: string; sealed: string }>;
 
 // Keys exist only for the providers that have them; Workers AI has none to save, check or remove.
-const keyedProvider = z.enum(KEYED_PROVIDERS);
+const keyedProvider = picklist(KEYED_PROVIDERS);
 
 /** The model-provider-key RPC area of one registry: sealed keys, checks, models and spending caps. */
 export class RegistryProviderKeys {
@@ -67,8 +68,8 @@ export class RegistryProviderKeys {
 
 	/** Saves a key, sealed, in place of the provider's earlier one. */
 	async save(input: ProviderKeyInput, addedBy: string): Promise<ProviderKey | ProviderRefusal> {
-		const { provider, key } = providerKeyInput.parse(input);
-		const by = z.string().trim().min(1).max(200).parse(addedBy);
+		const { provider, key } = zodParse(providerKeyInput, input);
+		const by = zodParse(keyAddedBy, addedBy);
 		const sealer = await this.#sealerOf();
 		if ("unavailable" in sealer) return { status: "refused", message: sealer.unavailable };
 		const sealed = await sealer.seal(keyPlace(provider), key);
@@ -77,7 +78,7 @@ export class RegistryProviderKeys {
 	}
 
 	remove(provider: string): boolean {
-		const which = keyedProvider.parse(provider);
+		const which = zodParse(keyedProvider, provider);
 		return this.#write(() => removeProviderKey(this.#db, which));
 	}
 
@@ -88,13 +89,13 @@ export class RegistryProviderKeys {
 
 	/** Saves the workspace's model-key spending caps, exactly as typed. */
 	setCaps(input: ModelKeyCapsInput): void {
-		const data = modelKeyCapsInput.parse(input);
+		const data = zodParse(modelKeyCapsInput, input);
 		this.#write(() => saveModelKeyCaps(this.#db, { daily: data.daily, monthly: data.monthly }));
 	}
 
 	/** Tries the provider's key by listing its models, and records how that went. */
 	async check(provider: string): Promise<ProviderKey | ProviderRefusal> {
-		const which = keyedProvider.parse(provider);
+		const which = zodParse(keyedProvider, provider);
 		const opened = await this.openKey(which);
 		if ("status" in opened) return opened;
 		const result = await listProviderModels(which, opened.key);
@@ -111,7 +112,7 @@ export class RegistryProviderKeys {
 
 	/** The models the provider offers to the workspace's key, to choose an agent's model from. */
 	async models(provider: string): Promise<ProviderModel[] | ProviderRefusal> {
-		const which = keyedProvider.parse(provider);
+		const which = zodParse(keyedProvider, provider);
 		const opened = await this.openKey(which);
 		if ("status" in opened) return opened;
 		const result = await listProviderModels(which, opened.key);
