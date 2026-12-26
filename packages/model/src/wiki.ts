@@ -4,7 +4,8 @@
  * DeepWiki's, as its server answers (checked 2026-11-11, "DeepWiki" 4.0.2), so an agent that reads
  * DeepWiki reads this wiki the same way.
  */
-import { z } from "zod";
+import * as v from "valibot";
+import { array, maxLength, minLength, object, picklist, pipe, string } from "./schema";
 import { KEYED_PROVIDERS, type KeyedProvider, type RepositoryProvider } from "./vocabulary";
 
 /** Where a repository steers its wiki: the file DeepWiki reads, so one file steers both. */
@@ -27,45 +28,45 @@ export const WIKI_PAGE_NUMBER = /^\d{1,2}(\.\d{1,2}){0,4}$/;
 /** The longest page kept. A model that writes more is cut off, and the page says so. */
 export const WIKI_MAX_PAGE_LENGTH = 60_000;
 
-const note = z.object({
-	content: z.string().trim().min(1).max(WIKI_MAX_NOTE_LENGTH),
-	author: z.string().max(200).optional(),
+const note = object({
+	content: pipe(string(), v.trim(), minLength(1), maxLength(WIKI_MAX_NOTE_LENGTH)),
+	author: v.optional(pipe(string(), maxLength(200))),
 });
-export type WikiNote = z.infer<typeof note>;
+export type WikiNote = v.InferOutput<typeof note>;
 
-const title = z.string().trim().min(1).max(200);
+const title = pipe(string(), v.trim(), minLength(1), maxLength(200));
 
 /**
  * `.devin/wiki.json`. With it, exactly its pages are written, in its order, under its parents.
  * DeepWiki refuses a file that breaks these rules, and so does this.
  */
-export const wikiSteering = z
-	.object({
-		repo_notes: z.array(note),
-		pages: z
-			.array(
-				z.object({
+export const wikiSteering = v.pipe(
+	object({
+		repo_notes: array(note),
+		pages: pipe(
+			array(
+				object({
 					title,
-					purpose: z.string().trim().min(1).max(WIKI_MAX_NOTE_LENGTH),
-					parent: title.optional(),
-					page_notes: z.array(note).optional(),
+					purpose: pipe(string(), v.trim(), minLength(1), maxLength(WIKI_MAX_NOTE_LENGTH)),
+					parent: v.optional(title),
+					page_notes: v.optional(array(note)),
 				}),
-			)
-			.min(1)
-			.max(WIKI_MAX_PAGES),
-	})
-	.superRefine((steering, context) => {
+			),
+			minLength(1),
+			maxLength(WIKI_MAX_PAGES),
+		),
+	}),
+	v.rawCheck(({ dataset, addIssue }) => {
+		if (!dataset.typed) return;
+		const steering = dataset.value;
 		const titles = new Set<string>();
 		for (const page of steering.pages) {
-			if (titles.has(page.title)) {
-				context.addIssue({ code: "custom", message: `Two pages are called "${page.title}"` });
-			}
+			if (titles.has(page.title)) addIssue({ message: `Two pages are called "${page.title}"` });
 			titles.add(page.title);
 		}
 		for (const page of steering.pages) {
 			if (page.parent !== undefined && !titles.has(page.parent)) {
-				context.addIssue({
-					code: "custom",
+				addIssue({
 					message: `"${page.title}" has the parent "${page.parent}", which is not a page`,
 				});
 			}
@@ -73,14 +74,11 @@ export const wikiSteering = z
 		const notes =
 			steering.repo_notes.length +
 			steering.pages.reduce((sum, page) => sum + (page.page_notes?.length ?? 0), 0);
-		if (notes > WIKI_MAX_NOTES) {
-			context.addIssue({ code: "custom", message: `More than ${WIKI_MAX_NOTES} notes in all` });
-		}
-		if (hasCycle(steering.pages)) {
-			context.addIssue({ code: "custom", message: "Some pages are each other's parents" });
-		}
-	});
-export type WikiSteering = z.infer<typeof wikiSteering>;
+		if (notes > WIKI_MAX_NOTES) addIssue({ message: `More than ${WIKI_MAX_NOTES} notes in all` });
+		if (hasCycle(steering.pages)) addIssue({ message: "Some pages are each other's parents" });
+	}),
+);
+export type WikiSteering = v.InferOutput<typeof wikiSteering>;
 
 /** Reads `.devin/wiki.json`, or says in one line why it cannot be used. */
 export function parseWikiSteering(text: string): WikiSteering | { problem: string } {
@@ -90,11 +88,12 @@ export function parseWikiSteering(text: string): WikiSteering | { problem: strin
 	} catch {
 		return { problem: `${WIKI_STEERING_PATH} is not JSON` };
 	}
-	const parsed = wikiSteering.safeParse(json);
-	if (parsed.success) return parsed.data;
-	const issue = parsed.error.issues[0];
-	const where = issue && issue.path.length > 0 ? ` (at ${issue.path.join(".")})` : "";
-	return { problem: `${WIKI_STEERING_PATH} breaks a rule: ${issue?.message ?? "invalid"}${where}` };
+	const parsed = v.safeParse(wikiSteering, json);
+	if (parsed.success) return parsed.output;
+	const issue = parsed.issues[0];
+	const path = issue.path?.map((step) => String(step.key)) ?? [];
+	const where = path.length > 0 ? ` (at ${path.join(".")})` : "";
+	return { problem: `${WIKI_STEERING_PATH} breaks a rule: ${issue.message}${where}` };
 }
 
 function hasCycle(pages: readonly { title: string; parent?: string | undefined }[]): boolean {
@@ -327,11 +326,11 @@ export function rankWikiPages<T extends { title: string; purpose: string; body: 
 }
 
 /** What a member asks for when they have a wiki written: which model writes it. */
-export const wikiStartInput = z.object({
-	provider: z.enum(KEYED_PROVIDERS),
-	model: z.string().trim().min(1).max(200),
+export const wikiStartInput = object({
+	provider: picklist(KEYED_PROVIDERS),
+	model: pipe(string(), v.trim(), minLength(1), maxLength(200)),
 });
-export type WikiStartInput = z.infer<typeof wikiStartInput>;
+export type WikiStartInput = v.InferOutput<typeof wikiStartInput>;
 
 export const WIKI_STATUSES = ["planning", "writing", "ready", "failed"] as const;
 export type WikiStatus = (typeof WIKI_STATUSES)[number];

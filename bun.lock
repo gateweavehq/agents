@@ -121,6 +121,7 @@
       "version": "0.0.0",
       "dependencies": {
         "croner": "11.1.0",
+        "valibot": "catalog:",
         "zod": "catalog:",
       },
       "devDependencies": {
@@ -136,6 +137,7 @@
         "@gateweave/agents-github": "workspace:*",
         "@gateweave/agents-model": "workspace:*",
         "drizzle-orm": "catalog:",
+        "valibot": "catalog:",
         "zod": "catalog:",
       },
       "devDependencies": {
