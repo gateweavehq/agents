@@ -1,0 +1,234 @@
+[
+	{
+		"source": "a \nb\t\n  c",
+		"html": "<div class=\"min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&amp;&gt;*:first-child]:mt-0 [&amp;&gt;*:last-child]:mb-0\"><p>a\nb\nc</p></div>"
+	},
+	{
+		"source": "line one  \n   line two\\\nthree",
+		"html": "<div class=\"min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&amp;&gt;*:first-child]:mt-0 [&amp;&gt;*:last-child]:mb-0\"><p>line one<br/>\nline two<br/>\nthree</p></div>"
+	},
+	{
+		"source": "Text[^1] and again[^1] and [^two].\n\n[^1]: The note.\n[^two]: Second\n\n    with code",
+		"html": "<div class=\"min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&amp;&gt;*:first-child]:mt-0 [&amp;&gt;*:last-child]:mb-0\"><p>Text<sup><span>1</span></sup> and again<sup><span>1</span></sup> and <sup><span>2</span></sup>.</p>\n<section data-footnotes=\"true\" class=\"footnotes\"><h2 class=\"sr-only\" id=\"footnote-label\">Footnotes</h2>\n<ol class=\"list-decimal space-y-1 pl-5\">\n<li id=\"user-content-fn-1\">\n<p>The note. <span class=\"data-footnote-backref\">↩</span> <span class=\"data-footnote-backref\">↩<sup>2</sup></span></p>\n</li>\n<li id=\"user-content-fn-two\">\n<p>Second</p>\n<p>with code <span class=\"data-footnote-backref\">↩</span></p>\n</li>\n</ol>\n</section></div>"
+	},
+	{
+		"source": "[^missing] ref",
+		"html": "<div class=\"min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&amp;&gt;*:first-child]:mt-0 [&amp;&gt;*:last-child]:mb-0\"><p>[^missing] ref</p></div>"
+	},
+	{
+		"source": "Ref [link][r], [r][], [r] and [none][x] ![img][r] ![gone][y]\n\n[r]: https://example.com \"Title\"",
+		"html": "<div class=\"min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&amp;&gt;*:first-child]:mt-0 [&amp;&gt;*:last-child]:mb-0\"><p>Ref <a title=\"Title\" href=\"https://example.com/\" target=\"_blank\" rel=\"noopener noreferrer nofollow\" class=\"font-medium underline underline-offset-2 hover:opacity-80\">link</a>, <a title=\"Title\" href=\"https://example.com/\" target=\"_blank\" rel=\"noopener noreferrer nofollow\" class=\"font-medium underline underline-offset-2 hover:opacity-80\">r</a>, <a title=\"Title\" href=\"https://example.com/\" target=\"_blank\" rel=\"noopener noreferrer nofollow\" class=\"font-medium underline underline-offset-2 hover:opacity-80\">r</a> and [none][x] <a href=\"https://example.com/\" target=\"_blank\" rel=\"noopener noreferrer nofollow\" class=\"font-medium underline underline-offset-2 hover:opacity-80\">img</a> ![gone][y]</p></div>"
+	},
+	{
+		"source": "<b>bold</b> and <script>alert(1)</script>\n\n<div>\nblock\n</div>",
+		"html": "<div class=\"min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&amp;&gt;*:first-child]:mt-0 [&amp;&gt;*:last-child]:mb-0\"><p>&lt;b&gt;bold&lt;/b&gt; and &lt;script&gt;alert(1)&lt;/script&gt;</p>\n&lt;div&gt;\nblock\n&lt;/div&gt;</div>"
+	},
+	{
+		"source": "[js](javascript:alert(1)) [data](data:text/html,x) [rel](/x/y) [hash](#top) [q](?a:b) [mail](mailto:a@b.c) [mention](mention:abc) [vb](VBScript:x)",
+		"html": "<div class=\"min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&amp;&gt;*:first-child]:mt-0 [&amp;&gt;*:last-child]:mb-0\"><p><span>js</span> <span>data</span> <span>rel</span> <span>hash</span> <span>q</span> <span>mail</span> <span>mention</span> <span>vb</span></p></div>"
+	},
+	{
+		"source": "![remote](https://evil.example/p.png) ![local](/api/files/a/b/c.png \"image/png\") [video](/api/files/a/b/c.mp4)",
+		"html": "<div class=\"min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&amp;&gt;*:first-child]:mt-0 [&amp;&gt;*:last-child]:mb-0\"><p><a href=\"https://evil.example/p.png\" target=\"_blank\" rel=\"noopener noreferrer nofollow\" class=\"font-medium underline underline-offset-2 hover:opacity-80\">remote</a> <span>local</span> <span>video</span></p></div>"
+	},
+	{
+		"source": "| a | b | c |\n|:--|:-:|--:|\n| 1 | 2 | 3 |\n| 4 |",
+		"html": "<div class=\"min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&amp;&gt;*:first-child]:mt-0 [&amp;&gt;*:last-child]:mb-0\"><div class=\"max-w-full overflow-x-auto rounded-lg border\"><table class=\"w-full border-collapse text-left text-sm\"><thead class=\"bg-muted/60\"><tr><th class=\"border-b px-3 py-1.5 font-medium whitespace-nowrap\" style=\"text-align:left\">a</th><th class=\"border-b px-3 py-1.5 font-medium whitespace-nowrap\" style=\"text-align:center\">b</th><th class=\"border-b px-3 py-1.5 font-medium whitespace-nowrap\" style=\"text-align:right\">c</th></tr></thead><tbody><tr><td class=\"border-b px-3 py-1.5 align-top last-of-type:border-r-0\" style=\"text-align:left\">1</td><td class=\"border-b px-3 py-1.5 align-top last-of-type:border-r-0\" style=\"text-align:center\">2</td><td class=\"border-b px-3 py-1.5 align-top last-of-type:border-r-0\" style=\"text-align:right\">3</td></tr><tr><td class=\"border-b px-3 py-1.5 align-top last-of-type:border-r-0\" style=\"text-align:left\">4</td><td class=\"border-b px-3 py-1.5 align-top last-of-type:border-r-0\" style=\"text-align:center\"></td><td class=\"border-b px-3 py-1.5 align-top last-of-type:border-r-0\" style=\"text-align:right\"></td></tr></tbody></table></div></div>"
+	},
+	{
+		"source": "| only head |\n|---|",
+		"html": "<div class=\"min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&amp;&gt;*:first-child]:mt-0 [&amp;&gt;*:last-child]:mb-0\"><div class=\"max-w-full overflow-x-auto rounded-lg border\"><table class=\"w-full border-collapse text-left text-sm\"><thead class=\"bg-muted/60\"><tr><th class=\"border-b px-3 py-1.5 font-medium whitespace-nowrap\">only head</th></tr></thead></table></div></div>"
+	},
+	{
+		"source": "- [ ] todo\n- [x] done\n\n- [ ]\n\n1. [x] loose\n\n   para",
+		"html": "<div class=\"min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&amp;&gt;*:first-child]:mt-0 [&amp;&gt;*:last-child]:mb-0\"><ul class=\"space-y-1 list-none pl-0 contains-task-list\">\n<li class=\"task-list-item\">\n<p><input class=\"mr-2 align-middle\" type=\"checkbox\" disabled=\"\"/> todo</p>\n</li>\n<li class=\"task-list-item\">\n<p><input class=\"mr-2 align-middle\" type=\"checkbox\" disabled=\"\" checked=\"\"/> done</p>\n</li>\n<li>\n<p>[ ]</p>\n</li>\n</ul>\n<ol class=\"contains-task-list\">\n<li class=\"task-list-item\">\n<p><input class=\"mr-2 align-middle\" type=\"checkbox\" disabled=\"\" checked=\"\"/> loose</p>\n<p>para</p>\n</li>\n</ol></div>"
+	},
+	{
+		"source": "3. three\n4. four\n\n0. zero",
+		"html": "<div class=\"min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&amp;&gt;*:first-child]:mt-0 [&amp;&gt;*:last-child]:mb-0\"><ol class=\"list-decimal space-y-1 pl-5\" start=\"3\">\n<li>\n<p>three</p>\n</li>\n<li>\n<p>four</p>\n</li>\n<li>\n<p>zero</p>\n</li>\n</ol></div>"
+	},
+	{
+		"source": "* a\n  * b\n    * c\n\n      d",
+		"html": "<div class=\"min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&amp;&gt;*:first-child]:mt-0 [&amp;&gt;*:last-child]:mb-0\"><ul class=\"list-disc space-y-1 pl-5\">\n<li>a\n<ul class=\"list-disc space-y-1 pl-5\">\n<li>b\n<ul class=\"list-disc space-y-1 pl-5\">\n<li>\n<p>c</p>\n<p>d</p>\n</li>\n</ul>\n</li>\n</ul>\n</li>\n</ul></div>"
+	},
+	{
+		"source": "~one~ ~~two~~ www.example.com https://x.y/z?a=1 foo@bar.com",
+		"html": "<div class=\"min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&amp;&gt;*:first-child]:mt-0 [&amp;&gt;*:last-child]:mb-0\"><p><del>one</del> <del>two</del> <a href=\"http://www.example.com/\" target=\"_blank\" rel=\"noopener noreferrer nofollow\" class=\"font-medium underline underline-offset-2 hover:opacity-80\">www.example.com</a> <a href=\"https://x.y/z?a=1\" target=\"_blank\" rel=\"noopener noreferrer nofollow\" class=\"font-medium underline underline-offset-2 hover:opacity-80\">https://x.y/z?a=1</a> <span>foo@bar.com</span></p></div>"
+	},
+	{
+		"source": "```js extra meta\nconst a = 1;\n```\n\n```\n```\n\n    indented",
+		"html": "<div class=\"min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&amp;&gt;*:first-child]:mt-0 [&amp;&gt;*:last-child]:mb-0\"><div class=\"group relative min-w-0 max-w-full\"><pre class=\"max-w-full overflow-x-auto rounded-lg border bg-muted/60 p-3 font-mono text-[0.85em] leading-normal [overflow-wrap:normal]\"><code class=\"rounded bg-muted px-1 py-0.5 font-mono text-[0.85em] [pre_&amp;]:bg-transparent [pre_&amp;]:p-0 [pre_&amp;]:text-[1em] language-js\">const a = 1;\n</code></pre><button type=\"button\" aria-label=\"Copy code\" class=\"inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-opacity hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none absolute top-1.5 right-1.5 border bg-background/80 opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-copy size-3.5\" aria-hidden=\"true\"><rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"></rect><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"></path></svg></button></div>\n<div class=\"group relative min-w-0 max-w-full\"><pre class=\"max-w-full overflow-x-auto rounded-lg border bg-muted/60 p-3 font-mono text-[0.85em] leading-normal [overflow-wrap:normal]\"><code class=\"rounded bg-muted px-1 py-0.5 font-mono text-[0.85em] [pre_&amp;]:bg-transparent [pre_&amp;]:p-0 [pre_&amp;]:text-[1em]\"></code></pre><button type=\"button\" aria-label=\"Copy code\" class=\"inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-opacity hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none absolute top-1.5 right-1.5 border bg-background/80 opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-copy size-3.5\" aria-hidden=\"true\"><rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"></rect><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"></path></svg></button></div>\n<div class=\"group relative min-w-0 max-w-full\"><pre class=\"max-w-full overflow-x-auto rounded-lg border bg-muted/60 p-3 font-mono text-[0.85em] leading-normal [overflow-wrap:normal]\"><code class=\"rounded bg-muted px-1 py-0.5 font-mono text-[0.85em] [pre_&amp;]:bg-transparent [pre_&amp;]:p-0 [pre_&amp;]:text-[1em]\">indented\n</code></pre><button type=\"button\" aria-label=\"Copy code\" class=\"inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-opacity hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none absolute top-1.5 right-1.5 border bg-background/80 opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-copy size-3.5\" aria-hidden=\"true\"><rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"></rect><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"></path></svg></button></div></div>"
+	},
+	{
+		"source": "> quote\n> > nested\n\n---\n\n***",
+		"html": "<div class=\"min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&amp;&gt;*:first-child]:mt-0 [&amp;&gt;*:last-child]:mb-0\"><blockquote class=\"border-l-2 pl-3 text-muted-foreground\">\n<p>quote</p>\n<blockquote class=\"border-l-2 pl-3 text-muted-foreground\">\n<p>nested</p>\n</blockquote>\n</blockquote>\n<hr class=\"my-4 border-border\"/>\n<hr class=\"my-4 border-border\"/></div>"
+	},
+	{
+		"source": "# H1\n## H2\n### H3\n#### H4\n##### H5\n###### H6",
+		"html": "<div class=\"min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&amp;&gt;*:first-child]:mt-0 [&amp;&gt;*:last-child]:mb-0\"><h1 class=\"mt-5 text-lg font-semibold\">H1</h1>\n<h2 class=\"mt-5 text-base font-semibold\">H2</h2>\n<h3 class=\"mt-4 text-sm font-semibold\">H3</h3>\n<h4 class=\"mt-4 text-sm font-semibold\">H4</h4>\n<h5 class=\"mt-4 text-sm font-medium\">H5</h5>\n<h6 class=\"mt-4 text-sm font-medium text-muted-foreground\">H6</h6></div>"
+	},
+	{
+		"source": "Setext\n===\n\nTwo\n---",
+		"html": "<div class=\"min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&amp;&gt;*:first-child]:mt-0 [&amp;&gt;*:last-child]:mb-0\"><h1 class=\"mt-5 text-lg font-semibold\">Setext</h1>\n<h2 class=\"mt-5 text-base font-semibold\">Two</h2></div>"
+	},
+	{
+		"source": "&amp; &copy; &#35; &nbsp;x",
+		"html": "<div class=\"min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&amp;&gt;*:first-child]:mt-0 [&amp;&gt;*:last-child]:mb-0\"><p>&amp; © #  x</p></div>"
+	},
+	{
+		"source": "`code\nwith newline`",
+		"html": "<div class=\"min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&amp;&gt;*:first-child]:mt-0 [&amp;&gt;*:last-child]:mb-0\"><p><code class=\"rounded bg-muted px-1 py-0.5 font-mono text-[0.85em] [pre_&amp;]:bg-transparent [pre_&amp;]:p-0 [pre_&amp;]:text-[1em]\">code with newline</code></p></div>"
+	},
+	{
+		"source": "\\*escaped\\* *em* **strong** ***both***",
+		"html": "<div class=\"min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&amp;&gt;*:first-child]:mt-0 [&amp;&gt;*:last-child]:mb-0\"><p>*escaped* <em>em</em> <strong>strong</strong> <em><strong>both</strong></em></p></div>"
+	},
+	{
+		"source": "a\r\nb\rc",
+		"html": "<div class=\"min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&amp;&gt;*:first-child]:mt-0 [&amp;&gt;*:last-child]:mb-0\"><p>a\r\nb\rc</p></div>"
+	},
+	{
+		"source": "",
+		"html": "<div class=\"min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&amp;&gt;*:first-child]:mt-0 [&amp;&gt;*:last-child]:mb-0\"></div>"
+	},
+	{
+		"source": "   ",
+		"html": "<div class=\"min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&amp;&gt;*:first-child]:mt-0 [&amp;&gt;*:last-child]:mb-0\"></div>"
+	},
+	{
+		"source": "[](<>) [empty]()",
+		"html": "<div class=\"min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&amp;&gt;*:first-child]:mt-0 [&amp;&gt;*:last-child]:mb-0\"><p><span></span> <span>empty</span></p></div>"
+	},
+	{
+		"source": "[^1]\n\n[^1]: > quoted\n    note",
+		"html": "<div class=\"min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&amp;&gt;*:first-child]:mt-0 [&amp;&gt;*:last-child]:mb-0\"><p><sup><span>1</span></sup></p>\n<section data-footnotes=\"true\" class=\"footnotes\"><h2 class=\"sr-only\" id=\"footnote-label\">Footnotes</h2>\n<ol class=\"list-decimal space-y-1 pl-5\">\n<li id=\"user-content-fn-1\">\n<blockquote class=\"border-l-2 pl-3 text-muted-foreground\">\n<p>quoted\nnote</p>\n</blockquote>\n<span class=\"data-footnote-backref\">↩</span>\n</li>\n</ol>\n</section></div>"
+	},
+	{
+		"source": "[Orchestrator → Flow, cc QA] status · AGT-1 · reply: no\nwaiting on: nobody\n\n**Result.** Read at `a1b2c3d4`, 26 Dec.\n\n| Site | Before | After |\n|---|--:|--:|\n| one | 1,234 | 1,000 |\n| two | — | 5 |\n\n1. **First:** a step with `code` and a [link](https://example.com/x).\n   - nested *point*;\n   - another, see typescript@7.1.2.\n2. Second, waiting on [@Maya](mention:u-1).\n\n> quoted line\n\n- [x] done\n- [ ] not yet",
+		"html": "<div class=\"min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&amp;&gt;*:first-child]:mt-0 [&amp;&gt;*:last-child]:mb-0\"><p>[Orchestrator → Flow, cc QA] status · AGT-1 · reply: no\nwaiting on: nobody</p>\n<p><strong>Result.</strong> Read at <code class=\"rounded bg-muted px-1 py-0.5 font-mono text-[0.85em] [pre_&amp;]:bg-transparent [pre_&amp;]:p-0 [pre_&amp;]:text-[1em]\">a1b2c3d4</code>, 26 Dec.</p>\n<div class=\"max-w-full overflow-x-auto rounded-lg border\"><table class=\"w-full border-collapse text-left text-sm\"><thead class=\"bg-muted/60\"><tr><th class=\"border-b px-3 py-1.5 font-medium whitespace-nowrap\">Site</th><th class=\"border-b px-3 py-1.5 font-medium whitespace-nowrap\" style=\"text-align:right\">Before</th><th class=\"border-b px-3 py-1.5 font-medium whitespace-nowrap\" style=\"text-align:right\">After</th></tr></thead><tbody><tr><td class=\"border-b px-3 py-1.5 align-top last-of-type:border-r-0\">one</td><td class=\"border-b px-3 py-1.5 align-top last-of-type:border-r-0\" style=\"text-align:right\">1,234</td><td class=\"border-b px-3 py-1.5 align-top last-of-type:border-r-0\" style=\"text-align:right\">1,000</td></tr><tr><td class=\"border-b px-3 py-1.5 align-top last-of-type:border-r-0\">two</td><td class=\"border-b px-3 py-1.5 align-top last-of-type:border-r-0\" style=\"text-align:right\">—</td><td class=\"border-b px-3 py-1.5 align-top last-of-type:border-r-0\" style=\"text-align:right\">5</td></tr></tbody></table></div>\n<ol class=\"list-decimal space-y-1 pl-5\">\n<li><strong>First:</strong> a step with <code class=\"rounded bg-muted px-1 py-0.5 font-mono text-[0.85em] [pre_&amp;]:bg-transparent [pre_&amp;]:p-0 [pre_&amp;]:text-[1em]\">code</code> and a <a href=\"https://example.com/x\" target=\"_blank\" rel=\"noopener noreferrer nofollow\" class=\"font-medium underline underline-offset-2 hover:opacity-80\">link</a>.\n<ul class=\"list-disc space-y-1 pl-5\">\n<li>nested <em>point</em>;</li>\n<li>another, see typescript@7.1.2.</li>\n</ul>\n</li>\n<li>Second, waiting on <span>@Maya</span>.</li>\n</ol>\n<blockquote class=\"border-l-2 pl-3 text-muted-foreground\">\n<p>quoted line</p>\n</blockquote>\n<ul class=\"space-y-1 list-none pl-0 contains-task-list\">\n<li class=\"task-list-item\"><input class=\"mr-2 align-middle\" type=\"checkbox\" disabled=\"\" checked=\"\"/> done</li>\n<li class=\"task-list-item\"><input class=\"mr-2 align-middle\" type=\"checkbox\" disabled=\"\"/> not yet</li>\n</ul></div>"
+	},
+	{
+		"source": "Attached ![shot.png](/api/files/ws-1/0190f3d6-7c4b-7a10-8f3e-1234567890ab/shot.png \"image/png\") and [walkthrough.mp4](/api/files/ws-1/0190f3d6-7c4b-7a10-8f3e-1234567890ab/walkthrough.mp4 \"video/mp4\").\n\n```diff\n- old\n+ new\n```",
+		"html": "<div class=\"min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&amp;&gt;*:first-child]:mt-0 [&amp;&gt;*:last-child]:mb-0\"><p>Attached <span>shot.png</span> and <span>walkthrough.mp4</span>.</p>\n<div class=\"group relative min-w-0 max-w-full\"><pre class=\"max-w-full overflow-x-auto rounded-lg border bg-muted/60 p-3 font-mono text-[0.85em] leading-normal [overflow-wrap:normal]\"><code class=\"rounded bg-muted px-1 py-0.5 font-mono text-[0.85em] [pre_&amp;]:bg-transparent [pre_&amp;]:p-0 [pre_&amp;]:text-[1em] language-diff\">- old\n+ new\n</code></pre><button type=\"button\" aria-label=\"Copy code\" class=\"inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-opacity hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none absolute top-1.5 right-1.5 border bg-background/80 opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-copy size-3.5\" aria-hidden=\"true\"><rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"></rect><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"></path></svg></button></div></div>"
+	},
+	{
+		"source": "[m](mailto:a@b.c) [t](tel:123) [i](irc:x) [h](HTTPS://EXAMPLE.COM) [r](/relative) [f](#frag) [q](?q=1) [p](//proto.rel)",
+		"html": "<div class=\"min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&amp;&gt;*:first-child]:mt-0 [&amp;&gt;*:last-child]:mb-0\"><p><span>m</span> <span>t</span> <span>i</span> <a href=\"https://example.com/\" target=\"_blank\" rel=\"noopener noreferrer nofollow\" class=\"font-medium underline underline-offset-2 hover:opacity-80\">h</a> <span>r</span> <span>f</span> <span>q</span> <span>p</span></p></div>"
+	},
+	{
+		"source": "![a](javascript:alert(1)) ![](https://x.example/p.png) ![b]() ![c](data:image/png;base64,AA)",
+		"html": "<div class=\"min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&amp;&gt;*:first-child]:mt-0 [&amp;&gt;*:last-child]:mb-0\"><p><span>a</span> <a href=\"https://x.example/p.png\" target=\"_blank\" rel=\"noopener noreferrer nofollow\" class=\"font-medium underline underline-offset-2 hover:opacity-80\">Image</a> <span>b</span> <span>c</span></p></div>"
+	},
+	{
+		"source": "www.example.com and a@b.co and https://x.example/a_(b) and http://localhost:3000/x?y=1#z.",
+		"html": "<div class=\"min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&amp;&gt;*:first-child]:mt-0 [&amp;&gt;*:last-child]:mb-0\"><p><a href=\"http://www.example.com/\" target=\"_blank\" rel=\"noopener noreferrer nofollow\" class=\"font-medium underline underline-offset-2 hover:opacity-80\">www.example.com</a> and <span>a@b.co</span> and <a href=\"https://x.example/a_(b)\" target=\"_blank\" rel=\"noopener noreferrer nofollow\" class=\"font-medium underline underline-offset-2 hover:opacity-80\">https://x.example/a_(b)</a> and <a href=\"http://localhost:3000/x?y=1#z\" target=\"_blank\" rel=\"noopener noreferrer nofollow\" class=\"font-medium underline underline-offset-2 hover:opacity-80\">http://localhost:3000/x?y=1#z</a>.</p></div>"
+	},
+	{
+		"source": "| l | c | r |\n|:--|:-:|--:|\n| 1 | 2 | 3 |\n| a \\| b | `c|d` | |",
+		"html": "<div class=\"min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&amp;&gt;*:first-child]:mt-0 [&amp;&gt;*:last-child]:mb-0\"><div class=\"max-w-full overflow-x-auto rounded-lg border\"><table class=\"w-full border-collapse text-left text-sm\"><thead class=\"bg-muted/60\"><tr><th class=\"border-b px-3 py-1.5 font-medium whitespace-nowrap\" style=\"text-align:left\">l</th><th class=\"border-b px-3 py-1.5 font-medium whitespace-nowrap\" style=\"text-align:center\">c</th><th class=\"border-b px-3 py-1.5 font-medium whitespace-nowrap\" style=\"text-align:right\">r</th></tr></thead><tbody><tr><td class=\"border-b px-3 py-1.5 align-top last-of-type:border-r-0\" style=\"text-align:left\">1</td><td class=\"border-b px-3 py-1.5 align-top last-of-type:border-r-0\" style=\"text-align:center\">2</td><td class=\"border-b px-3 py-1.5 align-top last-of-type:border-r-0\" style=\"text-align:right\">3</td></tr><tr><td class=\"border-b px-3 py-1.5 align-top last-of-type:border-r-0\" style=\"text-align:left\">a | b</td><td class=\"border-b px-3 py-1.5 align-top last-of-type:border-r-0\" style=\"text-align:center\">`c</td><td class=\"border-b px-3 py-1.5 align-top last-of-type:border-r-0\" style=\"text-align:right\">d`</td></tr></tbody></table></div></div>"
+	},
+	{
+		"source": "- [ ] todo\n- [x] done\n  - [ ] nested\n1. [x] ordered",
+		"html": "<div class=\"min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&amp;&gt;*:first-child]:mt-0 [&amp;&gt;*:last-child]:mb-0\"><ul class=\"space-y-1 list-none pl-0 contains-task-list\">\n<li class=\"task-list-item\"><input class=\"mr-2 align-middle\" type=\"checkbox\" disabled=\"\"/> todo</li>\n<li class=\"task-list-item\"><input class=\"mr-2 align-middle\" type=\"checkbox\" disabled=\"\" checked=\"\"/> done\n<ul class=\"space-y-1 list-none pl-0 contains-task-list\">\n<li class=\"task-list-item\"><input class=\"mr-2 align-middle\" type=\"checkbox\" disabled=\"\"/> nested</li>\n</ul>\n</li>\n</ul>\n<ol class=\"contains-task-list\">\n<li class=\"task-list-item\"><input class=\"mr-2 align-middle\" type=\"checkbox\" disabled=\"\" checked=\"\"/> ordered</li>\n</ol></div>"
+	},
+	{
+		"source": "1. one\n\n   para\n2. two\n\n10) ten\n11) eleven",
+		"html": "<div class=\"min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&amp;&gt;*:first-child]:mt-0 [&amp;&gt;*:last-child]:mb-0\"><ol class=\"list-decimal space-y-1 pl-5\">\n<li>\n<p>one</p>\n<p>para</p>\n</li>\n<li>\n<p>two</p>\n</li>\n</ol>\n<ol class=\"list-decimal space-y-1 pl-5\" start=\"10\">\n<li>ten</li>\n<li>eleven</li>\n</ol></div>"
+	},
+	{
+		"source": "~~strike~~ ~one~ ***both*** __u__ _e_ **b**",
+		"html": "<div class=\"min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&amp;&gt;*:first-child]:mt-0 [&amp;&gt;*:last-child]:mb-0\"><p><del>strike</del> <del>one</del> <em><strong>both</strong></em> <strong>u</strong> <em>e</em> <strong>b</strong></p></div>"
+	},
+	{
+		"source": "```\nno lang\n```\n\n~~~py title=x\nprint(1)\n~~~\n\n    indented\n\n```js\nunclosed",
+		"html": "<div class=\"min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&amp;&gt;*:first-child]:mt-0 [&amp;&gt;*:last-child]:mb-0\"><div class=\"group relative min-w-0 max-w-full\"><pre class=\"max-w-full overflow-x-auto rounded-lg border bg-muted/60 p-3 font-mono text-[0.85em] leading-normal [overflow-wrap:normal]\"><code class=\"rounded bg-muted px-1 py-0.5 font-mono text-[0.85em] [pre_&amp;]:bg-transparent [pre_&amp;]:p-0 [pre_&amp;]:text-[1em]\">no lang\n</code></pre><button type=\"button\" aria-label=\"Copy code\" class=\"inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-opacity hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none absolute top-1.5 right-1.5 border bg-background/80 opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-copy size-3.5\" aria-hidden=\"true\"><rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"></rect><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"></path></svg></button></div>\n<div class=\"group relative min-w-0 max-w-full\"><pre class=\"max-w-full overflow-x-auto rounded-lg border bg-muted/60 p-3 font-mono text-[0.85em] leading-normal [overflow-wrap:normal]\"><code class=\"rounded bg-muted px-1 py-0.5 font-mono text-[0.85em] [pre_&amp;]:bg-transparent [pre_&amp;]:p-0 [pre_&amp;]:text-[1em] language-py\">print(1)\n</code></pre><button type=\"button\" aria-label=\"Copy code\" class=\"inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-opacity hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none absolute top-1.5 right-1.5 border bg-background/80 opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-copy size-3.5\" aria-hidden=\"true\"><rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"></rect><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"></path></svg></button></div>\n<div class=\"group relative min-w-0 max-w-full\"><pre class=\"max-w-full overflow-x-auto rounded-lg border bg-muted/60 p-3 font-mono text-[0.85em] leading-normal [overflow-wrap:normal]\"><code class=\"rounded bg-muted px-1 py-0.5 font-mono text-[0.85em] [pre_&amp;]:bg-transparent [pre_&amp;]:p-0 [pre_&amp;]:text-[1em]\">indented\n</code></pre><button type=\"button\" aria-label=\"Copy code\" class=\"inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-opacity hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none absolute top-1.5 right-1.5 border bg-background/80 opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-copy size-3.5\" aria-hidden=\"true\"><rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"></rect><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"></path></svg></button></div>\n<div class=\"group relative min-w-0 max-w-full\"><pre class=\"max-w-full overflow-x-auto rounded-lg border bg-muted/60 p-3 font-mono text-[0.85em] leading-normal [overflow-wrap:normal]\"><code class=\"rounded bg-muted px-1 py-0.5 font-mono text-[0.85em] [pre_&amp;]:bg-transparent [pre_&amp;]:p-0 [pre_&amp;]:text-[1em] language-js\">unclosed\n</code></pre><button type=\"button\" aria-label=\"Copy code\" class=\"inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-opacity hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none absolute top-1.5 right-1.5 border bg-background/80 opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-copy size-3.5\" aria-hidden=\"true\"><rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"></rect><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"></path></svg></button></div></div>"
+	},
+	{
+		"source": "<div>html</div>\n\n<!-- c -->\n\ntext <b>b</b> &amp; &copy; &#x41; &nosuch;",
+		"html": "<div class=\"min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&amp;&gt;*:first-child]:mt-0 [&amp;&gt;*:last-child]:mb-0\">&lt;div&gt;html&lt;/div&gt;\n&lt;!-- c --&gt;\n<p>text &lt;b&gt;b&lt;/b&gt; &amp; © A &amp;nosuch;</p></div>"
+	},
+	{
+		"source": "line\r\nwindows\r\n\r\npara\r\n",
+		"html": "<div class=\"min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&amp;&gt;*:first-child]:mt-0 [&amp;&gt;*:last-child]:mb-0\"><p>line\r\nwindows</p>\n<p>para</p></div>"
+	},
+	{
+		"source": "[ref] [ref][] [x][ref] [missing]\n\n[ref]: https://example.com \"Title\"\n[REF]: https://dup.example",
+		"html": "<div class=\"min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&amp;&gt;*:first-child]:mt-0 [&amp;&gt;*:last-child]:mb-0\"><p><a title=\"Title\" href=\"https://example.com/\" target=\"_blank\" rel=\"noopener noreferrer nofollow\" class=\"font-medium underline underline-offset-2 hover:opacity-80\">ref</a> <a title=\"Title\" href=\"https://example.com/\" target=\"_blank\" rel=\"noopener noreferrer nofollow\" class=\"font-medium underline underline-offset-2 hover:opacity-80\">ref</a> <a title=\"Title\" href=\"https://example.com/\" target=\"_blank\" rel=\"noopener noreferrer nofollow\" class=\"font-medium underline underline-offset-2 hover:opacity-80\">x</a> [missing]</p></div>"
+	},
+	{
+		"source": "Text[^a][^b]\n\n[^a]: one\n[^b]: two\n\n    code in note",
+		"html": "<div class=\"min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&amp;&gt;*:first-child]:mt-0 [&amp;&gt;*:last-child]:mb-0\"><p>Text<sup><span>1</span></sup><sup><span>2</span></sup></p>\n<section data-footnotes=\"true\" class=\"footnotes\"><h2 class=\"sr-only\" id=\"footnote-label\">Footnotes</h2>\n<ol class=\"list-decimal space-y-1 pl-5\">\n<li id=\"user-content-fn-a\">\n<p>one <span class=\"data-footnote-backref\">↩</span></p>\n</li>\n<li id=\"user-content-fn-b\">\n<p>two</p>\n<p>code in note <span class=\"data-footnote-backref\">↩</span></p>\n</li>\n</ol>\n</section></div>"
+	},
+	{
+		"source": "# H1 #\nH2\n---\n###### h6\n####### seven",
+		"html": "<div class=\"min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&amp;&gt;*:first-child]:mt-0 [&amp;&gt;*:last-child]:mb-0\"><h1 class=\"mt-5 text-lg font-semibold\">H1</h1>\n<h2 class=\"mt-5 text-base font-semibold\">H2</h2>\n<h6 class=\"mt-4 text-sm font-medium text-muted-foreground\">h6</h6>\n<p>####### seven</p></div>"
+	},
+	{
+		"source": "> quote\n> > nested\n>\n> - list in quote",
+		"html": "<div class=\"min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&amp;&gt;*:first-child]:mt-0 [&amp;&gt;*:last-child]:mb-0\"><blockquote class=\"border-l-2 pl-3 text-muted-foreground\">\n<p>quote</p>\n<blockquote class=\"border-l-2 pl-3 text-muted-foreground\">\n<p>nested</p>\n</blockquote>\n<ul class=\"list-disc space-y-1 pl-5\">\n<li>list in quote</li>\n</ul>\n</blockquote></div>"
+	},
+	{
+		"source": "***\n---\n___\n* * *",
+		"html": "<div class=\"min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&amp;&gt;*:first-child]:mt-0 [&amp;&gt;*:last-child]:mb-0\"><hr class=\"my-4 border-border\"/>\n<hr class=\"my-4 border-border\"/>\n<hr class=\"my-4 border-border\"/>\n<hr class=\"my-4 border-border\"/></div>"
+	},
+	{
+		"source": "a\\\nb  \nc\\*d\\_e",
+		"html": "<div class=\"min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&amp;&gt;*:first-child]:mt-0 [&amp;&gt;*:last-child]:mb-0\"><p>a<br/>\nb<br/>\nc*d_e</p></div>"
+	},
+	{
+		"source": " \t\n\n​ zero width",
+		"html": "<div class=\"min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&amp;&gt;*:first-child]:mt-0 [&amp;&gt;*:last-child]:mb-0\"><p> </p>\n<p>​ zero width</p></div>"
+	},
+	{
+		"source": "",
+		"html": "<div class=\"min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&amp;&gt;*:first-child]:mt-0 [&amp;&gt;*:last-child]:mb-0\"></div>"
+	},
+	{
+		"source": "   ",
+		"html": "<div class=\"min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&amp;&gt;*:first-child]:mt-0 [&amp;&gt;*:last-child]:mb-0\"></div>"
+	},
+	{
+		"source": "<https://auto.example/link> <mailto:a@b.c> <not a link>",
+		"html": "<div class=\"min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&amp;&gt;*:first-child]:mt-0 [&amp;&gt;*:last-child]:mb-0\"><p><a href=\"https://auto.example/link\" target=\"_blank\" rel=\"noopener noreferrer nofollow\" class=\"font-medium underline underline-offset-2 hover:opacity-80\">https://auto.example/link</a> <span>mailto:a@b.c</span> &lt;not a link&gt;</p></div>"
+	},
+	{
+		"source": "[link with `code` and **bold**](https://e.example \"t\")",
+		"html": "<div class=\"min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&amp;&gt;*:first-child]:mt-0 [&amp;&gt;*:last-child]:mb-0\"><p><a title=\"t\" href=\"https://e.example/\" target=\"_blank\" rel=\"noopener noreferrer nofollow\" class=\"font-medium underline underline-offset-2 hover:opacity-80\">link with <code class=\"rounded bg-muted px-1 py-0.5 font-mono text-[0.85em] [pre_&amp;]:bg-transparent [pre_&amp;]:p-0 [pre_&amp;]:text-[1em]\">code</code> and <strong>bold</strong></a></p></div>"
+	},
+	{
+		"source": "[a](<https://e.example/with space>) [b](https://e.example/%20x)",
+		"html": "<div class=\"min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&amp;&gt;*:first-child]:mt-0 [&amp;&gt;*:last-child]:mb-0\"><p><a href=\"https://e.example/with%20space\" target=\"_blank\" rel=\"noopener noreferrer nofollow\" class=\"font-medium underline underline-offset-2 hover:opacity-80\">a</a> <a href=\"https://e.example/%20x\" target=\"_blank\" rel=\"noopener noreferrer nofollow\" class=\"font-medium underline underline-offset-2 hover:opacity-80\">b</a></p></div>"
+	},
+	{
+		"source": "Tab\there\n\n\tcode with tab",
+		"html": "<div class=\"min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&amp;&gt;*:first-child]:mt-0 [&amp;&gt;*:last-child]:mb-0\"><p>Tab\there</p>\n<div class=\"group relative min-w-0 max-w-full\"><pre class=\"max-w-full overflow-x-auto rounded-lg border bg-muted/60 p-3 font-mono text-[0.85em] leading-normal [overflow-wrap:normal]\"><code class=\"rounded bg-muted px-1 py-0.5 font-mono text-[0.85em] [pre_&amp;]:bg-transparent [pre_&amp;]:p-0 [pre_&amp;]:text-[1em]\">code with tab\n</code></pre><button type=\"button\" aria-label=\"Copy code\" class=\"inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-opacity hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none absolute top-1.5 right-1.5 border bg-background/80 opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-copy size-3.5\" aria-hidden=\"true\"><rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"></rect><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"></path></svg></button></div></div>"
+	},
+	{
+		"source": "* a\n+ b\n- c",
+		"html": "<div class=\"min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&amp;&gt;*:first-child]:mt-0 [&amp;&gt;*:last-child]:mb-0\"><ul class=\"list-disc space-y-1 pl-5\">\n<li>a</li>\n</ul>\n<ul class=\"list-disc space-y-1 pl-5\">\n<li>b</li>\n</ul>\n<ul class=\"list-disc space-y-1 pl-5\">\n<li>c</li>\n</ul></div>"
+	},
+	{
+		"source": "Setext\n===\n\nnot setext\n=== x",
+		"html": "<div class=\"min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&amp;&gt;*:first-child]:mt-0 [&amp;&gt;*:last-child]:mb-0\"><h1 class=\"mt-5 text-lg font-semibold\">Setext</h1>\n<p>not setext\n=== x</p></div>"
+	},
+	{
+		"source": "| only header |\n|---|",
+		"html": "<div class=\"min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&amp;&gt;*:first-child]:mt-0 [&amp;&gt;*:last-child]:mb-0\"><div class=\"max-w-full overflow-x-auto rounded-lg border\"><table class=\"w-full border-collapse text-left text-sm\"><thead class=\"bg-muted/60\"><tr><th class=\"border-b px-3 py-1.5 font-medium whitespace-nowrap\">only header</th></tr></thead></table></div></div>"
+	},
+	{
+		"source": "[^undefined] reference without definition",
+		"html": "<div class=\"min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&amp;&gt;*:first-child]:mt-0 [&amp;&gt;*:last-child]:mb-0\"><p>[^undefined] reference without definition</p></div>"
+	},
+	{
+		"source": "![img *em*](https://x.example/y.png \"title\")",
+		"html": "<div class=\"min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&amp;&gt;*:first-child]:mt-0 [&amp;&gt;*:last-child]:mb-0\"><p><a href=\"https://x.example/y.png\" target=\"_blank\" rel=\"noopener noreferrer nofollow\" class=\"font-medium underline underline-offset-2 hover:opacity-80\">img em</a></p></div>"
+	},
+	{
+		"source": "<script>alert(1)</script>\n\n<img src=x onerror=1>",
+		"html": "<div class=\"min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&amp;&gt;*:first-child]:mt-0 [&amp;&gt;*:last-child]:mb-0\">&lt;script&gt;alert(1)&lt;/script&gt;\n&lt;img src=x onerror=1&gt;</div>"
+	},
+	{
+		"source": "https://example.com/a. https://example.com/b, (https://example.com/c)",
+		"html": "<div class=\"min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&amp;&gt;*:first-child]:mt-0 [&amp;&gt;*:last-child]:mb-0\"><p><a href=\"https://example.com/a\" target=\"_blank\" rel=\"noopener noreferrer nofollow\" class=\"font-medium underline underline-offset-2 hover:opacity-80\">https://example.com/a</a>. <a href=\"https://example.com/b\" target=\"_blank\" rel=\"noopener noreferrer nofollow\" class=\"font-medium underline underline-offset-2 hover:opacity-80\">https://example.com/b</a>, (<a href=\"https://example.com/c\" target=\"_blank\" rel=\"noopener noreferrer nofollow\" class=\"font-medium underline underline-offset-2 hover:opacity-80\">https://example.com/c</a>)</p></div>"
+	}
+]
