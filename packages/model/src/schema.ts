@@ -269,6 +269,47 @@ export const pipe = ((
 	return schema;
 }) as unknown as typeof v.pipe;
 
+/**
+ * Whether zod 4.6.7 stopped an option of a union at this problem: a wrong type, and a list over its
+ * maximum (its other length and pattern checks went on).
+ */
+const zodStops = (issue: v.BaseIssue<unknown>) =>
+	issue.kind === "schema" || (issue.type === "max_length" && Array.isArray(issue.input));
+
+/**
+ * zod's `z.union`: the first option that takes the value gives it back. Otherwise, if exactly one
+ * option failed without stopping, its problems are the answer; if not, one problem, "Invalid input".
+ */
+export function union<const T extends readonly [v.GenericSchema, ...v.GenericSchema[]]>(
+	options: T,
+) {
+	return withRun(
+		v.union(options, INVALID_INPUT),
+		(dataset: v.UnknownDataset, config: v.Config<v.BaseIssue<unknown>>) => {
+			const results = options.map(
+				(option) =>
+					option["~run"]({ value: dataset.value }, config) as v.OutputDataset<
+						unknown,
+						v.BaseIssue<unknown>
+					>,
+			);
+			const taken = results.find((result) => !result.issues);
+			if (taken) return taken;
+			const going = results.filter((result) => !result.issues?.some(zodStops));
+			if (going.length === 1) return going[0];
+			const issue: v.BaseIssue<unknown> = {
+				kind: "schema",
+				type: "union",
+				input: dataset.value,
+				expected: null,
+				received: received(dataset.value),
+				message: INVALID_INPUT,
+			};
+			return { typed: false, value: dataset.value, issues: [issue] };
+		},
+	);
+}
+
 /** zod refused an array where it wanted an object or a record; Valibot's take one. */
 function noArray<T extends v.GenericSchema>(schema: T, type = "object"): T {
 	const refuse = v.custom(() => false, expected(type));

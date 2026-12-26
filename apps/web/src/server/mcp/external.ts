@@ -1,9 +1,7 @@
-import { RUN_STATUSES } from "@gateweave/agents-model";
-import { type CallToolResult, createMcpHandler, McpServer } from "@modelcontextprotocol/server";
+import { type CallToolResult, createMcpHandler } from "@modelcontextprotocol/server";
 import { createDpopReplayStore, DPOP_SIGNING_ALGORITHMS } from "better-auth/oauth2";
 import { and, eq } from "drizzle-orm";
 import type { JWTPayload } from "jose";
-import { z } from "zod";
 import { db, externalMcpResource, getAuth } from "../auth";
 import { EXTERNAL_MCP_SCOPE } from "../auth/config";
 import { hasConsent } from "../auth/grants";
@@ -11,6 +9,7 @@ import { readText } from "../body";
 import { schema } from "../db";
 import { allowExternalMcpCall, allowExternalMcpRefusalAudit } from "../rate-limit";
 import { findMembershipById } from "../workspaces";
+import { createExternalAgentsServer } from "./external-tools";
 import { accessFor } from "./index";
 import { protectResource } from "./protect";
 import type { AgentsAccess } from "./tools";
@@ -124,99 +123,6 @@ function protectExternal(resource: string) {
 		}
 		return handler(request);
 	};
-}
-
-type Observe = (
-	name: string,
-	input: unknown,
-	call: () => Promise<CallToolResult>,
-) => Promise<CallToolResult>;
-
-function createExternalAgentsServer(access: AgentsAccess, observe: Observe): McpServer {
-	const server = new McpServer({ name: "gateweave-agents-external", version: "1.0.0" });
-	server.registerTool(
-		"list_workspaces",
-		{
-			title: "List the approved workspace",
-			description:
-				"Lists the one Agents workspace this external grant may read. Use its slug in get_run.",
-			outputSchema: z.looseObject({
-				workspaces: z.array(
-					z.looseObject({ slug: z.string(), name: z.string(), role: z.string() }),
-				),
-			}),
-			annotations: { readOnlyHint: true, openWorldHint: false },
-		},
-		() =>
-			observe("list_workspaces", {}, async () => {
-				const result = { workspaces: await access.workspaces() };
-				return {
-					content: [{ type: "text", text: JSON.stringify(result) }],
-					structuredContent: result,
-				};
-			}),
-	);
-	server.registerTool(
-		"get_run",
-		{
-			title: "Read run status",
-			description:
-				"Reads the status and operational summary of one run in the approved workspace. The agent's answer and raw error text are not exposed through this read-only external surface.",
-			inputSchema: z.object({
-				workspace: z.string().min(1).max(100).describe("The approved workspace's slug."),
-				runId: z.string().min(1).max(64).describe("The run's id."),
-			}),
-			outputSchema: z.looseObject({
-				status: z.enum(["ok", "refused"]),
-				message: z.string().optional(),
-				run: z
-					.looseObject({
-						runId: z.string(),
-						state: z.enum(RUN_STATUSES),
-						agent: z.string(),
-						steps: z.number(),
-						inputTokens: z.number(),
-						outputTokens: z.number(),
-						cost: z.number().nullable(),
-						startedAt: z.number(),
-						endedAt: z.number().nullable(),
-						hasError: z.boolean(),
-						summary: z.string(),
-					})
-					.optional(),
-			}),
-			annotations: { readOnlyHint: true, openWorldHint: false },
-		},
-		(input) =>
-			observe("get_run", input, async () => {
-				const result = await access.runOf(input);
-				const minimized =
-					result.status === "ok" && result.run
-						? {
-								status: "ok" as const,
-								run: {
-									runId: result.run.runId,
-									state: result.run.state,
-									agent: result.run.agent,
-									steps: result.run.steps,
-									inputTokens: result.run.inputTokens,
-									outputTokens: result.run.outputTokens,
-									cost: result.run.cost,
-									startedAt: result.run.startedAt,
-									endedAt: result.run.endedAt,
-									hasError: result.run.error !== null,
-									summary: `Run ${result.run.runId} is ${result.run.state}; ${result.run.steps} steps, ${result.run.inputTokens} input tokens and ${result.run.outputTokens} output tokens.`,
-								},
-							}
-						: result;
-				return {
-					content: [{ type: "text", text: JSON.stringify(minimized) }],
-					structuredContent: minimized,
-					...(result.status === "ok" ? {} : { isError: true }),
-				};
-			}),
-	);
-	return server;
 }
 
 type PinnedWorkspace = { workspaceId: string; slug: string };
