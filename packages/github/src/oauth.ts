@@ -1,6 +1,7 @@
 // The web application flow for a GitHub App's user access tokens. The app uses one only to
 // learn which installations the person in front of it can reach, then forgets it.
-import { z } from "zod";
+import { object, string, union, zodParse } from "@gateweave/agents-model/schema";
+import * as v from "valibot";
 import { GitHubError } from "./app";
 import { base64url, encoder } from "./encoding";
 
@@ -32,10 +33,13 @@ export function authorizeUrl(
 	return url.href;
 }
 
-const tokenResponse = z.union([
-	z.object({ access_token: z.string() }),
-	z.object({ error: z.string(), error_description: z.string().optional() }),
+const tokenResponse = union([
+	object({ access_token: string() }),
+	object({ error: string(), error_description: v.optional(string()) }),
 ]);
+
+/** What GitHub answers a code with, for the test that reads it as zod did. */
+export const tokenResponseSchema = tokenResponse;
 
 /** Trades the code from the callback for a user access token. */
 export async function exchangeCode(
@@ -54,7 +58,7 @@ export async function exchangeCode(
 		}),
 	});
 	if (!response.ok) throw new GitHubError(response.status, "GitHub refused the code");
-	const result = tokenResponse.parse(await response.json());
+	const result = zodParse(tokenResponse, await response.json());
 	if ("error" in result) throw new GitHubError(400, `GitHub refused the code: ${result.error}`);
 	return result.access_token;
 }
