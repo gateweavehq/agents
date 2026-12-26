@@ -13,6 +13,15 @@ import {
 	MODEL_PROVIDERS,
 } from "@gateweave/agents-model";
 import { MCP_URLS } from "../../../../packages/model/test/mcp-server-url.corpus";
+import {
+	AGENT_KEYS,
+	AGENT_NAMES,
+	ENGINES,
+	MODEL_IDS,
+	PROVIDERS,
+	IDS as TRACK_IDS,
+	TRACK_URLS,
+} from "../../../../packages/model/test/track.corpus";
 
 let seed = 606;
 function next(): number {
@@ -46,6 +55,12 @@ export const INPUTS = [
 	"mcpServerCreate",
 	"mcpServerEdit",
 	"telemetrySet",
+	"trackTriage",
+	"trackWork",
+	"trackConnect",
+	"trackSourceBegin",
+	"trackSourceDisconnect",
+	"trackSourceList",
 ] as const;
 export type InputName = (typeof INPUTS)[number];
 export type InputCase = { input: InputName; value: unknown };
@@ -411,6 +426,21 @@ const SERVER_NAMES: readonly unknown[] = ["  Acme  ", "", "   ", ...around(200),
  * OTHER's objects are in cases recorded before these forms were.
  */
 const otherOwn = (): unknown[] => [null, undefined, true, 5, "5", [], {}, Number.NaN];
+const TRACK_KEY = `gwt_${text(43, "A")}`;
+const trackSetup = (): Bag => ({
+	trackUrl: "https://track.gateweave.com",
+	agentKey: TRACK_KEY,
+	name: "Triage",
+	provider: "anthropic",
+	model: "claude-sonnet-4",
+});
+const trackPools = (prefix: string): Record<string, readonly unknown[]> => ({
+	[`${prefix}trackUrl`]: TRACK_URLS,
+	[`${prefix}agentKey`]: AGENT_KEYS,
+	[`${prefix}name`]: AGENT_NAMES,
+	[`${prefix}provider`]: PROVIDERS,
+	[`${prefix}model`]: MODEL_IDS,
+});
 const mcpServer = (): Bag => ({
 	name: "Acme",
 	transport: "http",
@@ -707,6 +737,84 @@ const SHAPES: Record<InputName, Shape> = {
 			"settings.headers": TELEMETRY_HEADERS,
 		},
 	},
+	trackTriage: {
+		base: () => ({ slug: "acme", triage: trackSetup() }),
+		pools: {
+			slug: SLUGS,
+			triage: [
+				{ trackUrl: "https://track.gateweave.com/acme", agentKey: TRACK_KEY },
+				...otherOwn(),
+			],
+			...trackPools("triage."),
+		},
+	},
+	trackWork: {
+		base: () => ({ slug: "acme", work: { ...trackSetup(), engine: "codex", repositoryId: "r-1" } }),
+		pools: {
+			slug: SLUGS,
+			work: [{ ...trackSetup(), engine: "gateweave" }, ...otherOwn()],
+			...trackPools("work."),
+			"work.engine": ENGINES,
+			"work.repositoryId": TRACK_IDS,
+		},
+	},
+	trackConnect: {
+		base: () => ({
+			slug: "acme",
+			connect: {
+				purpose: "work",
+				trackUrl: "https://track.gateweave.com",
+				provider: "openai",
+				model: "gpt-5",
+				engine: "gateweave",
+				repositoryId: "r-1",
+			},
+		}),
+		pools: {
+			slug: SLUGS,
+			connect: [
+				{
+					purpose: "triage",
+					trackUrl: "https://track.gateweave.com",
+					provider: "openai",
+					model: "gpt-5",
+				},
+				{ purpose: "source", trackUrl: "https://track.gateweave.com" },
+				{ purpose: "triage" },
+				...otherOwn(),
+			],
+			"connect.purpose": ["work", "triage", "source", "", ...OTHER],
+			"connect.trackUrl": TRACK_URLS,
+			"connect.provider": PROVIDERS,
+			"connect.model": MODEL_IDS,
+			"connect.engine": ENGINES,
+			"connect.repositoryId": TRACK_IDS,
+		},
+	},
+	trackSourceBegin: {
+		base: () => ({ slug: "acme", trackUrl: "https://track.gateweave.com/acme" }),
+		pools: { slug: SLUGS, trackUrl: TRACK_URLS },
+	},
+	trackSourceDisconnect: {
+		base: () => ({ slug: "acme", connectionId: "0f6d897e-1b2c-4d5e-8f90-123456789abc" }),
+		pools: {
+			slug: SLUGS,
+			connectionId: [
+				"0F6D897E-1B2C-4D5E-8F90-123456789ABC",
+				"0f6d897e-1b2c-7d5e-8f90-123456789abc",
+				"0f6d897e-1b2c-9d5e-8f90-123456789abc",
+				"0f6d897e-1b2c-4d5e-cf90-123456789abc",
+				"00000000-0000-0000-0000-000000000000",
+				"ffffffff-ffff-ffff-ffff-ffffffffffff",
+				"{0f6d897e-1b2c-4d5e-8f90-123456789abc}",
+				"0f6d897e1b2c4d5e8f90123456789abc",
+				" 0f6d897e-1b2c-4d5e-8f90-123456789abc",
+				"",
+				...OTHER,
+			],
+		},
+	},
+	trackSourceList: { base: () => ({ slug: "acme" }), pools: { slug: SLUGS } },
 };
 
 /** The value with `item` at `path` ("" for the whole value), or with that key left out. */

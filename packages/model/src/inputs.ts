@@ -667,17 +667,6 @@ export const agentModelId = pipe(
 	matching(MODEL_ID, MODEL_ID_CHARACTERS),
 );
 
-/**
- * The same model id for the zod forms that still compose it: Track triage, Track work and Track
- * connect. It goes when they move to Valibot (AGT-391).
- */
-export const modelIdInput = z
-	.string()
-	.trim()
-	.min(1, CHOOSE_MODEL)
-	.max(200)
-	.regex(MODEL_ID, MODEL_ID_CHARACTERS);
-
 const MCP_SERVERS = `An agent can use up to ${MAX_AGENT_MCP_SERVERS} MCP servers`;
 const SERVER_TWICE = "An MCP server is chosen twice";
 const eachServerOnce = <T extends { assetId: string }>(pins: T[]) =>

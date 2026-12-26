@@ -1,8 +1,10 @@
 import { trackSourceOrigin } from "@gateweave/agents-model";
+import { object, uuid } from "@gateweave/agents-model/schema";
 import { createServerFn } from "@tanstack/react-start";
-import { z } from "zod";
+import { workspaceSlug, zodShapedValidator } from "#/lib/validator";
 
-const workspace = z.object({ slug: z.string().min(1) });
+export const trackSourceListInput = object({ slug: workspaceSlug });
+const workspace = trackSourceListInput;
 
 async function sourceAdmin(slug: string) {
 	const { currentMember } = await import("#/server/access");
@@ -13,8 +15,10 @@ async function sourceAdmin(slug: string) {
 	return member;
 }
 
+export const trackSourceBeginInput = object({ slug: workspaceSlug, trackUrl: trackSourceOrigin });
+
 export const beginTrackSource = createServerFn({ method: "POST" })
-	.validator(workspace.extend({ trackUrl: trackSourceOrigin }))
+	.validator(zodShapedValidator(trackSourceBeginInput))
 	.handler(async ({ data }) => {
 		const { demoEnabled, OFF_IN_DEMO } = await import("#/server/demo/mode");
 		if (demoEnabled()) throw new Error(OFF_IN_DEMO);
@@ -32,7 +36,7 @@ export const beginTrackSource = createServerFn({ method: "POST" })
 	});
 
 export const getTrackSources = createServerFn({ method: "GET" })
-	.validator(workspace)
+	.validator(zodShapedValidator(workspace))
 	.handler(async ({ data }) => {
 		const member = await sourceAdmin(data.slug);
 		const { demoEnabled } = await import("#/server/demo/mode");
@@ -41,8 +45,10 @@ export const getTrackSources = createServerFn({ method: "GET" })
 		return registryFor(member.membership).listTrackSources();
 	});
 
+export const trackSourceDisconnectInput = object({ slug: workspaceSlug, connectionId: uuid() });
+
 export const disconnectTrackSource = createServerFn({ method: "POST" })
-	.validator(workspace.extend({ connectionId: z.uuid() }))
+	.validator(zodShapedValidator(trackSourceDisconnectInput))
 	.handler(async ({ data }) => {
 		const { demoEnabled, OFF_IN_DEMO } = await import("#/server/demo/mode");
 		if (demoEnabled()) throw new Error(OFF_IN_DEMO);

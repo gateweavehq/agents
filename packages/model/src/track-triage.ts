@@ -4,8 +4,9 @@
  * started by a trigger on each new issue. The instructions it reads are the app's to bundle; the
  * rest of what the setup makes is decided here.
  */
-import { z } from "zod";
-import { MAX_WRITTEN_LENGTH, modelIdInput } from "./inputs";
+import * as v from "valibot";
+import { agentModelId, MAX_WRITTEN_LENGTH, mcpServerUrl } from "./inputs";
+import { matching, maxLength, minLength, object, picklist, pipe, string } from "./schema";
 import { MODEL_PROVIDERS } from "./vocabulary";
 
 /**
@@ -40,62 +41,42 @@ export const TRACK_TRIAGE_PROMPT =
 export const TRACK_TRIAGE_EVENT = "issue.created";
 
 /** A Track agent member's key, as Track shows it when it is made. */
-export const trackAgentKey = z
-	.string()
-	.trim()
-	.regex(/^gwt_[A-Za-z0-9_-]{43}$/, "Paste the whole key, starting with gwt_, as Track shows it");
+export const trackAgentKey = pipe(
+	string(),
+	v.trim(),
+	matching(/^gwt_[A-Za-z0-9_-]{43}$/, "Paste the whole key, starting with gwt_, as Track shows it"),
+);
 
 /**
  * Where people open Track, such as https://track.gateweave.com; its MCP server is at `/mcp`. Any
- * page of Track will do, so the address bar can be pasted as it is.
+ * page of Track will do, so the address bar can be pasted as it is. Its origin is taken before
+ * and after the MCP server's check, as zod's pipe did.
  */
-const LOOPBACK = /^http:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?(?:\/|$)/;
-/**
- * inputs.ts's mcpServerUrl as zod still holds it for the Track forms, which pipe into it. It goes
- * when they move to Valibot (AGT-391).
- */
-const mcpServerUrl = z
-	.string()
-	.trim()
-	.max(2000)
-	.pipe(
-		z.url({
-			protocol: /^https?$/,
-			normalize: true,
-			error: "Enter the server's full URL, starting with https://",
-		}),
-	)
-	.refine(
-		(url) => url.startsWith("https://") || LOOPBACK.test(url),
-		"The URL must start with https://",
-	)
-	.refine(
-		(url) => !/^[a-z]+:\/\/[^/]*@/i.test(url) && !/[?#]/.test(url),
-		"Send credentials and settings as headers, not in the URL",
-	);
+export const trackUrlInput = v.pipe(
+	pipe(string(), v.trim(), maxLength(2000), v.transform(originOf)),
+	mcpServerUrl,
+	v.transform(originOf),
+);
 
-export const trackUrlInput = z
-	.string()
-	.trim()
-	.max(2000)
-	.transform(originOf)
-	.pipe(mcpServerUrl)
-	.transform(originOf);
-
-export const trackTriageInput = z.object({
+const trackTriageFields = {
 	trackUrl: trackUrlInput,
 	agentKey: trackAgentKey,
-	name: z.string().trim().min(1).max(200).default(TRACK_TRIAGE_NAMES.agent),
-	provider: z.enum(MODEL_PROVIDERS),
-	model: modelIdInput,
-});
-export type TrackTriageInput = z.input<typeof trackTriageInput>;
+	name: v.optional(
+		pipe(string(), v.trim(), minLength(1), maxLength(200)),
+		TRACK_TRIAGE_NAMES.agent,
+	),
+	provider: picklist(MODEL_PROVIDERS),
+	model: agentModelId,
+};
+export const trackTriageInput = object(trackTriageFields);
+export type TrackTriageInput = v.InferInput<typeof trackTriageInput>;
 
 /** What the registry takes to set it up: the input, with the instructions the app bundles. */
-export const trackTriagePlan = trackTriageInput.extend({
-	instructions: z.string().min(1).max(MAX_WRITTEN_LENGTH),
+export const trackTriagePlan = object({
+	...trackTriageFields,
+	instructions: pipe(string(), minLength(1), maxLength(MAX_WRITTEN_LENGTH)),
 });
-export type TrackTriagePlan = z.input<typeof trackTriagePlan>;
+export type TrackTriagePlan = v.InferInput<typeof trackTriagePlan>;
 
 /** Track's MCP server, at the root of where people open Track. */
 export function trackMcpUrl(trackUrl: string): string {

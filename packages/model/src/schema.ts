@@ -230,22 +230,29 @@ const ISO_DATE_TIME = new RegExp(
 const isoDateTimeOf = (precision: number) =>
 	new RegExp(`^${ISO_DATE}T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{${precision}}(?:Z))$`);
 
-/** zod's `z.iso.datetime()`, or with `{ precision }` when given one, in its words. */
-export const isoDateTime = (precision?: number) =>
-	v.pipe(
-		string(),
-		v.regex(
-			precision === undefined ? ISO_DATE_TIME : isoDateTimeOf(precision),
-			"Invalid ISO datetime",
-		),
-	);
+/**
+ * zod's `z.iso.datetime()`, or with `{ precision }` when given one, in its words. Its problem names
+ * the format `datetime`, as zod's did: the check keeps Valibot's regex but under its own type.
+ */
+export const isoDateTime = (precision?: number) => {
+	const pattern = precision === undefined ? ISO_DATE_TIME : isoDateTimeOf(precision);
+	return v.pipe(string(), format(v.regex(pattern, "Invalid ISO datetime"), "iso_date_time"));
+};
 
 // zod 4.6.7's `z.uuid()`: any version from 1 to 8, the RFC variant, or the nil and max ids.
 const UUID =
 	/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/;
 
 /** zod's `z.uuid()`, in its words. */
-export const uuid = () => v.pipe(string(), v.regex(UUID, "Invalid UUID"));
+/**
+ * Valibot's regex under the type of one of zod's string formats, so its problem names the format
+ * zod did (`zodIssue`): `uuid` or `datetime` rather than `regex`.
+ */
+function format<T extends v.RegexAction<string, string>>(action: T, type: string): T {
+	return { ...action, type } as unknown as T;
+}
+
+export const uuid = () => v.pipe(string(), format(v.regex(UUID, "Invalid UUID"), "uuid_format"));
 
 /** zod's `.refine`. */
 export const check = <T>(requirement: (value: T) => boolean, message: string) =>
@@ -394,11 +401,15 @@ export function discriminatedUnion<const K extends string, const T extends v.Var
 	key: K,
 	options: T,
 ) {
-	const named = options.map((option) => {
-		const entries = (option as unknown as { entries: Record<string, { literal: string }> }).entries;
-		const literal = entries[key] as { literal: string };
-		return [literal.literal, option] as const;
-	});
+	// An option may itself be a discriminated union on the key, as zod's could: its values count.
+	type Option = { entries?: Record<string, { literal: string }>; options?: Option[] };
+	const valuesOf = (option: Option): string[] =>
+		option.entries
+			? [(option.entries[key] as { literal: string }).literal]
+			: (option.options ?? []).flatMap(valuesOf);
+	const named = options.flatMap((option) =>
+		valuesOf(option as unknown as Option).map((value) => [value, option] as const),
+	);
 	const values = named.map(([value]) => value);
 	return withRun(
 		v.variant(key, options, expected("object")),

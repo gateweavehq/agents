@@ -1,3 +1,4 @@
+import * as v from "valibot";
 import { describe, expect, it } from "vitest";
 import {
 	assigneeSkip,
@@ -20,7 +21,7 @@ const INPUT = {
 
 describe("Track work input", () => {
 	it("keeps where Track is, and names the agent Coder unless told otherwise", () => {
-		expect(trackWorkInput.parse(INPUT)).toMatchObject({
+		expect(v.parse(trackWorkInput, INPUT)).toMatchObject({
 			trackUrl: "https://track.gateweave.com",
 			name: "Coder",
 			engine: "claude-code",
@@ -28,11 +29,11 @@ describe("Track work input", () => {
 	});
 
 	it("needs a repository, an engine and a whole Track key", () => {
-		expect(trackWorkInput.safeParse({ ...INPUT, repositoryId: "" }).error?.issues[0]?.message).toBe(
+		expect(v.safeParse(trackWorkInput, { ...INPUT, repositoryId: "" }).issues?.[0]?.message).toBe(
 			"Choose the repository it works in",
 		);
-		expect(trackWorkInput.safeParse({ ...INPUT, engine: "cursor" }).success).toBe(false);
-		expect(trackWorkInput.safeParse({ ...INPUT, agentKey: "sk-ant-x" }).success).toBe(false);
+		expect(v.safeParse(trackWorkInput, { ...INPUT, engine: "cursor" }).success).toBe(false);
+		expect(v.safeParse(trackWorkInput, { ...INPUT, agentKey: "sk-ant-x" }).success).toBe(false);
 	});
 
 	it("takes the member's id and name as Track gives them, for the trigger's assignee", () => {
@@ -42,11 +43,14 @@ describe("Track work input", () => {
 			memberId: "Ab3_x-9",
 			memberName: "Coder",
 		};
-		expect(trackWorkPlan.parse(plan)).toMatchObject({ memberId: "Ab3_x-9", memberName: "Coder" });
-		expect(trackWorkPlan.safeParse({ ...plan, memberId: "" }).success).toBe(false);
-		expect(trackWorkPlan.safeParse({ ...plan, memberId: null }).success).toBe(false);
-		expect(trackWorkPlan.safeParse({ ...plan, memberName: " " }).success).toBe(false);
-		expect(trackWorkPlan.safeParse({ ...plan, memberName: null }).success).toBe(false);
+		expect(v.parse(trackWorkPlan, plan)).toMatchObject({
+			memberId: "Ab3_x-9",
+			memberName: "Coder",
+		});
+		expect(v.safeParse(trackWorkPlan, { ...plan, memberId: "" }).success).toBe(false);
+		expect(v.safeParse(trackWorkPlan, { ...plan, memberId: null }).success).toBe(false);
+		expect(v.safeParse(trackWorkPlan, { ...plan, memberName: " " }).success).toBe(false);
+		expect(v.safeParse(trackWorkPlan, { ...plan, memberName: null }).success).toBe(false);
 	});
 });
 

@@ -19,6 +19,14 @@ import {
 	reviewContinuationConsentInput,
 } from "./registry";
 import { telemetrySetInput } from "./telemetry";
+import { trackConnectFormInput } from "./track-connect";
+import {
+	trackSourceBeginInput,
+	trackSourceDisconnectInput,
+	trackSourceListInput,
+} from "./track-sources";
+import { trackTriageFormInput } from "./track-triage";
+import { trackWorkFormInput } from "./track-work";
 import {
 	triggerCreateInput,
 	triggerDeleteInput,
@@ -33,6 +41,7 @@ import mcpRecorded from "./validator-mcp-text.cases.json" with { type: "json" };
 import reviewRecorded from "./validator-review-text.cases.json" with { type: "json" };
 import recorded from "./validator-text.cases.json" with { type: "json" };
 import { type InputName, inputCases } from "./validator-text.corpus";
+import trackRecorded from "./validator-track-text.cases.json" with { type: "json" };
 import triggerRecorded from "./validator-trigger-text.cases.json" with { type: "json" };
 import { wikiPageInput, wikiStartSaveInput } from "./wiki";
 
@@ -63,6 +72,12 @@ const SCHEMAS = {
 	mcpServerCreate: mcpServerCreateInput,
 	mcpServerEdit: mcpServerEditFormInput,
 	telemetrySet: telemetrySetInput,
+	trackTriage: trackTriageFormInput,
+	trackWork: trackWorkFormInput,
+	trackConnect: trackConnectFormInput,
+	trackSourceBegin: trackSourceBeginInput,
+	trackSourceDisconnect: trackSourceDisconnectInput,
+	trackSourceList: trackSourceListInput,
 } as const;
 
 /** What a server function got, or the message its refusal sent: TanStack Start's execValidator. */
@@ -81,6 +96,7 @@ describe("the server functions' refusals", () => {
 		...reviewRecorded,
 		...triggerRecorded,
 		...mcpRecorded,
+		...trackRecorded,
 	] as Answer[];
 
 	it("are recorded for every case the generator makes", () => {
