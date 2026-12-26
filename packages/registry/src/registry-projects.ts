@@ -1,5 +1,5 @@
 import {
-	registryId as id,
+	registryRowId as id,
 	type Project,
 	type ProjectDetail,
 	type ProjectInput,
@@ -7,14 +7,13 @@ import {
 	projectInput,
 	projectPatch,
 } from "@gateweave/agents-model";
-import { z } from "zod";
+import { zodParse } from "@gateweave/agents-model/schema";
 import { createProject, deleteProject, setProjectRepositories, updateProject } from "./projects";
 import { getProject, listProjects } from "./queries";
+import { rowIds } from "./registry-keys";
 import type { Db } from "./state";
 
 type Write = <T>(fn: () => T) => T;
-
-const ids = z.array(id).max(1000);
 
 /** The project RPC area of one registry: reads, validation and synchronous writes. */
 export class RegistryProjects {
@@ -31,7 +30,7 @@ export class RegistryProjects {
 	}
 
 	get(projectId: string): ProjectDetail | null {
-		return getProject(this.#db, id.parse(projectId));
+		return getProject(this.#db, zodParse(id, projectId));
 	}
 
 	create(input: ProjectInput): Project {
@@ -41,16 +40,16 @@ export class RegistryProjects {
 
 	update(projectId: string, patch: ProjectPatch): Project | null {
 		const data = projectPatch.parse(patch);
-		return this.#write(() => updateProject(this.#db, id.parse(projectId), data, Date.now()));
+		return this.#write(() => updateProject(this.#db, zodParse(id, projectId), data, Date.now()));
 	}
 
 	delete(projectId: string): boolean {
-		return this.#write(() => deleteProject(this.#db, id.parse(projectId)));
+		return this.#write(() => deleteProject(this.#db, zodParse(id, projectId)));
 	}
 
 	setRepositories(projectId: string, repositoryIds: string[]): Project | null {
-		const project = id.parse(projectId);
-		const repositories = ids.parse(repositoryIds);
+		const project = zodParse(id, projectId);
+		const repositories = zodParse(rowIds, repositoryIds);
 		return this.#write(() => setProjectRepositories(this.#db, project, repositories, Date.now()));
 	}
 }

@@ -1,14 +1,14 @@
-import { registryId as id, type ScanResult, scanResult } from "@gateweave/agents-model";
+import { registryRowId as id, type ScanResult, scanResult } from "@gateweave/agents-model";
+import { zodParse } from "@gateweave/agents-model/schema";
 import { z } from "zod";
 import { requestScans } from "./queue";
+import { rowIds } from "./registry-keys";
 import { applyScan, recordScanError, type ScanOutcome } from "./scans";
 import type { Db } from "./state";
 
 type Write = <T>(fn: () => T) => T;
 type ScheduleAlarm = () => Promise<void>;
 type LiveRepositoryOf = (provider: string, externalId: string) => string | undefined;
-
-const ids = z.array(id).max(1000);
 
 /** The scan request and scan-result RPC area of one registry. */
 export class RegistryScans {
@@ -39,7 +39,7 @@ export class RegistryScans {
 	 * pushed since the last scan. Returns how many are live and queued.
 	 */
 	async requestScans(repositoryIds: string[], force = false): Promise<number> {
-		const repositories = ids.parse(repositoryIds);
+		const repositories = zodParse(rowIds, repositoryIds);
 		const forced = z.boolean().parse(force);
 		const queued = this.#write(() => requestScans(this.#db, repositories, Date.now(), forced));
 		await this.#scheduleAlarm();
@@ -57,13 +57,13 @@ export class RegistryScans {
 	}
 
 	applyScan(repositoryId: string, scan: ScanResult): ScanOutcome {
-		const repository = id.parse(repositoryId);
+		const repository = zodParse(id, repositoryId);
 		const data = scanResult.parse(scan);
 		return this.#write(() => applyScan(this.#db, repository, data, Date.now()));
 	}
 
 	recordScanError(repositoryId: string, message: string): boolean {
-		const repository = id.parse(repositoryId);
+		const repository = zodParse(id, repositoryId);
 		const text = z.string().min(1).max(1000).parse(message);
 		return this.#write(() => recordScanError(this.#db, repository, text, Date.now()));
 	}

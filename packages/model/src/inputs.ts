@@ -433,6 +433,11 @@ export type SetupImportInput = z.input<typeof setupImportInput>;
 export const MAX_TEAM_MEMBERS = 50;
 export const MAX_TEAM_EDGES = 200;
 
+/**
+ * zod's twin of `registryRowId` (review-continuation.ts), for the zod objects that still hold a
+ * row id: teams here, and the registry's outside-task and trigger-delivery objects. It goes when
+ * they move (AGT-391).
+ */
 export const registryId = z.string().min(1).max(64);
 const memberId = registryId;
 

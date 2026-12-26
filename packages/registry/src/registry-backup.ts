@@ -1,5 +1,6 @@
-import { registryId as id } from "@gateweave/agents-model";
+import { registryRowId as id } from "@gateweave/agents-model";
 import { eq } from "drizzle-orm";
+import * as v from "valibot";
 import { type BackupRow, readForBackup } from "./backup";
 import * as schema from "./db/schema";
 import type { Db } from "./state";
@@ -35,12 +36,12 @@ export class RegistryBackup {
 
 	/** Whether a conversation is in the index, so a backup never wakes one that isn't. */
 	hasConversation(conversationId: unknown): boolean {
-		const parsed = id.safeParse(conversationId);
+		const parsed = v.safeParse(id, conversationId);
 		if (!parsed.success) return false;
 		const row = this.#db
 			.select({ id: schema.conversations.id })
 			.from(schema.conversations)
-			.where(eq(schema.conversations.id, parsed.data))
+			.where(eq(schema.conversations.id, parsed.output))
 			.get();
 		return row !== undefined;
 	}

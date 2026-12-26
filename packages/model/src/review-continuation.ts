@@ -38,7 +38,7 @@ export const reviewContinuationReviewers = pipe(
 );
 
 /**
- * A registry row's id, as `registryId` in inputs.ts reads one. That one stays on zod until
- * inputs.ts moves; then the two are one schema.
+ * A registry row's id, as `registryId` in inputs.ts reads one. The registry reads its row ids
+ * with this one; that one stays on zod only inside the zod objects that still hold it.
  */
 export const registryRowId = pipe(string(), minLength(1), maxLength(64));

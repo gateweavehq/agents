@@ -1,5 +1,5 @@
 import {
-	registryId as id,
+	registryRowId as id,
 	type Setup,
 	type SetupDetail,
 	type SetupEntry,
@@ -10,6 +10,7 @@ import {
 	setupInput,
 	setupPins,
 } from "@gateweave/agents-model";
+import { zodParse } from "@gateweave/agents-model/schema";
 import { getSetup, listSetups } from "./queries";
 import { createSetup, deleteSetup, importSetup, setSetupAssets, updateSetup } from "./setups";
 import type { Db } from "./state";
@@ -31,7 +32,7 @@ export class RegistrySetups {
 	}
 
 	get(setupId: string): SetupDetail | null {
-		return getSetup(this.#db, id.parse(setupId));
+		return getSetup(this.#db, zodParse(id, setupId));
 	}
 
 	create(input: SetupInput): Setup {
@@ -50,15 +51,15 @@ export class RegistrySetups {
 
 	update(setupId: string, input: SetupInput): Setup | null {
 		const data = setupInput.parse(input);
-		return this.#write(() => updateSetup(this.#db, id.parse(setupId), data, Date.now()));
+		return this.#write(() => updateSetup(this.#db, zodParse(id, setupId), data, Date.now()));
 	}
 
 	delete(setupId: string): boolean {
-		return this.#write(() => deleteSetup(this.#db, id.parse(setupId)));
+		return this.#write(() => deleteSetup(this.#db, zodParse(id, setupId)));
 	}
 
 	setAssets(setupId: string, pins: SetupPins): Setup | null {
-		const setup = id.parse(setupId);
+		const setup = zodParse(id, setupId);
 		const data = setupPins.parse(pins);
 		return this.#write(() => setSetupAssets(this.#db, setup, data, Date.now()));
 	}

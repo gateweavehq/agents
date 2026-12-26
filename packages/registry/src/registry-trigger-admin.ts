@@ -1,5 +1,5 @@
 import {
-	registryId as id,
+	registryRowId as id,
 	type MailIngressPin,
 	mailIngressPin,
 	type ReviewSetupPlan,
@@ -57,7 +57,7 @@ export interface ConnectedTrigger {
 function triggerOf(connected?: ConnectedTrigger): { triggerId: string; secret: string } {
 	if (!connected) return { triggerId: crypto.randomUUID(), secret: newTriggerSecret() };
 	return {
-		triggerId: id.parse(connected.triggerId),
+		triggerId: zodParse(id, connected.triggerId),
 		secret: triggerSecret.parse(connected.webhookSecret),
 	};
 }
@@ -105,7 +105,7 @@ export class RegistryTriggerAdmin {
 		connected?: ConnectedTrigger,
 	): Promise<TrackTriageMade | TriggerRefusal> {
 		const { agentKey, ...plan } = trackTriagePlan.parse(input);
-		const member = id.parse(createdBy);
+		const member = zodParse(id, createdBy);
 		const by = z.string().trim().min(1).max(200).parse(setBy);
 		const sealer = await this.#sealerOf();
 		if ("unavailable" in sealer) return refused(sealer.unavailable);
@@ -145,7 +145,7 @@ export class RegistryTriggerAdmin {
 		connected?: ConnectedTrigger,
 	): Promise<TrackWorkMade | TriggerRefusal> {
 		const { agentKey, ...plan } = trackWorkPlan.parse(input);
-		const member = id.parse(createdBy);
+		const member = zodParse(id, createdBy);
 		const by = z.string().trim().min(1).max(200).parse(setBy);
 		const sealer = await this.#sealerOf();
 		if ("unavailable" in sealer) return refused(sealer.unavailable);
@@ -183,7 +183,7 @@ export class RegistryTriggerAdmin {
 		createdBy: string,
 	): PullRequestReviewSetupMade | TriggerRefusal {
 		const plan = zodParse(reviewSetupPlan, input);
-		const member = id.parse(createdBy);
+		const member = zodParse(id, createdBy);
 		const made = this.#write(() =>
 			setUpPullRequestReview(this.#db, { ...plan, createdBy: member }, Date.now()),
 		);
@@ -206,7 +206,7 @@ export class RegistryTriggerAdmin {
 		}
 		const pin = mailIngressPin.optional().safeParse(mailIngress);
 		if (!pin.success) return refused("The Mail receiver needs a valid source pin and cutoff");
-		const member = id.parse(createdBy);
+		const member = zodParse(id, createdBy);
 		const sealer = await this.#sealerOf();
 		if ("unavailable" in sealer) return refused(sealer.unavailable);
 		const triggerId = crypto.randomUUID();
@@ -241,7 +241,7 @@ export class RegistryTriggerAdmin {
 	): Promise<{ trigger: Trigger } | TriggerRefusal> {
 		const data = triggerInput.parse({ ...input, pullRequest: false });
 		if (data.schedule === null) return refused("A scheduled trigger needs a schedule");
-		const member = id.parse(createdBy);
+		const member = zodParse(id, createdBy);
 		const made = this.#write(() =>
 			insertTrigger(
 				this.#db,
@@ -264,7 +264,7 @@ export class RegistryTriggerAdmin {
 		createdBy: string,
 	): Promise<{ trigger: Trigger } | TriggerRefusal> {
 		const data = triggerInput.parse({ ...input, pullRequest: true });
-		const member = id.parse(createdBy);
+		const member = zodParse(id, createdBy);
 		const made = this.#write(() =>
 			insertTrigger(
 				this.#db,
@@ -282,7 +282,7 @@ export class RegistryTriggerAdmin {
 	 * trigger.
 	 */
 	async updateTrigger(triggerId: string, patch: TriggerPatch): Promise<Trigger | null> {
-		const trigger = id.parse(triggerId);
+		const trigger = zodParse(id, triggerId);
 		const data = triggerPatch.parse(patch);
 		const updated = this.#write(() => updateTrigger(this.#db, trigger, data, Date.now()));
 		await this.#scheduleAlarm();
@@ -291,7 +291,7 @@ export class RegistryTriggerAdmin {
 
 	/** Deletes a trigger and its deliveries. Its conversations and runs stay. */
 	deleteTrigger(triggerId: string): boolean {
-		return this.#write(() => deleteTrigger(this.#db, id.parse(triggerId)));
+		return this.#write(() => deleteTrigger(this.#db, zodParse(id, triggerId)));
 	}
 
 	/**
@@ -302,7 +302,7 @@ export class RegistryTriggerAdmin {
 		triggerId: string,
 		secret?: string,
 	): Promise<{ trigger: Trigger; secret: string } | TriggerRefusal | null> {
-		const trigger = id.parse(triggerId);
+		const trigger = zodParse(id, triggerId);
 		const next = secret === undefined ? newTriggerSecret() : triggerSecret.parse(secret);
 		// A trigger that takes no webhooks has no secret to give a new one to.
 		const current = triggerRow(this.#db, trigger);

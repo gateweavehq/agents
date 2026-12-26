@@ -2,9 +2,10 @@ import {
 	type GitLabConnection,
 	type GitLabConnectionInput,
 	gitlabConnectionInput,
-	registryId as id,
+	registryRowId as id,
 	type ProviderRefusal,
 } from "@gateweave/agents-model";
+import { zodParse } from "@gateweave/agents-model/schema";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import * as schema from "./db/schema";
@@ -141,7 +142,7 @@ export class RegistryGitLab {
 
 	/** Lists the connection's projects again: new ones are scanned, gone ones removed. */
 	async sync(connectionId: string): Promise<GitLabConnection | ProviderRefusal> {
-		const connection = id.parse(connectionId);
+		const connection = zodParse(id, connectionId);
 		const opened = await this.#access(connection);
 		if ("status" in opened) return opened;
 		const now = Date.now();
@@ -170,7 +171,7 @@ export class RegistryGitLab {
 
 	/** A new secret token for the push webhook, shown this once; the old one stops working. */
 	async newWebhookSecret(connectionId: string): Promise<string | ProviderRefusal> {
-		const connection = id.parse(connectionId);
+		const connection = zodParse(id, connectionId);
 		if (!connectionRow(this.#db, connection)) return refused("That GitLab is not connected");
 		const sealer = await this.#sealerOf();
 		if ("unavailable" in sealer) return refused(sealer.unavailable);
@@ -188,7 +189,7 @@ export class RegistryGitLab {
 
 	/** Forgets the token. Its repositories are removed; what scans found stays for their return. */
 	disconnect(connectionId: string): boolean {
-		const connection = id.parse(connectionId);
+		const connection = zodParse(id, connectionId);
 		return this.#write(() => {
 			removeInstallation(this.#db, connection, Date.now());
 			return forgetConnection(this.#db, connection);
