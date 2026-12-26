@@ -4,6 +4,7 @@ import { dirname, join } from "node:path";
 import { readSetupFolder, withAddresses, writeAssets } from "@gateweave/agents-adapters";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { run } from "../src/cli";
+import { directoryFlag, hintShell } from "../src/hint";
 import { READY_MADE } from "../src/setups";
 
 const SKILL = "---\nname: review\ndescription: Reviews a change\n---\nLook closely.\n";
@@ -65,6 +66,45 @@ async function cli(...args: string[]) {
 }
 
 describe("apply", () => {
+	it("keeps the apply hint relative to the current folder when no directory is given", async () => {
+		const result = await cli("check", "./setup");
+		expect(result.code).toBe(1);
+		expect(result.out).toContain("Run `gateweave-agents apply ./setup` to write them.");
+	});
+
+	it("keeps a directory containing spaces or a leading dash in one argument", async () => {
+		const spaced = await cli("check", "./setup", "--dir", "my repo");
+		expect(spaced.out).toContain(`apply ./setup${directoryFlag("my repo")}\``);
+		const dashed = await cli("check", "./setup", "--dir=-repo");
+		expect(dashed.out).toContain("apply ./setup --dir=-repo`");
+	});
+
+	it("quotes directory hints for the shell that will run them", () => {
+		expect(directoryFlag("my repo", "posix")).toBe(" --dir 'my repo'");
+		expect(directoryFlag("a'b", "posix")).toBe(" --dir 'a'\\''b'");
+		expect(directoryFlag("my repo", "cmd")).toBe(' --dir "my repo"');
+		expect(directoryFlag("a'b", "cmd")).toBe(' --dir "a\'b"');
+		expect(directoryFlag("C:\\my repo\\", "cmd")).toBe(' --dir "C:\\my repo\\\\"');
+		expect(directoryFlag("C:\\my repo\\inner", "cmd")).toBe(' --dir "C:\\my repo\\inner"');
+		expect(directoryFlag("-repo", "cmd")).toBe(" --dir=-repo");
+		expect(directoryFlag("my repo", "powershell")).toBe(" --dir 'my repo'");
+		expect(directoryFlag("a'b", "powershell")).toBe(" --dir 'a''b'");
+		expect(directoryFlag("-a'b", "powershell")).toBe(" --dir='-a''b'");
+		expect(hintShell("linux", {})).toBe("posix");
+		expect(hintShell("win32", { SHELL: "/usr/bin/bash" })).toBe("posix");
+		expect(
+			hintShell("win32", {
+				PSModulePath: "C:\\Windows\\system32\\WindowsPowerShell\\v1.0\\Modules\\",
+			}),
+		).toBe("cmd");
+		expect(
+			hintShell("win32", {
+				PSModulePath:
+					"C:\\Users\\me\\Documents\\WindowsPowerShell\\Modules;C:\\Windows\\system32\\WindowsPowerShell\\v1.0\\Modules\\",
+			}),
+		).toBe("powershell");
+	});
+
 	it("writes every file the setup writes, after which check passes", async () => {
 		const before = await cli("check", "./setup", "--dir", "repo");
 		expect(before.code).toBe(1);
@@ -219,7 +259,7 @@ describe("ready-made setups", () => {
 		expect(moved.out).toContain("differs  .mcp.json");
 		// The command it suggests is one that works.
 		expect(moved.out).toContain(
-			"Run `gateweave-agents apply mail --url gateweave-mail=https://mail.other.dev/mcp`",
+			"Run `gateweave-agents apply mail --dir repo --url gateweave-mail=https://mail.other.dev/mcp`",
 		);
 
 		for (const args of [
