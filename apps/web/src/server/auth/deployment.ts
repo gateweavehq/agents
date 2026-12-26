@@ -1,6 +1,6 @@
 import type { BetterAuthPlugin, GenericEndpointContext } from "better-auth";
 import { APIError, createAuthEndpoint, NO_STORE_HEADERS, sessionMiddleware } from "better-auth/api";
-import { and, count, eq, sql } from "drizzle-orm";
+import { and, count, eq, type SQLWrapper, sql } from "drizzle-orm";
 import { z } from "zod";
 import { domainOf, MAX_ALLOW_ENTRIES, signUpEntry, signUpNote } from "../../lib/sign-up-allow";
 import type { Database } from "../db";
@@ -141,9 +141,12 @@ function parse<Shape>(schema: z.ZodType<Shape>, raw: unknown): Shape {
 
 export const PAGE_SIZE = 50;
 
-/** `%`, `_` and `\` mean something to LIKE. */
-function likeOf(text: string) {
-	return `%${text.replace(/[\\%_]/g, (character) => `\\${character}`)}%`;
+/**
+ * Whether a column contains the text, without regard to the case of A to Z. Not LIKE: D1 refuses a
+ * pattern of more than 50 bytes, and an address is often longer.
+ */
+function contains(column: SQLWrapper, text: string) {
+	return sql`instr(lower(${column}), lower(${text})) > 0`;
 }
 
 /** A domain entry's account is one at exactly that domain, which is the part from the last `@`. */
@@ -183,7 +186,7 @@ export function deploymentPlugin({ db, hasProvider }: DeploymentConfig) {
 						ctx.query ?? {},
 					);
 					const matching = q
-						? sql`(${allow.entry} LIKE ${likeOf(q)} ESCAPE '\\' OR coalesce(${allow.note}, '') LIKE ${likeOf(q)} ESCAPE '\\')`
+						? sql`(${contains(allow.entry, q)} OR ${contains(sql`coalesce(${allow.note}, '')`, q)})`
 						: sql`1`;
 					const [settings, total, found, rows] = await Promise.all([
 						db
