@@ -4,8 +4,8 @@ import {
 	repositoryChecksInput,
 } from "@gateweave/agents-model";
 import { zodParse } from "@gateweave/agents-model/schema";
-import { z } from "zod";
 import { type ChecksSet, checksOfRepository, setRepositoryChecks } from "./checks";
+import { registryKey } from "./registry-keys";
 import type { Db } from "./state";
 
 type Write = <T>(fn: () => T) => T;
@@ -27,6 +27,6 @@ export class RegistryChecks {
 	}
 
 	ofExternal(externalId: string): string[] {
-		return checksOfRepository(this.#db, z.string().min(1).max(100).parse(externalId));
+		return checksOfRepository(this.#db, zodParse(registryKey, externalId));
 	}
 }
