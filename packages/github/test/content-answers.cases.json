@@ -1,0 +1,883 @@
+[
+	{ "kept": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" },
+	{ "kept": "0000000000000000000000000000000000000000" },
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[0-9a-f]{40}$/\",\n    \"path\": [],\n    \"message\": \"Invalid string: must match pattern /^[0-9a-f]{40}$/\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[0-9a-f]{40}$/\",\n    \"path\": [],\n    \"message\": \"Invalid string: must match pattern /^[0-9a-f]{40}$/\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[0-9a-f]{40}$/\",\n    \"path\": [],\n    \"message\": \"Invalid string: must match pattern /^[0-9a-f]{40}$/\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[0-9a-f]{40}$/\",\n    \"path\": [],\n    \"message\": \"Invalid string: must match pattern /^[0-9a-f]{40}$/\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[0-9a-f]{40}$/\",\n    \"path\": [],\n    \"message\": \"Invalid string: must match pattern /^[0-9a-f]{40}$/\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[0-9a-f]{40}$/\",\n    \"path\": [],\n    \"message\": \"Invalid string: must match pattern /^[0-9a-f]{40}$/\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected string, received array\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["commit"],
+			"commit": {
+				"keys": ["sha", "commit"],
+				"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"commit": {
+					"keys": ["tree"],
+					"tree": { "keys": ["sha"], "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }
+				}
+			}
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[0-9a-f]{40}$/\",\n    \"path\": [\n      \"commit\",\n      \"sha\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^[0-9a-f]{40}$/\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[0-9a-f]{40}$/\",\n    \"path\": [\n      \"commit\",\n      \"commit\",\n      \"tree\",\n      \"sha\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^[0-9a-f]{40}$/\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"commit\",\n      \"commit\",\n      \"tree\",\n      \"sha\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"commit\",\n      \"commit\",\n      \"tree\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"commit\",\n      \"commit\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"commit\",\n      \"sha\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"commit\"\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["commit"],
+			"commit": {
+				"keys": ["sha", "commit"],
+				"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"commit": {
+					"keys": ["tree"],
+					"tree": { "keys": ["sha"], "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }
+				}
+			}
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"commit\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["truncated", "tree"],
+			"truncated": false,
+			"tree": [
+				{
+					"keys": ["path", "mode", "type", "sha", "size"],
+					"path": "src/a.ts",
+					"mode": "100644",
+					"type": "blob",
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"size": 10
+				},
+				{
+					"keys": ["path", "mode", "type", "sha", "size"],
+					"path": "src/a.ts",
+					"mode": "100644",
+					"type": "tree",
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+				}
+			]
+		}
+	},
+	{
+		"kept": {
+			"keys": ["truncated", "tree"],
+			"truncated": true,
+			"tree": [
+				{
+					"keys": ["path", "mode", "type", "sha", "size"],
+					"path": "src/a.ts",
+					"mode": "100644",
+					"type": "blob",
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"size": 10
+				},
+				{
+					"keys": ["path", "mode", "type", "sha", "size"],
+					"path": "src/a.ts",
+					"mode": "100644",
+					"type": "tree",
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+				}
+			]
+		}
+	},
+	{
+		"kept": {
+			"keys": ["truncated", "tree"],
+			"truncated": false,
+			"tree": [
+				{
+					"keys": ["path", "mode", "type", "sha", "size"],
+					"path": "src/a.ts",
+					"mode": "100644",
+					"type": "blob",
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"size": 10
+				},
+				{
+					"keys": ["path", "mode", "type", "sha", "size"],
+					"path": "src/a.ts",
+					"mode": "100644",
+					"type": "tree",
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+				}
+			]
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"boolean\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"truncated\"\n    ],\n    \"message\": \"Invalid input: expected boolean, received string\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"boolean\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"truncated\"\n    ],\n    \"message\": \"Invalid input: expected boolean, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"boolean\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"truncated\"\n    ],\n    \"message\": \"Invalid input: expected boolean, received undefined\"\n  }\n]"
+		}
+	},
+	{ "kept": { "keys": ["truncated", "tree"], "truncated": false, "tree": [] } },
+	{
+		"kept": {
+			"keys": ["truncated", "tree"],
+			"truncated": false,
+			"tree": [
+				{
+					"keys": ["path", "mode", "type", "sha", "size"],
+					"path": "src/a.ts",
+					"mode": "100644",
+					"type": "blob",
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"size": 0
+				}
+			]
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"number\",\n    \"code\": \"too_small\",\n    \"minimum\": 0,\n    \"inclusive\": true,\n    \"path\": [\n      \"tree\",\n      0,\n      \"size\"\n    ],\n    \"message\": \"Too small: expected number to be >=0\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"int\",\n    \"format\": \"safeint\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"tree\",\n      0,\n      \"size\"\n    ],\n    \"message\": \"Invalid input: expected int, received number\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"code\": \"too_big\",\n    \"maximum\": 9007199254740991,\n    \"note\": \"Integers must be within the safe integer range.\",\n    \"origin\": \"int\",\n    \"inclusive\": true,\n    \"path\": [\n      \"tree\",\n      0,\n      \"size\"\n    ],\n    \"message\": \"Too big: expected int to be <=9007199254740991\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"tree\",\n      0,\n      \"size\"\n    ],\n    \"message\": \"Invalid input: expected number, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"tree\",\n      0,\n      \"size\"\n    ],\n    \"message\": \"Invalid input: expected number, received string\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"tree\",\n      0,\n      \"path\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"tree\",\n      0,\n      \"mode\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"tree\",\n      0,\n      \"type\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[0-9a-f]{40}$/\",\n    \"path\": [\n      \"tree\",\n      0,\n      \"sha\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^[0-9a-f]{40}$/\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"tree\",\n      0\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"array\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"tree\"\n    ],\n    \"message\": \"Invalid input: expected array, received string\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"array\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"tree\"\n    ],\n    \"message\": \"Invalid input: expected array, received null\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["truncated", "tree"],
+			"truncated": false,
+			"tree": [
+				{
+					"keys": ["path", "mode", "type", "sha", "size"],
+					"path": "src/a.ts",
+					"mode": "100644",
+					"type": "blob",
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"size": 10
+				},
+				{
+					"keys": ["path", "mode", "type", "sha", "size"],
+					"path": "src/a.ts",
+					"mode": "100644",
+					"type": "tree",
+					"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+				}
+			]
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"boolean\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"truncated\"\n    ],\n    \"message\": \"Invalid input: expected boolean, received undefined\"\n  },\n  {\n    \"expected\": \"array\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"tree\"\n    ],\n    \"message\": \"Invalid input: expected array, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["data"],
+			"data": {
+				"keys": ["repository"],
+				"repository": {
+					"keys": ["b0", "b1", "b2"],
+					"b0": {
+						"keys": ["text", "isBinary", "isTruncated"],
+						"text": "hello",
+						"isBinary": false,
+						"isTruncated": false
+					},
+					"b1": null,
+					"b2": {
+						"keys": ["text", "isBinary", "isTruncated"],
+						"text": null,
+						"isBinary": null,
+						"isTruncated": true
+					}
+				}
+			}
+		}
+	},
+	{ "kept": { "keys": ["data"], "data": null } },
+	{ "kept": { "keys": ["data"] } },
+	{ "kept": { "keys": ["data"], "data": { "keys": ["repository"], "repository": null } } },
+	{
+		"kept": { "keys": ["data"], "data": { "keys": ["repository"], "repository": { "keys": [] } } }
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"data\",\n      \"repository\",\n      \"b0\",\n      \"text\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"boolean\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"data\",\n      \"repository\",\n      \"b0\",\n      \"isBinary\"\n    ],\n    \"message\": \"Invalid input: expected boolean, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"data\",\n      \"repository\",\n      \"b0\",\n      \"text\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"data\",\n      \"repository\",\n      \"b0\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"boolean\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"data\",\n      \"repository\",\n      \"b0\",\n      \"isTruncated\"\n    ],\n    \"message\": \"Invalid input: expected boolean, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"data\",\n      \"repository\",\n      \"b0\"\n    ],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["data"],
+			"data": {
+				"keys": ["repository"],
+				"repository": {
+					"keys": ["", "b 1"],
+					"": {
+						"keys": ["text", "isBinary", "isTruncated"],
+						"text": "hello",
+						"isBinary": false,
+						"isTruncated": false
+					},
+					"b 1": {
+						"keys": ["text", "isBinary", "isTruncated"],
+						"text": "hello",
+						"isBinary": false,
+						"isTruncated": false
+					}
+				}
+			}
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"record\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"data\",\n      \"repository\"\n    ],\n    \"message\": \"Invalid input: expected record, received array\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"record\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"data\",\n      \"repository\"\n    ],\n    \"message\": \"Invalid input: expected record, received string\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"record\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"data\",\n      \"repository\"\n    ],\n    \"message\": \"Invalid input: expected record, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"data\"\n    ],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["data", "errors"],
+			"data": {
+				"keys": ["repository"],
+				"repository": {
+					"keys": ["b0", "b1", "b2"],
+					"b0": {
+						"keys": ["text", "isBinary", "isTruncated"],
+						"text": "hello",
+						"isBinary": false,
+						"isTruncated": false
+					},
+					"b1": null,
+					"b2": {
+						"keys": ["text", "isBinary", "isTruncated"],
+						"text": null,
+						"isBinary": null,
+						"isTruncated": true
+					}
+				}
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": ["data", "errors"],
+			"data": {
+				"keys": ["repository"],
+				"repository": {
+					"keys": ["b0", "b1", "b2"],
+					"b0": {
+						"keys": ["text", "isBinary", "isTruncated"],
+						"text": "hello",
+						"isBinary": false,
+						"isTruncated": false
+					},
+					"b1": null,
+					"b2": {
+						"keys": ["text", "isBinary", "isTruncated"],
+						"text": null,
+						"isBinary": null,
+						"isTruncated": true
+					}
+				}
+			},
+			"errors": []
+		}
+	},
+	{
+		"kept": {
+			"keys": ["data", "errors"],
+			"data": {
+				"keys": ["repository"],
+				"repository": {
+					"keys": ["b0", "b1", "b2"],
+					"b0": {
+						"keys": ["text", "isBinary", "isTruncated"],
+						"text": "hello",
+						"isBinary": false,
+						"isTruncated": false
+					},
+					"b1": null,
+					"b2": {
+						"keys": ["text", "isBinary", "isTruncated"],
+						"text": null,
+						"isBinary": null,
+						"isTruncated": true
+					}
+				}
+			},
+			"errors": [
+				{ "keys": ["message", "type"], "message": "Something went wrong", "type": "NOT_FOUND" }
+			]
+		}
+	},
+	{
+		"kept": {
+			"keys": ["data", "errors"],
+			"data": {
+				"keys": ["repository"],
+				"repository": {
+					"keys": ["b0", "b1", "b2"],
+					"b0": {
+						"keys": ["text", "isBinary", "isTruncated"],
+						"text": "hello",
+						"isBinary": false,
+						"isTruncated": false
+					},
+					"b1": null,
+					"b2": {
+						"keys": ["text", "isBinary", "isTruncated"],
+						"text": null,
+						"isBinary": null,
+						"isTruncated": true
+					}
+				}
+			},
+			"errors": [{ "keys": ["message"], "message": "m" }]
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"errors\",\n      0,\n      \"message\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"errors\",\n      0,\n      \"type\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"errors\",\n      0\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"array\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"errors\"\n    ],\n    \"message\": \"Invalid input: expected array, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"array\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"errors\"\n    ],\n    \"message\": \"Invalid input: expected array, received string\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["data"],
+			"data": {
+				"keys": ["repository"],
+				"repository": {
+					"keys": ["b0", "b1", "b2"],
+					"b0": {
+						"keys": ["text", "isBinary", "isTruncated"],
+						"text": "hello",
+						"isBinary": false,
+						"isTruncated": false
+					},
+					"b1": null,
+					"b2": {
+						"keys": ["text", "isBinary", "isTruncated"],
+						"text": null,
+						"isBinary": null,
+						"isTruncated": true
+					}
+				}
+			}
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+		}
+	},
+	{ "kept": { "keys": [] } },
+	{
+		"kept": {
+			"keys": ["tree", "parents"],
+			"tree": { "keys": ["sha"], "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" },
+			"parents": [{ "keys": ["sha"], "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }]
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[0-9a-f]{40}$/\",\n    \"path\": [\n      \"tree\",\n      \"sha\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^[0-9a-f]{40}$/\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"tree\",\n      \"sha\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"tree\"\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"tree\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["tree", "parents"],
+			"tree": { "keys": ["sha"], "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" },
+			"parents": []
+		}
+	},
+	{
+		"kept": {
+			"keys": ["tree", "parents"],
+			"tree": { "keys": ["sha"], "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" },
+			"parents": [
+				{ "keys": ["sha"], "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" },
+				{ "keys": ["sha"], "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }
+			]
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[0-9a-f]{40}$/\",\n    \"path\": [\n      \"parents\",\n      0,\n      \"sha\"\n    ],\n    \"message\": \"Invalid string: must match pattern /^[0-9a-f]{40}$/\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"parents\",\n      0,\n      \"sha\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"parents\",\n      0\n    ],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"array\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"parents\"\n    ],\n    \"message\": \"Invalid input: expected array, received string\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"array\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"parents\"\n    ],\n    \"message\": \"Invalid input: expected array, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"array\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"parents\"\n    ],\n    \"message\": \"Invalid input: expected array, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"kept": {
+			"keys": ["tree", "parents"],
+			"tree": { "keys": ["sha"], "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" },
+			"parents": [{ "keys": ["sha"], "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }]
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received null\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received boolean\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received number\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received string\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+		}
+	},
+	{
+		"thrown": {
+			"name": "ZodError",
+			"message": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"tree\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  },\n  {\n    \"expected\": \"array\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"parents\"\n    ],\n    \"message\": \"Invalid input: expected array, received undefined\"\n  }\n]"
+		}
+	}
+]

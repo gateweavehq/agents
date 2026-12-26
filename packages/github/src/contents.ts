@@ -1,7 +1,19 @@
 // Reading a repository at one commit, with an installation token: the branch's head, every file
 // in its tree, and the text of the files asked for. Texts come through GraphQL, many blobs per
 // request, so a scan stays within a Worker's subrequest limit.
-import { z } from "zod";
+import {
+	array,
+	boolean,
+	integer,
+	matching,
+	minValue,
+	object,
+	pipe,
+	record,
+	string,
+	zodParse,
+} from "@gateweave/agents-model/schema";
+import * as v from "valibot";
 import { GitHubError, request, send } from "./app";
 
 export interface RepositoryName {
@@ -49,48 +61,48 @@ export type BlobRead =
 /** Blobs per GraphQL request. GitHub caps a query's cost, not its aliases; 50 stays well inside. */
 export const TEXTS_PER_REQUEST = 50;
 
-const objectId = z.string().regex(/^[0-9a-f]{40}$/);
+const objectId = pipe(string(), matching(/^[0-9a-f]{40}$/));
 
-const branchSchema = z.object({
-	commit: z.object({
+const branchSchema = object({
+	commit: object({
 		sha: objectId,
-		commit: z.object({ tree: z.object({ sha: objectId }) }),
+		commit: object({ tree: object({ sha: objectId }) }),
 	}),
 });
 
-const treeSchema = z.object({
-	truncated: z.boolean(),
-	tree: z.array(
-		z.object({
-			path: z.string(),
-			mode: z.string(),
-			type: z.string(),
+const treeSchema = object({
+	truncated: boolean(),
+	tree: array(
+		object({
+			path: string(),
+			mode: string(),
+			type: string(),
 			sha: objectId,
-			size: z.number().int().nonnegative().optional(),
+			size: v.optional(pipe(integer(), minValue(0))),
 		}),
 	),
 });
 
-const blobSchema = z
-	.object({
-		text: z.string().nullable(),
-		isBinary: z.boolean().nullable(),
-		isTruncated: z.boolean(),
-	})
-	.nullable();
+const blobSchema = v.nullable(
+	object({
+		text: v.nullable(string()),
+		isBinary: v.nullable(boolean()),
+		isTruncated: boolean(),
+	}),
+);
 
-const textsSchema = z.object({
-	data: z
-		.object({ repository: z.record(z.string(), blobSchema).nullable() })
-		.nullable()
-		.optional(),
-	errors: z.array(z.object({ message: z.string(), type: z.string().optional() })).optional(),
+const textsSchema = object({
+	data: v.nullish(object({ repository: v.nullable(record(string(), blobSchema)) })),
+	errors: v.optional(array(object({ message: string(), type: v.optional(string()) }))),
 });
 
-const commitSchema = z.object({
-	tree: z.object({ sha: objectId }),
-	parents: z.array(z.object({ sha: objectId })),
+const commitSchema = object({
+	tree: object({ sha: objectId }),
+	parents: array(object({ sha: objectId })),
 });
+
+/** GitHub's answers and the ids this file reads, for the test that reads them as zod did. */
+export const contentSchemas = { objectId, branchSchema, treeSchema, textsSchema, commitSchema };
 
 function repositoryPath({ owner, name }: RepositoryName) {
 	return `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}`;
@@ -104,7 +116,8 @@ export async function branchHead(
 ): Promise<BranchHead> {
 	// Branch names may hold slashes, which stay as they are in the path.
 	const ref = branch.split("/").map(encodeURIComponent).join("/");
-	const { commit } = branchSchema.parse(
+	const { commit } = zodParse(
+		branchSchema,
 		await request(`${repositoryPath(repository)}/branches/${ref}`, token),
 	);
 	return { commit: commit.sha, tree: commit.commit.tree.sha };
@@ -155,9 +168,10 @@ export async function readTreeEntries(
 }
 
 async function listTree(token: string, repository: RepositoryName, tree: string) {
-	return treeSchema.parse(
+	return zodParse(
+		treeSchema,
 		await request(
-			`${repositoryPath(repository)}/git/trees/${objectId.parse(tree)}?recursive=1`,
+			`${repositoryPath(repository)}/git/trees/${zodParse(objectId, tree)}?recursive=1`,
 			token,
 		),
 	);
@@ -179,8 +193,9 @@ export async function readCommit(
 	repository: RepositoryName,
 	commit: string,
 ): Promise<{ tree: string; parents: string[] }> {
-	const found = commitSchema.parse(
-		await request(`${repositoryPath(repository)}/git/commits/${objectId.parse(commit)}`, token),
+	const found = zodParse(
+		commitSchema,
+		await request(`${repositoryPath(repository)}/git/commits/${zodParse(objectId, commit)}`, token),
 	);
 	return { tree: found.tree.sha, parents: found.parents.map((parent) => parent.sha) };
 }
@@ -212,7 +227,7 @@ export async function readBlob(
 	blob: string,
 	maxBytes: number,
 ): Promise<BlobRead> {
-	const id = objectId.parse(blob);
+	const id = zodParse(objectId, blob);
 	const response = await send(`${repositoryPath(repository)}/git/blobs/${id}`, token, {}, RAW);
 	// A compressed answer's length is the compressed one, which says nothing of the blob's.
 	const length = response.headers.has("content-encoding")
@@ -273,7 +288,7 @@ export async function readTexts(
 	repository: RepositoryName,
 	blobs: readonly string[],
 ): Promise<Map<string, string | null>> {
-	const ids = [...new Set(blobs.map((blob) => objectId.parse(blob)))];
+	const ids = [...new Set(blobs.map((blob) => zodParse(objectId, blob)))];
 	const texts = new Map<string, string | null>();
 	for (let start = 0; start < ids.length; start += TEXTS_PER_REQUEST) {
 		const batch = ids.slice(start, start + TEXTS_PER_REQUEST);
@@ -285,7 +300,8 @@ export async function readTexts(
 			)
 			.join("\n");
 		const query = `query($owner: String!, $name: String!) {\n repository(owner: $owner, name: $name) {\n${fields}\n }\n}`;
-		const response = textsSchema.parse(
+		const response = zodParse(
+			textsSchema,
 			await request("/graphql", token, {
 				method: "POST",
 				body: JSON.stringify({
