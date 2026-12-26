@@ -49,7 +49,21 @@
  * detail, or any part of the credential.
  */
 
-import { z } from "zod";
+import {
+	array,
+	booleanLiteral,
+	check,
+	gtValue,
+	integer,
+	matching,
+	maxLength,
+	minLength,
+	number,
+	pipe,
+	strictObject,
+	string,
+} from "@gateweave/agents-model/schema";
+import * as v from "valibot";
 import type { DevinTrackAdmissionEvidence } from "./devin-dispatcher";
 
 const ADMISSION_READ_TIMEOUT_MS = 5_000;
@@ -73,10 +87,12 @@ const ADMISSION_PATH = "/api/dispatch-admission";
  */
 const ELIGIBLE_TRACK_STATES: readonly string[] = Object.freeze(["todo", "in_progress"]);
 
-const opaque = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._:-]*$/);
-const laneName = z.string().regex(/^[a-z][a-z0-9-]{0,63}$/);
-const bindingId = z.string().regex(/^[a-z][a-z0-9-]{0,31}$/);
-const stateName = z.string().min(1).max(64);
+const opaqueUpTo128 = pipe(string(), matching(/^[A-Za-z0-9][A-Za-z0-9._:-]*$/), maxLength(128));
+const laneName = pipe(string(), matching(/^[a-z][a-z0-9-]{0,63}$/));
+const bindingId = pipe(string(), matching(/^[a-z][a-z0-9-]{0,31}$/));
+const textUpTo = (most: number) => pipe(string(), minLength(1), maxLength(most));
+const stateName = textUpTo(64);
+const revision = pipe(integer(), gtValue(0));
 
 /**
  * Track protocol ids verbatim (`const id = z.string().min(1).max(64)` in
@@ -84,66 +100,68 @@ const stateName = z.string().min(1).max(64);
  * arbitrary 1-64 character strings — punctuation such as `rotation/2` is legal and stored
  * verbatim. Equality is exact, never normalized.
  */
-const trackId = z.string().min(1).max(64);
+const trackId = textUpTo(64);
 
-const configSchema = z.strictObject({
-	enabled: z.literal(true),
-	admissionUrl: z.string().min(1).max(2048),
-	workspaceSlug: z
-		.string()
-		.min(1)
-		.max(100)
-		.refine((slug) => slug.isWellFormed()),
+const configSchema = strictObject({
+	enabled: booleanLiteral(true),
+	admissionUrl: textUpTo(2048),
+	workspaceSlug: pipe(
+		textUpTo(100),
+		check((slug) => slug.isWellFormed(), "Invalid input"),
+	),
 	/** The trusted local Agents workspace identity the ingest projection carries. */
-	agentsWorkspaceId: opaque.max(128),
+	agentsWorkspaceId: opaqueUpTo128,
 	/** The pinned Track workspace identity the wire must exact-match. */
-	trackWorkspaceId: opaque.max(128),
-	taskKey: opaque.max(128),
-	admittedStates: z.array(stateName).min(1).max(16),
+	trackWorkspaceId: opaqueUpTo128,
+	taskKey: opaqueUpTo128,
+	admittedStates: pipe(array(stateName), minLength(1), maxLength(16)),
 });
 
-const readInput = z.strictObject({
+const readInput = strictObject({
 	lane: laneName,
 	bindingId,
 	/** The lane registration's generation: a Track id verbatim — any 1-64 characters. */
 	registrationGeneration: trackId,
 	approvalId: trackId,
-	taskRevision: z.number().int().positive(),
+	taskRevision: revision,
 });
 
 /** Holds must be strictly sorted: an unordered answer is not the genuine evidence format. */
-const holdsSchema = z
-	.array(opaque.max(128))
-	.max(16)
-	.refine((holds) =>
-		holds.every((hold, index) => {
-			if (index === 0) return true;
-			const previous = holds[index - 1];
-			return previous !== undefined && previous < hold;
-		}),
-	);
+const holdsSchema = pipe(
+	array(opaqueUpTo128),
+	maxLength(16),
+	check(
+		(holds) =>
+			holds.every((hold, index) => {
+				if (index === 0) return true;
+				const previous = holds[index - 1];
+				return previous !== undefined && previous < hold;
+			}),
+		"Invalid input",
+	),
+);
 
-const positiveEnvelope = z.strictObject({
-	ok: z.literal(true),
-	authenticated: z.literal(true),
-	workspaceId: opaque.max(128),
-	taskKey: opaque.max(128),
-	taskRevision: z.number().int().positive(),
+const positiveEnvelope = strictObject({
+	ok: booleanLiteral(true),
+	authenticated: booleanLiteral(true),
+	workspaceId: opaqueUpTo128,
+	taskKey: opaqueUpTo128,
+	taskRevision: revision,
 	lane: laneName,
 	bindingId,
 	registrationGeneration: trackId,
 	approvalId: trackId,
-	approvalExpiresAt: z.number().finite(),
+	approvalExpiresAt: number(),
 	trackTaskState: stateName,
 	holds: holdsSchema,
-	evidenceAt: z.number().finite(),
+	evidenceAt: number(),
 });
 
-const refusalEnvelope = z.strictObject({
-	ok: z.literal(false),
-	authenticated: z.literal(true),
-	reason: z.string().min(1).max(128),
-	evidenceAt: z.number().finite(),
+const refusalEnvelope = strictObject({
+	ok: booleanLiteral(false),
+	authenticated: booleanLiteral(true),
+	reason: textUpTo(128),
+	evidenceAt: number(),
 });
 
 /**
@@ -165,9 +183,9 @@ export const TRACK_ADMISSION_REFUSALS = Object.freeze([
 export type TrackAdmissionRefusal = (typeof TRACK_ADMISSION_REFUSALS)[number];
 
 export type DevinTrackAdmissionConfig = Readonly<
-	Omit<z.infer<typeof configSchema>, "admittedStates"> & { admittedStates: readonly string[] }
+	Omit<v.InferOutput<typeof configSchema>, "admittedStates"> & { admittedStates: readonly string[] }
 >;
-export type DevinTrackAdmissionReadInput = z.infer<typeof readInput>;
+export type DevinTrackAdmissionReadInput = v.InferOutput<typeof readInput>;
 
 /** The validated pins a future re-read must compare again, even where the ingest drops them. */
 export interface DevinTrackAdmissionReReadPins {
@@ -220,9 +238,9 @@ export type DevinTrackAdmissionReadOutcome =
 type FetchLike = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 
 function immutableAdmissionConfig(input: unknown): DevinTrackAdmissionConfig | null {
-	const parsed = configSchema.safeParse(input);
+	const parsed = v.safeParse(configSchema, input);
 	if (!parsed.success) return null;
-	const url = URL.parse(parsed.data.admissionUrl);
+	const url = URL.parse(parsed.output.admissionUrl);
 	if (
 		url?.protocol !== "https:" ||
 		url.username ||
@@ -230,18 +248,19 @@ function immutableAdmissionConfig(input: unknown): DevinTrackAdmissionConfig | n
 		url.search ||
 		url.hash ||
 		url.pathname !== ADMISSION_PATH ||
-		url.href !== parsed.data.admissionUrl
+		url.href !== parsed.output.admissionUrl
 	) {
 		return null;
 	}
 	// Equal text across the two namespaces is legal: each identity is validated in its own
 	// context — the wire against the pinned Track id, the projection from the Agents id.
-	if (new Set(parsed.data.admittedStates).size !== parsed.data.admittedStates.length) return null;
-	if (!parsed.data.admittedStates.every((state) => ELIGIBLE_TRACK_STATES.includes(state))) {
+	if (new Set(parsed.output.admittedStates).size !== parsed.output.admittedStates.length)
+		return null;
+	if (!parsed.output.admittedStates.every((state) => ELIGIBLE_TRACK_STATES.includes(state))) {
 		return null;
 	}
-	Object.freeze(parsed.data.admittedStates);
-	return Object.freeze(parsed.data) as DevinTrackAdmissionConfig;
+	Object.freeze(parsed.output.admittedStates);
+	return Object.freeze(parsed.output) as DevinTrackAdmissionConfig;
 }
 
 /**
@@ -329,7 +348,7 @@ function clockRefusal(
 }
 
 function projectPositive(
-	wire: z.infer<typeof positiveEnvelope>,
+	wire: v.InferOutput<typeof positiveEnvelope>,
 	config: DevinTrackAdmissionConfig,
 ): { evidence: DevinTrackAdmissionEvidence; reReadPins: DevinTrackAdmissionReReadPins } {
 	// The ingest's owner fields are derived from the authenticated returned lane and binding —
@@ -384,9 +403,9 @@ export async function readDevinTrackAdmission(
 	if (!credential || credential !== credential.trim()) {
 		return { kind: "refused", reason: "missing_credential" };
 	}
-	const parsed = readInput.safeParse(input);
+	const parsed = v.safeParse(readInput, input);
 	if (!parsed.success) return { kind: "refused", reason: "invalid_read" };
-	const expected = parsed.data;
+	const expected = parsed.output;
 
 	let response: Response;
 	try {
@@ -453,22 +472,22 @@ export async function readDevinTrackAdmission(
 	// envelope is ever substituted for the other.
 	const discriminator = (document as { ok?: unknown }).ok;
 	if (discriminator === false) {
-		const refusal = refusalEnvelope.safeParse(document);
+		const refusal = v.safeParse(refusalEnvelope, document);
 		if (!refusal.success) return { kind: "refused", reason: "malformed_evidence" };
-		const clockFailure = clockRefusal(refusal.data.evidenceAt, now);
+		const clockFailure = clockRefusal(refusal.output.evidenceAt, now);
 		if (clockFailure) return { kind: "refused", reason: clockFailure };
 		// The eight canonical codes pass verbatim; anything else becomes the fixed marker
 		// rather than echoing free text or inventing a code the server never wrote.
-		const reason = (TRACK_ADMISSION_REFUSALS as readonly string[]).includes(refusal.data.reason)
-			? (refusal.data.reason as TrackAdmissionRefusal)
+		const reason = (TRACK_ADMISSION_REFUSALS as readonly string[]).includes(refusal.output.reason)
+			? (refusal.output.reason as TrackAdmissionRefusal)
 			: "refused";
-		return { kind: "track_refused", reason, evidenceAt: refusal.data.evidenceAt };
+		return { kind: "track_refused", reason, evidenceAt: refusal.output.evidenceAt };
 	}
 	if (discriminator !== true) return { kind: "refused", reason: "malformed_evidence" };
 
-	const parsedWire = positiveEnvelope.safeParse(document);
+	const parsedWire = v.safeParse(positiveEnvelope, document);
 	if (!parsedWire.success) return { kind: "refused", reason: "malformed_evidence" };
-	const wire = parsedWire.data;
+	const wire = parsedWire.output;
 
 	if (wire.workspaceId !== admission.trackWorkspaceId || wire.taskKey !== admission.taskKey) {
 		return { kind: "refused", reason: "identity_mismatch" };
@@ -498,3 +517,11 @@ export async function readDevinTrackAdmission(
 	const { evidence, reReadPins } = projectPositive(wire, admission);
 	return { kind: "positive", evidence, reReadPins };
 }
+
+/** The schemas this file reads with, for the test that reads them as zod did. */
+export const trackAdmissionSchemas = {
+	config: configSchema,
+	readInput,
+	positiveEnvelope,
+	refusalEnvelope,
+};

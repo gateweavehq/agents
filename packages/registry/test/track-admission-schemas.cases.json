@@ -1,0 +1,1089 @@
+[
+	{
+		"kept": {
+			"enabled": true,
+			"admissionUrl": "https://track.example/admission",
+			"workspaceSlug": "acme",
+			"agentsWorkspaceId": "ws-1",
+			"trackWorkspaceId": "tw-1",
+			"taskKey": "AGT-1",
+			"admittedStates": ["todo", "in_progress"]
+		}
+	},
+	{
+		"kept": {
+			"enabled": true,
+			"admissionUrl": "https://track.example/admission",
+			"workspaceSlug": "acme",
+			"agentsWorkspaceId": "ws-1",
+			"trackWorkspaceId": "tw-1",
+			"taskKey": "AGT-1",
+			"admittedStates": ["todo", "in_progress"]
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"enabled": true,
+			"admissionUrl": "x",
+			"workspaceSlug": "acme",
+			"agentsWorkspaceId": "ws-1",
+			"trackWorkspaceId": "tw-1",
+			"taskKey": "AGT-1",
+			"admittedStates": ["todo", "in_progress"]
+		}
+	},
+	{
+		"kept": {
+			"enabled": true,
+			"admissionUrl": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+			"workspaceSlug": "acme",
+			"agentsWorkspaceId": "ws-1",
+			"trackWorkspaceId": "tw-1",
+			"taskKey": "AGT-1",
+			"admittedStates": ["todo", "in_progress"]
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"enabled": true,
+			"admissionUrl": "https://track.example/admission",
+			"workspaceSlug": "x",
+			"agentsWorkspaceId": "ws-1",
+			"trackWorkspaceId": "tw-1",
+			"taskKey": "AGT-1",
+			"admittedStates": ["todo", "in_progress"]
+		}
+	},
+	{
+		"kept": {
+			"enabled": true,
+			"admissionUrl": "https://track.example/admission",
+			"workspaceSlug": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+			"agentsWorkspaceId": "ws-1",
+			"trackWorkspaceId": "tw-1",
+			"taskKey": "AGT-1",
+			"admittedStates": ["todo", "in_progress"]
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"enabled": true,
+			"admissionUrl": "https://track.example/admission",
+			"workspaceSlug": "é",
+			"agentsWorkspaceId": "ws-1",
+			"trackWorkspaceId": "tw-1",
+			"taskKey": "AGT-1",
+			"admittedStates": ["todo", "in_progress"]
+		}
+	},
+	{
+		"kept": {
+			"enabled": true,
+			"admissionUrl": "https://track.example/admission",
+			"workspaceSlug": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+			"agentsWorkspaceId": "ws-1",
+			"trackWorkspaceId": "tw-1",
+			"taskKey": "AGT-1",
+			"admittedStates": ["todo", "in_progress"]
+		}
+	},
+	{
+		"kept": {
+			"enabled": true,
+			"admissionUrl": "https://track.example/admission",
+			"workspaceSlug": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+			"agentsWorkspaceId": "ws-1",
+			"trackWorkspaceId": "tw-1",
+			"taskKey": "AGT-1",
+			"admittedStates": ["todo", "in_progress"]
+		}
+	},
+	{
+		"kept": {
+			"enabled": true,
+			"admissionUrl": "https://track.example/admission",
+			"workspaceSlug": "acme",
+			"agentsWorkspaceId": "a",
+			"trackWorkspaceId": "tw-1",
+			"taskKey": "AGT-1",
+			"admittedStates": ["todo", "in_progress"]
+		}
+	},
+	{
+		"kept": {
+			"enabled": true,
+			"admissionUrl": "https://track.example/admission",
+			"workspaceSlug": "acme",
+			"agentsWorkspaceId": "A1._:-",
+			"trackWorkspaceId": "tw-1",
+			"taskKey": "AGT-1",
+			"admittedStates": ["todo", "in_progress"]
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"enabled": true,
+			"admissionUrl": "https://track.example/admission",
+			"workspaceSlug": "acme",
+			"agentsWorkspaceId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"trackWorkspaceId": "tw-1",
+			"taskKey": "AGT-1",
+			"admittedStates": ["todo", "in_progress"]
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"enabled": true,
+			"admissionUrl": "https://track.example/admission",
+			"workspaceSlug": "acme",
+			"agentsWorkspaceId": "ws-1",
+			"trackWorkspaceId": "a",
+			"taskKey": "AGT-1",
+			"admittedStates": ["todo", "in_progress"]
+		}
+	},
+	{
+		"kept": {
+			"enabled": true,
+			"admissionUrl": "https://track.example/admission",
+			"workspaceSlug": "acme",
+			"agentsWorkspaceId": "ws-1",
+			"trackWorkspaceId": "A1._:-",
+			"taskKey": "AGT-1",
+			"admittedStates": ["todo", "in_progress"]
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"enabled": true,
+			"admissionUrl": "https://track.example/admission",
+			"workspaceSlug": "acme",
+			"agentsWorkspaceId": "ws-1",
+			"trackWorkspaceId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"taskKey": "AGT-1",
+			"admittedStates": ["todo", "in_progress"]
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"enabled": true,
+			"admissionUrl": "https://track.example/admission",
+			"workspaceSlug": "acme",
+			"agentsWorkspaceId": "ws-1",
+			"trackWorkspaceId": "tw-1",
+			"taskKey": "a",
+			"admittedStates": ["todo", "in_progress"]
+		}
+	},
+	{
+		"kept": {
+			"enabled": true,
+			"admissionUrl": "https://track.example/admission",
+			"workspaceSlug": "acme",
+			"agentsWorkspaceId": "ws-1",
+			"trackWorkspaceId": "tw-1",
+			"taskKey": "A1._:-",
+			"admittedStates": ["todo", "in_progress"]
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"enabled": true,
+			"admissionUrl": "https://track.example/admission",
+			"workspaceSlug": "acme",
+			"agentsWorkspaceId": "ws-1",
+			"trackWorkspaceId": "tw-1",
+			"taskKey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"admittedStates": ["todo", "in_progress"]
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"enabled": true,
+			"admissionUrl": "https://track.example/admission",
+			"workspaceSlug": "acme",
+			"agentsWorkspaceId": "ws-1",
+			"trackWorkspaceId": "tw-1",
+			"taskKey": "AGT-1",
+			"admittedStates": [
+				"s",
+				"s",
+				"s",
+				"s",
+				"s",
+				"s",
+				"s",
+				"s",
+				"s",
+				"s",
+				"s",
+				"s",
+				"s",
+				"s",
+				"s",
+				"s"
+			]
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"lane": "review",
+			"bindingId": "devin",
+			"registrationGeneration": "g-1",
+			"approvalId": "a-1",
+			"taskRevision": 3
+		}
+	},
+	{
+		"kept": {
+			"lane": "review",
+			"bindingId": "devin",
+			"registrationGeneration": "g-1",
+			"approvalId": "a-1",
+			"taskRevision": 3
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"lane": "abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+			"bindingId": "devin",
+			"registrationGeneration": "g-1",
+			"approvalId": "a-1",
+			"taskRevision": 3
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"lane": "review",
+			"bindingId": "devin",
+			"registrationGeneration": "g-1",
+			"approvalId": "a-1",
+			"taskRevision": 3
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"lane": "review",
+			"bindingId": "abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+			"registrationGeneration": "g-1",
+			"approvalId": "a-1",
+			"taskRevision": 3
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"lane": "review",
+			"bindingId": "devin",
+			"registrationGeneration": "rotation/2",
+			"approvalId": "a-1",
+			"taskRevision": 3
+		}
+	},
+	{ "kept": false },
+	{
+		"kept": {
+			"lane": "review",
+			"bindingId": "devin",
+			"registrationGeneration": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+			"approvalId": "a-1",
+			"taskRevision": 3
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"lane": "review",
+			"bindingId": "devin",
+			"registrationGeneration": "g-1",
+			"approvalId": "rotation/2",
+			"taskRevision": 3
+		}
+	},
+	{ "kept": false },
+	{
+		"kept": {
+			"lane": "review",
+			"bindingId": "devin",
+			"registrationGeneration": "g-1",
+			"approvalId": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+			"taskRevision": 3
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"lane": "review",
+			"bindingId": "devin",
+			"registrationGeneration": "g-1",
+			"approvalId": "a-1",
+			"taskRevision": 1
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"ok": true,
+			"authenticated": true,
+			"workspaceId": "tw-1",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"lane": "review",
+			"bindingId": "devin",
+			"registrationGeneration": "rotation/2",
+			"approvalId": "a-1",
+			"approvalExpiresAt": 1700000600000,
+			"trackTaskState": "in_progress",
+			"holds": ["a", "b"],
+			"evidenceAt": 1700000000000
+		}
+	},
+	{
+		"kept": {
+			"ok": true,
+			"authenticated": true,
+			"workspaceId": "tw-1",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"lane": "review",
+			"bindingId": "devin",
+			"registrationGeneration": "rotation/2",
+			"approvalId": "a-1",
+			"approvalExpiresAt": 1700000600000,
+			"trackTaskState": "in_progress",
+			"holds": ["a", "b"],
+			"evidenceAt": 1700000000000
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"ok": true,
+			"authenticated": true,
+			"workspaceId": "tw-1",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"lane": "review",
+			"bindingId": "devin",
+			"registrationGeneration": "rotation/2",
+			"approvalId": "a-1",
+			"approvalExpiresAt": 1700000600000,
+			"trackTaskState": "in_progress",
+			"holds": ["a", "b"],
+			"evidenceAt": 1700000000000
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"ok": true,
+			"authenticated": true,
+			"workspaceId": "a",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"lane": "review",
+			"bindingId": "devin",
+			"registrationGeneration": "rotation/2",
+			"approvalId": "a-1",
+			"approvalExpiresAt": 1700000600000,
+			"trackTaskState": "in_progress",
+			"holds": ["a", "b"],
+			"evidenceAt": 1700000000000
+		}
+	},
+	{
+		"kept": {
+			"ok": true,
+			"authenticated": true,
+			"workspaceId": "A1._:-",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"lane": "review",
+			"bindingId": "devin",
+			"registrationGeneration": "rotation/2",
+			"approvalId": "a-1",
+			"approvalExpiresAt": 1700000600000,
+			"trackTaskState": "in_progress",
+			"holds": ["a", "b"],
+			"evidenceAt": 1700000000000
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"ok": true,
+			"authenticated": true,
+			"workspaceId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"lane": "review",
+			"bindingId": "devin",
+			"registrationGeneration": "rotation/2",
+			"approvalId": "a-1",
+			"approvalExpiresAt": 1700000600000,
+			"trackTaskState": "in_progress",
+			"holds": ["a", "b"],
+			"evidenceAt": 1700000000000
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"ok": true,
+			"authenticated": true,
+			"workspaceId": "tw-1",
+			"taskKey": "a",
+			"taskRevision": 3,
+			"lane": "review",
+			"bindingId": "devin",
+			"registrationGeneration": "rotation/2",
+			"approvalId": "a-1",
+			"approvalExpiresAt": 1700000600000,
+			"trackTaskState": "in_progress",
+			"holds": ["a", "b"],
+			"evidenceAt": 1700000000000
+		}
+	},
+	{
+		"kept": {
+			"ok": true,
+			"authenticated": true,
+			"workspaceId": "tw-1",
+			"taskKey": "A1._:-",
+			"taskRevision": 3,
+			"lane": "review",
+			"bindingId": "devin",
+			"registrationGeneration": "rotation/2",
+			"approvalId": "a-1",
+			"approvalExpiresAt": 1700000600000,
+			"trackTaskState": "in_progress",
+			"holds": ["a", "b"],
+			"evidenceAt": 1700000000000
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"ok": true,
+			"authenticated": true,
+			"workspaceId": "tw-1",
+			"taskKey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"taskRevision": 3,
+			"lane": "review",
+			"bindingId": "devin",
+			"registrationGeneration": "rotation/2",
+			"approvalId": "a-1",
+			"approvalExpiresAt": 1700000600000,
+			"trackTaskState": "in_progress",
+			"holds": ["a", "b"],
+			"evidenceAt": 1700000000000
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"ok": true,
+			"authenticated": true,
+			"workspaceId": "tw-1",
+			"taskKey": "AGT-1",
+			"taskRevision": 1,
+			"lane": "review",
+			"bindingId": "devin",
+			"registrationGeneration": "rotation/2",
+			"approvalId": "a-1",
+			"approvalExpiresAt": 1700000600000,
+			"trackTaskState": "in_progress",
+			"holds": ["a", "b"],
+			"evidenceAt": 1700000000000
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"ok": true,
+			"authenticated": true,
+			"workspaceId": "tw-1",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"lane": "review",
+			"bindingId": "devin",
+			"registrationGeneration": "rotation/2",
+			"approvalId": "a-1",
+			"approvalExpiresAt": 1700000600000,
+			"trackTaskState": "in_progress",
+			"holds": ["a", "b"],
+			"evidenceAt": 1700000000000
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"ok": true,
+			"authenticated": true,
+			"workspaceId": "tw-1",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"lane": "abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+			"bindingId": "devin",
+			"registrationGeneration": "rotation/2",
+			"approvalId": "a-1",
+			"approvalExpiresAt": 1700000600000,
+			"trackTaskState": "in_progress",
+			"holds": ["a", "b"],
+			"evidenceAt": 1700000000000
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"ok": true,
+			"authenticated": true,
+			"workspaceId": "tw-1",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"lane": "review",
+			"bindingId": "devin",
+			"registrationGeneration": "rotation/2",
+			"approvalId": "a-1",
+			"approvalExpiresAt": 1700000600000,
+			"trackTaskState": "in_progress",
+			"holds": ["a", "b"],
+			"evidenceAt": 1700000000000
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"ok": true,
+			"authenticated": true,
+			"workspaceId": "tw-1",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"lane": "review",
+			"bindingId": "abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+			"registrationGeneration": "rotation/2",
+			"approvalId": "a-1",
+			"approvalExpiresAt": 1700000600000,
+			"trackTaskState": "in_progress",
+			"holds": ["a", "b"],
+			"evidenceAt": 1700000000000
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"ok": true,
+			"authenticated": true,
+			"workspaceId": "tw-1",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"lane": "review",
+			"bindingId": "devin",
+			"registrationGeneration": "rotation/2",
+			"approvalId": "a-1",
+			"approvalExpiresAt": 1700000600000,
+			"trackTaskState": "in_progress",
+			"holds": ["a", "b"],
+			"evidenceAt": 1700000000000
+		}
+	},
+	{ "kept": false },
+	{
+		"kept": {
+			"ok": true,
+			"authenticated": true,
+			"workspaceId": "tw-1",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"lane": "review",
+			"bindingId": "devin",
+			"registrationGeneration": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+			"approvalId": "a-1",
+			"approvalExpiresAt": 1700000600000,
+			"trackTaskState": "in_progress",
+			"holds": ["a", "b"],
+			"evidenceAt": 1700000000000
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"ok": true,
+			"authenticated": true,
+			"workspaceId": "tw-1",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"lane": "review",
+			"bindingId": "devin",
+			"registrationGeneration": "rotation/2",
+			"approvalId": "rotation/2",
+			"approvalExpiresAt": 1700000600000,
+			"trackTaskState": "in_progress",
+			"holds": ["a", "b"],
+			"evidenceAt": 1700000000000
+		}
+	},
+	{ "kept": false },
+	{
+		"kept": {
+			"ok": true,
+			"authenticated": true,
+			"workspaceId": "tw-1",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"lane": "review",
+			"bindingId": "devin",
+			"registrationGeneration": "rotation/2",
+			"approvalId": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+			"approvalExpiresAt": 1700000600000,
+			"trackTaskState": "in_progress",
+			"holds": ["a", "b"],
+			"evidenceAt": 1700000000000
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"ok": true,
+			"authenticated": true,
+			"workspaceId": "tw-1",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"lane": "review",
+			"bindingId": "devin",
+			"registrationGeneration": "rotation/2",
+			"approvalId": "a-1",
+			"approvalExpiresAt": 0,
+			"trackTaskState": "in_progress",
+			"holds": ["a", "b"],
+			"evidenceAt": 1700000000000
+		}
+	},
+	{
+		"kept": {
+			"ok": true,
+			"authenticated": true,
+			"workspaceId": "tw-1",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"lane": "review",
+			"bindingId": "devin",
+			"registrationGeneration": "rotation/2",
+			"approvalId": "a-1",
+			"approvalExpiresAt": -1,
+			"trackTaskState": "in_progress",
+			"holds": ["a", "b"],
+			"evidenceAt": 1700000000000
+		}
+	},
+	{
+		"kept": {
+			"ok": true,
+			"authenticated": true,
+			"workspaceId": "tw-1",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"lane": "review",
+			"bindingId": "devin",
+			"registrationGeneration": "rotation/2",
+			"approvalId": "a-1",
+			"approvalExpiresAt": 1.5,
+			"trackTaskState": "in_progress",
+			"holds": ["a", "b"],
+			"evidenceAt": 1700000000000
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"ok": true,
+			"authenticated": true,
+			"workspaceId": "tw-1",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"lane": "review",
+			"bindingId": "devin",
+			"registrationGeneration": "rotation/2",
+			"approvalId": "a-1",
+			"approvalExpiresAt": 1700000600000,
+			"trackTaskState": "x",
+			"holds": ["a", "b"],
+			"evidenceAt": 1700000000000
+		}
+	},
+	{
+		"kept": {
+			"ok": true,
+			"authenticated": true,
+			"workspaceId": "tw-1",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"lane": "review",
+			"bindingId": "devin",
+			"registrationGeneration": "rotation/2",
+			"approvalId": "a-1",
+			"approvalExpiresAt": 1700000600000,
+			"trackTaskState": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+			"holds": ["a", "b"],
+			"evidenceAt": 1700000000000
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"ok": true,
+			"authenticated": true,
+			"workspaceId": "tw-1",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"lane": "review",
+			"bindingId": "devin",
+			"registrationGeneration": "rotation/2",
+			"approvalId": "a-1",
+			"approvalExpiresAt": 1700000600000,
+			"trackTaskState": "in_progress",
+			"holds": [],
+			"evidenceAt": 1700000000000
+		}
+	},
+	{
+		"kept": {
+			"ok": true,
+			"authenticated": true,
+			"workspaceId": "tw-1",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"lane": "review",
+			"bindingId": "devin",
+			"registrationGeneration": "rotation/2",
+			"approvalId": "a-1",
+			"approvalExpiresAt": 1700000600000,
+			"trackTaskState": "in_progress",
+			"holds": ["a"],
+			"evidenceAt": 1700000000000
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"ok": true,
+			"authenticated": true,
+			"workspaceId": "tw-1",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"lane": "review",
+			"bindingId": "devin",
+			"registrationGeneration": "rotation/2",
+			"approvalId": "a-1",
+			"approvalExpiresAt": 1700000600000,
+			"trackTaskState": "in_progress",
+			"holds": ["A", "a"],
+			"evidenceAt": 1700000000000
+		}
+	},
+	{
+		"kept": {
+			"ok": true,
+			"authenticated": true,
+			"workspaceId": "tw-1",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"lane": "review",
+			"bindingId": "devin",
+			"registrationGeneration": "rotation/2",
+			"approvalId": "a-1",
+			"approvalExpiresAt": 1700000600000,
+			"trackTaskState": "in_progress",
+			"holds": [
+				"h00",
+				"h01",
+				"h02",
+				"h03",
+				"h04",
+				"h05",
+				"h06",
+				"h07",
+				"h08",
+				"h09",
+				"h10",
+				"h11",
+				"h12",
+				"h13",
+				"h14",
+				"h15"
+			],
+			"evidenceAt": 1700000000000
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"ok": true,
+			"authenticated": true,
+			"workspaceId": "tw-1",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"lane": "review",
+			"bindingId": "devin",
+			"registrationGeneration": "rotation/2",
+			"approvalId": "a-1",
+			"approvalExpiresAt": 1700000600000,
+			"trackTaskState": "in_progress",
+			"holds": ["a", "b"],
+			"evidenceAt": 0
+		}
+	},
+	{
+		"kept": {
+			"ok": true,
+			"authenticated": true,
+			"workspaceId": "tw-1",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"lane": "review",
+			"bindingId": "devin",
+			"registrationGeneration": "rotation/2",
+			"approvalId": "a-1",
+			"approvalExpiresAt": 1700000600000,
+			"trackTaskState": "in_progress",
+			"holds": ["a", "b"],
+			"evidenceAt": -1
+		}
+	},
+	{
+		"kept": {
+			"ok": true,
+			"authenticated": true,
+			"workspaceId": "tw-1",
+			"taskKey": "AGT-1",
+			"taskRevision": 3,
+			"lane": "review",
+			"bindingId": "devin",
+			"registrationGeneration": "rotation/2",
+			"approvalId": "a-1",
+			"approvalExpiresAt": 1700000600000,
+			"trackTaskState": "in_progress",
+			"holds": ["a", "b"],
+			"evidenceAt": 1.5
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"ok": false,
+			"authenticated": true,
+			"reason": "task_not_found",
+			"evidenceAt": 1700000000000
+		}
+	},
+	{
+		"kept": {
+			"ok": false,
+			"authenticated": true,
+			"reason": "task_not_found",
+			"evidenceAt": 1700000000000
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"ok": false,
+			"authenticated": true,
+			"reason": "task_not_found",
+			"evidenceAt": 1700000000000
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": { "ok": false, "authenticated": true, "reason": "x", "evidenceAt": 1700000000000 } },
+	{
+		"kept": {
+			"ok": false,
+			"authenticated": true,
+			"reason": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+			"evidenceAt": 1700000000000
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": { "ok": false, "authenticated": true, "reason": "task_not_found", "evidenceAt": 0 } },
+	{ "kept": { "ok": false, "authenticated": true, "reason": "task_not_found", "evidenceAt": -1 } },
+	{ "kept": { "ok": false, "authenticated": true, "reason": "task_not_found", "evidenceAt": 1.5 } },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false }
+]
