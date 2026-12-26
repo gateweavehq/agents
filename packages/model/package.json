@@ -15,11 +15,11 @@
 	},
 	"dependencies": {
 		"croner": "11.1.0",
-		"valibot": "catalog:",
-		"zod": "catalog:"
+		"valibot": "catalog:"
 	},
 	"devDependencies": {
 		"typescript": "catalog:",
+		"zod": "catalog:",
 		"vitest": "catalog:"
 	}
 }
