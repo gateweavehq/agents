@@ -820,8 +820,13 @@ export const getSetup = createServerFn({ method: "GET" })
 		return registry ? registry.getSetup(data.setupId) : null;
 	});
 
+/** What the setup pages send to make a setup, to save one, and to pin its assets. */
+export const setupCreateInput = object({ slug: workspaceSlug, setup: setupInput });
+export const setupUpdateInput = object({ slug: workspaceSlug, setupId: rowId, setup: setupInput });
+export const setupPinsSetInput = object({ slug: workspaceSlug, setupId: rowId, pins: setupPins });
+
 export const createSetup = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), setup: setupInput }))
+	.validator(zodShapedValidator(setupCreateInput))
 	.handler(async ({ data }): Promise<Setup> => {
 		const { registry, audit } = await managedOf(data.slug);
 		const setup = await registry.createSetup(data.setup);
@@ -892,7 +897,7 @@ export const addReadyMadeSetup = createServerFn({ method: "POST" })
 	});
 
 export const updateSetup = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), setupId: id, setup: setupInput }))
+	.validator(zodShapedValidator(setupUpdateInput))
 	.handler(async ({ data }): Promise<Setup> => {
 		const { registry, audit } = await managedOf(data.slug);
 		const before = await registry.getSetup(data.setupId);
@@ -963,7 +968,7 @@ export const applySetup = createServerFn({ method: "POST" })
 
 /** Gives a setup exactly these library assets, each pinned to a version. */
 export const setSetupAssets = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), setupId: id, pins: setupPins }))
+	.validator(zodShapedValidator(setupPinsSetInput))
 	.handler(async ({ data }): Promise<Setup> => {
 		const { registry, audit } = await managedOf(data.slug);
 		const setup = await registry.setSetupAssets(data.setupId, data.pins);

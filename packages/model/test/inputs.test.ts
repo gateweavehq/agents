@@ -470,7 +470,7 @@ describe("setupInput", () => {
 	const base = { name: "Standard", description: null };
 
 	it("takes only the coding agents setups can write, in their order", () => {
-		expect(setupInput.parse({ ...base, runtimes: ["cursor", "claude-code"] }).runtimes).toEqual([
+		expect(v.parse(setupInput, { ...base, runtimes: ["cursor", "claude-code"] }).runtimes).toEqual([
 			"claude-code",
 			"cursor",
 		]);
@@ -478,7 +478,9 @@ describe("setupInput", () => {
 		for (const runtime of REPOSITORY_RUNTIMES.filter(
 			(each) => !(SETUP_RUNTIMES as readonly string[]).includes(each),
 		)) {
-			expect(setupInput.safeParse({ ...base, runtimes: [runtime] }).success, runtime).toBe(false);
+			expect(v.safeParse(setupInput, { ...base, runtimes: [runtime] }).success, runtime).toBe(
+				false,
+			);
 		}
 	});
 });

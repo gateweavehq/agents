@@ -30,6 +30,9 @@ import {
 	projectUpdateInput,
 	repositoryChecksSaveInput,
 	reviewContinuationConsentInput,
+	setupCreateInput,
+	setupPinsSetInput,
+	setupUpdateInput,
 	teamCreateInput,
 	teamGraphSetInput,
 	teamUpdateInput,
@@ -60,6 +63,7 @@ import mcpRecorded from "./validator-mcp-text.cases.json" with { type: "json" };
 import projectRecorded from "./validator-project-text.cases.json" with { type: "json" };
 import providerRecorded from "./validator-provider-text.cases.json" with { type: "json" };
 import reviewRecorded from "./validator-review-text.cases.json" with { type: "json" };
+import setupRecorded from "./validator-setup-text.cases.json" with { type: "json" };
 import teamRecorded from "./validator-team-text.cases.json" with { type: "json" };
 import recorded from "./validator-text.cases.json" with { type: "json" };
 import { type InputName, inputCases } from "./validator-text.corpus";
@@ -117,6 +121,9 @@ const SCHEMAS = {
 	libraryAdd: libraryAddInput,
 	libraryWrite: libraryWriteInput,
 	libraryEdit: libraryEditFormInput,
+	setupCreate: setupCreateInput,
+	setupUpdate: setupUpdateInput,
+	setupPinsSet: setupPinsSetInput,
 } as const;
 
 /** What a server function got, or the message its refusal sent: TanStack Start's execValidator. */
@@ -142,6 +149,7 @@ describe("the server functions' refusals", () => {
 		...teamRecorded,
 		...projectRecorded,
 		...libraryRecorded,
+		...setupRecorded,
 	] as Answer[];
 
 	it("are recorded for every case the generator makes", () => {

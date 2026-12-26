@@ -1,0 +1,2073 @@
+[
+	{
+		"output": {
+			"name": "Standard",
+			"description": null,
+			"runtimes": ["claude-code"]
+		}
+	},
+	{
+		"output": {
+			"name": "Billing",
+			"description": null,
+			"runtimes": ["claude-code"]
+		}
+	},
+	{
+		"output": {
+			"name": "Billing",
+			"description": null,
+			"runtimes": ["claude-code"]
+		}
+	},
+	{
+		"output": {
+			"name": "Billing",
+			"description": null,
+			"runtimes": ["claude-code"]
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["name"],
+				"message": "Too small: expected string to have >=1 characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["name"],
+				"message": "Too small: expected string to have >=1 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"description": null,
+			"runtimes": ["claude-code"]
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 100,
+				"inclusive": true,
+				"path": ["name"],
+				"message": "Too big: expected string to have <=100 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"name": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+			"description": null,
+			"runtimes": ["claude-code"]
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 100,
+				"inclusive": true,
+				"path": ["name"],
+				"message": "Too big: expected string to have <=100 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"description": null,
+			"runtimes": ["claude-code"]
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["name"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["name"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["name"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["name"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"name": "5",
+			"description": null,
+			"runtimes": ["claude-code"]
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["name"],
+				"message": "Invalid input: expected string, received array"
+			},
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["name"],
+				"message": "Too small: expected array to have >=1 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["name"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["name"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"name": "Standard",
+			"description": "Our billing services",
+			"runtimes": ["claude-code"]
+		}
+	},
+	{
+		"output": {
+			"name": "Standard",
+			"description": "padded",
+			"runtimes": ["claude-code"]
+		}
+	},
+	{
+		"output": {
+			"name": "Standard",
+			"description": null,
+			"runtimes": ["claude-code"]
+		}
+	},
+	{
+		"output": {
+			"name": "Standard",
+			"description": null,
+			"runtimes": ["claude-code"]
+		}
+	},
+	{
+		"output": {
+			"name": "Standard",
+			"description": null,
+			"runtimes": ["claude-code"]
+		}
+	},
+	{
+		"output": {
+			"name": "Standard",
+			"description": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"runtimes": ["claude-code"]
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 2000,
+				"inclusive": true,
+				"path": ["description"],
+				"message": "Too big: expected string to have <=2000 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"name": "Standard",
+			"description": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+			"runtimes": ["claude-code"]
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 2000,
+				"inclusive": true,
+				"path": ["description"],
+				"message": "Too big: expected string to have <=2000 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"name": "Standard",
+			"description": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"runtimes": ["claude-code"]
+		}
+	},
+	{
+		"output": {
+			"name": "Standard",
+			"description": null,
+			"runtimes": ["claude-code"]
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["description"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["description"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["description"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"name": "Standard",
+			"description": "5",
+			"runtimes": ["claude-code"]
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["description"],
+				"message": "Invalid input: expected string, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["description"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["description"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"name": "Standard",
+			"description": null,
+			"runtimes": ["claude-code"]
+		}
+	},
+	{
+		"output": {
+			"name": "Standard",
+			"description": null,
+			"runtimes": ["claude-code", "cursor"]
+		}
+	},
+	{
+		"output": {
+			"name": "Standard",
+			"description": null,
+			"runtimes": ["claude-code", "codex", "gemini-cli", "cursor", "copilot", "devin"]
+		}
+	},
+	{
+		"output": {
+			"name": "Standard",
+			"description": null,
+			"runtimes": ["claude-code", "codex", "gemini-cli", "cursor", "copilot", "devin"]
+		}
+	},
+	{
+		"output": {
+			"name": "Standard",
+			"description": null,
+			"runtimes": ["codex"]
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "array",
+				"code": "too_big",
+				"maximum": 6,
+				"inclusive": true,
+				"path": ["runtimes"],
+				"message": "Too big: expected array to have <=6 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "array",
+				"code": "too_big",
+				"maximum": 6,
+				"inclusive": true,
+				"path": ["runtimes"],
+				"message": "Too big: expected array to have <=6 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["runtimes"],
+				"message": "Choose at least one coding agent"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["claude-code", "codex", "gemini-cli", "cursor", "copilot", "devin"],
+				"path": ["runtimes", 0],
+				"message": "Invalid option: expected one of \"claude-code\"|\"codex\"|\"gemini-cli\"|\"cursor\"|\"copilot\"|\"devin\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["claude-code", "codex", "gemini-cli", "cursor", "copilot", "devin"],
+				"path": ["runtimes", 0],
+				"message": "Invalid option: expected one of \"claude-code\"|\"codex\"|\"gemini-cli\"|\"cursor\"|\"copilot\"|\"devin\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["claude-code", "codex", "gemini-cli", "cursor", "copilot", "devin"],
+				"path": ["runtimes", 0],
+				"message": "Invalid option: expected one of \"claude-code\"|\"codex\"|\"gemini-cli\"|\"cursor\"|\"copilot\"|\"devin\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["claude-code", "codex", "gemini-cli", "cursor", "copilot", "devin"],
+				"path": ["runtimes", 1],
+				"message": "Invalid option: expected one of \"claude-code\"|\"codex\"|\"gemini-cli\"|\"cursor\"|\"copilot\"|\"devin\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["claude-code", "codex", "gemini-cli", "cursor", "copilot", "devin"],
+				"path": ["runtimes", 1],
+				"message": "Invalid option: expected one of \"claude-code\"|\"codex\"|\"gemini-cli\"|\"cursor\"|\"copilot\"|\"devin\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": ["runtimes"],
+				"message": "Invalid input: expected array, received string"
+			},
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 6,
+				"inclusive": true,
+				"path": ["runtimes"],
+				"message": "Too big: expected string to have <=6 characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": ["runtimes"],
+				"message": "Invalid input: expected array, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": ["runtimes"],
+				"message": "Invalid input: expected array, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": ["runtimes"],
+				"message": "Invalid input: expected array, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": ["runtimes"],
+				"message": "Invalid input: expected array, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": ["runtimes"],
+				"message": "Invalid input: expected array, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["runtimes"],
+				"message": "Choose at least one coding agent"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": ["runtimes"],
+				"message": "Invalid input: expected array, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": ["runtimes"],
+				"message": "Invalid input: expected array, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["name"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["description"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": ["runtimes"],
+				"message": "Invalid input: expected array, received undefined"
+			}
+		]
+	},
+	{
+		"output": {
+			"name": "Standard",
+			"description": null,
+			"runtimes": ["claude-code"]
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["name"],
+				"message": "Too small: expected string to have >=1 characters"
+			},
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["description"],
+				"message": "Invalid input: expected string, received number"
+			},
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["runtimes"],
+				"message": "Choose at least one coding agent"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["name"],
+				"message": "Invalid input: expected string, received undefined"
+			},
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["description"],
+				"message": "Invalid input: expected string, received undefined"
+			},
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": ["runtimes"],
+				"message": "Invalid input: expected array, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received NaN"
+			}
+		]
+	},
+	{
+		"output": []
+	},
+	{
+		"output": [
+			{
+				"assetId": "a-1",
+				"version": 1
+			}
+		]
+	},
+	{
+		"output": [
+			{
+				"assetId": "a-1",
+				"version": 2
+			},
+			{
+				"assetId": "a-2",
+				"version": 7
+			}
+		]
+	},
+	{
+		"output": [
+			{
+				"assetId": "a-1",
+				"version": 1
+			}
+		]
+	},
+	{
+		"output": [
+			{
+				"assetId": "  a-1  ",
+				"version": 1
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": [0, "assetId"],
+				"message": "Too small: expected string to have >=1 characters"
+			}
+		]
+	},
+	{
+		"output": [
+			{
+				"assetId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"version": 1
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 64,
+				"inclusive": true,
+				"path": [0, "assetId"],
+				"message": "Too big: expected string to have <=64 characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": [0, "assetId"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": [0, "assetId"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": [0, "assetId"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": [0, "assetId"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": [
+			{
+				"assetId": "5",
+				"version": 1
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": [0, "assetId"],
+				"message": "Invalid input: expected string, received array"
+			},
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": [0, "assetId"],
+				"message": "Too small: expected array to have >=1 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": [0, "assetId"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": [0, "assetId"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"output": [
+			{
+				"assetId": "a-1",
+				"version": 1
+			}
+		]
+	},
+	{
+		"output": [
+			{
+				"assetId": "a-1",
+				"version": 3
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": false,
+				"path": [0, "version"],
+				"message": "Too small: expected number to be >0"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": false,
+				"path": [0, "version"],
+				"message": "Too small: expected number to be >0"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "int",
+				"format": "safeint",
+				"code": "invalid_type",
+				"path": [0, "version"],
+				"message": "Invalid input: expected int, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "too_big",
+				"maximum": 9007199254740991,
+				"note": "Integers must be within the safe integer range.",
+				"origin": "int",
+				"inclusive": true,
+				"path": [0, "version"],
+				"message": "Too big: expected int to be <=9007199254740991"
+			}
+		]
+	},
+	{
+		"output": [
+			{
+				"assetId": "a-1",
+				"version": 9007199254740991
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"received": "Infinity",
+				"path": [0, "version"],
+				"message": "Invalid input: expected number, received Infinity"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"received": "-Infinity",
+				"path": [0, "version"],
+				"message": "Invalid input: expected number, received -Infinity"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": [0, "version"],
+				"message": "Invalid input: expected number, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": [0, "version"],
+				"message": "Invalid input: expected number, received null"
+			}
+		]
+	},
+	{
+		"output": [
+			{
+				"assetId": "a-1",
+				"version": 1
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": [0, "version"],
+				"message": "Invalid input: expected number, received boolean"
+			}
+		]
+	},
+	{
+		"output": [
+			{
+				"assetId": "a-1",
+				"version": 5
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": [0, "version"],
+				"message": "Invalid input: expected number, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": [0, "version"],
+				"message": "Invalid input: expected number, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": [0, "version"],
+				"message": "Invalid input: expected number, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"received": "NaN",
+				"path": [0, "version"],
+				"message": "Invalid input: expected number, received NaN"
+			}
+		]
+	},
+	{
+		"output": [
+			{
+				"assetId": "a-1",
+				"version": 1
+			},
+			{
+				"assetId": "a-2",
+				"version": 1
+			},
+			{
+				"assetId": "a-3",
+				"version": 1
+			},
+			{
+				"assetId": "a-4",
+				"version": 1
+			},
+			{
+				"assetId": "a-5",
+				"version": 1
+			},
+			{
+				"assetId": "a-6",
+				"version": 1
+			},
+			{
+				"assetId": "a-7",
+				"version": 1
+			},
+			{
+				"assetId": "a-8",
+				"version": 1
+			},
+			{
+				"assetId": "a-9",
+				"version": 1
+			},
+			{
+				"assetId": "a-10",
+				"version": 1
+			},
+			{
+				"assetId": "a-11",
+				"version": 1
+			},
+			{
+				"assetId": "a-12",
+				"version": 1
+			},
+			{
+				"assetId": "a-13",
+				"version": 1
+			},
+			{
+				"assetId": "a-14",
+				"version": 1
+			},
+			{
+				"assetId": "a-15",
+				"version": 1
+			},
+			{
+				"assetId": "a-16",
+				"version": 1
+			},
+			{
+				"assetId": "a-17",
+				"version": 1
+			},
+			{
+				"assetId": "a-18",
+				"version": 1
+			},
+			{
+				"assetId": "a-19",
+				"version": 1
+			},
+			{
+				"assetId": "a-20",
+				"version": 1
+			},
+			{
+				"assetId": "a-21",
+				"version": 1
+			},
+			{
+				"assetId": "a-22",
+				"version": 1
+			},
+			{
+				"assetId": "a-23",
+				"version": 1
+			},
+			{
+				"assetId": "a-24",
+				"version": 1
+			},
+			{
+				"assetId": "a-25",
+				"version": 1
+			},
+			{
+				"assetId": "a-26",
+				"version": 1
+			},
+			{
+				"assetId": "a-27",
+				"version": 1
+			},
+			{
+				"assetId": "a-28",
+				"version": 1
+			},
+			{
+				"assetId": "a-29",
+				"version": 1
+			},
+			{
+				"assetId": "a-30",
+				"version": 1
+			},
+			{
+				"assetId": "a-31",
+				"version": 1
+			},
+			{
+				"assetId": "a-32",
+				"version": 1
+			},
+			{
+				"assetId": "a-33",
+				"version": 1
+			},
+			{
+				"assetId": "a-34",
+				"version": 1
+			},
+			{
+				"assetId": "a-35",
+				"version": 1
+			},
+			{
+				"assetId": "a-36",
+				"version": 1
+			},
+			{
+				"assetId": "a-37",
+				"version": 1
+			},
+			{
+				"assetId": "a-38",
+				"version": 1
+			},
+			{
+				"assetId": "a-39",
+				"version": 1
+			},
+			{
+				"assetId": "a-40",
+				"version": 1
+			},
+			{
+				"assetId": "a-41",
+				"version": 1
+			},
+			{
+				"assetId": "a-42",
+				"version": 1
+			},
+			{
+				"assetId": "a-43",
+				"version": 1
+			},
+			{
+				"assetId": "a-44",
+				"version": 1
+			},
+			{
+				"assetId": "a-45",
+				"version": 1
+			},
+			{
+				"assetId": "a-46",
+				"version": 1
+			},
+			{
+				"assetId": "a-47",
+				"version": 1
+			},
+			{
+				"assetId": "a-48",
+				"version": 1
+			},
+			{
+				"assetId": "a-49",
+				"version": 1
+			},
+			{
+				"assetId": "a-50",
+				"version": 1
+			},
+			{
+				"assetId": "a-51",
+				"version": 1
+			},
+			{
+				"assetId": "a-52",
+				"version": 1
+			},
+			{
+				"assetId": "a-53",
+				"version": 1
+			},
+			{
+				"assetId": "a-54",
+				"version": 1
+			},
+			{
+				"assetId": "a-55",
+				"version": 1
+			},
+			{
+				"assetId": "a-56",
+				"version": 1
+			},
+			{
+				"assetId": "a-57",
+				"version": 1
+			},
+			{
+				"assetId": "a-58",
+				"version": 1
+			},
+			{
+				"assetId": "a-59",
+				"version": 1
+			},
+			{
+				"assetId": "a-60",
+				"version": 1
+			},
+			{
+				"assetId": "a-61",
+				"version": 1
+			},
+			{
+				"assetId": "a-62",
+				"version": 1
+			},
+			{
+				"assetId": "a-63",
+				"version": 1
+			},
+			{
+				"assetId": "a-64",
+				"version": 1
+			},
+			{
+				"assetId": "a-65",
+				"version": 1
+			},
+			{
+				"assetId": "a-66",
+				"version": 1
+			},
+			{
+				"assetId": "a-67",
+				"version": 1
+			},
+			{
+				"assetId": "a-68",
+				"version": 1
+			},
+			{
+				"assetId": "a-69",
+				"version": 1
+			},
+			{
+				"assetId": "a-70",
+				"version": 1
+			},
+			{
+				"assetId": "a-71",
+				"version": 1
+			},
+			{
+				"assetId": "a-72",
+				"version": 1
+			},
+			{
+				"assetId": "a-73",
+				"version": 1
+			},
+			{
+				"assetId": "a-74",
+				"version": 1
+			},
+			{
+				"assetId": "a-75",
+				"version": 1
+			},
+			{
+				"assetId": "a-76",
+				"version": 1
+			},
+			{
+				"assetId": "a-77",
+				"version": 1
+			},
+			{
+				"assetId": "a-78",
+				"version": 1
+			},
+			{
+				"assetId": "a-79",
+				"version": 1
+			},
+			{
+				"assetId": "a-80",
+				"version": 1
+			},
+			{
+				"assetId": "a-81",
+				"version": 1
+			},
+			{
+				"assetId": "a-82",
+				"version": 1
+			},
+			{
+				"assetId": "a-83",
+				"version": 1
+			},
+			{
+				"assetId": "a-84",
+				"version": 1
+			},
+			{
+				"assetId": "a-85",
+				"version": 1
+			},
+			{
+				"assetId": "a-86",
+				"version": 1
+			},
+			{
+				"assetId": "a-87",
+				"version": 1
+			},
+			{
+				"assetId": "a-88",
+				"version": 1
+			},
+			{
+				"assetId": "a-89",
+				"version": 1
+			},
+			{
+				"assetId": "a-90",
+				"version": 1
+			},
+			{
+				"assetId": "a-91",
+				"version": 1
+			},
+			{
+				"assetId": "a-92",
+				"version": 1
+			},
+			{
+				"assetId": "a-93",
+				"version": 1
+			},
+			{
+				"assetId": "a-94",
+				"version": 1
+			},
+			{
+				"assetId": "a-95",
+				"version": 1
+			},
+			{
+				"assetId": "a-96",
+				"version": 1
+			},
+			{
+				"assetId": "a-97",
+				"version": 1
+			},
+			{
+				"assetId": "a-98",
+				"version": 1
+			},
+			{
+				"assetId": "a-99",
+				"version": 1
+			},
+			{
+				"assetId": "a-100",
+				"version": 1
+			},
+			{
+				"assetId": "a-101",
+				"version": 1
+			},
+			{
+				"assetId": "a-102",
+				"version": 1
+			},
+			{
+				"assetId": "a-103",
+				"version": 1
+			},
+			{
+				"assetId": "a-104",
+				"version": 1
+			},
+			{
+				"assetId": "a-105",
+				"version": 1
+			},
+			{
+				"assetId": "a-106",
+				"version": 1
+			},
+			{
+				"assetId": "a-107",
+				"version": 1
+			},
+			{
+				"assetId": "a-108",
+				"version": 1
+			},
+			{
+				"assetId": "a-109",
+				"version": 1
+			},
+			{
+				"assetId": "a-110",
+				"version": 1
+			},
+			{
+				"assetId": "a-111",
+				"version": 1
+			},
+			{
+				"assetId": "a-112",
+				"version": 1
+			},
+			{
+				"assetId": "a-113",
+				"version": 1
+			},
+			{
+				"assetId": "a-114",
+				"version": 1
+			},
+			{
+				"assetId": "a-115",
+				"version": 1
+			},
+			{
+				"assetId": "a-116",
+				"version": 1
+			},
+			{
+				"assetId": "a-117",
+				"version": 1
+			},
+			{
+				"assetId": "a-118",
+				"version": 1
+			},
+			{
+				"assetId": "a-119",
+				"version": 1
+			},
+			{
+				"assetId": "a-120",
+				"version": 1
+			},
+			{
+				"assetId": "a-121",
+				"version": 1
+			},
+			{
+				"assetId": "a-122",
+				"version": 1
+			},
+			{
+				"assetId": "a-123",
+				"version": 1
+			},
+			{
+				"assetId": "a-124",
+				"version": 1
+			},
+			{
+				"assetId": "a-125",
+				"version": 1
+			},
+			{
+				"assetId": "a-126",
+				"version": 1
+			},
+			{
+				"assetId": "a-127",
+				"version": 1
+			},
+			{
+				"assetId": "a-128",
+				"version": 1
+			},
+			{
+				"assetId": "a-129",
+				"version": 1
+			},
+			{
+				"assetId": "a-130",
+				"version": 1
+			},
+			{
+				"assetId": "a-131",
+				"version": 1
+			},
+			{
+				"assetId": "a-132",
+				"version": 1
+			},
+			{
+				"assetId": "a-133",
+				"version": 1
+			},
+			{
+				"assetId": "a-134",
+				"version": 1
+			},
+			{
+				"assetId": "a-135",
+				"version": 1
+			},
+			{
+				"assetId": "a-136",
+				"version": 1
+			},
+			{
+				"assetId": "a-137",
+				"version": 1
+			},
+			{
+				"assetId": "a-138",
+				"version": 1
+			},
+			{
+				"assetId": "a-139",
+				"version": 1
+			},
+			{
+				"assetId": "a-140",
+				"version": 1
+			},
+			{
+				"assetId": "a-141",
+				"version": 1
+			},
+			{
+				"assetId": "a-142",
+				"version": 1
+			},
+			{
+				"assetId": "a-143",
+				"version": 1
+			},
+			{
+				"assetId": "a-144",
+				"version": 1
+			},
+			{
+				"assetId": "a-145",
+				"version": 1
+			},
+			{
+				"assetId": "a-146",
+				"version": 1
+			},
+			{
+				"assetId": "a-147",
+				"version": 1
+			},
+			{
+				"assetId": "a-148",
+				"version": 1
+			},
+			{
+				"assetId": "a-149",
+				"version": 1
+			},
+			{
+				"assetId": "a-150",
+				"version": 1
+			},
+			{
+				"assetId": "a-151",
+				"version": 1
+			},
+			{
+				"assetId": "a-152",
+				"version": 1
+			},
+			{
+				"assetId": "a-153",
+				"version": 1
+			},
+			{
+				"assetId": "a-154",
+				"version": 1
+			},
+			{
+				"assetId": "a-155",
+				"version": 1
+			},
+			{
+				"assetId": "a-156",
+				"version": 1
+			},
+			{
+				"assetId": "a-157",
+				"version": 1
+			},
+			{
+				"assetId": "a-158",
+				"version": 1
+			},
+			{
+				"assetId": "a-159",
+				"version": 1
+			},
+			{
+				"assetId": "a-160",
+				"version": 1
+			},
+			{
+				"assetId": "a-161",
+				"version": 1
+			},
+			{
+				"assetId": "a-162",
+				"version": 1
+			},
+			{
+				"assetId": "a-163",
+				"version": 1
+			},
+			{
+				"assetId": "a-164",
+				"version": 1
+			},
+			{
+				"assetId": "a-165",
+				"version": 1
+			},
+			{
+				"assetId": "a-166",
+				"version": 1
+			},
+			{
+				"assetId": "a-167",
+				"version": 1
+			},
+			{
+				"assetId": "a-168",
+				"version": 1
+			},
+			{
+				"assetId": "a-169",
+				"version": 1
+			},
+			{
+				"assetId": "a-170",
+				"version": 1
+			},
+			{
+				"assetId": "a-171",
+				"version": 1
+			},
+			{
+				"assetId": "a-172",
+				"version": 1
+			},
+			{
+				"assetId": "a-173",
+				"version": 1
+			},
+			{
+				"assetId": "a-174",
+				"version": 1
+			},
+			{
+				"assetId": "a-175",
+				"version": 1
+			},
+			{
+				"assetId": "a-176",
+				"version": 1
+			},
+			{
+				"assetId": "a-177",
+				"version": 1
+			},
+			{
+				"assetId": "a-178",
+				"version": 1
+			},
+			{
+				"assetId": "a-179",
+				"version": 1
+			},
+			{
+				"assetId": "a-180",
+				"version": 1
+			},
+			{
+				"assetId": "a-181",
+				"version": 1
+			},
+			{
+				"assetId": "a-182",
+				"version": 1
+			},
+			{
+				"assetId": "a-183",
+				"version": 1
+			},
+			{
+				"assetId": "a-184",
+				"version": 1
+			},
+			{
+				"assetId": "a-185",
+				"version": 1
+			},
+			{
+				"assetId": "a-186",
+				"version": 1
+			},
+			{
+				"assetId": "a-187",
+				"version": 1
+			},
+			{
+				"assetId": "a-188",
+				"version": 1
+			},
+			{
+				"assetId": "a-189",
+				"version": 1
+			},
+			{
+				"assetId": "a-190",
+				"version": 1
+			},
+			{
+				"assetId": "a-191",
+				"version": 1
+			},
+			{
+				"assetId": "a-192",
+				"version": 1
+			},
+			{
+				"assetId": "a-193",
+				"version": 1
+			},
+			{
+				"assetId": "a-194",
+				"version": 1
+			},
+			{
+				"assetId": "a-195",
+				"version": 1
+			},
+			{
+				"assetId": "a-196",
+				"version": 1
+			},
+			{
+				"assetId": "a-197",
+				"version": 1
+			},
+			{
+				"assetId": "a-198",
+				"version": 1
+			},
+			{
+				"assetId": "a-199",
+				"version": 1
+			},
+			{
+				"assetId": "a-200",
+				"version": 1
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "array",
+				"code": "too_big",
+				"maximum": 200,
+				"inclusive": true,
+				"path": [],
+				"message": "Too big: expected array to have <=200 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "array",
+				"code": "too_big",
+				"maximum": 200,
+				"inclusive": true,
+				"path": [],
+				"message": "Too big: expected array to have <=200 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": [],
+				"message": "An asset can be pinned once"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": false,
+				"path": [0, "version"],
+				"message": "Too small: expected number to be >0"
+			},
+			{
+				"code": "custom",
+				"path": [],
+				"message": "An asset can be pinned once"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 64,
+				"inclusive": true,
+				"path": [0, "assetId"],
+				"message": "Too big: expected string to have <=64 characters"
+			},
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 64,
+				"inclusive": true,
+				"path": [1, "assetId"],
+				"message": "Too big: expected string to have <=64 characters"
+			},
+			{
+				"code": "custom",
+				"path": [],
+				"message": "An asset can be pinned once"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "int",
+				"format": "safeint",
+				"code": "invalid_type",
+				"path": [0, "version"],
+				"message": "Invalid input: expected int, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": [0, "version"],
+				"message": "Invalid input: expected number, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [2],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": [0, "version"],
+				"message": "Invalid input: expected number, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": [0, "assetId"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"output": [
+			{
+				"assetId": "a-1",
+				"version": 1
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected array, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected array, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected array, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected array, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected array, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected array, received string"
+			}
+		]
+	},
+	{
+		"output": []
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected array, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected array, received NaN"
+			}
+		]
+	}
+]

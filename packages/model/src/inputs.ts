@@ -42,6 +42,7 @@ import {
 	REPOSITORY_RUNTIMES,
 	RUN_STATUSES,
 	SETUP_RUNTIMES,
+	type SetupRuntime,
 	TEAM_EDGE_KINDS,
 	TEAM_MEMBER_KINDS,
 	TOOL_CALL_STATUSES,
@@ -268,8 +269,7 @@ export const projectPatch = object({
 export type ProjectPatch = v.InferInput<typeof projectPatch>;
 
 /**
- * zod's twin of `projectInput`, for `setupInput`, which is still zod. It goes when setups move
- * (AGT-391).
+ * zod's twin of `projectInput`, for `zodSetupInput`. It goes when the setup files move (AGT-391).
  */
 const zodProjectInput = z.object({
 	name: z.string().trim().min(1).max(100),
@@ -332,36 +332,50 @@ export const libraryEditInput = object({
 	),
 });
 export type LibraryEditInput = v.InferInput<typeof libraryEditInput>;
-export const setupInput = zodProjectInput.extend({
-	/** The coding agents it configures, kept in the order of `SETUP_RUNTIMES`. */
+/** The coding agents a setup configures, kept in the order of `SETUP_RUNTIMES`. */
+const CHOOSE_RUNTIME = "Choose at least one coding agent";
+const keptInOrder = (chosen: SetupRuntime[]) =>
+	SETUP_RUNTIMES.filter((runtime) => chosen.includes(runtime));
+
+export const setupInput = object({
+	...projectFields,
+	runtimes: pipe(
+		array(picklist(SETUP_RUNTIMES)),
+		minLength(1, CHOOSE_RUNTIME),
+		maxLength(SETUP_RUNTIMES.length),
+		v.transform(keptInOrder),
+	),
+});
+export type SetupInput = v.InferInput<typeof setupInput>;
+
+/**
+ * zod's twin of `setupInput`, for `setupManifest` and `setupImportInput`, which are still zod. It
+ * goes when they move (AGT-391).
+ */
+const zodSetupInput = zodProjectInput.extend({
 	runtimes: z
 		.array(z.enum(SETUP_RUNTIMES))
-		.min(1, "Choose at least one coding agent")
+		.min(1, CHOOSE_RUNTIME)
 		.max(SETUP_RUNTIMES.length)
-		.transform((chosen) => SETUP_RUNTIMES.filter((runtime) => chosen.includes(runtime))),
+		.transform(keptInOrder),
 });
-export type SetupInput = z.input<typeof setupInput>;
 
 /** A setup's library assets, each pinned to one of its versions. */
-export const setupPins = z
-	.array(
-		z.object({
-			assetId: z.string().min(1).max(64),
-			version: z.number().int().positive(),
-		}),
-	)
-	.max(200)
-	.refine(
-		(pins) => new Set(pins.map((pin) => pin.assetId)).size === pins.length,
-		"An asset can be pinned once",
-	);
-export type SetupPins = z.input<typeof setupPins>;
+const PINNED_TWICE = "An asset can be pinned once";
+export const setupPins = pipe(
+	array(object({ assetId: registryRowId, version: pipe(integer(), gtValue(0)) })),
+	maxLength(200),
+	refineWith((pins: { assetId: string; version: number }[]) =>
+		new Set(pins.map((pin) => pin.assetId)).size === pins.length ? null : PINNED_TWICE,
+	),
+);
+export type SetupPins = v.InferInput<typeof setupPins>;
 
 /**
  * A setup kept as plain files: this is its `setup.json`, next to the files of its assets.
  * Ready-made setups ship this way, and the CLI reads one from disk.
  */
-export const setupManifest = setupInput
+export const setupManifest = zodSetupInput
 	.extend({
 		description: z.string().trim().max(2000).nullable().default(null),
 		assets: z
@@ -415,7 +429,7 @@ export type SetupManifest = z.infer<typeof setupManifest>;
  * setup folder holds once it is read. Each asset becomes a library asset, or a version of the one
  * with the same kind and name, and the setup pins those versions.
  */
-export const setupImportInput = setupInput
+export const setupImportInput = zodSetupInput
 	.extend({
 		description: z
 			.string()

@@ -150,9 +150,14 @@ export function zodIssue(issue: v.BaseIssue<unknown>): ZodIssue {
 			// A builder type check of its own says the type zod named, for a message that does not.
 			const own = issue.type === "custom" ? issue.expected : null;
 			const expected = EXPECTED.exec(issue.message)?.[1] ?? own ?? issue.type;
-			// zod names NaN only where it expected a number.
-			if (expected === "number" && Number.isNaN(issue.input)) {
-				return { expected, code: "invalid_type", received: "NaN", ...tail };
+			// zod names NaN and an infinite number only where it expected a number.
+			if (
+				expected === "number" &&
+				typeof issue.input === "number" &&
+				!Number.isFinite(issue.input)
+			) {
+				// "NaN", "Infinity" or "-Infinity".
+				return { expected, code: "invalid_type", received: String(issue.input), ...tail };
 			}
 			return { expected, code: "invalid_type", ...tail };
 		}

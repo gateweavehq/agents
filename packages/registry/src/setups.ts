@@ -5,6 +5,7 @@
  */
 import type { Setup, setupImportInput, setupInput, setupPins } from "@gateweave/agents-model";
 import { and, eq, isNull } from "drizzle-orm";
+import type * as v from "valibot";
 import type { z } from "zod";
 import { assets, assetVersions, setupApplications, setupAssets, setups } from "./db/schema";
 import { importLibraryAsset } from "./library";
@@ -13,7 +14,7 @@ import { type Db, toSetup } from "./state";
 /** A change to a setup that is refused, with a message fit to show the person who asked. */
 export class SetupError extends Error {}
 
-export function createSetup(db: Db, input: z.output<typeof setupInput>, now: number): Setup {
+export function createSetup(db: Db, input: v.InferOutput<typeof setupInput>, now: number): Setup {
 	const row = { id: crypto.randomUUID(), ...input, createdAt: now, updatedAt: now };
 	db.insert(setups).values(row).run();
 	return toSetup(row);
@@ -22,7 +23,7 @@ export function createSetup(db: Db, input: z.output<typeof setupInput>, now: num
 export function updateSetup(
 	db: Db,
 	id: string,
-	input: z.output<typeof setupInput>,
+	input: v.InferOutput<typeof setupInput>,
 	now: number,
 ): Setup | null {
 	const row = db
@@ -51,7 +52,7 @@ export function deleteSetup(db: Db, id: string): boolean {
 export function setSetupAssets(
 	db: Db,
 	setupId: string,
-	pins: z.output<typeof setupPins>,
+	pins: v.InferOutput<typeof setupPins>,
 	now: number,
 ): Setup | null {
 	const setup = db.select().from(setups).where(eq(setups.id, setupId)).get();

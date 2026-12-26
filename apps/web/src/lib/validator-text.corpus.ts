@@ -32,6 +32,7 @@ import {
 } from "../../../../packages/model/test/library.corpus";
 import { MCP_URLS } from "../../../../packages/model/test/mcp-server-url.corpus";
 import { CAPS, KEY_PROVIDERS, KEYS } from "../../../../packages/model/test/provider-keys.corpus";
+import { pinLists, RUNTIME_LISTS } from "../../../../packages/model/test/setups.corpus";
 import {
 	goodGraph,
 	graphs,
@@ -102,6 +103,9 @@ export const INPUTS = [
 	"libraryAdd",
 	"libraryWrite",
 	"libraryEdit",
+	"setupCreate",
+	"setupUpdate",
+	"setupPinsSet",
 ] as const;
 export type InputName = (typeof INPUTS)[number];
 export type InputCase = { input: InputName; value: unknown };
@@ -1030,6 +1034,43 @@ const SHAPES: Record<InputName, Shape> = {
 			slug: SLUGS,
 			edit: edits().filter((edit) => (JSON.stringify(edit) ?? "").length < 1000),
 			"edit.libraryAssetId": LIBRARY_ASSET_IDS,
+		},
+	},
+	setupCreate: {
+		base: () => ({
+			slug: "acme",
+			setup: { name: "Standard", description: null, runtimes: ["claude-code"] },
+		}),
+		pools: {
+			slug: SLUGS,
+			setup: otherOwn(),
+			"setup.name": NAMES,
+			"setup.description": DESCRIPTIONS,
+			"setup.runtimes": RUNTIME_LISTS,
+		},
+	},
+	setupUpdate: {
+		base: () => ({
+			slug: "acme",
+			setupId: "s-1",
+			setup: { name: "Standard", description: "For every repository", runtimes: ["codex"] },
+		}),
+		pools: {
+			slug: SLUGS,
+			setupId: IDS,
+			setup: otherOwn(),
+			"setup.name": NAMES,
+			"setup.description": DESCRIPTIONS,
+			"setup.runtimes": RUNTIME_LISTS,
+		},
+	},
+	setupPinsSet: {
+		base: () => ({ slug: "acme", setupId: "s-1", pins: [{ assetId: "a-1", version: 1 }] }),
+		// The longest lists are in setups.cases.json.
+		pools: {
+			slug: SLUGS,
+			setupId: IDS,
+			pins: pinLists().filter((pins) => (JSON.stringify(pins) ?? "").length < 1000),
 		},
 	},
 };

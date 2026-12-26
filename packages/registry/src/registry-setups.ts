@@ -36,7 +36,7 @@ export class RegistrySetups {
 	}
 
 	create(input: SetupInput): Setup {
-		const data = setupInput.parse(input);
+		const data = zodParse(setupInput, input);
 		return this.#write(() => createSetup(this.#db, data, Date.now()));
 	}
 
@@ -50,7 +50,7 @@ export class RegistrySetups {
 	}
 
 	update(setupId: string, input: SetupInput): Setup | null {
-		const data = setupInput.parse(input);
+		const data = zodParse(setupInput, input);
 		return this.#write(() => updateSetup(this.#db, zodParse(id, setupId), data, Date.now()));
 	}
 
@@ -60,7 +60,7 @@ export class RegistrySetups {
 
 	setAssets(setupId: string, pins: SetupPins): Setup | null {
 		const setup = zodParse(id, setupId);
-		const data = setupPins.parse(pins);
+		const data = zodParse(setupPins, pins);
 		return this.#write(() => setSetupAssets(this.#db, setup, data, Date.now()));
 	}
 }
