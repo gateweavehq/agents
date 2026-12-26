@@ -42,7 +42,8 @@ installed one twice for different peers (`node_modules/.bun/agents@<version>+<ha
 
 ## Changing dependencies
 
-Pin direct versions. `bunfig.toml` keeps the 14-day release age and pnpm's isolated layout, where
+Pin direct versions. `bunfig.toml` keeps the 3-day release age (a poisoned release is usually found within
+hours to a few days) and pnpm's isolated layout, where
 a package sees only what it declares. `package.json` keeps:
 
 - `overrides`: undici 7.30.1, ws 8.23.0 and esbuild 0.25.12 for drizzle-kit's old copy, with the
@@ -71,7 +72,13 @@ exception on the pull request. `scripts/install-policy.test.mjs` checks both sid
 against a loopback registry, and that only the allowed packages run their install scripts.
 
 Dependabot updates the `bun` ecosystem, so its pull requests change `bun.lock` with
-`package.json`. It waits the same 14 days.
+`package.json`. It waits the same 3 days, but
+proposes a fix for a known security hole at once. Bun still refuses such a version: add the package's
+name to `minimumReleaseAgeExcludes` in the same pull request, with the GHSA or CVE id in a comment,
+and take it out once the version is 3 days old.
+`repair:lock` cannot make the lock for such a fix, because it starts from `main` and takes no change to
+`bunfig.toml`. If the lock needs a repair, start a branch from the latest `main`, add the exception and the
+new version by hand, and run `bun install`.
 
 Dependabot's updates drop Linux binary filters, and sometimes whole optional packages, from
 `bun.lock`, while leaving the lockfile format number as it is. When the lock metadata test fails on
