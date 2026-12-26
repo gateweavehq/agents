@@ -18,6 +18,12 @@ export const zodUrlExpected = (protocol?: RegExp): string =>
 	protocol ? `${URL_PROTOCOL}${protocol.source}` : URL_CHECK;
 
 /**
+ * What a raw check passes as `expected` for a problem zod's `.superRefine` added without a path:
+ * zod put such a problem's path after its message.
+ */
+export const ZOD_UNPATHED = "unpathed";
+
+/**
  * A problem as zod reported it, fields in its order. Two readers see this list as JSON: the model,
  * when the ai SDK refuses a tool call, and a page, when a server function's validator refuses its
  * input (TanStack Start sends the list as the error's message). It says what zod said for the
@@ -31,6 +37,14 @@ export function zodIssue(issue: v.BaseIssue<unknown>): ZodIssue {
 	switch (issue.type) {
 		case "integer":
 			return { expected: "int", format: "safeint", code: "invalid_type", ...tail };
+		// The builder's record: a key its key schema refused, with that key's own problems.
+		case "invalid_key":
+			return {
+				code: "invalid_key",
+				origin: "record",
+				issues: (issue.requirement as v.BaseIssue<unknown>[]).map(zodIssue),
+				...tail,
+			};
 		// The builder measures text in code points, as zod did, and lists in items.
 		case "min_length":
 		case "max_length":
@@ -82,8 +96,11 @@ export function zodIssue(issue: v.BaseIssue<unknown>): ZodIssue {
 					...tail,
 				};
 			}
-			// A refine's problem names its path first; one a transform added names its message first.
-			if (issue.type === "raw_transform") return { code: "custom", message: issue.message, path };
+			// A refine's problem names its path first; one a transform added names its message first,
+			// as does one a superRefine added without a path.
+			if (issue.type === "raw_transform" || expected === ZOD_UNPATHED) {
+				return { code: "custom", message: issue.message, path };
+			}
 			return { code: "custom", ...tail };
 		}
 		// The builder's uuid and datetime checks: a regex each, named as zod's formats.

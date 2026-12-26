@@ -16,7 +16,7 @@ import {
 	type envSetInput,
 } from "@gateweave/agents-model";
 import { and, asc, eq, isNull } from "drizzle-orm";
-import type { z } from "zod";
+import * as v from "valibot";
 import {
 	agentDefinitions,
 	agents,
@@ -54,8 +54,8 @@ export function serialiseEnvironment(content: EnvSetContent): string {
 /** What a stored `environment.json` says. Only this module writes one, so a bad file is empty. */
 function parseEnvironment(text: string | null): EnvSetContent {
 	try {
-		const parsed = envSetContent.safeParse(JSON.parse(text ?? ""));
-		if (parsed.success) return parsed.data;
+		const parsed = v.safeParse(envSetContent, JSON.parse(text ?? ""));
+		if (parsed.success) return parsed.output;
 	} catch {
 		// Falls through to the empty set.
 	}
@@ -70,7 +70,7 @@ const compare = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
  */
 export function createEnvSet(
 	db: Db,
-	input: z.output<typeof envSetInput>,
+	input: v.InferOutput<typeof envSetInput>,
 	now: number,
 	id: string = crypto.randomUUID(),
 ): string {
@@ -109,7 +109,11 @@ export function createEnvSet(
  * Saves new variables and secret names for a set as its next version. Content that serialises
  * to what the set already has adds no version. Returns the set's current version.
  */
-export function editEnvSet(db: Db, input: z.output<typeof envSetEditInput>, now: number): number {
+export function editEnvSet(
+	db: Db,
+	input: v.InferOutput<typeof envSetEditInput>,
+	now: number,
+): number {
 	const asset = liveSet(db, input.assetId);
 	const files = [fileOf(db, input)];
 	const hash = assetHash(files);

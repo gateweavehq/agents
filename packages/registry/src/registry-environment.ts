@@ -10,9 +10,9 @@ import {
 	envSetEditInput,
 	envSetInput,
 	registryRowId as id,
+	keyAddedBy,
 } from "@gateweave/agents-model";
 import { zodParse } from "@gateweave/agents-model/schema";
-import { z } from "zod";
 import {
 	checkEnvSecretName,
 	createEnvSet,
@@ -78,13 +78,13 @@ export class RegistryEnvironment {
 
 	/** Creates a set. Returns its id. */
 	create(input: EnvSetInput): string {
-		const data = envSetInput.parse(input);
+		const data = zodParse(envSetInput, input);
 		return this.#write(() => createEnvSet(this.#db, data, Date.now()));
 	}
 
 	/** Saves a set's variables and secret names as its next version. Returns its current version. */
 	edit(input: EnvSetEditInput): number {
-		const data = envSetEditInput.parse(input);
+		const data = zodParse(envSetEditInput, input);
 		const version = this.#write(() => editEnvSet(this.#db, data, Date.now()));
 		this.#clearAllMcpHealth();
 		return version;
@@ -92,8 +92,9 @@ export class RegistryEnvironment {
 
 	/** Stores a secret's value, sealed, in place of the earlier one. */
 	async setSecret(input: EnvSecretInput, setBy: string): Promise<EnvSecret | EnvRefusal> {
-		const { assetId, name, value } = envSecretInput.parse(input);
-		const by = z.string().trim().min(1).max(200).parse(setBy);
+		const { assetId, name, value } = zodParse(envSecretInput, input);
+		// The same check as the name a saved provider key records.
+		const by = zodParse(keyAddedBy, setBy);
 		// Refuse early, before sealing; the write checks again, since the set may change meanwhile.
 		checkEnvSecretName(this.#db, assetId, name);
 		const sealer = await this.#sealerOf();
@@ -108,7 +109,7 @@ export class RegistryEnvironment {
 	/** Removes a stored value, even one for a name the set no longer declares. */
 	removeSecret(assetId: string, name: string): boolean {
 		const set = zodParse(id, assetId);
-		const secret = envName.parse(name);
+		const secret = zodParse(envName, name);
 		const removed = this.#write(() => removeEnvSecret(this.#db, set, secret));
 		if (removed) this.#clearAllMcpHealth();
 		return removed;

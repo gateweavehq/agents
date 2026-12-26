@@ -2,6 +2,7 @@
 import { runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { envSecretInput, envSetInput } from "@gateweave/agents-model";
+import * as v from "valibot";
 import { describe, expect, it } from "vitest";
 import { RegistryDO } from "../src";
 import { sealerFor } from "../src/secrets";
@@ -50,36 +51,39 @@ function agent(environment: { assetId: string; version: number } | null) {
 describe("environment input", () => {
 	it("accepts names in capitals, and keeps a name to one role", () => {
 		const base = { name: "set", variables: {}, secrets: [] };
-		expect(envSetInput.safeParse({ ...base, variables: { A_1: "x", _B: "" } }).success).toBe(true);
-		for (const bad of ["lower", "1ST", "WITH-DASH", "A B", ""]) {
-			expect(envSetInput.safeParse({ ...base, variables: { [bad]: "x" } }).success).toBe(false);
-			expect(envSetInput.safeParse({ ...base, secrets: [bad] }).success).toBe(false);
-		}
-		expect(envSetInput.safeParse({ ...base, variables: { A: "x" }, secrets: ["A"] }).success).toBe(
-			false,
+		expect(v.safeParse(envSetInput, { ...base, variables: { A_1: "x", _B: "" } }).success).toBe(
+			true,
 		);
-		expect(envSetInput.safeParse({ ...base, secrets: ["A", "A"] }).success).toBe(false);
+		for (const bad of ["lower", "1ST", "WITH-DASH", "A B", ""]) {
+			expect(v.safeParse(envSetInput, { ...base, variables: { [bad]: "x" } }).success).toBe(false);
+			expect(v.safeParse(envSetInput, { ...base, secrets: [bad] }).success).toBe(false);
+		}
+		expect(
+			v.safeParse(envSetInput, { ...base, variables: { A: "x" }, secrets: ["A"] }).success,
+		).toBe(false);
+		expect(v.safeParse(envSetInput, { ...base, secrets: ["A", "A"] }).success).toBe(false);
 	});
 
 	it("allows 200 entries in all, variables and secrets together", () => {
 		const names = Array.from({ length: 201 }, (_, index) => `NAME_${index}`);
 		const variables = Object.fromEntries(names.slice(0, 100).map((name) => [name, "x"]));
-		const make = (secrets: string[]) => envSetInput.safeParse({ name: "s", variables, secrets });
+		const make = (secrets: string[]) => v.safeParse(envSetInput, { name: "s", variables, secrets });
 		expect(make(names.slice(100, 200)).success).toBe(true);
 		expect(make(names.slice(100, 201)).success).toBe(false);
 	});
 
 	it("drops one trailing newline from a secret's value and nothing else", () => {
 		const parse = (value: string) =>
-			envSecretInput.parse({ assetId: "a", name: "TOKEN", value }).value;
+			v.parse(envSecretInput, { assetId: "a", name: "TOKEN", value }).value;
 		expect(parse("abc\n")).toBe("abc");
 		expect(parse("abc\r\n")).toBe("abc");
 		expect(parse(" abc \n\n")).toBe(" abc \n");
-		expect(envSecretInput.safeParse({ assetId: "a", name: "TOKEN", value: "\n" }).success).toBe(
+		expect(v.safeParse(envSecretInput, { assetId: "a", name: "TOKEN", value: "\n" }).success).toBe(
 			false,
 		);
 		expect(
-			envSecretInput.safeParse({ assetId: "a", name: "TOKEN", value: "x".repeat(10_001) }).success,
+			v.safeParse(envSecretInput, { assetId: "a", name: "TOKEN", value: "x".repeat(10_001) })
+				.success,
 		).toBe(false);
 	});
 });

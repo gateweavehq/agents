@@ -10,11 +10,15 @@ import {
 	envSetEditInput,
 	envSetInput,
 } from "@gateweave/agents-model";
+import { object } from "@gateweave/agents-model/schema";
 import type { SecretsProblem } from "@gateweave/agents-registry";
 import { createServerFn } from "@tanstack/react-start";
-import { z } from "zod";
+import { rowId, workspaceSlug, zodShapedValidator } from "#/lib/validator";
 
-const id = z.string().min(1).max(64);
+export const envSetCreateInput = object({ slug: workspaceSlug, set: envSetInput });
+export const envSetEditFormInput = object({ slug: workspaceSlug, set: envSetEditInput });
+export const envSecretSetInput = object({ slug: workspaceSlug, secret: envSecretInput });
+export const envSecretRemoveInput = object({ slug: workspaceSlug, assetId: rowId, name: envName });
 
 async function memberOf(slug: string, admin: boolean) {
 	const { currentMember } = await import("#/server/access");
@@ -35,7 +39,7 @@ async function memberOf(slug: string, admin: boolean) {
  * owners and admins, when tying values stored before ties failed, so that they enter those again.
  */
 export const getEnvironment = createServerFn({ method: "GET" })
-	.validator(z.string().min(1))
+	.validator(zodShapedValidator(workspaceSlug))
 	.handler(
 		async ({
 			data: slug,
@@ -60,7 +64,7 @@ export const getEnvironment = createServerFn({ method: "GET" })
 
 /** Creates a set. Returns its id. */
 export const createEnvSet = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), set: envSetInput }))
+	.validator(zodShapedValidator(envSetCreateInput))
 	.handler(async ({ data }): Promise<string> => {
 		const found = await memberOf(data.slug, true);
 		if (!found) throw new Error("Workspace not found");
@@ -73,7 +77,7 @@ export const createEnvSet = createServerFn({ method: "POST" })
 	});
 
 export const editEnvSet = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), set: envSetEditInput }))
+	.validator(zodShapedValidator(envSetEditFormInput))
 	.handler(async ({ data }): Promise<number> => {
 		const found = await memberOf(data.slug, true);
 		if (!found) throw new Error("Workspace not found");
@@ -87,7 +91,7 @@ export const editEnvSet = createServerFn({ method: "POST" })
 
 /** Stores a secret's value, sealed. The value is not part of the answer. */
 export const setEnvSecret = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), secret: envSecretInput }))
+	.validator(zodShapedValidator(envSecretSetInput))
 	.handler(async ({ data }): Promise<void> => {
 		const found = await memberOf(data.slug, true);
 		if (!found) throw new Error("Workspace not found");
@@ -102,7 +106,7 @@ export const setEnvSecret = createServerFn({ method: "POST" })
 	});
 
 export const removeEnvSecret = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), assetId: id, name: envName }))
+	.validator(zodShapedValidator(envSecretRemoveInput))
 	.handler(async ({ data }): Promise<boolean> => {
 		const found = await memberOf(data.slug, true);
 		if (!found) throw new Error("Workspace not found");

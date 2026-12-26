@@ -3,6 +3,7 @@
  * and secret names as a list. These turn that text into the registry's input and back.
  */
 import { envName } from "@gateweave/agents-model";
+import * as v from "valibot";
 
 export type ParsedVariables =
 	| { ok: true; variables: Record<string, string> }
@@ -20,7 +21,7 @@ export function parseVariables(text: string): ParsedVariables {
 		const at = line.indexOf("=");
 		if (at < 1) return { ok: false, error: `Line ${index + 1}: write NAME=value` };
 		const name = line.slice(0, at).trim();
-		if (!envName.safeParse(name).success) {
+		if (!v.is(envName, name)) {
 			return {
 				ok: false,
 				error: `Line ${index + 1}: ${name} is not a valid name (use A-Z, 0-9 and _)`,
