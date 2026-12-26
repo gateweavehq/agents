@@ -1,0 +1,4433 @@
+[
+	{
+		"output": {
+			"name": "Billing",
+			"description": "Our billing services"
+		}
+	},
+	{
+		"output": {
+			"name": "Billing",
+			"description": "Our billing services"
+		}
+	},
+	{
+		"output": {
+			"name": "Billing",
+			"description": "Our billing services"
+		}
+	},
+	{
+		"output": {
+			"name": "Billing",
+			"description": "Our billing services"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["name"],
+				"message": "Too small: expected string to have >=1 characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["name"],
+				"message": "Too small: expected string to have >=1 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"description": "Our billing services"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 100,
+				"inclusive": true,
+				"path": ["name"],
+				"message": "Too big: expected string to have <=100 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"name": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+			"description": "Our billing services"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 100,
+				"inclusive": true,
+				"path": ["name"],
+				"message": "Too big: expected string to have <=100 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"description": "Our billing services"
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["name"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["name"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["name"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["name"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"name": "5",
+			"description": "Our billing services"
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["name"],
+				"message": "Invalid input: expected string, received array"
+			},
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["name"],
+				"message": "Too small: expected array to have >=1 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["name"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["name"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"name": "Billing",
+			"description": "Our billing services"
+		}
+	},
+	{
+		"output": {
+			"name": "Billing",
+			"description": "padded"
+		}
+	},
+	{
+		"output": {
+			"name": "Billing",
+			"description": null
+		}
+	},
+	{
+		"output": {
+			"name": "Billing",
+			"description": null
+		}
+	},
+	{
+		"output": {
+			"name": "Billing",
+			"description": null
+		}
+	},
+	{
+		"output": {
+			"name": "Billing",
+			"description": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 2000,
+				"inclusive": true,
+				"path": ["description"],
+				"message": "Too big: expected string to have <=2000 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"name": "Billing",
+			"description": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 2000,
+				"inclusive": true,
+				"path": ["description"],
+				"message": "Too big: expected string to have <=2000 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"name": "Billing",
+			"description": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"output": {
+			"name": "Billing",
+			"description": null
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["description"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["description"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["description"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"name": "Billing",
+			"description": "5"
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["description"],
+				"message": "Invalid input: expected string, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["description"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["description"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["name"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["description"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"output": {
+			"name": "Billing",
+			"description": "Our billing services"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["name"],
+				"message": "Too small: expected string to have >=1 characters"
+			},
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 2000,
+				"inclusive": true,
+				"path": ["description"],
+				"message": "Too big: expected string to have <=2000 characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["name"],
+				"message": "Invalid input: expected string, received undefined"
+			},
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["description"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received NaN"
+			}
+		]
+	},
+	{
+		"output": {}
+	},
+	{
+		"output": {
+			"name": "Billing"
+		}
+	},
+	{
+		"output": {
+			"name": "Billing"
+		}
+	},
+	{
+		"output": {
+			"name": "Billing"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["name"],
+				"message": "Too small: expected string to have >=1 characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["name"],
+				"message": "Too small: expected string to have >=1 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 100,
+				"inclusive": true,
+				"path": ["name"],
+				"message": "Too big: expected string to have <=100 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"name": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 100,
+				"inclusive": true,
+				"path": ["name"],
+				"message": "Too big: expected string to have <=100 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["name"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"output": {}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["name"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["name"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"name": "5"
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["name"],
+				"message": "Invalid input: expected string, received array"
+			},
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["name"],
+				"message": "Too small: expected array to have >=1 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["name"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["name"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"description": "Our billing services"
+		}
+	},
+	{
+		"output": {
+			"description": "padded"
+		}
+	},
+	{
+		"output": {
+			"description": null
+		}
+	},
+	{
+		"output": {
+			"description": null
+		}
+	},
+	{
+		"output": {
+			"description": null
+		}
+	},
+	{
+		"output": {
+			"description": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 2000,
+				"inclusive": true,
+				"path": ["description"],
+				"message": "Too big: expected string to have <=2000 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"description": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 2000,
+				"inclusive": true,
+				"path": ["description"],
+				"message": "Too big: expected string to have <=2000 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"description": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"output": {
+			"description": null
+		}
+	},
+	{
+		"output": {}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["description"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["description"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"description": "5"
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["description"],
+				"message": "Invalid input: expected string, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["description"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["description"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"name": "Billing",
+			"description": "Our billing services"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["name"],
+				"message": "Too small: expected string to have >=1 characters"
+			},
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["description"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {}
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"output": {}
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"name": "Reviewers",
+			"description": null,
+			"lead": "a-1"
+		}
+	},
+	{
+		"output": {
+			"name": "Reviewers",
+			"description": null,
+			"lead": "a-1"
+		}
+	},
+	{
+		"output": {
+			"name": "Reviewers",
+			"description": null,
+			"lead": "  a-1  "
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["lead"],
+				"message": "Too small: expected string to have >=1 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"name": "Reviewers",
+			"description": null,
+			"lead": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 64,
+				"inclusive": true,
+				"path": ["lead"],
+				"message": "Too big: expected string to have <=64 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"name": "Reviewers",
+			"description": null,
+			"lead": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 64,
+				"inclusive": true,
+				"path": ["lead"],
+				"message": "Too big: expected string to have <=64 characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["lead"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["lead"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["lead"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["lead"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"name": "Reviewers",
+			"description": null,
+			"lead": "5"
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["lead"],
+				"message": "Invalid input: expected string, received array"
+			},
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["lead"],
+				"message": "Too small: expected array to have >=1 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["lead"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["lead"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"name": "Reviewers",
+			"description": null,
+			"lead": "a-1"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["name"],
+				"message": "Too small: expected string to have >=1 characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 100,
+				"inclusive": true,
+				"path": ["name"],
+				"message": "Too big: expected string to have <=100 characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["name"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"name": "Reviewers",
+			"description": null,
+			"lead": "a-1"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 2000,
+				"inclusive": true,
+				"path": ["description"],
+				"message": "Too big: expected string to have <=2000 characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["description"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["lead"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"output": {
+			"name": "Reviewers",
+			"description": null,
+			"lead": "a-1"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["name"],
+				"message": "Too small: expected string to have >=1 characters"
+			},
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["description"],
+				"message": "Invalid input: expected string, received number"
+			},
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["lead"],
+				"message": "Too small: expected string to have >=1 characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["name"],
+				"message": "Invalid input: expected string, received undefined"
+			},
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["description"],
+				"message": "Invalid input: expected string, received undefined"
+			},
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["lead"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"lead": "a-1",
+			"members": [
+				{
+					"kind": "agent",
+					"id": "a-1"
+				},
+				{
+					"kind": "agent",
+					"id": "a-2"
+				},
+				{
+					"kind": "team",
+					"id": "t-1"
+				}
+			],
+			"edges": [
+				{
+					"from": "a-1",
+					"to": "a-2",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-1",
+					"to": "t-1",
+					"kind": "ask"
+				},
+				{
+					"from": "a-2",
+					"to": "a-1",
+					"kind": "report"
+				}
+			]
+		}
+	},
+	{
+		"output": {
+			"lead": "a-1",
+			"members": [
+				{
+					"kind": "agent",
+					"id": "a-1"
+				},
+				{
+					"kind": "agent",
+					"id": "a-2"
+				},
+				{
+					"kind": "team",
+					"id": "t-1"
+				}
+			],
+			"edges": [
+				{
+					"from": "a-1",
+					"to": "a-2",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-1",
+					"to": "t-1",
+					"kind": "ask"
+				},
+				{
+					"from": "a-2",
+					"to": "a-1",
+					"kind": "report"
+				}
+			]
+		}
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["lead"],
+				"message": "The lead is one of the team's agents"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["lead"],
+				"message": "Too small: expected string to have >=1 characters"
+			},
+			{
+				"code": "custom",
+				"path": ["lead"],
+				"message": "The lead is one of the team's agents"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["lead"],
+				"message": "The lead is one of the team's agents"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 64,
+				"inclusive": true,
+				"path": ["lead"],
+				"message": "Too big: expected string to have <=64 characters"
+			},
+			{
+				"code": "custom",
+				"path": ["lead"],
+				"message": "The lead is one of the team's agents"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["lead"],
+				"message": "The lead is one of the team's agents"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 64,
+				"inclusive": true,
+				"path": ["lead"],
+				"message": "Too big: expected string to have <=64 characters"
+			},
+			{
+				"code": "custom",
+				"path": ["lead"],
+				"message": "The lead is one of the team's agents"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["lead"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["lead"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["lead"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["lead"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["lead"],
+				"message": "The lead is one of the team's agents"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["lead"],
+				"message": "Invalid input: expected string, received array"
+			},
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["lead"],
+				"message": "Too small: expected array to have >=1 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["lead"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["lead"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["lead"],
+				"message": "The lead is one of the team's agents"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["lead"],
+				"message": "The lead is one of the team's agents"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["members"],
+				"message": "A member is listed twice"
+			}
+		]
+	},
+	{
+		"output": {
+			"lead": "a-1",
+			"members": [
+				{
+					"kind": "agent",
+					"id": "a-1"
+				},
+				{
+					"kind": "agent",
+					"id": "a-2"
+				},
+				{
+					"kind": "team",
+					"id": "t-1"
+				},
+				{
+					"kind": "agent",
+					"id": "  a-1  "
+				}
+			],
+			"edges": [
+				{
+					"from": "a-1",
+					"to": "a-2",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-1",
+					"to": "t-1",
+					"kind": "ask"
+				},
+				{
+					"from": "a-2",
+					"to": "a-1",
+					"kind": "report"
+				}
+			]
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["members", 3, "id"],
+				"message": "Too small: expected string to have >=1 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"lead": "a-1",
+			"members": [
+				{
+					"kind": "agent",
+					"id": "a-1"
+				},
+				{
+					"kind": "agent",
+					"id": "a-2"
+				},
+				{
+					"kind": "team",
+					"id": "t-1"
+				},
+				{
+					"kind": "agent",
+					"id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+				}
+			],
+			"edges": [
+				{
+					"from": "a-1",
+					"to": "a-2",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-1",
+					"to": "t-1",
+					"kind": "ask"
+				},
+				{
+					"from": "a-2",
+					"to": "a-1",
+					"kind": "report"
+				}
+			]
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 64,
+				"inclusive": true,
+				"path": ["members", 3, "id"],
+				"message": "Too big: expected string to have <=64 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"lead": "a-1",
+			"members": [
+				{
+					"kind": "agent",
+					"id": "a-1"
+				},
+				{
+					"kind": "agent",
+					"id": "a-2"
+				},
+				{
+					"kind": "team",
+					"id": "t-1"
+				},
+				{
+					"kind": "agent",
+					"id": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+				}
+			],
+			"edges": [
+				{
+					"from": "a-1",
+					"to": "a-2",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-1",
+					"to": "t-1",
+					"kind": "ask"
+				},
+				{
+					"from": "a-2",
+					"to": "a-1",
+					"kind": "report"
+				}
+			]
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 64,
+				"inclusive": true,
+				"path": ["members", 3, "id"],
+				"message": "Too big: expected string to have <=64 characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["members", 3, "id"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["members", 3, "id"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["members", 3, "id"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["members", 3, "id"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"lead": "a-1",
+			"members": [
+				{
+					"kind": "agent",
+					"id": "a-1"
+				},
+				{
+					"kind": "agent",
+					"id": "a-2"
+				},
+				{
+					"kind": "team",
+					"id": "t-1"
+				},
+				{
+					"kind": "agent",
+					"id": "5"
+				}
+			],
+			"edges": [
+				{
+					"from": "a-1",
+					"to": "a-2",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-1",
+					"to": "t-1",
+					"kind": "ask"
+				},
+				{
+					"from": "a-2",
+					"to": "a-1",
+					"kind": "report"
+				}
+			]
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["members", 3, "id"],
+				"message": "Invalid input: expected string, received array"
+			},
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["members", 3, "id"],
+				"message": "Too small: expected array to have >=1 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["members", 3, "id"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["members", 3, "id"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"lead": "a-1",
+			"members": [
+				{
+					"kind": "agent",
+					"id": "a-1"
+				},
+				{
+					"kind": "agent",
+					"id": "a-2"
+				},
+				{
+					"kind": "team",
+					"id": "t-1"
+				}
+			],
+			"edges": [
+				{
+					"from": "a-1",
+					"to": "a-2",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-1",
+					"to": "t-1",
+					"kind": "ask"
+				},
+				{
+					"from": "a-2",
+					"to": "a-1",
+					"kind": "report"
+				}
+			]
+		}
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["lead"],
+				"message": "The lead is one of the team's agents"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["agent", "team"],
+				"path": ["members", 0, "kind"],
+				"message": "Invalid option: expected one of \"agent\"|\"team\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["agent", "team"],
+				"path": ["members", 0, "kind"],
+				"message": "Invalid option: expected one of \"agent\"|\"team\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["agent", "team"],
+				"path": ["members", 0, "kind"],
+				"message": "Invalid option: expected one of \"agent\"|\"team\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["agent", "team"],
+				"path": ["members", 0, "kind"],
+				"message": "Invalid option: expected one of \"agent\"|\"team\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["agent", "team"],
+				"path": ["members", 0, "kind"],
+				"message": "Invalid option: expected one of \"agent\"|\"team\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["agent", "team"],
+				"path": ["members", 0, "kind"],
+				"message": "Invalid option: expected one of \"agent\"|\"team\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["agent", "team"],
+				"path": ["members", 0, "kind"],
+				"message": "Invalid option: expected one of \"agent\"|\"team\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["agent", "team"],
+				"path": ["members", 0, "kind"],
+				"message": "Invalid option: expected one of \"agent\"|\"team\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["agent", "team"],
+				"path": ["members", 0, "kind"],
+				"message": "Invalid option: expected one of \"agent\"|\"team\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["agent", "team"],
+				"path": ["members", 0, "kind"],
+				"message": "Invalid option: expected one of \"agent\"|\"team\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["agent", "team"],
+				"path": ["members", 0, "kind"],
+				"message": "Invalid option: expected one of \"agent\"|\"team\""
+			}
+		]
+	},
+	{
+		"output": {
+			"lead": "a-1",
+			"members": [
+				{
+					"kind": "agent",
+					"id": "a-1"
+				},
+				{
+					"kind": "agent",
+					"id": "a-2"
+				},
+				{
+					"kind": "team",
+					"id": "t-1"
+				}
+			],
+			"edges": [
+				{
+					"from": "a-1",
+					"to": "a-2",
+					"kind": "delegate"
+				}
+			]
+		}
+	},
+	{
+		"output": {
+			"lead": "a-1",
+			"members": [
+				{
+					"kind": "agent",
+					"id": "a-1"
+				},
+				{
+					"kind": "agent",
+					"id": "a-2"
+				},
+				{
+					"kind": "team",
+					"id": "t-1"
+				}
+			],
+			"edges": [
+				{
+					"from": "a-1",
+					"to": "a-2",
+					"kind": "ask"
+				}
+			]
+		}
+	},
+	{
+		"output": {
+			"lead": "a-1",
+			"members": [
+				{
+					"kind": "agent",
+					"id": "a-1"
+				},
+				{
+					"kind": "agent",
+					"id": "a-2"
+				},
+				{
+					"kind": "team",
+					"id": "t-1"
+				}
+			],
+			"edges": [
+				{
+					"from": "a-1",
+					"to": "a-2",
+					"kind": "report"
+				}
+			]
+		}
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["delegate", "ask", "report"],
+				"path": ["edges", 0, "kind"],
+				"message": "Invalid option: expected one of \"delegate\"|\"ask\"|\"report\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["delegate", "ask", "report"],
+				"path": ["edges", 0, "kind"],
+				"message": "Invalid option: expected one of \"delegate\"|\"ask\"|\"report\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["delegate", "ask", "report"],
+				"path": ["edges", 0, "kind"],
+				"message": "Invalid option: expected one of \"delegate\"|\"ask\"|\"report\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["delegate", "ask", "report"],
+				"path": ["edges", 0, "kind"],
+				"message": "Invalid option: expected one of \"delegate\"|\"ask\"|\"report\""
+			}
+		]
+	},
+	{
+		"output": {
+			"lead": "a-1",
+			"members": [
+				{
+					"kind": "agent",
+					"id": "a-1"
+				},
+				{
+					"kind": "agent",
+					"id": "a-2"
+				},
+				{
+					"kind": "team",
+					"id": "t-1"
+				}
+			],
+			"edges": [
+				{
+					"from": "a-1",
+					"to": "a-2",
+					"kind": "delegate"
+				}
+			]
+		}
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["delegate", "ask", "report"],
+				"path": ["edges", 0, "kind"],
+				"message": "Invalid option: expected one of \"delegate\"|\"ask\"|\"report\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["delegate", "ask", "report"],
+				"path": ["edges", 0, "kind"],
+				"message": "Invalid option: expected one of \"delegate\"|\"ask\"|\"report\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["delegate", "ask", "report"],
+				"path": ["edges", 0, "kind"],
+				"message": "Invalid option: expected one of \"delegate\"|\"ask\"|\"report\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["delegate", "ask", "report"],
+				"path": ["edges", 0, "kind"],
+				"message": "Invalid option: expected one of \"delegate\"|\"ask\"|\"report\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["delegate", "ask", "report"],
+				"path": ["edges", 0, "kind"],
+				"message": "Invalid option: expected one of \"delegate\"|\"ask\"|\"report\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["delegate", "ask", "report"],
+				"path": ["edges", 0, "kind"],
+				"message": "Invalid option: expected one of \"delegate\"|\"ask\"|\"report\""
+			}
+		]
+	},
+	{
+		"output": {
+			"lead": "a-1",
+			"members": [
+				{
+					"kind": "agent",
+					"id": "a-1"
+				},
+				{
+					"kind": "agent",
+					"id": "a-2"
+				},
+				{
+					"kind": "team",
+					"id": "t-1"
+				}
+			],
+			"edges": [
+				{
+					"from": "a-1",
+					"to": "a-2",
+					"kind": "delegate"
+				}
+			]
+		}
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["edges"],
+				"message": "An edge goes between members of the team"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["edges", 0, "from"],
+				"message": "Too small: expected string to have >=1 characters"
+			},
+			{
+				"code": "custom",
+				"path": ["edges"],
+				"message": "An edge goes between members of the team"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["edges"],
+				"message": "An edge goes between members of the team"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 64,
+				"inclusive": true,
+				"path": ["edges", 0, "from"],
+				"message": "Too big: expected string to have <=64 characters"
+			},
+			{
+				"code": "custom",
+				"path": ["edges"],
+				"message": "An edge goes between members of the team"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["edges"],
+				"message": "An edge goes between members of the team"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 64,
+				"inclusive": true,
+				"path": ["edges", 0, "from"],
+				"message": "Too big: expected string to have <=64 characters"
+			},
+			{
+				"code": "custom",
+				"path": ["edges"],
+				"message": "An edge goes between members of the team"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["edges", 0, "from"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["edges", 0, "from"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["edges", 0, "from"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["edges", 0, "from"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["edges"],
+				"message": "An edge goes between members of the team"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["edges", 0, "from"],
+				"message": "Invalid input: expected string, received array"
+			},
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["edges", 0, "from"],
+				"message": "Too small: expected array to have >=1 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["edges", 0, "from"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["edges", 0, "from"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["edges"],
+				"message": "An edge goes from one member to another"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["edges"],
+				"message": "An edge goes between members of the team"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["edges", 0, "to"],
+				"message": "Too small: expected string to have >=1 characters"
+			},
+			{
+				"code": "custom",
+				"path": ["edges"],
+				"message": "An edge goes between members of the team"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["edges"],
+				"message": "An edge goes between members of the team"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 64,
+				"inclusive": true,
+				"path": ["edges", 0, "to"],
+				"message": "Too big: expected string to have <=64 characters"
+			},
+			{
+				"code": "custom",
+				"path": ["edges"],
+				"message": "An edge goes between members of the team"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["edges"],
+				"message": "An edge goes between members of the team"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 64,
+				"inclusive": true,
+				"path": ["edges", 0, "to"],
+				"message": "Too big: expected string to have <=64 characters"
+			},
+			{
+				"code": "custom",
+				"path": ["edges"],
+				"message": "An edge goes between members of the team"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["edges", 0, "to"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["edges", 0, "to"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["edges", 0, "to"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["edges", 0, "to"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["edges"],
+				"message": "An edge goes between members of the team"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["edges", 0, "to"],
+				"message": "Invalid input: expected string, received array"
+			},
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["edges", 0, "to"],
+				"message": "Too small: expected array to have >=1 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["edges", 0, "to"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["edges", 0, "to"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["members"],
+				"message": "Too small: expected array to have >=1 items"
+			},
+			{
+				"code": "custom",
+				"path": ["lead"],
+				"message": "The lead is one of the team's agents"
+			},
+			{
+				"code": "custom",
+				"path": ["edges"],
+				"message": "An edge goes between members of the team"
+			},
+			{
+				"code": "custom",
+				"path": ["edges"],
+				"message": "An edge goes between members of the team"
+			},
+			{
+				"code": "custom",
+				"path": ["edges"],
+				"message": "An edge goes between members of the team"
+			}
+		]
+	},
+	{
+		"output": {
+			"lead": "a-1",
+			"members": [
+				{
+					"kind": "agent",
+					"id": "a-1"
+				},
+				{
+					"kind": "agent",
+					"id": "a-2"
+				},
+				{
+					"kind": "team",
+					"id": "t-1"
+				}
+			],
+			"edges": []
+		}
+	},
+	{
+		"output": {
+			"lead": "a-1",
+			"members": [
+				{
+					"kind": "agent",
+					"id": "a-1"
+				},
+				{
+					"kind": "agent",
+					"id": "a-2"
+				},
+				{
+					"kind": "agent",
+					"id": "a-3"
+				},
+				{
+					"kind": "agent",
+					"id": "a-4"
+				},
+				{
+					"kind": "agent",
+					"id": "a-5"
+				},
+				{
+					"kind": "agent",
+					"id": "a-6"
+				},
+				{
+					"kind": "agent",
+					"id": "a-7"
+				},
+				{
+					"kind": "agent",
+					"id": "a-8"
+				},
+				{
+					"kind": "agent",
+					"id": "a-9"
+				},
+				{
+					"kind": "agent",
+					"id": "a-10"
+				},
+				{
+					"kind": "agent",
+					"id": "a-11"
+				},
+				{
+					"kind": "agent",
+					"id": "a-12"
+				},
+				{
+					"kind": "agent",
+					"id": "a-13"
+				},
+				{
+					"kind": "agent",
+					"id": "a-14"
+				},
+				{
+					"kind": "agent",
+					"id": "a-15"
+				},
+				{
+					"kind": "agent",
+					"id": "a-16"
+				},
+				{
+					"kind": "agent",
+					"id": "a-17"
+				},
+				{
+					"kind": "agent",
+					"id": "a-18"
+				},
+				{
+					"kind": "agent",
+					"id": "a-19"
+				},
+				{
+					"kind": "agent",
+					"id": "a-20"
+				},
+				{
+					"kind": "agent",
+					"id": "a-21"
+				},
+				{
+					"kind": "agent",
+					"id": "a-22"
+				},
+				{
+					"kind": "agent",
+					"id": "a-23"
+				},
+				{
+					"kind": "agent",
+					"id": "a-24"
+				},
+				{
+					"kind": "agent",
+					"id": "a-25"
+				},
+				{
+					"kind": "agent",
+					"id": "a-26"
+				},
+				{
+					"kind": "agent",
+					"id": "a-27"
+				},
+				{
+					"kind": "agent",
+					"id": "a-28"
+				},
+				{
+					"kind": "agent",
+					"id": "a-29"
+				},
+				{
+					"kind": "agent",
+					"id": "a-30"
+				},
+				{
+					"kind": "agent",
+					"id": "a-31"
+				},
+				{
+					"kind": "agent",
+					"id": "a-32"
+				},
+				{
+					"kind": "agent",
+					"id": "a-33"
+				},
+				{
+					"kind": "agent",
+					"id": "a-34"
+				},
+				{
+					"kind": "agent",
+					"id": "a-35"
+				},
+				{
+					"kind": "agent",
+					"id": "a-36"
+				},
+				{
+					"kind": "agent",
+					"id": "a-37"
+				},
+				{
+					"kind": "agent",
+					"id": "a-38"
+				},
+				{
+					"kind": "agent",
+					"id": "a-39"
+				},
+				{
+					"kind": "agent",
+					"id": "a-40"
+				},
+				{
+					"kind": "agent",
+					"id": "a-41"
+				},
+				{
+					"kind": "agent",
+					"id": "a-42"
+				},
+				{
+					"kind": "agent",
+					"id": "a-43"
+				},
+				{
+					"kind": "agent",
+					"id": "a-44"
+				},
+				{
+					"kind": "agent",
+					"id": "a-45"
+				},
+				{
+					"kind": "agent",
+					"id": "a-46"
+				},
+				{
+					"kind": "agent",
+					"id": "a-47"
+				},
+				{
+					"kind": "agent",
+					"id": "a-48"
+				},
+				{
+					"kind": "agent",
+					"id": "a-49"
+				},
+				{
+					"kind": "agent",
+					"id": "a-50"
+				}
+			],
+			"edges": []
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "array",
+				"code": "too_big",
+				"maximum": 50,
+				"inclusive": true,
+				"path": ["members"],
+				"message": "A team can have up to 50 members"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "array",
+				"code": "too_big",
+				"maximum": 50,
+				"inclusive": true,
+				"path": ["members"],
+				"message": "A team can have up to 50 members"
+			}
+		]
+	},
+	{
+		"output": {
+			"lead": "a-1",
+			"members": [
+				{
+					"kind": "agent",
+					"id": "a-1"
+				},
+				{
+					"kind": "agent",
+					"id": "a-2"
+				},
+				{
+					"kind": "agent",
+					"id": "a-3"
+				},
+				{
+					"kind": "agent",
+					"id": "a-4"
+				},
+				{
+					"kind": "agent",
+					"id": "a-5"
+				},
+				{
+					"kind": "agent",
+					"id": "a-6"
+				},
+				{
+					"kind": "agent",
+					"id": "a-7"
+				},
+				{
+					"kind": "agent",
+					"id": "a-8"
+				},
+				{
+					"kind": "agent",
+					"id": "a-9"
+				},
+				{
+					"kind": "agent",
+					"id": "a-10"
+				},
+				{
+					"kind": "agent",
+					"id": "a-11"
+				},
+				{
+					"kind": "agent",
+					"id": "a-12"
+				},
+				{
+					"kind": "agent",
+					"id": "a-13"
+				},
+				{
+					"kind": "agent",
+					"id": "a-14"
+				},
+				{
+					"kind": "agent",
+					"id": "a-15"
+				},
+				{
+					"kind": "agent",
+					"id": "a-16"
+				},
+				{
+					"kind": "agent",
+					"id": "a-17"
+				},
+				{
+					"kind": "agent",
+					"id": "a-18"
+				},
+				{
+					"kind": "agent",
+					"id": "a-19"
+				},
+				{
+					"kind": "agent",
+					"id": "a-20"
+				}
+			],
+			"edges": [
+				{
+					"from": "a-1",
+					"to": "a-2",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-1",
+					"to": "a-3",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-1",
+					"to": "a-4",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-1",
+					"to": "a-5",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-1",
+					"to": "a-6",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-1",
+					"to": "a-7",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-1",
+					"to": "a-8",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-1",
+					"to": "a-9",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-1",
+					"to": "a-10",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-1",
+					"to": "a-11",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-1",
+					"to": "a-12",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-1",
+					"to": "a-13",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-1",
+					"to": "a-14",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-1",
+					"to": "a-15",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-1",
+					"to": "a-16",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-1",
+					"to": "a-17",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-1",
+					"to": "a-18",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-1",
+					"to": "a-19",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-1",
+					"to": "a-20",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-2",
+					"to": "a-1",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-2",
+					"to": "a-3",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-2",
+					"to": "a-4",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-2",
+					"to": "a-5",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-2",
+					"to": "a-6",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-2",
+					"to": "a-7",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-2",
+					"to": "a-8",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-2",
+					"to": "a-9",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-2",
+					"to": "a-10",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-2",
+					"to": "a-11",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-2",
+					"to": "a-12",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-2",
+					"to": "a-13",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-2",
+					"to": "a-14",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-2",
+					"to": "a-15",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-2",
+					"to": "a-16",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-2",
+					"to": "a-17",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-2",
+					"to": "a-18",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-2",
+					"to": "a-19",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-2",
+					"to": "a-20",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-3",
+					"to": "a-1",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-3",
+					"to": "a-2",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-3",
+					"to": "a-4",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-3",
+					"to": "a-5",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-3",
+					"to": "a-6",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-3",
+					"to": "a-7",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-3",
+					"to": "a-8",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-3",
+					"to": "a-9",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-3",
+					"to": "a-10",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-3",
+					"to": "a-11",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-3",
+					"to": "a-12",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-3",
+					"to": "a-13",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-3",
+					"to": "a-14",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-3",
+					"to": "a-15",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-3",
+					"to": "a-16",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-3",
+					"to": "a-17",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-3",
+					"to": "a-18",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-3",
+					"to": "a-19",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-3",
+					"to": "a-20",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-4",
+					"to": "a-1",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-4",
+					"to": "a-2",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-4",
+					"to": "a-3",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-4",
+					"to": "a-5",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-4",
+					"to": "a-6",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-4",
+					"to": "a-7",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-4",
+					"to": "a-8",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-4",
+					"to": "a-9",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-4",
+					"to": "a-10",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-4",
+					"to": "a-11",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-4",
+					"to": "a-12",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-4",
+					"to": "a-13",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-4",
+					"to": "a-14",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-4",
+					"to": "a-15",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-4",
+					"to": "a-16",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-4",
+					"to": "a-17",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-4",
+					"to": "a-18",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-4",
+					"to": "a-19",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-4",
+					"to": "a-20",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-5",
+					"to": "a-1",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-5",
+					"to": "a-2",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-5",
+					"to": "a-3",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-5",
+					"to": "a-4",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-5",
+					"to": "a-6",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-5",
+					"to": "a-7",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-5",
+					"to": "a-8",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-5",
+					"to": "a-9",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-5",
+					"to": "a-10",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-5",
+					"to": "a-11",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-5",
+					"to": "a-12",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-5",
+					"to": "a-13",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-5",
+					"to": "a-14",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-5",
+					"to": "a-15",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-5",
+					"to": "a-16",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-5",
+					"to": "a-17",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-5",
+					"to": "a-18",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-5",
+					"to": "a-19",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-5",
+					"to": "a-20",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-6",
+					"to": "a-1",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-6",
+					"to": "a-2",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-6",
+					"to": "a-3",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-6",
+					"to": "a-4",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-6",
+					"to": "a-5",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-6",
+					"to": "a-7",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-6",
+					"to": "a-8",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-6",
+					"to": "a-9",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-6",
+					"to": "a-10",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-6",
+					"to": "a-11",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-6",
+					"to": "a-12",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-6",
+					"to": "a-13",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-6",
+					"to": "a-14",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-6",
+					"to": "a-15",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-6",
+					"to": "a-16",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-6",
+					"to": "a-17",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-6",
+					"to": "a-18",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-6",
+					"to": "a-19",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-6",
+					"to": "a-20",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-7",
+					"to": "a-1",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-7",
+					"to": "a-2",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-7",
+					"to": "a-3",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-7",
+					"to": "a-4",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-7",
+					"to": "a-5",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-7",
+					"to": "a-6",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-7",
+					"to": "a-8",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-7",
+					"to": "a-9",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-7",
+					"to": "a-10",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-7",
+					"to": "a-11",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-7",
+					"to": "a-12",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-7",
+					"to": "a-13",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-7",
+					"to": "a-14",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-7",
+					"to": "a-15",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-7",
+					"to": "a-16",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-7",
+					"to": "a-17",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-7",
+					"to": "a-18",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-7",
+					"to": "a-19",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-7",
+					"to": "a-20",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-8",
+					"to": "a-1",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-8",
+					"to": "a-2",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-8",
+					"to": "a-3",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-8",
+					"to": "a-4",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-8",
+					"to": "a-5",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-8",
+					"to": "a-6",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-8",
+					"to": "a-7",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-8",
+					"to": "a-9",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-8",
+					"to": "a-10",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-8",
+					"to": "a-11",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-8",
+					"to": "a-12",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-8",
+					"to": "a-13",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-8",
+					"to": "a-14",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-8",
+					"to": "a-15",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-8",
+					"to": "a-16",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-8",
+					"to": "a-17",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-8",
+					"to": "a-18",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-8",
+					"to": "a-19",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-8",
+					"to": "a-20",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-9",
+					"to": "a-1",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-9",
+					"to": "a-2",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-9",
+					"to": "a-3",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-9",
+					"to": "a-4",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-9",
+					"to": "a-5",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-9",
+					"to": "a-6",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-9",
+					"to": "a-7",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-9",
+					"to": "a-8",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-9",
+					"to": "a-10",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-9",
+					"to": "a-11",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-9",
+					"to": "a-12",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-9",
+					"to": "a-13",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-9",
+					"to": "a-14",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-9",
+					"to": "a-15",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-9",
+					"to": "a-16",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-9",
+					"to": "a-17",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-9",
+					"to": "a-18",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-9",
+					"to": "a-19",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-9",
+					"to": "a-20",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-10",
+					"to": "a-1",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-10",
+					"to": "a-2",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-10",
+					"to": "a-3",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-10",
+					"to": "a-4",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-10",
+					"to": "a-5",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-10",
+					"to": "a-6",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-10",
+					"to": "a-7",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-10",
+					"to": "a-8",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-10",
+					"to": "a-9",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-10",
+					"to": "a-11",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-10",
+					"to": "a-12",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-10",
+					"to": "a-13",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-10",
+					"to": "a-14",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-10",
+					"to": "a-15",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-10",
+					"to": "a-16",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-10",
+					"to": "a-17",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-10",
+					"to": "a-18",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-10",
+					"to": "a-19",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-10",
+					"to": "a-20",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-11",
+					"to": "a-1",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-11",
+					"to": "a-2",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-11",
+					"to": "a-3",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-11",
+					"to": "a-4",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-11",
+					"to": "a-5",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-11",
+					"to": "a-6",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-11",
+					"to": "a-7",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-11",
+					"to": "a-8",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-11",
+					"to": "a-9",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-11",
+					"to": "a-10",
+					"kind": "delegate"
+				}
+			]
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "array",
+				"code": "too_big",
+				"maximum": 200,
+				"inclusive": true,
+				"path": ["edges"],
+				"message": "A team can have up to 200 edges"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "array",
+				"code": "too_big",
+				"maximum": 200,
+				"inclusive": true,
+				"path": ["edges"],
+				"message": "A team can have up to 200 edges"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["members"],
+				"message": "A member is listed twice"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["members"],
+				"message": "A member is listed twice"
+			},
+			{
+				"code": "custom",
+				"path": ["lead"],
+				"message": "The lead is one of the team's agents"
+			},
+			{
+				"code": "custom",
+				"path": ["edges"],
+				"message": "An edge goes between members of the team"
+			},
+			{
+				"code": "custom",
+				"path": ["edges"],
+				"message": "An edge goes between members of the team"
+			},
+			{
+				"code": "custom",
+				"path": ["edges"],
+				"message": "An edge goes between members of the team"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["edges"],
+				"message": "An edge is listed twice"
+			}
+		]
+	},
+	{
+		"output": {
+			"lead": "a-1",
+			"members": [
+				{
+					"kind": "agent",
+					"id": "a-1"
+				},
+				{
+					"kind": "agent",
+					"id": "a-2"
+				},
+				{
+					"kind": "team",
+					"id": "t-1"
+				}
+			],
+			"edges": [
+				{
+					"from": "a-1",
+					"to": "a-2",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-1",
+					"to": "a-2",
+					"kind": "ask"
+				}
+			]
+		}
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["edges"],
+				"message": "An edge goes from one member to another"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["edges"],
+				"message": "An edge goes between members of the team"
+			},
+			{
+				"code": "custom",
+				"path": ["edges"],
+				"message": "An edge goes between members of the team"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["edges"],
+				"message": "An edge is listed twice"
+			},
+			{
+				"code": "custom",
+				"path": ["lead"],
+				"message": "The lead is one of the team's agents"
+			},
+			{
+				"code": "custom",
+				"path": ["edges"],
+				"message": "An edge goes from one member to another"
+			},
+			{
+				"code": "custom",
+				"path": ["edges"],
+				"message": "An edge goes between members of the team"
+			},
+			{
+				"code": "custom",
+				"path": ["edges"],
+				"message": "An edge goes from one member to another"
+			},
+			{
+				"code": "custom",
+				"path": ["edges"],
+				"message": "An edge goes from one member to another"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 64,
+				"inclusive": true,
+				"path": ["members", 1, "id"],
+				"message": "Too big: expected string to have <=64 characters"
+			},
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 64,
+				"inclusive": true,
+				"path": ["members", 2, "id"],
+				"message": "Too big: expected string to have <=64 characters"
+			},
+			{
+				"code": "custom",
+				"path": ["members"],
+				"message": "A member is listed twice"
+			},
+			{
+				"code": "custom",
+				"path": ["edges"],
+				"message": "An edge goes between members of the team"
+			},
+			{
+				"code": "custom",
+				"path": ["edges"],
+				"message": "An edge goes between members of the team"
+			},
+			{
+				"code": "custom",
+				"path": ["edges"],
+				"message": "An edge goes between members of the team"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 64,
+				"inclusive": true,
+				"path": ["edges", 0, "to"],
+				"message": "Too big: expected string to have <=64 characters"
+			},
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 64,
+				"inclusive": true,
+				"path": ["edges", 1, "to"],
+				"message": "Too big: expected string to have <=64 characters"
+			},
+			{
+				"code": "custom",
+				"path": ["edges"],
+				"message": "An edge is listed twice"
+			},
+			{
+				"code": "custom",
+				"path": ["edges"],
+				"message": "An edge goes between members of the team"
+			},
+			{
+				"code": "custom",
+				"path": ["edges"],
+				"message": "An edge goes between members of the team"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 64,
+				"inclusive": true,
+				"path": ["lead"],
+				"message": "Too big: expected string to have <=64 characters"
+			},
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 64,
+				"inclusive": true,
+				"path": ["members", 0, "id"],
+				"message": "Too big: expected string to have <=64 characters"
+			},
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 64,
+				"inclusive": true,
+				"path": ["edges", 0, "from"],
+				"message": "Too big: expected string to have <=64 characters"
+			},
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 64,
+				"inclusive": true,
+				"path": ["edges", 0, "to"],
+				"message": "Too big: expected string to have <=64 characters"
+			},
+			{
+				"code": "custom",
+				"path": ["edges"],
+				"message": "An edge goes from one member to another"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["lead"],
+				"message": "Too small: expected string to have >=1 characters"
+			},
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["members", 0, "id"],
+				"message": "Too small: expected string to have >=1 characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["agent", "team"],
+				"path": ["members", 2, "kind"],
+				"message": "Invalid option: expected one of \"agent\"|\"team\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["members", 2],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["members", 1, "id"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["edges", 2, "to"],
+				"message": "Invalid input: expected string, received undefined"
+			},
+			{
+				"code": "invalid_value",
+				"values": ["delegate", "ask", "report"],
+				"path": ["edges", 2, "kind"],
+				"message": "Invalid option: expected one of \"delegate\"|\"ask\"|\"report\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["delegate", "ask", "report"],
+				"path": ["edges", 1, "kind"],
+				"message": "Invalid option: expected one of \"delegate\"|\"ask\"|\"report\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["lead"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": ["members"],
+				"message": "Invalid input: expected array, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": ["edges"],
+				"message": "Invalid input: expected array, received string"
+			}
+		]
+	},
+	{
+		"output": {
+			"lead": "a-1",
+			"members": [
+				{
+					"kind": "agent",
+					"id": "a-1"
+				},
+				{
+					"kind": "agent",
+					"id": "a-2"
+				},
+				{
+					"kind": "team",
+					"id": "t-1"
+				}
+			],
+			"edges": [
+				{
+					"from": "a-1",
+					"to": "a-2",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-1",
+					"to": "t-1",
+					"kind": "ask"
+				},
+				{
+					"from": "a-2",
+					"to": "a-1",
+					"kind": "report"
+				}
+			]
+		}
+	},
+	{
+		"output": {
+			"lead": "a-1",
+			"members": [
+				{
+					"kind": "agent",
+					"id": "a-1"
+				},
+				{
+					"kind": "agent",
+					"id": "a-2"
+				},
+				{
+					"kind": "team",
+					"id": "t-1"
+				}
+			],
+			"edges": [
+				{
+					"from": "a-1",
+					"to": "a-2",
+					"kind": "delegate"
+				}
+			]
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["lead"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": ["members"],
+				"message": "Invalid input: expected array, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": ["edges"],
+				"message": "Invalid input: expected array, received undefined"
+			}
+		]
+	},
+	{
+		"output": {
+			"lead": "a-1",
+			"members": [
+				{
+					"kind": "agent",
+					"id": "a-1"
+				},
+				{
+					"kind": "agent",
+					"id": "a-2"
+				},
+				{
+					"kind": "team",
+					"id": "t-1"
+				}
+			],
+			"edges": [
+				{
+					"from": "a-1",
+					"to": "a-2",
+					"kind": "delegate"
+				},
+				{
+					"from": "a-1",
+					"to": "t-1",
+					"kind": "ask"
+				},
+				{
+					"from": "a-2",
+					"to": "a-1",
+					"kind": "report"
+				}
+			]
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["lead"],
+				"message": "Invalid input: expected string, received undefined"
+			},
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": ["members"],
+				"message": "Invalid input: expected array, received undefined"
+			},
+			{
+				"expected": "array",
+				"code": "invalid_type",
+				"path": ["edges"],
+				"message": "Invalid input: expected array, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received NaN"
+			}
+		]
+	}
+]

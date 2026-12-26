@@ -408,8 +408,17 @@ export const getTeam = createServerFn({ method: "GET" })
 		},
 	);
 
+/** What the team pages send to make a team, to rename one, and to set who is in it. */
+export const teamCreateInput = object({ slug: workspaceSlug, team: newTeamInput });
+export const teamUpdateInput = object({ slug: workspaceSlug, teamId: rowId, team: teamInput });
+export const teamGraphSetInput = object({
+	slug: workspaceSlug,
+	teamId: rowId,
+	graph: teamGraphInput,
+});
+
 export const createTeam = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), team: newTeamInput }))
+	.validator(zodShapedValidator(teamCreateInput))
 	.handler(async ({ data }): Promise<Team> => {
 		const { registry, audit } = await managedOf(data.slug);
 		const team = await registry.createTeam(data.team);
@@ -421,7 +430,7 @@ export const createTeam = createServerFn({ method: "POST" })
 	});
 
 export const updateTeam = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), teamId: id, team: teamInput }))
+	.validator(zodShapedValidator(teamUpdateInput))
 	.handler(async ({ data }): Promise<Team> => {
 		const { registry, audit } = await managedOf(data.slug);
 		const before = await registry.getTeam(data.teamId);
@@ -454,7 +463,7 @@ export const deleteTeam = createServerFn({ method: "POST" })
 
 /** Gives a team exactly these members, edges and lead. */
 export const setTeamGraph = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), teamId: id, graph: teamGraphInput }))
+	.validator(zodShapedValidator(teamGraphSetInput))
 	.handler(async ({ data }): Promise<Team> => {
 		const { registry, audit } = await managedOf(data.slug);
 		const team = await registry.setTeamGraph(data.teamId, data.graph);
@@ -610,15 +619,23 @@ export const getProject = createServerFn({ method: "GET" })
 		return registry ? registry.getProject(data.projectId) : null;
 	});
 
+/** What the projects page sends to make a project and to rename one. */
+export const projectCreateInput = object({ slug: workspaceSlug, project: projectInput });
+export const projectUpdateInput = object({
+	slug: workspaceSlug,
+	projectId: rowId,
+	project: projectInput,
+});
+
 export const createProject = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), project: projectInput }))
+	.validator(zodShapedValidator(projectCreateInput))
 	.handler(async ({ data }): Promise<Project> => {
 		const registry = await managedRegistryOf(data.slug);
 		return registry.createProject(data.project);
 	});
 
 export const updateProject = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), projectId: id, project: projectInput }))
+	.validator(zodShapedValidator(projectUpdateInput))
 	.handler(async ({ data }): Promise<Project> => {
 		const registry = await managedRegistryOf(data.slug);
 		const project = await registry.updateProject(data.projectId, data.project);

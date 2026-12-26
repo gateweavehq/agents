@@ -24,14 +24,14 @@ import type {
 } from "@gateweave/agents-model";
 import { and, asc, count, eq } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
-import type { z } from "zod";
+import type * as v from "valibot";
 import { agentDefinitions, agents, teamEdges, teamMembers, teams } from "./db/schema";
 import type { Db } from "./state";
 
 /** A change to a team that is refused, with a message fit to show the person who asked. */
 export class TeamError extends Error {}
 
-type Graph = z.output<typeof teamGraphInput>;
+type Graph = v.InferOutput<typeof teamGraphInput>;
 
 interface StoredGraph {
 	lead: string;
@@ -59,7 +59,7 @@ interface Outgoing {
 	target: TeamPosition;
 }
 
-export function createTeam(db: Db, input: z.output<typeof newTeamInput>, now: number): Team {
+export function createTeam(db: Db, input: v.InferOutput<typeof newTeamInput>, now: number): Team {
 	const lead = gateweaveAgents(db).get(input.lead);
 	if (!lead) throw new TeamError("A team is led by an agent run by Gateweave");
 	if (lead.removed) throw new TeamError(`${lead.name} was removed, so it cannot lead a team`);
@@ -73,7 +73,7 @@ export function createTeam(db: Db, input: z.output<typeof newTeamInput>, now: nu
 export function updateTeam(
 	db: Db,
 	id: string,
-	input: z.output<typeof teamInput>,
+	input: v.InferOutput<typeof teamInput>,
 	now: number,
 ): Team | null {
 	return (

@@ -23,8 +23,13 @@ import {
 	agentUpdateInput,
 	mcpServerCreateInput,
 	mcpServerEditFormInput,
+	projectCreateInput,
+	projectUpdateInput,
 	repositoryChecksSaveInput,
 	reviewContinuationConsentInput,
+	teamCreateInput,
+	teamGraphSetInput,
+	teamUpdateInput,
 } from "./registry";
 import { telemetrySetInput } from "./telemetry";
 import { trackConnectFormInput } from "./track-connect";
@@ -48,8 +53,10 @@ import agentRecorded from "./validator-agent-text.cases.json" with { type: "json
 import envRecorded from "./validator-env-text.cases.json" with { type: "json" };
 import gitlabRecorded from "./validator-gitlab-text.cases.json" with { type: "json" };
 import mcpRecorded from "./validator-mcp-text.cases.json" with { type: "json" };
+import projectRecorded from "./validator-project-text.cases.json" with { type: "json" };
 import providerRecorded from "./validator-provider-text.cases.json" with { type: "json" };
 import reviewRecorded from "./validator-review-text.cases.json" with { type: "json" };
+import teamRecorded from "./validator-team-text.cases.json" with { type: "json" };
 import recorded from "./validator-text.cases.json" with { type: "json" };
 import { type InputName, inputCases } from "./validator-text.corpus";
 import trackRecorded from "./validator-track-text.cases.json" with { type: "json" };
@@ -98,6 +105,11 @@ const SCHEMAS = {
 	envSecretRemove: envSecretRemoveInput,
 	gitlabConnect: gitlabConnectInput,
 	gitlabConnectionAction,
+	teamCreate: teamCreateInput,
+	teamUpdate: teamUpdateInput,
+	teamGraphSet: teamGraphSetInput,
+	projectCreate: projectCreateInput,
+	projectUpdate: projectUpdateInput,
 } as const;
 
 /** What a server function got, or the message its refusal sent: TanStack Start's execValidator. */
@@ -120,6 +132,8 @@ describe("the server functions' refusals", () => {
 		...providerRecorded,
 		...envRecorded,
 		...gitlabRecorded,
+		...teamRecorded,
+		...projectRecorded,
 	] as Answer[];
 
 	it("are recorded for every case the generator makes", () => {

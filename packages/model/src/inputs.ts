@@ -7,7 +7,7 @@ import * as v from "valibot";
 import { z } from "zod";
 import { FILES_WITH_SANDBOX } from "./files";
 import { canonicalJson, mcpToolDefinitionsSize } from "./mcp-tools";
-import { canonicalGitHubId } from "./review-continuation";
+import { canonicalGitHubId, registryRowId } from "./review-continuation";
 import {
 	array,
 	boolean,
@@ -248,7 +248,29 @@ export const scanResult = z
 	});
 export type ScanResult = z.infer<typeof scanResult>;
 
-export const projectInput = z.object({
+/** A project's name and description, as `projectInput` checks them. */
+const projectFields = {
+	name: pipe(string(), v.trim(), minLength(1), maxLength(100)),
+	description: v.pipe(
+		v.nullable(pipe(string(), v.trim(), maxLength(2000))),
+		v.transform((description: string | null) => description || null),
+	),
+};
+
+export const projectInput = object(projectFields);
+export type ProjectInput = v.InferInput<typeof projectInput>;
+
+export const projectPatch = object({
+	name: v.optional(projectFields.name),
+	description: v.optional(projectFields.description),
+});
+export type ProjectPatch = v.InferInput<typeof projectPatch>;
+
+/**
+ * zod's twin of `projectInput`, for `setupInput`, which is still zod. It goes when setups move
+ * (AGT-391).
+ */
+const zodProjectInput = z.object({
 	name: z.string().trim().min(1).max(100),
 	description: z
 		.string()
@@ -257,10 +279,6 @@ export const projectInput = z.object({
 		.nullable()
 		.transform((description) => description || null),
 });
-export type ProjectInput = z.input<typeof projectInput>;
-
-export const projectPatch = projectInput.partial();
-export type ProjectPatch = z.input<typeof projectPatch>;
 
 /**
  * Where "Add to library" puts a repository asset: a new library asset with this name, or a new
@@ -302,7 +320,7 @@ export const libraryEditInput = z.object({
 		),
 });
 export type LibraryEditInput = z.input<typeof libraryEditInput>;
-export const setupInput = projectInput.extend({
+export const setupInput = zodProjectInput.extend({
 	/** The coding agents it configures, kept in the order of `SETUP_RUNTIMES`. */
 	runtimes: z
 		.array(z.enum(SETUP_RUNTIMES))
@@ -442,71 +460,68 @@ export const MAX_TEAM_EDGES = 200;
 
 /**
  * zod's twin of `registryRowId` (review-continuation.ts), for the zod objects that still hold a
- * row id: teams here, and the registry's outside-task and trigger-delivery objects. It goes when
- * they move (AGT-391).
+ * row id: a nested turn's edge here, and the registry's outside-task and trigger-delivery
+ * objects. It goes when they move (AGT-391).
  */
 export const registryId = z.string().min(1).max(64);
-const memberId = registryId;
 
 /** A team's name and description. */
 export const teamInput = projectInput;
-export type TeamInput = z.input<typeof teamInput>;
+export type TeamInput = v.InferInput<typeof teamInput>;
 
 /** A new team, with the agent run by Gateweave that leads it and is its first member. */
-export const newTeamInput = teamInput.extend({ lead: memberId });
-export type NewTeamInput = z.input<typeof newTeamInput>;
+export const newTeamInput = object({ ...projectFields, lead: registryRowId });
+export type NewTeamInput = v.InferInput<typeof newTeamInput>;
+
+const MEMBER_TWICE = "A member is listed twice";
+const EDGE_TWICE = "An edge is listed twice";
+type TeamMember = { kind: (typeof TEAM_MEMBER_KINDS)[number]; id: string };
+type TeamEdge = { from: string; to: string; kind: (typeof TEAM_EDGE_KINDS)[number] };
 
 /**
  * Who is in a team and who may reach whom. The lead is one of its agents. A member is named by
  * its id, an agent's or a team's, and an edge goes from one member to another.
  */
-export const teamGraphInput = z
-	.object({
-		lead: memberId,
-		members: z
-			.array(z.object({ kind: z.enum(TEAM_MEMBER_KINDS), id: memberId }))
-			.min(1)
-			.max(MAX_TEAM_MEMBERS, `A team can have up to ${MAX_TEAM_MEMBERS} members`)
-			.refine(
-				(members) => new Set(members.map((member) => member.id)).size === members.length,
-				"A member is listed twice",
+export const teamGraphInput = pipe(
+	object({
+		lead: registryRowId,
+		members: pipe(
+			array(object({ kind: picklist(TEAM_MEMBER_KINDS), id: registryRowId })),
+			minLength(1),
+			maxLength(MAX_TEAM_MEMBERS, `A team can have up to ${MAX_TEAM_MEMBERS} members`),
+			refineWith((members: TeamMember[]) =>
+				new Set(members.map((member) => member.id)).size === members.length ? null : MEMBER_TWICE,
 			),
-		edges: z
-			.array(z.object({ from: memberId, to: memberId, kind: z.enum(TEAM_EDGE_KINDS) }))
-			.max(MAX_TEAM_EDGES, `A team can have up to ${MAX_TEAM_EDGES} edges`)
-			.refine(
-				(edges) =>
-					new Set(edges.map((edge) => `${edge.from} ${edge.to} ${edge.kind}`)).size ===
-					edges.length,
-				"An edge is listed twice",
+		),
+		edges: pipe(
+			array(object({ from: registryRowId, to: registryRowId, kind: picklist(TEAM_EDGE_KINDS) })),
+			maxLength(MAX_TEAM_EDGES, `A team can have up to ${MAX_TEAM_EDGES} edges`),
+			refineWith((edges: TeamEdge[]) =>
+				new Set(edges.map((edge) => `${edge.from} ${edge.to} ${edge.kind}`)).size === edges.length
+					? null
+					: EDGE_TWICE,
 			),
-	})
-	.superRefine(({ lead, members, edges }, ctx) => {
-		const kinds = new Map(members.map((member) => [member.id, member.kind]));
-		if (kinds.get(lead) !== "agent") {
-			ctx.addIssue({
-				code: "custom",
-				path: ["lead"],
-				message: "The lead is one of the team's agents",
-			});
-		}
-		for (const edge of edges) {
-			if (edge.from === edge.to) {
-				ctx.addIssue({
-					code: "custom",
-					path: ["edges"],
-					message: "An edge goes from one member to another",
-				});
-			} else if (!kinds.has(edge.from) || !kinds.has(edge.to)) {
-				ctx.addIssue({
-					code: "custom",
-					path: ["edges"],
-					message: "An edge goes between members of the team",
-				});
+		),
+	}),
+	refineAll(
+		({ lead, members, edges }: { lead: string; members: TeamMember[]; edges: TeamEdge[] }) => {
+			const kinds = new Map(members.map((member) => [member.id, member.kind]));
+			const problems: Problem[] = [];
+			if (kinds.get(lead) !== "agent") {
+				problems.push({ message: "The lead is one of the team's agents", path: ["lead"] });
 			}
-		}
-	});
-export type TeamGraphInput = z.input<typeof teamGraphInput>;
+			for (const edge of edges) {
+				if (edge.from === edge.to) {
+					problems.push({ message: "An edge goes from one member to another", path: ["edges"] });
+				} else if (!kinds.has(edge.from) || !kinds.has(edge.to)) {
+					problems.push({ message: "An edge goes between members of the team", path: ["edges"] });
+				}
+			}
+			return problems;
+		},
+	),
+);
+export type TeamGraphInput = v.InferInput<typeof teamGraphInput>;
 
 /**
  * A model provider's key, as an owner or admin pastes it. Keys are printable ASCII with no
@@ -726,15 +741,6 @@ const allowedTargets = pipe(
 	array(allowedTarget),
 	maxLength(100, "An agent may have up to 100 allowed targets"),
 );
-
-/** A project's name and description, as `projectInput` checks them. */
-const projectFields = {
-	name: pipe(string(), v.trim(), minLength(1), maxLength(100)),
-	description: v.pipe(
-		v.nullable(pipe(string(), v.trim(), maxLength(2000))),
-		v.transform((description: string | null) => description || null),
-	),
-};
 
 /**
  * An agent defined in the app and run by Gateweave: the model it calls with the workspace's key
@@ -1210,9 +1216,9 @@ export const turnVia = z.object({
 	parentSpanId: z.string().min(1).max(64),
 	kind: z.enum(TEAM_EDGE_KINDS),
 	/** The team whose graph has the edge. */
-	team: memberId,
+	team: registryId,
 	/** The member it goes to: an agent, or a team reached through its lead. */
-	to: memberId,
+	to: registryId,
 });
 export type TurnVia = z.input<typeof turnVia>;
 

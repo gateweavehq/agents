@@ -5,10 +5,12 @@ import {
 	type TeamMember,
 	teamGraphInput,
 } from "@gateweave/agents-model";
+import { zodIssue } from "@gateweave/agents-model/schema";
 import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { Bot, Crown, MessagesSquare, Pencil, Plus, Trash2, Users, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import * as v from "valibot";
 import { McpOAuthStatus, useMcpOAuthHealth } from "#/components/registry/mcp-oauth-health";
 import { AddEdgeDialog, AddMemberDialog, TeamDialog } from "#/components/registry/team-dialogs";
 import { EDGE_STYLES, EDGE_VERBS, TeamGraph } from "#/components/registry/team-graph";
@@ -53,9 +55,12 @@ function useSaveGraph() {
 	const data = Route.useLoaderData();
 	return async (change: (graph: TeamGraphInput) => TeamGraphInput, done: string) => {
 		if (!data) return;
-		const parsed = teamGraphInput.safeParse(change(graphOf(data.detail)));
-		if (!parsed.success) throw new Error(parsed.error.issues[0]?.message ?? "That does not fit");
-		await setTeamGraph({ data: { slug, teamId: data.detail.team.id, graph: parsed.data } });
+		const parsed = v.safeParse(teamGraphInput, change(graphOf(data.detail)));
+		if (!parsed.success) {
+			const [first] = parsed.issues;
+			throw new Error(first ? zodIssue(first).message : "That does not fit");
+		}
+		await setTeamGraph({ data: { slug, teamId: data.detail.team.id, graph: parsed.output } });
 		toast.success(done);
 		await router.invalidate();
 	};
