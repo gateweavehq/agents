@@ -12,26 +12,28 @@ import {
 	type OAuthClientProvider,
 	type OAuthTokens,
 } from "@ai-sdk/mcp";
-import { z } from "zod";
+import { check, link, number, object, pipe, string } from "@gateweave/agents-model/schema";
+import * as v from "valibot";
 
-const safeUrl = z
-	.string()
-	.url()
-	.refine((value) => {
+const safeUrl = pipe(
+	string(),
+	link(),
+	check((value) => {
 		if (!URL.canParse(value)) return false;
 		return !["javascript:", "data:", "vbscript:"].includes(new URL(value).protocol);
-	});
+	}, "Invalid input"),
+);
 
-const refreshResponse = z.object({
-	access_token: z.string(),
-	token_type: z.string(),
-	refresh_token: z.string().optional(),
-	id_token: z.string().optional(),
-	expires_in: z.number().optional(),
-	scope: z.string().optional(),
-	issuer: safeUrl.optional(),
-	authorization_server: safeUrl.optional(),
-	token_endpoint: safeUrl.optional(),
+const refreshResponse = object({
+	access_token: string(),
+	token_type: string(),
+	refresh_token: v.optional(string()),
+	id_token: v.optional(string()),
+	expires_in: v.optional(number()),
+	scope: v.optional(string()),
+	issuer: v.optional(safeUrl),
+	authorization_server: v.optional(safeUrl),
+	token_endpoint: v.optional(safeUrl),
 });
 
 /** What the registry keeps for a server, as `mcpOAuthOpen` and `mcpOAuthSave` take and give it. */
@@ -298,7 +300,7 @@ export class RegistryOAuthProvider implements OAuthClientProvider {
 							.clone()
 							.json()
 							.catch(() => null);
-						if (!refreshResponse.safeParse(parsed).success) {
+						if (!v.safeParse(refreshResponse, parsed).success) {
 							this.#refreshSource = undefined;
 							await this.releaseRefresh();
 						}
@@ -440,3 +442,6 @@ export async function finishOAuth(
  */
 const fetchWithoutRedirects: typeof fetch = (input, init) =>
 	fetch(input, { ...init, redirect: "manual" });
+
+/** What a token refresh must answer, for the test that reads it as zod did. */
+export const refreshResponseSchema = refreshResponse;
