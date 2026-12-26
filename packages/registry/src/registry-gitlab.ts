@@ -7,6 +7,7 @@ import {
 } from "@gateweave/agents-model";
 import { zodParse } from "@gateweave/agents-model/schema";
 import { eq } from "drizzle-orm";
+import * as v from "valibot";
 import { z } from "zod";
 import * as schema from "./db/schema";
 import {
@@ -30,6 +31,7 @@ import {
 	recordDelivery,
 	recordSync,
 } from "./gitlab/connections";
+import { registryKey } from "./registry-keys";
 import type { RepositorySource } from "./scanner";
 import { reconcileInstallation, removeInstallation } from "./scans";
 import type { Sealer } from "./secrets";
@@ -206,8 +208,8 @@ export class RegistryGitLab {
 		secretToken: string,
 		event: unknown,
 	): Promise<"unknown" | "unauthorized" | "ignored" | "queued"> {
-		const connection = z.string().min(1).max(100).safeParse(connectionId);
-		const row = connection.success ? connectionRow(this.#db, connection.data) : null;
+		const connection = v.safeParse(registryKey, connectionId);
+		const row = connection.success ? connectionRow(this.#db, connection.output) : null;
 		if (!row) return "unknown";
 		const sealer = await this.#sealerOf();
 		if ("unavailable" in sealer) return "unauthorized";
