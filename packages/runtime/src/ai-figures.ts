@@ -6,6 +6,7 @@ import {
 } from "@gateweave/agents-model";
 
 export interface AiFiguresSettings {
+	AGENTS_DEMO?: string;
 	POSTHOG_AI_HOST?: string;
 	POSTHOG_AI_PROJECT_TOKEN?: string;
 }
@@ -31,6 +32,7 @@ function generation(span: ModelSpan, trace: string, provider?: string) {
 	const failed = span.status === "error";
 	return {
 		event: "$ai_generation",
+		timestamp: new Date(span.startedAt).toISOString(),
 		properties: {
 			distinct_id: trace,
 			$process_person_profile: false,
@@ -61,6 +63,7 @@ export function exportAiFigures(
 	read: () => RunSpan[],
 	provider?: string,
 ): void {
+	if (env.AGENTS_DEMO === "1") return;
 	const token =
 		typeof env.POSTHOG_AI_PROJECT_TOKEN === "string" && env.POSTHOG_AI_PROJECT_TOKEN.trim();
 	const host = typeof env.POSTHOG_AI_HOST === "string" && env.POSTHOG_AI_HOST.trim();

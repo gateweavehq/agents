@@ -62,6 +62,19 @@ it("does no work unless both the project token and an HTTPS origin are set", () 
 	expect(send).not.toHaveBeenCalled();
 });
 
+it("keeps the public demo inert even with both export settings", async () => {
+	const read = vi.fn(() => [call]);
+	const ctx = background();
+	const send = vi.fn(async () => new Response(null));
+	vi.stubGlobal("fetch", send);
+	const demo = { ...settings, AGENTS_DEMO: "1" };
+	exportAiFigures(demo, ctx, read);
+	await Promise.all(ctx.pending);
+	expect(ctx.pending).toHaveLength(0);
+	expect(read).not.toHaveBeenCalled();
+	expect(send).not.toHaveBeenCalled();
+});
+
 it("sends one fixed set of figures per model call and no private text or durable identifiers", async () => {
 	const secret = {
 		name: "private-user",
@@ -81,6 +94,8 @@ it("sends one fixed set of figures per model call and no private text or durable
 			...call,
 			...secret,
 			step: 1,
+			startedAt: 1400,
+			endedAt: 1500,
 			status: "error",
 			error: "private-stack",
 			model: "private-alias",
@@ -107,6 +122,7 @@ it("sends one fixed set of figures per model call and no private text or durable
 	expect(id).toMatch(/^[a-f0-9-]{36}$/);
 	expect(batch[0]).toEqual({
 		event: "$ai_generation",
+		timestamp: "1970-01-01T00:00:00.100Z",
 		properties: {
 			distinct_id: id,
 			$process_person_profile: false,
@@ -121,6 +137,7 @@ it("sends one fixed set of figures per model call and no private text or durable
 			$ai_is_error: false,
 		},
 	});
+	expect(batch[1].timestamp).toBe("1970-01-01T00:00:01.400Z");
 	expect(batch[1].properties).toMatchObject({
 		$ai_trace_id: id,
 		$ai_model: "unknown",
@@ -151,6 +168,10 @@ it("bounds the background call and counts dropped events without logging the fai
 	}
 	expect(timeout).toHaveBeenCalledWith(2000);
 	expect(send).toHaveBeenCalledTimes(2);
+	for (const [index, [, init]] of send.mock.calls.entries()) {
+		expect(init.signal).toBeInstanceOf(AbortSignal);
+		expect(init.signal).toBe(timeout.mock.results[index]?.value);
+	}
 	expect(warn.mock.calls).toEqual([
 		["PostHog AI export failed", { dropped: 1 }],
 		["PostHog AI export failed", { dropped: 2 }],
