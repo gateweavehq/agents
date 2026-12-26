@@ -5,10 +5,21 @@
  * the run left, and its alarm admits it under the trigger's limits. The review's findings stay in
  * the review conversation, as the result of `submit_review`; the registry keeps counts only.
  */
-import { z } from "zod";
-import { MAX_WRITTEN_LENGTH, modelIdInput } from "./inputs";
+import * as v from "valibot";
+import { agentModelId, MAX_WRITTEN_LENGTH } from "./inputs";
 import { REVIEW_LIMITS } from "./review";
 import type { SandboxRepository } from "./sandbox";
+import {
+	integer,
+	maxLength,
+	maxValue,
+	minLength,
+	minValue,
+	object,
+	picklist,
+	pipe,
+	string,
+} from "./schema";
 import { AGENT_ENGINES, MODEL_PROVIDERS } from "./vocabulary";
 
 /** Where a review stands. */
@@ -39,21 +50,27 @@ export const REVIEW_SETUP_RUNS_PER_DAY = 30;
 /** The trigger's prompt; the review's message itself is prepared from the pull request. */
 export const REVIEW_SETUP_PROMPT = "Review the pull request as your instructions say.";
 
-export const reviewSetupInput = z.object({
-	name: z.string().trim().min(1).max(200).default(REVIEW_SETUP_NAMES.agent),
-	provider: z.enum(MODEL_PROVIDERS),
-	model: modelIdInput,
-	engine: z.enum(AGENT_ENGINES),
+const reviewSetupFields = {
+	name: v.optional(
+		pipe(string(), v.trim(), minLength(1), maxLength(200)),
+		REVIEW_SETUP_NAMES.agent,
+	),
+	provider: picklist(MODEL_PROVIDERS),
+	model: agentModelId,
+	engine: picklist(AGENT_ENGINES),
 	/** The repository whose pull requests are reviewed, which the workspace's GitHub App reaches. */
-	repositoryId: z.string().min(1, "Choose the repository to review").max(64),
-});
-export type ReviewSetupInput = z.input<typeof reviewSetupInput>;
+	repositoryId: pipe(string(), minLength(1, "Choose the repository to review"), maxLength(64)),
+};
+
+export const reviewSetupInput = object(reviewSetupFields);
+export type ReviewSetupInput = v.InferInput<typeof reviewSetupInput>;
 
 /** What the registry takes to set the review agent up: the input and the instructions the app bundles. */
-export const reviewSetupPlan = reviewSetupInput.extend({
-	instructions: z.string().min(1).max(MAX_WRITTEN_LENGTH),
+export const reviewSetupPlan = object({
+	...reviewSetupFields,
+	instructions: pipe(string(), minLength(1), maxLength(MAX_WRITTEN_LENGTH)),
 });
-export type ReviewSetupPlan = z.input<typeof reviewSetupPlan>;
+export type ReviewSetupPlan = v.InferInput<typeof reviewSetupPlan>;
 
 /** The `type` of the event a review's delivery starts with. */
 export const PULL_REQUEST_EVENT = "pull_request";
@@ -102,12 +119,9 @@ export const REVIEW_SKIPPED = {
 } as const;
 
 /** What a review found, as the registry keeps it: counts only. */
-export const reviewCounts = z.object({
-	found: z.number().int().min(0).max(1000),
-	shown: z.number().int().min(0).max(1000),
-	proven: z.number().int().min(0).max(1000),
-});
-export type ReviewCounts = z.infer<typeof reviewCounts>;
+const count = pipe(integer(), minValue(0), maxValue(1000));
+export const reviewCounts = object({ found: count, shown: count, proven: count });
+export type ReviewCounts = v.InferOutput<typeof reviewCounts>;
 
 /**
  * The pull request as GitHub has it when a review is about to begin: whether it is still open, the

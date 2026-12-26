@@ -1,3 +1,4 @@
+import { ZodShapedError, zodParse } from "@gateweave/agents-model/schema";
 import { describe, expect, it } from "vitest";
 import { githubDisconnectInput } from "./github";
 import { invitationIdInput } from "./members";
@@ -7,6 +8,7 @@ import {
 	memoryListInput,
 	memoryTargetInput,
 } from "./memory";
+import { reviewSetupFormInput } from "./pull-request-review";
 import {
 	agentCreateInput,
 	agentPinMoveInput,
@@ -16,6 +18,7 @@ import {
 } from "./registry";
 import { workspaceSlug, zodShapedValidator } from "./validator";
 import agentRecorded from "./validator-agent-text.cases.json" with { type: "json" };
+import reviewRecorded from "./validator-review-text.cases.json" with { type: "json" };
 import recorded from "./validator-text.cases.json" with { type: "json" };
 import { type InputName, inputCases } from "./validator-text.corpus";
 import { wikiPageInput, wikiStartSaveInput } from "./wiki";
@@ -37,6 +40,7 @@ const SCHEMAS = {
 	agentCreate: agentCreateInput,
 	agentUpdate: agentUpdateInput,
 	agentPinMove: agentPinMoveInput,
+	reviewSetup: reviewSetupFormInput,
 } as const;
 
 /** What a server function got, or the message its refusal sent: TanStack Start's execValidator. */
@@ -49,7 +53,7 @@ async function answer(input: InputName, value: unknown): Promise<Answer> {
 describe("the server functions' refusals", () => {
 	const cases = inputCases(200);
 	// The agent forms' answers are a file of their own, to keep each under biome's size limit.
-	const answers = [...recorded, ...agentRecorded] as Answer[];
+	const answers = [...recorded, ...agentRecorded, ...reviewRecorded] as Answer[];
 
 	it("are recorded for every case the generator makes", () => {
 		expect(answers.map((a) => a.input)).toEqual(cases.map((c) => c.input));
@@ -65,6 +69,28 @@ describe("the server functions' refusals", () => {
 				got.message === want.message &&
 				JSON.stringify(got.output ?? null) === JSON.stringify(want.output ?? null);
 			if (!same) differ.push(`${n} ${input}: ${JSON.stringify(value)?.slice(0, 120)}`);
+		}
+		expect(differ.slice(0, 20)).toEqual([]);
+	});
+
+	it("are thrown by zodParse with the message a ZodError had", () => {
+		// zod built a ZodError's message from the same finished problems as the validator's answer,
+		// JSON indented by two, so the recorded refusal is also what a thrown parse said.
+		const differ = [];
+		for (const [n, { input, value }] of cases.entries()) {
+			const want = answers[n] as Answer;
+			if (want.message === undefined) {
+				expect(() => zodParse(SCHEMAS[input], value), `case ${n}`).not.toThrow();
+				continue;
+			}
+			try {
+				zodParse(SCHEMAS[input], value);
+				differ.push({ n, input, thrown: null });
+			} catch (error) {
+				if (!(error instanceof ZodShapedError && error.message === want.message)) {
+					differ.push({ n, input, thrown: String(error).slice(0, 200) });
+				}
+			}
 		}
 		expect(differ.slice(0, 20)).toEqual([]);
 	});

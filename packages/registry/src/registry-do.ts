@@ -153,6 +153,7 @@ import {
 	type WrittenAssetInput,
 	wouldRefuseCounts,
 } from "@gateweave/agents-model";
+import { zodParse } from "@gateweave/agents-model/schema";
 import { and, eq, isNull } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/durable-sqlite";
 import { migrate } from "drizzle-orm/durable-sqlite/migrator";
@@ -294,6 +295,7 @@ import { RegistryEnvironment } from "./registry-environment";
 import { RegistryEvaluations } from "./registry-evaluations";
 import { evidenceKey, RegistryEvidenceStatus } from "./registry-evidence-status";
 import { RegistryGitLab } from "./registry-gitlab";
+import { externalRepositoryId, registryKey } from "./registry-keys";
 import { RegistryLibrary } from "./registry-library";
 import {
 	type McpOAuthOpened,
@@ -2733,7 +2735,7 @@ export class RegistryDO extends DurableObject {
 	 */
 	recordRunPullRequest(runId: string, pullRequest: RunPullRequestInput): boolean {
 		const run = id.parse(runId);
-		const data = v.parse(runPullRequest, pullRequest);
+		const data = zodParse(runPullRequest, pullRequest);
 		return this.#write(() => recordRunPullRequest(this.#db, run, data));
 	}
 
@@ -4383,8 +4385,7 @@ export class RegistryDO extends DurableObject {
 			.where(eq(schema.repositories.id, repository))
 			.get();
 		const number = z.number().int().positive().parse(pullNumber);
-		const token =
-			connection === undefined ? undefined : z.string().min(1).max(100).parse(connection);
+		const token = connection === undefined ? undefined : zodParse(registryKey, connection);
 		const admitted = this.#write(() => {
 			if (moveStateNow(this.ctx.storage, Date.now())) throw new Error(MOVING_MESSAGE);
 			const key = pullRequestObservationVersionKey(repository, number);
@@ -4442,14 +4443,14 @@ export class RegistryDO extends DurableObject {
 	): Promise<boolean> {
 		if (provider !== "github") return false;
 		const installation = id.parse(installationId);
-		const external = z.string().min(1).parse(externalId);
+		const external = zodParse(externalRepositoryId, externalId);
 		const number = z.number().int().positive().parse(pullNumber);
 		const scopedObservation =
 			observationVersion === undefined
 				? undefined
 				: z.number().int().positive().parse(observationVersion);
 		const scopedConnection =
-			connection === undefined ? undefined : z.string().min(1).max(100).parse(connection);
+			connection === undefined ? undefined : zodParse(registryKey, connection);
 		const queued = this.#write(() => {
 			if (moveStateNow(this.ctx.storage, Date.now())) throw new Error(MOVING_MESSAGE);
 			const key = pullRequestReconciliationKey(installation, external, number);
@@ -4882,8 +4883,8 @@ export class RegistryDO extends DurableObject {
 		connection: string,
 		submittedAt: number | null,
 	): Promise<boolean> {
-		const installation = z.string().min(1).max(100).parse(installationId);
-		const external = z.string().min(1).max(100).parse(externalId);
+		const installation = zodParse(registryKey, installationId);
+		const external = zodParse(registryKey, externalId);
 		const which = z.enum(REPOSITORY_PROVIDERS).parse(provider);
 		const number = z.number().int().positive().parse(pullNumber);
 		const commit = z
@@ -4894,8 +4895,8 @@ export class RegistryDO extends DurableObject {
 		const review = v.safeParse(canonicalGitHubId, reviewId);
 		const reviewer = v.safeParse(canonicalGitHubId, reviewerId);
 		if (!review.success || !reviewer.success) return false;
-		const token = z.string().min(1).max(100).parse(connection);
-		const submitted = v.parse(v.nullable(reviewTimestamp), submittedAt);
+		const token = zodParse(registryKey, connection);
+		const submitted = zodParse(v.nullable(reviewTimestamp), submittedAt);
 		return this.#write(() => {
 			if (moveStateNow(this.ctx.storage, Date.now()) || this.workspaceIsDeleted()) return false;
 			const repository = this.#db
@@ -4990,8 +4991,8 @@ export class RegistryDO extends DurableObject {
 		reviewerIds: string[],
 		by: string,
 	): boolean {
-		const expected = v.parse(reviewContinuationObservation, binding);
-		const reviewers = v.parse(reviewContinuationReviewers, reviewerIds);
+		const expected = zodParse(reviewContinuationObservation, binding);
+		const reviewers = zodParse(reviewContinuationReviewers, reviewerIds);
 		const actor = id.parse(by);
 		return this.#write(() => {
 			const live = this.#connectedGitHubRepository(expected.repositoryId);
@@ -5611,7 +5612,7 @@ export class RegistryDO extends DurableObject {
 			.where(
 				and(
 					eq(schema.repositories.provider, z.enum(REPOSITORY_PROVIDERS).parse(provider)),
-					eq(schema.repositories.externalId, z.string().min(1).max(100).parse(externalId)),
+					eq(schema.repositories.externalId, zodParse(registryKey, externalId)),
 					isNull(schema.repositories.removedAt),
 				),
 			)

@@ -19,6 +19,7 @@ import {
 	triggerPatch,
 	triggerSecret,
 } from "@gateweave/agents-model";
+import { zodParse } from "@gateweave/agents-model/schema";
 import { z } from "zod";
 import { secretPlace } from "./environment";
 import {
@@ -181,7 +182,7 @@ export class RegistryTriggerAdmin {
 		input: ReviewSetupPlan,
 		createdBy: string,
 	): PullRequestReviewSetupMade | TriggerRefusal {
-		const plan = reviewSetupPlan.parse(input);
+		const plan = zodParse(reviewSetupPlan, input);
 		const member = id.parse(createdBy);
 		const made = this.#write(() =>
 			setUpPullRequestReview(this.#db, { ...plan, createdBy: member }, Date.now()),

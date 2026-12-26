@@ -35,6 +35,7 @@ export const INPUTS = [
 	"agentCreate",
 	"agentUpdate",
 	"agentPinMove",
+	"reviewSetup",
 ] as const;
 export type InputName = (typeof INPUTS)[number];
 export type InputCase = { input: InputName; value: unknown };
@@ -369,6 +370,26 @@ const SHAPES: Record<InputName, Shape> = {
 	agentPinMove: {
 		base: () => ({ slug: "acme", agentId: "a-1", pin: PIN("a-1", 2) }),
 		pools: { slug: SLUGS, agentId: IDS, pin: PINS },
+	},
+	reviewSetup: {
+		base: () => ({
+			slug: "acme",
+			review: {
+				provider: MODEL_PROVIDERS[0],
+				model: "gpt-5",
+				engine: AGENT_ENGINES[0],
+				repositoryId: "r-1",
+			},
+		}),
+		pools: {
+			slug: SLUGS,
+			review: [null, "x", []],
+			"review.name": [...around(200), "  Reviewer  ", "   ", ...OTHER],
+			"review.provider": [...MODEL_PROVIDERS, "", "OpenAI", ...OTHER],
+			"review.model": MODELS,
+			"review.engine": [...AGENT_ENGINES, "", "other", ...OTHER],
+			"review.repositoryId": IDS,
+		},
 	},
 };
 

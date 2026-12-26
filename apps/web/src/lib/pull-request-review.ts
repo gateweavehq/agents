@@ -11,8 +11,9 @@ import {
 	reviewSetupInput,
 	sandboxOfferTo,
 } from "@gateweave/agents-model";
+import { object } from "@gateweave/agents-model/schema";
 import { createServerFn } from "@tanstack/react-start";
-import { z } from "zod";
+import { workspaceSlug, zodShapedValidator } from "#/lib/validator";
 
 export interface PullRequestReviewSetUp {
 	agentId: string;
@@ -20,8 +21,11 @@ export interface PullRequestReviewSetUp {
 	triggerId: string;
 }
 
+/** What the review setup form sends. */
+export const reviewSetupFormInput = object({ slug: workspaceSlug, review: reviewSetupInput });
+
 export const setUpPullRequestReview = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), review: reviewSetupInput }))
+	.validator(zodShapedValidator(reviewSetupFormInput))
 	.handler(async ({ data }): Promise<PullRequestReviewSetUp> => {
 		const { demoEnabled, OFF_IN_DEMO } = await import("#/server/demo/mode");
 		if (demoEnabled()) throw new Error(OFF_IN_DEMO);
