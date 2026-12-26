@@ -87,10 +87,14 @@ test.describe("in a browser far from the server, in another language", () => {
 		await expect(page).toHaveURL(/\/runs\/.+/);
 		await page.reload();
 		await waitForHydration(page);
-		const local = await page.evaluate(() =>
-			new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "Asia/Bangkok" }).format(),
-		);
 		const started = page.getByText(/^Started by /);
+		// The run's own time, not the clock's: by now that can be on the next day.
+		const at = await started.locator("time").first().getAttribute("datetime");
+		const local = new Intl.DateTimeFormat("en-US", {
+			dateStyle: "medium",
+			timeStyle: "short",
+			timeZone: "Asia/Bangkok",
+		}).format(new Date(at ?? ""));
 		await expect(started).toContainText(local);
 		await expect(started).not.toContainText("UTC");
 	});
