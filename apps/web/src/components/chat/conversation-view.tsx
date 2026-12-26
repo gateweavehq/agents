@@ -584,7 +584,7 @@ function Message({
 						})}
 					</ul>
 				)}
-				{mine ? text : text && <Markdown>{text}</Markdown>}
+				{mine ? text : text && <Markdown parts>{text}</Markdown>}
 				{!mine && changes && <ChangesCard changes={changes} />}
 				{!mine && slug && runId && <RunLine slug={slug} runId={runId} />}
 			</div>

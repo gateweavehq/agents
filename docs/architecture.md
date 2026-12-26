@@ -1804,7 +1804,9 @@ the CLI's requests, which answer a transient `503` that the CLI retries.
 - **A reply can hold parts of our own** (WEB-328): a code block in the language `gateweave-ui` with
   one `{ component, props }`. The page draws it from the catalog in `packages/ui`, and only what a
   chat may show: `Plan`, `Task`, `Figures` and `Choices`. Anything else, from an unknown name to an
-  extra key, stays the code block it is. No part acts: a choice puts its text into the message box,
+  extra key, stays the code block it is. Only the text of an agent's own reply is drawn so
+  (`<Markdown parts>`): a trigger's message, a person's, a tool's result and a wiki page keep the
+  block as code. No part acts: a choice puts its text into the message box,
   and the person sends it. The model of a person's chat is told of the parts
   (`packages/model/src/chat-parts.ts`); a trigger's turn and a team member's are not.
 - **Replies are Markdown**, rendered with `react-markdown` and GitHub's extensions. An image in

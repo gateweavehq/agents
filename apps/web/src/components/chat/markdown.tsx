@@ -35,13 +35,22 @@ const MAX_PARTS = 10;
  * Images become links instead of loading. A model can be talked into writing an image whose URL
  * carries what it read, and the browser would send it off the moment the reply showed.
  *
- * A code block in the language `gateweave-ui` may be drawn as a part of our catalog
- * (`chat-part.tsx`), only at the top level: inside a quote or a list it is somebody's example.
+ * With `parts`, a code block in the language `gateweave-ui` may be drawn as a part of our catalog
+ * (`chat-part.tsx`), only at the top level: inside a quote or a list it is somebody's example. A
+ * part says that the agent wrote it, so only the text of an agent's own reply may have them: a
+ * trigger's message holds an outside sender's words, and a tool's result anybody's.
  */
-export const Markdown = memo(function Markdown({ children }: { children: string }) {
+export const Markdown = memo(function Markdown({
+	children,
+	parts = false,
+}: {
+	children: string;
+	parts?: boolean;
+}) {
+	const blocks = renderMarkdown(children, components, (url) => httpUrl(url) ?? "");
 	return (
 		<div className="min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
-			{withParts(renderMarkdown(children, components, (url) => httpUrl(url) ?? ""))}
+			{parts ? withParts(blocks) : blocks}
 		</div>
 	);
 });
