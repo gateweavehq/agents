@@ -1,4 +1,5 @@
-import { type ApplyOutcome, type ApplyRefusal, registryId as id } from "@gateweave/agents-model";
+import { type ApplyOutcome, type ApplyRefusal, registryRowId as id } from "@gateweave/agents-model";
+import { zodParse } from "@gateweave/agents-model/schema";
 import { z } from "zod";
 import {
 	ApplyError,
@@ -49,8 +50,8 @@ export class RegistrySetupApplications {
 		repositoryId: string,
 		setupUrl?: string,
 	): Promise<ApplyOutcome | ApplyRefusal> {
-		const setup = id.parse(setupId);
-		const repository = id.parse(repositoryId);
+		const setup = zodParse(id, setupId);
+		const repository = zodParse(id, repositoryId);
 		const link = z.url().max(2000).optional().parse(setupUrl) ?? null;
 		const key = `${repository}:${setup}`;
 		if (this.#applying.has(key)) {

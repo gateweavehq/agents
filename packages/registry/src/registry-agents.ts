@@ -8,7 +8,7 @@ import {
 	agentDefinitionInput,
 	agentDefinitionUpdate,
 	agentPinInput,
-	registryId as id,
+	registryRowId as id,
 	type RunnableAgent,
 } from "@gateweave/agents-model";
 import { zodParse } from "@gateweave/agents-model/schema";
@@ -67,11 +67,11 @@ export class RegistryAgents {
 	}
 
 	pause(agentId: string, by: string): Pause {
-		return this.#write(() => pauseAgent(this.#db, id.parse(agentId), id.parse(by)));
+		return this.#write(() => pauseAgent(this.#db, zodParse(id, agentId), zodParse(id, by)));
 	}
 
 	resume(agentId: string): boolean {
-		const agent = id.parse(agentId);
+		const agent = zodParse(id, agentId);
 		return this.#write(() => {
 			if (!agentPause(this.#db, agent)) return false;
 			this.#db.delete(schema.agentPauses).where(eq(schema.agentPauses.agentId, agent)).run();
@@ -81,11 +81,11 @@ export class RegistryAgents {
 
 	/** The runtime's read: by id, so a removed agent's run under way still sees its pause. */
 	pauseState(agentId: string): PauseState {
-		return agentPauseById(this.#db, id.parse(agentId));
+		return agentPauseById(this.#db, zodParse(id, agentId));
 	}
 
 	get(agentId: string): AgentDetail | null {
-		return getAgent(this.#db, id.parse(agentId));
+		return getAgent(this.#db, zodParse(id, agentId));
 	}
 
 	create(input: AgentDefinitionInput): Agent {
@@ -97,7 +97,7 @@ export class RegistryAgents {
 		const data = zodParse(agentDefinitionUpdate, input);
 		const revision = z.number().int().nonnegative().parse(expectedRevision);
 		const updated = this.#write(() => {
-			const agent = id.parse(agentId);
+			const agent = zodParse(id, agentId);
 			if (data.memory === true) {
 				const review = this.#db
 					.select({ id: schema.triggers.id })
@@ -125,17 +125,19 @@ export class RegistryAgents {
 	/** Moves one pin to another version of its asset; the rest of the agent stays as it is. */
 	movePin(agentId: string, pin: AgentPinInput): MovedPin | null {
 		const data = zodParse(agentPinInput, pin);
-		const moved = this.#write(() => moveAgentPin(this.#db, id.parse(agentId), data, Date.now()));
+		const moved = this.#write(() =>
+			moveAgentPin(this.#db, zodParse(id, agentId), data, Date.now()),
+		);
 		if (moved) this.#clearMcpHealth();
 		return moved;
 	}
 
 	remove(agentId: string): boolean {
-		return this.#write(() => removeAgent(this.#db, id.parse(agentId), Date.now()));
+		return this.#write(() => removeAgent(this.#db, zodParse(id, agentId), Date.now()));
 	}
 
 	/** What the runtime reads at the start of a turn: the whole definition, in one read. */
 	snapshot(agentId: string): AgentSnapshot | null {
-		return agentSnapshot(this.#db, id.parse(agentId));
+		return agentSnapshot(this.#db, zodParse(id, agentId));
 	}
 }

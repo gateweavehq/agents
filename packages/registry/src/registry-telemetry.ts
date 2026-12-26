@@ -7,6 +7,7 @@ import {
 	telemetryExportResult,
 	telemetryInput,
 } from "@gateweave/agents-model";
+import { zodParse } from "@gateweave/agents-model/schema";
 import { z } from "zod";
 import type { Sealer } from "./secrets";
 import type { Db } from "./state";
@@ -59,7 +60,7 @@ export class RegistryTelemetry {
 
 	/** Saves where traces go, with the headers sealed, in place of the earlier settings. */
 	async set(input: TelemetryInput, setBy: string): Promise<TelemetrySettings | ProviderRefusal> {
-		const { endpoint, headers } = telemetryInput.parse(input);
+		const { endpoint, headers } = zodParse(telemetryInput, input);
 		const by = z.string().trim().min(1).max(200).parse(setBy);
 		let sealedHeaders: string | null = null;
 		if (headers.length > 0) {

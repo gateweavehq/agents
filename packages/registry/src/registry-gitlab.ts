@@ -2,10 +2,12 @@ import {
 	type GitLabConnection,
 	type GitLabConnectionInput,
 	gitlabConnectionInput,
-	registryId as id,
+	registryRowId as id,
 	type ProviderRefusal,
 } from "@gateweave/agents-model";
+import { zodParse } from "@gateweave/agents-model/schema";
 import { eq } from "drizzle-orm";
+import * as v from "valibot";
 import { z } from "zod";
 import * as schema from "./db/schema";
 import {
@@ -29,6 +31,7 @@ import {
 	recordDelivery,
 	recordSync,
 } from "./gitlab/connections";
+import { registryKey } from "./registry-keys";
 import type { RepositorySource } from "./scanner";
 import { reconcileInstallation, removeInstallation } from "./scans";
 import type { Sealer } from "./secrets";
@@ -141,7 +144,7 @@ export class RegistryGitLab {
 
 	/** Lists the connection's projects again: new ones are scanned, gone ones removed. */
 	async sync(connectionId: string): Promise<GitLabConnection | ProviderRefusal> {
-		const connection = id.parse(connectionId);
+		const connection = zodParse(id, connectionId);
 		const opened = await this.#access(connection);
 		if ("status" in opened) return opened;
 		const now = Date.now();
@@ -170,7 +173,7 @@ export class RegistryGitLab {
 
 	/** A new secret token for the push webhook, shown this once; the old one stops working. */
 	async newWebhookSecret(connectionId: string): Promise<string | ProviderRefusal> {
-		const connection = id.parse(connectionId);
+		const connection = zodParse(id, connectionId);
 		if (!connectionRow(this.#db, connection)) return refused("That GitLab is not connected");
 		const sealer = await this.#sealerOf();
 		if ("unavailable" in sealer) return refused(sealer.unavailable);
@@ -188,7 +191,7 @@ export class RegistryGitLab {
 
 	/** Forgets the token. Its repositories are removed; what scans found stays for their return. */
 	disconnect(connectionId: string): boolean {
-		const connection = id.parse(connectionId);
+		const connection = zodParse(id, connectionId);
 		return this.#write(() => {
 			removeInstallation(this.#db, connection, Date.now());
 			return forgetConnection(this.#db, connection);
@@ -205,8 +208,8 @@ export class RegistryGitLab {
 		secretToken: string,
 		event: unknown,
 	): Promise<"unknown" | "unauthorized" | "ignored" | "queued"> {
-		const connection = z.string().min(1).max(100).safeParse(connectionId);
-		const row = connection.success ? connectionRow(this.#db, connection.data) : null;
+		const connection = v.safeParse(registryKey, connectionId);
+		const row = connection.success ? connectionRow(this.#db, connection.output) : null;
 		if (!row) return "unknown";
 		const sealer = await this.#sealerOf();
 		if ("unavailable" in sealer) return "unauthorized";

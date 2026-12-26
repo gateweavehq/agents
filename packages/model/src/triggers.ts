@@ -5,7 +5,26 @@
  * can instead start runs on a schedule, and then takes no webhooks.
  */
 import { Cron } from "croner";
-import { z } from "zod";
+import * as v from "valibot";
+import {
+	array,
+	boolean,
+	discriminatedUnion,
+	integer,
+	matching,
+	maxLength,
+	maxValue,
+	minLength,
+	minValue,
+	object,
+	picklist,
+	pipe,
+	refine,
+	refineWith,
+	strictObject,
+	string,
+	uuid,
+} from "./schema";
 
 /** How a delivery to a trigger went. */
 export const TRIGGER_DELIVERY_STATUSES = [
@@ -164,12 +183,13 @@ export interface TriggerHeaders {
 }
 
 /** An immutable source pin for an opt-in Mail receiver. The cutoff is Unix milliseconds. */
-export const mailIngressPin = z.strictObject({
-	workspaceId: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/),
-	mailboxId: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/),
-	notBefore: z.number().int().nonnegative(),
+const MAIL_PIN_ID = /^[A-Za-z0-9_-]{1,64}$/;
+export const mailIngressPin = strictObject({
+	workspaceId: pipe(string(), matching(MAIL_PIN_ID)),
+	mailboxId: pipe(string(), matching(MAIL_PIN_ID)),
+	notBefore: pipe(integer(), minValue(0)),
 });
-export type MailIngressPin = z.infer<typeof mailIngressPin>;
+export type MailIngressPin = v.InferOutput<typeof mailIngressPin>;
 
 /** The exact message a verified Mail event authorizes a drafting turn to use. */
 export interface MailDraftScope {
@@ -178,13 +198,13 @@ export interface MailDraftScope {
 }
 
 /** One server-owned, complete scope for the private synthetic release pilot. */
-export const releasePilotScope = z.strictObject({
-	workspaceId: z.string().regex(/^[\w-]{1,64}$/),
-	triggerId: z.string().uuid(),
-	repository: z.literal("gateweave-fixture/mmo-71"),
-	flowRevision: z.string().regex(/^[A-Za-z0-9._:-]{1,128}$/),
+export const releasePilotScope = strictObject({
+	workspaceId: pipe(string(), matching(/^[\w-]{1,64}$/)),
+	triggerId: uuid(),
+	repository: picklist(["gateweave-fixture/mmo-71"]),
+	flowRevision: pipe(string(), matching(/^[A-Za-z0-9._:-]{1,128}$/)),
 });
-export type ReleasePilotScope = z.infer<typeof releasePilotScope>;
+export type ReleasePilotScope = v.InferOutput<typeof releasePilotScope>;
 
 /** What the registry made of a delivery, which the gateway answers the sender by. */
 export type TriggerReceipt =
@@ -207,189 +227,248 @@ export type TriggerReceipt =
 	| { status: "unauthorized" }
 	| { status: "not_found" };
 
-const name = z.string().trim().min(1, "Give it a name").max(80);
-const prompt = z
-	.string()
-	.trim()
-	.min(1, "Say what the agent should do with each event")
-	.max(10_000, "Keep the prompt under 10,000 characters");
-const perDay = z
-	.number()
-	.int()
-	.min(1, "Allow at least one run a day")
-	.max(
+const name = pipe(string(), v.trim(), minLength(1, "Give it a name"), maxLength(80));
+const prompt = pipe(
+	string(),
+	v.trim(),
+	minLength(1, "Say what the agent should do with each event"),
+	maxLength(10_000, "Keep the prompt under 10,000 characters"),
+);
+const perDay = pipe(
+	integer(),
+	minValue(1, "Allow at least one run a day"),
+	maxValue(
 		TRIGGER_LIMITS.maxPerDay,
 		`A trigger can start up to ${TRIGGER_LIMITS.maxPerDay} runs a day`,
-	);
-const id = z.string().min(1).max(64);
+	),
+);
+const id = pipe(string(), minLength(1), maxLength(64));
 
 /**
  * The event types a trigger starts runs for, as Standard Webhooks senders name them in the body's
  * `type` (`issue.created`). Null is every event, and an event of another type, or with none, is
  * skipped. A sender that sends more than the job needs then costs no runs.
  */
-export const triggerEvents = z
-	.array(
-		z
-			.string()
-			.trim()
-			.min(1, "An event type cannot be empty")
-			.max(100, "An event type is at most 100 characters")
-			.regex(
-				/^[A-Za-z0-9_.:-]+$/,
-				"Write event types as the sender names them, such as issue.created",
+export const triggerEvents = v.nullable(
+	pipe(
+		array(
+			pipe(
+				string(),
+				v.trim(),
+				minLength(1, "An event type cannot be empty"),
+				maxLength(100, "An event type is at most 100 characters"),
+				matching(
+					/^[A-Za-z0-9_.:-]+$/,
+					"Write event types as the sender names them, such as issue.created",
+				),
 			),
-	)
-	.min(1, "Name at least one event type, or take every event")
-	.max(TRIGGER_LIMITS.events, `A trigger can start on up to ${TRIGGER_LIMITS.events} event types`)
-	.refine((events) => new Set(events).size === events.length, "An event type is listed twice")
-	.nullable();
+		),
+		minLength(1, "Name at least one event type, or take every event"),
+		maxLength(
+			TRIGGER_LIMITS.events,
+			`A trigger can start on up to ${TRIGGER_LIMITS.events} event types`,
+		),
+		refineWith((events: string[]) =>
+			new Set(events).size === events.length ? null : "An event type is listed twice",
+		),
+	),
+);
 
 /** A schedule a trigger can have: one that runs, in a real time zone, and not too often. */
-export const triggerSchedule = z
-	.object({
-		cron: z
-			.string()
-			.trim()
-			.min(1, "Write the schedule as a cron expression, such as 0 9 * * 1-5")
-			.max(100, "Keep the cron expression under 100 characters"),
-		timeZone: z.string().trim().min(1, "Choose a time zone").max(64),
-	})
-	.superRefine((schedule, ctx) => {
-		const problem = scheduleProblem(schedule);
-		if (problem) ctx.addIssue({ code: "custom", path: ["cron"], message: problem });
-	});
+export const triggerSchedule = pipe(
+	object({
+		cron: pipe(
+			string(),
+			v.trim(),
+			minLength(1, "Write the schedule as a cron expression, such as 0 9 * * 1-5"),
+			maxLength(100, "Keep the cron expression under 100 characters"),
+		),
+		timeZone: pipe(string(), v.trim(), minLength(1, "Choose a time zone"), maxLength(64)),
+	}),
+	refineWith((schedule: TriggerSchedule) => scheduleProblem(schedule), ["cron"]),
+);
 
 /** Only webhooks have event types: a schedule's runs all start the same way. */
-const ONE_KIND = {
-	message: "A scheduled trigger starts on its schedule, not on event types",
-	path: ["events"],
-};
+const ONE_KIND = "A scheduled trigger starts on its schedule, not on event types";
 
 /** An issue label a trigger starts runs for, as Gateweave Track names it. */
-export const triggerLabel = z
-	.string()
-	.trim()
-	.min(1, "A label is at least one character")
-	.max(100, "A label is at most 100 characters")
-	.nullable();
+export const triggerLabel = v.nullable(
+	pipe(
+		string(),
+		v.trim(),
+		minLength(1, "A label is at least one character"),
+		maxLength(100, "A label is at most 100 characters"),
+	),
+);
 
 /** Only webhooks have labels, as they have event types: a schedule's runs all start alike. */
-const NO_LABEL = {
-	message: "A scheduled trigger starts on its schedule, not on labels",
-	path: ["label"],
-};
+const NO_LABEL = "A scheduled trigger starts on its schedule, not on labels";
 
 /**
  * The Gateweave Track member a trigger starts runs for, by the id Track gives them: what MCP's
  * `get_workspace` returns as `you` for an agent's key.
  */
-export const triggerAssignee = z
-	.string()
-	.trim()
-	.min(1, "Give the member's id")
-	.max(64, "A member's id is at most 64 characters")
-	.regex(/^[A-Za-z0-9_-]+$/, "Give the member's id as Track gives it: letters, digits, - and _")
-	.nullable();
+export const triggerAssignee = v.nullable(
+	pipe(
+		string(),
+		v.trim(),
+		minLength(1, "Give the member's id"),
+		maxLength(64, "A member's id is at most 64 characters"),
+		matching(
+			/^[A-Za-z0-9_-]+$/,
+			"Give the member's id as Track gives it: letters, digits, - and _",
+		),
+	),
+);
 
 /** The longest name of an assignee a trigger keeps. Track's names are far shorter. */
 export const MAX_ASSIGNEE_NAME = 200;
 
 /** What Track calls a trigger's assignee, to show; it names the member `assignee` holds. */
-export const triggerAssigneeName = z.string().trim().min(1).max(MAX_ASSIGNEE_NAME).nullable();
+export const triggerAssigneeName = v.nullable(
+	pipe(string(), v.trim(), minLength(1), maxLength(MAX_ASSIGNEE_NAME)),
+);
 
 /** A name is of the member the trigger takes, so there is none without one. */
-const NAME_NEEDS_ASSIGNEE = {
-	message: "Give the member's id with their name",
-	path: ["assigneeName"],
-};
+const NAME_NEEDS_ASSIGNEE = "Give the member's id with their name";
 
 /** Only webhooks name an assignee: a schedule's runs are about no issue. */
-const NO_ASSIGNEE = {
-	message: "A scheduled trigger starts on its schedule, not on assignees",
-	path: ["assignee"],
-};
+const NO_ASSIGNEE = "A scheduled trigger starts on its schedule, not on assignees";
 
 /** A schedule's runs are about no issue either, so each has a conversation of its own. */
-const NOT_PER_ISSUE = {
-	message: "A scheduled trigger's runs are about no issue, so each has its own conversation",
-	path: ["perIssue"],
+const NOT_PER_ISSUE =
+	"A scheduled trigger's runs are about no issue, so each has its own conversation";
+
+/** Whom a trigger's runs are of: an agent or a team, by id. */
+export const triggerTarget = discriminatedUnion("kind", [
+	object({ kind: v.literal("agent"), agentId: id }),
+	object({ kind: v.literal("team"), teamId: id }),
+]);
+
+type TriggerFields = {
+	events: string[] | null;
+	label: string | null;
+	assignee: string | null;
+	assigneeName: string | null;
+	perIssue: boolean;
+	schedule: TriggerSchedule | null;
+	pullRequest: boolean;
 };
 
-export const triggerInput = z
-	.object({
+export const triggerInput = pipe(
+	object({
 		name,
 		prompt,
-		target: z.discriminatedUnion("kind", [
-			z.object({ kind: z.literal("agent"), agentId: id }),
-			z.object({ kind: z.literal("team"), teamId: id }),
-		]),
-		perDay: perDay.default(TRIGGER_LIMITS.defaultPerDay),
-		events: triggerEvents.default(null),
-		label: triggerLabel.default(null),
-		assignee: triggerAssignee.default(null),
-		assigneeName: triggerAssigneeName.default(null),
-		perIssue: z.boolean().default(false),
-		schedule: triggerSchedule.nullable().default(null),
-		pullRequest: z.boolean().default(false),
-	})
-	.refine((input) => input.assignee !== null || input.assigneeName === null, NAME_NEEDS_ASSIGNEE)
-	.refine(
-		(input) =>
+		target: triggerTarget,
+		perDay: v.optional(perDay, TRIGGER_LIMITS.defaultPerDay),
+		events: v.optional(triggerEvents, null),
+		label: v.optional(triggerLabel, null),
+		assignee: v.optional(triggerAssignee, null),
+		assigneeName: v.optional(triggerAssigneeName, null),
+		perIssue: v.optional(boolean(), false),
+		schedule: v.optional(v.nullable(triggerSchedule), null),
+		pullRequest: v.optional(boolean(), false),
+	}),
+	refine(
+		<T extends TriggerFields>(input: T) => input.assignee !== null || input.assigneeName === null,
+		NAME_NEEDS_ASSIGNEE,
+		["assigneeName"],
+	),
+	refine(
+		<T extends TriggerFields>(input: T) =>
 			!input.pullRequest ||
 			(input.schedule === null &&
 				input.events === null &&
 				input.label === null &&
 				input.assignee === null &&
 				!input.perIssue),
-		{
-			message:
-				"A pull request trigger starts on pull requests, not on a schedule, event types, labels or assignees",
-			path: ["pullRequest"],
-		},
-	)
-	.refine((input) => input.schedule === null || input.events === null, ONE_KIND)
-	.refine((input) => input.schedule === null || input.label === null, NO_LABEL)
-	.refine((input) => input.schedule === null || input.assignee === null, NO_ASSIGNEE)
-	.refine((input) => input.schedule === null || !input.perIssue, NOT_PER_ISSUE);
-export type TriggerInput = z.input<typeof triggerInput>;
+		"A pull request trigger starts on pull requests, not on a schedule, event types, labels or assignees",
+		["pullRequest"],
+	),
+	refine(
+		<T extends TriggerFields>(input: T) => input.schedule === null || input.events === null,
+		ONE_KIND,
+		["events"],
+	),
+	refine(
+		<T extends TriggerFields>(input: T) => input.schedule === null || input.label === null,
+		NO_LABEL,
+		["label"],
+	),
+	refine(
+		<T extends TriggerFields>(input: T) => input.schedule === null || input.assignee === null,
+		NO_ASSIGNEE,
+		["assignee"],
+	),
+	refine(
+		<T extends TriggerFields>(input: T) => input.schedule === null || !input.perIssue,
+		NOT_PER_ISSUE,
+		["perIssue"],
+	),
+);
+export type TriggerInput = v.InferInput<typeof triggerInput>;
+
+type PatchFields = {
+	name?: string | undefined;
+	prompt?: string | undefined;
+	perDay?: number | undefined;
+	events?: string[] | null | undefined;
+	label?: string | null | undefined;
+	assignee?: string | null | undefined;
+	assigneeName?: string | null | undefined;
+	perIssue?: boolean | undefined;
+	schedule?: TriggerSchedule | null | undefined;
+	active?: boolean | undefined;
+};
 
 /**
  * A trigger keeps its target: another agent or team gets a trigger of its own. A schedule given
  * or taken away makes it a scheduled trigger or a webhook's.
  */
-export const triggerPatch = z
-	.object({
-		name: name.optional(),
-		prompt: prompt.optional(),
-		perDay: perDay.optional(),
-		events: triggerEvents.optional(),
-		label: triggerLabel.optional(),
-		assignee: triggerAssignee.optional(),
+export const triggerPatch = pipe(
+	object({
+		name: v.optional(name),
+		prompt: v.optional(prompt),
+		perDay: v.optional(perDay),
+		events: v.optional(triggerEvents),
+		label: v.optional(triggerLabel),
+		assignee: v.optional(triggerAssignee),
 		/** Left out, a changed assignee loses the name of the one before. */
-		assigneeName: triggerAssigneeName.optional(),
-		perIssue: z.boolean().optional(),
-		schedule: triggerSchedule.nullable().optional(),
-		active: z.boolean().optional(),
-	})
-	.refine((patch) => patch.assignee !== null || !patch.assigneeName, NAME_NEEDS_ASSIGNEE)
-	.refine((patch) => !patch.schedule || !patch.events, ONE_KIND)
-	.refine((patch) => !patch.schedule || !patch.label, NO_LABEL)
-	.refine((patch) => !patch.schedule || !patch.assignee, NO_ASSIGNEE)
-	.refine((patch) => !patch.schedule || !patch.perIssue, NOT_PER_ISSUE);
-export type TriggerPatch = z.input<typeof triggerPatch>;
+		assigneeName: v.optional(triggerAssigneeName),
+		perIssue: v.optional(boolean()),
+		schedule: v.optional(v.nullable(triggerSchedule)),
+		active: v.optional(boolean()),
+	}),
+	refine(
+		<T extends PatchFields>(patch: T) => patch.assignee !== null || !patch.assigneeName,
+		NAME_NEEDS_ASSIGNEE,
+		["assigneeName"],
+	),
+	refine(<T extends PatchFields>(patch: T) => !patch.schedule || !patch.events, ONE_KIND, [
+		"events",
+	]),
+	refine(<T extends PatchFields>(patch: T) => !patch.schedule || !patch.label, NO_LABEL, ["label"]),
+	refine(<T extends PatchFields>(patch: T) => !patch.schedule || !patch.assignee, NO_ASSIGNEE, [
+		"assignee",
+	]),
+	refine(<T extends PatchFields>(patch: T) => !patch.schedule || !patch.perIssue, NOT_PER_ISSUE, [
+		"perIssue",
+	]),
+);
+export type TriggerPatch = v.InferInput<typeof triggerPatch>;
 
 /**
  * A secret the sender made, pasted in place of the trigger's own: Gateweave Track, for one, shows
  * its webhook's secret once and signs with that.
  */
-export const triggerSecret = z
-	.string()
-	.trim()
-	.regex(
+export const triggerSecret = pipe(
+	string(),
+	v.trim(),
+	matching(
 		/^whsec_[A-Za-z0-9+/]{32,}={0,2}$/,
 		"Paste the whole secret, starting with whsec_, as the sender shows it",
-	);
+	),
+);
 
 /**
  * The message a delivery starts its run with: the prompt, with each `{{path}}` replaced by what

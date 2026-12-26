@@ -1,5 +1,5 @@
 import {
-	registryId as id,
+	registryRowId as id,
 	type RepositoryChecksInput,
 	repositoryChecksInput,
 } from "@gateweave/agents-model";
@@ -21,7 +21,7 @@ export class RegistryChecks {
 	}
 
 	set(repositoryId: string, checks: RepositoryChecksInput): ChecksSet | null {
-		const repository = id.parse(repositoryId);
+		const repository = zodParse(id, repositoryId);
 		const data = zodParse(repositoryChecksInput, checks);
 		return this.#write(() => setRepositoryChecks(this.#db, repository, data, Date.now()));
 	}

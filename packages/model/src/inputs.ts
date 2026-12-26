@@ -22,7 +22,9 @@ import {
 	picklist,
 	pipe,
 	refine,
+	refineWith,
 	string,
+	zodUrlExpected,
 } from "./schema";
 import { normalizeAllowedTarget } from "./targets";
 import {
@@ -433,6 +435,11 @@ export type SetupImportInput = z.input<typeof setupImportInput>;
 export const MAX_TEAM_MEMBERS = 50;
 export const MAX_TEAM_EDGES = 200;
 
+/**
+ * zod's twin of `registryRowId` (review-continuation.ts), for the zod objects that still hold a
+ * row id: teams here, and the registry's outside-task and trigger-delivery objects. It goes when
+ * they move (AGT-391).
+ */
 export const registryId = z.string().min(1).max(64);
 const memberId = registryId;
 
@@ -814,70 +821,94 @@ export const MCP_HEADER_VALUE = /^[^$]*\$\{[A-Z_][A-Z0-9_]*\}$/;
 /** A plain-HTTP address on the machine itself, for local development. */
 const LOOPBACK = /^http:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?(?:\/|$)/;
 
+const MCP_URL = "Enter the server's full URL, starting with https://";
+const MCP_HTTPS = "The URL must start with https://";
+const MCP_PLAIN = "Send credentials and settings as headers, not in the URL";
+const HTTP_PROTOCOL = /^https?$/;
+
 /**
  * A remote MCP server's address: https, or http on the machine itself. Credentials and settings
- * go in headers, so it has no user, query or fragment.
+ * go in headers, so it has no user, query or fragment. As zod's
+ * `z.url({ protocol: /^https?$/, normalize: true })` and its two refines: they ran on the address
+ * the URL parser wrote, or on the text when it read none, and each said its own problem.
  */
-export const mcpServerUrl = z
-	.string()
-	.trim()
-	.max(2000)
-	.pipe(
-		z.url({
-			protocol: /^https?$/,
-			normalize: true,
-			error: "Enter the server's full URL, starting with https://",
-		}),
-	)
-	.refine(
-		(url) => url.startsWith("https://") || LOOPBACK.test(url),
-		"The URL must start with https://",
-	)
-	.refine(
-		(url) => !/^[a-z]+:\/\/[^/]*@/i.test(url) && !/[?#]/.test(url),
-		"Send credentials and settings as headers, not in the URL",
-	);
+export const mcpServerUrl = pipe(
+	string(),
+	v.trim(),
+	maxLength(2000),
+	v.rawCheck<string>(({ dataset, addIssue }) => {
+		// zod's pipe stopped at a text over its length; it never read it as an address.
+		if (dataset.issues) return;
+		const text = dataset.value as string;
+		const url = URL.parse(text);
+		const read = url?.protocol === "http:" || url?.protocol === "https:";
+		if (!read) {
+			addIssue({ message: MCP_URL, expected: zodUrlExpected(url ? HTTP_PROTOCOL : undefined) });
+		}
+		const written = url?.href ?? text;
+		if (!(written.startsWith("https://") || LOOPBACK.test(written))) {
+			addIssue({ message: MCP_HTTPS });
+		}
+		if (/^[a-z]+:\/\/[^/]*@/i.test(written) || /[?#]/.test(written)) {
+			addIssue({ message: MCP_PLAIN });
+		}
+	}),
+	v.transform((text) => (URL.parse(text) as URL).href),
+);
+
+/** The address mcpServerUrl keeps, or its first problem: for a reader that shows one. */
+export function readMcpServerUrl(value: unknown): { url: string } | { problem: string } {
+	const result = v.safeParse(mcpServerUrl, value);
+	return result.success ? { url: result.output } : { problem: result.issues[0].message };
+}
+
+const HEADER_NAME = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/;
+const headerName = pipe(
+	string(),
+	v.trim(),
+	minLength(1),
+	maxLength(100),
+	matching(HEADER_NAME, "A header's name has no spaces or symbols"),
+);
+const headerTwice = <T extends { name: string }>(headers: T[]) =>
+	new Set(headers.map((header) => header.name.toLowerCase())).size === headers.length
+		? null
+		: "A header is set twice";
+const headerList = <T extends v.GenericSchema<unknown, { name: string }>>(item: T, most: number) =>
+	v.optional(pipe(array(item), maxLength(most), refineWith(headerTwice)), () => []);
 
 /** An MCP server written in the app: reached over the network, so an agent run by Gateweave can use it. */
-export const mcpServerInput = z.object({
-	name: z.string().trim().min(1).max(200),
-	transport: z.enum(["http", "sse"]),
+const mcpServerFields = {
+	name: pipe(string(), v.trim(), minLength(1), maxLength(200)),
+	transport: picklist(["http", "sse"]),
 	url: mcpServerUrl,
-	headers: z
-		.array(
-			z.object({
-				name: z
-					.string()
-					.trim()
-					.min(1)
-					.max(100)
-					.regex(/^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/, "A header's name has no spaces or symbols"),
-				value: z
-					.string()
-					.trim()
-					.max(1000)
-					// biome-ignore lint/suspicious/noTemplateCurlyInString: the reference people write
-					.regex(MCP_HEADER_VALUE, "A header's value names a variable, as in Bearer ${API_TOKEN}"),
-			}),
-		)
-		.max(20)
-		.refine(
-			(headers) =>
-				new Set(headers.map((header) => header.name.toLowerCase())).size === headers.length,
-			"A header is set twice",
-		)
-		.default([]),
-});
-export type McpServerInput = z.input<typeof mcpServerInput>;
+	headers: headerList(
+		object({
+			name: headerName,
+			value: pipe(
+				string(),
+				v.trim(),
+				maxLength(1000),
+				// biome-ignore lint/suspicious/noTemplateCurlyInString: the reference people write
+				matching(MCP_HEADER_VALUE, "A header's value names a variable, as in Bearer ${API_TOKEN}"),
+			),
+		}),
+		20,
+	),
+};
+export const mcpServerInput = object(mcpServerFields);
+export type McpServerInput = v.InferInput<typeof mcpServerInput>;
 
 /**
  * New settings for an MCP server in the library; saved as its next version if they differ. Its
  * name stays: the name is how setups write it and how its tools are named.
  */
-export const mcpServerEditInput = mcpServerInput
-	.omit({ name: true })
-	.extend({ assetId: z.string().min(1).max(64) });
-export type McpServerEditInput = z.input<typeof mcpServerEditInput>;
+const { name: _name, ...mcpServerSettings } = mcpServerFields;
+export const mcpServerEditInput = object({
+	...mcpServerSettings,
+	assetId: pipe(string(), minLength(1), maxLength(64)),
+});
+export type McpServerEditInput = v.InferInput<typeof mcpServerEditInput>;
 
 /**
  * Where the workspace's run traces go over OpenTelemetry: an OTLP/HTTP endpoint, such as
@@ -885,34 +916,23 @@ export type McpServerEditInput = z.input<typeof mcpServerEditInput>;
  * headers it takes, such as an API key. The headers are sealed when stored, and pages see only
  * their names.
  */
-export const telemetryInput = z.object({
+export const telemetryInput = object({
 	endpoint: mcpServerUrl,
-	headers: z
-		.array(
-			z.object({
-				name: z
-					.string()
-					.trim()
-					.min(1)
-					.max(100)
-					.regex(/^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/, "A header's name has no spaces or symbols"),
-				value: z
-					.string()
-					.trim()
-					.min(1, "Enter the header's value")
-					.max(4000, "That value is too long")
-					.regex(/^[\x20-\x7e]+$/, "A header's value is plain text"),
-			}),
-		)
-		.max(10)
-		.refine(
-			(headers) =>
-				new Set(headers.map((header) => header.name.toLowerCase())).size === headers.length,
-			"A header is set twice",
-		)
-		.default([]),
+	headers: headerList(
+		object({
+			name: headerName,
+			value: pipe(
+				string(),
+				v.trim(),
+				minLength(1, "Enter the header's value"),
+				maxLength(4000, "That value is too long"),
+				matching(/^[\x20-\x7e]+$/, "A header's value is plain text"),
+			),
+		}),
+		10,
+	),
 });
-export type TelemetryInput = z.input<typeof telemetryInput>;
+export type TelemetryInput = v.InferInput<typeof telemetryInput>;
 
 /** How exporting a run's trace went, as the runtime reports it. */
 export const telemetryExportResult = z.discriminatedUnion("ok", [

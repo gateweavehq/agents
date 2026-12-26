@@ -67,8 +67,8 @@ describe("a pull request trigger", () => {
 	};
 
 	it("starts on pull requests alone", () => {
-		expect(triggerInput.parse({ ...base, pullRequest: true }).pullRequest).toBe(true);
-		expect(triggerInput.parse(base).pullRequest).toBe(false);
+		expect(v.parse(triggerInput, { ...base, pullRequest: true }).pullRequest).toBe(true);
+		expect(v.parse(triggerInput, base).pullRequest).toBe(false);
 		for (const more of [
 			{ schedule: { cron: "0 9 * * *", timeZone: "UTC" } },
 			{ events: ["issue.created"] },
@@ -76,7 +76,9 @@ describe("a pull request trigger", () => {
 			{ assignee: "member-1" },
 			{ perIssue: true },
 		]) {
-			expect(triggerInput.safeParse({ ...base, pullRequest: true, ...more }).success).toBe(false);
+			expect(v.safeParse(triggerInput, { ...base, pullRequest: true, ...more }).success).toBe(
+				false,
+			);
 		}
 	});
 });

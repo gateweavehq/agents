@@ -1,3 +1,4 @@
+import * as v from "valibot";
 import { expect, it } from "vitest";
 import {
 	assigneeNameOf,
@@ -15,6 +16,13 @@ import {
 	triggerSecret,
 	triggerStarter,
 } from "../src";
+import { zodIssue } from "../src/zod-issue";
+
+/** The first problem, in zod's words, or undefined when the value is taken. */
+function firstProblem(schema: v.GenericSchema, value: unknown) {
+	const read = v.safeParse(schema, value);
+	return read.success ? undefined : zodIssue(read.issues[0]);
+}
 
 const EVENT = JSON.stringify({
 	type: "issue.created",
@@ -49,9 +57,9 @@ it("names a trigger as the starter of its runs, and reads it back", () => {
 
 it("takes a sender's secret only as Standard Webhooks writes it", () => {
 	const secret = "whsec_YSBzZW5kZXIncyBzZWNyZXQsIDMyIGJ5dGVzIGxvbmc=";
-	expect(triggerSecret.parse(` ${secret} `)).toBe(secret);
-	expect(triggerSecret.safeParse("whsec_short").success).toBe(false);
-	expect(triggerSecret.safeParse(secret.replace("whsec_", "")).success).toBe(false);
+	expect(v.parse(triggerSecret, ` ${secret} `)).toBe(secret);
+	expect(v.safeParse(triggerSecret, "whsec_short").success).toBe(false);
+	expect(v.safeParse(triggerSecret, secret.replace("whsec_", "")).success).toBe(false);
 });
 
 it("starts on every event unless given event types, which it trims", () => {
@@ -60,19 +68,19 @@ it("starts on every event unless given event types, which it trims", () => {
 		prompt: "Triage it",
 		target: { kind: "agent", agentId: "a" },
 	};
-	expect(triggerInput.parse(input).events).toBeNull();
-	expect(triggerInput.parse({ ...input, events: [" issue.created "] }).events).toEqual([
+	expect(v.parse(triggerInput, input).events).toBeNull();
+	expect(v.parse(triggerInput, { ...input, events: [" issue.created "] }).events).toEqual([
 		"issue.created",
 	]);
 	// A patch leaves the events alone, or sets them, or takes every event again.
-	expect(triggerPatch.parse({}).events).toBeUndefined();
-	expect(triggerPatch.parse({ events: null }).events).toBeNull();
+	expect(v.parse(triggerPatch, {}).events).toBeUndefined();
+	expect(v.parse(triggerPatch, { events: null }).events).toBeNull();
 	expect(
-		triggerPatch.safeParse({
+		firstProblem(triggerPatch, {
 			events: Array(21)
 				.fill(0)
 				.map((_, i) => `e${i}`),
-		}).error?.issues[0]?.message,
+		})?.message,
 	).toBe("A trigger can start on up to 20 event types");
 });
 
@@ -116,20 +124,19 @@ it("refuses schedules that are not five fields, never run, run too often or have
 it("takes a schedule or event types on a trigger, not both", () => {
 	const schedule = { cron: "0 9 * * 1-5", timeZone: "Europe/Istanbul" };
 	const base = { name: "Standup", prompt: "Sum up yesterday", target };
-	expect(triggerInput.parse({ ...base, schedule })).toMatchObject({ schedule, events: null });
-	expect(triggerInput.parse(base).schedule).toBeNull();
-	expect(triggerInput.safeParse({ ...base, schedule, events: ["issue.created"] }).success).toBe(
+	expect(v.parse(triggerInput, { ...base, schedule })).toMatchObject({ schedule, events: null });
+	expect(v.parse(triggerInput, base).schedule).toBeNull();
+	expect(v.safeParse(triggerInput, { ...base, schedule, events: ["issue.created"] }).success).toBe(
 		false,
 	);
 	expect(
-		triggerInput.safeParse({ ...base, schedule: { cron: "* * * * *", timeZone: "UTC" } }).error
-			?.issues[0],
+		firstProblem(triggerInput, { ...base, schedule: { cron: "* * * * *", timeZone: "UTC" } }),
 	).toMatchObject({
 		path: ["schedule", "cron"],
 		message: "A schedule can run at most every 5 minutes",
 	});
-	expect(triggerPatch.safeParse({ schedule, events: ["issue.created"] }).success).toBe(false);
-	expect(triggerPatch.parse({ schedule: null, events: ["issue.created"] })).toMatchObject({
+	expect(v.safeParse(triggerPatch, { schedule, events: ["issue.created"] }).success).toBe(false);
+	expect(v.parse(triggerPatch, { schedule: null, events: ["issue.created"] })).toMatchObject({
 		schedule: null,
 	});
 });
@@ -198,20 +205,18 @@ it("starts on a comment on a labeled issue, and skips an event that is not about
 it("trims a trigger's label, refuses an empty one, and refuses one on a schedule", () => {
 	const schedule = { cron: "0 9 * * 1-5", timeZone: "Europe/Istanbul" };
 	const base = { name: "Agent issues", prompt: "Work on it", target };
-	expect(triggerInput.parse({ ...base, label: " agent " })).toMatchObject({ label: "agent" });
-	expect(triggerInput.parse(base).label).toBeNull();
-	expect(triggerInput.safeParse({ ...base, label: "   " }).success).toBe(false);
-	expect(triggerInput.safeParse({ ...base, label: "x".repeat(101) }).success).toBe(false);
-	expect(
-		triggerInput.safeParse({ ...base, schedule, label: "agent" }).error?.issues[0],
-	).toMatchObject({
+	expect(v.parse(triggerInput, { ...base, label: " agent " })).toMatchObject({ label: "agent" });
+	expect(v.parse(triggerInput, base).label).toBeNull();
+	expect(v.safeParse(triggerInput, { ...base, label: "   " }).success).toBe(false);
+	expect(v.safeParse(triggerInput, { ...base, label: "x".repeat(101) }).success).toBe(false);
+	expect(firstProblem(triggerInput, { ...base, schedule, label: "agent" })).toMatchObject({
 		path: ["label"],
 		message: "A scheduled trigger starts on its schedule, not on labels",
 	});
-	expect(triggerPatch.parse({ label: " agent " }).label).toBe("agent");
-	expect(triggerPatch.parse({ label: null }).label).toBeNull();
-	expect(triggerPatch.safeParse({ schedule, label: "agent" }).success).toBe(false);
-	expect(triggerPatch.safeParse({ schedule, label: null }).success).toBe(true);
+	expect(v.parse(triggerPatch, { label: " agent " }).label).toBe("agent");
+	expect(v.parse(triggerPatch, { label: null }).label).toBeNull();
+	expect(v.safeParse(triggerPatch, { schedule, label: "agent" }).success).toBe(false);
+	expect(v.safeParse(triggerPatch, { schedule, label: null }).success).toBe(true);
 });
 
 /** A Gateweave Track webhook body about an issue, with its assignee as of the event. */
@@ -319,41 +324,40 @@ it("starts on a person's comment on the member's issue, and skips what is not ab
 it("trims a trigger's assignee, refuses what is not an id, and refuses one on a schedule", () => {
 	const schedule = { cron: "0 9 * * 1-5", timeZone: "Europe/Istanbul" };
 	const base = { name: "Assigned issues", prompt: "Work on it", target };
-	expect(triggerInput.parse({ ...base, assignee: " Ab3_x-9 " })).toMatchObject({
+	expect(v.parse(triggerInput, { ...base, assignee: " Ab3_x-9 " })).toMatchObject({
 		assignee: "Ab3_x-9",
 	});
-	expect(triggerInput.parse(base).assignee).toBeNull();
+	expect(v.parse(triggerInput, base).assignee).toBeNull();
 	for (const assignee of ["   ", "has space", "x".repeat(65), "maya@example.com"]) {
-		expect(triggerInput.safeParse({ ...base, assignee }).success).toBe(false);
+		expect(v.safeParse(triggerInput, { ...base, assignee }).success).toBe(false);
 	}
-	expect(
-		triggerInput.safeParse({ ...base, schedule, assignee: "coder" }).error?.issues[0],
-	).toMatchObject({
+	expect(firstProblem(triggerInput, { ...base, schedule, assignee: "coder" })).toMatchObject({
 		path: ["assignee"],
 		message: "A scheduled trigger starts on its schedule, not on assignees",
 	});
-	expect(triggerPatch.parse({ assignee: null }).assignee).toBeNull();
-	expect(triggerPatch.safeParse({ schedule, assignee: "coder" }).success).toBe(false);
-	expect(triggerPatch.safeParse({ schedule, assignee: null }).success).toBe(true);
+	expect(v.parse(triggerPatch, { assignee: null }).assignee).toBeNull();
+	expect(v.safeParse(triggerPatch, { schedule, assignee: "coder" }).success).toBe(false);
+	expect(v.safeParse(triggerPatch, { schedule, assignee: null }).success).toBe(true);
 });
 
 it("takes a name for a trigger's assignee only with the assignee", () => {
 	const base = { name: "Assigned issues", prompt: "Work on it", target };
 	expect(
-		triggerInput.parse({ ...base, assignee: "coder", assigneeName: "  Coder " }),
+		v.parse(triggerInput, { ...base, assignee: "coder", assigneeName: "  Coder " }),
 	).toMatchObject({ assignee: "coder", assigneeName: "Coder" });
-	expect(triggerInput.parse({ ...base, assignee: "coder" }).assigneeName).toBeNull();
+	expect(v.parse(triggerInput, { ...base, assignee: "coder" }).assigneeName).toBeNull();
 	for (const assigneeName of ["   ", "x".repeat(201)]) {
-		expect(triggerInput.safeParse({ ...base, assignee: "coder", assigneeName }).success).toBe(
+		expect(v.safeParse(triggerInput, { ...base, assignee: "coder", assigneeName }).success).toBe(
 			false,
 		);
 	}
-	expect(triggerInput.safeParse({ ...base, assigneeName: "Coder" }).error?.issues[0]).toMatchObject(
-		{ path: ["assigneeName"], message: "Give the member's id with their name" },
-	);
-	expect(triggerPatch.parse({ assignee: "maya" }).assigneeName).toBeUndefined();
-	expect(triggerPatch.safeParse({ assignee: null, assigneeName: "Maya" }).success).toBe(false);
-	expect(triggerPatch.safeParse({ assignee: null, assigneeName: null }).success).toBe(true);
+	expect(firstProblem(triggerInput, { ...base, assigneeName: "Coder" })).toMatchObject({
+		path: ["assigneeName"],
+		message: "Give the member's id with their name",
+	});
+	expect(v.parse(triggerPatch, { assignee: "maya" }).assigneeName).toBeUndefined();
+	expect(v.safeParse(triggerPatch, { assignee: null, assigneeName: "Maya" }).success).toBe(false);
+	expect(v.safeParse(triggerPatch, { assignee: null, assigneeName: null }).success).toBe(true);
 });
 
 it("reads what an event calls the member an issue is assigned to", () => {
@@ -401,14 +405,12 @@ it("names the issue an event is about across workspaces, and nothing for other e
 it("keeps a conversation per issue only when asked, and never on a schedule", () => {
 	const schedule = { cron: "0 9 * * 1-5", timeZone: "Europe/Istanbul" };
 	const base = { name: "Assigned issues", prompt: "Work on it", target };
-	expect(triggerInput.parse(base).perIssue).toBe(false);
-	expect(triggerInput.parse({ ...base, perIssue: true }).perIssue).toBe(true);
-	expect(
-		triggerInput.safeParse({ ...base, schedule, perIssue: true }).error?.issues[0],
-	).toMatchObject({
+	expect(v.parse(triggerInput, base).perIssue).toBe(false);
+	expect(v.parse(triggerInput, { ...base, perIssue: true }).perIssue).toBe(true);
+	expect(firstProblem(triggerInput, { ...base, schedule, perIssue: true })).toMatchObject({
 		path: ["perIssue"],
 		message: "A scheduled trigger's runs are about no issue, so each has its own conversation",
 	});
-	expect(triggerPatch.safeParse({ schedule, perIssue: true }).success).toBe(false);
-	expect(triggerPatch.safeParse({ schedule, perIssue: false }).success).toBe(true);
+	expect(v.safeParse(triggerPatch, { schedule, perIssue: true }).success).toBe(false);
+	expect(v.safeParse(triggerPatch, { schedule, perIssue: false }).success).toBe(true);
 });

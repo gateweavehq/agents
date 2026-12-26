@@ -1,5 +1,6 @@
 import { type McpServerInput, mcpServerInput } from "@gateweave/agents-model";
 import { type FormEvent, useState } from "react";
+import * as v from "valibot";
 import { Button } from "#/components/ui/button";
 import {
 	Dialog,
@@ -53,11 +54,11 @@ export function McpServerDialog({
 		}
 		const input = { name: name.trim(), transport, url: url.trim(), headers: parsed.headers };
 		// The registry checks the same, but its refusal would arrive as a list of issues.
-		const checked = mcpServerInput.safeParse(input);
+		const checked = v.safeParse(mcpServerInput, input);
 		if (!checked.success) {
-			const [issue] = checked.error.issues;
-			const header =
-				issue?.path[0] === "headers" ? input.headers[Number(issue.path[1])] : undefined;
+			const [issue] = checked.issues;
+			const [field, index] = issue.path ?? [];
+			const header = field?.key === "headers" ? input.headers[Number(index?.key)] : undefined;
 			const reason = issue?.message ?? "Check the server's settings";
 			setError(header ? `${header.name}: ${reason}` : reason);
 			return;

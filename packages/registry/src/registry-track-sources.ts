@@ -1,5 +1,5 @@
 import {
-	registryId as id,
+	registryRowId as id,
 	type ProviderRefusal,
 	type TrackPendingChoices,
 	type TrackPendingInput,
@@ -9,6 +9,7 @@ import {
 	trackSourceLocator,
 	trackSourceSave,
 } from "@gateweave/agents-model";
+import { zodParse } from "@gateweave/agents-model/schema";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import * as schema from "./db/schema";
@@ -62,7 +63,7 @@ export class RegistryTrackSources {
 		by: string,
 	): Promise<{ state: string; verifier: string; triggerId: string } | ProviderRefusal> {
 		const choices = trackPendingInput.parse(input);
-		const member = id.parse(by);
+		const member = zodParse(id, by);
 		const sealer = await this.#sealerOf();
 		if ("unavailable" in sealer) return refused(sealer.unavailable);
 		const state = this.#randomToken();
@@ -101,7 +102,7 @@ export class RegistryTrackSources {
 		by: string,
 	): Promise<{ choices: TrackPendingChoices; triggerId: string; verifier: string } | null> {
 		const given = z.string().min(1).max(200).parse(state);
-		const member = id.parse(by);
+		const member = zodParse(id, by);
 		const taken = this.#write(() => takeConnection(this.#db, given, member, Date.now()));
 		if (!taken) return null;
 		const sealer = await this.#sealerOf();
@@ -132,7 +133,7 @@ export class RegistryTrackSources {
 		connectionId: string,
 		input: TrackSourceSave,
 	): Promise<"saved" | "duplicate" | "refused"> {
-		const localId = id.parse(connectionId);
+		const localId = zodParse(id, connectionId);
 		const { trackOrigin, workspace, team, source, sourceKey } = trackSourceSave.parse(input);
 		const destination = {
 			id: localId,
@@ -165,7 +166,7 @@ export class RegistryTrackSources {
 	}
 
 	removeTrackSource(connectionId: string): boolean {
-		const localId = id.parse(connectionId);
+		const localId = zodParse(id, connectionId);
 		return this.#write(
 			() =>
 				this.#db

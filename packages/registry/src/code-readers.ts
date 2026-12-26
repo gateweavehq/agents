@@ -5,8 +5,10 @@
  * what they decided, and forgets it whenever the connection stops reaching the repository, so a
  * repository that comes back starts closed, with no readers.
  */
+
+import { matching, pipe, string } from "@gateweave/agents-model/schema";
 import { and, eq, inArray, isNotNull, isNull } from "drizzle-orm";
-import { z } from "zod";
+import * as v from "valibot";
 import { agents, codeReaders, repositories } from "./db/schema";
 import type { Db } from "./state";
 
@@ -15,11 +17,12 @@ import type { Db } from "./state";
  * this registry's agent of that id, never another principal: its grants end when the agent is
  * removed, scanned away or its repository goes, because a restored agent keeps its id.
  */
-export const codeReaderSubject = z
-	.string()
-	.regex(/^(member|agent):[A-Za-z0-9_-]{1,100}$/)
-	.brand<"CodeReaderSubject">();
-export type CodeReaderSubject = z.infer<typeof codeReaderSubject>;
+export const codeReaderSubject = pipe(
+	string(),
+	matching(/^(member|agent):[A-Za-z0-9_-]{1,100}$/),
+	v.brand("CodeReaderSubject"),
+);
+export type CodeReaderSubject = v.InferOutput<typeof codeReaderSubject>;
 
 /** What a reader may reach: enough to mint a token for this repository alone and name it. */
 export interface CodeAccess {

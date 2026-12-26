@@ -26,7 +26,7 @@ import {
 	filesOffered,
 	type GitLabConnection,
 	type GitLabConnectionInput,
-	registryId as id,
+	registryRowId as id,
 	isKeyedProvider,
 	type LibraryEditInput,
 	type LibraryEntry,
@@ -152,6 +152,9 @@ import {
 	type WouldRefuseCounts,
 	type WrittenAssetInput,
 	wouldRefuseCounts,
+	// zod's row id, for the outside-task and trigger-delivery objects that stay on zod until the
+	// triggers family moves (AGT-391).
+	registryId as zodRowId,
 } from "@gateweave/agents-model";
 import { zodParse } from "@gateweave/agents-model/schema";
 import { and, eq, isNull } from "drizzle-orm";
@@ -977,7 +980,7 @@ export class RegistryDO extends DurableObject {
 	}
 
 	getRepository(repositoryId: string): RepositoryDetail | null {
-		return getRepository(this.#db, id.parse(repositoryId));
+		return getRepository(this.#db, zodParse(id, repositoryId));
 	}
 
 	/**
@@ -1091,12 +1094,12 @@ export class RegistryDO extends DurableObject {
 
 	getAsset(assetId: string, version?: number): AssetDetail | null {
 		const at = z.number().int().positive().optional().parse(version);
-		return getAsset(this.#db, id.parse(assetId), at);
+		return getAsset(this.#db, zodParse(id, assetId), at);
 	}
 
 	getAssetVersion(assetId: string, version?: number): AssetVersion | null {
 		const at = z.number().int().positive().optional().parse(version);
-		return getAssetVersion(this.#db, id.parse(assetId), at);
+		return getAssetVersion(this.#db, zodParse(id, assetId), at);
 	}
 
 	// Projects, which people manage.
@@ -1564,7 +1567,7 @@ export class RegistryDO extends DurableObject {
 	 * the work is the alarm's and survives anything. It can be asked again without harm.
 	 */
 	async forgetPerson(userId: string): Promise<void> {
-		const person = id.parse(userId);
+		const person = zodParse(id, userId);
 		this.#write(() => {
 			queueConversationsOf(this.#db, person, Date.now());
 			forgetMemoriesOf(this.#db, person);
@@ -1640,7 +1643,7 @@ export class RegistryDO extends DurableObject {
 		text: string,
 		via?: TurnVia,
 	): Promise<ConversationTurn | ProviderRefusal> {
-		const conversation = id.parse(conversationId);
+		const conversation = zodParse(id, conversationId);
 		const message = z.string().max(REVIEW_MESSAGE_LIMIT).parse(text);
 		if (via !== undefined) return this.#beginNestedTurn(conversation, message, turnVia.parse(via));
 		const parties = conversationParties(this.#db, conversation);
@@ -1782,10 +1785,10 @@ export class RegistryDO extends DurableObject {
 		text: string,
 		attemptId?: string,
 	): Promise<ConversationTurn | ProviderRefusal> {
-		const conversation = id.parse(conversationId);
+		const conversation = zodParse(id, conversationId);
 		const message = z.string().max(REVIEW_MESSAGE_LIMIT).parse(text);
 		// A callback from before the upgrade may only start a row from before the upgrade.
-		const attempt = attemptId === undefined ? null : id.parse(attemptId);
+		const attempt = attemptId === undefined ? null : zodParse(id, attemptId);
 		const parties = conversationParties(this.#db, conversation);
 		if (!parties || parties.triggerId === null) {
 			return refused("This conversation was not opened by a trigger");
@@ -2067,9 +2070,9 @@ export class RegistryDO extends DurableObject {
 			)
 			.where(
 				and(
-					eq(runs.id, id.parse(runId)),
-					eq(runs.conversationId, id.parse(conversationId)),
-					eq(runs.agentId, id.parse(agentId)),
+					eq(runs.id, zodParse(id, runId)),
+					eq(runs.conversationId, zodParse(id, conversationId)),
+					eq(runs.agentId, zodParse(id, agentId)),
 					eq(runs.status, "running"),
 					eq(runs.provider, RELEASE_SCRIPT_PROVIDER),
 					eq(runs.model, RELEASE_SCRIPT_MODEL),
@@ -2157,9 +2160,9 @@ export class RegistryDO extends DurableObject {
 		text: string,
 		attemptId?: string,
 	): Promise<ConversationTurn | ProviderRefusal> {
-		const conversation = id.parse(conversationId);
+		const conversation = zodParse(id, conversationId);
 		const message = z.string().max(REVIEW_MESSAGE_LIMIT).parse(text);
-		const attempt = attemptId === undefined ? null : id.parse(attemptId);
+		const attempt = attemptId === undefined ? null : zodParse(id, attemptId);
 		const parties = conversationParties(this.#db, conversation);
 		if (!parties || parties.triggerId === null) {
 			return refused("This conversation was not opened by a trigger");
@@ -2294,7 +2297,7 @@ export class RegistryDO extends DurableObject {
 		conversationId: string,
 		text: string,
 	): Promise<ConversationTurn | ProviderRefusal> {
-		const conversation = id.parse(conversationId);
+		const conversation = zodParse(id, conversationId);
 		const message = z.string().max(REVIEW_MESSAGE_LIMIT).parse(text);
 		const parties = conversationParties(this.#db, conversation);
 		if (!parties || parties.triggerId !== null) {
@@ -2627,7 +2630,7 @@ export class RegistryDO extends DurableObject {
 
 	/** Closes a run the runtime began with `beginTurn`. False when it was closed already. */
 	finishRun(runId: string, finish: RunFinish & { wouldRefuse?: WouldRefuseCounts }): boolean {
-		const run = id.parse(runId);
+		const run = zodParse(id, runId);
 		const data = runFinish.parse(finish);
 		const counts = wouldRefuseCounts.optional().parse(finish.wouldRefuse);
 		const { monthlyBudget, monthlyMinutes } = sandboxLimits(this.env as SandboxSettings);
@@ -2734,7 +2737,7 @@ export class RegistryDO extends DurableObject {
 	 * page. False when the run is not going.
 	 */
 	recordRunPullRequest(runId: string, pullRequest: RunPullRequestInput): boolean {
-		const run = id.parse(runId);
+		const run = zodParse(id, runId);
 		const data = zodParse(runPullRequest, pullRequest);
 		return this.#write(() => recordRunPullRequest(this.#db, run, data));
 	}
@@ -3252,7 +3255,7 @@ export class RegistryDO extends DurableObject {
 			.object({
 				agent: z.string().min(1).max(200),
 				requestId: z.string().min(1).max(64),
-				askedBy: id,
+				askedBy: zodRowId,
 				askedVia: z.string().max(200).nullable(),
 				task: z.string().min(1).max(OUTSIDE_TASK_TEXT_MAX),
 			})
@@ -3281,7 +3284,7 @@ export class RegistryDO extends DurableObject {
 	): Promise<TriggerReceipt> {
 		const parsed = z
 			.object({
-				triggerId: id,
+				triggerId: zodRowId,
 				headers: triggerHeaders,
 				body: z.union([
 					z.string().max(TRIGGER_LIMITS.bodyBytes),
@@ -3321,11 +3324,11 @@ export class RegistryDO extends DurableObject {
 		if (!(await verifyDelivery(secret, delivery.headers, signedBody, Date.now()))) {
 			return { status: "unauthorized" };
 		}
-		const scope = pilot === undefined ? null : releasePilotScope.safeParse(pilot);
+		const scope = pilot === undefined ? null : v.safeParse(releasePilotScope, pilot);
 		if (scope && !scope.success)
 			return { status: "refused", message: "Invalid release pilot scope" };
 		const evidence = genericBody === null ? null : await releaseEvidence(genericBody);
-		if (scope?.success && (!evidence || scope.data.triggerId !== trigger.id)) {
+		if (scope?.success && (!evidence || scope.output.triggerId !== trigger.id)) {
 			return { status: "refused", message: "The event is outside the release pilot" };
 		}
 		let report: PendingTrackReport | undefined;
@@ -3348,7 +3351,7 @@ export class RegistryDO extends DurableObject {
 				gateway.origin === AGENTS_STAGING &&
 				scope?.success === true &&
 				liveScope !== null &&
-				sameReleaseScope(scope.data, liveScope) &&
+				sameReleaseScope(scope.output, liveScope) &&
 				current.mailIngress === null;
 			const stagingFixture =
 				evidence !== null &&
@@ -3374,7 +3377,7 @@ export class RegistryDO extends DurableObject {
 				return admitted.status === "start" ? { ...admitted, text: projected.text } : admitted;
 			}
 			if (genericBody === null) return { status: "unauthorized" };
-			if (scope?.success && scope.data.workspaceId !== this.ctx.id.name) {
+			if (scope?.success && scope.output.workspaceId !== this.ctx.id.name) {
 				return { status: "refused", message: "The release pilot workspace changed" };
 			}
 			if (enrollment && !scope?.success) {
@@ -3383,8 +3386,8 @@ export class RegistryDO extends DurableObject {
 			if (
 				scope?.success &&
 				enrollment &&
-				(enrollment.repository !== scope.data.repository ||
-					enrollment.flowRevision !== scope.data.flowRevision)
+				(enrollment.repository !== scope.output.repository ||
+					enrollment.flowRevision !== scope.output.flowRevision)
 			) {
 				return { status: "refused", message: "The enrolled release flow changed" };
 			}
@@ -3394,7 +3397,7 @@ export class RegistryDO extends DurableObject {
 					this.#db,
 					current,
 					{ id: delivery.headers.id, body: genericBody },
-					scope.data,
+					scope.output,
 					evidence,
 					now,
 					scripted,
@@ -4080,7 +4083,7 @@ export class RegistryDO extends DurableObject {
 		installationId: string,
 		connection: string,
 	): Promise<string | null> {
-		const installation = id.parse(installationId);
+		const installation = zodParse(id, installationId);
 		const token = z.string().max(100).parse(connection);
 		while (this.#evidenceDisconnecting.get(installation)) {
 			await this.#evidenceDisconnecting.get(installation)?.promise;
@@ -4116,7 +4119,7 @@ export class RegistryDO extends DurableObject {
 		connection?: string,
 		generation?: string,
 	): Promise<string[]> {
-		const installation = id.parse(installationId);
+		const installation = zodParse(id, installationId);
 		const token = connection === undefined ? undefined : z.string().max(100).parse(connection);
 		const request = generation === undefined ? undefined : z.string().uuid().parse(generation);
 		const data = z
@@ -4239,7 +4242,7 @@ export class RegistryDO extends DurableObject {
 	}
 
 	async removeInstallation(installationId: string, connection?: string): Promise<void> {
-		const installation = id.parse(installationId);
+		const installation = zodParse(id, installationId);
 		const token = connection === undefined ? undefined : z.string().max(100).parse(connection);
 		if (token) {
 			const stale = this.#write(() => {
@@ -4442,7 +4445,7 @@ export class RegistryDO extends DurableObject {
 		observationVersion?: number,
 	): Promise<boolean> {
 		if (provider !== "github") return false;
-		const installation = id.parse(installationId);
+		const installation = zodParse(id, installationId);
 		const external = zodParse(externalRepositoryId, externalId);
 		const number = z.number().int().positive().parse(pullNumber);
 		const scopedObservation =
@@ -4944,7 +4947,7 @@ export class RegistryDO extends DurableObject {
 
 	/** A repository binding the owner action can compare with D1 before submitting its write. */
 	reviewContinuationRepository(repositoryId: string): ReviewContinuationObservation | null {
-		const binding = this.#connectedGitHubRepository(id.parse(repositoryId));
+		const binding = this.#connectedGitHubRepository(zodParse(id, repositoryId));
 		if (!binding) return null;
 		return {
 			...binding,
@@ -4993,7 +4996,7 @@ export class RegistryDO extends DurableObject {
 	): boolean {
 		const expected = zodParse(reviewContinuationObservation, binding);
 		const reviewers = zodParse(reviewContinuationReviewers, reviewerIds);
-		const actor = id.parse(by);
+		const actor = zodParse(id, by);
 		return this.#write(() => {
 			const live = this.#connectedGitHubRepository(expected.repositoryId);
 			if (!live || !sameReviewContinuationBinding(live, expected)) return false;

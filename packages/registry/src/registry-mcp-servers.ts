@@ -1,5 +1,5 @@
 import {
-	registryId as id,
+	registryRowId as id,
 	type McpServerEditInput,
 	type McpServerEntry,
 	type McpServerInput,
@@ -8,6 +8,7 @@ import {
 	type ProviderRefusal,
 	type TurnMcpServer,
 } from "@gateweave/agents-model";
+import { zodParse } from "@gateweave/agents-model/schema";
 import { z } from "zod";
 import {
 	beginOAuth,
@@ -142,13 +143,13 @@ export class RegistryMcpServers {
 
 	/** Adds a remote MCP server to the library. Returns its id. */
 	create(input: McpServerInput): string {
-		const data = mcpServerInput.parse(input);
+		const data = zodParse(mcpServerInput, input);
 		return this.#write(() => createMcpServer(this.#db, data, Date.now()));
 	}
 
 	/** Saves a library MCP server's settings as its next version. Returns its current version. */
 	edit(input: McpServerEditInput): number {
-		const data = mcpServerEditInput.parse(input);
+		const data = zodParse(mcpServerEditInput, input);
 		const version = this.#write(() => editMcpServer(this.#db, data, Date.now()));
 		this.clearHealth(data.assetId);
 		return version;
@@ -165,7 +166,11 @@ export class RegistryMcpServers {
 	 * to a browser. Null when no live library MCP server has this id.
 	 */
 	async checkTarget(assetId: string, agentId?: string): Promise<TurnMcpServer | null> {
-		const plan = mcpCheckPlan(this.#db, id.parse(assetId), agentId ? id.parse(agentId) : undefined);
+		const plan = mcpCheckPlan(
+			this.#db,
+			zodParse(id, assetId),
+			agentId ? zodParse(id, agentId) : undefined,
+		);
 		if (!plan) return null;
 		const environment = plan.agentId ? await this.#openEnvironment(plan.agentId) : null;
 		const server = { assetId: plan.assetId, name: plan.name, reading: plan.reading, tools: null };
@@ -179,8 +184,8 @@ export class RegistryMcpServers {
 	 * to them. Refused for a server that is not a remote one in the library.
 	 */
 	oauthBegin(assetId: string, by: string): { state: string; serverUrl: string } | ProviderRefusal {
-		const asset = id.parse(assetId);
-		const member = id.parse(by);
+		const asset = zodParse(id, assetId);
+		const member = zodParse(id, by);
 		return this.#write(() => {
 			const server = remoteLibraryServer(this.#db, asset);
 			if ("problem" in server) return refused(server.problem);
@@ -197,9 +202,9 @@ export class RegistryMcpServers {
 
 	/** Uses up the flow's state as the server sends it back: true when it is good, for `by`. */
 	oauthTakeState(assetId: string, state: string, by: string): boolean {
-		const asset = id.parse(assetId);
+		const asset = zodParse(id, assetId);
 		const given = z.string().min(1).max(200).parse(state);
-		const member = id.parse(by);
+		const member = zodParse(id, by);
 		return this.#write(() => takeState(this.#db, asset, given, member, Date.now()));
 	}
 
@@ -216,11 +221,11 @@ export class RegistryMcpServers {
 		  }
 		| { kind: "busy" }
 		| { kind: "claimed"; generation: number; lease: string } {
-		const asset = `${id.parse(assetId)}:${agentId ? id.parse(agentId) : ""}`;
+		const asset = `${zodParse(id, assetId)}:${agentId ? zodParse(id, agentId) : ""}`;
 		const now = Date.now();
 		const cached = this.#health.get(asset);
 		if (cached && now - cached.checkedAt < 5 * 60_000) return { kind: "cached", ...cached };
-		const connection = id.parse(assetId);
+		const connection = zodParse(id, assetId);
 		const started = this.#healthRunning.get(connection);
 		if (started && now - started.started < 45_000) return { kind: "busy" };
 		const generation = this.#healthGeneration.get(connection) ?? 0;
@@ -237,8 +242,8 @@ export class RegistryMcpServers {
 		checkedAt = Date.now(),
 		agentId?: string,
 	): boolean {
-		const connection = id.parse(assetId);
-		const agent = agentId === undefined ? undefined : id.parse(agentId);
+		const connection = zodParse(id, assetId);
+		const agent = agentId === undefined ? undefined : zodParse(id, agentId);
 		const parsedGeneration = z.number().int().nonnegative().parse(generation);
 		const parsedLease = z.uuid().parse(lease);
 		const checked = z.number().finite().parse(checkedAt);
@@ -259,17 +264,17 @@ export class RegistryMcpServers {
 	}
 
 	healthRelease(assetId: string, lease: string): void {
-		const asset = id.parse(assetId);
+		const asset = zodParse(id, assetId);
 		if (this.#healthRunning.get(asset)?.lease === z.uuid().parse(lease))
 			this.#healthRunning.delete(asset);
 	}
 
 	healthInvalidate(assetId: string): void {
-		this.clearHealth(id.parse(assetId));
+		this.clearHealth(zodParse(id, assetId));
 	}
 
 	refreshClaim(assetId: string): { kind: "claimed"; lease: string } | { kind: "busy" } {
-		const asset = id.parse(assetId);
+		const asset = zodParse(id, assetId);
 		const now = Date.now();
 		const current = this.#refreshRunning.get(asset);
 		if (current && now - current.started < 45_000) return { kind: "busy" };
@@ -279,14 +284,14 @@ export class RegistryMcpServers {
 	}
 
 	refreshRelease(assetId: string, lease: string): void {
-		const asset = id.parse(assetId);
+		const asset = zodParse(id, assetId);
 		if (this.#refreshRunning.get(asset)?.lease === z.uuid().parse(lease))
 			this.#refreshRunning.delete(asset);
 	}
 
 	/** What the OAuth client kept for a server, opened only in server-side memory. */
 	async oauthOpen(assetId: string): Promise<McpOAuthOpened | null> {
-		const asset = id.parse(assetId);
+		const asset = zodParse(id, assetId);
 		const row = oauthRow(this.#db, asset);
 		if (!row) return null;
 		return (await this.#openMcpOAuth(asset, row)).value;
@@ -334,7 +339,7 @@ export class RegistryMcpServers {
 	}
 
 	async #mcpOAuthSave(assetId: string, parts: McpOAuthParts, retry: boolean): Promise<boolean> {
-		const asset = id.parse(assetId);
+		const asset = zodParse(id, assetId);
 		const baseline = oauthRow(this.#db, asset);
 		let openedSealed: {
 			client: string | null;
@@ -420,15 +425,15 @@ export class RegistryMcpServers {
 
 	/** Marks a server connected by `by`, once the flow kept its first tokens. */
 	oauthConnected(assetId: string, by: string): void {
-		const asset = id.parse(assetId);
-		const member = id.parse(by);
+		const asset = zodParse(id, assetId);
+		const member = zodParse(id, by);
 		this.#write(() => markConnected(this.#db, asset, member, Date.now()));
 		this.clearHealth(asset);
 	}
 
 	/** Forgets a server's OAuth connection. False when it had none. */
 	oauthDisconnect(assetId: string): boolean {
-		const asset = id.parse(assetId);
+		const asset = zodParse(id, assetId);
 		const removed = this.#write(() => forgetOAuth(this.#db, asset));
 		if (removed) this.clearHealth(asset);
 		return removed;

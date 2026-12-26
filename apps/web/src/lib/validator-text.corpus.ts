@@ -12,6 +12,7 @@ import {
 	MEMORY_STATES,
 	MODEL_PROVIDERS,
 } from "@gateweave/agents-model";
+import { MCP_URLS } from "../../../../packages/model/test/mcp-server-url.corpus";
 
 let seed = 606;
 function next(): number {
@@ -36,6 +37,15 @@ export const INPUTS = [
 	"agentUpdate",
 	"agentPinMove",
 	"reviewSetup",
+	"triggerList",
+	"triggerCreate",
+	"triggerUpdate",
+	"triggerDelete",
+	"triggerSecretReplace",
+	"triggerMailCreate",
+	"mcpServerCreate",
+	"mcpServerEdit",
+	"telemetrySet",
 ] as const;
 export type InputName = (typeof INPUTS)[number];
 export type InputCase = { input: InputName; value: unknown };
@@ -237,6 +247,211 @@ const agentPools = (prefix: string): Record<string, readonly unknown[]> => ({
 	[`${prefix}anyTarget`]: FLAGS,
 });
 
+const TRIGGER_TARGETS: readonly unknown[] = [
+	{ kind: "team", teamId: "t-1" },
+	{ kind: "agent" },
+	{ kind: "team", agentId: "a-1" },
+	{ kind: "other", agentId: "a-1" },
+	{ kind: "agent", agentId: "" },
+	{ kind: "agent", agentId: text(65) },
+	{ kind: "agent", agentId: "a-1", teamId: "t-1" },
+	{},
+	"agent",
+	...OTHER,
+];
+const EVENT_TYPES: readonly unknown[] = [
+	null,
+	["issue.created"],
+	["issue.created", "issue.updated"],
+	["issue.created", "issue.created"],
+	["  issue.created  ", "issue.created"],
+	[],
+	[""],
+	["   "],
+	["issue created"],
+	[text(100)],
+	[text(101)],
+	Array.from({ length: 20 }, (_, n) => `e.${n}`),
+	Array.from({ length: 21 }, (_, n) => `e.${n}`),
+	Array.from({ length: 21 }, () => "e"),
+	["issue.created", 5],
+	["", ""],
+	["   ", "  "],
+	[text(101), text(101)],
+	["a b", "a b"],
+	["a b", "a b", 5],
+	"issue.created",
+	...OTHER,
+];
+const SCHEDULES: readonly unknown[] = [
+	null,
+	{ cron: "0 9 * * 1-5", timeZone: "Europe/Istanbul" },
+	{ cron: "*/5 * * * *", timeZone: "UTC" },
+	{ cron: "* * * * *", timeZone: "UTC" },
+	{ cron: "0 9 * *", timeZone: "UTC" },
+	{ cron: "0 0 31 2 *", timeZone: "UTC" },
+	{ cron: "0 9 * * 1-5", timeZone: "Mars/Base" },
+	{ cron: "", timeZone: "" },
+	{ cron: "  0 9 * * *  ", timeZone: " UTC " },
+	{ cron: text(101), timeZone: "UTC" },
+	{ cron: "0 9 * * *", timeZone: text(65) },
+	{ cron: "0 9 * * *" },
+	{ timeZone: "UTC" },
+	{ cron: 5, timeZone: "UTC" },
+	"0 9 * * *",
+	[],
+];
+const LABELS: readonly unknown[] = [
+	null,
+	"bug",
+	"  bug  ",
+	"",
+	"   ",
+	text(100),
+	text(101),
+	...OTHER,
+];
+const ASSIGNEES: readonly unknown[] = [
+	null,
+	"m_1",
+	"  m-1  ",
+	"",
+	"m 1",
+	"m.1",
+	text(64),
+	text(65),
+	...OTHER,
+];
+const ASSIGNEE_NAMES: readonly unknown[] = [
+	null,
+	"Ada",
+	"  Ada  ",
+	"",
+	"  ",
+	text(200),
+	text(201),
+	...OTHER,
+];
+const PER_DAY: readonly unknown[] = [1, 0, 50, 1000, 1001, 1.5, -1, "5", 2 ** 53, ...OTHER];
+const TRIGGER_FLAGS: readonly unknown[] = [true, false, "true", 0, null, undefined];
+const PROMPTS: readonly unknown[] = [
+	"Summarize {{data.issue.title}}",
+	"  padded  ",
+	"",
+	"   ",
+	text(10_000),
+	text(10_001),
+	text(10_000, EMOJI),
+	...OTHER,
+];
+const TRIGGER_NAMES: readonly unknown[] = ["  Nightly  ", "", "   ", ...around(80), ...OTHER];
+const PIN_IDS: readonly unknown[] = [
+	"w_1",
+	"",
+	"w 1",
+	"w.1",
+	text(64),
+	text(65),
+	text(64, EMOJI),
+	...OTHER,
+];
+/** A reference to a variable of the environment, as an MCP header's value names one. */
+const ref = (name: string, before = "Bearer ") => [before, "$", "{", name, "}"].join("");
+const header = (name: unknown, value: unknown) => ({ name, value });
+const MCP_HEADERS: readonly unknown[] = [
+	[],
+	[header("Authorization", ref("API_TOKEN"))],
+	[header("  X-Key  ", `  ${ref("KEY", "")}  `)],
+	[header("X-Key", ref("KEY", "")), header("x-key", ref("OTHER", ""))],
+	[header("X Key", ref("KEY", ""))],
+	[header("", ref("KEY", ""))],
+	[header(text(100), ref("KEY", ""))],
+	[header(text(101), ref("KEY", ""))],
+	[header("X-Key", "Bearer abc")],
+	[header("X-Key", ref("lower", ""))],
+	[header("X-Key", `${ref("A", "")}${ref("B", "")}`)],
+	[header("X-Key", `${text(990)}${ref("KEY", "")}`)],
+	[header("X-Key", `${text(1000)}${ref("KEY", "")}`)],
+	[header("X-Key", "")],
+	[header("X-Key", ref("KEY", "")), header("X Bad", "plain")],
+	many(20, (i) => header(`X-${i}`, ref("KEY", ""))),
+	many(21, (i) => header(`X-${i}`, ref("KEY", ""))),
+	many(21, (i) => header("X-Same", i)),
+	[{ name: "X-Key" }],
+	[header(5, ref("KEY", ""))],
+	[header("X-Key", ref("KEY", "")), "header"],
+	[null],
+	...OTHER,
+];
+const TELEMETRY_HEADERS: readonly unknown[] = [
+	[],
+	[header("x-honeycomb-team", "abc123")],
+	[header("  X-Key  ", "  value  ")],
+	[header("X-Key", "a"), header("x-key", "b")],
+	[header("X Key", "a")],
+	[header(text(101), "a")],
+	[header("X-Key", "")],
+	[header("X-Key", "   ")],
+	[header("X-Key", text(4000))],
+	[header("X-Key", text(4001))],
+	[header("X-Key", "caf\u00e9")],
+	[header("X-Key", "line\nbreak")],
+	[header("X-Key", ""), header("X Key", "")],
+	many(10, (i) => header(`X-${i}`, "v")),
+	many(11, (i) => header(`X-${i}`, "v")),
+	many(11, () => header("X-Same", "v")),
+	[{ value: "v" }],
+	[null],
+	...OTHER,
+];
+const TRANSPORTS: readonly unknown[] = ["http", "sse", "stdio", "", "HTTP", ...OTHER];
+const SERVER_NAMES: readonly unknown[] = ["  Acme  ", "", "   ", ...around(200), ...OTHER];
+/**
+ * OTHER with objects of its own: the cases change a server's or settings' fields in place, and
+ * OTHER's objects are in cases recorded before these forms were.
+ */
+const otherOwn = (): unknown[] => [null, undefined, true, 5, "5", [], {}, Number.NaN];
+const mcpServer = (): Bag => ({
+	name: "Acme",
+	transport: "http",
+	url: "https://mcp.example.com/mcp",
+	headers: [header("Authorization", ref("API_TOKEN"))],
+});
+const mcpPools = (prefix: string): Record<string, readonly unknown[]> => ({
+	[`${prefix}transport`]: TRANSPORTS,
+	[`${prefix}url`]: MCP_URLS,
+	[`${prefix}headers`]: MCP_HEADERS,
+});
+const SECRET = `whsec_${"A".repeat(32)}`;
+const SECRETS: readonly unknown[] = [
+	SECRET,
+	`${SECRET}==`,
+	`${SECRET}===`,
+	`  ${SECRET}  `,
+	`whsec_${"A".repeat(31)}`,
+	`whsec_${"A+/9".repeat(10)}`,
+	`whsec_${"A".repeat(31)}-`,
+	"A".repeat(40),
+	"whsec_",
+	"",
+	undefined,
+	null,
+	5,
+	[],
+];
+/** The fields a trigger and a trigger's change share, at `prefix`. */
+const triggerPools = (prefix: string): Record<string, readonly unknown[]> => ({
+	[`${prefix}name`]: TRIGGER_NAMES,
+	[`${prefix}prompt`]: PROMPTS,
+	[`${prefix}perDay`]: PER_DAY,
+	[`${prefix}events`]: EVENT_TYPES,
+	[`${prefix}label`]: LABELS,
+	[`${prefix}assignee`]: ASSIGNEES,
+	[`${prefix}assigneeName`]: ASSIGNEE_NAMES,
+	[`${prefix}perIssue`]: TRIGGER_FLAGS,
+	[`${prefix}schedule`]: SCHEDULES,
+});
+
 type Bag = Record<string, unknown>;
 type Shape = { base: () => Bag | string; pools: Record<string, readonly unknown[]> };
 
@@ -389,6 +604,107 @@ const SHAPES: Record<InputName, Shape> = {
 			"review.model": MODELS,
 			"review.engine": [...AGENT_ENGINES, "", "other", ...OTHER],
 			"review.repositoryId": IDS,
+		},
+	},
+	triggerList: {
+		base: () => ({ slug: "acme", target: { kind: "agent", agentId: "a-1" } }),
+		pools: { slug: SLUGS, target: TRIGGER_TARGETS, "target.agentId": IDS },
+	},
+	triggerCreate: {
+		base: () => ({
+			slug: "acme",
+			trigger: {
+				name: "Nightly",
+				prompt: "Summarize the issue",
+				target: { kind: "agent", agentId: "a-1" },
+			},
+		}),
+		pools: {
+			slug: SLUGS,
+			trigger: [null, "x", []],
+			"trigger.target": TRIGGER_TARGETS,
+			"trigger.target.agentId": IDS,
+			...triggerPools("trigger."),
+			"trigger.pullRequest": TRIGGER_FLAGS,
+		},
+	},
+	triggerUpdate: {
+		base: () => ({ slug: "acme", triggerId: "t-1", patch: {} }),
+		pools: {
+			slug: SLUGS,
+			triggerId: IDS,
+			patch: [null, "x", [], {}],
+			...triggerPools("patch."),
+			"patch.active": TRIGGER_FLAGS,
+		},
+	},
+	triggerDelete: {
+		base: () => ({ slug: "acme", triggerId: "t-1" }),
+		pools: { slug: SLUGS, triggerId: IDS },
+	},
+	triggerSecretReplace: {
+		base: () => ({ slug: "acme", triggerId: "t-1" }),
+		pools: { slug: SLUGS, triggerId: IDS, secret: SECRETS },
+	},
+	triggerMailCreate: {
+		base: () => ({
+			slug: "acme",
+			agentId: "a-1",
+			name: "Inbox",
+			perDay: 20,
+			mail: { workspaceId: "w_1", mailboxId: "mb-1" },
+		}),
+		pools: {
+			slug: SLUGS,
+			agentId: IDS,
+			name: TRIGGER_NAMES,
+			perDay: PER_DAY,
+			mail: [
+				{ workspaceId: "w_1", mailboxId: "mb-1", notBefore: 1 },
+				{ workspaceId: "w_1" },
+				{ workspaceId: "w_1", mailboxId: "mb-1", other: true },
+				{},
+				...OTHER,
+			],
+			"mail.workspaceId": PIN_IDS,
+			"mail.mailboxId": PIN_IDS,
+		},
+	},
+	mcpServerCreate: {
+		base: () => ({ slug: "acme", server: mcpServer() }),
+		pools: {
+			slug: SLUGS,
+			server: [{ name: "Acme", transport: "sse", url: "https://mcp.example.com" }, ...otherOwn()],
+			"server.name": SERVER_NAMES,
+			...mcpPools("server."),
+		},
+	},
+	mcpServerEdit: {
+		base: () => {
+			const { name: _name, ...server } = mcpServer();
+			return { slug: "acme", server: { ...server, assetId: "a-1" } };
+		},
+		pools: {
+			slug: SLUGS,
+			server: [{ assetId: "a-1", transport: "http", url: "http://localhost:8787" }, ...otherOwn()],
+			"server.assetId": IDS,
+			"server.name": SERVER_NAMES,
+			...mcpPools("server."),
+		},
+	},
+	telemetrySet: {
+		base: () => ({
+			slug: "acme",
+			settings: {
+				endpoint: "https://api.honeycomb.io",
+				headers: [header("x-honeycomb-team", "abc123")],
+			},
+		}),
+		pools: {
+			slug: SLUGS,
+			settings: [{ endpoint: "https://otel.example.com/v1/traces" }, ...otherOwn()],
+			"settings.endpoint": MCP_URLS,
+			"settings.headers": TELEMETRY_HEADERS,
 		},
 	},
 };

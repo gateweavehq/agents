@@ -1,5 +1,5 @@
 import {
-	registryId as id,
+	registryRowId as id,
 	type PullRequestReview,
 	type ReviewCounts,
 	type ReviewDelivery,
@@ -35,8 +35,8 @@ export class RegistryPullRequestReviews {
 	 * run, or when the conversation is not a review's.
 	 */
 	reviewDelivery(conversationId: string, attemptId?: string): ReviewDelivery | null {
-		const conversation = id.parse(conversationId);
-		const attempt = attemptId === undefined ? null : id.parse(attemptId);
+		const conversation = zodParse(id, conversationId);
+		const attempt = attemptId === undefined ? null : zodParse(id, attemptId);
 		const review = reviewOfConversation(this.#db, conversation);
 		if (review?.status !== "queued") return null;
 		if (!deliveryOf(this.#db, conversation, attempt)) return null;
@@ -56,7 +56,7 @@ export class RegistryPullRequestReviews {
 	 * diff is too large. For the runtime alone. False when the conversation has no such review.
 	 */
 	skipReviewOf(conversationId: string, reason: string): boolean {
-		const conversation = id.parse(conversationId);
+		const conversation = zodParse(id, conversationId);
 		const why = z.string().min(1).max(500).parse(reason);
 		return this.#write(() => {
 			const review = reviewOfConversation(this.#db, conversation);
@@ -68,7 +68,7 @@ export class RegistryPullRequestReviews {
 
 	/** Keeps what a review found, as counts, while its run goes. For the runtime alone. */
 	recordReviewCounts(runId: string, counts: ReviewCounts): boolean {
-		const run = id.parse(runId);
+		const run = zodParse(id, runId);
 		const data = zodParse(reviewCounts, counts);
 		return this.#write(() => recordReviewCounts(this.#db, run, data, Date.now()));
 	}

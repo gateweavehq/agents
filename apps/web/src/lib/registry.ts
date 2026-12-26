@@ -659,9 +659,12 @@ export const editLibraryAsset = createServerFn({ method: "POST" })
 		return registry.editLibraryAsset(data.edit);
 	});
 
+export const mcpServerCreateInput = object({ slug: workspaceSlug, server: mcpServerInput });
+export const mcpServerEditFormInput = object({ slug: workspaceSlug, server: mcpServerEditInput });
+
 /** Adds a remote MCP server to the library from its settings. Returns its id. */
 export const createMcpServer = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), server: mcpServerInput }))
+	.validator(zodShapedValidator(mcpServerCreateInput))
 	.handler(async ({ data }): Promise<string> => {
 		const { registry, audit } = await managedOf(data.slug);
 		const assetId = await registry.createMcpServer(data.server);
@@ -675,7 +678,7 @@ export const createMcpServer = createServerFn({ method: "POST" })
 
 /** Saves a library MCP server's settings as its next version. Returns the version it is at now. */
 export const editMcpServer = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), server: mcpServerEditInput }))
+	.validator(zodShapedValidator(mcpServerEditFormInput))
 	.handler(async ({ data }): Promise<number> => {
 		const { registry, audit } = await managedOf(data.slug);
 		const version = await registry.editMcpServer(data.server);

@@ -6,15 +6,29 @@
  */
 import {
 	mailIngressPin,
+	registryRowId,
 	TRIGGER_LIMITS,
 	type Trigger,
 	type TriggerEntry,
 	triggerInput,
 	triggerPatch,
 	triggerSecret,
+	triggerTarget as triggerTargetInput,
 } from "@gateweave/agents-model";
+import {
+	integer,
+	maxLength,
+	maxValue,
+	minLength,
+	minValue,
+	object,
+	pipe,
+	strictObject,
+	string,
+} from "@gateweave/agents-model/schema";
 import { createServerFn } from "@tanstack/react-start";
-import { z } from "zod";
+import * as v from "valibot";
+import { workspaceSlug, zodShapedValidator } from "./validator";
 
 /**
  * A trigger, with the URL its sender posts to. A review trigger has no sender, so it has no URL
@@ -37,7 +51,30 @@ export interface CredentiallessTriggerMade {
 	secret: null;
 }
 
-const id = z.string().min(1).max(64);
+/** What each trigger form sends; validator-text checks them against zod's recorded answers. */
+export const triggerListInput = object({ slug: workspaceSlug, target: triggerTargetInput });
+export const triggerCreateInput = object({ slug: workspaceSlug, trigger: triggerInput });
+export const triggerUpdateInput = object({
+	slug: workspaceSlug,
+	triggerId: registryRowId,
+	patch: triggerPatch,
+});
+export const triggerDeleteInput = object({ slug: workspaceSlug, triggerId: registryRowId });
+export const triggerMailCreateInput = strictObject({
+	slug: workspaceSlug,
+	agentId: registryRowId,
+	name: pipe(string(), v.trim(), minLength(1), maxLength(80)),
+	perDay: pipe(integer(), minValue(1), maxValue(TRIGGER_LIMITS.maxPerDay)),
+	mail: strictObject({
+		workspaceId: mailIngressPin.entries.workspaceId,
+		mailboxId: mailIngressPin.entries.mailboxId,
+	}),
+});
+export const triggerSecretReplaceInput = object({
+	slug: workspaceSlug,
+	triggerId: registryRowId,
+	secret: v.optional(triggerSecret),
+});
 
 async function adminOf(slug: string) {
 	const { currentMember } = await import("#/server/access");
@@ -73,7 +110,7 @@ function triggerTarget(trigger: Pick<Trigger, "id" | "name">) {
 
 /** An agent's or a team's triggers; null for a member, who does not manage them. */
 export const getTriggers = createServerFn({ method: "GET" })
-	.validator(z.object({ slug: z.string().min(1), target: triggerInput.shape.target }))
+	.validator(zodShapedValidator(triggerListInput))
 	.handler(async ({ data }): Promise<TriggerView[] | null> => {
 		const found = await adminOf(data.slug);
 		if (!found?.admin) return null;
@@ -85,7 +122,7 @@ export const getTriggers = createServerFn({ method: "GET" })
 	});
 
 export const createTrigger = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), trigger: triggerInput }))
+	.validator(zodShapedValidator(triggerCreateInput))
 	.handler(async ({ data }): Promise<TriggerSecretShown | CredentiallessTriggerMade> => {
 		const found = await requireAdmin(data.slug);
 		// A review trigger has no URL and no secret: it is made apart from the webhooks, which hand
@@ -123,15 +160,7 @@ export const createTrigger = createServerFn({ method: "POST" })
 	});
 
 export const createMailTrigger = createServerFn({ method: "POST" })
-	.validator(
-		z.strictObject({
-			slug: z.string().min(1),
-			agentId: id,
-			name: z.string().trim().min(1).max(80),
-			perDay: z.number().int().min(1).max(TRIGGER_LIMITS.maxPerDay),
-			mail: mailIngressPin.pick({ workspaceId: true, mailboxId: true }),
-		}),
-	)
+	.validator(zodShapedValidator(triggerMailCreateInput))
 	.handler(async ({ data }): Promise<MailReceiverMade> => {
 		const found = await requireAdmin(data.slug);
 		const made = await found.registry.createTrigger(
@@ -154,7 +183,7 @@ export const createMailTrigger = createServerFn({ method: "POST" })
 	});
 
 export const updateTrigger = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), triggerId: id, patch: triggerPatch }))
+	.validator(zodShapedValidator(triggerUpdateInput))
 	.handler(async ({ data }): Promise<Trigger> => {
 		const found = await requireAdmin(data.slug);
 		const updated = await found.registry.updateTrigger(data.triggerId, data.patch);
@@ -173,7 +202,7 @@ export const updateTrigger = createServerFn({ method: "POST" })
 	});
 
 export const deleteTrigger = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), triggerId: id }))
+	.validator(zodShapedValidator(triggerDeleteInput))
 	.handler(async ({ data }): Promise<boolean> => {
 		const found = await requireAdmin(data.slug);
 		const trigger = (await found.registry.listTriggers()).find(
@@ -192,7 +221,7 @@ export const deleteTrigger = createServerFn({ method: "POST" })
 
 /** A new secret for the trigger: one made here, or with `secret`, the sender's own. */
 export const replaceTriggerSecret = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), triggerId: id, secret: triggerSecret.optional() }))
+	.validator(zodShapedValidator(triggerSecretReplaceInput))
 	.handler(async ({ data }): Promise<TriggerSecretShown | MailReceiverMade> => {
 		const found = await requireAdmin(data.slug);
 		const replaced = await found.registry.replaceTriggerSecret(data.triggerId, data.secret);
