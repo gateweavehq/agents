@@ -24,7 +24,7 @@ A small release. A check round that could not be verified is no longer called fa
 
 - Page addresses are read with Valibot instead of zod, with the same result for every recorded case. [#602](https://github.com/gateweavehq/agents/pull/602), [#604](https://github.com/gateweavehq/agents/pull/604)
 - 29 tests send hostile text through the MCP tools' text fields. [#597](https://github.com/gateweavehq/agents/pull/597)
-- Builds and tests run on Node 26.15.1, TypeScript is 7.1.2, and new package versions wait three days instead of fourteen; security fixes do not wait. [#599](https://github.com/gateweavehq/agents/pull/599), [#604](https://github.com/gateweavehq/agents/pull/604)
+- Builds and tests run on Node 26, TypeScript is 7.1.2, and new package versions wait three days instead of fourteen; security fixes do not wait. [#599](https://github.com/gateweavehq/agents/pull/599), [#604](https://github.com/gateweavehq/agents/pull/604)
 
 ### Upgrade
 
