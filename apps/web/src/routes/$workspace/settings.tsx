@@ -1,18 +1,9 @@
 import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
+import { SETTINGS_TABS } from "#/components/workspace/pages";
 
 export const Route = createFileRoute("/$workspace/settings")({
 	component: SettingsLayout,
 });
-
-const TABS = [
-	{ to: "/$workspace/settings/members", label: "Members" },
-	{ to: "/$workspace/settings/github", label: "GitHub" },
-	{ to: "/$workspace/settings/gitlab", label: "GitLab" },
-	{ to: "/$workspace/settings/models", label: "Models" },
-	{ to: "/$workspace/settings/telemetry", label: "Telemetry" },
-	{ to: "/$workspace/settings/workspace", label: "Workspace" },
-	{ to: "/$workspace/settings/audit", label: "Audit log" },
-] as const;
 
 function SettingsLayout() {
 	const { workspace } = Route.useParams();
@@ -26,7 +17,7 @@ function SettingsLayout() {
 						aria-label="Settings"
 						className="flex h-full min-w-0 gap-4 overflow-x-auto [scrollbar-width:none]"
 					>
-						{TABS.map((tab) => (
+						{SETTINGS_TABS.map((tab) => (
 							<Link
 								key={tab.to}
 								to={tab.to}
