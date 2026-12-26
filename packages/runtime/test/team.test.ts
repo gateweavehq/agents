@@ -116,6 +116,9 @@ describe("a conversation with a team", () => {
 		const turn = await ask(socket, "Build the login page");
 		expect(turn).toMatchObject({ text: "The form is ready.", error: null });
 		const [first, coder, second] = requests;
+		// Only the first agent's answer is read in a chat; the other's goes to that agent.
+		expect(JSON.stringify(first?.body.system)).toContain("gateweave-ui");
+		expect(JSON.stringify(coder?.body)).not.toContain("gateweave-ui");
 		expect(toolNames(first)).toEqual(["delegate__Coder", "ask__Tester", "report__Tester"]);
 		// Coder sees the task, never the person's conversation, and has no edges of its own.
 		expect(JSON.stringify(coder?.body.messages)).toContain("Write the login form");

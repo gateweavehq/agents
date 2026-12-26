@@ -25,7 +25,9 @@ import {
 } from "@gateweave/agents-model/schema";
 import type { ReactElement } from "react";
 import { type GenericSchema, optional, safeParse } from "valibot";
+import { Choices } from "./patterns/choices";
 import { Confirmation, RECEIPT_STATES } from "./patterns/confirmation";
+import { Figures } from "./patterns/figures";
 import { Message } from "./patterns/message";
 import { Plan } from "./patterns/plan";
 import { STEP_STATUSES } from "./patterns/status";
@@ -35,6 +37,19 @@ import { Tool } from "./patterns/tool";
 
 const text = (max: number) => pipe(string(), minLength(1), maxLength(max));
 const status = picklist(STEP_STATUSES);
+// A choice becomes the person's own words, so nothing in it may be invisible or reorder the rest.
+const visible = pipe(
+	string(),
+	matching(/^[^\p{C}\p{Zl}\p{Zp}]+$/u),
+	matching(/\S/),
+	maxLength(300),
+);
+
+/** What a screen gives a part to work with. A part has no other way to do anything. */
+export interface PartContext {
+	/** Takes the text of a choice. It must leave sending it to the person. */
+	onChoose?: (text: string) => void;
+}
 
 export const CATALOG = {
 	Tool: {
@@ -83,13 +98,41 @@ export const CATALOG = {
 		schema: strictObject({ from: picklist(["user", "assistant"]), text: text(20_000) }),
 		render: (props) => <Message {...props} />,
 	},
+	Figures: {
+		schema: strictObject({
+			title: optional(text(200)),
+			figures: pipe(
+				array(strictObject({ label: text(80), value: text(40), note: optional(text(120)) })),
+				minLength(1),
+				maxLength(8),
+			),
+		}),
+		render: (props) => <Figures {...props} />,
+	},
+	Choices: {
+		schema: strictObject({
+			title: optional(text(200)),
+			options: pipe(array(visible), minLength(1), maxLength(5)),
+		}),
+		render: (props, { onChoose }: PartContext) => <Choices {...props} onChoose={onChoose} />,
+	},
 } satisfies {
-	// biome-ignore lint/suspicious/noExplicitAny: each entry pairs its own schema with its renderer
-	[name: string]: { schema: GenericSchema<any, any>; render: (props: any) => ReactElement };
+	[name: string]: {
+		// biome-ignore lint/suspicious/noExplicitAny: each entry pairs its own schema with its renderer
+		schema: GenericSchema<any, any>;
+		// biome-ignore lint/suspicious/noExplicitAny: as above
+		render: (props: any, context: PartContext) => ReactElement;
+	};
 };
 
 export type CatalogName = keyof typeof CATALOG;
 export const CATALOG_NAMES = Object.keys(CATALOG) as CatalogName[];
+
+/**
+ * What a chat reply may draw. The others would pass there for what they only imitate: a tool call
+ * the agent made, checks that ran, an approval, or someone else's message.
+ */
+export const CHAT_CATALOG_NAMES: readonly CatalogName[] = ["Plan", "Task", "Figures", "Choices"];
 
 /** A call as the model sent it, checked: either a component to draw or the text to show instead. */
 export type CheckedCall = { ok: true; element: ReactElement } | { ok: false; text: string };
@@ -101,16 +144,23 @@ function isCatalogName(name: string): name is CatalogName {
 }
 
 /** Checks one call against the catalog. Never throws: what does not pass becomes text. */
-export function checkCall(call: unknown): CheckedCall {
+export function checkCall(
+	call: unknown,
+	{ names = CATALOG_NAMES, ...context }: PartContext & { names?: readonly CatalogName[] } = {},
+): CheckedCall {
 	const shape = safeParse(callShape, call);
-	if (!shape.success || !isCatalogName(shape.output.component)) {
+	if (
+		!shape.success ||
+		!isCatalogName(shape.output.component) ||
+		!names.includes(shape.output.component)
+	) {
 		return { ok: false, text: asText(call) };
 	}
 	const entry = CATALOG[shape.output.component];
 	const props = safeParse(entry.schema, shape.output.props);
 	if (!props.success) return { ok: false, text: asText(call) };
 	// biome-ignore lint/suspicious/noExplicitAny: the props were parsed by this entry's own schema
-	return { ok: true, element: entry.render(props.output as any) };
+	return { ok: true, element: entry.render(props.output as any, context) };
 }
 
 function asText(value: unknown): string {

@@ -42,7 +42,7 @@ export function renderMarkdown(
 	source: string,
 	components: MarkdownComponents,
 	urlTransform: UrlTransform,
-): ReactNode {
+): ReactNode[] {
 	const tree = fromMarkdown(source, {
 		extensions: [gfm()],
 		mdastExtensions: [gfmFromMarkdown()],

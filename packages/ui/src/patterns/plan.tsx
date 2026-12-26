@@ -27,7 +27,9 @@ export function Plan({
 					return (
 						// biome-ignore lint/suspicious/noArrayIndexKey: the steps are a fixed list, in order
 						<li key={index}>
-							<TraceLine status={lineStatus(step.status)}>
+							{/* The icon says where a step stands. Its text is there to read, so it neither fades nor
+							    pulses: a plan is what was said once, and nothing here still runs. */}
+							<TraceLine status={lineStatus(step.status) === "error" ? "error" : undefined}>
 								<TraceIcon>
 									<Icon />
 								</TraceIcon>

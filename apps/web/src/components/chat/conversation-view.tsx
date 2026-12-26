@@ -19,6 +19,7 @@ import {
 	type ComponentType,
 	type FormEvent,
 	type KeyboardEvent,
+	useCallback,
 	useEffect,
 	useRef,
 	useState,
@@ -46,6 +47,7 @@ import { isMarkedTriggerMessage, readTriggerMessage } from "#/lib/trigger-messag
 import { turnProgressOf } from "#/lib/turn-progress";
 import { formatCost, formatTokens } from "#/lib/usage";
 import { cn } from "#/lib/utils";
+import { ChooseContext } from "./choose-context";
 import { CopyButton, Markdown } from "./markdown";
 import { TriggerCard, TriggerText } from "./trigger-card";
 
@@ -293,6 +295,19 @@ function LiveConversation({
 		end.current?.scrollIntoView({ block: "end" });
 	}, [messages]);
 
+	// A choice an agent offers goes into the box, after what is there, and waits to be sent. It must
+	// stay the same function while someone types, or each key would draw every reply again.
+	const typed = useRef(draft);
+	typed.current = draft;
+	const choose = useCallback(
+		(text: string) => {
+			const before = typed.current.trimEnd();
+			onDraftChange(before ? `${before}\n\n${text}` : text);
+			box.current?.focus();
+		},
+		[onDraftChange],
+	);
+
 	async function send(event?: FormEvent) {
 		event?.preventDefault();
 		const text = draft.trim();
@@ -332,16 +347,18 @@ function LiveConversation({
 							Write to {agentName} below.
 						</p>
 					)}
-					{shown.map((message, index) => (
-						<Message
-							key={message.id}
-							message={message}
-							agentName={agentName}
-							members={members}
-							first={index === 0}
-							slug={slug}
-						/>
-					))}
+					<ChooseContext value={disabled || ended !== null ? null : choose}>
+						{shown.map((message, index) => (
+							<Message
+								key={message.id}
+								message={message}
+								agentName={agentName}
+								members={members}
+								first={index === 0}
+								slug={slug}
+							/>
+						))}
+					</ChooseContext>
 					{(waiting || progress !== null) && !closed && (
 						<p className="text-sm text-muted-foreground" aria-live="polite">
 							{progress ?? `${agentName} is thinking…`}
@@ -410,7 +427,8 @@ function LiveConversation({
 						readOnly={ended !== null}
 						rows={1}
 						maxLength={100_000}
-						className="max-h-48 min-h-10 resize-none"
+						// It grows with its text, so a choice put into it can be read whole before it is sent.
+						className="field-sizing-content max-h-48 min-h-10 resize-none"
 					/>
 					{busy ? (
 						<Button

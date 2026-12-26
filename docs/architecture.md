@@ -1801,6 +1801,12 @@ the CLI's requests, which answer a transient `503` that the CLI retries.
   by URL rather than through an `ai` binding, because the binding always calls Cloudflare: local
   development and the tests would need a Cloudflare login. Without the setting, requests go
   straight to the provider.
+- **A reply can hold parts of our own** (WEB-328): a code block in the language `gateweave-ui` with
+  one `{ component, props }`. The page draws it from the catalog in `packages/ui`, and only what a
+  chat may show: `Plan`, `Task`, `Figures` and `Choices`. Anything else, from an unknown name to an
+  extra key, stays the code block it is. No part acts: a choice puts its text into the message box,
+  and the person sends it. The model of a person's chat is told of the parts
+  (`packages/model/src/chat-parts.ts`); a trigger's turn and a team member's are not.
 - **Replies are Markdown**, rendered with `react-markdown` and GitHub's extensions. An image in
   a reply shows as a link instead, so a reply cannot make the browser fetch an address it chose
   (which could carry the conversation away in its query).
