@@ -6,7 +6,7 @@ import {
 	reviewCounts,
 } from "@gateweave/agents-model";
 import { zodParse } from "@gateweave/agents-model/schema";
-import { z } from "zod";
+import { textUpTo } from "./inline-checks";
 import {
 	listReviews,
 	recordReviewCounts,
@@ -57,7 +57,7 @@ export class RegistryPullRequestReviews {
 	 */
 	skipReviewOf(conversationId: string, reason: string): boolean {
 		const conversation = zodParse(id, conversationId);
-		const why = z.string().min(1).max(500).parse(reason);
+		const why = zodParse(textUpTo(500), reason);
 		return this.#write(() => {
 			const review = reviewOfConversation(this.#db, conversation);
 			if (!review) return false;

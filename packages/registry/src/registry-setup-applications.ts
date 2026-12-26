@@ -1,6 +1,5 @@
 import { type ApplyOutcome, type ApplyRefusal, registryRowId as id } from "@gateweave/agents-model";
 import { zodParse } from "@gateweave/agents-model/schema";
-import { z } from "zod";
 import {
 	ApplyError,
 	type Prepared,
@@ -9,6 +8,7 @@ import {
 	runApplication,
 	saveApplication,
 } from "./apply";
+import { setupLink } from "./inline-checks";
 import { type Db, toApplication } from "./state";
 
 type Write = <T>(fn: () => T) => T;
@@ -52,7 +52,7 @@ export class RegistrySetupApplications {
 	): Promise<ApplyOutcome | ApplyRefusal> {
 		const setup = zodParse(id, setupId);
 		const repository = zodParse(id, repositoryId);
-		const link = z.url().max(2000).optional().parse(setupUrl) ?? null;
+		const link = zodParse(setupLink, setupUrl) ?? null;
 		const key = `${repository}:${setup}`;
 		if (this.#applying.has(key)) {
 			return { status: "refused", message: "This setup is already being applied there" };

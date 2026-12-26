@@ -2,7 +2,7 @@ import * as v from "valibot";
 
 export { type ZodIssue, zodIssue, zodUrlExpected } from "./zod-issue";
 
-import { ZOD_UNPATHED, type ZodIssue, zodIssue } from "./zod-issue";
+import { ZOD_UNPATHED, type ZodIssue, zodIssue, zodUrlExpected } from "./zod-issue";
 
 /**
  * Schemas on Valibot with zod's words and zod's behaviour where the two differ, so every refusal a
@@ -226,20 +226,52 @@ function measured<T extends Lengthable, A extends { "~run": (...args: never[]) =
 }
 
 /** zod measured the length of whatever kind of value it had, and named that kind. */
-export const minLength = <T extends Lengthable>(n: number, message?: string) => {
+export const minLength = <T extends Lengthable>(n: number, message?: Message) => {
 	const words: Message = message ?? ((issue) => `Too small: ${lengthWords(issue.input, `>=${n}`)}`);
 	return measured<T, v.MinLengthAction<T, number, Message>>(
 		v.minLength<T, number, Message>(n, words),
 		v.minCodePoints<string, number, Message>(n, words),
 	);
 };
-export const maxLength = <T extends Lengthable>(n: number, message?: string) => {
+export const maxLength = <T extends Lengthable>(n: number, message?: Message) => {
 	const words: Message = message ?? ((issue) => `Too big: ${lengthWords(issue.input, `<=${n}`)}`);
 	return measured<T, v.MaxLengthAction<T, number, Message>>(
 		v.maxLength<T, number, Message>(n, words),
 		v.maxCodePoints<string, number, Message>(n, words),
 	);
 };
+
+/**
+ * zod's `.length(n)`: a value shorter or longer than `n` is too small or too big, "exactly" `n`.
+ * One action of two checks, of which only one can fail.
+ */
+export const length = <T extends Lengthable>(n: number) => {
+	const shorter = minLength<T>(
+		n,
+		(issue) => `Too small: ${lengthWords(issue.input, `exactly ${n}`)}`,
+	);
+	const longer = maxLength<T>(n, (issue) => `Too big: ${lengthWords(issue.input, `exactly ${n}`)}`);
+	return {
+		...shorter,
+		"~run"(dataset: LengthDataset<T>, config: v.Config<v.BaseIssue<unknown>>) {
+			return longer["~run"](shorter["~run"](dataset, config), config);
+		},
+	};
+};
+
+/**
+ * zod's `z.url()` without options: it read the text trimmed as a link of any protocol, kept it
+ * trimmed and without tabs or line breaks when it was one (the URL parser drops them wherever they
+ * are), and refused it as "Invalid URL" otherwise, as it came. Put it before any length, which zod
+ * measured on what it kept.
+ */
+export const link = () =>
+	v.rawTransform<string, string>(({ dataset, addIssue }) => {
+		const text = dataset.value.trim();
+		if (URL.parse(text)) return text.replace(/[\t\n\r]/g, "");
+		addIssue({ message: "Invalid URL", expected: zodUrlExpected() });
+		return dataset.value;
+	});
 
 /** zod's `.regex` without a message. */
 export const matching = (regex: RegExp, message?: string) =>
@@ -285,7 +317,9 @@ export const uuid = () => v.pipe(string(), format(v.regex(UUID, "Invalid UUID"),
 export const check = <T>(requirement: (value: T) => boolean, message: string) =>
 	v.check<T, string>(requirement, message);
 
-export const picklist = <const T extends readonly [string, ...string[]]>(values: T) =>
+export const picklist = <const T extends readonly [string | number, ...(string | number)[]]>(
+	values: T,
+) =>
 	v.picklist(values, () =>
 		values.length === 1
 			? `Invalid input: expected ${primitive(values[0])}`

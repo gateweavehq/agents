@@ -6,17 +6,15 @@ import {
 	openPullRequestsForHead,
 	sharedApp,
 } from "@gateweave/agents-github";
+import { zodParse } from "@gateweave/agents-model/schema";
 import { eq } from "drizzle-orm";
-import { z } from "zod";
 import * as schema from "./db/schema";
+import { evidenceHead, evidencePullNumber } from "./inline-checks";
 import { GITHUB_NOT_SET_UP, githubSetUp, type SourceEnv } from "./sources";
 import type { Db } from "./state";
 
-const evidenceHead = z.string().regex(/^[0-9a-f]{40}$/);
-const evidencePullNumber = z.number().int().positive().max(Number.MAX_SAFE_INTEGER);
-
 export function evidenceKey(repository: string, number: number, head: string): string {
-	return `pull-request-evidence:${repository}:${evidencePullNumber.parse(number)}:${evidenceHead.parse(head)}`;
+	return `pull-request-evidence:${repository}:${zodParse(evidencePullNumber, number)}:${zodParse(evidenceHead, head)}`;
 }
 
 /** A job is given up a day after it was queued, whatever GitHub answered meanwhile. */

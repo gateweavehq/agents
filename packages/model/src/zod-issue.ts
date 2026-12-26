@@ -55,9 +55,11 @@ export function zodIssue(issue: v.BaseIssue<unknown>): ZodIssue {
 				: typeof issue.input === "string"
 					? "string"
 					: "unknown";
+			// The builder's `length`, zod's `.length(n)`, says "exactly".
+			const exact = / to have exactly /.test(issue.message) ? { exact: true } : {};
 			return issue.type.startsWith("min_")
-				? { origin, code: "too_small", minimum: n, inclusive: true, ...tail }
-				: { origin, code: "too_big", maximum: n, inclusive: true, ...tail };
+				? { origin, code: "too_small", minimum: n, inclusive: true, ...exact, ...tail }
+				: { origin, code: "too_big", maximum: n, inclusive: true, ...exact, ...tail };
 		}
 		// The safe-integer bounds zod's `.int()` adds, unless a `.min` or `.max` of the same number
 		// asked for them in zod's words for a number.

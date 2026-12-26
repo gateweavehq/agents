@@ -13,7 +13,6 @@ import {
 } from "@gateweave/agents-model";
 import { zodParse } from "@gateweave/agents-model/schema";
 import { and, eq, or } from "drizzle-orm";
-import { z } from "zod";
 import * as schema from "./db/schema";
 import {
 	AgentError,
@@ -24,6 +23,7 @@ import {
 	removeAgent,
 	updateAgent,
 } from "./definitions";
+import { wholeNumber } from "./inline-checks";
 import {
 	agentPause,
 	agentPauseById,
@@ -95,7 +95,7 @@ export class RegistryAgents {
 
 	update(agentId: string, input: AgentDefinitionUpdate, expectedRevision: number): Agent | null {
 		const data = zodParse(agentDefinitionUpdate, input);
-		const revision = z.number().int().nonnegative().parse(expectedRevision);
+		const revision = zodParse(wholeNumber, expectedRevision);
 		const updated = this.#write(() => {
 			const agent = zodParse(id, agentId);
 			if (data.memory === true) {

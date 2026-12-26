@@ -1,0 +1,941 @@
+[
+	{
+		"output": {
+			"parentRunId": "run-1",
+			"parentSpanId": "span-1",
+			"kind": "delegate",
+			"team": "team-1",
+			"to": "agent-1"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["parentRunId"],
+				"message": "Too small: expected string to have >=1 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"parentRunId": "x",
+			"parentSpanId": "span-1",
+			"kind": "delegate",
+			"team": "team-1",
+			"to": "agent-1"
+		}
+	},
+	{
+		"output": {
+			"parentRunId": "  x  ",
+			"parentSpanId": "span-1",
+			"kind": "delegate",
+			"team": "team-1",
+			"to": "agent-1"
+		}
+	},
+	{
+		"output": {
+			"parentRunId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"parentSpanId": "span-1",
+			"kind": "delegate",
+			"team": "team-1",
+			"to": "agent-1"
+		}
+	},
+	{
+		"output": {
+			"parentRunId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"parentSpanId": "span-1",
+			"kind": "delegate",
+			"team": "team-1",
+			"to": "agent-1"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 64,
+				"inclusive": true,
+				"path": ["parentRunId"],
+				"message": "Too big: expected string to have <=64 characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["parentRunId"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["parentRunId"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["parentRunId"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["parentRunId"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"parentRunId": "5",
+			"parentSpanId": "span-1",
+			"kind": "delegate",
+			"team": "team-1",
+			"to": "agent-1"
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["parentRunId"],
+				"message": "Invalid input: expected string, received array"
+			},
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["parentRunId"],
+				"message": "Too small: expected array to have >=1 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["parentRunId"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["parentRunId"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["parentSpanId"],
+				"message": "Too small: expected string to have >=1 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"parentRunId": "run-1",
+			"parentSpanId": "x",
+			"kind": "delegate",
+			"team": "team-1",
+			"to": "agent-1"
+		}
+	},
+	{
+		"output": {
+			"parentRunId": "run-1",
+			"parentSpanId": "  x  ",
+			"kind": "delegate",
+			"team": "team-1",
+			"to": "agent-1"
+		}
+	},
+	{
+		"output": {
+			"parentRunId": "run-1",
+			"parentSpanId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"kind": "delegate",
+			"team": "team-1",
+			"to": "agent-1"
+		}
+	},
+	{
+		"output": {
+			"parentRunId": "run-1",
+			"parentSpanId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"kind": "delegate",
+			"team": "team-1",
+			"to": "agent-1"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 64,
+				"inclusive": true,
+				"path": ["parentSpanId"],
+				"message": "Too big: expected string to have <=64 characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["parentSpanId"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["parentSpanId"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["parentSpanId"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["parentSpanId"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"parentRunId": "run-1",
+			"parentSpanId": "5",
+			"kind": "delegate",
+			"team": "team-1",
+			"to": "agent-1"
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["parentSpanId"],
+				"message": "Invalid input: expected string, received array"
+			},
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["parentSpanId"],
+				"message": "Too small: expected array to have >=1 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["parentSpanId"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["parentSpanId"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"parentRunId": "run-1",
+			"parentSpanId": "span-1",
+			"kind": "delegate",
+			"team": "team-1",
+			"to": "agent-1"
+		}
+	},
+	{
+		"output": {
+			"parentRunId": "run-1",
+			"parentSpanId": "span-1",
+			"kind": "ask",
+			"team": "team-1",
+			"to": "agent-1"
+		}
+	},
+	{
+		"output": {
+			"parentRunId": "run-1",
+			"parentSpanId": "span-1",
+			"kind": "report",
+			"team": "team-1",
+			"to": "agent-1"
+		}
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["delegate", "ask", "report"],
+				"path": ["kind"],
+				"message": "Invalid option: expected one of \"delegate\"|\"ask\"|\"report\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["delegate", "ask", "report"],
+				"path": ["kind"],
+				"message": "Invalid option: expected one of \"delegate\"|\"ask\"|\"report\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["delegate", "ask", "report"],
+				"path": ["kind"],
+				"message": "Invalid option: expected one of \"delegate\"|\"ask\"|\"report\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["delegate", "ask", "report"],
+				"path": ["kind"],
+				"message": "Invalid option: expected one of \"delegate\"|\"ask\"|\"report\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["delegate", "ask", "report"],
+				"path": ["kind"],
+				"message": "Invalid option: expected one of \"delegate\"|\"ask\"|\"report\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["delegate", "ask", "report"],
+				"path": ["kind"],
+				"message": "Invalid option: expected one of \"delegate\"|\"ask\"|\"report\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["delegate", "ask", "report"],
+				"path": ["kind"],
+				"message": "Invalid option: expected one of \"delegate\"|\"ask\"|\"report\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["delegate", "ask", "report"],
+				"path": ["kind"],
+				"message": "Invalid option: expected one of \"delegate\"|\"ask\"|\"report\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["delegate", "ask", "report"],
+				"path": ["kind"],
+				"message": "Invalid option: expected one of \"delegate\"|\"ask\"|\"report\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["delegate", "ask", "report"],
+				"path": ["kind"],
+				"message": "Invalid option: expected one of \"delegate\"|\"ask\"|\"report\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["delegate", "ask", "report"],
+				"path": ["kind"],
+				"message": "Invalid option: expected one of \"delegate\"|\"ask\"|\"report\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["team"],
+				"message": "Too small: expected string to have >=1 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"parentRunId": "run-1",
+			"parentSpanId": "span-1",
+			"kind": "delegate",
+			"team": "x",
+			"to": "agent-1"
+		}
+	},
+	{
+		"output": {
+			"parentRunId": "run-1",
+			"parentSpanId": "span-1",
+			"kind": "delegate",
+			"team": "  x  ",
+			"to": "agent-1"
+		}
+	},
+	{
+		"output": {
+			"parentRunId": "run-1",
+			"parentSpanId": "span-1",
+			"kind": "delegate",
+			"team": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"to": "agent-1"
+		}
+	},
+	{
+		"output": {
+			"parentRunId": "run-1",
+			"parentSpanId": "span-1",
+			"kind": "delegate",
+			"team": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"to": "agent-1"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 64,
+				"inclusive": true,
+				"path": ["team"],
+				"message": "Too big: expected string to have <=64 characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["team"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["team"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["team"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["team"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"parentRunId": "run-1",
+			"parentSpanId": "span-1",
+			"kind": "delegate",
+			"team": "5",
+			"to": "agent-1"
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["team"],
+				"message": "Invalid input: expected string, received array"
+			},
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["team"],
+				"message": "Too small: expected array to have >=1 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["team"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["team"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["to"],
+				"message": "Too small: expected string to have >=1 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"parentRunId": "run-1",
+			"parentSpanId": "span-1",
+			"kind": "delegate",
+			"team": "team-1",
+			"to": "x"
+		}
+	},
+	{
+		"output": {
+			"parentRunId": "run-1",
+			"parentSpanId": "span-1",
+			"kind": "delegate",
+			"team": "team-1",
+			"to": "  x  "
+		}
+	},
+	{
+		"output": {
+			"parentRunId": "run-1",
+			"parentSpanId": "span-1",
+			"kind": "delegate",
+			"team": "team-1",
+			"to": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"output": {
+			"parentRunId": "run-1",
+			"parentSpanId": "span-1",
+			"kind": "delegate",
+			"team": "team-1",
+			"to": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 64,
+				"inclusive": true,
+				"path": ["to"],
+				"message": "Too big: expected string to have <=64 characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["to"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["to"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["to"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["to"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"parentRunId": "run-1",
+			"parentSpanId": "span-1",
+			"kind": "delegate",
+			"team": "team-1",
+			"to": "5"
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["to"],
+				"message": "Invalid input: expected string, received array"
+			},
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["to"],
+				"message": "Too small: expected array to have >=1 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["to"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["to"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["parentRunId"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["parentSpanId"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["delegate", "ask", "report"],
+				"path": ["kind"],
+				"message": "Invalid option: expected one of \"delegate\"|\"ask\"|\"report\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["team"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["to"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["parentRunId"],
+				"message": "Too small: expected string to have >=1 characters"
+			},
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["parentSpanId"],
+				"message": "Too small: expected string to have >=1 characters"
+			},
+			{
+				"code": "invalid_value",
+				"values": ["delegate", "ask", "report"],
+				"path": ["kind"],
+				"message": "Invalid option: expected one of \"delegate\"|\"ask\"|\"report\""
+			},
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["team"],
+				"message": "Too small: expected string to have >=1 characters"
+			},
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["to"],
+				"message": "Too small: expected string to have >=1 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"parentRunId": "run-1",
+			"parentSpanId": "span-1",
+			"kind": "delegate",
+			"team": "team-1",
+			"to": "agent-1"
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["parentRunId"],
+				"message": "Invalid input: expected string, received undefined"
+			},
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["parentSpanId"],
+				"message": "Invalid input: expected string, received undefined"
+			},
+			{
+				"code": "invalid_value",
+				"values": ["delegate", "ask", "report"],
+				"path": ["kind"],
+				"message": "Invalid option: expected one of \"delegate\"|\"ask\"|\"report\""
+			},
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["team"],
+				"message": "Invalid input: expected string, received undefined"
+			},
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["to"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received NaN"
+			}
+		]
+	}
+]

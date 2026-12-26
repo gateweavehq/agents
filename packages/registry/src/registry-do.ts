@@ -65,7 +65,6 @@ import {
 	type PullRequestReview,
 	RELEASE_SCRIPT_MODEL,
 	RELEASE_SCRIPT_PROVIDER,
-	REPOSITORY_PROVIDERS,
 	REVIEW_MESSAGE_LIMIT,
 	type RecallInput,
 	type RecallOutcome,
@@ -219,6 +218,16 @@ import {
 	queueConversationsOf,
 	queuedConversations,
 } from "./forget";
+import {
+	applicationState,
+	flag,
+	optionalVersion,
+	positiveWhole,
+	repositoryProvider,
+	requestId,
+	evidencePullNumber as safePositive,
+	textAtMost,
+} from "./inline-checks";
 import { configuredJurisdiction, objectsIn } from "./jurisdiction";
 import { mailDraftScope, projectMailIngress } from "./mail-ingress";
 import { agentServers, BIND_UNSENT_SECRETS, bindUnsentSecrets, turnServers } from "./mcp-servers";
@@ -1094,12 +1103,12 @@ export class RegistryDO extends DurableObject {
 	}
 
 	getAsset(assetId: string, version?: number): AssetDetail | null {
-		const at = z.number().int().positive().optional().parse(version);
+		const at = zodParse(optionalVersion, version);
 		return getAsset(this.#db, zodParse(id, assetId), at);
 	}
 
 	getAssetVersion(assetId: string, version?: number): AssetVersion | null {
-		const at = z.number().int().positive().optional().parse(version);
+		const at = zodParse(optionalVersion, version);
 		return getAssetVersion(this.#db, zodParse(id, assetId), at);
 	}
 
@@ -1645,8 +1654,9 @@ export class RegistryDO extends DurableObject {
 		via?: TurnVia,
 	): Promise<ConversationTurn | ProviderRefusal> {
 		const conversation = zodParse(id, conversationId);
-		const message = z.string().max(REVIEW_MESSAGE_LIMIT).parse(text);
-		if (via !== undefined) return this.#beginNestedTurn(conversation, message, turnVia.parse(via));
+		const message = zodParse(textAtMost(REVIEW_MESSAGE_LIMIT), text);
+		if (via !== undefined)
+			return this.#beginNestedTurn(conversation, message, zodParse(turnVia, via));
 		const parties = conversationParties(this.#db, conversation);
 		if (!parties) return refused("This conversation was deleted");
 		if (parties.rootId !== null) {
@@ -1787,7 +1797,7 @@ export class RegistryDO extends DurableObject {
 		attemptId?: string,
 	): Promise<ConversationTurn | ProviderRefusal> {
 		const conversation = zodParse(id, conversationId);
-		const message = z.string().max(REVIEW_MESSAGE_LIMIT).parse(text);
+		const message = zodParse(textAtMost(REVIEW_MESSAGE_LIMIT), text);
 		// A callback from before the upgrade may only start a row from before the upgrade.
 		const attempt = attemptId === undefined ? null : zodParse(id, attemptId);
 		const parties = conversationParties(this.#db, conversation);
@@ -2162,7 +2172,7 @@ export class RegistryDO extends DurableObject {
 		attemptId?: string,
 	): Promise<ConversationTurn | ProviderRefusal> {
 		const conversation = zodParse(id, conversationId);
-		const message = z.string().max(REVIEW_MESSAGE_LIMIT).parse(text);
+		const message = zodParse(textAtMost(REVIEW_MESSAGE_LIMIT), text);
 		const attempt = attemptId === undefined ? null : zodParse(id, attemptId);
 		const parties = conversationParties(this.#db, conversation);
 		if (!parties || parties.triggerId === null) {
@@ -2299,7 +2309,7 @@ export class RegistryDO extends DurableObject {
 		text: string,
 	): Promise<ConversationTurn | ProviderRefusal> {
 		const conversation = zodParse(id, conversationId);
-		const message = z.string().max(REVIEW_MESSAGE_LIMIT).parse(text);
+		const message = zodParse(textAtMost(REVIEW_MESSAGE_LIMIT), text);
 		const parties = conversationParties(this.#db, conversation);
 		if (!parties || parties.triggerId !== null) {
 			return refused("This conversation was not opened by an outside task");
@@ -2863,7 +2873,7 @@ export class RegistryDO extends DurableObject {
 			.where(eq(schema.repositories.id, repository))
 			.get();
 		const key = evidenceKey(repository, number, head);
-		const missing = z.boolean().parse(missingWhy);
+		const missing = zodParse(flag, missingWhy);
 		let draining = false;
 		this.#write(() => {
 			const now = Date.now();
@@ -2905,7 +2915,7 @@ export class RegistryDO extends DurableObject {
 		if (!(this.env as { AGENTS_TEST_HARNESS?: string }).AGENTS_TEST_HARNESS) return false;
 		const repository = this.#liveRepositoryOf("github", externalId);
 		if (!repository) return false;
-		const number = z.number().int().positive().parse(pullNumber);
+		const number = zodParse(positiveWhole, pullNumber);
 		return this.#write(() => {
 			const retention = this.#pullRequestEvidenceRetention(repository, number);
 			if (!retention) return false;
@@ -4085,7 +4095,7 @@ export class RegistryDO extends DurableObject {
 		connection: string,
 	): Promise<string | null> {
 		const installation = zodParse(id, installationId);
-		const token = z.string().max(100).parse(connection);
+		const token = zodParse(textAtMost(100), connection);
 		while (this.#evidenceDisconnecting.get(installation)) {
 			await this.#evidenceDisconnecting.get(installation)?.promise;
 		}
@@ -4121,8 +4131,8 @@ export class RegistryDO extends DurableObject {
 		generation?: string,
 	): Promise<string[]> {
 		const installation = zodParse(id, installationId);
-		const token = connection === undefined ? undefined : z.string().max(100).parse(connection);
-		const request = generation === undefined ? undefined : z.string().uuid().parse(generation);
+		const token = connection === undefined ? undefined : zodParse(textAtMost(100), connection);
+		const request = generation === undefined ? undefined : zodParse(requestId, generation);
 		const data = zodParse(installationRepositories(installation), inputs);
 		if (this.#evidenceDisconnecting.has(installation)) return [];
 		const scopeKey = `check-evidence-connection:${installation}`;
@@ -4241,7 +4251,7 @@ export class RegistryDO extends DurableObject {
 
 	async removeInstallation(installationId: string, connection?: string): Promise<void> {
 		const installation = zodParse(id, installationId);
-		const token = connection === undefined ? undefined : z.string().max(100).parse(connection);
+		const token = connection === undefined ? undefined : zodParse(textAtMost(100), connection);
 		if (token) {
 			const stale = this.#write(() => {
 				if (moveStateNow(this.ctx.storage, Date.now())) throw new Error(MOVING_MESSAGE);
@@ -4385,7 +4395,7 @@ export class RegistryDO extends DurableObject {
 			.from(schema.repositories)
 			.where(eq(schema.repositories.id, repository))
 			.get();
-		const number = z.number().int().positive().parse(pullNumber);
+		const number = zodParse(positiveWhole, pullNumber);
 		const token = connection === undefined ? undefined : zodParse(registryKey, connection);
 		const admitted = this.#write(() => {
 			if (moveStateNow(this.ctx.storage, Date.now())) throw new Error(MOVING_MESSAGE);
@@ -4445,11 +4455,9 @@ export class RegistryDO extends DurableObject {
 		if (provider !== "github") return false;
 		const installation = zodParse(id, installationId);
 		const external = zodParse(externalRepositoryId, externalId);
-		const number = z.number().int().positive().parse(pullNumber);
+		const number = zodParse(positiveWhole, pullNumber);
 		const scopedObservation =
-			observationVersion === undefined
-				? undefined
-				: z.number().int().positive().parse(observationVersion);
+			observationVersion === undefined ? undefined : zodParse(positiveWhole, observationVersion);
 		const scopedConnection =
 			connection === undefined ? undefined : zodParse(registryKey, connection);
 		const queued = this.#write(() => {
@@ -4703,13 +4711,11 @@ export class RegistryDO extends DurableObject {
 			.from(schema.repositories)
 			.where(eq(schema.repositories.id, repository))
 			.get();
-		const number = z.number().int().positive().parse(pullNumber);
-		const to = z.enum(APPLICATION_STATES).parse(state);
-		const observed = z.number().int().positive().parse(observedAt);
+		const number = zodParse(positiveWhole, pullNumber);
+		const to = zodParse(applicationState, state);
+		const observed = zodParse(positiveWhole, observedAt);
 		const admittedVersion =
-			observationVersion === undefined
-				? undefined
-				: z.number().int().positive().max(Number.MAX_SAFE_INTEGER).parse(observationVersion);
+			observationVersion === undefined ? undefined : zodParse(safePositive, observationVersion);
 		const known = this.#write(() => {
 			const now = Date.now();
 			if (moveStateNow(this.ctx.storage, now)) throw new Error(MOVING_MESSAGE);
@@ -4886,8 +4892,8 @@ export class RegistryDO extends DurableObject {
 	): Promise<boolean> {
 		const installation = zodParse(registryKey, installationId);
 		const external = zodParse(registryKey, externalId);
-		const which = z.enum(REPOSITORY_PROVIDERS).parse(provider);
-		const number = z.number().int().positive().parse(pullNumber);
+		const which = zodParse(repositoryProvider, provider);
+		const number = zodParse(positiveWhole, pullNumber);
 		const commit = z
 			.string()
 			.regex(/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/)
@@ -5612,7 +5618,7 @@ export class RegistryDO extends DurableObject {
 			.from(schema.repositories)
 			.where(
 				and(
-					eq(schema.repositories.provider, z.enum(REPOSITORY_PROVIDERS).parse(provider)),
+					eq(schema.repositories.provider, zodParse(repositoryProvider, provider)),
 					eq(schema.repositories.externalId, zodParse(registryKey, externalId)),
 					isNull(schema.repositories.removedAt),
 				),

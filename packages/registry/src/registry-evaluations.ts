@@ -7,6 +7,7 @@ import {
 } from "@gateweave/agents-model";
 import { zodParse } from "@gateweave/agents-model/schema";
 import { eq } from "drizzle-orm";
+import * as v from "valibot";
 import { z } from "zod";
 import * as schema from "./db/schema";
 import {
@@ -258,10 +259,10 @@ export class RegistryEvaluations {
 
 	recordRunStartingRevision(runId: string, revision: unknown, runtimePolicy?: unknown): void {
 		const run = zodParse(id, runId);
-		const start = runStartingRevision.parse(revision);
-		const policy = evaluationRuntimePolicy.safeParse(runtimePolicy);
+		const start = zodParse(runStartingRevision, revision);
+		const policy = v.safeParse(evaluationRuntimePolicy, runtimePolicy);
 		this.#write(() =>
-			recordRunStartingRevision(this.#db, run, start, policy.success ? policy.data : undefined),
+			recordRunStartingRevision(this.#db, run, start, policy.success ? policy.output : undefined),
 		);
 	}
 }

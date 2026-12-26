@@ -1,6 +1,6 @@
 import { registryRowId as id, type ScanResult, scanResult } from "@gateweave/agents-model";
 import { zodParse } from "@gateweave/agents-model/schema";
-import { z } from "zod";
+import { flag, textUpTo } from "./inline-checks";
 import { requestScans } from "./queue";
 import { rowIds } from "./registry-keys";
 import { applyScan, recordScanError, type ScanOutcome } from "./scans";
@@ -40,7 +40,7 @@ export class RegistryScans {
 	 */
 	async requestScans(repositoryIds: string[], force = false): Promise<number> {
 		const repositories = zodParse(rowIds, repositoryIds);
-		const forced = z.boolean().parse(force);
+		const forced = zodParse(flag, force);
 		const queued = this.#write(() => requestScans(this.#db, repositories, Date.now(), forced));
 		await this.#scheduleAlarm();
 		return queued;
@@ -64,7 +64,7 @@ export class RegistryScans {
 
 	recordScanError(repositoryId: string, message: string): boolean {
 		const repository = zodParse(id, repositoryId);
-		const text = z.string().min(1).max(1000).parse(message);
+		const text = zodParse(textUpTo(1000), message);
 		return this.#write(() => recordScanError(this.#db, repository, text, Date.now()));
 	}
 }

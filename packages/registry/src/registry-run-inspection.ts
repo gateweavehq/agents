@@ -15,8 +15,8 @@ import {
 } from "@gateweave/agents-model";
 import { zodParse } from "@gateweave/agents-model/schema";
 import * as v from "valibot";
-import { z } from "zod";
 import { conversationParties, startReplay } from "./conversations";
+import { wholeNumber } from "./inline-checks";
 import { getAgent } from "./queries";
 import { activeRuns, getRun, listNestedRuns, listReplays, listRuns, runUsage } from "./runs";
 import type { Db } from "./state";
@@ -111,7 +111,7 @@ export class RegistryRunInspection {
 		admin: boolean,
 	): { conversationId: string } | ProviderRefusal {
 		const run = getRun(this.#db, zodParse(id, runId), this.#idleMinutes());
-		const at = z.number().int().nonnegative().parse(step);
+		const at = zodParse(wholeNumber, step);
 		const by = zodParse(id, member);
 		if (!run || (run.startedBy !== by && !(admin === true && run.triggerId !== null))) {
 			return refused("Only whoever started a run can replay it, and owners and admins a trigger's");
@@ -171,7 +171,7 @@ export class RegistryRunInspection {
 
 	/** What runs used since `since`, a time. */
 	runUsage(since: number): RunUsage {
-		const from = z.number().int().min(0).parse(since);
+		const from = zodParse(wholeNumber, since);
 		return this.#withExpiredRuns(() => runUsage(this.#db, from));
 	}
 }

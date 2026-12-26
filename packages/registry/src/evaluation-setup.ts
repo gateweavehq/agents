@@ -12,6 +12,7 @@ import {
 	type SandboxRepository,
 } from "@gateweave/agents-model";
 import { and, eq, isNull } from "drizzle-orm";
+import * as v from "valibot";
 import {
 	agentDefinitions,
 	agentMcpServers,
@@ -159,12 +160,12 @@ export function evaluationCandidate(
 }
 
 export function sealEvaluationSetup(candidate: Candidate): RunEvaluationSetup {
-	const manifest = evaluationSetupManifest.safeParse({
+	const manifest = v.safeParse(evaluationSetupManifest, {
 		...candidate.manifest,
 		digest: stateDigest(canonicalEvaluationSetup(candidate.manifest)),
 	});
 	return manifest.success
-		? { manifest: manifest.data, repositoryId: candidate.repository.externalId }
+		? { manifest: manifest.output, repositoryId: candidate.repository.externalId }
 		: { reason: "capture-unavailable" };
 }
 
@@ -187,21 +188,24 @@ export function getEvaluationSetup(db: Db, runId: string): EvaluationSetupPrevie
 	if (!row.conversation) return blocked("conversation-removed");
 	if (!row.setup) return blocked("historical");
 	if ("reason" in row.setup) return blocked(row.setup.reason);
-	const parsed = evaluationSetupManifest.safeParse(row.setup.manifest);
-	if (!parsed.success || stateDigest(canonicalEvaluationSetup(parsed.data)) !== parsed.data.digest)
+	const parsed = v.safeParse(evaluationSetupManifest, row.setup.manifest);
+	if (
+		!parsed.success ||
+		stateDigest(canonicalEvaluationSetup(parsed.output)) !== parsed.output.digest
+	)
 		return blocked("policy-mismatch");
-	const { instructions } = parsed.data;
+	const { instructions } = parsed.output;
 	if (
 		instructionVersion(db, instructions.assetId, instructions.version)?.hash !== instructions.hash
 	)
 		return blocked("instructions-unavailable");
-	const revision = runStartingRevision.safeParse(row.revision);
+	const revision = v.safeParse(runStartingRevision, row.revision);
 	if (!revision.success) return blocked("checkout-missing");
-	if (row.setup.repositoryId !== revision.data.repositoryId) return blocked("checkout-mismatch");
+	if (row.setup.repositoryId !== revision.output.repositoryId) return blocked("checkout-mismatch");
 	if (
-		row.setup.runtimePolicy?.toolPolicy !== parsed.data.toolPolicy ||
-		row.setup.runtimePolicy?.runnerPolicy !== parsed.data.runnerPolicy
+		row.setup.runtimePolicy?.toolPolicy !== parsed.output.toolPolicy ||
+		row.setup.runtimePolicy?.runnerPolicy !== parsed.output.runnerPolicy
 	)
 		return blocked("policy-mismatch");
-	return { status: "pinnable", manifest: parsed.data, startingRevision: revision.data };
+	return { status: "pinnable", manifest: parsed.output, startingRevision: revision.output };
 }

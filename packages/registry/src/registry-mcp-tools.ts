@@ -9,7 +9,7 @@ import {
 	mcpToolObservation,
 } from "@gateweave/agents-model";
 import { zodParse } from "@gateweave/agents-model/schema";
-import { z } from "zod";
+import { digestText, flag, positiveWhole } from "./inline-checks";
 import { recordMcpCheck } from "./mcp-servers";
 import {
 	acceptMcpToolPin,
@@ -68,7 +68,7 @@ export class RegistryMcpTools {
 
 	/** Saves the workspace's policy for changed MCP tool definitions. */
 	setPolicy(autoAccept: boolean, setBy: string): McpToolPolicy {
-		const accept = z.boolean().parse(autoAccept);
+		const accept = zodParse(flag, autoAccept);
 		const actor = zodParse(id, setBy);
 		return this.#write(() => setMcpToolPolicy(this.#db, accept, actor, Date.now()));
 	}
@@ -92,8 +92,8 @@ export class RegistryMcpTools {
 	accept(assetId: string, version: number, pendingDigest: string, acceptedBy: string) {
 		const asset = zodParse(id, assetId);
 		const actor = zodParse(id, acceptedBy);
-		const pinned = z.number().int().positive().parse(version);
-		const digest = z.string().length(64).parse(pendingDigest);
+		const pinned = zodParse(positiveWhole, version);
+		const digest = zodParse(digestText, pendingDigest);
 		const accepted = this.#write(() =>
 			acceptMcpToolPin(this.#db, asset, pinned, digest, actor, Date.now()),
 		);

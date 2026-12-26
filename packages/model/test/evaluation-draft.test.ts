@@ -1,3 +1,4 @@
+import * as v from "valibot";
 import { expect, it } from "vitest";
 import { canonicalEvaluationSetup, evaluationSetupManifest } from "../src";
 
@@ -26,11 +27,11 @@ it("defines the exact ordered UTF-8 payload for a v1 evaluation setup", async ()
 		byte.toString(16).padStart(2, "0"),
 	).join("");
 	expect(digest).toBe("5b3849dd95c2af4e58b2601e06cd1b039ad85870ebe54816b8dfc05c2021fa47");
-	expect(evaluationSetupManifest.safeParse({ ...setup, digest }).success).toBe(true);
+	expect(v.safeParse(evaluationSetupManifest, { ...setup, digest }).success).toBe(true);
 	expect(
-		evaluationSetupManifest.safeParse({ ...setup, digest, runnerPolicy: "custom" }).success,
+		v.safeParse(evaluationSetupManifest, { ...setup, digest, runnerPolicy: "custom" }).success,
 	).toBe(false);
-	expect(evaluationSetupManifest.safeParse({ ...setup, digest, prompt: "private" }).success).toBe(
-		false,
-	);
+	expect(
+		v.safeParse(evaluationSetupManifest, { ...setup, digest, prompt: "private" }).success,
+	).toBe(false);
 });

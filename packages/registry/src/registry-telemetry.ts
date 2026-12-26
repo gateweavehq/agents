@@ -8,7 +8,7 @@ import {
 	telemetryInput,
 } from "@gateweave/agents-model";
 import { zodParse } from "@gateweave/agents-model/schema";
-import { z } from "zod";
+import { headerMap, setterName, wholeNumber } from "./inline-checks";
 import type { Sealer } from "./secrets";
 import type { Db } from "./state";
 import {
@@ -61,7 +61,7 @@ export class RegistryTelemetry {
 	/** Saves where traces go, with the headers sealed, in place of the earlier settings. */
 	async set(input: TelemetryInput, setBy: string): Promise<TelemetrySettings | ProviderRefusal> {
 		const { endpoint, headers } = zodParse(telemetryInput, input);
-		const by = z.string().trim().min(1).max(200).parse(setBy);
+		const by = zodParse(setterName, setBy);
 		let sealedHeaders: string | null = null;
 		if (headers.length > 0) {
 			const sealer = await this.#sealerOf();
@@ -96,7 +96,7 @@ export class RegistryTelemetry {
 		try {
 			if ("unavailable" in sealer) throw new Error(sealer.unavailable);
 			const opened = await this.#open(sealer, TELEMETRY_PLACE, stored.sealedHeaders);
-			const headers = z.record(z.string(), z.string()).parse(JSON.parse(opened.plaintext));
+			const headers = zodParse(headerMap, JSON.parse(opened.plaintext));
 			return { url, headers, setAt: stored.setAt };
 		} catch {
 			this.#write(() =>
@@ -116,7 +116,7 @@ export class RegistryTelemetry {
 
 	/** Keeps how exporting a trace went, for the settings page. */
 	recordExport(setAt: number, result: TelemetryExportResult): boolean {
-		const version = z.number().int().nonnegative().parse(setAt);
+		const version = zodParse(wholeNumber, setAt);
 		const data = zodParse(telemetryExportResult, result);
 		return this.#write(() => recordTelemetryExport(this.#db, version, data, Date.now()));
 	}

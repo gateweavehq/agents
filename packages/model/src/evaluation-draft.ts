@@ -1,4 +1,18 @@
-import { z } from "zod";
+import * as v from "valibot";
+import {
+	boolean,
+	gtValue,
+	integer,
+	matching,
+	maxLength,
+	minLength,
+	object,
+	picklist,
+	pipe,
+	refineWith,
+	strictObject,
+	string,
+} from "./schema";
 import { MODEL_PROVIDERS, type RunStatus } from "./vocabulary";
 
 export interface EvaluationDraft {
@@ -6,22 +20,19 @@ export interface EvaluationDraft {
 	createdAt: number;
 }
 
-export const evaluationExpectationStatus = z.strictObject({
-	configured: z.boolean(),
-	editRevision: z
-		.string()
-		.regex(/^[0-9a-f]{32}$/)
-		.nullable(),
+export const evaluationExpectationStatus = strictObject({
+	configured: boolean(),
+	editRevision: v.nullable(pipe(string(), matching(/^[0-9a-f]{32}$/))),
 });
 
-export type EvaluationExpectationStatus = z.infer<typeof evaluationExpectationStatus>;
+export type EvaluationExpectationStatus = v.InferOutput<typeof evaluationExpectationStatus>;
 
-export const runStartingRevision = z.object({
-	repositoryId: z.string().min(1).max(100),
-	commit: z.string().regex(/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/),
+export const runStartingRevision = object({
+	repositoryId: pipe(string(), minLength(1), maxLength(100)),
+	commit: pipe(string(), matching(/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/)),
 });
 
-export type RunStartingRevision = z.infer<typeof runStartingRevision>;
+export type RunStartingRevision = v.InferOutput<typeof runStartingRevision>;
 
 export function canSaveEvaluationDraft(run: {
 	parentRunId: string | null;
@@ -41,35 +52,36 @@ export function canSaveEvaluationDraft(run: {
 export const EVALUATION_TOOL_POLICY = "gateweave-sandbox-tools-log-v1";
 export const EVALUATION_RUNNER_POLICY = "gateweave-coding-runner-v1";
 
-export const evaluationRuntimePolicy = z.strictObject({
-	toolPolicy: z.string().min(1).max(100),
-	runnerPolicy: z.string().min(1).max(100),
+export const evaluationRuntimePolicy = strictObject({
+	toolPolicy: pipe(string(), minLength(1), maxLength(100)),
+	runnerPolicy: pipe(string(), minLength(1), maxLength(100)),
 });
 
-export type EvaluationRuntimePolicy = z.infer<typeof evaluationRuntimePolicy>;
+export type EvaluationRuntimePolicy = v.InferOutput<typeof evaluationRuntimePolicy>;
 
-const sha256 = z.string().regex(/^[0-9a-f]{64}$/);
-export const evaluationSetupManifest = z.strictObject({
-	version: z.literal(1),
-	engine: z.literal("gateweave"),
-	provider: z.enum(MODEL_PROVIDERS),
-	model: z
-		.string()
-		.min(1)
-		.max(200)
-		.regex(/^[\x21-\x7e]+$/)
-		.refine((id) => !id.includes("://")),
-	instructions: z.strictObject({
-		assetId: z.string().min(1).max(64),
-		version: z.number().int().positive(),
-		hash: sha256,
+const sha256 = () => pipe(string(), matching(/^[0-9a-f]{64}$/));
+export const evaluationSetupManifest = strictObject({
+	version: picklist([1]),
+	engine: picklist(["gateweave"]),
+	provider: picklist(MODEL_PROVIDERS),
+	model: pipe(
+		string(),
+		minLength(1),
+		maxLength(200),
+		matching(/^[\x21-\x7e]+$/),
+		refineWith((id: string) => (id.includes("://") ? "Invalid input" : null)),
+	),
+	instructions: strictObject({
+		assetId: pipe(string(), minLength(1), maxLength(64)),
+		version: pipe(integer(), gtValue(0)),
+		hash: sha256(),
 	}),
-	toolPolicy: z.literal(EVALUATION_TOOL_POLICY),
-	runnerPolicy: z.literal(EVALUATION_RUNNER_POLICY),
-	digest: sha256,
+	toolPolicy: picklist([EVALUATION_TOOL_POLICY]),
+	runnerPolicy: picklist([EVALUATION_RUNNER_POLICY]),
+	digest: sha256(),
 });
 
-export type EvaluationSetupManifest = z.infer<typeof evaluationSetupManifest>;
+export type EvaluationSetupManifest = v.InferOutput<typeof evaluationSetupManifest>;
 
 /** V1 hashes the UTF-8 JSON array below in this exact order, with no whitespace or digest field. */
 export function canonicalEvaluationSetup(setup: Omit<EvaluationSetupManifest, "digest">): string {

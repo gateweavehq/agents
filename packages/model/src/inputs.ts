@@ -491,8 +491,8 @@ export const MAX_TEAM_EDGES = 200;
 
 /**
  * zod's twin of `registryRowId` (review-continuation.ts), for the zod objects that still hold a
- * row id: a nested turn's edge here, and the registry's outside-task and trigger-delivery
- * objects. It goes when they move (AGT-391).
+ * row id: the registry's outside-task and trigger-delivery objects. It goes when they move
+ * (AGT-391).
  */
 export const registryId = z.string().min(1).max(64);
 
@@ -1257,17 +1257,17 @@ export type RunCursor = v.InferOutput<typeof runCursor>;
 export const TEAM_TURN_LIMITS = { depth: 4, perTurn: 8, perMessage: 32 };
 
 /** The edge a nested turn comes through, as the turn that takes it asks for it. */
-export const turnVia = z.object({
-	parentRunId: z.string().min(1).max(64),
+export const turnVia = object({
+	parentRunId: pipe(string(), minLength(1), maxLength(64)),
 	/** The caller's span for the call, which the nested run points back to. */
-	parentSpanId: z.string().min(1).max(64),
-	kind: z.enum(TEAM_EDGE_KINDS),
+	parentSpanId: pipe(string(), minLength(1), maxLength(64)),
+	kind: picklist(TEAM_EDGE_KINDS),
 	/** The team whose graph has the edge. */
-	team: registryId,
+	team: registryRowId,
 	/** The member it goes to: an agent, or a team reached through its lead. */
-	to: registryId,
+	to: registryRowId,
 });
-export type TurnVia = z.input<typeof turnVia>;
+export type TurnVia = v.InferInput<typeof turnVia>;
 
 /** What checking an MCP server found: its tools, or why it could not be reached. */
 export const mcpCheckResult = discriminatedUnion("ok", [

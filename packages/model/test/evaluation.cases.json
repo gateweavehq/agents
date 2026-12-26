@@ -1,0 +1,3215 @@
+[
+	{
+		"output": {
+			"configured": true,
+			"editRevision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"output": {
+			"configured": false,
+			"editRevision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "boolean",
+				"code": "invalid_type",
+				"path": ["configured"],
+				"message": "Invalid input: expected boolean, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "boolean",
+				"code": "invalid_type",
+				"path": ["configured"],
+				"message": "Invalid input: expected boolean, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "boolean",
+				"code": "invalid_type",
+				"path": ["configured"],
+				"message": "Invalid input: expected boolean, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "boolean",
+				"code": "invalid_type",
+				"path": ["configured"],
+				"message": "Invalid input: expected boolean, received undefined"
+			}
+		]
+	},
+	{
+		"output": {
+			"configured": true,
+			"editRevision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "boolean",
+				"code": "invalid_type",
+				"path": ["configured"],
+				"message": "Invalid input: expected boolean, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "boolean",
+				"code": "invalid_type",
+				"path": ["configured"],
+				"message": "Invalid input: expected boolean, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "boolean",
+				"code": "invalid_type",
+				"path": ["configured"],
+				"message": "Invalid input: expected boolean, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "boolean",
+				"code": "invalid_type",
+				"path": ["configured"],
+				"message": "Invalid input: expected boolean, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "boolean",
+				"code": "invalid_type",
+				"path": ["configured"],
+				"message": "Invalid input: expected boolean, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"configured": true,
+			"editRevision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{32}$/",
+				"path": ["editRevision"],
+				"message": "Invalid string: must match pattern /^[0-9a-f]{32}$/"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{32}$/",
+				"path": ["editRevision"],
+				"message": "Invalid string: must match pattern /^[0-9a-f]{32}$/"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{32}$/",
+				"path": ["editRevision"],
+				"message": "Invalid string: must match pattern /^[0-9a-f]{32}$/"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{32}$/",
+				"path": ["editRevision"],
+				"message": "Invalid string: must match pattern /^[0-9a-f]{32}$/"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{32}$/",
+				"path": ["editRevision"],
+				"message": "Invalid string: must match pattern /^[0-9a-f]{32}$/"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{32}$/",
+				"path": ["editRevision"],
+				"message": "Invalid string: must match pattern /^[0-9a-f]{32}$/"
+			}
+		]
+	},
+	{
+		"output": {
+			"configured": true,
+			"editRevision": null
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["editRevision"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["editRevision"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["editRevision"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{32}$/",
+				"path": ["editRevision"],
+				"message": "Invalid string: must match pattern /^[0-9a-f]{32}$/"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["editRevision"],
+				"message": "Invalid input: expected string, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["editRevision"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["editRevision"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "boolean",
+				"code": "invalid_type",
+				"path": ["configured"],
+				"message": "Invalid input: expected boolean, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["editRevision"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "unrecognized_keys",
+				"keys": ["extra"],
+				"path": [],
+				"message": "Unrecognized key: \"extra\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "boolean",
+				"code": "invalid_type",
+				"path": ["configured"],
+				"message": "Invalid input: expected boolean, received undefined"
+			},
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["editRevision"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"repositoryId": "R_1",
+			"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["repositoryId"],
+				"message": "Too small: expected string to have >=1 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"repositoryId": "x",
+			"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"output": {
+			"repositoryId": "  x  ",
+			"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"output": {
+			"repositoryId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"output": {
+			"repositoryId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 100,
+				"inclusive": true,
+				"path": ["repositoryId"],
+				"message": "Too big: expected string to have <=100 characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["repositoryId"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["repositoryId"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["repositoryId"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["repositoryId"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"repositoryId": "5",
+			"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["repositoryId"],
+				"message": "Invalid input: expected string, received array"
+			},
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["repositoryId"],
+				"message": "Too small: expected array to have >=1 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["repositoryId"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["repositoryId"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"repositoryId": "R_1",
+			"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"output": {
+			"repositoryId": "R_1",
+			"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/",
+				"path": ["commit"],
+				"message": "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/",
+				"path": ["commit"],
+				"message": "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/",
+				"path": ["commit"],
+				"message": "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/",
+				"path": ["commit"],
+				"message": "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/",
+				"path": ["commit"],
+				"message": "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/",
+				"path": ["commit"],
+				"message": "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["commit"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["commit"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["commit"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["commit"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/",
+				"path": ["commit"],
+				"message": "Invalid string: must match pattern /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["commit"],
+				"message": "Invalid input: expected string, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["commit"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["commit"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["repositoryId"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["commit"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"output": {
+			"repositoryId": "R_1",
+			"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["repositoryId"],
+				"message": "Invalid input: expected string, received undefined"
+			},
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["commit"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"toolPolicy": "gateweave-sandbox-tools-log-v1",
+			"runnerPolicy": "gateweave-coding-runner-v1"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["toolPolicy"],
+				"message": "Too small: expected string to have >=1 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"toolPolicy": "x",
+			"runnerPolicy": "gateweave-coding-runner-v1"
+		}
+	},
+	{
+		"output": {
+			"toolPolicy": "  x  ",
+			"runnerPolicy": "gateweave-coding-runner-v1"
+		}
+	},
+	{
+		"output": {
+			"toolPolicy": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"runnerPolicy": "gateweave-coding-runner-v1"
+		}
+	},
+	{
+		"output": {
+			"toolPolicy": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"runnerPolicy": "gateweave-coding-runner-v1"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 100,
+				"inclusive": true,
+				"path": ["toolPolicy"],
+				"message": "Too big: expected string to have <=100 characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["toolPolicy"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["toolPolicy"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["toolPolicy"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["toolPolicy"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"toolPolicy": "5",
+			"runnerPolicy": "gateweave-coding-runner-v1"
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["toolPolicy"],
+				"message": "Invalid input: expected string, received array"
+			},
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["toolPolicy"],
+				"message": "Too small: expected array to have >=1 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["toolPolicy"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["toolPolicy"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["runnerPolicy"],
+				"message": "Too small: expected string to have >=1 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"toolPolicy": "gateweave-sandbox-tools-log-v1",
+			"runnerPolicy": "x"
+		}
+	},
+	{
+		"output": {
+			"toolPolicy": "gateweave-sandbox-tools-log-v1",
+			"runnerPolicy": "  x  "
+		}
+	},
+	{
+		"output": {
+			"toolPolicy": "gateweave-sandbox-tools-log-v1",
+			"runnerPolicy": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"output": {
+			"toolPolicy": "gateweave-sandbox-tools-log-v1",
+			"runnerPolicy": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 100,
+				"inclusive": true,
+				"path": ["runnerPolicy"],
+				"message": "Too big: expected string to have <=100 characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["runnerPolicy"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["runnerPolicy"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["runnerPolicy"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["runnerPolicy"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"toolPolicy": "gateweave-sandbox-tools-log-v1",
+			"runnerPolicy": "5"
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["runnerPolicy"],
+				"message": "Invalid input: expected string, received array"
+			},
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["runnerPolicy"],
+				"message": "Too small: expected array to have >=1 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["runnerPolicy"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["runnerPolicy"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["toolPolicy"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["runnerPolicy"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "unrecognized_keys",
+				"keys": ["extra"],
+				"path": [],
+				"message": "Unrecognized key: \"extra\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["toolPolicy"],
+				"message": "Invalid input: expected string, received undefined"
+			},
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["runnerPolicy"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["toolPolicy"],
+				"message": "Too small: expected string to have >=1 characters"
+			},
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["runnerPolicy"],
+				"message": "Too small: expected string to have >=1 characters"
+			},
+			{
+				"code": "unrecognized_keys",
+				"keys": ["other"],
+				"path": [],
+				"message": "Unrecognized key: \"other\""
+			}
+		]
+	},
+	{
+		"output": {
+			"version": 1,
+			"engine": "gateweave",
+			"provider": "anthropic",
+			"model": "claude-sonnet-4",
+			"instructions": {
+				"assetId": "asset-1",
+				"version": 2,
+				"hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			},
+			"toolPolicy": "gateweave-sandbox-tools-log-v1",
+			"runnerPolicy": "gateweave-coding-runner-v1",
+			"digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": [1],
+				"path": ["version"],
+				"message": "Invalid input: expected 1"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": [1],
+				"path": ["version"],
+				"message": "Invalid input: expected 1"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": [1],
+				"path": ["version"],
+				"message": "Invalid input: expected 1"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": [1],
+				"path": ["version"],
+				"message": "Invalid input: expected 1"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": [1],
+				"path": ["version"],
+				"message": "Invalid input: expected 1"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": [1],
+				"path": ["version"],
+				"message": "Invalid input: expected 1"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": [1],
+				"path": ["version"],
+				"message": "Invalid input: expected 1"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": [1],
+				"path": ["version"],
+				"message": "Invalid input: expected 1"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": [1],
+				"path": ["version"],
+				"message": "Invalid input: expected 1"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": [1],
+				"path": ["version"],
+				"message": "Invalid input: expected 1"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": [1],
+				"path": ["version"],
+				"message": "Invalid input: expected 1"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": [1],
+				"path": ["version"],
+				"message": "Invalid input: expected 1"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["gateweave"],
+				"path": ["engine"],
+				"message": "Invalid input: expected \"gateweave\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["gateweave"],
+				"path": ["engine"],
+				"message": "Invalid input: expected \"gateweave\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["gateweave"],
+				"path": ["engine"],
+				"message": "Invalid input: expected \"gateweave\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["gateweave"],
+				"path": ["engine"],
+				"message": "Invalid input: expected \"gateweave\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["gateweave"],
+				"path": ["engine"],
+				"message": "Invalid input: expected \"gateweave\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["gateweave"],
+				"path": ["engine"],
+				"message": "Invalid input: expected \"gateweave\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["gateweave"],
+				"path": ["engine"],
+				"message": "Invalid input: expected \"gateweave\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["gateweave"],
+				"path": ["engine"],
+				"message": "Invalid input: expected \"gateweave\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["gateweave"],
+				"path": ["engine"],
+				"message": "Invalid input: expected \"gateweave\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["gateweave"],
+				"path": ["engine"],
+				"message": "Invalid input: expected \"gateweave\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["gateweave"],
+				"path": ["engine"],
+				"message": "Invalid input: expected \"gateweave\""
+			}
+		]
+	},
+	{
+		"output": {
+			"version": 1,
+			"engine": "gateweave",
+			"provider": "anthropic",
+			"model": "claude-sonnet-4",
+			"instructions": {
+				"assetId": "asset-1",
+				"version": 2,
+				"hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			},
+			"toolPolicy": "gateweave-sandbox-tools-log-v1",
+			"runnerPolicy": "gateweave-coding-runner-v1",
+			"digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"output": {
+			"version": 1,
+			"engine": "gateweave",
+			"provider": "openai",
+			"model": "claude-sonnet-4",
+			"instructions": {
+				"assetId": "asset-1",
+				"version": 2,
+				"hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			},
+			"toolPolicy": "gateweave-sandbox-tools-log-v1",
+			"runnerPolicy": "gateweave-coding-runner-v1",
+			"digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"output": {
+			"version": 1,
+			"engine": "gateweave",
+			"provider": "google",
+			"model": "claude-sonnet-4",
+			"instructions": {
+				"assetId": "asset-1",
+				"version": 2,
+				"hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			},
+			"toolPolicy": "gateweave-sandbox-tools-log-v1",
+			"runnerPolicy": "gateweave-coding-runner-v1",
+			"digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"output": {
+			"version": 1,
+			"engine": "gateweave",
+			"provider": "workers-ai",
+			"model": "claude-sonnet-4",
+			"instructions": {
+				"assetId": "asset-1",
+				"version": 2,
+				"hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			},
+			"toolPolicy": "gateweave-sandbox-tools-log-v1",
+			"runnerPolicy": "gateweave-coding-runner-v1",
+			"digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["anthropic", "openai", "google", "workers-ai"],
+				"path": ["provider"],
+				"message": "Invalid option: expected one of \"anthropic\"|\"openai\"|\"google\"|\"workers-ai\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["anthropic", "openai", "google", "workers-ai"],
+				"path": ["provider"],
+				"message": "Invalid option: expected one of \"anthropic\"|\"openai\"|\"google\"|\"workers-ai\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["anthropic", "openai", "google", "workers-ai"],
+				"path": ["provider"],
+				"message": "Invalid option: expected one of \"anthropic\"|\"openai\"|\"google\"|\"workers-ai\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["anthropic", "openai", "google", "workers-ai"],
+				"path": ["provider"],
+				"message": "Invalid option: expected one of \"anthropic\"|\"openai\"|\"google\"|\"workers-ai\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["anthropic", "openai", "google", "workers-ai"],
+				"path": ["provider"],
+				"message": "Invalid option: expected one of \"anthropic\"|\"openai\"|\"google\"|\"workers-ai\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["anthropic", "openai", "google", "workers-ai"],
+				"path": ["provider"],
+				"message": "Invalid option: expected one of \"anthropic\"|\"openai\"|\"google\"|\"workers-ai\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["anthropic", "openai", "google", "workers-ai"],
+				"path": ["provider"],
+				"message": "Invalid option: expected one of \"anthropic\"|\"openai\"|\"google\"|\"workers-ai\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["anthropic", "openai", "google", "workers-ai"],
+				"path": ["provider"],
+				"message": "Invalid option: expected one of \"anthropic\"|\"openai\"|\"google\"|\"workers-ai\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["anthropic", "openai", "google", "workers-ai"],
+				"path": ["provider"],
+				"message": "Invalid option: expected one of \"anthropic\"|\"openai\"|\"google\"|\"workers-ai\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["anthropic", "openai", "google", "workers-ai"],
+				"path": ["provider"],
+				"message": "Invalid option: expected one of \"anthropic\"|\"openai\"|\"google\"|\"workers-ai\""
+			}
+		]
+	},
+	{
+		"output": {
+			"version": 1,
+			"engine": "gateweave",
+			"provider": "anthropic",
+			"model": "gpt-4o",
+			"instructions": {
+				"assetId": "asset-1",
+				"version": 2,
+				"hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			},
+			"toolPolicy": "gateweave-sandbox-tools-log-v1",
+			"runnerPolicy": "gateweave-coding-runner-v1",
+			"digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[\\x21-\\x7e]+$/",
+				"path": ["model"],
+				"message": "Invalid string: must match pattern /^[\\x21-\\x7e]+$/"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[\\x21-\\x7e]+$/",
+				"path": ["model"],
+				"message": "Invalid string: must match pattern /^[\\x21-\\x7e]+$/"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["model"],
+				"message": "Invalid input"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["model"],
+				"message": "Invalid input"
+			}
+		]
+	},
+	{
+		"output": {
+			"version": 1,
+			"engine": "gateweave",
+			"provider": "anthropic",
+			"model": ":/",
+			"instructions": {
+				"assetId": "asset-1",
+				"version": 2,
+				"hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			},
+			"toolPolicy": "gateweave-sandbox-tools-log-v1",
+			"runnerPolicy": "gateweave-coding-runner-v1",
+			"digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["model"],
+				"message": "Too small: expected string to have >=1 characters"
+			},
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[\\x21-\\x7e]+$/",
+				"path": ["model"],
+				"message": "Invalid string: must match pattern /^[\\x21-\\x7e]+$/"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[\\x21-\\x7e]+$/",
+				"path": ["model"],
+				"message": "Invalid string: must match pattern /^[\\x21-\\x7e]+$/"
+			}
+		]
+	},
+	{
+		"output": {
+			"version": 1,
+			"engine": "gateweave",
+			"provider": "anthropic",
+			"model": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+			"instructions": {
+				"assetId": "asset-1",
+				"version": 2,
+				"hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			},
+			"toolPolicy": "gateweave-sandbox-tools-log-v1",
+			"runnerPolicy": "gateweave-coding-runner-v1",
+			"digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 200,
+				"inclusive": true,
+				"path": ["model"],
+				"message": "Too big: expected string to have <=200 characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[\\x21-\\x7e]+$/",
+				"path": ["model"],
+				"message": "Invalid string: must match pattern /^[\\x21-\\x7e]+$/"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "custom",
+				"path": ["model"],
+				"message": "Invalid input"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 200,
+				"inclusive": true,
+				"path": ["model"],
+				"message": "Too big: expected string to have <=200 characters"
+			},
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[\\x21-\\x7e]+$/",
+				"path": ["model"],
+				"message": "Invalid string: must match pattern /^[\\x21-\\x7e]+$/"
+			},
+			{
+				"code": "custom",
+				"path": ["model"],
+				"message": "Invalid input"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["model"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["model"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["model"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["model"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"version": 1,
+			"engine": "gateweave",
+			"provider": "anthropic",
+			"model": "5",
+			"instructions": {
+				"assetId": "asset-1",
+				"version": 2,
+				"hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			},
+			"toolPolicy": "gateweave-sandbox-tools-log-v1",
+			"runnerPolicy": "gateweave-coding-runner-v1",
+			"digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["model"],
+				"message": "Invalid input: expected string, received array"
+			},
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["model"],
+				"message": "Too small: expected array to have >=1 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["model"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["model"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"version": 1,
+			"engine": "gateweave",
+			"provider": "anthropic",
+			"model": "claude-sonnet-4",
+			"instructions": {
+				"assetId": "asset-1",
+				"version": 2,
+				"hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			},
+			"toolPolicy": "gateweave-sandbox-tools-log-v1",
+			"runnerPolicy": "gateweave-coding-runner-v1",
+			"digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["instructions", "assetId"],
+				"message": "Too small: expected string to have >=1 characters"
+			}
+		]
+	},
+	{
+		"output": {
+			"version": 1,
+			"engine": "gateweave",
+			"provider": "anthropic",
+			"model": "claude-sonnet-4",
+			"instructions": {
+				"assetId": "x",
+				"version": 2,
+				"hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			},
+			"toolPolicy": "gateweave-sandbox-tools-log-v1",
+			"runnerPolicy": "gateweave-coding-runner-v1",
+			"digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"output": {
+			"version": 1,
+			"engine": "gateweave",
+			"provider": "anthropic",
+			"model": "claude-sonnet-4",
+			"instructions": {
+				"assetId": "  x  ",
+				"version": 2,
+				"hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			},
+			"toolPolicy": "gateweave-sandbox-tools-log-v1",
+			"runnerPolicy": "gateweave-coding-runner-v1",
+			"digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"output": {
+			"version": 1,
+			"engine": "gateweave",
+			"provider": "anthropic",
+			"model": "claude-sonnet-4",
+			"instructions": {
+				"assetId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"version": 2,
+				"hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			},
+			"toolPolicy": "gateweave-sandbox-tools-log-v1",
+			"runnerPolicy": "gateweave-coding-runner-v1",
+			"digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"output": {
+			"version": 1,
+			"engine": "gateweave",
+			"provider": "anthropic",
+			"model": "claude-sonnet-4",
+			"instructions": {
+				"assetId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"version": 2,
+				"hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			},
+			"toolPolicy": "gateweave-sandbox-tools-log-v1",
+			"runnerPolicy": "gateweave-coding-runner-v1",
+			"digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 64,
+				"inclusive": true,
+				"path": ["instructions", "assetId"],
+				"message": "Too big: expected string to have <=64 characters"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["instructions", "assetId"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["instructions", "assetId"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["instructions", "assetId"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["instructions", "assetId"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"output": {
+			"version": 1,
+			"engine": "gateweave",
+			"provider": "anthropic",
+			"model": "claude-sonnet-4",
+			"instructions": {
+				"assetId": "5",
+				"version": 2,
+				"hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			},
+			"toolPolicy": "gateweave-sandbox-tools-log-v1",
+			"runnerPolicy": "gateweave-coding-runner-v1",
+			"digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["instructions", "assetId"],
+				"message": "Invalid input: expected string, received array"
+			},
+			{
+				"origin": "array",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["instructions", "assetId"],
+				"message": "Too small: expected array to have >=1 items"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["instructions", "assetId"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["instructions", "assetId"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"version": 1,
+			"engine": "gateweave",
+			"provider": "anthropic",
+			"model": "claude-sonnet-4",
+			"instructions": {
+				"assetId": "asset-1",
+				"version": 1,
+				"hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			},
+			"toolPolicy": "gateweave-sandbox-tools-log-v1",
+			"runnerPolicy": "gateweave-coding-runner-v1",
+			"digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "number",
+				"code": "too_small",
+				"minimum": 0,
+				"inclusive": false,
+				"path": ["instructions", "version"],
+				"message": "Too small: expected number to be >0"
+			}
+		]
+	},
+	{
+		"output": {
+			"version": 1,
+			"engine": "gateweave",
+			"provider": "anthropic",
+			"model": "claude-sonnet-4",
+			"instructions": {
+				"assetId": "asset-1",
+				"version": 2,
+				"hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			},
+			"toolPolicy": "gateweave-sandbox-tools-log-v1",
+			"runnerPolicy": "gateweave-coding-runner-v1",
+			"digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"output": {
+			"version": 1,
+			"engine": "gateweave",
+			"provider": "anthropic",
+			"model": "claude-sonnet-4",
+			"instructions": {
+				"assetId": "asset-1",
+				"version": 10,
+				"hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			},
+			"toolPolicy": "gateweave-sandbox-tools-log-v1",
+			"runnerPolicy": "gateweave-coding-runner-v1",
+			"digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"output": {
+			"version": 1,
+			"engine": "gateweave",
+			"provider": "anthropic",
+			"model": "claude-sonnet-4",
+			"instructions": {
+				"assetId": "asset-1",
+				"version": 11,
+				"hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			},
+			"toolPolicy": "gateweave-sandbox-tools-log-v1",
+			"runnerPolicy": "gateweave-coding-runner-v1",
+			"digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "int",
+				"format": "safeint",
+				"code": "invalid_type",
+				"path": ["instructions", "version"],
+				"message": "Invalid input: expected int, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "too_big",
+				"maximum": 9007199254740991,
+				"note": "Integers must be within the safe integer range.",
+				"origin": "int",
+				"inclusive": true,
+				"path": ["instructions", "version"],
+				"message": "Too big: expected int to be <=9007199254740991"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"received": "Infinity",
+				"path": ["instructions", "version"],
+				"message": "Invalid input: expected number, received Infinity"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"received": "-Infinity",
+				"path": ["instructions", "version"],
+				"message": "Invalid input: expected number, received -Infinity"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["instructions", "version"],
+				"message": "Invalid input: expected number, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["instructions", "version"],
+				"message": "Invalid input: expected number, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["instructions", "version"],
+				"message": "Invalid input: expected number, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["instructions", "version"],
+				"message": "Invalid input: expected number, received boolean"
+			}
+		]
+	},
+	{
+		"output": {
+			"version": 1,
+			"engine": "gateweave",
+			"provider": "anthropic",
+			"model": "claude-sonnet-4",
+			"instructions": {
+				"assetId": "asset-1",
+				"version": 5,
+				"hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			},
+			"toolPolicy": "gateweave-sandbox-tools-log-v1",
+			"runnerPolicy": "gateweave-coding-runner-v1",
+			"digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["instructions", "version"],
+				"message": "Invalid input: expected number, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["instructions", "version"],
+				"message": "Invalid input: expected number, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["instructions", "version"],
+				"message": "Invalid input: expected number, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"received": "NaN",
+				"path": ["instructions", "version"],
+				"message": "Invalid input: expected number, received NaN"
+			}
+		]
+	},
+	{
+		"output": {
+			"version": 1,
+			"engine": "gateweave",
+			"provider": "anthropic",
+			"model": "claude-sonnet-4",
+			"instructions": {
+				"assetId": "asset-1",
+				"version": 2,
+				"hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			},
+			"toolPolicy": "gateweave-sandbox-tools-log-v1",
+			"runnerPolicy": "gateweave-coding-runner-v1",
+			"digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{64}$/",
+				"path": ["instructions", "hash"],
+				"message": "Invalid string: must match pattern /^[0-9a-f]{64}$/"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{64}$/",
+				"path": ["instructions", "hash"],
+				"message": "Invalid string: must match pattern /^[0-9a-f]{64}$/"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{64}$/",
+				"path": ["instructions", "hash"],
+				"message": "Invalid string: must match pattern /^[0-9a-f]{64}$/"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{64}$/",
+				"path": ["instructions", "hash"],
+				"message": "Invalid string: must match pattern /^[0-9a-f]{64}$/"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{64}$/",
+				"path": ["instructions", "hash"],
+				"message": "Invalid string: must match pattern /^[0-9a-f]{64}$/"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["instructions", "hash"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["instructions", "hash"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["instructions", "hash"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["instructions", "hash"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{64}$/",
+				"path": ["instructions", "hash"],
+				"message": "Invalid string: must match pattern /^[0-9a-f]{64}$/"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["instructions", "hash"],
+				"message": "Invalid input: expected string, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["instructions", "hash"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["instructions", "hash"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["instructions", "assetId"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["instructions", "version"],
+				"message": "Invalid input: expected number, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["instructions", "hash"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "unrecognized_keys",
+				"keys": ["extra"],
+				"path": ["instructions"],
+				"message": "Unrecognized key: \"extra\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["instructions"],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["instructions"],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["instructions"],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["instructions"],
+				"message": "Invalid input: expected object, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["instructions"],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["instructions"],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["instructions", "assetId"],
+				"message": "Invalid input: expected string, received undefined"
+			},
+			{
+				"expected": "number",
+				"code": "invalid_type",
+				"path": ["instructions", "version"],
+				"message": "Invalid input: expected number, received undefined"
+			},
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["instructions", "hash"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["instructions"],
+				"message": "Invalid input: expected object, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["gateweave-sandbox-tools-log-v1"],
+				"path": ["toolPolicy"],
+				"message": "Invalid input: expected \"gateweave-sandbox-tools-log-v1\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["gateweave-sandbox-tools-log-v1"],
+				"path": ["toolPolicy"],
+				"message": "Invalid input: expected \"gateweave-sandbox-tools-log-v1\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["gateweave-sandbox-tools-log-v1"],
+				"path": ["toolPolicy"],
+				"message": "Invalid input: expected \"gateweave-sandbox-tools-log-v1\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["gateweave-sandbox-tools-log-v1"],
+				"path": ["toolPolicy"],
+				"message": "Invalid input: expected \"gateweave-sandbox-tools-log-v1\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["gateweave-sandbox-tools-log-v1"],
+				"path": ["toolPolicy"],
+				"message": "Invalid input: expected \"gateweave-sandbox-tools-log-v1\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["gateweave-sandbox-tools-log-v1"],
+				"path": ["toolPolicy"],
+				"message": "Invalid input: expected \"gateweave-sandbox-tools-log-v1\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["gateweave-sandbox-tools-log-v1"],
+				"path": ["toolPolicy"],
+				"message": "Invalid input: expected \"gateweave-sandbox-tools-log-v1\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["gateweave-sandbox-tools-log-v1"],
+				"path": ["toolPolicy"],
+				"message": "Invalid input: expected \"gateweave-sandbox-tools-log-v1\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["gateweave-sandbox-tools-log-v1"],
+				"path": ["toolPolicy"],
+				"message": "Invalid input: expected \"gateweave-sandbox-tools-log-v1\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["gateweave-sandbox-tools-log-v1"],
+				"path": ["toolPolicy"],
+				"message": "Invalid input: expected \"gateweave-sandbox-tools-log-v1\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["gateweave-coding-runner-v1"],
+				"path": ["runnerPolicy"],
+				"message": "Invalid input: expected \"gateweave-coding-runner-v1\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["gateweave-coding-runner-v1"],
+				"path": ["runnerPolicy"],
+				"message": "Invalid input: expected \"gateweave-coding-runner-v1\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["gateweave-coding-runner-v1"],
+				"path": ["runnerPolicy"],
+				"message": "Invalid input: expected \"gateweave-coding-runner-v1\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["gateweave-coding-runner-v1"],
+				"path": ["runnerPolicy"],
+				"message": "Invalid input: expected \"gateweave-coding-runner-v1\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["gateweave-coding-runner-v1"],
+				"path": ["runnerPolicy"],
+				"message": "Invalid input: expected \"gateweave-coding-runner-v1\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["gateweave-coding-runner-v1"],
+				"path": ["runnerPolicy"],
+				"message": "Invalid input: expected \"gateweave-coding-runner-v1\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["gateweave-coding-runner-v1"],
+				"path": ["runnerPolicy"],
+				"message": "Invalid input: expected \"gateweave-coding-runner-v1\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["gateweave-coding-runner-v1"],
+				"path": ["runnerPolicy"],
+				"message": "Invalid input: expected \"gateweave-coding-runner-v1\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["gateweave-coding-runner-v1"],
+				"path": ["runnerPolicy"],
+				"message": "Invalid input: expected \"gateweave-coding-runner-v1\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["gateweave-coding-runner-v1"],
+				"path": ["runnerPolicy"],
+				"message": "Invalid input: expected \"gateweave-coding-runner-v1\""
+			}
+		]
+	},
+	{
+		"output": {
+			"version": 1,
+			"engine": "gateweave",
+			"provider": "anthropic",
+			"model": "claude-sonnet-4",
+			"instructions": {
+				"assetId": "asset-1",
+				"version": 2,
+				"hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			},
+			"toolPolicy": "gateweave-sandbox-tools-log-v1",
+			"runnerPolicy": "gateweave-coding-runner-v1",
+			"digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		}
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{64}$/",
+				"path": ["digest"],
+				"message": "Invalid string: must match pattern /^[0-9a-f]{64}$/"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{64}$/",
+				"path": ["digest"],
+				"message": "Invalid string: must match pattern /^[0-9a-f]{64}$/"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{64}$/",
+				"path": ["digest"],
+				"message": "Invalid string: must match pattern /^[0-9a-f]{64}$/"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{64}$/",
+				"path": ["digest"],
+				"message": "Invalid string: must match pattern /^[0-9a-f]{64}$/"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{64}$/",
+				"path": ["digest"],
+				"message": "Invalid string: must match pattern /^[0-9a-f]{64}$/"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["digest"],
+				"message": "Invalid input: expected string, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["digest"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["digest"],
+				"message": "Invalid input: expected string, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["digest"],
+				"message": "Invalid input: expected string, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{64}$/",
+				"path": ["digest"],
+				"message": "Invalid string: must match pattern /^[0-9a-f]{64}$/"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["digest"],
+				"message": "Invalid input: expected string, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["digest"],
+				"message": "Invalid input: expected string, received object"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["digest"],
+				"message": "Invalid input: expected string, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": [1],
+				"path": ["version"],
+				"message": "Invalid input: expected 1"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["gateweave"],
+				"path": ["engine"],
+				"message": "Invalid input: expected \"gateweave\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["anthropic", "openai", "google", "workers-ai"],
+				"path": ["provider"],
+				"message": "Invalid option: expected one of \"anthropic\"|\"openai\"|\"google\"|\"workers-ai\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["model"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["instructions"],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["gateweave-sandbox-tools-log-v1"],
+				"path": ["toolPolicy"],
+				"message": "Invalid input: expected \"gateweave-sandbox-tools-log-v1\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": ["gateweave-coding-runner-v1"],
+				"path": ["runnerPolicy"],
+				"message": "Invalid input: expected \"gateweave-coding-runner-v1\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["digest"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "unrecognized_keys",
+				"keys": ["extra"],
+				"path": [],
+				"message": "Unrecognized key: \"extra\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received null"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received boolean"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received number"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received string"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received array"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": [1],
+				"path": ["version"],
+				"message": "Invalid input: expected 1"
+			},
+			{
+				"code": "invalid_value",
+				"values": ["gateweave"],
+				"path": ["engine"],
+				"message": "Invalid input: expected \"gateweave\""
+			},
+			{
+				"code": "invalid_value",
+				"values": ["anthropic", "openai", "google", "workers-ai"],
+				"path": ["provider"],
+				"message": "Invalid option: expected one of \"anthropic\"|\"openai\"|\"google\"|\"workers-ai\""
+			},
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["model"],
+				"message": "Invalid input: expected string, received undefined"
+			},
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": ["instructions"],
+				"message": "Invalid input: expected object, received undefined"
+			},
+			{
+				"code": "invalid_value",
+				"values": ["gateweave-sandbox-tools-log-v1"],
+				"path": ["toolPolicy"],
+				"message": "Invalid input: expected \"gateweave-sandbox-tools-log-v1\""
+			},
+			{
+				"code": "invalid_value",
+				"values": ["gateweave-coding-runner-v1"],
+				"path": ["runnerPolicy"],
+				"message": "Invalid input: expected \"gateweave-coding-runner-v1\""
+			},
+			{
+				"expected": "string",
+				"code": "invalid_type",
+				"path": ["digest"],
+				"message": "Invalid input: expected string, received undefined"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"expected": "object",
+				"code": "invalid_type",
+				"path": [],
+				"message": "Invalid input: expected object, received NaN"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_value",
+				"values": [1],
+				"path": ["version"],
+				"message": "Invalid input: expected 1"
+			},
+			{
+				"code": "unrecognized_keys",
+				"keys": ["prompt"],
+				"path": [],
+				"message": "Unrecognized key: \"prompt\""
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"origin": "string",
+				"code": "too_small",
+				"minimum": 1,
+				"inclusive": true,
+				"path": ["model"],
+				"message": "Too small: expected string to have >=1 characters"
+			},
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[\\x21-\\x7e]+$/",
+				"path": ["model"],
+				"message": "Invalid string: must match pattern /^[\\x21-\\x7e]+$/"
+			},
+			{
+				"origin": "string",
+				"code": "invalid_format",
+				"format": "regex",
+				"pattern": "/^[0-9a-f]{64}$/",
+				"path": ["digest"],
+				"message": "Invalid string: must match pattern /^[0-9a-f]{64}$/"
+			}
+		]
+	}
+]

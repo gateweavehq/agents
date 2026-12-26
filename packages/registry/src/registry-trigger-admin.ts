@@ -22,8 +22,8 @@ import {
 } from "@gateweave/agents-model";
 import { zodParse } from "@gateweave/agents-model/schema";
 import * as v from "valibot";
-import { z } from "zod";
 import { secretPlace } from "./environment";
+import { setterName } from "./inline-checks";
 import {
 	type PullRequestReviewSetupMade,
 	setUpPullRequestReview,
@@ -108,7 +108,7 @@ export class RegistryTriggerAdmin {
 	): Promise<TrackTriageMade | TriggerRefusal> {
 		const { agentKey, ...plan } = zodParse(trackTriagePlan, input);
 		const member = zodParse(id, createdBy);
-		const by = z.string().trim().min(1).max(200).parse(setBy);
+		const by = zodParse(setterName, setBy);
 		const sealer = await this.#sealerOf();
 		if ("unavailable" in sealer) return refused(sealer.unavailable);
 		const envSetId = crypto.randomUUID();
@@ -148,7 +148,7 @@ export class RegistryTriggerAdmin {
 	): Promise<TrackWorkMade | TriggerRefusal> {
 		const { agentKey, ...plan } = zodParse(trackWorkPlan, input);
 		const member = zodParse(id, createdBy);
-		const by = z.string().trim().min(1).max(200).parse(setBy);
+		const by = zodParse(setterName, setBy);
 		const sealer = await this.#sealerOf();
 		if ("unavailable" in sealer) return refused(sealer.unavailable);
 		const envSetId = crypto.randomUUID();

@@ -11,9 +11,9 @@ import {
 } from "@gateweave/agents-model";
 import { zodParse } from "@gateweave/agents-model/schema";
 import { eq } from "drizzle-orm";
-import { z } from "zod";
 import * as schema from "./db/schema";
 import { AgentError, checkSandboxChoices } from "./definitions";
+import { textUpTo } from "./inline-checks";
 import { forgottenMove, MOVING_MESSAGE, moveStateNow } from "./move";
 import type { Sealer } from "./secrets";
 import type { Db } from "./state";
@@ -101,7 +101,7 @@ export class RegistryTrackSources {
 		state: string,
 		by: string,
 	): Promise<{ choices: TrackPendingChoices; triggerId: string; verifier: string } | null> {
-		const given = z.string().min(1).max(200).parse(state);
+		const given = zodParse(textUpTo(200), state);
 		const member = zodParse(id, by);
 		const taken = this.#write(() => takeConnection(this.#db, given, member, Date.now()));
 		if (!taken) return null;
