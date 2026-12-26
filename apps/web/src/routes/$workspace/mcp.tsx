@@ -10,7 +10,7 @@ import {
 import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { z } from "zod";
+import * as v from "valibot";
 import { McpOAuthStatus, useMcpOAuthHealth } from "#/components/registry/mcp-oauth-health";
 import { type ToolRuleItem, ToolRules } from "#/components/registry/tool-rules";
 import { Button } from "#/components/ui/button";
@@ -31,6 +31,7 @@ import {
 	listToolRules,
 	setMcpToolPolicy,
 } from "#/lib/registry";
+import { optionalOrDropped } from "#/lib/search-schema";
 import { useDocumentTitle } from "#/lib/title";
 
 const OAUTH_RESULTS = ["connected", "denied", "failed", "forbidden", "expired"] as const;
@@ -45,7 +46,7 @@ const OAUTH_MESSAGES: Record<(typeof OAUTH_RESULTS)[number], [ok: boolean, text:
 };
 
 export const Route = createFileRoute("/$workspace/mcp")({
-	validateSearch: z.object({ oauth: z.enum(OAUTH_RESULTS).optional().catch(undefined) }),
+	validateSearch: v.object({ oauth: optionalOrDropped(v.picklist(OAUTH_RESULTS)) }),
 	loader: async ({ params }) => {
 		const [servers, policy] = await Promise.all([
 			getMcpServers({ data: params.workspace }),

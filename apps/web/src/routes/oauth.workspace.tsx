@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useLocation } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
-import { z } from "zod";
+import * as v from "valibot";
 import { LegalLinks } from "#/components/legal-links";
 import { Button } from "#/components/ui/button";
 import { authClient, inAuthorizationFlow } from "#/lib/auth-client";
@@ -9,7 +9,7 @@ import { signedOAuthQuery } from "#/lib/oauth-query";
 import { getLegalLinks } from "#/lib/session";
 import { useDocumentTitle } from "#/lib/title";
 
-const workspaceSearch = z.looseObject({});
+const workspaceSearch = v.looseObject({});
 
 function signedQuery(searchStr: string): string | null {
 	// TanStack re-serializes repeated authorization parameters in the browser. The address bar

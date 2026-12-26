@@ -11,7 +11,7 @@ import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-r
 import { Copy, Library, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { z } from "zod";
+import * as v from "valibot";
 import { EditFiles } from "#/components/registry/edit-files";
 import { fileUrl, KindLabel, RuntimeBadge } from "#/components/registry/labels";
 import { AddToLibraryDialog } from "#/components/registry/library-dialogs";
@@ -23,10 +23,13 @@ import { isAdmin, useMyRole, useWorkspace } from "#/components/workspace/context
 import { Notice } from "#/components/workspace/notice";
 import { formatDateTime, formatRelative } from "#/lib/dates";
 import { editMcpServer, getAsset, getMcpSettings, removeFromLibrary } from "#/lib/registry";
+import { optionalOrDropped } from "#/lib/search-schema";
 import { useDocumentTitle } from "#/lib/title";
 
 export const Route = createFileRoute("/$workspace/assets/$assetId")({
-	validateSearch: z.object({ version: z.number().int().positive().optional().catch(undefined) }),
+	validateSearch: v.object({
+		version: optionalOrDropped(v.pipe(v.number(), v.safeInteger(), v.minValue(1))),
+	}),
 	loaderDeps: ({ search }) => ({ version: search.version }),
 	loader: ({ params, deps }) =>
 		getAsset({ data: { slug: params.workspace, assetId: params.assetId, version: deps.version } }),

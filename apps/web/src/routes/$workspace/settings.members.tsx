@@ -1,12 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { z } from "zod";
+import * as v from "valibot";
 import { MembersSettings } from "#/components/settings/members-settings";
 import { Notice } from "#/components/workspace/notice";
 import { getWorkspaceMembers } from "#/lib/members";
+import { optionalOrDropped } from "#/lib/search-schema";
 import { useDocumentTitle } from "#/lib/title";
 
 export const Route = createFileRoute("/$workspace/settings/members")({
-	validateSearch: z.object({ invite: z.boolean().optional().catch(undefined) }),
+	validateSearch: v.object({ invite: optionalOrDropped(v.boolean()) }),
 	loader: ({ params }) => getWorkspaceMembers({ data: params.workspace }),
 	component: MembersPage,
 });
