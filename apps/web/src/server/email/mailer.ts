@@ -1,4 +1,5 @@
-import { z } from "zod";
+import { email as emailAddress } from "@gateweave/agents-model/schema";
+import * as v from "valibot";
 
 /** One message to one person. Both bodies are sent: some mail clients show only text. */
 export interface Email {
@@ -12,7 +13,7 @@ export interface Mailer {
 	send(email: Email): Promise<void>;
 }
 
-const address = z.email();
+const address = emailAddress();
 
 /**
  * Reads a sender written as `Name <address>` or as a bare address. Undefined when it is neither,
@@ -21,7 +22,7 @@ const address = z.email();
 export function parseSender(value: string): string | EmailAddress | undefined {
 	const named = /^\s*(.*?)\s*<([^<>]+)>\s*$/.exec(value);
 	const email = (named ? named[2] : value)?.trim() ?? "";
-	if (!address.safeParse(email).success) return undefined;
+	if (!v.is(address, email)) return undefined;
 	const name = named?.[1]?.replace(/^"|"$/g, "").trim();
 	return name ? { name, email } : email;
 }

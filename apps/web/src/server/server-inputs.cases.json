@@ -1,0 +1,257 @@
+{
+	"senders": [
+		{ "kept": "ada@example.com" },
+		{ "kept": { "name": "Ada Lovelace", "email": "ada@example.com" } },
+		{ "kept": { "name": "Ada", "email": "ada@example.com" } },
+		{ "kept": "ada@example.com" },
+		{ "kept": "ada@example.com" },
+		{ "kept": false },
+		{ "kept": false },
+		{ "kept": false },
+		{ "kept": "ada.lovelace+agents@mail.example.co.uk" },
+		{ "kept": "o'brien@example.ie" },
+		{ "kept": false },
+		{ "kept": "ada@example-.com" },
+		{ "kept": "ada@xn--bcher-kva.example" },
+		{ "kept": false },
+		{ "kept": false },
+		{ "kept": false },
+		{ "kept": "ADA@EXAMPLE.COM" },
+		{ "kept": false },
+		{ "kept": false },
+		{ "kept": false },
+		{ "kept": false },
+		{ "kept": false },
+		{
+			"kept": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@example.com"
+		}
+	],
+	"cursors": [
+		{ "kept": "abc" },
+		{ "kept": "a-b_C9" },
+		{ "kept": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" },
+		{
+			"thrown": {
+				"name": "ZodError",
+				"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[A-Za-z0-9_-]{1,64}$/\",\n    \"path\": [],\n    \"message\": \"Invalid string: must match pattern /^[A-Za-z0-9_-]{1,64}$/\"\n  }\n]"
+			}
+		},
+		{
+			"thrown": {
+				"name": "ZodError",
+				"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[A-Za-z0-9_-]{1,64}$/\",\n    \"path\": [],\n    \"message\": \"Invalid string: must match pattern /^[A-Za-z0-9_-]{1,64}$/\"\n  }\n]"
+			}
+		},
+		{
+			"thrown": {
+				"name": "ZodError",
+				"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[A-Za-z0-9_-]{1,64}$/\",\n    \"path\": [],\n    \"message\": \"Invalid string: must match pattern /^[A-Za-z0-9_-]{1,64}$/\"\n  }\n]"
+			}
+		},
+		{
+			"thrown": {
+				"name": "ZodError",
+				"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[A-Za-z0-9_-]{1,64}$/\",\n    \"path\": [],\n    \"message\": \"Invalid string: must match pattern /^[A-Za-z0-9_-]{1,64}$/\"\n  }\n]"
+			}
+		},
+		{
+			"thrown": {
+				"name": "ZodError",
+				"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[A-Za-z0-9_-]{1,64}$/\",\n    \"path\": [],\n    \"message\": \"Invalid string: must match pattern /^[A-Za-z0-9_-]{1,64}$/\"\n  }\n]"
+			}
+		},
+		{
+			"thrown": {
+				"name": "ZodError",
+				"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[A-Za-z0-9_-]{1,64}$/\",\n    \"path\": [],\n    \"message\": \"Invalid string: must match pattern /^[A-Za-z0-9_-]{1,64}$/\"\n  }\n]"
+			}
+		},
+		{
+			"thrown": {
+				"name": "ZodError",
+				"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+			}
+		},
+		{
+			"thrown": {
+				"name": "ZodError",
+				"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+			}
+		},
+		{
+			"thrown": {
+				"name": "ZodError",
+				"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+			}
+		},
+		{
+			"thrown": {
+				"name": "ZodError",
+				"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+			}
+		},
+		{ "kept": "5" },
+		{
+			"thrown": {
+				"name": "ZodError",
+				"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected string, received array\"\n  }\n]"
+			}
+		},
+		{
+			"thrown": {
+				"name": "ZodError",
+				"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+			}
+		},
+		{
+			"thrown": {
+				"name": "ZodError",
+				"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+			}
+		}
+	],
+	"deleteBodies": [
+		{ "kept": {} },
+		{ "kept": { "password": "secret" } },
+		{ "kept": { "password": "" } },
+		{
+			"kept": {
+				"password": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+			}
+		},
+		{
+			"issues": [
+				{
+					"origin": "string",
+					"code": "too_big",
+					"maximum": 1024,
+					"inclusive": true,
+					"path": ["password"],
+					"message": "Too big: expected string to have <=1024 characters"
+				}
+			]
+		},
+		{
+			"kept": {
+				"password": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+			}
+		},
+		{
+			"kept": {
+				"password": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+			}
+		},
+		{ "kept": {} },
+		{
+			"issues": [
+				{
+					"expected": "string",
+					"code": "invalid_type",
+					"path": ["password"],
+					"message": "Invalid input: expected string, received null"
+				}
+			]
+		},
+		{
+			"issues": [
+				{
+					"expected": "string",
+					"code": "invalid_type",
+					"path": ["password"],
+					"message": "Invalid input: expected string, received number"
+				}
+			]
+		},
+		{
+			"issues": [
+				{
+					"code": "unrecognized_keys",
+					"keys": ["other"],
+					"path": [],
+					"message": "Unrecognized key: \"other\""
+				}
+			]
+		},
+		{
+			"issues": [
+				{
+					"code": "unrecognized_keys",
+					"keys": ["other"],
+					"path": [],
+					"message": "Unrecognized key: \"other\""
+				}
+			]
+		},
+		{
+			"issues": [
+				{
+					"expected": "object",
+					"code": "invalid_type",
+					"path": [],
+					"message": "Invalid input: expected object, received null"
+				}
+			]
+		},
+		{
+			"issues": [
+				{
+					"expected": "object",
+					"code": "invalid_type",
+					"path": [],
+					"message": "Invalid input: expected object, received undefined"
+				}
+			]
+		},
+		{
+			"issues": [
+				{
+					"expected": "object",
+					"code": "invalid_type",
+					"path": [],
+					"message": "Invalid input: expected object, received boolean"
+				}
+			]
+		},
+		{
+			"issues": [
+				{
+					"expected": "object",
+					"code": "invalid_type",
+					"path": [],
+					"message": "Invalid input: expected object, received number"
+				}
+			]
+		},
+		{
+			"issues": [
+				{
+					"expected": "object",
+					"code": "invalid_type",
+					"path": [],
+					"message": "Invalid input: expected object, received string"
+				}
+			]
+		},
+		{
+			"issues": [
+				{
+					"expected": "object",
+					"code": "invalid_type",
+					"path": [],
+					"message": "Invalid input: expected object, received array"
+				}
+			]
+		},
+		{ "kept": {} },
+		{
+			"issues": [
+				{
+					"expected": "object",
+					"code": "invalid_type",
+					"path": [],
+					"message": "Invalid input: expected object, received NaN"
+				}
+			]
+		}
+	]
+}
