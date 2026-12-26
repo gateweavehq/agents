@@ -8,12 +8,12 @@ const root = new URL("../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), "utf8");
 const manifest = JSON.parse(read("package.json"));
 
-test("Dependabot updates bun.lock, and the install keeps the 14 days", () => {
+test("Dependabot updates bun.lock, and the install keeps the 3 days", () => {
 	// With `npm`, Dependabot looks for package-lock.json, finds none and proposes nothing, while
 	// every check stays green.
 	const ecosystems = [...read(".github/dependabot.yml").matchAll(/package-ecosystem:\s*(\S+)/g)];
 	assert.deepEqual(ecosystems.map((m) => m[1]).sort(), ["bun", "github-actions"]);
-	assert.match(read("bunfig.toml"), /^minimumReleaseAge = 1209600$/m);
+	assert.match(read("bunfig.toml"), /^minimumReleaseAge = 259200$/m);
 	assert.equal(manifest.packageManager, "bun@1.5.0");
 });
 
