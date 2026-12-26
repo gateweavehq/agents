@@ -5,8 +5,18 @@
  * secret token is shown once, when it is made.
  */
 import { type GitLabConnection, gitlabConnectionInput } from "@gateweave/agents-model";
+import { minLength, object, pipe, string } from "@gateweave/agents-model/schema";
 import { createServerFn } from "@tanstack/react-start";
-import { z } from "zod";
+import { workspaceSlug, zodShapedValidator } from "#/lib/validator";
+
+/** A connection's id as the page sends it back: any text that is not empty. */
+const connectionId = pipe(string(), minLength(1));
+
+export const gitlabConnectInput = object({
+	slug: workspaceSlug,
+	connection: gitlabConnectionInput,
+});
+export const gitlabConnectionAction = object({ slug: workspaceSlug, connectionId });
 
 async function memberOf(slug: string) {
 	const { currentMember } = await import("#/server/access");
@@ -46,7 +56,7 @@ function gitlabTarget(connection: GitLabConnection) {
 export type GitLabConnectionView = GitLabConnection & { webhookUrl: string | null };
 
 export const getGitLabConnections = createServerFn({ method: "GET" })
-	.validator(z.string().min(1))
+	.validator(zodShapedValidator(workspaceSlug))
 	.handler(
 		async ({
 			data: slug,
@@ -68,7 +78,7 @@ export const getGitLabConnections = createServerFn({ method: "GET" })
 	);
 
 export const connectGitLab = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), connection: gitlabConnectionInput }))
+	.validator(zodShapedValidator(gitlabConnectInput))
 	.handler(
 		async ({ data }): Promise<{ connection: GitLabConnectionView; webhookSecret: string }> => {
 			const found = await adminOf(data.slug);
@@ -83,10 +93,8 @@ export const connectGitLab = createServerFn({ method: "POST" })
 		},
 	);
 
-const connectionAction = z.object({ slug: z.string().min(1), connectionId: z.string().min(1) });
-
 export const syncGitLab = createServerFn({ method: "POST" })
-	.validator(connectionAction)
+	.validator(zodShapedValidator(gitlabConnectionAction))
 	.handler(async ({ data }): Promise<GitLabConnectionView> => {
 		const found = await adminOf(data.slug);
 		const synced = await found.registry.gitlabSync(data.connectionId);
@@ -95,7 +103,7 @@ export const syncGitLab = createServerFn({ method: "POST" })
 	});
 
 export const newGitLabWebhookSecret = createServerFn({ method: "POST" })
-	.validator(connectionAction)
+	.validator(zodShapedValidator(gitlabConnectionAction))
 	.handler(async ({ data }): Promise<string> => {
 		const found = await adminOf(data.slug);
 		const secret = await found.registry.gitlabNewWebhookSecret(data.connectionId);
@@ -110,7 +118,7 @@ export const newGitLabWebhookSecret = createServerFn({ method: "POST" })
 	});
 
 export const disconnectGitLab = createServerFn({ method: "POST" })
-	.validator(connectionAction)
+	.validator(zodShapedValidator(gitlabConnectionAction))
 	.handler(async ({ data }): Promise<boolean> => {
 		const found = await adminOf(data.slug);
 		const connection = (await found.registry.gitlabConnections()).find(

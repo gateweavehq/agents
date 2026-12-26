@@ -2,13 +2,14 @@ import {
 	type GitLabConnection,
 	type GitLabConnectionInput,
 	gitlabConnectionInput,
+	gitlabPush,
 	registryRowId as id,
+	keyAddedBy,
 	type ProviderRefusal,
 } from "@gateweave/agents-model";
 import { zodParse } from "@gateweave/agents-model/schema";
 import { eq } from "drizzle-orm";
 import * as v from "valibot";
-import { z } from "zod";
 import * as schema from "./db/schema";
 import {
 	type GitLabAccess,
@@ -90,8 +91,8 @@ export class RegistryGitLab {
 		input: GitLabConnectionInput,
 		by: string,
 	): Promise<{ connection: GitLabConnection; webhookSecret: string } | ProviderRefusal> {
-		const { baseUrl, token } = gitlabConnectionInput.parse(input);
-		const creator = z.string().trim().min(1).max(200).parse(by);
+		const { baseUrl, token } = zodParse(gitlabConnectionInput, input);
+		const creator = zodParse(keyAddedBy, by);
 		if (connectionCount(this.#db) >= MAX_GITLAB_CONNECTIONS) {
 			return refused(`A workspace connects at most ${MAX_GITLAB_CONNECTIONS} GitLabs`);
 		}
@@ -222,9 +223,9 @@ export class RegistryGitLab {
 		}
 		if (!(await sameSecret(expected, String(secretToken)))) return "unauthorized";
 		this.#write(() => recordDelivery(this.#db, row.id, Date.now()));
-		const push = gitlabPush.safeParse(event);
+		const push = v.safeParse(gitlabPush, event);
 		if (!push.success) return "ignored";
-		const { ref, after, project } = push.data;
+		const { ref, after, project } = push.output;
 		// Only the default branch is scanned. A push that deletes the branch has nothing to read.
 		if (ref !== `refs/heads/${project.default_branch}` || /^0+$/.test(after)) return "ignored";
 		const queued = await this.#requestScanOf(
@@ -272,14 +273,6 @@ export class RegistryGitLab {
 		}
 	}
 }
-
-/** The part of GitLab's push event a scan needs. */
-const gitlabPush = z.object({
-	object_kind: z.literal("push"),
-	ref: z.string(),
-	after: z.string(),
-	project: z.object({ id: z.number(), default_branch: z.string() }),
-});
 
 /** GitLab's own words where they help a person, and a plain failure otherwise. */
 function gitlabMessage(error: unknown): string {

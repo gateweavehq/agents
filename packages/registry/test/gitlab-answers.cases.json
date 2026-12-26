@@ -1,0 +1,1221 @@
+[
+	{
+		"output": {
+			"username": "ada",
+			"name": "Ada Lovelace"
+		}
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"output": {
+			"username": "",
+			"name": "Ada Lovelace"
+		}
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"output": {
+			"username": "ada",
+			"name": null
+		}
+	},
+	{
+		"output": {
+			"username": "ada"
+		}
+	},
+	{
+		"refused": true
+	},
+	{
+		"output": {
+			"username": "ada",
+			"name": ""
+		}
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"output": {
+			"username": "ada",
+			"name": "Ada"
+		}
+	},
+	{
+		"output": {
+			"username": "ada",
+			"name": "Ada Lovelace"
+		}
+	},
+	{
+		"output": {
+			"username": "ada",
+			"name": "Ada Lovelace"
+		}
+	},
+	{
+		"output": {
+			"username": "ada",
+			"name": "Ada Lovelace"
+		}
+	},
+	{
+		"output": {
+			"username": "ada",
+			"name": "Ada Lovelace"
+		}
+	},
+	{
+		"output": {
+			"username": "ada",
+			"name": "Ada Lovelace"
+		}
+	},
+	{
+		"output": {
+			"username": "ada",
+			"name": "Ada Lovelace"
+		}
+	},
+	{
+		"output": {
+			"username": "ada",
+			"name": "Ada Lovelace"
+		}
+	},
+	{
+		"output": {
+			"username": "ada",
+			"name": "Ada Lovelace"
+		}
+	},
+	{
+		"output": {
+			"username": "ada",
+			"name": "Ada Lovelace"
+		}
+	},
+	{
+		"output": {
+			"username": "ada",
+			"name": "Ada Lovelace"
+		}
+	},
+	{
+		"output": {
+			"username": "ada",
+			"name": "Ada Lovelace"
+		}
+	},
+	{
+		"output": {
+			"username": "ada",
+			"name": "Ada Lovelace"
+		}
+	},
+	{
+		"output": {
+			"username": "ada",
+			"name": "Ada Lovelace"
+		}
+	},
+	{
+		"output": {
+			"username": "ada",
+			"name": "Ada Lovelace"
+		}
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"output": [
+			{
+				"id": 42,
+				"path": "app",
+				"path_with_namespace": "group/app",
+				"namespace": {
+					"full_path": "group"
+				},
+				"default_branch": "main",
+				"visibility": "private",
+				"archived": false
+			}
+		]
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"output": [
+			{
+				"id": 5,
+				"path": "app",
+				"path_with_namespace": "group/app",
+				"namespace": {
+					"full_path": "group"
+				},
+				"default_branch": "main",
+				"visibility": "private",
+				"archived": false
+			}
+		]
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"output": [
+			{
+				"id": 1.5,
+				"path": "app",
+				"path_with_namespace": "group/app",
+				"namespace": {
+					"full_path": "group"
+				},
+				"default_branch": "main",
+				"visibility": "private",
+				"archived": false
+			}
+		]
+	},
+	{
+		"output": [
+			{
+				"id": -1,
+				"path": "app",
+				"path_with_namespace": "group/app",
+				"namespace": {
+					"full_path": "group"
+				},
+				"default_branch": "main",
+				"visibility": "private",
+				"archived": false
+			}
+		]
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"output": [
+			{
+				"id": 42,
+				"path": "",
+				"path_with_namespace": "group/app",
+				"namespace": {
+					"full_path": "group"
+				},
+				"default_branch": "main",
+				"visibility": "private",
+				"archived": false
+			}
+		]
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"output": [
+			{
+				"id": 42,
+				"path": "app",
+				"path_with_namespace": "",
+				"namespace": {
+					"full_path": "group"
+				},
+				"default_branch": "main",
+				"visibility": "private",
+				"archived": false
+			}
+		]
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"output": [
+			{
+				"id": 42,
+				"path": "app",
+				"path_with_namespace": "group/app",
+				"namespace": {
+					"full_path": "g"
+				},
+				"default_branch": "main",
+				"visibility": "private",
+				"archived": false
+			}
+		]
+	},
+	{
+		"output": [
+			{
+				"id": 42,
+				"path": "app",
+				"path_with_namespace": "group/app",
+				"namespace": {
+					"full_path": "group"
+				},
+				"default_branch": null,
+				"visibility": "private",
+				"archived": false
+			}
+		]
+	},
+	{
+		"output": [
+			{
+				"id": 42,
+				"path": "app",
+				"path_with_namespace": "group/app",
+				"namespace": {
+					"full_path": "group"
+				},
+				"visibility": "private",
+				"archived": false
+			}
+		]
+	},
+	{
+		"refused": true
+	},
+	{
+		"output": [
+			{
+				"id": 42,
+				"path": "app",
+				"path_with_namespace": "group/app",
+				"namespace": {
+					"full_path": "group"
+				},
+				"default_branch": "",
+				"visibility": "private",
+				"archived": false
+			}
+		]
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"output": [
+			{
+				"id": 42,
+				"path": "app",
+				"path_with_namespace": "group/app",
+				"namespace": {
+					"full_path": "group"
+				},
+				"default_branch": "dev",
+				"visibility": "private",
+				"archived": false
+			}
+		]
+	},
+	{
+		"output": [
+			{
+				"id": 42,
+				"path": "app",
+				"path_with_namespace": "group/app",
+				"namespace": {
+					"full_path": "group"
+				},
+				"default_branch": "main",
+				"visibility": null,
+				"archived": false
+			}
+		]
+	},
+	{
+		"output": [
+			{
+				"id": 42,
+				"path": "app",
+				"path_with_namespace": "group/app",
+				"namespace": {
+					"full_path": "group"
+				},
+				"default_branch": "main",
+				"archived": false
+			}
+		]
+	},
+	{
+		"refused": true
+	},
+	{
+		"output": [
+			{
+				"id": 42,
+				"path": "app",
+				"path_with_namespace": "group/app",
+				"namespace": {
+					"full_path": "group"
+				},
+				"default_branch": "main",
+				"visibility": "",
+				"archived": false
+			}
+		]
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"output": [
+			{
+				"id": 42,
+				"path": "app",
+				"path_with_namespace": "group/app",
+				"namespace": {
+					"full_path": "group"
+				},
+				"default_branch": "main",
+				"visibility": "public",
+				"archived": false
+			}
+		]
+	},
+	{
+		"output": [
+			{
+				"id": 42,
+				"path": "app",
+				"path_with_namespace": "group/app",
+				"namespace": {
+					"full_path": "group"
+				},
+				"default_branch": "main",
+				"visibility": "internal",
+				"archived": false
+			}
+		]
+	},
+	{
+		"output": [
+			{
+				"id": 42,
+				"path": "app",
+				"path_with_namespace": "group/app",
+				"namespace": {
+					"full_path": "group"
+				},
+				"default_branch": "main",
+				"visibility": "private",
+				"archived": null
+			}
+		]
+	},
+	{
+		"output": [
+			{
+				"id": 42,
+				"path": "app",
+				"path_with_namespace": "group/app",
+				"namespace": {
+					"full_path": "group"
+				},
+				"default_branch": "main",
+				"visibility": "private"
+			}
+		]
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"output": [
+			{
+				"id": 42,
+				"path": "app",
+				"path_with_namespace": "group/app",
+				"namespace": {
+					"full_path": "group"
+				},
+				"default_branch": "main",
+				"visibility": "private",
+				"archived": true
+			}
+		]
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"output": [
+			{
+				"id": 42,
+				"path": "app",
+				"path_with_namespace": "group/app",
+				"namespace": {
+					"full_path": "group"
+				},
+				"default_branch": "main",
+				"visibility": "private",
+				"archived": true
+			}
+		]
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"output": [
+			{
+				"id": 42,
+				"path": "app",
+				"path_with_namespace": "group/app",
+				"namespace": {
+					"full_path": "group"
+				},
+				"default_branch": "main",
+				"visibility": "private",
+				"archived": false
+			}
+		]
+	},
+	{
+		"output": [
+			{
+				"id": 42,
+				"path": "app",
+				"path_with_namespace": "group/app",
+				"namespace": {
+					"full_path": "group"
+				},
+				"default_branch": "main",
+				"visibility": "private",
+				"archived": false
+			}
+		]
+	},
+	{
+		"output": [
+			{
+				"id": 42,
+				"path": "app",
+				"path_with_namespace": "group/app",
+				"namespace": {
+					"full_path": "group"
+				},
+				"default_branch": "main",
+				"visibility": "private",
+				"archived": false
+			}
+		]
+	},
+	{
+		"output": [
+			{
+				"id": 42,
+				"path": "app",
+				"path_with_namespace": "group/app",
+				"namespace": {
+					"full_path": "group"
+				},
+				"default_branch": "main",
+				"visibility": "private",
+				"archived": false
+			}
+		]
+	},
+	{
+		"output": [
+			{
+				"id": 42,
+				"path": "app",
+				"path_with_namespace": "group/app",
+				"namespace": {
+					"full_path": "group"
+				},
+				"default_branch": "main",
+				"visibility": "private",
+				"archived": false
+			}
+		]
+	},
+	{
+		"output": [
+			{
+				"id": 42,
+				"path": "app",
+				"path_with_namespace": "group/app",
+				"namespace": {
+					"full_path": "group"
+				},
+				"default_branch": "main",
+				"visibility": "private",
+				"archived": false
+			}
+		]
+	},
+	{
+		"output": [
+			{
+				"id": 42,
+				"path": "app",
+				"path_with_namespace": "group/app",
+				"namespace": {
+					"full_path": "group"
+				},
+				"default_branch": "main",
+				"visibility": "private",
+				"archived": false
+			}
+		]
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"output": []
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"output": []
+	},
+	{
+		"output": [
+			{
+				"id": 42,
+				"path": "app",
+				"path_with_namespace": "group/app",
+				"namespace": {
+					"full_path": "group"
+				},
+				"default_branch": "main",
+				"visibility": "private",
+				"archived": false
+			},
+			{
+				"id": 43,
+				"path": "app",
+				"path_with_namespace": "group/app",
+				"namespace": {
+					"full_path": "group"
+				},
+				"default_branch": "main",
+				"visibility": "private",
+				"archived": true
+			}
+		]
+	},
+	{
+		"refused": true
+	},
+	{
+		"output": {
+			"commit": {
+				"id": "0123456789abcdef"
+			}
+		}
+	},
+	{
+		"output": {
+			"commit": {
+				"id": "0123456789abcdef"
+			}
+		}
+	},
+	{
+		"output": {
+			"commit": {
+				"id": "0123456789abcdef"
+			}
+		}
+	},
+	{
+		"output": {
+			"commit": {
+				"id": "0123456789abcdef"
+			}
+		}
+	},
+	{
+		"output": {
+			"commit": {
+				"id": "0123456789abcdef"
+			}
+		}
+	},
+	{
+		"output": {
+			"commit": {
+				"id": "0123456789abcdef"
+			}
+		}
+	},
+	{
+		"output": {
+			"commit": {
+				"id": "0123456789abcdef"
+			}
+		}
+	},
+	{
+		"output": {
+			"commit": {
+				"id": "0123456789abcdef"
+			}
+		}
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"output": {
+			"commit": {
+				"id": ""
+			}
+		}
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"output": [
+			{
+				"id": "abc",
+				"type": "blob",
+				"path": "src/a.ts",
+				"mode": "100644"
+			}
+		]
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"output": [
+			{
+				"id": "",
+				"type": "blob",
+				"path": "src/a.ts",
+				"mode": "100644"
+			}
+		]
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"output": [
+			{
+				"id": "abc",
+				"type": "blob",
+				"path": "src/a.ts",
+				"mode": "100644"
+			}
+		]
+	},
+	{
+		"output": [
+			{
+				"id": "abc",
+				"type": "blob",
+				"path": "src/a.ts",
+				"mode": "100644"
+			}
+		]
+	},
+	{
+		"output": [
+			{
+				"id": "abc",
+				"type": "blob",
+				"path": "src/a.ts",
+				"mode": "100644"
+			}
+		]
+	},
+	{
+		"output": [
+			{
+				"id": "abc",
+				"type": "blob",
+				"path": "src/a.ts",
+				"mode": "100644"
+			}
+		]
+	},
+	{
+		"output": [
+			{
+				"id": "abc",
+				"type": "blob",
+				"path": "src/a.ts",
+				"mode": "100644"
+			}
+		]
+	},
+	{
+		"output": [
+			{
+				"id": "abc",
+				"type": "blob",
+				"path": "src/a.ts",
+				"mode": "100644"
+			}
+		]
+	},
+	{
+		"output": [
+			{
+				"id": "abc",
+				"type": "blob",
+				"path": "src/a.ts",
+				"mode": "100644"
+			}
+		]
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"output": [
+			{
+				"id": "abc",
+				"type": "",
+				"path": "src/a.ts",
+				"mode": "100644"
+			}
+		]
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"output": [
+			{
+				"id": "abc",
+				"type": "tree",
+				"path": "src/a.ts",
+				"mode": "100644"
+			}
+		]
+	},
+	{
+		"output": [
+			{
+				"id": "abc",
+				"type": "commit",
+				"path": "src/a.ts",
+				"mode": "100644"
+			}
+		]
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"output": [
+			{
+				"id": "abc",
+				"type": "blob",
+				"path": "",
+				"mode": "100644"
+			}
+		]
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"output": [
+			{
+				"id": "abc",
+				"type": "blob",
+				"path": "src/a.ts",
+				"mode": ""
+			}
+		]
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"output": [
+			{
+				"id": "abc",
+				"type": "blob",
+				"path": "src/a.ts",
+				"mode": "120000"
+			}
+		]
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"output": []
+	},
+	{
+		"refused": true
+	},
+	{
+		"refused": true
+	},
+	{
+		"output": []
+	},
+	{
+		"refused": true
+	}
+]

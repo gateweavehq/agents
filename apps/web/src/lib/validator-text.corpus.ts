@@ -21,6 +21,7 @@ import {
 	SET_NAMES,
 	VARIABLES,
 } from "../../../../packages/model/test/env.corpus";
+import { GITLAB_TOKENS, GITLAB_URLS } from "../../../../packages/model/test/gitlab.corpus";
 import { MCP_URLS } from "../../../../packages/model/test/mcp-server-url.corpus";
 import { CAPS, KEY_PROVIDERS, KEYS } from "../../../../packages/model/test/provider-keys.corpus";
 import {
@@ -78,6 +79,8 @@ export const INPUTS = [
 	"envSetEdit",
 	"envSecretSet",
 	"envSecretRemove",
+	"gitlabConnect",
+	"gitlabConnectionAction",
 ] as const;
 export type InputName = (typeof INPUTS)[number];
 export type InputCase = { input: InputName; value: unknown };
@@ -895,6 +898,25 @@ const SHAPES: Record<InputName, Shape> = {
 	envSecretRemove: {
 		base: () => ({ slug: "acme", assetId: "a-1", name: "API_TOKEN" }),
 		pools: { slug: SLUGS, assetId: ASSET_IDS, name: ENV_NAMES },
+	},
+	gitlabConnect: {
+		base: () => ({
+			slug: "acme",
+			connection: { baseUrl: "https://gitlab.com", token: "tok-abcdefgh" },
+		}),
+		pools: {
+			slug: SLUGS,
+			connection: [
+				{ baseUrl: " https://gitlab.example.com/ ", token: " tokentoken " },
+				...otherOwn(),
+			],
+			"connection.baseUrl": GITLAB_URLS,
+			"connection.token": GITLAB_TOKENS,
+		},
+	},
+	gitlabConnectionAction: {
+		base: () => ({ slug: "acme", connectionId: "c-1" }),
+		pools: { slug: SLUGS, connectionId: ASSET_IDS },
 	},
 };
 

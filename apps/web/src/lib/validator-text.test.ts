@@ -7,6 +7,7 @@ import {
 	envSetEditFormInput,
 } from "./environment";
 import { githubDisconnectInput } from "./github";
+import { gitlabConnectInput, gitlabConnectionAction } from "./gitlab";
 import { invitationIdInput } from "./members";
 import {
 	memoryCreateInput,
@@ -45,6 +46,7 @@ import {
 import { workspaceSlug, zodShapedValidator } from "./validator";
 import agentRecorded from "./validator-agent-text.cases.json" with { type: "json" };
 import envRecorded from "./validator-env-text.cases.json" with { type: "json" };
+import gitlabRecorded from "./validator-gitlab-text.cases.json" with { type: "json" };
 import mcpRecorded from "./validator-mcp-text.cases.json" with { type: "json" };
 import providerRecorded from "./validator-provider-text.cases.json" with { type: "json" };
 import reviewRecorded from "./validator-review-text.cases.json" with { type: "json" };
@@ -94,6 +96,8 @@ const SCHEMAS = {
 	envSetEdit: envSetEditFormInput,
 	envSecretSet: envSecretSetInput,
 	envSecretRemove: envSecretRemoveInput,
+	gitlabConnect: gitlabConnectInput,
+	gitlabConnectionAction,
 } as const;
 
 /** What a server function got, or the message its refusal sent: TanStack Start's execValidator. */
@@ -115,6 +119,7 @@ describe("the server functions' refusals", () => {
 		...trackRecorded,
 		...providerRecorded,
 		...envRecorded,
+		...gitlabRecorded,
 	] as Answer[];
 
 	it("are recorded for every case the generator makes", () => {
