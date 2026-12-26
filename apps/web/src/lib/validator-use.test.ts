@@ -14,12 +14,31 @@ const VALIDATOR = ".validator(";
 const ZOD = /^z\./;
 const IDENTIFIER = /^([A-Za-z_$][\w$]*)/;
 
+const SOURCE_FILE = /\.tsx?$/;
+/** Tests, corpora and generated files, such as the router's routeTree.gen.ts. */
+const NOT_SOURCE = /\.(test|corpus|gen)\.tsx?$/;
+
 function sources(dir: string): string[] {
 	return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
 		const path = join(dir, entry.name);
 		if (entry.isDirectory()) return sources(path);
-		const source = /\.tsx?$/.test(entry.name) && !/\.(test|corpus)\.ts$/.test(entry.name);
-		return source ? [path] : [];
+		return SOURCE_FILE.test(entry.name) && !NOT_SOURCE.test(entry.name) ? [path] : [];
+	});
+}
+
+/**
+ * The files' text. A file another process removes between the listing and the read, such as an
+ * editor's or a generator's temporary file while the suite runs, is left out: it holds no
+ * validator anyone wrote.
+ */
+function read(paths: string[]): [path: string, text: string][] {
+	return paths.flatMap((path): [string, string][] => {
+		try {
+			return [[path, readFileSync(path, "utf8")]];
+		} catch (error) {
+			if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
+			throw error;
+		}
 	});
 }
 
@@ -48,8 +67,7 @@ function allowed(text: string, file: string, seen = new Set<string>()): boolean 
 
 function bareValidators(): string[] {
 	const found: string[] = [];
-	for (const path of sources(SOURCE)) {
-		const file = readFileSync(path, "utf8");
+	for (const [path, file] of read(sources(SOURCE))) {
 		let at = file.indexOf(VALIDATOR);
 		while (at !== -1) {
 			const text = argument(file, at + VALIDATOR.length);
@@ -65,14 +83,20 @@ function bareValidators(): string[] {
 
 describe("server function validators", () => {
 	it("finds the validators it checks", () => {
-		const count = sources(SOURCE)
-			.map((path) => readFileSync(path, "utf8").split(VALIDATOR).length - 1)
+		const count = read(sources(SOURCE))
+			.map(([, file]) => file.split(VALIDATOR).length - 1)
 			.reduce((sum, n) => sum + n, 0);
 		expect(count).toBeGreaterThan(50);
 	});
 
 	it("passes no bare Valibot schema to a server function", () => {
 		expect(bareValidators()).toEqual([]);
+	});
+
+	it("leaves out a file that is gone by the time it is read", () => {
+		const gone = join(SOURCE, "lib", "removed-while-listing.ts");
+		expect(read([gone])).toEqual([]);
+		expect(() => read([SOURCE])).toThrow();
 	});
 
 	it("refuses a bare schema, a builder object and a name that stands for one", () => {
