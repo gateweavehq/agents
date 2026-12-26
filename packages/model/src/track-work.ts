@@ -6,9 +6,11 @@
  * request. The instructions it reads are the app's to bundle; the rest of what the setup makes is
  * decided here.
  */
-import { z } from "zod";
-import { MAX_WRITTEN_LENGTH, modelIdInput } from "./inputs";
+import * as v from "valibot";
+import { agentModelId, MAX_WRITTEN_LENGTH } from "./inputs";
+import { maxLength, minLength, object, picklist, pipe, string } from "./schema";
 import { trackAgentKey, trackUrlInput } from "./track-triage";
+import { triggerAssignee, triggerAssigneeName } from "./triggers";
 import { AGENT_ENGINES, MODEL_PROVIDERS } from "./vocabulary";
 
 /**
@@ -50,38 +52,28 @@ export const TRACK_WORK_EVENTS = ["issue.created", "issue.updated", "comment.cre
 /** Runs the trigger may start in a day: each can hold a sandbox for up to an hour. */
 export const TRACK_WORK_RUNS_PER_DAY = 20;
 
-export const trackWorkInput = z.object({
+const trackWorkFields = {
 	trackUrl: trackUrlInput,
 	agentKey: trackAgentKey,
-	name: z.string().trim().min(1).max(200).default(TRACK_WORK_NAMES.agent),
-	provider: z.enum(MODEL_PROVIDERS),
-	model: modelIdInput,
+	name: v.optional(pipe(string(), v.trim(), minLength(1), maxLength(200)), TRACK_WORK_NAMES.agent),
+	provider: picklist(MODEL_PROVIDERS),
+	model: agentModelId,
 	/** What takes its turns; the registry holds it to the engine's rules, as for any agent. */
-	engine: z.enum(AGENT_ENGINES),
+	engine: picklist(AGENT_ENGINES),
 	/** The repository it works in, which the workspace's GitHub App reaches. */
-	repositoryId: z.string().min(1, "Choose the repository it works in").max(64),
-});
-export type TrackWorkInput = z.input<typeof trackWorkInput>;
+	repositoryId: pipe(string(), minLength(1, "Choose the repository it works in"), maxLength(64)),
+};
+export const trackWorkInput = object(trackWorkFields);
+export type TrackWorkInput = v.InferInput<typeof trackWorkInput>;
 
 /**
  * What the registry takes to set it up: the input, with the instructions the app bundles and the
  * agent member's id and name in Track, which the app read with the key.
  */
-/**
- * zod's copies of the trigger's assignee and its name (triggers.ts), without null, for this zod
- * object; they go when Track work moves to Valibot (AGT-391).
- */
-const zodMemberId = z
-	.string()
-	.trim()
-	.min(1, "Give the member's id")
-	.max(64, "A member's id is at most 64 characters")
-	.regex(/^[A-Za-z0-9_-]+$/, "Give the member's id as Track gives it: letters, digits, - and _");
-const zodMemberName = z.string().trim().min(1).max(200);
-
-export const trackWorkPlan = trackWorkInput.extend({
-	instructions: z.string().min(1).max(MAX_WRITTEN_LENGTH),
-	memberId: zodMemberId,
-	memberName: zodMemberName,
+export const trackWorkPlan = object({
+	...trackWorkFields,
+	instructions: pipe(string(), minLength(1), maxLength(MAX_WRITTEN_LENGTH)),
+	memberId: triggerAssignee.wrapped,
+	memberName: triggerAssigneeName.wrapped,
 });
-export type TrackWorkPlan = z.input<typeof trackWorkPlan>;
+export type TrackWorkPlan = v.InferInput<typeof trackWorkPlan>;

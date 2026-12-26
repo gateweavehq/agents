@@ -62,7 +62,7 @@ export class RegistryTrackSources {
 		input: TrackPendingInput,
 		by: string,
 	): Promise<{ state: string; verifier: string; triggerId: string } | ProviderRefusal> {
-		const choices = trackPendingInput.parse(input);
+		const choices = zodParse(trackPendingInput, input);
 		const member = zodParse(id, by);
 		const sealer = await this.#sealerOf();
 		if ("unavailable" in sealer) return refused(sealer.unavailable);
@@ -121,7 +121,7 @@ export class RegistryTrackSources {
 
 	/** Reconciles an interrupted save using only the immutable Track identity. */
 	hasTrackSource(input: TrackSourceLocator): boolean {
-		const locator = trackSourceLocator.parse(input);
+		const locator = zodParse(trackSourceLocator, input);
 		// A copy being moved may be stale or incomplete.
 		if (moveStateNow(this.#storage, Date.now()) || forgottenMove(this.#storage)) {
 			throw new Error(MOVING_MESSAGE);
@@ -134,7 +134,7 @@ export class RegistryTrackSources {
 		input: TrackSourceSave,
 	): Promise<"saved" | "duplicate" | "refused"> {
 		const localId = zodParse(id, connectionId);
-		const { trackOrigin, workspace, team, source, sourceKey } = trackSourceSave.parse(input);
+		const { trackOrigin, workspace, team, source, sourceKey } = zodParse(trackSourceSave, input);
 		const destination = {
 			id: localId,
 			trackOrigin,

@@ -11,8 +11,9 @@ import {
 	trackMcpUrl,
 	trackWorkInput,
 } from "@gateweave/agents-model";
+import { object } from "@gateweave/agents-model/schema";
 import { createServerFn } from "@tanstack/react-start";
-import { z } from "zod";
+import { workspaceSlug, zodShapedValidator } from "#/lib/validator";
 
 /** What was made, and where Track's webhook posts. */
 export interface TrackWorkSetUp {
@@ -24,8 +25,10 @@ export interface TrackWorkSetUp {
 	memberName: string;
 }
 
+export const trackWorkFormInput = object({ slug: workspaceSlug, work: trackWorkInput });
+
 export const setUpTrackWork = createServerFn({ method: "POST" })
-	.validator(z.object({ slug: z.string().min(1), work: trackWorkInput }))
+	.validator(zodShapedValidator(trackWorkFormInput))
 	.handler(async ({ data }): Promise<TrackWorkSetUp> => {
 		// On the demo, before the check below sends the visitor's key to the visitor's address.
 		const { demoEnabled, OFF_IN_DEMO } = await import("#/server/demo/mode");

@@ -106,7 +106,7 @@ export class RegistryTriggerAdmin {
 		setBy: string,
 		connected?: ConnectedTrigger,
 	): Promise<TrackTriageMade | TriggerRefusal> {
-		const { agentKey, ...plan } = trackTriagePlan.parse(input);
+		const { agentKey, ...plan } = zodParse(trackTriagePlan, input);
 		const member = zodParse(id, createdBy);
 		const by = z.string().trim().min(1).max(200).parse(setBy);
 		const sealer = await this.#sealerOf();
@@ -146,7 +146,7 @@ export class RegistryTriggerAdmin {
 		setBy: string,
 		connected?: ConnectedTrigger,
 	): Promise<TrackWorkMade | TriggerRefusal> {
-		const { agentKey, ...plan } = trackWorkPlan.parse(input);
+		const { agentKey, ...plan } = zodParse(trackWorkPlan, input);
 		const member = zodParse(id, createdBy);
 		const by = z.string().trim().min(1).max(200).parse(setBy);
 		const sealer = await this.#sealerOf();

@@ -1,3 +1,4 @@
+import * as v from "valibot";
 /**
  * The tools of an agent's MCP servers, for one turn. Each turn connects anew with `@ai-sdk/mcp`
  * and closes the connections when it ends. The headers carry secrets from the agent's environment
@@ -642,7 +643,7 @@ function trackAgentKeyConnection(server: Exclude<TurnMcpServer, { problem: strin
 /** Whether a bearer token is exactly a Track agent key, as the configured check validates it. */
 function isAgentKeyBearer(value: string | null): boolean {
 	if (!value?.startsWith("Bearer ")) return false;
-	return trackAgentKey.safeParse(value.slice("Bearer ".length)).success;
+	return v.is(trackAgentKey, value.slice("Bearer ".length));
 }
 
 /** The one address the header may travel to: HTTPS, this host and path, no port or userinfo. */
