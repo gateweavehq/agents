@@ -1,7 +1,15 @@
 import { type ReleasePilotScope, releasePilotScope } from "@gateweave/agents-model";
+import {
+	matching,
+	maxLength,
+	picklist,
+	pipe,
+	strictObject,
+	string,
+	zodParse,
+} from "@gateweave/agents-model/schema";
 import { and, eq, gt, isNotNull, lte } from "drizzle-orm";
 import * as v from "valibot";
-import { z } from "zod";
 import { releaseLinks, type releaseReceipts } from "./db/schema";
 import type { Db } from "./state";
 import { releaseFixtureTag, releaseReservation, triggerRow } from "./triggers";
@@ -14,25 +22,26 @@ const MAX_RETRY_MS = 60 * 60_000;
 const RECEIPT_BYTES = 256;
 const BODY_BYTES = 2048;
 
-const opaque = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._:-]*$/);
-const fixture = z.strictObject({
+const opaque = (most: number) =>
+	pipe(string(), matching(/^[A-Za-z0-9][A-Za-z0-9._:-]*$/), maxLength(most));
+const fixture = strictObject({
 	tag: releaseFixtureTag,
-	sourceId: opaque.max(64),
-	secretSlot: z.enum(["a", "b"]),
+	sourceId: opaque(64),
+	secretSlot: picklist(["a", "b"]),
 });
-const mapping = z.tuple([fixture, fixture]);
-const payload = z.strictObject({
-	kind: z.literal("release_link"),
-	releaseKey: z
-		.string()
-		.max(200)
-		.regex(/^[A-Za-z0-9][A-Za-z0-9._:@/-]*$/),
-	agentsWorkspaceId: opaque.max(128),
-	agentsRunId: opaque.max(128),
-	flowRevision: opaque.max(128),
-	signedSourceDigest: z.string().regex(/^[0-9a-f]{64}$/),
+const mapping = v.strictTuple([fixture, fixture]);
+const payload = strictObject({
+	kind: v.literal("release_link"),
+	releaseKey: pipe(string(), maxLength(200), matching(/^[A-Za-z0-9][A-Za-z0-9._:@/-]*$/)),
+	agentsWorkspaceId: opaque(128),
+	agentsRunId: opaque(128),
+	flowRevision: opaque(128),
+	signedSourceDigest: pipe(string(), matching(/^[0-9a-f]{64}$/)),
 });
-const receipt = z.strictObject({ ok: z.literal(true) });
+const receipt = strictObject({ ok: v.literal(true) });
+
+/** What release links read, for the test that reads it as zod did. */
+export const releaseLinkReaders = { opaque: opaque(128), mapping, payload, receipt };
 
 export interface ReleaseLinkEnv {
 	BETTER_AUTH_URL?: string;
@@ -44,7 +53,7 @@ export interface ReleaseLinkEnv {
 	AGENTS_RELEASE_LINK_KEY_B?: string;
 }
 
-type Fixture = z.infer<typeof fixture>;
+type Fixture = v.InferOutput<typeof fixture>;
 type Settings = { scope: ReleasePilotScope; fixtures: Fixture[] };
 type Receipt = typeof releaseReceipts.$inferSelect;
 export type PendingReleaseLink = typeof releaseLinks.$inferSelect;
@@ -107,14 +116,14 @@ export function releaseLinkSettings(
 		!releaseStagingConfigured(env) ||
 		env.AGENTS_DEMO === "1" ||
 		!scope ||
-		!opaque.max(128).safeParse(scope.workspaceId).success ||
-		!opaque.max(128).safeParse(scope.flowRevision).success ||
+		!v.is(opaque(128), scope.workspaceId) ||
+		!v.is(opaque(128), scope.flowRevision) ||
 		!raw ||
 		raw.length > 2048
 	)
 		return null;
 	try {
-		const [a, b] = mapping.parse(JSON.parse(raw));
+		const [a, b] = zodParse(mapping, JSON.parse(raw));
 		if (a.tag === b.tag || a.sourceId === b.sourceId || a.secretSlot === b.secretSlot) return null;
 		return { scope, fixtures: [a, b] };
 	} catch {
@@ -134,7 +143,7 @@ export function mappedRelease(settings: Settings, workspaceId: string, releaseKe
 }
 
 function linkBody(workspaceId: string, release: Receipt, runId: string) {
-	const parsed = payload.safeParse({
+	const parsed = v.safeParse(payload, {
 		kind: "release_link",
 		releaseKey: releaseLinkKey(release.repository, release.version),
 		agentsWorkspaceId: workspaceId,
@@ -143,7 +152,7 @@ function linkBody(workspaceId: string, release: Receipt, runId: string) {
 		signedSourceDigest: release.sourceDigest,
 	});
 	if (!parsed.success) return null;
-	const body = JSON.stringify(parsed.data);
+	const body = JSON.stringify(parsed.output);
 	return new TextEncoder().encode(body).length <= BODY_BYTES ? body : null;
 }
 
@@ -317,7 +326,7 @@ async function validReceipt(response: Response): Promise<boolean> {
 		const body = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(
 			bytes.subarray(0, length),
 		);
-		return receipt.safeParse(JSON.parse(body)).success;
+		return v.is(receipt, JSON.parse(body));
 	} finally {
 		await reader.cancel().catch(() => {});
 	}

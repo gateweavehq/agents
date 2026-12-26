@@ -33,6 +33,16 @@ import {
 	triggerStarter,
 } from "@gateweave/agents-model";
 import {
+	check,
+	link,
+	matching,
+	maxLength,
+	minLength,
+	pipe,
+	strictObject,
+	string,
+} from "@gateweave/agents-model/schema";
+import {
 	and,
 	count,
 	desc,
@@ -49,7 +59,7 @@ import {
 	notExists,
 	or,
 } from "drizzle-orm";
-import { z } from "zod";
+import * as v from "valibot";
 import {
 	agentDefinitions,
 	agentMcpServers,
@@ -93,22 +103,26 @@ export const DELIVERY_RETENTION = 7 * DAY;
  */
 export const ACCEPT_TIMEOUT = MINUTE;
 
-export const releaseFixtureTag = z.string().regex(/^v0\.0\.0-[a-z0-9-]{1,80}$/);
+export const releaseFixtureTag = pipe(string(), matching(/^v0\.0\.0-[a-z0-9-]{1,80}$/));
 
-const releaseEvent = z.strictObject({
-	type: z.literal("release.published"),
-	data: z.strictObject({
-		repo: z.literal("gateweave-fixture/mmo-71"),
+const releaseEvent = strictObject({
+	type: v.literal("release.published"),
+	data: strictObject({
+		repo: v.literal("gateweave-fixture/mmo-71"),
 		tag: releaseFixtureTag,
-		product: z.string().min(1).max(80),
-		url: z.string().max(300).url(),
-		image: z.string().max(300).url().startsWith("https://"),
-		changelog: z
-			.string()
-			.min(1)
-			.refine((value) => new TextEncoder().encode(value).length <= 2000),
+		product: pipe(string(), minLength(1), maxLength(80)),
+		url: pipe(string(), maxLength(300), link()),
+		image: pipe(string(), maxLength(300), link(), v.startsWith("https://")),
+		changelog: pipe(
+			string(),
+			minLength(1),
+			check((value: string) => new TextEncoder().encode(value).length <= 2000, "Invalid input"),
+		),
 	}),
 });
+
+/** A release delivery as the trigger reads it, for the test that reads it as zod did. */
+export const releaseEventForTest = releaseEvent;
 
 /** Validate only the producer's bounded source fields before taking a release identity. */
 export async function releaseEvidence(
@@ -120,9 +134,9 @@ export async function releaseEvidence(
 	} catch {
 		return null;
 	}
-	const event = releaseEvent.safeParse(parsed);
+	const event = v.safeParse(releaseEvent, parsed);
 	if (!event.success) return null;
-	const { repo, tag, product, url, image, changelog } = event.data.data;
+	const { repo, tag, product, url, image, changelog } = event.output.data;
 	if (url !== `https://github.com/${repo}/releases/tag/${tag}`) return null;
 	const bytes = new TextEncoder().encode(
 		JSON.stringify({ repo, tag, product, url, image, changelog }),

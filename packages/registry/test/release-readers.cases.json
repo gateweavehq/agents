@@ -1,0 +1,865 @@
+[
+	{
+		"kept": {
+			"keys": ["type", "data"],
+			"type": "release.published",
+			"data": {
+				"keys": ["repo", "tag", "product", "url", "image", "changelog"],
+				"repo": "gateweave-fixture/mmo-71",
+				"tag": "v0.0.0-launch-1",
+				"product": "MMO",
+				"url": "https://github.com/gateweave-fixture/mmo-71/releases/tag/v0.0.0-launch-1",
+				"image": "https://example.com/a.png",
+				"changelog": "Fixed it"
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "data"],
+			"type": "release.published",
+			"data": {
+				"keys": ["repo", "tag", "product", "url", "image", "changelog"],
+				"repo": "gateweave-fixture/mmo-71",
+				"tag": "v0.0.0-launch-1",
+				"product": "MMO",
+				"url": "https://github.com/gateweave-fixture/mmo-71/releases/tag/v0.0.0-launch-1",
+				"image": "https://example.com/a.png",
+				"changelog": "Fixed it"
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "data"],
+			"type": "release.published",
+			"data": {
+				"keys": ["repo", "tag", "product", "url", "image", "changelog"],
+				"repo": "gateweave-fixture/mmo-71",
+				"tag": "v0.0.0-launch-1",
+				"product": "MMO",
+				"url": "https://github.com/gateweave-fixture/mmo-71/releases/tag/v0.0.0-launch-1",
+				"image": "https://example.com/a.png",
+				"changelog": "Fixed it"
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "data"],
+			"type": "release.published",
+			"data": {
+				"keys": ["repo", "tag", "product", "url", "image", "changelog"],
+				"repo": "gateweave-fixture/mmo-71",
+				"tag": "v0.0.0-a",
+				"product": "MMO",
+				"url": "https://github.com/gateweave-fixture/mmo-71/releases/tag/v0.0.0-launch-1",
+				"image": "https://example.com/a.png",
+				"changelog": "Fixed it"
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "data"],
+			"type": "release.published",
+			"data": {
+				"keys": ["repo", "tag", "product", "url", "image", "changelog"],
+				"repo": "gateweave-fixture/mmo-71",
+				"tag": "v0.0.0-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"product": "MMO",
+				"url": "https://github.com/gateweave-fixture/mmo-71/releases/tag/v0.0.0-launch-1",
+				"image": "https://example.com/a.png",
+				"changelog": "Fixed it"
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "data"],
+			"type": "release.published",
+			"data": {
+				"keys": ["repo", "tag", "product", "url", "image", "changelog"],
+				"repo": "gateweave-fixture/mmo-71",
+				"tag": "v0.0.0-launch-1",
+				"product": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+				"url": "https://github.com/gateweave-fixture/mmo-71/releases/tag/v0.0.0-launch-1",
+				"image": "https://example.com/a.png",
+				"changelog": "Fixed it"
+			}
+		}
+	},
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "data"],
+			"type": "release.published",
+			"data": {
+				"keys": ["repo", "tag", "product", "url", "image", "changelog"],
+				"repo": "gateweave-fixture/mmo-71",
+				"tag": "v0.0.0-launch-1",
+				"product": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+				"url": "https://github.com/gateweave-fixture/mmo-71/releases/tag/v0.0.0-launch-1",
+				"image": "https://example.com/a.png",
+				"changelog": "Fixed it"
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "data"],
+			"type": "release.published",
+			"data": {
+				"keys": ["repo", "tag", "product", "url", "image", "changelog"],
+				"repo": "gateweave-fixture/mmo-71",
+				"tag": "v0.0.0-launch-1",
+				"product": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+				"url": "https://github.com/gateweave-fixture/mmo-71/releases/tag/v0.0.0-launch-1",
+				"image": "https://example.com/a.png",
+				"changelog": "Fixed it"
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "data"],
+			"type": "release.published",
+			"data": {
+				"keys": ["repo", "tag", "product", "url", "image", "changelog"],
+				"repo": "gateweave-fixture/mmo-71",
+				"tag": "v0.0.0-launch-1",
+				"product": "MMO",
+				"url": "https://e.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"image": "https://example.com/a.png",
+				"changelog": "Fixed it"
+			}
+		}
+	},
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "data"],
+			"type": "release.published",
+			"data": {
+				"keys": ["repo", "tag", "product", "url", "image", "changelog"],
+				"repo": "gateweave-fixture/mmo-71",
+				"tag": "v0.0.0-launch-1",
+				"product": "MMO",
+				"url": "https://e.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"image": "https://example.com/a.png",
+				"changelog": "Fixed it"
+			}
+		}
+	},
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "data"],
+			"type": "release.published",
+			"data": {
+				"keys": ["repo", "tag", "product", "url", "image", "changelog"],
+				"repo": "gateweave-fixture/mmo-71",
+				"tag": "v0.0.0-launch-1",
+				"product": "MMO",
+				"url": "https://e.com/x",
+				"image": "https://example.com/a.png",
+				"changelog": "Fixed it"
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "data"],
+			"type": "release.published",
+			"data": {
+				"keys": ["repo", "tag", "product", "url", "image", "changelog"],
+				"repo": "gateweave-fixture/mmo-71",
+				"tag": "v0.0.0-launch-1",
+				"product": "MMO",
+				"url": "https://e.com/ab",
+				"image": "https://example.com/a.png",
+				"changelog": "Fixed it"
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "data"],
+			"type": "release.published",
+			"data": {
+				"keys": ["repo", "tag", "product", "url", "image", "changelog"],
+				"repo": "gateweave-fixture/mmo-71",
+				"tag": "v0.0.0-launch-1",
+				"product": "MMO",
+				"url": "http://e.com/x",
+				"image": "https://example.com/a.png",
+				"changelog": "Fixed it"
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "data"],
+			"type": "release.published",
+			"data": {
+				"keys": ["repo", "tag", "product", "url", "image", "changelog"],
+				"repo": "gateweave-fixture/mmo-71",
+				"tag": "v0.0.0-launch-1",
+				"product": "MMO",
+				"url": "mailto:a@b",
+				"image": "https://example.com/a.png",
+				"changelog": "Fixed it"
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "data"],
+			"type": "release.published",
+			"data": {
+				"keys": ["repo", "tag", "product", "url", "image", "changelog"],
+				"repo": "gateweave-fixture/mmo-71",
+				"tag": "v0.0.0-launch-1",
+				"product": "MMO",
+				"url": "x:",
+				"image": "https://example.com/a.png",
+				"changelog": "Fixed it"
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "data"],
+			"type": "release.published",
+			"data": {
+				"keys": ["repo", "tag", "product", "url", "image", "changelog"],
+				"repo": "gateweave-fixture/mmo-71",
+				"tag": "v0.0.0-launch-1",
+				"product": "MMO",
+				"url": "https://github.com/gateweave-fixture/mmo-71/releases/tag/v0.0.0-launch-1",
+				"image": "https://e.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"changelog": "Fixed it"
+			}
+		}
+	},
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "data"],
+			"type": "release.published",
+			"data": {
+				"keys": ["repo", "tag", "product", "url", "image", "changelog"],
+				"repo": "gateweave-fixture/mmo-71",
+				"tag": "v0.0.0-launch-1",
+				"product": "MMO",
+				"url": "https://github.com/gateweave-fixture/mmo-71/releases/tag/v0.0.0-launch-1",
+				"image": "https://e.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"changelog": "Fixed it"
+			}
+		}
+	},
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "data"],
+			"type": "release.published",
+			"data": {
+				"keys": ["repo", "tag", "product", "url", "image", "changelog"],
+				"repo": "gateweave-fixture/mmo-71",
+				"tag": "v0.0.0-launch-1",
+				"product": "MMO",
+				"url": "https://github.com/gateweave-fixture/mmo-71/releases/tag/v0.0.0-launch-1",
+				"image": "https://e.com/x",
+				"changelog": "Fixed it"
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "data"],
+			"type": "release.published",
+			"data": {
+				"keys": ["repo", "tag", "product", "url", "image", "changelog"],
+				"repo": "gateweave-fixture/mmo-71",
+				"tag": "v0.0.0-launch-1",
+				"product": "MMO",
+				"url": "https://github.com/gateweave-fixture/mmo-71/releases/tag/v0.0.0-launch-1",
+				"image": "https://e.com/ab",
+				"changelog": "Fixed it"
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "data"],
+			"type": "release.published",
+			"data": {
+				"keys": ["repo", "tag", "product", "url", "image", "changelog"],
+				"repo": "gateweave-fixture/mmo-71",
+				"tag": "v0.0.0-launch-1",
+				"product": "MMO",
+				"url": "https://github.com/gateweave-fixture/mmo-71/releases/tag/v0.0.0-launch-1",
+				"image": "https://e.com/x",
+				"changelog": "Fixed it"
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "data"],
+			"type": "release.published",
+			"data": {
+				"keys": ["repo", "tag", "product", "url", "image", "changelog"],
+				"repo": "gateweave-fixture/mmo-71",
+				"tag": "v0.0.0-launch-1",
+				"product": "MMO",
+				"url": "https://github.com/gateweave-fixture/mmo-71/releases/tag/v0.0.0-launch-1",
+				"image": "https://example.com/a.png",
+				"changelog": " "
+			}
+		}
+	},
+	{
+		"kept": {
+			"keys": ["type", "data"],
+			"type": "release.published",
+			"data": {
+				"keys": ["repo", "tag", "product", "url", "image", "changelog"],
+				"repo": "gateweave-fixture/mmo-71",
+				"tag": "v0.0.0-launch-1",
+				"product": "MMO",
+				"url": "https://github.com/gateweave-fixture/mmo-71/releases/tag/v0.0.0-launch-1",
+				"image": "https://example.com/a.png",
+				"changelog": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+			}
+		}
+	},
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "data"],
+			"type": "release.published",
+			"data": {
+				"keys": ["repo", "tag", "product", "url", "image", "changelog"],
+				"repo": "gateweave-fixture/mmo-71",
+				"tag": "v0.0.0-launch-1",
+				"product": "MMO",
+				"url": "https://github.com/gateweave-fixture/mmo-71/releases/tag/v0.0.0-launch-1",
+				"image": "https://example.com/a.png",
+				"changelog": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+			}
+		}
+	},
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": ["type", "data"],
+			"type": "release.published",
+			"data": {
+				"keys": ["repo", "tag", "product", "url", "image", "changelog"],
+				"repo": "gateweave-fixture/mmo-71",
+				"tag": "v0.0.0-launch-1",
+				"product": "MMO",
+				"url": "https://github.com/gateweave-fixture/mmo-71/releases/tag/v0.0.0-launch-1",
+				"image": "https://example.com/a.png",
+				"changelog": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+			}
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": "a" },
+	{ "kept": "A.b_c:d-e" },
+	{
+		"kept": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": "5" },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": [
+			{
+				"keys": ["tag", "sourceId", "secretSlot"],
+				"tag": "v0.0.0-launch-1",
+				"sourceId": "src-a",
+				"secretSlot": "a"
+			},
+			{
+				"keys": ["tag", "sourceId", "secretSlot"],
+				"tag": "v0.0.0-launch-2",
+				"sourceId": "src-b",
+				"secretSlot": "b"
+			}
+		]
+	},
+	{
+		"kept": [
+			{
+				"keys": ["tag", "sourceId", "secretSlot"],
+				"tag": "v0.0.0-launch-1",
+				"sourceId": "src-a",
+				"secretSlot": "a"
+			},
+			{
+				"keys": ["tag", "sourceId", "secretSlot"],
+				"tag": "v0.0.0-launch-1",
+				"sourceId": "src-a",
+				"secretSlot": "a"
+			}
+		]
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": [
+			{
+				"keys": ["tag", "sourceId", "secretSlot"],
+				"tag": "v0.0.0-launch-1",
+				"sourceId": "src-a",
+				"secretSlot": "a"
+			},
+			{
+				"keys": ["tag", "sourceId", "secretSlot"],
+				"tag": "v0.0.0-launch-2",
+				"sourceId": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+				"secretSlot": "b"
+			}
+		]
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": [
+			{
+				"keys": ["tag", "sourceId", "secretSlot"],
+				"tag": "v0.0.0-launch-1",
+				"sourceId": "src-a",
+				"secretSlot": "a"
+			},
+			{
+				"keys": ["tag", "sourceId", "secretSlot"],
+				"tag": "v0.0.0-launch-1",
+				"sourceId": "src-b",
+				"secretSlot": "b"
+			}
+		]
+	},
+	{
+		"kept": [
+			{
+				"keys": ["tag", "sourceId", "secretSlot"],
+				"tag": "v0.0.0-launch-1",
+				"sourceId": "src-a",
+				"secretSlot": "a"
+			},
+			{
+				"keys": ["tag", "sourceId", "secretSlot"],
+				"tag": "v0.0.0-a",
+				"sourceId": "src-b",
+				"secretSlot": "b"
+			}
+		]
+	},
+	{
+		"kept": [
+			{
+				"keys": ["tag", "sourceId", "secretSlot"],
+				"tag": "v0.0.0-launch-1",
+				"sourceId": "src-a",
+				"secretSlot": "a"
+			},
+			{
+				"keys": ["tag", "sourceId", "secretSlot"],
+				"tag": "v0.0.0-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceId": "src-b",
+				"secretSlot": "b"
+			}
+		]
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": [
+				"kind",
+				"releaseKey",
+				"agentsWorkspaceId",
+				"agentsRunId",
+				"flowRevision",
+				"signedSourceDigest"
+			],
+			"kind": "release_link",
+			"releaseKey": "release:gateweave-fixture/mmo-71@v0.0.0-launch-1:linkedin",
+			"agentsWorkspaceId": "w1",
+			"agentsRunId": "r1",
+			"flowRevision": "f1",
+			"signedSourceDigest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": [
+				"kind",
+				"releaseKey",
+				"agentsWorkspaceId",
+				"agentsRunId",
+				"flowRevision",
+				"signedSourceDigest"
+			],
+			"kind": "release_link",
+			"releaseKey": "a",
+			"agentsWorkspaceId": "w1",
+			"agentsRunId": "r1",
+			"flowRevision": "f1",
+			"signedSourceDigest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"kind",
+				"releaseKey",
+				"agentsWorkspaceId",
+				"agentsRunId",
+				"flowRevision",
+				"signedSourceDigest"
+			],
+			"kind": "release_link",
+			"releaseKey": "a@b/c:d",
+			"agentsWorkspaceId": "w1",
+			"agentsRunId": "r1",
+			"flowRevision": "f1",
+			"signedSourceDigest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"kind",
+				"releaseKey",
+				"agentsWorkspaceId",
+				"agentsRunId",
+				"flowRevision",
+				"signedSourceDigest"
+			],
+			"kind": "release_link",
+			"releaseKey": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+			"agentsWorkspaceId": "w1",
+			"agentsRunId": "r1",
+			"flowRevision": "f1",
+			"signedSourceDigest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": [
+				"kind",
+				"releaseKey",
+				"agentsWorkspaceId",
+				"agentsRunId",
+				"flowRevision",
+				"signedSourceDigest"
+			],
+			"kind": "release_link",
+			"releaseKey": "release:gateweave-fixture/mmo-71@v0.0.0-launch-1:linkedin",
+			"agentsWorkspaceId": "a",
+			"agentsRunId": "r1",
+			"flowRevision": "f1",
+			"signedSourceDigest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"kind",
+				"releaseKey",
+				"agentsWorkspaceId",
+				"agentsRunId",
+				"flowRevision",
+				"signedSourceDigest"
+			],
+			"kind": "release_link",
+			"releaseKey": "release:gateweave-fixture/mmo-71@v0.0.0-launch-1:linkedin",
+			"agentsWorkspaceId": "A.b_c:d-e",
+			"agentsRunId": "r1",
+			"flowRevision": "f1",
+			"signedSourceDigest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"kind",
+				"releaseKey",
+				"agentsWorkspaceId",
+				"agentsRunId",
+				"flowRevision",
+				"signedSourceDigest"
+			],
+			"kind": "release_link",
+			"releaseKey": "release:gateweave-fixture/mmo-71@v0.0.0-launch-1:linkedin",
+			"agentsWorkspaceId": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+			"agentsRunId": "r1",
+			"flowRevision": "f1",
+			"signedSourceDigest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": [
+				"kind",
+				"releaseKey",
+				"agentsWorkspaceId",
+				"agentsRunId",
+				"flowRevision",
+				"signedSourceDigest"
+			],
+			"kind": "release_link",
+			"releaseKey": "release:gateweave-fixture/mmo-71@v0.0.0-launch-1:linkedin",
+			"agentsWorkspaceId": "w1",
+			"agentsRunId": "a",
+			"flowRevision": "f1",
+			"signedSourceDigest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"kind",
+				"releaseKey",
+				"agentsWorkspaceId",
+				"agentsRunId",
+				"flowRevision",
+				"signedSourceDigest"
+			],
+			"kind": "release_link",
+			"releaseKey": "release:gateweave-fixture/mmo-71@v0.0.0-launch-1:linkedin",
+			"agentsWorkspaceId": "w1",
+			"agentsRunId": "A.b_c:d-e",
+			"flowRevision": "f1",
+			"signedSourceDigest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"kind",
+				"releaseKey",
+				"agentsWorkspaceId",
+				"agentsRunId",
+				"flowRevision",
+				"signedSourceDigest"
+			],
+			"kind": "release_link",
+			"releaseKey": "release:gateweave-fixture/mmo-71@v0.0.0-launch-1:linkedin",
+			"agentsWorkspaceId": "w1",
+			"agentsRunId": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+			"flowRevision": "f1",
+			"signedSourceDigest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{
+		"kept": {
+			"keys": [
+				"kind",
+				"releaseKey",
+				"agentsWorkspaceId",
+				"agentsRunId",
+				"flowRevision",
+				"signedSourceDigest"
+			],
+			"kind": "release_link",
+			"releaseKey": "release:gateweave-fixture/mmo-71@v0.0.0-launch-1:linkedin",
+			"agentsWorkspaceId": "w1",
+			"agentsRunId": "r1",
+			"flowRevision": "a",
+			"signedSourceDigest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"kind",
+				"releaseKey",
+				"agentsWorkspaceId",
+				"agentsRunId",
+				"flowRevision",
+				"signedSourceDigest"
+			],
+			"kind": "release_link",
+			"releaseKey": "release:gateweave-fixture/mmo-71@v0.0.0-launch-1:linkedin",
+			"agentsWorkspaceId": "w1",
+			"agentsRunId": "r1",
+			"flowRevision": "A.b_c:d-e",
+			"signedSourceDigest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+		}
+	},
+	{
+		"kept": {
+			"keys": [
+				"kind",
+				"releaseKey",
+				"agentsWorkspaceId",
+				"agentsRunId",
+				"flowRevision",
+				"signedSourceDigest"
+			],
+			"kind": "release_link",
+			"releaseKey": "release:gateweave-fixture/mmo-71@v0.0.0-launch-1:linkedin",
+			"agentsWorkspaceId": "w1",
+			"agentsRunId": "r1",
+			"flowRevision": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+			"signedSourceDigest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+		}
+	},
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": { "keys": ["ok"], "ok": true } },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false },
+	{ "kept": false }
+]
