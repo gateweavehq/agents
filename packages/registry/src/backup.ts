@@ -5,20 +5,31 @@
  * and nothing they run can change the object. Only reads get in, one statement each, as a second
  * guard.
  */
-import { z } from "zod";
+import {
+	array,
+	check,
+	matching,
+	maxLength,
+	minLength,
+	pipe,
+	string,
+	zodSafeParse,
+} from "@gateweave/agents-model/schema";
 
 const READ = /^\s*(?:SELECT\b|PRAGMA\s+table_(?:list|info|xinfo)\b)/i;
 
-export const backupStatements = z
-	.array(
-		z
-			.string()
-			.max(100_000)
-			.regex(READ, "A backup only reads: SELECT, or PRAGMA table_list or table_info.")
-			.refine((sql) => !sql.includes(";"), "One statement at a time."),
-	)
-	.min(1)
-	.max(1000);
+export const backupStatements = pipe(
+	array(
+		pipe(
+			string(),
+			maxLength(100_000),
+			matching(READ, "A backup only reads: SELECT, or PRAGMA table_list or table_info."),
+			check((sql: string) => !sql.includes(";"), "One statement at a time."),
+		),
+	),
+	minLength(1),
+	maxLength(1000),
+);
 
 export type BackupRow = Record<string, SqlStorageValue>;
 
@@ -43,7 +54,7 @@ export function readRolledBack(storage: DurableObjectStorage, statements: string
  * sent, since its message lands in the backup's catalog.
  */
 export function readForBackup(storage: DurableObjectStorage, statements: unknown): BackupRow[][] {
-	const parsed = backupStatements.safeParse(statements);
+	const parsed = zodSafeParse(backupStatements, statements);
 	if (!parsed.success) {
 		const reason = parsed.error.issues[0]?.message ?? "Not a list of statements.";
 		throw new Error(`The object refused the backup's read. ${reason}`);

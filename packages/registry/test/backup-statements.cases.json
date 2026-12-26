@@ -1,0 +1,70 @@
+[
+	{ "kept": 1 },
+	{ "kept": 5 },
+	{
+		"problems": [
+			{
+				"path": [0],
+				"message": "A backup only reads: SELECT, or PRAGMA table_list or table_info."
+			},
+			{
+				"path": [1],
+				"message": "A backup only reads: SELECT, or PRAGMA table_list or table_info."
+			},
+			{
+				"path": [2],
+				"message": "A backup only reads: SELECT, or PRAGMA table_list or table_info."
+			},
+			{
+				"path": [3],
+				"message": "A backup only reads: SELECT, or PRAGMA table_list or table_info."
+			},
+			{ "path": [4], "message": "A backup only reads: SELECT, or PRAGMA table_list or table_info." }
+		]
+	},
+	{ "problems": [{ "path": [0], "message": "One statement at a time." }] },
+	{
+		"problems": [
+			{
+				"path": [0],
+				"message": "A backup only reads: SELECT, or PRAGMA table_list or table_info."
+			},
+			{ "path": [0], "message": "One statement at a time." }
+		]
+	},
+	{ "problems": [{ "path": [0], "message": "One statement at a time." }] },
+	{ "kept": 1 },
+	{
+		"problems": [{ "path": [0], "message": "Too big: expected string to have <=100000 characters" }]
+	},
+	{
+		"problems": [
+			{ "path": [0], "message": "Too big: expected string to have <=100000 characters" },
+			{
+				"path": [0],
+				"message": "A backup only reads: SELECT, or PRAGMA table_list or table_info."
+			},
+			{ "path": [0], "message": "One statement at a time." }
+		]
+	},
+	{
+		"problems": [
+			{ "path": [1], "message": "Invalid input: expected string, received number" },
+			{ "path": [2], "message": "Invalid input: expected string, received null" }
+		]
+	},
+	{
+		"problems": [
+			{ "path": [1], "message": "A backup only reads: SELECT, or PRAGMA table_list or table_info." }
+		]
+	},
+	{ "problems": [{ "path": [], "message": "Too small: expected array to have >=1 items" }] },
+	{ "kept": 1000 },
+	{ "problems": [{ "path": [], "message": "Too big: expected array to have <=1000 items" }] },
+	{ "problems": [{ "path": [], "message": "Too big: expected array to have <=1000 items" }] },
+	{ "problems": [{ "path": [], "message": "Invalid input: expected array, received string" }] },
+	{ "problems": [{ "path": [], "message": "Invalid input: expected array, received object" }] },
+	{ "problems": [{ "path": [], "message": "Invalid input: expected array, received null" }] },
+	{ "problems": [{ "path": [], "message": "Invalid input: expected array, received undefined" }] },
+	{ "problems": [{ "path": [], "message": "Invalid input: expected array, received number" }] }
+]
