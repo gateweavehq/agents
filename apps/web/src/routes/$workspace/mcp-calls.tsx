@@ -4,15 +4,15 @@ import {
 	type ToolCallFilter,
 	type ToolCallStatus,
 } from "@gateweave/agents-model";
-import { createFileRoute, Link, useHydrated } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Download, Search } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { RelativeTime } from "#/components/time";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { useWorkspace } from "#/components/workspace/context";
 import { Notice } from "#/components/workspace/notice";
-import { formatDateTime, formatInZone, formatRelative } from "#/lib/dates";
 import { exportToolCalls, getToolCalls } from "#/lib/mcp-call-ledger";
 import { useDocumentTitle } from "#/lib/title";
 import { formatBytes } from "#/lib/usage";
@@ -20,9 +20,7 @@ import { formatBytes } from "#/lib/usage";
 export const Route = createFileRoute("/$workspace/mcp-calls")({
 	loader: async ({ params }) => {
 		const page = await getToolCalls({ data: { slug: params.workspace } });
-		return page === null
-			? null
-			: { ...page, loaderId: crypto.randomUUID(), observedAt: Date.now() };
+		return page === null ? null : { ...page, loaderId: crypto.randomUUID() };
 	},
 	component: McpCallsPage,
 });
@@ -66,7 +64,6 @@ export function McpCallsLedgerScope({ slug, loaded }: { slug: string; loaded: Lo
 }
 
 function McpCallsLedger({ slug, loaded }: { slug: string; loaded: LoadedMcpCalls }) {
-	const hydrated = useHydrated();
 	const [first, setFirst] = useState(loaded.calls);
 	const [older, setOlder] = useState<ToolCall[]>([]);
 	const [more, setMore] = useState(loaded.more);
@@ -78,7 +75,6 @@ function McpCallsLedger({ slug, loaded }: { slug: string; loaded: LoadedMcpCalls
 	useDocumentTitle("MCP calls");
 
 	const calls = [...first, ...older];
-	const now = hydrated ? Date.now() : loaded.observedAt;
 
 	async function apply() {
 		setLoading(true);
@@ -219,15 +215,7 @@ function McpCallsLedger({ slug, loaded }: { slug: string; loaded: LoadedMcpCalls
 							{calls.map((call) => (
 								<tr key={call.id} className="hover:bg-accent/40">
 									<td className="whitespace-nowrap px-3 py-2 text-muted-foreground">
-										<span
-											title={
-												hydrated
-													? formatDateTime(call.startedAt)
-													: formatInZone(call.startedAt, "UTC")
-											}
-										>
-											{formatRelative(call.startedAt, now)}
-										</span>
+										<RelativeTime at={call.startedAt} />
 									</td>
 									<td className="max-w-40 truncate px-3 py-2">
 										<Link

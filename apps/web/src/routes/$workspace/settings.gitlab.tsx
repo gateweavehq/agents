@@ -1,12 +1,12 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { type FormEvent, useId, useState } from "react";
 import { toast } from "sonner";
+import { RelativeTime } from "#/components/time";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { ConfirmDialog } from "#/components/workspace/confirm-dialog";
 import { Notice } from "#/components/workspace/notice";
-import { formatRelative } from "#/lib/dates";
 import {
 	connectGitLab,
 	disconnectGitLab,
@@ -205,7 +205,9 @@ function ConnectionRow({
 					<p className="text-xs text-muted-foreground">
 						As {connection.account} · token ending {connection.tokenHint} ·{" "}
 						{connection.repositories} {connection.repositories === 1 ? "project" : "projects"}
-						{connection.syncedAt !== null && ` · listed ${formatRelative(connection.syncedAt)}`}
+						{connection.syncedAt !== null && (
+							<RelativeTime before=" · listed " at={connection.syncedAt} />
+						)}
 					</p>
 					{connection.syncError && (
 						<p className="text-xs text-destructive">{connection.syncError}</p>
@@ -227,9 +229,13 @@ function ConnectionRow({
 					<p className="text-muted-foreground">
 						To rescan on every push, add a webhook in GitLab (the project's or group's Settings,
 						then Webhooks) for push events, with this URL and the secret token.{" "}
-						{connection.lastDeliveryAt === null
-							? "No push has arrived yet."
-							: `The last push arrived ${formatRelative(connection.lastDeliveryAt)}.`}
+						{connection.lastDeliveryAt === null ? (
+							"No push has arrived yet."
+						) : (
+							<>
+								The last push arrived <RelativeTime at={connection.lastDeliveryAt} />.
+							</>
+						)}
 					</p>
 					<CopyField label="URL" value={connection.webhookUrl} />
 					{secret ? (

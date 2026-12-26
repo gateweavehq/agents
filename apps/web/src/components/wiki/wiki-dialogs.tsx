@@ -8,6 +8,7 @@ import {
 import { useRouter } from "@tanstack/react-router";
 import { type FormEvent, useEffect, useState } from "react";
 import { toast } from "sonner";
+import { RelativeTime } from "#/components/time";
 import { Button } from "#/components/ui/button";
 import {
 	Dialog,
@@ -19,7 +20,6 @@ import {
 } from "#/components/ui/dialog";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
-import { formatRelative } from "#/lib/dates";
 import { getProviderKeys } from "#/lib/providers";
 import { getModels } from "#/lib/registry";
 import { formatCost } from "#/lib/usage";
@@ -55,7 +55,7 @@ export function WikiStatus({ entry }: { entry: WikiEntry }) {
 		return (
 			<span className="text-xs text-muted-foreground">
 				{live.pagesTotal === 1 ? "1 page" : `${live.pagesTotal} pages`}
-				{live.finishedAt !== null && `, ${formatRelative(live.finishedAt)}`}
+				{live.finishedAt !== null && <RelativeTime before=", " at={live.finishedAt} />}
 			</span>
 		);
 	}

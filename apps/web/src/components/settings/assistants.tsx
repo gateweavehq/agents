@@ -2,8 +2,8 @@ import { useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 import { LiveButton } from "#/components/live-button";
+import { RelativeTime, ShortDate } from "#/components/time";
 import { ConfirmDialog } from "#/components/workspace/confirm-dialog";
-import { formatDateTime, formatRelative, formatShortDate } from "#/lib/dates";
 import { type AssistantGrant, takeBackAssistant } from "#/lib/oauth";
 
 /**
@@ -104,12 +104,10 @@ export function Assistants({ grants }: { grants: AssistantGrant[] }) {
 										);
 									})()}
 									<p className="text-muted-foreground">
-										Allowed {formatShortDate(grant.allowedAt)}
+										Allowed <ShortDate at={grant.allowedAt} />
 										{" · "}
 										{grant.lastUsedAt ? (
-											<span title={formatDateTime(grant.lastUsedAt)}>
-												Last used {formatRelative(grant.lastUsedAt)}
-											</span>
+											<RelativeTime before="Last used " at={grant.lastUsedAt} />
 										) : (
 											"Not refreshed yet"
 										)}

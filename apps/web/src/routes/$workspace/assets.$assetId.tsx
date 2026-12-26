@@ -17,11 +17,11 @@ import { fileUrl, KindLabel, RuntimeBadge } from "#/components/registry/labels";
 import { AddToLibraryDialog } from "#/components/registry/library-dialogs";
 import { McpServerDialog } from "#/components/registry/mcp-dialogs";
 import { CompareVersions } from "#/components/registry/version-diff";
+import { RelativeTime } from "#/components/time";
 import { Button } from "#/components/ui/button";
 import { ConfirmDialog } from "#/components/workspace/confirm-dialog";
 import { isAdmin, useMyRole, useWorkspace } from "#/components/workspace/context";
 import { Notice } from "#/components/workspace/notice";
-import { formatDateTime, formatRelative } from "#/lib/dates";
 import { editMcpServer, getAsset, getMcpSettings, removeFromLibrary } from "#/lib/registry";
 import { optionalOrDropped } from "#/lib/search-schema";
 import { useDocumentTitle } from "#/lib/title";
@@ -36,7 +36,7 @@ export const Route = createFileRoute("/$workspace/assets/$assetId")({
 	component: AssetPage,
 });
 
-const sizes = new Intl.NumberFormat(undefined, {
+const sizes = new Intl.NumberFormat("en-US", {
 	style: "unit",
 	unit: "kilobyte",
 	maximumFractionDigits: 1,
@@ -242,12 +242,10 @@ function AssetPage() {
 											{entry.commit.slice(0, 7)}
 										</span>
 									)}
-									<span
+									<RelativeTime
 										className="ml-auto text-xs text-muted-foreground"
-										title={formatDateTime(entry.createdAt)}
-									>
-										{formatRelative(entry.createdAt)}
-									</span>
+										at={entry.createdAt}
+									/>
 								</Link>
 							</li>
 						))}

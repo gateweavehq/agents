@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useState } from "react";
 import { toast } from "sonner";
+import { DateTime } from "#/components/time";
 import { Button } from "#/components/ui/button";
 import {
 	Dialog,
@@ -18,7 +19,6 @@ import {
 	openRepositoryCode,
 	removeCodeReader,
 } from "#/lib/code-readers";
-import { formatDateTime } from "#/lib/dates";
 
 const SELECT = "h-9 min-w-0 flex-1 rounded-md border bg-transparent px-2 text-sm";
 
@@ -150,8 +150,13 @@ export function CodeReaders({ slug, repositoryId }: { slug: string; repositoryId
 					<div className="flex flex-wrap items-center justify-between gap-2">
 						<p className="text-sm">
 							Open
-							{state.openedAt !== null &&
-								` since ${formatDateTime(state.openedAt)}${state.openedBy ? `, by ${state.openedBy}` : ""}`}
+							{state.openedAt !== null && (
+								<>
+									{" "}
+									since <DateTime at={state.openedAt} />
+									{state.openedBy && `, by ${state.openedBy}`}
+								</>
+							)}
 						</p>
 						<Button
 							variant="outline"
@@ -180,7 +185,7 @@ export function CodeReaders({ slug, repositoryId }: { slug: string; repositoryId
 										{reader.name}
 										<span className="text-muted-foreground">
 											{reader.kind === "agent" ? ` · ${agentMark(AGENTS_READ_CODE)}` : ""} · since{" "}
-											{formatDateTime(reader.grantedAt)}
+											<DateTime at={reader.grantedAt} />
 										</span>
 									</span>
 									<Button

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { DateTime } from "#/components/time";
 import { getMcpOAuthHealth } from "#/lib/registry";
 import type { McpOAuthHealth, McpOAuthHealthState } from "#/server/mcp-health";
 
@@ -49,7 +50,12 @@ export function McpOAuthStatus({
 	checkedAt?: number;
 	reason?: string;
 }) {
-	const checked = checkedAt ? ` (last checked ${new Date(checkedAt).toLocaleString()})` : "";
+	const checked = checkedAt ? (
+		<>
+			{" "}
+			(last checked <DateTime at={checkedAt} />)
+		</>
+	) : null;
 	if (state === "checking")
 		return <span className="text-muted-foreground">Checking connection…</span>;
 	if (state === "connected")

@@ -1,11 +1,11 @@
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { LiveButton } from "#/components/live-button";
+import { DateTime } from "#/components/time";
 import { Button } from "#/components/ui/button";
 import { Checkbox } from "#/components/ui/checkbox";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { authClient } from "#/lib/auth-client";
-import { formatDateTime } from "#/lib/dates";
 import { MAX_NOTE_LENGTH } from "#/lib/sign-up-allow";
 
 interface Entry {
@@ -397,7 +397,7 @@ function AllowList({
 								<p className="font-medium break-all">{row.entry}</p>
 								{row.note && <p className="break-words text-muted-foreground">{row.note}</p>}
 								<p className="text-xs text-muted-foreground">
-									Added {formatDateTime(row.addedAt)}.{" "}
+									Added <DateTime at={row.addedAt} />.{" "}
 									{row.hasAccount
 										? row.entry.startsWith("@")
 											? "Someone at this domain has an account."

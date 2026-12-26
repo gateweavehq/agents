@@ -16,12 +16,12 @@ import { type FormEvent, useRef, useState } from "react";
 import { toast } from "sonner";
 import * as v from "valibot";
 import { MemoryDialog } from "#/components/registry/memory-dialogs";
+import { RelativeTime, ShortDate } from "#/components/time";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { ConfirmDialog } from "#/components/workspace/confirm-dialog";
 import { isAdmin, useMyRole, useWorkspace } from "#/components/workspace/context";
 import { Notice } from "#/components/workspace/notice";
-import { formatDateTime, formatRelative, formatShortDate } from "#/lib/dates";
 import {
 	addMemory,
 	approveMemory,
@@ -204,7 +204,7 @@ function MemoryView({ data, filter }: { data: MemoryList; filter: MemorySearch }
 							)}
 						>
 							{STATE_NAMES[option]}{" "}
-							<span className="tabular-nums">· {data.counts[option].toLocaleString()}</span>
+							<span className="tabular-nums">· {data.counts[option].toLocaleString("en-US")}</span>
 						</button>
 					))}
 				</fieldset>
@@ -410,16 +410,14 @@ function MemoryRow({
 					{memory.editedByName !== null && `, edited by ${memory.editedByName}`}
 				</span>
 				<span aria-hidden>·</span>
-				<span title={formatDateTime(memory.createdAt)}>{formatRelative(memory.createdAt)}</span>
+				<RelativeTime at={memory.createdAt} />
 				{memory.approvedByName !== null && <span>· Approved by {memory.approvedByName}</span>}
 				{memory.forgottenAt !== null && (
-					<span title={formatDateTime(memory.forgottenAt)}>
-						· Forgotten {formatRelative(memory.forgottenAt)}
-					</span>
+					<RelativeTime before="· Forgotten " at={memory.forgottenAt} />
 				)}
 				{memory.expiresAt !== null && !expired && (
-					<span title={formatDateTime(memory.expiresAt)}>
-						· Recalled until {formatShortDate(memory.expiresAt)}
+					<span>
+						· Recalled until <ShortDate at={memory.expiresAt} />
 					</span>
 				)}
 				{(memory.source.label !== null || link !== null) && (

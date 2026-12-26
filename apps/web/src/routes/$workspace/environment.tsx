@@ -4,11 +4,11 @@ import { Pencil, Plus } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { EnvSetDialog, SecretDialog } from "#/components/registry/environment-dialogs";
+import { RelativeTime } from "#/components/time";
 import { Button } from "#/components/ui/button";
 import { ConfirmDialog } from "#/components/workspace/confirm-dialog";
 import { isAdmin, useMyRole, useWorkspace } from "#/components/workspace/context";
 import { Notice } from "#/components/workspace/notice";
-import { formatDateTime, formatRelative } from "#/lib/dates";
 import {
 	createEnvSet,
 	editEnvSet,
@@ -78,9 +78,8 @@ function EnvironmentPage() {
 					className="rounded-lg border border-amber-500/40 p-3 text-sm text-amber-600 dark:text-amber-500"
 				>
 					Secret values stored before values were tied to one server address could not be tied{" "}
-					<span title={formatDateTime(data.tiesFailedAt)}>{formatRelative(data.tiesFailedAt)}</span>
-					, so they are sent to no server. Enter each value marked below again before agents can use
-					it.
+					<RelativeTime at={data.tiesFailedAt} />, so they are sent to no server. Enter each value
+					marked below again before agents can use it.
 				</p>
 			)}
 			{creating && (
@@ -284,8 +283,7 @@ function SecretRow({
 				<p className="truncate font-mono text-xs">{name}</p>
 				{stored?.setAt != null && (
 					<p className="text-xs text-muted-foreground">
-						Set by {stored.setBy}{" "}
-						<span title={formatDateTime(stored.setAt)}>{formatRelative(stored.setAt)}</span>
+						Set by {stored.setBy} <RelativeTime at={stored.setAt} />
 					</p>
 				)}
 				{contested?.length === 0 && (

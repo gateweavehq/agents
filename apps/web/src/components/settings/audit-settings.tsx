@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { MemberAvatar } from "#/components/members/member-avatar";
+import { RelativeTime } from "#/components/time";
 import { Button } from "#/components/ui/button";
 import { getAuditLog, type WorkspaceAudit } from "#/lib/audit";
 import type { AuditEvent, AuditPage, AuditPerson } from "#/lib/audit-events";
 import { auditActor, auditSentence } from "#/lib/audit-text";
-import { formatDateTime, formatRelative } from "#/lib/dates";
 
 export function AuditSettings({ slug, data }: { slug: string; data: WorkspaceAudit }) {
 	// Pages are added as they are asked for; the loader's is the first.
@@ -81,13 +81,7 @@ function AuditRow({ event, people }: { event: AuditEvent; people: Record<string,
 				<span className="font-medium">{auditActor(event, people)}</span>{" "}
 				{auditSentence(event, people)}
 			</p>
-			<time
-				className="shrink-0 text-xs text-muted-foreground"
-				dateTime={new Date(event.at).toISOString()}
-				title={formatDateTime(event.at)}
-			>
-				{formatRelative(event.at)}
-			</time>
+			<RelativeTime className="shrink-0 text-xs text-muted-foreground" at={event.at} />
 		</li>
 	);
 }
