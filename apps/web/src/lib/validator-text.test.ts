@@ -7,7 +7,7 @@ import {
 	memoryListInput,
 	memoryTargetInput,
 } from "./memory";
-import { repositoryChecksSaveInput } from "./registry";
+import { repositoryChecksSaveInput, reviewContinuationConsentInput } from "./registry";
 import { workspaceSlug, zodShapedValidator } from "./validator";
 import recorded from "./validator-text.cases.json" with { type: "json" };
 import { type InputName, inputCases } from "./validator-text.corpus";
@@ -26,6 +26,7 @@ const SCHEMAS = {
 	wikiPage: wikiPageInput,
 	wikiStart: wikiStartSaveInput,
 	repositoryChecksSave: repositoryChecksSaveInput,
+	reviewContinuationConsent: reviewContinuationConsentInput,
 } as const;
 
 /** What a server function got, or the message its refusal sent: TanStack Start's execValidator. */

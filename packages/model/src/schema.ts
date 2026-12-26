@@ -187,6 +187,24 @@ export const maxLength = <T extends Lengthable>(n: number, message?: string) => 
 export const matching = (regex: RegExp, message?: string) =>
 	v.regex<string, Message>(regex, message ?? `Invalid string: must match pattern ${regex}`);
 
+// zod 4.6.7's `z.iso.datetime()`: a calendar date, then a time with seconds and "Z" (core
+// regexes.js, `datetime({})`).
+const ISO_DATE =
+	"(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))";
+const ISO_DATE_TIME = new RegExp(
+	`^${ISO_DATE}T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$`,
+);
+
+/** zod's `z.iso.datetime()`, in its words. */
+export const isoDateTime = () => v.pipe(string(), v.regex(ISO_DATE_TIME, "Invalid ISO datetime"));
+
+// zod 4.6.7's `z.uuid()`: any version from 1 to 8, the RFC variant, or the nil and max ids.
+const UUID =
+	/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/;
+
+/** zod's `z.uuid()`, in its words. */
+export const uuid = () => v.pipe(string(), v.regex(UUID, "Invalid UUID"));
+
 /** zod's `.refine`. */
 export const check = <T>(requirement: (value: T) => boolean, message: string) =>
 	v.check<T, string>(requirement, message);

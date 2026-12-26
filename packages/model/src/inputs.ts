@@ -3,10 +3,26 @@
  * projects, library and setups people manage. The registry validates every call against these, so a scanner or a
  * gateway with a bug cannot store something the pages would choke on.
  */
+import * as v from "valibot";
 import { z } from "zod";
 import { FILES_WITH_SANDBOX } from "./files";
 import { canonicalJson, mcpToolDefinitionsSize } from "./mcp-tools";
 import { canonicalGitHubId } from "./review-continuation";
+import {
+	boolean,
+	check,
+	gtValue,
+	integer,
+	matching,
+	maxLength,
+	maxValue,
+	minLength,
+	object,
+	picklist,
+	pipe,
+	refine,
+	string,
+} from "./schema";
 import { normalizeAllowedTarget } from "./targets";
 import {
 	AGENT_ENGINES,
@@ -995,68 +1011,74 @@ export const runFinish = z.object({
 });
 export type RunFinish = z.input<typeof runFinish>;
 
+// A commit id: SHA-1, or SHA-256 once a repository moves to it.
+const COMMIT_ID = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
+
 // GitHub's names: letters, digits, `-`, `_` and `.`, but never `.` or `..` alone.
 const repositorySegment = /^(?!\.\.?$)[A-Za-z0-9_.-]{1,100}$/;
 
 /** The pull request a run opened or pushed to, as the runtime reports it to the registry. */
-export const runPullRequest = z
-	.object({
-		repository: z
-			.string()
-			.max(201)
-			.refine((value) => {
+export const runPullRequest = pipe(
+	object({
+		repository: pipe(
+			string(),
+			maxLength(201),
+			check((value: string) => {
 				const [owner = "", name = "", ...rest] = value.split("/");
 				return rest.length === 0 && repositorySegment.test(owner) && repositorySegment.test(name);
 			}, "Not a repository's owner/name"),
+		),
 		// For continuation admission only, from a confirmed GitHub write response for this head.
-		repositoryExternalId: canonicalGitHubId.optional(),
-		number: z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
-		url: z.string().max(400),
+		repositoryExternalId: v.optional(canonicalGitHubId),
+		number: pipe(integer(), gtValue(0), maxValue(Number.MAX_SAFE_INTEGER)),
+		url: pipe(string(), maxLength(400)),
 		// What a review of the run's work needs: the commit the run left, and whether and why the
 		// pull request is a draft. Runs from before these were kept have none.
-		head: z
-			.string()
-			.regex(/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/)
-			.optional(),
+		head: v.optional(pipe(string(), matching(COMMIT_ID))),
 		// The branch the run pushed, as GitHub's headRef names it. What a continuation after an
 		// exact-head review is bound to; runs from before it was kept have none.
-		branch: z
-			.string()
-			.min(1)
-			.max(255)
-			.refine((value) => {
-				// What `git check-ref-format --branch` refuses, so a stored value can be
-				// matched exactly: `]` is fine, as git accepts it.
-				if (
-					value === "HEAD" ||
-					value.startsWith("-") ||
-					value.startsWith("/") ||
-					value.endsWith("/") ||
-					value.endsWith(".")
-				)
-					return false;
-				if (value.includes("..") || value.includes("//") || value.includes("@{")) return false;
-				for (const char of value) {
-					const code = char.codePointAt(0) ?? 0;
-					if (code <= 0x20 || code === 0x7f || "\\~^:?*[".includes(char)) return false;
-				}
-				for (const component of value.split("/")) {
-					if (component.length === 0 || component.startsWith(".") || component.endsWith(".lock"))
+		branch: v.optional(
+			pipe(
+				string(),
+				minLength(1),
+				maxLength(255),
+				check((value: string) => {
+					// What `git check-ref-format --branch` refuses, so a stored value can be
+					// matched exactly: `]` is fine, as git accepts it.
+					if (
+						value === "HEAD" ||
+						value.startsWith("-") ||
+						value.startsWith("/") ||
+						value.endsWith("/") ||
+						value.endsWith(".")
+					)
 						return false;
-				}
-				return true;
-			}, "Not a branch name")
-			.optional(),
-		state: z.enum(["open", "closed", "merged"]).optional(),
-		draft: z.boolean().optional(),
-		draftReason: z.string().max(2000).optional(),
-	})
+					if (value.includes("..") || value.includes("//") || value.includes("@{")) return false;
+					for (const char of value) {
+						const code = char.codePointAt(0) ?? 0;
+						if (code <= 0x20 || code === 0x7f || "\\~^:?*[".includes(char)) return false;
+					}
+					for (const component of value.split("/")) {
+						if (component.length === 0 || component.startsWith(".") || component.endsWith(".lock"))
+							return false;
+					}
+					return true;
+				}, "Not a branch name"),
+			),
+		),
+		state: v.optional(picklist(["open", "closed", "merged"])),
+		draft: v.optional(boolean()),
+		draftReason: v.optional(pipe(string(), maxLength(2000))),
+	}),
 	// The app links to it, so it must be the pull request's page on GitHub and nothing else.
-	.refine(
-		({ repository, number, url }) => url === `https://github.com/${repository}/pull/${number}`,
+	refine(
+		({ repository, number, url }: { repository: string; number: number; url: string }) =>
+			url === `https://github.com/${repository}/pull/${number}`,
 		"Not the pull request's page on GitHub",
-	);
-export type RunPullRequestInput = z.input<typeof runPullRequest>;
+		[],
+	),
+);
+export type RunPullRequestInput = v.InferInput<typeof runPullRequest>;
 
 /** Most runs one page of the Runs list shows. */
 export const RUNS_PER_PAGE = 50;

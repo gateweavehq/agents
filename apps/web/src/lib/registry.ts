@@ -43,7 +43,7 @@ import {
 	teamInput,
 	writtenAssetInput,
 } from "@gateweave/agents-model";
-import { object } from "@gateweave/agents-model/schema";
+import { object, strictObject } from "@gateweave/agents-model/schema";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { changedFields, hostOf } from "#/lib/audit-events";
@@ -498,15 +498,16 @@ export const setRepositoryChecks = createServerFn({ method: "POST" })
 		return checks;
 	});
 
+/** What the owner sends to grant or revoke review continuation for one repository. */
+export const reviewContinuationConsentInput = strictObject({
+	slug: workspaceSlug,
+	repositoryId: rowId,
+	reviewers: reviewContinuationReviewers,
+});
+
 /** An empty list revokes the workspace owner's consent for this repository. */
 export const setReviewContinuationConsent = createServerFn({ method: "POST" })
-	.validator(
-		z.strictObject({
-			slug: z.string().min(1),
-			repositoryId: id,
-			reviewers: reviewContinuationReviewers,
-		}),
-	)
+	.validator(zodShapedValidator(reviewContinuationConsentInput))
 	.handler(async ({ data }): Promise<boolean> => {
 		const { demoEnabled, OFF_IN_DEMO } = await import("#/server/demo/mode");
 		if (demoEnabled()) throw new Error(OFF_IN_DEMO);

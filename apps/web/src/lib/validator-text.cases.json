@@ -12355,5 +12355,1091 @@
 	{
 		"input": "repositoryChecksSave",
 		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"output": { "slug": "acme", "repositoryId": "repo-1", "reviewers": ["42"] }
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"output": { "slug": "acme", "repositoryId": "repo-1", "reviewers": ["42"] }
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"output": { "slug": " ", "repositoryId": "repo-1", "reviewers": ["42"] }
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"output": { "slug": "😀", "repositoryId": "repo-1", "reviewers": ["42"] }
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"output": { "slug": "5", "repositoryId": "repo-1", "reviewers": ["42"] }
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"output": { "slug": "acme", "repositoryId": "m-1", "reviewers": ["42"] }
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"repositoryId\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"output": {
+			"slug": "acme",
+			"repositoryId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"reviewers": ["42"]
+		}
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"repositoryId\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"output": {
+			"slug": "acme",
+			"repositoryId": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+			"reviewers": ["42"]
+		}
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"repositoryId\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"output": { "slug": "acme", "repositoryId": "5", "reviewers": ["42"] }
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"repositoryId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"output": { "slug": "acme", "repositoryId": "repo-1", "reviewers": [] }
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"output": { "slug": "acme", "repositoryId": "repo-1", "reviewers": ["42"] }
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"output": { "slug": "acme", "repositoryId": "repo-1", "reviewers": ["7", "42"] }
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[1-9]\\\\d{0,19}$/\",\n    \"path\": [\n      \"reviewers\",\n      0\n    ],\n    \"message\": \"Invalid string: must match pattern /^[1-9]\\\\d{0,19}$/\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[1-9]\\\\d{0,19}$/\",\n    \"path\": [\n      \"reviewers\",\n      0\n    ],\n    \"message\": \"Invalid string: must match pattern /^[1-9]\\\\d{0,19}$/\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"reviewers\",\n      1\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[1-9]\\\\d{0,19}$/\",\n    \"path\": [\n      \"reviewers\",\n      2\n    ],\n    \"message\": \"Invalid string: must match pattern /^[1-9]\\\\d{0,19}$/\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"output": {
+			"slug": "acme",
+			"repositoryId": "repo-1",
+			"reviewers": [
+				"1",
+				"2",
+				"3",
+				"4",
+				"5",
+				"6",
+				"7",
+				"8",
+				"9",
+				"10",
+				"11",
+				"12",
+				"13",
+				"14",
+				"15",
+				"16",
+				"17",
+				"18",
+				"19",
+				"20"
+			]
+		}
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_big\",\n    \"maximum\": 20,\n    \"inclusive\": true,\n    \"path\": [\n      \"reviewers\"\n    ],\n    \"message\": \"Too big: expected array to have <=20 items\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_big\",\n    \"maximum\": 20,\n    \"inclusive\": true,\n    \"path\": [\n      \"reviewers\"\n    ],\n    \"message\": \"Too big: expected array to have <=20 items\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"array\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"reviewers\"\n    ],\n    \"message\": \"Invalid input: expected array, received null\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"array\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"reviewers\"\n    ],\n    \"message\": \"Invalid input: expected array, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"array\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"reviewers\"\n    ],\n    \"message\": \"Invalid input: expected array, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"array\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"reviewers\"\n    ],\n    \"message\": \"Invalid input: expected array, received number\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"array\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"reviewers\"\n    ],\n    \"message\": \"Invalid input: expected array, received string\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"output": { "slug": "acme", "repositoryId": "repo-1", "reviewers": [] }
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"array\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"reviewers\"\n    ],\n    \"message\": \"Invalid input: expected array, received object\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"array\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"reviewers\"\n    ],\n    \"message\": \"Invalid input: expected array, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"array\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"reviewers\"\n    ],\n    \"message\": \"Invalid input: expected array, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"output": { "slug": "acme", "repositoryId": "repo-1", "reviewers": ["42"] }
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"other\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"output": { "slug": "acme", "repositoryId": "repo-1", "reviewers": ["42"] }
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"repositoryId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\",\n      \"other\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized keys: \\\"extra\\\", \\\"other\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"other\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  },\n  {\n    \"expected\": \"array\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"reviewers\"\n    ],\n    \"message\": \"Invalid input: expected array, received NaN\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\",\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized keys: \\\"other\\\", \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[1-9]\\\\d{0,19}$/\",\n    \"path\": [\n      \"reviewers\",\n      0\n    ],\n    \"message\": \"Invalid string: must match pattern /^[1-9]\\\\d{0,19}$/\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"array\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"reviewers\"\n    ],\n    \"message\": \"Invalid input: expected array, received string\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"other\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"output": { "slug": " ", "repositoryId": "repo-1", "reviewers": ["42"] }
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"output": { "slug": "acme", "repositoryId": "repo-1", "reviewers": ["7", "42"] }
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"other\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"array\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"reviewers\"\n    ],\n    \"message\": \"Invalid input: expected array, received undefined\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"other\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"output": { "slug": " ", "repositoryId": "repo-1", "reviewers": ["42"] }
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"repositoryId\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[1-9]\\\\d{0,19}$/\",\n    \"path\": [\n      \"reviewers\",\n      2\n    ],\n    \"message\": \"Invalid string: must match pattern /^[1-9]\\\\d{0,19}$/\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_big\",\n    \"maximum\": 20,\n    \"inclusive\": true,\n    \"path\": [\n      \"reviewers\"\n    ],\n    \"message\": \"Too big: expected array to have <=20 items\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"output": { "slug": "acme", "repositoryId": "m-1", "reviewers": [] }
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"output": { "slug": "😀", "repositoryId": "repo-1", "reviewers": ["42"] }
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"other\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"other\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"output": { "slug": "acme", "repositoryId": "repo-1", "reviewers": ["7", "42"] }
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"repositoryId\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"reviewers\",\n      1\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"other\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"array\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"reviewers\"\n    ],\n    \"message\": \"Invalid input: expected array, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_big\",\n    \"maximum\": 20,\n    \"inclusive\": true,\n    \"path\": [\n      \"reviewers\"\n    ],\n    \"message\": \"Too big: expected array to have <=20 items\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"repositoryId\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"other\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"array\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"reviewers\"\n    ],\n    \"message\": \"Invalid input: expected array, received undefined\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"output": {
+			"slug": "acme",
+			"repositoryId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"reviewers": ["42"]
+		}
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"repositoryId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  },\n  {\n    \"expected\": \"array\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"reviewers\"\n    ],\n    \"message\": \"Invalid input: expected array, received string\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"other\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"output": { "slug": " ", "repositoryId": "repo-1", "reviewers": ["42"] }
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"array\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"reviewers\"\n    ],\n    \"message\": \"Invalid input: expected array, received undefined\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"output": { "slug": "acme", "repositoryId": "repo-1", "reviewers": ["42"] }
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"array\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"reviewers\"\n    ],\n    \"message\": \"Invalid input: expected array, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[1-9]\\\\d{0,19}$/\",\n    \"path\": [\n      \"reviewers\",\n      2\n    ],\n    \"message\": \"Invalid string: must match pattern /^[1-9]\\\\d{0,19}$/\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\",\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized keys: \\\"other\\\", \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"other\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"other\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[1-9]\\\\d{0,19}$/\",\n    \"path\": [\n      \"reviewers\",\n      0\n    ],\n    \"message\": \"Invalid string: must match pattern /^[1-9]\\\\d{0,19}$/\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"other\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"array\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"reviewers\"\n    ],\n    \"message\": \"Invalid input: expected array, received undefined\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"other\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"array\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"reviewers\"\n    ],\n    \"message\": \"Invalid input: expected array, received null\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\",\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized keys: \\\"other\\\", \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[1-9]\\\\d{0,19}$/\",\n    \"path\": [\n      \"reviewers\",\n      2\n    ],\n    \"message\": \"Invalid string: must match pattern /^[1-9]\\\\d{0,19}$/\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"array\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"reviewers\"\n    ],\n    \"message\": \"Invalid input: expected array, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"repositoryId\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  },\n  {\n    \"expected\": \"array\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"reviewers\"\n    ],\n    \"message\": \"Invalid input: expected array, received number\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"other\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"other\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"other\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"other\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"output": { "slug": "acme", "repositoryId": "repo-1", "reviewers": ["42"] }
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"output": {
+			"slug": "acme",
+			"repositoryId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"reviewers": ["42"]
+		}
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[1-9]\\\\d{0,19}$/\",\n    \"path\": [\n      \"reviewers\",\n      2\n    ],\n    \"message\": \"Invalid string: must match pattern /^[1-9]\\\\d{0,19}$/\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"other\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"other\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[1-9]\\\\d{0,19}$/\",\n    \"path\": [\n      \"reviewers\",\n      0\n    ],\n    \"message\": \"Invalid string: must match pattern /^[1-9]\\\\d{0,19}$/\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\",\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized keys: \\\"other\\\", \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_big\",\n    \"maximum\": 20,\n    \"inclusive\": true,\n    \"path\": [\n      \"reviewers\"\n    ],\n    \"message\": \"Too big: expected array to have <=20 items\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"other\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"array\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"reviewers\"\n    ],\n    \"message\": \"Invalid input: expected array, received undefined\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"array\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"reviewers\"\n    ],\n    \"message\": \"Invalid input: expected array, received string\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"output": { "slug": "acme", "repositoryId": "5", "reviewers": ["42"] }
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"other\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"output": {
+			"slug": "acme",
+			"repositoryId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"reviewers": ["42"]
+		}
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\",\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized keys: \\\"other\\\", \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[1-9]\\\\d{0,19}$/\",\n    \"path\": [\n      \"reviewers\",\n      2\n    ],\n    \"message\": \"Invalid string: must match pattern /^[1-9]\\\\d{0,19}$/\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"array\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"reviewers\"\n    ],\n    \"message\": \"Invalid input: expected array, received undefined\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"repositoryId\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"array\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"reviewers\"\n    ],\n    \"message\": \"Invalid input: expected array, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"other\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"other\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"other\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_big\",\n    \"maximum\": 20,\n    \"inclusive\": true,\n    \"path\": [\n      \"reviewers\"\n    ],\n    \"message\": \"Too big: expected array to have <=20 items\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\",\n      \"other\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized keys: \\\"extra\\\", \\\"other\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"output": { "slug": " ", "repositoryId": "repo-1", "reviewers": ["42"] }
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"other\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"array\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"reviewers\"\n    ],\n    \"message\": \"Invalid input: expected array, received null\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  },\n  {\n    \"expected\": \"array\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"reviewers\"\n    ],\n    \"message\": \"Invalid input: expected array, received number\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\",\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized keys: \\\"other\\\", \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"other\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"other\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"output": { "slug": "5", "repositoryId": "repo-1", "reviewers": ["42"] }
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"other\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"repositoryId\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"array\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"reviewers\"\n    ],\n    \"message\": \"Invalid input: expected array, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"output": { "slug": "acme", "repositoryId": "repo-1", "reviewers": ["42"] }
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"repositoryId\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\",\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized keys: \\\"other\\\", \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[1-9]\\\\d{0,19}$/\",\n    \"path\": [\n      \"reviewers\",\n      2\n    ],\n    \"message\": \"Invalid string: must match pattern /^[1-9]\\\\d{0,19}$/\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"array\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"reviewers\"\n    ],\n    \"message\": \"Invalid input: expected array, received string\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\",\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized keys: \\\"other\\\", \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"other\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"output": {
+			"slug": "acme",
+			"repositoryId": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+			"reviewers": ["42"]
+		}
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_big\",\n    \"maximum\": 20,\n    \"inclusive\": true,\n    \"path\": [\n      \"reviewers\"\n    ],\n    \"message\": \"Too big: expected array to have <=20 items\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"array\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"reviewers\"\n    ],\n    \"message\": \"Invalid input: expected array, received object\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_big\",\n    \"maximum\": 20,\n    \"inclusive\": true,\n    \"path\": [\n      \"reviewers\"\n    ],\n    \"message\": \"Too big: expected array to have <=20 items\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_big\",\n    \"maximum\": 64,\n    \"inclusive\": true,\n    \"path\": [\n      \"repositoryId\"\n    ],\n    \"message\": \"Too big: expected string to have <=64 characters\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"other\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"output": {
+			"slug": "acme",
+			"repositoryId": "repo-1",
+			"reviewers": [
+				"1",
+				"2",
+				"3",
+				"4",
+				"5",
+				"6",
+				"7",
+				"8",
+				"9",
+				"10",
+				"11",
+				"12",
+				"13",
+				"14",
+				"15",
+				"16",
+				"17",
+				"18",
+				"19",
+				"20"
+			]
+		}
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"other\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"other\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"other\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"other\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"repositoryId\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"other\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"output": { "slug": "acme", "repositoryId": "repo-1", "reviewers": ["42"] }
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected array to have >=1 items\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"array\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"reviewers\"\n    ],\n    \"message\": \"Invalid input: expected array, received number\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received boolean\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\",\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized keys: \\\"other\\\", \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"output": { "slug": "acme", "repositoryId": "5", "reviewers": ["42"] }
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  },\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[1-9]\\\\d{0,19}$/\",\n    \"path\": [\n      \"reviewers\",\n      2\n    ],\n    \"message\": \"Invalid string: must match pattern /^[1-9]\\\\d{0,19}$/\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"other\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\",\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized keys: \\\"other\\\", \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"other\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[1-9]\\\\d{0,19}$/\",\n    \"path\": [\n      \"reviewers\",\n      0\n    ],\n    \"message\": \"Invalid string: must match pattern /^[1-9]\\\\d{0,19}$/\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"other\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_big\",\n    \"maximum\": 20,\n    \"inclusive\": true,\n    \"path\": [\n      \"reviewers\"\n    ],\n    \"message\": \"Too big: expected array to have <=20 items\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\",\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized keys: \\\"other\\\", \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[1-9]\\\\d{0,19}$/\",\n    \"path\": [\n      \"reviewers\",\n      0\n    ],\n    \"message\": \"Invalid string: must match pattern /^[1-9]\\\\d{0,19}$/\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\",\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized keys: \\\"other\\\", \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"output": { "slug": "acme", "repositoryId": "5", "reviewers": ["42"] }
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\",\n      \"other\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized keys: \\\"extra\\\", \\\"other\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"array\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"reviewers\"\n    ],\n    \"message\": \"Invalid input: expected array, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"other\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"repositoryId\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"other\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"array\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"reviewers\"\n    ],\n    \"message\": \"Invalid input: expected array, received number\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"array\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"reviewers\"\n    ],\n    \"message\": \"Invalid input: expected array, received undefined\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\",\n      \"other\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized keys: \\\"extra\\\", \\\"other\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"output": {
+			"slug": "acme",
+			"repositoryId": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+			"reviewers": ["42"]
+		}
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"other\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"other\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"array\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"reviewers\"\n    ],\n    \"message\": \"Invalid input: expected array, received number\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"output": { "slug": " ", "repositoryId": "repo-1", "reviewers": ["42"] }
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_big\",\n    \"maximum\": 20,\n    \"inclusive\": true,\n    \"path\": [\n      \"reviewers\"\n    ],\n    \"message\": \"Too big: expected array to have <=20 items\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"other\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\",\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized keys: \\\"other\\\", \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"other\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"repositoryId\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"other\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"other\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\",\n      \"other\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized keys: \\\"extra\\\", \\\"other\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\",\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized keys: \\\"other\\\", \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\",\n      \"other\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized keys: \\\"extra\\\", \\\"other\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"slug\"\n    ],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  },\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"other\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"other\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
+	},
+	{
+		"input": "reviewContinuationConsent",
+		"message": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"extra\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"extra\\\"\"\n  }\n]"
 	}
 ]

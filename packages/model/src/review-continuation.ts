@@ -1,19 +1,44 @@
-import { z } from "zod";
+import * as v from "valibot";
+import {
+	array,
+	check,
+	gtValue,
+	integer,
+	isoDateTime,
+	matching,
+	maxLength,
+	minLength,
+	pipe,
+	string,
+} from "./schema";
 
-export const canonicalGitHubId = z.string().regex(/^[1-9]\d{0,19}$/);
+export const canonicalGitHubId = pipe(string(), matching(/^[1-9]\d{0,19}$/));
 
 /** The millisecond representation used by consent, receipts and provider admission. */
-export const reviewTimestamp = z.number().int().positive();
+export const reviewTimestamp = pipe(integer(), gtValue(0));
+
+// Seconds, and no digit past the millisecond but zeros.
+const MILLISECOND_EXACT = /:\d{2}:\d{2}(?:\.\d{1,3}0*)?Z$/;
 
 /** Require seconds and an instant that can be represented exactly in milliseconds. */
-export const githubReviewSubmissionTime = z.iso
-	.datetime()
-	.refine((value) => /:\d{2}:\d{2}(?:\.\d{1,3}0*)?Z$/.test(value))
-	.transform(Date.parse)
-	.pipe(reviewTimestamp);
+export const githubReviewSubmissionTime = pipe(
+	isoDateTime(),
+	check((value: string) => MILLISECOND_EXACT.test(value), "Invalid input"),
+	v.transform(Date.parse),
+	reviewTimestamp,
+);
 
 /** The workspace owner's designated reviewers. An empty list revokes consent. */
-export const reviewContinuationReviewers = z
-	.array(canonicalGitHubId)
-	.max(20)
-	.transform((ids) => [...new Set(ids)].sort((a, b) => a.length - b.length || a.localeCompare(b)));
+export const reviewContinuationReviewers = pipe(
+	array(canonicalGitHubId),
+	maxLength(20),
+	v.transform((ids: string[]) =>
+		[...new Set(ids)].sort((a, b) => a.length - b.length || a.localeCompare(b)),
+	),
+);
+
+/**
+ * A registry row's id, as `registryId` in inputs.ts reads one. That one stays on zod until
+ * inputs.ts moves; then the two are one schema.
+ */
+export const registryRowId = pipe(string(), minLength(1), maxLength(64));

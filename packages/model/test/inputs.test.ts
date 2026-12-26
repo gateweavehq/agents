@@ -1,4 +1,5 @@
 // biome-ignore-all lint/suspicious/noTemplateCurlyInString: "${VAR}" references are what is under test
+import * as v from "valibot";
 import { describe, expect, it } from "vitest";
 import {
 	agentDefinitionInput,
@@ -355,9 +356,9 @@ describe("a run's pull request", () => {
 	};
 
 	it("is a pull request's page on GitHub, which the app links to, and nothing else", () => {
-		expect(runPullRequest.safeParse(pullRequest).success).toBe(true);
+		expect(v.safeParse(runPullRequest, pullRequest).success).toBe(true);
 		expect(
-			runPullRequest.safeParse({
+			v.safeParse(runPullRequest, {
 				...pullRequest,
 				repository: "a-b/c.d_e",
 				url: "https://github.com/a-b/c.d_e/pull/12",
@@ -369,7 +370,7 @@ describe("a run's pull request", () => {
 			"http://github.com/acme/site/pull/12",
 			"javascript:alert(1)//https://github.com/acme/site/pull/12",
 		]) {
-			expect(runPullRequest.safeParse({ ...pullRequest, url }).success).toBe(false);
+			expect(v.safeParse(runPullRequest, { ...pullRequest, url }).success).toBe(false);
 		}
 		for (const repository of [
 			"acme",
@@ -381,17 +382,18 @@ describe("a run's pull request", () => {
 			"/site",
 		]) {
 			const url = `https://github.com/${repository}/pull/12`;
-			expect(runPullRequest.safeParse({ ...pullRequest, repository, url }).success).toBe(false);
+			expect(v.safeParse(runPullRequest, { ...pullRequest, repository, url }).success).toBe(false);
 		}
-		expect(runPullRequest.safeParse({ ...pullRequest, number: 0 }).success).toBe(false);
+		expect(v.safeParse(runPullRequest, { ...pullRequest, number: 0 }).success).toBe(false);
 	});
 
 	it("keeps the branch the run pushed, when it is a ref name and nothing else", () => {
-		expect(runPullRequest.safeParse({ ...pullRequest, branch: "gateweave/conv-1" }).success).toBe(
-			true,
-		);
 		expect(
-			runPullRequest.safeParse({ ...pullRequest, branch: "dependabot/npm_and_yarn/x-1.0" }).success,
+			v.safeParse(runPullRequest, { ...pullRequest, branch: "gateweave/conv-1" }).success,
+		).toBe(true);
+		expect(
+			v.safeParse(runPullRequest, { ...pullRequest, branch: "dependabot/npm_and_yarn/x-1.0" })
+				.success,
 		).toBe(true);
 		// The boundary is what `git check-ref-format --branch` decides, checked against it.
 		for (const branch of [
@@ -420,7 +422,7 @@ describe("a run's pull request", () => {
 			"-dash",
 			"HEAD",
 		]) {
-			expect(runPullRequest.safeParse({ ...pullRequest, branch }).success).toBe(false);
+			expect(v.safeParse(runPullRequest, { ...pullRequest, branch }).success).toBe(false);
 		}
 		for (const branch of [
 			"main",
@@ -433,7 +435,7 @@ describe("a run's pull request", () => {
 			"head",
 			"HEAD/topic",
 		]) {
-			expect(runPullRequest.safeParse({ ...pullRequest, branch }).success).toBe(true);
+			expect(v.safeParse(runPullRequest, { ...pullRequest, branch }).success).toBe(true);
 		}
 	});
 });

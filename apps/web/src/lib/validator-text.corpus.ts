@@ -29,6 +29,7 @@ export const INPUTS = [
 	"wikiPage",
 	"wikiStart",
 	"repositoryChecksSave",
+	"reviewContinuationConsent",
 ] as const;
 export type InputName = (typeof INPUTS)[number];
 export type InputCase = { input: InputName; value: unknown };
@@ -79,6 +80,20 @@ const TOPIC_KEYS: readonly unknown[] = [
 	"has space",
 	"ü",
 	...around(120),
+	...OTHER,
+];
+
+const REVIEWER_LISTS: readonly unknown[] = [
+	[],
+	["42"],
+	["42", "7", "42"],
+	["0"],
+	["01"],
+	["42", 7],
+	[String(2 ** 64), "1".repeat(20), "1".repeat(21)],
+	Array.from({ length: 20 }, (_, i) => String(i + 1)),
+	Array.from({ length: 21 }, (_, i) => String(i + 1)),
+	Array.from({ length: 21 }, () => "x"),
 	...OTHER,
 ];
 
@@ -177,6 +192,16 @@ const SHAPES: Record<InputName, Shape> = {
 				[null, "x"],
 				...OTHER,
 			],
+		},
+	},
+	reviewContinuationConsent: {
+		base: () => ({ slug: "acme", repositoryId: "repo-1", reviewers: ["42"] }),
+		pools: {
+			slug: SLUGS,
+			repositoryId: IDS,
+			reviewers: REVIEWER_LISTS,
+			extra: ["kept out"],
+			other: [1],
 		},
 	},
 };

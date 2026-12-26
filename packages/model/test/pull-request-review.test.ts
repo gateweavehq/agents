@@ -1,3 +1,4 @@
+import * as v from "valibot";
 import { describe, expect, it } from "vitest";
 import {
 	REVIEW_RETRY_MINUTES,
@@ -51,10 +52,10 @@ describe("what a run records of its pull request", () => {
 
 	it("may carry the head, its state and whether and why it is a draft", () => {
 		const recorded = { ...pull, head: HEAD, state: "open", draft: true, draftReason: "Checks." };
-		expect(runPullRequest.parse(recorded)).toEqual(recorded);
-		expect(runPullRequest.safeParse(pull).success).toBe(true);
-		expect(runPullRequest.safeParse({ ...pull, head: "main" }).success).toBe(false);
-		expect(runPullRequest.safeParse({ ...pull, state: "gone" }).success).toBe(false);
+		expect(v.parse(runPullRequest, recorded)).toEqual(recorded);
+		expect(v.safeParse(runPullRequest, pull).success).toBe(true);
+		expect(v.safeParse(runPullRequest, { ...pull, head: "main" }).success).toBe(false);
+		expect(v.safeParse(runPullRequest, { ...pull, state: "gone" }).success).toBe(false);
 	});
 });
 
