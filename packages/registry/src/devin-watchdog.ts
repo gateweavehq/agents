@@ -1,5 +1,16 @@
+import {
+	array,
+	length,
+	looseObject,
+	matching,
+	maxLength,
+	minLength,
+	pipe,
+	strictObject,
+	string,
+} from "@gateweave/agents-model/schema";
 import { and, asc, eq, lte, min } from "drizzle-orm";
-import { z } from "zod";
+import * as v from "valibot";
 import { devinWatchdogSessions } from "./db/schema";
 import type { Db } from "./state";
 
@@ -10,17 +21,17 @@ const DEVIN_WATCHDOG_RETRY_MS = 5_000;
 const DEVIN_WATCHDOG_MAX_RETRY_MS = 15 * 60_000;
 const DEVIN_API = "https://api.devin.ai/v3";
 
-const bindingId = z.string().regex(/^[a-z][a-z0-9-]{0,31}$/);
-const sessionId = z.string().regex(/^devin-[A-Za-z0-9][A-Za-z0-9-]{8,127}$/);
-const binding = z.strictObject({ bindingId, sessionId });
-const watchdogConfig = z.strictObject({
-	workspaceId: z.string().min(1).max(128),
-	orgId: z.string().regex(/^org-[A-Za-z0-9][A-Za-z0-9-]{8,127}$/),
-	sessions: z.array(binding).length(2),
+const bindingId = pipe(string(), matching(/^[a-z][a-z0-9-]{0,31}$/));
+const sessionId = pipe(string(), matching(/^devin-[A-Za-z0-9][A-Za-z0-9-]{8,127}$/));
+const binding = strictObject({ bindingId, sessionId });
+const watchdogConfig = strictObject({
+	workspaceId: pipe(string(), minLength(1), maxLength(128)),
+	orgId: pipe(string(), matching(/^org-[A-Za-z0-9][A-Za-z0-9-]{8,127}$/)),
+	sessions: pipe(array(binding), length(2)),
 });
 
-export type DevinWatchdogBinding = z.infer<typeof binding>;
-export type DevinWatchdogConfig = z.infer<typeof watchdogConfig>;
+export type DevinWatchdogBinding = v.InferOutput<typeof binding>;
+export type DevinWatchdogConfig = v.InferOutput<typeof watchdogConfig>;
 export type PendingDevinWatchdog = typeof devinWatchdogSessions.$inferSelect;
 
 export interface DevinWatchdogEnv {
@@ -36,16 +47,16 @@ export interface DevinWatchdogEnv {
 export function readDevinWatchdogConfig(setting: string | undefined): DevinWatchdogConfig | null {
 	if (!setting || setting.length > 2048) return null;
 	try {
-		const parsed = watchdogConfig.safeParse(JSON.parse(setting));
+		const parsed = v.safeParse(watchdogConfig, JSON.parse(setting));
 		if (!parsed.success) return null;
 		const bindings = new Set<string>();
 		const sessions = new Set<string>();
-		for (const row of parsed.data.sessions) {
+		for (const row of parsed.output.sessions) {
 			if (bindings.has(row.bindingId) || sessions.has(row.sessionId)) return null;
 			bindings.add(row.bindingId);
 			sessions.add(row.sessionId);
 		}
-		return parsed.data;
+		return parsed.output;
 	} catch {
 		return null;
 	}
@@ -70,23 +81,18 @@ export function devinWatchdogActiveConfigFor(
 	return devinWatchdogConfigFor(env, workspaceId);
 }
 
-const message = z.looseObject({
-	event_id: z.unknown().optional(),
-	message: z.unknown().optional(),
-	source: z.unknown().optional(),
-});
-const sessionDetails = z.looseObject({
-	status: z.unknown().optional(),
-	status_detail: z.unknown().optional(),
-});
-const messagePage = z.looseObject({
-	items: z.array(message).max(200),
-	end_cursor: z.unknown().optional(),
-	has_next_page: z.unknown().optional(),
+/** Anything, or nothing: Devin's answers are read field by field after this. */
+const anything = v.optional(v.unknown());
+const message = looseObject({ event_id: anything, message: anything, source: anything });
+const sessionDetails = looseObject({ status: anything, status_detail: anything });
+const messagePage = looseObject({
+	items: pipe(array(message), maxLength(200)),
+	end_cursor: anything,
+	has_next_page: anything,
 });
 
 export interface DevinMessagePage {
-	items: z.infer<typeof message>[];
+	items: v.InferOutput<typeof message>[];
 	endCursor: string | null;
 	hasNextPage: boolean;
 }
@@ -166,7 +172,7 @@ const TERMINAL_DETAILS = new Set([
 	"error",
 ]);
 const HANDOFF = /^GW-HANDOFF (READY|BLOCKED) ([a-z0-9][a-z0-9-]{0,79})\s*$/m;
-const episodeKeySchema = z.string().min(1).max(180);
+const episodeKeySchema = pipe(string(), minLength(1), maxLength(180));
 
 export type DevinSessionAssessment =
 	| { state: "working" | "terminal" | "blocked" | "unknown" }
@@ -174,10 +180,10 @@ export type DevinSessionAssessment =
 
 /** Classifies current v3 session details without reading or retaining messages. */
 export function classifyDevinSessionDetails(detailsInput: unknown): DevinSessionAssessment {
-	const parsed = sessionDetails.safeParse(detailsInput);
+	const parsed = v.safeParse(sessionDetails, detailsInput);
 	if (!parsed.success) return { state: "unknown" };
-	const status = parsed.data.status;
-	const detail = parsed.data.status_detail;
+	const status = parsed.output.status;
+	const detail = parsed.output.status_detail;
 	if (
 		(typeof status === "string" && TERMINAL_STATUSES.has(status)) ||
 		(typeof detail === "string" && TERMINAL_DETAILS.has(detail))
@@ -214,7 +220,7 @@ export function devinWatchdogScanState(row: PendingDevinWatchdog): DevinWatchdog
 }
 
 function readyEvidence(
-	row: z.infer<typeof message>,
+	row: v.InferOutput<typeof message>,
 	binding: DevinWatchdogBinding,
 ): { handoffKey: string; evidenceId: string } | null {
 	if (typeof row.message !== "string") return null;
@@ -230,7 +236,7 @@ function readyEvidence(
 	)
 		return null;
 	const episodeKey = `${binding.bindingId}:${handoffKey}:${row.event_id}`;
-	return episodeKeySchema.safeParse(episodeKey).success
+	return v.safeParse(episodeKeySchema, episodeKey).success
 		? { handoffKey, evidenceId: row.event_id }
 		: null;
 }
@@ -319,7 +325,7 @@ export function observationForDevinScan(
 	if (assessment.state !== "waiting-candidate") return { state: assessment.state };
 	if (scan.messageScanComplete && scan.scanHandoffKey && scan.scanEvidenceId) {
 		const episodeKey = `${binding.bindingId}:${scan.scanHandoffKey}:${scan.scanEvidenceId}`;
-		if (episodeKeySchema.safeParse(episodeKey).success) {
+		if (v.safeParse(episodeKeySchema, episodeKey).success) {
 			return {
 				state: "waiting",
 				handoffKey: scan.scanHandoffKey,
@@ -424,21 +430,21 @@ export async function readDevinSessionMessagesPage(
 	const url = new URL(`${devinSessionUrl(binding, orgId)}/messages`);
 	url.searchParams.set("first", "200");
 	if (after) url.searchParams.set("after", after);
-	const parsed = messagePage.safeParse(await readDevinJson(url.toString(), token));
-	if (!parsed.success || typeof parsed.data.has_next_page !== "boolean") {
+	const parsed = v.safeParse(messagePage, await readDevinJson(url.toString(), token));
+	if (!parsed.success || typeof parsed.output.has_next_page !== "boolean") {
 		throw new Error("Devin session read failed");
 	}
 	if (
-		parsed.data.end_cursor !== undefined &&
-		parsed.data.end_cursor !== null &&
-		(typeof parsed.data.end_cursor !== "string" || parsed.data.end_cursor.length > 512)
+		parsed.output.end_cursor !== undefined &&
+		parsed.output.end_cursor !== null &&
+		(typeof parsed.output.end_cursor !== "string" || parsed.output.end_cursor.length > 512)
 	) {
 		throw new Error("Devin session read failed");
 	}
 	return {
-		items: parsed.data.items,
-		endCursor: typeof parsed.data.end_cursor === "string" ? parsed.data.end_cursor : null,
-		hasNextPage: parsed.data.has_next_page,
+		items: parsed.output.items,
+		endCursor: typeof parsed.output.end_cursor === "string" ? parsed.output.end_cursor : null,
+		hasNextPage: parsed.output.has_next_page,
 	};
 }
 
@@ -615,3 +621,11 @@ export function settleDevinWatchdog(
 			.get() !== undefined
 	);
 }
+
+/** The schemas this file reads with, for the test that reads them as zod did. */
+export const devinWatchdogSchemas = {
+	watchdogConfig,
+	messagePage,
+	sessionDetails,
+	episodeKey: episodeKeySchema,
+};
