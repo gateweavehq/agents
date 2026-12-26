@@ -57,6 +57,20 @@ export const WEB_URLS: readonly unknown[] = [
 	text(1001),
 	null,
 	...OTHER,
+	// Tabs and line breaks inside a link: zod dropped them from the link it kept, and measured it
+	// without them; it kept them in a text that was no link, and in a link of another protocol it
+	// refused, it measured that without them too.
+	"https://gitlab.com/acme/a\nb",
+	"https://gitlab.com/a\tb\rc",
+	" https://gitlab.com/acme/\r\napp\t ",
+	"https://gitlab.com/acme/\u000bapp",
+	"https://gitlab.com/acme/\u0000app",
+	"not a\nlink",
+	`${page}${text(1000 - page.length)}\n\t`,
+	`${page}${text(1000 - page.length - 2)}\n\n\n\n`,
+	`http://gitlab.example.com/${text(973)}\n\n`,
+	`http://gitlab.example.com/${text(974)}\n\n`,
+	`not a link${text(990)}\n`,
 ];
 
 export const goodRepository = () => ({

@@ -1352,6 +1352,142 @@
 		]
 	},
 	{
+		"output": {
+			"provider": "github",
+			"externalId": "123",
+			"installationId": "i-1",
+			"owner": "acme",
+			"name": "app",
+			"webUrl": "https://gitlab.com/acme/ab",
+			"defaultBranch": "main",
+			"private": false
+		}
+	},
+	{
+		"output": {
+			"provider": "github",
+			"externalId": "123",
+			"installationId": "i-1",
+			"owner": "acme",
+			"name": "app",
+			"webUrl": "https://gitlab.com/abc",
+			"defaultBranch": "main",
+			"private": false
+		}
+	},
+	{
+		"output": {
+			"provider": "github",
+			"externalId": "123",
+			"installationId": "i-1",
+			"owner": "acme",
+			"name": "app",
+			"webUrl": "https://gitlab.com/acme/app",
+			"defaultBranch": "main",
+			"private": false
+		}
+	},
+	{
+		"output": {
+			"provider": "github",
+			"externalId": "123",
+			"installationId": "i-1",
+			"owner": "acme",
+			"name": "app",
+			"webUrl": "https://gitlab.com/acme/\u000bapp",
+			"defaultBranch": "main",
+			"private": false
+		}
+	},
+	{
+		"output": {
+			"provider": "github",
+			"externalId": "123",
+			"installationId": "i-1",
+			"owner": "acme",
+			"name": "app",
+			"webUrl": "https://gitlab.com/acme/\u0000app",
+			"defaultBranch": "main",
+			"private": false
+		}
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_format",
+				"format": "url",
+				"path": ["webUrl"],
+				"message": "Invalid URL"
+			}
+		]
+	},
+	{
+		"output": {
+			"provider": "github",
+			"externalId": "123",
+			"installationId": "i-1",
+			"owner": "acme",
+			"name": "app",
+			"webUrl": "https://gitlab.example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"defaultBranch": "main",
+			"private": false
+		}
+	},
+	{
+		"output": {
+			"provider": "github",
+			"externalId": "123",
+			"installationId": "i-1",
+			"owner": "acme",
+			"name": "app",
+			"webUrl": "https://gitlab.example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"defaultBranch": "main",
+			"private": false
+		}
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_format",
+				"format": "url",
+				"note": "Invalid protocol",
+				"pattern": "^https$",
+				"path": ["webUrl"],
+				"message": "Invalid URL"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_format",
+				"format": "url",
+				"note": "Invalid protocol",
+				"pattern": "^https$",
+				"path": ["webUrl"],
+				"message": "Invalid URL"
+			}
+		]
+	},
+	{
+		"issues": [
+			{
+				"code": "invalid_format",
+				"format": "url",
+				"path": ["webUrl"],
+				"message": "Invalid URL"
+			},
+			{
+				"origin": "string",
+				"code": "too_big",
+				"maximum": 1000,
+				"inclusive": true,
+				"path": ["webUrl"],
+				"message": "Too big: expected string to have <=1000 characters"
+			}
+		]
+	},
+	{
 		"issues": [
 			{
 				"origin": "string",
@@ -1930,7 +2066,8 @@
 	},
 	{
 		"output": {
-			"length": 1000
+			"length": 1000,
+			"sha256": "110bd4e7900bda5d6b4006cc41c555be35e23a5c141580deb8c081800066d035"
 		}
 	},
 	{
@@ -2193,17 +2330,20 @@
 	},
 	{
 		"output": {
-			"length": 1000
+			"length": 1000,
+			"sha256": "110bd4e7900bda5d6b4006cc41c555be35e23a5c141580deb8c081800066d035"
 		}
 	},
 	{
 		"output": {
-			"length": 1001
+			"length": 1001,
+			"sha256": "eaa222277a9282a6a3487d1b8f7f76c9671ae3ae03231183d37ff26c6b4d43db"
 		}
 	},
 	{
 		"output": {
-			"length": 5000
+			"length": 5000,
+			"sha256": "bf38c31fb228987d29d1cbfa21adaedafa376a15c074e4fc45adf5e3a093b977"
 		}
 	},
 	{

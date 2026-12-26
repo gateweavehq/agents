@@ -103,11 +103,15 @@ const assetMetadata = pipe(
 
 /**
  * zod's `z.url({ protocol: /^https$/ })` without `normalize`. zod read the text trimmed as a link,
- * kept it trimmed when it was a link of any protocol, then checked the protocol, and the length
- * after: `keepLink`, then `httpsLink`, before the length.
+ * kept it trimmed and without tabs or line breaks when it was a link of any protocol, then checked
+ * the protocol, and the length after: `keepLink`, then `httpsLink`, before the length.
  */
 const linkOf = (text: string) => URL.parse(text.trim());
-const keepLink = v.transform((text: string) => (linkOf(text) ? text.trim() : text));
+/** The URL parser drops these wherever they are, and zod dropped them from the link it kept. */
+const TAB_OR_NEWLINE = /[\t\n\r]/g;
+const keepLink = v.transform((text: string) =>
+	linkOf(text) ? text.trim().replace(TAB_OR_NEWLINE, "") : text,
+);
 const httpsLink = v.rawCheck<string>(({ dataset, addIssue }) => {
 	if (dataset.issues) return;
 	const url = linkOf(dataset.value);
