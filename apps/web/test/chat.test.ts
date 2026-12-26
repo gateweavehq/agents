@@ -3,6 +3,7 @@ import { createWorkspace, signUp } from "./accounts";
 import { startAgents } from "./agents-worker";
 import { ask } from "./chat-socket";
 import { FakeModels } from "./fake-models";
+import { callServerFn, decodeServerFn } from "./server-fn";
 
 const origin = "https://agents.test";
 const KEY = "sk-ant-api03-correct-horse-battery";
@@ -46,7 +47,7 @@ async function conversationWith(slug: string, { key = true } = {}) {
 
 /** Someone else in the workspace with a chat open, as the workspace's model keys let them have. */
 async function memberTalking(slug: string, name: string) {
-	const { owner, workspaceId, registry, agent } = await conversationWith(slug);
+	const { owner, workspaceId, registry, agent, conversation, path } = await conversationWith(slug);
 	const member = await signUp(agents, origin, name);
 	await agents.db
 		.prepare(
@@ -60,7 +61,7 @@ async function memberTalking(slug: string, name: string) {
 	const { socket } = await agents.connect(url, { cookie: member.headers.cookie, origin });
 	if (!socket) throw new Error("No WebSocket");
 	expect((await ask(socket, "Review my change, please")).text).toBe("Looks good.");
-	return { owner, workspaceId, member, url, socket };
+	return { owner, workspaceId, member, url, socket, conversation, path, theirs };
 }
 
 /** Sends over a socket left open, and says whether the socket closed or the agent answered. */
@@ -326,4 +327,33 @@ it("deletes a workspace's conversations with it, and lets only an owner delete i
 	);
 	expect(await (await agents.registry(workspaceId)).conversationIds()).toEqual([]);
 	expect(agents.logs.filter((log) => log.level === "error")).toEqual([]);
+});
+
+it("gives the search of two members of one workspace their own chats each", async () => {
+	const { owner, member, path, conversation, theirs, socket } = await memberTalking("talks", "tom");
+	const { socket: mine } = await agents.connect(`${origin}${path}`, {
+		cookie: owner.headers.cookie,
+		origin,
+	});
+	if (!mine) throw new Error("No WebSocket");
+	await ask(mine, "Plan the release, please");
+	const chats = async (cookie: string) => {
+		const { text } = await callServerFn(agents, origin, "getNames", {
+			data: "talks",
+			cookie,
+			client: "203.0.113.71",
+			method: "GET",
+		});
+		const { result } = decodeServerFn(JSON.parse(text)) as { result: { kind: string }[] };
+		return result.filter(({ kind }) => kind === "conversation");
+	};
+	const hint = "Reviewer";
+	expect(await chats(owner.headers.cookie)).toEqual([
+		{ kind: "conversation", id: conversation.id, name: "Plan the release, please", hint },
+	]);
+	expect(await chats(member.headers.cookie)).toEqual([
+		{ kind: "conversation", id: theirs.id, name: "Review my change, please", hint },
+	]);
+	mine.close();
+	socket.close();
 });

@@ -68,7 +68,7 @@ test("an update replaces the copies and leaves those that differ on purpose", as
 		parts: {
 			"ui/button.tsx": button,
 			"ui/toast.tsx": { sha256: fingerprint("old\n"), differs: "Fewer names." },
-			"ui/search.tsx": { from: "o/other", sha256: "" },
+			"lib/new/search.tsx": { from: "o/other", sha256: "" },
 		},
 	});
 	const asked = [];
@@ -79,13 +79,13 @@ test("an update replaces the copies and leaves those that differ on purpose", as
 	assert.deepEqual(asked, [
 		"o/source ui/button.tsx",
 		"o/source ui/toast.tsx",
-		"o/other ui/search.tsx",
+		"o/other lib/new/search.tsx",
 	]);
 	assert.equal(read("ui/button.tsx"), "new ui/button.tsx\n");
 	assert.equal(
-		read("ui/search.tsx"),
-		"new ui/search.tsx\n",
-		"a new part is only listed, then fetched",
+		read("lib/new/search.tsx"),
+		"new lib/new/search.tsx\n",
+		"a new part is only listed, then fetched, its folder too",
 	);
 	assert.equal(read("ui/toast.tsx"), "mine\n");
 	assert.equal(done.length, 3);

@@ -260,7 +260,7 @@ it("shows the library, where each version is used, and which repositories are be
 	expect(await response.text()).not.toContain("House rules");
 });
 
-it("gives the search the names in a workspace, and each member's own chats only", async () => {
+it("gives the search the names in a workspace, and an outsider nothing", async () => {
 	const { headers: ada } = await signUp(agents, origin, "ada-names");
 	const id = await createWorkspace(agents, origin, ada, "index");
 	const registry = await agents.registry(id);

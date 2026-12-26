@@ -38,6 +38,8 @@ export function WorkspaceSearch({ onClose }: { onClose: () => void }) {
 
 	useEffect(() => {
 		let gone = false;
+		// Another workspace's names would lead to pages that this one does not have.
+		setNames("loading");
 		getNames({ data: slug }).then(
 			(found) => !gone && setNames(found ?? "failed"),
 			() => !gone && setNames("failed"),

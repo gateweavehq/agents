@@ -51,10 +51,11 @@ function Page() {
 	return createElement("main", null, createElement("input", { id: "own" }), search.dialog);
 }
 
-let root: Root;
+let root: Root | undefined;
 const start = async () => {
-	root = createRoot(document.body.appendChild(document.createElement("div")));
-	await act(async () => root.render(createElement(Page)));
+	const made = createRoot(document.body.appendChild(document.createElement("div")));
+	root = made;
+	await act(async () => made.render(createElement(Page)));
 };
 beforeEach(() => {
 	run.mockReset();
@@ -62,7 +63,8 @@ beforeEach(() => {
 	load = vi.fn(async () => Dialog);
 });
 afterEach(() => {
-	act(() => root.unmount());
+	act(() => root?.unmount());
+	root = undefined;
 	document.body.innerHTML = "";
 });
 
@@ -94,6 +96,27 @@ describe("the search on Ctrl K", () => {
 		expect(load).toHaveBeenCalledTimes(1);
 	});
 
+	it("gives the focus back when nothing is chosen, and leaves it alone otherwise", async () => {
+		await start();
+		const own = document.querySelector<HTMLInputElement>("#own");
+		// Radix moves the focus in a task of its own after the dialog is gone.
+		const later = () => act(() => new Promise((resolve) => setTimeout(resolve, 5)));
+		for (const key of ["Escape", "k"]) {
+			own?.focus();
+			await ctrlK();
+			expect(document.activeElement).not.toBe(own);
+			await press(key, { ctrlKey: key === "k" });
+			await later();
+			expect(dialog()).toBeNull();
+			expect(document.activeElement).toBe(own);
+		}
+		await ctrlK();
+		await press("Enter");
+		await later();
+		expect(run).toHaveBeenCalledOnce();
+		expect(document.activeElement).not.toBe(own);
+	});
+
 	it("leaves another dialog alone", async () => {
 		await start();
 		const form = document.body.appendChild(document.createElement("div"));
@@ -112,8 +135,23 @@ describe("the search on Ctrl K", () => {
 		await type("runs");
 		expect(items()).toEqual(["Runs", "Runs keeper", "Search findings for “runs”"]);
 		await type("review web");
-		expect(items()).toHaveLength(9);
-		expect(document.body.textContent).toContain("2 more. Type more of the name.");
+		expect(items()).toHaveLength(10);
+		expect(items().slice(-2)).toEqual(["Show 2 more", "Search findings for “review web”"]);
+	});
+
+	it("reaches an entry that no text can tell from the first eight", async () => {
+		await start();
+		await ctrlK();
+		await type("review");
+		for (let i = 0; i < 8; i++) await press("ArrowDown");
+		await press("Enter");
+		expect(dialog()).not.toBeNull();
+		expect(items()).toHaveLength(11);
+		await press("Enter");
+		expect(run.mock.calls).toEqual([["r8"]]);
+		await ctrlK();
+		await type("review");
+		expect(items()).toHaveLength(10);
 	});
 
 	it("goes to the entry chosen with the keyboard, and closes", async () => {
@@ -151,5 +189,19 @@ describe("matching", () => {
 		expect(ids("web deploy")).toEqual(["a"]);
 		expect(ids("key")).toEqual(["c"]);
 		expect(ids("nothing")).toEqual([]);
+	});
+
+	it("finds a name typed without its marks, and with them", () => {
+		const names = ["İstanbul turu", "IŞIK", "Çiçek", "Zürich"];
+		const entries = names.map((name) => entry(name, name));
+		for (const [typed, name] of [
+			["istanbul", "İstanbul turu"],
+			["ışık", "IŞIK"],
+			["isik", "IŞIK"],
+			["cicek", "Çiçek"],
+			["çiçek", "Çiçek"],
+			["zurich", "Zürich"],
+		] as const)
+			expect(matching(entries, typed).map(({ id }) => id)).toEqual([name]);
 	});
 });

@@ -5,8 +5,8 @@
 // then run it with `--update` here: it fetches every source, replaces the copies and leaves those
 // that differ on purpose to a person.
 import { createHash } from "node:crypto";
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const LIST = "shared-parts.json";
@@ -62,6 +62,7 @@ export async function update(root, read = fetchSource) {
 		if (!part.differs) {
 			const file = join(root, path);
 			if (!existsSync(file) || fingerprint(readFileSync(file, "utf8")) !== now) {
+				mkdirSync(dirname(file), { recursive: true });
 				writeFileSync(file, text);
 				done.push(`${path} is replaced.`);
 			}
