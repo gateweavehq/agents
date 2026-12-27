@@ -47,3 +47,39 @@ The scores alone are enough for a tool that compares runs, such as PostHog's off
 run: the model, the instructions' hash and the cases file's version. Per case: its id, whether it
 passed as 0 or 1, and checks passed out of total, with tokens and cost if they were measured. No
 question or answer text needs to leave.
+
+## Running the 30 questions automatically
+
+From the repository root with Node 26, preview the model and PostHog request bodies offline.
+
+```sh
+node scripts/evaluate-shop-assistant.mjs --dry
+```
+
+The preview uses a placeholder answer and a redacted token. It needs no credentials.
+The runner accepts only the checked-in cases. It checks the SHA-256 of their parsed JSON
+before any request. Review every change for invented content before updating the hash in
+the script. There is no file argument or standard input reader.
+
+For a real run, set `OPENAI_BASE_URL` (the HTTPS API base including any `/v1`),
+`OPENAI_API_KEY` and `OPENAI_MODEL` in the process environment. Keep keys out of files.
+Running without flags sends up to 30 paid chat completions, one per question, and prints
+a table of scores locally. Exit codes are 0 for a preview or a perfect run, 1 for failed
+checks and 2 for an error. A refused request stops the run immediately without retrying.
+
+To also send the invented questions **and model answers** to PostHog, set
+`POSTHOG_AI_HOST` (the HTTPS ingestion host) and `POSTHOG_AI_PROJECT_TOKEN`, then run
+
+```sh
+node scripts/evaluate-shop-assistant.mjs --posthog
+```
+
+Each case has its own trace in the test environment. Its generation carries the prompt
+name and SHA-256 of the system instructions. Each check has a metric on that trace
+(1 for pass, 0 for fail). Token counts come from the response. Cost uses the endpoint's
+reported USD cost when available, otherwise the repository's OpenAI price estimate for
+known models with token counts. Unknown costs are omitted. No person profile is created.
+See PostHog's [manual capture](https://posthog.com/docs/llm-analytics/manual-capture)
+and [prompt tracking](https://posthog.com/docs/prompt-management) guides.
+
+Run the offline tests with `bun run --cwd packages/model test shop-assistant`.
