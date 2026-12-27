@@ -103,7 +103,12 @@ it("sends one fixed set of figures per model call and no private text or durable
 			cost: null,
 		},
 	];
-	const send = vi.fn(async (_url: URL, _init: RequestInit) => new Response(null, { status: 200 }));
+	// As Workers do: "error" is refused before anything is sent.
+	const send = vi.fn(async (_url: URL, init: RequestInit) => {
+		if (init.redirect === "error") throw new TypeError("Invalid redirect value.");
+		return new Response(null, { status: 200 });
+	});
+	const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
 	vi.stubGlobal("fetch", send);
 	const ctx = background();
 	exportAiFigures(settings, ctx, () => trace, "anthropic");
@@ -113,7 +118,8 @@ it("sends one fixed set of figures per model call and no private text or durable
 	const [url, init] = send.mock.calls[0] ?? [];
 	if (!url || !init) throw new Error("Missing capture request");
 	expect(url.href).toBe("https://capture.example/batch/");
-	expect(init).toMatchObject({ method: "POST", redirect: "error" });
+	expect(init).toMatchObject({ method: "POST", redirect: "manual" });
+	expect(warn).not.toHaveBeenCalled();
 	expect(JSON.stringify(send.mock.calls)).not.toContain("private");
 	const { api_key, batch } = JSON.parse(String(init.body));
 	expect(api_key).toBe("project-token");

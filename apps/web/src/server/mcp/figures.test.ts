@@ -18,17 +18,22 @@ const access: AgentsAccess = {
 	runOf: async () => ({ status: "refused" }),
 };
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+	vi.unstubAllGlobals();
+	vi.restoreAllMocks();
+});
 
 it("keeps only known client names and drops failed HTTP responses", async () => {
 	const pending: Promise<void>[] = [];
 	const send = vi.fn(async (_url: URL, _init: RequestInit) => new Response(null, { status: 503 }));
+	const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
 	vi.stubGlobal("fetch", send);
 	const record = figuresFor(settings, (p) => pending.push(p));
 	for (const client of ["Cursor", "cursor-private-user", undefined]) {
 		record?.({ name: "gateweave-agents", version: "1.0.0" }, "list_workspaces", client, 10);
 	}
 	await Promise.all(pending);
+	expect(warn.mock.calls).toEqual(Array(3).fill(["PostHog MCP export failed"]));
 	expect(
 		send.mock.calls.map(
 			([, init]) => JSON.parse(String(init.body)).batch[0].properties.$mcp_client_name,
@@ -50,7 +55,12 @@ it("preserves the answer even if the observer throws synchronously", async () =>
 
 it("exports exactly one content-free event for each registered handler", async () => {
 	const pending: Promise<void>[] = [];
-	const send = vi.fn(async (_url: URL, _init: RequestInit) => new Response(null));
+	// As Workers do: "error" is refused before anything is sent.
+	const send = vi.fn(async (_url: URL, init: RequestInit) => {
+		if (init.redirect === "error") throw new TypeError("Invalid redirect value.");
+		return new Response(null);
+	});
+	const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
 	vi.stubGlobal("fetch", send);
 	const client = await connect(
 		access,
@@ -77,9 +87,10 @@ it("exports exactly one content-free event for each registered handler", async (
 		}
 		await Promise.all(pending);
 		expect(send).toHaveBeenCalledTimes(3);
+		expect(warn).not.toHaveBeenCalled();
 		for (const [index, [url, init]] of send.mock.calls.entries()) {
 			expect(url.href).toBe("https://capture.example/batch/");
-			expect(init.redirect).toBe("error");
+			expect(init.redirect).toBe("manual");
 			expect(init.signal).toBeInstanceOf(AbortSignal);
 			expect(JSON.stringify(init)).not.toContain("private-");
 			expect(JSON.parse(String(init.body))).toEqual({

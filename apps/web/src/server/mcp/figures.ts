@@ -57,20 +57,23 @@ export function figuresFor(
 			$mcp_server_version: server.version,
 		};
 		const send = async () => {
-			// Let the handler return before starting any I/O. No retries or response logging.
+			// Let the handler return before starting any I/O. No retries.
 			await new Promise((resolve) => setTimeout(resolve, 0));
-			await fetch(new URL("/batch/", host), {
+			const response = await fetch(new URL("/batch/", host), {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({
 					api_key: token,
 					batch: [{ event: "$mcp_tool_call", timestamp, properties }],
 				}),
-				redirect: "error",
+				// Workers throw on "error". A redirect comes back as an answer that is not ok.
+				redirect: "manual",
 				signal: AbortSignal.timeout(2000),
 			});
+			if (!response.ok) throw new Error("refused");
 		};
-		waitUntil(send().catch(() => {}));
+		// The reason stays out of the log, the failure does not.
+		waitUntil(send().catch(() => console.warn("PostHog MCP export failed")));
 	};
 }
 

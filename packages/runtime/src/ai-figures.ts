@@ -92,7 +92,8 @@ export function exportAiFigures(
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({ api_key: token, batch }),
-				redirect: "error",
+				// Workers throw on "error". A redirect comes back as an answer that is not ok.
+				redirect: "manual",
 				signal: AbortSignal.timeout(2000),
 			});
 			if (response.ok) return;
