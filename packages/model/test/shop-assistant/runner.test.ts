@@ -1,59 +1,12 @@
-import { spawn } from "node:child_process";
-import { once } from "node:events";
-import { createServer } from "node:http";
-import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
 import file from "./cases.json" with { type: "json" };
+import { run as invoke } from "./fake-server.mjs";
 
-const script = fileURLToPath(
-	new URL("../../../../scripts/evaluate-shop-assistant.mjs", import.meta.url),
-);
-
-async function run(args, refuse) {
-	const calls = [];
-	const server = createServer(async (req, res) => {
-		let raw = "";
-		for await (const chunk of req) raw += chunk;
-		const body = JSON.parse(raw);
-		calls.push({ path: req.url, auth: req.headers.authorization, body });
-		if (calls.length === refuse) {
-			res.writeHead(401).end("private error");
-			return;
-		}
-		res.end(
-			JSON.stringify({
-				choices: [{ message: { content: "Yes, Old Town", extra: "private" } }],
-				usage: { prompt_tokens: 100, completion_tokens: 10 },
-			}),
-		);
-	});
-	server.listen(0, "127.0.0.1");
-	await once(server, "listening");
-	try {
-		const host = `http://127.0.0.1:${server.address().port}`;
-		const child = spawn(process.execPath, [script, ...args], {
-			env: {
-				OPENAI_BASE_URL: `${host}/v1`,
-				OPENAI_MODEL: "gpt-5-mini",
-				OPENAI_API_KEY: "fake-model-key",
-				POSTHOG_AI_HOST: host,
-				POSTHOG_AI_PROJECT_TOKEN: "fake-project-token",
-			},
-		});
-		let output = "";
-		for (const stream of [child.stdout, child.stderr]) {
-			stream.setEncoding("utf8").on("data", (chunk) => {
-				output += chunk;
-			});
-		}
-		const [code] = await once(child, "close");
-		expect(output).not.toMatch(/fake-model-key|fake-project-token|private/);
-		return { calls, code, output };
-	} finally {
-		server.close();
-	}
+async function run(args: string[], refuse?: number) {
+	const result = await invoke(args, refuse);
+	expect(result.output).not.toMatch(/fake-model-key|fake-project-token|private/);
+	return result;
 }
-
 it("sends the 30 questions and links every check to its generation", async () => {
 	const { calls, code, output } = await run(["--posthog"]);
 	expect(code).toBe(1);
@@ -91,7 +44,7 @@ it("sends the 30 questions and links every check to its generation", async () =>
 				},
 			},
 		});
-		const trace = generation.body.properties.$ai_trace_id;
+		const trace = generation?.body.properties.$ai_trace_id;
 		traces.add(trace);
 		const count = item.mustContain.length + item.mustNotContain.length + 1;
 		const metrics = calls.splice(0, count);
@@ -106,7 +59,7 @@ it("sends the 30 questions and links every check to its generation", async () =>
 				},
 			});
 		}
-		expect(metrics.at(-1).body.properties).toMatchObject({
+		expect(metrics.at(-1)?.body.properties).toMatchObject({
 			$ai_metric_name: "canary",
 			$ai_metric_value: "1",
 		});
@@ -127,7 +80,7 @@ it("previews bodies without sending and rejects alternate input", async () => {
 	expect(preview.calls).toHaveLength(0);
 	expect(preview.code).toBe(0);
 	expect(preview.output).toContain("$ai_metric");
-	expect(preview.output).toContain(file.cases[0].question);
+	expect(preview.output).toContain(file.cases[0]?.question);
 	expect(await run(["other.json"])).toMatchObject({ calls: [], code: 2 });
 });
 
