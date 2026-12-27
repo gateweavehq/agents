@@ -8,6 +8,14 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/agents/releases) carries the same
 notes. Publishing a release deploys it to Gateweave Cloud.
 
+## [0.43.1] - 2026-12-27
+
+The figures for PostHog that 0.43.0 promised now arrive.
+
+### Fixed
+
+- With the two PostHog settings set, the figures about model and MCP tool calls were never sent. They are now, and a failed attempt leaves a line in the log. ([#644](https://github.com/gateweavehq/agents/pull/644))
+
 ## [0.43.0] - 2026-12-27
 
 Search reaches every page from the keyboard, chats have room on tablets, and self-hosters can send figures about model and tool calls to PostHog.
