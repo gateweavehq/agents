@@ -83,3 +83,9 @@ See PostHog's [manual capture](https://posthog.com/docs/llm-analytics/manual-cap
 and [prompt tracking](https://posthog.com/docs/prompt-management) guides.
 
 Run the offline tests with `bun run --cwd packages/model test shop-assistant`.
+
+For each completed PostHog run, filter by the printed `evaluation_run_id` and group by
+event name. Expect 30 generations and 117 metrics for the approved file. Each event has
+its own UUID and UTC timestamp. The counts printed by the runner measure capture API
+acknowledgements, not rows visible in PostHog. If a capture fails, use the run ID, case ID
+and event UUID in the error to investigate before repeating a paid run.

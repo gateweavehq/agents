@@ -1,8 +1,12 @@
 export function run(
 	args: string[],
-	refuse?: number,
+	refuse?: number | string,
 ): Promise<{
-	calls: { path: string; auth?: string; body: { properties: Record<string, unknown> } }[];
+	calls: {
+		path: string;
+		auth?: string;
+		body: { uuid: string; timestamp: string; properties: Record<string, unknown> };
+	}[];
 	code: number | null;
 	output: string;
 }>;

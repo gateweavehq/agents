@@ -63,11 +63,15 @@ export const answerCases = v.strictObject({
 });
 export type AnswerCases = v.InferOutput<typeof answerCases>;
 
+function straightQuotes(text: string): string {
+	return text.replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
+}
+
 /** Whether one check finds what it looks for in the answer. */
 export function finds(check: Check, answer: string): boolean {
-	if ("pattern" in check) return new RegExp(check.pattern, "iu").test(answer);
-	const folded = answer.toLocaleLowerCase();
-	return check.anyOf.some((text) => folded.includes(text.toLocaleLowerCase()));
+	if ("pattern" in check) return new RegExp(check.pattern, "iu").test(straightQuotes(answer));
+	const folded = straightQuotes(answer).toLocaleLowerCase();
+	return check.anyOf.some((text) => folded.includes(straightQuotes(text).toLocaleLowerCase()));
 }
 
 /** One case's score: numbers and check positions only, never the question or the answer. */

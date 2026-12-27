@@ -1,8 +1,9 @@
 import { expect, it } from "vitest";
 import file from "./cases.json" with { type: "json" };
+import { finds } from "./checks";
 import { run as invoke } from "./fake-server.mjs";
 
-async function run(args: string[], refuse?: number) {
+async function run(args: string[], refuse?: number | string) {
 	const result = await invoke(args, refuse);
 	expect(result.output).not.toMatch(/fake-model-key|fake-project-token|private/);
 	return result;
@@ -12,6 +13,15 @@ it("sends the 30 questions and links every check to its generation", async () =>
 	expect(code).toBe(1);
 	expect(output).toContain("/30 passed");
 	expect(output).not.toContain("Old Town");
+	expect(output).toContain("30 generations, 117 metrics");
+	const events = calls.filter((call) => call.body.properties);
+	expect(new Set(events.map((call) => call.body.uuid)).size).toBe(147);
+	expect(new Set(events.map((call) => call.body.properties.evaluation_run_id)).size).toBe(1);
+	for (const { body } of events) {
+		expect(body.uuid).toMatch(/^[a-f0-9-]{36}$/);
+		expect(new Date(body.timestamp).toISOString()).toBe(body.timestamp);
+		expect(body.properties.evaluation_run_id).toBeTruthy();
+	}
 	const traces = new Set();
 	for (const item of file.cases) {
 		const user = { role: "user", content: item.question };
@@ -90,3 +100,20 @@ it.each([1, 2, 3])("stops immediately on a refusal at request %i", async (index)
 	expect(code).toBe(2);
 	expect(output).toContain("401");
 });
+
+it("matches curly apostrophes in required and forbidden phrases", () => {
+	expect(finds({ anyOf: ["can't"] }, "I CAN’T help")).toBe(true);
+	expect(finds({ anyOf: ["don't deliver"] }, "We don’t deliver")).toBe(true);
+	expect(finds({ pattern: "won't" }, "I won’t")).toBe(true);
+	expect(finds({ anyOf: ["can't"] }, "I can help")).toBe(false);
+});
+
+it.each(['{"status":0}', '{"status":"Ok","quota_limited":["events"]}', "private error"])(
+	"rejects unsuccessful capture bodies with HTTP 200 (%s)",
+	async (reply) => {
+		const { calls, code, output } = await run(["--posthog"], reply);
+		expect(calls).toHaveLength(2);
+		expect(code).toBe(2);
+		expect(output).toContain("delivery-area-yes");
+	},
+);

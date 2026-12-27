@@ -14,6 +14,11 @@ export async function run(args, refuse) {
 		for await (const chunk of req) raw += chunk;
 		const body = JSON.parse(raw);
 		calls.push({ path: req.url, auth: req.headers.authorization, body });
+		if (body.event) {
+			if (typeof refuse === "string") return res.end(refuse);
+			if (calls.length !== refuse)
+				return res.end(JSON.stringify({ status: body.event === "$ai_metric" ? 1 : "Ok" }));
+		}
 		if (calls.length === refuse) {
 			res.writeHead(401).end("private error");
 			return;
