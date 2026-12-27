@@ -17,6 +17,7 @@ import { GitPullRequestArrow, MessagesSquare, RotateCcw, Webhook } from "lucide-
 import { type FormEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Transcript } from "#/components/chat/conversation-view";
+import { EvaluationIntro } from "#/components/runs/evaluation-intro";
 import {
 	RunDuration,
 	RunStatusBadge,
@@ -342,9 +343,10 @@ function EvaluationDraftControl({
 						? expectation?.configured
 							? "Configured / awaiting evaluation"
 							: "Fixture and verifier pending."
-						: "A draft references this run and awaits a pinned input and a verifier."}
+						: "Nothing is saved for this run yet."}
 				</p>
 			</div>
+			{!isSaved && <EvaluationIntro />}
 			{isSaved && setup?.status === "blocked" && (
 				<p className="w-full text-sm text-muted-foreground">
 					{evaluationSetupReason[setup.reason]}

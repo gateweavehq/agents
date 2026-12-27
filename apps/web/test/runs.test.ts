@@ -301,7 +301,9 @@ it("allows only current owners and admins to manage evaluation drafts from run d
 	const outbound = [...agents.outbound];
 	expect(before).not.toContain("evaluationSetup");
 	expect(before).toContain("Save as evaluation draft");
-	expect(before).toContain("awaits a pinned input and a verifier");
+	expect(before).toContain("Nothing is saved for this run yet.");
+	expect(before).toContain("Example expected result");
+	expect(before).toContain("Copy example");
 	expect(before).not.toContain("Remove evaluation draft");
 	expect((await set(member, true)).text).toContain("Only owners and admins");
 	const anonymous = { ...owner, headers: { ...owner.headers, cookie: "" } };
