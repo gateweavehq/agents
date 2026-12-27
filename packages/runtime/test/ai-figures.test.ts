@@ -40,6 +40,10 @@ const tool = {
 	target: { kind: "url", host: "private-host" },
 } as const;
 
+function run(spans: RunSpan[], failed = false) {
+	return { startedAt: 50, endedAt: 1600, failed, spans };
+}
+
 function background() {
 	const pending: Promise<unknown>[] = [];
 	return {
@@ -56,7 +60,7 @@ afterEach(() => {
 });
 
 it("does no work unless both the project token and an HTTPS origin are set", () => {
-	const read = vi.fn(() => [call]);
+	const read = vi.fn(() => run([call]));
 	const ctx = background();
 	const send = vi.fn();
 	vi.stubGlobal("fetch", send);
@@ -79,7 +83,7 @@ it("does no work unless both the project token and an HTTPS origin are set", () 
 });
 
 it("keeps the public demo inert even with both export settings", async () => {
-	const read = vi.fn(() => [call]);
+	const read = vi.fn(() => run([call]));
 	const ctx = background();
 	const send = vi.fn(async () => new Response(null));
 	vi.stubGlobal("fetch", send);
@@ -136,7 +140,7 @@ it("sends one fixed set of figures per model call and no private text or durable
 	const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
 	vi.stubGlobal("fetch", send);
 	const ctx = background();
-	exportAiFigures(settings, ctx, () => trace, "anthropic");
+	exportAiFigures(settings, ctx, () => run(trace, true), "anthropic");
 	expect(send).not.toHaveBeenCalled();
 	await Promise.all(ctx.pending);
 	expect(send).toHaveBeenCalledTimes(1);
@@ -159,8 +163,8 @@ it("sends one fixed set of figures per model call and no private text or durable
 	};
 	expect(batch[0]).toEqual({
 		event: "$ai_trace",
-		timestamp: "1970-01-01T00:00:00.100Z",
-		properties: { ...base, $ai_latency: 1.4, $ai_is_error: true },
+		timestamp: "1970-01-01T00:00:00.050Z",
+		properties: { ...base, $ai_latency: 1.55, $ai_is_error: true },
 	});
 	expect(batch[1]).toEqual({
 		event: "$ai_generation",
@@ -203,34 +207,43 @@ it("sends one fixed set of figures per model call and no private text or durable
 	});
 	expect(batch[3].properties).not.toHaveProperty("$ai_total_cost_usd");
 	expect(batch[3].properties.$ai_span_id).not.toBe(batch[1].properties.$ai_span_id);
-	exportAiFigures(settings, ctx, () => trace, "private-provider");
+	exportAiFigures(settings, ctx, () => run(trace, true), "private-provider");
 	await Promise.all(ctx.pending);
 	const second = JSON.parse(String(send.mock.calls[1]?.[1].body));
 	expect(second.batch[0].properties.$ai_trace_id).not.toBe(id);
 	expect(JSON.stringify(second)).not.toContain("private");
 });
 
-async function capture(spans: RunSpan[]) {
+async function capture(spans: RunSpan[], failed = false) {
 	const ctx = background();
 	const send = vi.fn(async (_url: URL, init: RequestInit) => {
 		if (init.redirect === "error") throw new TypeError("Invalid redirect value.");
 		return new Response(null);
 	});
 	vi.stubGlobal("fetch", send);
-	exportAiFigures(settings, ctx, () => spans);
+	exportAiFigures(settings, ctx, () => run(spans, failed));
 	await Promise.all(ctx.pending);
 	return JSON.parse(String(send.mock.calls[0]?.[1].body)).batch;
 }
 
+it("reports the actual duration and outcome even when there are no visible calls", async () => {
+	const batch = await capture([], true);
+	expect(batch).toHaveLength(1);
+	expect(batch[0]).toMatchObject({
+		event: "$ai_trace",
+		properties: { $ai_latency: 1.55, $ai_is_error: true, $ai_session_id: null },
+	});
+	expect(batch[0].properties).not.toHaveProperty("$ai_total_cost_usd");
+});
+
 it("counts costs once and tokens only on generations without tools", async () => {
 	const batch = await capture([call, { ...call, step: 1, cost: 1250, firstTokenMs: null }]);
 	expect(batch).toHaveLength(3);
-	expect(batch[0].properties).toMatchObject({ $ai_total_cost_usd: 0.005, $ai_is_error: false });
+	expect(batch[0].properties.$ai_is_error).toBe(false);
+	expect(batch[0].properties).not.toHaveProperty("$ai_total_cost_usd");
+	expect(batch[1].properties.$ai_total_cost_usd).toBe(0.00375);
+	expect(batch[2].properties.$ai_total_cost_usd).toBe(0.00125);
 	expect(batch[2].properties).not.toHaveProperty("$ai_time_to_first_token");
-	for (const { properties } of batch.slice(1)) {
-		expect(properties).toMatchObject({ $ai_input_cost_usd: 0, $ai_output_cost_usd: 0 });
-		expect(properties).not.toHaveProperty("$ai_total_cost_usd");
-	}
 	let usd = 0;
 	let input = 0;
 	for (const { properties } of batch) {
@@ -241,13 +254,13 @@ it("counts costs once and tokens only on generations without tools", async () =>
 	expect(input).toBe(54);
 });
 
-it("marks failed tools and their trace, naming only exact built-in pairs", async () => {
+it("keeps a recovered tool error separate from the run outcome and names only built-in pairs", async () => {
 	const [root, failed, otherServer, otherTool] = await capture([
 		{ ...tool, status: "error", error: "private-error" },
 		{ ...tool, server: "private" },
 		{ ...tool, tool: "private" },
 	]);
-	expect(root.properties.$ai_is_error).toBe(true);
+	expect(root.properties.$ai_is_error).toBe(false);
 	expect(failed.properties).toMatchObject({
 		$ai_is_error: true,
 		$ai_parent_id: root.properties.$ai_trace_id,
@@ -267,8 +280,8 @@ it("bounds the background call and counts dropped events without logging the fai
 		.mockRejectedValueOnce(new Error("private-network"))
 		.mockResolvedValueOnce(new Response("private-body", { status: 503 }));
 	vi.stubGlobal("fetch", send);
-	for (const spans of [[], [call], [call, call]]) {
-		exportAiFigures(settings, ctx, () => spans);
+	for (const spans of [[call], [call, call]]) {
+		exportAiFigures(settings, ctx, () => run(spans));
 		await Promise.all(ctx.pending);
 	}
 	expect(timeout).toHaveBeenCalledWith(2000);

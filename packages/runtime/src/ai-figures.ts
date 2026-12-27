@@ -47,13 +47,7 @@ function toolName(span: ToolSpan) {
 	return span.server === server && tool ? `${server}.${tool}` : "custom";
 }
 
-function generation(
-	span: ModelSpan,
-	trace: string,
-	id: string,
-	pricedOnTrace: boolean,
-	provider?: string,
-) {
+function generation(span: ModelSpan, trace: string, id: string, provider?: string) {
 	const known = catalog(span.model, provider);
 	const failed = span.status === "error";
 	return {
@@ -65,13 +59,9 @@ function generation(
 			$ai_parent_id: trace,
 			$ai_provider: known.provider,
 			$ai_model: known.model,
-			// Precomputed components take precedence over PostHog's automatic model pricing.
-			...(pricedOnTrace
-				? { $ai_input_cost_usd: 0, $ai_output_cost_usd: 0 }
-				: {
-						$ai_total_cost_usd:
-							span.cost !== null && Number.isFinite(span.cost) ? span.cost / 1_000_000 : undefined,
-					}),
+			// PostHog sums generation costs for the trace.
+			$ai_total_cost_usd:
+				span.cost !== null && Number.isFinite(span.cost) ? span.cost / 1_000_000 : undefined,
 			$ai_cache_reporting_exclusive: false,
 			$ai_input_tokens: Number.isSafeInteger(span.inputTokens) ? span.inputTokens : 0,
 			$ai_output_tokens: Number.isSafeInteger(span.outputTokens) ? span.outputTokens : 0,
@@ -91,36 +81,31 @@ function generation(
 	};
 }
 
-function events(spans: (ModelSpan | ToolSpan)[], provider?: string) {
+interface RunFigures {
+	startedAt: number;
+	endedAt: number;
+	failed: boolean;
+	spans: RunSpan[];
+}
+
+function events(run: RunFigures, provider?: string) {
 	const trace = crypto.randomUUID();
 	const parents = new Map<number, string>();
-	let start = Infinity;
-	let end = -Infinity;
-	let failed = false;
-	// As in closeRun, a partial estimate is not a run total.
-	let cost: number | null = 0;
+	const spans = run.spans.filter((span) => span.kind === "model" || span.kind === "tool");
 	const steps = spans.map((span) => {
 		const id = crypto.randomUUID();
-		start = Math.min(start, span.startedAt);
-		end = Math.max(end, span.endedAt ?? span.startedAt);
-		failed ||= span.status === "error" || span.status === "refused";
 		if (span.kind === "model") {
 			parents.set(span.step, id);
-			cost =
-				cost !== null && span.cost !== null && Number.isFinite(span.cost) ? cost + span.cost : null;
 		}
 		return { span, id };
 	});
 	const root = {
 		event: "$ai_trace",
-		timestamp: new Date(start).toISOString(),
-		properties: {
-			...common(trace, start, end, failed),
-			$ai_total_cost_usd: cost === null ? undefined : cost / 1_000_000,
-		},
+		timestamp: new Date(run.startedAt).toISOString(),
+		properties: common(trace, run.startedAt, run.endedAt, run.failed),
 	};
 	const children = steps.map(({ span, id }) => {
-		if (span.kind === "model") return generation(span, trace, id, cost !== null, provider);
+		if (span.kind === "model") return generation(span, trace, id, provider);
 		return {
 			event: "$ai_span",
 			timestamp: new Date(span.startedAt).toISOString(),
@@ -145,7 +130,7 @@ function events(spans: (ModelSpan | ToolSpan)[], provider?: string) {
 export function exportAiFigures(
 	env: AiFiguresSettings,
 	ctx: Pick<DurableObjectState, "waitUntil">,
-	read: () => RunSpan[],
+	read: () => RunFigures,
 	provider?: string,
 ): void {
 	if (env.AGENTS_DEMO === "1") return;
@@ -164,14 +149,12 @@ export function exportAiFigures(
 	)
 		return;
 	const send = async () => {
-		let dropped = 0;
+		let dropped = 1;
 		try {
 			// Yield before reading the trace so the caller can finish without waiting for capture.
 			await scheduler.wait(1);
-			const spans = read().filter((span) => span.kind === "model" || span.kind === "tool");
-			if (!spans.length) return;
-			dropped = spans.length + 1;
-			const batch = events(spans, provider);
+			const batch = events(read(), provider);
+			dropped = batch.length;
 			const response = await fetch(new URL("/batch/", url), {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
