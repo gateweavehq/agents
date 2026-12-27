@@ -2125,7 +2125,18 @@ ${runPageNote(runs, turn.runId)}`
 			exportAiFigures(
 				this.env as unknown as RuntimeEnv,
 				this.ctx,
-				() => readTrace(this.#sql, runId),
+				() => {
+					const [run] = this.#sql<{
+						started_at: number;
+					}>`SELECT started_at FROM trace_runs WHERE id = ${runId}`;
+					if (!run) throw new Error("Missing run timing");
+					return {
+						startedAt: run.started_at,
+						endedAt: finish.endedAt,
+						failed: finish.status !== "succeeded",
+						spans: readTrace(this.#sql, runId),
+					};
+				},
 				provider,
 			);
 			queueExport(this.#sql, runId);

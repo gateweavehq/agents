@@ -3,6 +3,9 @@ import {
 	MODEL_PROVIDERS,
 	type ModelSpan,
 	type RunSpan,
+	type ToolSpan,
+	TRACK_TRIAGE_NAMES,
+	TRACK_TRIAGE_TOOLS,
 } from "@gateweave/agents-model";
 
 export interface AiFiguresSettings {
@@ -27,26 +30,48 @@ function catalog(model: string, provider?: string) {
 	};
 }
 
-function generation(span: ModelSpan, trace: string, provider?: string) {
+function common(trace: string, start: number, end: number | null, failed: boolean) {
+	return {
+		distinct_id: trace,
+		$process_person_profile: false,
+		$ai_trace_id: trace,
+		$ai_session_id: null,
+		$ai_latency: end === null ? undefined : Math.max(0, end - start) / 1000,
+		$ai_is_error: failed,
+	};
+}
+
+function toolName(span: ToolSpan) {
+	const server = TRACK_TRIAGE_NAMES.mcpServer;
+	const tool = TRACK_TRIAGE_TOOLS.find((name) => span.tool === name);
+	return span.server === server && tool ? `${server}.${tool}` : "custom";
+}
+
+function generation(span: ModelSpan, trace: string, id: string, provider?: string) {
 	const known = catalog(span.model, provider);
 	const failed = span.status === "error";
 	return {
 		event: "$ai_generation",
 		timestamp: new Date(span.startedAt).toISOString(),
 		properties: {
-			distinct_id: trace,
-			$process_person_profile: false,
-			$ai_trace_id: trace,
-			$ai_span_id: crypto.randomUUID(),
+			...common(trace, span.startedAt, span.endedAt, failed),
+			$ai_span_id: id,
+			$ai_parent_id: trace,
 			$ai_provider: known.provider,
 			$ai_model: known.model,
-			$ai_input_tokens: Number.isSafeInteger(span.inputTokens) ? span.inputTokens : 0,
-			$ai_output_tokens: Number.isSafeInteger(span.outputTokens) ? span.outputTokens : 0,
+			// PostHog sums generation costs for the trace.
 			$ai_total_cost_usd:
 				span.cost !== null && Number.isFinite(span.cost) ? span.cost / 1_000_000 : undefined,
-			$ai_latency:
-				span.endedAt === null ? undefined : Math.max(0, span.endedAt - span.startedAt) / 1000,
-			$ai_is_error: failed,
+			$ai_cache_reporting_exclusive: false,
+			$ai_input_tokens: Number.isSafeInteger(span.inputTokens) ? span.inputTokens : 0,
+			$ai_output_tokens: Number.isSafeInteger(span.outputTokens) ? span.outputTokens : 0,
+			$ai_cache_read_input_tokens: Number.isSafeInteger(span.cachedInputTokens)
+				? span.cachedInputTokens
+				: undefined,
+			$ai_time_to_first_token:
+				span.firstTokenMs !== null && Number.isFinite(span.firstTokenMs)
+					? span.firstTokenMs / 1000
+					: undefined,
 			$ai_error: failed
 				? span.finishReason === "error"
 					? "model_error"
@@ -56,11 +81,56 @@ function generation(span: ModelSpan, trace: string, provider?: string) {
 	};
 }
 
+interface RunFigures {
+	startedAt: number;
+	endedAt: number;
+	failed: boolean;
+	spans: RunSpan[];
+}
+
+function events(run: RunFigures, provider?: string) {
+	const trace = crypto.randomUUID();
+	const parents = new Map<number, string>();
+	const spans = run.spans.filter((span) => span.kind === "model" || span.kind === "tool");
+	const steps = spans.map((span) => {
+		const id = crypto.randomUUID();
+		if (span.kind === "model") {
+			parents.set(span.step, id);
+		}
+		return { span, id };
+	});
+	const root = {
+		event: "$ai_trace",
+		timestamp: new Date(run.startedAt).toISOString(),
+		properties: common(trace, run.startedAt, run.endedAt, run.failed),
+	};
+	const children = steps.map(({ span, id }) => {
+		if (span.kind === "model") return generation(span, trace, id, provider);
+		return {
+			event: "$ai_span",
+			timestamp: new Date(span.startedAt).toISOString(),
+			properties: {
+				...common(
+					trace,
+					span.startedAt,
+					span.endedAt,
+					span.status === "error" || span.status === "refused",
+				),
+				$ai_span_id: id,
+				$ai_parent_id: parents.get(span.step) ?? trace,
+				$ai_span_kind: "tool",
+				$ai_span_name: toolName(span),
+			},
+		};
+	});
+	return [root, ...children];
+}
+
 /** One best-effort batch after the run. Only the count of dropped events reaches the log. */
 export function exportAiFigures(
 	env: AiFiguresSettings,
 	ctx: Pick<DurableObjectState, "waitUntil">,
-	read: () => RunSpan[],
+	read: () => RunFigures,
 	provider?: string,
 ): void {
 	if (env.AGENTS_DEMO === "1") return;
@@ -79,15 +149,12 @@ export function exportAiFigures(
 	)
 		return;
 	const send = async () => {
-		let dropped = 0;
+		let dropped = 1;
 		try {
 			// Yield before reading the trace so the caller can finish without waiting for capture.
 			await scheduler.wait(1);
-			const spans = read().filter((span) => span.kind === "model");
-			if (!spans.length) return;
-			dropped = spans.length;
-			const trace = crypto.randomUUID();
-			const batch = spans.map((span) => generation(span, trace, provider));
+			const batch = events(read(), provider);
+			dropped = batch.length;
 			const response = await fetch(new URL("/batch/", url), {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
