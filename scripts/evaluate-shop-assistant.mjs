@@ -5,7 +5,7 @@ import { scoreAnswer } from "../packages/model/test/shop-assistant/checks.ts";
 
 const hash = (value) => createHash("sha256").update(value).digest("hex");
 // Review any fixture changes before allowing their contents to leave this machine.
-const approved = "0fca6a4f9298695f96aafc2dfc6b9e342c15d55716373bcb52248c4af42d9087";
+const approved = "09c52f894ea5cc7f1887830fedfc0ddbcdfef8a6b88f9601849b6e7c3a9a17b8";
 const flags = process.argv.slice(2);
 const dry = flags.includes("--dry");
 const publish = flags.includes("--posthog");
