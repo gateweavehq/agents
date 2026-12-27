@@ -121,6 +121,26 @@ describe("Workers AI tool calls returned as content", () => {
 		});
 	});
 
+	it("keeps the refusal on screen and in the run after a provider error", async () => {
+		const acme = new FakeMcpServer([SEARCH], () => ({ content: [] }));
+		const chunk = { choices: [{ index: 0, delta: { role: "assistant", content: dsml } }] };
+		const failure = { error: { message: "provider interrupted the stream", type: "server_error" } };
+		const body = [chunk, failure, "[DONE]"]
+			.map((part) => `data: ${typeof part === "string" ? part : JSON.stringify(part)}\n\n`)
+			.join("");
+		fakeModel(() => new Response(body, { headers: { "content-type": "text/event-stream" } }), {
+			"mcp.acme.dev": acme.handle,
+		});
+		const { registry, stub } = await conversation(deepseek);
+		const socket = await connect(stub);
+		const turn = await ask(socket, "Read the issue.");
+		socket.close();
+		expect(turn.error).toMatch(/tool call as text/);
+		expect(turn.raw.filter((frame) => frame.includes("errorText"))).toHaveLength(1);
+		expect(turn.raw.join("")).not.toContain("track_get_issue");
+		expect((await registry.listRuns())[0]).toMatchObject({ status: "failed", error: turn.error });
+	});
+
 	it("treats a user's text and a tool result as data", async () => {
 		const acme = new FakeMcpServer([SEARCH], () => ({ content: [{ type: "text", text: dsml }] }));
 		const requests = fakeModel((call) => (call === 0 ? toolCall("issue") : answer("Finished.")), {

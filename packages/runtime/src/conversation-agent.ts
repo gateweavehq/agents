@@ -1396,10 +1396,13 @@ ${runPageNote(runs, turn.runId)}`
 							return end("succeeded");
 						},
 						onAbort: () => end("stopped"),
-						onError: ({ error }) =>
-							stopReason
-								? end("stopped", stopReason)
-								: end("failed", describeFailure(agent, error)),
+						onError: ({ error }) => {
+							if (stopReason) return end("stopped", stopReason);
+							return end(
+								"failed",
+								invalidToolText ? TEXT_TOOL_ERROR : describeFailure(agent, error),
+							);
+						},
 					});
 					// The finish is written here, not by `toUIMessageStream`, so the turn's changes
 					// can be summed into the reply first.
@@ -1421,7 +1424,11 @@ ${runPageNote(runs, turn.runId)}`
 							return describeFailure(agent, error);
 						},
 					});
-					for await (const chunk of ui) writer.write(chunk);
+					for await (const chunk of ui) {
+						// A later provider error must not precede the refusal sent below.
+						if (chunk.type === "error" && invalidToolText && !stopReason) continue;
+						writer.write(chunk);
+					}
 					if (invalidToolText && !stopReason)
 						writer.write({ type: "error", errorText: TEXT_TOOL_ERROR });
 					if (stopReason && !stopReported) writer.write({ type: "error", errorText: stopReason });
