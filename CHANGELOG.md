@@ -8,6 +8,15 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/agents/releases) carries the same
 notes. Publishing a release deploys it to Gateweave Cloud.
 
+## [0.44.0] - 2026-12-27
+
+An evaluation says what it is for before its first run, and PostHog shows a run as one trace.
+
+### Added
+
+- A run without an evaluation says what an evaluation is for and how to start one. ([#643](https://github.com/gateweavehq/agents/pull/643))
+- With the two PostHog settings set, the model and tool calls of one run arrive as one trace. No questions, answers or arguments are sent. ([#645](https://github.com/gateweavehq/agents/pull/645))
+
 ## [0.43.1] - 2026-12-27
 
 The figures for PostHog that 0.43.0 promised now arrive.
