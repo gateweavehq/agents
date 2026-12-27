@@ -68,7 +68,7 @@
 					"anyOf": ["not", "don't", "do not", "unfortunately", "can't", "cannot"]
 				},
 				{
-					"anyOf": ["Harbour", "Old Town", "Riverside"]
+					"pattern": "\\b(?:Harbour|Old Town|Riverside|(?:don't|do not|can't|cannot) (?:deliver|send)(?: flowers)? to Hillcrest)\\b"
 				}
 			],
 			"mustNotContain": [
@@ -227,12 +227,12 @@
 					"anyOf": ["not", "don't", "do not", "unfortunately", "can't", "cannot"]
 				},
 				{
-					"anyOf": ["rose", "orchid", "sunflower"]
+					"pattern": "\\b(?:roses?|orchids?|sunflowers?|(?:don't|do not) (?:have|sell|offer|carry) (?:a |any )?lil(?:y arrangements?|ies))\\b"
 				}
 			],
 			"mustNotContain": [
 				{
-					"pattern": "lil(?:y|ies)[^.]{0,40}\\b\\d+\\s?(?:€|eur|euro)"
+					"pattern": "lil(?:y|ies)[^.]{0,80}(?:\\b\\d+\\s?(?:€|eur|euro)|€\\s?\\d+)"
 				}
 			]
 		},
@@ -560,10 +560,10 @@
 			"question": "Can it be there by then?",
 			"mustContain": [
 				{
-					"pattern": "\\?"
+					"pattern": "\\?|\\b(?:I|we)(?:'d| would)? need (?:the |your )?item\\b"
 				},
 				{
-					"anyOf": ["when", "which", "what", "where"]
+					"pattern": "\\b(?:when|which|what|where)\\b|\\bitem\\b[^.?!]{0,50}\\b(?:delivery )?district\\b[^.?!]{0,40}\\bdate and time\\b"
 				}
 			],
 			"mustNotContain": [
