@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -11,27 +12,27 @@ import {
 // two sentences, and one expected result to copy. It reads and writes nothing.
 
 const html = renderToString(createElement(EvaluationIntro));
-const text = html
-	.replace(/<[^>]+>/g, "")
-	.replace(/&#x27;/g, "'")
-	.replace(/&quot;/g, '"');
+const page = new DOMParser().parseFromString(html, "text/html");
 
 describe("EvaluationIntro", () => {
 	it("says in two sentences what an evaluation is for", () => {
-		const intro = text.slice(0, text.indexOf("Example expected result"));
+		const intro = page.querySelector("p")?.textContent ?? "";
 		expect(intro).toContain("An evaluation keeps this run's task as a test that code checks");
 		expect(intro).toContain("compare models and instructions");
 		expect(intro.trim().split(/(?<=\.)\s+/)).toHaveLength(2);
 	});
 
 	it("shows one example to copy: a file path and what the file holds", () => {
-		expect(text).toContain(EXAMPLE_EXPECTED_PATH);
-		expect(text).toContain("export function greeting(name: string): string {");
+		expect(page.querySelector("summary")?.textContent).toBe("Example expected result");
+		expect(page.querySelector("details p code")?.textContent).toBe(EXAMPLE_EXPECTED_PATH);
+		const example = page.querySelector("pre code")?.textContent;
+		expect(example).toBe(EXAMPLE_EXPECTED_RESULT);
+		expect(example).toContain("export function greeting(name: string): string {");
 		expect(EXAMPLE_EXPECTED_RESULT.endsWith("\n")).toBe(true);
-		expect(html).toMatch(/<button[^>]*type="button"[^>]*>.*Copy example<\/button>/s);
+		expect(page.querySelector('button[type="button"]')?.textContent?.trim()).toBe("Copy example");
 	});
 
 	it("is text and a copy button only: no form, field or link", () => {
-		expect(html).not.toMatch(/<(?:form|input|textarea|a)\b/);
+		expect(page.querySelector("form, input, textarea, a")).toBeNull();
 	});
 });
