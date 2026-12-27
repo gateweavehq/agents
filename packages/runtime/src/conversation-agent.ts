@@ -1,4 +1,4 @@
-import type { LanguageModelV4 } from "@ai-sdk/provider";
+import type { LanguageModelV4, LanguageModelV4StreamPart } from "@ai-sdk/provider";
 import { AIChatAgent, type OnChatMessageOptions } from "@cloudflare/ai-chat";
 import { sharedApp } from "@gateweave/agents-github";
 import {
@@ -37,6 +37,7 @@ import {
 	type TurnMcpServer,
 	type TurnVia,
 	type WorkersAiSettings,
+	workersAiTextDelta,
 } from "@gateweave/agents-model";
 import { CHAT_PARTS_NOTE } from "@gateweave/agents-model/chat-parts";
 import {
@@ -122,6 +123,7 @@ import {
 	settle,
 } from "./engines";
 import { FileStore } from "./file-store";
+import { forwardTurn } from "./forward-turn";
 import { disclosureModel } from "./git-work";
 import type { LocalServerPort } from "./local-servers";
 import { RegistryOAuthProvider } from "./mcp-oauth";
@@ -222,6 +224,43 @@ interface Sandbox
 	forgetKeys(): Promise<void>;
 	markForForget(): Promise<void>;
 }
+
+// Filter only provider output. Tool arguments, tool results and input messages
+// never enter this check. Drain the stream so the final usage still gets billed.
+function guardWorkersAiText(invalid: () => void) {
+	const pending = new Map<string, string>();
+	let rejected = false;
+	return new TransformStream<LanguageModelV4StreamPart, LanguageModelV4StreamPart>({
+		transform(part, controller) {
+			if (part.type === "text-delta" || part.type === "text-end") {
+				if (!rejected) {
+					const end = part.type === "text-end";
+					const result = workersAiTextDelta(
+						(pending.get(part.id) ?? "") + (end ? "" : part.delta),
+						end,
+					);
+					if (result.pending) pending.set(part.id, result.pending);
+					else pending.delete(part.id);
+					if (result.invalid) {
+						rejected = true;
+						invalid();
+					}
+					if (result.text)
+						controller.enqueue(
+							end
+								? { type: "text-delta", id: part.id, delta: result.text }
+								: { ...part, delta: result.text },
+						);
+				}
+				if (part.type === "text-delta") return;
+			}
+			controller.enqueue(part);
+		},
+	});
+}
+
+const TEXT_TOOL_ERROR =
+	"Workers AI returned a tool call as text. The call was not executed. Try another model.";
 
 const SEPARATOR = ":";
 
@@ -1253,6 +1292,7 @@ ${runPageNote(runs, turn.runId)}`
 						.join("\n\n");
 					const maxSteps = sandbox || filesOnly ? MAX_SANDBOX_STEPS : MAX_STEPS;
 					let reachedStepLimit = false;
+					let invalidToolText = false;
 					// The turn was planned unpaused, but a pause can land while its servers connect:
 					// read it once more before the first request, which `stopWhen` never sees.
 					let stopReason: string | null = null;
@@ -1303,7 +1343,16 @@ ${runPageNote(runs, turn.runId)}`
 											wrapStream: async ({ doStream }) => {
 												const reason = await readStop();
 												if (reason) throw new Error(reason);
-												return doStream();
+												const response = await doStream();
+												if (agent.provider !== "workers-ai") return response;
+												return {
+													...response,
+													stream: response.stream.pipeThrough(
+														guardWorkersAiText(() => {
+															invalidToolText = true;
+														}),
+													),
+												};
 											},
 											wrapGenerate: async ({ doGenerate }) => {
 												const reason = await readStop();
@@ -1326,7 +1375,7 @@ ${runPageNote(runs, turn.runId)}`
 						stopWhen: async ({ steps }) => {
 							// The budget is enforced before a request, not here: a reply that ends the
 							// turn exactly at its ceiling succeeds, since no next request is made.
-							if (await readStop(false)) return true;
+							if (invalidToolText || (await readStop(false))) return true;
 							reachedStepLimit = steps.length >= maxSteps;
 							return reachedStepLimit;
 						},
@@ -1337,6 +1386,7 @@ ${runPageNote(runs, turn.runId)}`
 							run.stepFailed(stepNumber, stopReason ?? describeFailure(agent, error)),
 						onEnd: ({ finishReason }) => {
 							if (stopReason) return end("stopped", stopReason);
+							if (invalidToolText) return end("failed", TEXT_TOOL_ERROR);
 							if (finishReason === "error")
 								return end("failed", `${agent.name} could not finish its answer.`);
 							if (reachedStepLimit)
@@ -1347,10 +1397,13 @@ ${runPageNote(runs, turn.runId)}`
 							return end("succeeded");
 						},
 						onAbort: () => end("stopped"),
-						onError: ({ error }) =>
-							stopReason
-								? end("stopped", stopReason)
-								: end("failed", describeFailure(agent, error)),
+						onError: ({ error }) => {
+							if (stopReason) return end("stopped", stopReason);
+							return end(
+								"failed",
+								invalidToolText ? TEXT_TOOL_ERROR : describeFailure(agent, error),
+							);
+						},
 					});
 					// The finish is written here, not by `toUIMessageStream`, so the turn's changes
 					// can be summed into the reply first.
@@ -1372,7 +1425,12 @@ ${runPageNote(runs, turn.runId)}`
 							return describeFailure(agent, error);
 						},
 					});
-					for await (const chunk of ui) writer.write(chunk);
+					await forwardTurn(
+						ui,
+						(chunk) => writer.write(chunk),
+						() => (invalidToolText && !stopReason ? TEXT_TOOL_ERROR : null),
+						(message) => end("failed", message),
+					);
 					if (stopReason && !stopReported) writer.write({ type: "error", errorText: stopReason });
 					// The capture itself waits for the first tool call, so a turn that never
 					// touched the sandbox has nothing to sum, and asking would start a container.
@@ -2125,7 +2183,18 @@ ${runPageNote(runs, turn.runId)}`
 			exportAiFigures(
 				this.env as unknown as RuntimeEnv,
 				this.ctx,
-				() => readTrace(this.#sql, runId),
+				() => {
+					const [run] = this.#sql<{
+						started_at: number;
+					}>`SELECT started_at FROM trace_runs WHERE id = ${runId}`;
+					if (!run) throw new Error("Missing run timing");
+					return {
+						startedAt: run.started_at,
+						endedAt: finish.endedAt,
+						failed: finish.status !== "succeeded",
+						spans: readTrace(this.#sql, runId),
+					};
+				},
 				provider,
 			);
 			queueExport(this.#sql, runId);

@@ -148,6 +148,19 @@ export function workersAiOffered(settings: WorkersAiSettings): boolean {
 	return Boolean(settings.WORKERS_AI_TOKEN) && workersAiAccount(settings) !== null;
 }
 
+// Hold only a possible tool marker across assistant text deltas. A model
+// writing this notation has not supplied a structured tool call.
+export function workersAiTextDelta(text: string, final = false) {
+	const marker = /<\/?[｜|]DSML/i.exec(text);
+	if (marker) return { text: text.slice(0, marker.index), pending: "", invalid: true };
+	const suffix = /<\/?(?:[｜|](?:D(?:SM?)?)?)?$/i.exec(text)?.[0] ?? "";
+	if (final) {
+		const invalid = /[｜|]D/i.test(suffix);
+		return { text: invalid ? text.slice(0, -suffix.length) : text, pending: "", invalid };
+	}
+	return { text: text.slice(0, text.length - suffix.length), pending: suffix, invalid: false };
+}
+
 /** Where Cloudflare's OpenAI-compatible Workers AI API sits for an account. */
 export function workersAiBaseUrl(account: string): string {
 	return `https://api.cloudflare.com/client/v4/accounts/${account}/ai/v1`;

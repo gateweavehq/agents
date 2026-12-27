@@ -1,6 +1,7 @@
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { createMcpHandler } from "@modelcontextprotocol/server";
 import type { CodeAccess } from "./code-tools";
+import type { Figures } from "./figures";
 import { type AgentsAccess, createAgentsServer } from "./tools";
 
 /**
@@ -12,8 +13,11 @@ export async function connect(
 	canRun = false,
 	code: CodeAccess | null = null,
 	codePulls = false,
+	figures?: Figures,
 ) {
-	const handler = createMcpHandler(() => createAgentsServer(access, canRun, code, [], codePulls));
+	const handler = createMcpHandler(() =>
+		createAgentsServer(access, canRun, code, [], codePulls, figures),
+	);
 	const client = new Client({ name: "test", version: "1.0.0" });
 	await client.connect(
 		new StreamableHTTPClientTransport(new URL("https://agents.example.com/mcp"), {

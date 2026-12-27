@@ -26,6 +26,7 @@ import { type CallToolResult, McpServer } from "@modelcontextprotocol/server";
 import * as v from "valibot";
 import { MEMBER_ROLES, type MemberRole } from "#/lib/roles";
 import { type CodeAccess, codeInstructions, registerCodeTools } from "./code-tools";
+import { type Figures, toolsFor } from "./figures";
 import { mcpSchema } from "./mcp-schema";
 
 // Agents' MCP tools. They only reach Agents through AgentsAccess, which offers what the signed-in
@@ -251,15 +252,18 @@ export function createAgentsServer(
 	code: CodeAccess | null = null,
 	codeOwners: readonly string[] = [],
 	codePulls = false,
+	figures?: Figures,
 ): McpServer {
+	const info = { name: "gateweave-agents", version: "1.0.0" };
 	const server = new McpServer(
-		{ name: "gateweave-agents", version: "1.0.0" },
+		info,
 		// Only a client that may read code is told about it; other clients see what they always did.
 		code ? { instructions: codeInstructions(codeOwners) } : undefined,
 	);
 
+	const register = toolsFor(server, info, figures);
 	if (canRun) {
-		server.registerTool(
+		register(
 			"run_agent",
 			{
 				title: "Give an agent a task",
@@ -323,7 +327,7 @@ export function createAgentsServer(
 			},
 		);
 
-		server.registerTool(
+		register(
 			"get_run",
 			{
 				title: "Read a run",
@@ -384,7 +388,7 @@ export function createAgentsServer(
 		);
 	}
 
-	server.registerTool(
+	register(
 		"list_workspaces",
 		{
 			title: "List workspaces",
@@ -404,7 +408,7 @@ export function createAgentsServer(
 
 	// The wiki tools have DeepWiki's names, arguments and answers, so an agent set up for DeepWiki's
 	// or Devin's MCP server reads a workspace's wikis unchanged.
-	server.registerTool(
+	register(
 		"read_wiki_structure",
 		{
 			title: "Read a wiki's pages",
@@ -420,7 +424,7 @@ export function createAgentsServer(
 		},
 	);
 
-	server.registerTool(
+	register(
 		"read_wiki_contents",
 		{
 			title: "Read a wiki",
@@ -455,7 +459,7 @@ export function createAgentsServer(
 		},
 	);
 
-	server.registerTool(
+	register(
 		"ask_wiki_question",
 		{
 			title: "Ask a wiki",
@@ -497,7 +501,7 @@ export function createAgentsServer(
 		},
 	);
 
-	server.registerTool(
+	register(
 		"list_wiki_repos",
 		{
 			title: "List wikis",
@@ -509,7 +513,7 @@ export function createAgentsServer(
 		async ({ workspace }) => text(wikiReposText(await access.wikiRepos(workspace))),
 	);
 
-	if (code) registerCodeTools(server, code, { pulls: codePulls });
+	if (code) registerCodeTools(register, code, { pulls: codePulls });
 
 	return server;
 }

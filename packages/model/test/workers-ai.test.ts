@@ -6,7 +6,27 @@ import {
 	WORKERS_AI_REMOVED,
 	workersAiRemoved,
 	workersAiRemovedMessage,
+	workersAiTextDelta,
 } from "../src";
+
+describe("Workers AI assistant text", () => {
+	it("holds a split marker at every boundary without losing ordinary text", () => {
+		for (const marker of ["<｜DSML｜ calls>", "<|DSML| invoke", "</｜DSML｜ parameter>"]) {
+			for (let i = 0; i <= marker.length; i++) {
+				const first = workersAiTextDelta(`Hello ${marker.slice(0, i)}`);
+				const last = workersAiTextDelta(first.pending + marker.slice(i), true);
+				expect(first.invalid || last.invalid).toBe(true);
+				expect(first.text + (first.invalid ? "" : last.text)).toBe("Hello ");
+			}
+		}
+		expect(workersAiTextDelta("x < y </div>")).toMatchObject({
+			text: "x < y </div>",
+			invalid: false,
+		});
+		expect(workersAiTextDelta("x <", true)).toMatchObject({ text: "x <", invalid: false });
+		expect(workersAiTextDelta("<｜DSM", true).invalid).toBe(true);
+	});
+});
 
 describe("the Workers AI models Cloudflare removed", () => {
 	it("are Workers AI ids, each with the day it stops answering", () => {
