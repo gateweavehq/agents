@@ -39,9 +39,15 @@ export function figuresFor(
 		return;
 	return (server, tool, client, duration, error) => {
 		const clientName = client?.toLowerCase();
+		// These requests carry no session, so each call is its own: a random id that names nobody.
+		const session = `ses_${crypto.randomUUID()}`;
+		const timestamp = new Date(Date.now() - duration).toISOString();
 		const properties = {
-			distinct_id: "gateweave-agents-mcp",
+			distinct_id: session,
+			$session_id: session,
 			$process_person_profile: false,
+			// PostHog's MCP pages leave out every event without this.
+			$mcp_source: "posthog_mcp_analytics",
 			$mcp_tool_name: tool,
 			$mcp_duration_ms: duration,
 			$mcp_is_error: error !== undefined,
@@ -56,7 +62,10 @@ export function figuresFor(
 			await fetch(new URL("/batch/", host), {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify({ api_key: token, batch: [{ event: "$mcp_tool_call", properties }] }),
+				body: JSON.stringify({
+					api_key: token,
+					batch: [{ event: "$mcp_tool_call", timestamp, properties }],
+				}),
 				redirect: "error",
 				signal: AbortSignal.timeout(2000),
 			});

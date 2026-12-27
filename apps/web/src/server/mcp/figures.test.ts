@@ -87,8 +87,11 @@ it("exports exactly one content-free event for each registered handler", async (
 				batch: [
 					{
 						event: "$mcp_tool_call",
+						timestamp: expect.stringMatching(/^\d{4}-.*Z$/),
 						properties: {
-							distinct_id: "gateweave-agents-mcp",
+							distinct_id: expect.stringMatching(/^ses_[0-9a-f-]{36}$/),
+							$session_id: expect.stringMatching(/^ses_[0-9a-f-]{36}$/),
+							$mcp_source: "posthog_mcp_analytics",
 							$process_person_profile: false,
 							$mcp_tool_name: index === 0 ? "list_workspaces" : "run_agent",
 							$mcp_duration_ms: expect.any(Number),

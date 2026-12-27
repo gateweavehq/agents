@@ -618,7 +618,8 @@ seconds or drop on error. Worker logs count dropped events without recording the
 Both settings also enable [MCP analytics](https://posthog.com/docs/mcp-analytics/events) on both
 MCP servers. This is off by default and always off in the demo. Each tool handler reports its
 registered name, duration in milliseconds, success or failure, error category, a known client
-name (or `other`) and the server name and version. All calls share one constant identifier.
+name (or `other`) and the server name and version. Each call gets a random identifier that names
+nobody.
 Arguments, results, error messages and user, workspace and session identifiers are excluded.
 
 ### Usage across workspaces
