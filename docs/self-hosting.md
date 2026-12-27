@@ -608,11 +608,18 @@ show which agents are left.
 This export is off by default. To enable it across the deployment, set the Worker secret
 `POSTHOG_AI_PROJECT_TOKEN` to your project token and `POSTHOG_AI_HOST` to its HTTPS ingestion
 origin, for example `https://eu.i.posthog.com`. Remove either setting to stop it.
-After each run, a background [batch](https://posthog.com/docs/api/capture) sends one
-[generation](https://posthog.com/docs/ai-observability/generations) per model call. It includes
-the public model and provider (or `unknown`), token counts, estimated USD cost when known,
-duration, error category and fresh random run and call IDs. It sends no prompts, responses,
-tool content or user, repository or workspace identifiers. Failed batches time out after two
+After a run with model or tool calls, one background [batch](https://posthog.com/docs/api/capture)
+sends a trace, a generation per model call and a span per tool call. The trace covers the first
+through last recorded call and flags errors and refusals. Each event has a null session ID.
+Run and call IDs are fresh and random. Connection and team edge steps are excluded.
+
+Generations report the public model and provider (or `unknown`), token counts including cache
+reads, time to first token when available, duration and a fixed error category on failure.
+When every model call has a price, the trace reports the total USD estimate and generation
+costs are set to zero to prevent automatic repricing. Otherwise only known call estimates are sent.
+Only exact Track triage server and tool pairs are named. Other tools appear as `custom`.
+No prompts, responses, tool content, sizes, destinations, rule IDs, error text or user,
+repository or workspace identifiers are sent. Failed batches time out after two
 seconds or drop on error. Worker logs count dropped events without recording their contents.
 
 Both settings also enable [MCP analytics](https://posthog.com/docs/mcp-analytics/events) on both

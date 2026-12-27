@@ -24,6 +24,22 @@ const call = {
 	error: null,
 } satisfies ModelSpan;
 
+const tool = {
+	kind: "tool",
+	id: "private-tool",
+	step: 0,
+	status: "ok",
+	startedAt: 1350,
+	endedAt: 1400,
+	server: "track",
+	tool: "get_issue",
+	inputBytes: 123,
+	outputBytes: 456,
+	error: null,
+	ruleId: "private-rule",
+	target: { kind: "url", host: "private-host" },
+} as const;
+
 function background() {
 	const pending: Promise<unknown>[] = [];
 	return {
@@ -89,7 +105,16 @@ it("sends one fixed set of figures per model call and no private text or durable
 	};
 	const trace: RunSpan[] = [
 		{ ...call, ...secret },
-		{ ...secret, kind: "tool", input: "private-tool" } as unknown as RunSpan,
+		{ ...tool, ...secret, server: "private-server", tool: "private-tool" },
+		{ ...call, kind: "connect", server: "private-server", tools: null, startedAt: 0 },
+		{
+			...call,
+			kind: "edge",
+			edge: "ask",
+			to: "private-member",
+			childRunId: "private-child",
+			endedAt: 9000,
+		},
 		{
 			...call,
 			...secret,
@@ -123,40 +148,114 @@ it("sends one fixed set of figures per model call and no private text or durable
 	expect(JSON.stringify(send.mock.calls)).not.toContain("private");
 	const { api_key, batch } = JSON.parse(String(init.body));
 	expect(api_key).toBe("project-token");
-	expect(batch).toHaveLength(2);
+	expect(batch).toHaveLength(4);
 	const id = batch[0].properties.$ai_trace_id;
 	expect(id).toMatch(/^[a-f0-9-]{36}$/);
+	const base = {
+		distinct_id: id,
+		$process_person_profile: false,
+		$ai_trace_id: id,
+		$ai_session_id: null,
+	};
 	expect(batch[0]).toEqual({
+		event: "$ai_trace",
+		timestamp: "1970-01-01T00:00:00.100Z",
+		properties: { ...base, $ai_latency: 1.4, $ai_is_error: true },
+	});
+	expect(batch[1]).toEqual({
 		event: "$ai_generation",
 		timestamp: "1970-01-01T00:00:00.100Z",
 		properties: {
-			distinct_id: id,
-			$process_person_profile: false,
-			$ai_trace_id: id,
+			...base,
+			$ai_parent_id: id,
 			$ai_span_id: expect.any(String),
 			$ai_provider: "anthropic",
 			$ai_model: "claude-sonnet-5-5",
 			$ai_input_tokens: 27,
 			$ai_output_tokens: 9,
+			$ai_cache_read_input_tokens: 3,
+			$ai_cache_reporting_exclusive: false,
 			$ai_total_cost_usd: 0.00375,
+			$ai_time_to_first_token: 0.2,
 			$ai_latency: 1.25,
 			$ai_is_error: false,
 		},
 	});
-	expect(batch[1].timestamp).toBe("1970-01-01T00:00:01.400Z");
-	expect(batch[1].properties).toMatchObject({
+	expect(batch[2]).toEqual({
+		event: "$ai_span",
+		timestamp: "1970-01-01T00:00:01.350Z",
+		properties: {
+			...base,
+			$ai_latency: 0.05,
+			$ai_is_error: false,
+			$ai_span_id: expect.any(String),
+			$ai_parent_id: batch[1].properties.$ai_span_id,
+			$ai_span_kind: "tool",
+			$ai_span_name: "custom",
+		},
+	});
+	expect(batch[3].timestamp).toBe("1970-01-01T00:00:01.400Z");
+	expect(batch[3].properties).toMatchObject({
 		$ai_trace_id: id,
 		$ai_model: "unknown",
 		$ai_is_error: true,
 		$ai_error: "request_failed",
 	});
-	expect(batch[1].properties).not.toHaveProperty("$ai_total_cost_usd");
-	expect(batch[1].properties.$ai_span_id).not.toBe(batch[0].properties.$ai_span_id);
+	expect(batch[3].properties).not.toHaveProperty("$ai_total_cost_usd");
+	expect(batch[3].properties.$ai_span_id).not.toBe(batch[1].properties.$ai_span_id);
 	exportAiFigures(settings, ctx, () => trace, "private-provider");
 	await Promise.all(ctx.pending);
 	const second = JSON.parse(String(send.mock.calls[1]?.[1].body));
 	expect(second.batch[0].properties.$ai_trace_id).not.toBe(id);
 	expect(JSON.stringify(second)).not.toContain("private");
+});
+
+async function capture(spans: RunSpan[]) {
+	const ctx = background();
+	const send = vi.fn(async (_url: URL, init: RequestInit) => {
+		if (init.redirect === "error") throw new TypeError("Invalid redirect value.");
+		return new Response(null);
+	});
+	vi.stubGlobal("fetch", send);
+	exportAiFigures(settings, ctx, () => spans);
+	await Promise.all(ctx.pending);
+	return JSON.parse(String(send.mock.calls[0]?.[1].body)).batch;
+}
+
+it("counts costs once and tokens only on generations without tools", async () => {
+	const batch = await capture([call, { ...call, step: 1, cost: 1250, firstTokenMs: null }]);
+	expect(batch).toHaveLength(3);
+	expect(batch[0].properties).toMatchObject({ $ai_total_cost_usd: 0.005, $ai_is_error: false });
+	expect(batch[2].properties).not.toHaveProperty("$ai_time_to_first_token");
+	for (const { properties } of batch.slice(1)) {
+		expect(properties).toMatchObject({ $ai_input_cost_usd: 0, $ai_output_cost_usd: 0 });
+		expect(properties).not.toHaveProperty("$ai_total_cost_usd");
+	}
+	let usd = 0;
+	let input = 0;
+	for (const { properties } of batch) {
+		usd += properties.$ai_total_cost_usd ?? 0;
+		input += properties.$ai_input_tokens ?? 0;
+	}
+	expect(usd).toBe(0.005);
+	expect(input).toBe(54);
+});
+
+it("marks failed tools and their trace, naming only exact built-in pairs", async () => {
+	const [root, failed, otherServer, otherTool] = await capture([
+		{ ...tool, status: "error", error: "private-error" },
+		{ ...tool, server: "private" },
+		{ ...tool, tool: "private" },
+	]);
+	expect(root.properties.$ai_is_error).toBe(true);
+	expect(failed.properties).toMatchObject({
+		$ai_is_error: true,
+		$ai_parent_id: root.properties.$ai_trace_id,
+		$ai_span_name: "track.get_issue",
+	});
+	expect(JSON.stringify(failed)).not.toContain("private");
+	expect(otherServer.properties.$ai_span_name).toBe("custom");
+	expect(otherTool.properties.$ai_span_name).toBe("custom");
 });
 
 it("bounds the background call and counts dropped events without logging the failure text", async () => {
@@ -179,7 +278,7 @@ it("bounds the background call and counts dropped events without logging the fai
 		expect(init.signal).toBe(timeout.mock.results[index]?.value);
 	}
 	expect(warn.mock.calls).toEqual([
-		["PostHog AI export failed", { dropped: 1 }],
 		["PostHog AI export failed", { dropped: 2 }],
+		["PostHog AI export failed", { dropped: 3 }],
 	]);
 });
