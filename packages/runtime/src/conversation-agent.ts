@@ -123,6 +123,7 @@ import {
 	settle,
 } from "./engines";
 import { FileStore } from "./file-store";
+import { forwardTurn } from "./forward-turn";
 import { disclosureModel } from "./git-work";
 import type { LocalServerPort } from "./local-servers";
 import { RegistryOAuthProvider } from "./mcp-oauth";
@@ -1424,13 +1425,12 @@ ${runPageNote(runs, turn.runId)}`
 							return describeFailure(agent, error);
 						},
 					});
-					for await (const chunk of ui) {
-						// A later provider error must not precede the refusal sent below.
-						if (chunk.type === "error" && invalidToolText && !stopReason) continue;
-						writer.write(chunk);
-					}
-					if (invalidToolText && !stopReason)
-						writer.write({ type: "error", errorText: TEXT_TOOL_ERROR });
+					await forwardTurn(
+						ui,
+						(chunk) => writer.write(chunk),
+						() => (invalidToolText && !stopReason ? TEXT_TOOL_ERROR : null),
+						(message) => end("failed", message),
+					);
 					if (stopReason && !stopReported) writer.write({ type: "error", errorText: stopReason });
 					// The capture itself waits for the first tool call, so a turn that never
 					// touched the sandbox has nothing to sum, and asking would start a container.

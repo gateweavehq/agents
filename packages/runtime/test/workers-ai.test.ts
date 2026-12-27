@@ -136,7 +136,11 @@ describe("Workers AI tool calls returned as content", () => {
 		const turn = await ask(socket, "Read the issue.");
 		socket.close();
 		expect(turn.error).toMatch(/tool call as text/);
-		expect(turn.raw.filter((frame) => frame.includes("errorText"))).toHaveLength(1);
+		// AIChatAgent sends in-band failures as socket errors with a plain body.
+		const errors = turn.raw
+			.map((raw) => JSON.parse(raw) as { error?: boolean; body?: string })
+			.filter((frame) => frame.error);
+		expect(errors.map((frame) => frame.body)).toEqual([turn.error]);
 		expect(turn.raw.join("")).not.toContain("track_get_issue");
 		expect((await registry.listRuns())[0]).toMatchObject({ status: "failed", error: turn.error });
 	});
