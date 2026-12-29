@@ -9,14 +9,12 @@ afterEach(() => {
 	vi.unstubAllGlobals();
 });
 
-it("attributes external get_run without putting the model in the audit or lookup input", async () => {
-	const send = vi.fn(async (_url: URL, _init: RequestInit) => new Response(null));
-	vi.stubGlobal("fetch", send);
-	const pending: Promise<void>[] = [];
-	const figures = figuresFor(
-		{ POSTHOG_AI_PROJECT_TOKEN: "project-token", POSTHOG_AI_HOST: "https://capture.example" },
-		(p) => pending.push(p),
-	);
+const settings = {
+	POSTHOG_AI_PROJECT_TOKEN: "project-token",
+	POSTHOG_AI_HOST: "https://capture.example",
+};
+
+function externalClient() {
 	const audit = vi.fn();
 	const runOf = vi.fn(async () => ({ status: "ok" as const, message: "private-result" }));
 	const access: AgentsAccess = {
@@ -27,7 +25,7 @@ it("attributes external get_run without putting the model in the audit or lookup
 		runOf,
 	};
 
-	async function connect(observer?: Figures) {
+	async function connect(observer?: () => Figures | undefined) {
 		const handler = createMcpHandler(() =>
 			createExternalAgentsServer(
 				access,
@@ -35,7 +33,7 @@ it("attributes external get_run without putting the model in the audit or lookup
 					audit(name, input);
 					return call();
 				},
-				observer,
+				observer?.(),
 			),
 		);
 		const client = new Client({ name: "test", version: "1.0.0" });
@@ -47,8 +45,49 @@ it("attributes external get_run without putting the model in the audit or lookup
 		return client;
 	}
 
+	return { connect, audit, runOf };
+}
+
+it("keeps a cached model out of the external audit and lookup after opt-out", async () => {
+	const send = vi.fn();
+	vi.stubGlobal("fetch", send);
+	const wait = vi.fn();
+	const { connect, audit, runOf } = externalClient();
+	let figures = figuresFor(settings, wait);
+	const client = await connect(() => figures);
+	try {
+		const name = "get_run";
+		const listed = (await client.listTools()).tools.find((tool) => tool.name === name);
+		expect(listed?.inputSchema.properties).toHaveProperty("llm_model");
+		const input = { workspace: "private-workspace", runId: "private-run" };
+		const cached = { ...input, llm_model: "gpt-5.4" };
+		figures = figuresFor({ ...settings, POSTHOG_DISABLED: "1" }, wait);
+		const result = await client.callTool({ name, arguments: cached });
+		expect(result.structuredContent).toEqual({ status: "ok", message: "private-result" });
+		const invalid = await client.callTool({ name, arguments: { ...cached, runId: "" } });
+		expect(invalid.isError).toBe(true);
+		await expect(client.callTool({ name: "run_agent", arguments: cached })).rejects.toThrow(
+			"Tool run_agent not found",
+		);
+		expect(audit.mock.calls).toStrictEqual([[name, input]]);
+		expect(runOf.mock.calls).toStrictEqual([[input]]);
+		for (const { inputSchema } of (await client.listTools()).tools)
+			expect(inputSchema.properties).not.toHaveProperty("llm_model");
+		expect(wait).not.toHaveBeenCalled();
+		expect(send).not.toHaveBeenCalled();
+	} finally {
+		await client.close();
+	}
+});
+
+it("attributes external get_run without putting the model in the audit or lookup input", async () => {
+	const send = vi.fn(async (_url: URL, _init: RequestInit) => new Response(null));
+	vi.stubGlobal("fetch", send);
+	const pending: Promise<void>[] = [];
+	const figures = figuresFor(settings, (p) => pending.push(p));
+	const { connect, audit, runOf } = externalClient();
 	const plain = await connect();
-	const observed = await connect(figures);
+	const observed = await connect(() => figures);
 	try {
 		const original = (await plain.listTools()).tools;
 		const advertised = (await observed.listTools()).tools;

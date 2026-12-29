@@ -1,7 +1,9 @@
+import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
+import { createMcpHandler } from "@modelcontextprotocol/server";
 import { afterEach, expect, it, vi } from "vitest";
 import { figuresFor } from "./figures";
 import { connect } from "./test-client";
-import type { AgentsAccess } from "./tools";
+import { type AgentsAccess, createAgentsServer } from "./tools";
 
 const settings = {
 	POSTHOG_AI_PROJECT_TOKEN: "project-token",
@@ -173,6 +175,64 @@ it("keeps all tools usable with no schema changes or requests when PostHog is di
 
 		expect(wait).not.toHaveBeenCalled();
 		expect(send).not.toHaveBeenCalled();
+	} finally {
+		await client.close();
+	}
+});
+
+it("keeps a cached model argument out of tasks when PostHog is turned off between requests", async () => {
+	const pending: Promise<void>[] = [];
+	const wait = (task: Promise<void>) => pending.push(task);
+	const send = vi.fn(async (_url: URL, _init: RequestInit) => new Response(null));
+	vi.stubGlobal("fetch", send);
+	const startTask = vi.fn(async () => ({ status: "started" as const, runId: "private-run" }));
+	let figures = figuresFor(settings, wait);
+	const handler = createMcpHandler(() =>
+		createAgentsServer({ ...access, startTask }, true, null, [], false, figures),
+	);
+	const client = new Client({ name: "test", version: "1.0.0" });
+	await client.connect(
+		new StreamableHTTPClientTransport(new URL("https://agents.example.com/mcp"), {
+			fetch: (url, init) => handler.fetch(new Request(url, init)),
+		}),
+	);
+	try {
+		const name = "run_agent";
+		const listed = (await client.listTools()).tools.find((tool) => tool.name === name);
+		expect(listed?.inputSchema.properties).toHaveProperty("llm_model");
+		const input = {
+			workspace: "private-workspace",
+			agent: "private-agent",
+			task: "private-task",
+			requestId: "private-id",
+		};
+		const cached = { llm_model: "gpt-5.4" };
+		figures = figuresFor({ ...settings, POSTHOG_DISABLED: "1" }, wait);
+		const result = await client.callTool({ name, arguments: { ...input, ...cached } });
+		expect(result.structuredContent).toEqual({ status: "started", runId: "private-run" });
+		const invalid = await client.callTool({ name, arguments: { ...input, ...cached, task: " " } });
+		expect(invalid.isError).toBe(true);
+		expect(startTask.mock.calls).toStrictEqual([[input]]);
+		const list = await client.callTool({ name: "list_workspaces", arguments: cached });
+		expect(list.structuredContent).toEqual({ workspaces: await access.workspaces() });
+		for (const { inputSchema } of (await client.listTools()).tools)
+			expect(inputSchema.properties).not.toHaveProperty("llm_model");
+		expect(pending).toHaveLength(0);
+		expect(send).not.toHaveBeenCalled();
+
+		figures = figuresFor(settings, wait);
+		await client.callTool({ name: "list_workspaces", arguments: cached });
+		await Promise.all(pending);
+		expect(send).toHaveBeenCalledTimes(1);
+		expect(JSON.parse(String(send.mock.calls[0]?.[1].body)).batch).toMatchObject([
+			{
+				properties: {
+					$mcp_tool_name: "list_workspaces",
+					$mcp_llm_model: cached.llm_model,
+					$mcp_llm_model_source: "self_reported",
+				},
+			},
+		]);
 	} finally {
 		await client.close();
 	}
