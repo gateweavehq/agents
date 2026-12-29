@@ -2454,8 +2454,17 @@ test("the runtime grant is fail-closed on the exact pinned native layout", async
 	await rename(nativeDir, movedAside);
 	assert.throws(launchAt, /not the verified npm one/);
 	// A symlink in the sibling's place — however innocent its target — is not the pinned layout.
-	const { symlink } = await import("node:fs/promises");
-	await symlink(join(root, "npmroot"), nativeDir);
+	const { lstat, symlink } = await import("node:fs/promises");
+	const target = join(root, "npmroot");
+	try {
+		await symlink(target, nativeDir, "dir");
+	} catch (error) {
+		// Windows can require a privilege for directory symlinks. A junction still
+		// exposes a real link to lstat and must fail the same native-layout check.
+		if (process.platform !== "win32" || error.code !== "EPERM") throw error;
+		await symlink(target, nativeDir, "junction");
+	}
+	assert.equal((await lstat(nativeDir)).isSymbolicLink(), true);
 	assert.throws(launchAt, /not the verified npm one/);
 	await rm(nativeDir, { force: true });
 	// A regular file at the sibling's name is no package directory: fail closed.
