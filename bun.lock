@@ -28,6 +28,7 @@
         "@gateweave/agents-runtime": "workspace:*",
         "@gateweave/ui": "workspace:*",
         "@modelcontextprotocol/server": "catalog:",
+        "@posthog/mcp": "1.17.0",
         "@tanstack/react-router": "1.171.0",
         "@tanstack/react-start": "1.170.1",
         "@valibot/to-json-schema": "1.8.1",
@@ -45,6 +46,7 @@
         "mdast-util-gfm": "3.1.0",
         "micromark-extension-gfm": "3.0.0",
         "micromark-util-sanitize-uri": "2.0.1",
+        "posthog-node": "6.13.5",
         "radix-ui": "1.8.4",
         "react": "19.3.1",
         "react-dom": "19.3.1",
@@ -639,6 +641,12 @@
     "@poppinss/dumper": ["@poppinss/dumper@0.6.5", "", { "dependencies": { "@poppinss/colors": "4.1.6", "@sindresorhus/is": "7.2.0", "supports-color": "10.2.2" } }, "sha512-NBdYIb90J7LfOI32dOewKI1r7wnkiH6m920puQ3qHUeZkxNkQiFnXVWoE6YtFSv6QOiPPf7ys6i+HWWecDz7sw=="],
 
     "@poppinss/exception": ["@poppinss/exception@1.2.3", "", {}, "sha512-dCED+QRChTVatE9ibtoaxc+WkdzOSjYTKi/+uacHWIsfodVfpsueo3+DKpgU5Px8qXjgmXkSvhXvSCz3fnP9lw=="],
+
+    "@posthog/core": ["@posthog/core@1.74.6", "", { "dependencies": { "@posthog/types": "^1.430.2" } }, "sha512-+tpaqs6mOoyaDfxw9N7Jm0VNL5TOaPvyyDQQ/KdqOScZ7sXkZLsz7oRKlRYllEEt6+dTNGckhHBVy1WQ7G8xtA=="],
+
+    "@posthog/mcp": ["@posthog/mcp@1.17.0", "", { "dependencies": { "@posthog/core": "^1.74.6" }, "peerDependencies": { "@modelcontextprotocol/sdk": ">=1.26.0", "@modelcontextprotocol/server": ">=2.0.0", "posthog-node": "^5.0.0 || ^6.0.0" }, "optionalPeers": ["@modelcontextprotocol/sdk", "@modelcontextprotocol/server"] }, "sha512-zJjev1wAUVDwK0zVH2FvFDRNGftDZTlpqd0JGvvIrTiMEeH0O0f/QjJ+f0MZRnNj1VXImz6Uuub3aSdUfMOTZA=="],
+
+    "@posthog/types": ["@posthog/types@1.430.2", "", {}, "sha512-lArG9BNKELOS0nf2POs5muxeouUjc8ZkLx/Dy5dVk0dLoL5v8UygaySyGfMdTlw9GsbLRspNVw+0Ctz86rYwCA=="],
 
     "@radix-ui/react-accessible-icon": ["@radix-ui/react-accessible-icon@1.2.3", "", { "dependencies": { "@radix-ui/react-visually-hidden": "1.2.16" }, "peerDependencies": { "@types/react": "*", "@types/react-dom": "*", "react": "^16.8 || ^17.0 || ^18.0 || ^19.0 || ^19.0.0-rc", "react-dom": "^16.8 || ^17.0 || ^18.0 || ^19.0 || ^19.0.0-rc" }, "optionalPeers": ["@types/react", "@types/react-dom"] }, "sha512-ZhLTtj/qy90MCEH3iP0kkLiV1IfTtDNm2tonJaz7Jx5UIMTk2Tuf7zc89l7RGI7OYmHnqJRxViKB9wZNRtQ+Vw=="],
 
@@ -1353,6 +1361,8 @@
     "postal-mime": ["postal-mime@2.7.6", "", {}, "sha512-UUlyE2KlxmvwMGq060onF/VWU3zD6dVW31FwokQ5v26jWd35fbs2MoTFzh+jXnPwAyV2MULMKXcBInGOl5TO6Q=="],
 
     "postcss": ["postcss@8.5.34", "", { "dependencies": { "nanoid": "3.3.20", "picocolors": "1.1.1", "source-map-js": "1.3.0" } }, "sha512-P1Qzj0XXZjMda74C7qiVnBG90UKNbyNUAOeQRBW8X63RsIMV57gevRqjnkELdwtZ/S2/uQFksJhmwuN8xShLPw=="],
+
+    "posthog-node": ["posthog-node@6.13.5", "", { "dependencies": { "@posthog/core": "^1.74.4" }, "peerDependencies": { "@opentelemetry/api": "^1.2.0", "@react-email/render": "^2.1.0", "rxjs": "^7.0.0" }, "optionalPeers": ["@opentelemetry/api", "@react-email/render", "rxjs"] }, "sha512-wb8SLgs8wsRqWTh54F8HSce87xPDq9yw89ieMsjR69gNW9ABE8TYbD8QKvO8poNNxWlQwFHK+sjElk6x9XpJNA=="],
 
     "prettier": ["prettier@3.9.10", "", { "bin": { "prettier": "bin/prettier.cjs" } }, "sha512-skGHTH1Yb9QvaTC4hWnRTzEYtCpApF0UMBPz+t/0ZPzP8ihefo/btKd+QA7pUE0fEwA1SbS/NmhyEcstdXOIdA=="],
 

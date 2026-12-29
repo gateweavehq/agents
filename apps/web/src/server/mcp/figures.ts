@@ -1,8 +1,10 @@
 import type { McpServer, StandardSchemaWithJSON, ToolCallback } from "@modelcontextprotocol/server";
+import { type CallingModel, observeModels } from "./calling-model";
 
 type ServerInfo = { name: string; version: string };
 type Failure = "tool_error" | "exception";
 type Settings = {
+	POSTHOG_DISABLED?: string;
 	AGENTS_DEMO?: string;
 	POSTHOG_AI_PROJECT_TOKEN?: string;
 	POSTHOG_AI_HOST?: string;
@@ -13,15 +15,17 @@ export type Figures = (
 	client: string | undefined,
 	duration: number,
 	error?: Failure,
+	model?: CallingModel,
 ) => void;
 
 const clients = ["claude-code", "claude-desktop", "codex", "codex-cli", "cursor", "vscode"];
 
-/** The only names supplied by a caller are client names. Keep only a known literal. */
+/** Export only known client names and filtered model identifiers. */
 export function figuresFor(
 	env: Settings,
 	waitUntil: (pending: Promise<void>) => void,
 ): Figures | undefined {
+	if (env.POSTHOG_DISABLED?.trim() === "1") return;
 	if (env.AGENTS_DEMO === "1") return;
 	if (typeof env.POSTHOG_AI_PROJECT_TOKEN !== "string" || typeof env.POSTHOG_AI_HOST !== "string")
 		return;
@@ -37,7 +41,7 @@ export function figuresFor(
 		host.pathname !== "/"
 	)
 		return;
-	return (server, tool, client, duration, error) => {
+	return (server, tool, client, duration, error, model) => {
 		const clientName = client?.toLowerCase();
 		// These requests carry no session, so each call is its own: a random id that names nobody.
 		const session = `ses_${crypto.randomUUID()}`;
@@ -48,6 +52,7 @@ export function figuresFor(
 			$process_person_profile: false,
 			// PostHog's MCP pages leave out every event without this.
 			$mcp_source: "posthog_mcp_analytics",
+			...model,
 			$mcp_tool_name: tool,
 			$mcp_duration_ms: duration,
 			$mcp_is_error: error !== undefined,
@@ -79,6 +84,7 @@ export function figuresFor(
 
 /** Measure only registered handlers. Unknown tool names and request bodies never reach the sender. */
 export function toolsFor(server: McpServer, info: ServerInfo, figures?: Figures) {
+	const withModel = figures && observeModels(server);
 	return function register<Input extends StandardSchemaWithJSON | undefined = undefined>(
 		name: string,
 		config: Omit<Parameters<McpServer["registerTool"]>[1], "inputSchema" | "outputSchema"> & {
@@ -87,7 +93,7 @@ export function toolsFor(server: McpServer, info: ServerInfo, figures?: Figures)
 		},
 		handler: ToolCallback<Input>,
 	) {
-		if (!figures) return server.registerTool(name, config, handler);
+		if (!figures || !withModel) return server.registerTool(name, config, handler);
 		const measured = new Proxy(handler, {
 			async apply(target, receiver, args) {
 				const start = Date.now();
@@ -102,13 +108,9 @@ export function toolsFor(server: McpServer, info: ServerInfo, figures?: Figures)
 					return result;
 				} finally {
 					try {
-						figures(
-							info,
-							name,
-							server.server.getClientVersion()?.name,
-							Math.max(0, Date.now() - start),
-							error,
-						);
+						const duration = Math.max(0, Date.now() - start);
+						const client = server.server.getClientVersion()?.name;
+						withModel(args.at(-1), (model) => figures(info, name, client, duration, error, model));
 					} catch {
 						// Observing a call must never replace its answer or exception.
 					}

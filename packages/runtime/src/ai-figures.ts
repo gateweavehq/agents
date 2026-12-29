@@ -9,6 +9,7 @@ import {
 } from "@gateweave/agents-model";
 
 export interface AiFiguresSettings {
+	POSTHOG_DISABLED?: string;
 	AGENTS_DEMO?: string;
 	POSTHOG_AI_HOST?: string;
 	POSTHOG_AI_PROJECT_TOKEN?: string;
@@ -133,7 +134,7 @@ export function exportAiFigures(
 	read: () => RunFigures,
 	provider?: string,
 ): void {
-	if (env.AGENTS_DEMO === "1") return;
+	if (env.AGENTS_DEMO === "1" || env.POSTHOG_DISABLED?.trim() === "1") return;
 	const token =
 		typeof env.POSTHOG_AI_PROJECT_TOKEN === "string" && env.POSTHOG_AI_PROJECT_TOKEN.trim();
 	const host = typeof env.POSTHOG_AI_HOST === "string" && env.POSTHOG_AI_HOST.trim();

@@ -179,6 +179,8 @@ declare namespace Cloudflare {
 		 * sign-up. The demo Wrangler environment sets it; leave it unset everywhere else.
 		 */
 		AGENTS_DEMO?: string;
+		/** Set to "1" to stop PostHog exports without removing the credentials. */
+		POSTHOG_DISABLED?: string;
 		/**
 		 * The exact HTTPS origin of the Gateweave Mail deployment whose signed events a drafting agent
 		 * takes, with no trailing slash. Read by the conversation's agent (packages/runtime).

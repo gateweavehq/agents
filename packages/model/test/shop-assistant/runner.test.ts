@@ -78,6 +78,13 @@ it("sends the 30 questions and links every check to its generation", async () =>
 	expect(calls).toHaveLength(0);
 });
 
+it("refuses explicit publishing before any model or analytics call when PostHog is disabled", async () => {
+	const { calls, code, output } = await invoke(["--posthog"], undefined, true);
+	expect(calls).toHaveLength(0);
+	expect(code).toBe(2);
+	expect(output).toContain("POSTHOG_DISABLED");
+});
+
 it("keeps scores local by default", async () => {
 	const { calls, code } = await run([]);
 	expect(code).toBe(1);
