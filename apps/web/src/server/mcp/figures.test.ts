@@ -266,7 +266,7 @@ it("lists an optional model argument only when opted in and keeps tool requireme
 			const before = original[index]?.inputSchema;
 			const fields = tool.inputSchema.properties ?? {};
 			expect(before?.properties ?? {}).not.toHaveProperty("llm_model");
-			expect(fields["llm_model"], tool.name).toMatchObject({ type: "string" });
+			expect(fields.llm_model, tool.name).toMatchObject({ type: "string" });
 			expect(Object.keys(fields).sort(), tool.name).toEqual(
 				[...Object.keys(before?.properties ?? {}), "llm_model"].sort(),
 			);

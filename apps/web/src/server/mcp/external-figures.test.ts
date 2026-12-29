@@ -96,7 +96,7 @@ it("attributes external get_run without putting the model in the audit or lookup
 		for (const [index, { inputSchema }] of advertised.entries()) {
 			const before = original[index]?.inputSchema;
 			expect(before?.properties ?? {}).not.toHaveProperty("llm_model");
-			expect(inputSchema.properties?.["llm_model"]).toMatchObject({ type: "string" });
+			expect(inputSchema.properties?.llm_model).toMatchObject({ type: "string" });
 			expect(inputSchema.required ?? []).toEqual(before?.required ?? []);
 		}
 
