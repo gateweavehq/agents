@@ -6,6 +6,7 @@ export const REPOSITORY_RUNTIMES = [
 	"cursor",
 	"copilot",
 	"devin",
+	"junie",
 ] as const;
 export type RepositoryRuntime = (typeof REPOSITORY_RUNTIMES)[number];
 
@@ -39,6 +40,7 @@ export const RUNTIME_NAMES: Record<AgentRuntime, string> = {
 	copilot: "GitHub Copilot",
 	// Cognition's Devin Desktop, which Windsurf became; it still reads Windsurf's rule files.
 	devin: "Devin",
+	junie: "JetBrains Junie",
 	gateweave: "Gateweave",
 };
 

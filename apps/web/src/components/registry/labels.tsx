@@ -18,6 +18,7 @@ const RUNTIME_DOTS: Record<AgentRuntime, string> = {
 	cursor: "bg-violet-500",
 	copilot: "bg-indigo-500",
 	devin: "bg-teal-500",
+	junie: "bg-fuchsia-500",
 	gateweave: "bg-zinc-500",
 };
 

@@ -71,8 +71,15 @@ function detect(tree: RepositoryTree): Detection {
 
 	for (const path of paths) {
 		const name = basename(path);
-		if (name === "GEMINI.md" || readNames.has(name)) {
-			// A custom name is not downloaded by the scanner, which cannot know it in advance.
+		// Another adapter may have downloaded a settings or MCP file to redact it.
+		// A custom context name must never turn that configuration back into raw instructions.
+		// A file that was never downloaded is still safe to reference by blob and size.
+		const custom =
+			readNames.has(name) &&
+			!isEnvFile(path) &&
+			(!/\.(?:jsonc?|toml|ya?ml)$/i.test(name) || tree.get(path)?.content === undefined);
+		if (name === "GEMINI.md" || custom) {
+			// A custom name alone cannot tell the scanner to download a file in advance.
 			const asset = instructionsAsset(tree, path, found.problems, {
 				optionalContent: name !== "GEMINI.md" && name !== "AGENTS.md",
 			});

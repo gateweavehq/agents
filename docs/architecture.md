@@ -595,8 +595,8 @@ are `gitlab_connections` rows in the registry (`gitlab/connections.ts`).
 TypeScript with no I/O, so it runs in the Worker. The scanner lists the repository's tree, asks
 `wantsFile` which paths it needs, downloads those, and calls `detect`.
 
-- **One adapter per coding agent** (Claude Code, Codex, Gemini CLI, Cursor, GitHub Copilot and
-  Devin), each knowing only its own files, so a repository with just `AGENTS.md` has a Codex agent
+- **One adapter per coding agent** (Claude Code, Codex, Gemini CLI, Cursor, GitHub Copilot,
+  Devin and JetBrains Junie), each knowing only its own files, so a repository with just `AGENTS.md` has a Codex agent
   and nothing else. The vendor's documentation is linked at the top of each adapter.
 - **GitHub Copilot and Devin** are scanned (AGT-69) and written (AGT-74).
   - **Copilot** reads `.github/copilot-instructions.md`, `.github/instructions`, prompt files,
@@ -609,6 +609,15 @@ TypeScript with no I/O, so it runs in the Worker. The scanner lists the reposito
     Its MCP servers live in a file its docs keep out of Git, and its docs name no folder for
     skills, so a setup reports both as not written for it. A scan lists Devin once the repository
     has a file of Devin's own.
+- **JetBrains Junie** is scanned only. A Junie file at the project root enables the reader.
+  It combines `AGENTS.md`, `.junie/AGENTS.md`, the playbook and immediate rules, falling back
+  to `.junie/guidelines.md` or the files directly under `.junie/guidelines/`. It reads project
+  commands, subagents, skills and MCP servers in their default locations, including shared
+  `.agents` subagents and skills. Project settings can turn default locations off. Commands and
+  subagents have distinct keys when a file also serves as another agent's instructions.
+  The scan keeps server names, transport and variable names. It omits arbitrary arguments,
+  addresses, hook text and proxy settings, and masks provider keys. Custom Gemini context names
+  cannot expose structured configuration as raw instructions.
 - **Shared files are shared assets.** `detect` merges what the adapters find by asset key, so
   `AGENTS.md` or a `.agents/skills` folder is one asset that several agents read.
 - **Secrets stay in the adapters.** Settings and MCP configuration are stored as canonical JSON
