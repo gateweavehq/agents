@@ -253,6 +253,7 @@ describe("forgetting a person", () => {
 
 	it("works through many over several alarms", async () => {
 		const stub = registry();
+		await stub.recordDestructionBatches();
 		const agent = await withAgent(stub);
 		const ids: string[] = [];
 		for (let i = 0; i < 25; i++) ids.push(await conversationOf(stub, agent, ADA));

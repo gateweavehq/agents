@@ -163,13 +163,20 @@ export class RegistryDO extends Registry {
 	override async alarm(): Promise<void> {
 		// A test that holds alarms runs them itself (`alarmNow`), so one never fires between its steps.
 		if (this.ctx.storage.kv.get(HELD_KEY)) return;
+		// Adding even an empty batch to a frozen registry changes the keys a move has counted.
+		const batches = this.ctx.storage.kv.get<number[]>(BATCHES_KEY);
+		if (!batches) return super.alarm();
 		const before = this.destroyedConversations().length;
 		await super.alarm();
-		const batches = this.ctx.storage.kv.get<number[]>(BATCHES_KEY) ?? [];
 		this.ctx.storage.kv.put(BATCHES_KEY, [
 			...batches,
 			this.destroyedConversations().length - before,
 		]);
+	}
+
+	/** Record batch sizes only for the test that measures them. */
+	recordDestructionBatches(): void {
+		this.ctx.storage.kv.put(BATCHES_KEY, []);
 	}
 
 	/** Has the alarms that fire on their own do nothing, until the test runs one with `alarmNow`. */

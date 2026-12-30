@@ -3,6 +3,7 @@ import { env } from "cloudflare:workers";
 import { SANDBOX_SECOND_PRICE } from "@gateweave/agents-model";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { MOVING_MESSAGE, moveWorkspace, type RegistryDO, type WorkspaceMove } from "../src";
+import type { MoveKeys } from "../src/move";
 import { REVIEW_CONTINUATION_CONSENT } from "../src/review-continuation-consent";
 
 // Moving a registry to another Durable Object (`move.ts`), as the app does to keep a workspace in
@@ -444,6 +445,17 @@ describe("moving a registry", () => {
 		expect(await failure(registry.moveRead(token, { table: 0, after: null }))).toBe(
 			"The move was interrupted: the workspace is no longer frozen for it.",
 		);
+	});
+
+	it("keeps the frozen keys unchanged when an alarm runs during a move", async () => {
+		const source = env.REGISTRY.getByName(crypto.randomUUID());
+		const token = crypto.randomUUID();
+		const out = await source.moveOut(token, "eu");
+		if (!("frozen" in out) || !out.frozen) throw new Error("Expected a frozen registry");
+		const before: MoveKeys = await source.moveReadKeys(token, null);
+		expect(before.entries).toHaveLength(out.manifest.keys);
+		await source.alarmNow();
+		expect(await source.moveReadKeys(token, null)).toEqual(before);
 	});
 
 	// Cloudflare may start an alarm late. A call that plans the next alarm in that gap, with no
