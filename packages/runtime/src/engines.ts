@@ -315,15 +315,18 @@ const KILLED = 137;
 
 /** Why the CLI stopped when the sandbox's time limit or the kernel stopped it, else null. */
 function stoppedFromOutside(name: string, exit: EngineExit | null): string | null {
+	// The limit is the cause, but the log's end is still the turn's last words: keep them, the
+	// way an unexplained stop does — a rare traceback of the memory that ran out lives there.
+	const tail = exit && exit.log !== "" ? ` The end of its log:\n${exit.log}` : "";
 	if (
 		exit?.code === TIMED_OUT_STATUS ||
 		(exit?.code === KILLED && exit.seconds >= ENGINE_SECONDS)
 	) {
-		return `${name} ran for ${ENGINE_SECONDS / 60} minutes, the most one message may take.`;
+		return `${name} ran for ${ENGINE_SECONDS / 60} minutes, the most one message may take.${tail}`;
 	}
 	// Nothing else in the sandbox kills it: the kernel does when the container runs out of memory.
 	if (exit?.code === KILLED) {
-		return `${name} was killed before it finished, most likely because the sandbox ran out of memory.`;
+		return `${name} was killed before it finished, most likely because the sandbox ran out of memory.${tail}`;
 	}
 	return null;
 }
