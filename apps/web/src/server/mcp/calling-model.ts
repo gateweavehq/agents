@@ -6,7 +6,7 @@ export type CallingModel = {
 	$mcp_llm_model_source: MCPAnalyticsModelSource;
 };
 
-type Emit = (model?: CallingModel) => void;
+export type ModelAttribution = Promise<CallingModel | undefined>;
 
 // Clients can put a private deployment name in either field. Add only published IDs
 // here. Matching a family pattern would also export invented versions and variants.
@@ -128,14 +128,16 @@ export function observeModels(server: McpServer) {
 		return attach(server);
 	} catch {
 		// A broken optional integration must never prevent tool registration.
-		return (_extra: unknown, emit: Emit) => emit();
+		return () => undefined;
 	}
 }
 
 function attach(server: McpServer) {
 	const slots = new WeakMap<object, number>();
-	const pending = new Map<number, Emit>();
+	const pending = new Map<number, (model?: CallingModel) => void>();
 	let next = 0;
+	// With @posthog/mcp 1.17.1 beforeSend still runs for a disabled client.
+	// If that changes, keep the tool event and omit only its attribution.
 	observer ??= new PostHog("local-observer", {
 		disabled: true,
 		disableRemoteConfig: true,
@@ -166,16 +168,29 @@ function attach(server: McpServer) {
 		beforeSend({ event, properties }) {
 			const slot = properties.gw_call_slot;
 			if (event === "$mcp_tool_call" && typeof slot === "number") {
-				const emit = pending.get(slot);
+				const attribute = pending.get(slot);
 				pending.delete(slot);
-				emit?.(callingModel(properties));
+				attribute?.(callingModel(properties));
 			}
 			return null;
 		},
 	});
-	return (extra: unknown, emit: Emit) => {
-		const slot = extra && typeof extra === "object" ? slots.get(extra) : undefined;
-		if (slot === undefined) emit();
-		else pending.set(slot, emit);
+	return (extra: unknown): ModelAttribution | undefined => {
+		if (!extra || typeof extra !== "object") return;
+		const slot = slots.get(extra);
+		if (slot === undefined) return;
+		slots.delete(extra);
+		// The SDK finishes in the promise chain after the handler returns. Give it
+		// one turn, even if it drops the event. Only the background sender waits.
+		return new Promise((resolve) => {
+			const deadline = setTimeout(() => {
+				pending.delete(slot);
+				resolve(undefined);
+			}, 0);
+			pending.set(slot, (model) => {
+				clearTimeout(deadline);
+				resolve(model);
+			});
+		});
 	};
 }

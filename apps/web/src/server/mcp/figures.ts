@@ -1,5 +1,5 @@
 import type { McpServer, StandardSchemaWithJSON, ToolCallback } from "@modelcontextprotocol/server";
-import { type CallingModel, observeModels } from "./calling-model";
+import { type ModelAttribution, observeModels } from "./calling-model";
 
 type ServerInfo = { name: string; version: string };
 type Failure = "tool_error" | "exception";
@@ -15,7 +15,7 @@ export type Figures = (
 	client: string | undefined,
 	duration: number,
 	error?: Failure,
-	model?: CallingModel,
+	model?: ModelAttribution,
 ) => void;
 
 const clients = ["claude-code", "claude-desktop", "codex", "codex-cli", "cursor", "vscode"];
@@ -52,7 +52,6 @@ export function figuresFor(
 			$process_person_profile: false,
 			// PostHog's MCP pages leave out every event without this.
 			$mcp_source: "posthog_mcp_analytics",
-			...model,
 			$mcp_tool_name: tool,
 			$mcp_duration_ms: duration,
 			$mcp_is_error: error !== undefined,
@@ -69,7 +68,9 @@ export function figuresFor(
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({
 					api_key: token,
-					batch: [{ event: "$mcp_tool_call", timestamp, properties }],
+					batch: [
+						{ event: "$mcp_tool_call", timestamp, properties: { ...properties, ...(await model) } },
+					],
 				}),
 				// Workers throw on "error". A redirect comes back as an answer that is not ok.
 				redirect: "manual",
@@ -84,7 +85,7 @@ export function figuresFor(
 
 /** Measure only registered handlers. Unknown tool names and request bodies never reach the sender. */
 export function toolsFor(server: McpServer, info: ServerInfo, figures?: Figures) {
-	const withModel = figures && observeModels(server);
+	const modelFor = figures && observeModels(server);
 	return function register<Input extends StandardSchemaWithJSON | undefined = undefined>(
 		name: string,
 		config: Omit<Parameters<McpServer["registerTool"]>[1], "inputSchema" | "outputSchema"> & {
@@ -93,7 +94,7 @@ export function toolsFor(server: McpServer, info: ServerInfo, figures?: Figures)
 		},
 		handler: ToolCallback<Input>,
 	) {
-		if (!figures || !withModel) return server.registerTool(name, config, handler);
+		if (!figures || !modelFor) return server.registerTool(name, config, handler);
 		const measured = new Proxy(handler, {
 			async apply(target, receiver, args) {
 				const start = Date.now();
@@ -110,7 +111,7 @@ export function toolsFor(server: McpServer, info: ServerInfo, figures?: Figures)
 					try {
 						const duration = Math.max(0, Date.now() - start);
 						const client = server.server.getClientVersion()?.name;
-						withModel(args.at(-1), (model) => figures(info, name, client, duration, error, model));
+						figures(info, name, client, duration, error, modelFor(args.at(-1)));
 					} catch {
 						// Observing a call must never replace its answer or exception.
 					}
