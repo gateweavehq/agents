@@ -61,9 +61,11 @@ describe("MCP over OAuth, in the Workers runtime", () => {
 		if (!authorize) throw new Error("The agent was never sent to authorize");
 		expect(authorize.searchParams.get("resource")).toBe(`${origin}/mcp`);
 
-		// Signed in, the person lands on the consent page and allows the agent. Requests from this
-		// test arrive as fetches, so Better Auth answers with where to go next instead of redirecting.
-		const toConsent = await agents.fetch(authorize, { headers: { cookie } });
+		// Signed in, the person lands on the consent page and allows the agent. The test asks for
+		// JSON, so Better Auth answers with where to go next instead of redirecting.
+		const toConsent = await agents.fetch(authorize, {
+			headers: { cookie, accept: "application/json" },
+		});
 		const consent = new URL(((await toConsent.json()) as { url: string }).url, origin);
 		expect(consent.pathname).toBe("/oauth/consent");
 		const consentPage = await agents.fetch(consent, { headers: { cookie } });
@@ -162,7 +164,7 @@ describe("MCP over OAuth, in the Workers runtime", () => {
 			state: "scopeless",
 		}).toString();
 		const response = await agents.fetch(authorize, {
-			headers: { cookie: owner.headers.cookie },
+			headers: { cookie: owner.headers.cookie, accept: "application/json" },
 			redirect: "manual",
 		});
 		expect(response.status).toBe(200);
@@ -400,7 +402,9 @@ describe("without BETTER_AUTH_URL", () => {
 		if (!authorize) throw new Error("The client was never sent to authorize");
 		// The server challenge asks for task access; a read-only operator asks without it.
 		authorize.searchParams.set("scope", "openid offline_access agents");
-		const toConsent = await agents.fetch(authorize, { headers: { cookie } });
+		const toConsent = await agents.fetch(authorize, {
+			headers: { cookie, accept: "application/json" },
+		});
 		const consent = new URL(((await toConsent.json()) as { url: string }).url, origin);
 		const decision = await authApi("/oauth2/consent", cookie, {
 			accept: true,

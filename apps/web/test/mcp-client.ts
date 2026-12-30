@@ -100,8 +100,10 @@ export async function connectAgent(
 	);
 	const authorize = provider.authorizationUrl;
 	if (!authorize) throw new Error("The agent was never sent to authorize");
-	// Requests from tests arrive as fetches, so Better Auth answers with where to go next.
-	const toConsent = await agents.fetch(authorize, { headers: { cookie } });
+	// The test asks for JSON, so Better Auth answers with where to go next.
+	const toConsent = await agents.fetch(authorize, {
+		headers: { cookie, accept: "application/json" },
+	});
 	const consent = new URL(((await toConsent.json()) as { url: string }).url, origin);
 	const decision = await authApi(agents, origin, "/oauth2/consent", cookie, {
 		accept: true,
