@@ -18,8 +18,7 @@ import {
 } from "@gateweave/agents-model";
 
 export type WorkersAiModels =
-	| { ok: true; models: ProviderModel[] }
-	| { ok: false; message: string };
+	{ ok: true; models: ProviderModel[] } | { ok: false; message: string };
 
 const NAME = MODEL_PROVIDER_NAMES["workers-ai"];
 const TIMEOUT_MS = 10_000;

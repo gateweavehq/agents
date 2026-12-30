@@ -19,8 +19,7 @@ export interface ReadyMadeSetup {
 }
 
 export type ReadyMadeResult =
-	| { slug: string; ok: true; setup: SetupFolder }
-	| { slug: string; ok: false; problems: string[] };
+	{ slug: string; ok: true; setup: SetupFolder } | { slug: string; ok: false; problems: string[] };
 
 /** Every bundled folder, read: a broken one is reported rather than hidden. Sorted by slug. */
 export function readyMadeResults(): ReadyMadeResult[] {

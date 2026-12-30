@@ -116,8 +116,7 @@ export function reviewCriteria(title: string, body: string): string[] {
  * checked against as it is and never made again, and whether GitHub says it is a draft.
  */
 export type PreparedReview =
-	| { message: string; base: string; diff: string; draft: boolean }
-	| { skipped: string };
+	{ message: string; base: string; diff: string; draft: boolean } | { skipped: string };
 
 /**
  * The message a review's turn starts with, or why there is nothing to review. The head must still

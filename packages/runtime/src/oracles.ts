@@ -12,12 +12,7 @@
 
 /** What a path is for, in the words the pull request uses. */
 export type OracleKind =
-	| "test"
-	| "package script"
-	| "package config"
-	| "check script"
-	| "CI"
-	| "lint or type config";
+	"test" | "package script" | "package config" | "check script" | "CI" | "lint or type config";
 
 /** One edit to an oracle: the path, how it changed, and what it is. */
 export interface OracleEdit {

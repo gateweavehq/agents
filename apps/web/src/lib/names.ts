@@ -2,13 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { workspaceSlug, zodShapedValidator } from "#/lib/validator";
 
 export type NamedKind =
-	| "agent"
-	| "repository"
-	| "project"
-	| "team"
-	| "asset"
-	| "setup"
-	| "conversation";
+	"agent" | "repository" | "project" | "team" | "asset" | "setup" | "conversation";
 
 /** Something the search can go to. */
 export interface Named {

@@ -13,10 +13,10 @@
 		"test": "vitest run"
 	},
 	"dependencies": {
-		"@ai-sdk/anthropic": "4.0.119",
-		"@ai-sdk/google": "4.0.137",
-		"@ai-sdk/mcp": "2.0.113",
-		"@ai-sdk/openai": "4.0.133",
+		"@ai-sdk/anthropic": "4.0.128",
+		"@ai-sdk/google": "4.0.149",
+		"@ai-sdk/mcp": "2.0.122",
+		"@ai-sdk/openai": "4.0.144",
 		"@ai-sdk/openai-compatible": "catalog:",
 		"@ai-sdk/provider": "catalog:",
 		"@ai-sdk/react": "catalog:",

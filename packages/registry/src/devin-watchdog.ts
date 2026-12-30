@@ -175,8 +175,7 @@ const HANDOFF = /^GW-HANDOFF (READY|BLOCKED) ([a-z0-9][a-z0-9-]{0,79})\s*$/m;
 const episodeKeySchema = pipe(string(), minLength(1), maxLength(180));
 
 export type DevinSessionAssessment =
-	| { state: "working" | "terminal" | "blocked" | "unknown" }
-	| { state: "waiting-candidate" };
+	{ state: "working" | "terminal" | "blocked" | "unknown" } | { state: "waiting-candidate" };
 
 /** Classifies current v3 session details without reading or retaining messages. */
 export function classifyDevinSessionDetails(detailsInput: unknown): DevinSessionAssessment {
