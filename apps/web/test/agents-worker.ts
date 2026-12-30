@@ -1,6 +1,7 @@
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { gzipSync } from "node:zlib";
 import type {
 	Agent,
 	AgentDefinitionInput,
@@ -347,6 +348,28 @@ export default {
 };
 `;
 
+// An early 413 can reset Node's loopback connection mid-upload on Windows. Finish the
+// upload and restore the exact body in workerd before the real Worker sees its length.
+const LARGE_REQUEST = `
+export default {
+	async fetch(request, env) {
+		const targetUrl = new URL(request.url).searchParams.get("to");
+		if (!targetUrl) throw new Error("Missing target URL");
+		const body = await new Response(request.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+		const digest = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", body)))
+			.map((byte) => byte.toString(16).padStart(2, "0")).join("");
+		if (digest !== request.headers.get("x-test-body-sha256")) {
+			throw new Error("Large request body changed in transit");
+		}
+		const headers = new Headers(request.headers);
+		headers.delete("host");
+		headers.delete("x-test-body-sha256");
+		headers.set("content-length", String(body.byteLength));
+		return env.TARGET.fetch(targetUrl, { method: request.method, headers, body, redirect: "manual" });
+	},
+};
+`;
+
 // Stands in for Cloudflare Email Service behind the EMAIL binding: `send` keeps each message,
 // and a fetch lists them.
 const OUTBOX = `
@@ -522,6 +545,14 @@ export async function startAgents(
 					serviceBindings: { TARGET: names[names.length - 1] as string },
 				},
 				{
+					name: "large-request",
+					modules: true,
+					script: LARGE_REQUEST,
+					routes: ["large-request.test/*"],
+					compatibilityDate: config.compatibility_date,
+					serviceBindings: { TARGET: names[0] as string },
+				},
+				{
 					name: "outbox",
 					modules: true,
 					script: OUTBOX,
@@ -593,6 +624,18 @@ export async function startAgents(
 		/** A `fetch` that reaches the Worker directly. Redirects are returned, not followed. */
 		fetch: (input: string | URL | Request, init?: RequestInit) => fetchIn(0, input, init),
 		fetchIn,
+		/** Sends an oversized request after restoring its exact bytes inside workerd. */
+		fetchLarge: (url: string, init: { method: "POST"; headers: HeadersInit; body: string }) => {
+			const body = Buffer.from(init.body, "utf8");
+			const headers = new Headers(init.headers);
+			headers.set("x-test-body-sha256", createHash("sha256").update(body).digest("hex"));
+			return mf.dispatchFetch(`http://large-request.test/?to=${encodeURIComponent(url)}`, {
+				method: init.method,
+				headers: [...headers],
+				body: gzipSync(body),
+				redirect: "manual",
+			});
+		},
 		/** Sends a request to the last isolate from a caller that stops waiting after a moment. */
 		fetchAndStopWaiting: (url: string, init: RequestInit) =>
 			mf.dispatchFetch(`http://impatient.test/?to=${encodeURIComponent(url)}`, {

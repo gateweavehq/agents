@@ -54,6 +54,8 @@ describe("moving a registry", () => {
 		const to = crypto.randomUUID();
 		const source = env.REGISTRY.getByName(from);
 		const destination = env.REGISTRY.getByName(to);
+		// The test worker records each alarm in KV. A thaw can fire one between counting and copying.
+		await source.holdAlarms();
 		const [repositoryId = ""] = await source.reconcileInstallation(
 			"100",
 			[
