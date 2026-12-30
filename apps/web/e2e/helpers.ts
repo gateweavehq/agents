@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 
 /** Short and unique per call, so tests never share users or workspaces. */
 export function unique(prefix: string): string {
@@ -15,6 +15,14 @@ export interface Person {
 export function newPerson(label = "user"): Person {
 	const id = unique(label);
 	return { name: `Test ${id}`, email: `${id}@example.test`, password: "correct-horse-battery" };
+}
+
+/** Focus can arrive while a dialog's text still blends with the backdrop. */
+export async function waitForAnimations(surface: Locator): Promise<void> {
+	await surface.evaluate(async (element) => {
+		const animations = element.getAnimations({ subtree: true });
+		await Promise.all(animations.map((animation) => animation.finished));
+	});
 }
 
 /**

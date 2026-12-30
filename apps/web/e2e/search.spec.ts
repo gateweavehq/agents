@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "./fixtures";
-import { AGENT, addAgent, startWorkspace, waitForHydration } from "./helpers";
+import { AGENT, addAgent, startWorkspace, waitForAnimations, waitForHydration } from "./helpers";
 
 test("Ctrl K finds pages, settings and agents, and goes there", async ({ page }) => {
 	const { slug } = await startWorkspace(page);
@@ -14,6 +14,7 @@ test("Ctrl K finds pages, settings and agents, and goes there", async ({ page })
 	await expect(box).toBeFocused();
 	await expect(search.getByRole("option", { name: "Overview" })).toBeVisible();
 	await expect(search.getByText("Loading names…")).toHaveCount(0);
+	await waitForAnimations(search);
 	const { violations } = await new AxeBuilder({ page })
 		.include('[role="dialog"]')
 		.withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
