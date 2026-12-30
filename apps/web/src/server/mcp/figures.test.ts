@@ -295,6 +295,26 @@ it("attributes calls on fresh HTTP servers and sends only the selected model and
 			{ model: "gpt-5.3-codex", reported: "claude-sonnet-4-5", source: "client_metadata" },
 			{ model: undefined, reported: "claude-sonnet-4-5", source: "self_reported" },
 			{ model: "gpt-6.1-sol", reported: undefined, source: "client_metadata" },
+			{ model: "openai/gpt-9.96-luna", reported: "gpt-5.4", source: undefined },
+			{ model: undefined, reported: "gpt-9.97-luna", source: undefined },
+			{ model: "claude-sonnet-9-9", reported: undefined, source: undefined },
+			{ model: undefined, reported: "gemini-9.8-flash", source: undefined },
+			{ model: "anthropic/gpt-5.4", reported: undefined, source: undefined },
+			{ model: "models/gpt-5.4", reported: undefined, source: undefined },
+			{ model: "models/gemini-2.5-flash", reported: undefined, source: "client_metadata" },
+			{ model: "gpt-6-luna", reported: undefined, source: "client_metadata" },
+			{
+				model: undefined,
+				reported: "gpt-5.4-20260203",
+				source: "self_reported",
+				expected: "gpt-5.4",
+			},
+			{
+				model: "OpenAI/GPT-5.4",
+				reported: undefined,
+				source: "client_metadata",
+				expected: "openai/gpt-5.4",
+			},
 			{ model: "unknown", reported: "gemini-2.5-flash", source: "self_reported" },
 			{ model: "private-deployment", reported: "gpt-5.4", source: undefined },
 			{ model: "openai/sk-private", reported: undefined, source: undefined },
@@ -306,7 +326,7 @@ it("attributes calls on fresh HTTP servers and sends only the selected model and
 			{ model: undefined, reported: "private@example.invalid", source: undefined },
 			{ model: undefined, reported: undefined, source: undefined },
 		];
-		for (const { model, reported, source } of cases) {
+		for (const { model, reported, source, expected } of cases) {
 			const result = await client.callTool({
 				name: "list_workspaces",
 				arguments: { ...(reported !== undefined ? { llm_model: reported } : {}) },
@@ -322,7 +342,12 @@ it("attributes calls on fresh HTTP servers and sends only the selected model and
 			);
 			const props = JSON.parse(body).batch[0].properties;
 			expect(props.$mcp_llm_model).toBe(
-				source === "client_metadata" ? model : source === "self_reported" ? reported : undefined,
+				expected ??
+					(source === "client_metadata"
+						? model
+						: source === "self_reported"
+							? reported
+							: undefined),
 			);
 			expect(props.$mcp_llm_model_source).toBe(source);
 		}

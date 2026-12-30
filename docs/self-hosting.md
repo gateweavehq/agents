@@ -639,9 +639,10 @@ Business arguments, results, error messages and user, workspace and session iden
 
 When enabled, the server advertises the optional `llm_model` field. The PostHog MCP SDK
 prefers supported client metadata and falls back to the self-reported argument. The SDK
-removes its argument before business validation. The event includes a model label and
-its source only for recognized public model families. Date suffixes are removed.
-Private labels and missing values stay unattributed. Both sources are unverified.
+removes its argument before business validation. Reserve this field for analytics in every
+tool schema. The event includes a model label and its source only for exact names in
+`apps/web/src/server/mcp/calling-model.ts`, after lowercasing and removing a date suffix.
+Unlisted names and missing values stay unattributed. Both sources are unverified.
 Never use a model label for billing or access decisions.
 
 ### Usage across workspaces
