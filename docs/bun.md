@@ -46,8 +46,9 @@ Pin direct versions. `bunfig.toml` keeps the 3-day release age (a poisoned relea
 hours to a few days) and pnpm's isolated layout, where
 a package sees only what it declares. `package.json` keeps:
 
-- `overrides`: undici 7.30.1, ws 8.23.0 and esbuild 0.25.12 for drizzle-kit's old copy, with the
-  advisories they answer, as `pnpm-workspace.yaml` noted them:
+- `overrides` keep transitive dependencies on patched versions.
+  - Babel pins semver 6.3.1 and sharp pins 7.8.5. Use 6.3.2 and 7.8.6 respectively for
+    GHSA-rfgr-cjwv-66j6. The overrides leave later versions alone.
   - undici below 7.30.1 has high advisories (GHSA-xjj6-f33q-929c, GHSA-4w7w-5xrc-9h26,
     GHSA-2m5v-pch6-74hx and others). It only comes in through miniflare, for local dev and tests.
   - ws below 8.23.0: GHSA-37g9-w4hg-h9qr.
