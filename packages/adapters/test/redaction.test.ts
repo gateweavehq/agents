@@ -3,6 +3,11 @@ import { describe, expect, it } from "vitest";
 import { canonicalJson, redact } from "../src/redaction";
 
 describe("redact", () => {
+	it("masks Junie provider keys even when they have no known prefix", () => {
+		expect(redact({ byok: { anthropic: "opaque", other: { secret: "private" } } })).toEqual({
+			byok: { anthropic: "<redacted>", other: "<redacted>" },
+		});
+	});
 	it("replaces every value under env and headers, at any depth", () => {
 		expect(
 			redact({

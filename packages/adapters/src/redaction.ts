@@ -12,7 +12,14 @@ export const REDACTED = "<redacted>";
  * Objects whose every value is replaced, whatever it is: environments, request headers and
  * query parameters, and Codex's `shell_environment_policy.set`, which sets environment variables.
  */
-const SECRET_CONTAINERS = new Set(["env", "headers", "http_headers", "query_params", "set"]);
+const SECRET_CONTAINERS = new Set([
+	"env",
+	"headers",
+	"http_headers",
+	"query_params",
+	"set",
+	"byok",
+]);
 /** Keys that hold a credential in their own right, such as `CLIENT_SECRET` or `apiKey`. */
 const SECRET_KEY =
 	/(secret|password|passwd|token|api[-_]?key|private[-_]?key|access[-_]?key|credentials?|authorization)$/i;

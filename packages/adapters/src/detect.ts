@@ -15,10 +15,11 @@ import { copilot } from "./copilot";
 import { cursor } from "./cursor";
 import { devin } from "./devin";
 import { geminiCli } from "./gemini-cli";
+import { junie } from "./junie";
 import type { Adapter, Detection, RepositoryTree, TreeFile } from "./types";
 import { compare, isEnvFile } from "./util";
 
-const ADAPTERS: readonly Adapter[] = [claudeCode, codex, geminiCli, cursor, copilot, devin];
+const ADAPTERS: readonly Adapter[] = [claudeCode, codex, geminiCli, cursor, copilot, devin, junie];
 
 /** What one scan may hold, as `scanResult` in the model allows. */
 const MAX_AGENTS = 500;

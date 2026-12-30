@@ -4674,16 +4674,28 @@
 		}
 	},
 	{
+		"output": {
+			"runtime": "junie",
+			"key": "main",
+			"name": "Claude Code",
+			"description": null,
+			"model": null,
+			"path": null,
+			"metadata": {},
+			"assets": []
+		}
+	},
+	{
 		"issues": [
 			{
 				"code": "invalid_value",
 				"values": {
-					"length": 6,
+					"length": 7,
 					"first": "claude-code",
-					"sha256": "44f4143e011c49a90891c0695131625af9f6fa550780b7f3e66b4e625a6df2cf"
+					"sha256": "735bfdcde5534dd7d54d4793340940c078ee239e021facadedf5de4bffe01f0a"
 				},
 				"path": ["runtime"],
-				"message": "Invalid option: expected one of \"claude-code\"|\"codex\"|\"gemini-cli\"|\"cursor\"|\"copilot\"|\"devin\""
+				"message": "Invalid option: expected one of \"claude-code\"|\"codex\"|\"gemini-cli\"|\"cursor\"|\"copilot\"|\"devin\"|\"junie\""
 			}
 		]
 	},
@@ -4692,12 +4704,12 @@
 			{
 				"code": "invalid_value",
 				"values": {
-					"length": 6,
+					"length": 7,
 					"first": "claude-code",
-					"sha256": "44f4143e011c49a90891c0695131625af9f6fa550780b7f3e66b4e625a6df2cf"
+					"sha256": "735bfdcde5534dd7d54d4793340940c078ee239e021facadedf5de4bffe01f0a"
 				},
 				"path": ["runtime"],
-				"message": "Invalid option: expected one of \"claude-code\"|\"codex\"|\"gemini-cli\"|\"cursor\"|\"copilot\"|\"devin\""
+				"message": "Invalid option: expected one of \"claude-code\"|\"codex\"|\"gemini-cli\"|\"cursor\"|\"copilot\"|\"devin\"|\"junie\""
 			}
 		]
 	},
@@ -4706,12 +4718,12 @@
 			{
 				"code": "invalid_value",
 				"values": {
-					"length": 6,
+					"length": 7,
 					"first": "claude-code",
-					"sha256": "44f4143e011c49a90891c0695131625af9f6fa550780b7f3e66b4e625a6df2cf"
+					"sha256": "735bfdcde5534dd7d54d4793340940c078ee239e021facadedf5de4bffe01f0a"
 				},
 				"path": ["runtime"],
-				"message": "Invalid option: expected one of \"claude-code\"|\"codex\"|\"gemini-cli\"|\"cursor\"|\"copilot\"|\"devin\""
+				"message": "Invalid option: expected one of \"claude-code\"|\"codex\"|\"gemini-cli\"|\"cursor\"|\"copilot\"|\"devin\"|\"junie\""
 			}
 		]
 	},
@@ -4720,12 +4732,12 @@
 			{
 				"code": "invalid_value",
 				"values": {
-					"length": 6,
+					"length": 7,
 					"first": "claude-code",
-					"sha256": "44f4143e011c49a90891c0695131625af9f6fa550780b7f3e66b4e625a6df2cf"
+					"sha256": "735bfdcde5534dd7d54d4793340940c078ee239e021facadedf5de4bffe01f0a"
 				},
 				"path": ["runtime"],
-				"message": "Invalid option: expected one of \"claude-code\"|\"codex\"|\"gemini-cli\"|\"cursor\"|\"copilot\"|\"devin\""
+				"message": "Invalid option: expected one of \"claude-code\"|\"codex\"|\"gemini-cli\"|\"cursor\"|\"copilot\"|\"devin\"|\"junie\""
 			}
 		]
 	},
@@ -4734,12 +4746,12 @@
 			{
 				"code": "invalid_value",
 				"values": {
-					"length": 6,
+					"length": 7,
 					"first": "claude-code",
-					"sha256": "44f4143e011c49a90891c0695131625af9f6fa550780b7f3e66b4e625a6df2cf"
+					"sha256": "735bfdcde5534dd7d54d4793340940c078ee239e021facadedf5de4bffe01f0a"
 				},
 				"path": ["runtime"],
-				"message": "Invalid option: expected one of \"claude-code\"|\"codex\"|\"gemini-cli\"|\"cursor\"|\"copilot\"|\"devin\""
+				"message": "Invalid option: expected one of \"claude-code\"|\"codex\"|\"gemini-cli\"|\"cursor\"|\"copilot\"|\"devin\"|\"junie\""
 			}
 		]
 	},
@@ -4748,12 +4760,12 @@
 			{
 				"code": "invalid_value",
 				"values": {
-					"length": 6,
+					"length": 7,
 					"first": "claude-code",
-					"sha256": "44f4143e011c49a90891c0695131625af9f6fa550780b7f3e66b4e625a6df2cf"
+					"sha256": "735bfdcde5534dd7d54d4793340940c078ee239e021facadedf5de4bffe01f0a"
 				},
 				"path": ["runtime"],
-				"message": "Invalid option: expected one of \"claude-code\"|\"codex\"|\"gemini-cli\"|\"cursor\"|\"copilot\"|\"devin\""
+				"message": "Invalid option: expected one of \"claude-code\"|\"codex\"|\"gemini-cli\"|\"cursor\"|\"copilot\"|\"devin\"|\"junie\""
 			}
 		]
 	},
@@ -4762,12 +4774,12 @@
 			{
 				"code": "invalid_value",
 				"values": {
-					"length": 6,
+					"length": 7,
 					"first": "claude-code",
-					"sha256": "44f4143e011c49a90891c0695131625af9f6fa550780b7f3e66b4e625a6df2cf"
+					"sha256": "735bfdcde5534dd7d54d4793340940c078ee239e021facadedf5de4bffe01f0a"
 				},
 				"path": ["runtime"],
-				"message": "Invalid option: expected one of \"claude-code\"|\"codex\"|\"gemini-cli\"|\"cursor\"|\"copilot\"|\"devin\""
+				"message": "Invalid option: expected one of \"claude-code\"|\"codex\"|\"gemini-cli\"|\"cursor\"|\"copilot\"|\"devin\"|\"junie\""
 			}
 		]
 	},
@@ -4776,12 +4788,12 @@
 			{
 				"code": "invalid_value",
 				"values": {
-					"length": 6,
+					"length": 7,
 					"first": "claude-code",
-					"sha256": "44f4143e011c49a90891c0695131625af9f6fa550780b7f3e66b4e625a6df2cf"
+					"sha256": "735bfdcde5534dd7d54d4793340940c078ee239e021facadedf5de4bffe01f0a"
 				},
 				"path": ["runtime"],
-				"message": "Invalid option: expected one of \"claude-code\"|\"codex\"|\"gemini-cli\"|\"cursor\"|\"copilot\"|\"devin\""
+				"message": "Invalid option: expected one of \"claude-code\"|\"codex\"|\"gemini-cli\"|\"cursor\"|\"copilot\"|\"devin\"|\"junie\""
 			}
 		]
 	},
@@ -4790,12 +4802,12 @@
 			{
 				"code": "invalid_value",
 				"values": {
-					"length": 6,
+					"length": 7,
 					"first": "claude-code",
-					"sha256": "44f4143e011c49a90891c0695131625af9f6fa550780b7f3e66b4e625a6df2cf"
+					"sha256": "735bfdcde5534dd7d54d4793340940c078ee239e021facadedf5de4bffe01f0a"
 				},
 				"path": ["runtime"],
-				"message": "Invalid option: expected one of \"claude-code\"|\"codex\"|\"gemini-cli\"|\"cursor\"|\"copilot\"|\"devin\""
+				"message": "Invalid option: expected one of \"claude-code\"|\"codex\"|\"gemini-cli\"|\"cursor\"|\"copilot\"|\"devin\"|\"junie\""
 			}
 		]
 	},
@@ -4804,12 +4816,12 @@
 			{
 				"code": "invalid_value",
 				"values": {
-					"length": 6,
+					"length": 7,
 					"first": "claude-code",
-					"sha256": "44f4143e011c49a90891c0695131625af9f6fa550780b7f3e66b4e625a6df2cf"
+					"sha256": "735bfdcde5534dd7d54d4793340940c078ee239e021facadedf5de4bffe01f0a"
 				},
 				"path": ["runtime"],
-				"message": "Invalid option: expected one of \"claude-code\"|\"codex\"|\"gemini-cli\"|\"cursor\"|\"copilot\"|\"devin\""
+				"message": "Invalid option: expected one of \"claude-code\"|\"codex\"|\"gemini-cli\"|\"cursor\"|\"copilot\"|\"devin\"|\"junie\""
 			}
 		]
 	},
@@ -6299,12 +6311,12 @@
 			{
 				"code": "invalid_value",
 				"values": {
-					"length": 6,
+					"length": 7,
 					"first": "claude-code",
-					"sha256": "44f4143e011c49a90891c0695131625af9f6fa550780b7f3e66b4e625a6df2cf"
+					"sha256": "735bfdcde5534dd7d54d4793340940c078ee239e021facadedf5de4bffe01f0a"
 				},
 				"path": ["runtime"],
-				"message": "Invalid option: expected one of \"claude-code\"|\"codex\"|\"gemini-cli\"|\"cursor\"|\"copilot\"|\"devin\""
+				"message": "Invalid option: expected one of \"claude-code\"|\"codex\"|\"gemini-cli\"|\"cursor\"|\"copilot\"|\"devin\"|\"junie\""
 			}
 		]
 	},
@@ -6456,14 +6468,14 @@
 			"first": {
 				"code": "invalid_value",
 				"values": {
-					"length": 6,
+					"length": 7,
 					"first": "claude-code",
-					"sha256": "44f4143e011c49a90891c0695131625af9f6fa550780b7f3e66b4e625a6df2cf"
+					"sha256": "735bfdcde5534dd7d54d4793340940c078ee239e021facadedf5de4bffe01f0a"
 				},
 				"path": ["runtime"],
-				"message": "Invalid option: expected one of \"claude-code\"|\"codex\"|\"gemini-cli\"|\"cursor\"|\"copilot\"|\"devin\""
+				"message": "Invalid option: expected one of \"claude-code\"|\"codex\"|\"gemini-cli\"|\"cursor\"|\"copilot\"|\"devin\"|\"junie\""
 			},
-			"sha256": "10f3ff9ec3815cd2b9a050b96eb86af78d9a488fa094651483695f9588f8d1d4"
+			"sha256": "ad639e5b6bfeaedcba9b8e19d649fa9f64722aed95bca4e4c1176b6b3f775abe"
 		}
 	},
 	{

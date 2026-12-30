@@ -1,8 +1,8 @@
 /**
  * What a scan of a repository sends the registry: its files, the assets and agents the adapters
- * found, and what they could not read. What zod made of each (its problems, or the value kept) was
- * recorded on the parent of the commit that added this file (AGT-391) in scans.cases.json, in this
- * order.
+ * found, and what they could not read. scans.cases.json records the results in this order.
+ * For Junie we ran the original Zod 4.6.7 schemas from 2871860 with the expanded runtime
+ * list, after reproducing all 678 answers with the original list (AGT-391).
  */
 import { ASSET_KINDS, REPOSITORY_RUNTIMES } from "../src/vocabulary";
 import { FILE_PATHS } from "./library.corpus";

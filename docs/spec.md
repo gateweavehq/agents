@@ -44,7 +44,7 @@ with a hosted version in Gateweave Cloud.
 | Project    | A product or initiative; groups repositories                                                                                           |
 | Repository | A GitHub repository (others later), with the agent configuration found in it                                                           |
 | Agent      | A configured agent: its runtime, model, instructions, tools, permissions and environment                                               |
-| Runtime    | Where an agent runs: an external coding agent (Claude Code, Codex, Gemini CLI, Cursor, GitHub Copilot, Devin) or the Gateweave runtime |
+| Runtime    | The built-in Gateweave runtime or an external runtime (Claude Code, Codex, Gemini CLI, Cursor, GitHub Copilot, Devin, JetBrains Junie) |
 | Asset      | A versioned item in the library: prompt, skill, plugin, script, MCP server or environment set                                          |
 | Setup      | A bundle of assets for one or more agents that can be applied to repositories                                                          |
 | Team       | A graph of agents with roles (lead, member, reviewer) and allowed communication; teams nest                                            |
@@ -91,7 +91,7 @@ Debugging lives in Runs: a run opens as a timeline of spans, the way a distribut
 
 ## Supported agents
 
-The registry reads and writes each agent's own files, so teams keep using the tools they have:
+The registry reads the files teams already use. Setups write the formats listed below except Junie.
 
 - **Claude Code:** `CLAUDE.md`, `.claude/skills`, `.claude/settings.json`, plugins and `.mcp.json`.
 - **Codex** and other agents that read `AGENTS.md`.
@@ -101,6 +101,8 @@ The registry reads and writes each agent's own files, so teams keep using the to
   custom agents and `.vscode/mcp.json`.
 - **Devin**, which Windsurf became: `.devin/rules` and Windsurf's `.windsurf/rules` and
   `.windsurfrules`; setups write it `AGENTS.md`.
+- **JetBrains Junie** is read-only. A `.junie` project can include instructions, rules, settings,
+  commands, skills, subagents and MCP servers. Shared files alone do not add a Junie agent.
 
 Each format is a small adapter with tests, so adding an agent does not touch the core. Formats
 change often; each adapter tracks the vendor's current documentation.
