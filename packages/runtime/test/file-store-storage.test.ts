@@ -4,7 +4,7 @@ import { FakeGit } from "@gateweave/agents-github/testing";
 import { type MoveTarget, moveWorkspace, type WorkspaceMove } from "@gateweave/agents-registry";
 import { getAgentByName } from "agents";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { conversationName, destroyConversationObject, MOVED_IN } from "../src";
+import { conversationName, MOVED_IN } from "../src";
 import {
 	AUTHOR,
 	BRANCH,
@@ -15,7 +15,7 @@ import {
 	storeOver,
 	useGitHub,
 } from "./file-store-support";
-import { anthropicStream, ask, connect, fakeModel, KEY } from "./support";
+import { anthropicStream, ask, connect, destroyAndRestart, fakeModel, KEY } from "./support";
 
 // The files store's tables are the conversation's own (`../src/file-store.ts`), so what deletes a
 // conversation, moves it to another place and backs it up has to take them along. None of the
@@ -91,20 +91,19 @@ describe("a conversation that holds a repository's files", () => {
 		await workOn(fake, name);
 		const stub = await getAgentByName(env.CONVERSATIONS, name);
 
-		await destroyConversationObject(stub);
+		const again = await destroyAndRestart(stub);
 
-		// The object aborts itself just after answering here, so a call right away can still meet that.
-		const left = await vi.waitFor(async () => {
-			const again = await getAgentByName(env.CONVERSATIONS, name);
-			return runInDurableObject(again as never, (_instance: unknown, state: DurableObjectState) => {
+		const left = await runInDurableObject(
+			again as never,
+			(_instance: unknown, state: DurableObjectState) => {
 				const tables = fileTables(state.storage);
 				// A table that outlived the delete would show here with its rows.
 				return tables.map((table) => ({
 					table,
 					rows: state.storage.sql.exec(`SELECT count(*) AS n FROM ${table}`).one().n,
 				}));
-			});
-		});
+			},
+		);
 		expect(left).toEqual([]);
 
 		// The conversation starts over with nothing: no checkout, so nothing to read.

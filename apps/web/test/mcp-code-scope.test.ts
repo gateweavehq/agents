@@ -69,7 +69,9 @@ describe("the agents:code scope", () => {
 		const authorize = provider.authorizationUrl;
 		if (!authorize) throw new Error("The client was never sent to authorize");
 		if (scope) authorize.searchParams.set("scope", scope);
-		const toConsent = await agents.fetch(authorize, { headers: { cookie } });
+		const toConsent = await agents.fetch(authorize, {
+			headers: { cookie, accept: "application/json" },
+		});
 		const consent = new URL(((await toConsent.json()) as { url: string }).url, origin);
 		const decision = await authApi(agents, origin, "/oauth2/consent", cookie, {
 			accept: true,
@@ -130,7 +132,7 @@ describe("the agents:code scope", () => {
 				state: "lookalike",
 			}).toString();
 			const response = await agents.fetch(authorize, {
-				headers: { cookie: owner.headers.cookie },
+				headers: { cookie: owner.headers.cookie, accept: "application/json" },
 				redirect: "manual",
 			});
 			const answer = response.headers.get("location") ?? (await response.text());

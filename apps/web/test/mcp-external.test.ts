@@ -47,7 +47,9 @@ async function connectExternal(
 	if (!authorize) throw new Error("The client was never sent to authorize");
 	expect(authorize.searchParams.get("resource")).toBe(`${origin}/mcp/external`);
 	expect(authorize.searchParams.get("scope")).toContain("agents:external-read");
-	const toWorkspace = await agents.fetch(authorize, { headers: { cookie } });
+	const toWorkspace = await agents.fetch(authorize, {
+		headers: { cookie, accept: "application/json" },
+	});
 	expect(toWorkspace.status).toBe(200);
 	const choose = new URL(((await toWorkspace.json()) as { url: string }).url, origin);
 	expect(choose.pathname).toBe("/oauth/workspace");
@@ -301,7 +303,7 @@ describe("the read-only external MCP façade", () => {
 		const authorize = provider.authorizationUrl;
 		if (!authorize || !provider.client) throw new Error("The client was never sent to authorize");
 		const toWorkspace = await agents.fetch(authorize, {
-			headers: { cookie: owner.headers.cookie },
+			headers: { cookie: owner.headers.cookie, accept: "application/json" },
 		});
 		expect(toWorkspace.status).toBe(200);
 		const choose = new URL(((await toWorkspace.json()) as { url: string }).url, origin);

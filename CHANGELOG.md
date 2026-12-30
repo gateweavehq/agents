@@ -8,6 +8,19 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/agents/releases) carries the same
 notes. Publishing a release deploys it to Gateweave Cloud.
 
+## [0.44.1] - 2026-12-30
+
+### Fixed
+
+- **A tool call that a Workers AI model prints as text is no longer shown as the answer.** The run now
+  fails with a message that says what to do. The text is never carried out.
+  ([#648](https://github.com/gateweavehq/agents/pull/648))
+
+### If you run your own
+
+- There is no migration, and no new variable, secret or binding, so you can go back to 0.44.0
+  without losing anything.
+
 ## [0.44.0] - 2026-12-27
 
 An evaluation says what it is for before its first run, and PostHog shows a run as one trace.

@@ -4,7 +4,7 @@ import { env } from "cloudflare:workers";
 import { RegistryDO as BaseRegistryDO, moveWorkspace } from "@gateweave/agents-registry";
 import { getAgentByName } from "agents";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { conversationName, MOVED_IN } from "../src";
+import { conversationName, destroyConversationObject, MOVED_IN } from "../src";
 import { REPOSITORY_KEY } from "../src/kept-keys";
 import { commitEnvironment } from "../src/sandbox";
 import type { FakeSandbox } from "./fake-sandbox";
@@ -904,7 +904,7 @@ describe("a conversation with a sandbox", () => {
 			pushed: "pushed:gateweave/conversation",
 		});
 
-		await stub.destroy();
+		await destroyConversationObject(stub);
 
 		const after = await machine.seen();
 		expect(after.destroyed).toBe(true);
@@ -941,7 +941,7 @@ describe("a conversation with a sandbox", () => {
 		expect(kept.kept).not.toEqual({});
 
 		// The registry's queue asks again, and the retry erases what the first try could not.
-		await stub.destroy();
+		await destroyConversationObject(stub);
 		const after = await machine.seen();
 		expect(after.destroyed).toBe(true);
 		expect(after.kept).toEqual({});

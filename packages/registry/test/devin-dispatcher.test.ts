@@ -1,4 +1,4 @@
-import { runDurableObjectAlarm, runInDurableObject } from "cloudflare:test";
+import { runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -219,12 +219,23 @@ function claimLookup(
 	};
 }
 
+/**
+ * A workspace whose alarms only the test runs, with `alarmNow`. The settings arm an alarm for
+ * "now", which fires on its own: before the set-up is done, it would lease the lanes against
+ * half-written evidence, and the test's own alarm would find none due.
+ */
+async function heldRegistry(workspaceId: string) {
+	const stub = env.REGISTRY_STAGING.getByName(workspaceId);
+	await stub.holdAlarms();
+	return stub;
+}
+
 async function prepare(
 	workspaceId: string,
 	omit: string[] = [],
 	evidence: Record<string, { track: unknown; provider: unknown } | null> = {},
 ) {
-	const stub = env.REGISTRY_STAGING.getByName(workspaceId);
+	const stub = await heldRegistry(workspaceId);
 	await stub.setDevinDispatcherSettings(settings(workspaceId, omit));
 	for (const lane of lanes) {
 		const row = evidence[lane.bindingId];
@@ -232,6 +243,17 @@ async function prepare(
 		await stub.writeDevinDispatcherOperator(workspaceId, lane.lane, 1, true, false);
 	}
 	return stub;
+}
+
+/** Waits until the alarm the settings armed for "now" has fired on its own. */
+async function untilArmedAlarmFired(stub: ReturnType<typeof env.REGISTRY_STAGING.getByName>) {
+	await vi.waitFor(
+		async () => {
+			const at = await stub.maintenanceAlarmAt();
+			expect(at === null || at > Date.now()).toBe(true);
+		},
+		{ timeout: 10_000, interval: 10 },
+	);
 }
 
 /** Makes every watchdog lane due again at once, as a poll interval having elapsed would. */
@@ -294,7 +316,7 @@ describe("the staging-only scheduled Devin dispatcher composition", () => {
 			},
 		});
 
-		await runDurableObjectAlarm(stub);
+		await stub.alarmNow();
 
 		expect(provider.posts).toHaveLength(2);
 		for (const [index, lane] of lanes.entries()) {
@@ -318,6 +340,28 @@ describe("the staging-only scheduled Devin dispatcher composition", () => {
 		}
 	});
 
+	it("leaves the lanes to the test when the alarm armed during set-up fires on its own", async () => {
+		const workspaceId = "dispatcher-own-alarm";
+		const provider = new FakeProvider({ "worker-one": "waiting", "worker-two": "waiting" });
+		vi.stubGlobal("fetch", provider.fetch);
+		const stub = await prepare(workspaceId, [], {
+			"worker-one": {
+				track: trackEvidence(workspaceId, lanes[0], "TEST-1001", 7),
+				provider: providerEvidence(),
+			},
+			"worker-two": {
+				track: trackEvidence(workspaceId, lanes[1], "TEST-1002", 3),
+				provider: providerEvidence(),
+			},
+		});
+		await untilArmedAlarmFired(stub);
+		expect(provider.sessionReads.size).toBe(0);
+
+		await stub.alarmNow();
+
+		expect(provider.posts).toHaveLength(2);
+	});
+
 	it("fails closed with no dispatcher opt-in, sender config, send credential or Track evidence", async () => {
 		const provider = new FakeProvider({ "worker-one": "waiting", "worker-two": "waiting" });
 		vi.stubGlobal("fetch", provider.fetch);
@@ -335,7 +379,7 @@ describe("the staging-only scheduled Devin dispatcher composition", () => {
 				},
 			});
 			const stub = env.REGISTRY_STAGING.getByName(workspaceId);
-			await runDurableObjectAlarm(stub);
+			await stub.alarmNow();
 		}
 		const mismatchedOrgWorkspace = "dispatcher-sender-org-mismatch";
 		const mismatchedOrgStub = await prepare(mismatchedOrgWorkspace, [], {
@@ -351,7 +395,7 @@ describe("the staging-only scheduled Devin dispatcher composition", () => {
 				sessions,
 			}),
 		});
-		await runDurableObjectAlarm(mismatchedOrgStub);
+		await mismatchedOrgStub.alarmNow();
 		const mismatchedPinWorkspace = "dispatcher-sender-pin-mismatch";
 		const mismatchedPinStub = await prepare(mismatchedPinWorkspace, [], {
 			"worker-one": {
@@ -369,12 +413,12 @@ describe("the staging-only scheduled Devin dispatcher composition", () => {
 				],
 			}),
 		});
-		await runDurableObjectAlarm(mismatchedPinStub);
+		await mismatchedPinStub.alarmNow();
 		const missingTrackWorkspace = "dispatcher-missing-track";
 		await prepare(missingTrackWorkspace, [], {
 			"worker-one": { track: null, provider: providerEvidence() },
 		});
-		await runDurableObjectAlarm(env.REGISTRY_STAGING.getByName(missingTrackWorkspace));
+		await env.REGISTRY_STAGING.getByName(missingTrackWorkspace).alarmNow();
 		expect(provider.posts).toHaveLength(0);
 	});
 
@@ -392,7 +436,7 @@ describe("the staging-only scheduled Devin dispatcher composition", () => {
 					provider: evidence === null ? null : providerEvidence(evidence),
 				},
 			});
-			await runDurableObjectAlarm(stub);
+			await stub.alarmNow();
 			expect(
 				await stub.readDevinDispatcherClaim(
 					claimLookup(workspaceId, lanes[0], "TEST-1001", "worker-one-next", 7),
@@ -417,7 +461,7 @@ describe("the staging-only scheduled Devin dispatcher composition", () => {
 				provider: providerEvidence(),
 			},
 		});
-		await runDurableObjectAlarm(stub);
+		await stub.alarmNow();
 		expect(provider.posts).toHaveLength(0);
 		expect(
 			await stub.readDevinDispatcherClaim(
@@ -442,7 +486,7 @@ describe("the staging-only scheduled Devin dispatcher composition", () => {
 				provider: providerEvidence(),
 			},
 		});
-		await runDurableObjectAlarm(stub);
+		await stub.alarmNow();
 		expect(provider.posts).toHaveLength(0);
 
 		const replayedTodo = trackEvidence(workspaceId, lanes[0], "TEST-1001", 7, {
@@ -452,7 +496,7 @@ describe("the staging-only scheduled Devin dispatcher composition", () => {
 		});
 		await stub.setDevinDispatcherEvidence("worker-one", replayedTodo, providerEvidence());
 		await forceWatchdogsDue(stub);
-		await runDurableObjectAlarm(stub);
+		await stub.alarmNow();
 		expect(provider.posts).toHaveLength(0);
 		expect(
 			await stub.readDevinDispatcherClaim(
@@ -483,7 +527,7 @@ describe("the staging-only scheduled Devin dispatcher composition", () => {
 				provider: providerEvidence(),
 			},
 		});
-		await runDurableObjectAlarm(stub);
+		await stub.alarmNow();
 		expect(provider.posts).toHaveLength(0);
 		expect(
 			await stub.readDevinDispatcherClaim(
@@ -517,7 +561,7 @@ describe("the staging-only scheduled Devin dispatcher composition", () => {
 					await stub.writeDevinDispatcherOperator(workspaceId, lanes[0].lane, 1, true, false),
 				).toEqual({ written: false, reason: "generation-not-newer" });
 			}
-			await runDurableObjectAlarm(stub);
+			await stub.alarmNow();
 			expect(
 				await stub.readDevinDispatcherClaim(
 					claimLookup(workspaceId, lanes[0], "TEST-1001", "worker-one-next", 7),
@@ -543,7 +587,7 @@ describe("the staging-only scheduled Devin dispatcher composition", () => {
 				provider: providerEvidence(),
 			},
 		});
-		await runDurableObjectAlarm(stub);
+		await stub.alarmNow();
 		expect(provider.posts).toHaveLength(0);
 		expect(
 			await stub.readDevinDispatcherClaim(
@@ -562,7 +606,7 @@ describe("the staging-only scheduled Devin dispatcher composition", () => {
 				provider: providerEvidence(),
 			},
 		});
-		await runDurableObjectAlarm(stub);
+		await stub.alarmNow();
 		expect(provider.posts).toHaveLength(0);
 		expect(
 			await stub.readDevinDispatcherClaim(
@@ -587,7 +631,7 @@ describe("the staging-only scheduled Devin dispatcher composition", () => {
 				provider: providerEvidence(),
 			},
 		});
-		await runDurableObjectAlarm(stub);
+		await stub.alarmNow();
 		expect(provider.posts).toHaveLength(0);
 		expect(
 			await stub.readDevinDispatcherClaim(
@@ -612,7 +656,7 @@ describe("the staging-only scheduled Devin dispatcher composition", () => {
 		});
 		await stub.setDevinDispatcherSettings({ AGENTS_DEVIN_DISPATCH_FRESHNESS_MS: "250" });
 		await stub.setDevinDispatcherEvidenceDelay("worker-one", 800);
-		await runDurableObjectAlarm(stub);
+		await stub.alarmNow();
 		expect(provider.posts).toHaveLength(0);
 		expect(
 			await stub.readDevinDispatcherClaim(
@@ -638,7 +682,7 @@ describe("the staging-only scheduled Devin dispatcher composition", () => {
 				provider: providerEvidence(),
 			},
 		});
-		await runDurableObjectAlarm(stub);
+		await stub.alarmNow();
 		expect(provider.posts).toHaveLength(0);
 		expect(
 			await stub.readDevinDispatcherClaim(
@@ -664,7 +708,7 @@ describe("the staging-only scheduled Devin dispatcher composition", () => {
 				provider: providerEvidence(),
 			},
 		});
-		await runDurableObjectAlarm(stub);
+		await stub.alarmNow();
 		expect(provider.posts).toHaveLength(0);
 		expect(
 			await stub.readDevinDispatcherClaim(
@@ -688,7 +732,7 @@ describe("the staging-only scheduled Devin dispatcher composition", () => {
 			},
 		});
 		await stub.setDevinDispatcherSettings({ AGENTS_DEVIN_MESSAGE_SENDER_TOKEN: WATCHDOG_TOKEN });
-		await runDurableObjectAlarm(stub);
+		await stub.alarmNow();
 		expect(provider.posts).toHaveLength(0);
 		expect(
 			await stub.readDevinDispatcherClaim(
@@ -719,7 +763,7 @@ describe("the staging-only scheduled Devin dispatcher composition", () => {
 				},
 			});
 			await stub.setDevinDispatcherSettings(override);
-			await runDurableObjectAlarm(stub);
+			await stub.alarmNow();
 			expect(
 				await stub.readDevinDispatcherClaim(
 					claimLookup(workspaceId, lanes[0], "TEST-1001", "worker-one-next", 7),
@@ -745,7 +789,7 @@ describe("the staging-only scheduled Devin dispatcher composition", () => {
 		});
 		// First cycle: both lanes ingest clean evidence while neither waits — the empty
 		// hold records land durably and stay inside their freshness window.
-		await runDurableObjectAlarm(stub);
+		await stub.alarmNow();
 		expect(provider.posts).toHaveLength(0);
 
 		// Second cycle: worker-one waits, but worker-two's current evidence never arrives.
@@ -754,7 +798,7 @@ describe("the staging-only scheduled Devin dispatcher composition", () => {
 		provider.setState("worker-one", "waiting");
 		await stub.setDevinDispatcherEvidence("worker-two", null, providerEvidence());
 		await forceWatchdogsDue(stub);
-		await runDurableObjectAlarm(stub);
+		await stub.alarmNow();
 		expect(provider.posts).toHaveLength(0);
 		expect(
 			await stub.readDevinDispatcherClaim(
@@ -784,7 +828,7 @@ describe("the staging-only scheduled Devin dispatcher composition", () => {
 		// the episode within one poll's budget.
 		for (let alarm = 0; alarm < 4; alarm++) {
 			await forceWatchdogsDue(stub);
-			await runDurableObjectAlarm(stub);
+			await stub.alarmNow();
 		}
 		expect(provider.posts.length).toBe(1);
 	});
@@ -804,7 +848,7 @@ describe("the staging-only scheduled Devin dispatcher composition", () => {
 				provider: providerEvidence(),
 			},
 		});
-		await runDurableObjectAlarm(stub);
+		await stub.alarmNow();
 		expect(provider.posts).toHaveLength(0);
 
 		// The same task at the same revision and timestamp suddenly carries an incident
@@ -820,7 +864,7 @@ describe("the staging-only scheduled Devin dispatcher composition", () => {
 			providerEvidence(),
 		);
 		await forceWatchdogsDue(stub);
-		await runDurableObjectAlarm(stub);
+		await stub.alarmNow();
 		expect(provider.posts).toHaveLength(0);
 		expect(
 			await stub.readDevinDispatcherClaim(
@@ -842,7 +886,7 @@ describe("the staging-only scheduled Devin dispatcher composition", () => {
 			providerEvidence(),
 		);
 		await forceWatchdogsDue(stub);
-		await runDurableObjectAlarm(stub);
+		await stub.alarmNow();
 		expect(provider.posts).toHaveLength(0);
 		expect(
 			await stub.readDevinDispatcherClaim(
@@ -870,7 +914,7 @@ describe("the staging-only scheduled Devin dispatcher composition", () => {
 		});
 		// First cycle: the original observation is waiting, but the re-read already sees
 		// the session working — nothing sends, and the episode's READY is durably revoked.
-		await runDurableObjectAlarm(stub);
+		await stub.alarmNow();
 		expect(provider.posts).toHaveLength(0);
 		await runInDurableObject(
 			stub as never,
@@ -891,7 +935,7 @@ describe("the staging-only scheduled Devin dispatcher composition", () => {
 		provider.flip = {};
 		provider.setState("worker-one", "waiting");
 		await forceWatchdogsDue(stub);
-		await runDurableObjectAlarm(stub);
+		await stub.alarmNow();
 		expect(provider.posts).toHaveLength(0);
 		expect(
 			await stub.readDevinDispatcherClaim(
@@ -924,7 +968,7 @@ describe("the staging-only scheduled Devin dispatcher composition", () => {
 		// top-level entry racing the re-read, as a real move's would. The hold makes that
 		// ordering explicit; wall-clock delays lose it under parallel load.
 		provider.holdReread = true;
-		const alarm = runDurableObjectAlarm(stub);
+		const alarm = stub.alarmNow();
 		while ((provider.sessionReads.get("worker-one") ?? 0) < 2) {
 			await new Promise((resolve) => setTimeout(resolve, 1));
 		}
@@ -966,7 +1010,7 @@ describe("the staging-only scheduled Devin dispatcher composition", () => {
 		provider.flip = {};
 		provider.setState("worker-one", "waiting");
 		await forceWatchdogsDue(stub);
-		await runDurableObjectAlarm(stub);
+		await stub.alarmNow();
 		expect(provider.posts).toHaveLength(0);
 		expect(
 			await stub.readDevinDispatcherClaim(
@@ -991,7 +1035,7 @@ describe("the staging-only scheduled Devin dispatcher composition", () => {
 			},
 		});
 		await stub.setDevinDispatcherSettings({ AGENTS_DEVIN_DISPATCH_FRESHNESS_MS: "500" });
-		await runDurableObjectAlarm(stub);
+		await stub.alarmNow();
 		expect(provider.posts).toHaveLength(0);
 		expect(
 			await stub.readDevinDispatcherClaim(
@@ -1953,7 +1997,7 @@ describe("the production Track hook composition", () => {
 		workspaceId: string,
 		extraSettings: Record<string, string | null> = {},
 	) {
-		const stub = env.REGISTRY_STAGING.getByName(workspaceId);
+		const stub = await heldRegistry(workspaceId);
 		await stub.setDevinDispatcherSettings({
 			...settings(workspaceId),
 			AGENTS_DEVIN_TRACK_HOOK: trackHookSetting(workspaceId),
@@ -1975,7 +2019,7 @@ describe("the production Track hook composition", () => {
 		vi.stubGlobal("fetch", routedFetch(provider, track));
 		const stub = await prepareHooked(workspaceId);
 
-		await runDurableObjectAlarm(stub);
+		await stub.alarmNow();
 
 		expect(provider.posts).toHaveLength(2);
 		for (const [index, lane] of lanes.entries()) {
@@ -2002,6 +2046,21 @@ describe("the production Track hook composition", () => {
 			claimLookup(workspaceId, lanes[0], "TEST-1001", "worker-one-next", 7),
 		);
 		expect(JSON.stringify(firstClaim)).not.toContain(HOOK_CREDENTIAL);
+	});
+
+	it("leaves the hooked lanes to the test when the alarm armed during set-up fires on its own", async () => {
+		const workspaceId = "hook-own-alarm";
+		const provider = new FakeProvider({ "worker-one": "waiting", "worker-two": "waiting" });
+		const track = new FakeTrack();
+		vi.stubGlobal("fetch", routedFetch(provider, track));
+		const stub = await prepareHooked(workspaceId);
+		await untilArmedAlarmFired(stub);
+		expect(provider.sessionReads.size).toBe(0);
+		expect(track.posts).toHaveLength(0);
+
+		await stub.alarmNow();
+
+		expect(provider.posts).toHaveLength(2);
 	});
 
 	it("sees a hold injected during the delayed provider and episode reads, because the shared Track read is last", async () => {
@@ -2031,7 +2090,7 @@ describe("the production Track hook composition", () => {
 		vi.stubGlobal("fetch", routedFetch(provider, track));
 		const stub = await prepareHooked(workspaceId);
 
-		await runDurableObjectAlarm(stub);
+		await stub.alarmNow();
 
 		// The shared read did happen — pre-pass two plus shared two — and it was late
 		// enough to see the hold: no candidate proceeded, nothing was posted or claimed.
@@ -2071,7 +2130,7 @@ describe("the production Track hook composition", () => {
 				await stub.setDevinDispatcherEvidence(lane.bindingId, null, evidenceValue);
 			}
 
-			await runDurableObjectAlarm(stub);
+			await stub.alarmNow();
 
 			// Exactly the two pre-pass admission reads: no lane was eligible, so the shared
 			// final read was never spent and nothing was posted.
@@ -2092,7 +2151,7 @@ describe("the production Track hook composition", () => {
 			providerEvidence({ billing: "paid" }),
 		);
 
-		await runDurableObjectAlarm(stub);
+		await stub.alarmNow();
 
 		// The valid sibling dispatches; the paid lane never does.
 		expect(provider.posts).toHaveLength(1);
@@ -2121,7 +2180,7 @@ describe("the production Track hook composition", () => {
 		);
 		await stub.setDevinDispatcherProviderRegress("worker-one", 1);
 
-		await runDurableObjectAlarm(stub);
+		await stub.alarmNow();
 
 		// Exactly the two pre-pass admission reads: the regression is rejected before the
 		// shared all-lane Track network is spent, so no claim and no POST exist.
@@ -2148,7 +2207,7 @@ describe("the production Track hook composition", () => {
 			if (bindingId === "worker-one" && reads >= 2) provider.heldReReads.add("worker-one");
 		};
 
-		const alarm = runDurableObjectAlarm(stub);
+		const alarm = stub.alarmNow();
 		// Wait until lane one's final episode re-read is in flight (and held).
 		await vi.waitFor(
 			() => {
@@ -2209,7 +2268,7 @@ describe("the production Track hook composition", () => {
 			vi.stubGlobal("fetch", routedFetch(provider, track));
 			const stub = await prepareHooked(workspaceId);
 
-			await runDurableObjectAlarm(stub);
+			await stub.alarmNow();
 
 			// Both candidates stop: there is exactly one snapshot, so no candidate can
 			// proceed from an older positive while the other sees the hold.
@@ -2240,7 +2299,7 @@ describe("the production Track hook composition", () => {
 		vi.stubGlobal("fetch", routedFetch(provider, track));
 		const stub = await prepareHooked(workspaceId);
 
-		await runDurableObjectAlarm(stub);
+		await stub.alarmNow();
 
 		expect(provider.posts).toHaveLength(0);
 		expect(
@@ -2263,7 +2322,7 @@ describe("the production Track hook composition", () => {
 			const track = new FakeTrack();
 			vi.stubGlobal("fetch", routedFetch(provider, track));
 			const stub = await prepareHooked(workspaceId, extra);
-			await runDurableObjectAlarm(stub);
+			await stub.alarmNow();
 			expect(provider.posts).toHaveLength(0);
 			expect(
 				await stub.readDevinDispatcherClaim(

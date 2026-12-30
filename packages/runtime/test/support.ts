@@ -1,5 +1,8 @@
 /** What the runtime's tests share: a chat socket, and a model that answers as a provider does. */
-import { vi } from "vitest";
+import { runInDurableObject } from "cloudflare:test";
+import { env } from "cloudflare:workers";
+import { expect, vi } from "vitest";
+import { type ConversationAgent, destroyConversationObject } from "../src";
 import { CHAT_SESSION_HEADER, type ChatSession } from "../src/chat-session";
 import type { ScriptedAnswer } from "./fake-sandbox";
 
@@ -32,6 +35,24 @@ export async function connect(
 	if (!socket) throw new Error(`No WebSocket: ${response.status}`);
 	socket.accept();
 	return socket;
+}
+
+/**
+ * Destroys a conversation and waits until its object has started afresh, then returns a stub of the
+ * new one. The SDK aborts the object just after it answers, so until then any call, not only the
+ * first, can fail with `destroyed`; the abort also breaks every stub that was connected to it.
+ */
+export async function destroyAndRestart(stub: DurableObjectStub<ConversationAgent>) {
+	const before = new WeakSet<object>();
+	await runInDurableObject(stub, (instance) => {
+		before.add(instance);
+	});
+	await destroyConversationObject(stub);
+	return vi.waitFor(async () => {
+		const fresh = env.CONVERSATIONS.get(stub.id);
+		expect(await runInDurableObject(fresh, (instance) => before.has(instance))).toBe(false);
+		return fresh;
+	});
 }
 
 export interface Turn {

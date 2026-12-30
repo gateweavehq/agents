@@ -68,10 +68,15 @@ describe("optional code access on the operator MCP endpoint", () => {
 				const next = post
 					? await agents.fetch(`${authorize.origin}${authorize.pathname}?scope=agents:code`, {
 							method: "POST",
-							headers: { cookie, origin, "content-type": "application/x-www-form-urlencoded" },
+							headers: {
+								cookie,
+								origin,
+								"content-type": "application/x-www-form-urlencoded",
+								accept: "application/json",
+							},
 							body: authorize.searchParams,
 						})
-					: await agents.fetch(authorize, { headers: { cookie } });
+					: await agents.fetch(authorize, { headers: { cookie, accept: "application/json" } });
 				expect(next.status).toBe(200);
 				const consent = new URL(((await next.json()) as { url: string }).url, origin);
 				expect(consent.pathname).toBe("/oauth/consent");

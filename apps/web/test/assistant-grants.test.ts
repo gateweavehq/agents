@@ -117,7 +117,9 @@ async function reapproveOperator(cookie: string, clientId: string, scope: string
 		code_challenge_method: "S256",
 		state: `reapproval-${crypto.randomUUID()}`,
 	}).toString();
-	const response = await agents.fetch(authorize, { headers: { cookie } });
+	const response = await agents.fetch(authorize, {
+		headers: { cookie, accept: "application/json" },
+	});
 	expect(response.status).toBe(200);
 	const consent = new URL(((await response.json()) as { url: string }).url, origin);
 	expect(consent.pathname).toBe("/oauth/consent");

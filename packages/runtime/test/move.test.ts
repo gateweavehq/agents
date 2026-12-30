@@ -8,8 +8,8 @@ import {
 } from "@gateweave/agents-registry";
 import { getAgentByName } from "agents";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { conversationName, destroyConversationObject, MOVED_IN } from "../src";
-import { anthropicStream, ask, connect, fakeModel, KEY } from "./support";
+import { conversationName, MOVED_IN } from "../src";
+import { anthropicStream, ask, connect, destroyAndRestart, fakeModel, KEY } from "./support";
 
 // Moving a workspace's registry and conversations to other Durable Objects (`move.ts` in the
 // registry package), as the app does to keep them in a jurisdiction. Local workerd has no
@@ -178,7 +178,7 @@ describe("moving a workspace", () => {
 
 	it("completes a queued delete when the old conversation is already empty", async () => {
 		const { registry, stub, conversationId, workspaceId } = await workspaceWithTalk();
-		await destroyConversationObject(stub);
+		await destroyAndRestart(stub);
 		const forget = vi.fn(async () => {
 			const old = env.CONVERSATIONS.getByName(conversationName(workspaceId, conversationId));
 			expect(await old.moveForget()).toBe("empty");

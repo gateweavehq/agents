@@ -103,7 +103,9 @@ async function connect(cookie: string, scope: string) {
 	const authorize = provider.authorizationUrl;
 	if (!authorize) throw new Error("The client was never sent to authorize");
 	authorize.searchParams.set("scope", scope);
-	const toConsent = await agents.fetch(authorize, { headers: { cookie } });
+	const toConsent = await agents.fetch(authorize, {
+		headers: { cookie, accept: "application/json" },
+	});
 	const consent = new URL(((await toConsent.json()) as { url: string }).url, origin);
 	const decision = await authApi(agents, origin, "/oauth2/consent", cookie, {
 		accept: true,
