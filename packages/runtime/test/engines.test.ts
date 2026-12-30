@@ -55,8 +55,17 @@ describe("why an engine stopped without saying", () => {
 	});
 
 	it("is the sandbox's memory when it was killed sooner", () => {
-		expect(describeUnfinished("OpenCode", { code: 137, seconds: 90, log: "ignored" })).toBe(
+		expect(describeUnfinished("OpenCode", { code: 137, seconds: 90, log: "" })).toBe(
 			"OpenCode was killed before it finished, most likely because the sandbox ran out of memory.",
+		);
+	});
+
+	it("keeps the end of the log when the time or memory limit stopped it", () => {
+		expect(describeUnfinished("OpenCode", { code: 137, seconds: 90, log: "a\nb" })).toBe(
+			"OpenCode was killed before it finished, most likely because the sandbox ran out of memory. The end of its log:\na\nb",
+		);
+		expect(describeUnfinished("Codex", { code: 124, seconds: ENGINE_SECONDS, log: "a" })).toBe(
+			`Codex ran for ${ENGINE_SECONDS / 60} minutes, the most one message may take. The end of its log:\na`,
 		);
 	});
 
