@@ -35,6 +35,10 @@ const checkRunPage = object({
 				status: string(),
 				conclusion: v.nullable(string()),
 				app: v.nullable(object({ id: positiveNumber })),
+				// What the check says of itself: text from outside, cut before it goes anywhere.
+				output: v.optional(
+					v.nullable(object({ title: v.nullish(string()), summary: v.nullish(string()) })),
+				),
 			}),
 		),
 		maxLength(100),
@@ -56,6 +60,8 @@ export interface CheckRunNow {
 	head: string;
 	status: string;
 	conclusion: string | null;
+	title: string | null;
+	summary: string | null;
 }
 
 const path = ({ owner, name }: RepositoryName) =>
@@ -83,6 +89,9 @@ export async function pullRequestNow(
 		baseRepositoryId: base.repo.id,
 	};
 }
+
+/** The most kept of a check's title or summary. */
+const OUTPUT_LIMIT = 2000;
 
 /** GitHub's limit for a page, and how many pages are read before a suite is too large to judge. */
 const PER_PAGE = 100;
@@ -118,6 +127,8 @@ export async function checkSuiteRuns(
 				head: run.head_sha,
 				status: run.status,
 				conclusion: run.conclusion,
+				title: run.output?.title?.slice(0, OUTPUT_LIMIT) ?? null,
+				summary: run.output?.summary?.slice(0, OUTPUT_LIMIT) ?? null,
 			});
 		}
 		if (found.length >= total_count) return found;

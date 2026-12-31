@@ -81,6 +81,7 @@ import m0079 from "./0079_clever_scarecrow.sql";
 import m0080 from "./0080_case_runs.sql";
 import m0081 from "./0081_case_message.sql";
 import m0082 from "./0082_sweet_tana_nile.sql";
+import m0083 from "./0083_naive_sheva_callister.sql";
 import journal from "./meta/_journal.json";
 
 export default {
@@ -169,5 +170,6 @@ export default {
 		m0080,
 		m0081,
 		m0082,
+		m0083,
 	},
 };

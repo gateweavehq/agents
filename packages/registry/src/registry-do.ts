@@ -15,6 +15,7 @@ import {
 	type Conversation,
 	canonicalGitHubId,
 	checkContinuationSettings,
+	conversationBranch,
 	type EnvRefusal,
 	type EnvSecret,
 	type EnvSecretInput,
@@ -165,9 +166,16 @@ import type { BackupRow } from "./backup";
 import { type BudgetSettings, RegistryBudget } from "./budget";
 import {
 	type CheckReceipt,
+	type CheckReceiptReason,
 	checkOptIn,
+	checkReceipt,
+	checkTurnsOf,
 	listCheckReceipts,
 	nextCheckReceiptAt,
+	nextCheckSweepAt,
+	settleCheckReceipt,
+	startCheckReceipt,
+	sweepCheckReceipts,
 } from "./check-continuations";
 import type { ChecksSet } from "./checks";
 import type { CodeAccess, CodeReader, CodeReading } from "./code-readers";
@@ -400,6 +408,7 @@ import {
 	getRun,
 	hasRuns,
 	keyedProviderCost,
+	latestRunStatus,
 	nextRunExpiryAt,
 	recordRunPullRequest,
 	refuseRun,
@@ -481,6 +490,7 @@ import {
 	dueSchedules,
 	matchesScriptedExecution,
 	nextScheduleAt,
+	onTurn,
 	releaseEnrollment,
 	releaseEvidence,
 	releaseExecutionContext,
@@ -697,6 +707,9 @@ function devinDispatchEvidenceFreshnessMs(env: unknown): number {
 	return Math.min(parsed, DEVIN_DISPATCH_EVIDENCE_FRESHNESS_MS);
 }
 
+/** How long a fresh read's clearance holds for the turn it asked for. */
+const CHECK_CLEARED_MS = 2 * 60 * 1000;
+
 /** A repository's connection and its opt-in to continue after failed checks. */
 export type CheckContinuationRepository = ReviewContinuationRepositoryBinding & {
 	optInRevision: string | null;
@@ -873,6 +886,7 @@ export class RegistryDO extends DurableObject {
 			registryId: this.ctx.id.toString(),
 			active: () => !moveStateNow(this.ctx.storage, Date.now()) && !this.workspaceIsDeleted(),
 			binding: (repositoryId) => this.#connectedGitHubRepository(repositoryId),
+			startTurn: (turn) => this.startCheckTurn(turn),
 		});
 		this.#pullRequestReviews = new RegistryPullRequestReviews({
 			db: this.#db,
@@ -5049,6 +5063,151 @@ export class RegistryDO extends DurableObject {
 		return recorded;
 	}
 
+	/**
+	 * Begins the run of a failed check's turn, for the runtime alone, in the conversation that
+	 * owns the pull request. Everything the fresh read found locally is asked again here, and
+	 * the run, the receipt's mapping to it and the cap's count are one write.
+	 */
+	async beginCheckTurn(
+		conversationId: string,
+		receiptId: string,
+		attemptId: string,
+		text: string,
+	): Promise<ConversationTurn | ProviderRefusal> {
+		const conversation = zodParse(id, conversationId);
+		const receipt = zodParse(id, receiptId);
+		const attempt = zodParse(id, attemptId);
+		const message = zodParse(textAtMost(REVIEW_MESSAGE_LIMIT), text);
+		const gone = refused("This failed check has no turn to take");
+
+		/** The receipt if this attempt still holds it, and whether a turn may begin now. */
+		const admission = () => {
+			const found = checkReceipt(this.#db, receipt);
+			if (
+				!this.#checkContinuations.turnsOn() ||
+				found?.status !== "queued" ||
+				found.attemptId !== attempt ||
+				found.clearedAt === null ||
+				Date.now() - found.clearedAt > CHECK_CLEARED_MS
+			)
+				return null;
+			const end = (reason: CheckReceiptReason) => {
+				settleCheckReceipt(this.#db, found.id, reason, Date.now());
+				return null;
+			};
+			const local = this.#checkContinuations.local(found);
+			if (typeof local === "string") return end(local);
+			const { owned, optIn } = local;
+			if (owned.conversationId !== conversation) return end("ownership");
+			const parties = conversationParties(this.#db, conversation);
+			if (
+				!parties ||
+				parties.rootId !== null ||
+				parties.replayOf !== null ||
+				parties.caseOf !== null ||
+				owned.branch !== conversationBranch(conversation) ||
+				(parties.triggerId !== null && !this.#triggerTakesCheckTurns(parties.triggerId))
+			)
+				return end("conversation");
+			const plan = this.#planTurn(parties);
+			if ("status" in plan) return end("turn_refused");
+			const repository = agentRepository(this.#db, plan.agent.agentId);
+			if (
+				plan.agent.agentId !== owned.agentId ||
+				!repository ||
+				"problem" in repository ||
+				repository.externalId !== found.externalId ||
+				repository.installationId !== optIn.installationId
+			)
+				return end("conversation");
+			// A run a person stopped waits for that person.
+			if (latestRunStatus(this.#db, conversation) === "stopped") return end("waiting_for_owner");
+			if (checkTurnsOf(this.#db, found.externalId, found.pullNumber) >= optIn.maxTurnsPerPr)
+				return end("cap_reached");
+			if (onTurn(this.#db, conversation, Date.now())) {
+				this.#checkContinuations.defer(found);
+				return null;
+			}
+			return { found, parties, plan };
+		};
+		const declined = (refusal: TurnRefusal, found: CheckReceipt) => {
+			if (refusal.trackReason === "waiting-for-slot" || refusal.trackReason === "budget-limit") {
+				this.#checkContinuations.defer(found);
+			} else {
+				settleCheckReceipt(this.#db, found.id, "turn_refused", Date.now());
+			}
+			return refused(refusal.message);
+		};
+
+		const before = this.#write(() => (this.workspaceIsDeleted() ? null : admission()));
+		if (!before) return gone;
+		const { plan } = before;
+		const prepared = await this.#prepareTurn(conversation, plan.agent, plan.position, true);
+		if ("status" in prepared) {
+			return this.#write(() => {
+				const now = admission();
+				return now ? declined(prepared, now.found) : gone;
+			});
+		}
+		const turn = this.#write((): ConversationTurn | ProviderRefusal => {
+			if (this.workspaceIsDeleted()) return gone;
+			// Another check, a person or an admin may have been first while the key was opened.
+			const admitted = admission();
+			if (!admitted || admitted.plan.agent.agentId !== plan.agent.agentId) return gone;
+			const cap = this.#budget.providerAdmissionRefusal(plan.agent);
+			if (cap) return declined(cap, admitted.found);
+			const over = prepared.sandbox
+				? this.#budget.sandboxLimitRefusal(conversation, plan.agent)
+				: null;
+			if (over) return declined(over, admitted.found);
+			const now = Date.now();
+			noteTurn(this.#db, conversation, message, now);
+			const runId = beginRun(
+				this.#db,
+				{
+					agent: plan.agent,
+					conversationId: conversation,
+					startedBy: admitted.parties.startedBy,
+					teamPath: plan.position?.path ?? null,
+					sandbox: prepared.sandbox,
+					runId: prepared.preparedRunId,
+					reservation: prepared.reservation,
+				},
+				now,
+			);
+			this.ctx.storage.kv.delete(admissionKey(runId));
+			startCheckReceipt(this.#db, admitted.found, runId, now);
+			// Not a person's turn: what it reads is text from outside, as a trigger's is.
+			return publicTurn(prepared, runId, { origin: "trigger" });
+		});
+		if (!("status" in turn)) await this.#scheduleAlarm();
+		return turn;
+	}
+
+	/** A trigger's conversation takes such a turn only while its trigger is an ordinary, live one. */
+	#triggerTakesCheckTurns(triggerId: string): boolean {
+		const trigger = triggerRow(this.#db, triggerId);
+		return Boolean(
+			trigger?.active &&
+				!trigger.pullRequest &&
+				!trigger.mailIngress &&
+				!releaseEnrollment(this.#db, triggerId),
+		);
+	}
+
+	/**
+	 * Has the runtime take a failed check's turn. It is not this package's to reach, so here it
+	 * cannot: the app's `RegistryDO` does (`apps/web/src/server/registry-do.ts`).
+	 */
+	protected async startCheckTurn(_turn: {
+		conversationId: string;
+		receiptId: string;
+		attemptId: string;
+		text: string;
+	}): Promise<TriggerTurnOutcome> {
+		throw new Error("This server cannot start conversations");
+	}
+
 	/** What became of the failed check suites; the app has no page for it yet. */
 	listCheckReceipts(): CheckReceipt[] {
 		return listCheckReceipts(this.#db);
@@ -5421,6 +5580,7 @@ export class RegistryDO extends DurableObject {
 		await this.#retrySandboxSettlements();
 		await this.#runSchedules();
 		await this.#runReviews();
+		sweepCheckReceipts(this.#db, Date.now());
 		await this.#checkContinuations.run();
 		const due = dueScans(this.#db, Date.now(), SCANS_PER_ALARM);
 		for (const request of due) await this.#scan(request);
@@ -5744,6 +5904,7 @@ export class RegistryDO extends DurableObject {
 			nextScheduleAt(this.#db),
 			nextReviewAt(this.#db),
 			nextCheckReceiptAt(this.#db),
+			nextCheckSweepAt(this.#db),
 			nextRunExpiryAt(this.#db),
 			nextDestroyAt(this.#db),
 			nextTrackReportAt(this.#db),

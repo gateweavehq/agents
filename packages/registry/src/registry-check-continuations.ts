@@ -1,14 +1,22 @@
 /**
  * The registry's side of failed check suites (AGT-221): intake is a queue write, and the alarm
- * reads GitHub outside any write before it judges a receipt. Nothing here starts a turn.
+ * reads GitHub outside any write before it judges a receipt. A receipt that passes is handed to
+ * the runtime for its turn, which `RegistryDO.beginCheckTurn` begins, and only while the
+ * deployment has turns switched on.
  */
 import { checkSuiteRuns, GitHubError, pullRequestNow, sharedApp } from "@gateweave/agents-github";
+import { checkContinuationMessage } from "@gateweave/agents-model";
 import { and, eq, isNull } from "drizzle-orm";
 import {
 	type CheckReceipt,
 	type CheckReceiptReason,
 	checkOptIn,
+	checkReceipt,
+	checkTurnsOf,
 	claimDueCheckReceipts,
+	clearCheckReceipt,
+	deferCheckReceipt,
+	failingChecks,
 	headAlreadyAdmitted,
 	insertCheckReceipt,
 	judgeFreshRead,
@@ -27,6 +35,16 @@ export const CHECK_RECEIPTS_PER_ALARM = 3;
 const LEASE_MS = 2 * 60 * 1000;
 const RETRY_MS = 60 * 1000;
 export const CHECK_ATTEMPTS = 5;
+/** How often a receipt whose conversation is busy is judged again, and for how long. */
+const BUSY_RETRY_MS = 5 * 60 * 1000;
+export const CHECK_BUSY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * The deployment's switch for turns after failed checks. Off unless the variable is exactly `on`.
+ */
+export interface CheckContinuationEnv {
+	CHECK_CONTINUATION?: string;
+}
 
 export interface CheckSuiteDelivery {
 	externalId: string;
@@ -40,7 +58,7 @@ export interface CheckSuiteDelivery {
 
 interface Host {
 	db: Db;
-	env: () => SourceEnv;
+	env: () => SourceEnv & CheckContinuationEnv;
 	write: <T>(fn: () => T) => T;
 	/** The registry's id, which an opt-in is bound to. */
 	registryId: string;
@@ -48,6 +66,13 @@ interface Host {
 	active: () => boolean;
 	/** The repository's live connection as the registry knows it, or null. */
 	binding: (repositoryId: string) => ReviewContinuationRepositoryBinding | null;
+	/** Has the runtime take the turn in the conversation; the registry begins it from there. */
+	startTurn: (turn: {
+		conversationId: string;
+		receiptId: string;
+		attemptId: string;
+		text: string;
+	}) => Promise<unknown>;
 }
 
 export class RegistryCheckContinuations {
@@ -129,8 +154,12 @@ export class RegistryCheckContinuations {
 		for (const receipt of due) await this.#judge(receipt);
 	}
 
+	turnsOn(): boolean {
+		return this.#host.env().CHECK_CONTINUATION === "on";
+	}
+
 	/** What the registry itself says against the receipt, or what a fresh read needs. */
-	#local(receipt: CheckReceipt) {
+	local(receipt: CheckReceipt) {
 		const allowed = this.#optIn(receipt.repositoryId);
 		if (typeof allowed === "string") return allowed;
 		const { optIn } = allowed;
@@ -142,7 +171,7 @@ export class RegistryCheckContinuations {
 		);
 		if (!owned) return "ownership" as const;
 		if (!owned.oracleClean) return "waiting_for_owner" as const;
-		if (headAlreadyAdmitted(this.#host.db, receipt)) return "coalesced" as const;
+		if (headAlreadyAdmitted(this.#host.db, receipt, this.turnsOn())) return "coalesced" as const;
 		return { optIn, repository, owned };
 	}
 
@@ -152,8 +181,18 @@ export class RegistryCheckContinuations {
 		});
 	}
 
+	/** Puts off a receipt that cannot have its turn yet; one that waited too long ends. */
+	defer(receipt: CheckReceipt): void {
+		const now = Date.now();
+		if (now - receipt.receivedAt >= CHECK_BUSY_MS) {
+			settleCheckReceipt(this.#host.db, receipt.id, "conversation_busy", now);
+		} else {
+			deferCheckReceipt(this.#host.db, receipt.id, now + BUSY_RETRY_MS);
+		}
+	}
+
 	async #judge(receipt: CheckReceipt): Promise<void> {
-		const before = this.#local(receipt);
+		const before = this.local(receipt);
 		if (typeof before === "string") return this.#settle(receipt, before);
 		const { GITHUB_APP_ID: appId, GITHUB_APP_PRIVATE_KEY: privateKey } = this.#host.env();
 		if (!appId || !privateKey) return this.#settle(receipt, "github_unconfigured");
@@ -188,14 +227,50 @@ export class RegistryCheckContinuations {
 			return;
 		}
 		// Everything local again, in the write that ends the receipt: the reads took a while.
-		this.#host.write(() => {
-			if (!this.#host.active()) return;
-			const now = this.#local(receipt);
+		const turn = this.#host.write(() => {
+			if (!this.#host.active()) return null;
+			const now = this.local(receipt);
 			const reason =
-				typeof now === "string"
-					? now
-					: (judgeFreshRead(receipt, now.optIn, now.owned, pull, checks) ?? "not_enabled");
-			settleCheckReceipt(this.#host.db, receipt.id, reason, Date.now());
+				typeof now === "string" ? now : judgeFreshRead(receipt, now.optIn, now.owned, pull, checks);
+			if (typeof now === "string" || reason !== null || !this.turnsOn()) {
+				settleCheckReceipt(this.#host.db, receipt.id, reason ?? "not_enabled", Date.now());
+				return null;
+			}
+			const used = checkTurnsOf(this.#host.db, receipt.externalId, receipt.pullNumber);
+			if (used >= now.optIn.maxTurnsPerPr) {
+				settleCheckReceipt(this.#host.db, receipt.id, "cap_reached", Date.now());
+				return null;
+			}
+			const attemptId = crypto.randomUUID();
+			clearCheckReceipt(this.#host.db, receipt.id, attemptId, Date.now());
+			return {
+				conversationId: now.owned.conversationId,
+				receiptId: receipt.id,
+				attemptId,
+				text: checkContinuationMessage({
+					repository: `${now.repository.owner}/${now.repository.name}`,
+					number: receipt.pullNumber,
+					head: receipt.headSha,
+					checks: Array.isArray(checks) ? failingChecks(receipt, now.optIn, checks) : [],
+					turn: used + 1,
+					maxTurns: now.optIn.maxTurnsPerPr,
+				}),
+			};
 		});
+		if (!turn) return;
+		try {
+			await this.#host.startTurn(turn);
+		} catch (error) {
+			console.error("registry: a turn after a failed check could not be started", {
+				attempts: receipt.attempts,
+				error: error instanceof Error ? error.name : "failure",
+			});
+		}
+		// Begun, ended and put off receipts no longer hold this attempt. One that does was never
+		// asked about, and is tried again after its lease, a few times only.
+		const after = checkReceipt(this.#host.db, receipt.id);
+		if (after?.status === "queued" && after.attemptId === turn.attemptId) {
+			if (receipt.attempts >= CHECK_ATTEMPTS) this.#settle(receipt, "turn_failed");
+		}
 	}
 }

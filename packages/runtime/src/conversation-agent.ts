@@ -835,6 +835,33 @@ ${runPageNote(runs, turn.runId)}`
 	}
 
 	/**
+	 * Takes a turn for a failed check on this conversation's pull request (the registry's
+	 * `beginCheckTurn` decides). The message is shown as an event and counts as text from
+	 * outside. Nobody waits for the answer.
+	 */
+	async checkTurn(receiptId: string, attemptId: string, text: string): Promise<TriggerTurnOutcome> {
+		const { conversationId, registry } = this.#parties();
+		const turn = await registry.beginCheckTurn(conversationId, receiptId, attemptId, text);
+		if ("status" in turn) return { runId: null, error: turn.message };
+		const message: UIMessage = {
+			id: crypto.randomUUID(),
+			role: "user",
+			metadata: TRIGGER_MESSAGE_METADATA,
+			parts: [{ type: "text", text }],
+		};
+		// This conversation may be a person's, with a message of theirs waiting: the turn is
+		// handed over only when this one's place in the queue comes, so theirs cannot take it.
+		const done = this.saveMessages((messages) => {
+			this.#begun = turn;
+			return [...messages, message];
+		});
+		this.keepAliveWhile(() => done).catch((error: unknown) =>
+			console.error("A failed check's turn failed", failureForLogs(error)),
+		);
+		return { runId: turn.runId };
+	}
+
+	/**
 	 * Takes the one turn a review's delivery opened this conversation for. The registry says which
 	 * pull request, at which head, in which repository; the pull request and its diff are read from
 	 * GitHub, and the turn's message is made of them alone (`prepareReview`). A pull request that is
