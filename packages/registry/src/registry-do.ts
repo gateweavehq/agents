@@ -404,11 +404,13 @@ import {
 	deliveryOf,
 	dueSchedules,
 	matchesScriptedExecution,
+	nextDeliverySweepAt,
 	nextScheduleAt,
 	releaseEnrollment,
 	releaseEvidence,
 	releaseOrdinaryFence,
 	settleDelivery,
+	sweepTriggerDeliveries,
 	triggerPlace,
 	triggerRow,
 	verifyDelivery,
@@ -2347,6 +2349,8 @@ export class RegistryDO extends DurableObject {
 			return { ...admitted, text: triggerMessage(current.prompt, genericBody) };
 		});
 		this.#publishTrackReports(report);
+		// Whatever was recorded is deleted in time, also when nothing else wakes the registry.
+		await this.#scheduleAlarm();
 		return receipt;
 	}
 
@@ -3332,6 +3336,7 @@ export class RegistryDO extends DurableObject {
 		await this.#runSchedules();
 		await this.#runReviews();
 		sweepCheckReceipts(this.#db, Date.now());
+		this.#write(() => sweepTriggerDeliveries(this.#db, Date.now()));
 		await this.#checkContinuations.run();
 		const due = dueScans(this.#db, Date.now(), SCANS_PER_ALARM);
 		for (const request of due) await this.#scan(request);
@@ -3656,6 +3661,7 @@ export class RegistryDO extends DurableObject {
 			nextReviewAt(this.#db),
 			nextCheckReceiptAt(this.#db),
 			nextCheckSweepAt(this.#db),
+			nextDeliverySweepAt(this.#db),
 			nextRunExpiryAt(this.#db),
 			nextDestroyAt(this.#db),
 			nextTrackReportAt(this.#db),
