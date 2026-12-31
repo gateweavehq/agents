@@ -660,6 +660,17 @@ export interface Run {
 	pullRequest: RunPullRequest | null;
 	/** The run this one replays from one of its steps; null for any other. */
 	replayOf: string | null;
+	/** The failed check that started it; null for any other run. */
+	checkStart: RunCheckStart | null;
+}
+
+/** What a run that a failed check started says of it. The names are text, never markup. */
+export interface RunCheckStart {
+	/** `owner/name`, of the pull request the check failed on. */
+	repository: string;
+	number: number;
+	/** The designated checks that had failed. */
+	checks: string[];
 }
 
 /** A pull request on GitHub that a run opened or pushed to. */

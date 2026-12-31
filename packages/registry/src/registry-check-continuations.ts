@@ -242,7 +242,9 @@ export class RegistryCheckContinuations {
 				return null;
 			}
 			const attemptId = crypto.randomUUID();
-			clearCheckReceipt(this.#host.db, receipt.id, attemptId, Date.now());
+			const failed = Array.isArray(checks) ? failingChecks(receipt, now.optIn, checks) : [];
+			const names = [...new Set(failed.map((check) => check.name))];
+			clearCheckReceipt(this.#host.db, receipt.id, attemptId, names, Date.now());
 			return {
 				conversationId: now.owned.conversationId,
 				receiptId: receipt.id,
@@ -251,7 +253,7 @@ export class RegistryCheckContinuations {
 					repository: `${now.repository.owner}/${now.repository.name}`,
 					number: receipt.pullNumber,
 					head: receipt.headSha,
-					checks: Array.isArray(checks) ? failingChecks(receipt, now.optIn, checks) : [],
+					checks: failed,
 					turn: used + 1,
 					maxTurns: now.optIn.maxTurnsPerPr,
 				}),

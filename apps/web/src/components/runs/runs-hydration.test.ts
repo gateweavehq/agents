@@ -48,6 +48,7 @@ const run: RunEntry = {
 	triggerName: null,
 	pullRequest: null,
 	replayOf: null,
+	checkStart: null,
 	total: {
 		runs: 1,
 		running: 1,

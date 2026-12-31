@@ -7,6 +7,7 @@ import {
 	agentDefinitionInput,
 	agentDefinitionUpdate,
 	agentPinInput,
+	type CheckContinuationSettings,
 	checkContinuationSettings,
 	isKeyedProvider,
 	type LibraryEntry,
@@ -64,6 +65,7 @@ import {
 import { createServerFn } from "@tanstack/react-start";
 import * as v from "valibot";
 import { changedFields, hostOf } from "#/lib/audit-events";
+import { CHANGED_ELSEWHERE } from "#/lib/check-continuation";
 import type { FirstStepsFacts } from "#/lib/first-steps";
 import { saveChecksWithAudit } from "#/lib/repository-checks-audit";
 import { rowId, rowOf, workspaceSlug, zodShapedValidator } from "#/lib/validator";
@@ -654,7 +656,37 @@ export const checkContinuationInput = strictObject({
 	slug: workspaceSlug,
 	repositoryId: rowId,
 	settings: checkContinuationSettings,
+	/** The revision the form was loaded with; null when nothing had been saved. */
+	revision: v.nullable(rowId),
 });
+
+/**
+ * A repository's opt-in as any member of the workspace may read it, and whether this deployment
+ * starts turns at all. Null for a repository that is not a connected GitHub one of the workspace.
+ */
+export const getCheckContinuation = createServerFn({ method: "GET" })
+	.validator(zodShapedValidator(rowOf("repositoryId")))
+	.handler(
+		async ({
+			data,
+		}): Promise<{
+			on: boolean;
+			settings: CheckContinuationSettings | null;
+			revision: string | null;
+		} | null> => {
+			const registry = await registryOf(data.slug);
+			if (!registry) return null;
+			const found = await registry.checkContinuationRepository(data.repositoryId);
+			if (!found) return null;
+			const { env } = await import("cloudflare:workers");
+			const { CHECK_CONTINUATION } = env as { CHECK_CONTINUATION?: string };
+			return {
+				on: CHECK_CONTINUATION === "on",
+				settings: found.settings,
+				revision: found.optInRevision,
+			};
+		},
+	);
 
 /**
  * An admin's standing opt-in (AGT-221), off unless given: which checks count, and how many turns a
@@ -680,6 +712,10 @@ export const setCheckContinuation = createServerFn({ method: "POST" })
 		const current = await managedOf(data.slug);
 		if (current.workspaceId !== workspaceId) throw new Error("Only admins can do this");
 		const { settings: _, ...observed } = binding;
+		// The registry writes only over the revision observed here, so this holds at the write too.
+		if (observed.optInRevision !== data.revision) {
+			throw new Error(CHANGED_ELSEWHERE);
+		}
 		const label = await current.registry.setCheckContinuation(
 			observed,
 			data.settings,

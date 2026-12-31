@@ -213,9 +213,15 @@ export function checkReceipt(db: Db, id: string): CheckReceipt | undefined {
 }
 
 /** Marks the queued receipt as cleared by a fresh read, for one attempt at its turn. */
-export function clearCheckReceipt(db: Db, id: string, attemptId: string, now: number) {
+export function clearCheckReceipt(
+	db: Db,
+	id: string,
+	attemptId: string,
+	checkNames: string[],
+	now: number,
+) {
 	db.update(checkReceipts)
-		.set({ attemptId, clearedAt: now })
+		.set({ attemptId, clearedAt: now, checkNames })
 		.where(and(eq(checkReceipts.id, id), eq(checkReceipts.status, "queued")))
 		.run();
 }

@@ -2,6 +2,7 @@ import { createFileRoute, Link, useHydrated } from "@tanstack/react-router";
 import { GitPullRequestArrow } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { CheckStartNote } from "#/components/runs/check-start";
 import {
 	RunDuration,
 	RunStatusBadge,
@@ -111,7 +112,7 @@ function RunsPage() {
 									)}
 								</span>
 								<span className="block truncate text-xs text-muted-foreground">
-									{data.everyone && `${run.startedByName} · `}
+									{data.everyone && !run.checkStart && `${run.startedByName} · `}
 									<RelativeTime at={run.startedAt} />
 									{run.pullRequest && (
 										<>
@@ -130,6 +131,13 @@ function RunsPage() {
 								<SandboxCost total={run.total} />
 							</span>
 						</Link>
+						{/* Below the row's link, since it has a link of its own. */}
+						{run.checkStart && (
+							<CheckStartNote
+								start={run.checkStart}
+								className="px-3 pb-3 text-xs text-muted-foreground"
+							/>
+						)}
 					</li>
 				))}
 			</ul>

@@ -26,6 +26,7 @@ import {
 	RELEASE_SCRIPT_PROVIDER,
 	REPOSITORY_PROVIDERS,
 	RUN_STATUSES,
+	type RunCheckStart,
 	type RunPullRequestInput,
 	type RunStartingRevision,
 	type ScanProblem,
@@ -697,6 +698,8 @@ export const runs = sqliteTable(
 		sandbox: integer("sandbox", { mode: "boolean" }).notNull().default(false),
 		/** The pull request the run opened or pushed to from its sandbox. */
 		pullRequest: text("pull_request", { mode: "json" }).$type<RunPullRequestInput>(),
+		/** The failed check that started it (AGT-221): kept here, since receipts are removed. */
+		checkStart: text("check_start", { mode: "json" }).$type<RunCheckStart>(),
 		/** The saved case this is a run of: it publishes nothing and takes one message. */
 		caseOf: text("case_of"),
 		/** The run this one replays from one of its steps; null for any other. */
@@ -1478,6 +1481,8 @@ export const checkReceipts = sqliteTable(
 		/** Names the latest fresh read that cleared it: only that one's turn may begin. */
 		attemptId: text("attempt_id"),
 		clearedAt: integer("cleared_at"),
+		/** The names of the failed checks that read cleared, for the run it starts. */
+		checkNames: text("check_names", { mode: "json" }).$type<string[]>(),
 	},
 	(table) => [
 		uniqueIndex("check_receipts_once").on(
