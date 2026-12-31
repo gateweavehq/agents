@@ -99,6 +99,8 @@ export function auditSentence(event: AuditEvent, people: People): string {
 		}
 		case "workspace.exported":
 			return "downloaded the workspace's configuration export";
+		case "workspace.imported":
+			return "imported agents and instructions from an export";
 		case "invitation.created": {
 			const to = target.label ?? "an address since forgotten";
 			const role = text(detail.role) ?? "member";

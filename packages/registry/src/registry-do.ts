@@ -23,6 +23,7 @@ import {
 	type EnvSetInput,
 	type GitLabConnection,
 	type GitLabConnectionInput,
+	type ImportContent,
 	registryRowId as id,
 	isKeyedProvider,
 	type LibraryEditInput,
@@ -138,6 +139,7 @@ import {
 	type WikiPage,
 	type WikiStartInput,
 	type WorkspaceExportScope,
+	type WorkspaceImportPlan,
 	type WouldRefuseCounts,
 	type WrittenAssetInput,
 	wouldRefuseCounts,
@@ -191,6 +193,8 @@ import {
 	queueConversationsOf,
 	queuedConversations,
 } from "./forget";
+import { stateDigest } from "./hash";
+import { emptyForImport } from "./import-config";
 import { optionalVersion, repositoryProvider, reviewedCommit, textAtMost } from "./inline-checks";
 import { projectMailIngress } from "./mail-ingress";
 import { BIND_UNSENT_SECRETS, bindUnsentSecrets } from "./mcp-servers";
@@ -361,7 +365,7 @@ import {
 	sealerFor,
 	secretsProblem,
 } from "./secrets";
-import { readPullState, type SourceEnv, sourceFor, writerFor } from "./sources";
+import { readPullState, type SourceEnv, sourceFor } from "./sources";
 import type { Db } from "./state";
 import {
 	consumeToolLimits,
@@ -417,6 +421,7 @@ import {
 	type WikiUsage,
 	wikisUnderway,
 } from "./wiki";
+import { importContent } from "./workspace-import";
 
 /**
  * Scans per alarm. Each takes a few requests to GitHub; three stay well inside the 50
@@ -660,7 +665,7 @@ export class RegistryDO extends DurableObject {
 			sealerOf: () => this.#sealerOf(),
 			open: (sealer, place, sealed) => this.#open(sealer, place, sealed),
 			scheduleAlarm: () => this.#scheduleAlarm(),
-			requestScanOf: (provider, externalId) => this.requestScanOf(provider, externalId),
+			registry: this,
 		});
 		this.#telemetry = new RegistryTelemetry({
 			db: this.#db,
@@ -749,7 +754,7 @@ export class RegistryDO extends DurableObject {
 			db: this.#db,
 			write: (fn) => this.#write(fn),
 			scheduleAlarm: () => this.#scheduleAlarm(),
-			writerFor: (repository) => writerFor(this.env as SourceEnv, repository),
+			writerFor: (repository) => this.#gitlab.writerFor(repository, this.env as SourceEnv),
 		});
 		this.#teams = new RegistryTeams({ db: this.#db, write: (fn) => this.#write(fn) });
 		this.#wikis = new RegistryWikis({
@@ -1392,6 +1397,42 @@ export class RegistryDO extends DurableObject {
 	/** The next page of one table's records, as lines of the export. */
 	exportPage(request: ExportPageRequest): ExportPage {
 		return exportPage(this.ctx.storage.sql, request);
+	}
+
+	/** Whether a workspace export may be imported here (`./import-config.ts`). */
+	emptyForImport(): boolean {
+		return emptyForImport(this.ctx.storage.sql, Date.now());
+	}
+
+	/**
+	 * Applies a checked export (`./workspace-import.ts`). Without `confirm` it is a dry run that
+	 * changes nothing and answers the token to confirm it with: the file's hash and what would
+	 * happen here now. With one, it applies only while both are still the same.
+	 */
+	importWorkspace(input: {
+		content: ImportContent;
+		/** The workspace's id, which the new ids are made from. */
+		seed: string;
+		by: string;
+		sha256: string;
+		confirm?: string | undefined;
+	}): { plan: WorkspaceImportPlan; confirm: string; applied: boolean } {
+		const { content, seed, by, sha256, confirm } = input;
+		const rollback = new Error("rollback");
+		let answer: { plan: WorkspaceImportPlan; confirm: string; applied: boolean } | null = null;
+		try {
+			this.#write(() => {
+				const now = Date.now();
+				const plan = importContent(this.#db, this.ctx.storage, content, { seed, by, now });
+				const token = stateDigest(JSON.stringify([sha256, seed, plan]));
+				answer = { plan, confirm: token, applied: confirm === token && plan.state === "new" };
+				if (!answer.applied) throw rollback;
+			});
+		} catch (error) {
+			if (error !== rollback) throw error;
+		}
+		if (!answer) throw new Error("The import gave no answer");
+		return answer;
 	}
 
 	getConversation(conversationId: string, startedBy: string): Conversation | null {

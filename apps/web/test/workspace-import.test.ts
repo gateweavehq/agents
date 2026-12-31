@@ -1,0 +1,324 @@
+/**
+ * The check of a workspace export before it is imported (AGT-158): the owner of an empty workspace
+ * only, behind the export's setting. It reads the file a real export wrote, says what would come
+ * in, and writes nothing: no account, no member, no invitation, nothing in the registry.
+ */
+import { createHash } from "node:crypto";
+import { afterAll, beforeAll, expect, it } from "vitest";
+import { createWorkspace, signUp } from "./accounts";
+import { startAgents } from "./agents-worker";
+import { ask } from "./chat-socket";
+import { FakeModels } from "./fake-models";
+
+const origin = "https://agents.test";
+const KEY = "sk-ant-api03-correct-horse-battery";
+
+const models = new FakeModels({ [KEY]: { provider: "anthropic", models: ["claude-sonnet-5-5"] } });
+
+let agents: Awaited<ReturnType<typeof startAgents>>;
+
+beforeAll(async () => {
+	agents = await startAgents(origin, { models, settings: { AGENTS_WORKSPACE_EXPORT: "1" } });
+});
+
+afterAll(async () => {
+	await agents?.dispose();
+});
+
+type Person = Awaited<ReturnType<typeof signUp>>;
+
+async function check(who: Person, slug: string, file: BodyInit) {
+	const response = await agents.fetch(`${origin}/api/import/${slug}`, {
+		method: "POST",
+		headers: { ...who.headers, "content-type": "application/x-ndjson" },
+		body: file,
+	});
+	const text = await response.text();
+	return {
+		status: response.status,
+		text,
+		body: text.startsWith("{") ? JSON.parse(text) : null,
+	};
+}
+
+/** The file again, with its records changed and a manifest that is true of them. */
+function sealed(lines: string[]) {
+	const records = lines.slice(0, -1);
+	const before = `${records.join("\n")}\n`;
+	const counts: Record<string, number> = {};
+	for (const record of records.slice(1)) {
+		const { section } = JSON.parse(record);
+		counts[section] = (counts[section] ?? 0) + 1;
+	}
+	const sha256 = createHash("sha256").update(before).digest("hex");
+	return `${before}${JSON.stringify({ type: "manifest", counts, sha256 })}\n`;
+}
+
+async function rows(table: string) {
+	const row = await agents.db.prepare(`SELECT count(*) AS n FROM ${table}`).first<{ n: number }>();
+	return row?.n;
+}
+
+it("checks a real export into an empty workspace, and writes nothing", async () => {
+	const owner = await signUp(agents, origin, "ada-import");
+	const sourceId = await createWorkspace(agents, origin, owner.headers, "import-source");
+	const source = await agents.registry(sourceId);
+	const agent = await source.createAgent({
+		name: "Reviewer",
+		description: null,
+		provider: "anthropic",
+		model: "claude-sonnet-5-5",
+		instructions: null,
+	});
+	await source.saveProviderKey({ provider: "anthropic", key: KEY }, "Ada");
+	const conversation = await source.startConversation(agent.id, owner.userId);
+	if (!conversation) throw new Error("The conversation did not start");
+	const url = `${origin}/api/chat/import-source/${conversation.id}`;
+	const { socket } = await agents.connect(url, { cookie: owner.headers.cookie, origin });
+	if (!socket) throw new Error("No WebSocket");
+	await ask(socket, "Ada asks about the release");
+	socket.close();
+	const exported = await (
+		await agents.fetch(`${origin}/api/export/import-source`, {
+			method: "POST",
+			headers: owner.headers,
+		})
+	).text();
+
+	const targetId = await createWorkspace(agents, origin, owner.headers, "import-target");
+	const before = {
+		user: await rows("user"),
+		member: await rows("member"),
+		invitation: await rows("invitation"),
+		audit: await rows("audit_event"),
+	};
+	const whole = await check(owner, "import-target", exported);
+	expect(whole.status, whole.text).toBe(200);
+	expect(whole.body.report).toMatchObject({
+		source: { slug: "import-source" },
+		comesIn: { agent: 1, agent_definition: 1, conversation: 1, message: 2, run: 1, person: 1 },
+		ignored: 0,
+		people: { resolved: 1, labels: 0 },
+		held: { agentsPaused: 1, triggersInactive: 0, memoriesWaiting: 0 },
+		toDoAgain: { providerKeys: ["anthropic"] },
+	});
+	// On its own: `toMatchObject` takes any object for an empty one.
+	expect(whole.body.report.unresolved).toEqual({});
+
+	// A file that names a person who has an account here, as an admin, adds nobody.
+	const other = await signUp(agents, origin, "mallory-import");
+	const email = await agents.db
+		.prepare("SELECT email FROM user WHERE id = ?")
+		.bind(other.userId)
+		.first<{ email: string }>();
+	const lines = exported.trimEnd().split("\n");
+	const person = {
+		type: "person",
+		section: "people",
+		data: { userId: "from-elsewhere", name: "Mallory", email: email?.email, role: "admin" },
+	};
+	const named = await check(
+		owner,
+		"import-target",
+		sealed([lines[0] as string, JSON.stringify(person), ...lines.slice(1)]),
+	);
+	expect(named.status, named.text).toBe(200);
+	expect(named.body.report.people).toEqual({ resolved: 1, labels: 1 });
+
+	expect({
+		user: await rows("user"),
+		member: await rows("member"),
+		invitation: await rows("invitation"),
+		audit: await rows("audit_event"),
+	}).toEqual({ ...before, user: (before.user ?? 0) + 1 });
+	const target = (await agents.registry(targetId)) as unknown as {
+		emptyForImport(): Promise<boolean>;
+	};
+	expect(await target.emptyForImport()).toBe(true);
+
+	// Not whole, or changed after it was written.
+	const cut = await check(owner, "import-target", `${lines.slice(0, -1).join("\n")}\n`);
+	expect(cut.body.problem.code).toBe("manifest");
+	const changed = exported.replace("Ada asks about the release", "Ada asks about the relapse");
+	expect((await check(owner, "import-target", changed)).body.problem.code).toBe("manifest");
+	// Bytes that are no text.
+	const binary = await check(owner, "import-target", new Uint8Array([0xff, 0xfe, 10]));
+	expect(binary.body.problem.code).toBe("malformed");
+
+	// The source workspace has things in it, so nothing is imported over them.
+	const occupied = await check(owner, "import-source", exported);
+	expect(occupied.status).toBe(409);
+	expect(occupied.body.problem.code).toBe("not_empty");
+});
+
+async function apply(who: Person, slug: string, file: string, confirm: string) {
+	const response = await agents.fetch(`${origin}/api/import/${slug}?confirm=${confirm}`, {
+		method: "POST",
+		headers: { ...who.headers, "content-type": "application/x-ndjson" },
+		body: file,
+	});
+	const body = (await response.json()) as { applied?: boolean; problem?: { code: string } };
+	return { status: response.status, body };
+}
+
+async function exportOf(who: Person, slug: string) {
+	const response = await agents.fetch(`${origin}/api/export/${slug}`, {
+		method: "POST",
+		headers: who.headers,
+	});
+	return response.text();
+}
+
+const plain = {
+	description: null,
+	provider: "anthropic" as const,
+	model: "claude-sonnet-5-5",
+};
+
+it("applies the agents and instructions after a dry run, once, paused and with new ids", async () => {
+	const owner = await signUp(agents, origin, "ida-import");
+	const sourceId = await createWorkspace(agents, origin, owner.headers, "apply-source");
+	const source = await agents.registry(sourceId);
+	const rules = await source.createLibraryAsset({
+		kind: "instructions",
+		name: "Rules",
+		text: "Be brief.",
+	});
+	const first = await source.createAgent({
+		...plain,
+		name: "Old pin",
+		instructions: { assetId: rules, version: 1 },
+	});
+	await source.editLibraryAsset({
+		libraryAssetId: rules,
+		files: [{ path: "AGENTS.md", content: "Be brief and kind." }],
+	});
+	await source.createAgent({
+		...plain,
+		name: "New pin",
+		instructions: { assetId: rules, version: 2 },
+		outsideTasks: true,
+	});
+	const file = await exportOf(owner, "apply-source");
+	const targetId = await createWorkspace(agents, origin, owner.headers, "apply-target");
+	const target = await agents.registry(targetId);
+	const audit = () =>
+		agents.db
+			.prepare(
+				"SELECT count(*) AS n FROM audit_event WHERE organization_id = ? AND action = 'workspace.imported'",
+			)
+			.bind(targetId)
+			.first<{ n: number }>();
+
+	const dry = await check(owner, "apply-target", file);
+	expect(dry.status, dry.text).toBe(200);
+	expect(dry.body.applied).toBe(false);
+	expect(dry.body.plan).toMatchObject({
+		state: "new",
+		create: { instructions: ["Rules"], agents: ["Old pin", "New pin"] },
+		leftOff: [{ agent: "New pin", settings: ["outside tasks"] }],
+	});
+	expect(await target.listAgents()).toHaveLength(0);
+	expect(await audit()).toEqual({ n: 0 });
+
+	// A token of another file, or none that was given, applies nothing.
+	const wrong = await apply(owner, "apply-target", file, "0".repeat(64));
+	expect([wrong.status, wrong.body.problem?.code]).toEqual([409, "changed"]);
+	expect(await target.listAgents()).toHaveLength(0);
+
+	const done = await apply(owner, "apply-target", file, dry.body.confirm);
+	expect(done.status, JSON.stringify(done.body)).toBe(200);
+	expect(done.body.applied).toBe(true);
+	const made = await target.listAgents();
+	expect(made.map((agent) => agent.name).sort()).toEqual(["New pin", "Old pin"]);
+	expect(made.map((agent) => agent.id)).not.toContain(first.id);
+	for (const agent of made) {
+		const detail = await target.getAgent(agent.id);
+		const { agentPause } = target as unknown as {
+			agentPause(id: string): Promise<{ by: string } | null>;
+		};
+		expect(await agentPause.call(target, agent.id)).toMatchObject({ by: owner.userId });
+		expect(detail?.definition).toMatchObject({ outsideTasks: false });
+		expect(detail?.definition?.instructions?.asset.id).not.toBe(rules);
+		expect(detail?.definition?.instructions?.version).toBe(agent.name === "Old pin" ? 1 : 2);
+	}
+	expect(await audit()).toEqual({ n: 1 });
+
+	const again = await check(owner, "apply-target", file);
+	expect(again.body.plan).toMatchObject({
+		state: "already",
+		create: { instructions: [], agents: [] },
+	});
+	const twice = await apply(owner, "apply-target", file, again.body.confirm);
+	expect(twice.body.applied).toBe(false);
+	expect(await target.listAgents()).toHaveLength(2);
+	expect(await audit()).toEqual({ n: 1 });
+});
+
+it("asks again when the workspace changed, and leaves nothing of a refused record", async () => {
+	const owner = await signUp(agents, origin, "noa-import");
+	const sourceId = await createWorkspace(agents, origin, owner.headers, "refuse-source");
+	const source = await agents.registry(sourceId);
+	await source.createAgent({ ...plain, name: "Good", instructions: null });
+	await source.createAgent({ ...plain, name: "Bad", instructions: null });
+	const exported = await exportOf(owner, "refuse-source");
+	// The second agent asks for what no agent may be: its engine without a sandbox.
+	const lines = exported.trimEnd().split("\n");
+	const bad = lines.map((line) => JSON.parse(line)).find((each) => each.data?.name === "Bad");
+	const file = sealed(
+		lines.map((line) => {
+			const record = JSON.parse(line);
+			return record.type === "agent_definition" && record.data.agentId === bad.data.id
+				? JSON.stringify({ ...record, data: { ...record.data, engine: "claude-code" } })
+				: line;
+		}),
+	);
+	const targetId = await createWorkspace(agents, origin, owner.headers, "refuse-target");
+	const target = await agents.registry(targetId);
+
+	const dry = await check(owner, "refuse-target", file);
+	expect(dry.body.plan.create.agents).toEqual(["Good"]);
+	expect(dry.body.plan.cannot).toMatchObject([{ type: "agent", name: "Bad" }]);
+
+	await target.createLibraryAsset({ kind: "prompt", name: "Mine", text: "Made meanwhile." });
+	const late = await apply(owner, "refuse-target", file, dry.body.confirm);
+	expect([late.status, late.body.problem?.code]).toEqual([409, "not_empty"]);
+	expect(await target.listAgents()).toHaveLength(0);
+
+	const freshId = await createWorkspace(agents, origin, owner.headers, "refuse-fresh");
+	const fresh = await agents.registry(freshId);
+	const next = await check(owner, "refuse-fresh", file);
+	const done = await apply(owner, "refuse-fresh", file, next.body.confirm);
+	expect(done.body.applied).toBe(true);
+	expect((await fresh.listAgents()).map((agent) => agent.name)).toEqual(["Good"]);
+});
+
+it("is for owners and admins of the workspace, from the app, while the export is on", async () => {
+	const owner = await signUp(agents, origin, "eve-import");
+	const workspaceId = await createWorkspace(agents, origin, owner.headers, "import-rights");
+	const admin = await signUp(agents, origin, "bob-import");
+	await agents.db
+		.prepare(
+			"INSERT INTO member (id, organization_id, user_id, role, created_at) VALUES (?, ?, ?, 'admin', ?)",
+		)
+		.bind(crypto.randomUUID(), workspaceId, admin.userId, Date.now())
+		.run();
+	const stranger = await signUp(agents, origin, "sam-import");
+
+	const member = await signUp(agents, origin, "max-import");
+	await agents.db
+		.prepare(
+			"INSERT INTO member (id, organization_id, user_id, role, created_at) VALUES (?, ?, ?, 'member', ?)",
+		)
+		.bind(crypto.randomUUID(), workspaceId, member.userId, Date.now())
+		.run();
+	expect((await check(member, "import-rights", "x")).body.problem.code).toBe("not_admin");
+	expect((await check(admin, "import-rights", "x")).body.problem.code).toBe("malformed");
+	expect((await check(stranger, "import-rights", "x")).status).toBe(404);
+	const elsewhere = { ...owner, headers: { ...owner.headers, origin: "https://evil.test" } };
+	expect((await check(elsewhere, "import-rights", "x")).status).toBe(403);
+	expect((await check(owner, "import-rights", "x")).body.problem.code).toBe("malformed");
+
+	await agents.restartWith({ AGENTS_WORKSPACE_EXPORT: null });
+	expect((await check(owner, "import-rights", "x")).status).toBe(404);
+});

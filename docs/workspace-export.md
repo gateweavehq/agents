@@ -2,7 +2,8 @@
 
 An owner or admin can download a workspace as one file, from **Settings → Workspace**. The
 deployment has to offer it first: set `AGENTS_WORKSPACE_EXPORT` to `1`
-([self-hosting](self-hosting.md)). There is no import yet.
+([self-hosting](self-hosting.md)). A file can be checked for an import, which
+is not made yet ([below](#checking-a-file-before-an-import)).
 
 The file may contain secrets that people typed or pasted into prompts, instructions, scripts,
 memory or messages, and it contains personal data. Keep it as you would the workspace.
@@ -68,3 +69,53 @@ a row changed or deleted meanwhile is written as it is when its turn comes.
 A Worker may make a limited number of requests to Durable Objects for one download, and each
 conversation takes at least three, so a person with some thousands of conversations may get a file
 that ends early.
+
+## Importing a file
+
+With the same setting on, an **owner or admin** of a workspace that holds nothing can send a file
+for a dry run: `POST /api/import/<workspace>` with the file as the body, from the app's origin and with a
+current session. Nothing is written or kept, and no address in the file is called. There is no
+page for it yet.
+
+The answer is JSON. For a file that can be imported, `report` says:
+
+- `comesIn`, records by type, and `ignored`, records of types this server does not know;
+- `unresolved`, historical references that lead to nothing and would be kept as markers, and
+  `missingConversations`;
+- `people`: how many `person` records stand for a member of this workspace (by a verified address,
+  or your own) and how many stay names without rights. A file adds no account, member or
+  invitation, and its user ids are not taken over;
+- `held`: every agent arrives paused, every trigger inactive, and memories that agents wrote wait
+  for a person's yes;
+- `toDoAgain`: provider keys and environment sets whose secrets to enter, sign-ins to make,
+  repositories to connect and triggers that need a new secret.
+
+Otherwise `problem` has a `code` and a message with the line where it was found, and never the
+file's own words. Refused are: no manifest or a wrong hash or count, an unknown version or
+required feature, the scope `full`, a record that does not parse, a repeated key or record, a
+broken structural reference, a workspace that holds anything, and anyone who is neither an owner nor an
+admin. A file may
+be 100 MiB, a line 16 MiB and the records 500,000, and references to records that have not come
+yet may take 32 MiB of memory. A workspace can have 20 files checked an hour and 60 a day; past
+either, the answer is 429.
+
+### Applying it
+
+The dry run also answers `plan`, `confirm` and `later`. The same file sent again to
+`/api/import/<workspace>?confirm=<confirm>` is applied, if neither the file nor what would happen in
+the workspace changed; otherwise the answer is 409 and nothing is written.
+
+For now an import takes over **the agents run by Gateweave and the library instructions and
+prompts**, with their versions. `later` counts the records it leaves in the file: teams, setups,
+triggers, memory, conversations, runs, projects, repositories and the rest.
+
+- It only creates. Ids are new, made from the workspace and the file's ids, so the same file finds
+  what it made before (`state: "already"`, records a person removed since included) and makes
+  nothing twice.
+- Every agent arrives paused and takes no outside tasks. `plan.leftOff` names, for each agent, the
+  settings to make again: environment set, MCP servers, repository, who it may hand work to and
+  outside tasks. No secret is read from a file.
+- `plan.cannot` names what is refused and why. A refused record leaves nothing of itself; an agent
+  whose instructions cannot be taken over is not created without them.
+- An import takes 8 million characters of instructions and prompts, 2,000 of them and 1,000 agents.
+- An applied import is written to the audit log before anything comes in.

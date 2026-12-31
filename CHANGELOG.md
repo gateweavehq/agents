@@ -8,6 +8,44 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/agents/releases) carries the same
 notes. Publishing a release deploys it to Gateweave Cloud.
 
+## [0.48.0] - 2026-12-31
+
+Chat replies can show a table, bars and a button that asks before it acts. Notes say where they come
+from. Several larger parts are in place but switched off until a deployment turns them on.
+
+### Added
+
+- **Tables and bars in a chat reply.** An agent can answer with a table or a simple bar chart. While the
+  reply arrives you see a calm placeholder instead of half-written data.
+  ([#680](https://github.com/gateweavehq/agents/pull/680))
+- **A button for the next step.** A reply can offer to start a chat with another agent of the workspace or
+  to open one of its pages. Pressing it first says what will happen; nothing starts without your yes.
+  ([#682](https://github.com/gateweavehq/agents/pull/682))
+- **Notes with evidence.** An agent can keep the link, commit, issue or page a note comes from. The Memory
+  page shows it, and says so when there is none. ([#678](https://github.com/gateweavehq/agents/pull/678))
+
+### Switched off until you turn it on
+
+- **Continue a pull request after a failed check.** With `CHECK_CONTINUATION`, an agent can work on its own
+  pull request again when a check you named fails, 1 to 5 times. Each repository allows it separately.
+  ([#675](https://github.com/gateweavehq/agents/pull/675),
+  [#676](https://github.com/gateweavehq/agents/pull/676),
+  [#677](https://github.com/gateweavehq/agents/pull/677))
+- **More for code over MCP.** With `CODE_MCP`, clients can list folders, and with `CODE_MCP_PULLS` also pull
+  requests. Owners and admins see on the repository's page who read its code.
+  ([#683](https://github.com/gateweavehq/agents/pull/683),
+  [#688](https://github.com/gateweavehq/agents/pull/688))
+- **Take your workspace's setup with you.** With `AGENTS_WORKSPACE_EXPORT=1`, owners and admins download the
+  configuration as one file. Keys and other people's conversations are not in it. Such a file can be
+  checked before an import; the import itself is not there yet.
+  ([#687](https://github.com/gateweavehq/agents/pull/687),
+  [#689](https://github.com/gateweavehq/agents/pull/689))
+
+### If you run your own
+
+- The new migrations run by themselves and only add.
+- You can go back to 0.47.0.
+
 ## [0.47.0] - 2026-12-31
 
 A run that went wrong can be kept as a case and run again later, to see whether today's setup does
