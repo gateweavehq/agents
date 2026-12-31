@@ -7,7 +7,10 @@
  */
 import { Buffer } from "node:buffer";
 import { createHash } from "node:crypto";
+import { readMcpConnection } from "@gateweave/agents-adapters";
 import {
+	checkSettingNames,
+	type ImportContent,
 	ImportContentCollector,
 	WORKSPACE_IMPORT_APPLIED_TYPES,
 	WORKSPACE_IMPORT_LIMITS,
@@ -60,8 +63,10 @@ export async function checkImport(request: Request, slug: string): Promise<Respo
 		const collected = new ImportContentCollector();
 		const { check, sha256 } = await readFile(request.body, WORKSPACE_IMPORT_LIMITS, collected.take);
 		const report = check.report(await memberEmails(membership.workspaceId, session.user.id));
+		const content = collected.content();
+		checkServerNames(content);
 		const asked = {
-			content: collected.content(),
+			content,
 			seed: membership.workspaceId,
 			by: session.user.id,
 			sha256,
@@ -104,6 +109,22 @@ export async function checkImport(request: Request, slug: string): Promise<Respo
 	} catch (error) {
 		if (!(error instanceof WorkspaceImportProblem)) throw error;
 		return refuse(error.code === "too_large" ? 413 : 422, error.code, error.message);
+	}
+}
+
+/** The header and variable names inside the MCP servers' files, which only an adapter reads. */
+function checkServerNames({ mcpServers }: ImportContent) {
+	for (const { versions } of mcpServers) {
+		for (const { file } of versions) {
+			const read = file && readMcpConnection([file]);
+			if (!read?.ok) continue;
+			const { connection } = read;
+			const settings = connection.transport === "stdio" ? connection.env : connection.headers;
+			checkSettingNames(
+				"MCP server",
+				settings.map(({ name }) => name),
+			);
+		}
 	}
 }
 

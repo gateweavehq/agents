@@ -4,6 +4,7 @@
  * in, and writes nothing: no account, no member, no invitation, nothing in the registry.
  */
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { createWorkspace, signUp } from "./accounts";
 import { startAgents } from "./agents-worker";
@@ -412,6 +413,51 @@ it("brings teams, setups, MCP servers without secrets and environment names", as
 	const again = await check(owner, "parts-target", file);
 	expect(again.body.plan.state).toBe("already");
 	expect(again.body.plan.exists.teams).toEqual(["Inner", "Outer"]);
+});
+
+/** Written by Agents 0.48.0, the first release with an export: every name at its form's limit. */
+const oldest = () =>
+	readFileSync(new URL("./workspace-export-0.48.0.jsonl", import.meta.url), "utf8");
+
+it("takes the whole of a file from the oldest release, with names at their limits", async () => {
+	const owner = await signUp(agents, origin, "olga-import");
+	await createWorkspace(agents, origin, owner.headers, "oldest-target");
+
+	const dry = await check(owner, "oldest-target", oldest());
+	expect(dry.status, dry.text).toBe(200);
+	expect(dry.body.plan.cannot).toEqual([]);
+	const done = await apply(owner, "oldest-target", oldest(), dry.body.confirm);
+	expect(done.body.applied, JSON.stringify(done.body)).toBe(true);
+	const made = Object.values(dry.body.plan.create as Record<string, string[]>).flat();
+	expect(made.map((name) => name.length).sort((a, b) => a - b)).toEqual([
+		100, 100, 100, 200, 200, 200,
+	]);
+});
+
+it("refuses the whole file for one name longer than the app writes, and stores nothing", async () => {
+	const owner = await signUp(agents, origin, "liv-import");
+	const targetId = await createWorkspace(agents, origin, owner.headers, "long-target");
+	const target = (await agents.registry(targetId)) as unknown as {
+		emptyForImport(): Promise<boolean>;
+	};
+	const lines = oldest().trimEnd().split("\n");
+	const refused = async (change: (line: string) => string) => {
+		const answer = await check(owner, "long-target", sealed(lines.map(change)));
+		expect(answer.status, answer.text).toBe(422);
+		return answer.body.problem.message as string;
+	};
+
+	expect(await refused((line) => line.replace('"name":"Teamx', '"name":"Teamxx'))).toMatch(
+		/^Line \d+: the name of this team record is longer than 100 characters$/,
+	);
+	// Names inside the library's files, which no line of the export shows as fields.
+	expect(await refused((line) => line.replace("REGIONX", "REGIONXX"))).toBe(
+		"In the library, a variable or secret name of an environment set is longer than 100 characters",
+	);
+	expect(await refused((line) => line.replace("X-Keyx", "X-Keyxx"))).toBe(
+		"In the library, a header or variable name of an MCP server is longer than 100 characters",
+	);
+	expect(await target.emptyForImport()).toBe(true);
 });
 
 it("is for owners and admins of the workspace, from the app, while the export is on", async () => {
