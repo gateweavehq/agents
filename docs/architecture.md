@@ -2946,3 +2946,22 @@ smoke tests (`apps/web/smoke`) open a sandbox on the live demo after each deploy
 `cloud` environment of `wrangler.jsonc`, then the public demo, the `demo` environment
 (`.github/workflows/deploy.yml`). D1 migrations are applied before the new code goes live. After
 the demo's deploy, the smoke tests (`bun run test:smoke`) open a sandbox there from outside.
+
+## Failed checks
+
+Switched off: a deployment starts turns only with `CHECK_CONTINUATION` set to exactly `on`, and no
+installation sends `check_suite` yet, since the app asks for neither the event nor `checks: read`.
+
+An owner or admin can allow a repository and name the checks that count. A signed, failed suite on a
+head that an agent's run left is queued as a receipt. The registry's alarm reads the pull request and
+the suite from GitHub, then asks again what it knows itself: the opt-in's revision, the connection,
+the owning conversation and the oracle review of that head. With turns off, a receipt that passes
+ends as `not_enabled`.
+
+With turns on, the runtime takes one turn in the owning conversation, and
+`RegistryDO.beginCheckTurn` begins it in one write with the receipt's mapping to the run and the
+count against the pull request's cap, under the same pause, budget, key and sandbox rules as other
+automatic turns. A busy conversation is tried again for a day. The message names the failed checks
+and quotes their title and summary, at most 2,000 characters each, marked as text from outside.
+Settled receipts are removed after 30 days; the cap's count stays. A run does not yet say on the
+Runs page that a failed check started it.

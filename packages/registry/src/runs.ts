@@ -126,6 +126,19 @@ export function beginRun(
 	return runId;
 }
 
+/** How the conversation's newest run stands; null when it has none. */
+export function latestRunStatus(db: Db, conversationId: string): string | null {
+	return (
+		db
+			.select({ status: runs.status })
+			.from(runs)
+			.where(eq(runs.conversationId, conversationId))
+			.orderBy(desc(runs.startedAt), desc(runs.id))
+			.limit(1)
+			.get()?.status ?? null
+	);
+}
+
 /**
  * Records a turn that was refused before it could begin, so the run list says why. It used no
  * model and no sandbox: its cost is zero and its end is its start.

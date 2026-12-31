@@ -1466,13 +1466,18 @@ export const checkReceipts = sqliteTable(
 		/** Kept to find the delivery on GitHub; it neither dedupes nor authorizes. */
 		deliveryId: text("delivery_id"),
 		optInRevision: text("opt_in_revision").notNull(),
-		status: text("status", { enum: ["queued", "skipped"] }).notNull(),
+		status: text("status", { enum: ["queued", "skipped", "started"] }).notNull(),
 		/** Why it ended, one of a fixed list. */
 		reason: text("reason").$type<CheckReceiptReason>(),
 		attempts: integer("attempts").notNull().default(0),
 		nextAttemptAt: integer("next_attempt_at").notNull(),
 		receivedAt: integer("received_at").notNull(),
 		settledAt: integer("settled_at"),
+		/** The turn it started; written in the same transaction as the run. */
+		runId: text("run_id"),
+		/** Names the latest fresh read that cleared it: only that one's turn may begin. */
+		attemptId: text("attempt_id"),
+		clearedAt: integer("cleared_at"),
 	},
 	(table) => [
 		uniqueIndex("check_receipts_once").on(
@@ -1483,4 +1488,18 @@ export const checkReceipts = sqliteTable(
 		),
 		index("check_receipts_due_idx").on(table.status, table.nextAttemptAt),
 	],
+);
+
+/**
+ * How many turns failed checks have started on each pull request: the cap's count. It is kept
+ * apart from the receipts, which the cleanup removes.
+ */
+export const checkTurns = sqliteTable(
+	"check_turns",
+	{
+		externalId: text("external_id").notNull(),
+		pullNumber: integer("pull_number").notNull(),
+		turns: integer("turns").notNull(),
+	},
+	(table) => [primaryKey({ columns: [table.externalId, table.pullNumber] })],
 );

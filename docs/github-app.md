@@ -28,7 +28,7 @@ status on the exact commit a merge queue would merge). Draft restoration runs wh
 the event. GitHub sends installation events to every app without a subscription.
 
 Continuing a pull request after a failed check is not active: the app asks for no checks permission
-or event, and nothing is started from one.
+or event, and turns are switched off ([architecture](architecture.md#failed-checks)).
 
 An app created before setups could be applied has only read access. Add the write
 permissions and the **Pull request** event on its settings page; each account that installed it

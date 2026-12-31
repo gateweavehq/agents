@@ -1286,7 +1286,7 @@ function keptConversation(db: Db, triggerId: string, issue: string): string | nu
  * begin in it. A run older than any turn was cut short and does not count, nor does a delivery
  * that was taken but never began, as when the Worker stopped in between.
  */
-function onTurn(db: Db, conversationId: string, now: number): boolean {
+export function onTurn(db: Db, conversationId: string, now: number): boolean {
 	const running = db
 		.select({ id: runs.id })
 		.from(runs)

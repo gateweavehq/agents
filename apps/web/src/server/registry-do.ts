@@ -363,6 +363,26 @@ export class RegistryDO extends Registry {
 		return conversation.triggerTurn(text, workspace ? runsPage(workspace.slug) : null, attemptId);
 	}
 
+	/** Takes a failed check's turn in the conversation that owns the pull request. */
+	protected override async startCheckTurn({
+		conversationId,
+		receiptId,
+		attemptId,
+		text,
+	}: Parameters<Registry["startCheckTurn"]>[0]): Promise<TriggerTurnOutcome> {
+		// Each registry is named for its workspace (`registryFor`).
+		const workspaceId = this.ctx.id.name;
+		if (!workspaceId) return { runId: null, error: "This registry does not know its workspace" };
+		if (this.workspaceIsDeleted()) return { runId: null, error: "This workspace was deleted" };
+		// The demo reaches nothing outside, and starts nothing on a webhook's word.
+		if (demoEnabled()) return { runId: null, error: OFF_IN_DEMO };
+		const conversation = await getAgentByName(
+			objectsIn(this.env.CONVERSATIONS, this.ctx.id.jurisdiction),
+			conversationName(workspaceId, conversationId),
+		);
+		return conversation.checkTurn(receiptId, attemptId, text);
+	}
+
 	/** Begins a review's run in the conversation the alarm opened for it. */
 	protected override async startReviewTurn(
 		conversationId: string,
