@@ -175,6 +175,7 @@ import {
 	isMailDraftConnection,
 	type McpToolObserver,
 	type OAuthProviders,
+	type ToolLimitCounter,
 } from "./tools";
 import {
 	closeInterruptedRuns,
@@ -1105,7 +1106,11 @@ ${runPageNote(runs, turn.runId)}`
 						this.#oauth(registry),
 						turn.mailDrafts,
 						this.#toolObserver(registry),
-						{ rules: turn.toolRules, agentId: agent.agentId },
+						{
+							rules: turn.toolRules,
+							agentId: agent.agentId,
+							consume: this.#toolLimiter(registry),
+						},
 					);
 					if (turn.mailDrafts && Object.keys(toolbox.tools).length !== 2) {
 						const message = "Mail drafts need a connection with the exact draft-replies grant.";
@@ -1599,7 +1604,11 @@ ${runPageNote(runs, turn.runId)}`
 						this.#oauth(registry),
 						undefined,
 						this.#toolObserver(registry),
-						{ rules: toolRules, agentId: agent.agentId },
+						{
+							rules: toolRules,
+							agentId: agent.agentId,
+							consume: this.#toolLimiter(registry),
+						},
 					),
 					repository
 						? this.#commitAuthor(agent.name, repository)()
@@ -2129,6 +2138,10 @@ ${runPageNote(runs, turn.runId)}`
 	/** Reports the tool definitions a connection offered, and receives the accepted pin after it. */
 	#toolObserver(registry: DurableObjectStub<RegistryDO>): McpToolObserver {
 		return async (observation) => await registry.observeMcpTools(observation);
+	}
+
+	#toolLimiter(registry: DurableObjectStub<RegistryDO>): ToolLimitCounter {
+		return async (request) => await registry.consumeToolLimits(request);
 	}
 
 	/** The workspace and conversation this is, from its name, and the workspace's registry. */

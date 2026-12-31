@@ -743,7 +743,7 @@ export const toolCalls = sqliteTable(
 		outputBytes: integer("output_bytes"),
 		/** The rule that decided the call's outcome, when one did; never its conditions. */
 		ruleId: text("rule_id"),
-		ruleEffect: text("rule_effect").$type<"refuse" | "allow">(),
+		ruleEffect: text("rule_effect").$type<"refuse" | "allow" | "limit">(),
 	},
 	(table) => [
 		index("tool_calls_started_at_idx").on(table.startedAt, table.id),
@@ -766,10 +766,39 @@ export const toolCallRules = sqliteTable("tool_call_rules", {
 	toolName: text("tool_name"),
 	effect: text("effect", { enum: TOOL_RULE_EFFECTS }).notNull(),
 	conditions: text("conditions", { mode: "json" }).$type<ToolRuleCondition[]>().notNull(),
+	/** The calls a day a `limit` rule lets each agent make; null on every other rule. */
+	dailyLimit: integer("daily_limit"),
 	message: text("message").notNull(),
 	createdAt: integer("created_at").notNull(),
 	createdBy: text("created_by").notNull(),
 });
+
+/** How many calls each agent has made under a limit rule on one UTC day. */
+export const toolCallLimitCounters = sqliteTable(
+	"tool_call_limit_counters",
+	{
+		ruleId: text("rule_id").notNull(),
+		agentId: text("agent_id").notNull(),
+		day: text("day").notNull(),
+		used: integer("used").notNull(),
+	},
+	(table) => [primaryKey({ columns: [table.ruleId, table.agentId, table.day] })],
+);
+
+/** Which calls were already counted, so that asking about one again counts nothing. */
+export const toolCallLimitUses = sqliteTable(
+	"tool_call_limit_uses",
+	{
+		spanId: text("span_id").notNull(),
+		ruleId: text("rule_id").notNull(),
+		runId: text("run_id").notNull(),
+		createdAt: integer("created_at").notNull(),
+	},
+	(table) => [
+		primaryKey({ columns: [table.spanId, table.ruleId] }),
+		index("tool_call_limit_uses_created_at_idx").on(table.createdAt),
+	],
+);
 
 export const evaluationDrafts = sqliteTable("evaluation_drafts", {
 	runId: text("run_id")

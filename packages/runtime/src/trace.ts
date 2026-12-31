@@ -304,7 +304,7 @@ export class RunRecorder {
 			error: string | null;
 			target?: ToolSpan["target"];
 			/** The rule that refused the call: id and effect only, never its conditions. */
-			rule?: { id: string; effect: "refuse" | "allow" };
+			rule?: { id: string; effect: "refuse" | "allow" | "limit" };
 		},
 		now = Date.now(),
 		taints = true,

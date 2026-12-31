@@ -13,6 +13,7 @@ import {
 	canonicalJson,
 	canonicalMcpToolDefinition,
 	evaluateToolRules,
+	limitRulesFor,
 	type MailDraftScope,
 	MCP_CHECK_LIMITS,
 	MCP_TOOL_PIN_LIMITS,
@@ -20,6 +21,8 @@ import {
 	type McpToolDefinition,
 	type McpToolPinRef,
 	mcpToolDefinitionsSize,
+	type ToolLimitRequest,
+	type ToolLimitVerdict,
 	type ToolRule,
 	type TurnMcpServer,
 	trackAgentKey,
@@ -179,7 +182,7 @@ export async function connectTools(
 	mailDrafts?: MailDraftScope,
 	observe: McpToolObserver | null = null,
 	/** The workspace's rules on MCP tool calls and the agent they are scoped for. */
-	policy: { rules: readonly ToolRule[]; agentId: string } | null = null,
+	policy: { rules: readonly ToolRule[]; agentId: string; consume?: ToolLimitCounter } | null = null,
 ): Promise<TurnTools> {
 	const connected = await Promise.all(
 		servers.map((server) =>
@@ -213,6 +216,7 @@ export async function connectTools(
 									rules: policy.rules,
 									agentId: policy.agentId,
 									serverAssetId: server.assetId,
+									consume: policy.consume,
 								},
 							}
 						: {}),
@@ -728,7 +732,13 @@ export interface TraceOptions {
 	 * the Worker, on the exact input `execute` is given, before the tool runs: a refused call
 	 * never executes, and the model reads only the rule's own message.
 	 */
-	toolRules?: { rules: readonly ToolRule[]; agentId: string; serverAssetId: string | null };
+	toolRules?: {
+		rules: readonly ToolRule[];
+		agentId: string;
+		serverAssetId: string | null;
+		/** Counts a call under its daily limits; without it, a call a limit matches does not run. */
+		consume?: ToolLimitCounter;
+	};
 	/**
 	 * Rewrites the call's arguments before anything reads them (Mail draft binding): the target
 	 * rule, the workspace's rules and execution all see the one object it returns.
@@ -807,13 +817,10 @@ export function traced(
 			// Rules come after the target rule's enforce mode, which stops the call first; in log
 			// mode a would_refuse target does not skip them, and both decisions are recorded.
 			if (options.mcp === true && options.toolRules !== undefined) {
-				const { rules, agentId, serverAssetId } = options.toolRules;
+				const { rules, agentId, serverAssetId, consume } = options.toolRules;
 				if (rules.length > 0) {
-					const decision = evaluateToolRules(
-						rules,
-						{ agentId, serverAssetId, toolName: name },
-						bound,
-					);
+					const call = { agentId, serverAssetId, toolName: name };
+					const decision = evaluateToolRules(rules, call, bound);
 					if (decision?.outcome === "refused") {
 						run.toolEnded(
 							span,
@@ -828,6 +835,46 @@ export function traced(
 						// The model reads the rule's message and nothing else: not which condition
 						// failed, nor the rule's scope.
 						throw new Error(decision.rule.message);
+					}
+					// Last, so that a call another check refuses uses up nothing.
+					const limits = limitRulesFor(rules, call, bound);
+					if (limits.length > 0) {
+						let verdict: ToolLimitVerdict;
+						try {
+							if (!consume) throw new Error("No counter for daily limits");
+							verdict = await withinTime(
+								consume({
+									runId: run.runId,
+									spanId: span,
+									agentId,
+									limits: limits.map((rule) => ({ ruleId: rule.id, limit: rule.limit ?? 0 })),
+								}),
+								LIMIT_CHECK_TIMEOUT_MS,
+							);
+						} catch (error) {
+							console.error("A daily limit could not be checked", failureForLogs(error));
+							run.toolEnded(
+								span,
+								{ error: LIMIT_UNCHECKED, ...(target && { target }) },
+								undefined,
+								!options.confirmationOnly,
+							);
+							throw new Error(`${LIMIT_UNCHECKED}, so the call did not run.`);
+						}
+						if (!verdict.admitted) {
+							const used = limits.find((rule) => rule.id === verdict.ruleId) ?? limits[0];
+							run.toolEnded(
+								span,
+								{
+									error: "A workspace rule refused the call",
+									...(target && { target }),
+									rule: { id: verdict.ruleId, effect: "limit" },
+								},
+								undefined,
+								!options.confirmationOnly,
+							);
+							throw new Error(used?.message);
+						}
 					}
 				}
 			}
@@ -863,6 +910,27 @@ export function traced(
 			}
 		},
 	} as ToolSet[string];
+}
+
+/** Asks the registry to count one call under its daily limits. */
+export type ToolLimitCounter = (request: ToolLimitRequest) => Promise<ToolLimitVerdict>;
+
+/** A registry that has not answered by now counts as unreachable: the call does not run. */
+const LIMIT_CHECK_TIMEOUT_MS = 5_000;
+const LIMIT_UNCHECKED = "The daily limit could not be checked";
+
+async function withinTime<T>(promise: Promise<T>, ms: number): Promise<T> {
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	try {
+		return await Promise.race([
+			promise,
+			new Promise<never>((_, reject) => {
+				timer = setTimeout(() => reject(new Error("Timed out")), ms);
+			}),
+		]);
+	} finally {
+		clearTimeout(timer);
+	}
 }
 
 function toolNameOf(server: string, tool: string): string {

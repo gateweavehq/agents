@@ -213,6 +213,8 @@ describe("memory on the Memory page", () => {
 			storage.sql.exec("DROP TABLE mcp_tool_policy");
 			storage.sql.exec("DROP TABLE tool_calls");
 			storage.sql.exec("DROP TABLE tool_call_rules");
+			storage.sql.exec("DROP TABLE tool_call_limit_counters");
+			storage.sql.exec("DROP TABLE tool_call_limit_uses");
 			storage.sql.exec("DROP TABLE code_readers");
 			storage.sql.exec("ALTER TABLE repositories DROP COLUMN code_readable_at");
 			storage.sql.exec("ALTER TABLE repositories DROP COLUMN code_readable_by");

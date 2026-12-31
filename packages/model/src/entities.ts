@@ -768,7 +768,7 @@ export interface ToolSpan extends DestinationSpan {
 	mcp?: boolean;
 	/** The rule that refused the call, when one did: its id and effect only, never its conditions. */
 	ruleId?: string | null;
-	ruleEffect?: "refuse" | "allow" | null;
+	ruleEffect?: "refuse" | "allow" | "limit" | null;
 }
 
 /** One gateway MCP tool call in the workspace's cross-run ledger. Metadata only: never arguments, results or error text. */

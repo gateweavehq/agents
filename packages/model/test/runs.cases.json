@@ -2805,9 +2805,9 @@
 		"issues": [
 			{
 				"code": "invalid_value",
-				"values": ["refuse", "allow"],
+				"values": ["refuse", "allow", "limit"],
 				"path": ["ruleEffect"],
-				"message": "Invalid option: expected one of \"refuse\"|\"allow\""
+				"message": "Invalid option: expected one of \"refuse\"|\"allow\"|\"limit\""
 			}
 		]
 	},
@@ -2815,9 +2815,9 @@
 		"issues": [
 			{
 				"code": "invalid_value",
-				"values": ["refuse", "allow"],
+				"values": ["refuse", "allow", "limit"],
 				"path": ["ruleEffect"],
-				"message": "Invalid option: expected one of \"refuse\"|\"allow\""
+				"message": "Invalid option: expected one of \"refuse\"|\"allow\"|\"limit\""
 			}
 		]
 	},
@@ -2852,9 +2852,9 @@
 		"issues": [
 			{
 				"code": "invalid_value",
-				"values": ["refuse", "allow"],
+				"values": ["refuse", "allow", "limit"],
 				"path": ["ruleEffect"],
-				"message": "Invalid option: expected one of \"refuse\"|\"allow\""
+				"message": "Invalid option: expected one of \"refuse\"|\"allow\"|\"limit\""
 			}
 		]
 	},
@@ -2862,9 +2862,9 @@
 		"issues": [
 			{
 				"code": "invalid_value",
-				"values": ["refuse", "allow"],
+				"values": ["refuse", "allow", "limit"],
 				"path": ["ruleEffect"],
-				"message": "Invalid option: expected one of \"refuse\"|\"allow\""
+				"message": "Invalid option: expected one of \"refuse\"|\"allow\"|\"limit\""
 			}
 		]
 	},
@@ -2872,9 +2872,9 @@
 		"issues": [
 			{
 				"code": "invalid_value",
-				"values": ["refuse", "allow"],
+				"values": ["refuse", "allow", "limit"],
 				"path": ["ruleEffect"],
-				"message": "Invalid option: expected one of \"refuse\"|\"allow\""
+				"message": "Invalid option: expected one of \"refuse\"|\"allow\"|\"limit\""
 			}
 		]
 	},
@@ -2882,9 +2882,9 @@
 		"issues": [
 			{
 				"code": "invalid_value",
-				"values": ["refuse", "allow"],
+				"values": ["refuse", "allow", "limit"],
 				"path": ["ruleEffect"],
-				"message": "Invalid option: expected one of \"refuse\"|\"allow\""
+				"message": "Invalid option: expected one of \"refuse\"|\"allow\"|\"limit\""
 			}
 		]
 	},
@@ -2892,9 +2892,9 @@
 		"issues": [
 			{
 				"code": "invalid_value",
-				"values": ["refuse", "allow"],
+				"values": ["refuse", "allow", "limit"],
 				"path": ["ruleEffect"],
-				"message": "Invalid option: expected one of \"refuse\"|\"allow\""
+				"message": "Invalid option: expected one of \"refuse\"|\"allow\"|\"limit\""
 			}
 		]
 	},
@@ -2902,9 +2902,9 @@
 		"issues": [
 			{
 				"code": "invalid_value",
-				"values": ["refuse", "allow"],
+				"values": ["refuse", "allow", "limit"],
 				"path": ["ruleEffect"],
-				"message": "Invalid option: expected one of \"refuse\"|\"allow\""
+				"message": "Invalid option: expected one of \"refuse\"|\"allow\"|\"limit\""
 			}
 		]
 	},
