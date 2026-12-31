@@ -320,6 +320,29 @@ describe("signing in through a provider", () => {
 			expect((await providerAccount(agents, "sub-links"))?.user_id).toBe(user?.user.id);
 		});
 
+		it("is not joined to a second account at the provider", async () => {
+			const email = "second@oidc.test";
+			const first = await signIn(agents, provider, { sub: "sub-first", email });
+			const userId = (await sessionOf(agents, first.cookie))?.user.id ?? "";
+			const accountsOf = async () =>
+				(await agents.db.prepare("SELECT * FROM account WHERE user_id = ?").bind(userId).all())
+					.results;
+			const before = await accountsOf();
+			const sessions = (await sessionIdsOf(agents, userId)).length;
+
+			const second = await signIn(agents, provider, { sub: "sub-second", email });
+
+			expect(second.location.pathname).toBe("/login");
+			expect(second.location.searchParams.get("error")).toBe("unable_to_link_account");
+			expect(await isSignedIn(agents, second.cookie)).toBe(false);
+			expect(await providerAccount(agents, "sub-second")).toBeNull();
+			expect(await accountsOf()).toEqual(before);
+			expect(await sessionIdsOf(agents, userId)).toHaveLength(sessions);
+
+			const again = await signIn(agents, provider, { sub: "sub-first", email });
+			expect((await sessionOf(agents, again.cookie))?.user.id).toBe(userId);
+		});
+
 		it("is left alone when the provider has not verified it", async () => {
 			const email = "provider-unverified@oidc.test";
 			await signUpWithPassword(agents, email);

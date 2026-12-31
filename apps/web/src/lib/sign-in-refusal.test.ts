@@ -11,6 +11,10 @@ describe("signInRefusal", () => {
 		expect(signInRefusal("account_not_linked")).toContain("already has an account");
 	});
 
+	it("says what to do where the address belongs to another sign-in", () => {
+		expect(signInRefusal("unable_to_link_account")).toContain("Sign in the way you did before");
+	});
+
 	it("says a closed server takes accounts by invitation, as the page that refuses does", () => {
 		expect(signInRefusal("SIGN_UP_CLOSED")).toBe(
 			"This server takes new accounts by invitation. Ask whoever runs it to invite you.",
