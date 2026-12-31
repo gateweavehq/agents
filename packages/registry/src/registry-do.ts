@@ -202,6 +202,7 @@ import { DispatchClaimStore } from "./dispatch-claim";
 import { closeUnsentSecrets } from "./environment";
 import {
 	evaluationCandidate,
+	getEvaluationSetup,
 	type RunEvaluationSetup,
 	sealEvaluationSetup,
 } from "./evaluation-setup";
@@ -1692,6 +1693,7 @@ export class RegistryDO extends DurableObject {
 						},
 		});
 		if ("status" in prepared) return this.#write(() => decline(prepared));
+		const caseRefusal = (reason: string) => refused(`This case cannot be run: ${reason}`);
 		const evaluate = (): RunEvaluationSetup => {
 			try {
 				if (hasRuns(this.#db, conversation, true)) return { reason: "not-first-turn" };
@@ -1725,6 +1727,24 @@ export class RegistryDO extends DurableObject {
 			if (over) return decline(over);
 			const replayOf =
 				parties.replayOf !== null && !hasRuns(this.#db, conversation) ? parties.replayOf : null;
+			const setup = evaluate();
+			// A case run is one only if its setup is captured: that is what says it may run, with no
+			// way out of the sandbox, and what it ran with.
+			let pinned: { commit: string } | undefined;
+			if (parties.caseOf !== null) {
+				if (hasRuns(this.#db, conversation, true)) {
+					return caseRefusal("it takes one message. Start another to run it again.");
+				}
+				const source = getEvaluationSetup(this.#db, parties.caseOf);
+				if (source?.status !== "pinnable") {
+					return caseRefusal("its commit and setup are no longer both pinned.");
+				}
+				if ("reason" in setup) return caseRefusal(`the agent's setup gives ${setup.reason}.`);
+				if (setup.repositoryId !== source.startingRevision.repositoryId) {
+					return caseRefusal("the agent now works on another repository.");
+				}
+				pinned = { commit: source.startingRevision.commit };
+			}
 			const runId = beginRun(
 				this.#db,
 				{
@@ -1736,13 +1756,15 @@ export class RegistryDO extends DurableObject {
 					replayOf,
 					runId: prepared.preparedRunId,
 					reservation: prepared.reservation,
-					evaluationSetup: evaluate(),
+					evaluationSetup: setup,
+					caseOf: parties.caseOf,
 				},
 				Date.now(),
 			);
 			this.ctx.storage.kv.delete(admissionKey(runId));
 			return publicTurn(prepared, runId, {
 				origin: parties.replayOf === null ? "person" : "replay",
+				...(pinned && { caseRun: pinned }),
 			});
 		});
 		if (!("status" in turn)) await this.#scheduleAlarm();
@@ -3058,6 +3080,14 @@ export class RegistryDO extends DurableObject {
 
 	saveEvaluationDraft(runId: string) {
 		return this.#evaluations.saveEvaluationDraft(runId);
+	}
+
+	startCaseRun(runId: string, member: string, admin: boolean) {
+		return this.#evaluations.startCaseRun(runId, member, admin);
+	}
+
+	listCaseRuns(runId: string) {
+		return this.#evaluations.listCaseRuns(runId);
 	}
 
 	removeEvaluationDraft(runId: string): void {

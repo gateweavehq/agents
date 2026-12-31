@@ -491,7 +491,15 @@ export class FakeSandbox
 		repository: SandboxRepository,
 		branch: string,
 		review?: { number: number; head: string },
+		_captureStartingRevision?: boolean,
+		pinned?: string,
 	) {
+		if (pinned !== undefined) {
+			this.#kept.set("case-commit", pinned);
+			if (goneHeads.has(pinned)) {
+				return Promise.resolve({ error: "The commit is gone", gone: true as const });
+			}
+		}
 		// As the real sandbox: the repository it cloned is what it keeps of the conversation.
 		this.#kept.set(REPOSITORY_KEY, repository);
 		if (review && goneHeads.has(review.head)) {
@@ -501,6 +509,11 @@ export class FakeSandbox
 			});
 		}
 		return this.#memory.checkout(repository, branch, review);
+	}
+
+	/** The commit a case run pinned this sandbox to. */
+	pinnedCommit(): unknown {
+		return this.#kept.get("case-commit");
 	}
 
 	/** What the next checkouts answer, in order: for a test whose review head is gone. */

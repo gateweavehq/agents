@@ -139,6 +139,10 @@ export class RegistryRunInspection {
 			);
 		}
 		const { conversationId } = run;
+		// A replay is an ordinary run, which could publish what a case run must not.
+		if (conversationParties(this.#db, conversationId)?.caseOf != null) {
+			return refused("A case run cannot be replayed: run the case again");
+		}
 		const started = this.#write(() =>
 			startReplay(this.#db, { id: run.id, agentId: run.agentId, conversationId }, by, Date.now()),
 		);

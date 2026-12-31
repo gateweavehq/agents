@@ -28,6 +28,7 @@ import {
 	sandboxIdleMinutes,
 } from "@gateweave/agents-model";
 import { objectsIn } from "@gateweave/agents-registry";
+import { CASE_PUSH_REFUSED, checkoutPinned, gitAccess } from "./case-checkout";
 import { turnChanges as diffChanges, changesBase as writeChangesBase } from "./changes";
 import type { CheckoutResult } from "./checkout";
 import type { Comparison } from "./checks";
@@ -49,6 +50,7 @@ import {
 import { changedSince, commitWork, type Git, isCommitId, pushArguments } from "./git-work";
 import {
 	assertForgotten,
+	CASE_COMMIT_KEY,
 	forgetKept,
 	isForgotten,
 	markForgotten,
@@ -340,7 +342,14 @@ export class RunnerSandbox
 		branch: string,
 		review?: { number: number; head: string },
 		captureStartingRevision = false,
+		/** A case run's commit: checked out detached, and the sandbox can push nothing from then on. */
+		pinned?: string,
 	): Promise<CheckoutResult> {
+		if (pinned !== undefined) {
+			if (!isCommitId(pinned)) return { error: "The case's commit is not a commit id" };
+			// Kept before anything can fail or run, and never taken back.
+			this.ctx.storage.kv.put(CASE_COMMIT_KEY, pinned);
+		}
 		const kept = this.#repository();
 		const name = `${repository.owner}/${repository.name}`;
 		if (kept && kept.externalId !== repository.externalId) {
@@ -384,6 +393,17 @@ export class RunnerSandbox
 			if ("error" in reviewed) {
 				await failed(reviewed.error);
 				return reviewed;
+			}
+			return { checkedOut: true };
+		}
+		if (pinned !== undefined) {
+			const result = await checkoutPinned(
+				(args) => this.#exec(container, ["git", ...args], SANDBOX_REPOSITORY_PATH, CLONE_SECONDS),
+				pinned,
+			);
+			if ("error" in result) {
+				await failed(result.error);
+				return result;
 			}
 			return { checkedOut: true };
 		}
@@ -599,6 +619,7 @@ export class RunnerSandbox
 		const repository = this.#repository();
 		if (!repository) return { error: "This sandbox has no repository checked out." };
 		if (!isCommitId(head)) return { error: "That is not a commit of this sandbox's." };
+		if (this.ctx.storage.kv.get(CASE_COMMIT_KEY) !== undefined) return { error: CASE_PUSH_REFUSED };
 		const container = await this.#ready();
 		const pushed = this.ctx.storage.kv.get<string>(PUSHED_KEY) ?? null;
 		if (head === pushed) return { head, pushed: false };
@@ -630,7 +651,9 @@ export class RunnerSandbox
 	 */
 	access(): (GitAccess & { repository: SandboxRepository }) | null {
 		const repository = this.#repository();
-		return repository ? { repository, push: this.#push } : null;
+		return repository
+			? gitAccess(repository, this.#push, this.ctx.storage.kv.get(CASE_COMMIT_KEY) !== undefined)
+			: null;
 	}
 
 	async readFile(path: string): Promise<ReadResult> {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+	CASE_COMMIT_KEY,
 	forgetKept,
 	isForgotten,
 	KEPT_KEYS,
@@ -49,6 +50,7 @@ describe("what a sandbox keeps of its conversation", () => {
 		const storage = memory();
 		storage.put(REPOSITORY_KEY, { owner: "acme" });
 		storage.put(PUSHED_KEY, "abc123");
+		storage.put(CASE_COMMIT_KEY, "def456");
 		storage.put(SESSION_KEY, "claude-session");
 		storage.put(OPENCODE_SESSION_KEY, "opencode-session");
 		storage.put("other", "untouched");

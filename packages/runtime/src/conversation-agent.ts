@@ -103,6 +103,7 @@ import {
 } from "./check-evidence-outbox";
 import {
 	type CheckoutPort,
+	caseRepositoryNote,
 	fileRepositoryNote,
 	repositoryNote,
 	withCheckout,
@@ -1034,7 +1035,11 @@ ${runPageNote(runs, turn.runId)}`
 		if ("status" in turn) return failed(turn.message);
 		// Keep the transcript but omit the replay source even for older web servers.
 		if (turn.scriptedRelease) return this.#scriptedReleaseTurn(turn, options?.abortSignal);
-		const { agent, key, mcpServers, edges, repository, runId } = turn;
+		const { agent, key, repository, runId, caseRun } = turn;
+		// A case run has the sandbox's tools alone, whatever else the turn holds: nothing that
+		// writes outside the sandbox is connected, let alone offered.
+		const mcpServers = caseRun ? [] : turn.mcpServers;
+		const edges = caseRun ? [] : turn.edges;
 		// Only a person's chat draws parts: a nested turn's answer goes to a model, and a trigger's
 		// may go onto a card, where the block would stand as code.
 		const partsNote = begun ? null : CHAT_PARTS_NOTE;
@@ -1055,6 +1060,12 @@ ${runPageNote(runs, turn.runId)}`
 			(this.env as unknown as RuntimeEnv).TARGET_RULE,
 			begun?.parentTargets,
 		);
+		if (caseRun && (agent.engine !== "gateweave" || !sandbox || !repository)) {
+			const message = "A case runs on Gateweave's own engine, in a sandbox with its repository.";
+			const finish = run.finish("failed", message);
+			if (finish) await this.#report(registry, runId, finish, agent.provider);
+			return failed(message);
+		}
 		if (agent.engine !== "gateweave") {
 			return this.#engineTurn(agent.engine, turn, run, partsNote, options?.abortSignal);
 		}
@@ -1142,6 +1153,30 @@ ${runPageNote(runs, turn.runId)}`
 							return;
 						}
 					}
+					// A case run starts on its own commit, checked out before the model sees anything. A
+					// commit GitHub dropped stops the run: the case did not run, so it did not fail.
+					if (caseRun && sandbox && repository) {
+						progress("Checking out the case's commit");
+						const result = await sandbox
+							.checkout(repository, branch, undefined, false, caseRun.commit)
+							.catch((error: unknown): { error: string; gone?: true } => {
+								console.error("A case's checkout failed", failureForLogs(error));
+								return { error: "The case's commit could not be checked out." };
+							});
+						progress(null);
+						if ("error" in result) {
+							const why = result.gone
+								? "The case's commit is no longer on GitHub, so the case did not run."
+								: result.error;
+							writer.write({ type: "error", errorText: why });
+							await end(result.gone ? "stopped" : "failed", why);
+							return;
+						}
+						await this.#startingRevisionRecorder(registry, runId, repository, mcpServers, {
+							toolPolicy: EVALUATION_TOOL_POLICY,
+							runnerPolicy: EVALUATION_RUNNER_POLICY,
+						})?.(caseRun.commit);
+					}
 					// What the turn changes in the checkout, summed under the reply. The
 					// checkout is lazy here, so its state is noted as the first tool call starts,
 					// before that call can change anything. Concurrent tools share the one capture:
@@ -1159,8 +1194,13 @@ ${runPageNote(runs, turn.runId)}`
 					// Whether a sandbox tool ran this turn: only then is there a checkout whose
 					// changes are summed, and only then may the fallback below ask for its base.
 					let sandboxTouched = false;
+					// A case run is checked out already, and its tools are not wrapped below.
+					if (caseRun) {
+						sandboxTouched = true;
+						await captureChangesBase();
+					}
 					const checkedOut =
-						sandbox && repository && !review
+						sandbox && repository && !review && !caseRun
 							? withCheckout(sandbox, repository, branch, {
 									onWait: (waiting) => progress(waiting ? "Checking out the repository" : null),
 									onStartingRevision: this.#startingRevisionRecorder(
@@ -1189,13 +1229,13 @@ ${runPageNote(runs, turn.runId)}`
 									progress(waiting ? "Reading the repository" : null),
 								)
 							: null;
-					const github = repository && !review ? this.#pullRequests(repository) : null;
+					const github = repository && !review && !caseRun ? this.#pullRequests(repository) : null;
 					const evidence =
 						repository && github ? this.#checkEvidenceRetry(registry, repository, github) : null;
 					// A server's tools are named `<server>__<tool>`, so the sandbox's never clash with
 					// them. An edge is named after a member of the team, so it wins over any tool of
 					// that name.
-					const tools = {
+					const offered = {
 						...toolbox.tools,
 						...(checkedFiles ? deletingFileTools(checkedFiles, run) : {}),
 						...(sandbox
@@ -1281,15 +1321,19 @@ ${runPageNote(runs, turn.runId)}`
 							),
 						),
 					};
+					const tools =
+						caseRun && sandbox ? sandboxTools(sandbox, run, sandboxIdleMinutes(this.env)) : offered;
 					const system = [
 						agent.instructions,
-						review && repository
-							? reviewNote(repository, review)
-							: sandbox && repository
-								? repositoryNote(repository, branch)
-								: filesOnly && repository
-									? fileRepositoryNote(repository, branch)
-									: null,
+						caseRun && repository
+							? caseRepositoryNote(repository, caseRun.commit)
+							: review && repository
+								? reviewNote(repository, review)
+								: sandbox && repository
+									? repositoryNote(repository, branch)
+									: filesOnly && repository
+										? fileRepositoryNote(repository, branch)
+										: null,
 						partsNote,
 					]
 						.filter((part) => typeof part === "string")
