@@ -8,6 +8,28 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/agents/releases) carries the same
 notes. Publishing a release deploys it to Gateweave Cloud.
 
+## [0.47.0] - 2026-12-31
+
+A run that went wrong can be kept as a case and run again later, to see whether today's setup does
+better.
+
+### Added
+
+- **Run a saved case again.** An owner or admin writes the case's message once on its run page and starts it again with today's
+  setup. The run begins at the commit the case started from and changes nothing outside: no push, no
+  pull request, no connected tools. If the commit is gone from GitHub, the run stops and is not counted
+  as failed. Only a case whose run kept its setup and its starting commit can run again, so older runs
+  cannot. ([#672](https://github.com/gateweavehq/agents/pull/672),
+  [#673](https://github.com/gateweavehq/agents/pull/673))
+- **See where a setup stands.** The page lists the case's runs, and the agent's page names saved cases that have
+  not run with the current setup. A run that stopped
+  early counts as run. Nothing starts by itself. ([#673](https://github.com/gateweavehq/agents/pull/673))
+
+### If you run your own
+
+- The new migrations run by themselves and only add.
+- You can go back to 0.46.0. Saved cases stay, but they cannot be run again there.
+
 ## [0.46.0] - 2026-12-31
 
 A rule can limit how often an agent uses a tool in a day, and a person keeps to one account at the
