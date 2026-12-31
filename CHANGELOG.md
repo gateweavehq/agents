@@ -31,8 +31,10 @@ A scan reads JetBrains Junie projects, and a run that hit a limit shows the last
 
 ### If you run your own
 
-- There is no migration, and no new variable, secret or binding, so you can go back to 0.44.1
-  without losing anything.
+- There is no migration, and no new variable, secret or binding.
+- You can go back to 0.44.1, but it does not know Junie: its next scan removes the Junie agents and
+  their access to code. After another update the agents come back, and a member has to give them that
+  access again.
 
 ## [0.44.1] - 2026-12-30
 
