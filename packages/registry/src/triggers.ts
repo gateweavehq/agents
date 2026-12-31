@@ -96,6 +96,8 @@ const DAY = 24 * 60 * MINUTE;
 
 /** Deliveries are kept this long, which is how long a retry of one is known. */
 export const DELIVERY_RETENTION = 7 * DAY;
+/** Old deliveries one alarm deletes at most, so that a backlog does not hold the registry. */
+export const DELIVERY_SWEEP_BATCH = 90;
 
 /**
  * A delivery taken but whose run never began, as when the Worker stopped in between, is taken
@@ -1052,6 +1054,70 @@ export function settleMailReservation(db: Db, delivery: TriggerDeliveryRow, runI
 	if (!settled) throw new Error("The Mail admission could not be settled");
 }
 
+/** A delivery with a release receipt stays past its time: the release is recovered from it. */
+const withoutReleaseReceipt = (db: Db) =>
+	notExists(
+		db
+			.select({ id: releaseReceipts.deliveryId })
+			.from(releaseReceipts)
+			.where(
+				and(
+					eq(releaseReceipts.triggerId, triggerDeliveries.triggerId),
+					eq(releaseReceipts.deliveryId, triggerDeliveries.id),
+				),
+			),
+	);
+
+/** One trigger's oldest deliveries that may go, read through the index on their time. */
+const oldestDeliveries = (db: Db, triggerId: string, limit: number) =>
+	db
+		.select({ id: triggerDeliveries.id, receivedAt: triggerDeliveries.receivedAt })
+		.from(triggerDeliveries)
+		.where(and(eq(triggerDeliveries.triggerId, triggerId), withoutReleaseReceipt(db)))
+		.orderBy(triggerDeliveries.receivedAt)
+		.limit(limit)
+		.all();
+
+/**
+ * Deletes deliveries past their time for every trigger, one batch a call. A new delivery clears its
+ * own trigger's; this is for the trigger that receives nothing more.
+ */
+export function sweepTriggerDeliveries(db: Db, now: number): void {
+	let left = DELIVERY_SWEEP_BATCH;
+	for (const { id: triggerId } of db.select({ id: triggers.id }).from(triggers).all()) {
+		const due = oldestDeliveries(db, triggerId, left).filter(
+			(delivery) => delivery.receivedAt < now - DELIVERY_RETENTION,
+		);
+		if (due.length === 0) continue;
+		db.delete(triggerDeliveries)
+			.where(
+				and(
+					eq(triggerDeliveries.triggerId, triggerId),
+					inArray(
+						triggerDeliveries.id,
+						due.map((delivery) => delivery.id),
+					),
+				),
+			)
+			.run();
+		left -= due.length;
+		if (left === 0) return;
+	}
+}
+
+/** When the next delivery is past its time, or null when none ever will be. */
+export function nextDeliverySweepAt(db: Db): number | null {
+	let next: number | null = null;
+	for (const { id } of db.select({ id: triggers.id }).from(triggers).all()) {
+		const oldest = oldestDeliveries(db, id, 1)[0]?.receivedAt;
+		// One past the age, since the sweep takes only what is older.
+		if (oldest === undefined) continue;
+		const at = oldest + DELIVERY_RETENTION + 1;
+		next = next === null ? at : Math.min(next, at);
+	}
+	return next;
+}
+
 /**
  * Decides what a signed delivery does, and records it under its `webhook-id`. A retry of one that
  * started a run, or was skipped, starts nothing; one whose run is starting is asked to come back,
@@ -1075,17 +1141,7 @@ export function admitDelivery(
 			and(
 				eq(triggerDeliveries.triggerId, trigger.id),
 				lt(triggerDeliveries.receivedAt, now - DELIVERY_RETENTION),
-				notExists(
-					db
-						.select({ id: releaseReceipts.deliveryId })
-						.from(releaseReceipts)
-						.where(
-							and(
-								eq(releaseReceipts.triggerId, triggerDeliveries.triggerId),
-								eq(releaseReceipts.deliveryId, triggerDeliveries.id),
-							),
-						),
-				),
+				withoutReleaseReceipt(db),
 			),
 		)
 		.run();
