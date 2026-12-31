@@ -622,6 +622,8 @@ export const conversations = sqliteTable(
 		 * `<workspace id>:<issue id>` (`issueOfEvent`): later events about it continue it.
 		 */
 		issue: text("issue"),
+		/** The saved case this is a run of: it publishes nothing and takes one message. */
+		caseOf: text("case_of"),
 		/** The run this conversation replays from one of its steps; null for any other. */
 		replayOf: text("replay_of"),
 	},
@@ -692,6 +694,8 @@ export const runs = sqliteTable(
 		sandbox: integer("sandbox", { mode: "boolean" }).notNull().default(false),
 		/** The pull request the run opened or pushed to from its sandbox. */
 		pullRequest: text("pull_request", { mode: "json" }).$type<RunPullRequestInput>(),
+		/** The saved case this is a run of: it publishes nothing and takes one message. */
+		caseOf: text("case_of"),
 		/** The run this one replays from one of its steps; null for any other. */
 		replayOf: text("replay_of"),
 		/** A trusted initial checkout receipt, when this run has one. */

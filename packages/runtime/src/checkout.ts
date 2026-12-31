@@ -25,6 +25,8 @@ export interface CheckoutPort extends SandboxPort {
 		branch: string,
 		review?: { number: number; head: string },
 		captureStartingRevision?: boolean,
+		/** A case run's commit: the sandbox checks it out detached and can push nothing. */
+		pinned?: string,
 	): Promise<CheckoutResult>;
 }
 
@@ -176,6 +178,16 @@ export function repositoryNote(repository: SandboxRepository, branch: string): s
 		`Your sandbox has the repository ${name} at ${SANDBOX_REPOSITORY_PATH}, on the branch ${branch}, made from ${repository.defaultBranch}.`,
 		"Read its AGENTS.md or CLAUDE.md, if it has one, before you change it. Its files are checked out when you first use a tool.",
 		`When the work is done and checked, ${PULL_REQUEST_TOOL} proposes it as a pull request; git push does not work in the sandbox.`,
+	].join(" ");
+}
+
+/** What the model is told of the repository in a case run. */
+export function caseRepositoryNote(repository: SandboxRepository, commit: string): string {
+	const name = `${repository.owner}/${repository.name}`;
+	return [
+		`Your sandbox has the repository ${name} at ${SANDBOX_REPOSITORY_PATH}, at commit ${commit}.`,
+		"Read its AGENTS.md or CLAUDE.md, if it has one, before you change it.",
+		"This run checks how a saved case goes: change the files here and check them. Nothing is pushed or published.",
 	].join(" ");
 }
 

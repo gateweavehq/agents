@@ -3,11 +3,13 @@ import {
 	type EvaluationExpectationStatus,
 	evaluationRuntimePolicy,
 	registryRowId as id,
+	type ProviderRefusal,
 	runStartingRevision,
 } from "@gateweave/agents-model";
 import { matching, pipe, string, zodParse } from "@gateweave/agents-model/schema";
 import { eq } from "drizzle-orm";
 import * as v from "valibot";
+import { startCaseConversation } from "./conversations";
 import * as schema from "./db/schema";
 import {
 	evaluationEditRevision,
@@ -21,13 +23,16 @@ import {
 import { getEvaluationSetup } from "./evaluation-setup";
 import type { ReviewContinuationRepositoryBinding } from "./review-continuation-consent";
 import {
+	type CaseRun,
 	getEvaluationDraft,
 	getRunStartingRevision,
+	listCaseRuns,
 	recordRunStartingRevision,
 	removeEvaluationDraft,
 	saveEvaluationDraft,
 } from "./runs";
 import type { Db } from "./state";
+import { refused } from "./turn-refusals";
 
 const observedOutcomeHash = pipe(string(), matching(/^[0-9a-f]{64}$/));
 
@@ -240,6 +245,44 @@ export class RegistryEvaluations {
 				epoch: binding.epoch,
 			}
 		);
+	}
+
+	/**
+	 * Starts a conversation that runs a saved case again, at the commit the case started from and
+	 * with its agent as it is now. An owner or admin (`admin`) starts one, by hand. The message is
+	 * theirs to write: nothing of the case's conversation is copied.
+	 */
+	startCaseRun(
+		runId: string,
+		member: string,
+		admin: boolean,
+	): { conversationId: string } | ProviderRefusal {
+		const run = zodParse(id, runId);
+		const by = zodParse(id, member);
+		if (admin !== true) return refused("Only an owner or admin can run a case");
+		return this.#write(() => {
+			if (this.#moving() || this.#forgotten())
+				return refused("This workspace cannot run cases now");
+			if (getEvaluationSetup(this.#db, run)?.status !== "pinnable") {
+				return refused("This case cannot be run: its commit and setup are not both pinned");
+			}
+			const source = this.#db
+				.select({ agentId: schema.runs.agentId })
+				.from(schema.runs)
+				.where(eq(schema.runs.id, run))
+				.get();
+			const started =
+				source &&
+				startCaseConversation(this.#db, { id: run, agentId: source.agentId }, by, Date.now());
+			if (!started) return refused("The case's agent was removed, so nobody can run it");
+			return { conversationId: started.id };
+		});
+	}
+
+	listCaseRuns(runId: string): CaseRun[] {
+		const run = zodParse(id, runId);
+		if (this.#moving() || this.#forgotten()) return [];
+		return listCaseRuns(this.#db, run);
 	}
 
 	saveEvaluationDraft(runId: string) {

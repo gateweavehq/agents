@@ -15,6 +15,8 @@
 export const REPOSITORY_KEY = "repository";
 /** The commit the conversation last pushed to its branch. */
 export const PUSHED_KEY = "pushed";
+/** The commit a case run is pinned to, which also says that nothing may be pushed from here. */
+export const CASE_COMMIT_KEY = "case-commit";
 /** The conversation's Claude Code session, which its turns resume while the container has it. */
 export const SESSION_KEY = "claude-code-session";
 /** The conversation's OpenCode session, which its turns continue while the container has it. */
@@ -24,6 +26,7 @@ export const OPENCODE_SESSION_KEY = "opencode-session";
 export const KEPT_KEYS: readonly string[] = [
 	REPOSITORY_KEY,
 	PUSHED_KEY,
+	CASE_COMMIT_KEY,
 	SESSION_KEY,
 	OPENCODE_SESSION_KEY,
 ];

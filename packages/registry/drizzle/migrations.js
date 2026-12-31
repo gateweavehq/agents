@@ -78,6 +78,7 @@ import m0076 from "./0076_complete_hemingway.sql";
 import m0077 from "./0077_code_readers.sql";
 import m0078 from "./0078_code_readable_installation.sql";
 import m0079 from "./0079_clever_scarecrow.sql";
+import m0080 from "./0080_case_runs.sql";
 import journal from "./meta/_journal.json";
 
 export default {
@@ -163,5 +164,6 @@ export default {
 		m0077,
 		m0078,
 		m0079,
+		m0080,
 	},
 };

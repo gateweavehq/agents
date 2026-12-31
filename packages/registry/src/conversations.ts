@@ -77,6 +77,11 @@ export interface ConversationTurn {
 	 */
 	files?: true;
 	origin?: "person" | "trigger" | "replay" | "edge";
+	/**
+	 * Set when the turn runs a saved case: its sandbox is on this commit and can publish nothing,
+	 * and it has the sandbox's tools alone.
+	 */
+	caseRun?: { commit: string };
 	/** A signed Mail delivery may use only the two tools of its draft-replies credential. */
 	mailDrafts?: MailDraftScope;
 	/** Recheck the release receipt and run before selecting the scripted model. */
@@ -162,6 +167,19 @@ export function startReplay(
 	return started;
 }
 
+/** A conversation that runs a saved case again, with the case's agent as it is now. */
+export function startCaseConversation(
+	db: Db,
+	run: { id: string; agentId: string },
+	startedBy: string,
+	now: number,
+): Conversation | null {
+	const started = startConversation(db, run.agentId, startedBy, now);
+	if (!started) return null;
+	db.update(conversations).set({ caseOf: run.id }).where(eq(conversations.id, started.id)).run();
+	return started;
+}
+
 /**
  * The conversation a nested turn runs in, made as the turn begins, with the id the runtime chose
  * for it. False when that id is taken, since each nested turn has a conversation of its own.
@@ -233,6 +251,7 @@ export function conversationParties(
 	rootId: string | null;
 	triggerId: string | null;
 	replayOf: string | null;
+	caseOf: string | null;
 } | null {
 	return (
 		db
@@ -243,6 +262,7 @@ export function conversationParties(
 				rootId: conversations.rootId,
 				triggerId: conversations.triggerId,
 				replayOf: conversations.replayOf,
+				caseOf: conversations.caseOf,
 			})
 			.from(conversations)
 			.where(eq(conversations.id, id))
@@ -309,6 +329,7 @@ function newRow(
 		triggerId: null,
 		issue: null,
 		replayOf: null,
+		caseOf: null,
 		...parties,
 		createdAt: now,
 		updatedAt: now,

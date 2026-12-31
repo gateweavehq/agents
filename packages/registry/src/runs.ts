@@ -80,6 +80,7 @@ export function beginRun(
 		scriptedRelease = false,
 		reservation = null,
 		evaluationSetup = { reason: "unsupported-turn" },
+		caseOf = null,
 	}: {
 		agent: AgentSnapshot;
 		conversationId: string;
@@ -93,6 +94,7 @@ export function beginRun(
 		trackReport?: TrackRunAssociation | null;
 		scriptedRelease?: boolean;
 		evaluationSetup?: RunEvaluationSetup;
+		caseOf?: string | null;
 		/** What the run reserves until it ends: cost in millionths of a dollar, sandbox seconds. */
 		reservation?: { costMicros: number | null; seconds: number | null } | null;
 	},
@@ -115,6 +117,7 @@ export function beginRun(
 			replayOf,
 			trackReport,
 			evaluationSetup,
+			caseOf,
 			reservedCost: reservation?.costMicros ?? null,
 			reservedSeconds: reservation?.seconds ?? null,
 			...parent,
@@ -480,6 +483,34 @@ export function listRuns(
 export function getRun(db: Db, id: string, idleMinutes?: number): TotaledRun | null {
 	const row = selectRuns(db).where(eq(runs.id, id)).get();
 	return row ? (withTotals(db, [toRun(row, idleMinutes)], idleMinutes)[0] ?? null) : null;
+}
+
+/** A run of a saved case: what its setup was, to tell whether the case already ran for one. */
+export interface CaseRun {
+	runId: string;
+	status: Run["status"];
+	/** The digest of the run's setup manifest; null when none could be captured. */
+	setupDigest: string | null;
+	startedAt: number;
+}
+
+/** The runs of one saved case, oldest first. */
+export function listCaseRuns(db: Db, caseId: string): CaseRun[] {
+	return db
+		.select({
+			runId: runs.id,
+			status: runs.status,
+			setup: runs.evaluationSetup,
+			startedAt: runs.startedAt,
+		})
+		.from(runs)
+		.where(eq(runs.caseOf, caseId))
+		.orderBy(runs.startedAt, runs.id)
+		.all()
+		.map(({ setup, ...run }) => ({
+			...run,
+			setupDigest: setup && "manifest" in setup ? setup.manifest.digest : null,
+		}));
 }
 
 export function getEvaluationDraft(db: Db, runId: string): EvaluationDraft | null {

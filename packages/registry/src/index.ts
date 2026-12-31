@@ -113,7 +113,7 @@ export type {
 	ReviewContinuationEvidence,
 	ReviewContinuationInput,
 } from "./review-continuation-evidence";
-export type { RunParent } from "./runs";
+export type { CaseRun, RunParent } from "./runs";
 export type {
 	SampleApplication,
 	SampleConversation,

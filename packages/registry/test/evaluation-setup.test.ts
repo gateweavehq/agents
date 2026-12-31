@@ -421,6 +421,8 @@ it("migrates historical drafts without reconstructing settings from the live age
 		storage.sql.exec("ALTER TABLE repositories DROP COLUMN code_readable_at");
 		storage.sql.exec("ALTER TABLE repositories DROP COLUMN code_readable_by");
 		storage.sql.exec("ALTER TABLE repositories DROP COLUMN code_readable_installation");
+		storage.sql.exec("ALTER TABLE conversations DROP COLUMN case_of");
+		storage.sql.exec("ALTER TABLE runs DROP COLUMN case_of");
 		storage.sql.exec("DELETE FROM __drizzle_migrations WHERE created_at >= ?", migration.when);
 	});
 	await runInDurableObject(stub, (_instance, state) => state.abort("restart")).catch(() => {});
