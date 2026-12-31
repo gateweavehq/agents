@@ -585,6 +585,86 @@ describe("GitHub webhooks", () => {
 		expect(await repositoryNames(workspaceId)).toEqual([]);
 	});
 
+	it("queues a signed failed check suite on an agent's head once, and nothing else", async () => {
+		const repository = { id: 78, name: "curves", owner: "maria-agnesi" };
+		github.installations.set("9417", {
+			account: { login: "maria-agnesi", type: "User" },
+			repositories: [repository],
+		});
+		github.people.set("maria-agnesi", new Set(["9417"]));
+		const { headers } = await signUp(agents, origin, "maria-agnesi");
+		const workspaceId = await createWorkspace(agents, origin, headers, "curves");
+		expect(await connect(headers.cookie, "curves", "9417", "maria-agnesi")).toContain(
+			"github=connected",
+		);
+		await scansDone(workspaceId, 1);
+
+		const head = "4".repeat(40);
+		const delivery = (suite: Record<string, unknown> = {}, over: object = {}) => ({
+			action: "completed",
+			installation: { id: 9417 },
+			repository: { id: 78 },
+			check_suite: {
+				id: 70_001,
+				head_sha: head,
+				conclusion: "failure",
+				pull_requests: [{ number: 5 }],
+				...suite,
+			},
+			...over,
+		});
+
+		// No run of an agent left this head, whatever the payload's own list says.
+		expect((await deliver("check_suite", delivery())).status).toBe(202);
+		for (const conclusion of ["success", "neutral", "cancelled", "skipped", "stale", null]) {
+			expect((await deliver("check_suite", delivery({ conclusion }))).status).toBe(202);
+		}
+		expect((await deliver("check_suite", delivery({}, { action: "requested" }))).status).toBe(202);
+		expect((await deliver("check_suite", delivery(), "sha256=" + "0".repeat(64))).status).toBe(401);
+		expect((await deliver("check_suite", delivery({}, { installation: { id: 999 } }))).status).toBe(
+			202,
+		);
+		const registry = await agents.registry(workspaceId);
+		expect(await registry.listCheckReceipts()).toEqual([]);
+
+		// Once a run has left the head and an admin allows the repository, the delivery is queued.
+		await registry.saveProviderKey({ provider: "anthropic", key: "sk-ant-api03-abcdefgh" }, "Ada");
+		const agent = await registry.createAgent({
+			name: "Builder",
+			description: null,
+			provider: "anthropic",
+			model: "claude-sonnet-5-5",
+			instructions: null,
+			sandbox: false,
+		});
+		const conversation = (await registry.startConversation(agent.id, "user-ada"))?.id ?? "";
+		const begun = await registry.beginTurn(conversation, "Build it");
+		if ("status" in begun) throw new Error(begun.message);
+		await registry.recordRunPullRequest(begun.runId, {
+			repository: "maria-agnesi/curves",
+			number: 5,
+			url: "https://github.com/maria-agnesi/curves/pull/5",
+			repositoryExternalId: "78",
+			head,
+			branch: "gateweave/curves",
+			oracle: "clean",
+		});
+		const [found] = await registry.listRepositories();
+		const observed = await registry.checkContinuationRepository(found?.id ?? "");
+		if (!observed) throw new Error("no connection");
+		const { settings: _, ...binding } = observed;
+		await registry.setCheckContinuation(
+			binding,
+			{ enabled: true, checks: [{ appId: 15368, name: "test" }], maxTurnsPerPr: 3 },
+			"user-ada",
+		);
+		expect((await deliver("check_suite", delivery())).status).toBe(204);
+		expect((await deliver("check_suite", delivery())).status).toBe(202);
+		expect(await registry.listCheckReceipts()).toMatchObject([
+			{ checkSuiteId: "70001", pullNumber: 5, headSha: head },
+		]);
+	});
+
 	it("records a signed human changes-requested review once, and nothing else", async () => {
 		const repository = { id: 77, name: "lattice", owner: "sophie-germain" };
 		github.installations.set("527", {

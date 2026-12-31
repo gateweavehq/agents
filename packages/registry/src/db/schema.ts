@@ -5,11 +5,13 @@
  * Rows found by scanning a repository are soft-removed (`removed_at`) when a later scan no
  * longer finds them, and come back if it finds them again, so history and ids survive.
  */
+
 import {
 	AGENT_ENGINES,
 	AGENT_RUNTIMES,
 	APPLICATION_STATES,
 	ASSET_KINDS,
+	type DesignatedCheck,
 	KEYED_PROVIDERS,
 	type MailIngressPin,
 	type McpTool,
@@ -48,6 +50,7 @@ import {
 	text,
 	uniqueIndex,
 } from "drizzle-orm/sqlite-core";
+import type { CheckReceiptReason } from "../check-continuations";
 
 import type { RunEvaluationExpectation } from "../evaluation-expectation";
 import type { RunEvaluationSetup } from "../evaluation-setup";
@@ -1423,5 +1426,61 @@ export const codeReaders = sqliteTable(
 		primaryKey({ columns: [table.repositoryId, table.subject] }),
 		uniqueIndex("code_readers_grant_idx").on(table.grantId),
 		index("code_readers_subject_idx").on(table.subject),
+	],
+);
+
+/**
+ * An admin's standing opt-in to continue a repository's agent pull requests after a failed
+ * check (AGT-221). Bound to the registry and the connection it was made on: a repository that is
+ * moved or connected again is off until an admin allows it again.
+ */
+export const checkContinuationOptIns = sqliteTable("check_continuation_opt_ins", {
+	repositoryId: text("repository_id").primaryKey(),
+	registryId: text("registry_id").notNull(),
+	externalId: text("external_id").notNull(),
+	installationId: text("installation_id").notNull(),
+	connection: text("connection").notNull(),
+	epoch: text("epoch").notNull(),
+	enabled: integer("enabled", { mode: "boolean" }).notNull().default(false),
+	checks: text("checks", { mode: "json" }).$type<DesignatedCheck[]>().notNull(),
+	maxTurnsPerPr: integer("max_turns_per_pr").notNull().default(3),
+	/** New with every change: a queued receipt counts only under the one it was made under. */
+	revision: text("revision").notNull(),
+	setBy: text("set_by").notNull(),
+	setAt: integer("set_at").notNull(),
+});
+
+/**
+ * One signed, failed check suite on a head an agent's pull request had: written by the webhook,
+ * judged by the alarm. Nothing is started from it yet.
+ */
+export const checkReceipts = sqliteTable(
+	"check_receipts",
+	{
+		id: text("id").primaryKey(),
+		repositoryId: text("repository_id").notNull(),
+		externalId: text("external_id").notNull(),
+		pullNumber: integer("pull_number").notNull(),
+		headSha: text("head_sha").notNull(),
+		checkSuiteId: text("check_suite_id").notNull(),
+		/** Kept to find the delivery on GitHub; it neither dedupes nor authorizes. */
+		deliveryId: text("delivery_id"),
+		optInRevision: text("opt_in_revision").notNull(),
+		status: text("status", { enum: ["queued", "skipped"] }).notNull(),
+		/** Why it ended, one of a fixed list. */
+		reason: text("reason").$type<CheckReceiptReason>(),
+		attempts: integer("attempts").notNull().default(0),
+		nextAttemptAt: integer("next_attempt_at").notNull(),
+		receivedAt: integer("received_at").notNull(),
+		settledAt: integer("settled_at"),
+	},
+	(table) => [
+		uniqueIndex("check_receipts_once").on(
+			table.externalId,
+			table.pullNumber,
+			table.headSha,
+			table.checkSuiteId,
+		),
+		index("check_receipts_due_idx").on(table.status, table.nextAttemptAt),
 	],
 );

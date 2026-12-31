@@ -412,3 +412,34 @@ describe("the reason a pull request is a draft", () => {
 		);
 	});
 });
+
+describe("the structured oracle flag a run leaves on its pull request", () => {
+	const edit: OracleReview = {
+		edits: [{ path: "package.json", change: "modified", kind: "package script" }],
+	};
+
+	it.each<[string, OracleReview | undefined, string | undefined]>([
+		["a review that found no edit", { edits: [] }, "clean"],
+		["a review that found an edit", edit, "edits"],
+		["a review that could not tell", { unverified: "the branch moved" }, "unverified"],
+		["no review at all", undefined, undefined],
+	])("records %s", async (_, review, oracle) => {
+		const { sandbox, recorded, call } = setup({ ...(review ? { review } : {}) });
+		sandbox.pushAnswers.push({ head: FIRST, pushed: true });
+		const outcome = await call();
+		expect(recorded).toMatchObject([{ head: FIRST }]);
+		expect((recorded[0] as { oracle?: string }).oracle).toBe(oracle);
+		expect(outcome).not.toHaveProperty("oracle");
+	});
+
+	it("leaves none on a head it did not review", async () => {
+		const { sandbox, recorded, github, call } = setup({ review: { edits: [] } });
+		sandbox.pushAnswers.push({ head: FIRST, pushed: true }, { head: SECOND, pushed: true });
+		await call();
+		github.answers.push(new Error("GitHub is down"));
+		await expect(call("Fix the cart again")).rejects.toThrow();
+		expect(recorded).toHaveLength(2);
+		expect(recorded[1]).toMatchObject({ head: SECOND });
+		expect(recorded[1]).not.toHaveProperty("oracle");
+	});
+});

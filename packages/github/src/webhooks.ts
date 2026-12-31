@@ -73,6 +73,15 @@ export const webhookPayload = object({
 			head_ref: string(),
 		}),
 	),
+	// A check_suite delivery's own facts. Its `pull_requests` list is left unread: it is empty
+	// for forks and does not say which pull request the suite is about.
+	check_suite: v.optional(
+		object({
+			id,
+			head_sha: sha(),
+			conclusion: v.optional(v.nullable(string())),
+		}),
+	),
 	// What a pull_request_review delivery carries: the review's own id, the commit it was
 	// submitted on and who submitted it. Everything else, including the text, stays unread.
 	review: v.optional(

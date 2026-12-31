@@ -257,6 +257,10 @@ export function auditSentence(event: AuditEvent, people: People): string {
 				? `set ${now} on ${label}`
 				: `changed the checks of ${label}, which has ${now} now`;
 		}
+		case "repository.checkContinuationSet":
+			return detail.enabled === true
+				? `allowed failed checks to continue agent pull requests of ${label}`
+				: `stopped failed checks from continuing agent pull requests of ${label}`;
 		case "repository.codeOpened":
 			return `opened ${label}'s code to MCP readers`;
 		case "repository.codeClosed": {
