@@ -83,7 +83,8 @@ export function Assistants({ grants }: { grants: AssistantGrant[] }) {
 									)}
 									{grant.taskAccess && (
 										<p className="text-muted-foreground">
-											Can hand tasks to enabled agents in every workspace you belong to.
+											Can hand tasks to enabled agents in every workspace you belong to, and read
+											the runs you can read there.
 										</p>
 									)}
 									{[

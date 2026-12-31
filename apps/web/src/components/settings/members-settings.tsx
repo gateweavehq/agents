@@ -115,6 +115,8 @@ function InviteSection({
 		event.preventDefault();
 		setPending(true);
 		setError(null);
+		// The page's list may be behind. A link must not be emailed only to be cancelled for its role.
+		const open = await authClient.organization.listInvitations({ query: { organizationId } });
 		// `resend` returns the pending invitation for this address, with a fresh expiry, instead
 		// of failing, so asking for a link twice gives the same link (and emails it again).
 		const result = await inviteWithRole(
@@ -123,13 +125,16 @@ function InviteSection({
 					authClient.organization.inviteMember({ ...args, organizationId, resend: true }),
 				cancel: (invitationId) => authClient.organization.cancelInvitation({ invitationId }),
 			},
-			invitations,
+			open.data?.filter(({ status }) => status === "pending") ?? invitations,
 			email.trim(),
 			role,
 		);
 		setPending(false);
 		if (result.error || !result.data) {
 			setError(result.error?.message ?? "Could not create the invitation");
+			// An earlier invitation may have been cancelled before this failed: its link is gone too.
+			setCreated(null);
+			await router.invalidate();
 			return;
 		}
 		setCreated({ id: result.data.id, email: result.data.email });
@@ -154,7 +159,8 @@ function InviteSection({
 					<p className="flex-1">
 						Verify your email address, and Agents will email your invitations for you.
 					</p>
-					<VerifyEmailButton email={verifyEmail} variant="outline" size="sm" />
+					{/* The first page says why a link failed; this one does not. */}
+					<VerifyEmailButton email={verifyEmail} callbackURL="/" variant="outline" size="sm" />
 				</div>
 			)}
 			<form onSubmit={onSubmit} className="flex flex-col gap-2 sm:flex-row">
