@@ -97,8 +97,9 @@ function Usage({ usage }: { usage: RunUsage }) {
 			</dl>
 			{usage.unpriced > 0 && (
 				<p className="text-xs text-muted-foreground">
-					{usage.unpriced === 1 ? "1 run used" : `${usage.unpriced} runs used`} a model without
-					listed prices, so the estimate leaves {usage.unpriced === 1 ? "it" : "them"} out.
+					{usage.unpriced === 1 ? "1 run has" : `${usage.unpriced} runs have`} no cost estimate (no
+					listed prices, or no usage was reported), so the total leaves{" "}
+					{usage.unpriced === 1 ? "it" : "them"} out.
 				</p>
 			)}
 		</section>

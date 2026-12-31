@@ -149,6 +149,8 @@ export class RegistryBudget {
 			const cap = Math.round(monthly * 1_000_000);
 			const spent = keyedProviderCost(this.#db, month.start, month.end);
 			const reserved = keyedProviderReserved(this.#db, month.start, month.end);
+			const short = shortOfCap("monthly", monthly, agent, { cap, spent, reserved, ceiling });
+			if (short) return short;
 			if (spent + reserved >= cap || spent + reserved + ceiling > cap) {
 				return refused(
 					`This workspace has used its model-key monthly cap, $${monthly}, so ${agent.name} cannot answer until the month ends (UTC). It resets on ${sandboxMonthResetsOn(month)}.`,
@@ -162,6 +164,8 @@ export class RegistryBudget {
 			const today = utcDay(now);
 			const spent = keyedProviderCost(this.#db, today.start, today.end);
 			const reserved = keyedProviderReserved(this.#db, today.start, today.end);
+			const short = shortOfCap("daily", daily, agent, { cap, spent, reserved, ceiling });
+			if (short) return short;
 			if (spent + reserved >= cap || spent + reserved + ceiling > cap) {
 				const resetsOn = new Date(today.end).toISOString().slice(0, 10);
 				return refused(
@@ -289,4 +293,31 @@ export class RegistryBudget {
 		const today = utcDay(Date.now());
 		return providerCost(this.#db, "workers-ai", today.start, today.end) / 1_000_000;
 	}
+}
+
+/**
+ * The refusal for a model-key cap that is not used up: what is left is less than one turn holds, or
+ * running turns hold it for now. Null when neither is so. Amounts are in millionths of a dollar.
+ */
+function shortOfCap(
+	label: "daily" | "monthly",
+	limit: number,
+	agent: AgentSnapshot,
+	{ cap, spent, reserved, ceiling }: Record<"cap" | "spent" | "reserved" | "ceiling", number>,
+): TurnRefusal | null {
+	if (spent >= cap) return null;
+	const named = `this workspace's model-key ${label} cap, $${limit}`;
+	if (spent + ceiling > cap) {
+		return refused(
+			`A turn holds $${ceiling / 1_000_000} while it runs, more than is left of ${named}, so ${agent.name} cannot answer. An owner or admin can raise the cap in the model settings.`,
+			"budget-limit",
+			"Less is left of the workspace's model-key cap than one turn holds.",
+		);
+	}
+	if (spent + reserved + ceiling <= cap) return null;
+	return refused(
+		`Running turns hold the rest of ${named}, so ${agent.name} cannot answer yet. Try again when one finishes.`,
+		"budget-limit",
+		"Running turns hold the rest of the workspace's model-key cap. Retry when one finishes.",
+	);
 }

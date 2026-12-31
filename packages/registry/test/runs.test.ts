@@ -253,6 +253,13 @@ describe("runs", () => {
 		expect((await stub.getRun(late.runId))?.cost).toBe(finished.cost);
 	});
 
+	it("does not count a run still going as one without prices", async () => {
+		const stub = registry();
+		await turn(stub);
+
+		expect(await stub.runUsage(0)).toMatchObject({ runs: 1, unpriced: 0 });
+	});
+
 	it("counts only successful runs whose cost was reported in the workspace average", async () => {
 		const stub = registry();
 		const reported = await turn(stub);

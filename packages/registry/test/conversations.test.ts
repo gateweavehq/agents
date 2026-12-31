@@ -246,6 +246,20 @@ describe("workspace model-key spending caps", () => {
 		expect(second.message).toContain("monthly cap, $2");
 	});
 
+	it("does not call a cap used up when one turn holds more than the cap", async () => {
+		const stub = registry();
+		const agent = await withAgent(stub);
+		await stub.saveProviderKey({ provider: "anthropic", key: "sk-ant-api03-abcdefgh" }, "Ada");
+		await stub.setModelKeyCaps({ daily: "0.005", monthly: "" });
+		const id = (await stub.startConversation(agent.id, ADA))?.id ?? "";
+
+		const turn = await stub.beginTurn(id, "Hello");
+
+		if (!("status" in turn)) throw new Error("expected a refusal");
+		expect(turn.message).toContain("A turn holds $0.01 while it runs, more than is left");
+		expect(turn.message).not.toContain("has used");
+	});
+
 	it("admits exactly one of two concurrent turns competing for the last budget", async () => {
 		const stub = registry();
 		const agent = await withAgent(stub);
@@ -267,6 +281,8 @@ describe("workspace model-key spending caps", () => {
 		const loser = refusedTurns[0];
 		if (!loser || !("status" in loser)) throw new Error("expected a refusal");
 		expect(loser.message).toContain("monthly cap, $0.015");
+		// Nothing is spent yet: the winner only holds the money.
+		expect(loser.message).toContain("Running turns hold the rest");
 
 		// While the winner runs, no other turn starts: it counts at its ceiling, not what it
 		// has spent so far.

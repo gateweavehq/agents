@@ -954,7 +954,7 @@ with no repository and its own id as its key, and a row in `agent_definitions` b
 - **A turn reads one snapshot** (`agentSnapshot`): the model and the pinned instructions' text, in
   one synchronous read, so a turn never mixes two versions of an agent.
 - **Removing an agent** marks it removed, as scans do, so its id stays known to whatever names
-  it later, such as runs.
+  it later, such as runs. Its triggers are deleted in the same write, as a deleted team's are.
 
 ## Environment sets
 

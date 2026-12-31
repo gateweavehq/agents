@@ -46,6 +46,7 @@ describe("what the import page says", () => {
 			">Imported<",
 		);
 		expect(shown({}, { state: "already" })).toContain("already imported here");
+		expect(shown({}, { state: "already" })).toContain("an earlier export");
 		expect(shown({})).toContain("Nothing in this file can be imported");
 	});
 });

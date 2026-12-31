@@ -752,7 +752,11 @@ export function runUsage(db: Db, since: number): RunUsage {
 			inputTokens: sum(runs.inputTokens).mapWith(Number),
 			outputTokens: sum(runs.outputTokens).mapWith(Number),
 			cost: sum(runs.cost).mapWith(Number),
-			unpriced: sql<number>`count(*) - count(${runs.cost})`.mapWith(Number),
+			// A run still going has no cost yet, which says nothing of its prices.
+			unpriced:
+				sql<number>`count(*) filter (where ${runs.cost} is null and ${runs.status} <> 'running')`.mapWith(
+					Number,
+				),
 		})
 		.from(runs)
 		.where(gte(runs.startedAt, since))

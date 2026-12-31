@@ -263,6 +263,7 @@ export class ImportContentCollector {
 				(data.anyTarget === true || (data.allowedTargets as unknown[]).length > 0) &&
 					"who it may hand work to",
 				data.outsideTasks === true && "outside tasks",
+				Boolean(data.files) && "work on files without a sandbox",
 			].filter((each): each is string => each !== false);
 			agent.definition = {
 				provider: data.provider as string,

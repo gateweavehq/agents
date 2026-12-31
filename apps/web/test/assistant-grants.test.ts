@@ -45,6 +45,7 @@ interface Grant {
 	goesTo: string;
 	operatorAccess: boolean;
 	taskAccess: boolean;
+	codeAccess: boolean;
 	externalWorkspaces: ({ name: string; slug: string } | null)[];
 	allowedAt: number;
 	lastUsedAt: number | null;
@@ -192,6 +193,8 @@ describe("assistant grants on the account page", () => {
 		);
 		await client("operator-wide", "Operator Wide");
 		await consent("consent-operator", "operator-wide", ["openid", "agents"], null);
+		await client("code-reader", "Code Reader");
+		await consent("consent-code", "code-reader", ["openid", "agents", "agents:code"], null);
 		await agents.db
 			.prepare(
 				"INSERT INTO oauth_refresh_token(id,token,client_id,user_id,expires_at,created_at,scopes) VALUES(?,?,?,?,?,?,?)",
@@ -240,6 +243,8 @@ describe("assistant grants on the account page", () => {
 		expect(operator?.clientHost).toBeNull();
 		expect(operator?.operatorAccess).toBe(true);
 		expect(operator?.taskAccess).toBe(false);
+		expect(operator?.codeAccess).toBe(false);
+		expect(beforeTakeBack.find((grant) => grant.clientId === "code-reader")?.codeAccess).toBe(true);
 		expect(operator?.externalWorkspaces).toEqual([]);
 
 		const intruder = await signUp(agents, origin, "grant-intruder");

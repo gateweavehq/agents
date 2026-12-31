@@ -2743,6 +2743,45 @@ describe("triggers", () => {
 		expect(await stub.replaceTriggerSecret("no-such-trigger")).toBeNull();
 	});
 
+	it("go with the agent that is removed", async () => {
+		const stub = registry();
+		await stub.saveProviderKey({ provider: "anthropic", key: KEY }, "Ada");
+		const agentId = await withAgent(stub);
+		const { trigger, secret } = await create(stub, {
+			name: "New issues",
+			prompt: "Triage it",
+			target: { kind: "agent", agentId },
+		});
+
+		await stub.removeAgent(agentId);
+
+		expect(await stub.listTriggers()).toEqual([]);
+		expect(await deliver(stub, trigger.id, secret)).toEqual({ status: "not_found" });
+	});
+
+	it("left behind by an agent removed earlier are deleted once, as the registry wakes", async () => {
+		const stub = registry();
+		await stub.saveProviderKey({ provider: "anthropic", key: KEY }, "Ada");
+		const kept = await withAgent(stub);
+		const gone = await withAgent(stub, "Gone");
+		for (const agentId of [kept, gone]) {
+			await create(stub, {
+				name: agentId === kept ? "Kept" : "Left behind",
+				prompt: "Triage it",
+				target: { kind: "agent", agentId },
+			});
+		}
+		// As a removal left the workspace before triggers went with their agent.
+		await runInDurableObject(stub, (_instance: RegistryDO, state) => {
+			state.storage.sql.exec("UPDATE agents SET removed_at = 1 WHERE id = ?", gone);
+			state.storage.sql.exec("DELETE FROM registry_passes");
+		});
+		await evictDurableObject(stub);
+
+		const names = (await env.REGISTRY.get(stub.id).listTriggers()).map((each) => each.name);
+		expect(names).toEqual(["Kept"]);
+	});
+
 	it("start only live agents run by Gateweave, and keep their runs when deleted", async () => {
 		const stub = registry();
 		await stub.saveProviderKey({ provider: "anthropic", key: KEY }, "Ada");

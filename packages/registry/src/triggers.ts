@@ -862,12 +862,48 @@ export function deleteTrigger(db: Db, id: string): boolean {
 
 /** Deletes a team's triggers, as the team is deleted. */
 export function deleteTeamTriggers(db: Db, teamId: string): void {
-	const ids = db
-		.select({ id: triggers.id })
-		.from(triggers)
-		.where(eq(triggers.teamId, teamId))
-		.all()
-		.map((row) => row.id);
+	deleteTriggers(
+		db,
+		db
+			.select({ id: triggers.id })
+			.from(triggers)
+			.where(eq(triggers.teamId, teamId))
+			.all()
+			.map((row) => row.id),
+	);
+}
+
+/** Deletes an agent's triggers, as the agent is removed. */
+export function deleteAgentTriggers(db: Db, agentId: string): void {
+	deleteTriggers(
+		db,
+		db
+			.select({ id: triggers.id })
+			.from(triggers)
+			.where(eq(triggers.agentId, agentId))
+			.all()
+			.map((row) => row.id),
+	);
+}
+
+/** The name `registry_passes` keeps `deleteRemovedAgentTriggers` under (see `passes.ts`). */
+export const DELETE_REMOVED_AGENT_TRIGGERS = "delete-removed-agent-triggers";
+
+/** Deletes the triggers that agents removed before their removal took them along left behind. */
+export function deleteRemovedAgentTriggers(db: Db): void {
+	deleteTriggers(
+		db,
+		db
+			.select({ id: triggers.id })
+			.from(triggers)
+			.innerJoin(agents, eq(agents.id, triggers.agentId))
+			.where(isNotNull(agents.removedAt))
+			.all()
+			.map((row) => row.id),
+	);
+}
+
+function deleteTriggers(db: Db, ids: string[]): void {
 	if (ids.length === 0) return;
 	releaseReviews(db, ids);
 	db.delete(triggerDeliveries).where(inArray(triggerDeliveries.triggerId, ids)).run();

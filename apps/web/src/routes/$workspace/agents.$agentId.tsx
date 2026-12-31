@@ -682,7 +682,7 @@ function AgentActions({ definition }: { definition: AgentDefinition }) {
 					}}
 					onClose={close}
 				>
-					It stops answering. Its instructions stay in the library.
+					It stops answering, and its triggers are deleted. Its instructions stay in the library.
 				</ConfirmDialog>
 			)}
 		</div>

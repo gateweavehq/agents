@@ -26,6 +26,7 @@ import {
 	useState,
 } from "react";
 import { EDGE_STYLES } from "#/components/registry/team-graph";
+import { replyEnding } from "#/components/runs/run-labels";
 import { Button } from "#/components/ui/button";
 import { Textarea } from "#/components/ui/textarea";
 import { useWorkspace } from "#/components/workspace/context";
@@ -689,6 +690,7 @@ function RunLine({ slug, runId }: { slug: string; runId: string }) {
 			{run.steps} {run.steps === 1 ? "step" : "steps"} · {formatTokens(run.inputTokens)} in ·{" "}
 			{formatTokens(run.outputTokens)} out
 			{run.cost !== null && ` · ${formatCost(run.cost)}`}
+			{replyEnding(run.status) && ` · ${replyEnding(run.status)}`}
 			{" · "}
 			<Link
 				to="/$workspace/runs/$runId"
