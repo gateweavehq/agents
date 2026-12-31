@@ -101,7 +101,7 @@ export interface AuthConfig {
  */
 export function createAuth(config: AuthConfig) {
 	const { mailer } = config;
-	const oidcHooks = oidcDatabaseHooks();
+	const oidcHooks = oidcDatabaseHooks(config.db);
 	// What an audited change replaced, read before it is made, for the after hook to record.
 	const replacedBy = new WeakMap<Request, Replaced>();
 	// The public demo reads no code (AGT-324): it neither offers, registers nor issues the scope.
