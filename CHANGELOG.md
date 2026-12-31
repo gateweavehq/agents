@@ -18,11 +18,12 @@ better.
 - **Run a saved case again.** An owner or admin writes the case's message once on its run page and starts it again with today's
   setup. The run begins at the commit the case started from and changes nothing outside: no push, no
   pull request, no connected tools. If the commit is gone from GitHub, the run stops and is not counted
-  as failed. ([#672](https://github.com/gateweavehq/agents/pull/672),
+  as failed. Only a case whose run kept its setup and its starting commit can run again, so older runs
+  cannot. ([#672](https://github.com/gateweavehq/agents/pull/672),
   [#673](https://github.com/gateweavehq/agents/pull/673))
 - **See where a setup stands.** The page lists the case's runs, and the agent's page names saved cases that have
-  not run with the current setup. Nothing starts by itself.
-  ([#673](https://github.com/gateweavehq/agents/pull/673))
+  not run with the current setup. A run that stopped
+  early counts as run. Nothing starts by itself. ([#673](https://github.com/gateweavehq/agents/pull/673))
 
 ### If you run your own
 
