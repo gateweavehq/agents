@@ -56,7 +56,7 @@
 			"@ai-sdk/react": "4.0.217",
 			"@cloudflare/ai-chat": "0.13.0",
 			"@cloudflare/vitest-plugin": "1.13.2",
-			"@modelcontextprotocol/server": "2.4.0",
+			"@modelcontextprotocol/server": "2.6.0",
 			"@types/node": "26.6.12",
 			"agents": "0.38.1",
 			"ai": "7.1.21",
@@ -81,6 +81,6 @@
 		"js-yaml": "4.3.3"
 	},
 	"patchedDependencies": {
-		"@better-auth/oauth-provider@1.7.30": "patches/@better-auth__oauth-provider@1.7.30.patch"
+		"@better-auth/oauth-provider@1.7.32": "patches/@better-auth__oauth-provider@1.7.32.patch"
 	}
 }

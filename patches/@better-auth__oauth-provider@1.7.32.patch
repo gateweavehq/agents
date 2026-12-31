@@ -1,7 +1,7 @@
-diff --git a/dist/authorize-Bke2Pai_.mjs b/dist/authorize-Bke2Pai_.mjs
-index 8bfe09d..e022dbe 100644
---- a/dist/authorize-Bke2Pai_.mjs
-+++ b/dist/authorize-Bke2Pai_.mjs
+diff --git a/dist/authorize-CLD6hoUb.mjs b/dist/authorize-CLD6hoUb.mjs
+index 45bb9e1..0f1d949 100644
+--- a/dist/authorize-CLD6hoUb.mjs
++++ b/dist/authorize-CLD6hoUb.mjs
 @@ -409,7 +409,7 @@ function stripReservedClaims(claims) {
  * always win.
  */
@@ -116,7 +116,7 @@ index 8bfe09d..e022dbe 100644
  		metadata: parseClientMetadata(client.metadata),
  		perRequestClaims: void 0,
  		resourcePolicyClaims
-@@ -4279,6 +4287,10 @@ const schema = {
+@@ -4282,6 +4290,10 @@ const schema = {
  			required: false,
  			index: true
  		},
@@ -127,7 +127,7 @@ index 8bfe09d..e022dbe 100644
  		resources: {
  			type: "string[]",
  			required: false
-@@ -4374,6 +4386,10 @@ const schema = {
+@@ -4377,6 +4389,10 @@ const schema = {
  				required: false,
  				index: true
  			},
@@ -138,7 +138,7 @@ index 8bfe09d..e022dbe 100644
  			resources: {
  				type: "string[]",
  				required: false
-@@ -8919,6 +8935,7 @@ async function authorizeEndpoint(ctx, opts, settings) {
+@@ -8922,6 +8938,7 @@ async function authorizeEndpoint(ctx, opts, settings) {
  		sessionId: session.session.id,
  		authTime: new Date(session.session.createdAt).getTime(),
  		referenceId,
@@ -146,7 +146,7 @@ index 8bfe09d..e022dbe 100644
  		resource: requestedResources
  	});
  }
-@@ -8946,6 +8963,7 @@ async function redirectWithAuthorizationCode(ctx, opts, verificationValue) {
+@@ -8949,6 +8966,7 @@ async function redirectWithAuthorizationCode(ctx, opts, verificationValue) {
  			userId: verificationValue.userId,
  			sessionId: verificationValue?.sessionId,
  			referenceId: verificationValue.referenceId,
@@ -154,10 +154,10 @@ index 8bfe09d..e022dbe 100644
  			authTime: verificationValue.authTime,
  			resource: verificationValue.resource
  		})
-diff --git a/dist/oauth-DVZXNLyX.d.mts b/dist/oauth-DVZXNLyX.d.mts
-index b4b734e..a26862d 100644
---- a/dist/oauth-DVZXNLyX.d.mts
-+++ b/dist/oauth-DVZXNLyX.d.mts
+diff --git a/dist/oauth-1pvuT81v.d.mts b/dist/oauth-1pvuT81v.d.mts
+index d6b883c..7e7a28e 100644
+--- a/dist/oauth-1pvuT81v.d.mts
++++ b/dist/oauth-1pvuT81v.d.mts
 @@ -992,6 +992,8 @@ interface OAuthClaimExtensionInput {
    scopes: string[];
    grantType?: GrantType;
@@ -167,7 +167,7 @@ index b4b734e..a26862d 100644
    /**
     * Session the tokens are issued for, when one is available. Best-effort:
     * set on the session-backed grants (authorization_code, refresh_token),
-@@ -2470,6 +2472,7 @@ interface VerificationValue {
+@@ -2481,6 +2483,7 @@ interface VerificationValue {
    userId: string;
    resource?: string[];
    referenceId?: string;
@@ -175,7 +175,7 @@ index b4b734e..a26862d 100644
    authTime?: number;
  }
  /**
-@@ -2644,6 +2647,8 @@ interface OAuthOpaqueAccessToken<Scopes extends readonly Scope[] = InternallySup
+@@ -2655,6 +2658,8 @@ interface OAuthOpaqueAccessToken<Scopes extends readonly Scope[] = InternallySup
     * Used to revoke tokens after authorization-code replay is detected.
     */
    authorizationCodeId?: string;
@@ -184,7 +184,7 @@ index b4b734e..a26862d 100644
    /**
     * The refresh token the access token is associated with.
     *
-@@ -2690,6 +2695,8 @@ interface OAuthRefreshToken<Scopes extends readonly Scope[] = InternallySupporte
+@@ -2701,6 +2706,8 @@ interface OAuthRefreshToken<Scopes extends readonly Scope[] = InternallySupporte
    userId: string;
    referenceId?: string;
    authorizationCodeId?: string;
