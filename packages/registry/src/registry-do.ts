@@ -138,6 +138,7 @@ import {
 	type WikiEntry,
 	type WikiPage,
 	type WikiStartInput,
+	type WorkspaceExportScope,
 	type WouldRefuseCounts,
 	type WrittenAssetInput,
 	wouldRefuseCounts,
@@ -176,6 +177,13 @@ import {
 	reconcileDevinWatchdogBindings,
 } from "./devin-watchdog";
 import { closeUnsentSecrets } from "./environment";
+import {
+	type ExportPage,
+	type ExportPageRequest,
+	type ExportStart,
+	exportPage,
+	startExport,
+} from "./export";
 import {
 	dueConversations,
 	nextDestroyAt,
@@ -1388,6 +1396,16 @@ export class RegistryDO extends DurableObject {
 	/** Whether a conversation is in the index, so a backup never wakes one that isn't. */
 	backupHasConversation(conversationId: unknown): boolean {
 		return this.#backup.hasConversation(conversationId);
+	}
+
+	/** Begins a workspace export (`./export.ts`); the app checked that its member may make one. */
+	exportStart(scope: WorkspaceExportScope, now: number): ExportStart {
+		return startExport(this.ctx.storage.sql, scope, now);
+	}
+
+	/** The next page of one table's records, as lines of the export. */
+	exportPage(request: ExportPageRequest): ExportPage {
+		return exportPage(this.ctx.storage.sql, request);
 	}
 
 	getConversation(conversationId: string, startedBy: string): Conversation | null {

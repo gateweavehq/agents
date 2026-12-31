@@ -66,6 +66,7 @@ export {
 	readDevinSessionMessagesPage,
 } from "./devin-watchdog";
 export * from "./dispatch-claim";
+export { type ExportPage, type ExportPageRequest, type ExportStart, exportTables } from "./export";
 export { configuredJurisdiction, objectsIn } from "./jurisdiction";
 export {
 	beginImport,

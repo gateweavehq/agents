@@ -8,6 +8,7 @@
 export const AUDIT_ACTIONS = [
 	// Membership, from Better Auth (`server/auth/audit.ts`).
 	"workspace.updated",
+	"workspace.exported",
 	"invitation.created",
 	"invitation.canceled",
 	"member.joined",

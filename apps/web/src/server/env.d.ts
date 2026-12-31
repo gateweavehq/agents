@@ -180,6 +180,11 @@ declare namespace Cloudflare {
 		 */
 		AGENTS_DEMO?: string;
 		/**
+		 * `1` lets owners and admins download their workspace as a file, from its settings
+		 * (docs/workspace-export.md). Off when unset.
+		 */
+		AGENTS_WORKSPACE_EXPORT?: string;
+		/**
 		 * The exact HTTPS origin of the Gateweave Mail deployment whose signed events a drafting agent
 		 * takes, with no trailing slash. Read by the conversation's agent (packages/runtime).
 		 */
