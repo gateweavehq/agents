@@ -191,6 +191,7 @@ import {
 	queueConversationsOf,
 	queuedConversations,
 } from "./forget";
+import { emptyForImport } from "./import-config";
 import { optionalVersion, repositoryProvider, reviewedCommit, textAtMost } from "./inline-checks";
 import { projectMailIngress } from "./mail-ingress";
 import { BIND_UNSENT_SECRETS, bindUnsentSecrets } from "./mcp-servers";
@@ -1392,6 +1393,11 @@ export class RegistryDO extends DurableObject {
 	/** The next page of one table's records, as lines of the export. */
 	exportPage(request: ExportPageRequest): ExportPage {
 		return exportPage(this.ctx.storage.sql, request);
+	}
+
+	/** Whether a workspace export may be imported here (`./import-config.ts`). */
+	emptyForImport(): boolean {
+		return emptyForImport(this.ctx.storage.sql, Date.now());
 	}
 
 	getConversation(conversationId: string, startedBy: string): Conversation | null {

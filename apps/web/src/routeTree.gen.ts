@@ -58,6 +58,7 @@ import { Route as ApiGithubCallbackRouteImport } from './routes/api/github/callb
 import { Route as ApiGithubInstallRouteImport } from './routes/api/github/install'
 import { Route as ApiGithubSetupRouteImport } from './routes/api/github/setup'
 import { Route as ApiGithubWebhooksRouteImport } from './routes/api/github/webhooks'
+import { Route as ApiImportWorkspaceRouteImport } from './routes/api/import/$workspace'
 import { Route as ApiMcpOauthCallbackRouteImport } from './routes/api/mcp-oauth/callback'
 import { Route as ApiMcpOauthConnectRouteImport } from './routes/api/mcp-oauth/connect'
 import { Route as ApiTrackConnectedRouteImport } from './routes/api/track/connected'
@@ -319,6 +320,11 @@ const ApiGithubWebhooksRoute = ApiGithubWebhooksRouteImport.update({
   path: '/api/github/webhooks',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiImportWorkspaceRoute = ApiImportWorkspaceRouteImport.update({
+  id: '/api/import/$workspace',
+  path: '/api/import/$workspace',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiMcpOauthCallbackRoute = ApiMcpOauthCallbackRouteImport.update({
   id: '/api/mcp-oauth/callback',
   path: '/api/mcp-oauth/callback',
@@ -399,6 +405,7 @@ export interface FileRoutesByFullPath {
   '/api/github/install': typeof ApiGithubInstallRoute
   '/api/github/setup': typeof ApiGithubSetupRoute
   '/api/github/webhooks': typeof ApiGithubWebhooksRoute
+  '/api/import/$workspace': typeof ApiImportWorkspaceRoute
   '/api/mcp-oauth/callback': typeof ApiMcpOauthCallbackRoute
   '/api/mcp-oauth/connect': typeof ApiMcpOauthConnectRoute
   '/api/track/connected': typeof ApiTrackConnectedRoute
@@ -454,6 +461,7 @@ export interface FileRoutesByTo {
   '/api/github/install': typeof ApiGithubInstallRoute
   '/api/github/setup': typeof ApiGithubSetupRoute
   '/api/github/webhooks': typeof ApiGithubWebhooksRoute
+  '/api/import/$workspace': typeof ApiImportWorkspaceRoute
   '/api/mcp-oauth/callback': typeof ApiMcpOauthCallbackRoute
   '/api/mcp-oauth/connect': typeof ApiMcpOauthConnectRoute
   '/api/track/connected': typeof ApiTrackConnectedRoute
@@ -513,6 +521,7 @@ export interface FileRoutesById {
   '/api/github/install': typeof ApiGithubInstallRoute
   '/api/github/setup': typeof ApiGithubSetupRoute
   '/api/github/webhooks': typeof ApiGithubWebhooksRoute
+  '/api/import/$workspace': typeof ApiImportWorkspaceRoute
   '/api/mcp-oauth/callback': typeof ApiMcpOauthCallbackRoute
   '/api/mcp-oauth/connect': typeof ApiMcpOauthConnectRoute
   '/api/track/connected': typeof ApiTrackConnectedRoute
@@ -573,6 +582,7 @@ export interface FileRouteTypes {
     | '/api/github/install'
     | '/api/github/setup'
     | '/api/github/webhooks'
+    | '/api/import/$workspace'
     | '/api/mcp-oauth/callback'
     | '/api/mcp-oauth/connect'
     | '/api/track/connected'
@@ -628,6 +638,7 @@ export interface FileRouteTypes {
     | '/api/github/install'
     | '/api/github/setup'
     | '/api/github/webhooks'
+    | '/api/import/$workspace'
     | '/api/mcp-oauth/callback'
     | '/api/mcp-oauth/connect'
     | '/api/track/connected'
@@ -686,6 +697,7 @@ export interface FileRouteTypes {
     | '/api/github/install'
     | '/api/github/setup'
     | '/api/github/webhooks'
+    | '/api/import/$workspace'
     | '/api/mcp-oauth/callback'
     | '/api/mcp-oauth/connect'
     | '/api/track/connected'
@@ -722,6 +734,7 @@ export interface RootRouteChildren {
   ApiGithubInstallRoute: typeof ApiGithubInstallRoute
   ApiGithubSetupRoute: typeof ApiGithubSetupRoute
   ApiGithubWebhooksRoute: typeof ApiGithubWebhooksRoute
+  ApiImportWorkspaceRoute: typeof ApiImportWorkspaceRoute
   ApiMcpOauthCallbackRoute: typeof ApiMcpOauthCallbackRoute
   ApiMcpOauthConnectRoute: typeof ApiMcpOauthConnectRoute
   ApiTrackConnectedRoute: typeof ApiTrackConnectedRoute
@@ -1075,6 +1088,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiGithubWebhooksRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/import/$workspace': {
+      id: '/api/import/$workspace'
+      path: '/api/import/$workspace'
+      fullPath: '/api/import/$workspace'
+      preLoaderRoute: typeof ApiImportWorkspaceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/mcp-oauth/callback': {
       id: '/api/mcp-oauth/callback'
       path: '/api/mcp-oauth/callback'
@@ -1242,6 +1262,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiGithubInstallRoute: ApiGithubInstallRoute,
   ApiGithubSetupRoute: ApiGithubSetupRoute,
   ApiGithubWebhooksRoute: ApiGithubWebhooksRoute,
+  ApiImportWorkspaceRoute: ApiImportWorkspaceRoute,
   ApiMcpOauthCallbackRoute: ApiMcpOauthCallbackRoute,
   ApiMcpOauthConnectRoute: ApiMcpOauthConnectRoute,
   ApiTrackConnectedRoute: ApiTrackConnectedRoute,
