@@ -13,8 +13,13 @@ import { type Db, toSetup } from "./state";
 /** A change to a setup that is refused, with a message fit to show the person who asked. */
 export class SetupError extends Error {}
 
-export function createSetup(db: Db, input: v.InferOutput<typeof setupInput>, now: number): Setup {
-	const row = { id: crypto.randomUUID(), ...input, createdAt: now, updatedAt: now };
+export function createSetup(
+	db: Db,
+	input: v.InferOutput<typeof setupInput>,
+	now: number,
+	id: string = crypto.randomUUID(),
+): Setup {
+	const row = { id, ...input, createdAt: now, updatedAt: now };
 	db.insert(setups).values(row).run();
 	return toSetup(row);
 }

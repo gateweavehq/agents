@@ -82,6 +82,7 @@ export function createMcpServer(
 	db: Db,
 	input: v.InferOutput<typeof mcpServerInput>,
 	now: number,
+	id: string = crypto.randomUUID(),
 ): string {
 	const key = libraryKey("mcp-server", input.name);
 	const taken = db
@@ -92,7 +93,6 @@ export function createMcpServer(
 	if (taken) throw new McpServerError(`The library already has an MCP server named ${input.name}`);
 	const files = [fileOf(db, input)];
 	const hash = assetHash(files);
-	const id = crypto.randomUUID();
 	db.insert(assets)
 		.values({
 			id,

@@ -59,12 +59,17 @@ interface Outgoing {
 	target: TeamPosition;
 }
 
-export function createTeam(db: Db, input: v.InferOutput<typeof newTeamInput>, now: number): Team {
+export function createTeam(
+	db: Db,
+	input: v.InferOutput<typeof newTeamInput>,
+	now: number,
+	id: string = crypto.randomUUID(),
+): Team {
 	const lead = gateweaveAgents(db).get(input.lead);
 	if (!lead) throw new TeamError("A team is led by an agent run by Gateweave");
 	if (lead.removed) throw new TeamError(`${lead.name} was removed, so it cannot lead a team`);
 	const { lead: leadAgentId, ...fields } = input;
-	const row = { id: crypto.randomUUID(), ...fields, leadAgentId, createdAt: now, updatedAt: now };
+	const row = { id, ...fields, leadAgentId, createdAt: now, updatedAt: now };
 	db.insert(teams).values(row).run();
 	db.insert(teamMembers).values({ teamId: row.id, kind: "agent", memberId: leadAgentId }).run();
 	return row;
