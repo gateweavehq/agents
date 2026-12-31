@@ -33,7 +33,7 @@ import {
 	type MemoryList,
 	type MemoryTargets,
 } from "#/lib/memory";
-import { httpUrl } from "#/lib/safe-url";
+import { shownEvidence } from "#/lib/memory-evidence";
 import { optionalOrDropped } from "#/lib/search-schema";
 import { useDocumentTitle } from "#/lib/title";
 import { cn } from "#/lib/utils";
@@ -320,7 +320,7 @@ function MemoryRow({
 	const [pending, setPending] = useState(false);
 	const waiting = !memory.trusted && memory.forgottenAt === null;
 	const expired = memory.expiresAt !== null && memory.expiresAt <= Date.now();
-	const link = memory.source.url === null ? null : httpUrl(memory.source.url);
+	const evidence = shownEvidence(memory);
 
 	async function approve() {
 		setPending(true);
@@ -420,19 +420,21 @@ function MemoryRow({
 						· Recalled until <ShortDate at={memory.expiresAt} />
 					</span>
 				)}
-				{(memory.source.label !== null || link !== null) && (
-					<span>
+				{evidence === null ? (
+					<span>· no evidence given</span>
+				) : (
+					<span className="min-w-0 break-words [overflow-wrap:anywhere]">
 						· Source:{" "}
-						{link === null ? (
-							memory.source.label
+						{evidence.link === null ? (
+							evidence.text
 						) : (
 							<a
-								href={link}
+								href={evidence.link}
 								target="_blank"
 								rel="noreferrer noopener"
 								className="text-foreground underline-offset-4 hover:underline"
 							>
-								{memory.source.label ?? new URL(link).host}
+								{evidence.text}
 							</a>
 						)}
 					</span>

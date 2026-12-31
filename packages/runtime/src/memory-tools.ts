@@ -95,6 +95,12 @@ export function memoryTools(memory: MemoryPort, run: RunRecorder): ToolSet {
 						"Optional stable lowercase subject key for a fact that may change, such as staging-url. If a current note already uses it, replace that note instead of adding a second one.",
 					),
 				),
+				evidence: v.pipe(
+					v.optional(string()),
+					v.description(
+						`Optional but wanted: what shows the note is so, such as a link to a page, a commit or an issue key. An https link is kept as a link; other text is cut to ${MEMORY_LIMITS.sourceLabel} characters. Never a secret.`,
+					),
+				),
 				supersedes: v.pipe(
 					v.optional(pipe(string(), minLength(1), maxLength(64))),
 					v.description(
