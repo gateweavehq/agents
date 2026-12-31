@@ -105,6 +105,91 @@ describe("the check of a workspace export", () => {
 		expect(problem(() => file(pause("a1"), agent))).toBeNull();
 		const elsewhere = record("agent", "agents", { ...agentData, repositoryId: "gone" });
 		expect(file(elsewhere).unresolved).toEqual({ "agent.repositoryId": 1 });
+		// Each reference counts, also when several name the same record.
+		const second = record("agent", "agents", { ...agentData, id: "a2", repositoryId: "gone" });
+		expect(file(elsewhere, second).unresolved).toEqual({ "agent.repositoryId": 2 });
+	});
+
+	it("limits what the references of the whole file may take", () => {
+		const blobs = ["b1", "b2", "b3"];
+		const version = (number: number, files: string[]) =>
+			record("asset_version", "assets", {
+				assetId: "s1",
+				version: number,
+				hash: "h",
+				commit: null,
+				files: files.map((blob) => ({ path: blob, blob, size: 1 })),
+				createdAt: 1,
+			});
+		const blob = (id: string) => record("blob", "assets", { id, size: 1, content: "x" });
+		// Room for the asset and two blobs, over all lines together.
+		const small = { ...WORKSPACE_IMPORT_LIMITS, referenceBytes: 3 * 100 };
+		const [one, two, three] = blobs as [string, string, string];
+		expect(problem(() => run([header, version(1, [one, two])], small))).toBeNull();
+		expect(problem(() => run([header, version(1, blobs)], small))).toBe("too_large");
+		expect(problem(() => run([header, version(1, [one, two]), version(2, [three])], small))).toBe(
+			"too_large",
+		);
+		// A long key takes more, and one named again or already in the file takes nothing.
+		expect(problem(() => run([header, version(1, ["b".repeat(200)])], small))).toBe("too_large");
+		expect(
+			problem(() => run([header, version(1, [one, two]), version(2, [one, two])], small)),
+		).toBeNull();
+		expect(problem(() => run([header, ...blobs.map(blob), version(1, blobs)], small))).toBeNull();
+	});
+
+	it("asks only for keys a workspace has and secrets a trigger has", () => {
+		const definition = (agentId: string, provider: string) =>
+			record("agent_definition", "agents", {
+				agentId,
+				provider,
+				model: "m",
+				instructionsAssetId: null,
+				instructionsVersion: null,
+				envSetAssetId: null,
+				envSetVersion: null,
+				sandbox: false,
+				repositoryId: null,
+				engine: "e",
+				memory: false,
+				files: 0,
+				allowedTargets: [],
+				anyTarget: false,
+				outsideTasks: false,
+			});
+		const trigger = (id: string, schedule: unknown, pullRequest: unknown) =>
+			record("trigger", "triggers", {
+				id,
+				name: id,
+				prompt: "p",
+				agentId: "a1",
+				teamId: null,
+				active: true,
+				perDay: 1,
+				events: null,
+				label: null,
+				assignee: null,
+				assigneeName: null,
+				perIssue: false,
+				schedule,
+				pullRequest,
+				createdBy: "u",
+				createdAt: 1,
+				updatedAt: 1,
+			});
+		const report = run([
+			header,
+			agent,
+			record("agent", "agents", { ...agentData, id: "a2" }),
+			definition("a1", "anthropic"),
+			definition("a2", "workers-ai"),
+			trigger("webhook", null, 0),
+			trigger("scheduled", { cron: "0 9 * * 1", timeZone: "UTC" }, 0),
+			trigger("review", null, 1),
+			manifest({ agents: 4, triggers: 3 }),
+		]).report([]);
+		expect(report.toDoAgain).toMatchObject({ providerKeys: ["anthropic"], triggers: 1 });
+		expect(report.held.triggersInactive).toBe(3);
 	});
 
 	it("holds what arrives, and keeps unknown record types out", () => {

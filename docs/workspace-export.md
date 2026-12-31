@@ -94,4 +94,6 @@ Otherwise `problem` has a `code` and a message with the line where it was found,
 file's own words. Refused are: no manifest or a wrong hash or count, an unknown version or
 required feature, the scope `full`, a record that does not parse, a repeated key or record, a
 broken structural reference, a workspace that holds anything, and anyone but its owner. A file may
-be 100 MiB, a line 16 MiB and the records 500,000; a workspace can have 20 files checked an hour.
+be 100 MiB, a line 16 MiB and the records 500,000, and references to records that have not come
+yet may take 32 MiB of memory. A workspace can have 20 files checked an hour and 60 a day; past
+either, the answer is 429.

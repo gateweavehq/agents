@@ -19,6 +19,26 @@ describe("a workspace an export may be imported into", () => {
 		});
 		expect(await stub.emptyForImport()).toBe(false);
 	});
+
+	it("has no Track connection under way; an expired one is passed over and kept", async () => {
+		const stub = registry();
+		const connect = (state: string, expiresAt: number) =>
+			runInDurableObject(stub, (_, { storage }) => {
+				storage.sql.exec(
+					"INSERT INTO track_connections (state, started_by, expires_at, choices, trigger_id, sealed_verifier) VALUES (?, 'ada', ?, '{}', 't', 'x')",
+					state,
+					expiresAt,
+				);
+			});
+		await connect("expired", Date.now() - 1);
+		expect(await stub.emptyForImport()).toBe(true);
+		await connect("live", Date.now() + 60_000);
+		expect(await stub.emptyForImport()).toBe(false);
+		const kept = await runInDurableObject(stub, (_, { storage }) =>
+			storage.sql.exec("SELECT state FROM track_connections ORDER BY state").toArray(),
+		);
+		expect(kept).toEqual([{ state: "expired" }, { state: "live" }]);
+	});
 });
 
 /** What a column holds as JSON, by table where two tables share its name. */

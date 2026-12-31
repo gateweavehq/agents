@@ -6,6 +6,7 @@
  * A problem is told by its line, record type and field, never by repeating what the file holds.
  */
 import * as v from "valibot";
+import { KEYED_PROVIDERS } from "./vocabulary";
 import {
 	WORKSPACE_EXPORT_FORMAT,
 	WORKSPACE_EXPORT_REFERENCES,
@@ -20,6 +21,12 @@ export const WORKSPACE_IMPORT_LIMITS = {
 	/** Within one line: how deep it nests, and how many values it lists. */
 	depth: 100,
 	values: 500_000,
+	/**
+	 * What the references kept until the end may take, by `referenceBytes`: a quarter of a
+	 * Worker's 128 MB. About 200,000 named by UUID; an export writes what is named first, so of a
+	 * real one only the references that lead to nothing are kept.
+	 */
+	referenceBytes: 32 * 1024 * 1024,
 } as const;
 
 export type WorkspaceImportLimits = {
@@ -451,6 +458,12 @@ const envelope = v.object({
 	id: v.optional(id),
 });
 
+/**
+ * What one kept reference takes at most: its entry in a map that has just grown, the string's
+ * header, and two bytes a character, as V8 stores a text with any character beyond Latin-1.
+ */
+const referenceBytes = (key: string) => 80 + 2 * key.length;
+
 /** What would come in, what stays unresolved and what a person has to do again. */
 export interface WorkspaceImportReport {
 	source: { slug: string; name: string; exportedAt: string };
@@ -473,7 +486,7 @@ export interface WorkspaceImportReport {
 		/** MCP servers, GitLab and Track connections and telemetry to sign in to or set up. */
 		signIns: { kind: "mcp-server" | "gitlab" | "track" | "telemetry"; name: string }[];
 		repositories: { provider: string; name: string }[];
-		/** Each needs a new secret at whatever calls it. */
+		/** Webhook triggers: each needs a new secret at whatever calls it. */
 		triggers: number;
 	};
 }
@@ -491,7 +504,12 @@ export class WorkspaceImportCheck {
 	#source: WorkspaceImportReport["source"] | null = null;
 	#manifest = false;
 	#seen = new Map<string, Set<string>>();
-	#references = new Map<string, { field: string; target: string; broken: boolean; key: string }>();
+	/** What records name that has not come yet, by `type.field>target`: each key, and how often. */
+	#references = new Map<
+		string,
+		{ field: string; target: string; broken: boolean; named: Map<string, number> }
+	>();
+	#referenceBytes = 0;
 	#sections = new Map<string, number>();
 	#comesIn: Record<string, number> = {};
 	#ignored = 0;
@@ -499,6 +517,7 @@ export class WorkspaceImportCheck {
 	#emails: string[] = [];
 	#agentMemories = 0;
 	#providers = new Set<string>();
+	#webhookTriggers = 0;
 	#environmentSets: string[] = [];
 	#signIns: WorkspaceImportReport["toDoAgain"]["signIns"] = [];
 	#repositories: WorkspaceImportReport["toDoAgain"]["repositories"] = [];
@@ -622,16 +641,29 @@ export class WorkspaceImportCheck {
 		this.#note(type, data);
 	}
 
-	/** Remembers what a record names; records may come after what names them. */
+	/** Remembers what a record names that has not come yet; it may still come after. */
 	#refer(type: string, data: Data) {
 		const add = (field: string, target: string, broken: boolean, parts: unknown[]) => {
 			const key = JSON.stringify(parts);
-			this.#references.set(`${type}.${field}>${target}${key}`, {
-				field: `${type}.${field}`,
-				target,
-				broken,
-				key,
-			});
+			if (this.#seen.get(target)?.has(key)) return;
+			const group = `${type}.${field}>${target}`;
+			let kept = this.#references.get(group);
+			if (!kept) {
+				kept = { field: `${type}.${field}`, target, broken, named: new Map() };
+				this.#references.set(group, kept);
+			}
+			const times = kept.named.get(key) ?? 0;
+			if (times === 0) {
+				this.#referenceBytes += referenceBytes(key);
+				if (this.#referenceBytes > this.limits.referenceBytes) {
+					throw new WorkspaceImportProblem(
+						"too_large",
+						"the file names too many records it has not held yet",
+						this.#number,
+					);
+				}
+			}
+			kept.named.set(key, times + 1);
 		};
 		const fields = Object.hasOwn(WORKSPACE_EXPORT_REFERENCES, type)
 			? WORKSPACE_EXPORT_REFERENCES[type]
@@ -654,8 +686,14 @@ export class WorkspaceImportCheck {
 		const name = data.name as string;
 		if (type === "person") this.#emails.push(data.email as string);
 		else if (type === "memory" && data.authorKind === "agent") this.#agentMemories++;
-		else if (type === "agent_definition") this.#providers.add(data.provider as string);
-		else if (type === "asset" && data.kind === "env-set") this.#environmentSets.push(name);
+		else if (type === "agent_definition") {
+			// Workers AI is the deployment's to turn on; a workspace has no key for it.
+			const keyed = KEYED_PROVIDERS.find((provider) => provider === data.provider);
+			if (keyed) this.#providers.add(keyed);
+		} else if (type === "trigger") {
+			// One on a schedule or on pull requests is called by nobody, so it has no secret.
+			if (data.schedule === null && !data.pullRequest) this.#webhookTriggers++;
+		} else if (type === "asset" && data.kind === "env-set") this.#environmentSets.push(name);
 		else if (type === "asset" && data.kind === "mcp-server") {
 			this.#signIns.push({ kind: "mcp-server", name });
 		} else if (type === "gitlab_connection") {
@@ -684,15 +722,17 @@ export class WorkspaceImportCheck {
 			);
 		}
 		const unresolved: Record<string, number> = {};
-		for (const { field, target, broken, key } of this.#references.values()) {
-			if (this.#seen.get(target)?.has(key)) continue;
-			if (broken) {
-				throw new WorkspaceImportProblem(
-					"broken_reference",
-					`${field} names a ${target} that the file does not hold`,
-				);
+		for (const { field, target, broken, named } of this.#references.values()) {
+			for (const [key, times] of named) {
+				if (this.#seen.get(target)?.has(key)) continue;
+				if (broken) {
+					throw new WorkspaceImportProblem(
+						"broken_reference",
+						`${field} names a ${target} that the file does not hold`,
+					);
+				}
+				unresolved[field] = (unresolved[field] ?? 0) + times;
 			}
-			unresolved[field] = (unresolved[field] ?? 0) + 1;
 		}
 		const members = new Set(memberEmails.map((email) => email.toLowerCase()));
 		const resolved = this.#emails.filter((email) => members.has(email.toLowerCase())).length;
@@ -714,7 +754,7 @@ export class WorkspaceImportCheck {
 				environmentSets: this.#environmentSets,
 				signIns: this.#signIns,
 				repositories: this.#repositories,
-				triggers: count("trigger"),
+				triggers: this.#webhookTriggers,
 			},
 		};
 	}

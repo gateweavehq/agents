@@ -17,7 +17,15 @@ const IN_USE = [
 	"wiki_pages",
 ];
 
-export function emptyForImport(sql: SqlStorage): boolean {
+/**
+ * A Track connection under way counts too, until it expires. An expired one stays stored until
+ * the next begins; it is passed over and not deleted, since this only reads.
+ */
+export function emptyForImport(sql: SqlStorage, now: number): boolean {
+	const connecting = sql
+		.exec("SELECT 1 FROM track_connections WHERE expires_at > ? LIMIT 1", now)
+		.toArray();
+	if (connecting.length > 0) return false;
 	return [...Object.keys(EXPORT_TABLES), ...IN_USE].every(
 		(table) => sql.exec(`SELECT 1 FROM "${table}" LIMIT 1`).toArray().length === 0,
 	);

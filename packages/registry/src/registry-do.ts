@@ -1397,7 +1397,7 @@ export class RegistryDO extends DurableObject {
 
 	/** Whether a workspace export may be imported here (`./import-config.ts`). */
 	emptyForImport(): boolean {
-		return emptyForImport(this.ctx.storage.sql);
+		return emptyForImport(this.ctx.storage.sql, Date.now());
 	}
 
 	getConversation(conversationId: string, startedBy: string): Conversation | null {

@@ -98,11 +98,12 @@ it("checks a real export into an empty workspace, and writes nothing", async () 
 		source: { slug: "import-source" },
 		comesIn: { agent: 1, agent_definition: 1, conversation: 1, message: 2, run: 1, person: 1 },
 		ignored: 0,
-		unresolved: {},
 		people: { resolved: 1, labels: 0 },
 		held: { agentsPaused: 1, triggersInactive: 0, memoriesWaiting: 0 },
 		toDoAgain: { providerKeys: ["anthropic"] },
 	});
+	// On its own: `toMatchObject` takes any object for an empty one.
+	expect(whole.body.report.unresolved).toEqual({});
 
 	// A file that names a person who has an account here, as an admin, adds nobody.
 	const other = await signUp(agents, origin, "mallory-import");
