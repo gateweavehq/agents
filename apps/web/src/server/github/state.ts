@@ -23,16 +23,23 @@ export const flowStateForTest = flowState;
 export const FLOW_LIFETIME_MS = 30 * 60 * 1000;
 
 const encoder = new TextEncoder();
-let key: Promise<CryptoKey> | undefined;
+/**
+ * The key, made once for the isolate. Only a finished key is kept, never its promise: the
+ * runtime settles a promise only in the request that made it, so one from a cancelled request would
+ * leave every later request waiting. Requests at the same moment each make their own.
+ */
+let kept: CryptoKey | undefined;
 
-function signingKey() {
-	key ??= crypto.subtle.importKey(
+async function signingKey(): Promise<CryptoKey> {
+	if (kept) return kept;
+	const key = await crypto.subtle.importKey(
 		"raw",
 		encoder.encode(`gateweave-agents/github-state/${env.BETTER_AUTH_SECRET}`),
 		{ name: "HMAC", hash: "SHA-256" },
 		false,
 		["sign", "verify"],
 	);
+	kept = key;
 	return key;
 }
 

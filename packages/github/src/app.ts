@@ -9,7 +9,7 @@ import {
 	zodParse,
 } from "@gateweave/agents-model/schema";
 import * as v from "valibot";
-import { appJwt, importAppKey } from "./jwt";
+import { appJwt, appKeyImporter } from "./jwt";
 
 export const API_URL = "https://api.github.com";
 
@@ -76,22 +76,32 @@ const TOKEN_MARGIN_MS = 5 * 60 * 1000;
 
 /**
  * Talks to GitHub as one GitHub App: as the app itself (a JWT) or as one of its installations
- * (an installation token). One instance per isolate caches the key and the tokens.
+ * (an installation token). One instance per isolate caches the key, the tokens and the bots, each
+ * once it is there and never its promise: the runtime settles a promise only in the request that
+ * made it, so one from a cancelled request would leave every later request waiting. Requests at the
+ * same moment each ask for their own.
  */
 export class GitHubApp {
 	readonly #appId: string;
-	readonly #key: Promise<CryptoKey>;
+	readonly #importKey: () => Promise<CryptoKey>;
+	#key: CryptoKey | undefined;
 	readonly #tokens = new Map<string, { token: string; expiresAt: number }>();
-	readonly #bots = new Map<string, Promise<BotIdentity>>();
+	readonly #bots = new Map<string, BotIdentity>();
 
 	constructor(config: GitHubAppConfig) {
 		this.#appId = config.appId;
-		this.#key = importAppKey(config.privateKey);
+		this.#importKey = appKeyImporter(config.privateKey);
+	}
+
+	/** A token GitHub takes as the app itself. */
+	async #jwt(): Promise<string> {
+		this.#key ??= await this.#importKey();
+		return appJwt(this.#appId, this.#key);
 	}
 
 	/** The installation's account. Throws a 404 `GitHubError` if it does not exist. */
 	async installation(installationId: string): Promise<Installation> {
-		const jwt = await appJwt(this.#appId, await this.#key);
+		const jwt = await this.#jwt();
 		const found = zodParse(
 			installationSchema,
 			await request(`/app/installations/${encodeURIComponent(installationId)}`, jwt),
@@ -132,20 +142,16 @@ export class GitHubApp {
 	 * The bot account of the app, which commits made for it are by. Asked of GitHub once per
 	 * installation and kept; a failed lookup is not kept, so the next call asks again.
 	 */
-	botIdentity(installationId: string): Promise<BotIdentity> {
-		let pending = this.#bots.get(installationId);
-		if (!pending) {
-			pending = this.#lookupBot(installationId);
-			this.#bots.set(installationId, pending);
-			pending.catch(() => {
-				if (this.#bots.get(installationId) === pending) this.#bots.delete(installationId);
-			});
-		}
-		return pending;
+	async botIdentity(installationId: string): Promise<BotIdentity> {
+		const kept = this.#bots.get(installationId);
+		if (kept) return kept;
+		const bot = await this.#lookupBot(installationId);
+		this.#bots.set(installationId, bot);
+		return bot;
 	}
 
 	async #lookupBot(installationId: string): Promise<BotIdentity> {
-		const jwt = await appJwt(this.#appId, await this.#key);
+		const jwt = await this.#jwt();
 		const app = zodParse(appSchema, await request("/app", jwt));
 		const token = await this.installationToken(installationId);
 		const bot = zodParse(
@@ -179,7 +185,7 @@ export class GitHubApp {
 	async #token(installationId: string, cacheKey: string, scope: object | undefined) {
 		const cached = this.#tokens.get(cacheKey);
 		if (cached && cached.expiresAt - TOKEN_MARGIN_MS > Date.now()) return cached.token;
-		const jwt = await appJwt(this.#appId, await this.#key);
+		const jwt = await this.#jwt();
 		const { token, expires_at } = zodParse(
 			tokenSchema,
 			await request(`/app/installations/${encodeURIComponent(installationId)}/access_tokens`, jwt, {

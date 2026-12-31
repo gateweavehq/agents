@@ -5,17 +5,18 @@ import { base64url, encoder, fromBase64 } from "./encoding";
  * and WebCrypto reads only PKCS#8, so a PKCS#1 key is wrapped first. Escaped newlines, as some
  * secret stores keep them, are accepted.
  */
-export function importAppKey(pem: string): Promise<CryptoKey> {
+export const importAppKey = (pem: string): Promise<CryptoKey> => appKeyImporter(pem)();
+
+/** Reads the PEM at once, so a malformed one throws here, and imports the key when called. */
+export function appKeyImporter(pem: string): () => Promise<CryptoKey> {
 	const text = pem.replace(/\\n/g, "\n").trim();
 	const pkcs1 = text.includes("BEGIN RSA PRIVATE KEY");
 	const der = fromBase64(text.replace(/-----[A-Z ]+-----/g, "").replace(/\s+/g, ""));
-	return crypto.subtle.importKey(
-		"pkcs8",
-		pkcs1 ? pkcs1ToPkcs8(der) : der,
-		{ name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
-		false,
-		["sign"],
-	);
+	const pkcs8 = pkcs1 ? pkcs1ToPkcs8(der) : der;
+	return () =>
+		crypto.subtle.importKey("pkcs8", pkcs8, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, [
+			"sign",
+		]);
 }
 
 /**
