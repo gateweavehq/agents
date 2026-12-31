@@ -89,6 +89,16 @@ Use your own address from the table above on a self-hosted copy. The client find
 authorization server from the `401` that `/mcp` answers without a token, and asks for the scopes
 it wants.
 
+## What an agent can stop and start
+
+An agent may stop things; only a signed-in person starts them again. Resuming a paused agent or
+trigger, raising or removing a limit, changing or switching off a rule, and accepting a held tool
+definition are done on Agents' own pages by a person with the role for it. No MCP tool does any of
+them.
+
+`run_agent` is the one MCP tool here that changes something: it starts a new run, and a paused
+agent refuses a new task. Asking again for a task that started before the pause returns that run. No tool here pauses an agent or lowers a limit yet; a person does that too.
+
 ## External AI clients (staging only)
 
 `/mcp` is Agents' operator surface: with the `agents` scope it can read what the approved person
