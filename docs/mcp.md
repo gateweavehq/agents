@@ -97,7 +97,7 @@ definition are done on Agents' own pages by a person with the role for it. No MC
 them.
 
 `run_agent` is the one MCP tool here that changes something: it starts a new run, and a paused
-agent refuses it. No tool here pauses an agent or lowers a limit yet; a person does that too.
+agent refuses a new task. Asking again for a task that started before the pause returns that run. No tool here pauses an agent or lowers a limit yet; a person does that too.
 
 ## External AI clients (staging only)
 
