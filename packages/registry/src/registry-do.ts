@@ -365,7 +365,7 @@ import {
 	sealerFor,
 	secretsProblem,
 } from "./secrets";
-import { readPullState, type SourceEnv, sourceFor, writerFor } from "./sources";
+import { readPullState, type SourceEnv, sourceFor } from "./sources";
 import type { Db } from "./state";
 import {
 	consumeToolLimits,
@@ -665,7 +665,7 @@ export class RegistryDO extends DurableObject {
 			sealerOf: () => this.#sealerOf(),
 			open: (sealer, place, sealed) => this.#open(sealer, place, sealed),
 			scheduleAlarm: () => this.#scheduleAlarm(),
-			requestScanOf: (provider, externalId) => this.requestScanOf(provider, externalId),
+			registry: this,
 		});
 		this.#telemetry = new RegistryTelemetry({
 			db: this.#db,
@@ -754,7 +754,7 @@ export class RegistryDO extends DurableObject {
 			db: this.#db,
 			write: (fn) => this.#write(fn),
 			scheduleAlarm: () => this.#scheduleAlarm(),
-			writerFor: (repository) => writerFor(this.env as SourceEnv, repository),
+			writerFor: (repository) => this.#gitlab.writerFor(repository, this.env as SourceEnv),
 		});
 		this.#teams = new RegistryTeams({ db: this.#db, write: (fn) => this.#write(fn) });
 		this.#wikis = new RegistryWikis({
