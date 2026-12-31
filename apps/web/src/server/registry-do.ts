@@ -24,6 +24,7 @@ import { schema } from "./db";
 import { fillSandbox } from "./demo/fill";
 import { assertDemo, demoEnabled, OFF_IN_DEMO } from "./demo/mode";
 import { mailer } from "./email";
+import { sendOnce } from "./email/send-once";
 import { modelKeyCapEmail, sandboxBudgetEmail, sandboxMinutesEmail } from "./email/templates";
 import { runsPage } from "./runs-page";
 
@@ -217,14 +218,13 @@ export class RegistryDO extends Registry {
 				),
 			);
 		const server = hostOf(this.env.BETTER_AUTH_URL);
-		const deliveries = await Promise.allSettled(
-			owners.map(({ email, workspace }) =>
+		await sendOnce(
+			this.ctx.storage.kv,
+			`sandbox-minutes-alert:${passed.month}:${passed.share}`,
+			owners,
+			({ email, workspace }) =>
 				sender.send({ to: email, ...sandboxMinutesEmail({ ...passed, workspace, server }) }),
-			),
 		);
-		if (deliveries.some(({ status }) => status === "rejected")) {
-			throw new Error("A workspace's sandbox minutes alert could not be sent");
-		}
 	}
 
 	protected override async modelKeyCapPassed(passed: ModelKeyCapPassed): Promise<void> {
@@ -246,17 +246,13 @@ export class RegistryDO extends Registry {
 				),
 			);
 		const server = hostOf(this.env.BETTER_AUTH_URL);
-		const deliveries = await Promise.allSettled(
-			admins.map(async ({ email, workspace }) => {
-				const delivered = `model-key-cap-alert:${passed.kind}:${passed.period}:${passed.share}:${email}`;
-				if (this.ctx.storage.kv.get(delivered)) return;
-				await sender.send({ to: email, ...modelKeyCapEmail({ ...passed, workspace, server }) });
-				this.ctx.storage.kv.put(delivered, true);
-			}),
+		await sendOnce(
+			this.ctx.storage.kv,
+			`model-key-cap-alert:${passed.kind}:${passed.period}:${passed.share}`,
+			admins,
+			({ email, workspace }) =>
+				sender.send({ to: email, ...modelKeyCapEmail({ ...passed, workspace, server }) }),
 		);
-		if (deliveries.some(({ status }) => status === "rejected")) {
-			throw new Error("A workspace's model-key cap alert could not be sent");
-		}
 	}
 
 	/** A pinned MCP tool definition change, in the workspace's audit log. */

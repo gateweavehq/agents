@@ -13,6 +13,18 @@ const STATUSES: Record<RunStatus, { label: string; className: string }> = {
 	refused: { label: "Refused", className: "text-destructive" },
 };
 
+/** What a chat reply says of a run that did not end as it should, or null when it needs no word. */
+export function replyEnding(status: RunStatus): string | null {
+	return status === "running" || status === "succeeded" ? null : STATUSES[status].label;
+}
+
+/** Why a run shows no estimated cost. */
+export function noCostText(status: RunStatus): string {
+	if (status === "running") return "Pending";
+	if (status === "interrupted") return "Not reported";
+	return "No prices for this model";
+}
+
 /** How a run ended, or that it is still going. */
 export function RunStatusBadge({ status }: { status: RunStatus }) {
 	const { label, className } = STATUSES[status];

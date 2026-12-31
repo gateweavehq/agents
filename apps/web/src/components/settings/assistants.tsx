@@ -71,12 +71,20 @@ export function Assistants({ grants }: { grants: AssistantGrant[] }) {
 									<p className="break-words text-muted-foreground">Goes to {grant.goesTo}</p>
 									{grant.operatorAccess && (
 										<p className="text-muted-foreground">
-											Can read what you can read in every workspace you belong to.
+											Can see the names of your workspaces and read their repositories' wikis, which
+											may describe private code.
+										</p>
+									)}
+									{grant.codeAccess && (
+										<p className="text-muted-foreground">
+											Can read the source code and pull requests of repositories opened for MCP that
+											name you a reader.
 										</p>
 									)}
 									{grant.taskAccess && (
 										<p className="text-muted-foreground">
-											Can hand tasks to enabled agents in every workspace you belong to.
+											Can hand tasks to enabled agents in every workspace you belong to, and read
+											the runs you can read there.
 										</p>
 									)}
 									{[

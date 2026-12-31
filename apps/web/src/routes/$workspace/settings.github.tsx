@@ -162,7 +162,8 @@ function InstallationRow({
 					onClose={() => setConfirming(false)}
 				>
 					Its repositories leave this workspace. The app stays installed on GitHub until you
-					uninstall it there, and connecting it again brings everything back.
+					uninstall it there, and connecting it again brings the repositories back. Who may read
+					their code over MCP has to be set again.
 				</ConfirmDialog>
 			)}
 		</li>

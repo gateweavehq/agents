@@ -525,7 +525,7 @@ function TeamActions() {
 					}}
 					onClose={close}
 				>
-					Its members and edges go with it. The agents in it stay as they are.
+					Its members, edges and triggers go with it. The agents in it stay as they are.
 				</ConfirmDialog>
 			)}
 		</div>

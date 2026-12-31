@@ -98,6 +98,7 @@ export interface AssistantGrant {
 	goesTo: string;
 	operatorAccess: boolean;
 	taskAccess: boolean;
+	codeAccess: boolean;
 	externalWorkspaces: ({ name: string; slug: string } | null)[];
 	allowedAt: number;
 	lastUsedAt: number | null;
@@ -118,6 +119,7 @@ export const getAssistantGrants = createServerFn({ method: "GET" }).handler(
 				redirectUris,
 				operatorAccess,
 				taskAccess,
+				codeAccess,
 				externalWorkspaces,
 				allowedAt,
 				lastUsedAt,
@@ -128,6 +130,7 @@ export const getAssistantGrants = createServerFn({ method: "GET" }).handler(
 				goesTo: destinations(redirectUris),
 				operatorAccess,
 				taskAccess,
+				codeAccess,
 				externalWorkspaces,
 				allowedAt,
 				lastUsedAt,

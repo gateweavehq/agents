@@ -17,6 +17,7 @@ import { VerifyEmailButton } from "#/components/verify-email";
 import { ConfirmDialog } from "#/components/workspace/confirm-dialog";
 import { isAdmin, useMyRole, useWorkspace } from "#/components/workspace/context";
 import { authClient } from "#/lib/auth-client";
+import { inviteWithRole } from "#/lib/invite";
 import {
 	invitationUrl,
 	type PendingInvitation,
@@ -97,7 +98,7 @@ function InviteSection({
 }: {
 	invitations: PendingInvitation[];
 	byEmail: boolean;
-	/** The inviter's address, when verifying it would let Track email their invitations. */
+	/** The inviter's address, when verifying it would let Agents email their invitations. */
 	verifyEmail: string | null;
 	focus: boolean;
 }) {
@@ -114,17 +115,26 @@ function InviteSection({
 		event.preventDefault();
 		setPending(true);
 		setError(null);
+		// The page's list may be behind. A link must not be emailed only to be cancelled for its role.
+		const open = await authClient.organization.listInvitations({ query: { organizationId } });
 		// `resend` returns the pending invitation for this address, with a fresh expiry, instead
 		// of failing, so asking for a link twice gives the same link (and emails it again).
-		const result = await authClient.organization.inviteMember({
-			email: email.trim(),
+		const result = await inviteWithRole(
+			{
+				invite: (args) =>
+					authClient.organization.inviteMember({ ...args, organizationId, resend: true }),
+				cancel: (invitationId) => authClient.organization.cancelInvitation({ invitationId }),
+			},
+			open.data?.filter(({ status }) => status === "pending") ?? invitations,
+			email.trim(),
 			role,
-			organizationId,
-			resend: true,
-		});
+		);
 		setPending(false);
 		if (result.error || !result.data) {
 			setError(result.error?.message ?? "Could not create the invitation");
+			// An earlier invitation may have been cancelled before this failed: its link is gone too.
+			setCreated(null);
+			await router.invalidate();
 			return;
 		}
 		setCreated({ id: result.data.id, email: result.data.email });
@@ -147,9 +157,10 @@ function InviteSection({
 			{verifyEmail && (
 				<div className="flex flex-col gap-2 rounded-lg border bg-muted/40 p-3 text-sm sm:flex-row sm:items-center">
 					<p className="flex-1">
-						Verify your email address, and Track will email your invitations for you.
+						Verify your email address, and Agents will email your invitations for you.
 					</p>
-					<VerifyEmailButton email={verifyEmail} variant="outline" size="sm" />
+					{/* The first page says why a link failed; this one does not. */}
+					<VerifyEmailButton email={verifyEmail} callbackURL="/" variant="outline" size="sm" />
 				</div>
 			)}
 			<form onSubmit={onSubmit} className="flex flex-col gap-2 sm:flex-row">
@@ -397,8 +408,7 @@ function MemberRow({ member, lastOwner }: { member: WorkspaceMember; lastOwner: 
 					onConfirm={remove}
 					onClose={() => setConfirming(null)}
 				>
-					They lose access to {workspaceName} right away. Issues they created or were assigned keep
-					their name.
+					They lose access to {workspaceName} right away. What they added to the workspace stays.
 				</ConfirmDialog>
 			)}
 			{confirming === "leave" && (
@@ -408,8 +418,7 @@ function MemberRow({ member, lastOwner }: { member: WorkspaceMember; lastOwner: 
 					onConfirm={leave}
 					onClose={() => setConfirming(null)}
 				>
-					You lose access right away, and this browser forgets the workspace. To come back, ask an
-					admin for a new invitation.
+					You lose access right away. To come back, ask an admin for a new invitation.
 				</ConfirmDialog>
 			)}
 		</li>

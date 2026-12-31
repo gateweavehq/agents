@@ -705,7 +705,9 @@ describe("secrets in MCP servers' headers", () => {
 	const passes = (stub: Stub) =>
 		runInDurableObject(stub, (_instance: RegistryDO, state) =>
 			state.storage.sql
-				.exec<{ name: string; failure: string | null }>("SELECT name, failure FROM registry_passes")
+				.exec<{ name: string; failure: string | null }>(
+					"SELECT name, failure FROM registry_passes WHERE name = 'bind-unsent-secrets'",
+				)
 				.toArray(),
 		);
 

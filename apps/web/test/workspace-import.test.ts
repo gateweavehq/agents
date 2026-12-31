@@ -199,7 +199,15 @@ it("applies the agents and instructions after a dry run, once, paused and with n
 		instructions: { assetId: rules, version: 2 },
 		outsideTasks: true,
 	});
-	const file = await exportOf(owner, "apply-source");
+	// Files without a sandbox needs a repository, which this workspace has none of: set in the file.
+	const lines = (await exportOf(owner, "apply-source")).trimEnd().split("\n");
+	const file = sealed(
+		lines.map((line) =>
+			line.includes('"outsideTasks":true')
+				? line.replace('"files":0', '"files":1').replace('"files":false', '"files":true')
+				: line,
+		),
+	);
 	const targetId = await createWorkspace(agents, origin, owner.headers, "apply-target");
 	const target = await agents.registry(targetId);
 	const audit = () =>
@@ -216,7 +224,13 @@ it("applies the agents and instructions after a dry run, once, paused and with n
 	expect(dry.body.plan).toMatchObject({
 		state: "new",
 		create: { instructions: ["Rules"], agents: ["Old pin", "New pin"] },
-		leftOff: [{ type: "agents", name: "New pin", settings: ["outside tasks"] }],
+		leftOff: [
+			{
+				type: "agents",
+				name: "New pin",
+				settings: ["outside tasks", "work on files without a sandbox"],
+			},
+		],
 	});
 	expect(await target.listAgents()).toHaveLength(0);
 	expect(await audit()).toEqual({ n: 0 });

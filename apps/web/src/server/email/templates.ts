@@ -145,7 +145,10 @@ export function modelKeyCapEmail({
 	resetsOn,
 	workspace,
 	server,
-}: ModelKeyCapPassed & { workspace: string; server: string }): Message {
+	now = Date.now(),
+}: ModelKeyCapPassed & { workspace: string; server: string; now?: number }): Message {
+	// Told after its period ended, by a run that crossed into the next one.
+	const past = now >= Date.parse(resetsOn);
 	const space = clip(workspace, 60);
 	const label = kind === "day" ? "daily" : "monthly";
 	const used = `$${spent.toFixed(2)} of its $${cap} ${label} cap`;
@@ -157,9 +160,11 @@ export function modelKeyCapEmail({
 				: `${share}% of the model-key ${label} cap used`,
 		body: [
 			`${space} on ${server} has used ${share}% of the workspace's model-key ${label} cap for ${period} (${used}).`,
-			share === 100
-				? `New turns that use the workspace's own model keys are refused until the cap resets on ${resetsOn} (UTC). Any running turn can finish.`
-				: `The cap resets on ${resetsOn} (UTC).`,
+			past
+				? `That cap reset on ${resetsOn} (UTC).`
+				: share === 100
+					? `New turns that use the workspace's own model keys are refused until the cap resets on ${resetsOn} (UTC). Any running turn can finish.`
+					: `The cap resets on ${resetsOn} (UTC).`,
 			"An owner or admin can change or clear the cap in the workspace's model settings.",
 		],
 		footer: "You get this email because you own or administer the workspace.",
@@ -175,7 +180,10 @@ export function sandboxMinutesEmail({
 	resetsOn,
 	workspace,
 	server,
-}: SandboxMinutesPassed & { workspace: string; server: string }): Message {
+	now = Date.now(),
+}: SandboxMinutesPassed & { workspace: string; server: string; now?: number }): Message {
+	// Told after its period ended, by a run that crossed into the next one.
+	const past = now >= Date.parse(resetsOn);
 	const space = clip(workspace, 60);
 	const used = `${Number(minutes.toFixed(2))} of ${cap} sandbox minutes`;
 	return compose({
@@ -183,9 +191,11 @@ export function sandboxMinutesEmail({
 		heading: share === 100 ? "Monthly sandbox limit reached" : `${share}% of sandbox minutes used`,
 		body: [
 			`${space} on ${server} has used ${share}% of its monthly allowance (${used}).`,
-			share === 100
-				? `New turns that need a sandbox in this workspace are refused until ${resetsOn} (UTC). Any running turn can finish.`
-				: `The monthly allowance resets on ${resetsOn} (UTC).`,
+			past
+				? `That allowance reset on ${resetsOn} (UTC).`
+				: share === 100
+					? `New turns that need a sandbox in this workspace are refused until ${resetsOn} (UTC). Any running turn can finish.`
+					: `The monthly allowance resets on ${resetsOn} (UTC).`,
 			"Whoever runs this server can raise SANDBOX_MONTHLY_MINUTES to give the workspace more time.",
 		],
 		footer: "You get this email because you own the workspace.",

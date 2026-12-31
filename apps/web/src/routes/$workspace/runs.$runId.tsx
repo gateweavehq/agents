@@ -20,6 +20,7 @@ import { Transcript } from "#/components/chat/conversation-view";
 import { CheckStartNote } from "#/components/runs/check-start";
 import { EvaluationIntro } from "#/components/runs/evaluation-intro";
 import {
+	noCostText,
 	RunDuration,
 	RunStatusBadge,
 	SandboxCost,
@@ -529,7 +530,7 @@ function Summary({ run }: { run: RunEntry }) {
 			value:
 				run.cost === null ? (
 					<span className="text-sm font-normal text-muted-foreground">
-						No prices for this model
+						{noCostText(run.status)}
 					</span>
 				) : (
 					formatCost(run.cost)

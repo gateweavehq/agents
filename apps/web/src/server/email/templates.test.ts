@@ -111,6 +111,7 @@ describe("modelKeyCapEmail", () => {
 		spent: 82.4,
 		cap: 100,
 		resetsOn: "2026-12-01",
+		now: Date.parse("2026-11-15"),
 		workspace: "Acme",
 		server: "agents.example.com",
 	};
@@ -129,11 +130,40 @@ describe("modelKeyCapEmail", () => {
 	});
 });
 
+describe("a cap told of after its period", () => {
+	it("says it reset, not that turns are refused", () => {
+		const late = { share: 100 as const, workspace: "Acme", server: "agents.example.com" };
+		const after = Date.parse("2026-12-01T00:05:00Z");
+		const model = modelKeyCapEmail({
+			...late,
+			kind: "day",
+			period: "2026-11-30",
+			spent: 5,
+			cap: 5,
+			resetsOn: "2026-12-01",
+			now: after,
+		});
+		const minutes = sandboxMinutesEmail({
+			...late,
+			minutes: 300,
+			cap: 300,
+			month: "2026-11",
+			resetsOn: "2026-12-01",
+			now: after,
+		});
+		for (const { text } of [model, minutes]) {
+			expect(text).toContain("reset on 2026-12-01 (UTC)");
+			expect(text).not.toContain("refused");
+		}
+	});
+});
+
 describe("sandboxMinutesEmail", () => {
 	const passed = {
 		cap: 300,
 		month: "2026-12",
 		resetsOn: "2027-01-01",
+		now: Date.parse("2026-12-15"),
 		server: "agents.example.com",
 		workspace: "Acme",
 	};

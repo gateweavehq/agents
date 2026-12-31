@@ -72,7 +72,7 @@ export function ImportResult({ answer }: { answer: ImportAnswer }) {
 	const made = WORKSPACE_IMPORT_PARTS.filter((part) => plan.create[part].length > 0);
 	const heading =
 		plan.state === "already"
-			? "This file was already imported here"
+			? "These records were already imported here"
 			: applied
 				? "Imported"
 				: made.length > 0
@@ -82,7 +82,10 @@ export function ImportResult({ answer }: { answer: ImportAnswer }) {
 		<div className="space-y-4" aria-live="polite">
 			<h3 className="text-sm font-semibold">{heading}</h3>
 			{plan.state === "already" && (
-				<p className="text-sm text-muted-foreground">Nothing is created a second time.</p>
+				<p className="text-sm text-muted-foreground">
+					This file, or an earlier export with some of the same records, was imported before.
+					Nothing from this file is created.
+				</p>
 			)}
 			{plan.state === "new" && made.length > 0 && (
 				<p className="text-sm text-muted-foreground">

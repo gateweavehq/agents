@@ -1,19 +1,31 @@
 import { createFileRoute, Link, redirect, useRouter } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
+import * as v from "valibot";
 import { DemoStart } from "#/components/demo/demo-start";
 import { LegalLinks } from "#/components/legal-links";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
+import { VerifyEmailButton } from "#/components/verify-email";
 import { authClient } from "#/lib/auth-client";
 import { getDemoHome } from "#/lib/demo";
+import { optionalOrDropped } from "#/lib/search-schema";
 import { getLegalLinks, getSession } from "#/lib/session";
+import { isVerificationRefusal, signInRefusal } from "#/lib/sign-in-refusal";
 import { slugify, slugProblem } from "#/lib/slug";
 
 export const Route = createFileRoute("/")({
-	beforeLoad: async () => {
+	// A verification link that failed sends the browser back here with an error code.
+	validateSearch: v.object({ error: optionalOrDropped(v.string()) }),
+	beforeLoad: async ({ search: { error } }) => {
 		const session = await getSession();
-		if (!session) throw redirect({ to: "/login" });
+		if (!session) {
+			// Said on the sign-in page, and again here once they are in, where a new link is asked for.
+			throw redirect({
+				to: "/login",
+				search: isVerificationRefusal(error) ? { error, redirect: `/?error=${error}` } : {},
+			});
+		}
 		// A demo visitor's home is their sandbox, and they have no other.
 		const demo = await getDemoHome();
 		if (demo?.slug) throw redirect({ to: "/$workspace", params: { workspace: demo.slug } });
@@ -35,6 +47,8 @@ function WorkspacesPage() {
 	const legal = Route.useLoaderData();
 	const router = useRouter();
 	const workspaces = authClient.useListOrganizations();
+	const { error } = Route.useSearch();
+	const unverified = isVerificationRefusal(error) && !session.user.emailVerified;
 
 	return (
 		<main className="mx-auto max-w-lg space-y-10 p-6 pt-24">
@@ -59,6 +73,18 @@ function WorkspacesPage() {
 					</Button>
 				</div>
 			</header>
+
+			{unverified && (
+				<div role="alert" className="space-y-2 rounded-lg border bg-muted/40 p-3 text-sm">
+					<p>{signInRefusal(error)} Your address is not verified yet.</p>
+					<VerifyEmailButton
+						email={session.user.email}
+						callbackURL="/"
+						variant="outline"
+						size="sm"
+					/>
+				</div>
+			)}
 
 			<section className="space-y-2">
 				{workspaces.isPending ? (

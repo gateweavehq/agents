@@ -399,6 +399,8 @@ import {
 	admitMailDelivery,
 	admitRelease,
 	admitScheduledRun,
+	DELETE_REMOVED_AGENT_TRIGGERS,
+	deleteRemovedAgentTriggers,
 	deliveryOf,
 	dueSchedules,
 	matchesScriptedExecution,
@@ -787,6 +789,13 @@ export class RegistryDO extends DurableObject {
 				() => bindUnsentSecrets(this.#db),
 				Date.now(),
 				() => closeUnsentSecrets(this.#db),
+			);
+			// Once: removing an agent used to leave its triggers, which no page could reach.
+			runPassOnce(
+				this.#db,
+				(fn) => this.#write(fn),
+				DELETE_REMOVED_AGENT_TRIGGERS,
+				() => deleteRemovedAgentTriggers(this.#db),
 			);
 			// A migration may queue scans, as 0008 does.
 			await this.#scheduleAlarm();
