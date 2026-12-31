@@ -97,8 +97,9 @@ required feature, the scope `full`, a record that does not parse, a repeated key
 broken structural reference, a workspace that holds anything, and anyone who is neither an owner nor an
 admin. A file may
 be 100 MiB, a line 16 MiB and the records 500,000, and references to records that have not come
-yet may take 32 MiB of memory. A workspace can have 20 files checked an hour and 60 a day; past
-either, the answer is 429.
+yet may take 32 MiB of memory. An id or a name longer than the app's own forms take refuses the
+whole file (`workspace-import-lengths.ts` in `packages/model`). A workspace can have 20 files checked
+an hour and 60 a day; past either, the answer is 429.
 
 ### Applying it
 

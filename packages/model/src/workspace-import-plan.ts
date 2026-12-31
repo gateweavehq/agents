@@ -8,6 +8,7 @@
 import { ENV_FILE } from "./inputs";
 import { INSTRUCTION_KINDS } from "./vocabulary";
 import { WorkspaceImportProblem } from "./workspace-import";
+import { longerThan, WORKSPACE_IMPORT_SETTING_NAME } from "./workspace-import-lengths";
 
 export const WORKSPACE_IMPORT_APPLY_LIMITS = {
 	/** Characters of the library files that are taken over, all versions together. */
@@ -138,6 +139,18 @@ function environmentNames(text: string | null) {
 		return { variables: Object.keys(variables), secrets: secrets.map(String) };
 	} catch {
 		return null;
+	}
+}
+
+/** Refuses the file for a variable or header name, read from a library file, that is too long. */
+export function checkSettingNames(kind: "environment set" | "MCP server", names: Iterable<string>) {
+	for (const name of names) {
+		if (!longerThan(name, WORKSPACE_IMPORT_SETTING_NAME)) continue;
+		const what = kind === "MCP server" ? "a header or variable name" : "a variable or secret name";
+		throw new WorkspaceImportProblem(
+			"malformed",
+			`In the library, ${what} of an ${kind} is longer than ${WORKSPACE_IMPORT_SETTING_NAME} characters`,
+		);
 	}
 }
 
@@ -312,6 +325,7 @@ export class ImportContentCollector {
 			} else if (kind === "env-set") {
 				const file = this.#versionsOf(id)[0]?.file;
 				const names = file?.path === ENV_FILE ? environmentNames(file.content) : null;
+				if (names) checkSettingNames("environment set", [...names.variables, ...names.secrets]);
 				content.environmentSets.push({ id, name, version, names });
 			} else {
 				content.otherAssets.push({ id, kind, name });

@@ -131,7 +131,7 @@ describe("the check of a workspace export", () => {
 			"too_large",
 		);
 		// A long key takes more, and one named again or already in the file takes nothing.
-		expect(problem(() => run([header, version(1, ["b".repeat(200)])], small))).toBe("too_large");
+		expect(problem(() => run([header, version(1, ["b".repeat(64)])], small))).toBe("too_large");
 		expect(
 			problem(() => run([header, version(1, [one, two]), version(2, [one, two])], small)),
 		).toBeNull();
@@ -246,5 +246,37 @@ describe("a conversation deleted while the export was written", () => {
 		const gone = { type: "missing", section: "conversation", id: "c1" };
 		const report = run([header, gone, manifest({ conversations: 1 })]).report([]);
 		expect(report.missingConversations).toBe(1);
+	});
+});
+
+describe("the lengths of ids and names in a workspace export", () => {
+	const of = (type: string, data: object) => () => run([header, record(type, "x", data)]);
+	const found = { ...agentData, repositoryId: "r1", runtime: "claude-code" };
+
+	it("refuses a longer one than the app writes, and names the place", () => {
+		expect(of("agent", { ...agentData, name: "n".repeat(101) })).toThrow(
+			"Line 2: the name of this agent record is longer than 100 characters",
+		);
+		expect(of("agent", { ...agentData, id: "a".repeat(65) })).toThrow(
+			"Line 2: the id of this agent record is longer than 64 characters",
+		);
+		expect(of("agent", { ...found, name: "n".repeat(201) })).toThrow("longer than 200");
+		const version = { assetId: "s", version: 1, hash: "h", commit: null, createdAt: 1 };
+		const files = [{ path: "p".repeat(1025), blob: "b", size: 1 }];
+		expect(of("asset_version", { ...version, files })).toThrow(
+			"Line 2: the file path of this asset_version record is longer than 1024 characters",
+		);
+		const tools = { agentId: "a1", assetId: "s", version: 1, tools: ["t".repeat(201)] };
+		expect(of("agent_mcp_server", tools)).toThrow("the tools of this agent_mcp_server record");
+		expect(() => run([header, { type: "missing", section: "x", id: "c".repeat(65) }])).toThrow(
+			"Line 2: the id of this missing record is longer than 64 characters",
+		);
+		const named = { ...header, workspace: { ...header.workspace, name: "w".repeat(1001) } };
+		expect(() => run([named])).toThrow("Line 1: the workspace name of this header is longer");
+	});
+
+	it("keeps names at their limit, counted in characters as the forms count them", () => {
+		expect(of("agent", { ...agentData, id: "a".repeat(64), name: "😀".repeat(100) })).not.toThrow();
+		expect(of("agent", { ...found, name: "n".repeat(200) })).not.toThrow();
 	});
 });

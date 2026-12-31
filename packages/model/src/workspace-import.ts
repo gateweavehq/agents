@@ -12,6 +12,7 @@ import {
 	WORKSPACE_EXPORT_REFERENCES,
 	WORKSPACE_EXPORT_VERSION,
 } from "./workspace-export";
+import { longerThan, WORKSPACE_IMPORT_LENGTHS } from "./workspace-import-lengths";
 
 export const WORKSPACE_IMPORT_LIMITS = {
 	/** A message of several million characters is one line, so this is well above that. */
@@ -547,6 +548,7 @@ export class WorkspaceImportCheck {
 		if (!read.success) throw new WorkspaceImportProblem("malformed", "it is not a record", number);
 		const { type, section, data } = read.output;
 		const gone = type === "missing" && read.output.id !== undefined;
+		if (gone) this.#short("missing record", "id", read.output.id, 64);
 		// The export counts a deleted conversation with the others, whatever its own record says.
 		const counted = gone ? "conversations" : section;
 		this.#sections.set(counted, (this.#sections.get(counted) ?? 0) + 1);
@@ -596,6 +598,9 @@ export class WorkspaceImportCheck {
 			);
 		}
 		const { workspace, exportedAt } = read.output;
+		this.#short("header", "workspace id", workspace.id, 64);
+		this.#short("header", "workspace slug", workspace.slug, 100);
+		this.#short("header", "workspace name", workspace.name, 1000);
 		this.#source = { slug: workspace.slug, name: workspace.name, exportedAt };
 	}
 
@@ -618,7 +623,40 @@ export class WorkspaceImportCheck {
 		return { sha256: read.output.sha256 };
 	}
 
+	/** Refuses the whole file for an id or a name longer than the app would have written. */
+	#short(record: string, field: string, value: unknown, max: number) {
+		if (!longerThan(value, max)) return;
+		throw new WorkspaceImportProblem(
+			"malformed",
+			`the ${field} of this ${record} is longer than ${max} characters`,
+			this.#number,
+		);
+	}
+
+	/** Asked of the line as it came, before anything of it is kept. */
+	#lengths(type: string, value: unknown) {
+		const data = (value ?? {}) as Data;
+		const record = `${type} record`;
+		for (const [field, max] of Object.entries(WORKSPACE_IMPORT_LENGTHS[type] ?? {})) {
+			const given = data[field];
+			for (const each of Array.isArray(given) ? given : [given]) {
+				this.#short(record, field, each, max);
+			}
+		}
+		// An agent the app defines is named in its form; one found in a repository by its file.
+		if (type === "agent" && data.repositoryId === null && data.runtime === "gateweave") {
+			this.#short(record, "name", data.name, 100);
+		}
+		if (type === "asset_version" && Array.isArray(data.files)) {
+			for (const file of data.files as (Data | null)[]) {
+				this.#short(record, "file path", file?.path, 1024);
+				this.#short(record, "file blob id", file?.blob, 64);
+			}
+		}
+	}
+
 	#record(type: string, { schema, key }: RecordSpec, value: unknown) {
+		this.#lengths(type, value);
 		const read = v.safeParse(schema, value);
 		if (!read.success) {
 			const [issue] = read.issues;
