@@ -28,4 +28,5 @@ export * from "./vocabulary";
 export * from "./wiki";
 export * from "./workers-ai";
 export * from "./workspace-export";
+export * from "./workspace-import";
 export * from "./would-refuse";

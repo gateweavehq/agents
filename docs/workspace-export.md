@@ -2,7 +2,8 @@
 
 An owner or admin can download a workspace as one file, from **Settings → Workspace**. The
 deployment has to offer it first: set `AGENTS_WORKSPACE_EXPORT` to `1`
-([self-hosting](self-hosting.md)). There is no import yet.
+([self-hosting](self-hosting.md)). A file can be checked for an import, which
+is not made yet ([below](#checking-a-file-before-an-import)).
 
 The file may contain secrets that people typed or pasted into prompts, instructions, scripts,
 memory or messages, and it contains personal data. Keep it as you would the workspace.
@@ -68,3 +69,29 @@ a row changed or deleted meanwhile is written as it is when its turn comes.
 A Worker may make a limited number of requests to Durable Objects for one download, and each
 conversation takes at least three, so a person with some thousands of conversations may get a file
 that ends early.
+
+## Checking a file before an import
+
+With the same setting on, the **owner** of a workspace that holds nothing can send a file to be
+checked: `POST /api/import/<workspace>` with the file as the body, from the app's origin and with a
+current session. Nothing is written or kept, and no address in the file is called. There is no
+page for it yet, and the import itself is not built.
+
+The answer is JSON. For a file that can be imported, `report` says:
+
+- `comesIn`, records by type, and `ignored`, records of types this server does not know;
+- `unresolved`, historical references that lead to nothing and would be kept as markers, and
+  `missingConversations`;
+- `people`: how many `person` records stand for a member of this workspace (by a verified address,
+  or your own) and how many stay names without rights. A file adds no account, member or
+  invitation, and its user ids are not taken over;
+- `held`: every agent arrives paused, every trigger inactive, and memories that agents wrote wait
+  for a person's yes;
+- `toDoAgain`: provider keys and environment sets whose secrets to enter, sign-ins to make,
+  repositories to connect and triggers that need a new secret.
+
+Otherwise `problem` has a `code` and a message with the line where it was found, and never the
+file's own words. Refused are: no manifest or a wrong hash or count, an unknown version or
+required feature, the scope `full`, a record that does not parse, a repeated key or record, a
+broken structural reference, a workspace that holds anything, and anyone but its owner. A file may
+be 100 MiB, a line 16 MiB and the records 500,000; a workspace can have 20 files checked an hour.
