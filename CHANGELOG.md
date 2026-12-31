@@ -8,6 +8,22 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/agents/releases) carries the same
 notes. Publishing a release deploys it to Gateweave Cloud.
 
+## [0.49.1] - 2026-12-31
+
+Safer imports and mails.
+
+### Fixed
+
+- **Workspace import.** A file whose ids or names are longer than the app itself writes is refused before anything is
+  stored. ([#697](https://github.com/gateweavehq/agents/pull/697))
+- **Track connect notice.** It is worded from our own records only.
+- **Invitation emails.** Each email counts towards its sender's 100 a day, also when an invitation is sent again. More
+  invitations still work as links. ([#698](https://github.com/gateweavehq/agents/pull/698))
+
+### If you run your own
+
+- No migration and no new setting.
+
 ## [0.49.0] - 2026-12-31
 
 Setups can now go to GitLab repositories as merge requests, and many messages say what Agents really does.
