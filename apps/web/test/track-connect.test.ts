@@ -195,7 +195,7 @@ it("connects Track for work in one step, with no key or secret typed, shown or c
 	const landed = new URL(location, origin);
 	expect(landed.pathname).toMatch(new RegExp(`^/${slug}/agents/[^/]+$`));
 	expect(landed.searchParams.get("trackConnected")).toBe("work");
-	expect(landed.searchParams.get("workspaceName")).toBe("ACME");
+	expect([...landed.searchParams.keys()].sort()).toEqual(["trackConnected", "workspaceSlug"]);
 
 	const made = track.issued[0];
 	if (!made) throw new Error("Track made nothing");

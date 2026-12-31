@@ -227,9 +227,7 @@ async function handleConnectCallback(
 	});
 	const notice = new URLSearchParams({
 		trackConnected: pending.choices.purpose,
-		workspaceName: answer.workspace.name,
 		workspaceSlug: answer.workspace.slug,
-		agentName: answer.agent.name,
 	});
 	return redirect(`${agentsPath(slug)}/${encodeURIComponent(made.agentId)}?${notice.toString()}`);
 }

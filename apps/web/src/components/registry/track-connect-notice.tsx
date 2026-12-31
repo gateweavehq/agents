@@ -39,7 +39,11 @@ export function useTrackConnectNotice(notice: keyof typeof WORDS | undefined) {
 	}, [notice, navigate]);
 }
 
-/** What the callback sends the agent's page: what was connected, and Track's names for it. */
+/**
+ * What the callback sends the agent's page: what was connected, and the slug of Track's workspace.
+ * Anyone can write an address, so no words from it are shown. The two names are no longer sent or
+ * read; they stay in the schema for addresses that still carry them.
+ */
 const textUpTo = (most: number) => v.optional(pipe(string(), maxLength(most)));
 export const trackConnectedSearch = object({
 	trackConnected: v.optional(picklist(["work", "triage"])),
@@ -49,40 +53,56 @@ export const trackConnectedSearch = object({
 });
 
 /**
- * Says once that Track is connected, with a link to the workspace there. The link goes to the
- * address of the Track the agent's own MCP server names, never to one the page's address gives:
- * an address anyone can write is not a place to send people from here.
+ * The notice's words, fixed but for the agent's name and Track's host, both from what this server
+ * holds. The link goes to the address of the Track the agent's own MCP server names, never to one
+ * the page's address gives.
  */
+export function trackConnectedMessage(
+	{ trackConnected, workspaceSlug }: v.InferOutput<typeof trackConnectedSearch>,
+	trackUrl: string | null,
+	agentName: string | undefined,
+): { text: string; link: string | null } {
+	let connected = "Connected to Track.";
+	let link: string | null = null;
+	try {
+		if (trackUrl) {
+			const origin = new URL(trackUrl);
+			connected = `Connected to Track on ${origin.host}.`;
+			if (workspaceSlug && /^[a-z0-9-]+$/.test(workspaceSlug)) {
+				link = `${origin.origin}/${workspaceSlug}`;
+			}
+		}
+	} catch {}
+	const next =
+		trackConnected === "work"
+			? `Assign an issue to ${agentName ?? "it"} in Track.`
+			: "New issues in Track will be triaged.";
+	return { text: `${connected} ${next}`, link };
+}
+
+/** Says once that Track is connected, with a link to the workspace there. */
 export function useTrackConnectedNotice(
 	search: v.InferOutput<typeof trackConnectedSearch>,
 	trackUrl: string | null,
+	agentName: string | undefined,
 ) {
 	const navigate = useNavigate();
-	const { trackConnected, workspaceName, workspaceSlug, agentName } = search;
+	const { trackConnected, workspaceSlug } = search;
 	useEffect(() => {
-		if (!trackConnected || !workspaceName) return;
-		let host = "Track";
-		let link: string | null = null;
-		try {
-			if (trackUrl) {
-				const origin = new URL(trackUrl);
-				host = origin.host;
-				if (workspaceSlug) link = `${origin.origin}/${encodeURIComponent(workspaceSlug)}`;
-			}
-		} catch {}
-		const next =
-			trackConnected === "work"
-				? `Assign an issue to ${agentName ?? "it"} in Track.`
-				: `New issues in ${workspaceName} will be triaged.`;
-		const open = link;
-		toast.success(`Connected to ${workspaceName} on ${host}. ${next}`, {
+		if (!trackConnected) return;
+		const { text, link } = trackConnectedMessage(
+			{ trackConnected, workspaceSlug },
+			trackUrl,
+			agentName,
+		);
+		toast.success(text, {
 			duration: 20_000,
-			...(open
+			...(link
 				? {
-						action: { label: "Open Track", onClick: () => window.open(open, "_blank", "noopener") },
+						action: { label: "Open Track", onClick: () => window.open(link, "_blank", "noopener") },
 					}
 				: {}),
 		});
 		void navigate({ to: ".", search: {}, replace: true });
-	}, [trackConnected, workspaceName, workspaceSlug, agentName, trackUrl, navigate]);
+	}, [trackConnected, workspaceSlug, agentName, trackUrl, navigate]);
 }

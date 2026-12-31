@@ -92,7 +92,7 @@ function AgentPage() {
 	const track = data?.definition?.mcpServers
 		.map(({ connection }) => ("url" in connection ? connection.url : null))
 		.find((url) => url !== null);
-	useTrackConnectedNotice(Route.useSearch(), track ?? null);
+	useTrackConnectedNotice(Route.useSearch(), track ?? null, data?.agent.name);
 
 	if (!data) {
 		return <Notice title="Agent not found">It may have been removed.</Notice>;

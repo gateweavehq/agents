@@ -2,7 +2,7 @@ import { env } from "cloudflare:workers";
 import { normalizeIP } from "@better-auth/core/utils/ip";
 import { objectsIn } from "@gateweave/agents-registry";
 import type { BetterAuthRateLimitOptions } from "better-auth";
-import { DEFAULT_AUTH_LIMIT } from "../auth/config";
+import { DEFAULT_AUTH_LIMIT, INVITATION_EMAILS_PER_DAY } from "../auth/config";
 import type { Mailer } from "../email/mailer";
 import { deploymentJurisdiction } from "../jurisdiction";
 import { type Decision, LocalLimiter, type Rule } from "./gcra";
@@ -77,6 +77,20 @@ export async function allowSpentTriesEmail(userId: string): Promise<boolean> {
 	const { allowed } = await consumeDurably(
 		`password-tries-told:${userId}`,
 		SPENT_TRIES_EMAILS_PER_PERSON,
+	);
+	return allowed;
+}
+
+/** Invitation emails one person can send: `INVITATION_EMAILS_PER_DAY`, refilling over a day. */
+export const INVITATION_EMAILS_PER_PERSON: Rule[] = [
+	{ window: 24 * 60 * 60, max: INVITATION_EMAILS_PER_DAY },
+];
+
+/** Whether this person may send another invitation by email. Counts this one if so. */
+export async function allowInvitationEmail(userId: string): Promise<boolean> {
+	const { allowed } = await consumeDurably(
+		`invitation-email:${userId}`,
+		INVITATION_EMAILS_PER_PERSON,
 	);
 	return allowed;
 }
