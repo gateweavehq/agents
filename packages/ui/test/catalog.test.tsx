@@ -21,6 +21,7 @@ describe("the catalog a model may draw from", () => {
 			"Table",
 			"Bars",
 			"Choices",
+			"Action",
 		]);
 	});
 
@@ -135,9 +136,17 @@ describe("the catalog a model may draw from", () => {
 			return JSON.parse(json ?? "");
 		});
 		for (const call of calls) {
-			expect(checkCall(call, { names: CHAT_CATALOG_NAMES }).ok, call.component).toBe(true);
+			expect(
+				checkCall(call, {
+					names: CHAT_CATALOG_NAMES,
+					action: () => createElement("button", { type: "button" }),
+				}).ok,
+				call.component,
+			).toBe(true);
 		}
-		expect(calls.map((call) => call.component).sort()).toEqual([...CHAT_CATALOG_NAMES].sort());
+		expect([...new Set(calls.map((call) => call.component))].sort()).toEqual(
+			[...CHAT_CATALOG_NAMES].sort(),
+		);
 	});
 
 	it("hands a choice's whole text over when it is pressed, and has no button without a taker", () => {
@@ -261,6 +270,37 @@ describe("a table and bars", () => {
 			{ component: "Bars", props: { bars: [add(row)] } },
 		]) {
 			expect(ok(call), JSON.stringify(call)).toBe(false);
+		}
+	});
+});
+
+describe("an action a chat reply asks for", () => {
+	const call = (target: unknown, extra: object = {}) => ({
+		component: "Action",
+		props: { label: "Show", description: "Opens the runs.", target, ...extra },
+	});
+	const action = () => createElement("button", { type: "button" }, "drawn");
+	const good = { type: "open_page", page: "runs" };
+
+	it("is drawn only by a screen that takes actions, and only when it vouches for the target", () => {
+		expect(checkCall(call(good), { action }).ok).toBe(true);
+		expect(checkCall(call(good)).ok).toBe(false);
+		expect(checkCall(call(good), { action: () => null }).ok).toBe(false);
+	});
+
+	it("takes its two targets and nothing else", () => {
+		for (const bad of [
+			call({ type: "open_page", page: "billing" }),
+			call({ type: "open_page", page: "runs", url: "https://evil.example" }),
+			call({ type: "start_chat" }),
+			call({ type: "start_chat", agent: "" }),
+			call({ type: "run", agent: "Reviewer" }),
+			call(good, { onClick: "x" }),
+			call(good, { label: "a\u202eb" }),
+			call(good, { description: "two\nlines" }),
+			call(good, { label: "x".repeat(81) }),
+		]) {
+			expect(checkCall(bad, { action }).ok, JSON.stringify(bad)).toBe(false);
 		}
 	});
 });

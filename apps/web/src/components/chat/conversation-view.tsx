@@ -1,7 +1,7 @@
 import { useAgentChat } from "@cloudflare/ai-chat/react";
 import type { ChangesPartData } from "@gateweave/agents-model";
 import { PULL_REQUEST_TOOL, SESSION_ENDED, type TeamEdgeKind } from "@gateweave/agents-model";
-import { Link } from "@tanstack/react-router";
+import { getRouteApi, Link } from "@tanstack/react-router";
 import { useAgent } from "agents/react";
 import { getToolName, type UIMessage } from "ai";
 import {
@@ -21,6 +21,7 @@ import {
 	type KeyboardEvent,
 	useCallback,
 	useEffect,
+	useMemo,
 	useRef,
 	useState,
 } from "react";
@@ -47,9 +48,12 @@ import { isMarkedTriggerMessage, readTriggerMessage } from "#/lib/trigger-messag
 import { turnProgressOf } from "#/lib/turn-progress";
 import { formatCost, formatTokens } from "#/lib/usage";
 import { cn } from "#/lib/utils";
+import { ActionContext } from "./action-context";
 import { ChooseContext } from "./choose-context";
 import { CopyButton, Markdown } from "./markdown";
 import { TriggerCard, TriggerText } from "./trigger-card";
+
+const chatRoute = getRouteApi("/$workspace/chat");
 
 interface ConversationProps {
 	slug: string;
@@ -297,6 +301,9 @@ function LiveConversation({
 
 	// A choice an agent offers goes into the box, after what is there, and waits to be sent. It must
 	// stay the same function while someone types, or each key would draw every reply again.
+	// The agents the chat's own page already loaded: drawing a button asks the server for nothing.
+	const agents = chatRoute.useLoaderData()?.agents;
+	const actions = useMemo(() => (agents ? { slug, agents } : null), [slug, agents]);
 	const typed = useRef(draft);
 	typed.current = draft;
 	const choose = useCallback(
@@ -347,19 +354,21 @@ function LiveConversation({
 							Write to {agentName} below.
 						</p>
 					)}
-					<ChooseContext value={disabled || ended !== null ? null : choose}>
-						{shown.map((message, index) => (
-							<Message
-								key={message.id}
-								message={message}
-								agentName={agentName}
-								members={members}
-								first={index === 0}
-								slug={slug}
-								receiving={!closed && (isStreaming || isRecovering) && index === shown.length - 1}
-							/>
-						))}
-					</ChooseContext>
+					<ActionContext value={ended !== null ? null : actions}>
+						<ChooseContext value={disabled || ended !== null ? null : choose}>
+							{shown.map((message, index) => (
+								<Message
+									key={message.id}
+									message={message}
+									agentName={agentName}
+									members={members}
+									first={index === 0}
+									slug={slug}
+									receiving={!closed && (isStreaming || isRecovering) && index === shown.length - 1}
+								/>
+							))}
+						</ChooseContext>
+					</ActionContext>
 					{(waiting || progress !== null) && !closed && (
 						<p className="text-sm text-muted-foreground" aria-live="polite">
 							{progress ?? `${agentName} is thinking…`}

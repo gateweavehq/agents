@@ -10,6 +10,7 @@
  * 3. The token source: the components use only the semantic Tailwind classes the app's theme file
  *    defines (`bg-card`, `text-muted-foreground`, ...). No schema carries a style.
  */
+import { CHAT_PAGES, type ChatPageName } from "@gateweave/agents-model/chat-parts";
 import {
 	array,
 	check,
@@ -25,6 +26,7 @@ import {
 	pipe,
 	strictObject,
 	string,
+	union,
 	unknown,
 } from "@gateweave/agents-model/schema";
 import type { ReactElement } from "react";
@@ -44,17 +46,27 @@ import { Tool } from "./patterns/tool";
 const text = (max: number) => pipe(string(), minLength(1), maxLength(max));
 const status = picklist(STEP_STATUSES);
 // A choice becomes the person's own words, so nothing in it may be invisible or reorder the rest.
-const visible = pipe(
-	string(),
-	matching(/^[^\p{C}\p{Zl}\p{Zp}]+$/u),
-	matching(/\S/),
-	maxLength(300),
-);
+// The same holds for what a button says.
+const line = (max: number) =>
+	pipe(string(), matching(/^[^\p{C}\p{Zl}\p{Zp}]+$/u), matching(/\S/), maxLength(max));
+const visible = line(300);
+
+/** A button a model may ask for. The targets are a closed list: no address and no function name. */
+export interface ActionProps {
+	label: string;
+	description: string;
+	target: { type: "start_chat"; agent: string } | { type: "open_page"; page: ChatPageName };
+}
 
 /** What a screen gives a part to work with. A part has no other way to do anything. */
 export interface PartContext {
 	/** Takes the text of a choice. It must leave sending it to the person. */
 	onChoose?: (text: string) => void;
+	/**
+	 * Draws the button of an action, which must ask the person before it does anything. Null when
+	 * the screen cannot vouch for the target. Without it an action is not drawn.
+	 */
+	action?: (props: ActionProps) => ReactElement | null;
 }
 
 export const CATALOG = {
@@ -156,12 +168,23 @@ export const CATALOG = {
 		}),
 		render: (props, { onChoose }: PartContext) => <Choices {...props} onChoose={onChoose} />,
 	},
+	Action: {
+		schema: strictObject({
+			label: line(80),
+			description: line(200),
+			target: union([
+				strictObject({ type: picklist(["start_chat"]), agent: line(200) }),
+				strictObject({ type: picklist(["open_page"]), page: picklist(CHAT_PAGES) }),
+			]),
+		}),
+		render: (props, { action }: PartContext) => action?.(props) ?? null,
+	},
 } satisfies {
 	[name: string]: {
 		// biome-ignore lint/suspicious/noExplicitAny: each entry pairs its own schema with its renderer
 		schema: GenericSchema<any, any>;
 		// biome-ignore lint/suspicious/noExplicitAny: as above
-		render: (props: any, context: PartContext) => ReactElement;
+		render: (props: any, context: PartContext) => ReactElement | null;
 	};
 };
 
@@ -179,6 +202,7 @@ export const CHAT_CATALOG_NAMES: readonly CatalogName[] = [
 	"Table",
 	"Bars",
 	"Choices",
+	"Action",
 ];
 
 /** A call as the model sent it, checked: either a component to draw or the text to show instead. */
@@ -207,7 +231,8 @@ export function checkCall(
 	const props = safeParse(entry.schema, shape.output.props);
 	if (!props.success) return { ok: false, text: asText(call) };
 	// biome-ignore lint/suspicious/noExplicitAny: the props were parsed by this entry's own schema
-	return { ok: true, element: entry.render(props.output as any, context) };
+	const element = entry.render(props.output as any, context);
+	return element ? { ok: true, element } : { ok: false, text: asText(call) };
 }
 
 function asText(value: unknown): string {
