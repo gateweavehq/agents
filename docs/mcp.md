@@ -198,3 +198,9 @@ repository you may not read. If the original link or role comes back, the same s
 without reopening. A real change of installation is different: it clears the sharing, and the
 repository has to be opened again under the new installation. To withdraw access for good, close the
 repository or revoke the reader.
+
+Where `CODE_MCP` is on, an owner or admin of the workspace sees on a repository's page who read it
+over MCP, newest first, 50 at a time: the person, the client, the tool, the pull request and commit,
+the size, the outcome and the time. It holds no path and no content. Someone who left the workspace
+is still named; once their account is deleted the row says "A former member". A call refused before
+it reached a repository the caller may read is not listed. The rows are deleted after 30 days.
