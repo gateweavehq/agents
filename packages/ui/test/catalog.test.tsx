@@ -238,7 +238,7 @@ describe("a table and bars", () => {
 
 	it.each(["__proto__", "constructor"])("refuses %s as a name or a key", (key) => {
 		// Parsed, as a model's JSON is: an object literal would set the prototype instead.
-		const add = (json: string) => JSON.parse(json.replace("{", `{"${key}":1,`));
+		const add = (json: string) => JSON.parse(`{"${key}":1,${json.slice(1)}`);
 		const row = JSON.stringify({ label: "a", value: 1 });
 		for (const call of [
 			{ component: key, props: {} },
