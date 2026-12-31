@@ -76,6 +76,7 @@ whole rule; read it before touching one.
 - Branch from `main` as `feat/…`, `fix/…`, `docs/…` or `chore/…`, with
   [Conventional Commits](https://www.conventionalcommits.org) that say why. Fill in the pull request
   template and mention the issue key; work is planned on the Gateweave board.
+- Commits, pull requests and comments carry no AI attribution: no `Co-authored-by` trailer naming an AI and no "Generated with" line.
 - A `CHANGELOG.md` entry for an outside pull request (not from the owner or a bot) ends with
   `thanks @login`, unless the contributor asked not to be thanked.
 - Every bug fix gets a test that fails without it. Never weaken or skip a test.
