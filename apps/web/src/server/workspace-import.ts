@@ -1,17 +1,23 @@
 /**
- * The check of a workspace export before it is imported (docs/workspace-export.md). The owner of
- * an empty workspace sends the file; it is read as it arrives, nothing is written or kept, and
- * the answer says what would come in. Behind the same setting as the export.
+ * The import of a workspace export (docs/workspace-export.md). An owner or admin of an empty
+ * workspace sends the file; it is read as it arrives and nothing of it is kept. Without
+ * `confirm` this is a dry run: the answer says what would come in, and gives the token that
+ * confirms it. Sent again with `?confirm=`, the same file is applied, if neither it nor the
+ * workspace changed. Behind the same setting as the export.
  */
 import { Buffer } from "node:buffer";
 import { createHash } from "node:crypto";
 import {
+	ImportContentCollector,
+	WORKSPACE_IMPORT_APPLIED_TYPES,
 	WORKSPACE_IMPORT_LIMITS,
 	WorkspaceImportCheck,
 	type WorkspaceImportLimits,
 	WorkspaceImportProblem,
 } from "@gateweave/agents-model";
 import { eq } from "drizzle-orm";
+import { isAdmin } from "#/lib/roles";
+import { recordAudit } from "./audit";
 import { db, getAuth } from "./auth";
 import { schema } from "./db";
 import { appOrigin } from "./origin";
@@ -19,6 +25,9 @@ import { consumeStrictly } from "./rate-limit";
 import { registryFor } from "./registry";
 import { exportEnabled } from "./workspace-export-switch";
 import { findMembership } from "./workspaces";
+
+const NOT_EMPTY = "A file can only be imported into a workspace with nothing in it";
+const CHANGED = "The file or the workspace changed since the dry run. Run it again.";
 
 /** Each check reads a whole file. */
 const CHECK_LIMIT = [
@@ -35,8 +44,8 @@ export async function checkImport(request: Request, slug: string): Promise<Respo
 	if (!session) return refuse(401, "signed_out", "Sign in to import a workspace");
 	const membership = await findMembership(db, slug, session.user.id);
 	if (!membership) return refuse(404, "not_found", "Not found");
-	if (membership.role !== "owner") {
-		return refuse(403, "not_owner", "Only the workspace's owner can import into it");
+	if (!isAdmin(membership.role)) {
+		return refuse(403, "not_admin", "Only owners and admins can import into a workspace");
 	}
 	const limit = await consumeStrictly(`workspace-import:${membership.workspaceId}`, CHECK_LIMIT);
 	if (!limit.allowed) {
@@ -44,20 +53,52 @@ export async function checkImport(request: Request, slug: string): Promise<Respo
 			"retry-after": String(limit.retryAfter),
 		});
 	}
-	if (!(await registryFor(membership).emptyForImport())) {
-		return refuse(
-			409,
-			"not_empty",
-			"A file can only be imported into a workspace with nothing in it",
-		);
-	}
 	if (!request.body) return refuse(400, "not_an_export", "No file was sent");
+	const confirm = new URL(request.url).searchParams.get("confirm") ?? undefined;
 	try {
-		const check = await readFile(request.body);
-		return answer(200, {
-			ok: true,
-			report: check.report(await memberEmails(membership.workspaceId, session.user.id)),
+		const collected = new ImportContentCollector();
+		const { check, sha256 } = await readFile(request.body, WORKSPACE_IMPORT_LIMITS, collected.take);
+		const report = check.report(await memberEmails(membership.workspaceId, session.user.id));
+		const asked = {
+			content: collected.content(),
+			seed: membership.workspaceId,
+			by: session.user.id,
+			sha256,
+		};
+		const registry = registryFor(membership);
+		const dryRun = await registry.importWorkspace(asked);
+		const { plan } = dryRun;
+		if (plan.state === "in_use") return refuse(409, "not_empty", NOT_EMPTY);
+		const later = Object.fromEntries(
+			Object.entries(report.comesIn).filter(
+				([type]) =>
+					type !== "person" &&
+					!(WORKSPACE_IMPORT_APPLIED_TYPES as readonly string[]).includes(type),
+			),
+		);
+		const told = { ok: true, report, plan, later };
+		if (confirm === undefined || plan.state === "already") {
+			return answer(200, { ...told, confirm: dryRun.confirm, applied: false });
+		}
+		if (confirm !== dryRun.confirm) return refuse(409, "changed", CHANGED);
+		// The file took a while to arrive: the person may have left or lost the role meanwhile.
+		const still = await findMembership(db, slug, session.user.id);
+		if (!still || !isAdmin(still.role)) {
+			return refuse(403, "not_admin", "Only owners and admins can import into a workspace");
+		}
+		// Written first, as for the export: if it cannot be, nothing comes in.
+		await recordAudit(db, membership.workspaceId, session.user.id, {
+			action: "workspace.imported",
+			target: { type: "workspace", id: membership.workspaceId, label: membership.workspaceName },
+			detail: {
+				sha256,
+				agents: plan.create.agents.length,
+				instructions: plan.create.instructions.length,
+			},
 		});
+		const done = await registry.importWorkspace({ ...asked, confirm });
+		if (!done.applied) return refuse(409, "changed", CHANGED);
+		return answer(200, { ...told, plan: done.plan, applied: true });
 	} catch (error) {
 		if (!(error instanceof WorkspaceImportProblem)) throw error;
 		return refuse(error.code === "too_large" ? 413 : 422, error.code, error.message);
@@ -89,8 +130,11 @@ async function memberEmails(workspaceId: string, importer: string) {
 export async function readFile(
 	body: ReadableStream<Uint8Array>,
 	limits: WorkspaceImportLimits = WORKSPACE_IMPORT_LIMITS,
-): Promise<WorkspaceImportCheck> {
-	const check = new WorkspaceImportCheck(limits);
+	onRecord?: (type: string, data: Record<string, unknown>) => void,
+): Promise<{ check: WorkspaceImportCheck; sha256: string }> {
+	const check = new WorkspaceImportCheck(limits, onRecord);
+	/** The manifest's own, once it was found true: it stands for the whole file. */
+	let sha256 = "";
 	const hash = createHash("sha256");
 	const decoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
 	let parts: Uint8Array[] = [];
@@ -119,6 +163,8 @@ export async function readFile(
 			if (ended) hash.update("\n");
 		} else if (end.sha256 !== hash.digest("hex")) {
 			throw new WorkspaceImportProblem("manifest", "The file was changed or is not whole");
+		} else {
+			sha256 = end.sha256;
 		}
 	};
 
@@ -136,7 +182,7 @@ export async function readFile(
 		if (from < chunk.length) hold(chunk.subarray(from));
 	}
 	if (held > 0) take(false);
-	return check;
+	return { check, sha256 };
 }
 
 function answer(status: number, body: unknown, headers: Record<string, string> = {}) {

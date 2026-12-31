@@ -29,4 +29,5 @@ export * from "./wiki";
 export * from "./workers-ai";
 export * from "./workspace-export";
 export * from "./workspace-import";
+export * from "./workspace-import-plan";
 export * from "./would-refuse";

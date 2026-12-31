@@ -37,14 +37,18 @@ export class AgentError extends Error {}
 
 type Definition = v.InferOutput<typeof agentDefinitionInput>;
 
-export function createAgent(db: Db, input: Definition, now: number): Agent {
+export function createAgent(
+	db: Db,
+	input: Definition,
+	now: number,
+	id: string = crypto.randomUUID(),
+): Agent {
 	checkInstructions(db, input.instructions, null);
 	checkEnvironment(db, input.environment, null);
 	checkMcpServers(db, input, new Set());
 	checkRepository(db, input, null);
 	checkEngine(input);
 	checkFiles(input);
-	const id = crypto.randomUUID();
 	const row = {
 		id,
 		repositoryId: null,

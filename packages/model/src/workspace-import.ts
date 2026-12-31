@@ -522,7 +522,11 @@ export class WorkspaceImportCheck {
 	#signIns: WorkspaceImportReport["toDoAgain"]["signIns"] = [];
 	#repositories: WorkspaceImportReport["toDoAgain"]["repositories"] = [];
 
-	constructor(readonly limits: WorkspaceImportLimits = WORKSPACE_IMPORT_LIMITS) {}
+	/** `onRecord` hears every known record once it is parsed. */
+	constructor(
+		readonly limits: WorkspaceImportLimits = WORKSPACE_IMPORT_LIMITS,
+		private readonly onRecord?: (type: string, data: Data) => void,
+	) {}
 
 	line(source: string): { sha256: string } | null {
 		const number = ++this.#number;
@@ -639,6 +643,7 @@ export class WorkspaceImportCheck {
 		this.#comesIn[type] = (this.#comesIn[type] ?? 0) + 1;
 		this.#refer(type, data);
 		this.#note(type, data);
+		this.onRecord?.(type, data);
 	}
 
 	/** Remembers what a record names that has not come yet; it may still come after. */

@@ -153,7 +153,7 @@ export function removeFromLibrary(db: Db, id: string, now: number): boolean {
  * skill is `SKILL.md`. A prompt's file is named after the prompt, as a command file is, in a form
  * that is a safe single path segment.
  */
-function writtenFileName(kind: "instructions" | "prompt" | "skill", name: string): string {
+export function writtenFileName(kind: "instructions" | "prompt" | "skill", name: string): string {
 	if (kind === "instructions") {
 		const file = name.split("/").at(-1) ?? "";
 		return INSTRUCTION_FILES.has(file) ? file : "AGENTS.md";
@@ -191,6 +191,7 @@ export function createLibraryAsset(
 	db: Db,
 	input: v.InferOutput<typeof writtenAssetInput>,
 	now: number,
+	id: string = crypto.randomUUID(),
 ): string {
 	const key = libraryKey(input.kind, input.name);
 	const taken = db
@@ -205,7 +206,6 @@ export function createLibraryAsset(
 	checkSize(path, input.text);
 	const files = [storeFile(db, { path, content: input.text })];
 	const hash = assetHash(files);
-	const id = crypto.randomUUID();
 	db.insert(assets)
 		.values({
 			id,
