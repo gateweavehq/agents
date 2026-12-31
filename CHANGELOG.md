@@ -8,6 +8,32 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/agents/releases) carries the same
 notes. Publishing a release deploys it to Gateweave Cloud.
 
+## [0.45.0] - 2026-12-31
+
+A scan reads JetBrains Junie projects, and a run that hit a limit shows the last lines of its log.
+
+### Added
+
+- **JetBrains Junie in a repository scan.** The scan finds a `.junie` project's instructions, rules,
+  skills, commands, subagents and MCP servers. It only reads them: a setup does not write Junie files.
+  Shared files such as `AGENTS.md` alone do not add a Junie agent.
+  ([#655](https://github.com/gateweavehq/agents/pull/655))
+
+### Fixed
+
+- **A run stopped by the time limit or by a full memory shows the end of its log.** Before, the
+  message named only the limit. ([#659](https://github.com/gateweavehq/agents/pull/659))
+
+### Security
+
+- `ws` 8.23.4 and `js-yaml` 4.3.3 close high advisories.
+  ([#663](https://github.com/gateweavehq/agents/pull/663))
+
+### If you run your own
+
+- There is no migration, and no new variable, secret or binding, so you can go back to 0.44.1
+  without losing anything.
+
 ## [0.44.1] - 2026-12-30
 
 ### Fixed
