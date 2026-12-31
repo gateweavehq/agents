@@ -108,9 +108,7 @@ describe("a case run", () => {
 	it("shows what it changed, though nothing is pushed", async () => {
 		const { stub, machine } = await startedCase();
 		const changes = {
-			files: [
-				{ path: "seen-in-the-summary.ts", status: "added" as const, additions: 1, deletions: 0 },
-			],
+			files: [{ path: "seen-in-the-summary.ts", added: 1, deleted: 0, diff: "+new" }],
 			truncated: false,
 		};
 		await machine.answerTurnChanges(["c".repeat(40)], [changes]);
