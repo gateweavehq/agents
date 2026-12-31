@@ -74,8 +74,9 @@ that ends early.
 
 With the same setting on, an **owner or admin** of a workspace that holds nothing can send a file
 for a dry run: `POST /api/import/<workspace>` with the file as the body, from the app's origin and with a
-current session. Nothing is written or kept, and no address in the file is called. There is no
-page for it yet.
+current session. Nothing is written or kept, and no address in the file is called. The page for it
+is **Settings → Workspace → Import a workspace file**: choose the file, read the dry run, confirm,
+and read the result.
 
 The answer is JSON. For a file that can be imported, `report` says:
 
@@ -105,17 +106,32 @@ The dry run also answers `plan`, `confirm` and `later`. The same file sent again
 `/api/import/<workspace>?confirm=<confirm>` is applied, if neither the file nor what would happen in
 the workspace changed; otherwise the answer is 409 and nothing is written.
 
-For now an import takes over **the agents run by Gateweave and the library instructions and
-prompts**, with their versions. `later` counts the records it leaves in the file: teams, setups,
-triggers, memory, conversations, runs, projects, repositories and the rest.
+For now an import takes over **the agents run by Gateweave, their teams, setups, and the library's
+instructions, prompts, MCP servers and environment sets**. `later` counts the records of other types
+it leaves in the file: triggers, memory, conversations, runs, projects, repositories and the rest.
 
 - It only creates. Ids are new, made from the workspace and the file's ids, so the same file finds
   what it made before (`state: "already"`, records a person removed since included) and makes
   nothing twice.
 - Every agent arrives paused and takes no outside tasks. `plan.leftOff` names, for each agent, the
   settings to make again: environment set, MCP servers, repository, who it may hand work to and
-  outside tasks. No secret is read from a file.
+  outside tasks.
+- Instructions and prompts come with their versions.
+- An MCP server comes with its address and with the headers that only name a variable, alone or
+  after `Bearer`, `Basic` or `Token`. Any other header is named in `plan.leftOff` and left out, since
+  its value may be a secret. It arrives used by no agent and without a sign-in or key, so nothing
+  calls it until a person gives it one and adds it to an agent. A server that runs as a local command
+  is not imported.
+- An environment set comes with its names and no values: each variable is empty and each secret is
+  not set. Only its current version is taken. Nothing uses it until a person picks it for an agent.
+- A team comes whole or not at all: if an agent or team in it cannot be taken over, it is not
+  created.
+- A setup is created with the pins that could be taken over, and `plan.leftOff` names the others.
+  Nothing is written to a repository.
+- Skills and other library items of other kinds are named in `plan.cannot`.
 - `plan.cannot` names what is refused and why. A refused record leaves nothing of itself; an agent
   whose instructions cannot be taken over is not created without them.
-- An import takes 8 million characters of instructions and prompts, 2,000 of them and 1,000 agents.
+- An import takes 8 million characters of library files, 2,000 library items, 1,000 agents, 500
+  teams and 500 setups.
 - An applied import is written to the audit log before anything comes in.
+- Nothing of it runs by itself.

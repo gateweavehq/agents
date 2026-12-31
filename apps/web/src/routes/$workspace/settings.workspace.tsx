@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "#/components/ui/button";
@@ -57,6 +57,15 @@ function WorkspacePage() {
 							Download workspace
 						</Button>
 					</form>
+					<p className="text-sm">
+						<Link
+							to="/$workspace/settings/import"
+							params={{ workspace: workspace.slug }}
+							className="underline underline-offset-4"
+						>
+							Import a workspace file
+						</Link>
+					</p>
 				</section>
 			)}
 
