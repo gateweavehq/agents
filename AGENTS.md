@@ -24,7 +24,7 @@ root unless noted.
 | `bun run dev:setup`   | One-time: create `.dev.vars` and migrate the local D1 database               |
 | `bun run dev`         | Run the app on http://localhost:4720 (Workers, D1 and Durable Objects local) |
 | `bun run dev:sandbox` | Run it with real sandboxes on local Docker (first start builds the image)    |
-| `bun run check`       | Biome lint and format check (`bun run format` fixes most findings)           |
+| `bun run check`       | Biome lint and format (`bun run format` fixes most), then Oxlint with types  |
 | `bun run typecheck`   | Type-check every package (regenerates Wrangler and route types first)        |
 | `bun run test`        | Run every test suite                                                         |
 | `bun run test:e2e`    | Build, then run the browser tests (Playwright, Chromium) on port 4722        |

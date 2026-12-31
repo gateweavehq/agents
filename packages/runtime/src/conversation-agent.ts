@@ -2060,9 +2060,9 @@ ${runPageNote(runs, turn.runId)}`
 	#pullRequestMemory(): PullRequestMemory {
 		const kv = this.ctx.storage.kv;
 		return {
-			recall: async (key) => (await kv.get<PullRequestMemoryEntry>(key)) ?? null,
+			recall: async (key) => kv.get<PullRequestMemoryEntry>(key) ?? null,
 			remember: async (key, entry) => {
-				await kv.put(key, entry);
+				kv.put(key, entry);
 			},
 		};
 	}
@@ -2071,9 +2071,9 @@ ${runPageNote(runs, turn.runId)}`
 	#reviewPostMemory(): ReviewPostMemory {
 		const kv = this.ctx.storage.kv;
 		return {
-			recall: async (key) => (await kv.get<boolean>(key)) === true,
+			recall: async (key) => kv.get<boolean>(key) === true,
 			remember: async (key) => {
-				await kv.put(key, true);
+				kv.put(key, true);
 			},
 		};
 	}

@@ -134,7 +134,7 @@ export function CodeReads({ slug, repositoryId }: { slug: string; repositoryId: 
 	);
 
 	useEffect(() => {
-		load(null);
+		void load(null);
 	}, [load]);
 
 	if (hidden) return null;

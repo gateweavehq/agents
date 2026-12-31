@@ -72,7 +72,7 @@ export const FILE_CONTENTS: readonly unknown[] = ["Hi", "", "  ", ...OTHER];
  */
 export function shrink(value: unknown): unknown {
 	if (typeof value === "string" && value.length > 4096) {
-		return { textOf: value.length, codePoints: [...value].length, start: value.slice(0, 8) };
+		return { textOf: value.length, codePoints: Array.from(value).length, start: value.slice(0, 8) };
 	}
 	if (Array.isArray(value)) return value.map(shrink);
 	if (typeof value === "object" && value !== null) {

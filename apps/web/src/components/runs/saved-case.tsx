@@ -47,7 +47,10 @@ export function SavedCaseRuns({
 	function write(event: FormEvent) {
 		event.preventDefault();
 		if (pending || !message.trim()) return;
-		act(() => setCaseMessage({ data: { slug, runId, message: message.trim() } }), "Message saved");
+		void act(
+			() => setCaseMessage({ data: { slug, runId, message: message.trim() } }),
+			"Message saved",
+		);
 	}
 
 	return (

@@ -12,6 +12,7 @@ import {
 	UserRound,
 } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
+import { toast } from "sonner";
 import { DemoBar, useDemoBar } from "#/components/demo/demo-bar";
 import { DemoWelcome } from "#/components/demo/demo-welcome";
 import { MemberAvatar } from "#/components/members/member-avatar";
@@ -148,7 +149,11 @@ function WorkspaceMenu() {
 	const navigate = useNavigate();
 
 	async function signOut() {
-		await authClient.signOut();
+		const result = await authClient.signOut();
+		if (result.error) {
+			toast.error("Could not sign out", { description: result.error.message });
+			return;
+		}
 		await navigate({ to: "/login" });
 	}
 

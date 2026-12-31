@@ -1,0 +1,50 @@
+{
+	"$schema": "./node_modules/oxlint/configuration_schema.json",
+	// Only what Biome has no rule for. Biome keeps every other check and all formatting.
+	"plugins": ["typescript"],
+	"categories": { "correctness": "off" },
+	"ignorePatterns": [
+		"**/routeTree.gen.ts",
+		"**/worker-configuration.d.ts",
+		"**/drizzle/**",
+		"**/migrations/**",
+		"setups/**",
+		"scripts/check-kept-promises.mjs"
+	],
+	"rules": {
+		"typescript/await-thenable": "error",
+		"typescript/no-floating-promises": [
+			"error",
+			{
+				"allowForKnownSafeCalls": [
+					{
+						"from": "package",
+						"package": "node:test",
+						"name": [
+							"test",
+							"describe",
+							"it",
+							"suite",
+							"before",
+							"after",
+							"beforeEach",
+							"afterEach"
+						]
+					}
+				]
+			}
+		],
+		"typescript/no-implied-eval": "error",
+		// A React handler may be async: each one says its own errors, and the auth client returns a
+		// lost connection as an error rather than rejecting.
+		"typescript/no-misused-promises": ["error", { "checksVoidReturn": { "attributes": false } }],
+		"typescript/no-misused-spread": "error"
+	},
+	"overrides": [
+		{
+			// A test may await a stub or a validator whose types name no promise. Nothing is lost by it.
+			"files": ["**/*.test.ts", "**/test/**"],
+			"rules": { "typescript/await-thenable": "off" }
+		}
+	]
+}
