@@ -8,6 +8,20 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/agents/releases) carries the same
 notes. Publishing a release deploys it to Gateweave Cloud.
 
+## [0.49.2] - 2026-12-31
+
+A visitor who leaves early can no longer cause errors for others.
+
+### Fixed
+
+- **Errors after a cancelled page.** When someone left while the server was still setting up, sign-in, connecting GitHub,
+  the code tools and calls to GitHub could fail for later requests of the same server instance.
+  ([#700](https://github.com/gateweavehq/agents/pull/700), [#701](https://github.com/gateweavehq/agents/pull/701))
+
+### If you run your own
+
+- No migration and no new setting.
+
 ## [0.49.1] - 2026-12-31
 
 Safer imports and mails.
