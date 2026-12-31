@@ -201,6 +201,33 @@ export const memoryFilter = object({
 });
 export type MemoryFilter = v.InferInput<typeof memoryFilter>;
 
+const HAS_WEB_LINK = /^https:\/\/\S+$/i;
+/** The longest link kept as a link, as for a person's. */
+const EVIDENCE_LINK = 2000;
+
+/**
+ * An agent's evidence for a note, kept where a person's source is: an https link as the link,
+ * anything else as the label, on one line and cut to the label's length. Nothing is refused: a
+ * note is not lost over how its evidence was written.
+ */
+export function memoryEvidence(evidence: string | undefined): {
+	sourceLabel: string | null;
+	sourceUrl: string | null;
+} {
+	const line = (evidence ?? "").toWellFormed().replace(/\s+/g, " ").trim();
+	if (line === "") return { sourceLabel: null, sourceUrl: null };
+	if (line.length <= EVIDENCE_LINK && HAS_WEB_LINK.test(line)) {
+		const url = URL.parse(line);
+		if (url && url.username === "" && url.password === "") {
+			return { sourceLabel: null, sourceUrl: line };
+		}
+	}
+	if (line.length <= MEMORY_LIMITS.sourceLabel) return { sourceLabel: line, sourceUrl: null };
+	// A cut must not leave half of a character that takes two units.
+	const cut = line.slice(0, MEMORY_LIMITS.sourceLabel - 1).replace(/[\uD800-\uDBFF]$/, "");
+	return { sourceLabel: `${cut}…`, sourceUrl: null };
+}
+
 /** What an agent's `remember` takes. The registry works out which agent, repository or person. */
 export const rememberInput = object({
 	text: memoryText,
@@ -209,6 +236,8 @@ export const rememberInput = object({
 	expiresAt,
 	topicKey,
 	supersedes,
+	/** What shows the note is so: a link, a commit, an issue key, a page. See `memoryEvidence`. */
+	evidence: v.optional(string()),
 });
 export type RememberInput = v.InferInput<typeof rememberInput>;
 
@@ -294,7 +323,7 @@ export interface RecalledMemory {
 	 * trigger started; a person approved it".
 	 */
 	writtenBy: string;
-	/** A person's label and link for where it came from; null when there is none. */
+	/** Where it came from: a person's label and link, or an agent's evidence; null when none. */
 	source: string | null;
 	/** The day it was written, as `2026-11-15`. */
 	date: string;

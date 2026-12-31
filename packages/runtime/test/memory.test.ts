@@ -159,6 +159,7 @@ describe("an agent's memory tools", () => {
 					text: NOTE,
 					kind: "fact",
 					expiresAt: 2_000_000_000_000,
+					evidence: "https://example.com/commit/abc123",
 				});
 			}
 			if (call === 2) return anthropicToolCall("recall", { query: "which database?" });
@@ -190,6 +191,7 @@ describe("an agent's memory tools", () => {
 		expect(recalled).toContain(NOTE);
 		expect(recalled).toContain(MEMORY_NOTICE.slice(0, 60));
 		expect(recalled).toContain("the agent Scout");
+		expect(recalled).toContain("https://example.com/commit/abc123");
 		const system = JSON.stringify(requests[3]?.body.system ?? "");
 		expect(system).not.toContain(NOTE);
 

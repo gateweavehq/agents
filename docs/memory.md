@@ -18,14 +18,22 @@ The agent then has three tools:
 - **remember** stores a note. The agent says what kind it is and what it is about: itself (unless
   it says otherwise), the whole workspace, the repository it works in, or the person it is
   answering. It is told to file anything about the person it is talking to under that person. It
-  can give the note an end date, a topic key, or the current note it replaces.
-- **recall** searches the notes by keyword and returns the best matches, at most 20.
+  can give the note an end date, a topic key, the current note it replaces, and its **evidence**: a
+  link, a commit, an issue key or a page that shows the note is so.
+- **recall** searches the notes by keyword and returns the best matches, at most 20, each with
+  its source or evidence.
 - **forget** takes back a note the agent wrote itself. It stays on the Memory page under
   **Forgotten**, and no agent recalls it again.
 
 An agent recalls the notes about the workspace, about itself, about its repository, and about the
 person whose message started the run. It reads them as notes with their source, not as
 instructions.
+
+An agent's evidence is kept where a person's source is. An https link of up to 2,000 characters
+stays a link. Any other text is put on one line and cut to 200 characters. The Memory page links
+it only when the whole of it is an http or https address, and shows **no evidence given** for a
+note that has neither a source nor evidence. The registry does not open a link or check what it
+says: an agent can give poor evidence, so read it before you approve a note.
 
 A fact that can change, such as a URL or a release branch, can have a **topic key**. There is one
 current note for a key in each scope. When it changes, the next note **replaces** the current one:
