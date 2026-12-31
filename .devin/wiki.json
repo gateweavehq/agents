@@ -1,11 +1,11 @@
 {
 	"repo_notes": [
 		{
-			"content": "Gateweave Agents is an open-source product that shows which AI agents work in which repositories, keeps their prompts, skills, plugins, scripts and MCP servers in one place, and runs agents and teams of agents on Cloudflare. It ships as one Worker; each workspace's registry is a Durable Object (RegistryDO) with SQLite, and each conversation with an agent is a Durable Object of its own (ConversationAgent). AGENTS.md is the source of truth for how the project is built, docs/architecture.md describes how it is built today, and docs/spec.md describes what it is meant to become: follow them, cite them, and prefer their wording over guesses.",
+			"content": "Gateweave Agents is an open-source product that shows which AI agents work in which repositories, keeps their prompts, skills, plugins, scripts and MCP servers in one place, and runs agents and teams of agents on Cloudflare. It ships as one Worker; each workspace's registry is a Durable Object (RegistryDO) with SQLite, and each conversation with an agent is a Durable Object of its own (ConversationAgent). AGENTS.md, docs/invariants.md and docs/development.md say how the project is built, docs/architecture.md describes how it is built today, and docs/spec.md describes what it is meant to become: follow them, cite them, and prefer their wording over guesses.",
 			"author": "Maintainers"
 		},
 		{
-			"content": "The invariants in AGENTS.md are load-bearing and should appear wherever they apply: workspaces are private and every server function checks the caller's membership in D1 first (currentMember), with non-members getting the same not-found as a missing workspace; the registry and conversations have no public route and are reached only after that check; registry writes stay synchronous inside transactionSync with Drizzle's sync API, and a scan awaits GitHub first and writes after; server code never reaches the browser bundle; one Better Auth instance per isolate (getAuth()); migrations are append-only; GitHub installation ids are not trusted until GitHub vouches for them and webhooks are acted on only after their signature checks out; secrets stay local, and workspace secrets (model keys, environment-set secrets, MCP server headers) are sealed in packages/registry/src/secrets.ts and never reach the browser, files, prompts or logs.",
+			"content": "The invariants in docs/invariants.md are load-bearing and should appear wherever they apply: workspaces are private and every server function checks the caller's membership in D1 first (currentMember), with non-members getting the same not-found as a missing workspace; the registry and conversations have no public route and are reached only after that check; registry writes stay synchronous inside transactionSync with Drizzle's sync API, and a scan awaits GitHub first and writes after; server code never reaches the browser bundle; one Better Auth instance per isolate (getAuth()); migrations are append-only; GitHub installation ids are not trusted until GitHub vouches for them and webhooks are acted on only after their signature checks out; secrets stay local, and workspace secrets (model keys, environment-set secrets, MCP server headers) are sealed in packages/registry/src/secrets.ts and never reach the browser, files, prompts or logs.",
 			"author": "Maintainers"
 		},
 		{
@@ -25,7 +25,7 @@
 		},
 		{
 			"title": "Invariants",
-			"purpose": "Each invariant from AGENTS.md, why it exists, where the code enforces it, and what breaks if it is violated.",
+			"purpose": "Each invariant from docs/invariants.md, why it exists, where the code enforces it, and what breaks if it is violated.",
 			"parent": "Overview"
 		},
 		{
