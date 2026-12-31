@@ -1738,3 +1738,52 @@ describe("an agent's memory", () => {
 		});
 	});
 });
+
+describe("the evidence a note carries", () => {
+	async function noted(evidence?: string) {
+		const stub = await workspace();
+		const scout = await agent(stub);
+		const runId = await chatRun(stub, scout);
+		const outcome = await stub.rememberInRun(runId, {
+			text: "The rollout starts on Monday.",
+			kind: "fact",
+			evidence,
+		});
+		if ("status" in outcome) throw new Error(outcome.message);
+		const [listed] = (await stub.listMemories({})).memories;
+		const [recalled] = await recall(stub, runId, "rollout");
+		return { listed, recalled };
+	}
+
+	it("keeps a link as a link and hands it back with the note", async () => {
+		const url = "https://example.com/commit/abc123";
+		const { listed, recalled } = await noted(url);
+		expect(listed?.source).toEqual({ label: null, url });
+		expect(recalled?.source).toBe(url);
+	});
+
+	it("keeps other words as words, a script link among them", async () => {
+		const { listed, recalled } = await noted("javascript:alert(1)");
+		expect(listed?.source).toEqual({ label: "javascript:alert(1)", url: null });
+		expect(recalled?.source).toBe("javascript:alert(1)");
+	});
+
+	it("cuts a text that is too long and keeps the note", async () => {
+		const { listed } = await noted(`${"a".repeat(198)}😀 and more`);
+		expect(listed?.source.label).toBe(`${"a".repeat(198)}…`);
+		expect(listed?.source.url).toBeNull();
+	});
+
+	it("takes a note without evidence", async () => {
+		const { listed, recalled } = await noted();
+		expect(listed?.source).toEqual({ label: null, url: null });
+		expect(recalled?.source).toBeNull();
+	});
+
+	it("reads a note stored before there was evidence", async () => {
+		const stub = await workspace();
+		await fill(stub, 1);
+		const [old] = (await stub.listMemories({})).memories;
+		expect(old?.source).toEqual({ label: null, url: null });
+	});
+});
