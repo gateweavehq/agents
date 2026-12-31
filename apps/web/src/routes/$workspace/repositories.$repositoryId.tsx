@@ -260,9 +260,15 @@ function CheckTurns() {
 			key={repositoryId}
 			{...detail.checkTurns}
 			admin={admin}
-			onSave={async (settings) => {
-				await setCheckContinuation({ data: { slug: workspace, repositoryId, settings } });
-				await router.invalidate();
+			onSave={async (settings, revision) => {
+				try {
+					await setCheckContinuation({
+						data: { slug: workspace, repositoryId, settings, revision },
+					});
+				} finally {
+					// After a refusal too: the form then shows what is saved now.
+					await router.invalidate();
+				}
 			}}
 		/>
 	);

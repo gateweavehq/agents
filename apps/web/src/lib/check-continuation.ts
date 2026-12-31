@@ -8,6 +8,10 @@ export const GITHUB_ACTIONS_APP_ID = 15368;
 export const NOTHING_STARTS =
 	"Nothing is started yet: this deployment has turns after a failed check switched off. What is saved here waits until it is switched on.";
 
+/** A save made from settings that are no longer the saved ones is refused with this. */
+export const CHANGED_ELSEWHERE =
+	"Somebody else changed this setting. Nothing was saved. The form now shows what is saved.";
+
 export interface CheckRow {
 	/** Only tells rows apart in the form. */
 	key: string;

@@ -51,7 +51,7 @@ it("lets only an owner or admin allow it, and keeps who did in the audit log", a
 		.bind(workspaceId, now, now)
 		.run();
 	const settings = { enabled: true, checks: [{ appId: 15368, name: "test" }] };
-	const data = { slug, repositoryId, settings };
+	const data = { slug, repositoryId, settings, revision: null };
 	const post = (who: typeof owner, body: Record<string, unknown> = data) =>
 		callServerFn(agents, origin, action, {
 			data: body,
@@ -151,11 +151,19 @@ it("shows any member the state, takes 1 to 5 turns from an admin, and nothing of
 	const read = (who: typeof owner, slug = "check-read") =>
 		call(who, "getCheckContinuation", "GET", { slug, repositoryId });
 	const check = { appId: 15368, name: '<img src=x onerror="alert(1)">' };
-	const save = (who: typeof owner, maxTurnsPerPr: number, slug = "check-read") =>
+	const current = async () =>
+		(await registry.checkContinuationRepository(repositoryId))?.optInRevision ?? null;
+	const save = async (
+		who: typeof owner,
+		maxTurnsPerPr: number,
+		slug = "check-read",
+		revision?: string | null,
+	) =>
 		call(who, action, "POST", {
 			slug,
 			repositoryId,
 			settings: { enabled: true, checks: [check], maxTurnsPerPr },
+			revision: revision === undefined ? await current() : revision,
 		});
 
 	for (const turns of [1, 5]) {
@@ -168,6 +176,19 @@ it("shows any member the state, takes 1 to 5 turns from an admin, and nothing of
 		});
 	}
 	for (const turns of [0, 6]) expect((await save(admin, turns)).failed).toBe(true);
+
+	// A form loaded before the last save: its revision is older, or none at all.
+	const loaded = await current();
+	expect((await read(member)).text).toContain(loaded);
+	expect((await save(owner, 4)).failed).toBe(false);
+	for (const revision of [loaded, null]) {
+		const refused = await save(admin, 1, "check-read", revision);
+		expect(refused.text).toContain("Somebody else changed this setting.");
+	}
+	expect((await registry.checkContinuationRepository(repositoryId))?.settings?.maxTurnsPerPr).toBe(
+		4,
+	);
+	expect((await save(admin, 5)).failed).toBe(false);
 	for (const who of [owner, admin, member]) {
 		const seen = await read(who);
 		expect(seen.failed, seen.text).toBe(false);

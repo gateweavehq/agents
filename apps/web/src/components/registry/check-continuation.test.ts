@@ -11,7 +11,13 @@ const settings = {
 };
 const render = (admin: boolean, on: boolean) =>
 	renderToStaticMarkup(
-		createElement(CheckContinuation, { settings, on, admin, onSave: async () => {} }),
+		createElement(CheckContinuation, {
+			settings,
+			revision: "r1",
+			on,
+			admin,
+			onSave: async () => {},
+		}),
 	);
 
 it("gives an owner or admin named controls, and a member only the state", () => {
