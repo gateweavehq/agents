@@ -8,8 +8,9 @@ import { runtimeTools } from "./tool-schemas";
 // and in emoji, which zod counted as one character each, numbers at and past each bound, wrong
 // types, missing and extra keys. The Valibot checks must accept the same inputs, give back the
 // same values, and refuse the rest with the text the model read: zod's list of problems, each with
-// its path and words.
-it("checks 1,822 tool inputs as zod did", async () => {
+// its path and words. `remember` was recorded again from Valibot when it got its evidence field
+// (AGT-385); the answers of every other tool are still zod's.
+it("checks 1,838 tool inputs as recorded", async () => {
 	const tools = runtimeTools();
 	const inputs = await toolCases(tools, 60);
 	expect(inputs).toHaveLength(cases.length);

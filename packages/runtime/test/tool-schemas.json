@@ -225,6 +225,10 @@
 				"type": "string",
 				"maxLength": 120
 			},
+			"evidence": {
+				"description": "Optional but wanted: what shows the note is so, such as a link to a page, a commit or an issue key. An https link is kept as a link; other text is cut to 200 characters. Never a secret.",
+				"type": "string"
+			},
 			"supersedes": {
 				"description": "Optional id of the current note this replaces. The replacement does not inherit trust or approval; while it waits, agents still recall the older trusted note.",
 				"type": "string",
