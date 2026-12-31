@@ -7,6 +7,7 @@ import {
 	agentDefinitionInput,
 	agentDefinitionUpdate,
 	agentPinInput,
+	checkContinuationSettings,
 	isKeyedProvider,
 	type LibraryEntry,
 	libraryEditInput,
@@ -645,6 +646,56 @@ export const setReviewContinuationConsent = createServerFn({ method: "POST" })
 			throw new Error("Workspace ownership changed");
 		if (!(await registry.setReviewContinuationConsent(binding, data.reviewers, current.user.id)))
 			throw new Error("Review continuation consent or repository connection changed");
+		return true;
+	});
+
+/** What an admin sends to allow or stop continuing a repository's pull requests after a check. */
+export const checkContinuationInput = strictObject({
+	slug: workspaceSlug,
+	repositoryId: rowId,
+	settings: checkContinuationSettings,
+});
+
+/**
+ * An admin's standing opt-in (AGT-221), off unless given: which checks count, and how many turns a
+ * pull request may get. Saving it starts nothing.
+ */
+export const setCheckContinuation = createServerFn({ method: "POST" })
+	.validator(zodShapedValidator(checkContinuationInput))
+	.handler(async ({ data }): Promise<boolean> => {
+		const { demoEnabled, OFF_IN_DEMO } = await import("#/server/demo/mode");
+		if (demoEnabled()) throw new Error(OFF_IN_DEMO);
+		const { registry, audit, workspaceId } = await managedOf(data.slug);
+		const binding = await registry.checkContinuationRepository(data.repositoryId);
+		if (!binding) throw new Error("GitHub repository connection not found");
+		const { connectionToken, findInstallation } = await import("#/server/github/installations");
+		const linked = await findInstallation(binding.installationId);
+		if (
+			!linked ||
+			linked.workspaceId !== workspaceId ||
+			connectionToken(linked) !== binding.connection
+		)
+			throw new Error("GitHub repository connection changed");
+		// Asked again: an admin who lost the role meanwhile changes nothing.
+		const current = await managedOf(data.slug);
+		if (current.workspaceId !== workspaceId) throw new Error("Only admins can do this");
+		const { settings: _, ...observed } = binding;
+		const label = await current.registry.setCheckContinuation(
+			observed,
+			data.settings,
+			current.userId,
+		);
+		if (label === null) throw new Error("The setting or the repository connection changed");
+		await audit({
+			action: "repository.checkContinuationSet",
+			target: { type: "repository", id: data.repositoryId, label },
+			// Never the checks' names: the log keeps no free text.
+			detail: {
+				enabled: data.settings.enabled,
+				checks: data.settings.checks.length,
+				maxTurnsPerPr: data.settings.maxTurnsPerPr,
+			},
+		});
 		return true;
 	});
 

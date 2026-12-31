@@ -2112,6 +2112,7 @@ ${runPageNote(runs, turn.runId)}`
 			state,
 			draft,
 			draftReason,
+			oracle,
 		}: RecordedPullRequest,
 	): Promise<void> {
 		try {
@@ -2127,6 +2128,7 @@ ${runPageNote(runs, turn.runId)}`
 				...(draft === undefined ? {} : { draft }),
 				// Made by the tool of the checks' status and the changed files: never a command's output.
 				...(draft && draftReason ? { draftReason } : {}),
+				...(oracle === undefined ? {} : { oracle }),
 			});
 		} catch (error) {
 			console.error("A run's pull request was not recorded", { runId, ...failureForLogs(error) });

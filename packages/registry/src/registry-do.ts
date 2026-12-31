@@ -11,8 +11,10 @@ import {
 	type ApplyRefusal,
 	type AssetDetail,
 	type AssetVersion,
+	type CheckContinuationSettings,
 	type Conversation,
 	canonicalGitHubId,
+	checkContinuationSettings,
 	type EnvRefusal,
 	type EnvSecret,
 	type EnvSecretInput,
@@ -161,6 +163,12 @@ import migrations from "../drizzle/migrations";
 import { recordPullRequest } from "./apply";
 import type { BackupRow } from "./backup";
 import { type BudgetSettings, RegistryBudget } from "./budget";
+import {
+	type CheckReceipt,
+	checkOptIn,
+	listCheckReceipts,
+	nextCheckReceiptAt,
+} from "./check-continuations";
 import type { ChecksSet } from "./checks";
 import type { CodeAccess, CodeReader, CodeReading } from "./code-readers";
 import {
@@ -298,6 +306,10 @@ import {
 import { dueScans, finishScan, nextScanAt, retryScan } from "./queue";
 import { RegistryAgents } from "./registry-agents";
 import { RegistryBackup } from "./registry-backup";
+import {
+	type CheckSuiteDelivery,
+	RegistryCheckContinuations,
+} from "./registry-check-continuations";
 import { RegistryChecks } from "./registry-checks";
 import { RegistryCodeReaders } from "./registry-code-readers";
 import { RegistryConversations } from "./registry-conversations";
@@ -685,6 +697,12 @@ function devinDispatchEvidenceFreshnessMs(env: unknown): number {
 	return Math.min(parsed, DEVIN_DISPATCH_EVIDENCE_FRESHNESS_MS);
 }
 
+/** A repository's connection and its opt-in to continue after failed checks. */
+export type CheckContinuationRepository = ReviewContinuationRepositoryBinding & {
+	optInRevision: string | null;
+	settings: CheckContinuationSettings | null;
+};
+
 /**
  * One instance per workspace, named by the workspace id. Holds the registry: projects,
  * repositories, the agents and assets found in them, the library, and setups with the pull
@@ -707,6 +725,7 @@ export class RegistryDO extends DurableObject {
 	readonly #telemetry: RegistryTelemetry;
 	readonly #providerKeys: RegistryProviderKeys;
 	readonly #pullRequestReviews: RegistryPullRequestReviews;
+	readonly #checkContinuations: RegistryCheckContinuations;
 	readonly #evaluations: RegistryEvaluations;
 	readonly #runInspection: RegistryRunInspection;
 	readonly #triggerAdmin: RegistryTriggerAdmin;
@@ -846,6 +865,14 @@ export class RegistryDO extends DurableObject {
 			write: (fn) => this.#write(fn),
 			sealerOf: () => this.#sealerOf(),
 			open: (sealer, place, sealed) => this.#open(sealer, place, sealed),
+		});
+		this.#checkContinuations = new RegistryCheckContinuations({
+			db: this.#db,
+			env: () => this.env as SourceEnv,
+			write: (fn) => this.#write(fn),
+			registryId: this.ctx.id.toString(),
+			active: () => !moveStateNow(this.ctx.storage, Date.now()) && !this.workspaceIsDeleted(),
+			binding: (repositoryId) => this.#connectedGitHubRepository(repositoryId),
 		});
 		this.#pullRequestReviews = new RegistryPullRequestReviews({
 			db: this.#db,
@@ -4945,6 +4972,88 @@ export class RegistryDO extends DurableObject {
 		});
 	}
 
+	/** A repository's connection and opt-in, for an admin's change to be made against. */
+	checkContinuationRepository(repositoryId: string): CheckContinuationRepository | null {
+		const binding = this.#connectedGitHubRepository(zodParse(id, repositoryId));
+		if (!binding) return null;
+		const stored = checkOptIn(this.#db, binding.repositoryId);
+		return {
+			...binding,
+			optInRevision: stored?.revision ?? null,
+			settings: stored
+				? {
+						// An opt-in made for an earlier connection is off.
+						enabled:
+							stored.enabled &&
+							stored.registryId === this.ctx.id.toString() &&
+							sameReviewContinuationBinding({ ...stored }, binding),
+						checks: stored.checks,
+						maxTurnsPerPr: stored.maxTurnsPerPr,
+					}
+				: null,
+		};
+	}
+
+	/**
+	 * An admin's opt-in for one repository, only against the connection and revision they read;
+	 * the repository's `owner/name`, or null when either moved on. Every change makes a new
+	 * revision, so receipts queued under an older one end unused.
+	 */
+	setCheckContinuation(
+		observed: Omit<CheckContinuationRepository, "settings">,
+		settings: CheckContinuationSettings,
+		by: string,
+	): string | null {
+		const { enabled, checks, maxTurnsPerPr } = zodParse(checkContinuationSettings, settings);
+		const actor = zodParse(id, by);
+		return this.#write(() => {
+			const live = this.#connectedGitHubRepository(zodParse(id, observed.repositoryId));
+			if (!live || !sameReviewContinuationBinding(live, observed)) return null;
+			const current = checkOptIn(this.#db, live.repositoryId);
+			if ((current?.revision ?? null) !== observed.optInRevision) return null;
+			const row = {
+				...live,
+				registryId: this.ctx.id.toString(),
+				enabled,
+				checks,
+				maxTurnsPerPr,
+				revision: crypto.randomUUID(),
+				setBy: actor,
+				setAt: Date.now(),
+			};
+			this.#db
+				.insert(schema.checkContinuationOptIns)
+				.values(row)
+				.onConflictDoUpdate({ target: schema.checkContinuationOptIns.repositoryId, set: row })
+				.run();
+			const repository = this.#db
+				.select({ owner: schema.repositories.owner, name: schema.repositories.name })
+				.from(schema.repositories)
+				.where(eq(schema.repositories.id, live.repositoryId))
+				.get();
+			return repository ? `${repository.owner}/${repository.name}` : null;
+		});
+	}
+
+	/** Intake of a signed, failed check suite: a queue write, judged by the alarm. */
+	async recordCheckSuite(delivery: CheckSuiteDelivery): Promise<boolean> {
+		const recorded = this.#checkContinuations.record({
+			externalId: zodParse(registryKey, delivery.externalId),
+			installationId: zodParse(registryKey, delivery.installationId),
+			connection: zodParse(registryKey, delivery.connection),
+			checkSuiteId: zodParse(canonicalGitHubId, delivery.checkSuiteId),
+			headSha: zodParse(reviewedCommit, delivery.headSha),
+			deliveryId: zodParse(v.nullable(registryKey), delivery.deliveryId),
+		});
+		if (recorded) await this.#scheduleAlarm();
+		return recorded;
+	}
+
+	/** What became of the failed check suites; the app has no page for it yet. */
+	listCheckReceipts(): CheckReceipt[] {
+		return listCheckReceipts(this.#db);
+	}
+
 	/** A repository binding the owner action can compare with D1 before submitting its write. */
 	reviewContinuationRepository(repositoryId: string): ReviewContinuationObservation | null {
 		const binding = this.#connectedGitHubRepository(zodParse(id, repositoryId));
@@ -5312,6 +5421,7 @@ export class RegistryDO extends DurableObject {
 		await this.#retrySandboxSettlements();
 		await this.#runSchedules();
 		await this.#runReviews();
+		await this.#checkContinuations.run();
 		const due = dueScans(this.#db, Date.now(), SCANS_PER_ALARM);
 		for (const request of due) await this.#scan(request);
 		await this.#destroyDueConversations();
@@ -5633,6 +5743,7 @@ export class RegistryDO extends DurableObject {
 			nextScanAt(this.#db),
 			nextScheduleAt(this.#db),
 			nextReviewAt(this.#db),
+			nextCheckReceiptAt(this.#db),
 			nextRunExpiryAt(this.#db),
 			nextDestroyAt(this.#db),
 			nextTrackReportAt(this.#db),

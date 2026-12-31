@@ -34,6 +34,7 @@ import {
 	webhookPayload,
 } from "@gateweave/agents-github";
 import { canonicalGitHubId, githubReviewSubmissionTime } from "@gateweave/agents-model";
+import { FAILED_CONCLUSIONS } from "@gateweave/agents-registry";
 import * as v from "valibot";
 import { isAdmin } from "#/lib/roles";
 import { db, getAuth } from "../auth";
@@ -275,7 +276,13 @@ export async function receiveWebhook(request: Request): Promise<Response> {
 	if (!parsed.success || !linked) return new Response(null, { status: 202 });
 
 	try {
-		return await handleEvent(request.headers.get("x-github-event"), parsed.output, linked, config);
+		return await handleEvent(
+			request.headers.get("x-github-event"),
+			request.headers.get("x-github-delivery"),
+			parsed.output,
+			linked,
+			config,
+		);
 	} catch (error) {
 		// GitHub shows the failed delivery, and it can be redelivered from the app's settings.
 		console.error("github: webhook failed", error);
@@ -285,6 +292,7 @@ export async function receiveWebhook(request: Request): Promise<Response> {
 
 async function handleEvent(
 	event: string | null,
+	deliveryId: string | null,
 	payload: WebhookPayload,
 	linked: LinkedInstallation,
 	config: NonNullable<ReturnType<typeof github>>,
@@ -539,6 +547,30 @@ async function handleEvent(
 				branch: current.headRef,
 			});
 			return new Response(null, { status: 204 });
+		}
+		case "check_suite": {
+			// A queue write only (AGT-221): the registry's alarm reads GitHub, and nothing is started.
+			// The payload's `pull_requests` is not read: the registry finds the pull request by the
+			// head its own runs left.
+			const suite = payload.check_suite;
+			if (
+				!repository ||
+				!suite ||
+				action !== "completed" ||
+				!FAILED_CONCLUSIONS.has(suite.conclusion ?? "") ||
+				!v.is(canonicalGitHubId, suite.id)
+			) {
+				return new Response(null, { status: 202 });
+			}
+			const recorded = await (await findRegistry(db, linked.workspaceId)).recordCheckSuite({
+				externalId: repository.id,
+				installationId: linked.id,
+				connection: connectionToken(linked),
+				checkSuiteId: suite.id,
+				headSha: suite.head_sha,
+				deliveryId: deliveryId?.slice(0, 100) || null,
+			});
+			return new Response(null, { status: recorded ? 204 : 202 });
 		}
 		case "pull_request_review": {
 			// Extraction only: a signed submitted changes-requested review by a human leaves a

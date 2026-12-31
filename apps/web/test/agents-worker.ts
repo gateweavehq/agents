@@ -116,6 +116,21 @@ export interface SentEmail {
  * The registry calls tests make, typed by hand: `RegistryDO`'s own types need workerd's, which
  * these Node tests do not load.
  */
+/** What the registry answers about a repository's opt-in, as far as the tests use it. */
+interface CheckOptInTarget {
+	repositoryId: string;
+	externalId: string;
+	installationId: string;
+	connection: string;
+	epoch: string;
+	optInRevision: string | null;
+	settings: {
+		enabled: boolean;
+		checks: { appId: number; name: string }[];
+		maxTurnsPerPr: number;
+	} | null;
+}
+
 export interface RegistryStub {
 	reconcileInstallation(
 		installationId: string,
@@ -149,6 +164,13 @@ export interface RegistryStub {
 		head: string,
 		missingWhy: boolean,
 	): Promise<void>;
+	checkContinuationRepository(repositoryId: string): Promise<CheckOptInTarget | null>;
+	setCheckContinuation(
+		observed: Omit<CheckOptInTarget, "settings">,
+		settings: NonNullable<CheckOptInTarget["settings"]>,
+		by: string,
+	): Promise<string | null>;
+	listCheckReceipts(): Promise<{ checkSuiteId: string; pullNumber: number; headSha: string }[]>;
 	recordPullRequestReview(
 		provider: string,
 		externalId: string,

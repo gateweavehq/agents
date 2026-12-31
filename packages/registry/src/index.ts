@@ -1,4 +1,9 @@
 export { type BackupRow, readForBackup } from "./backup";
+export {
+	type CheckReceipt,
+	type CheckReceiptReason,
+	FAILED_CONCLUSIONS,
+} from "./check-continuations";
 export type { ChecksSet } from "./checks";
 export {
 	CODE_INSTALLATION_CHANGED,
@@ -100,7 +105,8 @@ export {
 	writeForMove,
 	writeKeysForMove,
 } from "./move";
-export { RegistryDO } from "./registry-do";
+export type { CheckSuiteDelivery } from "./registry-check-continuations";
+export { type CheckContinuationRepository, RegistryDO } from "./registry-do";
 export {
 	AGENTS_STAGING,
 	mappedRelease,

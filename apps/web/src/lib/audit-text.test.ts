@@ -29,6 +29,19 @@ describe("audit events in words", () => {
 		);
 	});
 
+	it("says whether failed checks may continue a repository's pull requests", () => {
+		const target = { type: "repository", id: "r", label: "acme/api" } as const;
+		const said = (enabled: boolean) =>
+			auditSentence(
+				event({ action: "repository.checkContinuationSet", target, detail: { enabled } }),
+				people,
+			);
+		expect(said(true)).toBe("allowed failed checks to continue agent pull requests of acme/api");
+		expect(said(false)).toBe(
+			"stopped failed checks from continuing agent pull requests of acme/api",
+		);
+	});
+
 	it("says what was done to what", () => {
 		const say = (fields: Parameters<typeof event>[0]) => auditSentence(event(fields), people);
 		const target = { type: "agent", id: "a-2", label: "Coder" } as const;

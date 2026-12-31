@@ -35,6 +35,7 @@ import {
 import {
 	CHECK_LIMITS,
 	PULL_REQUEST_TOOL,
+	type PullRequestOracle,
 	type PullRequestOutcome,
 	SANDBOX_REPOSITORY_PATH,
 	type SandboxRepository,
@@ -274,7 +275,11 @@ export interface PullRequestToolOptions {
 	memory?: PullRequestMemory;
 }
 
-export type RecordedPullRequest = PullRequestOutcome & { repositoryExternalId?: string };
+export type RecordedPullRequest = PullRequestOutcome & {
+	repositoryExternalId?: string;
+	/** What the review of the edits to the branch's checks found at `head`, where one was made. */
+	oracle?: PullRequestOracle;
+};
 
 /** A remembered proposal: the words it was made with, and what it came to. */
 export interface PullRequestMemoryEntry {
@@ -286,6 +291,8 @@ export interface PullRequestMemoryEntry {
 	checkEvidence?: { number: number; head: string; missingWhy: boolean };
 	/** The provider identity verified for this entry's outcome. */
 	repositoryExternalId?: string;
+	/** The oracle review of the entry's own head. */
+	oracle?: PullRequestOracle;
 	outcome: PullRequestOutcome;
 }
 
@@ -298,6 +305,13 @@ export interface PullRequestMemory {
 	recall(key: string): Promise<PullRequestMemoryEntry | null>;
 	/** Records a call's proposal under its key. Only a call that proposed writes. */
 	remember(key: string, entry: PullRequestMemoryEntry): Promise<void>;
+}
+
+/** The structured form of what the oracle review found; left out, like no edit, it proves none. */
+function oracleOf(review: OracleReview | null): PullRequestOracle | undefined {
+	if (review === null) return undefined;
+	if ("unverified" in review) return "unverified";
+	return review.edits.length > 0 ? "edits" : "clean";
 }
 
 /** `open_pull_request`, traced in `run` like the sandbox's other tools. */
@@ -328,10 +342,13 @@ export function pullRequestTools(options: PullRequestToolOptions): ToolSet {
 	const recorded = async (
 		outcome: PullRequestOutcome,
 		repositoryExternalId?: string,
+		oracle?: PullRequestOracle,
 	): Promise<void> => {
-		await record(
-			repositoryExternalId === undefined ? outcome : { ...outcome, repositoryExternalId },
-		);
+		await record({
+			...outcome,
+			...(repositoryExternalId === undefined ? {} : { repositoryExternalId }),
+			...(oracle === undefined ? {} : { oracle }),
+		});
 		known = outcome;
 	};
 	/** Writes trusted evidence first, then restores the draft state a concurrent ready event missed. */
@@ -449,7 +466,11 @@ export function pullRequestTools(options: PullRequestToolOptions): ToolSet {
 				? hit.repositoryExternalId
 				: undefined;
 		// The first call's recording may have failed. Reuse the proof tied to this response, if any.
-		await recorded(hit.outcome, repositoryExternalId);
+		await recorded(
+			hit.outcome,
+			repositoryExternalId,
+			hit.outcome.head === head ? hit.oracle : undefined,
+		);
 		return hit.outcome;
 	};
 	const open = tool({
@@ -659,7 +680,9 @@ export function pullRequestTools(options: PullRequestToolOptions): ToolSet {
 				made.headRef === branch
 					? made.repositoryId
 					: undefined;
-			await recorded(outcome, repositoryExternalId);
+			// The review was made at the pushed commit: it says nothing of any other head.
+			const oracle = oracleOf(review);
+			await recorded(outcome, repositoryExternalId, oracle);
 			const checkEvidence =
 				recordCheckEvidence &&
 				made.head === pushed.head &&
@@ -679,6 +702,7 @@ export function pullRequestTools(options: PullRequestToolOptions): ToolSet {
 				evidenceKey,
 				outcome,
 				checkEvidence,
+				oracle,
 				...(repositoryExternalId === undefined ? {} : { repositoryExternalId }),
 			});
 			try {

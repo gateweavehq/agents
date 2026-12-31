@@ -1,4 +1,5 @@
 /** What the registry returns. Times are milliseconds since the epoch. */
+import type { PullRequestOracle } from "./check-continuation";
 import type { Metadata, ScanProblem, ToolCallReport } from "./inputs";
 import type { McpTool, McpToolPin, TurnMcpToolPin } from "./mcp-tools";
 import type {
@@ -676,6 +677,11 @@ export interface RunPullRequest {
 	/** Whether it is a draft, and what the run recorded of why. */
 	draft?: boolean;
 	draftReason?: string;
+	/**
+	 * Whether the branch at `head` edits what decides its own checks; unset for runs from before
+	 * it was kept.
+	 */
+	oracle?: PullRequestOracle;
 }
 
 /** What runs used over a period. */
