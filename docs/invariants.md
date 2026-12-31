@@ -29,8 +29,10 @@ These are load-bearing. Breaking one breaks users' data or security, usually sil
    query: join, or loop, instead of passing a list of ids to `inArray`.
 4. **Server code never reaches the browser bundle.** In server functions, import server modules
    dynamically inside the handler, as `apps/web/src/lib/session.ts` does.
-5. **One Better Auth instance per isolate, built on first use** (`getAuth()`). workerd forbids
-   I/O in global scope, and `test/startup-logs.test.ts` fails if a cold start logs an error.
+5. **One Better Auth instance is kept per isolate, built on first use and kept once its setup has
+   finished** (`getAuth()`). workerd forbids I/O in global scope, and `test/startup-logs.test.ts`
+   fails if a cold start logs an error. It also settles a promise only in the request that made
+   it, so an instance kept earlier would fail every request after one cancelled during its setup.
 6. **Migrations are append-only.** Generate them with Drizzle Kit and commit them. Never edit a
    migration that has been merged. Follow `.claude/skills/schema-change/SKILL.md`.
 7. **GitHub installation ids are not trusted until GitHub vouches for them.** Anyone can call

@@ -11,8 +11,9 @@ The UI, the API and auth ship as one Worker (`apps/web`), the same shape as Gate
   functions are the API: each one checks the session and, for workspace data, the caller's
   membership before doing anything.
 - **Better Auth** owns accounts, sessions, workspaces (its organizations), members, roles and
-  invitations, stored in **D1**. There is one Better Auth instance per isolate, built on first
-  use, because workerd forbids I/O in global scope. It can also sign people in through an OpenID
+  invitations, stored in **D1**. Each isolate keeps one Better Auth instance, built on first
+  use, because workerd forbids I/O in global scope, and kept once its setup has finished. It can
+  also sign people in through an OpenID
   Connect provider: see "Signing in through a provider" below.
 - **A read of D1 that fails is sent again**, up to three times in all
   (`apps/web/src/server/db/retry-reads.ts`), before a page or a session check is told. D1 can fail
