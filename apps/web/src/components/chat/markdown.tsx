@@ -39,24 +39,34 @@ const MAX_PARTS = 10;
  * (`chat-part.tsx`), only at the top level: inside a quote or a list it is somebody's example. A
  * part says that the agent wrote it, so only the text of an agent's own reply may have them: a
  * trigger's message holds an outside sender's words, and a tool's result anybody's.
+ *
+ * With `receiving`, the reply is still arriving: a part whose block has not closed yet shows as a
+ * placeholder of one height, not as half of its JSON. Once it has ended, such a block is code.
  */
 export const Markdown = memo(function Markdown({
 	children,
 	parts = false,
+	receiving = false,
 }: {
 	children: string;
 	parts?: boolean;
+	receiving?: boolean;
 }) {
 	const blocks = renderMarkdown(children, components, (url) => httpUrl(url) ?? "");
 	return (
 		<div className="min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere] [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
-			{parts ? withParts(blocks) : blocks}
+			{parts ? withParts(blocks, receiving, children) : blocks}
 		</div>
 	);
 });
 
-function withParts(blocks: ReactNode[]): ReactNode[] {
+/** A line that closes a fenced block. The one that opens a part names its language, so is none. */
+const CLOSING_FENCE = /(^|[\r\n]) {0,3}(`{3,}|~{3,})[ \t]*$/;
+
+function withParts(blocks: ReactNode[], receiving: boolean, source: string): ReactNode[] {
 	let parts = 0;
+	// A fence that is still open holds everything after it, so only the last block can be one.
+	const open = CLOSING_FENCE.test(source.trimEnd()) ? null : blocks.at(-1);
 	return blocks.map((block) => {
 		if (!isValidElement<{ children?: ReactNode }>(block) || block.type !== CodeBlock) return block;
 		const code = block.props.children;
@@ -67,12 +77,26 @@ function withParts(blocks: ReactNode[]): ReactNode[] {
 		) {
 			return block;
 		}
+		const coming = <ComingPart key={block.key} />;
+		if (block === open) return receiving ? coming : block;
 		return (
-			<Suspense key={block.key} fallback={block}>
+			<Suspense key={block.key} fallback={receiving ? coming : block}>
 				<ChatPart source={textOf(code)} fallback={block} />
 			</Suspense>
 		);
 	});
+}
+
+/** Stands where a part will be, at one height however much of it has arrived. */
+function ComingPart() {
+	return (
+		<p
+			data-part="coming"
+			className="flex h-24 items-center justify-center rounded-lg border border-dashed text-muted-foreground text-xs"
+		>
+			Preparing a part…
+		</p>
+	);
 }
 
 /** Each element's own props, as the renderer passes them. */

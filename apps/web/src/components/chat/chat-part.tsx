@@ -2,8 +2,8 @@ import { CHAT_CATALOG_NAMES, checkCall } from "@gateweave/ui/catalog";
 import { type ReactNode, useContext } from "react";
 import { ChooseContext } from "./choose-context";
 
-/** Most characters of a block that is read as a part. */
-const MAX_CHARACTERS = 20_000;
+/** Most characters of a block that is read as a part. The largest table the catalog takes has 36,000 in its cells. */
+const MAX_CHARACTERS = 50_000;
 
 /**
  * A part an agent asked for in its reply, drawn from the catalog, or `fallback` when the block is
