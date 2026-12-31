@@ -8,6 +8,39 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/agents/releases) carries the same
 notes. Publishing a release deploys it to Gateweave Cloud.
 
+## [0.49.0] - 2026-12-31
+
+Setups can now go to GitLab repositories as merge requests, and many messages say what Agents really does.
+
+### Added
+
+- **Apply a setup to a GitLab repository.** Agents opens a merge request, as it opens a pull request on GitHub. The
+  token needs the `api` scope and the Developer role. This was tested against a stand-in for GitLab, so try it in a
+  test project first. ([#691](https://github.com/gateweavehq/agents/pull/691))
+
+### Fixed
+
+- **Removing an agent** also removes its schedules and triggers. Those that earlier removals left behind are deleted
+  once. ([#695](https://github.com/gateweavehq/agents/pull/695))
+- **Inviting someone again with another role** uses the new role. The earlier invitation ends, and its link stops
+  working.
+- **A budget that is nearly used up** says how much is left and what one turn needs, not that it is used up.
+- **A mail about a passed limit** reaches each owner once, also when one address failed.
+- **A verification link that failed** says why, and offers a new one.
+- **Assistants you allowed** shows what each one can read and do.
+
+### Switched off until you turn it on
+
+- **Bring a workspace's setup into a new workspace.** With `AGENTS_WORKSPACE_EXPORT=1`, owners and admins import the
+  file they exported: a dry run first, then agents, teams, setups, MCP servers and environment names. Keys and
+  conversations are never in it. ([#692](https://github.com/gateweavehq/agents/pull/692),
+  [#694](https://github.com/gateweavehq/agents/pull/694))
+
+### If you run your own
+
+- No D1 migration.
+- After going back to 0.48.0, deleted triggers of removed agents stay deleted.
+
 ## [0.48.0] - 2026-12-31
 
 Chat replies can show a table, bars and a button that asks before it acts. Notes say where they come
