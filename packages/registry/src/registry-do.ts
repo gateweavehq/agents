@@ -1,5 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
-import { GitHubError, pullRequest, sharedApp } from "@gateweave/agents-github";
+import { GitHubError } from "@gateweave/agents-github";
 import {
 	type Agent,
 	type AgentDefinitionInput,
@@ -29,7 +29,6 @@ import {
 	type GitLabConnection,
 	type GitLabConnectionInput,
 	registryRowId as id,
-	installationRepositories,
 	isKeyedProvider,
 	type LibraryEditInput,
 	type LibraryEntry,
@@ -187,34 +186,18 @@ import {
 } from "./conversations";
 import * as schema from "./db/schema";
 import { agentRepository, agentSnapshot, type MovedPin } from "./definitions";
-import {
-	type DevinDispatcherEnv,
-	type DevinDispatcherLane,
-	devinDispatcherConfigFor,
-	ingestDevinTrackEvidence,
-	parseDevinProviderEvidenceEligibility,
-	runDevinDispatch,
-} from "./devin-dispatcher";
+import type { DevinDispatcherLane } from "./devin-dispatcher";
 import { type DevinTrackHookEnv, readDevinTrackHookPositive } from "./devin-track-hook";
 import {
 	claimDueDevinWatchdogs,
 	type DevinWatchdogBinding,
 	type DevinWatchdogEnv,
-	type DevinWatchdogObservation,
-	type DevinWatchdogScanState,
 	devinWatchdogActiveConfigFor,
 	devinWatchdogConfigFor,
-	devinWatchdogScanState,
 	nextDevinWatchdogAt,
-	observeDevinWorker,
-	type PendingDevinWatchdog,
-	readDevinSessionDetails,
-	readDevinSessionMessagesPage,
 	readDevinWatchdogLanes,
 	reconcileDevinWatchdogBindings,
-	settleDevinWatchdog,
 } from "./devin-watchdog";
-import { DispatchClaimStore } from "./dispatch-claim";
 import { closeUnsentSecrets } from "./environment";
 import {
 	evaluationCandidate,
@@ -237,7 +220,6 @@ import {
 	optionalVersion,
 	positiveWhole,
 	repositoryProvider,
-	requestId,
 	reviewedCommit,
 	textAtMost,
 } from "./inline-checks";
@@ -321,6 +303,7 @@ import {
 import { RegistryChecks } from "./registry-checks";
 import { RegistryCodeReaders } from "./registry-code-readers";
 import { RegistryConversations } from "./registry-conversations";
+import { RegistryDevinWorkers } from "./registry-devin-workers";
 import {
 	type EvidenceRetention,
 	evidenceRetention,
@@ -337,7 +320,7 @@ import { RegistryEnvironment } from "./registry-environment";
 import { RegistryEvaluations } from "./registry-evaluations";
 import { evidenceKey, RegistryEvidenceStatus } from "./registry-evidence-status";
 import { RegistryGitLab } from "./registry-gitlab";
-import { externalRepositoryId, registryKey } from "./registry-keys";
+import { registryKey } from "./registry-keys";
 import { RegistryLibrary } from "./registry-library";
 import {
 	type McpOAuthOpened,
@@ -348,6 +331,17 @@ import { RegistryMcpTools } from "./registry-mcp-tools";
 import { RegistryMemory } from "./registry-memory";
 import { RegistryProjects } from "./registry-projects";
 import { RegistryProviderKeys } from "./registry-provider-keys";
+import {
+	mergedEvidenceKey,
+	PULL_REQUEST_RECONCILIATION_DUE_PREFIX,
+	PULL_REQUEST_RECONCILIATION_PREFIX,
+	pullRequestLifecycleKey,
+	pullRequestObservationVersionKey,
+	pullRequestReconciliationDueAt,
+	pullRequestReconciliationDueKey,
+	pullRequestReconciliationKey,
+} from "./registry-pull-request-keys";
+import { RegistryPullRequestReconciliation } from "./registry-pull-request-reconciliation";
 import { RegistryPullRequestReviews } from "./registry-pull-request-reviews";
 import { RegistryRunInspection } from "./registry-run-inspection";
 import { RegistryScans } from "./registry-scans";
@@ -428,7 +422,6 @@ import {
 import { type RepositorySource, scanRepository } from "./scanner";
 import {
 	applyScan,
-	reconcileInstallation,
 	recordScanError,
 	removeInstallation,
 	type ScanOutcome,
@@ -517,14 +510,6 @@ import {
 	wikisUnderway,
 } from "./wiki";
 
-function mergedEvidenceKey(repository: string, number: number): string {
-	return `pull-request-evidence-merged:${repository}:${zodParse(evidencePullNumber, number)}`;
-}
-
-function pullRequestLifecycleKey(repository: string, number: number): string {
-	return `pull-request-lifecycle:${repository}:${zodParse(evidencePullNumber, number)}`;
-}
-
 function lifecycleRank(state: PullRequestLifecycle["state"]): number {
 	return state === "merged" ? 3 : state === "closed" ? 2 : 1;
 }
@@ -552,43 +537,7 @@ function orderedLifecycle(
 	return lifecycleRank(incoming.state) > lifecycleRank(current.state) ? incoming : current;
 }
 
-const PULL_REQUEST_RECONCILIATION_PREFIX = "pull-request-lifecycle-reconcile:";
-const PULL_REQUEST_RECONCILIATION_DUE_PREFIX = "pull-request-lifecycle-reconcile-due:";
-const PULL_REQUEST_RECONCILIATIONS_PER_ALARM = 4;
-const PULL_REQUEST_RECONCILIATION_INDEX_SCAN = 16;
-const PULL_REQUEST_RECONCILIATION_ATTEMPTS = 5;
 const PULL_REQUEST_OBSERVATION_GRACE_MS = 30_000;
-
-function pullRequestReconciliationKey(
-	installationId: string,
-	externalId: string,
-	number: number,
-): string {
-	return `${PULL_REQUEST_RECONCILIATION_PREFIX}${installationId}:${externalId}:${zodParse(evidencePullNumber, number)}`;
-}
-
-function pullRequestReconciliationDueKey(
-	nextAt: number,
-	installationId: string,
-	externalId: string,
-	number: number,
-): string {
-	return `${PULL_REQUEST_RECONCILIATION_DUE_PREFIX}${String(nextAt).padStart(16, "0")}:${installationId}:${externalId}:${zodParse(evidencePullNumber, number)}`;
-}
-
-function pullRequestReconciliationDueAt(key: string): number | null {
-	if (!key.startsWith(PULL_REQUEST_RECONCILIATION_DUE_PREFIX)) return null;
-	const at = Number(key.slice(PULL_REQUEST_RECONCILIATION_DUE_PREFIX.length).split(":", 1)[0]);
-	return Number.isSafeInteger(at) && at > 0 ? at : null;
-}
-
-function pullRequestObservationVersionKey(repository: string, number: number): string {
-	return `pull-request-observation-version:${repository}:${zodParse(evidencePullNumber, number)}`;
-}
-
-function pullRequestReconciliationDelay(attempts: number): number {
-	return Math.min(30_000 * 4 ** attempts, 3_600_000);
-}
 
 const EVIDENCE_RETENTION_PREFIX = "pull-request-evidence-retention:";
 const EVIDENCE_RETENTION_EXPIRY_PREFIX = "pull-request-evidence-retention-expiry:";
@@ -691,21 +640,6 @@ function settlementKey(month: string, runId: string): string {
 /** Time an admitted turn has to reach its synchronous run write before reconciliation may clean up. */
 const SANDBOX_ADMISSION_WRITE_GRACE_MS = 30_000;
 const SANDBOX_SETTLEMENT_RETRY_MS = 60_000;
-const DEVIN_DISPATCH_EVIDENCE_FRESHNESS_MS = 30_000;
-
-/**
- * Evidence freshness window: 30 seconds by default. A deployment may only narrow it —
- * never widen it — so the override cannot weaken any gate; it exists so tests can
- * exercise aging deterministically.
- */
-function devinDispatchEvidenceFreshnessMs(env: unknown): number {
-	const setting = (env as { AGENTS_DEVIN_DISPATCH_FRESHNESS_MS?: string })
-		.AGENTS_DEVIN_DISPATCH_FRESHNESS_MS;
-	if (!setting) return DEVIN_DISPATCH_EVIDENCE_FRESHNESS_MS;
-	const parsed = Number(setting);
-	if (!Number.isFinite(parsed) || parsed < 1) return DEVIN_DISPATCH_EVIDENCE_FRESHNESS_MS;
-	return Math.min(parsed, DEVIN_DISPATCH_EVIDENCE_FRESHNESS_MS);
-}
 
 /** How long a fresh read's clearance holds for the turn it asked for. */
 const CHECK_CLEARED_MS = 2 * 60 * 1000;
@@ -753,6 +687,8 @@ export class RegistryDO extends DurableObject {
 	readonly #setupApplications: RegistrySetupApplications;
 	readonly #teams: RegistryTeams;
 	readonly #wikis: RegistryWikis;
+	readonly #devinWorkers: RegistryDevinWorkers;
+	readonly #reconciliation: RegistryPullRequestReconciliation;
 	/** Sandbox admissions whose meter RPC is in flight in this object. */
 	readonly #sandboxAdmissionsInFlight = new Map<
 		string,
@@ -811,12 +747,60 @@ export class RegistryDO extends DurableObject {
 			publishing: this.#evidencePublishing,
 			posts: this.#evidenceStatusPosts,
 		});
+		this.#reconciliation = new RegistryPullRequestReconciliation({
+			db: this.#db,
+			ctx,
+			env: () => this.env,
+			write: (fn) => this.#write(fn),
+			scheduleAlarm: () => this.#scheduleAlarm(),
+			workspaceIsDeleted: () => this.workspaceIsDeleted(),
+			liveRepositoryOf: (provider, externalId) => this.#liveRepositoryOf(provider, externalId),
+			evidenceDisconnecting: this.#evidenceDisconnecting,
+			evidenceStatus: this.#evidenceStatus,
+			evidenceLifetime: (installationId, externalId) =>
+				this.#evidenceLifetime(installationId, externalId),
+			advanceRepositoryEvidenceEpoch: (externalId) =>
+				this.#advanceRepositoryEvidenceEpoch(externalId),
+			pullRequestConnectionCurrent: (installationId, externalId, connection, lifetime) =>
+				this.#pullRequestConnectionCurrent(installationId, externalId, connection, lifetime),
+			writePullRequestReconciliation: (key, work) =>
+				this.#writePullRequestReconciliation(key, work),
+			deletePullRequestReconciliation: (key) => this.#deletePullRequestReconciliation(key),
+			recordPullRequest: (
+				provider,
+				externalId,
+				pullNumber,
+				state,
+				observedAt,
+				observationVersion,
+			) =>
+				this.recordPullRequest(
+					provider,
+					externalId,
+					pullNumber,
+					state,
+					observedAt,
+					observationVersion,
+				),
+		});
 		this.#trackSources = new RegistryTrackSources({
 			db: this.#db,
 			storage: ctx.storage,
 			write: (fn) => this.#write(fn),
 			sealerOf: () => this.#sealerOf(),
 			randomToken,
+		});
+		this.#devinWorkers = new RegistryDevinWorkers({
+			db: this.#db,
+			ctx,
+			env: () => this.env,
+			write: (fn) => this.#write(fn),
+			scheduleAlarm: () => this.#scheduleAlarm(),
+			workspaceIsDeleted: () => this.workspaceIsDeleted(),
+			readDevinDispatcherTrackPositive: (lane, binding) =>
+				this.readDevinDispatcherTrackPositive(lane, binding),
+			readDevinDispatcherProviderEvidence: (lane, binding) =>
+				this.readDevinDispatcherProviderEvidence(lane, binding),
 		});
 		this.#budget = new RegistryBudget({
 			db: this.#db,
@@ -3588,59 +3572,6 @@ export class RegistryDO extends DurableObject {
 			: null;
 	}
 
-	async #observeDevinWatchdogs(claims: PendingDevinWatchdog[]): Promise<void> {
-		// Lease recovery depends on an alarm surviving a fetch or isolate failure.
-		await this.#scheduleAlarm();
-		const config = devinWatchdogActiveConfigFor(this.env as DevinWatchdogEnv, this.ctx.id.name);
-		const token = (this.env as DevinWatchdogEnv).AGENTS_DEVIN_WATCHDOG_TOKEN;
-		const bindings = new Map(config?.sessions.map((binding) => [binding.bindingId, binding]));
-		const observed: {
-			binding: DevinWatchdogBinding;
-			observation: DevinWatchdogObservation | null;
-			observedAt: number;
-			scan: DevinWatchdogScanState | null;
-		}[] = [];
-		await Promise.all(
-			claims.map(async (claim) => {
-				const binding = bindings.get(claim.bindingId);
-				let outcome: Parameters<typeof settleDevinWatchdog>[2];
-				const orgId = config?.orgId;
-				if (!binding || !token || !orgId) {
-					outcome = { kind: "disabled", error: "watchdog unconfigured" };
-				} else {
-					try {
-						const poll = await observeDevinWorker(
-							binding,
-							devinWatchdogScanState(claim),
-							(row) => readDevinSessionDetails(row, token, orgId),
-							(after) => readDevinSessionMessagesPage(binding, token, orgId, after),
-						);
-						outcome = { kind: "observed", ...poll };
-					} catch {
-						outcome = { kind: "failure", error: "provider read failed" };
-					}
-				}
-				if (moveStateNow(this.ctx.storage, Date.now()) || this.workspaceIsDeleted()) return;
-				const settled = this.#write(() =>
-					settleDevinWatchdog(this.#db, claim, outcome, Date.now()),
-				);
-				if (binding && settled) {
-					observed.push({
-						binding,
-						observation: outcome.kind === "observed" ? outcome.observation : null,
-						observedAt: Date.now(),
-						scan: outcome.kind === "observed" ? (outcome.scan ?? null) : null,
-					});
-				}
-			}),
-		);
-		try {
-			await this.#dispatchDevinWorkers(observed);
-		} catch {
-			console.error("registry: a Devin dispatch attempt failed");
-		}
-	}
-
 	/**
 	 * The Track admission evidence source: one exact authenticated read per lane through the
 	 * approved client, enabled only by the explicit validated hook configuration pinned to
@@ -3693,358 +3624,6 @@ export class RegistryDO extends DurableObject {
 		_binding: DevinWatchdogBinding,
 	): Promise<unknown> {
 		return null;
-	}
-
-	async #dispatchDevinWorkers(
-		observed: {
-			binding: DevinWatchdogBinding;
-			observation: DevinWatchdogObservation | null;
-			observedAt: number;
-			scan: DevinWatchdogScanState | null;
-		}[],
-	): Promise<void> {
-		if (observed.length === 0) return;
-		const workspaceId = this.ctx.id.name;
-		if (!workspaceId || moveStateNow(this.ctx.storage, Date.now()) || this.workspaceIsDeleted()) {
-			return;
-		}
-		const env = this.env as DevinDispatcherEnv;
-		const config = devinDispatcherConfigFor(env, workspaceId);
-		if (!config) return;
-		const watchdogConfig = devinWatchdogActiveConfigFor(this.env as DevinWatchdogEnv, workspaceId);
-		const rows = config.lanes.flatMap((lane) => {
-			const binding = watchdogConfig?.sessions.find((row) => row.bindingId === lane.bindingId);
-			if (!binding) return [];
-			const observation = observed.find((row) => row.binding.bindingId === binding.bindingId);
-			return [
-				{
-					binding,
-					lane,
-					observation: observation?.observation ?? null,
-					observedAt: observation?.observedAt ?? Number.NaN,
-					scan: observation?.scan ?? null,
-				},
-			];
-		});
-		if (!watchdogConfig || rows.length !== config.lanes.length) return;
-		const withEvidence = await Promise.all(
-			rows.map(async (row) => {
-				// One typed Track hook across both phases: the positive read carries the
-				// evidence and the complete validated re-read pins of the original
-				// authenticated read. Only the evidence half ever enters the ingest or the
-				// claim store — the pins stay in memory for the boundary's supersession
-				// comparison and are never projected anywhere durable or browser-facing.
-				const trackPositive = await this.readDevinDispatcherTrackPositive(row.lane, row.binding);
-				return {
-					...row,
-					trackInput: trackPositive?.evidence ?? null,
-					trackPins: trackPositive?.reReadPins ?? null,
-					providerInput: await this.readDevinDispatcherProviderEvidence(row.lane, row.binding),
-				};
-			}),
-		);
-		if (moveStateNow(this.ctx.storage, Date.now()) || this.workspaceIsDeleted()) return;
-		const store = new DispatchClaimStore(
-			this.ctx.storage,
-			devinDispatchEvidenceFreshnessMs(this.env),
-		);
-		const now = Date.now();
-		// Every lane's admission evidence lands before any waiting lane may send, so a
-		// revocation or hold observed on a working lane is never raced by another lane's claim.
-		// The ingest must succeed for every lane in this very cycle: evidence that is
-		// missing, invalid or refused by the durable ordering means the current hold and
-		// admission state is unknown for that lane, and unknown fails every claim closed.
-		// A refusal because the identical evidence is already durably recorded
-		// (`evidence-not-newer`) is the one success case that writes nothing.
-		const ingestResults = withEvidence.map((row) =>
-			ingestDevinTrackEvidence({
-				store,
-				workspaceId,
-				lane: row.lane,
-				trackInput: row.trackInput,
-				now,
-				freshnessMs: devinDispatchEvidenceFreshnessMs(this.env),
-			}),
-		);
-		const everyLaneIngested = ingestResults.every(
-			(result) =>
-				result.kind === "ingested" &&
-				(result.authorityWritten || result.writeReason === "evidence-not-newer"),
-		);
-		if (!everyLaneIngested) return;
-		if (moveStateNow(this.ctx.storage, Date.now()) || this.workspaceIsDeleted()) return;
-		const observerCredential = (this.env as DevinWatchdogEnv).AGENTS_DEVIN_WATCHDOG_TOKEN;
-		const requiredLanes = config.lanes.map((lane) => ({
-			lane: lane.lane,
-			bindingId: lane.bindingId,
-		}));
-		// This tick's pre-pass evidence is the comparison baseline of every candidate's final
-		// boundary — every configured lane, sibling and candidate alike. It is never reused as
-		// the final evidence itself: the boundary re-reads everything fresh after the episode
-		// await, and a missing, refused or changed answer anywhere stops the dispatch.
-		const laneTrackBaselines = withEvidence.map((row) => ({
-			lane: row.lane.lane,
-			bindingId: row.lane.bindingId,
-			evidence: row.trackInput,
-			reReadPins: row.trackPins,
-		}));
-		const reverifyFor =
-			(row: (typeof withEvidence)[number]) =>
-			async (): Promise<DevinWatchdogObservation | null> => {
-				if (!observerCredential) return null;
-				try {
-					// Resume from the watchdog's completed scan: starting at a null
-					// cursor would re-read history from the beginning, and sessions
-					// with more history than one poll's page budget could never
-					// re-verify their current episode at all.
-					const poll = await observeDevinWorker(
-						row.binding,
-						row.scan,
-						(session) => readDevinSessionDetails(session, observerCredential, watchdogConfig.orgId),
-						(after) =>
-							readDevinSessionMessagesPage(
-								row.binding,
-								observerCredential,
-								watchdogConfig.orgId,
-								after,
-							),
-					);
-					// A re-verification that no longer sees the episode revokes it
-					// durably before returning: without this, the discarded scan
-					// would leave the old READY reusable if the session waits again
-					// before the next alarm without posting a new one. The write is
-					// fenced to the exact current episode — a scan that has already
-					// moved to a newer episode is never touched.
-					const revoked = poll.scan?.scanRevokedEvidenceId ?? null;
-					const attempted = row.observation?.state === "waiting" ? row.observation : null;
-					const stillReady =
-						attempted !== null &&
-						poll.observation.state === "waiting" &&
-						poll.observation.episodeKey === attempted.episodeKey;
-					// The revocation is a write like any other: the provider
-					// re-read above awaited the network, and a move or deletion
-					// beginning in that window freezes this workspace, so the
-					// same write-permission check the dispatcher writes use
-					// guards the mutation.
-					if (
-						!stillReady &&
-						revoked &&
-						attempted &&
-						!moveStateNow(this.ctx.storage, Date.now()) &&
-						!this.workspaceIsDeleted()
-					) {
-						this.#write(() => {
-							const updated = this.#db
-								.update(schema.devinWatchdogSessions)
-								.set({
-									scanHandoffKey: null,
-									scanEvidenceId: null,
-									scanRevokedEvidenceId: revoked,
-								})
-								.where(
-									and(
-										eq(schema.devinWatchdogSessions.bindingId, row.binding.bindingId),
-										eq(schema.devinWatchdogSessions.scanEvidenceId, revoked),
-									),
-								)
-								.returning({ bindingId: schema.devinWatchdogSessions.bindingId })
-								.get();
-							return updated !== undefined;
-						});
-					}
-					return poll.observation;
-				} catch {
-					return null;
-				}
-			};
-
-		const waitingRows = withEvidence.filter((row) => row.observation?.state === "waiting");
-		// The cheap provider eligibility gate runs before ANY network is spent: a candidate
-		// whose billing evidence is missing, malformed, paid, unknown, unconfirmed, stale or
-		// missing its token can never dispatch, so it never pays for an episode preparation
-		// or a final read at all. The dispatch re-evaluates the same discipline on the
-		// final read before claiming; this filter only saves the network.
-		// The parsed initial baseline rides along: the survivor check compares the final
-		// read's stamp against it, so a regressing provider clock is rejected before the
-		// shared Track network is ever spent — not merely inside the dispatch boundary.
-		const initialProviderBaseline = new Map<string, number>();
-		const preEligibleRows = waitingRows.filter((row) => {
-			const parsed = parseDevinProviderEvidenceEligibility(
-				row.providerInput,
-				now,
-				devinDispatchEvidenceFreshnessMs(this.env),
-			);
-			if (!parsed) return false;
-			initialProviderBaseline.set(row.lane.bindingId, parsed.providerEvidenceAt);
-			return true;
-		});
-		// Phase A — the initial episode preparation of every candidate, in parallel. Each one
-		// re-polls its provider session exactly once here; no provider read is duplicated.
-		const preparations = new Map<string, DevinWatchdogObservation | null>();
-		await Promise.all(
-			preEligibleRows.map(async (row) => {
-				preparations.set(row.lane.bindingId, await reverifyFor(row)());
-			}),
-		);
-		// Candidates already known ineligible — the preparation lost the episode, or the
-		// provider evidence is missing — never cost an extra final read: they are skipped
-		// here, before any further network is spent on them, and none of the phases below
-		// runs at all when no eligible candidate remains.
-		const candidateRows = preEligibleRows.filter((row) => {
-			const preparation = preparations.get(row.lane.bindingId);
-			const attempted = row.observation as DevinWatchdogObservation;
-			return (
-				preparation !== null &&
-				preparation !== undefined &&
-				preparation.state === "waiting" &&
-				attempted.state === "waiting" &&
-				preparation.episodeKey === attempted.episodeKey &&
-				row.providerInput !== null &&
-				row.providerInput !== undefined
-			);
-		});
-		// Phase B — every eligible candidate's final provider authorization and episode
-		// confirmation, in parallel and strictly before the shared Track read. The Track
-		// read is the last authorization evidence the tick observes, so a hold appearing
-		// while these slower provider reads are still in flight is always seen.
-		const finalReads = new Map<
-			string,
-			{ providerInput: unknown; episode: DevinWatchdogObservation | null }
-		>();
-		// All-settled at both levels: an early provider rejection must never strand a
-		// still-running episode read into the shared Track phase, and the shared read
-		// starts only once every started authorization call has settled.
-		await Promise.all(
-			candidateRows.map(async (row) => {
-				const [providerResult, episodeResult] = await Promise.allSettled([
-					this.readDevinDispatcherProviderEvidence(row.lane, row.binding),
-					reverifyFor(row)(),
-				]);
-				if (providerResult.status === "fulfilled" && episodeResult.status === "fulfilled") {
-					finalReads.set(row.lane.bindingId, {
-						providerInput: providerResult.value,
-						episode: episodeResult.value,
-					});
-				}
-			}),
-		);
-		// Phase C — the single shared final read of every lane's admission, once per tick,
-		// started only after every candidate's final provider and episode reads have
-		// settled. Two simultaneous candidates can never disagree: there is exactly one
-		// snapshot, so a sibling hold that appears mid-tick either stops all of them or
-		// none — never one while another proceeds from an older positive.
-		const survivingRows = candidateRows.filter((row) => {
-			const final = finalReads.get(row.lane.bindingId);
-			const attempted = row.observation as DevinWatchdogObservation;
-			if (
-				final?.episode?.state !== "waiting" ||
-				attempted.state !== "waiting" ||
-				final.episode.episodeKey !== attempted.episodeKey
-			) {
-				return false;
-			}
-			const finalProvider = parseDevinProviderEvidenceEligibility(
-				final.providerInput,
-				Date.now(),
-				devinDispatchEvidenceFreshnessMs(this.env),
-			);
-			if (!finalProvider) return false;
-			// Regression against the lane's own initial baseline is a stop before any
-			// shared Track read: even a one-millisecond backwards step means the final
-			// answer is not a strictly non-regressing continuation of what the pre-pass
-			// authorized, and the boundary would deny it anyway — at the cost of the
-			// all-lane read this check exists to save.
-			const baselineAt = initialProviderBaseline.get(row.lane.bindingId);
-			return baselineAt !== undefined && finalProvider.providerEvidenceAt >= baselineAt;
-		});
-		const sharedTracks =
-			survivingRows.length > 0
-				? await Promise.all(
-						withEvidence.map(async (laneRow) => ({
-							lane: laneRow.lane.lane,
-							bindingId: laneRow.lane.bindingId,
-							positive: await this.readDevinDispatcherTrackPositive(laneRow.lane, laneRow.binding),
-						})),
-					)
-				: null;
-		// Phase D — the candidates dispatch in parallel against the one shared snapshot.
-		// Every authorization read is already complete: the boundary assembles only what
-		// the phases above fetched, so no further authorization I/O happens between the
-		// shared read and the synchronous expiry, durable, freeze, ingest and claim
-		// checks. There is no callback barrier: sequencing lives here in the composition,
-		// so an ineligible candidate never blocks another's reads.
-		await Promise.all(
-			survivingRows.map((row) =>
-				runDevinDispatch({
-					store,
-					workspaceId,
-					orgId: watchdogConfig.orgId,
-					expectedSessions: watchdogConfig.sessions,
-					lane: row.lane,
-					binding: row.binding,
-					observation: row.observation as DevinWatchdogObservation,
-					observedAt: row.observedAt,
-					trackInput: row.trackInput,
-					providerInput: row.providerInput,
-					senderSetting: env.AGENTS_DEVIN_MESSAGE_SENDER,
-					sendToken: env.AGENTS_DEVIN_MESSAGE_SENDER_TOKEN,
-					observerCredential,
-					requiredLanes,
-					reverifyEpisode: async () => finalReads.get(row.lane.bindingId)?.episode ?? null,
-					laneTrackBaselines,
-					finalEvidenceRecheck: async () => {
-						// Pure assembly of what the composition already fetched: the shared
-						// all-lane snapshot plus this candidate's own final provider
-						// authorization and episode confirmation. No authorization I/O happens
-						// in here — any missing piece is unknown, and unknown is a stop, never
-						// a fallback to the pre-await copy.
-						if (!sharedTracks) return null;
-						const final = finalReads.get(row.lane.bindingId);
-						if (!final) return null;
-						const tracks = [];
-						for (const read of sharedTracks) {
-							if (!read.positive) return null;
-							tracks.push({
-								lane: read.lane,
-								bindingId: read.bindingId,
-								evidence: read.positive.evidence,
-								reReadPins: read.positive.reReadPins,
-							});
-						}
-						return { tracks, provider: final.providerInput, episode: final.episode };
-					},
-					now,
-					freshnessMs: devinDispatchEvidenceFreshnessMs(this.env),
-					mayWrite: () => !moveStateNow(this.ctx.storage, Date.now()) && !this.workspaceIsDeleted(),
-					episodeStillDurable: () => {
-						// The episode's ground truth is the durable scan state, read
-						// synchronously at the instant of the claim and again of the
-						// send: an in-memory observation or re-verification from
-						// before a freeze is stale the moment the freeze retires
-						// every live episode. Exact evidence and handoff key must
-						// still be there, and never as the revoked marker.
-						const expectedEvidence = row.scan?.scanEvidenceId ?? null;
-						const expectedHandoff = row.scan?.scanHandoffKey ?? null;
-						if (!expectedEvidence || !expectedHandoff) return false;
-						const durable = this.#db
-							.select({
-								scanEvidenceId: schema.devinWatchdogSessions.scanEvidenceId,
-								scanHandoffKey: schema.devinWatchdogSessions.scanHandoffKey,
-								scanRevokedEvidenceId: schema.devinWatchdogSessions.scanRevokedEvidenceId,
-							})
-							.from(schema.devinWatchdogSessions)
-							.where(eq(schema.devinWatchdogSessions.bindingId, row.binding.bindingId))
-							.get();
-						return (
-							durable !== undefined &&
-							durable.scanEvidenceId === expectedEvidence &&
-							durable.scanHandoffKey === expectedHandoff &&
-							durable.scanRevokedEvidenceId !== expectedEvidence
-						);
-					},
-				}),
-			),
-		);
 	}
 
 	// Where the workspace's run traces go over OpenTelemetry.
@@ -4162,125 +3741,12 @@ export class RegistryDO extends DurableObject {
 		connection?: string,
 		generation?: string,
 	): Promise<string[]> {
-		const installation = zodParse(id, installationId);
-		const token = connection === undefined ? undefined : zodParse(textAtMost(100), connection);
-		const request = generation === undefined ? undefined : zodParse(requestId, generation);
-		const data = zodParse(installationRepositories(installation), inputs);
-		if (this.#evidenceDisconnecting.has(installation)) return [];
-		const scopeKey = `check-evidence-connection:${installation}`;
-		const retiredKey = token && `check-evidence-retired:${installation}:${token}`;
-		const scope = this.ctx.storage.kv.get<{ token: string; removed: boolean }>(scopeKey);
-		if (token && scope && scope.token !== token && !scope.removed) return [];
-		if (token && scope?.token === token && scope.removed) return [];
-		if (retiredKey && this.ctx.storage.kv.get(retiredKey)) return [];
-		const result = this.#write((): string[] | null => {
-			if (moveStateNow(this.ctx.storage, Date.now())) throw new Error(MOVING_MESSAGE);
-			if (this.workspaceIsDeleted()) throw new Error("This workspace was deleted");
-			if (this.#evidenceDisconnecting.has(installation)) return null;
-			const currentScope = this.ctx.storage.kv.get<{ token: string; removed: boolean }>(scopeKey);
-			if (token && currentScope && currentScope.token !== token && !currentScope.removed)
-				return null;
-			if (token && currentScope?.token === token && currentScope.removed) return null;
-			if (retiredKey && this.ctx.storage.kv.get(retiredKey)) return null;
-			if (request) {
-				const latest = this.ctx.storage.kv.get<{ token: string; generation: string }>(
-					`check-evidence-inventory:${installation}`,
-				);
-				if (latest?.token !== token || latest?.generation !== request) return null;
-			}
-			const live = this.#db
-				.select({ externalId: schema.repositories.externalId })
-				.from(schema.repositories)
-				.where(
-					and(
-						eq(schema.repositories.installationId, installation),
-						eq(schema.repositories.provider, "github"),
-						isNull(schema.repositories.removedAt),
-					),
-				)
-				.all();
-			const liveBefore = new Set(live.map((repository) => repository.externalId));
-			const kept = new Set(data.map((repository) => repository.externalId));
-			for (const repository of live) {
-				if (!kept.has(repository.externalId))
-					this.#advanceRepositoryEvidenceEpoch(repository.externalId);
-			}
-			if (token) this.ctx.storage.kv.put(scopeKey, { token, removed: false });
-			// A row can move directly between installations before the old inventory sees its
-			// departure. Its evidence must stay stale if the row later returns to the old one.
-			const now = Date.now();
-			const ids = reconcileInstallation(this.#db, installation, data, now, (externalId) =>
-				this.#advanceRepositoryEvidenceEpoch(externalId),
-			);
-			// Synchronizing a repository back after disconnected time must not trust a lifecycle
-			// fence recorded before the gap. Queue its provider reconciliation atomically with the
-			// inventory that made the repository live again.
-			for (const [index, input] of data.entries()) {
-				const repositoryId = input.provider === "github" ? ids[index] : undefined;
-				if (!repositoryId || liveBefore.has(input.externalId)) continue;
-				const numbers = new Set<number>();
-				const prefix = `pull-request-lifecycle:${repositoryId}:`;
-				for (const [key] of this.ctx.storage.kv.list({ prefix })) {
-					const number = Number(key.slice(prefix.length));
-					if (Number.isSafeInteger(number) && number > 0) numbers.add(number);
-				}
-				const queuedPrefix = `${PULL_REQUEST_RECONCILIATION_PREFIX}${installation}:${input.externalId}:`;
-				for (const [key] of this.ctx.storage.kv.list({ prefix: queuedPrefix })) {
-					const number = Number(key.slice(queuedPrefix.length));
-					if (Number.isSafeInteger(number) && number > 0) numbers.add(number);
-				}
-				for (const number of numbers) {
-					const lifecycle = v.safeParse(
-						pullRequestLifecycle,
-						this.ctx.storage.kv.get(pullRequestLifecycleKey(repositoryId, number)),
-					);
-					const reconcileKey = pullRequestReconciliationKey(installation, input.externalId, number);
-					const alreadyQueued = this.ctx.storage.kv.get(reconcileKey) !== undefined;
-					// A repository that stayed live needs no new work. When it returns after a gap,
-					// only an unresolved job or an unmerged closed fence is uncertain enough to read.
-					if (!alreadyQueued && (!lifecycle.success || lifecycle.output.state !== "closed"))
-						continue;
-					if (this.ctx.storage.kv.get(mergedEvidenceKey(repositoryId, number)) === true) continue;
-					this.#writePullRequestReconciliation(reconcileKey, {
-						installationId: installation,
-						externalId: input.externalId,
-						number,
-						attempts: 0,
-						nextAt: now,
-						version: crypto.randomUUID(),
-						...(token
-							? {
-									connection: token,
-									lifetime: this.#evidenceLifetime(installation, input.externalId),
-								}
-							: {}),
-					});
-				}
-			}
-			if (request) this.ctx.storage.kv.delete(`check-evidence-inventory:${installation}`);
-			return ids;
-		});
-		if (result === null) return [];
-		for (const [, work] of this.#evidenceStatus.statusWork()) {
-			if (work.installationId !== installation) continue;
-			const repositoryId = this.#liveRepositoryOf("github", work.externalId);
-			const repository = repositoryId
-				? this.#db
-						.select()
-						.from(schema.repositories)
-						.where(eq(schema.repositories.id, repositoryId))
-						.get()
-				: undefined;
-			if (
-				repository?.id === work.repositoryId &&
-				repository.installationId === installation &&
-				(work.lifetime ?? "") === this.#evidenceLifetime(installation, work.externalId) &&
-				(work.owner !== repository.owner || work.name !== repository.name)
-			)
-				this.#evidenceStatus.queue(work.externalId, work.head, undefined, { refresh: true });
-		}
-		await this.#scheduleAlarm();
-		return result;
+		return this.#reconciliation.reconcileInstallation(
+			installationId,
+			inputs,
+			connection,
+			generation,
+		);
 	}
 
 	async removeInstallation(installationId: string, connection?: string): Promise<void> {
@@ -4486,47 +3952,14 @@ export class RegistryDO extends DurableObject {
 		connection?: string,
 		observationVersion?: number,
 	): Promise<boolean> {
-		if (provider !== "github") return false;
-		const installation = zodParse(id, installationId);
-		const external = zodParse(externalRepositoryId, externalId);
-		const number = zodParse(positiveWhole, pullNumber);
-		const scopedObservation =
-			observationVersion === undefined ? undefined : zodParse(positiveWhole, observationVersion);
-		const scopedConnection =
-			connection === undefined ? undefined : zodParse(registryKey, connection);
-		const queued = this.#write(() => {
-			if (moveStateNow(this.ctx.storage, Date.now())) throw new Error(MOVING_MESSAGE);
-			const key = pullRequestReconciliationKey(installation, external, number);
-			const previous = v.safeParse(pullRequestReconciliation, this.ctx.storage.kv.get(key));
-			if (
-				scopedObservation !== undefined &&
-				(!previous.success ||
-					previous.output.observationVersion !== scopedObservation ||
-					previous.output.connection !== scopedConnection)
-			)
-				return false;
-			const work: PullRequestReconciliation = previous.success
-				? {
-						...previous.output,
-						attempts: 0,
-						nextAt: Date.now(),
-						version: crypto.randomUUID(),
-					}
-				: {
-						installationId: installation,
-						externalId: external,
-						number,
-						attempts: 0,
-						nextAt: Date.now(),
-						version: crypto.randomUUID(),
-					};
-			delete work.suspendedAt;
-			this.#writePullRequestReconciliation(key, work);
-			return true;
-		});
-		if (!queued) return false;
-		await this.#scheduleAlarm();
-		return true;
+		return this.#reconciliation.enqueuePullRequestReconciliation(
+			provider,
+			externalId,
+			installationId,
+			pullNumber,
+			connection,
+			observationVersion,
+		);
 	}
 
 	#pullRequestReconciliations() {
@@ -4574,156 +4007,6 @@ export class RegistryDO extends DurableObject {
 			);
 		}
 		this.ctx.storage.kv.delete(key);
-	}
-
-	async #flushPullRequestReconciliations(now: number): Promise<void> {
-		const due: [string, PullRequestReconciliation][] = [];
-		for (const [indexKey, key] of [
-			...this.ctx.storage.kv.list<string>({
-				prefix: PULL_REQUEST_RECONCILIATION_DUE_PREFIX,
-				limit: PULL_REQUEST_RECONCILIATION_INDEX_SCAN,
-			}),
-		]) {
-			const work = v.safeParse(pullRequestReconciliation, this.ctx.storage.kv.get(key));
-			const at = pullRequestReconciliationDueAt(indexKey);
-			if (!work.success || at === null || work.output.nextAt !== at) {
-				this.ctx.storage.kv.delete(indexKey);
-				continue;
-			}
-			if (work.output.nextAt > now) break;
-			due.push([key, work.output]);
-			if (due.length === PULL_REQUEST_RECONCILIATIONS_PER_ALARM) break;
-		}
-		for (const [key, work] of due) {
-			try {
-				await this.#flushPullRequestReconciliation(key, work, now);
-			} catch (error) {
-				console.error("A pull request lifecycle was not reconciled", error);
-			}
-		}
-	}
-
-	/** Reserves this alarm's provider read, retiring jobs whose connection lifetime is gone. */
-	#reservePullRequestReconciliationObservation(
-		key: string,
-		work: PullRequestReconciliation,
-		repositoryId: string,
-	): number | null {
-		return this.#write(() => {
-			const latest = v.safeParse(pullRequestReconciliation, this.ctx.storage.kv.get(key));
-			if (!latest.success || latest.output.version !== work.version) return null;
-			if (work.connection !== undefined && work.lifetime !== undefined) {
-				if (
-					!this.#pullRequestConnectionCurrent(
-						work.installationId,
-						work.externalId,
-						work.connection,
-						work.lifetime,
-					)
-				) {
-					this.#deletePullRequestReconciliation(key);
-					return null;
-				}
-			}
-			const versionKey = pullRequestObservationVersionKey(repositoryId, work.number);
-			const previous = v.safeParse(pullRequestObservation, this.ctx.storage.kv.get(versionKey));
-			const legacy = this.ctx.storage.kv.get<number>(versionKey);
-			const version =
-				(previous.success ? previous.output.version : typeof legacy === "number" ? legacy : 0) + 1;
-			this.ctx.storage.kv.put(versionKey, {
-				repository: repositoryId,
-				number: work.number,
-				version,
-				installationId: work.installationId,
-				externalId: work.externalId,
-				...(work.connection ? { connection: work.connection } : {}),
-				...(work.lifetime !== undefined ? { lifetime: work.lifetime } : {}),
-			} satisfies PullRequestObservation);
-			this.#writePullRequestReconciliation(key, { ...work, observationVersion: version });
-			return version;
-		});
-	}
-
-	async #flushPullRequestReconciliation(
-		key: string,
-		work: PullRequestReconciliation,
-		now: number,
-	): Promise<void> {
-		const retry = () => {
-			const current = v.safeParse(pullRequestReconciliation, this.ctx.storage.kv.get(key));
-			if (!current.success || current.output.version !== work.version) return;
-			// Ambiguous lifecycle order is retried durably, but a permanently unreachable route is
-			// bounded; reconnection or a fresh signed event can admit a new scoped row.
-			if (work.attempts + 1 >= PULL_REQUEST_RECONCILIATION_ATTEMPTS) {
-				// Provider retries stop here, but the unresolved lifecycle fact must not be forgotten:
-				// a fresh signed event or reconnect can resume this same scoped uncertainty.
-				this.#writePullRequestReconciliation(key, {
-					...current.output,
-					attempts: work.attempts + 1,
-					nextAt: now,
-					suspendedAt: now,
-				});
-				return;
-			}
-			this.#writePullRequestReconciliation(key, {
-				...current.output,
-				attempts: work.attempts + 1,
-				nextAt: now + pullRequestReconciliationDelay(work.attempts),
-			});
-		};
-		const repositoryId = this.#liveRepositoryOf("github", work.externalId);
-		const repository = repositoryId
-			? this.#db
-					.select()
-					.from(schema.repositories)
-					.where(eq(schema.repositories.id, repositoryId))
-					.get()
-			: undefined;
-		const { GITHUB_APP_ID: appId, GITHUB_APP_PRIVATE_KEY: privateKey } = this.env as SourceEnv;
-		if (
-			!repository?.installationId ||
-			repository.installationId !== work.installationId ||
-			!appId ||
-			!privateKey
-		) {
-			retry();
-			return;
-		}
-		const observation = this.#reservePullRequestReconciliationObservation(key, work, repository.id);
-		if (observation === null) return;
-		let current: Awaited<ReturnType<typeof pullRequest>> = null;
-		try {
-			const app = sharedApp({ appId, privateKey });
-			const token = await app.repositoryToken(repository.installationId, work.externalId, {
-				pull_requests: "read",
-			});
-			current = await pullRequest(
-				token,
-				{ owner: repository.owner, name: repository.name },
-				work.number,
-			);
-		} catch {
-			current = null;
-		}
-		if (!current || current.updatedAt === undefined) {
-			retry();
-			return;
-		}
-		await this.recordPullRequest(
-			"github",
-			work.externalId,
-			work.number,
-			current.state,
-			current.updatedAt,
-			observation,
-		);
-		const latest = v.safeParse(pullRequestReconciliation, this.ctx.storage.kv.get(key));
-		if (
-			latest.success &&
-			latest.output.version === work.version &&
-			latest.output.observationVersion === observation
-		)
-			retry();
 	}
 
 	/**
@@ -5560,10 +4843,10 @@ export class RegistryDO extends DurableObject {
 		}
 		await Promise.all([
 			this.#maintainRegistry(),
-			this.#flushPullRequestReconciliations(Date.now()),
+			this.#reconciliation.flushPullRequestReconciliations(Date.now()),
 			pending.length === 0 ? undefined : this.#deliverTrackReports(pending),
 			links.length === 0 ? undefined : this.#deliverReleaseLinks(links),
-			watchdog.length === 0 ? undefined : this.#observeDevinWatchdogs(watchdog),
+			watchdog.length === 0 ? undefined : this.#devinWorkers.observeDevinWatchdogs(watchdog),
 			...dueEvidence.map(async (key) => {
 				try {
 					await this.#evidenceStatus.flush(key);
