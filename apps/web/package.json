@@ -58,7 +58,7 @@
 		"mdast-util-gfm": "3.1.0",
 		"micromark-extension-gfm": "3.0.0",
 		"micromark-util-sanitize-uri": "2.0.1",
-		"radix-ui": "1.9.1",
+		"radix-ui": "1.10.1",
 		"react": "19.3.1",
 		"react-dom": "19.3.1",
 		"sonner": "2.0.8",
