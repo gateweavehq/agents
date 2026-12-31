@@ -8,6 +8,22 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/agents/releases) carries the same
 notes. Publishing a release deploys it to Gateweave Cloud.
 
+## [0.49.3] - 2026-12-31
+
+Sign-in and account buttons say so when the connection drops, instead of staying busy without a word.
+
+### Fixed
+
+- **A request without an answer.** When a sign-in, sign-out or account request got no answer, for example without a
+  connection, the button stayed busy and the page said nothing. It now says so and can be pressed again. A sign-out that
+  failed no longer looks like one that worked. ([#706](https://github.com/gateweavehq/agents/pull/706))
+- **Deliveries of quiet triggers.** Old deliveries were deleted only when the next one arrived, so a trigger that went
+  quiet kept them. They are now deleted after seven days. ([#705](https://github.com/gateweavehq/agents/pull/705))
+
+### If you run your own
+
+- No migration and no new setting.
+
 ## [0.49.2] - 2026-12-31
 
 A visitor who leaves early can no longer cause errors for others.
