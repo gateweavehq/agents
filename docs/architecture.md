@@ -584,10 +584,19 @@ are `gitlab_connections` rows in the registry (`gitlab/connections.ts`).
   registry keeps sealed. GitLab sends it in `X-Gitlab-Token`. The gateway
   (`apps/web/src/server/gitlab.ts`) turns away unknown workspaces, and the registry compares the
   token in constant time before reading the event; a mismatch gets the same 404 as a missing
-  connection. A push to the default branch queues a scan.
-- **Not yet.** Setups are applied by pull request, and sandboxes check out through the GitHub
-  App, so both offer GitHub repositories only and say so for GitLab ones. Merge requests come
-  next.
+  connection. A push to the default branch queues a scan, and a merge request event follows the
+  state of a merge request that applies a setup.
+- **Setups go in as merge requests** (AGT-327). GitLab has no call that moves a branch to a
+  commit made on its own, so the writer (`RegistryGitLab.writerFor`) commits straight onto the
+  branch with the Commits API and never sends `force`: a new branch starts at the default
+  branch's head, and an open merge request gets a commit on top (`apply-branch.ts`). The branch's
+  name is the same for one setup and repository, so an attempt that failed half way is picked up
+  again, its branch and merge request reused; a branch of that name holding anything else is left
+  alone. The merge request is numbered by its iid and removes its branch once merged. Writing
+  needs the `api` scope and the Developer role; a read-only token still scans, and applying with
+  it is refused in words that say so.
+- **Not yet.** Sandboxes check out through the GitHub App, so they offer GitHub repositories
+  only and say so for GitLab ones.
 
 ## Format adapters
 

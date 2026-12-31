@@ -1,12 +1,12 @@
 /**
  * Applying a setup to a repository. The setup's files, merged with what the default branch holds
- * at its head, go into one commit on a branch of their own, proposed by a pull request. The
- * default branch is never written, and no file the setup does not write is touched: the commit's
+ * at its head, go into one commit on a branch of their own, proposed by a pull request (a merge
+ * request on GitLab). The default branch is never written, and no file the setup does not write is touched: the commit's
  * tree is the head's, with only the setup's files replaced.
  *
- * Talking to GitHub takes many awaits, so nothing here writes the registry in the middle of it.
- * `prepareApplication` reads the registry, `runApplication` talks to GitHub and hands each
- * outcome to `save` as soon as GitHub has it, and the caller writes that in a transaction.
+ * Talking to the host takes many awaits, so nothing here writes the registry in the middle of it.
+ * `prepareApplication` reads the registry, `runApplication` talks to GitHub or GitLab and hands
+ * each outcome to `save` as soon as the host has it, and the caller writes that in a transaction.
  */
 import { MERGED_FILES, planApply, type WrittenFile } from "@gateweave/agents-adapters";
 import { type CommitInput, GitHubError, type PullRequest } from "@gateweave/agents-github";
@@ -18,6 +18,7 @@ import {
 	RUNTIME_NAMES,
 } from "@gateweave/agents-model";
 import { and, desc, eq, isNull } from "drizzle-orm";
+import { type BranchAction, commitOnBranch, holdsExactly } from "./apply-branch";
 import {
 	blobs,
 	type RepositoryRow,
@@ -27,6 +28,7 @@ import {
 	setupApplications,
 	setups,
 } from "./db/schema";
+import { GitLabError } from "./gitlab/client";
 import { textBlobId } from "./hash";
 import { writeSetup } from "./queries";
 import { requestScans } from "./queue";
@@ -39,7 +41,23 @@ type OwnedFile = { path: string; blob: string };
 /** A refusal to apply, with a message fit to show the person who asked. */
 export class ApplyError extends Error {}
 
-/** Where a setup is written. GitHub is the only one so far. */
+/**
+ * For a host with no call that moves a branch to a commit made on its own, as GitLab's Commits
+ * API is: commits go straight onto the branch, on top of what it holds.
+ */
+export interface BranchHost {
+	/** One commit on `branch`; with `startSha` the branch is new and starts there. */
+	commit(input: {
+		branch: string;
+		startSha: string | null;
+		message: string;
+		actions: readonly BranchAction[];
+	}): Promise<string>;
+	/** The open request to merge this branch into the default one, if there is one. */
+	openRequest(branch: string): Promise<PullRequest | null>;
+}
+
+/** Where a setup is written: GitHub, or GitLab, whose writer commits onto branches directly. */
 export interface RepositoryWriter extends RepositorySource {
 	/** A commit of these files on top of the parent; no branch moves. */
 	commit(input: CommitInput): Promise<string>;
@@ -52,6 +70,13 @@ export interface RepositoryWriter extends RepositorySource {
 	openPullRequest(input: { title: string; body: string; head: string }): Promise<PullRequest>;
 	pullRequest(number: number): Promise<PullRequest | null>;
 	updatePullRequest(number: number, input: { title: string; body: string }): Promise<PullRequest>;
+	/** When the host has it, used in place of `commit` and then `createBranch` or `moveBranch`. */
+	onBranch?: BranchHost;
+}
+
+/** What the host calls the request to merge a branch. */
+function requestNoun(repository: RepositoryRow): string {
+	return repository.provider === "gitlab" ? "merge request" : "pull request";
 }
 
 export interface Prepared {
@@ -125,6 +150,16 @@ export async function runApplication(
 	try {
 		return await run(db, writer, prepared, setupUrl, save);
 	} catch (error) {
+		if (error instanceof GitLabError) {
+			console.error(`registry: applying a setup to ${owner}/${name} failed`, error.message);
+			if (error.status === 404) {
+				throw new ApplyError(
+					`GitLab could not find ${owner}/${name} or its ${defaultBranch} branch`,
+				);
+			}
+			// GitLab's own words already say what to do, such as the scope a token lacks.
+			throw new ApplyError(error.message);
+		}
 		if (!(error instanceof GitHubError)) throw error;
 		console.error(`registry: applying a setup to ${owner}/${name} failed`, error.message);
 		if (error.status === 403) {
@@ -158,7 +193,7 @@ async function run(
 			open = null;
 		} else if ((await writer.branchCommit(open.branch)) !== open.commit) {
 			throw new ApplyError(
-				`Someone else pushed to ${open.branch}, so pull request #${open.pullNumber} was left as it is. Merge or close it, then apply again.`,
+				`Someone else pushed to ${open.branch}, so ${requestNoun(repository)} #${open.pullNumber} was left as it is. Merge or close it, then apply again.`,
 			);
 		}
 	}
@@ -167,7 +202,7 @@ async function run(
 	const listing = await writer.files(head.tree);
 	if (listing.truncated) {
 		throw new ApplyError(
-			`${repository.owner}/${repository.name} has too many files for GitHub to list them all, so it is not safe to write into`,
+			`${repository.owner}/${repository.name} has too many files for ${repository.provider === "gitlab" ? "GitLab" : "GitHub"} to list them all, so it is not safe to write into`,
 		);
 	}
 	const entries = new Map(listing.files.map((file) => [file.path, file]));
@@ -195,32 +230,62 @@ async function run(
 	}
 	const title = `chore(agents): apply the ${oneLine(setup.name)} setup`;
 	const body = describe(prepared, plan, setupUrl);
-	const commit = await writer.commit({
-		parent: head.commit,
-		tree: head.tree,
-		files: plan.changes,
-		message: `${title}\n\nWritten by Gateweave Agents from the setup's pinned library versions.`,
-	});
+	const message = `${title}\n\nWritten by Gateweave Agents from the setup's pinned library versions.`;
+	/** Puts the setup's files on `branch`; `earlier` is what an earlier apply wrote there. */
+	const commitTo = async (
+		branch: string,
+		at: string | null,
+		earlier: readonly OwnedFile[],
+	): Promise<string> => {
+		if (writer.onBranch) {
+			return commitOnBranch(writer, writer.onBranch, {
+				branch,
+				at,
+				head: head.commit,
+				entries,
+				changes: plan.changes,
+				earlier: earlier.map((file) => file.path),
+				message,
+			});
+		}
+		const made = await writer.commit({
+			parent: head.commit,
+			tree: head.tree,
+			files: plan.changes,
+			message,
+		});
+		if (at) await writer.moveBranch(branch, made);
+		else await writer.createBranch(branch, made);
+		return made;
+	};
 	const now = Date.now();
 
 	if (open) {
-		// The branch is still where this registry left it, so moving it drops nobody's work.
-		await writer.moveBranch(open.branch, commit);
+		// The branch is still where this registry left it, so writing it drops nobody's work.
+		const commit = await commitTo(open.branch, open.commit, open.files);
 		const row = { ...open, pins: prepared.pins, files: owned, commit, updatedAt: now };
 		save({ kind: "application", row });
-		try {
-			await writer.updatePullRequest(open.pullNumber, { title, body });
-		} catch (error) {
-			// The commit is what matters; a stale description is not worth failing over.
-			console.error("registry: updating a pull request's description failed", String(error));
-		}
+		await describeAgain(writer, open.pullNumber, title, body);
 		return { status: "updated", application: row, problems: plan.problems };
 	}
 
 	const id = crypto.randomUUID();
-	const branch = branchName(setup.name, id);
-	await writer.createBranch(branch, commit);
-	const pull = await writer.openPullRequest({ title, body, head: branch });
+	// Where commits go straight onto a branch, an attempt that failed half way leaves one behind.
+	// Its name stays the same for the setup and repository, so the next apply finds and reuses it.
+	const branch = branchName(
+		setup.name,
+		writer.onBranch ? textBlobId(`${setup.id}\n${repository.id}`) : id,
+	);
+	let at: string | null = null;
+	let earlier: readonly OwnedFile[] = [];
+	if (writer.onBranch) {
+		at = await writer.branchCommit(branch);
+		if (at) earlier = await ownBranch(db, writer, prepared, branch, at, entries, plan.changes);
+	}
+	const commit = await commitTo(branch, at, earlier);
+	const found = await writer.onBranch?.openRequest(branch);
+	const pull = found ?? (await writer.openPullRequest({ title, body, head: branch }));
+	if (found) await describeAgain(writer, found.number, title, body);
 	const row: SetupApplicationRow = {
 		id,
 		setupId: setup.id,
@@ -237,6 +302,53 @@ async function run(
 	};
 	save({ kind: "application", row });
 	return { status: "opened", application: row, problems: plan.problems };
+}
+
+async function describeAgain(
+	writer: RepositoryWriter,
+	number: number,
+	title: string,
+	body: string,
+): Promise<void> {
+	try {
+		await writer.updatePullRequest(number, { title, body });
+	} catch (error) {
+		// The commit is what matters; a stale description is not worth failing over.
+		console.error("registry: updating a pull request's description failed", String(error));
+	}
+}
+
+/**
+ * Whether a branch with this apply's name may be written: an earlier apply left it at this commit,
+ * or it holds exactly what this one writes. Returns what the earlier apply wrote there.
+ */
+async function ownBranch(
+	db: Db,
+	writer: RepositoryWriter,
+	prepared: Prepared,
+	branch: string,
+	at: string,
+	entries: ReadonlyMap<string, SourceFile>,
+	changes: readonly WrittenFile[],
+): Promise<readonly OwnedFile[]> {
+	const { setup, repository } = prepared;
+	const left = db
+		.select({ files: setupApplications.files })
+		.from(setupApplications)
+		.where(
+			and(
+				eq(setupApplications.setupId, setup.id),
+				eq(setupApplications.repositoryId, repository.id),
+				eq(setupApplications.branch, branch),
+				eq(setupApplications.commit, at),
+			),
+		)
+		.get();
+	if (left) return left.files;
+	if (await holdsExactly(writer, at, entries, changes)) return [];
+	throw new ApplyError(
+		`${repository.owner}/${repository.name} already has a branch ${branch} with other changes, so it was left as it is. Delete or rename it, then apply again.`,
+	);
 }
 
 export function saveApplication(db: Db, saved: Saved, now: number): void {
@@ -422,7 +534,7 @@ function describe(
 	const setup = setupUrl ? `[the setup](${setupUrl.replace(/\)/g, "%29")})` : "the setup";
 	lines.push(
 		"",
-		`Pins move only in ${setup}. Applying it again while this pull request is open updates it.`,
+		`Pins move only in ${setup}. Applying it again while this ${requestNoun(prepared.repository)} is open updates it.`,
 	);
 	return lines.join("\n");
 }
