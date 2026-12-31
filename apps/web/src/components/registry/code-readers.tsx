@@ -272,7 +272,7 @@ export function CodeReaders({ slug, repositoryId }: { slug: string; repositoryId
 									setConfirming(null);
 									if (!reader) return;
 									setChoice("");
-									act(async () => {
+									void act(async () => {
 										await addCodeReader({ data: { ...data, subject: reader.subject } });
 									}, `${reader.name} is named a reader`);
 								}}

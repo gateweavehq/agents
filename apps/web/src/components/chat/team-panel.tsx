@@ -44,7 +44,7 @@ export function TeamPanel({
 				live = false;
 			};
 		}
-		const timer = setInterval(check, CHECK_EVERY_MS);
+		const timer = setInterval(() => void check(), CHECK_EVERY_MS);
 		return () => {
 			live = false;
 			clearInterval(timer);

@@ -142,7 +142,5 @@ export async function cli(argv, { exit = process.exit, stop = process, overrides
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-	cli(process.argv.slice(2)).then((code) => {
-		process.exitCode = code;
-	});
+	process.exitCode = await cli(process.argv.slice(2));
 }

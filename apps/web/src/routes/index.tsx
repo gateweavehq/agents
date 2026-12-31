@@ -1,5 +1,6 @@
 import { createFileRoute, Link, redirect, useRouter } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
+import { toast } from "sonner";
 import * as v from "valibot";
 import { DemoStart } from "#/components/demo/demo-start";
 import { LegalLinks } from "#/components/legal-links";
@@ -65,7 +66,11 @@ function WorkspacesPage() {
 						variant="ghost"
 						size="sm"
 						onClick={async () => {
-							await authClient.signOut();
+							const result = await authClient.signOut();
+							if (result.error) {
+								toast.error("Could not sign out", { description: result.error.message });
+								return;
+							}
 							await router.invalidate();
 						}}
 					>

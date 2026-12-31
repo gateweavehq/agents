@@ -672,10 +672,10 @@ function RunLine({ slug, runId }: { slug: string; runId: string }) {
 				if (!live) return;
 				setRun(summary);
 				// A reply mounts while its turn still streams, so its run's numbers move until it ends.
-				if (summary?.status === "running") timer = setTimeout(load, RUN_POLL_MS);
+				if (summary?.status === "running") timer = setTimeout(() => void load(), RUN_POLL_MS);
 			} catch {
 				// A dropped request says nothing of the run: keep the last reading and try again.
-				if (live) timer = setTimeout(load, RUN_POLL_MS);
+				if (live) timer = setTimeout(() => void load(), RUN_POLL_MS);
 			}
 		};
 		void load();

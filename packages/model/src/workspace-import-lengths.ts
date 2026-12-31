@@ -131,4 +131,4 @@ export const WORKSPACE_IMPORT_LENGTHS: Record<string, Record<string, number>> = 
 
 /** Characters are counted as the forms count them, so that an emoji is one. */
 export const longerThan = (value: unknown, max: number) =>
-	typeof value === "string" && value.length > max && [...value].length > max;
+	typeof value === "string" && value.length > max && Array.from(value).length > max;

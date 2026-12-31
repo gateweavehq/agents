@@ -190,6 +190,8 @@ function workspaceMove(db: Database, workspace: WorkspaceRef, to: string) {
 		// conversation goes with it. The old one's container sleeps on its own.
 		alongside: sandboxes
 			? async (conversationId: string) => {
+					// The stub's types do not show this call as a promise; at run time it is one.
+					// oxlint-disable-next-line typescript/await-thenable
 					const kept = await objectsIn(sandboxes, from).getByName(name(conversationId)).moveKeys();
 					await objectsIn(sandboxes, to).getByName(name(conversationId)).takeKeys(kept);
 				}

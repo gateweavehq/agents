@@ -9,6 +9,8 @@ const script = fileURLToPath(
 
 export async function run(args, refuse) {
 	const calls = [];
+	// A fake server for one run: what its handler rejects with ends that run, loudly.
+	// oxlint-disable-next-line typescript/no-misused-promises
 	const server = createServer(async (req, res) => {
 		let raw = "";
 		for await (const chunk of req) raw += chunk;

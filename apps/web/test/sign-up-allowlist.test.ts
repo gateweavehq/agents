@@ -804,7 +804,8 @@ describe("signing in through GitHub and a provider", () => {
 		const email = (request.headers.get("authorization") ?? "").replace("Bearer ", "");
 		if (new URL(request.url).pathname === "/user") {
 			return Response.json({
-				id: [...email].reduce((sum, char) => sum * 31 + char.charCodeAt(0), 7) % 1_000_000_007,
+				id:
+					Array.from(email).reduce((sum, char) => sum * 31 + char.charCodeAt(0), 7) % 1_000_000_007,
 				login: email.split("@")[0],
 				name: "Grace Hopper",
 				email,
