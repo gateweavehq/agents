@@ -1113,7 +1113,7 @@ export const toolCallReport = object({
 	outputBytes: v.nullable(byteCount()),
 	/** The rule that decided the call, when one did; never its conditions. */
 	ruleId: v.optional(v.nullable(pipe(string(), minLength(1), maxLength(64)))),
-	ruleEffect: v.optional(v.nullable(picklist(["refuse", "allow"]))),
+	ruleEffect: v.optional(v.nullable(picklist(["refuse", "allow", "limit"]))),
 });
 export type ToolCallReport = v.InferInput<typeof toolCallReport>;
 

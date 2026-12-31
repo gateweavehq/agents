@@ -66,6 +66,8 @@ import type {
 	TeamEntry,
 	TeamGraphInput,
 	TelemetryInput,
+	ToolLimitRequest,
+	ToolLimitVerdict,
 	TotaledRun,
 	TrackSourceSave,
 	TrackTriagePlan,
@@ -134,7 +136,8 @@ export interface RegistryStub {
 	sealedCounts(): Promise<{ explicit: number; derived: number }>;
 	createProject(input: ProjectInput): Promise<Project>;
 	listProjects(): Promise<Project[]>;
-	listToolRules(): Promise<{ id: string }[]>;
+	listToolRules(): Promise<{ id: string; effect: string; limit?: number | null }[]>;
+	consumeToolLimits(request: ToolLimitRequest): Promise<ToolLimitVerdict>;
 	overview(): Promise<Overview>;
 	listRepositories(): Promise<Repository[]>;
 	getRepository(repositoryId: string): Promise<RepositoryDetail | null>;

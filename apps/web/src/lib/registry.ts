@@ -1306,6 +1306,8 @@ const toolRuleInput = object({
 	serverAssetId: v.nullable(rowId),
 	toolName: v.nullable(pipe(string(), minLength(1), maxLength(200))),
 	effect: picklist(["refuse", "allow", "limit"]),
+	// The registry's validation decides which numbers a rule may carry, and says why.
+	limit: v.optional(v.nullable(v.number())),
 	conditions: pipe(array(toolRuleConditionInput), maxLength(8)),
 	message: pipe(string(), minLength(1), maxLength(500)),
 });

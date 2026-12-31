@@ -120,6 +120,8 @@ import {
 	type ToolCall,
 	type ToolCallFilter,
 	type ToolCallReport,
+	type ToolLimitRequest,
+	type ToolLimitVerdict,
 	type ToolRule,
 	type ToolRuleEvent,
 	type TotaledRun,
@@ -430,6 +432,7 @@ import type { Db } from "./state";
 import { nestedTurnPlan, teamTurnPlan } from "./team-turns";
 import { type TeamPosition, turnEdges } from "./teams";
 import {
+	consumeToolLimits,
 	createToolRule,
 	deleteToolRule,
 	editToolRule,
@@ -1429,7 +1432,15 @@ export class RegistryDO extends DurableObject {
 
 	/** The rules with their liveness, for the page: an inert one can never fire again. */
 	listToolRuleStates(): ToolRuleState[] {
-		return listToolRuleStates(this.#db);
+		return listToolRuleStates(this.#db, Date.now());
+	}
+
+	/**
+	 * Counts one call under its daily limits, before it runs: all of them or none. For the runtime
+	 * only, which has already matched the rules against the call's arguments.
+	 */
+	consumeToolLimits(request: ToolLimitRequest): ToolLimitVerdict {
+		return this.#write(() => consumeToolLimits(this.#db, request, Date.now()));
 	}
 
 	createToolRule(input: ToolRuleInput, by: string): string {
