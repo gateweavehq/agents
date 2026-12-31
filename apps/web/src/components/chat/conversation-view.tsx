@@ -356,7 +356,7 @@ function LiveConversation({
 								members={members}
 								first={index === 0}
 								slug={slug}
-								receiving={(isStreaming || isRecovering) && index === shown.length - 1}
+								receiving={!closed && (isStreaming || isRecovering) && index === shown.length - 1}
 							/>
 						))}
 					</ChooseContext>

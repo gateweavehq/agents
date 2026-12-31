@@ -66,7 +66,7 @@ const CLOSING_FENCE = /(^|[\r\n]) {0,3}(`{3,}|~{3,})[ \t]*$/;
 function withParts(blocks: ReactNode[], receiving: boolean, source: string): ReactNode[] {
 	let parts = 0;
 	// A fence that is still open holds everything after it, so only the last block can be one.
-	const open = receiving && !CLOSING_FENCE.test(source.trimEnd()) ? blocks.at(-1) : null;
+	const open = CLOSING_FENCE.test(source.trimEnd()) ? null : blocks.at(-1);
 	return blocks.map((block) => {
 		if (!isValidElement<{ children?: ReactNode }>(block) || block.type !== CodeBlock) return block;
 		const code = block.props.children;
@@ -78,7 +78,7 @@ function withParts(blocks: ReactNode[], receiving: boolean, source: string): Rea
 			return block;
 		}
 		const coming = <ComingPart key={block.key} />;
-		if (block === open) return coming;
+		if (block === open) return receiving ? coming : block;
 		return (
 			<Suspense key={block.key} fallback={receiving ? coming : block}>
 				<ChatPart source={textOf(code)} fallback={block} />

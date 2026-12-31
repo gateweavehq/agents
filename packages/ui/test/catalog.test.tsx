@@ -222,6 +222,19 @@ describe("a table and bars", () => {
 		expect(render(bars({ bars: [{ label: "None", value: 0 }] }))).toContain("width:0%");
 	});
 
+	it("shows whole numbers in full and no binary fractions", () => {
+		const html = render(
+			bars({
+				bars: [
+					{ label: "a", value: 1000000000000001 },
+					{ label: "b", value: 0.1 + 0.2 },
+				],
+			}),
+		);
+		expect(html).toContain(">1,000,000,000,000,001<");
+		expect(html).toContain(">0.3<");
+	});
+
 	it("holds bars to their limits", () => {
 		expect(ok(bars({ bars: many(12, { label: "a", value: 1 }) }))).toBe(true);
 		expect(ok(bars({ bars: many(13, { label: "a", value: 1 }) }))).toBe(false);

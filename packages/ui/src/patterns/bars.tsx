@@ -1,5 +1,7 @@
-// The same words on the server and in every browser; 15 digits hides binary fractions.
-const numbers = new Intl.NumberFormat("en-US", { maximumSignificantDigits: 15 });
+// The same words on the server and in every browser. Whole numbers show every digit; of others, 15 digits hide
+// binary fractions.
+const whole = new Intl.NumberFormat("en-US");
+const decimal = new Intl.NumberFormat("en-US", { maximumSignificantDigits: 15 });
 
 /** Numbers to compare, each with its name and, as text, its value. The bar only repeats it. */
 export function Bars({
@@ -25,7 +27,9 @@ export function Bars({
 								style={{ width: `${most > 0 ? (bar.value / most) * 100 : 0}%` }}
 							/>
 						</span>
-						<span className="text-right tabular-nums">{numbers.format(bar.value)}</span>
+						<span className="text-right tabular-nums">
+							{(Number.isInteger(bar.value) ? whole : decimal).format(bar.value)}
+						</span>
 					</li>
 				))}
 			</ul>

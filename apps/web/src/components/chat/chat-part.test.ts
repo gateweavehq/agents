@@ -58,7 +58,7 @@ describe("a part in an agent's reply", () => {
 		["markup for a value it does not have", block({ ...figures, props: { html: "<b>x</b>" } })],
 		["JSON that has not all arrived", '```gateweave-ui\n{"component":"Figures","props":{"fig'],
 		["two calls", block(`${JSON.stringify(figures)}\n${JSON.stringify(figures)}`)],
-		["more than a part may hold", block(`${JSON.stringify(figures)}${" ".repeat(20_000)}`)],
+		["more than a part may hold", block(`${JSON.stringify(figures)}${" ".repeat(50_000)}`)],
 		["another language", block(figures, "json")],
 	])("stays the code it is with %s", async (_, text) => {
 		const html = await render(text);
@@ -182,10 +182,20 @@ describe("a part while its reply arrives", () => {
 	});
 
 	it("is the code it is when the reply ends with it unfinished", async () => {
-		const html = await arriving(open, false);
-		expect(html).not.toContain('data-part="coming"');
-		expect(html).toContain("<pre");
-		expect(html).toContain("Copy code");
+		for (const text of [open, `\`\`\`gateweave-ui\n${JSON.stringify(table)}`]) {
+			const html = await arriving(text, false);
+			expect(html).not.toContain('data-part="coming"');
+			expect(html).not.toContain("data-pattern");
+			expect(html).toContain("<pre");
+			expect(html).toContain("Copy code");
+		}
+	});
+
+	it("draws the largest table the catalog takes", async () => {
+		const columns = Array.from({ length: 6 }, () => "c".repeat(60));
+		const rows = Array.from({ length: 30 }, () => columns.map(() => "x".repeat(200)));
+		const html = await arriving(block({ component: "Table", props: { columns, rows } }), false);
+		expect(html).toContain('data-pattern="table"');
 	});
 
 	it("leaves a closed block that is no part, and other code, as code", async () => {
