@@ -8,6 +8,35 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/agents/releases) carries the same
 notes. Publishing a release deploys it to Gateweave Cloud.
 
+## [0.46.0] - 2026-12-31
+
+A rule can limit how often an agent uses a tool in a day, and a person keeps to one account at the
+sign-in provider.
+
+### Added
+
+- **Daily limits for tool calls.** A rule on tool calls can now say how many calls each agent may make
+  in a UTC day, and the rules page shows today's count. A call over the limit does not run. A call
+  that runs and fails is counted, because it may still have done something. If the count cannot be
+  checked, the call does not run. ([#667](https://github.com/gateweavehq/agents/pull/667))
+
+### Fixed
+
+- **The `apply` hint after `check` keeps your folder.** Copying it could write to the current folder
+  instead of the one you checked. ([#594](https://github.com/gateweavehq/agents/pull/594))
+
+### Security
+
+- **One provider account for each person.** If you sign in through an OpenID Connect provider, a
+  second provider account with the same address is refused, and the sign-in page says what to do.
+  Joining a password account for the first time works as before.
+  ([#668](https://github.com/gateweavehq/agents/pull/668))
+
+### If you run your own
+
+- Migration 0079 adds two tables and one column to each workspace's registry. It runs by itself.
+- You can go back to 0.45.0, but it does not know daily limits: those rules stop working there.
+
 ## [0.45.0] - 2026-12-31
 
 A scan reads JetBrains Junie projects, and a run that hit a limit shows the last lines of its log.
