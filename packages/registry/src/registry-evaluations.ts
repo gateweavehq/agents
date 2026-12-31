@@ -31,6 +31,13 @@ import {
 	removeEvaluationDraft,
 	saveEvaluationDraft,
 } from "./runs";
+import {
+	caseMessage,
+	getSavedCase,
+	listCasesNotRun,
+	type SavedCase,
+	setCaseMessage,
+} from "./saved-cases";
 import type { Db } from "./state";
 import { refused } from "./turn-refusals";
 
@@ -283,6 +290,27 @@ export class RegistryEvaluations {
 		const run = zodParse(id, runId);
 		if (this.#moving() || this.#forgotten()) return [];
 		return listCaseRuns(this.#db, run);
+	}
+
+	getSavedCase(runId: string): SavedCase | null {
+		const run = zodParse(id, runId);
+		if (this.#moving() || this.#forgotten()) return null;
+		return getSavedCase(this.#db, run);
+	}
+
+	setCaseMessage(runId: string, message: string): boolean {
+		const run = zodParse(id, runId);
+		const text = v.parse(caseMessage, message);
+		return this.#write(() => {
+			if (this.#moving() || this.#forgotten()) return false;
+			return setCaseMessage(this.#db, run, text);
+		});
+	}
+
+	listCasesNotRun(agentId: string) {
+		const agent = zodParse(id, agentId);
+		if (this.#moving() || this.#forgotten()) return [];
+		return listCasesNotRun(this.#db, agent);
 	}
 
 	saveEvaluationDraft(runId: string) {

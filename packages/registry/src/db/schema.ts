@@ -812,6 +812,8 @@ export const evaluationDrafts = sqliteTable("evaluation_drafts", {
 	createdAt: integer("created_at").notNull(),
 	editRevision: text("edit_revision"),
 	expectation: text("expectation", { mode: "json" }).$type<RunEvaluationExpectation>(),
+	/** What the case is run again with, written by an owner or admin. Null until they write it. */
+	message: text("message"),
 });
 
 /**

@@ -151,6 +151,7 @@ it("runs a case at its pinned commit, with its setup stored and nothing that wri
 			status: "running",
 			setupDigest: preview.manifest.digest,
 			startedAt: expect.any(Number),
+			error: null,
 		},
 	]);
 });
@@ -202,4 +203,81 @@ it("refuses a case run over the workspace's budget", async () => {
 		status: "refused",
 		message: expect.stringMatching(/budget|limit|cap/i),
 	});
+});
+
+const finished = (status: "succeeded" | "failed" | "stopped", error: string | null = null) => ({
+	status,
+	error,
+	steps: 1,
+	inputTokens: 0,
+	outputTokens: 0,
+	cachedInputTokens: 0,
+	cost: null,
+	endedAt: Date.now(),
+});
+
+it("keeps the message a case is run with, which starts empty", async () => {
+	const stub = registry();
+	const { runId } = await savedCase(stub);
+	expect(await stub.getSavedCase(runId)).toEqual({ message: null, runs: [] });
+	expect(await stub.setCaseMessage(runId, "  Add the greeting  ")).toBe(true);
+	expect((await stub.getSavedCase(runId))?.message).toBe("Add the greeting");
+	expect(await stub.setCaseMessage("no-such-run", "Add the greeting")).toBe(false);
+	expect(await stub.getSavedCase("no-such-run")).toBeNull();
+	await expect(
+		runInDurableObject(stub, (instance) => instance.setCaseMessage(runId, "   ")),
+	).rejects.toThrow();
+});
+
+it("names the cases not run with the setup of today, until one runs, and again after a change", async () => {
+	const stub = registry();
+	const { runId, agent, input } = await savedCase(stub);
+	const notRun = async () => (await stub.listCasesNotRun(agent.id)).map((each) => each.runId);
+	// The run it was saved from had this setup.
+	expect(await notRun()).toEqual([]);
+
+	await stub.updateAgent(
+		agent.id,
+		v.parse(agentDefinitionInput, { ...input, model: "claude-opus-5-5" }),
+		agent.updatedAt,
+	);
+	expect(await notRun()).toEqual([runId]);
+
+	// A conversation that no message was sent to is not a run.
+	const conversation = await started(stub, runId);
+	expect(await notRun()).toEqual([runId]);
+	const turn = await begin(stub, conversation);
+	expect(await notRun()).toEqual([]);
+	await stub.finishRun(turn.runId, finished("stopped", "The commit is gone"));
+	expect(await notRun()).toEqual([]);
+	expect((await stub.getSavedCase(runId))?.runs).toEqual([
+		expect.objectContaining({
+			runId: turn.runId,
+			status: "stopped",
+			error: "The commit is gone",
+			currentSetup: true,
+		}),
+	]);
+
+	const changed = (await stub.listAgents()).find((each) => each.id === agent.id);
+	await stub.updateAgent(
+		agent.id,
+		v.parse(agentDefinitionInput, { ...input, model: "claude-haiku-5-5" }),
+		changed?.updatedAt ?? 0,
+	);
+	expect(await notRun()).toEqual([runId]);
+	expect((await stub.getSavedCase(runId))?.runs).toEqual([
+		expect.objectContaining({ currentSetup: false }),
+	]);
+});
+
+it("asks for no run while the agent's setup cannot run a case", async () => {
+	const stub = registry();
+	const { agent, input } = await savedCase(stub);
+	await stub.updateAgent(
+		agent.id,
+		v.parse(agentDefinitionInput, { ...input, memory: true }),
+		agent.updatedAt,
+	);
+	expect(await stub.listCasesNotRun(agent.id)).toEqual([]);
 });

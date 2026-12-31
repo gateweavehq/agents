@@ -26,6 +26,7 @@ import {
 	tokensUsed,
 } from "#/components/runs/run-labels";
 import { RunTrace } from "#/components/runs/run-trace";
+import { SavedCaseRuns } from "#/components/runs/saved-case";
 import { DateTime } from "#/components/time";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
@@ -56,9 +57,14 @@ function RunPage() {
 	const { slug } = useWorkspace();
 	const data = Route.useLoaderData();
 	const navigate = useNavigate();
+	const router = useRouter();
 	useDocumentTitle(data ? `Run of ${data.run.agentName}` : "Run");
 	// Runs it led to may go on after it, as a report's does.
-	useRefreshWhile(data?.run.status === "running" || (data?.run.total.running ?? 0) > 0);
+	useRefreshWhile(
+		data?.run.status === "running" ||
+			(data?.run.total.running ?? 0) > 0 ||
+			(data?.savedCase?.runs.some((each) => each.status === "running") ?? false),
+	);
 
 	async function replay(step: number) {
 		if (!data) return;
@@ -161,6 +167,17 @@ function RunPage() {
 					draft={data.evaluationDraft}
 					setup={data.evaluationSetup}
 					expectation={data.evaluationExpectation}
+				/>
+			)}
+			{data.savedCase && (
+				<SavedCaseRuns
+					key={`case-${run.id}`}
+					slug={slug}
+					runId={run.id}
+					savedCase={data.savedCase}
+					onChange={() =>
+						router.invalidate({ filter: (match) => match.routeId === Route.id, sync: true })
+					}
 				/>
 			)}
 			{run.total.runs > 1 && (

@@ -492,6 +492,8 @@ export interface CaseRun {
 	/** The digest of the run's setup manifest; null when none could be captured. */
 	setupDigest: string | null;
 	startedAt: number;
+	/** Why it failed or stopped, such as a commit that GitHub no longer has. */
+	error: string | null;
 }
 
 /** The runs of one saved case, oldest first. */
@@ -502,6 +504,7 @@ export function listCaseRuns(db: Db, caseId: string): CaseRun[] {
 			status: runs.status,
 			setup: runs.evaluationSetup,
 			startedAt: runs.startedAt,
+			error: runs.error,
 		})
 		.from(runs)
 		.where(eq(runs.caseOf, caseId))

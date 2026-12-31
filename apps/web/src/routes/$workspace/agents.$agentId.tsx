@@ -15,6 +15,7 @@ import { MessagesSquare, Pencil, Trash2 } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { toast } from "sonner";
 import { AgentDialog } from "#/components/registry/agent-dialogs";
+import { CasesNotRun } from "#/components/registry/cases-not-run";
 import { KindLabel, RuntimeBadge } from "#/components/registry/labels";
 import { McpOAuthStatus, useMcpOAuthHealth } from "#/components/registry/mcp-oauth-health";
 import {
@@ -38,6 +39,7 @@ import {
 	resumeAgent,
 	updateAgent,
 } from "#/lib/registry";
+import { getCasesNotRun } from "#/lib/runs";
 import { sandboxCopy } from "#/lib/sandbox-copy";
 import { useDocumentTitle } from "#/lib/title";
 import { getTriggers } from "#/lib/triggers";
@@ -46,13 +48,14 @@ import { zodShapedValidator } from "#/lib/validator";
 export const Route = createFileRoute("/$workspace/agents/$agentId")({
 	validateSearch: zodShapedValidator(trackConnectedSearch),
 	loader: async ({ params }) => {
-		const [detail, library, keys, triggers] = await Promise.all([
+		const [detail, library, keys, triggers, casesNotRun] = await Promise.all([
 			getAgent({ data: { slug: params.workspace, agentId: params.agentId } }),
 			getLibrary({ data: params.workspace }),
 			getProviderKeys({ data: params.workspace }),
 			getTriggers({
 				data: { slug: params.workspace, target: { kind: "agent", agentId: params.agentId } },
 			}),
+			getCasesNotRun({ data: { slug: params.workspace, agentId: params.agentId } }),
 		]);
 		return (
 			detail && {
@@ -63,6 +66,7 @@ export const Route = createFileRoute("/$workspace/agents/$agentId")({
 				sandboxIdleMinutes: keys?.sandboxIdleMinutes ?? SANDBOX_IDLE_MINUTES,
 				// Null for members: owners and admins manage triggers.
 				triggers,
+				casesNotRun,
 			}
 		);
 	},
@@ -114,6 +118,7 @@ function AgentPage() {
 					</div>
 				)}
 			</header>
+			<CasesNotRun slug={slug} cases={data.casesNotRun} />
 			{definition ? (
 				<Definition definition={definition} admin={admin} health={health} />
 			) : (
