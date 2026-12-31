@@ -103,6 +103,8 @@ BETTER_AUTH_SECRET=
 # DURABLE_OBJECT_JURISDICTION=
 # Never set in a self-hosted deployment: the public demo environment's own switch.
 # AGENTS_DEMO=
+# 1 lets owners and admins download their workspace as a file (docs/workspace-export.md).
+# AGENTS_WORKSPACE_EXPORT=
 # The exact HTTPS origin of the Gateweave Mail deployment whose signed events a drafting agent
 # takes, with no trailing slash, such as https://mail.example.com.
 # AGENTS_MAIL_ORIGIN=

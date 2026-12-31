@@ -97,6 +97,8 @@ export function auditSentence(event: AuditEvent, people: People): string {
 			if (slug) parts.push(`moved the workspace to /${slug}`);
 			return parts.join(" and ") || "changed the workspace";
 		}
+		case "workspace.exported":
+			return "downloaded the workspace's configuration export";
 		case "invitation.created": {
 			const to = target.label ?? "an address since forgotten";
 			const role = text(detail.role) ?? "member";

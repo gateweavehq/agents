@@ -53,6 +53,7 @@ import { Route as WorkspaceTeamsTeamIdRouteImport } from './routes/$workspace/te
 import { Route as WorkspaceWikiIndexRouteImport } from './routes/$workspace/wiki.index'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiDevinWatchdogWorkspaceRouteImport } from './routes/api/devin-watchdog/$workspace'
+import { Route as ApiExportWorkspaceRouteImport } from './routes/api/export/$workspace'
 import { Route as ApiGithubCallbackRouteImport } from './routes/api/github/callback'
 import { Route as ApiGithubInstallRouteImport } from './routes/api/github/install'
 import { Route as ApiGithubSetupRouteImport } from './routes/api/github/setup'
@@ -293,6 +294,11 @@ const ApiDevinWatchdogWorkspaceRoute =
     path: '/api/devin-watchdog/$workspace',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiExportWorkspaceRoute = ApiExportWorkspaceRouteImport.update({
+  id: '/api/export/$workspace',
+  path: '/api/export/$workspace',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiGithubCallbackRoute = ApiGithubCallbackRouteImport.update({
   id: '/api/github/callback',
   path: '/api/github/callback',
@@ -388,6 +394,7 @@ export interface FileRoutesByFullPath {
   '/$workspace/teams/$teamId': typeof WorkspaceTeamsTeamIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/devin-watchdog/$workspace': typeof ApiDevinWatchdogWorkspaceRoute
+  '/api/export/$workspace': typeof ApiExportWorkspaceRoute
   '/api/github/callback': typeof ApiGithubCallbackRoute
   '/api/github/install': typeof ApiGithubInstallRoute
   '/api/github/setup': typeof ApiGithubSetupRoute
@@ -442,6 +449,7 @@ export interface FileRoutesByTo {
   '/$workspace/teams/$teamId': typeof WorkspaceTeamsTeamIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/devin-watchdog/$workspace': typeof ApiDevinWatchdogWorkspaceRoute
+  '/api/export/$workspace': typeof ApiExportWorkspaceRoute
   '/api/github/callback': typeof ApiGithubCallbackRoute
   '/api/github/install': typeof ApiGithubInstallRoute
   '/api/github/setup': typeof ApiGithubSetupRoute
@@ -500,6 +508,7 @@ export interface FileRoutesById {
   '/$workspace/teams/$teamId': typeof WorkspaceTeamsTeamIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/devin-watchdog/$workspace': typeof ApiDevinWatchdogWorkspaceRoute
+  '/api/export/$workspace': typeof ApiExportWorkspaceRoute
   '/api/github/callback': typeof ApiGithubCallbackRoute
   '/api/github/install': typeof ApiGithubInstallRoute
   '/api/github/setup': typeof ApiGithubSetupRoute
@@ -559,6 +568,7 @@ export interface FileRouteTypes {
     | '/$workspace/teams/$teamId'
     | '/api/auth/$'
     | '/api/devin-watchdog/$workspace'
+    | '/api/export/$workspace'
     | '/api/github/callback'
     | '/api/github/install'
     | '/api/github/setup'
@@ -613,6 +623,7 @@ export interface FileRouteTypes {
     | '/$workspace/teams/$teamId'
     | '/api/auth/$'
     | '/api/devin-watchdog/$workspace'
+    | '/api/export/$workspace'
     | '/api/github/callback'
     | '/api/github/install'
     | '/api/github/setup'
@@ -670,6 +681,7 @@ export interface FileRouteTypes {
     | '/$workspace/teams/$teamId'
     | '/api/auth/$'
     | '/api/devin-watchdog/$workspace'
+    | '/api/export/$workspace'
     | '/api/github/callback'
     | '/api/github/install'
     | '/api/github/setup'
@@ -705,6 +717,7 @@ export interface RootRouteChildren {
   InviteIndexRoute: typeof InviteIndexRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiDevinWatchdogWorkspaceRoute: typeof ApiDevinWatchdogWorkspaceRoute
+  ApiExportWorkspaceRoute: typeof ApiExportWorkspaceRoute
   ApiGithubCallbackRoute: typeof ApiGithubCallbackRoute
   ApiGithubInstallRoute: typeof ApiGithubInstallRoute
   ApiGithubSetupRoute: typeof ApiGithubSetupRoute
@@ -1027,6 +1040,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiDevinWatchdogWorkspaceRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/export/$workspace': {
+      id: '/api/export/$workspace'
+      path: '/api/export/$workspace'
+      fullPath: '/api/export/$workspace'
+      preLoaderRoute: typeof ApiExportWorkspaceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/github/callback': {
       id: '/api/github/callback'
       path: '/api/github/callback'
@@ -1217,6 +1237,7 @@ const rootRouteChildren: RootRouteChildren = {
   InviteIndexRoute: InviteIndexRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiDevinWatchdogWorkspaceRoute: ApiDevinWatchdogWorkspaceRoute,
+  ApiExportWorkspaceRoute: ApiExportWorkspaceRoute,
   ApiGithubCallbackRoute: ApiGithubCallbackRoute,
   ApiGithubInstallRoute: ApiGithubInstallRoute,
   ApiGithubSetupRoute: ApiGithubSetupRoute,
