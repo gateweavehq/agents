@@ -92,20 +92,24 @@ const listCursor = object({
 export const CODE_LIST_CURSOR_MAX = 8192;
 
 const encoder = new TextEncoder();
-const keys = new Map<string, Promise<CryptoKey>>();
+/**
+ * Each secret's key, made once for the isolate. Only a finished key is kept, never its promise: the
+ * runtime settles a promise only in the request that made it, so one from a cancelled request would
+ * leave every later request waiting. Requests at the same moment each make their own.
+ */
+const keys = new Map<string, CryptoKey>();
 
-function keyFor(secret: string) {
-	let key = keys.get(secret);
-	if (!key) {
-		key = crypto.subtle.importKey(
-			"raw",
-			encoder.encode(`gateweave-agents/code-mcp/${secret}`),
-			{ name: "HMAC", hash: "SHA-256" },
-			false,
-			["sign", "verify"],
-		);
-		keys.set(secret, key);
-	}
+async function keyFor(secret: string): Promise<CryptoKey> {
+	const kept = keys.get(secret);
+	if (kept) return kept;
+	const key = await crypto.subtle.importKey(
+		"raw",
+		encoder.encode(`gateweave-agents/code-mcp/${secret}`),
+		{ name: "HMAC", hash: "SHA-256" },
+		false,
+		["sign", "verify"],
+	);
+	keys.set(secret, key);
 	return key;
 }
 
