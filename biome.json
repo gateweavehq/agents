@@ -14,7 +14,8 @@
 			"!**/drizzle/meta",
 			"!**/migrations/meta",
 			"!setups/*/servers",
-			"!setups/*/**/*.md"
+			"!setups/*/**/*.md",
+			"!scripts/check-kept-promises.mjs"
 		]
 	},
 	"formatter": {
