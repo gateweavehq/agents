@@ -23,12 +23,9 @@ function settings(instance: RegistryDO): Record<string, unknown> {
 	return (instance as unknown as { env: Record<string, unknown> }).env;
 }
 
-async function begin(
-	stub: Stub,
-	conversation: string,
-	whilePreparing?: (instance: RegistryDO, storage: DurableObjectStorage) => void,
-) {
-	const turn = await runInDurableObject(stub, async (instance, { storage }) => {
+/** Begins a turn where the server offers sandboxes, so a refusal is about the case. */
+function attempt(stub: Stub, conversation: string) {
+	return runInDurableObject(stub, async (instance) => {
 		const bindings = settings(instance);
 		const original = { ...bindings };
 		Object.assign(bindings, {
@@ -37,9 +34,7 @@ async function begin(
 			GITHUB_APP_PRIVATE_KEY: "test-only",
 		});
 		try {
-			const pending = instance.beginTurn(conversation, "Private user message");
-			whilePreparing?.(instance, storage);
-			return await pending;
+			return await instance.beginTurn(conversation, "Private user message");
 		} finally {
 			for (const key of ["SANDBOX", "GITHUB_APP_ID", "GITHUB_APP_PRIVATE_KEY"]) {
 				if (key in original) bindings[key] = original[key];
@@ -47,6 +42,10 @@ async function begin(
 			}
 		}
 	});
+}
+
+async function begin(stub: Stub, conversation: string) {
+	const turn = await attempt(stub, conversation);
 	if ("status" in turn) throw new Error(turn.message);
 	return turn;
 }
@@ -171,7 +170,10 @@ it("takes one message, and is not replayed as an ordinary run", async () => {
 		cost: null,
 		endedAt: Date.now(),
 	});
-	expect(await stub.beginTurn(conversation, "Again")).toMatchObject({ status: "refused" });
+	expect(await attempt(stub, conversation)).toMatchObject({
+		status: "refused",
+		message: expect.stringContaining("it takes one message"),
+	});
 	expect(await stub.replayRun(turn.runId, 0, member, true)).toMatchObject({ status: "refused" });
 });
 
@@ -184,7 +186,10 @@ it("refuses a case whose agent may now write outside the sandbox", async () => {
 		agent.updatedAt,
 	);
 	const conversation = await started(stub, runId);
-	expect(await stub.beginTurn(conversation, "Run it")).toMatchObject({ status: "refused" });
+	expect(await attempt(stub, conversation)).toMatchObject({
+		status: "refused",
+		message: expect.stringContaining("This case cannot be run: the agent's setup gives"),
+	});
 	expect(await stub.listCaseRuns(runId)).toEqual([]);
 });
 
@@ -193,5 +198,8 @@ it("refuses a case run over the workspace's budget", async () => {
 	const { runId } = await savedCase(stub);
 	const conversation = await started(stub, runId);
 	await stub.setModelKeyCaps({ daily: "0", monthly: "" });
-	expect(await stub.beginTurn(conversation, "Run it")).toMatchObject({ status: "refused" });
+	expect(await attempt(stub, conversation)).toMatchObject({
+		status: "refused",
+		message: expect.stringMatching(/budget|limit|cap/i),
+	});
 });

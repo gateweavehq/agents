@@ -1,5 +1,9 @@
 import { env } from "cloudflare:workers";
-import { EVALUATION_RUNNER_POLICY, EVALUATION_TOOL_POLICY } from "@gateweave/agents-model";
+import {
+	CHANGES_PART,
+	EVALUATION_RUNNER_POLICY,
+	EVALUATION_TOOL_POLICY,
+} from "@gateweave/agents-model";
 import { getAgentByName } from "agents";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { conversationName } from "../src";
@@ -99,6 +103,26 @@ describe("a case run", () => {
 			commit: COMMIT,
 		});
 		expect(run?.setupDigest).toMatch(/^[0-9a-f]{64}$/);
+	});
+
+	it("shows what it changed, though nothing is pushed", async () => {
+		const { stub, machine } = await startedCase();
+		const changes = {
+			files: [
+				{ path: "seen-in-the-summary.ts", status: "added" as const, additions: 1, deletions: 0 },
+			],
+			truncated: false,
+		};
+		await machine.answerTurnChanges(["c".repeat(40)], [changes]);
+		fakeModel(() => anthropicStream("Done."));
+		const socket = await connect(stub);
+		let sent = "";
+		socket.addEventListener("message", ({ data }) => {
+			sent += String(data);
+		});
+		await ask(socket, "Run the case");
+		await vi.waitFor(() => expect(sent).toContain("seen-in-the-summary.ts"));
+		expect(sent).toContain(CHANGES_PART);
 	});
 
 	it("stops, without a failed case, when the commit is gone", async () => {

@@ -1194,6 +1194,11 @@ ${runPageNote(runs, turn.runId)}`
 					// Whether a sandbox tool ran this turn: only then is there a checkout whose
 					// changes are summed, and only then may the fallback below ask for its base.
 					let sandboxTouched = false;
+					// A case run is checked out already, and its tools are not wrapped below.
+					if (caseRun) {
+						sandboxTouched = true;
+						await captureChangesBase();
+					}
 					const checkedOut =
 						sandbox && repository && !review && !caseRun
 							? withCheckout(sandbox, repository, branch, {
