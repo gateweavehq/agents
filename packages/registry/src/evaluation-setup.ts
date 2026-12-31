@@ -22,7 +22,7 @@ import {
 	evaluationDrafts,
 	runs,
 } from "./db/schema";
-import { agentRepository } from "./definitions";
+import { agentRepository, agentSnapshot } from "./definitions";
 import { assetHash, stateDigest, textBlobId } from "./hash";
 import { getAssetVersion } from "./queries";
 import type { Db } from "./state";
@@ -167,6 +167,19 @@ export function sealEvaluationSetup(candidate: Candidate): RunEvaluationSetup {
 	return manifest.success
 		? { manifest: manifest.output, repositoryId: candidate.repository.externalId }
 		: { reason: "capture-unavailable" };
+}
+
+/**
+ * The digest a case run of this agent would capture now, to tell whether a case has run with its
+ * setup. Null when the setup cannot be captured, so no case can be run with it.
+ */
+export function currentSetupDigest(db: Db, agentId: string): string | null {
+	const agent = agentSnapshot(db, agentId);
+	if (!agent) return null;
+	const candidate = evaluationCandidate(db, agent);
+	if (typeof candidate === "string") return null;
+	const setup = sealEvaluationSetup(candidate);
+	return "manifest" in setup ? setup.manifest.digest : null;
 }
 
 export function getEvaluationSetup(db: Db, runId: string): EvaluationSetupPreview | null {

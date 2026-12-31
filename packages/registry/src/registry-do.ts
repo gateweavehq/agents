@@ -3090,6 +3090,18 @@ export class RegistryDO extends DurableObject {
 		return this.#evaluations.listCaseRuns(runId);
 	}
 
+	getSavedCase(runId: string) {
+		return this.#evaluations.getSavedCase(runId);
+	}
+
+	setCaseMessage(runId: string, message: string) {
+		return this.#evaluations.setCaseMessage(runId, message);
+	}
+
+	listCasesNotRun(agentId: string) {
+		return this.#evaluations.listCasesNotRun(agentId);
+	}
+
 	removeEvaluationDraft(runId: string): void {
 		this.#evaluations.removeEvaluationDraft(runId);
 	}

@@ -1992,13 +1992,14 @@ and exact tool replay are outside the claim.
 
 ### Case runs
 
-A saved case whose setup is pinnable can be run again (`startCaseRun`, registry only for now:
-no page or server function calls it yet). An owner or admin starts one case by hand, which opens a
-conversation marked with the case (`conversations.case_of`). Its one message is theirs to write:
-nothing of the case's conversation is copied. The turn is admitted like any other, so pauses,
+A saved case whose setup is pinnable can be run again (`startCaseRun`). An owner or admin writes
+the message once on the case's run page (`evaluation_drafts.message`, empty until then) and starts
+a run there, which opens a conversation marked with the case (`conversations.case_of`) and takes
+the message as its one turn: nothing of the case's conversation is copied. The turn is admitted like any other, so pauses,
 limits and budgets apply, and only if its own setup is captured, with no memory, environment set or
 MCP server, on the case's repository. The run keeps the case (`runs.case_of`) and its setup digest,
 which `listCaseRuns` reads to tell whether the case already ran for a setup. It cannot be replayed.
+An agent's page names the cases that have not run with the digest its setup would capture now.
 
 A case run publishes nothing. The turn has the sandbox's tools alone: no MCP server, team edge,
 memory or `open_pull_request` is connected. Its sandbox checks out the case's commit detached and

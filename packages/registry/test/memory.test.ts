@@ -221,6 +221,7 @@ describe("memory on the Memory page", () => {
 			storage.sql.exec("ALTER TABLE repositories DROP COLUMN code_readable_installation");
 			storage.sql.exec("ALTER TABLE conversations DROP COLUMN case_of");
 			storage.sql.exec("ALTER TABLE runs DROP COLUMN case_of");
+			storage.sql.exec("ALTER TABLE evaluation_drafts DROP COLUMN message");
 			storage.sql.exec("DELETE FROM __drizzle_migrations WHERE created_at >= ?", migration.when);
 		});
 		await runInDurableObject(stub, (_instance, state) => state.abort("restart")).catch(() => {});

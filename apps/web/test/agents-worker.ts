@@ -281,6 +281,11 @@ export interface RegistryStub {
 	finishRun(runId: string, finish: RunFinish): Promise<boolean>;
 	listRuns(options?: { startedBy?: string; before?: RunCursor }): Promise<TotaledRun[]>;
 	getRun(runId: string): Promise<TotaledRun | null>;
+	saveEvaluationDraft(runId: string): Promise<unknown>;
+	pauseAgent(agentId: string, by: string): Promise<unknown>;
+	listCaseRuns(caseId: string): Promise<{ runId: string; status: string }[]>;
+	listAgents(): Promise<Agent[]>;
+	resumeAgent(agentId: string): Promise<boolean>;
 	getEvaluationDraft(runId: string): Promise<EvaluationDraft | null>;
 	listNestedRuns(runId: string): Promise<TotaledRun[]>;
 	runUsage(since: number): Promise<RunUsage>;
