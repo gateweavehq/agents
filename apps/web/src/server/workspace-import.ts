@@ -11,6 +11,7 @@ import {
 	ImportContentCollector,
 	WORKSPACE_IMPORT_APPLIED_TYPES,
 	WORKSPACE_IMPORT_LIMITS,
+	WORKSPACE_IMPORT_PARTS,
 	WorkspaceImportCheck,
 	type WorkspaceImportLimits,
 	WorkspaceImportProblem,
@@ -92,8 +93,9 @@ export async function checkImport(request: Request, slug: string): Promise<Respo
 			target: { type: "workspace", id: membership.workspaceId, label: membership.workspaceName },
 			detail: {
 				sha256,
-				agents: plan.create.agents.length,
-				instructions: plan.create.instructions.length,
+				...Object.fromEntries(
+					WORKSPACE_IMPORT_PARTS.map((part) => [part, plan.create[part].length]),
+				),
 			},
 		});
 		const done = await registry.importWorkspace({ ...asked, confirm });

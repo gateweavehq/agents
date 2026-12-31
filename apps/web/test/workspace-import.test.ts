@@ -216,7 +216,7 @@ it("applies the agents and instructions after a dry run, once, paused and with n
 	expect(dry.body.plan).toMatchObject({
 		state: "new",
 		create: { instructions: ["Rules"], agents: ["Old pin", "New pin"] },
-		leftOff: [{ agent: "New pin", settings: ["outside tasks"] }],
+		leftOff: [{ type: "agents", name: "New pin", settings: ["outside tasks"] }],
 	});
 	expect(await target.listAgents()).toHaveLength(0);
 	expect(await audit()).toEqual({ n: 0 });
@@ -278,7 +278,7 @@ it("asks again when the workspace changed, and leaves nothing of a refused recor
 
 	const dry = await check(owner, "refuse-target", file);
 	expect(dry.body.plan.create.agents).toEqual(["Good"]);
-	expect(dry.body.plan.cannot).toMatchObject([{ type: "agent", name: "Bad" }]);
+	expect(dry.body.plan.cannot).toMatchObject([{ type: "agents", name: "Bad" }]);
 
 	await target.createLibraryAsset({ kind: "prompt", name: "Mine", text: "Made meanwhile." });
 	const late = await apply(owner, "refuse-target", file, dry.body.confirm);
@@ -291,6 +291,113 @@ it("asks again when the workspace changed, and leaves nothing of a refused recor
 	const done = await apply(owner, "refuse-fresh", file, next.body.confirm);
 	expect(done.body.applied).toBe(true);
 	expect((await fresh.listAgents()).map((agent) => agent.name)).toEqual(["Good"]);
+});
+
+it("brings teams, setups, MCP servers without secrets and environment names", async () => {
+	const owner = await signUp(agents, origin, "pia-import");
+	const sourceId = await createWorkspace(agents, origin, owner.headers, "parts-source");
+	const source = await agents.registry(sourceId);
+	const rules = await source.createLibraryAsset({
+		kind: "instructions",
+		name: "Rules",
+		text: "Be brief.",
+	});
+	const environment = await source.createEnvSet({
+		name: "Production",
+		variables: { REGION: "value-that-stays-behind" },
+		secrets: ["API_TOKEN"],
+	});
+	const server = await source.createMcpServer({
+		name: "Docs",
+		transport: "http",
+		url: "https://mcp.example.com/mcp",
+		headers: [
+			// biome-ignore lint/suspicious/noTemplateCurlyInString: the reference people write
+			{ name: "Authorization", value: "Bearer ${API_TOKEN}" },
+			// biome-ignore lint/suspicious/noTemplateCurlyInString: the reference people write
+			{ name: "X-Other", value: "${OTHER}" },
+		],
+	});
+	const lead = await source.createAgent({ ...plain, name: "Lead", instructions: null });
+	const helper = await source.createAgent({ ...plain, name: "Helper", instructions: null });
+	const inner = await source.createTeam({ name: "Inner", description: null, lead: helper.id });
+	const outer = await source.createTeam({ name: "Outer", description: null, lead: lead.id });
+	await source.setTeamGraph(outer.id, {
+		lead: lead.id,
+		members: [
+			{ kind: "agent", id: lead.id },
+			{ kind: "team", id: inner.id },
+		],
+		edges: [{ from: lead.id, to: inner.id, kind: "delegate" }],
+	});
+	const setup = await source.createSetup({
+		name: "Starter",
+		description: null,
+		runtimes: ["claude-code"],
+	});
+	await source.setSetupAssets(setup.id, [
+		{ assetId: rules, version: 1 },
+		{ assetId: server, version: 1 },
+		{ assetId: environment, version: 1 },
+	]);
+	// A header the app would not write: a value typed into the file itself.
+	const lines = (await exportOf(owner, "parts-source")).trimEnd().split("\n");
+	// biome-ignore lint/suspicious/noTemplateCurlyInString: the reference in the file
+	const file = sealed(lines.map((line) => line.replace("${OTHER}", "literal-header-secret")));
+	expect(file).toContain("literal-header-secret");
+
+	const targetId = await createWorkspace(agents, origin, owner.headers, "parts-target");
+	const target = await agents.registry(targetId);
+	const dry = await check(owner, "parts-target", file);
+	expect(dry.status, dry.text).toBe(200);
+	expect(dry.body.plan.create).toEqual({
+		instructions: ["Rules"],
+		environmentSets: ["Production"],
+		mcpServers: ["Docs"],
+		agents: ["Lead", "Helper"],
+		teams: ["Inner", "Outer"],
+		setups: ["Starter"],
+	});
+	expect(dry.body.plan.cannot).toEqual([]);
+	expect(dry.body.plan.leftOff).toEqual([
+		{
+			type: "environmentSets",
+			name: "Production",
+			settings: ["the value of REGION", "the value of API_TOKEN"],
+		},
+		{
+			type: "mcpServers",
+			name: "Docs",
+			settings: ["a sign-in or key, if the server asks for one", "the header X-Other"],
+		},
+	]);
+	expect(dry.text).not.toContain("value-that-stays-behind");
+	expect(dry.text).not.toContain("literal-header-secret");
+	expect(await target.listTeams()).toHaveLength(0);
+
+	const done = await apply(owner, "parts-target", file, dry.body.confirm);
+	expect(done.body.applied, JSON.stringify(done.body)).toBe(true);
+	const stored = JSON.stringify([
+		await target.listEnvSets(),
+		await target.listMcpServers(),
+		await exportOf(owner, "parts-target"),
+	]);
+	expect(stored).not.toContain("value-that-stays-behind");
+	expect(stored).not.toContain("literal-header-secret");
+	const made = await target.listTeams();
+	expect(made.map((each) => [each.team.name, each.lead.name, each.members])).toEqual([
+		["Inner", "Helper", 1],
+		["Outer", "Lead", 2],
+	]);
+	const [docs] = await target.listMcpServers();
+	expect(docs?.agents).toEqual([]);
+	const applied = await exportOf(owner, "parts-target");
+	expect(applied.match(/"type":"setup_asset"/g)).toHaveLength(3);
+	expect(applied.match(/"type":"team_edge"/g)).toHaveLength(1);
+
+	const again = await check(owner, "parts-target", file);
+	expect(again.body.plan.state).toBe("already");
+	expect(again.body.plan.exists.teams).toEqual(["Inner", "Outer"]);
 });
 
 it("is for owners and admins of the workspace, from the app, while the export is on", async () => {

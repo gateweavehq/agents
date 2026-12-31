@@ -42,6 +42,7 @@ import { Route as WorkspaceSettingsIndexRouteImport } from './routes/$workspace/
 import { Route as WorkspaceSettingsAuditRouteImport } from './routes/$workspace/settings.audit'
 import { Route as WorkspaceSettingsGithubRouteImport } from './routes/$workspace/settings.github'
 import { Route as WorkspaceSettingsGitlabRouteImport } from './routes/$workspace/settings.gitlab'
+import { Route as WorkspaceSettingsImportRouteImport } from './routes/$workspace/settings.import'
 import { Route as WorkspaceSettingsMembersRouteImport } from './routes/$workspace/settings.members'
 import { Route as WorkspaceSettingsModelsRouteImport } from './routes/$workspace/settings.models'
 import { Route as WorkspaceSettingsTelemetryRouteImport } from './routes/$workspace/settings.telemetry'
@@ -236,6 +237,11 @@ const WorkspaceSettingsGitlabRoute = WorkspaceSettingsGitlabRouteImport.update({
   path: '/gitlab',
   getParentRoute: () => WorkspaceSettingsRoute,
 } as any)
+const WorkspaceSettingsImportRoute = WorkspaceSettingsImportRouteImport.update({
+  id: '/import',
+  path: '/import',
+  getParentRoute: () => WorkspaceSettingsRoute,
+} as any)
 const WorkspaceSettingsMembersRoute =
   WorkspaceSettingsMembersRouteImport.update({
     id: '/members',
@@ -392,6 +398,7 @@ export interface FileRoutesByFullPath {
   '/$workspace/settings/audit': typeof WorkspaceSettingsAuditRoute
   '/$workspace/settings/github': typeof WorkspaceSettingsGithubRoute
   '/$workspace/settings/gitlab': typeof WorkspaceSettingsGitlabRoute
+  '/$workspace/settings/import': typeof WorkspaceSettingsImportRoute
   '/$workspace/settings/members': typeof WorkspaceSettingsMembersRoute
   '/$workspace/settings/models': typeof WorkspaceSettingsModelsRoute
   '/$workspace/settings/telemetry': typeof WorkspaceSettingsTelemetryRoute
@@ -448,6 +455,7 @@ export interface FileRoutesByTo {
   '/$workspace/settings/audit': typeof WorkspaceSettingsAuditRoute
   '/$workspace/settings/github': typeof WorkspaceSettingsGithubRoute
   '/$workspace/settings/gitlab': typeof WorkspaceSettingsGitlabRoute
+  '/$workspace/settings/import': typeof WorkspaceSettingsImportRoute
   '/$workspace/settings/members': typeof WorkspaceSettingsMembersRoute
   '/$workspace/settings/models': typeof WorkspaceSettingsModelsRoute
   '/$workspace/settings/telemetry': typeof WorkspaceSettingsTelemetryRoute
@@ -508,6 +516,7 @@ export interface FileRoutesById {
   '/$workspace/settings/audit': typeof WorkspaceSettingsAuditRoute
   '/$workspace/settings/github': typeof WorkspaceSettingsGithubRoute
   '/$workspace/settings/gitlab': typeof WorkspaceSettingsGitlabRoute
+  '/$workspace/settings/import': typeof WorkspaceSettingsImportRoute
   '/$workspace/settings/members': typeof WorkspaceSettingsMembersRoute
   '/$workspace/settings/models': typeof WorkspaceSettingsModelsRoute
   '/$workspace/settings/telemetry': typeof WorkspaceSettingsTelemetryRoute
@@ -569,6 +578,7 @@ export interface FileRouteTypes {
     | '/$workspace/settings/audit'
     | '/$workspace/settings/github'
     | '/$workspace/settings/gitlab'
+    | '/$workspace/settings/import'
     | '/$workspace/settings/members'
     | '/$workspace/settings/models'
     | '/$workspace/settings/telemetry'
@@ -625,6 +635,7 @@ export interface FileRouteTypes {
     | '/$workspace/settings/audit'
     | '/$workspace/settings/github'
     | '/$workspace/settings/gitlab'
+    | '/$workspace/settings/import'
     | '/$workspace/settings/members'
     | '/$workspace/settings/models'
     | '/$workspace/settings/telemetry'
@@ -684,6 +695,7 @@ export interface FileRouteTypes {
     | '/$workspace/settings/audit'
     | '/$workspace/settings/github'
     | '/$workspace/settings/gitlab'
+    | '/$workspace/settings/import'
     | '/$workspace/settings/members'
     | '/$workspace/settings/models'
     | '/$workspace/settings/telemetry'
@@ -976,6 +988,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspaceSettingsGitlabRouteImport
       parentRoute: typeof WorkspaceSettingsRoute
     }
+    '/$workspace/settings/import': {
+      id: '/$workspace/settings/import'
+      path: '/import'
+      fullPath: '/$workspace/settings/import'
+      preLoaderRoute: typeof WorkspaceSettingsImportRouteImport
+      parentRoute: typeof WorkspaceSettingsRoute
+    }
     '/$workspace/settings/members': {
       id: '/$workspace/settings/members'
       path: '/members'
@@ -1165,6 +1184,7 @@ interface WorkspaceSettingsRouteChildren {
   WorkspaceSettingsAuditRoute: typeof WorkspaceSettingsAuditRoute
   WorkspaceSettingsGithubRoute: typeof WorkspaceSettingsGithubRoute
   WorkspaceSettingsGitlabRoute: typeof WorkspaceSettingsGitlabRoute
+  WorkspaceSettingsImportRoute: typeof WorkspaceSettingsImportRoute
   WorkspaceSettingsMembersRoute: typeof WorkspaceSettingsMembersRoute
   WorkspaceSettingsModelsRoute: typeof WorkspaceSettingsModelsRoute
   WorkspaceSettingsTelemetryRoute: typeof WorkspaceSettingsTelemetryRoute
@@ -1176,6 +1196,7 @@ const WorkspaceSettingsRouteChildren: WorkspaceSettingsRouteChildren = {
   WorkspaceSettingsAuditRoute: WorkspaceSettingsAuditRoute,
   WorkspaceSettingsGithubRoute: WorkspaceSettingsGithubRoute,
   WorkspaceSettingsGitlabRoute: WorkspaceSettingsGitlabRoute,
+  WorkspaceSettingsImportRoute: WorkspaceSettingsImportRoute,
   WorkspaceSettingsMembersRoute: WorkspaceSettingsMembersRoute,
   WorkspaceSettingsModelsRoute: WorkspaceSettingsModelsRoute,
   WorkspaceSettingsTelemetryRoute: WorkspaceSettingsTelemetryRoute,
