@@ -274,6 +274,12 @@ describe("admission", () => {
 		expect(asked?.result).toMatchObject({ origin: "trigger", runId: expect.any(String) });
 		expect(await receipts(made.stub)).toMatchObject([{ status: "started", runId: runOf(asked) }]);
 		expect(await runs(made.stub)).toBe(2);
+		// The run keeps what started it; the run a person's message started says nothing of it.
+		expect(await made.stub.getRun(runOf(asked))).toMatchObject({
+			checkStart: { repository: "acme/site", number: 12, checks: ["test"] },
+		});
+		const others = (await made.stub.listRuns({})).filter((run) => run.id !== runOf(asked));
+		expect(others.map((run) => run.checkStart)).toEqual([null]);
 		// The same clearance again, and the same suite delivered again.
 		if (!asked) return;
 		const again = await switchedOn(made.stub, (instance) =>

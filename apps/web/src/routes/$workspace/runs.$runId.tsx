@@ -17,6 +17,7 @@ import { GitPullRequestArrow, MessagesSquare, RotateCcw, Webhook } from "lucide-
 import { type FormEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Transcript } from "#/components/chat/conversation-view";
+import { CheckStartNote } from "#/components/runs/check-start";
 import { EvaluationIntro } from "#/components/runs/evaluation-intro";
 import {
 	RunDuration,
@@ -88,10 +89,19 @@ function RunPage() {
 						<h1 className="text-xl font-semibold tracking-tight">{run.agentName}</h1>
 						<RunStatusBadge status={run.status} />
 					</div>
-					<p className="flex items-center gap-1.5 text-sm text-muted-foreground">
-						{run.triggerId !== null && <Webhook aria-hidden className="size-3.5 shrink-0" />}
-						Started by {run.startedByName} on <DateTime at={run.startedAt} />
-					</p>
+					{run.checkStart ? (
+						<>
+							<CheckStartNote start={run.checkStart} className="text-sm text-muted-foreground" />
+							<p className="text-sm text-muted-foreground">
+								Started on <DateTime at={run.startedAt} />
+							</p>
+						</>
+					) : (
+						<p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+							{run.triggerId !== null && <Webhook aria-hidden className="size-3.5 shrink-0" />}
+							Started by {run.startedByName} on <DateTime at={run.startedAt} />
+						</p>
+					)}
 					{run.pullRequest && (
 						<p className="flex items-center gap-1.5 text-sm text-muted-foreground">
 							<GitPullRequestArrow aria-hidden className="size-3.5 shrink-0" />

@@ -2963,5 +2963,7 @@ With turns on, the runtime takes one turn in the owning conversation, and
 count against the pull request's cap, under the same pause, budget, key and sandbox rules as other
 automatic turns. A busy conversation is tried again for a day. The message names the failed checks
 and quotes their title and summary, at most 2,000 characters each, marked as text from outside.
-Settled receipts are removed after 30 days; the cap's count stays. A run does not yet say on the
-Runs page that a failed check started it.
+Settled receipts are removed after 30 days; the cap's count stays. The run keeps the failed checks'
+names and the pull request, so the Runs page and the run say that a failed check started it after
+the receipt is gone. Owners and admins set the opt-in on the repository's page, where every member
+sees it; while turns are off, the page says that nothing is started.

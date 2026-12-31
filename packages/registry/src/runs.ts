@@ -15,6 +15,7 @@ import {
 	RUN_TIMEOUT_MS,
 	RUNS_PER_PAGE,
 	type Run,
+	type RunCheckStart,
 	type RunCursor,
 	type RunFinish,
 	type RunPullRequestInput,
@@ -81,6 +82,7 @@ export function beginRun(
 		reservation = null,
 		evaluationSetup = { reason: "unsupported-turn" },
 		caseOf = null,
+		checkStart = null,
 	}: {
 		agent: AgentSnapshot;
 		conversationId: string;
@@ -95,6 +97,7 @@ export function beginRun(
 		scriptedRelease?: boolean;
 		evaluationSetup?: RunEvaluationSetup;
 		caseOf?: string | null;
+		checkStart?: RunCheckStart | null;
 		/** What the run reserves until it ends: cost in millionths of a dollar, sandbox seconds. */
 		reservation?: { costMicros: number | null; seconds: number | null } | null;
 	},
@@ -118,6 +121,7 @@ export function beginRun(
 			trackReport,
 			evaluationSetup,
 			caseOf,
+			checkStart,
 			reservedCost: reservation?.costMicros ?? null,
 			reservedSeconds: reservation?.seconds ?? null,
 			...parent,

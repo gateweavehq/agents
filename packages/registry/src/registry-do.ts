@@ -5128,7 +5128,13 @@ export class RegistryDO extends DurableObject {
 				this.#checkContinuations.defer(found);
 				return null;
 			}
-			return { found, parties, plan };
+			const { owner, name } = local.repository;
+			const checkStart = {
+				repository: `${owner}/${name}`,
+				number: found.pullNumber,
+				checks: found.checkNames ?? [],
+			};
+			return { found, parties, plan, checkStart };
 		};
 		const declined = (refusal: TurnRefusal, found: CheckReceipt) => {
 			if (refusal.trackReason === "waiting-for-slot" || refusal.trackReason === "budget-limit") {
@@ -5172,6 +5178,7 @@ export class RegistryDO extends DurableObject {
 					sandbox: prepared.sandbox,
 					runId: prepared.preparedRunId,
 					reservation: prepared.reservation,
+					checkStart: admitted.checkStart,
 				},
 				now,
 			);

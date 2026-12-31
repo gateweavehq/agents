@@ -7,6 +7,7 @@ import {
 	agentDefinitionInput,
 	agentDefinitionUpdate,
 	agentPinInput,
+	type CheckContinuationSettings,
 	checkContinuationSettings,
 	isKeyedProvider,
 	type LibraryEntry,
@@ -655,6 +656,26 @@ export const checkContinuationInput = strictObject({
 	repositoryId: rowId,
 	settings: checkContinuationSettings,
 });
+
+/**
+ * A repository's opt-in as any member of the workspace may read it, and whether this deployment
+ * starts turns at all. Null for a repository that is not a connected GitHub one of the workspace.
+ */
+export const getCheckContinuation = createServerFn({ method: "GET" })
+	.validator(zodShapedValidator(rowOf("repositoryId")))
+	.handler(
+		async ({
+			data,
+		}): Promise<{ on: boolean; settings: CheckContinuationSettings | null } | null> => {
+			const registry = await registryOf(data.slug);
+			if (!registry) return null;
+			const found = await registry.checkContinuationRepository(data.repositoryId);
+			if (!found) return null;
+			const { env } = await import("cloudflare:workers");
+			const { CHECK_CONTINUATION } = env as { CHECK_CONTINUATION?: string };
+			return { on: CHECK_CONTINUATION === "on", settings: found.settings };
+		},
+	);
 
 /**
  * An admin's standing opt-in (AGT-221), off unless given: which checks count, and how many turns a

@@ -3,6 +3,7 @@ import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { BookOpen, ExternalLink, Lock, RefreshCw } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { CheckContinuation } from "#/components/registry/check-continuation";
 import { CodeReaders } from "#/components/registry/code-readers";
 import { DriftRow } from "#/components/registry/drift";
 import {
@@ -18,13 +19,25 @@ import { Button } from "#/components/ui/button";
 import { isAdmin, useMyRole, useWorkspace } from "#/components/workspace/context";
 import { Notice } from "#/components/workspace/notice";
 import { useRefreshWhile } from "#/lib/refresh";
-import { getRepository, scanRepository, setRepositoryChecks } from "#/lib/registry";
+import {
+	getCheckContinuation,
+	getRepository,
+	scanRepository,
+	setCheckContinuation,
+	setRepositoryChecks,
+} from "#/lib/registry";
 import { saveChecksAndRefresh } from "#/lib/repository-checks";
 import { useDocumentTitle } from "#/lib/title";
 
 export const Route = createFileRoute("/$workspace/repositories/$repositoryId")({
-	loader: ({ params }) =>
-		getRepository({ data: { slug: params.workspace, repositoryId: params.repositoryId } }),
+	loader: async ({ params }) => {
+		const data = { slug: params.workspace, repositoryId: params.repositoryId };
+		const [detail, checkTurns] = await Promise.all([
+			getRepository({ data }),
+			getCheckContinuation({ data }),
+		]);
+		return detail && { ...detail, checkTurns };
+	},
 	component: RepositoryPage,
 });
 
@@ -177,6 +190,7 @@ function RepositoryPage() {
 
 			{/* Sandboxes check out GitHub repositories only, so only theirs have work to check. */}
 			{repository.provider === "github" && <Checks />}
+			{detail.checkTurns && <CheckTurns />}
 			{repository.provider === "github" && isAdmin(role) && (
 				<CodeReaders key={repository.id} slug={slug} repositoryId={repository.id} />
 			)}
@@ -227,6 +241,28 @@ function Checks() {
 					(checks) => setRepositoryChecks({ data: { slug: workspace, repositoryId, checks } }),
 					(options) => router.invalidate(options),
 				);
+			}}
+		/>
+	);
+}
+
+/** Whether a failed check may continue an agent's pull request here. */
+function CheckTurns() {
+	const router = useRouter();
+	const { workspace } = Route.useParams();
+	const admin = isAdmin(useMyRole());
+	const detail = Route.useLoaderData();
+	if (!detail?.checkTurns) return null;
+	// What is shown is what a save writes to, whatever the address says when it is sent.
+	const repositoryId = detail.repository.id;
+	return (
+		<CheckContinuation
+			key={repositoryId}
+			{...detail.checkTurns}
+			admin={admin}
+			onSave={async (settings) => {
+				await setCheckContinuation({ data: { slug: workspace, repositoryId, settings } });
+				await router.invalidate();
 			}}
 		/>
 	);
