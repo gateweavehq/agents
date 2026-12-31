@@ -58,7 +58,7 @@ describe("a part in an agent's reply", () => {
 		["markup for a value it does not have", block({ ...figures, props: { html: "<b>x</b>" } })],
 		["JSON that has not all arrived", '```gateweave-ui\n{"component":"Figures","props":{"fig'],
 		["two calls", block(`${JSON.stringify(figures)}\n${JSON.stringify(figures)}`)],
-		["more than a part may hold", block(`${JSON.stringify(figures)}${" ".repeat(20_000)}`)],
+		["more than a part may hold", block(`${JSON.stringify(figures)}${" ".repeat(50_000)}`)],
 		["another language", block(figures, "json")],
 	])("stays the code it is with %s", async (_, text) => {
 		const html = await render(text);
@@ -146,5 +146,63 @@ describe("a part in an agent's reply", () => {
 		expect(await render(block(choices), () => {})).toMatch(
 			/<button type="button"[^>]*>Show the failed runs</,
 		);
+	});
+});
+
+describe("a part while its reply arrives", () => {
+	const table = { component: "Table", props: { columns: ["Run"], rows: [["#41"]] } };
+	const open = `Before\n\n\`\`\`gateweave-ui\n${JSON.stringify(table).slice(0, 40)}`;
+
+	async function arriving(text: string, receiving = true) {
+		const { prelude } = await prerender(
+			createElement(Markdown, { parts: true, receiving } as ComponentProps<typeof Markdown>, text),
+		);
+		return new Response(prelude).text();
+	}
+
+	it.each([
+		["its first line", "```gateweave-ui"],
+		["half of its JSON", open],
+		["all of its JSON but no closing fence", open.slice(0, -40) + JSON.stringify(table)],
+		["half of its closing fence", `${open}\n\`\``],
+		["a longer fence than the line inside", `\`\`\`\`gateweave-ui\n{\n\`\`x`],
+	])("is a placeholder with %s", async (_, text) => {
+		const html = await arriving(text);
+		expect(html).toContain('data-part="coming"');
+		expect(html).not.toContain("<pre");
+		expect(html).not.toContain("data-pattern");
+	});
+
+	it("is drawn once its block has closed", async () => {
+		for (const after of ["", "\n", "\n\nAfter"]) {
+			const html = await arriving(`${block(table)}${after}`);
+			expect(html).toContain('data-pattern="table"');
+			expect(html).not.toContain('data-part="coming"');
+		}
+	});
+
+	it("is the code it is when the reply ends with it unfinished", async () => {
+		for (const text of [open, `\`\`\`gateweave-ui\n${JSON.stringify(table)}`]) {
+			const html = await arriving(text, false);
+			expect(html).not.toContain('data-part="coming"');
+			expect(html).not.toContain("data-pattern");
+			expect(html).toContain("<pre");
+			expect(html).toContain("Copy code");
+		}
+	});
+
+	it("draws the largest table the catalog takes", async () => {
+		const columns = Array.from({ length: 6 }, () => "c".repeat(60));
+		const rows = Array.from({ length: 30 }, () => columns.map(() => "x".repeat(200)));
+		const html = await arriving(block({ component: "Table", props: { columns, rows } }), false);
+		expect(html).toContain('data-pattern="table"');
+	});
+
+	it("leaves a closed block that is no part, and other code, as code", async () => {
+		for (const text of [block({ component: "Iframe", props: {} }), "```ts\nconst a ="]) {
+			const html = await arriving(text);
+			expect(html).not.toContain('data-part="coming"');
+			expect(html).toContain("<pre");
+		}
 	});
 });
