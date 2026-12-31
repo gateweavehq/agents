@@ -18,6 +18,8 @@ describe("the catalog a model may draw from", () => {
 			"Confirmation",
 			"Message",
 			"Figures",
+			"Table",
+			"Bars",
 			"Choices",
 		]);
 	});
@@ -153,6 +155,99 @@ describe("the catalog a model may draw from", () => {
 		cyclic.self = cyclic;
 		for (const value of [null, undefined, 42, [], cyclic, { component: 1, props: null }]) {
 			expect(() => render(value)).not.toThrow();
+		}
+	});
+});
+
+describe("a table and bars", () => {
+	const table = (props: object) => ({
+		component: "Table",
+		props: { columns: ["Run", "Reason"], rows: [["#41", "Tests failed"]], ...props },
+	});
+	const bars = (props: object) => ({
+		component: "Bars",
+		props: { bars: [{ label: "Monday", value: 12 }], ...props },
+	});
+	const chat = { names: CHAT_CATALOG_NAMES };
+	const ok = (call: unknown) => checkCall(call, chat).ok;
+	const many = <T,>(count: number, item: T) => Array.from({ length: count }, () => item);
+
+	it("draws a table with headings", () => {
+		const html = render(table({ title: "Failed" }));
+		expect(html).toContain('data-pattern="table"');
+		expect(html).toMatch(/<th scope="col"[^>]*>Run<\/th>/);
+		expect(html).toMatch(/<td[^>]*>Tests failed<\/td>/);
+		expect(ok(table({ rows: [["", ""]] }))).toBe(true);
+	});
+
+	it("holds a table to its limits", () => {
+		const wide = (count: number) => table({ columns: many(count, "c"), rows: [many(count, "x")] });
+		expect(ok(wide(6))).toBe(true);
+		expect(ok(wide(7))).toBe(false);
+		expect(ok(table({ rows: many(30, ["a", "b"]) }))).toBe(true);
+		expect(ok(table({ rows: many(31, ["a", "b"]) }))).toBe(false);
+		expect(ok(table({ columns: ["c".repeat(60), "d"] }))).toBe(true);
+		expect(ok(table({ columns: ["c".repeat(61), "d"] }))).toBe(false);
+		expect(ok(table({ rows: [["x".repeat(200), "y"]] }))).toBe(true);
+		expect(ok(table({ rows: [["x".repeat(201), "y"]] }))).toBe(false);
+	});
+
+	it.each([
+		["no columns", { columns: [], rows: [[]] }],
+		["no rows", { rows: [] }],
+		["a short row", { rows: [["#41"]] }],
+		["a long row", { rows: [["#41", "a", "b"]] }],
+		["a number in a cell", { rows: [["#41", 2]] }],
+		["an empty column name", { columns: ["", "b"] }],
+		["a link", { href: "https://evil.example" }],
+		["a style", { style: "color:red" }],
+	])("refuses a table with %s", (_, props) => {
+		expect(ok(table(props))).toBe(false);
+	});
+
+	it("says each bar's number as text", () => {
+		const html = render(
+			bars({
+				bars: [
+					{ label: "Monday", value: 1_200_000 },
+					{ label: "Tuesday", value: 0.1 },
+					{ label: "Sunday", value: 0 },
+				],
+			}),
+		);
+		expect(html).toContain(">1,200,000<");
+		expect(html).toContain(">0.1<");
+		expect(html).toContain(">0<");
+		expect(html).toContain("width:100%");
+		expect(render(bars({ bars: [{ label: "None", value: 0 }] }))).toContain("width:0%");
+	});
+
+	it("holds bars to their limits", () => {
+		expect(ok(bars({ bars: many(12, { label: "a", value: 1 }) }))).toBe(true);
+		expect(ok(bars({ bars: many(13, { label: "a", value: 1 }) }))).toBe(false);
+		expect(ok(bars({ bars: [{ label: "a".repeat(81), value: 1 }] }))).toBe(false);
+		expect(ok(bars({ bars: [] }))).toBe(false);
+	});
+
+	it.each([-1, "12", null, Number.NaN, Number.POSITIVE_INFINITY, 1e300])(
+		"refuses a bar of %s",
+		(value) => {
+			expect(ok(bars({ bars: [{ label: "a", value }] }))).toBe(false);
+		},
+	);
+
+	it.each(["__proto__", "constructor"])("refuses %s as a name or a key", (key) => {
+		// Parsed, as a model's JSON is: an object literal would set the prototype instead.
+		const add = (json: string) => JSON.parse(json.replace("{", `{"${key}":1,`));
+		const row = JSON.stringify({ label: "a", value: 1 });
+		for (const call of [
+			{ component: key, props: {} },
+			add(JSON.stringify(table({}))),
+			{ component: "Table", props: add(JSON.stringify(table({}).props)) },
+			{ component: "Bars", props: add(JSON.stringify(bars({}).props)) },
+			{ component: "Bars", props: { bars: [add(row)] } },
+		]) {
+			expect(ok(call), JSON.stringify(call)).toBe(false);
 		}
 	});
 });

@@ -356,6 +356,7 @@ function LiveConversation({
 								members={members}
 								first={index === 0}
 								slug={slug}
+								receiving={(isStreaming || isRecovering) && index === shown.length - 1}
 							/>
 						))}
 					</ChooseContext>
@@ -507,6 +508,7 @@ function Message({
 	first = false,
 	triggerName = null,
 	slug = null,
+	receiving = false,
 }: {
 	message: UIMessage;
 	agentName: string;
@@ -516,6 +518,8 @@ function Message({
 	triggerName?: string | null;
 	/** The workspace's slug, for the link to a reply's run; none where runs are not linked. */
 	slug?: string | null;
+	/** Whether this reply is still arriving. */
+	receiving?: boolean;
 }) {
 	const mine = message.role === "user";
 	const text = message.parts
@@ -584,7 +588,13 @@ function Message({
 						})}
 					</ul>
 				)}
-				{mine ? text : text && <Markdown parts>{text}</Markdown>}
+				{mine
+					? text
+					: text && (
+							<Markdown parts receiving={receiving}>
+								{text}
+							</Markdown>
+						)}
 				{!mine && changes && <ChangesCard changes={changes} />}
 				{!mine && slug && runId && <RunLine slug={slug} runId={runId} />}
 			</div>

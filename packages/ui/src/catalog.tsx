@@ -12,11 +12,15 @@
  */
 import {
 	array,
+	check,
 	gtValue,
 	integer,
 	matching,
 	maxLength,
+	maxValue,
 	minLength,
+	minValue,
+	number,
 	picklist,
 	pipe,
 	strictObject,
@@ -25,12 +29,14 @@ import {
 } from "@gateweave/agents-model/schema";
 import type { ReactElement } from "react";
 import { type GenericSchema, optional, safeParse } from "valibot";
+import { Bars } from "./patterns/bars";
 import { Choices } from "./patterns/choices";
 import { Confirmation, RECEIPT_STATES } from "./patterns/confirmation";
 import { Figures } from "./patterns/figures";
 import { Message } from "./patterns/message";
 import { Plan } from "./patterns/plan";
 import { STEP_STATUSES } from "./patterns/status";
+import { Table } from "./patterns/table";
 import { Task } from "./patterns/task";
 import { CHECK_STATUSES, TestResults } from "./patterns/test-results";
 import { Tool } from "./patterns/tool";
@@ -109,6 +115,40 @@ export const CATALOG = {
 		}),
 		render: (props) => <Figures {...props} />,
 	},
+	Table: {
+		schema: pipe(
+			strictObject({
+				title: optional(text(200)),
+				columns: pipe(array(text(60)), minLength(1), maxLength(6)),
+				rows: pipe(
+					array(pipe(array(pipe(string(), maxLength(200))), maxLength(6))),
+					minLength(1),
+					maxLength(30),
+				),
+			}),
+			check(
+				({ columns, rows }) => rows.every((row) => row.length === columns.length),
+				"Every row needs one cell for each column",
+			),
+		),
+		render: (props) => <Table {...props} />,
+	},
+	Bars: {
+		schema: strictObject({
+			title: optional(text(200)),
+			bars: pipe(
+				array(
+					strictObject({
+						label: text(80),
+						value: pipe(number(), minValue(0), maxValue(Number.MAX_SAFE_INTEGER)),
+					}),
+				),
+				minLength(1),
+				maxLength(12),
+			),
+		}),
+		render: (props) => <Bars {...props} />,
+	},
 	Choices: {
 		schema: strictObject({
 			title: optional(text(200)),
@@ -132,7 +172,14 @@ export const CATALOG_NAMES = Object.keys(CATALOG) as CatalogName[];
  * What a chat reply may draw. The others would pass there for what they only imitate: a tool call
  * the agent made, checks that ran, an approval, or someone else's message.
  */
-export const CHAT_CATALOG_NAMES: readonly CatalogName[] = ["Plan", "Task", "Figures", "Choices"];
+export const CHAT_CATALOG_NAMES: readonly CatalogName[] = [
+	"Plan",
+	"Task",
+	"Figures",
+	"Table",
+	"Bars",
+	"Choices",
+];
 
 /** A call as the model sent it, checked: either a component to draw or the text to show instead. */
 export type CheckedCall = { ok: true; element: ReactElement } | { ok: false; text: string };
