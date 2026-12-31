@@ -2,7 +2,7 @@
 // Refuses promises that server code keeps between requests. See README.md.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { basename, dirname, join, relative, resolve } from 'node:path';
+import { basename, dirname, join, posix, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const WHY = 'Workers settles a promise only in the request that made it, so one kept by a cancelled request never settles and every later request that waits for it fails.';
@@ -69,7 +69,9 @@ function isPromise(node, file, scope, seen = new Set()) {
     case 'ImportExpression': return true;
     case 'NewExpression':
       if (node.callee.name === 'Promise') return true;
-      return ['Map', 'WeakMap', 'Set', 'Array'].includes(node.callee.name) && constructed(node, file);
+      // Typed so, or filled with promises in the constructor call: `new Map([["a", fetch(a)]])`.
+      return ['Map', 'WeakMap', 'Set', 'Array'].includes(node.callee.name)
+        && (constructed(node, file) || node.arguments.some(again));
     case 'CallExpression': {
       const { callee } = node;
       if (callee.type === 'Import') return true;
@@ -117,26 +119,60 @@ function byRequest(declarator) {
   return name === 'WeakMap' && args[0]?.type === 'TSTypeReference' && typeName(args[0]) === 'Request';
 }
 
-/** Names a function binds itself; they hide the module's. */
+/**
+ * Names a function binds for its whole body; they hide the module's. `let`, `const`, classes and functions of
+ * an inner block hide it only in that block (`blockBindings`). An ordinary function, unlike an arrow, also
+ * binds its own `this`.
+ */
 function bindings(fn) {
   const names = new Map();
-  const bind = (pattern, info = {}) => {
-    if (!isNode(pattern)) return;
-    if (pattern.type === 'Identifier') names.set(pattern.name, info);
-    else if (pattern.type === 'Property') bind(pattern.value);
-    else if (pattern.type === 'AssignmentPattern') bind(pattern.left);
-    else if (pattern.type === 'RestElement') bind(pattern.argument);
-    else children(pattern).forEach((child) => bind(child));
-  };
+  const bind = (pattern, info = {}) => bindPattern(names, pattern, info);
   fn.params.forEach((param) => bind(param));
-  const visit = (node) => {
-    if (node.type === 'VariableDeclarator') bind(node.id, { init: node.init, node });
-    if (node.type === 'FunctionDeclaration' || node.type === 'ClassDeclaration') bind(node.id);
-    if (node.type === 'CatchClause') bind(node.param);
-    if (!FUNCTIONS.has(node.type)) children(node).forEach(visit);
+  if (fn.type !== 'ArrowFunctionExpression') names.set('this', { node: fn });
+  const vars = (node) => {
+    if (node.type === 'VariableDeclaration' && node.kind === 'var') node.declarations.forEach((d) => bind(d.id, { init: d.init, node: d }));
+    if (!FUNCTIONS.has(node.type)) children(node).forEach(vars);
   };
-  if (fn.body) visit(fn.body);
+  if (fn.body) {
+    vars(fn.body);
+    if (fn.body.type === 'BlockStatement') for (const [name, info] of blockBindings(fn.body)) names.set(name, info);
+  }
   return names;
+}
+
+function bindPattern(names, pattern, info = {}) {
+  if (!isNode(pattern)) return;
+  if (pattern.type === 'Identifier') names.set(pattern.name, info);
+  else if (pattern.type === 'Property') bindPattern(names, pattern.value, info);
+  else if (pattern.type === 'AssignmentPattern') bindPattern(names, pattern.left, info);
+  else if (pattern.type === 'RestElement') bindPattern(names, pattern.argument, info);
+  else children(pattern).forEach((child) => bindPattern(names, child, info));
+}
+
+/** Names a block, a loop head or a catch clause binds for itself alone. */
+function blockBindings(node) {
+  const names = new Map();
+  const lexical = (statement) => {
+    if (!isNode(statement)) return;
+    if (statement.type === 'VariableDeclaration' && statement.kind !== 'var') {
+      statement.declarations.forEach((d) => bindPattern(names, d.id, { init: d.init, node: d }));
+    }
+    if ((statement.type === 'FunctionDeclaration' || statement.type === 'ClassDeclaration') && statement.id) {
+      names.set(statement.id.name, { node: statement });
+    }
+  };
+  if (node.type === 'BlockStatement' || node.type === 'StaticBlock') node.body.forEach(lexical);
+  if (node.type === 'ForStatement') lexical(node.init);
+  if (node.type === 'ForInStatement' || node.type === 'ForOfStatement') lexical(node.left);
+  if (node.type === 'CatchClause') bindPattern(names, node.param, { node });
+  return names;
+}
+
+/** The scope inside `node`, given the scope around it. */
+function enter(node, scope) {
+  if (FUNCTIONS.has(node.type)) return new Map([...scope, ...bindings(node)]);
+  const own = blockBindings(node);
+  return own.size ? new Map([...scope, ...own]) : scope;
 }
 
 const rootName = (node) => {
@@ -207,12 +243,8 @@ function allowed(file, offset) {
  * (a map of name to declaration), skipping names that an inner function binds itself.
  */
 function writes(root, file, owned, write, scope = new Map(), inside = 0) {
-  let next = scope;
-  let depth = inside;
-  if (FUNCTIONS.has(root.type)) {
-    next = new Map([...scope, ...bindings(root)]);
-    depth += 1;
-  }
+  const next = enter(root, scope);
+  const depth = inside + (FUNCTIONS.has(root.type) ? 1 : 0);
   const mine = (name) => owned.has(name) && (!next.has(name) || next.get(name).node === owned.get(name));
   if (root.type === 'AssignmentExpression') {
     const name = rootName(root.left);
@@ -242,40 +274,68 @@ function holders(file) {
         if ((member.type === 'PropertyDefinition' || member.type === 'AccessorProperty') && !member.static
           && (holds(annotation(member), file) || (member.value && !FUNCTIONS.has(member.value.type) && isPromise(member.value, file, new Map())))) at ??= member.start;
         const value = member.value;
-        if (value && FUNCTIONS.has(value.type)) writes(value, file, new Map([['this', null]]), (_, write) => { at ??= write.start; }, new Map());
+        // `this` is the instance in the method and its arrows; a nested ordinary function binds its own.
+        if (value && FUNCTIONS.has(value.type) && !member.static) writes(value, file, new Map([['this', value]]), (_, write) => { at ??= write.start; }, new Map());
       }
       if (at !== undefined && !allowed(file, at)) found.set(node.id.name, lineOf(file, at));
     }
-    if (node.type === 'FunctionDeclaration' && node.id && !node.async && node.body) {
-      const own = new Map();
-      const locals = (child) => {
-        if (FUNCTIONS.has(child.type)) return;
-        if (child.type === 'VariableDeclarator' && child.id.type === 'Identifier') own.set(child.id.name, child);
-        children(child).forEach(locals);
-      };
-      locals(node.body);
-      let at;
-      // Only what a returned function changes later outlives the call.
-      for (const child of node.body.body) {
-        writes(child, file, own, (name, write, depth) => {
-          if (depth > 0 && !allowed(file, own.get(name).start)) at ??= write.start;
-        });
-      }
-      const later = new Set();
-      const assigned = (child, depth) => {
-        if (depth > 0 && child.type === 'AssignmentExpression' && own.has(rootName(child.left))) later.add(rootName(child.left));
-        if (depth > 0 && child.type === 'CallExpression' && child.callee.property?.name === 'set') later.add(rootName(child.callee.object));
-        children(child).forEach((inner) => assigned(inner, depth + (FUNCTIONS.has(child.type) ? 1 : 0)));
-      };
-      assigned(node.body, 0);
-      for (const [name, declarator] of own) {
-        if (later.has(name) && declared(declarator, file) && !allowed(file, declarator.start)) at ??= declarator.start;
-      }
-      if (at !== undefined && !allowed(file, at)) found.set(node.id.name, lineOf(file, at));
+    // Factories: function declarations, and arrows or function expressions given a name.
+    const factories = node.type === 'FunctionDeclaration' && node.id ? [[node.id.name, node]]
+      : node.type === 'VariableDeclaration'
+        ? node.declarations.filter((d) => d.id.type === 'Identifier' && FUNCTIONS.has(d.init?.type)).map((d) => [d.id.name, d.init])
+        : [];
+    for (const [name, fn] of factories) {
+      const at = factory(fn, file);
+      if (at !== undefined && !allowed(file, at)) found.set(name, lineOf(file, at));
     }
   }
   return found;
 }
+
+/** Where a factory keeps a promise for the function it returns, or undefined. */
+function factory(fn, file) {
+  if (fn.async || fn.body?.type !== 'BlockStatement') return undefined;
+  const own = new Map();
+  const locals = (child) => {
+    if (FUNCTIONS.has(child.type)) return;
+    if (child.type === 'VariableDeclarator' && child.id.type === 'Identifier') own.set(child.id.name, child);
+    children(child).forEach(locals);
+  };
+  locals(fn.body);
+  let at;
+  // Only what a returned function changes later outlives the call.
+  for (const child of fn.body.body) {
+    writes(child, file, own, (name, write, depth) => {
+      if (depth > 0 && !allowed(file, own.get(name).start)) at ??= write.start;
+    }, enter(fn, new Map()));
+  }
+  const later = new Set();
+  const assigned = (child, depth) => {
+    if (depth > 0 && child.type === 'AssignmentExpression' && own.has(rootName(child.left))) later.add(rootName(child.left));
+    if (depth > 0 && child.type === 'CallExpression' && child.callee.property?.name === 'set') later.add(rootName(child.callee.object));
+    children(child).forEach((inner) => assigned(inner, depth + (FUNCTIONS.has(child.type) ? 1 : 0)));
+  };
+  assigned(fn.body, 0);
+  // A promise made once in the call and read by a function it returns lives as long as that function.
+  const readLater = new Set();
+  const reads = (child, scope, depth) => {
+    const next = enter(child, scope);
+    const deeper = depth + (FUNCTIONS.has(child.type) && child !== fn ? 1 : 0);
+    if (child.type === 'Identifier' && deeper > 0 && own.has(child.name) && next.get(child.name)?.node === own.get(child.name)) readLater.add(child.name);
+    for (const [key, value] of Object.entries(child)) {
+      if (key === 'parent' || (key === 'property' && child.type === 'MemberExpression' && !child.computed)
+        || (key === 'key' && !child.computed && (child.type === 'Property' || child.type === 'PropertyDefinition' || child.type === 'MethodDefinition'))) continue;
+      for (const inner of Array.isArray(value) ? value : [value]) if (isNode(inner)) reads(inner, next, deeper);
+    }
+  };
+  reads(fn, new Map(), 0);
+  for (const [name, declarator] of own) {
+    if ((later.has(name) || readLater.has(name)) && declared(declarator, file) && !allowed(file, declarator.start)) at ??= declarator.start;
+  }
+  return at;
+}
+
+const stripExtension = (path) => path.replace(/\.([cm]?[jt]sx?)$/, '');
 
 const moduleName = (path) => {
   const name = basename(path).replace(/\.([cm]?[jt]sx?)$/, '');
@@ -304,9 +364,17 @@ export function check(sources, parse) {
         const imported = file.imports.get(local);
         return kept.find((candidate) => {
           if (!imported) return candidate.name === local && candidate.path === file.path;
-          // A workspace package re-exports from its index, so only the name can be matched there.
-          const byPath = /^(\.|@\/|~\/|#)/.test(imported.from);
-          return candidate.name === imported.name && (!byPath || moduleName(candidate.path) === moduleName(imported.from));
+          if (candidate.name !== imported.name) return false;
+          // A relative import names one file: resolve it from the importing file's folder.
+          if (imported.from.startsWith('.')) {
+            const target = stripExtension(posix.normalize(posix.join(posix.dirname(file.path), imported.from)));
+            const own = stripExtension(candidate.path);
+            return own === target || own === `${target}/index`;
+          }
+          // An alias cannot be resolved here, so its base name must match. A workspace package re-exports
+          // from its index, so only the name can be matched there.
+          const byAlias = /^(@\/|~\/|#)/.test(imported.from);
+          return !byAlias || moduleName(candidate.path) === moduleName(imported.from);
         });
       }
       for (const child of children(value)) {
@@ -333,19 +401,40 @@ export function check(sources, parse) {
           }
           instance(name, declarator.init, statement.start);
         }
-      } else if (statement.type === 'ExportDefaultDeclaration' && !FUNCTIONS.has(node.type)
-        && isPromise(node, file, new Map()) && !allowed(file, statement.start)) {
-        report('default', statement.start, 'exports a promise');
+      } else if (statement.type === 'ExportDefaultDeclaration' && !FUNCTIONS.has(node.type) && !node.type.endsWith('Declaration')) {
+        if (isPromise(node, file, new Map()) && !allowed(file, statement.start)) report('default', statement.start, 'exports a promise');
+        instance('default', node, statement.start);
+      }
+      // Static fields and methods keep their state on the class, which the module keeps.
+      if (node.type === 'ClassDeclaration') {
+        const name = node.id?.name ?? 'default';
+        for (const member of node.body.body) {
+          if (!member.static && member.type !== 'StaticBlock') continue;
+          if ((member.type === 'PropertyDefinition' || member.type === 'AccessorProperty')
+            && (holds(annotation(member), file) || (member.value && !FUNCTIONS.has(member.value.type) && isPromise(member.value, file, new Map())))
+            && !allowed(file, member.start)) report(name, member.start, 'keeps a promise in a static field');
+          // In a static method or block `this` is the class.
+          const body = member.type === 'StaticBlock' ? member : member.value;
+          if (body && (FUNCTIONS.has(body.type) || body.type === 'StaticBlock')) {
+            writes(body, file, new Map([['this', FUNCTIONS.has(body.type) ? body : null]]), (_, write) => {
+              if (!allowed(file, write.start)) report(name, write.start, 'is given a promise in a static member');
+            });
+          }
+        }
+        if (node.id) owned.set(node.id.name, node);
       }
     }
     writes(file.program, file, owned, (name, write) => {
       if (!allowed(file, write.start)) report(name, write.start, 'is given a promise');
     });
-    const assignedInstances = (node) => {
-      if (node.type === 'AssignmentExpression' && node.left.type === 'Identifier' && owned.has(node.left.name)) instance(node.left.name, node.right, node.start);
-      children(node).forEach(assignedInstances);
+    // A local of the same name is not the module's.
+    const assignedInstances = (node, scope) => {
+      const next = enter(node, scope);
+      if (node.type === 'AssignmentExpression' && node.left.type === 'Identifier' && owned.has(node.left.name)
+        && (!next.has(node.left.name) || next.get(node.left.name).node === owned.get(node.left.name))) instance(node.left.name, node.right, node.start);
+      children(node).forEach((child) => assignedInstances(child, next));
     };
-    assignedInstances(file.program);
+    assignedInstances(file.program, new Map());
   }
   return hits.sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line);
 }
