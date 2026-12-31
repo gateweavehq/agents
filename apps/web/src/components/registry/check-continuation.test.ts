@@ -26,7 +26,7 @@ it("gives an owner or admin named controls, and a member only the state", () => 
 });
 
 it("says that nothing is started while the deployment's switch is off", () => {
-	const text = NOTHING_STARTS.replace("'", "&#x27;");
+	const text = NOTHING_STARTS.replaceAll("'", "&#x27;");
 	for (const admin of [true, false]) {
 		expect(render(admin, false)).toContain(text);
 		expect(render(admin, true)).not.toContain(text);
