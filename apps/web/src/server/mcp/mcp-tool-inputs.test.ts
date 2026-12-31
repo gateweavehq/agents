@@ -17,7 +17,7 @@ it("makes the same inputs as were recorded", () => {
 	expect(mcpCases(schemas, 60)).toEqual(recorded.map(({ answer: _, ...rest }) => rest));
 });
 
-it("checks 1,931 MCP tool inputs as zod did", async () => {
+it("checks MCP tool inputs as recorded: 1,931 as zod did, the rest of tools added since", async () => {
 	const inputs = mcpToolInputs();
 	const wrong: unknown[] = [];
 	for (const { server, tool, input, answer } of recorded) {
@@ -26,5 +26,5 @@ it("checks 1,931 MCP tool inputs as zod did", async () => {
 			wrong.push({ server, tool, input, answer, now });
 	}
 	expect(wrong.slice(0, 5)).toEqual([]);
-	expect(recorded).toHaveLength(1931);
+	expect(recorded).toHaveLength(2372);
 });

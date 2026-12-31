@@ -27,6 +27,8 @@ const OPERATOR: Record<string, May> = {
 	read_file: "reads",
 	read_pull_request: "reads",
 	read_pull_request_diff: "reads",
+	list_tree: "reads",
+	list_pull_requests: "reads",
 };
 
 const EXTERNAL: Record<string, May> = { list_workspaces: "reads", get_run: "reads" };
@@ -40,6 +42,8 @@ const ARGUMENTS: Record<string, Record<string, unknown>> = {
 	run_agent: { workspace: "acme", agent: "Coder", task: "Fix it", requestId: "one" },
 	get_run: { workspace: "acme", runId: "run-1" },
 	list_code_repositories: {},
+	list_tree: { workspace: "acme", repository: "acme/app", ref: "main" },
+	list_pull_requests: { workspace: "acme", repository: "acme/app" },
 	read_file: { workspace: "acme", repository: "acme/app", path: "README.md" },
 	read_pull_request: { workspace: "acme", repository: "acme/app", number: 1 },
 	read_pull_request_diff: {
@@ -72,6 +76,8 @@ const code: CodeAccess = {
 	readFile: async () => ({ content: [] }),
 	readPullRequest: async () => ({ content: [] }),
 	readPullRequestDiff: async () => ({ content: [] }),
+	listPullRequests: async () => ({ content: [] }),
+	listTree: async () => ({ content: [] }),
 };
 
 async function connectExternal(access: AgentsAccess) {

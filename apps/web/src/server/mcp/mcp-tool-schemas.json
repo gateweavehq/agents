@@ -342,7 +342,7 @@
 						"maxLength": 255
 					},
 					"snapshot": {
-						"description": "In place of ref: the snapshot read_pull_request gave, to read a file at that pull request's head. One that expired, or that was given for another reader, approval, grant or repository, answers invalid_cursor: read the pull request again.",
+						"description": "In place of ref: the snapshot read_pull_request or list_tree gave, to read a file at exactly the commit it was given for. One that expired, or that was given for another reader, approval, grant or repository, answers invalid_cursor: ask for a new one.",
 						"type": "string",
 						"minLength": 1,
 						"maxLength": 4096
@@ -446,6 +446,77 @@
 					}
 				},
 				"required": ["workspace", "repository", "number", "head_sha", "base_sha"],
+				"$schema": "https://json-schema.org/draft/2020-12/schema"
+			}
+		},
+		"list_tree": {
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"workspace": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 100,
+						"description": "The workspace's slug."
+					},
+					"repository": {
+						"type": "string",
+						"minLength": 3,
+						"maxLength": 200,
+						"description": "The repository as owner/name, from list_code_repositories."
+					},
+					"ref": {
+						"description": "A branch or tag of this repository, such as main. A commit id is not taken.",
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 255
+					},
+					"snapshot": {
+						"description": "In place of ref: a snapshot list_tree or read_pull_request gave. One that no longer matches answers invalid_cursor.",
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 4096
+					},
+					"path": {
+						"description": "The folder's path from the repository's root; the root when left out.",
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 4096
+					}
+				},
+				"required": ["workspace", "repository"],
+				"$schema": "https://json-schema.org/draft/2020-12/schema"
+			}
+		},
+		"list_pull_requests": {
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"workspace": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 100,
+						"description": "The workspace's slug."
+					},
+					"repository": {
+						"type": "string",
+						"minLength": 3,
+						"maxLength": 200,
+						"description": "The repository as owner/name, from list_code_repositories."
+					},
+					"state": {
+						"description": "Which pull requests; open when left out.",
+						"type": "string",
+						"enum": ["open", "closed", "all"]
+					},
+					"cursor": {
+						"description": "The next_cursor of the last page. One that expired, or that was given for another state, repository or reader, answers invalid_cursor.",
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 8192
+					}
+				},
+				"required": ["workspace", "repository"],
 				"$schema": "https://json-schema.org/draft/2020-12/schema"
 			}
 		}

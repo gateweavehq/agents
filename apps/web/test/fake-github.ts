@@ -28,6 +28,8 @@ export interface FakePull {
 	state: "open" | "closed";
 	merged: boolean;
 	draft?: boolean;
+	/** The login a list names as the author; none when left out. */
+	author?: string;
 	headSha?: string;
 	headRepoId?: number | null;
 	/** The `updated_at` GitHub would report, mutable so redelivery tests control ordering. */
@@ -652,6 +654,7 @@ export class FakeGitHub {
 				repo: { id: repository.id },
 			},
 			body: pull.body,
+			user: pull.author === undefined ? null : { login: pull.author },
 			node_id: `PR_${repository.id}_${pull.number}`,
 			...(pull.updatedAt === null
 				? {}
@@ -785,12 +788,16 @@ export class FakeGitHub {
 			const url = new URL(request.url);
 			const page = Number(url.searchParams.get("page") ?? "1");
 			const size = Number(url.searchParams.get("per_page") ?? "30");
-			const open = pulls.filter(
+			const state = url.searchParams.get("state") ?? "open";
+			const listed = pulls.filter(
 				(pull) =>
-					pull.state === "open" &&
+					(state === "all" || pull.state === state) &&
 					!this.omittedOpenPulls.has(`${keyOf(repository)}:${pull.number}`),
 			);
-			return Response.json(open.slice((page - 1) * size, page * size).map(pullJson));
+			url.searchParams.set("page", String(page + 1));
+			return Response.json(listed.slice((page - 1) * size, page * size).map(pullJson), {
+				headers: page * size < listed.length ? { link: `<${url}>; rel="next"` } : {},
+			});
 		}
 		const listed = resource.match(/^pulls\/(\d+)\/files$/)?.[1];
 		if (listed !== undefined && method === "GET") {

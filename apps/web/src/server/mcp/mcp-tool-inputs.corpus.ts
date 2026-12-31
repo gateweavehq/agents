@@ -104,6 +104,12 @@ function valid(schema: Json): unknown {
 
 export type McpCase = { server: string; tool: string; input: unknown };
 
+/**
+ * Tools added since the move. They are made after all the others, so the seeded generator gives
+ * every tool from before it the inputs zod's answers were recorded for.
+ */
+const SINCE = ["list_pull_requests", "list_tree"];
+
 /** Each case: a tool and an input, a valid one changed in one or two places. */
 export function mcpCases(
 	schemas: Record<string, Record<string, { inputSchema?: Json }>>,
@@ -111,34 +117,40 @@ export function mcpCases(
 ): McpCase[] {
 	seed = 391;
 	const out: McpCase[] = [];
-	for (const server of Object.keys(schemas).sort()) {
-		for (const tool of Object.keys(schemas[server] ?? {}).sort()) {
-			const schema = schemas[server]?.[tool]?.inputSchema ?? {};
-			const properties = (schema.properties ?? {}) as Record<string, Json>;
-			const required = new Set((schema.required ?? []) as string[]);
-			const keys = Object.keys(properties);
-			const add = (input: unknown) => out.push({ server, tool, input });
-			const base = () =>
-				Object.fromEntries([...required].map((key) => [key, valid(properties[key] as Json)]));
-			add(base());
-			for (const key of keys) {
-				for (const value of values(properties[key] as Json)) add({ ...base(), [key]: value });
-				add(Object.fromEntries(Object.entries(base()).filter(([k]) => k !== key)));
-			}
-			for (let i = 0; keys.length > 0 && i < perTool; i++) {
-				const input: Json = base();
-				for (let c = 0; c < 2; c++) {
-					const key = pick(keys);
-					input[key] = pick(values(properties[key] as Json));
-				}
-				if (next() < 0.1) input.extra = 1;
-				add(input);
-			}
-			add(null);
-			add([]);
-			add("x");
-			add({ extra: 1 });
+	const tools = Object.keys(schemas)
+		.sort()
+		.flatMap((server) =>
+			Object.keys(schemas[server] ?? {})
+				.sort()
+				.map((tool) => [server, tool] as const),
+		);
+	const added = ([, tool]: readonly [string, string]) => Number(SINCE.includes(tool));
+	for (const [server, tool] of tools.sort((a, b) => added(a) - added(b))) {
+		const schema = schemas[server]?.[tool]?.inputSchema ?? {};
+		const properties = (schema.properties ?? {}) as Record<string, Json>;
+		const required = new Set((schema.required ?? []) as string[]);
+		const keys = Object.keys(properties);
+		const add = (input: unknown) => out.push({ server, tool, input });
+		const base = () =>
+			Object.fromEntries([...required].map((key) => [key, valid(properties[key] as Json)]));
+		add(base());
+		for (const key of keys) {
+			for (const value of values(properties[key] as Json)) add({ ...base(), [key]: value });
+			add(Object.fromEntries(Object.entries(base()).filter(([k]) => k !== key)));
 		}
+		for (let i = 0; keys.length > 0 && i < perTool; i++) {
+			const input: Json = base();
+			for (let c = 0; c < 2; c++) {
+				const key = pick(keys);
+				input[key] = pick(values(properties[key] as Json));
+			}
+			if (next() < 0.1) input.extra = 1;
+			add(input);
+		}
+		add(null);
+		add([]);
+		add("x");
+		add({ extra: 1 });
 	}
 	return out;
 }

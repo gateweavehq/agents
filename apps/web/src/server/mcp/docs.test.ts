@@ -28,6 +28,10 @@ const NEEDS: Record<string, string> = {
 		"`agents:code`; the deployment's `CODE_MCP`; an owner or admin opened the repository and named you",
 	read_file:
 		"`agents:code`; the deployment's `CODE_MCP`; an owner or admin opened the repository and named you",
+	list_tree:
+		"`agents:code`; the deployment's `CODE_MCP`; an owner or admin opened the repository and named you",
+	list_pull_requests:
+		"`agents:code`; the deployment's `CODE_MCP` and `CODE_MCP_PULLS`; an owner or admin opened the repository and named you",
 	read_pull_request:
 		"`agents:code`; the deployment's `CODE_MCP` and `CODE_MCP_PULLS`; an owner or admin opened the repository and named you",
 	read_pull_request_diff:
@@ -47,6 +51,8 @@ const NO_CODE: CodeAccess = {
 	readFile: async () => ({ content: [] }),
 	readPullRequest: async () => ({ content: [] }),
 	readPullRequestDiff: async () => ({ content: [] }),
+	listPullRequests: async () => ({ content: [] }),
+	listTree: async () => ({ content: [] }),
 };
 
 type Listed = Awaited<ReturnType<Client["listTools"]>>["tools"][number];
@@ -126,6 +132,8 @@ function renderTable(tools: Listed[]): string {
 it("offers the pull request tools only with CODE_MCP_PULLS", async () => {
 	const withoutPulls = (await toolsOffered(true, NO_CODE)).map((tool) => tool.name);
 	expect(withoutPulls).toContain("read_file");
+	expect(withoutPulls).toContain("list_tree");
+	expect(withoutPulls).not.toContain("list_pull_requests");
 	expect(withoutPulls).not.toContain("read_pull_request");
 	expect(withoutPulls).not.toContain("read_pull_request_diff");
 	const withPulls = (await toolsOffered(true, NO_CODE, true)).map((tool) => tool.name);

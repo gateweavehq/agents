@@ -168,6 +168,57 @@ export async function fileAt(
 	return "status" in entry ? entry : read(token, repository, path, entry);
 }
 
+/** One name in a folder: what Git says it is, and a file's size. */
+export interface FolderEntry {
+	name: string;
+	type: "file" | "folder" | "symlink" | "submodule";
+	size?: number;
+}
+
+/** What one folder at one commit came to. */
+export type FolderRead =
+	/** `truncated` is GitHub's own word that it did not send the whole folder. */
+	| { status: "listed"; entries: FolderEntry[]; truncated: boolean }
+	| { status: "not_a_folder" }
+	| { status: "path_too_deep"; limit: number }
+	| { status: "missing" };
+
+const SYMLINK = "120000";
+const SUBMODULE = "160000";
+
+function folderEntry({ path, mode, size }: Entry): FolderEntry {
+	if (mode === FOLDER) return { name: path, type: "folder" };
+	if (mode === SUBMODULE) return { name: path, type: "submodule" };
+	const type = mode === SYMLINK ? ("symlink" as const) : ("file" as const);
+	return { name: path, type, ...(size === undefined ? {} : { size }) };
+}
+
+/**
+ * One level of a folder at a commit this repository named (see `resolveRef`), the root when
+ * `path` is left out. The path is walked through the commit's own trees, so a symlink or a
+ * submodule is never followed.
+ */
+export async function folderAt(
+	token: string,
+	repository: RepositoryName,
+	commit: string,
+	path?: string,
+): Promise<FolderRead> {
+	const at = zodParse(objectId, commit);
+	let tree = zodParse(
+		commitSchema,
+		await request(`${repositoryPath(repository)}/git/commits/${at}`, token),
+	).tree.sha;
+	if (path !== undefined) {
+		const entry = await walk(token, repository, tree, path);
+		if ("status" in entry) return entry;
+		if (entry.mode !== FOLDER || entry.type !== "tree") return { status: "not_a_folder" };
+		tree = entry.sha;
+	}
+	const level = await listing(token, repository, tree, false);
+	return { status: "listed", entries: level.tree.map(folderEntry), truncated: level.truncated };
+}
+
 /** The entry at `path`, a folder at a time, for a tree too large to list whole. */
 async function walk(
 	token: string,
