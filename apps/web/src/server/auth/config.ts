@@ -8,7 +8,7 @@ import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/a
 import { betterAuth } from "better-auth/minimal";
 import { jwt, organization } from "better-auth/plugins";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
-import { and, count, eq, gt, isNull, sql } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 import * as v from "valibot";
 import { invitationLink } from "../../lib/invitation-link";
 import { slugProblem } from "../../lib/slug";
@@ -74,6 +74,12 @@ export interface AuthConfig {
 	allowPasswordTry?: ((userId: string) => Promise<boolean>) | undefined;
 	/** Whether this person may be emailed about those tries running out. Never without it. */
 	allowSpentTriesEmail?: ((userId: string) => Promise<boolean>) | undefined;
+	/**
+	 * Whether this person may send one more invitation by email, counting it if so: at most
+	 * `INVITATION_EMAILS_PER_DAY`, kept outside the invitation rows, which a resend and a deleted
+	 * workspace do not add to.
+	 */
+	allowInvitationEmail?: ((userId: string) => Promise<boolean>) | undefined;
 	/** Called after a workspace is made, to note where its Durable Objects go. */
 	onWorkspaceCreated?: ((workspaceId: string) => Promise<void>) | undefined;
 	/** Called after a workspace is deleted, to delete what it held outside D1. */
@@ -504,23 +510,16 @@ export function createAuth(config: AuthConfig) {
 						// people who proved they own their address send them, and only so many a day;
 						// everyone else shares the link by hand, as before.
 						if (!inviter.user.emailVerified) return;
-						const since = new Date(Date.now() - DAY_MS);
-						const sent = await config.db
-							.select({ n: count() })
-							.from(schema.invitation)
-							.where(
-								and(
-									eq(schema.invitation.inviterId, inviter.user.id),
-									gt(schema.invitation.createdAt, since),
-								),
-							)
-							.get();
-						if ((sent?.n ?? 0) > INVITATION_EMAILS_PER_DAY) {
+						const origin = appOrigin(config.baseURL, request);
+						if (!origin) return;
+						// Counted here, as one goes out, so that nothing that skips it uses the allowance.
+						if (
+							config.allowInvitationEmail &&
+							!(await config.allowInvitationEmail(inviter.user.id))
+						) {
 							console.warn("auth: invitation email skipped, daily limit reached");
 							return;
 						}
-						const origin = appOrigin(config.baseURL, request);
-						if (!origin) return;
 						await mailer.send({
 							to: email,
 							...invitationEmail({
@@ -789,10 +788,8 @@ export const configReaders = {
 	workspaceUpdate: object({ organizationId: string() }),
 };
 
-/** How many invitations one person can send by email in a day. More still work as links. */
+/** How many invitation emails one person can send in a day. More invitations still work as links. */
 export const INVITATION_EMAILS_PER_DAY = 100;
-
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** What an audited change is about to replace: a member's role, or the workspace's name and slug. */
 async function replacedFor(

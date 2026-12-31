@@ -4,7 +4,12 @@ import { createDb } from "../db";
 import { demoEnabled } from "../demo/mode";
 import { mailer } from "../email";
 import { forgetInWorkspaces } from "../erasure";
-import { allowPasswordTry, allowSpentTriesEmail, authRateLimits } from "../rate-limit";
+import {
+	allowInvitationEmail,
+	allowPasswordTry,
+	allowSpentTriesEmail,
+	authRateLimits,
+} from "../rate-limit";
 import { countedByWhoSentIt } from "../workers-address";
 import { finishWorkspaceDeletion } from "../workspace-deletion";
 import { placeNewWorkspace } from "../workspaces";
@@ -114,6 +119,7 @@ function buildAuth() {
 		rateLimitStorage: authRateLimits,
 		allowPasswordTry,
 		allowSpentTriesEmail,
+		allowInvitationEmail,
 		// A new workspace's objects go where the deployment keeps workspaces. If noting that fails,
 		// they are made outside any jurisdiction, and the daily run moves them.
 		onWorkspaceCreated: (workspaceId) =>
