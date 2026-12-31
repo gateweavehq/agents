@@ -7,6 +7,7 @@ import {
 	packPatches,
 	pullAnswer,
 	textAnswer,
+	treeAnswer,
 	UNTRUSTED_SOURCE,
 } from "./code-tools";
 
@@ -262,5 +263,26 @@ describe("a pull request's answer", () => {
 		expect(read.body_truncated).toBe(true);
 		expect(read.body.text).toBe("😀".repeat(read.body.text.length / 2));
 		expect(answerBytes(textAnswer(read))).toBeLessThanOrEqual(CODE_ANSWER_BYTES);
+	});
+});
+
+describe("a folder's answer", () => {
+	it("says how many entries did not fit, and keeps GitHub's truncated apart", () => {
+		const entries = Array.from({ length: 4000 }, (_, index) => ({
+			name: `file-${index}.ts`,
+			type: "file" as const,
+			size: index,
+		}));
+		const folder = { repository: "acme/app", ref: "main", path: "", snapshot: "s".repeat(500) };
+		const read = treeAnswer(folder, entries, false);
+		expect(answerBytes(textAnswer(read))).toBeLessThanOrEqual(CODE_ANSWER_BYTES);
+		expect(read.truncated).toBe(false);
+		expect(read.entries.length).toBeGreaterThan(0);
+		expect(read.entries.length + (read.omitted ?? 0)).toBe(entries.length);
+		expect(treeAnswer(folder, entries.slice(0, 2), true)).toEqual({
+			...folder,
+			entries: entries.slice(0, 2),
+			truncated: true,
+		});
 	});
 });

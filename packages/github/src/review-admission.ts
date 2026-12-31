@@ -71,7 +71,10 @@ export const permissionAnswer = object({
 
 // GitHub's reviews are chronological. A malformed continuation is refused instead of guessing
 // whether a later decision exists; the URL in Link is never used for a request.
-function pagination(link: string | null, page: number): { next: boolean; last?: number } | null {
+export function pagination(
+	link: string | null,
+	page: number,
+): { next: boolean; last?: number } | null {
 	if (link === null) return { next: false };
 	const links = new Map<string, number>();
 	for (const part of link.split(",")) {
