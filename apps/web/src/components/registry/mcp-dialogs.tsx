@@ -14,12 +14,11 @@ import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { Textarea } from "#/components/ui/textarea";
 import { formatHeaders, parseHeaders } from "#/lib/mcp-text";
+import { SELECT_CLASS } from "#/lib/select-class";
 
 function message(error: unknown) {
 	return error instanceof Error ? error.message : "Something went wrong";
 }
-
-const SELECT = "h-9 w-full rounded-md border bg-transparent px-2 text-sm";
 
 type Settings = Omit<McpServerInput, "name">;
 
@@ -107,7 +106,7 @@ export function McpServerDialog({
 								id="mcp-transport"
 								value={transport}
 								onChange={(event) => setTransport(event.target.value as Settings["transport"])}
-								className={SELECT}
+								className={SELECT_CLASS}
 							>
 								<option value="http">Streamable HTTP</option>
 								<option value="sse">SSE</option>
@@ -136,7 +135,7 @@ export function McpServerDialog({
 							rows={4}
 							spellCheck={false}
 							placeholder="Authorization: Bearer ${API_TOKEN}"
-							className="font-mono text-xs"
+							className="font-mono md:text-xs"
 						/>
 						<p className="text-xs text-muted-foreground">
 							One Name: value per line. Each value names a variable, as in{" "}

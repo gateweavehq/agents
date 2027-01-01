@@ -219,7 +219,12 @@ function ConnectionRow({
 						<Button variant="outline" size="sm" onClick={sync} disabled={busy}>
 							{busy ? "Listing…" : "List projects again"}
 						</Button>
-						<Button variant="ghost" size="sm" onClick={() => setConfirming(true)}>
+						<Button
+							variant="ghost"
+							size="sm"
+							aria-label={`Disconnect: ${host}`}
+							onClick={() => setConfirming(true)}
+						>
 							Disconnect
 						</Button>
 					</div>

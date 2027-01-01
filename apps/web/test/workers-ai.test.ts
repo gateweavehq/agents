@@ -158,7 +158,7 @@ it("shows Settings > Models that the server offers Workers AI, with models that 
 	expect(html).not.toContain(REMOVED);
 	// Keys are for the providers that have them: no row, button or form for Workers AI.
 	expect(html).toContain("Anthropic");
-	expect(html.match(/Add key/g)).toHaveLength(3);
+	expect(html.match(/aria-label="Add key: /g)).toHaveLength(3);
 	expect(html).not.toContain("Workers AI key");
 	expect(html).not.toContain(TOKEN);
 

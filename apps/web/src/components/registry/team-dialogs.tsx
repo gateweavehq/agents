@@ -22,9 +22,8 @@ import {
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { Textarea } from "#/components/ui/textarea";
+import { SELECT_CLASS } from "#/lib/select-class";
 import { EDGE_VERBS } from "./team-graph";
-
-const SELECT = "h-9 w-full rounded-md border bg-transparent px-2 text-sm";
 
 /** What each kind of edge lets one member do, for the person choosing it. */
 export const EDGE_MEANINGS: Record<TeamEdgeKind, string> = {
@@ -109,7 +108,7 @@ export function TeamDialog({
 								id="team-lead"
 								value={lead}
 								onChange={(event) => setLead(event.target.value)}
-								className={SELECT}
+								className={SELECT_CLASS}
 								required
 							>
 								{agents.map((agent) => (
@@ -197,7 +196,7 @@ export function AddMemberDialog({
 								id="team-member"
 								value={choice}
 								onChange={(event) => setChoice(event.target.value)}
-								className={SELECT}
+								className={SELECT_CLASS}
 							>
 								{agents.length > 0 && (
 									<optgroup label="Agents">
@@ -290,7 +289,7 @@ export function AddEdgeDialog({
 							id="edge-from"
 							value={from}
 							onChange={(event) => setFrom(event.target.value)}
-							className={SELECT}
+							className={SELECT_CLASS}
 						>
 							{members.map((member) => (
 								<option key={member.id} value={member.id}>
@@ -326,7 +325,7 @@ export function AddEdgeDialog({
 							id="edge-to"
 							value={to}
 							onChange={(event) => setTo(event.target.value)}
-							className={SELECT}
+							className={SELECT_CLASS}
 						>
 							{members.map((member) => (
 								<option key={member.id} value={member.id} disabled={member.id === from}>

@@ -20,8 +20,8 @@ import {
 	openRepositoryCode,
 	removeCodeReader,
 } from "#/lib/code-readers";
-
-const SELECT = "h-9 min-w-0 flex-1 rounded-md border bg-transparent px-2 text-sm";
+import { SELECT_CLASS } from "#/lib/select-class";
+import { cn } from "#/lib/utils";
 
 function message(error: unknown) {
 	return error instanceof Error ? error.message : "Something went wrong";
@@ -193,6 +193,7 @@ export function CodeReaders({ slug, repositoryId }: { slug: string; repositoryId
 										<Button
 											variant="ghost"
 											size="sm"
+											aria-label={`Remove: ${reader.name}${reader.kind === "agent" ? ", an agent" : ""}`}
 											disabled={pending}
 											onClick={() =>
 												act(async () => {
@@ -213,7 +214,7 @@ export function CodeReaders({ slug, repositoryId }: { slug: string; repositoryId
 								</label>
 								<select
 									id={`${id}-reader`}
-									className={SELECT}
+									className={cn(SELECT_CLASS, "w-auto min-w-0 flex-1")}
 									value={choice}
 									onChange={(event) => setChoice(event.target.value)}
 								>

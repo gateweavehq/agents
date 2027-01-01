@@ -35,6 +35,7 @@ import {
 } from "#/lib/memory";
 import { shownEvidence } from "#/lib/memory-evidence";
 import { optionalOrDropped } from "#/lib/search-schema";
+import { SELECT_CLASS } from "#/lib/select-class";
 import { useDocumentTitle } from "#/lib/title";
 import { cn } from "#/lib/utils";
 
@@ -60,8 +61,6 @@ export const Route = createFileRoute("/$workspace/memory")({
 		getMemory({ data: { slug: params.workspace, filter: filterOf(deps) } }),
 	component: MemoryPage,
 });
-
-const SELECT = "h-9 rounded-md border bg-transparent px-2 text-sm";
 
 const STATE_NAMES: Record<MemoryState, string> = {
 	live: "Recalled",
@@ -226,7 +225,7 @@ function MemoryView({ data, filter }: { data: MemoryList; filter: MemorySearch }
 					</div>
 					<select
 						aria-label="Kind"
-						className={SELECT}
+						className={cn(SELECT_CLASS, "w-auto")}
 						value={filter.kind ?? ""}
 						onChange={(event) =>
 							show({ kind: (event.target.value || undefined) as MemoryKind | undefined })
@@ -241,7 +240,7 @@ function MemoryView({ data, filter }: { data: MemoryList; filter: MemorySearch }
 					</select>
 					<select
 						aria-label="About"
-						className={SELECT}
+						className={cn(SELECT_CLASS, "w-auto")}
 						value={filter.scope ?? ""}
 						onChange={(event) =>
 							show({ scope: (event.target.value || undefined) as MemoryScope | undefined })
@@ -321,6 +320,8 @@ function MemoryRow({
 	const waiting = !memory.trusted && memory.forgottenAt === null;
 	const expired = memory.expiresAt !== null && memory.expiresAt <= Date.now();
 	const evidence = shownEvidence(memory);
+	// What the row's buttons name it by.
+	const begins = memory.text.length > 160 ? `${memory.text.slice(0, 160)}…` : memory.text;
 
 	async function approve() {
 		setPending(true);
@@ -444,12 +445,19 @@ function MemoryRow({
 				<div className="flex flex-wrap gap-2">
 					{waiting && (
 						<>
-							<Button variant="outline" size="sm" onClick={approve} disabled={pending}>
+							<Button
+								variant="outline"
+								size="sm"
+								aria-label={`Approve: ${begins}`}
+								onClick={approve}
+								disabled={pending}
+							>
 								Approve
 							</Button>
 							<Button
 								variant="ghost"
 								size="sm"
+								aria-label={`Dismiss: ${begins}`}
 								onClick={() => setConfirming("dismiss")}
 								disabled={pending}
 							>
@@ -458,7 +466,13 @@ function MemoryRow({
 						</>
 					)}
 					{memory.forgottenAt === null && targets && (
-						<Button variant="ghost" size="sm" onClick={() => setEditing(true)} disabled={pending}>
+						<Button
+							variant="ghost"
+							size="sm"
+							aria-label={`Edit: ${begins}`}
+							onClick={() => setEditing(true)}
+							disabled={pending}
+						>
 							Edit
 						</Button>
 					)}
@@ -466,6 +480,7 @@ function MemoryRow({
 						<Button
 							variant="ghost"
 							size="sm"
+							aria-label={`Delete: ${begins}`}
 							onClick={() => setConfirming("delete")}
 							disabled={pending}
 						>

@@ -367,7 +367,12 @@ function TriggerRow({
 				</div>
 				<DropdownMenu>
 					<DropdownMenuTrigger asChild>
-						<Button variant="ghost" size="icon" className="size-8" aria-label="Trigger actions">
+						<Button
+							variant="ghost"
+							size="icon"
+							className="size-8"
+							aria-label={`Trigger actions: ${trigger.name}`}
+						>
 							<Ellipsis />
 						</Button>
 					</DropdownMenuTrigger>
@@ -785,7 +790,7 @@ function TriggerDialog({
 										placeholder={FIRST_SCHEDULE}
 										spellCheck={false}
 										autoComplete="off"
-										className="font-mono text-xs"
+										className="font-mono"
 										required
 									/>
 								</div>
@@ -834,7 +839,7 @@ function TriggerDialog({
 								maxLength={2000}
 								placeholder="Every event"
 								spellCheck={false}
-								className="font-mono text-xs"
+								className="font-mono"
 							/>
 							<p className="text-xs text-muted-foreground">
 								The event types to start a run on, as the sender names them in the event's{" "}
@@ -872,7 +877,7 @@ function TriggerDialog({
 								maxLength={64}
 								placeholder="Anyone"
 								spellCheck={false}
-								className="font-mono text-xs"
+								className="font-mono"
 							/>
 							<p className="text-xs text-muted-foreground">
 								Start a run only for issues assigned to this Gateweave Track member, by the id Track
@@ -992,7 +997,7 @@ function CopyField({ id, label, value }: { id: string; label: string; value: str
 					value={value}
 					readOnly
 					onFocus={(event) => event.target.select()}
-					className="font-mono text-xs"
+					className="font-mono"
 				/>
 				<Button
 					type="button"

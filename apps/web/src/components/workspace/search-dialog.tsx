@@ -2,7 +2,6 @@ import type { LucideIcon } from "lucide-react";
 import { useRef, useState } from "react";
 import {
 	Command,
-	CommandEmpty,
 	CommandGroup,
 	CommandInput,
 	CommandItem,
@@ -82,6 +81,7 @@ export function SearchDialog({
 		.filter((group) => typed !== "" || !group.whenTyped)
 		.map((group) => ({ heading: group.heading, entries: matching(group.entries, typed) }));
 	if (typed !== "" && forText) shown.push({ heading: "Search", entries: [forText(typed)] });
+	const nothing = typed !== "" && !note && shown.every(({ entries }) => entries.length === 0);
 
 	return (
 		<Dialog open onOpenChange={(open) => !open && onClose()}>
@@ -106,9 +106,12 @@ export function SearchDialog({
 						placeholder={placeholder}
 						className="h-12"
 					/>
+					{/* Here before its words are, so a screen reader hears them come. */}
+					<p role="status" className={nothing ? "py-6 text-center text-sm" : "sr-only"}>
+						{nothing && `Nothing matches “${typed}”.`}
+					</p>
 					{/* Never past the window's end, so the last entry can be reached on a short one. */}
 					<CommandList className="max-h-[min(24rem,50dvh)]">
-						{typed !== "" && !note && <CommandEmpty>Nothing matches “{typed}”.</CommandEmpty>}
 						{shown.map(({ heading, entries }) => {
 							if (entries.length === 0) return null;
 							const all = typed === "" || whole.includes(heading) || entries.length <= MAX_SHOWN;

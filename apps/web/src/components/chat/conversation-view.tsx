@@ -19,6 +19,7 @@ import {
 	type ComponentType,
 	type FormEvent,
 	type KeyboardEvent,
+	type MouseEvent,
 	useCallback,
 	useEffect,
 	useMemo,
@@ -68,6 +69,9 @@ interface ConversationProps {
 
 /** A new socket closed sooner than this after the last one would close the next one too. */
 const REOPEN_AT_MOST_EVERY_MS = 5_000;
+
+/** A press this soon after another is the same one, doubled. */
+const SECOND_PRESS_MS = 500;
 
 /** Why this conversation cannot go on in this page. */
 type Ended = "signed-out" | "no-access";
@@ -278,6 +282,20 @@ function LiveConversation({
 		(pending !== null && !answering) ||
 		(sent && !isStreaming && messages.at(-1)?.role === "user") ||
 		(isStreaming && !replyBegan);
+	// What the newest turn of this page came to, for who hears the page rather than sees it.
+	const [turn, setTurn] = useState<"taken" | "begun" | "stopped" | null>(null);
+	const replying = busy && !waiting && replyBegan;
+	useEffect(() => {
+		if (busy) setTurn(replying ? "begun" : "taken");
+	}, [busy, replying]);
+	const heard = busy
+		? `${agentName} is replying`
+		: error || closed || turn === null || (turn === "taken" && !replyBegan)
+			? // A turn that ended before its reply began, as when another page stopped it, says nothing.
+				""
+			: turn === "stopped"
+				? "Stopped"
+				: `${agentName} replied`;
 	const end = useRef<HTMLDivElement>(null);
 	// The refused words went into the list as soon as they were sent, and are back in the box now.
 	const shown =
@@ -337,6 +355,22 @@ function LiveConversation({
 		// The hook stops the turns it sent or picked up; one still waiting to begin is named here.
 		if (pending?.id) agent.send(stopFrame(pending.id));
 		void stop();
+		setTurn("stopped");
+	}
+
+	// Send and Stop are one button, so that the focus stays on it when one becomes the other.
+	const off = busy
+		? // A turn the server did not name can be stopped once its reply begins.
+			!answering && pending?.id === null
+		: disabled || Boolean(closed) || !draft.trim();
+	const pressedAt = useRef(Number.NEGATIVE_INFINITY);
+
+	function onPress(event: MouseEvent<HTMLButtonElement>) {
+		// The second press of a double one was meant for what the button did before the first.
+		if (off || event.timeStamp - pressedAt.current < SECOND_PRESS_MS) return;
+		pressedAt.current = event.timeStamp;
+		if (busy) stopTurn();
+		else void send();
 	}
 
 	function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
@@ -348,6 +382,10 @@ function LiveConversation({
 
 	return (
 		<>
+			{/* Always there, so that what it comes to say is read out. */}
+			<p role="status" className="sr-only">
+				{heard}
+			</p>
 			<div className="min-h-0 flex-1 overflow-y-auto">
 				<section aria-label="Messages" className="mx-auto max-w-3xl space-y-6 px-4 py-6 sm:px-6">
 					{shown.length === 0 && (
@@ -441,33 +479,21 @@ function LiveConversation({
 						// It grows with its text, so a choice put into it can be read whole before it is sent.
 						className="field-sizing-content max-h-48 min-h-10 resize-none"
 					/>
-					{busy ? (
-						<Button
-							type="button"
-							size="icon"
-							variant="outline"
-							onClick={stopTurn}
-							// A turn the server did not name can be stopped once its reply begins.
-							disabled={!answering && pending?.id === null}
-							title={
-								!answering && pending?.id === null
-									? "It can be stopped once the reply begins"
-									: undefined
-							}
-							aria-label="Stop"
-						>
-							<Square />
-						</Button>
-					) : (
-						<Button
-							type="submit"
-							size="icon"
-							disabled={disabled || Boolean(closed) || !draft.trim()}
-							aria-label="Send"
-						>
-							<ArrowUp />
-						</Button>
-					)}
+					<Button
+						type="button"
+						size="icon"
+						variant={busy ? "outline" : "default"}
+						onClick={onPress}
+						// Held down, Enter would press it again and again.
+						onKeyDown={(event) => event.repeat && event.preventDefault()}
+						// Not `disabled`, which would take the focus from it: `onPress` refuses instead.
+						aria-disabled={off}
+						className="aria-disabled:pointer-events-none aria-disabled:opacity-50"
+						title={busy && off ? "It can be stopped once the reply begins" : undefined}
+						aria-label={busy ? "Stop" : "Send"}
+					>
+						{busy ? <Square /> : <ArrowUp />}
+					</Button>
 				</div>
 				{demo && (
 					<p className="mx-auto mt-2 max-w-3xl text-xs text-muted-foreground">

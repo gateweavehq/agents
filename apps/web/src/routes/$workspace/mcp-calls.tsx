@@ -174,7 +174,7 @@ function McpCallsLedger({ slug, loaded }: { slug: string; loaded: LoadedMcpCalls
 					value={status}
 					onChange={(event) => setStatus(event.target.value)}
 					aria-label="Filter by outcome"
-					className="h-9 rounded-md border border-input bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+					className="h-9 rounded-md border border-input bg-transparent px-3 text-base md:text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
 				>
 					<option value="">Every outcome</option>
 					{outcomes.map((outcome) => (

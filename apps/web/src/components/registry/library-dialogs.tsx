@@ -19,6 +19,7 @@ import { Label } from "#/components/ui/label";
 import { Textarea } from "#/components/ui/textarea";
 import { useWorkspace } from "#/components/workspace/context";
 import { addToLibrary, createLibraryAsset, getLibrary } from "#/lib/registry";
+import { SELECT_CLASS } from "#/lib/select-class";
 
 /**
  * Copies a repository asset into the library: as a new library asset, or as the next version of
@@ -128,7 +129,7 @@ export function AddToLibraryDialog({
 											setLibraryAssetId(event.target.value);
 											setMode("version");
 										}}
-										className="h-9 w-full rounded-md border bg-transparent px-2 text-sm"
+										className={SELECT_CLASS}
 									>
 										{candidates.map((entry) => (
 											<option key={entry.asset.id} value={entry.asset.id}>
@@ -262,7 +263,7 @@ export function NewLibraryAssetDialog({
 									id="new-asset-text"
 									value={text}
 									onChange={(event) => setText(event.target.value)}
-									className="min-h-64 font-mono text-xs leading-relaxed"
+									className="min-h-64 font-mono md:text-xs leading-relaxed"
 									spellCheck={false}
 								/>
 								<p className="text-xs text-muted-foreground">{writtenHints[kind]}</p>
