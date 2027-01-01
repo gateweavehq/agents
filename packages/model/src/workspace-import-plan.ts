@@ -7,7 +7,7 @@
 
 import { ENV_FILE } from "./inputs";
 import { INSTRUCTION_KINDS } from "./vocabulary";
-import { WorkspaceImportProblem } from "./workspace-import";
+import { WORKSPACE_IMPORT_LIMITS, WorkspaceImportProblem } from "./workspace-import";
 import { longerThan, WORKSPACE_IMPORT_SETTING_NAME } from "./workspace-import-lengths";
 
 export const WORKSPACE_IMPORT_APPLY_LIMITS = {
@@ -19,6 +19,17 @@ export const WORKSPACE_IMPORT_APPLY_LIMITS = {
 	teams: 500,
 	setups: 500,
 } as const;
+
+/**
+ * What one import reads and takes, in words, for the pages before a file is chosen. The numbers are
+ * those the check and the import hold to.
+ */
+export function workspaceImportLimitsText(): string {
+	const n = (value: number) => value.toLocaleString("en-US");
+	const { fileBytes, records } = WORKSPACE_IMPORT_LIMITS;
+	const { agents, teams, setups } = WORKSPACE_IMPORT_APPLY_LIMITS;
+	return `One import reads a file of up to ${fileBytes / (1024 * 1024)} MB and ${n(records)} records, and takes up to ${n(agents)} agents made in the app, ${n(teams)} teams and ${n(setups)} setups.`;
+}
 
 export interface ImportedInstructions {
 	id: string;
@@ -169,20 +180,31 @@ export class ImportContentCollector {
 	#pins: Data[] = [];
 	#text = 0;
 
-	constructor(readonly limits = WORKSPACE_IMPORT_APPLY_LIMITS) {}
+	constructor(
+		readonly limits: {
+			[K in keyof typeof WORKSPACE_IMPORT_APPLY_LIMITS]: number;
+		} = WORKSPACE_IMPORT_APPLY_LIMITS,
+	) {}
 
-	#within(count: number, limit: number) {
+	#within(count: number, limit: number, what: string) {
 		if (count > limit) {
-			throw new WorkspaceImportProblem("too_large", "The file holds more than one import takes");
+			throw new WorkspaceImportProblem(
+				"too_large",
+				`The file holds more than ${limit.toLocaleString("en-US")} ${what}, the most one import takes`,
+			);
 		}
 	}
+
+	/** Agents made in the app, which the import creates; one found in a repository comes back with a scan. */
+	#appAgents = 0;
+	#appDefinitions = 0;
 
 	take = (type: string, data: Data) => {
 		if (type === "asset") {
 			if (data.repositoryId !== null) return;
 			const { kind, name, version } = data as { kind: string; name: string; version: number };
 			this.#assets.set(data.id as string, { kind, name, version });
-			this.#within(this.#assets.size, this.limits.assets);
+			this.#within(this.#assets.size, this.limits.assets, "library items");
 		} else if (type === "asset_version") {
 			const asset = this.#assets.get(data.assetId as string);
 			if (!asset || !takesFiles(asset.kind)) return;
@@ -194,27 +216,32 @@ export class ImportContentCollector {
 				version: data.version as number,
 				files,
 			});
-			this.#within(this.#versions.length, this.limits.assets * 10);
+			this.#within(this.#versions.length, this.limits.assets * 10, "library versions");
 			for (const file of files) this.#wanted.add(file.blob);
 		} else if (type === "blob") {
 			const id = data.id as string;
 			if (!this.#wanted.has(id)) return;
 			const content = data.content as string | null;
 			this.#text += content?.length ?? 0;
-			this.#within(this.#text, this.limits.text);
+			this.#within(this.#text, this.limits.text, "characters of library files");
 			this.#blobs.set(id, content);
 		} else if (type === "agent") {
+			const fromRepository = data.repositoryId !== null || data.runtime !== "gateweave";
+			const known = this.#agents.has(data.id as string);
 			this.#agents.set(data.id as string, {
 				id: data.id as string,
 				name: data.name as string,
 				description: data.description as string | null,
-				fromRepository: data.repositoryId !== null || data.runtime !== "gateweave",
+				fromRepository,
 				definition: null,
 			});
-			this.#within(this.#agents.size, this.limits.agents);
+			if (!fromRepository && !known) this.#appAgents++;
+			this.#within(this.#appAgents, this.limits.agents, "agents made in the app");
 		} else if (type === "agent_definition") {
 			this.#definitions.push(data);
-			this.#within(this.#definitions.length, this.limits.agents);
+			// An agent found in a repository comes back with a scan, so its versions do not count.
+			if (!this.#agents.get(data.agentId as string)?.fromRepository) this.#appDefinitions++;
+			this.#within(this.#appDefinitions, this.limits.agents, "versions of agents made in the app");
 		} else if (type === "agent_mcp_server") {
 			this.#servers.add(data.agentId as string);
 		} else if (type === "team") {
@@ -226,13 +253,13 @@ export class ImportContentCollector {
 				members: [],
 				edges: [],
 			});
-			this.#within(this.#teams.size, this.limits.teams);
+			this.#within(this.#teams.size, this.limits.teams, "teams");
 		} else if (type === "team_member") {
 			this.#members.push(data);
-			this.#within(this.#members.length, this.limits.teams * 100);
+			this.#within(this.#members.length, this.limits.teams * 100, "team members");
 		} else if (type === "team_edge") {
 			this.#edges.push(data);
-			this.#within(this.#edges.length, this.limits.teams * 100);
+			this.#within(this.#edges.length, this.limits.teams * 100, "team links");
 		} else if (type === "setup") {
 			this.#setups.set(data.id as string, {
 				id: data.id as string,
@@ -241,10 +268,10 @@ export class ImportContentCollector {
 				runtimes: data.runtimes as unknown[],
 				pins: [],
 			});
-			this.#within(this.#setups.size, this.limits.setups);
+			this.#within(this.#setups.size, this.limits.setups, "setups");
 		} else if (type === "setup_asset") {
 			this.#pins.push(data);
-			this.#within(this.#pins.length, this.limits.setups * 200);
+			this.#within(this.#pins.length, this.limits.setups * 200, "setup entries");
 		}
 	};
 
