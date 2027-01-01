@@ -1,9 +1,10 @@
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import { Copy, Ellipsis, Mail } from "lucide-react";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { MemberAvatar } from "#/components/members/member-avatar";
 import { InvitationNotice, resentNotice } from "#/components/settings/invitation-notice";
+import { OwnConnectionsList } from "#/components/settings/own-connections-list";
 import { RelativeTime, ShortDate } from "#/components/time";
 import { Button } from "#/components/ui/button";
 import {
@@ -19,12 +20,14 @@ import { isAdmin, useMyRole, useWorkspace } from "#/components/workspace/context
 import { authClient } from "#/lib/auth-client";
 import { inviteWithRole } from "#/lib/invite";
 import {
+	getOwnConnections,
 	invitationUrl,
 	type PendingInvitation,
 	ROLE_LABELS,
 	type WorkspaceMember,
 } from "#/lib/members";
 import type { MemberRole } from "#/lib/roles";
+import type { OwnConnections } from "#/server/auth/own-connections";
 
 /** The roles the current user may hand out: only owners make owners. */
 function assignableRoles(myRole: MemberRole): MemberRole[] {
@@ -266,6 +269,7 @@ function InvitationRow({
 		<li className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 text-sm">
 			<Mail className="size-4 shrink-0 text-muted-foreground" />
 			<span className="min-w-0 flex-1 truncate">{invitation.email}</span>
+			<span className="text-xs text-muted-foreground">Invited by {invitation.invitedBy}</span>
 			<span className="text-muted-foreground">{ROLE_LABELS[invitation.role]}</span>
 			<span className="text-xs text-muted-foreground">
 				Expires <RelativeTime at={invitation.expiresAt} />
@@ -408,7 +412,9 @@ function MemberRow({ member, lastOwner }: { member: WorkspaceMember; lastOwner: 
 					onConfirm={remove}
 					onClose={() => setConfirming(null)}
 				>
-					They lose access to {workspaceName} right away. What they added to the workspace stays.
+					They lose access to {workspaceName} right away. What they added to the workspace stays,
+					and invitations they sent stop working.
+					<OwnConnectionsNote userId={member.userId} isMe={false} />
 				</ConfirmDialog>
 			)}
 			{confirming === "leave" && (
@@ -418,11 +424,31 @@ function MemberRow({ member, lastOwner }: { member: WorkspaceMember; lastOwner: 
 					onConfirm={leave}
 					onClose={() => setConfirming(null)}
 				>
-					You lose access right away. To come back, ask an admin for a new invitation.
+					You lose access right away, and invitations you sent stop working. To come back, ask an
+					admin for a new invitation.
+					<OwnConnectionsNote userId={member.userId} isMe />
 				</ConfirmDialog>
 			)}
 		</li>
 	);
+}
+
+/** Names what stays connected with this person's own account or token. */
+function OwnConnectionsNote({ userId, isMe }: { userId: string; isMe: boolean }) {
+	const { slug } = useWorkspace();
+	const [found, setFound] = useState<OwnConnections | null | "failed">(null);
+	useEffect(() => {
+		let current = true;
+		getOwnConnections({ data: { slug, userId } }).then(
+			(result) => current && setFound(result ?? "failed"),
+			() => current && setFound("failed"),
+		);
+		return () => {
+			current = false;
+		};
+	}, [slug, userId]);
+	if (found === null) return null;
+	return <OwnConnectionsList found={found} isMe={isMe} />;
 }
 
 function RoleSelect({

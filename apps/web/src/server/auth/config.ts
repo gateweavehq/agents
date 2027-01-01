@@ -31,6 +31,13 @@ import { databaseAdapter } from "./duplicates";
 import { externalWorkspaceConsent } from "./external-consent";
 import { stringsOf } from "./grants";
 import {
+	canInvite,
+	endInvitationsOf,
+	endUncountedInvitations,
+	INVITER_GONE,
+	mayStillInvite,
+} from "./invitations";
+import {
 	type OidcProvider,
 	oidcDatabaseHooks,
 	oidcSignIn,
@@ -406,6 +413,10 @@ export function createAuth(config: AuthConfig) {
 					const organizationId =
 						(requestedId === "" ? undefined : requestedId) ?? session?.session.activeOrganizationId;
 					if (session && typeof organizationId === "string" && v.is(configReaders.invitee, email)) {
+						// Asking again makes a new invitation where the old one no longer counts.
+						if (await mayStillInvite(config.db, organizationId, session.user.id)) {
+							await endUncountedInvitations(config.db, organizationId, email);
+						}
 						const inviter = await config.db
 							.select({ role: schema.member.role })
 							.from(schema.member)
@@ -471,6 +482,13 @@ export function createAuth(config: AuthConfig) {
 				if (ctx.path === "/organization/leave" && config.onMemberGone) {
 					const left = v.safeParse(configReaders.leftMember, ctx.context.returned);
 					if (left.success) await config.onMemberGone(left.output.organizationId, left.output.id);
+				}
+				if (ctx.path === "/organization/leave") {
+					const left = v.safeParse(configReaders.leftMember, ctx.context.returned);
+					const leaver = left.success ? await getSessionFromCtx(ctx) : null;
+					if (left.success && leaver) {
+						await endInvitationsOf(config.db, left.output.organizationId, leaver.user.id);
+					}
 				}
 				if (isAuditedPath(ctx.path)) {
 					// Leaving keeps the session, so whoever left is still known here.
@@ -561,7 +579,17 @@ export function createAuth(config: AuthConfig) {
 					},
 					// Every removal, by a person or through `auth.api`, with the row it deleted.
 					afterRemoveMember: async ({ member }) => {
+						await endInvitationsOf(config.db, member.organizationId, member.userId);
 						await config.onMemberGone?.(member.organizationId, member.id);
+					},
+					afterUpdateMemberRole: async ({ member }) => {
+						await endInvitationsOf(config.db, member.organizationId, member.userId);
+					},
+					beforeAcceptInvitation: async ({ invitation }) => {
+						const { organizationId, inviterId } = invitation;
+						if (!(await mayStillInvite(config.db, organizationId, inviterId))) {
+							throw APIError.from("FORBIDDEN", INVITER_GONE);
+						}
 					},
 				},
 			}),
@@ -821,10 +849,6 @@ async function replacedFor(
 }
 
 /** Owners and admins can invite, matching Better Auth's default access control. */
-function canInvite(role: string) {
-	return role.split(",").some((r) => r.trim() === "owner" || r.trim() === "admin");
-}
-
 /** Where links in email point: the pinned base URL, or the host the request came to. */
 function appOrigin(baseURL: string | undefined, request: Request | undefined) {
 	if (baseURL) return new URL(baseURL).origin;
