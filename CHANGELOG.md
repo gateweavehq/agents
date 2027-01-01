@@ -26,10 +26,12 @@ Agents works from a phone, with the keyboard alone and with a screen reader.
 - **Asking for a new password** has its own number of mails per address, and mail is counted once however the address is
   spelled. An account in its first day sends 10 invitation mails; more invitations still work as links.
 - **An MCP client registration** of more than 16 KB is refused, and a client nobody allowed is removed after two days.
+- **A page left open over an update** loads the new version by itself once, or says so and offers a reload. The text in a
+  conversation's message box and in the agent editor is kept until it is sent or saved, and removed at sign-out.
 - **Triggers and GitLab deliveries** are counted for the whole server, 300 in ten seconds from one network.
 
-All in [#737](https://github.com/gateweavehq/agents/pull/737), [#739](https://github.com/gateweavehq/agents/pull/739) and
-[#740](https://github.com/gateweavehq/agents/pull/740).
+All in [#737](https://github.com/gateweavehq/agents/pull/737), [#739](https://github.com/gateweavehq/agents/pull/739),
+[#740](https://github.com/gateweavehq/agents/pull/740) and [#741](https://github.com/gateweavehq/agents/pull/741).
 
 ### If you run your own
 
