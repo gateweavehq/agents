@@ -1514,8 +1514,19 @@ export class RegistryDO extends DurableObject {
 	 * caller clears their messages and traces from the runtime. Their runs stay, without them, so
 	 * the workspace's usage stays counted.
 	 */
-	removeConversation(conversationId: string, startedBy: string): string[] {
-		return this.#conversations.remove(conversationId, startedBy);
+	async removeConversation(conversationId: string, startedBy: string): Promise<string[]> {
+		const removed = this.#conversations.remove(conversationId, startedBy);
+		// The alarm clears what the caller could not, so it must be set to come.
+		if (removed.length > 0) await this.#scheduleAlarm();
+		return removed;
+	}
+
+	/** Takes deleted conversations the caller cleared off the queue, so only failures are tried again. */
+	conversationsCleared(conversationIds: string[]): void {
+		const ids = conversationIds.map((conversationId) => zodParse(id, conversationId));
+		this.#write(() => {
+			for (const cleared of ids) noteDestroyed(this.#db, cleared);
+		});
 	}
 
 	/**

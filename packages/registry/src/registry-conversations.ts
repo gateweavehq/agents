@@ -8,6 +8,7 @@ import {
 	startConversation,
 	startTeamConversation,
 } from "./conversations";
+import { queueDestroy } from "./forget";
 import { detachRuns } from "./runs";
 import type { Db } from "./state";
 
@@ -56,7 +57,13 @@ export class RegistryConversations {
 		return this.#write(() => {
 			const removed = removeConversation(this.#db, conversation, member);
 			for (const gone of removed) detachRuns(this.#db, gone);
+			// Queued in the same write: if clearing one of their objects fails now, the alarm tries
+			// it again, as for a deleted account. A little later, so the caller's own try goes first.
+			queueDestroy(this.#db, removed, Date.now() + DESTROY_RETRY_DELAY_MS);
 			return removed;
 		});
 	}
 }
+
+/** How long the caller's own clearing has before the alarm tries a deleted conversation again. */
+export const DESTROY_RETRY_DELAY_MS = 5 * 60 * 1000;

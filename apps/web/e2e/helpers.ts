@@ -55,6 +55,8 @@ export async function signUp(page: Page, person: Person = newPerson()): Promise<
 export async function createWorkspace(page: Page): Promise<{ name: string; slug: string }> {
 	const slug = unique("ws");
 	const name = `Workspace ${slug}`;
+	// Signing up ends in a full load of `/`, and text typed before it is ready is lost.
+	await waitForHydration(page);
 	await page.getByLabel("Name").fill(name);
 	await page.getByLabel("URL").fill(slug);
 	await page.getByRole("button", { name: "Create workspace" }).click();
