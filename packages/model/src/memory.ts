@@ -363,6 +363,54 @@ export function memoryExcerpt(memory: { text: string; scope: MemoryScope }): str
 		: `${line.slice(0, MEMORY_LIMITS.excerpt - 1)}…`;
 }
 
+/** Letters that are not a base letter with an accent, so removing accents leaves them as they are. */
+const FOLDS: Record<string, string> = {
+	ı: "i",
+	đ: "d",
+	Đ: "d",
+	ß: "ss",
+	ẞ: "ss",
+	ø: "o",
+	Ø: "o",
+	ł: "l",
+	Ł: "l",
+};
+
+/** Scripts written without spaces between words. */
+const SPACELESS = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}]+/gu;
+
+let segmenter: Intl.Segmenter | null | undefined;
+
+/** A run of spaceless text as its words, one space apart; each character when words can't be told. */
+function spaced(run: string): string {
+	segmenter ??=
+		typeof Intl.Segmenter === "function"
+			? new Intl.Segmenter(undefined, { granularity: "word" })
+			: null;
+	if (!segmenter) return Array.from(run).join(" ");
+	return Array.from(segmenter.segment(run), (part) => part.segment).join(" ");
+}
+
+/**
+ * Text as the memory index and its queries take it: the letters removing accents leaves alone
+ * folded, so that "isik" finds "Işık" and "strasse" finds "Straße", and Chinese, Japanese and Thai
+ * parted into words, which the tokenizer otherwise takes as one word up to the next space. The
+ * same on both sides, so the tokenizer still folds case and accents alike for both.
+ */
+export function foldedText(text: string): string {
+	return text
+		.replace(/[ıđĐßẞøØłŁ]/g, (letter) => FOLDS[letter] ?? letter)
+		.replace(SPACELESS, spaced);
+}
+
+/**
+ * A name as a search for it is compared: case and accents aside, and folded as `foldedText` folds.
+ * For names the database cannot fold, as SQLite's `lower` changes only ASCII letters.
+ */
+export function searchKey(text: string): string {
+	return foldedText(text.normalize("NFKD").replace(/\p{M}/gu, "")).toLowerCase();
+}
+
 /** A letter of a script whose words are spelled out, so that one letter alone is not a word. */
 const SPELLED = /^[\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}]$/u;
 
@@ -393,7 +441,7 @@ export function memoryWords(query: string): string[] {
  * those with every word, for a person narrowing a list.
  */
 export function memoryMatch(query: string, mode: "any" | "all"): string | null {
-	const words = memoryWords(query);
+	const words = memoryWords(foldedText(query));
 	if (words.length === 0) return null;
 	return words
 		.map((word) => (/^\p{N}$/u.test(word) ? `"${word}"` : `"${word}"*`))

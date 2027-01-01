@@ -3,6 +3,7 @@
  * library asset starts as a copy of a repository asset; its versions are compared with
  * repository assets by hash, so the registry can say where each version is used.
  */
+
 import { parseFrontMatter } from "@gateweave/agents-adapters";
 import type {
 	libraryEditInput,
@@ -14,6 +15,7 @@ import { and, eq, isNotNull, isNull } from "drizzle-orm";
 import type * as v from "valibot";
 import { assets, assetVersions, blobs, type FileEntry, repositories } from "./db/schema";
 import { assetHash } from "./hash";
+import { latinLetters } from "./latin";
 import { MAX_KEPT_FILE_BYTES, storeFile } from "./scans";
 import type { Db } from "./state";
 
@@ -159,7 +161,7 @@ export function writtenFileName(kind: "instructions" | "prompt" | "skill", name:
 		return INSTRUCTION_FILES.has(file) ? file : "AGENTS.md";
 	}
 	if (kind === "skill") return "SKILL.md";
-	const slug = name
+	const slug = latinLetters(name)
 		.toLowerCase()
 		.replace(/[^a-z0-9._-]+/g, "-")
 		.replace(/^[-.]+|-+$/g, "")
