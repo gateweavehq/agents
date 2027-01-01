@@ -248,6 +248,8 @@ it("lists an optional model argument only when opted in and keeps tool requireme
 		readFile: empty,
 		readPullRequest: empty,
 		readPullRequestDiff: empty,
+		listPullRequests: empty,
+		listTree: empty,
 	};
 	const plain = await connect(access, true, code, true);
 	const observed = await connect(
