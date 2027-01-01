@@ -17,6 +17,7 @@ vi.mock("#/lib/auth-client", () => ({
 		revokeSessions: () => ok(),
 		$fetch: () => ok(),
 		signIn: { email: () => ok() },
+		signUp: { email: () => ok() },
 		useListOrganizations: () => ({ data: [], isPending: false }),
 	},
 }));
@@ -24,6 +25,7 @@ vi.mock("#/lib/auth-client", () => ({
 const shown = vi.hoisted(() => ({
 	loader: {} as unknown,
 	context: {} as Record<string, unknown>,
+	clearCache: vi.fn(),
 }));
 vi.mock("@tanstack/react-router", () => ({
 	createFileRoute: () => (options: object) => ({
@@ -40,7 +42,7 @@ vi.mock("@tanstack/react-router", () => ({
 	useRouter: () => ({
 		invalidate: vi.fn(),
 		navigate: vi.fn(),
-		clearCache: vi.fn(),
+		clearCache: shown.clearCache,
 		buildLocation: () => ({ href: "/login?redirect=%2Finvite" }),
 	}),
 }));
@@ -86,6 +88,7 @@ beforeEach(() => {
 	vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
 	localStorage.clear();
 	assign.mockReset();
+	shown.clearCache.mockReset();
 	vi.spyOn(window.location, "assign").mockImplementation(assign);
 	document.body.innerHTML = "<div id=app></div>";
 	root = createRoot(document.getElementById("app") as HTMLElement);
@@ -105,6 +108,12 @@ const press = (name: string) =>
 		expect(button, name).toBeDefined();
 		button?.click();
 	});
+const submit = () =>
+	act(async () =>
+		document
+			.querySelector("form")
+			?.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })),
+	);
 const page = (route: { options: { component?: unknown } }) =>
 	createElement(route.options.component as FunctionComponent);
 const kept = () => [readPendingInvitation("one"), readPendingInvitation("two")];
@@ -136,6 +145,21 @@ describe("when a session ends in the page", () => {
 		expect(document.querySelector('a[href="/login"]')).not.toBeNull();
 	});
 
+	it("deleting the account keeps no invitation", async () => {
+		shown.context = {
+			account: { name: "Ada", email: "ada@example.com", demo: false, hasPassword: true },
+		};
+		await draw(page(Account));
+		await press("Delete account");
+		await act(async () =>
+			document
+				.querySelector("#delete-password")
+				?.closest("form")
+				?.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })),
+		);
+		expect(kept()).toEqual([undefined, undefined]);
+	});
+
 	it("switching account keeps only the invitation being answered", async () => {
 		await draw(
 			createElement(InvitationResult, {
@@ -164,11 +188,16 @@ describe("when a session ends in the page", () => {
 	it("signing in starts a new document, for a session that ended by itself", async () => {
 		shown.loader = { demo: false, email: false };
 		await draw(page(Login));
-		await act(async () =>
-			document
-				.querySelector("form")
-				?.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })),
-		);
+		await submit();
 		expect(assign).toHaveBeenCalledWith("/");
+	});
+
+	it("a sign-up that has to be verified keeps the page and drops what it had loaded", async () => {
+		shown.loader = { demo: false, email: true };
+		await draw(page(Login));
+		await press("Create an account");
+		await submit();
+		expect(assign).not.toHaveBeenCalled();
+		expect(shown.clearCache).toHaveBeenCalled();
 	});
 });
