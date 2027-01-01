@@ -13,6 +13,7 @@ import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { useWorkspace } from "#/components/workspace/context";
 import { Notice } from "#/components/workspace/notice";
+import { toolCallsFileName } from "#/lib/download-names";
 import { exportToolCalls, getToolCalls } from "#/lib/mcp-call-ledger";
 import { useDocumentTitle } from "#/lib/title";
 import { formatBytes } from "#/lib/usage";
@@ -126,7 +127,7 @@ function McpCallsLedger({ slug, loaded }: { slug: string; loaded: LoadedMcpCalls
 			const url = URL.createObjectURL(blob);
 			const link = document.createElement("a");
 			link.href = url;
-			link.download = `mcp-calls-${new Date().toISOString().slice(0, 10)}.csv`;
+			link.download = toolCallsFileName();
 			document.body.appendChild(link);
 			link.click();
 			link.remove();

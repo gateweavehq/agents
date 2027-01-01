@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { formatDateTime, formatInZone, formatRelative, formatShortDate } from "./dates";
 
 /**
@@ -35,7 +35,9 @@ describe("dates", () => {
 
 	it("writes short dates as an English month and a day, in any machine language", () => {
 		// The day itself depends on the machine's time zone; the shape must not.
-		expect(formatShortDate(Date.UTC(2026, 9, 27, 12, 0, 0))).toMatch(/^[A-Z][a-z]{2} \d{1,2}$/);
+		expect(formatShortDate(Date.UTC(2026, 9, 27, 12, 0, 0), undefined, now)).toMatch(
+			/^[A-Z][a-z]{2} \d{1,2}$/,
+		);
 	});
 
 	it("writes long dates with English AM/PM markers, in any machine language", () => {
@@ -48,5 +50,29 @@ describe("dates", () => {
 		const text = formatInZone(Date.UTC(2026, 9, 30, 6, 0, 0), "Europe/Istanbul");
 		expect(text).toContain("Europe/Istanbul");
 		expect(text).toMatch(/^[A-Z][a-z]{2}, [A-Z][a-z]{2} \d{1,2}, \d{1,2}:\d{2} [AP]M /);
+	});
+});
+
+describe.each(["America/Los_Angeles", "Pacific/Auckland"])("the year of a date in %s", (zone) => {
+	afterEach(() => {
+		vi.unstubAllEnvs();
+	});
+
+	it("is named when it is not this year there", () => {
+		vi.stubEnv("TZ", zone);
+		const now = new Date(2027, 0, 1, 0, 30).getTime();
+		expect(formatShortDate(new Date(2027, 0, 1, 0, 10).getTime(), undefined, now)).toBe("Jan 1");
+		// Half an hour before, which was last year there.
+		expect(formatShortDate(new Date(2026, 11, 31, 23, 50).getTime(), undefined, now)).toBe(
+			"Dec 31, 2026",
+		);
+		expect(formatShortDate(new Date(2028, 5, 15, 12).getTime(), undefined, now)).toBe(
+			"Jun 15, 2028",
+		);
+	});
+
+	it("is always named in the server's words, so no clock can make the browser's differ", () => {
+		vi.stubEnv("TZ", zone);
+		expect(formatShortDate(Date.UTC(2027, 0, 1, 0, 10), "UTC", null)).toBe("Jan 1, 2027");
 	});
 });

@@ -14,6 +14,7 @@ import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { useMyRole, useWorkspace } from "#/components/workspace/context";
 import { authClient } from "#/lib/auth-client";
+import { dayOf } from "#/lib/dates";
 import { isAdmin } from "#/lib/roles";
 import { useDocumentTitle } from "#/lib/title";
 
@@ -52,7 +53,16 @@ function WorkspacePage() {
 						secrets people typed into prompts, and personal data.
 					</p>
 					{/* A plain form, so the browser writes the download to disk as it arrives. */}
-					<form method="post" action={`/api/export/${workspace.slug}`}>
+					<form
+						method="post"
+						action={`/api/export/${workspace.slug}`}
+						onSubmit={(event) => {
+							// The server names the file and cannot know the day where it is downloaded.
+							const day = event.currentTarget.elements.namedItem("day") as HTMLInputElement;
+							day.value = dayOf(Date.now());
+						}}
+					>
+						<input type="hidden" name="day" />
 						<Button type="submit" variant="outline" size="sm">
 							Download workspace
 						</Button>
