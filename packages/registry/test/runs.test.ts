@@ -374,6 +374,32 @@ describe("runs", () => {
 		expect(estimate.after).toBe(600);
 	});
 
+	it("has a wiki wait for running turns that hold the whole cap, which is not used up yet", async () => {
+		const stub = registry();
+		await runInDurableObject(stub, (instance) => {
+			const bindings = (instance as unknown as { env: object }).env;
+			Object.defineProperty(instance, "env", {
+				value: { ...bindings, SANDBOX_TURN_COST: "0.25", WIKI: { create: async () => {} } },
+				configurable: true,
+			});
+		});
+		const { runId } = await turn(stub);
+		await stub.setModelKeyCaps({ daily: "", monthly: "0.25" });
+		const start = () =>
+			stub.startWiki(
+				crypto.randomUUID(),
+				{ provider: "anthropic", model: "claude-sonnet-5-5" },
+				ADA,
+			);
+		expect(await start()).toMatchObject({
+			message: expect.stringMatching(/^Running turns hold the rest of .*cannot be written yet/),
+		});
+
+		// Once the turn ended below what it held, the cap is no longer in the way.
+		await stub.finishRun(runId, finished);
+		expect(await start()).not.toMatchObject({ message: expect.stringMatching(/cap/) });
+	});
+
 	it("keeps unknown cost null when a legacy run reserved no cost", async () => {
 		const { stub, runId } = await turn();
 		await runInDurableObject(stub, (_instance: RegistryDO, state) => {

@@ -343,7 +343,8 @@ function shortOfCap(
 			"Less is left of the workspace's model-key cap than one turn holds.",
 		);
 	}
-	if (spent + reserved + ceiling <= cap) return null;
+	// What asks with no ceiling of its own still needs something left: held to the last cent is held.
+	if (spent + reserved < cap && spent + reserved + ceiling <= cap) return null;
 	return refused(
 		`Running turns hold the rest of ${named}, so ${cannot} yet. Try again when one finishes.`,
 		"budget-limit",

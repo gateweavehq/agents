@@ -238,10 +238,11 @@ export class RegistryWikis {
 			recordWikiCommit(this.#db, generation, { commit: head.commit, tree: head.tree }, Date.now()),
 		);
 		if (!recorded) return refused(WIKI_GONE);
-		const capped = this.#stopAtCap(underway.generation);
-		if (capped) return capped;
 		const model = await this.#wikiModel(underway.generation);
 		if ("status" in model) return model;
+		// Last, with no wait after it: what others spend meanwhile counts.
+		const capped = this.#stopAtCap(underway.generation);
+		if (capped) return capped;
 		return {
 			repository: { owner: repository.owner, name: repository.name },
 			commit: head.commit,
@@ -300,10 +301,11 @@ export class RegistryWikis {
 			source,
 			page.files.map((file) => ({ ...file, symlink: false })),
 		);
-		const capped = this.#stopAtCap(underway.generation);
-		if (capped) return capped;
 		const model = await this.#wikiModel(underway.generation);
 		if ("status" in model) return model;
+		// Last, with no wait after it: what others spend meanwhile counts.
+		const capped = this.#stopAtCap(underway.generation);
+		if (capped) return capped;
 		const { repository } = underway;
 		return {
 			repository: { owner: repository.owner, name: repository.name },
