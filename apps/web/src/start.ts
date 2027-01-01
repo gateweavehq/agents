@@ -1,5 +1,6 @@
 import { createCsrfMiddleware, createMiddleware, createStart } from "@tanstack/react-start";
 import { referenceIn } from "./lib/error-reference";
+import { isRemovedFunction, UPDATED } from "./lib/updated";
 
 /**
  * Keeps a failure's reference with it on the way out of a server function. Only an error's
@@ -21,6 +22,16 @@ const keepReference = createMiddleware({ type: "function" }).server(async ({ nex
 	}
 });
 
+/** A call from a page older than the server says so, wherever the page shows its error. */
+const sayUpdated = createMiddleware({ type: "function" }).client(async ({ next }) => {
+	try {
+		return await next();
+	} catch (error) {
+		if (isRemovedFunction(error)) throw new Error(UPDATED, { cause: error });
+		throw error;
+	}
+});
+
 /**
  * The framework's own guard against a request forged from another site, listed here because
  * exporting a start instance replaces its default request middleware, which is this guard and
@@ -34,5 +45,5 @@ const sameOriginOnly = createCsrfMiddleware({ filter: (ctx) => ctx.handlerType =
 
 export const startInstance = createStart(() => ({
 	requestMiddleware: [sameOriginOnly],
-	functionMiddleware: [keepReference],
+	functionMiddleware: [sayUpdated, keepReference],
 }));

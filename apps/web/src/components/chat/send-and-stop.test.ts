@@ -36,7 +36,9 @@ vi.mock("@tanstack/react-router", async (original) => ({
 	...(await original<object>()),
 	getRouteApi: () => ({ useLoaderData: () => undefined }),
 }));
-vi.mock("#/components/workspace/context", () => ({ useWorkspace: () => ({ demo: false }) }));
+vi.mock("#/components/workspace/context", () => ({
+	useWorkspace: () => ({ demo: false, userId: "user" }),
+}));
 vi.mock("./markdown", () => ({ Markdown: () => null, CopyButton: () => null }));
 
 const { ConversationView } = await import("./conversation-view");

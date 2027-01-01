@@ -7,6 +7,7 @@ import { RelativeTime } from "#/components/time";
 import { Button } from "#/components/ui/button";
 import { VerifyEmailButton } from "#/components/verify-email";
 import { authClient } from "#/lib/auth-client";
+import { clearKeptText } from "#/lib/kept-text";
 import type { LegalLinks as LegalLinksType } from "#/lib/legal";
 import { clearPendingInvitations } from "#/lib/pending-invitation";
 import { useDocumentTitle } from "#/lib/title";
@@ -108,6 +109,7 @@ function ValidInvitation({
 				toast.error("Could not switch account", { description: result.error.message });
 				return;
 			}
+			clearKeptText();
 			clearPendingInvitations(invitationId);
 			const signIn = router.buildLocation({
 				to: "/login",

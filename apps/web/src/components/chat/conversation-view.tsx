@@ -33,6 +33,7 @@ import { Textarea } from "#/components/ui/textarea";
 import { useWorkspace } from "#/components/workspace/context";
 import { changesOf } from "#/lib/changes-part";
 import { edgeRunsOf } from "#/lib/edge-part";
+import { keepText, keptKey, readKept } from "#/lib/kept-text";
 import { type PendingTurn, pendingTurnAfter, stopFrame } from "#/lib/pending-turn";
 import { runIdOf } from "#/lib/run-part";
 import { type RunSummary, runSummary } from "#/lib/runs";
@@ -100,7 +101,11 @@ export function ConversationView(props: ConversationProps) {
 	// until the component that read it has gone, so a new one mounted in its place would get the
 	// messages from when the page opened.
 	const [betweenSockets, setBetweenSockets] = useState(false);
-	const [draft, setDraft] = useState("");
+	// What is being written survives loading the page again, as after a release.
+	const { userId } = useWorkspace();
+	const keptAt = keptKey(userId, `chat:${props.conversationId}`);
+	const [draft, setDraft] = useState(() => readKept(keptAt));
+	useEffect(() => keepText(keptAt, draft), [keptAt, draft]);
 	const [notSent, setNotSent] = useState(false);
 	const [ended, setEnded] = useState<Ended | null>(null);
 	const reopenedAt = useRef(0);

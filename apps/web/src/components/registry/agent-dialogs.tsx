@@ -40,8 +40,29 @@ import { Textarea } from "#/components/ui/textarea";
 import { useWorkspace } from "#/components/workspace/context";
 import type { WholeAgentInput } from "#/lib/agent-input";
 import { formInput } from "#/lib/agent-input";
+import { keepText, keptKey, readKept } from "#/lib/kept-text";
 import { getMcpServers, getModels, getRepositories } from "#/lib/registry";
 import { SELECT_CLASS } from "#/lib/select-class";
+import { UPDATED } from "#/lib/updated";
+
+interface KeptFields {
+	revision: number | null;
+	name: string;
+	description: string;
+	model: string;
+	allowedTargets: string;
+}
+
+/** The kept text, unless the agent has been saved since: then it would put older text back. */
+function keptFields(stored: string, revision: number | null): KeptFields | null {
+	if (!stored) return null;
+	try {
+		const fields = JSON.parse(stored) as KeptFields;
+		return fields.revision === revision ? fields : null;
+	} catch {
+		return null;
+	}
+}
 
 function message(error: unknown) {
 	return error instanceof Error ? error.message : "Something went wrong";
@@ -87,18 +108,23 @@ export function AgentDialog({
 	onSave: (input: WholeAgentInput, expectedRevision: number | null) => Promise<void>;
 	onClose: () => void;
 }) {
-	const { slug } = useWorkspace();
+	const { slug, userId } = useWorkspace();
+	// Text kept from a save that met a newer server. Only for the same revision of the same agent.
+	const keptAt = keptKey(userId, `agent:${slug}:${shownAgent?.agent.id ?? "new"}`);
+	const [kept] = useState(() => keptFields(readKept(keptAt), shownAgent?.agent.updatedAt ?? null));
 	// Keep the revision and all untouched fields from the snapshot that initialized the draft.
 	const [agent] = useState(shownAgent);
 	const pinned = agent?.definition.instructions ?? null;
 	const pinnedEnv = agent?.definition.environment ?? null;
 	const pinnedServers = agent?.definition.mcpServers ?? [];
-	const [name, setName] = useState(agent?.agent.name ?? "");
-	const [description, setDescription] = useState(agent?.agent.description ?? "");
+	const [name, setName] = useState(kept?.name ?? agent?.agent.name ?? "");
+	const [description, setDescription] = useState(
+		kept?.description ?? agent?.agent.description ?? "",
+	);
 	const [provider, setProvider] = useState<ModelProvider>(
 		agent?.definition.provider ?? available[0] ?? "anthropic",
 	);
-	const [model, setModel] = useState(agent?.definition.model ?? "");
+	const [model, setModel] = useState(kept?.model ?? agent?.definition.model ?? "");
 	const [instructions, setInstructions] = useState(pinned?.asset.id ?? "");
 	const [environment, setEnvironment] = useState(pinnedEnv?.asset.id ?? "");
 	const [servers, setServers] = useState(
@@ -115,7 +141,7 @@ export function AgentDialog({
 	const [memory, setMemory] = useState(agent?.definition.memory ?? false);
 	const [outsideTasks, setOutsideTasks] = useState(agent?.definition.outsideTasks ?? false);
 	const [allowedTargets, setAllowedTargets] = useState(
-		agent?.definition.allowedTargets.join("\n") ?? "",
+		kept?.allowedTargets ?? agent?.definition.allowedTargets.join("\n") ?? "",
 	);
 	const [anyTarget, setAnyTarget] = useState(agent?.definition.anyTarget ?? false);
 	const chosenRepository = agent?.definition.repository ?? null;
@@ -192,6 +218,12 @@ export function AgentDialog({
 		});
 	}
 
+	/** Closing the editor gives the text up, also what was kept of it. */
+	function close() {
+		keepText(keptAt, "");
+		onClose();
+	}
+
 	async function onSubmit(event: FormEvent) {
 		event.preventDefault();
 		setPending(true);
@@ -231,8 +263,16 @@ export function AgentDialog({
 				repositoryId: repositoryId !== "" ? repositoryId : null,
 			});
 			await onSave(input, agent?.agent.updatedAt ?? null);
+			keepText(keptAt, "");
 			onClose();
 		} catch (failure) {
+			if (failure instanceof Error && failure.message === UPDATED) {
+				const revision = agent?.agent.updatedAt ?? null;
+				const fields = { revision, name, description, model, allowedTargets };
+				keepText(keptAt, JSON.stringify(fields));
+				setError(`${UPDATED} The text you wrote here is kept; check the other choices.`);
+				return;
+			}
 			setError(message(failure));
 		} finally {
 			setPending(false);
@@ -240,7 +280,7 @@ export function AgentDialog({
 	}
 
 	return (
-		<Dialog open onOpenChange={(open) => !open && !pending && onClose()}>
+		<Dialog open onOpenChange={(open) => !open && !pending && close()}>
 			<DialogContent className="max-w-md">
 				<form onSubmit={onSubmit} className="space-y-4">
 					<DialogHeader>
@@ -543,7 +583,7 @@ export function AgentDialog({
 						</p>
 					)}
 					<DialogFooter className="gap-2">
-						<Button type="button" variant="outline" onClick={onClose} disabled={pending}>
+						<Button type="button" variant="outline" onClick={close} disabled={pending}>
 							Cancel
 						</Button>
 						<Button type="submit" disabled={pending || !name.trim() || !model.trim()}>

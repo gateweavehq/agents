@@ -11,6 +11,8 @@ import { localDevConfig } from "./scripts/dev-sandbox-config.js";
 
 export default defineConfig(({ command, mode }) => ({
 	resolve: { tsconfigPaths: true },
+	// Tells one build from the next, so that a page reloads itself at most once for each.
+	define: { "import.meta.env.VITE_BUILD_ID": JSON.stringify(Date.now().toString(36)) },
 	plugins: [
 		devtools(),
 		cloudflare({
