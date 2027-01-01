@@ -68,7 +68,11 @@ export default {
 		const response = await route(request, nonce);
 		// Vite's dev server adds inline scripts of its own for hot reload, which have no nonce.
 		if (import.meta.env.DEV) return response;
-		return withSecurityHeaders(request, response, { nonce, oidcIssuer: env.OIDC_ISSUER });
+		return withSecurityHeaders(request, response, {
+			nonce,
+			oidcIssuer: env.OIDC_ISSUER,
+			demo: demoEnabled(),
+		});
 	},
 	// Clears what is past its time, once a day, and forgets week-old copies before moving a few
 	// workspaces into the deployment's jurisdiction. On the public demo

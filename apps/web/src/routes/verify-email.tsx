@@ -12,7 +12,9 @@ import { authClient } from "#/lib/auth-client";
 import { safeRedirect } from "#/lib/redirect";
 import { optionalOrDropped } from "#/lib/search-schema";
 import { getLegalLinks, getSession } from "#/lib/session";
-import { useDocumentTitle } from "#/lib/title";
+import { titleMeta, useDocumentTitle } from "#/lib/title";
+
+const TITLE = "Confirm your address";
 
 /**
  * Where the link in a verification email leads. Opening it changes nothing: the address is confirmed
@@ -23,7 +25,7 @@ export const Route = createFileRoute("/verify-email")({
 	validateSearch: v.object({ callbackURL: optionalOrDropped(v.string()) }),
 	// The token is in this page's URL, so it must not travel on as a referrer.
 	head: () => ({
-		meta: [{ name: "referrer", content: "no-referrer" }],
+		meta: [titleMeta(TITLE), { name: "referrer", content: "no-referrer" }],
 	}),
 	loader: async () => {
 		const [session, legal] = await Promise.all([getSession(), getLegalLinks()]);
@@ -35,8 +37,6 @@ export const Route = createFileRoute("/verify-email")({
 	},
 	component: VerifyEmailPage,
 });
-
-const TITLE = "Confirm your address";
 
 /** The link's token, which only the browser can read. */
 const tokenInUrl = () => window.location.hash.slice(1);

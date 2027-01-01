@@ -19,6 +19,11 @@ const RESERVED = new Set([
 
 const SLUG = /^[a-z0-9](?:[a-z0-9-]{0,46}[a-z0-9])?$/;
 
+/** Whether an address's first part could name a workspace at all; `robots.txt` could not. */
+export function couldBeSlug(part: string): boolean {
+	return SLUG.test(part);
+}
+
 /** Returns why a workspace slug is unusable, or null if it is fine. */
 export function slugProblem(slug: string): string | null {
 	if (!SLUG.test(slug)) {

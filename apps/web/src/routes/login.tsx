@@ -13,6 +13,7 @@ import { safeRedirect } from "#/lib/redirect";
 import { optionalOrDropped } from "#/lib/search-schema";
 import { getAuthOptions, getSession } from "#/lib/session";
 import { signInRefusal } from "#/lib/sign-in-refusal";
+import { titleMeta, useDocumentTitle } from "#/lib/title";
 
 // Loose, so the parameters of an agent's authorization request stay in the URL. The OAuth client
 // plugin reads them from there when signing in.
@@ -34,10 +35,12 @@ export const Route = createFileRoute("/login")({
 		if (await getSession()) throw redirect({ href: safeRedirect(search.redirect) ?? "/" });
 	},
 	loader: () => getAuthOptions(),
+	head: () => ({ meta: [titleMeta("Sign in")] }),
 	component: LoginPage,
 });
 
 function LoginPage() {
+	useDocumentTitle("Sign in");
 	const options = Route.useLoaderData();
 	return options.demo ? <DemoStart legal={options.legal} /> : <SignInForm />;
 }

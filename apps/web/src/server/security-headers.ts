@@ -4,6 +4,21 @@ export function newNonce(): string {
 	return btoa(String.fromCharCode(...bytes));
 }
 
+/** The pages a search should find: the start page and sign-in. */
+const FOUND_IN_SEARCH = new Set(["/", "/login"]);
+
+/**
+ * Whether search engines are asked to leave an answer out: everything for signed-in people or with
+ * something secret in its address, and all of a staging copy. The public demo is left as it is.
+ * A header, not a `robots.txt` rule, which would keep a crawler from ever reading it.
+ */
+export function keptOutOfSearch(url: URL, demo: boolean): boolean {
+	if (demo) return false;
+	const staging = /(^|-)staging(-|$)/.test(url.hostname.split(".")[0] ?? "");
+	// A query on a public page can carry an address to return to, an invitation's among them.
+	return staging || !FOUND_IN_SEARCH.has(url.pathname) || url.search !== "";
+}
+
 /** Where GitHub keeps the pictures it gives at sign-in. */
 const GITHUB_PICTURES = "https://avatars.githubusercontent.com";
 
@@ -68,7 +83,11 @@ export function contentSecurityPolicy(nonce: string, { url, oidcIssuer }: PagePo
 export function withSecurityHeaders(
 	request: Request,
 	response: Response,
-	{ nonce, oidcIssuer }: { nonce: string; oidcIssuer?: string | undefined },
+	{
+		nonce,
+		oidcIssuer,
+		demo = false,
+	}: { nonce: string; oidcIssuer?: string | undefined; demo?: boolean },
 ): Response {
 	// A socket's upgrade. It has no headers a browser reads, and a copy would lose the socket.
 	if (response.status === 101) return response;
@@ -77,6 +96,7 @@ export function withSecurityHeaders(
 	const { headers } = secured;
 	const url = new URL(request.url);
 	headers.set("X-Content-Type-Options", "nosniff");
+	if (keptOutOfSearch(url, demo)) headers.set("X-Robots-Tag", "noindex");
 	// An invitation's id and a reset's token are in their pages' addresses. This keeps paths and
 	// queries from other sites.
 	if (!headers.has("Referrer-Policy")) {

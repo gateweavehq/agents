@@ -9,7 +9,7 @@ import { Label } from "#/components/ui/label";
 import { authClient } from "#/lib/auth-client";
 import { optionalOrDropped } from "#/lib/search-schema";
 import { getLegalLinks } from "#/lib/session";
-import { useDocumentTitle } from "#/lib/title";
+import { titleMeta, useDocumentTitle } from "#/lib/title";
 
 // Old emailed links went through Better Auth with the token in the query; new ones carry it after
 // the #, which a browser sends to nobody. The error is from a link Better Auth already checked.
@@ -21,7 +21,9 @@ const resetSearch = v.object({
 export const Route = createFileRoute("/reset-password")({
 	validateSearch: resetSearch,
 	// The token is in this page's URL, so it must not travel on as a referrer.
-	head: () => ({ meta: [{ name: "referrer", content: "no-referrer" }] }),
+	head: () => ({
+		meta: [titleMeta("Choose a new password"), { name: "referrer", content: "no-referrer" }],
+	}),
 	loader: () => getLegalLinks(),
 	component: ResetPasswordPage,
 });

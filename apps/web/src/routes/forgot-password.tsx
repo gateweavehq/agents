@@ -9,11 +9,12 @@ import { Label } from "#/components/ui/label";
 import { authClient } from "#/lib/auth-client";
 import { optionalOrDropped } from "#/lib/search-schema";
 import { getAuthOptions } from "#/lib/session";
-import { useDocumentTitle } from "#/lib/title";
+import { titleMeta, useDocumentTitle } from "#/lib/title";
 
 export const Route = createFileRoute("/forgot-password")({
 	validateSearch: v.object({ email: optionalOrDropped(v.string()) }),
 	loader: () => getAuthOptions(),
+	head: () => ({ meta: [titleMeta("Reset your password")] }),
 	component: ForgotPasswordPage,
 });
 
