@@ -94,7 +94,10 @@ describe("tool calls", () => {
 		expect(await stub.listToolCalls({ filter: { search: `${"docs ".repeat(25)}no` } })).toEqual([]);
 		expect(await stub.listToolCalls({ filter: { search: "docs ".repeat(40) } })).toHaveLength(1);
 		// More different words than a statement takes values.
-		const letters = [..."lookup_all"].flatMap((a) => [..."docs"].map((b) => `${a} ${b}`)).join(" ");
+		const letters = "lookup_all"
+			.split("")
+			.flatMap((a) => "docs".split("").map((b) => `${a} ${b}`))
+			.join(" ");
 		expect(await stub.listToolCalls({ filter: { search: letters } })).toHaveLength(1);
 
 		// Names as people type them: without the letters SQLite's lower leaves alone, or in capitals.
