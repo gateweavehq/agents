@@ -132,6 +132,8 @@ export interface Trigger {
 	schedule: TriggerSchedule | null;
 	/** When its schedule starts the next run, while it is active; null otherwise. */
 	nextRunAt: number | null;
+	/** Why the last scheduled run could not be admitted; null once one was. */
+	scheduleError: string | null;
 	/**
 	 * Whether it starts a review of each pull request a run of the workspace's agents opened, when
 	 * that run ends. It takes no webhooks and has no schedule, like a scheduled trigger, and its
@@ -157,6 +159,8 @@ export interface TriggerDelivery {
 	/** Why it started nothing, in the app's words. */
 	error: string | null;
 	receivedAt: number;
+	/** A report to Track about it, or about its run, was never delivered. */
+	reportUndelivered?: boolean;
 }
 
 /** How beginning a trigger's run went: its run, or why it could not begin. */

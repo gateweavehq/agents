@@ -855,6 +855,8 @@ export const triggers = sqliteTable(
 		perIssue: integer("per_issue", { mode: "boolean" }).notNull().default(false),
 		/** When it starts runs on its own; null for a trigger that starts on webhooks. */
 		schedule: text("schedule", { mode: "json" }).$type<TriggerSchedule>(),
+		/** Why the last scheduled run could not be admitted; null once one was. */
+		scheduleError: text("schedule_error"),
 		/** When its schedule starts the next run, while it is active: the alarm wakes for it. */
 		nextRunAt: integer("next_run_at"),
 		/** Whether it starts a review of each pull request an agent's run opened, as the run ends. */
@@ -1181,6 +1183,8 @@ export const trackReportOutbox = sqliteTable(
 		attempts: integer("attempts").notNull(),
 		nextAttemptAt: integer("next_attempt_at").notNull(),
 		expiresAt: integer("expires_at").notNull(),
+		/** Set once it will never be delivered. Such a row is kept, to be shown, and not sent. */
+		failedAt: integer("failed_at"),
 	},
 	(table) => [
 		index("track_report_outbox_next_idx").on(table.nextAttemptAt),

@@ -356,6 +356,21 @@ it("keeps the webhook and run independent of a delayed, redirecting Track endpoi
 	expect(agents.outbound).not.toContain(redirect);
 }, 15_000);
 
+it("shows on the run and the trigger that Track refused a report", async () => {
+	const { registry, post, connect } = await setup("report-refused-by-track");
+	await connect();
+	answerReport = () => new Response(null, { status: 401 });
+	const runId = await started(await post());
+	await vi.waitFor(async () =>
+		expect(await registry.getRun(runId)).toMatchObject({
+			status: "succeeded",
+			reportUndelivered: true,
+		}),
+	);
+	const [trigger] = await registry.listTriggers();
+	expect(trigger?.deliveries).toMatchObject([{ runId, reportUndelivered: true }]);
+});
+
 it("maps an authoritative stop and ignores a disconnected destination even after replacement", async () => {
 	const { registry, post, connect } = await setup("report-stop");
 	const { destinationId } = await connect();

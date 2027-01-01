@@ -281,9 +281,11 @@ export class RegistrySpending {
 	 * synchronous write that begins its run, so one still here means the registry write failed or
 	 * the turn was refused after admission; its meter hold is safe to release. When the run row is
 	 * there, only the marker is removed: an unknown run outcome keeps its meter reservation.
+	 * Answers how many the meter did not release, and never throws for them: turns call this too.
 	 */
-	async reconcileSandboxAdmissions(): Promise<void> {
+	async reconcileSandboxAdmissions(): Promise<number> {
 		const { kv } = this.ctx.storage;
+		let failed = 0;
 		for (const [place] of kv.list({ prefix: "sandbox-admission:" })) {
 			const pending = kv.get<{
 				month: string;
@@ -311,6 +313,7 @@ export class RegistrySpending {
 				try {
 					await this.releaseSandboxAdmission(key, pending.month);
 				} catch (error) {
+					failed++;
 					console.error("registry: the sandbox meter did not release an admission", error);
 					if (kv.get(place)) {
 						kv.put(place, { ...pending, retryAt: now + SANDBOX_ADMISSION_WRITE_GRACE_MS });
@@ -320,6 +323,7 @@ export class RegistrySpending {
 			}
 			kv.delete(place);
 		}
+		return failed;
 	}
 
 	/**
@@ -336,25 +340,27 @@ export class RegistrySpending {
 		this.ctx.storage.kv.delete(settlementKey(check.month.name, run));
 	}
 
-	nextSandboxMaintenanceAt(now: number): number | null {
+	nextSandboxMaintenanceAt(work: "admission" | "settlement", now: number): number | null {
 		let next: number | null = null;
-		for (const prefix of ["sandbox-admission:", "sandbox-settlement:"]) {
-			for (const [, pending] of this.ctx.storage.kv.list<{ retryAt?: number; createdAt?: number }>({
-				prefix,
-			})) {
-				const due =
-					pending.retryAt ??
-					(pending.createdAt === undefined
-						? now
-						: pending.createdAt + SANDBOX_ADMISSION_WRITE_GRACE_MS);
-				next = next === null ? due : Math.min(next, due);
-			}
+		for (const [, pending] of this.ctx.storage.kv.list<{ retryAt?: number; createdAt?: number }>({
+			prefix: `sandbox-${work}:`,
+		})) {
+			const due =
+				pending.retryAt ??
+				(pending.createdAt === undefined
+					? now
+					: pending.createdAt + SANDBOX_ADMISSION_WRITE_GRACE_MS);
+			next = next === null ? due : Math.min(next, due);
 		}
 		return next;
 	}
 
-	/** Retries meter settlements that failed after their runs had already closed. */
-	async retrySandboxSettlements(): Promise<void> {
+	/**
+	 * Retries meter settlements that failed after their runs had already closed, and answers how many
+	 * failed again.
+	 */
+	async retrySandboxSettlements(): Promise<number> {
+		let failed = 0;
 		const budget = sandboxLimits(this.env as SandboxSettings).monthlyBudget;
 		const now = Date.now();
 		const { kv } = this.ctx.storage;
@@ -367,11 +373,13 @@ export class RegistrySpending {
 			try {
 				await this.settleSandboxMeter(budget, { month: pending.month, now }, run);
 			} catch (error) {
+				failed++;
 				console.error("registry: the sandbox meter settlement could not be retried", error);
 				if (kv.get(place))
 					kv.put(place, { ...pending, retryAt: now + SANDBOX_SETTLEMENT_RETRY_MS });
 			}
 		}
+		return failed;
 	}
 
 	/** Tells whoever runs the deployment of each budget share the meter passed first. */

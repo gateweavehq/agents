@@ -618,6 +618,8 @@ export interface Run {
 	status: RunStatus;
 	/** Why it failed, in the app's words. */
 	error: string | null;
+	/** A report to Track about it was never delivered. Told by the run's own page alone. */
+	reportUndelivered?: boolean;
 	/** Model requests it made. */
 	steps: number;
 	inputTokens: number;

@@ -78,6 +78,18 @@ The UI, the API and auth ship as one Worker (`apps/web`), the same shape as Gate
   verification only when something looks it up, so those nobody comes back for would otherwise
   stay, with the address and browser a session holds, and invitations with the address they were
   sent to. OAuth refresh tokens, access tokens and client assertions past their time go too, since they name the person an agent acts as, and so do audit log entries older than a year. External MCP calls and reads of code over MCP (`code_mcp_audit`, AGT-324) are kept thirty days; a run deletes at most 50 batches of code reads and logs what is left. Gateweave Cloud's privacy policy states these periods, so a change here is a change to it.
+- **A job that stops is seen from outside.** Each step of the daily cron and of a registry's alarm
+  has its own catch, so one that fails holds up no other, and a failed step of an alarm runs again
+  after five minutes, whatever else wakes the alarm sooner. A step goes on past an item that fails, and then fails itself. An answer
+  from outside that is marked and tried again is no failure, nor is a schedule that could not be
+  admitted, which its trigger shows, and a workspace that did not forget a
+  person is one only a day after the account went. `GET /health/jobs` is public and answers
+  `{"ok", "jobs": [{"name", "ageMinutes", "state"}]}`, with `503` unless every job is `ok`: the cron's
+  steps from D1's `job_run`, late after twice their interval and 15 minutes, and one
+  `registry-alarms` entry, `failed` while any workspace's alarm has reported a failed step lately.
+  Names and ages only. A Track report that is never delivered is kept thirty days and shown on its
+  run and trigger, and a GitHub delivery that fails goes to the workspace's audit log, to be
+  redelivered by hand: nothing redelivers it.
 - **Headers** go on every answer (`apps/web/src/server/security-headers.ts`): `nosniff`, a referrer
   rule and, over HTTPS, `Strict-Transport-Security`. A page also gets `X-Frame-Options`,
   `Cache-Control: private, no-store` and a Content-Security-Policy with a nonce made for that
@@ -2183,7 +2195,7 @@ many runs it may start a day.
   its URL answers `404` and its secret is never shown. The registry keeps each one's next time
   (`triggers.next_run_at`, null while paused) and sets its alarm for the earliest, together with
   the label scans and the oldest running run's timeout. When the alarm fires, each due schedule is
-  admitted in one write as a delivery
+  admitted, in a write of its own, as a delivery
   with the id `schedule:<due time>`, under the same limits as a webhook's, and its next time is
   taken from then on. A schedule that fell behind, as when nothing woke the registry, runs once
   rather than once for each time it missed. The run starts in its own conversation, as a

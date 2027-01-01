@@ -406,6 +406,7 @@ import {
 	matchesScriptedExecution,
 	nextDeliverySweepAt,
 	nextScheduleAt,
+	noteScheduleFailed,
 	releaseEnrollment,
 	releaseEvidence,
 	releaseOrdinaryFence,
@@ -437,6 +438,31 @@ const SCANS_PER_ALARM = 3;
 /** A deleted person's conversations destroyed per alarm. Each takes two requests. */
 const DESTROYS_PER_ALARM = 10;
 const TRACK_REPORTS_PER_ALARM = 4;
+
+/** What the alarm does, each with a catch of its own. */
+export const ALARM_STEPS = [
+	"track-reports",
+	"release-links",
+	"devin-watchdog",
+	"pull-request-reconciliation",
+	"check-evidence",
+	"evidence-retention",
+	"expired-runs",
+	"sandbox-admissions",
+	"sandbox-settlements",
+	"schedules",
+	"reviews",
+	"check-receipts",
+	"trigger-deliveries",
+	"check-continuations",
+	"scans",
+	"conversation-deletion",
+] as const;
+export type AlarmStep = (typeof ALARM_STEPS)[number];
+
+/** How soon the alarm comes back for a step that failed. */
+export const ALARM_STEP_RETRY_MS = 5 * 60_000;
+const ALARM_STEP_FAILED = "alarm-step-failed:";
 
 /** A repository's connection and its opt-in to continue after failed checks. */
 export type CheckContinuationRepository = ReviewContinuationRepositoryBinding & {
@@ -2384,37 +2410,38 @@ export class RegistryDO extends DurableObject {
 			pending.map(async (entry) => {
 				const started = Date.now();
 				if (moveStateNow(this.ctx.storage, started)) return;
-				const retryAfter =
+				const answer =
 					started >= entry.expiresAt
-						? null
+						? "undelivered"
 						: await this.#sendTrackReport(entry.report).catch(() => 0);
 				const finished = Date.now();
 				if (!moveStateNow(this.ctx.storage, finished)) {
-					this.#write(() => settleTrackReport(this.#db, entry, retryAfter, finished));
+					this.#write(() => settleTrackReport(this.#db, entry, answer, finished));
 				}
 			}),
 		);
 		await this.#scheduleAlarm();
 	}
 
-	async #sendTrackReport(report: TrackReport): Promise<number | null> {
+	/** Null once delivered, how long to wait before another try, or that it never will be. */
+	async #sendTrackReport(report: TrackReport): Promise<number | "undelivered" | null> {
 		if (this.standInTurns()) return null;
 		const { target } = report;
 		const destination = reportDestination(this.#db, target);
-		if (!destination) return null;
+		if (!destination) return "undelivered";
 		const sealer = await this.#sealerOf();
 		if ("unavailable" in sealer) return 0;
 		const place = trackSourceKeyPlace(target.destinationId, target.origin);
 		let opened = await this.#open(sealer, place, destination.sealedKey);
 		const current = reportDestination(this.#db, target);
-		if (!current) return null;
+		if (!current) return "undelivered";
 		// Another report may have renewed this destination while we opened its key.
 		if (current.sealedKey !== opened.sealed) {
 			opened = await this.#open(sealer, place, current.sealedKey);
 		}
 		if (moveStateNow(this.ctx.storage, Date.now())) return 0;
 		const latest = reportDestination(this.#db, target);
-		if (!latest) return null;
+		if (!latest) return "undelivered";
 		if (latest.sealedKey !== opened.sealed) return 0;
 		const response = await fetch(`${target.origin}/api/events`, {
 			method: "POST",
@@ -2425,7 +2452,7 @@ export class RegistryDO extends DurableObject {
 		});
 		// The status decides what happens next, even if the unread body cannot be cancelled.
 		await response.body?.cancel().catch(() => {});
-		return retryTrackReport(response);
+		return response.ok ? null : (retryTrackReport(response) ?? "undelivered");
 	}
 
 	#canSendReleaseLink(link: PendingReleaseLink): boolean {
@@ -3301,27 +3328,48 @@ export class RegistryDO extends DurableObject {
 		thaw(this.ctx.storage);
 		// A registry retained only so workspace deletion can finish starts no more work.
 		if (this.ctx.storage.kv.get(WORKSPACE_DELETED)) return;
-		const pending = this.#write(() =>
-			takeDueTrackReports(this.#db, Date.now(), TRACK_REPORTS_PER_ALARM),
-		);
-		const links = this.#write(() => claimReleaseLinks(this.#db, Date.now()));
-		const watchdog = this.#write(() => {
-			const config = devinWatchdogActiveConfigFor(this.env as DevinWatchdogEnv, this.ctx.id.name);
-			reconcileDevinWatchdogBindings(this.#db, config, Date.now());
-			return claimDueDevinWatchdogs(this.#db, Date.now());
-		});
-		const dueEvidence: string[] = [];
-		for (const [key, work] of this.#evidenceStatus.statusWork()) {
-			if (work.nextAt <= Date.now()) dueEvidence.push(key);
-			if (dueEvidence.length === 4) break;
-		}
+		// Each step catches its own failure, so one that keeps failing holds up none of the others.
+		// The claims come first: they are made before maintenance queues anything more.
 		await Promise.all([
+			this.#step("track-reports", async () => {
+				const pending = this.#write(() =>
+					takeDueTrackReports(this.#db, Date.now(), TRACK_REPORTS_PER_ALARM),
+				);
+				if (pending.length > 0) await this.#deliverTrackReports(pending);
+			}),
+			this.#step("release-links", async () => {
+				const links = this.#write(() => claimReleaseLinks(this.#db, Date.now()));
+				if (links.length > 0) await this.#deliverReleaseLinks(links);
+			}),
+			this.#step("devin-watchdog", async () => {
+				const watchdog = this.#write(() => {
+					const config = devinWatchdogActiveConfigFor(
+						this.env as DevinWatchdogEnv,
+						this.ctx.id.name,
+					);
+					reconcileDevinWatchdogBindings(this.#db, config, Date.now());
+					return claimDueDevinWatchdogs(this.#db, Date.now());
+				});
+				if (watchdog.length > 0) await this.#devinWorkers.observeDevinWatchdogs(watchdog);
+			}),
 			this.#maintainRegistry(),
-			this.#reconciliation.flushPullRequestReconciliations(Date.now()),
-			pending.length === 0 ? undefined : this.#deliverTrackReports(pending),
-			links.length === 0 ? undefined : this.#deliverReleaseLinks(links),
-			watchdog.length === 0 ? undefined : this.#devinWorkers.observeDevinWatchdogs(watchdog),
-			...dueEvidence.map(async (key) => {
+			this.#step("pull-request-reconciliation", () =>
+				this.#reconciliation.flushPullRequestReconciliations(Date.now()),
+			),
+			this.#step("check-evidence", () => this.#flushDueEvidence()),
+		]);
+		await this.#scheduleAlarm();
+	}
+
+	async #flushDueEvidence(): Promise<void> {
+		const due: { key: string; version: string }[] = [];
+		for (const [key, work] of this.#evidenceStatus.statusWork()) {
+			if (work.nextAt <= Date.now()) due.push({ key, version: work.version });
+			if (due.length === 4) break;
+		}
+		let stuck = 0;
+		await Promise.all(
+			due.map(async ({ key, version }) => {
 				try {
 					await this.#evidenceStatus.flush(key);
 				} catch (error) {
@@ -3331,36 +3379,95 @@ export class RegistryDO extends DurableObject {
 						}${error instanceof Error ? error.message : String(error)}`,
 						error,
 					);
+					// GitHub's own failures put the job off. One that is still due would bring the alarm
+					// straight back.
+					const left = this.ctx.storage.kv.get<{ version: string; nextAt: number }>(key);
+					if (left?.version === version && left.nextAt <= Date.now()) stuck++;
 				}
 			}),
-		]);
-		await this.#scheduleAlarm();
+		);
+		if (stuck > 0) throw new Error(`${stuck} check evidence statuses could not be put off`);
 	}
 
 	async #maintainRegistry(): Promise<void> {
-		this.#pullRequests.sweepPullRequestEvidenceRetentions(Date.now());
-		this.#sweepExpiredRuns();
-		await this.#spending.reconcileSandboxAdmissions();
-		await this.#spending.retrySandboxSettlements();
-		await this.#runSchedules();
-		await this.#runReviews();
-		sweepCheckReceipts(this.#db, Date.now());
-		this.#write(() => sweepTriggerDeliveries(this.#db, Date.now()));
-		await this.#checkContinuations.run();
-		const due = dueScans(this.#db, Date.now(), SCANS_PER_ALARM);
-		for (const request of due) await this.#scan(request);
-		await this.#destroyDueConversations();
+		await this.#step("evidence-retention", () =>
+			this.#pullRequests.sweepPullRequestEvidenceRetentions(Date.now()),
+		);
+		await this.#step("expired-runs", () => this.#sweepExpiredRuns());
+		await this.#step("sandbox-admissions", async () => {
+			const failed = await this.#spending.reconcileSandboxAdmissions();
+			if (failed > 0) throw new Error(`The sandbox meter did not release ${failed} admissions`);
+		});
+		await this.#step("sandbox-settlements", async () => {
+			const failed = await this.#spending.retrySandboxSettlements();
+			if (failed > 0) throw new Error(`The sandbox meter did not settle ${failed} runs`);
+		});
+		await this.#step("schedules", () => this.#runSchedules());
+		await this.#step("reviews", () => this.#runReviews());
+		await this.#step("check-receipts", () => sweepCheckReceipts(this.#db, Date.now()));
+		await this.#step("trigger-deliveries", () => {
+			this.#write(() => sweepTriggerDeliveries(this.#db, Date.now()));
+		});
+		await this.#step("check-continuations", () => this.#checkContinuations.run());
+		await this.#step("scans", async () => {
+			const due = dueScans(this.#db, Date.now(), SCANS_PER_ALARM);
+			for (const request of due) await this.#scan(request);
+		});
+		await this.#step("conversation-deletion", () => this.#destroyDueConversations());
 	}
 
-	/** One that fails waits for its turn again, and the others go on. */
+	/**
+	 * Runs one of the alarm's steps. One that throws is logged and told to the app, and the alarm
+	 * comes back for it after `ALARM_STEP_RETRY_MS`, so that it never loops. An alarm that fires
+	 * sooner for other work leaves the step, and the note that it failed, alone.
+	 */
+	async #step(step: AlarmStep, work: () => void | Promise<void>): Promise<void> {
+		const key = ALARM_STEP_FAILED + step;
+		const retryAt = this.#retryAt(step);
+		if (retryAt !== null && Date.now() < retryAt) return;
+		try {
+			await this.beforeAlarmStep(step);
+			await work();
+			if (this.ctx.storage.kv.get(key) !== undefined) this.ctx.storage.kv.delete(key);
+		} catch (error) {
+			console.error(
+				`registry: the alarm's ${step} step failed`,
+				error instanceof Error ? error.message : String(error),
+			);
+			try {
+				this.ctx.storage.kv.put(key, Date.now());
+				await this.alarmStepFailed(step);
+			} catch (noted) {
+				console.error(`registry: the failure of ${step} was not noted`, noted);
+			}
+		}
+	}
+
+	/** When a step that failed runs again, or null when its last run went well. */
+	#retryAt(step: AlarmStep): number | null {
+		const failedAt = this.ctx.storage.kv.get<number>(ALARM_STEP_FAILED + step);
+		if (failedAt === undefined) return null;
+		// A time still to come is a clock that was set back, and must not hold the step up.
+		return failedAt > Date.now() ? 0 : failedAt + ALARM_STEP_RETRY_MS;
+	}
+
+	/** Runs before each step of the alarm, so that a test can fail one. */
+	protected async beforeAlarmStep(_step: AlarmStep): Promise<void> {}
+
+	/** The app's Worker records it, for `/health/jobs` to answer for. */
+	protected async alarmStepFailed(_step: AlarmStep): Promise<void> {}
+
+	/** One that fails waits for its turn again, and the others go on. Then the step fails. */
 	async #destroyDueConversations(): Promise<void> {
 		const now = Date.now();
+		let failed = 0;
 		await Promise.all(
 			dueConversations(this.#db, now, DESTROYS_PER_ALARM).map(async (conversationId) => {
 				try {
 					await this.destroyConversation(conversationId);
 					this.#write(() => noteDestroyed(this.#db, conversationId));
 				} catch (error) {
+					failed++;
 					console.error("registry: a deleted person's conversation was not destroyed", {
 						conversationId,
 						error: error instanceof Error ? error.message : String(error),
@@ -3369,6 +3476,7 @@ export class RegistryDO extends DurableObject {
 				}
 			}),
 		);
+		if (failed > 0) throw new Error(`${failed} conversations were not destroyed`);
 	}
 
 	/**
@@ -3662,46 +3770,77 @@ export class RegistryDO extends DurableObject {
 		const now = Date.now();
 		// A move owns the alarm while a workspace is frozen, importing or sealed.
 		if (moveStateNow(this.ctx.storage, now)) return;
+		// A step that failed goes by its retry alone: its work can be due already, which would bring the
+		// alarm straight back, or much later. So each time here belongs to one step.
+		const next = (at: () => number | null, step: AlarmStep): number | null => {
+			try {
+				return this.#retryAt(step) ?? at();
+			} catch (error) {
+				console.error(
+					`registry: when ${step} is due next was not read`,
+					error instanceof Error ? error.message : String(error),
+				);
+				return now + ALARM_STEP_RETRY_MS;
+			}
+		};
 		const due = [
 			// A freeze that lapsed still blocks writes until the alarm ends it, and alarms can start late.
 			freezeEnds(this.ctx.storage),
-			nextScanAt(this.#db),
-			nextScheduleAt(this.#db),
-			nextReviewAt(this.#db),
-			nextCheckReceiptAt(this.#db),
-			nextCheckSweepAt(this.#db),
-			nextDeliverySweepAt(this.#db),
-			nextRunExpiryAt(this.#db),
-			nextDestroyAt(this.#db),
-			nextTrackReportAt(this.#db),
-			nextReleaseLinkAt(this.#db),
-			nextDevinWatchdogAt(this.#db) ??
-				(devinWatchdogActiveConfigFor(this.env as DevinWatchdogEnv, this.ctx.id.name) === null
-					? null
-					: now),
-			this.#pullRequests.nextPullRequestEvidenceRetentionAt(),
-			this.#pullRequests.nextPullRequestReconciliationAt(),
-			this.#spending.nextSandboxMaintenanceAt(now),
+			next(() => nextScanAt(this.#db), "scans"),
+			next(() => nextScheduleAt(this.#db), "schedules"),
+			next(() => nextReviewAt(this.#db), "reviews"),
+			next(() => nextCheckReceiptAt(this.#db), "check-continuations"),
+			next(() => nextCheckSweepAt(this.#db), "check-receipts"),
+			next(() => nextDeliverySweepAt(this.#db), "trigger-deliveries"),
+			next(() => nextRunExpiryAt(this.#db), "expired-runs"),
+			next(() => nextDestroyAt(this.#db), "conversation-deletion"),
+			next(() => nextTrackReportAt(this.#db), "track-reports"),
+			next(() => nextReleaseLinkAt(this.#db), "release-links"),
+			next(
+				() =>
+					nextDevinWatchdogAt(this.#db) ??
+					(devinWatchdogActiveConfigFor(this.env as DevinWatchdogEnv, this.ctx.id.name) === null
+						? null
+						: now),
+				"devin-watchdog",
+			),
+			next(() => this.#pullRequests.nextPullRequestEvidenceRetentionAt(), "evidence-retention"),
+			next(
+				() => this.#pullRequests.nextPullRequestReconciliationAt(),
+				"pull-request-reconciliation",
+			),
+			next(() => this.#spending.nextSandboxMaintenanceAt("admission", now), "sandbox-admissions"),
+			next(() => this.#spending.nextSandboxMaintenanceAt("settlement", now), "sandbox-settlements"),
+			next(() => {
+				const times = [...this.#evidenceStatus.statusWork()].map(([, work]) => work.nextAt);
+				return times.length > 0 ? Math.min(...times) : null;
+			}, "check-evidence"),
 		].filter((at) => at !== null);
-		let earliest = due.length > 0 ? Math.min(...due) : null;
-		for (const [, work] of this.#evidenceStatus.statusWork())
-			earliest = earliest === null ? work.nextAt : Math.min(earliest, work.nextAt);
+		const earliest = due.length > 0 ? Math.min(...due) : null;
 		if (earliest !== null) await this.ctx.storage.setAlarm(Math.max(earliest, now));
 		else await this.ctx.storage.deleteAlarm();
 	}
 
 	/**
-	 * Opens a conversation for each scheduled run that is due, in one write, then begins the runs.
-	 * A run that cannot begin is noted on its delivery, as a webhook's is.
+	 * Opens a conversation for each scheduled run that is due, each in a write of its own, then
+	 * begins the runs. One that cannot be admitted is noted on its trigger and waits for its next
+	 * time, and one that cannot begin is noted on its delivery, as a webhook's is.
 	 */
 	async #runSchedules(): Promise<void> {
 		const now = Date.now();
-		const starts = this.#write(() => {
-			if (this.workspaceIsDeleted()) return [];
-			return dueSchedules(this.#db, now).flatMap((trigger) => {
-				const admitted = admitScheduledRun(this.#db, trigger, now);
+		if (this.workspaceIsDeleted()) return;
+		const starts = dueSchedules(this.#db, now).flatMap((trigger) => {
+			try {
+				const admitted = this.#write(() => admitScheduledRun(this.#db, trigger, now));
 				return admitted.status === "start" ? [admitted] : [];
-			});
+			} catch (error) {
+				console.error(
+					"registry: a scheduled run could not be admitted",
+					error instanceof Error ? error.message : String(error),
+				);
+				this.#write(() => noteScheduleFailed(this.#db, trigger, now));
+				return [];
+			}
 		});
 		for (const { conversationId, text, attemptId } of starts) {
 			let outcome: TriggerTurnOutcome;

@@ -754,6 +754,19 @@ hand. Those copies are not a migration to another platform. Credentials, provide
 installation keys and encrypted workspace secrets must never be exported as reusable secrets;
 connect them again wherever you rebuild.
 
+## Watching it
+
+Point a monitor at `https://<your address>/health/jobs`. It answers `200` when the last run of every
+daily job went well and is not late, and no workspace has reported a failed step of its timed work in
+the last 25 minutes, and `503` otherwise, with each job's name, age in minutes and state. It needs no
+sign-in and says nothing else.
+
+It does not cover what is recorded where people see it instead: a scheduled run that could not be
+admitted or started is noted on its trigger, and a repository that could not be scanned, a run that
+failed or a report Track never got is shown with it. A workspace that does not forget a deleted
+person counts only a day after the account went. And a workspace's timed work that never runs at all
+reports nothing, so `200` does not prove that every schedule ran.
+
 ## Updating
 
 **Command line:**

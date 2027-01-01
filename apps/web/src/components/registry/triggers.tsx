@@ -420,6 +420,9 @@ function TriggerRow({
 				</p>
 			) : schedule ? (
 				<p className="text-xs">
+					{trigger.scheduleError && (
+						<span className="block break-words text-destructive">{trigger.scheduleError}</span>
+					)}
 					{trigger.nextRunAt === null ? (
 						<span className="text-muted-foreground">No run is coming while it is paused.</span>
 					) : (
@@ -557,6 +560,9 @@ function Deliveries({ deliveries }: { deliveries: TriggerDelivery[] }) {
 								</Link>
 							) : (
 								delivery.error && <span className="text-muted-foreground">{delivery.error}</span>
+							)}
+							{delivery.reportUndelivered && (
+								<span className="text-destructive">Track did not get a report</span>
 							)}
 						</li>
 					);

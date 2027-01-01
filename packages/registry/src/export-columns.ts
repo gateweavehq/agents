@@ -143,7 +143,7 @@ export const EXPORT_TABLES: Record<string, ExportTable> = {
 		"trigger",
 		"triggers",
 		"id name prompt agent_id team_id active per_day events label assignee assignee_name per_issue schedule pull_request created_by created_at updated_at",
-		"sealed secret_start next_run_at mail_ingress form_key",
+		"sealed secret_start schedule_error next_run_at mail_ingress form_key",
 	),
 	conversations: table(
 		"conversation",

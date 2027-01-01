@@ -275,18 +275,36 @@ export async function receiveWebhook(request: Request): Promise<Response> {
 	const linked = installationId ? await findInstallation(installationId) : undefined;
 	if (!parsed.success || !linked) return new Response(null, { status: 202 });
 
+	const event = request.headers.get("x-github-event");
+	const deliveryId = request.headers.get("x-github-delivery");
 	try {
-		return await handleEvent(
-			request.headers.get("x-github-event"),
-			request.headers.get("x-github-delivery"),
-			parsed.output,
-			linked,
-			config,
-		);
+		return await handleEvent(event, deliveryId, parsed.output, linked, config);
 	} catch (error) {
-		// GitHub shows the failed delivery, and it can be redelivered from the app's settings.
+		// GitHub does not send it again by itself: a person redelivers it from the app's settings,
+		// and the audit log is where the workspace's admins learn that there is one to redeliver.
 		console.error("github: webhook failed", error);
+		await noteFailedDelivery(linked, event, deliveryId);
 		return new Response("Failed", { status: 502 });
+	}
+}
+
+async function noteFailedDelivery(
+	linked: LinkedInstallation,
+	event: string | null,
+	deliveryId: string | null,
+): Promise<void> {
+	try {
+		const { recordAudit } = await import("../audit");
+		await recordAudit(db, linked.workspaceId, null, {
+			action: "github.deliveryFailed",
+			target: { type: "github", id: linked.id, label: linked.accountLogin },
+			detail: {
+				delivery: deliveryId?.slice(0, 100) ?? null,
+				event: event?.slice(0, 100) ?? null,
+			},
+		});
+	} catch (error) {
+		console.error("github: a failed delivery was not recorded", error);
 	}
 }
 

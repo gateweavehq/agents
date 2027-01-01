@@ -313,13 +313,18 @@ export class RegistryPullRequestReconciliation {
 			due.push([key, work.output]);
 			if (due.length === PULL_REQUEST_RECONCILIATIONS_PER_ALARM) break;
 		}
+		let failed = 0;
 		for (const [key, work] of due) {
 			try {
 				await this.#flushPullRequestReconciliation(key, work, now);
 			} catch (error) {
+				// GitHub's own failures put the work off. This left it due, which would bring the alarm
+				// straight back.
+				failed++;
 				console.error("A pull request lifecycle was not reconciled", error);
 			}
 		}
+		if (failed > 0) throw new Error(`${failed} pull request lifecycles were not reconciled`);
 	}
 
 	/** Reserves this alarm's provider read, retiring jobs whose connection lifetime is gone. */

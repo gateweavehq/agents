@@ -31,6 +31,7 @@ import {
 	listToolCalls as readToolCalls,
 	recordToolCalls as writeToolCalls,
 } from "./tool-calls";
+import { undeliveredTrackReports } from "./track-report-outbox";
 import { refused } from "./turn-refusals";
 
 type Write = <T>(fn: () => T) => T;
@@ -75,7 +76,12 @@ export class RegistryRunInspection {
 
 	getRun(runId: string): TotaledRun | null {
 		const run = zodParse(id, runId);
-		return this.#withExpiredRuns(() => getRun(this.#db, run, this.#idleMinutes()));
+		return this.#withExpiredRuns(() => {
+			const found = getRun(this.#db, run, this.#idleMinutes());
+			return found && undeliveredTrackReports(this.#db, [run]).has(run)
+				? { ...found, reportUndelivered: true }
+				: found;
+		});
 	}
 
 	/** Records one chunk of a run's gateway MCP calls. Idempotent by trace-span id. */

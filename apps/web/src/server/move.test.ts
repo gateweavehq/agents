@@ -8,6 +8,7 @@ const deps = vi.hoisted(() => ({
 	env: { REGISTRY: {}, CONVERSATIONS: {}, SANDBOX_METER: undefined },
 	select: vi.fn(),
 	target: vi.fn(),
+	moveWorkspace: vi.fn(),
 }));
 
 vi.mock("cloudflare:workers", () => ({ env: deps.env }));
@@ -20,6 +21,7 @@ vi.mock("./email", () => ({}));
 vi.mock("./email/templates", () => ({}));
 vi.mock("@gateweave/agents-registry", () => ({
 	METER_NAME: "meter",
+	moveWorkspace: deps.moveWorkspace,
 	objectsIn: (binding: Record<string, unknown>, place?: string) => binding[place ?? ""],
 	RegistryDO: class {
 		ctx = { id: { name: "workspace", jurisdiction: "eu" } };
@@ -151,6 +153,38 @@ it("forgets due copies before it queries for new moves", async () => {
 	place("", { moveConversationsToForget: async () => [], moveForget: async () => "forgotten" }, {});
 	await moveWorkspaces(db);
 	expect(deps.select).toHaveBeenCalledTimes(2);
+});
+
+it("fails once the moves had their turn when an old copy was not forgotten", async () => {
+	const { db } = query(location);
+	deps.target.mockReturnValue("eu");
+	deps.moveWorkspace.mockResolvedValue({ moved: false, busy: 1 });
+	place("eu", {}, {});
+	place(
+		"",
+		{ moveConversationsToForget: async () => ["one"] },
+		{ "workspace:one": { moveForget: vi.fn().mockRejectedValue(new Error("unreachable")) } },
+	);
+	await expect(moveWorkspaces(db)).rejects.toThrow("1 old copies were not forgotten");
+	expect(deps.moveWorkspace).toHaveBeenCalledOnce();
+});
+
+it("fails when a workspace did not move, and not when it only waits for a turn", async () => {
+	const { db, statement } = query(undefined);
+	deps.target.mockReturnValue("eu");
+	place("", {}, {});
+	place("eu", {}, {});
+	// No old copy is due, and two workspaces are elsewhere, each time.
+	const elsewhere = ["one", "two"].map((workspaceId) => ({ ...location, workspaceId }));
+	const answers = [[], elsewhere, [], elsewhere];
+	statement.all = async () => answers.shift() ?? [];
+	deps.moveWorkspace
+		.mockRejectedValueOnce(new Error("The copy differs"))
+		.mockResolvedValue({ moved: false, busy: 1 });
+	await expect(moveWorkspaces(db)).rejects.toThrow("1 moves to eu failed");
+	expect(deps.moveWorkspace).toHaveBeenCalledTimes(2);
+	await moveWorkspaces(db);
+	expect(deps.moveWorkspace).toHaveBeenCalledTimes(4);
 });
 
 it.each(["forgotten", "empty"])(

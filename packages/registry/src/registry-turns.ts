@@ -152,7 +152,7 @@ interface Host {
 	queueTrackReport: (report: TrackReport, now: number) => PendingTrackReport | undefined;
 	publishTrackReports: (...reports: (PendingTrackReport | undefined)[]) => void;
 	sweepExpiredRuns: () => void;
-	reconcileSandboxAdmissions: () => Promise<void>;
+	reconcileSandboxAdmissions: () => Promise<unknown>;
 	admitSandbox: (
 		budgetSeconds: number,
 		key: string,

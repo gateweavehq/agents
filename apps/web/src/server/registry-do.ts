@@ -26,6 +26,7 @@ import { assertDemo, demoEnabled, OFF_IN_DEMO } from "./demo/mode";
 import { mailer } from "./email";
 import { sendOnce } from "./email/send-once";
 import { modelKeyCapEmail, sandboxBudgetEmail, sandboxMinutesEmail } from "./email/templates";
+import { ALARM_JOB, recordJob } from "./job-health";
 import { runsPage } from "./runs-page";
 
 /** What the public demo answers in place of something it has off. */
@@ -47,6 +48,10 @@ function offInDemo() {
 export class RegistryDO extends Registry {
 	protected override standInTurns(): boolean {
 		return demoEnabled();
+	}
+
+	protected override async alarmStepFailed(): Promise<void> {
+		await recordJob(db, ALARM_JOB, false);
 	}
 
 	protected override sampleAllowed(): boolean {
