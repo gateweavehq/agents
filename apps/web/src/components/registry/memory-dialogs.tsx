@@ -21,7 +21,7 @@ import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { Textarea } from "#/components/ui/textarea";
 import type { MemoryEntry, MemoryTargets } from "#/lib/memory";
-import { dayOf, expiryOf } from "#/lib/memory-expiry";
+import { dayOf, expiryNote, expiryOf } from "#/lib/memory-expiry";
 
 const SELECT = "h-9 w-full rounded-md border bg-transparent px-2 text-sm";
 
@@ -150,7 +150,11 @@ export function MemoryDialog({
 								type="date"
 								value={expires}
 								onChange={(event) => setExpires(event.target.value)}
+								aria-describedby="memory-expires-note"
 							/>
+							<p id="memory-expires-note" className="text-xs text-muted-foreground">
+								{expiryNote(expires, memory?.expiresAt ?? null)}
+							</p>
 						</div>
 					</div>
 					{!memory && (

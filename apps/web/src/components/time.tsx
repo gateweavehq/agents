@@ -22,7 +22,7 @@ export function ShortDate({ at }: { at: number }) {
 	const hydrated = useHydrated();
 	return (
 		<time dateTime={new Date(at).toISOString()} title={useReadersTime(at)}>
-			{formatShortDate(at, hydrated ? undefined : "UTC")}
+			{hydrated ? formatShortDate(at) : formatShortDate(at, "UTC", null)}
 		</time>
 	);
 }

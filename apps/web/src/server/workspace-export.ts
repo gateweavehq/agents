@@ -16,6 +16,7 @@ import {
 } from "@gateweave/agents-model";
 import { type BackupRow, exportTables } from "@gateweave/agents-registry";
 import { and, asc, eq, gt } from "drizzle-orm";
+import { downloadDay } from "#/lib/download-names";
 import { isAdmin } from "#/lib/roles";
 import { recordAudit } from "./audit";
 import { db, getAuth } from "./auth";
@@ -70,6 +71,8 @@ export async function downloadExport(request: Request, slug: string): Promise<Re
 		target: { type: "workspace", id: workspaceId, label: workspaceName },
 		detail: { scope: SCOPE },
 	});
+	// A post without a form has no day to read.
+	const sent = await request.formData().catch(() => null);
 	const now = new Date();
 	const header: WorkspaceExportHeader = {
 		type: "header",
@@ -87,7 +90,7 @@ export async function downloadExport(request: Request, slug: string): Promise<Re
 		userId: session.user.id,
 		sessionId: session.session.id,
 	};
-	const file = `gateweave-agents-workspace-${slug}-${now.toISOString().slice(0, 10)}.jsonl`;
+	const file = `gateweave-agents-workspace-${slug}-${downloadDay(sent?.get("day"), now.getTime())}.jsonl`;
 	return new Response(stream(fileChunks(header, asked, now.getTime())), {
 		headers: {
 			"content-type": "application/x-ndjson; charset=utf-8",

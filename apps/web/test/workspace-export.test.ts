@@ -76,6 +76,17 @@ it("downloads the configuration and the person's own conversations, whole and wi
 		/^attachment; filename="gateweave-agents-workspace-export-lab-\d{4}-\d{2}-\d{2}\.jsonl"$/,
 	);
 	const file = await response.text();
+	// The settings page's form sends the downloader's day, which names the file.
+	const theirDay = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
+	const named = await agents.fetch(`${origin}/api/export/export-lab`, {
+		method: "POST",
+		headers: { ...owner.headers, "content-type": "application/x-www-form-urlencoded" },
+		body: `day=${theirDay}`,
+	});
+	expect(named.headers.get("content-disposition")).toBe(
+		`attachment; filename="gateweave-agents-workspace-export-lab-${theirDay}.jsonl"`,
+	);
+	await named.text();
 	const lines = file.trimEnd().split("\n");
 	const parsed = lines.map((line) => JSON.parse(line));
 	expect(parsed[0]).toMatchObject({

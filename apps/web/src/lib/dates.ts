@@ -27,9 +27,31 @@ export function formatRelative(time: number, now = Date.now()): string {
 
 const long = new Intl.DateTimeFormat(LOCALE, { dateStyle: "medium", timeStyle: "short" });
 
-/** "Oct 27", in the reader's time zone unless another one is given. */
-export function formatShortDate(time: number, timeZone?: string): string {
-	return new Intl.DateTimeFormat(LOCALE, { month: "short", day: "numeric", timeZone }).format(time);
+/**
+ * "Oct 27", in the reader's time zone unless another one is given. A date of another year than
+ * `now`'s names its year: "Oct 27, 2025". Without a `now` every date does, so that the server
+ * and the browser write the same words whenever each of them renders.
+ */
+export function formatShortDate(
+	time: number,
+	timeZone?: string,
+	now: number | null = Date.now(),
+): string {
+	const yearOf = new Intl.DateTimeFormat(LOCALE, { year: "numeric", timeZone });
+	return new Intl.DateTimeFormat(LOCALE, {
+		month: "short",
+		day: "numeric",
+		year: now !== null && yearOf.format(time) === yearOf.format(now) ? undefined : "numeric",
+		timeZone,
+	}).format(time);
+}
+
+/** A day as a date input holds it and a file name carries it, in the reader's own time zone. */
+export function dayOf(time: number | null): string {
+	if (time === null) return "";
+	const date = new Date(time);
+	const pad = (value: number) => String(value).padStart(2, "0");
+	return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
 /** "Oct 27, 2026, 5:31 PM", for tooltips. */
@@ -38,8 +60,13 @@ export function formatDateTime(time: number): string {
 }
 
 /** "Fri, Oct 30, 9:00 AM Europe/Istanbul": the time as a clock in that time zone reads it. */
-export function formatInZone(time: number, timeZone: string): string {
+export function formatInZone(
+	time: number,
+	timeZone: string,
+	{ year = false }: { year?: boolean } = {},
+): string {
 	const clock = new Intl.DateTimeFormat(LOCALE, {
+		year: year ? "numeric" : undefined,
 		weekday: "short",
 		month: "short",
 		day: "numeric",
