@@ -47,7 +47,7 @@ function setUp() {
 		from: Person,
 		organizationId: string,
 		email: string,
-		role: "member" | "admin" = "member",
+		role: "member" | "admin" | "owner" = "member",
 	) =>
 		auth.api.createInvitation({
 			body: { email, role, organizationId, resend: true },
@@ -136,6 +136,53 @@ describe("invitations of someone who can no longer invite", () => {
 		expect(await status(w.byAdmin)).toBe("canceled");
 		await accept(invited, again.id);
 		expect(await status(again.id)).toBe("accepted");
+	});
+});
+
+describe("an invitation to be an owner", () => {
+	/** A second owner who invites someone as owner and someone as admin, then becomes an admin. */
+	const demoted = async (slug: string) => {
+		const context = setUp();
+		const { auth, invite, workspace } = context;
+		const w = await workspace(slug);
+		const change = (role: "owner" | "admin") =>
+			auth.api.updateMemberRole({
+				body: { memberId: w.memberId, role, organizationId: w.id },
+				headers: w.owner.headers,
+			});
+		await change("owner");
+		const asOwner = await invite(w.admin, w.id, `heir-${slug}@people.test`, "owner");
+		const asAdmin = await invite(w.admin, w.id, `hand-${slug}@people.test`, "admin");
+		return { ...context, w, change, asOwner: asOwner.id, asAdmin: asAdmin.id };
+	};
+
+	it("ends when its sender becomes an admin, and their other invitations stay", async () => {
+		const { change, status, asOwner, asAdmin, person, accept } = await demoted("demoted");
+		await change("admin");
+		expect(await status(asOwner)).toBe("canceled");
+		expect(await status(asAdmin)).toBe("pending");
+		await accept(await person("hand-demoted"), asAdmin);
+		expect(await status(asAdmin)).toBe("accepted");
+	});
+
+	it("is refused when it was left pending, and opens no sign-up", async () => {
+		const { db, w, status, asOwner, person, accept } = await demoted("left-over");
+		// As an invitation from before this rule: its sender is an admin and it still says pending.
+		await d1.prepare("UPDATE member SET role = 'admin' WHERE id = ?").bind(w.memberId).run();
+		await d1.prepare("UPDATE deployment SET sign_up = 'closed' WHERE id = 1").run();
+		expect(await mayMakeAccount(db, "heir-left-over@people.test")).toBe(false);
+		expect(await mayMakeAccount(db, "hand-left-over@people.test")).toBe(true);
+		await d1.prepare("UPDATE deployment SET sign_up = 'open' WHERE id = 1").run();
+		await expect(accept(await person("heir-left-over"), asOwner)).rejects.toThrow(
+			/can no longer invite an owner/,
+		);
+		expect(await status(asOwner)).toBe("pending");
+	});
+
+	it("stands while its sender is an owner", async () => {
+		const { status, asOwner, person, accept } = await demoted("standing");
+		await accept(await person("heir-standing"), asOwner);
+		expect(await status(asOwner)).toBe("accepted");
 	});
 });
 

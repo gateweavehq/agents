@@ -57,6 +57,7 @@ function WikiPageView() {
 					{wiki.latest?.status === "failed" && wiki.latest.error && (
 						<p className="text-xs text-destructive">{wiki.latest.error}</p>
 					)}
+					{wiki.live?.error && <p className="text-xs text-destructive">{wiki.live.error}</p>}
 					{wiki.live?.steeringProblem && (
 						<p className="text-xs text-muted-foreground">{wiki.live.steeringProblem}</p>
 					)}

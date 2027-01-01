@@ -821,6 +821,11 @@ export class RegistryDO extends DurableObject {
 			workspaceId: ctx.id.name ?? "",
 			sourceOf: (repository) => this.#sourceOf(repository),
 			openKey: (provider) => this.#providerKeys.openKey(provider),
+			capRefusal: (provider, model) => this.#budget.wikiCapRefusal(provider, model),
+			costed: (startedAt) => {
+				const passed = this.#write(() => this.#spending.modelKeyCapAlerts(startedAt));
+				if (passed.length > 0) ctx.waitUntil(this.#spending.notifyModelKeyCapPassed(passed));
+			},
 		});
 		void ctx.blockConcurrencyWhile(async () => {
 			// A registry sealed by a move runs nothing. Its tables may be older than the code,
