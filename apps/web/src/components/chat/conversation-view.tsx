@@ -290,7 +290,7 @@ function LiveConversation({
 	}, [busy, replying]);
 	const heard = busy
 		? `${agentName} is replying`
-		: error || closed || turn === null || turn === "taken"
+		: error || closed || turn === null || (turn === "taken" && !replyBegan)
 			? // A turn that ended before its reply began, as when another page stopped it, says nothing.
 				""
 			: turn === "stopped"

@@ -46,6 +46,7 @@ beforeEach(async () => {
 	vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
 	Element.prototype.scrollIntoView ??= () => {};
 	chat.sent = [];
+	chat.messages = [];
 	chat.stop = vi.fn(() => chat.end());
 	root = createRoot(document.body.appendChild(document.createElement("div")));
 	await act(async () =>
@@ -128,6 +129,14 @@ it("says that a reply comes, and that it came or was stopped", async () => {
 	await write("Hello");
 	await press();
 	expect(heard()).toBe("Reviewer is replying");
+	// Ended with nothing written, as when another page stopped it: there is nothing to say.
+	await act(async () => chat.end());
+	expect(heard()).toBe("");
+
+	await write("And now?");
+	await moment();
+	await press();
+	chat.messages = [{ id: "a", role: "assistant", parts: [{ type: "text", text: "Here." }] }];
 	await act(async () => chat.end());
 	expect(heard()).toBe("Reviewer replied");
 	expect(document.querySelector('[role="status"]')).toBe(region);
