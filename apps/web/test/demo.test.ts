@@ -547,6 +547,8 @@ describe("on the demo deployment", () => {
 			(await own("/change-password", { currentPassword: "a", newPassword: "another-password-2" }))
 				.status,
 		).toBe(403);
+		expect((await own("/confirm-address", { token: "made-up" })).status).toBe(403);
+		expect((await own("/confirm-address/link", { token: "made-up" })).status).toBe(403);
 		expect((await own("/delete-user", {})).status).toBe(403);
 		expect((await own("/organization/create", { name: "More", slug: "more-room" })).status).toBe(
 			403,

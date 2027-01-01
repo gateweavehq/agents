@@ -21,7 +21,6 @@ export function InvitationResult({
 	invitationId,
 	preview,
 	legal,
-	linkError,
 	returnTo,
 	handoffFailed = false,
 	onFinished,
@@ -29,7 +28,6 @@ export function InvitationResult({
 	invitationId: string;
 	preview: InvitationPreviewResult;
 	legal: LegalLinksType | undefined;
-	linkError?: string | undefined;
 	returnTo: string;
 	handoffFailed?: boolean;
 	onFinished?: () => void;
@@ -57,7 +55,6 @@ export function InvitationResult({
 			viewer={viewer}
 			verificationRequired={verificationRequired}
 			legal={legal}
-			linkError={linkError}
 			returnTo={returnTo}
 			handoffFailed={handoffFailed}
 			onFinished={onFinished}
@@ -71,7 +68,6 @@ function ValidInvitation({
 	viewer,
 	verificationRequired,
 	legal,
-	linkError,
 	returnTo,
 	handoffFailed,
 	onFinished,
@@ -81,7 +77,6 @@ function ValidInvitation({
 	viewer: { email: string; emailVerified: boolean } | null;
 	verificationRequired: boolean;
 	legal: LegalLinksType | undefined;
-	linkError?: string | undefined;
 	returnTo: string;
 	handoffFailed: boolean;
 	onFinished?: () => void;
@@ -207,7 +202,6 @@ function ValidInvitation({
 				{intro}
 				{handoffWarning}
 				<p className="text-sm">
-					{linkError ? "That link has expired or was already used. " : ""}
 					To join, confirm that {invitation.email} is yours. We email it a link that brings you back
 					here.
 				</p>
