@@ -1893,6 +1893,47 @@ describe("sandbox time", () => {
 		}
 	});
 
+	it("settles the sandbox hold of a run that expired unheard, and writes its usage once", async () => {
+		const stub = env.REGISTRY.getByName(crypto.randomUUID());
+		const [conversation = ""] = await builderConversations(stub, 1);
+		const limits = {
+			SANDBOX_MONTHLY_BUDGET: String(100_000 * SANDBOX_SECOND_PRICE),
+			SANDBOX_TURN_SECONDS: "60",
+		};
+		const start = Date.UTC(2031, 4, 15);
+		const clock = vi.spyOn(Date, "now").mockReturnValue(start);
+		try {
+			await withSandboxes(
+				stub,
+				async (instance) => {
+					const test = instance as unknown as TestRegistry;
+					test.holdAlarms();
+					const begun = await instance.beginTurn(conversation, "Build it");
+					if ("status" in begun) throw new Error(begun.message);
+					const held = async () => {
+						const readings = await env.SANDBOX_METER.getByName(METER_NAME).readings();
+						const month = readings.find(([key]) => key === "reservations:2031-05")?.[1];
+						return month instanceof Map && month.has(begun.runId);
+					};
+					expect(await held()).toBe(true);
+
+					clock.mockReturnValue(start + RUN_TIMEOUT);
+					await test.alarmNow();
+					expect(test.pendingSandboxSettlements()).toBe(0);
+					expect(await held()).toBe(false);
+					expect(test.usageWritten()).toHaveLength(1);
+
+					// A report that arrives after all fills in the run, and adds no second event.
+					expect(instance.finishRun(begun.runId, { ...done, endedAt: Date.now() })).toBe(true);
+					expect(test.usageWritten()).toHaveLength(1);
+				},
+				{ limits },
+			);
+		} finally {
+			clock.mockRestore();
+		}
+	});
+
 	it("counts the measured part of a running turn once at the next admission", async () => {
 		const stub = env.REGISTRY.getByName(crypto.randomUUID());
 		const [first = "", second = ""] = await builderConversations(stub, 2);

@@ -72,6 +72,8 @@ export interface RepositoryWriter extends RepositorySource {
 	openPullRequest(input: { title: string; body: string; head: string }): Promise<PullRequest>;
 	pullRequest(number: number): Promise<PullRequest | null>;
 	updatePullRequest(number: number, input: { title: string; body: string }): Promise<PullRequest>;
+	/** The open pull request from this branch, if there is one; a host with `onBranch` asks there. */
+	openRequest?(branch: string): Promise<PullRequest | null>;
 	/** When the host has it, used in place of `commit` and then `createBranch` or `moveBranch`. */
 	onBranch?: BranchHost;
 }
@@ -272,20 +274,31 @@ async function run(
 	}
 
 	const id = crypto.randomUUID();
-	// Where commits go straight onto a branch, an attempt that failed half way leaves one behind.
-	// Its name stays the same for the setup and repository, so the next apply finds and reuses it.
-	const branch = branchName(
-		setup.name,
-		writer.onBranch ? textBlobId(`${setup.id}\n${repository.id}`) : id,
-	);
-	let at: string | null = null;
+	// An attempt that failed half way leaves its branch, and perhaps a pull request, behind. The
+	// name stays the same for the setup and repository, so the next apply finds and reuses them.
+	const key = `${setup.id}\n${repository.id}`;
+	let branch = branchName(setup.name, textBlobId(key));
+	let at = await writer.branchCommit(branch);
 	let earlier: readonly OwnedFile[] = [];
-	if (writer.onBranch) {
+	for (let tries = 1; at; tries++) {
+		const own = await ownBranch(db, writer, prepared, branch, at, entries, plan.changes);
+		if (own) {
+			earlier = own;
+			break;
+		}
+		// Work on a branch with no open pull request, as after a merge, stays, and another name is
+		// taken. It follows from that commit, so that the next apply comes to the same one.
+		if (writer.onBranch || tries > 2 || (await writer.openRequest?.(branch))) {
+			throw new ApplyError(
+				`${repository.owner}/${repository.name} already has a branch ${branch} with other changes, so it was left as it is. Delete or rename it, then apply again.`,
+			);
+		}
+		branch = branchName(setup.name, textBlobId(`${key}\n${at}`));
 		at = await writer.branchCommit(branch);
-		if (at) earlier = await ownBranch(db, writer, prepared, branch, at, entries, plan.changes);
 	}
 	const commit = await commitTo(branch, at, earlier);
-	const found = await writer.onBranch?.openRequest(branch);
+	const host = writer.onBranch ?? writer;
+	const found = await host.openRequest?.(branch);
 	const pull = found ?? (await writer.openPullRequest({ title, body, head: branch }));
 	if (found) await describeAgain(writer, found.number, title, body);
 	const row: SetupApplicationRow = {
@@ -322,7 +335,8 @@ async function describeAgain(
 
 /**
  * Whether a branch with this apply's name may be written: an earlier apply left it at this commit,
- * or it holds exactly what this one writes. Returns what the earlier apply wrote there.
+ * or it holds exactly what this one writes. Returns what the earlier apply wrote there, or null
+ * when the branch may not be written.
  */
 async function ownBranch(
 	db: Db,
@@ -332,7 +346,7 @@ async function ownBranch(
 	at: string,
 	entries: ReadonlyMap<string, SourceFile>,
 	changes: readonly WrittenFile[],
-): Promise<readonly OwnedFile[]> {
+): Promise<readonly OwnedFile[] | null> {
 	const { setup, repository } = prepared;
 	const left = db
 		.select({ files: setupApplications.files })
@@ -347,10 +361,7 @@ async function ownBranch(
 		)
 		.get();
 	if (left) return left.files;
-	if (await holdsExactly(writer, at, entries, changes)) return [];
-	throw new ApplyError(
-		`${repository.owner}/${repository.name} already has a branch ${branch} with other changes, so it was left as it is. Delete or rename it, then apply again.`,
-	);
+	return (await holdsExactly(writer, at, entries, changes)) ? [] : null;
 }
 
 export function saveApplication(db: Db, saved: Saved, now: number): void {
@@ -469,7 +480,7 @@ function samePins(a: readonly Pin[], b: readonly Pin[]): boolean {
 	return a.length === b.length && b.every((pin) => versions.get(pin.assetId) === pin.version);
 }
 
-/** `gateweave/<the setup's name as a slug>-<the application's id>`, unique to the application. */
+/** `gateweave/<the setup's name as a slug>-<an id>`; applying uses one of setup and repository. */
 export function branchName(setupName: string, id: string): string {
 	const slug = latinLetters(setupName)
 		.toLowerCase()

@@ -187,6 +187,36 @@ describe("connecting GitHub", () => {
 		expect(await page.text()).toContain("acme-org");
 	});
 
+	it("follows an organization renamed on GitHub", async () => {
+		github.installations.set("509", {
+			account: { login: "oldname", type: "Organization" },
+			repositories: [{ id: 95, name: "app", owner: "oldname" }],
+		});
+		github.people.set("emmy-gh", new Set(["509"]));
+		github.join("oldname", "emmy-gh", "admin");
+		const { headers } = await signUp(agents, origin, "emmy");
+		const workspaceId = await createWorkspace(agents, origin, headers, "renamed");
+		expect(await connect(headers.cookie, "renamed", "509", "emmy-gh")).toContain(
+			"github=connected",
+		);
+		// A scan still running when the name changes would not find the repository.
+		await scansDone(workspaceId, 1);
+
+		github.installations.set("509", {
+			account: { login: "newname", type: "Organization" },
+			repositories: [{ id: 95, name: "app", owner: "newname" }],
+		});
+		const renamed = await deliver("installation_target", {
+			action: "renamed",
+			installation: { id: 509 },
+		});
+
+		expect(renamed.status).toBe(204);
+		expect(await linkedInstallations(workspaceId)).toEqual([
+			{ id: "509", account_login: "newname" },
+		]);
+	});
+
 	it("refuses an installation id the person cannot reach on GitHub", async () => {
 		// Anyone can call the setup URL with any installation's id.
 		github.installations.set("502", {
@@ -2721,11 +2751,15 @@ describe("applying setups", () => {
 			);
 		expect(await states()).toEqual(["#1 merged"]);
 
-		// The merged pull request wrote "Be briefer."; the pin has moved on since.
+		// The merged pull request wrote "Be briefer."; the pin has moved on since. The branch holds
+		// what someone else pushed, so it stays as it is and another name is taken.
+		const pushed = github.filesAt(repository, branch);
 		expect(await registry.applySetup(setup.id, repositoryId, setupUrl)).toMatchObject({
 			status: "opened",
 			application: { pullNumber: 2 },
 		});
+		expect(github.pullsOf(repository)[1]?.head).not.toBe(branch);
+		expect(github.filesAt(repository, branch)).toEqual(pushed);
 
 		// Closed on GitHub without a webhook: the next application finds out and starts over.
 		github.close(repository, 2);
@@ -2751,6 +2785,30 @@ describe("applying setups", () => {
 		// The pull requests stay on GitHub; the registry forgets them with the setup.
 		await registry.deleteSetup(setup.id);
 		expect((await registry.getRepository(repositoryId))?.applications).toEqual([]);
+	});
+
+	it("takes up an apply whose pull request was opened but never answered", async () => {
+		const repository: FakeRepository = {
+			id: 88,
+			owner: "byron",
+			name: "engine",
+			files: {
+				"AGENTS.md": "Old rules.\n",
+				".mcp.json": `${JSON.stringify({ mcpServers: { search: { command: "search-mcp" } } })}\n`,
+			},
+		};
+		const { workspaceId } = await connected("808", repository);
+		const { registry, setup, repositoryId } = await reviewersSetup(workspaceId, repository);
+
+		github.loseAnswer = "POST pulls";
+		expect(await registry.applySetup(setup.id, repositoryId)).toMatchObject({ status: "refused" });
+		const [left] = github.pullsOf(repository);
+
+		expect(await registry.applySetup(setup.id, repositoryId)).toMatchObject({
+			status: "opened",
+			application: { pullNumber: 1, branch: left?.head },
+		});
+		expect(github.pullsOf(repository)).toHaveLength(1);
 	});
 
 	it("shows where a repository moved away from a setup merged into it", async () => {
