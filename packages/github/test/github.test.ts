@@ -156,6 +156,18 @@ describe("repository contents", () => {
 		expect(texts.get(sha("1"))).toBeNull();
 	});
 
+	it.each([
+		["beside an error", { errors: [{ message: "Something went wrong" }] }],
+		["with no error", {}],
+	])("fails when a blob is left null %s, and takes none of them as empty", async (_, extra) => {
+		vi.stubGlobal("fetch", async () =>
+			Response.json({ data: { repository: { b0: null } }, ...extra }),
+		);
+		await expect(readTexts("ghs_x", repository, [sha("3")])).rejects.toMatchObject({
+			status: 502,
+		});
+	});
+
 	it("fails when GitHub answers without the repository", async () => {
 		vi.stubGlobal("fetch", async () =>
 			Response.json({ data: { repository: null }, errors: [{ message: "Could not resolve" }] }),

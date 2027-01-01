@@ -1674,6 +1674,24 @@ describe("GitHub webhooks", () => {
 			expect(github.statuses.at(-1)?.state).toBe("success");
 		});
 
+		// Evidence that changes while GitHub fails the write is what the next try writes.
+		const before = github.statuses.length;
+		github.onStatusPost = async (name) => {
+			if (name !== "codd/queues") return;
+			github.onStatusPost = undefined;
+			await registry.recordPullRequestEvidence("79", 1, head, true);
+			return Response.json({ message: "Server Error" }, { status: 503 });
+		};
+		try {
+			expect((await deliver("merge_group", event())).status).toBe(204);
+		} finally {
+			github.onStatusPost = undefined;
+		}
+		const written = github.statuses
+			.slice(before)
+			.filter((status) => status.repository === "codd/queues" && status.commit === groupHead);
+		expect(written.map((status) => status.state)).toEqual(["failure"]);
+
 		const wrongShape = github.makeCommit({ "a.txt": "change\n" }, [base]);
 		expect((await deliver("merge_group", event(undefined, wrongShape))).status).toBe(204);
 		await vi.waitFor(() => {
@@ -1726,6 +1744,8 @@ describe("GitHub webhooks", () => {
 			head_ref: `refs/heads/${queue}`,
 		};
 		const send = async (changes: Partial<typeof group> = {}) => {
+			const written = () => github.statuses.filter((status) => status.repository === key);
+			const before = written().length;
 			const response = await deliver("merge_group", {
 				action: "checks_requested",
 				installation: { id: 530 },
@@ -1733,7 +1753,9 @@ describe("GitHub webhooks", () => {
 				merge_group: { ...group, ...changes },
 			});
 			expect(response.status).toBe(204);
-			return github.statuses.at(-1);
+			// Each delivery writes its own status: the one before often says the same.
+			expect(written()).toHaveLength(before + 1);
+			return written().at(-1);
 		};
 		const expectError = async (changes: Partial<typeof group> = {}) => {
 			expect(await send(changes)).toMatchObject({
@@ -1747,6 +1769,9 @@ describe("GitHub webhooks", () => {
 			state: "success",
 			description: "No Gateweave check-edit evidence is required",
 		});
+		// One 5xx from GitHub does not fail the queue entry.
+		github.fault = { path: "/pulls/1", left: 1 };
+		expect(await send()).toMatchObject({ commit: groupHead, state: "success" });
 		await expectError({ base_ref: "" });
 		await expectError({ base_ref: undefined });
 		await expectError({ base_ref: "refs/heads/other" });
@@ -2939,5 +2964,34 @@ describe("registry pages", () => {
 			expect(html).not.toContain("compiler");
 			expect(html).not.toContain("Prefer small");
 		}
+	});
+});
+
+// Last, as it makes the Worker log an error, and tests above expect none.
+describe("a passing GitHub fault while connecting", () => {
+	it("reads the repositories again after a passing fault, and says so when they stay unread", async () => {
+		const link = async (installationId: string, owner: string, faults: number) => {
+			github.installations.set(installationId, {
+				account: { login: owner, type: "User" },
+				repositories: [{ id: Number(installationId) * 10, name: "site", owner }],
+			});
+			github.people.set(owner, new Set([installationId]));
+			const { headers } = await signUp(agents, origin, owner);
+			const workspaceId = await createWorkspace(agents, origin, headers, owner);
+			github.fault = { path: "/installation/repositories", left: faults };
+			const landed = await connect(headers.cookie, owner, installationId, owner);
+			github.fault = undefined;
+			const registry = await agents.registry(workspaceId);
+			return { landed, repositories: (await registry.listRepositories()).length };
+		};
+
+		expect(await link("591", "once-down", 1)).toEqual({
+			landed: "/once-down/settings/github?github=connected",
+			repositories: 1,
+		});
+		expect(await link("592", "still-down", 9)).toEqual({
+			landed: "/still-down/settings/github?github=unlisted",
+			repositories: 0,
+		});
 	});
 });

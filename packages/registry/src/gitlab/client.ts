@@ -236,7 +236,7 @@ export async function gitlabCommit(
 			},
 		},
 	);
-	return zodParse(gitlabCommitAnswer, await response.json()).id;
+	return zodParse(gitlabCommitAnswer, await writtenAnswer(access, response)).id;
 }
 
 /** The commit a branch is at, or null when there is no such branch. */
@@ -332,7 +332,7 @@ export async function gitlabOpenMergeRequest(
 			},
 		},
 	);
-	return toMergeRequest(await response.json());
+	return toMergeRequest(await writtenAnswer(access, response));
 }
 
 /** A merge request by its number in the project, or null when there is none. */
@@ -364,12 +364,40 @@ export async function gitlabUpdateMergeRequest(
 		`/projects/${encodeURIComponent(projectId)}/merge_requests/${iid}`,
 		{ method: "PUT", body: { title: input.title, description: input.description } },
 	);
-	return toMergeRequest(await response.json());
+	return toMergeRequest(await writtenAnswer(access, response));
 }
 
 async function json(access: GitLabAccess, path: string): Promise<unknown> {
-	return (await request(access, path)).json();
+	const response = await request(access, path);
+	try {
+		return await response.json();
+	} catch {
+		throw new GitLabError(`${access.baseUrl} gave an answer that could not be read`);
+	}
 }
+
+/** What a write that GitLab took answers with. The time limit also runs while this is read. */
+async function writtenAnswer(access: GitLabAccess, response: Response): Promise<unknown> {
+	try {
+		return await response.json();
+	} catch (error) {
+		if (isTimeout(error)) throw unansweredWrite(access);
+		throw error;
+	}
+}
+
+function isTimeout(error: unknown): boolean {
+	return error instanceof Error && error.name === "TimeoutError";
+}
+
+function unansweredWrite(access: GitLabAccess): GitLabError {
+	return new GitLabError(
+		`${access.baseUrl} gave no answer. The change may have been made; look there before trying again`,
+	);
+}
+
+/** Scans share these calls with the pages and read large listings, so this is not a page's 10 s. */
+const TIMEOUT_MS = 30_000;
 
 /** Why GitLab refused a write: the token reads, but applying a setup needs more. */
 const CANNOT_WRITE =
@@ -396,8 +424,10 @@ async function request(
 			...(write ? { body: JSON.stringify(write.body) } : {}),
 			// A redirect would send the token somewhere else.
 			redirect: "manual",
+			signal: AbortSignal.timeout(TIMEOUT_MS),
 		});
-	} catch {
+	} catch (error) {
+		if (write && isTimeout(error)) throw unansweredWrite(access);
 		throw new GitLabError(`${access.baseUrl} could not be reached`);
 	}
 	if (response.ok) return response;

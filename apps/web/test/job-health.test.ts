@@ -35,6 +35,7 @@ const OK = {
 	pruning: "ok",
 	"workspace-deletions": "ok",
 	moves: "ok",
+	"account-mail": "ok",
 	"registry-alarms": "ok",
 };
 
@@ -62,6 +63,19 @@ describe("GET /health/jobs", () => {
 		await run("DELETE FROM alarm_note");
 		await agents.runScheduled();
 		expect(states((await health()).body)).toEqual(OK);
+	});
+
+	it("says that account mail was refused lately", async () => {
+		const note = (at: number) =>
+			run("INSERT OR REPLACE INTO job_run (name, ran_at, ok) VALUES ('account-mail', ?, 0)", at);
+		await note(Date.now());
+		const { response, body } = await health();
+		expect(response.status).toBe(503);
+		expect(states(body)).toEqual({ ...OK, "account-mail": "failed" });
+		// After a day with nothing new it is no longer news.
+		await note(Date.now() - 2 * DAY);
+		expect((await health()).response.status).toBe(200);
+		await run("DELETE FROM job_run WHERE name = 'account-mail'");
 	});
 
 	it("runs the steps after one that throws, and says which failed", async () => {

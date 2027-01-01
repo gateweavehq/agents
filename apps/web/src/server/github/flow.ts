@@ -25,6 +25,7 @@ import {
 	convertPullRequestToDraft,
 	createCommitStatus,
 	exchangeCode,
+	GitHubError,
 	pkcePair,
 	pullRequest,
 	readCommit,
@@ -52,7 +53,8 @@ import {
 import { FLOW_LIFETIME_MS, readState, signState } from "./state";
 
 /** How the flow ended, shown on the workspace's GitHub settings. */
-export type ConnectResult = "connected" | "denied" | "taken" | "requested" | "failed" | "forbidden";
+export type ConnectResult =
+	"connected" | "unlisted" | "denied" | "taken" | "requested" | "failed" | "forbidden";
 
 const PKCE_COOKIE = "github_pkce";
 const VERIFY_LIFETIME_MS = 10 * 60 * 1000;
@@ -60,6 +62,24 @@ const INSTALLATION_ID = /^\d{1,20}$/;
 const NO_COMMIT = "0".repeat(40);
 const CONVERSATION_BRANCH =
 	/^gateweave\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+/**
+ * Runs a call to GitHub again after a 5xx or a 429. GitHub does not redeliver a webhook by
+ * itself, so one passing fault would otherwise be the last word. The waits are short: GitHub
+ * counts a delivery as failed after ten seconds.
+ */
+async function again<T>(call: () => Promise<T>): Promise<T> {
+	for (const wait of [500, 2_000]) {
+		try {
+			return await call();
+		} catch (error) {
+			const passing = error instanceof GitHubError && (error.status >= 500 || error.status === 429);
+			if (!passing) throw error;
+			await new Promise((resolve) => setTimeout(resolve, wait));
+		}
+	}
+	return call();
+}
 
 interface EvidenceTarget {
 	owner: string;
@@ -244,7 +264,15 @@ export async function finishVerify(request: Request): Promise<Response> {
 			});
 		}
 		const linked = await findInstallation(installation.id);
-		if (linked) await syncInstallation(linked);
+		if (linked) {
+			try {
+				await again(() => syncInstallation(linked));
+			} catch (error) {
+				// The link is made, so "did not work" would be wrong. The settings page reads again.
+				console.error("github: the repositories were not read", error);
+				return finish("unlisted");
+			}
+		}
 		return finish("connected");
 	} catch (error) {
 		console.error("github: connecting failed", error);
@@ -464,19 +492,23 @@ async function handleEvent(
 			const [owner, name] = repository.full_name.split("/");
 			if (!owner || !name) return new Response(null, { status: 202 });
 			const targetName = { owner, name };
-			const token = await config.app.repositoryToken(linked.id, repository.id, {
-				contents: "read",
-				pull_requests: "read",
-				statuses: "write",
-			});
+			const token = await again(() =>
+				config.app.repositoryToken(linked.id, repository.id, {
+					contents: "read",
+					pull_requests: "read",
+					statuses: "write",
+				}),
+			);
 			const fail = (description: string) =>
-				writeUnverifiableMergeGroupStatus(
-					config,
-					linked,
-					targetName,
-					repository.id,
-					group.head_sha,
-					description,
+				again(() =>
+					writeUnverifiableMergeGroupStatus(
+						config,
+						linked,
+						targetName,
+						repository.id,
+						group.head_sha,
+						description,
+					),
 				);
 			const registry = await findRegistry(db, linked.workspaceId);
 			const known = (await registry.listRepositories()).some(
@@ -505,7 +537,7 @@ async function handleEvent(
 			}
 			let current: Awaited<ReturnType<typeof pullRequest>>;
 			try {
-				current = await pullRequest(token, targetName, number);
+				current = await again(() => pullRequest(token, targetName, number));
 			} catch {
 				await fail("Gateweave could not read the merge group's pull request");
 				return new Response(null, { status: 204 });
@@ -520,11 +552,13 @@ async function handleEvent(
 			}
 			let qualified = false;
 			try {
-				const [base, queue, mergeCommit] = await Promise.all([
-					branchHead(token, targetName, baseBranch),
-					branchHead(token, targetName, group.head_ref.slice("refs/heads/".length)),
-					readCommit(token, targetName, group.head_sha),
-				]);
+				const [base, queue, mergeCommit] = await again(() =>
+					Promise.all([
+						branchHead(token, targetName, baseBranch),
+						branchHead(token, targetName, group.head_ref.slice("refs/heads/".length)),
+						readCommit(token, targetName, group.head_sha),
+					]),
+				);
 				const [firstParent, secondParent] = mergeCommit.parents;
 				qualified =
 					base.commit === group.base_sha &&
@@ -542,27 +576,30 @@ async function handleEvent(
 				return new Response(null, { status: 204 });
 			}
 			if (!CONVERSATION_BRANCH.test(current.headRef)) {
-				await writeEvidenceStatus(
-					config,
-					linked,
-					{ ...targetName, missingWhy: false },
-					{
-						repositoryId: repository.id,
-						number,
-						commit: group.head_sha,
-						branch: current.headRef,
-					},
+				const input = {
+					repositoryId: repository.id,
+					number,
+					commit: group.head_sha,
+					branch: current.headRef,
+				};
+				await again(() =>
+					writeEvidenceStatus(config, linked, { ...targetName, missingWhy: false }, input),
 				);
 				return new Response(null, { status: 204 });
 			}
-			const target =
-				(await registry.pullRequestEvidence(repository.id, number, current.head)) ??
-				({ ...targetName, missingWhy: null } satisfies EvidenceTarget);
-			await writeEvidenceStatus(config, linked, target, {
+			const head = current.head;
+			const input = {
 				repositoryId: repository.id,
 				number,
 				commit: group.head_sha,
 				branch: current.headRef,
+			};
+			await again(async () => {
+				// Read again for each try: another delivery may have written newer evidence meanwhile.
+				const target =
+					(await registry.pullRequestEvidence(repository.id, number, head)) ??
+					({ ...targetName, missingWhy: null } satisfies EvidenceTarget);
+				await writeEvidenceStatus(config, linked, target, input);
 			});
 			return new Response(null, { status: 204 });
 		}

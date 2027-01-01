@@ -296,8 +296,15 @@ export async function controlsInstallation(
 	return membership.state === "active" && membership.role === "admin";
 }
 
+/**
+ * Background jobs share these calls with pages and read whole trees and fifty files at once, so
+ * the limit is longer than a page alone would get.
+ */
+const TIMEOUT_MS = 30_000;
+
 /** A REST call to the GitHub API. */
 export async function request(path: string, token: string, init: RequestInit = {}) {
+	// A body that breaks off throws as it is: a writer then looks at what GitHub holds.
 	return (await send(path, token, init)).json();
 }
 
@@ -314,6 +321,7 @@ export async function send(
 	let response: Response;
 	try {
 		response = await fetch(`${API_URL}${path}`, {
+			signal: AbortSignal.timeout(TIMEOUT_MS),
 			...init,
 			headers: {
 				accept,
@@ -327,7 +335,7 @@ export async function send(
 		throw new GitHubError(0, `GitHub could not be reached: ${String(error)}`);
 	}
 	if (!response.ok) {
-		const body = await response.text();
+		const body = await response.text().catch(() => "");
 		// GitHub's documented signs of a primary or secondary rate limit: no requests left, a
 		// retry-after header, or, for a secondary limit sent without either, its own wording.
 		const rateLimited =

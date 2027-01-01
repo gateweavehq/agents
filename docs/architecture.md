@@ -86,7 +86,10 @@ The UI, the API and auth ship as one Worker (`apps/web`), the same shape as Gate
   person is one only a day after the account went. `GET /health/jobs` is public and answers
   `{"ok", "jobs": [{"name", "ageMinutes", "state"}]}`, with `503` unless every job is `ok`: the cron's
   steps from D1's `job_run`, a daily one late after its interval and an hour (the demo's after twice
-  ten minutes and 15), and one `registry-alarms` entry, `failed` while any workspace has a note in
+  ten minutes and 15), one `account-mail` entry, `failed` for a day after Email Service refused a
+  message unless one has gone out since (a delivery that one address refused does not count; a
+  suppressed address does, as it may be the sender's), and one
+  `registry-alarms` entry, `failed` while any workspace has a note in
   `alarm_note`. A registry notes a step from its second failure in a row and takes the note away
   when the step works; a note nothing renews for eight days is dropped. A step fails when it throws,
   and also when it went through its items and none worked for a reason of the server's: every run

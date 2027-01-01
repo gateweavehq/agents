@@ -172,10 +172,13 @@ describe("a blob's bytes", () => {
 		await createBranch(github.token, github.repository, "topic", tip.commit);
 
 		// The calls that were there before are sent exactly what they were: a read, and a write.
+		// Every call has a time limit.
+		const signal = expect.any(AbortSignal);
 		expect(sent).toEqual([
-			{ headers: { ...usual, accept: "application/vnd.github.raw+json" } },
-			{ headers: usual },
+			{ signal, headers: { ...usual, accept: "application/vnd.github.raw+json" } },
+			{ signal, headers: usual },
 			{
+				signal,
 				method: "POST",
 				body: JSON.stringify({ ref: "refs/heads/topic", sha: tip.commit }),
 				headers: { ...usual, "content-type": "application/json" },
