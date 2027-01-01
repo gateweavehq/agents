@@ -28,8 +28,8 @@ import { Label } from "#/components/ui/label";
 import { useWorkspace } from "#/components/workspace/context";
 import { setUpPullRequestReview } from "#/lib/pull-request-review";
 import { getRepositories } from "#/lib/registry";
+import { SELECT_CLASS } from "#/lib/select-class";
 
-const SELECT = "h-9 w-full rounded-md border bg-transparent px-2 text-sm";
 const SUGGESTED_MODELS: Partial<Record<ModelProvider, string>> = {
 	anthropic: "claude-sonnet-5-5",
 	openai: "gpt-5.5",
@@ -173,7 +173,7 @@ export function PullRequestReviewDialog({
 								id="review-repository"
 								value={repositoryId}
 								onChange={(event) => setRepositoryId(event.target.value)}
-								className={SELECT}
+								className={SELECT_CLASS}
 								disabled={!repositories || repositories.length === 0}
 								required
 							>
@@ -195,7 +195,7 @@ export function PullRequestReviewDialog({
 								id="review-engine"
 								value={engine}
 								onChange={(event) => chooseEngine(event.target.value as AgentEngine)}
-								className={SELECT}
+								className={SELECT_CLASS}
 							>
 								{AGENT_ENGINES.map((option) => (
 									<option key={option} value={option}>
@@ -215,7 +215,7 @@ export function PullRequestReviewDialog({
 									id="review-provider"
 									value={provider}
 									onChange={(event) => chooseProvider(event.target.value as ModelProvider)}
-									className={SELECT}
+									className={SELECT_CLASS}
 								>
 									{providers.map((option) => (
 										<option key={option} value={option}>
@@ -233,7 +233,7 @@ export function PullRequestReviewDialog({
 									onChange={(event) => setModel(event.target.value)}
 									spellCheck={false}
 									maxLength={200}
-									className="font-mono text-xs"
+									className="font-mono"
 									required
 								/>
 							</div>

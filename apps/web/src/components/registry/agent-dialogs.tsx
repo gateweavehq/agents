@@ -41,12 +41,11 @@ import { useWorkspace } from "#/components/workspace/context";
 import type { WholeAgentInput } from "#/lib/agent-input";
 import { formInput } from "#/lib/agent-input";
 import { getMcpServers, getModels, getRepositories } from "#/lib/registry";
+import { SELECT_CLASS } from "#/lib/select-class";
 
 function message(error: unknown) {
 	return error instanceof Error ? error.message : "Something went wrong";
 }
-
-const SELECT = "h-9 w-full rounded-md border bg-transparent px-2 text-sm";
 
 /** What the sandbox's box says when the server runs none for the workspace. */
 const SANDBOX_OFFER_NOTES: Record<SandboxOffer, string> = {
@@ -279,7 +278,7 @@ export function AgentDialog({
 								id="agent-provider"
 								value={provider}
 								onChange={(event) => changeProvider(event.target.value as ModelProvider)}
-								className={SELECT}
+								className={SELECT_CLASS}
 							>
 								{MODEL_PROVIDERS.map((option) => (
 									<option key={option} value={option}>
@@ -304,7 +303,7 @@ export function AgentDialog({
 							id="agent-instructions"
 							value={instructions}
 							onChange={(event) => setInstructions(event.target.value)}
-							className={SELECT}
+							className={SELECT_CLASS}
 						>
 							<option value="">None</option>
 							{pinned?.removed && (
@@ -342,7 +341,7 @@ export function AgentDialog({
 							id="agent-environment"
 							value={environment}
 							onChange={(event) => setEnvironment(event.target.value)}
-							className={SELECT}
+							className={SELECT_CLASS}
 						>
 							<option value="">None</option>
 							{pinnedEnv?.removed && (
@@ -424,7 +423,7 @@ export function AgentDialog({
 								// Claude Code and Codex run in the sandbox, so choosing one turns it on.
 								if (next !== "gateweave") setSandbox(true);
 							}}
-							className={SELECT}
+							className={SELECT_CLASS}
 						>
 							{AGENT_ENGINES.map((option) => (
 								<option key={option} value={option}>
@@ -457,7 +456,7 @@ export function AgentDialog({
 							<Label htmlFor="agent-repository">Repository</Label>
 							<select
 								id="agent-repository"
-								className={SELECT}
+								className={SELECT_CLASS}
 								value={repositoryId}
 								onChange={(event) => setRepositoryId(event.target.value)}
 							>

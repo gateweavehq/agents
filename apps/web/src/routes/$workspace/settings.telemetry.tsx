@@ -238,7 +238,7 @@ function EndpointDialog({
 									value={row.name}
 									onChange={(event) => update(index, { name: event.target.value })}
 									maxLength={100}
-									className="font-mono text-xs"
+									className="font-mono"
 								/>
 								<Input
 									aria-label={`Header ${index + 1} value`}

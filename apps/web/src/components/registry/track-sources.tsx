@@ -109,7 +109,12 @@ export function TrackSources({
 									{destination.trackOrigin} · {destination.workspaceSlug} / {destination.teamKey}
 								</p>
 							</div>
-							<Button size="sm" variant="outline" onClick={() => setDisconnect(destination)}>
+							<Button
+								size="sm"
+								variant="outline"
+								aria-label={`Disconnect: ${destination.workspaceName} / ${destination.teamName}`}
+								onClick={() => setDisconnect(destination)}
+							>
 								Disconnect
 							</Button>
 						</li>

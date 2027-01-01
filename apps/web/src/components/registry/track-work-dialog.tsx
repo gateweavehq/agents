@@ -31,6 +31,7 @@ import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { useWorkspace } from "#/components/workspace/context";
 import { getRepositories } from "#/lib/registry";
+import { SELECT_CLASS } from "#/lib/select-class";
 import { setUpTrackWork, type TrackWorkSetUp } from "#/lib/track-work";
 
 /** A model to start from for each provider: coding takes a capable one. */
@@ -38,8 +39,6 @@ const SUGGESTED_MODELS: Partial<Record<ModelProvider, string>> = {
 	anthropic: "claude-sonnet-5-5",
 	openai: "gpt-5.5",
 };
-
-const SELECT = "h-9 w-full rounded-md border bg-transparent px-2 text-sm";
 
 function message(error: unknown) {
 	return error instanceof Error ? error.message : "Something went wrong";
@@ -255,7 +254,7 @@ function SetUpStep({
 					id="work-repository"
 					value={repositoryId}
 					onChange={(event) => setRepositoryId(event.target.value)}
-					className={SELECT}
+					className={SELECT_CLASS}
 					disabled={!repositories || repositories.length === 0}
 					required
 				>
@@ -277,7 +276,7 @@ function SetUpStep({
 					id="work-engine"
 					value={engine}
 					onChange={(event) => chooseEngine(event.target.value as AgentEngine)}
-					className={SELECT}
+					className={SELECT_CLASS}
 				>
 					{AGENT_ENGINES.map((option) => (
 						<option key={option} value={option}>
@@ -297,7 +296,7 @@ function SetUpStep({
 						id="work-provider"
 						value={provider}
 						onChange={(event) => chooseProvider(event.target.value as ModelProvider)}
-						className={SELECT}
+						className={SELECT_CLASS}
 					>
 						{providers.map((option) => (
 							<option key={option} value={option}>
@@ -315,7 +314,7 @@ function SetUpStep({
 						onChange={(event) => setModel(event.target.value)}
 						spellCheck={false}
 						maxLength={200}
-						className="font-mono text-xs"
+						className="font-mono"
 						required
 					/>
 				</div>

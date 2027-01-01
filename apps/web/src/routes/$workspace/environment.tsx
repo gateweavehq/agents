@@ -148,7 +148,12 @@ function EnvSetCard({
 					</span>
 				</h2>
 				{admin && !set.removed && (
-					<Button variant="ghost" size="sm" onClick={() => setEditing(true)}>
+					<Button
+						variant="ghost"
+						size="sm"
+						aria-label={`Edit: ${asset.name}`}
+						onClick={() => setEditing(true)}
+					>
 						<Pencil />
 						Edit
 					</Button>
@@ -318,12 +323,22 @@ function SecretRow({
 						<span className="text-xs text-amber-600 dark:text-amber-500">Missing</span>
 					))}
 				{admin && !orphan && !set.removed && configured && (
-					<Button variant="outline" size="sm" onClick={() => setSetting(true)}>
+					<Button
+						variant="outline"
+						size="sm"
+						aria-label={`${stored ? "Replace" : "Set"}: ${name}`}
+						onClick={() => setSetting(true)}
+					>
 						{stored ? "Replace" : "Set"}
 					</Button>
 				)}
 				{admin && stored && (
-					<Button variant="ghost" size="sm" onClick={() => setRemoving(true)}>
+					<Button
+						variant="ghost"
+						size="sm"
+						aria-label={`Remove: ${name}`}
+						onClick={() => setRemoving(true)}
+					>
 						Remove
 					</Button>
 				)}

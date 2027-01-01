@@ -3,6 +3,8 @@ import { useState } from "react";
 import { Button } from "#/components/ui/button";
 import { useWorkspace } from "#/components/workspace/context";
 import { getVersionDiff } from "#/lib/registry";
+import { SELECT_CLASS } from "#/lib/select-class";
+import { cn } from "#/lib/utils";
 import type { FileDiff } from "#/lib/version-diff";
 
 const marks = {
@@ -61,7 +63,7 @@ export function CompareVersions({
 					onChange(Number(event.target.value));
 					setResult(null);
 				}}
-				className="h-9 rounded-md border bg-transparent px-2 text-sm"
+				className={cn(SELECT_CLASS, "w-auto")}
 			>
 				{numbers.map((version) => (
 					<option key={version} value={version}>

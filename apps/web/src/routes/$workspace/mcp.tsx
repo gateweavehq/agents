@@ -596,6 +596,7 @@ function OAuthConnection({
 						<Button
 							variant="ghost"
 							size="sm"
+							aria-label={`Disconnect: ${asset.name}`}
 							onClick={() => setConfirming(true)}
 							disabled={pending}
 						>

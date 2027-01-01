@@ -43,7 +43,7 @@ const CommandInput = React.forwardRef<
 		<CommandPrimitive.Input
 			ref={ref}
 			className={cn(
-				"flex h-10 w-full rounded-md bg-transparent py-3 text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50",
+				"flex h-10 w-full rounded-md bg-transparent py-3 text-base outline-none md:text-sm placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50",
 				className,
 			)}
 			{...props}
@@ -67,8 +67,12 @@ CommandList.displayName = CommandPrimitive.List.displayName;
 const CommandEmpty = React.forwardRef<
 	React.ComponentRef<typeof CommandPrimitive.Empty>,
 	React.ComponentPropsWithoutRef<typeof CommandPrimitive.Empty>
->((props, ref) => (
-	<CommandPrimitive.Empty ref={ref} className="py-6 text-center text-sm" {...props} />
+>(({ children, ...props }, ref) => (
+	// cmdk gives the empty message a role of its own, so the status is inside it: "No matches" is
+	// heard as the list empties.
+	<CommandPrimitive.Empty ref={ref} className="py-6 text-center text-sm" {...props}>
+		<span role="status">{children}</span>
+	</CommandPrimitive.Empty>
 ));
 CommandEmpty.displayName = CommandPrimitive.Empty.displayName;
 

@@ -203,7 +203,7 @@ function InviteSection({
 							value={invitationUrl(created.id)}
 							aria-label="Invite link"
 							onFocus={(event) => event.currentTarget.select()}
-							className="font-mono text-xs"
+							className="font-mono"
 						/>
 						<Button variant="outline" onClick={() => copyLink(created.id)}>
 							<Copy />
@@ -276,14 +276,29 @@ function InvitationRow({
 			</span>
 			<div className="flex gap-1">
 				{byEmail && (
-					<Button variant="ghost" size="sm" onClick={resend}>
+					<Button
+						variant="ghost"
+						size="sm"
+						aria-label={`Resend: ${invitation.email}`}
+						onClick={resend}
+					>
 						Resend
 					</Button>
 				)}
-				<Button variant="ghost" size="sm" onClick={() => copyLink(invitation.id)}>
+				<Button
+					variant="ghost"
+					size="sm"
+					aria-label={`Copy link: ${invitation.email}`}
+					onClick={() => copyLink(invitation.id)}
+				>
 					Copy link
 				</Button>
-				<Button variant="ghost" size="sm" onClick={() => setRevoking(true)}>
+				<Button
+					variant="ghost"
+					size="sm"
+					aria-label={`Revoke: ${invitation.email}`}
+					onClick={() => setRevoking(true)}
+				>
 					Revoke
 				</Button>
 			</div>
@@ -476,7 +491,7 @@ function RoleSelect({
 				const role = roles.find((candidate) => candidate === event.target.value);
 				if (role) onChange(role);
 			}}
-			className="h-9 w-24 shrink-0 rounded-md border bg-transparent px-2 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+			className="h-9 w-24 shrink-0 rounded-md border bg-transparent px-2 text-base md:text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
 		>
 			{roles.map((role) => (
 				<option key={role} value={role}>

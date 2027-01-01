@@ -195,7 +195,12 @@ function InstallationRow({
 					</Button>
 				)}
 				{canManage && (
-					<Button variant="ghost" size="sm" onClick={() => setConfirming(true)}>
+					<Button
+						variant="ghost"
+						size="sm"
+						aria-label={`Disconnect: ${accountLogin}`}
+						onClick={() => setConfirming(true)}
+					>
 						Disconnect
 					</Button>
 				)}
