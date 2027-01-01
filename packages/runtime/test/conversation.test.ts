@@ -6,7 +6,9 @@ import { applyChunkToParts } from "agents/chat";
 import { generateText, type UIMessage } from "ai";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { type ConversationAgent, conversationName, destroyConversationObject } from "../src";
+import { goesOnAfterRestart } from "../src/conversation-agent";
 import { languageModel } from "../src/models";
+import { CUT_BY_RESTART } from "../src/trace";
 import { FakeMcpServer } from "./fake-mcp";
 import { anthropicStream, ask, closeCode, connect, fakeModel, KEY, SESSION } from "./support";
 
@@ -541,6 +543,32 @@ describe("runs", () => {
 		socket.close();
 	});
 
+	it("take a person's turn up again after a restart, but not a trigger's, a check's or a team's", async () => {
+		const { stub } = await conversation();
+		const person = {
+			id: "m1",
+			role: "user" as const,
+			parts: [{ type: "text" as const, text: "Hi" }],
+		};
+		const trigger = { ...person, id: "m2", metadata: { source: "trigger" } };
+		const edge = { ...person, id: "m3", metadata: { source: "edge" } };
+		expect(goesOnAfterRestart([person])).toBe(true);
+		expect(goesOnAfterRestart([person, trigger])).toBe(false);
+		expect(goesOnAfterRestart([edge])).toBe(false);
+
+		// The hook the SDK calls on the wake after a restart cut a turn short.
+		const recover = (instance: ConversationAgent) =>
+			(instance as unknown as { onChatRecovery(ctx: unknown): Promise<unknown> }).onChatRecovery(
+				{},
+			);
+		await runInDurableObject(stub, async (instance: ConversationAgent) => {
+			await instance.persistMessages([trigger as never]);
+			expect(await recover(instance)).toEqual({ continue: false });
+			await instance.persistMessages([person as never]);
+			expect(await recover(instance)).not.toEqual({ continue: false });
+		});
+	});
+
 	it("close the runs a restart cut short as interrupted when the conversation wakes", async () => {
 		const { registry, stub } = await conversation();
 		fakeModel(() => anthropicStream("Thinking", { end: false }));
@@ -554,6 +582,8 @@ describe("runs", () => {
 		await runInDurableObject(stub, (instance: ConversationAgent) => instance.onStart());
 		expect((await registry.getRun(run?.id ?? ""))?.status).toBe("interrupted");
 		expect(await stub.runTrace(run?.id ?? "")).toMatchObject([{ status: "error" }]);
+		// Its page says why, and that a run nobody is chatting in is not run again.
+		expect((await registry.getRun(run?.id ?? ""))?.error).toBe(CUT_BY_RESTART);
 		socket.close();
 	});
 });

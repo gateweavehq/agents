@@ -1,5 +1,10 @@
 import type { LanguageModelV4, LanguageModelV4StreamPart } from "@ai-sdk/provider";
-import { AIChatAgent, type OnChatMessageOptions } from "@cloudflare/ai-chat";
+import {
+	AIChatAgent,
+	type ChatRecoveryContext,
+	type ChatRecoveryOptions,
+	type OnChatMessageOptions,
+} from "@cloudflare/ai-chat";
 import { sharedApp } from "@gateweave/agents-github";
 import {
 	type AgentSnapshot,
@@ -469,6 +474,19 @@ export class ConversationAgent extends AIChatAgent<Cloudflare.Env> {
 		if (session && (await this.sessionHolds(session, this.#parties().workspaceId))) return false;
 		connection.close(SESSION_ENDED, "Session ended");
 		return true;
+	}
+
+	/**
+	 * A restart mid-turn: the SDK would take the turn up again. A person's chat does; a turn for
+	 * a trigger, a failed check or a team's edge is not run again, as its tools may have done
+	 * something outside already (a mail, a comment) that cannot be known from here. Its run ends
+	 * as interrupted, cut off by the restart (`closeInterruptedRuns`), and nothing is repeated.
+	 */
+	protected override async onChatRecovery(
+		ctx: ChatRecoveryContext,
+	): Promise<ChatRecoveryOptions | void> {
+		if (!goesOnAfterRestart(this.messages)) return { continue: false };
+		return super.onChatRecovery(ctx);
 	}
 
 	override async onStart(): Promise<void> {
@@ -2446,4 +2464,14 @@ function failed(message: string): Response {
 			execute: ({ writer }) => writer.write({ type: "error", errorText: message }),
 		}),
 	});
+}
+
+/** The sources of messages no person wrote: a trigger's or a check's, and a team's edge. */
+const NOT_A_PERSON = new Set(["trigger", "edge"]);
+
+/** Whether the turn a restart cut short may be taken up again: only a person's. */
+export function goesOnAfterRestart(messages: readonly UIMessage[]): boolean {
+	const last = [...messages].reverse().find((message) => message.role === "user");
+	const source = (last?.metadata as { source?: unknown } | undefined)?.source;
+	return !(typeof source === "string" && NOT_A_PERSON.has(source));
 }
