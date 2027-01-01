@@ -1,4 +1,4 @@
-import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import {
 	ArrowLeftRight,
 	ChevronDown,
@@ -27,6 +27,7 @@ import {
 } from "#/components/ui/dropdown-menu";
 import { authClient } from "#/lib/auth-client";
 import { legalEntries } from "#/lib/legal";
+import { clearPendingInvitations } from "#/lib/pending-invitation";
 import { firstCharacter } from "#/lib/slug";
 import { cn } from "#/lib/utils";
 import { isAdmin, useMyRole, useWorkspace } from "./context";
@@ -147,7 +148,6 @@ function WorkspaceMenu() {
 	const { name, slug, legal, demo } = useWorkspace();
 	const legalPages = legalEntries(legal);
 	const admin = isAdmin(useMyRole());
-	const navigate = useNavigate();
 
 	async function signOut() {
 		const result = await authClient.signOut();
@@ -155,7 +155,9 @@ function WorkspaceMenu() {
 			toast.error("Could not sign out", { description: result.error.message });
 			return;
 		}
-		await navigate({ to: "/login" });
+		clearPendingInvitations();
+		// A new document: nothing this one has loaded stays for whoever signs in next.
+		window.location.assign("/login");
 	}
 
 	return (

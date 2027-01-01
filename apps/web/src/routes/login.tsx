@@ -129,14 +129,22 @@ function SignInForm() {
 			setError(result.error.message ?? "Something went wrong");
 			return;
 		}
-		if (mode === "sign-up" && options.email) {
+		const verify = mode === "sign-up" && options.email;
+		if (verify) {
 			toast.success("Check your email", {
 				description: `We sent a link to verify ${email}.`,
 			});
 		}
 		// The auth client is already on its way back to the agent's authorization.
 		if (inAuthorizationFlow(window.location.search)) return;
+		// A session can also have ended by itself, leaving what it loaded in this document. A new
+		// one starts empty. After a sign-up the document stays, so that the message above does too.
+		if (!verify) {
+			window.location.assign(next);
+			return;
+		}
 		setPending(false);
+		router.clearCache();
 		await router.invalidate();
 		await router.navigate({ href: next });
 	}
