@@ -100,21 +100,34 @@ function beforeCursor(before: ToolCallCursor) {
 	);
 }
 
+/** How many words of a search are looked for apart: a statement takes no more than 100 values. */
+const SEARCH_WORDS = 20;
+
+/** Every word typed is in the agent's name, the server or the tool, in any order. */
 function searchCondition(db: Db, search: string) {
-	const text = search.trim();
+	const typed = search.trim().split(/\s+/);
+	// Words past the limit stay together as one, so that a long search never finds more.
+	const words =
+		typed.length > SEARCH_WORDS
+			? [...typed.slice(0, SEARCH_WORDS - 1), typed.slice(SEARCH_WORDS - 1).join(" ")]
+			: typed;
 	// Agents' names are matched here, folded (`searchKey`): SQLite's lower folds only ASCII, so
 	// "isik" would miss "Işık" and "IŞIK" "ışık". A workspace has few agents.
-	const sought = searchKey(text);
-	const named = db
+	const names = db
 		.select({ id: agents.id, name: agents.name })
 		.from(agents)
 		.all()
-		.filter((agent) => searchKey(agent.name).includes(sought))
-		.map((agent) => agent.id);
-	// Not LIKE: SQLite in a Durable Object refuses a pattern of more than 50 bytes.
-	return or(
-		sql`${agents.id} IN (SELECT value FROM json_each(${JSON.stringify(named)}))`,
-		sql`instr(lower(${toolCalls.server}), lower(${text})) > 0`,
-		sql`instr(lower(${toolCalls.tool}), lower(${text})) > 0`,
+		.map(({ id, name }) => ({ id, key: searchKey(name) }));
+	return and(
+		...words.map((word) => {
+			const sought = searchKey(word);
+			const named = names.filter(({ key }) => key.includes(sought)).map(({ id }) => id);
+			// Not LIKE: SQLite in a Durable Object refuses a pattern of more than 50 bytes.
+			return or(
+				sql`${agents.id} IN (SELECT value FROM json_each(${JSON.stringify(named)}))`,
+				sql`instr(lower(${toolCalls.server}), lower(${word})) > 0`,
+				sql`instr(lower(${toolCalls.tool}), lower(${word})) > 0`,
+			);
+		}),
 	);
 }

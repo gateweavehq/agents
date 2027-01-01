@@ -552,6 +552,31 @@ describe("a server that has an owner", () => {
 			);
 		});
 
+		it("finds a note in any alphabet, as typed or without accents, words in any order", async () => {
+			await allow(
+				agents,
+				owner,
+				"words@alphabets.test",
+				"Émilie İstanbul, กรุงเทพ ทีมขาย, 北京 团队",
+			);
+			for (const q of [
+				"İstanbul",
+				"Émilie",
+				"istanbul emilie",
+				"ทีมขาย กรุงเทพ",
+				"团队 北京",
+				"alphabets.test emilie",
+			]) {
+				const found = await listing(agents, owner, { q });
+				expect(
+					found.entries.map((row) => row.entry),
+					q,
+				).toEqual(["words@alphabets.test"]);
+				expect(found.matching, q).toBe(1);
+			}
+			expect((await listing(agents, owner, { q: "emilie nobody" })).matching).toBe(0);
+		});
+
 		it("lists a page at a time, newest first, and searches the whole list", async () => {
 			await agents.db
 				.prepare(
