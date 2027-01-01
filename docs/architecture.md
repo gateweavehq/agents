@@ -85,8 +85,16 @@ The UI, the API and auth ship as one Worker (`apps/web`), the same shape as Gate
   admitted, which its trigger shows, and a workspace that did not forget a
   person is one only a day after the account went. `GET /health/jobs` is public and answers
   `{"ok", "jobs": [{"name", "ageMinutes", "state"}]}`, with `503` unless every job is `ok`: the cron's
-  steps from D1's `job_run`, late after twice their interval and 15 minutes, and one
-  `registry-alarms` entry, `failed` while any workspace's alarm has reported a failed step lately.
+  steps from D1's `job_run`, a daily one late after its interval and an hour (the demo's after twice
+  ten minutes and 15), and one `registry-alarms` entry, `failed` while any workspace has a note in
+  `alarm_note`. A registry notes a step from its second failure in a row and takes the note away
+  when the step works; a note nothing renews for eight days is dropped. A step fails when it throws,
+  and also when it went through its items and none worked for a reason of the server's: every run
+  that was started threw, a Track key could not be opened, or GitHub or Devin took none of the
+  server's own credentials. One repository's, receiver's or installation's refusal stays theirs,
+  and a refusal the runtime answers is no failure. The daily run also fails `moves` for a workspace
+  that has waited for more than seven days, and `workspace-deletions` for a deletion that still
+  fails a day on.
   Names and ages only. A Track report that is never delivered is kept thirty days and shown on its
   run and trigger, and a GitHub delivery that fails goes to the workspace's audit log, to be
   redelivered by hand: nothing redelivers it.

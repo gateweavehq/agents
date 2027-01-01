@@ -469,6 +469,18 @@ it("fails once the others had their turn when one deletion fails", async () => {
 	expect(await note("fine")).toBeUndefined();
 });
 
+it("fails while a note older than a day keeps failing, though others had this run's turns", async () => {
+	await noted("stuck", Date.now() - 2 * 86_400_000, Date.now());
+	await db
+		.update(workspaceDeletion)
+		.set({ failedAt: Date.now() })
+		.where(eq(workspaceDeletion.workspaceId, "stuck"))
+		.run();
+	await noted("fresh-1", Date.now());
+	await noted("fresh-2", Date.now());
+	await expect(retryWorkspaceDeletions(db)).rejects.toThrow("keeps failing");
+});
+
 it("fails when the deletions that are due cannot be read", async () => {
 	await db.run("ALTER TABLE workspace_deletion RENAME TO workspace_deletion_away");
 	try {

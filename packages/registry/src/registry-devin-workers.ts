@@ -14,6 +14,7 @@ import {
 	runDevinDispatch,
 } from "./devin-dispatcher";
 import {
+	DevinRefused,
 	type DevinWatchdogBinding,
 	type DevinWatchdogEnv,
 	type DevinWatchdogObservation,
@@ -99,7 +100,8 @@ export class RegistryDevinWorkers {
 		return this.#env();
 	}
 
-	async observeDevinWatchdogs(claims: PendingDevinWatchdog[]): Promise<void> {
+	/** "failed" when every session read was refused to this server's token or settings. */
+	async observeDevinWatchdogs(claims: PendingDevinWatchdog[]): Promise<"failed" | undefined> {
 		// Lease recovery depends on an alarm surviving a fetch or isolate failure.
 		await this.#scheduleAlarm();
 		const config = devinWatchdogActiveConfigFor(this.env as DevinWatchdogEnv, this.ctx.id.name);
@@ -111,6 +113,8 @@ export class RegistryDevinWorkers {
 			observedAt: number;
 			scan: DevinWatchdogScanState | null;
 		}[] = [];
+		let read = 0;
+		let refused = 0;
 		await Promise.all(
 			claims.map(async (claim) => {
 				const binding = bindings.get(claim.bindingId);
@@ -127,7 +131,10 @@ export class RegistryDevinWorkers {
 							(after) => readDevinSessionMessagesPage(binding, token, orgId, after),
 						);
 						outcome = { kind: "observed", ...poll };
-					} catch {
+						read++;
+					} catch (error) {
+						if (error instanceof DevinRefused) refused++;
+						else read++;
 						outcome = { kind: "failure", error: "provider read failed" };
 					}
 				}
@@ -151,6 +158,7 @@ export class RegistryDevinWorkers {
 			// A provider or Track that refuses is an answer, not this. The cause may quote what it read.
 			throw new Error("A Devin dispatch attempt failed");
 		}
+		return refused > 0 && read === 0 ? "failed" : undefined;
 	}
 
 	async #dispatchDevinWorkers(

@@ -389,6 +389,11 @@ export type DevinWatchdogOutcome =
 	| { kind: "failure"; error: string }
 	| { kind: "disabled"; error: string };
 
+/** Devin did not take this server's token, or knows no such organization or session. */
+export class DevinRefused extends Error {
+	override name = "DevinRefused";
+}
+
 async function readDevinJson(url: string, token: string): Promise<unknown> {
 	const response = await fetch(url, {
 		headers: { authorization: `Bearer ${token}`, accept: "application/json" },
@@ -397,6 +402,9 @@ async function readDevinJson(url: string, token: string): Promise<unknown> {
 	});
 	if (!response.ok) {
 		await response.body?.cancel().catch(() => {});
+		if ([401, 403, 404].includes(response.status)) {
+			throw new DevinRefused("Devin session read failed");
+		}
 		throw new Error("Devin session read failed");
 	}
 	try {
