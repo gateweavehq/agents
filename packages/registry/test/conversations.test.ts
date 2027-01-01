@@ -318,23 +318,29 @@ describe("workspace model-key spending caps", () => {
 		await stub.setModelKeyCaps({ daily: "", monthly: "0.015" });
 		const first = (await stub.startConversation(agent.id, ADA))?.id ?? "";
 		const second = (await stub.startConversation(agent.id, ADA))?.id ?? "";
-		const begun = await stub.beginTurn(first, "Hello");
-		if ("status" in begun) throw new Error(begun.message);
-		await runInDurableObject(stub, (_instance, state) => {
-			state.storage.sql.exec(
-				"UPDATE runs SET started_at = ? WHERE id = ?",
-				Date.now() - RUN_TIMEOUT - 1,
-				begun.runId,
-			);
-		});
+		// In the middle of a month: in its first minutes the stale run would belong to the month before.
+		const clock = vi.spyOn(Date, "now").mockReturnValue(Date.UTC(2027, 0, 15, 10));
+		try {
+			const begun = await stub.beginTurn(first, "Hello");
+			if ("status" in begun) throw new Error(begun.message);
+			await runInDurableObject(stub, (_instance, state) => {
+				state.storage.sql.exec(
+					"UPDATE runs SET started_at = ? WHERE id = ?",
+					Date.now() - RUN_TIMEOUT - 1,
+					begun.runId,
+				);
+			});
 
-		// Admission sweeps the stale run. Its fallback cost must hold the same budget its
-		// reservation held, so there is no gap in which another turn can overspend.
-		expect(await stub.beginTurn(second, "Meanwhile")).toMatchObject({ status: "refused" });
-		const swept = (await runInDurableObject(stub, async (instance: RegistryDO) =>
-			(instance as unknown as TestRegistry).runAccountingOf(begun.runId),
-		)) as { status: string; cost: number | null; endedAt: number | null } | null;
-		expect(swept).toMatchObject({ status: "interrupted", cost: 10_000, endedAt: null });
+			// Admission sweeps the stale run. Its fallback cost must hold the same budget its
+			// reservation held, so there is no gap in which another turn can overspend.
+			expect(await stub.beginTurn(second, "Meanwhile")).toMatchObject({ status: "refused" });
+			const swept = (await runInDurableObject(stub, async (instance: RegistryDO) =>
+				(instance as unknown as TestRegistry).runAccountingOf(begun.runId),
+			)) as { status: string; cost: number | null; endedAt: number | null } | null;
+			expect(swept).toMatchObject({ status: "interrupted", cost: 10_000, endedAt: null });
+		} finally {
+			clock.mockRestore();
+		}
 	});
 
 	it("settles an orphaned reservation to its original period before a new-period admission", async () => {

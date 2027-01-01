@@ -192,6 +192,35 @@ describe("GitLab connections", () => {
 		expect(await stub.listRepositories()).toEqual([]);
 	});
 
+	it("connect once when one token is sent twice, at once or again", async () => {
+		const stub = registry();
+		vi.spyOn(globalThis, "fetch").mockImplementation(fakeGitLab().fetcher);
+		const connect = () => stub.gitlabConnect({ baseUrl: BASE, token: TOKEN }, "user-ada");
+		const both = await Promise.all([connect(), connect()]);
+		expect(both.filter((each) => "status" in each)).toHaveLength(1);
+		expect(await connect()).toMatchObject({ status: "refused" });
+		expect(await stub.gitlabConnections()).toHaveLength(1);
+	});
+
+	it("hold the cap when the connections are made at once", async () => {
+		const stub = registry();
+		const tokens = Array.from({ length: 12 }, (_, n) => `glpat-abcdefghijklmnop${2000 + n}`);
+		const gitlab = fakeGitLab();
+		// One fake GitLab that takes every one of these tokens.
+		vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
+			// GitLab takes a moment, so every connection is under way before the first is kept.
+			await new Promise((resolve) => setTimeout(resolve, 20));
+			const headers = new Headers(init?.headers);
+			headers.set("PRIVATE-TOKEN", TOKEN);
+			return gitlab.fetcher(input, { ...init, headers });
+		});
+		const all = await Promise.all(
+			tokens.map((token) => stub.gitlabConnect({ baseUrl: BASE, token }, "user-ada")),
+		);
+		expect(all.filter((each) => !("status" in each))).toHaveLength(10);
+		expect(await stub.gitlabConnections()).toHaveLength(10);
+	});
+
 	it("bring in the projects the token reaches, keeping the token sealed", async () => {
 		const stub = registry();
 		const gitlab = fakeGitLab({

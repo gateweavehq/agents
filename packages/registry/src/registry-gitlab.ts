@@ -49,6 +49,8 @@ import { type SourceEnv, writerFor } from "./sources";
 import type { Db } from "./state";
 import { refused } from "./turn-refusals";
 
+const TOO_MANY = `A workspace connects at most ${MAX_GITLAB_CONNECTIONS} GitLabs`;
+
 type Write = <T>(fn: () => T) => T;
 /** What a webhook delivery asks of the registry itself. */
 type Deliveries = {
@@ -115,7 +117,7 @@ export class RegistryGitLab {
 		const { baseUrl, token } = zodParse(gitlabConnectionInput, input);
 		const creator = zodParse(keyAddedBy, by);
 		if (connectionCount(this.#db) >= MAX_GITLAB_CONNECTIONS) {
-			return refused(`A workspace connects at most ${MAX_GITLAB_CONNECTIONS} GitLabs`);
+			return refused(TOO_MANY);
 		}
 		const sealer = await this.#sealerOf();
 		if ("unavailable" in sealer) return refused(sealer.unavailable);
@@ -136,7 +138,21 @@ export class RegistryGitLab {
 			webhookSecret,
 		);
 		const now = Date.now();
-		this.#write(() => {
+		// Both decided here, after the awaits, so that of two presses at once one connects.
+		const tokenHint = token.slice(-4);
+		const kept = this.#write((): ProviderRefusal | null => {
+			if (connectionCount(this.#db) >= MAX_GITLAB_CONNECTIONS) return refused(TOO_MANY);
+			const twin = listConnections(this.#db).some(
+				(other) =>
+					other.baseUrl === baseUrl &&
+					other.account === account.slice(0, 255) &&
+					other.tokenHint === tokenHint,
+			);
+			if (twin) {
+				return refused(
+					"This GitLab is already connected with this token. If its webhook secret was lost, make a new one on the connection.",
+				);
+			}
 			this.#db
 				.insert(schema.gitlabConnections)
 				.values({
@@ -144,7 +160,7 @@ export class RegistryGitLab {
 					baseUrl,
 					account: account.slice(0, 255),
 					sealedToken,
-					tokenHint: token.slice(-4),
+					tokenHint,
 					sealedWebhookSecret,
 					createdBy: creator,
 					createdAt: now,
@@ -157,7 +173,9 @@ export class RegistryGitLab {
 				projectInputs(connectionId, baseUrl, projects),
 				now,
 			);
+			return null;
 		});
+		if (kept) return kept;
 		await this.#scheduleAlarm();
 		const connection = listConnections(this.#db).find((found) => found.id === connectionId);
 		if (!connection) return refused("The connection was not kept");

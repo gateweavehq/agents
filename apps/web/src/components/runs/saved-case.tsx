@@ -6,6 +6,7 @@ import { RunStatusBadge } from "#/components/runs/run-labels";
 import { DateTime } from "#/components/time";
 import { Button } from "#/components/ui/button";
 import { Textarea } from "#/components/ui/textarea";
+import { pressKeys } from "#/lib/press-keys";
 import { runCaseAgain, type SavedCase, setCaseMessage } from "#/lib/runs";
 
 /**
@@ -29,6 +30,14 @@ export function SavedCaseRuns({
 	const [pending, setPending] = useState(false);
 	const [refusal, setRefusal] = useState<string | null>(null);
 	const unsaved = message.trim() !== saved;
+	const [presses] = useState(pressKeys);
+
+	async function runAgain() {
+		// Another message is another thing to run.
+		const press = `${runId}\n${saved}`;
+		await runCaseAgain({ data: { slug, runId, pressKey: presses.keyOf(press) } });
+		presses.answered(press);
+	}
 
 	async function act(change: () => Promise<unknown>, done: string) {
 		setPending(true);
@@ -85,7 +94,7 @@ export function SavedCaseRuns({
 					size="sm"
 					disabled={pending || !saved || unsaved}
 					aria-describedby="case-run-effect"
-					onClick={() => act(() => runCaseAgain({ data: { slug, runId } }), "The case is running")}
+					onClick={() => act(runAgain, "The case is running")}
 				>
 					<RotateCcw aria-hidden="true" />
 					Run again

@@ -596,6 +596,13 @@
       "when": 1798712729297,
       "tag": "0084_even_shiver_man",
       "breakpoints": true
+    },
+    {
+      "idx": 85,
+      "version": "6",
+      "when": 1798760942497,
+      "tag": "0085_nifty_rockslide",
+      "breakpoints": true
     }
   ]
 }

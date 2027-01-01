@@ -630,8 +630,11 @@ export const conversations = sqliteTable(
 		caseOf: text("case_of"),
 		/** The run this conversation replays from one of its steps; null for any other. */
 		replayOf: text("replay_of"),
+		/** The key of the press that opened it for a replay or a case run, so a repeat finds it. */
+		pressKey: text("press_key"),
 	},
 	(table) => [
+		uniqueIndex("conversations_press_idx").on(table.startedBy, table.pressKey),
 		index("conversations_started_by_idx").on(table.startedBy, table.updatedAt),
 		index("conversations_agent_idx").on(table.agentId),
 		index("conversations_root_idx").on(table.rootId),
@@ -860,8 +863,11 @@ export const triggers = sqliteTable(
 		createdBy: text("created_by").notNull(),
 		createdAt: integer("created_at").notNull(),
 		updatedAt: integer("updated_at").notNull(),
+		/** The key of the filled form that made it, so the same form sent again makes no second one. */
+		formKey: text("form_key"),
 	},
 	(table) => [
+		uniqueIndex("triggers_form_idx").on(table.createdBy, table.formKey),
 		index("triggers_agent_idx").on(table.agentId),
 		index("triggers_team_idx").on(table.teamId),
 		index("triggers_next_run_idx").on(table.nextRunAt),

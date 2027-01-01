@@ -9,7 +9,7 @@ import {
 import { matching, pipe, string, zodParse } from "@gateweave/agents-model/schema";
 import { eq } from "drizzle-orm";
 import * as v from "valibot";
-import { startCaseConversation } from "./conversations";
+import { earlierPress, STILL_STARTING, startCaseConversation } from "./conversations";
 import * as schema from "./db/schema";
 import {
 	evaluationEditRevision,
@@ -21,6 +21,7 @@ import {
 	writeEvaluationExpectation,
 } from "./evaluation-expectation";
 import { getEvaluationSetup } from "./evaluation-setup";
+import { requestId } from "./inline-checks";
 import type { ReviewContinuationRepositoryBinding } from "./review-continuation-consent";
 import {
 	type CaseRun,
@@ -263,13 +264,18 @@ export class RegistryEvaluations {
 		runId: string,
 		member: string,
 		admin: boolean,
-	): { conversationId: string } | ProviderRefusal {
+		pressKey?: string,
+	): { conversationId: string; runId?: string } | ProviderRefusal {
 		const run = zodParse(id, runId);
 		const by = zodParse(id, member);
 		if (admin !== true) return refused("Only an owner or admin can run a case");
+		const press = pressKey === undefined ? undefined : zodParse(requestId, pressKey);
 		return this.#write(() => {
 			if (this.#moving() || this.#forgotten())
 				return refused("This workspace cannot run cases now");
+			const earlier = press && earlierPress(this.#db, by, press, Date.now());
+			if (earlier === "starting") return refused(STILL_STARTING);
+			if (earlier) return earlier;
 			if (getEvaluationSetup(this.#db, run)?.status !== "pinnable") {
 				return refused("This case cannot be run: its commit and setup are not both pinned");
 			}
@@ -280,7 +286,13 @@ export class RegistryEvaluations {
 				.get();
 			const started =
 				source &&
-				startCaseConversation(this.#db, { id: run, agentId: source.agentId }, by, Date.now());
+				startCaseConversation(
+					this.#db,
+					{ id: run, agentId: source.agentId },
+					by,
+					Date.now(),
+					press,
+				);
 			if (!started) return refused("The case's agent was removed, so nobody can run it");
 			return { conversationId: started.id };
 		});

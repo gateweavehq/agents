@@ -35,6 +35,7 @@ import { Input } from "#/components/ui/input";
 import { useWorkspace } from "#/components/workspace/context";
 import { Notice } from "#/components/workspace/notice";
 import { readExpectedEvaluationFile } from "#/lib/evaluation-file";
+import { pressKeys } from "#/lib/press-keys";
 import { useRefreshWhile } from "#/lib/refresh";
 import {
 	getRun,
@@ -59,6 +60,8 @@ function RunPage() {
 	const { slug } = useWorkspace();
 	const data = Route.useLoaderData();
 	const navigate = useNavigate();
+	// One key for one press of "Replay from here", kept until its answer came.
+	const [presses] = useState(pressKeys);
 	const router = useRouter();
 	useDocumentTitle(data ? `Run of ${data.run.agentName}` : "Run");
 	// Runs it led to may go on after it, as a report's does.
@@ -70,8 +73,12 @@ function RunPage() {
 
 	async function replay(step: number) {
 		if (!data) return;
+		const press = `${data.run.id}:${step}`;
 		try {
-			const { runId } = await replayRun({ data: { slug, runId: data.run.id, step } });
+			const { runId } = await replayRun({
+				data: { slug, runId: data.run.id, step, pressKey: presses.keyOf(press) },
+			});
+			presses.answered(press);
 			toast.success("The replay started");
 			await navigate({ to: "/$workspace/runs/$runId", params: { workspace: slug, runId } });
 		} catch (failure) {

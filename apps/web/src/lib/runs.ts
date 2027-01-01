@@ -32,6 +32,7 @@ import {
 	pipe,
 	strictObject,
 	string,
+	uuid,
 } from "@gateweave/agents-model/schema";
 import { createServerFn } from "@tanstack/react-start";
 import * as v from "valibot";
@@ -62,12 +63,17 @@ export const caseMessageInput = strictObject({
 	runId: rowId,
 	message: pipe(string(), minLength(1), maxLength(10_000)),
 });
-export const caseRunInput = strictObject({ slug: workspaceSlug, runId: rowId });
+export const caseRunInput = strictObject({
+	slug: workspaceSlug,
+	runId: rowId,
+	pressKey: v.optional(uuid()),
+});
 export const casesNotRunInput = rowOf("agentId");
 export const runReplayInput = object({
 	slug: workspaceSlug,
 	runId: rowId,
 	step: pipe(integer(), minValue(0), maxValue(1000)),
+	pressKey: v.optional(uuid()),
 });
 
 /** A saved case, as its run's page shows it to owners and admins. */
@@ -444,13 +450,12 @@ export const replayRun = createServerFn({ method: "POST" })
 			data.step,
 			viewer.userId,
 			viewer.everyone,
+			data.pressKey,
 		);
 		if ("status" in started) throw new Error(started.message);
-		const replay = await conversationOf(viewer.workspace, started.conversationId);
-		const outcome = await replay.replayTurn(history);
-		if (outcome.runId === null)
-			throw new Error("error" in outcome ? outcome.error : "It did not start");
-		return { runId: outcome.runId };
+		// Pressed again before the first answer arrived: the run that press started.
+		if (started.runId !== undefined) return { runId: started.runId };
+		return beginRun(viewer, started.conversationId, history);
 	});
 
 /** The owner or admin who may run cases here. The public demo runs none. */
@@ -486,12 +491,19 @@ export const runCaseAgain = createServerFn({ method: "POST" })
 		if (saved.message === null) {
 			throw new Error("Write the message to run this case with first");
 		}
-		const started = await viewer.registry.startCaseRun(data.runId, viewer.userId, true);
+		const started = await viewer.registry.startCaseRun(
+			data.runId,
+			viewer.userId,
+			true,
+			data.pressKey,
+		);
 		if ("status" in started) throw new Error(started.message);
-		const conversation = await conversationOf(viewer.workspace, started.conversationId);
+		if (started.runId !== undefined) return { runId: started.runId };
 		// The runtime's way to give an empty conversation its first message and take the turn
 		// without anyone watching: here the history is the case's one message.
-		const outcome = await conversation.replayTurn(
+		return beginRun(
+			viewer,
+			started.conversationId,
 			JSON.stringify([
 				{
 					id: crypto.randomUUID(),
@@ -500,10 +512,6 @@ export const runCaseAgain = createServerFn({ method: "POST" })
 				},
 			]),
 		);
-		if (outcome.runId === null) {
-			throw new Error("error" in outcome ? outcome.error : "It did not start");
-		}
-		return { runId: outcome.runId };
 	});
 
 /** The agent's saved cases that have not run with its setup of today, for owners and admins. */
@@ -515,6 +523,28 @@ export const getCasesNotRun = createServerFn({ method: "GET" })
 		const { demoEnabled } = await import("#/server/demo/mode");
 		return demoEnabled() ? [] : viewer.registry.listCasesNotRun(data.agentId);
 	});
+
+/**
+ * Gives a conversation just opened for a replay or a case run its history and takes the turn. A
+ * run that could not begin frees the press's key, so that pressing again tries afresh.
+ */
+async function beginRun(
+	viewer: NonNullable<Awaited<ReturnType<typeof viewerOf>>>,
+	conversationId: string,
+	history: string,
+): Promise<{ runId: string }> {
+	try {
+		const conversation = await conversationOf(viewer.workspace, conversationId);
+		const outcome = await conversation.replayTurn(history);
+		if (outcome.runId === null) {
+			throw new Error("error" in outcome ? outcome.error : "It did not start");
+		}
+		return { runId: outcome.runId };
+	} catch (error) {
+		await viewer.registry.releasePress(conversationId, viewer.userId);
+		throw error;
+	}
+}
 
 async function conversationOf(
 	workspace: { workspaceId: string; jurisdiction: string | null },
