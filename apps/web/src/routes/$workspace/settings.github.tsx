@@ -5,11 +5,24 @@ import * as v from "valibot";
 import { Button } from "#/components/ui/button";
 import { ConfirmDialog } from "#/components/workspace/confirm-dialog";
 import { Notice } from "#/components/workspace/notice";
-import { disconnectGitHub, type GitHubInstallationSummary, getGitHubSettings } from "#/lib/github";
+import {
+	disconnectGitHub,
+	type GitHubInstallationSummary,
+	getGitHubSettings,
+	refreshGitHub,
+} from "#/lib/github";
 import { optionalOrDropped } from "#/lib/search-schema";
 import { useDocumentTitle } from "#/lib/title";
 
-const RESULTS = ["connected", "denied", "taken", "requested", "failed", "forbidden"] as const;
+const RESULTS = [
+	"connected",
+	"unlisted",
+	"denied",
+	"taken",
+	"requested",
+	"failed",
+	"forbidden",
+] as const;
 
 export const Route = createFileRoute("/$workspace/settings/github")({
 	validateSearch: v.object({ github: optionalOrDropped(v.picklist(RESULTS)) }),
@@ -21,6 +34,10 @@ const MESSAGES: Record<(typeof RESULTS)[number], { text: string; ok: boolean }> 
 	connected: {
 		text: "GitHub is connected. Its repositories are listed in this workspace, and their agents appear as each one is scanned.",
 		ok: true,
+	},
+	unlisted: {
+		text: "GitHub is connected, but its repositories could not be read yet. Use Read repositories in a few minutes.",
+		ok: false,
 	},
 	requested: {
 		text: "An owner of that organization has to approve the app. Connect again once they have.",
@@ -113,13 +130,37 @@ function InstallationRow({
 	canManage: boolean;
 }) {
 	const router = useRouter();
+	const navigate = Route.useNavigate();
 	const { workspace } = Route.useParams();
 	const [confirming, setConfirming] = useState(false);
+	const [reading, setReading] = useState(false);
 	const { id, accountLogin, accountType } = installation;
 	const configure =
 		accountType === "Organization"
 			? `https://github.com/organizations/${encodeURIComponent(accountLogin)}/settings/installations/${id}`
 			: `https://github.com/settings/installations/${id}`;
+
+	async function refresh() {
+		// Of two reads at once the older is dropped, and would still say that it worked.
+		setReading(true);
+		try {
+			await refreshGitHub({ data: { slug: workspace, installationId: id } });
+		} catch (error) {
+			toast.error(`Could not read ${accountLogin}`, {
+				description: error instanceof Error ? error.message : undefined,
+			});
+			return;
+		} finally {
+			setReading(false);
+		}
+		toast.success(`The repositories of ${accountLogin} were read`);
+		// The notice that they could not be read comes from the address, and is no longer true.
+		await navigate({
+			search: ({ github, ...rest }) => (github === "unlisted" ? rest : { github, ...rest }),
+			replace: true,
+		});
+		await router.invalidate();
+	}
 
 	async function disconnect() {
 		try {
@@ -149,7 +190,17 @@ function InstallationRow({
 					</a>
 				</Button>
 				{canManage && (
-					<Button variant="ghost" size="sm" onClick={() => setConfirming(true)}>
+					<Button variant="ghost" size="sm" onClick={refresh} disabled={reading}>
+						Read repositories
+					</Button>
+				)}
+				{canManage && (
+					<Button
+						variant="ghost"
+						size="sm"
+						aria-label={`Disconnect: ${accountLogin}`}
+						onClick={() => setConfirming(true)}
+					>
 						Disconnect
 					</Button>
 				)}
@@ -162,7 +213,8 @@ function InstallationRow({
 					onClose={() => setConfirming(false)}
 				>
 					Its repositories leave this workspace. The app stays installed on GitHub until you
-					uninstall it there, and connecting it again brings everything back.
+					uninstall it there, and connecting it again brings the repositories back. Who may read
+					their code over MCP has to be set again.
 				</ConfirmDialog>
 			)}
 		</li>

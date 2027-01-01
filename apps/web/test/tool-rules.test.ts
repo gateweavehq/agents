@@ -110,3 +110,30 @@ it("writes rules for owners and admins only, and audits them without their condi
 		.first<{ count: number }>();
 	expect(after?.count).toBe(3);
 });
+
+it("saves a daily limit and lists it with what each agent has used today", async () => {
+	const owner = await signUp(agents, origin, "ada-tool-limits");
+	const workspaceId = await createWorkspace(agents, origin, owner.headers, "tool-limits");
+	const rule = { ...RULE, effect: "limit", limit: 3, conditions: [] };
+	const created = await call("createToolRule", owner, { slug: "tool-limits", rule });
+	expect(created.failed, created.text).toBe(false);
+
+	const registry = await agents.registry(workspaceId);
+	const [written] = await registry.listToolRules();
+	expect(written).toMatchObject({ effect: "limit", limit: 3 });
+	await registry.consumeToolLimits({
+		runId: "run-1",
+		spanId: "span-1",
+		agentId: "coder",
+		limits: [{ ruleId: written?.id ?? "", limit: 3 }],
+	});
+	const listed = await call("listToolRules", owner, { slug: "tool-limits" }, "GET");
+	expect(listed.text).toContain("usedToday");
+
+	const without = await call("createToolRule", owner, {
+		slug: "tool-limits",
+		rule: { ...rule, limit: null },
+	});
+	expect(without.failed).toBe(true);
+	expect(without.text).toContain("calls a day");
+});

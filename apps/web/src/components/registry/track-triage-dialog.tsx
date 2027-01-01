@@ -21,6 +21,7 @@ import {
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { useWorkspace } from "#/components/workspace/context";
+import { SELECT_CLASS } from "#/lib/select-class";
 import { setUpTrackTriage, type TrackTriageSetUp } from "#/lib/track-triage";
 
 /** A model to start from for each provider: triage is short work, so a fast one. */
@@ -29,8 +30,6 @@ const SUGGESTED_MODELS: Partial<Record<ModelProvider, string>> = {
 	// The same as the connect step's: see `SUGGESTED_MODELS` in `track-connect-step.tsx`.
 	"workers-ai": "@cf/deepseek-ai/deepseek-v4.1-flash-1214",
 };
-
-const SELECT = "h-9 w-full rounded-md border bg-transparent px-2 text-sm";
 
 function message(error: unknown) {
 	return error instanceof Error ? error.message : "Something went wrong";
@@ -176,7 +175,7 @@ function SetUpStep({
 						id="triage-provider"
 						value={provider}
 						onChange={(event) => choose(event.target.value as ModelProvider)}
-						className={SELECT}
+						className={SELECT_CLASS}
 					>
 						{MODEL_PROVIDERS.map((option) => (
 							<option key={option} value={option}>
@@ -194,7 +193,7 @@ function SetUpStep({
 						onChange={(event) => setModel(event.target.value)}
 						spellCheck={false}
 						maxLength={200}
-						className="font-mono text-xs"
+						className="font-mono"
 						required
 					/>
 				</div>

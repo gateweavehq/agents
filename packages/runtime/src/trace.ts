@@ -304,7 +304,7 @@ export class RunRecorder {
 			error: string | null;
 			target?: ToolSpan["target"];
 			/** The rule that refused the call: id and effect only, never its conditions. */
-			rule?: { id: string; effect: "refuse" | "allow" };
+			rule?: { id: string; effect: "refuse" | "allow" | "limit" };
 		},
 		now = Date.now(),
 		taints = true,
@@ -539,6 +539,10 @@ function closeRun(
 	};
 }
 
+/** What a run a restart cut short says on its page: true for a person's chat and for the others. */
+export const CUT_BY_RESTART =
+	"Cut off when the agent's server restarted. A person's chat goes on by itself; a run for a trigger, a check or a team is not run again, as what it had already done cannot be known.";
+
 /**
  * Closes the runs a restart cut short, as interrupted, at the last moment the trace saw them
  * move. Returns each one's summary for the registry.
@@ -550,7 +554,7 @@ export function closeInterruptedRuns(sql: Sql): { runId: string; finish: ClosedR
 		const [last] = sql<{ at: number | null }>`
 			SELECT max(coalesce(ended_at, started_at)) AS at FROM trace_spans WHERE run_id = ${id}`;
 		const endedAt = Math.max(started_at, last?.at ?? started_at);
-		return { runId: id, finish: closeRun(sql, id, "interrupted", null, endedAt) };
+		return { runId: id, finish: closeRun(sql, id, "interrupted", CUT_BY_RESTART, endedAt) };
 	});
 }
 

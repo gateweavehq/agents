@@ -1,9 +1,10 @@
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import { Copy, Ellipsis, Mail } from "lucide-react";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { MemberAvatar } from "#/components/members/member-avatar";
 import { InvitationNotice, resentNotice } from "#/components/settings/invitation-notice";
+import { OwnConnectionsList } from "#/components/settings/own-connections-list";
 import { RelativeTime, ShortDate } from "#/components/time";
 import { Button } from "#/components/ui/button";
 import {
@@ -17,13 +18,16 @@ import { VerifyEmailButton } from "#/components/verify-email";
 import { ConfirmDialog } from "#/components/workspace/confirm-dialog";
 import { isAdmin, useMyRole, useWorkspace } from "#/components/workspace/context";
 import { authClient } from "#/lib/auth-client";
+import { inviteWithRole } from "#/lib/invite";
 import {
+	getOwnConnections,
 	invitationUrl,
 	type PendingInvitation,
 	ROLE_LABELS,
 	type WorkspaceMember,
 } from "#/lib/members";
 import type { MemberRole } from "#/lib/roles";
+import type { OwnConnections } from "#/server/auth/own-connections";
 
 /** The roles the current user may hand out: only owners make owners. */
 function assignableRoles(myRole: MemberRole): MemberRole[] {
@@ -97,7 +101,7 @@ function InviteSection({
 }: {
 	invitations: PendingInvitation[];
 	byEmail: boolean;
-	/** The inviter's address, when verifying it would let Track email their invitations. */
+	/** The inviter's address, when verifying it would let Agents email their invitations. */
 	verifyEmail: string | null;
 	focus: boolean;
 }) {
@@ -114,17 +118,26 @@ function InviteSection({
 		event.preventDefault();
 		setPending(true);
 		setError(null);
+		// The page's list may be behind. A link must not be emailed only to be cancelled for its role.
+		const open = await authClient.organization.listInvitations({ query: { organizationId } });
 		// `resend` returns the pending invitation for this address, with a fresh expiry, instead
 		// of failing, so asking for a link twice gives the same link (and emails it again).
-		const result = await authClient.organization.inviteMember({
-			email: email.trim(),
+		const result = await inviteWithRole(
+			{
+				invite: (args) =>
+					authClient.organization.inviteMember({ ...args, organizationId, resend: true }),
+				cancel: (invitationId) => authClient.organization.cancelInvitation({ invitationId }),
+			},
+			open.data?.filter(({ status }) => status === "pending") ?? invitations,
+			email.trim(),
 			role,
-			organizationId,
-			resend: true,
-		});
+		);
 		setPending(false);
 		if (result.error || !result.data) {
 			setError(result.error?.message ?? "Could not create the invitation");
+			// An earlier invitation may have been cancelled before this failed: its link is gone too.
+			setCreated(null);
+			await router.invalidate();
 			return;
 		}
 		setCreated({ id: result.data.id, email: result.data.email });
@@ -147,9 +160,10 @@ function InviteSection({
 			{verifyEmail && (
 				<div className="flex flex-col gap-2 rounded-lg border bg-muted/40 p-3 text-sm sm:flex-row sm:items-center">
 					<p className="flex-1">
-						Verify your email address, and Track will email your invitations for you.
+						Verify your email address, and Agents will email your invitations for you.
 					</p>
-					<VerifyEmailButton email={verifyEmail} variant="outline" size="sm" />
+					{/* The first page says why a link failed; this one does not. */}
+					<VerifyEmailButton email={verifyEmail} callbackURL="/" variant="outline" size="sm" />
 				</div>
 			)}
 			<form onSubmit={onSubmit} className="flex flex-col gap-2 sm:flex-row">
@@ -189,7 +203,7 @@ function InviteSection({
 							value={invitationUrl(created.id)}
 							aria-label="Invite link"
 							onFocus={(event) => event.currentTarget.select()}
-							className="font-mono text-xs"
+							className="font-mono"
 						/>
 						<Button variant="outline" onClick={() => copyLink(created.id)}>
 							<Copy />
@@ -255,20 +269,36 @@ function InvitationRow({
 		<li className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 text-sm">
 			<Mail className="size-4 shrink-0 text-muted-foreground" />
 			<span className="min-w-0 flex-1 truncate">{invitation.email}</span>
+			<span className="text-xs text-muted-foreground">Invited by {invitation.invitedBy}</span>
 			<span className="text-muted-foreground">{ROLE_LABELS[invitation.role]}</span>
 			<span className="text-xs text-muted-foreground">
 				Expires <RelativeTime at={invitation.expiresAt} />
 			</span>
 			<div className="flex gap-1">
 				{byEmail && (
-					<Button variant="ghost" size="sm" onClick={resend}>
+					<Button
+						variant="ghost"
+						size="sm"
+						aria-label={`Resend: ${invitation.email}`}
+						onClick={resend}
+					>
 						Resend
 					</Button>
 				)}
-				<Button variant="ghost" size="sm" onClick={() => copyLink(invitation.id)}>
+				<Button
+					variant="ghost"
+					size="sm"
+					aria-label={`Copy link: ${invitation.email}`}
+					onClick={() => copyLink(invitation.id)}
+				>
 					Copy link
 				</Button>
-				<Button variant="ghost" size="sm" onClick={() => setRevoking(true)}>
+				<Button
+					variant="ghost"
+					size="sm"
+					aria-label={`Revoke: ${invitation.email}`}
+					onClick={() => setRevoking(true)}
+				>
 					Revoke
 				</Button>
 			</div>
@@ -397,8 +427,9 @@ function MemberRow({ member, lastOwner }: { member: WorkspaceMember; lastOwner: 
 					onConfirm={remove}
 					onClose={() => setConfirming(null)}
 				>
-					They lose access to {workspaceName} right away. Issues they created or were assigned keep
-					their name.
+					They lose access to {workspaceName} right away. What they added to the workspace stays,
+					and invitations they sent stop working.
+					<OwnConnectionsNote userId={member.userId} isMe={false} />
 				</ConfirmDialog>
 			)}
 			{confirming === "leave" && (
@@ -408,12 +439,37 @@ function MemberRow({ member, lastOwner }: { member: WorkspaceMember; lastOwner: 
 					onConfirm={leave}
 					onClose={() => setConfirming(null)}
 				>
-					You lose access right away, and this browser forgets the workspace. To come back, ask an
+					You lose access right away, and invitations you sent stop working. To come back, ask an
 					admin for a new invitation.
+					<OwnConnectionsNote userId={member.userId} isMe />
 				</ConfirmDialog>
 			)}
 		</li>
 	);
+}
+
+/** Names what stays connected with this person's own account or token. */
+function OwnConnectionsNote({ userId, isMe }: { userId: string; isMe: boolean }) {
+	const { slug } = useWorkspace();
+	const [found, setFound] = useState<OwnConnections | null | "failed">(null);
+	useEffect(() => {
+		let current = true;
+		getOwnConnections({ data: { slug, userId } }).then(
+			(result) => current && setFound(result ?? "failed"),
+			() => current && setFound("failed"),
+		);
+		return () => {
+			current = false;
+		};
+	}, [slug, userId]);
+	if (found === null) {
+		return (
+			<span role="status" className="mt-2 block">
+				Looking up what stays connected with {isMe ? "your" : "their"} own account…
+			</span>
+		);
+	}
+	return <OwnConnectionsList found={found} isMe={isMe} />;
 }
 
 function RoleSelect({
@@ -435,7 +491,7 @@ function RoleSelect({
 				const role = roles.find((candidate) => candidate === event.target.value);
 				if (role) onChange(role);
 			}}
-			className="h-9 w-24 shrink-0 rounded-md border bg-transparent px-2 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+			className="h-9 w-24 shrink-0 rounded-md border bg-transparent px-2 text-base md:text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
 		>
 			{roles.map((role) => (
 				<option key={role} value={role}>

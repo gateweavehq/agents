@@ -48,6 +48,8 @@ export async function exchangeCode(
 ): Promise<string> {
 	const response = await fetch(TOKEN_URL, {
 		method: "POST",
+		// A person waits on the callback page.
+		signal: AbortSignal.timeout(10_000),
 		headers: { accept: "application/json", "content-type": "application/json" },
 		body: JSON.stringify({
 			client_id: client.clientId,

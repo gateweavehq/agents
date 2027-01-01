@@ -452,7 +452,7 @@ describe("the read-only external MCP façade", () => {
 			method: "tools/list",
 			padding: "x".repeat(1024 * 1024),
 		});
-		const large = await agents.fetch(`${origin}/mcp/external`, {
+		const large = await agents.fetchLarge(`${origin}/mcp/external`, {
 			method: "POST",
 			headers: {
 				authorization: `Bearer ${provider.savedTokens?.access_token}`,
@@ -462,6 +462,11 @@ describe("the read-only external MCP façade", () => {
 			body: tooLarge,
 		});
 		expect(large.status).toBe(413);
+		expect(await large.json()).toEqual({
+			jsonrpc: "2.0",
+			error: { code: -32000, message: "External MCP request is too large" },
+			id: null,
+		});
 
 		const firstCalls = await batchToolCalls(
 			provider.savedTokens?.access_token ?? "",

@@ -3,6 +3,11 @@ import { useEffect } from "react";
 /** The tab title of a page that names nothing of its own, as the root route's `head` sets it. */
 export const PRODUCT_TITLE = "Gateweave Agents";
 
+/** The title a route's `head` gives, so that the server's answer and a shared link carry it. */
+export function titleMeta(title: string) {
+	return { title: `${title} · ${PRODUCT_TITLE}` };
+}
+
 /**
  * Names the browser tab after what is on screen, e.g. "Repositories · Gateweave Agents".
  * The router sets the root's title only once, so a title set here outlived its page: a page

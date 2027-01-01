@@ -221,17 +221,22 @@ describe("email verification", () => {
 		expect(refused.status).toBe(403);
 
 		const email = await emailTo("ravi@example.com", "Verify your email for Gateweave Agents");
-		const link = /https:\/\/agents\.test\/api\/auth\/verify-email\?\S+/.exec(email.text)?.[0];
+		const link = /https:\/\/agents\.test\/verify-email\?\S+/.exec(email.text)?.[0];
 		if (!link) throw new Error(`No verification link in: ${email.text}`);
 
-		const opened = await agents.fetch(link, { headers: { "cf-connecting-ip": client } });
-		expect(opened.status).toBe(302);
-		expect(opened.headers.get("location")).toBe("/invite");
-		const verified = cookieOf(opened) || ravi;
+		const page = new URL(link);
+		expect(page.searchParams.get("callbackURL")).toBe("/invite");
+
+		const confirmed = await authApi("/confirm-address", {
+			client,
+			cookie: ravi,
+			body: { token: page.hash.slice(1) },
+		});
+		expect(confirmed.status).toBe(200);
 
 		const accepted = await authApi("/organization/accept-invitation", {
 			client,
-			cookie: verified,
+			cookie: ravi,
 			body: { invitationId },
 		});
 		expect(accepted.status).toBe(200);
@@ -244,7 +249,7 @@ describe("limits", () => {
 		// Signing up sends the first one, to verify the address.
 		await signUp("203.0.113.40", "Kai Novak", "kai@example.com", "a-long-test-password");
 		// Each reset comes from another client, so no per-client limit gets in the way.
-		for (let n = 1; n <= 5; n++) {
+		for (let n = 1; n <= 6; n++) {
 			const response = await authApi("/request-password-reset", {
 				client: `203.0.113.${40 + n}`,
 				body: { email: "kai@example.com", redirectTo: "/reset-password" },
@@ -252,13 +257,14 @@ describe("limits", () => {
 			expect(response.status).toBe(200);
 		}
 
-		// Five go out at once (EMAILS_PER_RECIPIENT); the sixth is dropped.
+		// Five resets go out at once (EMAILS_PER_RECIPIENT); the sixth is dropped. Resets count on
+		// their own, so the confirmation sent at sign-up is not part of them (SEC-141).
 		for (let attempt = 0; attempt < 100; attempt++) {
 			const dropped = agents.logs.some((log) => log.message.startsWith("email: not sent"));
-			if (dropped && (await emailsTo("kai@example.com")).length === 5) break;
+			if (dropped && (await emailsTo("kai@example.com")).length === 6) break;
 			await new Promise((resolve) => setTimeout(resolve, 50));
 		}
-		expect(await emailsTo("kai@example.com")).toHaveLength(5);
+		expect(await emailsTo("kai@example.com")).toHaveLength(6);
 		expect(agents.logs.filter((log) => log.message.startsWith("email: not sent"))).toHaveLength(1);
 		expect(agents.logs.filter((log) => log.message.startsWith("rate limit:"))).toEqual([]);
 	});

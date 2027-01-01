@@ -11,6 +11,7 @@ import {
 	mcpCheckResult,
 	normalizeHost,
 } from "@gateweave/agents-model";
+import { RegistryDO } from "@gateweave/agents-registry";
 import { getAgentByName } from "agents";
 import * as v from "valibot";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -1319,5 +1320,74 @@ describe("rules on MCP tool calls", () => {
 		expect(call).toEqual(expect.objectContaining({ status: "ok" }));
 		expect(call?.ruleId ?? null).toBeNull();
 		expect(call?.ruleEffect ?? null).toBeNull();
+	});
+
+	/** Two turns that each call the tool, under a limit of one call a day. */
+	async function calledTwice(callResult: () => CallResult) {
+		const acme = new FakeMcpServer([SEARCH], callResult);
+		const requests = fakeModel(
+			(call) =>
+				call % 2 === 0
+					? anthropicToolCall("acme__search", { query: QUERY })
+					: anthropicStream("Done."),
+			{ "mcp.acme.dev": acme.handle },
+		);
+		const setup = await conversation([ACME]);
+		const ruleId = await setup.registry.createToolRule(
+			{
+				agentId: null,
+				serverAssetId: null,
+				toolName: "search",
+				effect: "limit",
+				limit: 1,
+				conditions: [],
+				message: RULE_MESSAGE,
+			},
+			"Ada",
+		);
+		const socket = await connect(setup.stub);
+		await ask(socket, QUERY);
+		await ask(socket, QUERY);
+		socket.close();
+		return { ...setup, acme, requests, ruleId };
+	}
+
+	it("a daily limit lets the first call run and refuses the next with the rule's message", async () => {
+		const { registry, acme, requests, ruleId } = await calledTwice(() => ({
+			content: [{ type: "text", text: FOUND }],
+		}));
+		expect(toolCallsOf(acme)).toBe(1);
+		const calls = await registry.listToolCalls();
+		expect(calls.map((call) => call.status).sort()).toEqual(["ok", "refused"]);
+		expect(calls.find((call) => call.status === "refused")).toMatchObject({
+			ruleId,
+			ruleEffect: "limit",
+		});
+		expect(JSON.stringify(requests[3]?.body ?? {})).toContain(RULE_MESSAGE);
+	});
+
+	it("a call that ran and failed uses up its place", async () => {
+		const { acme } = await calledTwice(() => ({
+			isError: true,
+			content: [{ type: "text", text: "boom" }],
+		}));
+		expect(toolCallsOf(acme)).toBe(1);
+	});
+
+	it("a call whose limit cannot be counted does not run, and is an error, not a refusal", async () => {
+		const broken = vi
+			.spyOn(RegistryDO.prototype, "consumeToolLimits")
+			.mockRejectedValue(new Error("unreachable"));
+		vi.spyOn(console, "error").mockImplementation(() => {});
+		const { registry, acme } = await calledTwice(() => ({
+			content: [{ type: "text", text: FOUND }],
+		}));
+		expect(broken).toHaveBeenCalled();
+		expect(toolCallsOf(acme)).toBe(0);
+		const calls = await registry.listToolCalls();
+		expect(calls.map((call) => [call.status, call.ruleId ?? null])).toEqual([
+			["error", null],
+			["error", null],
+		]);
 	});
 });

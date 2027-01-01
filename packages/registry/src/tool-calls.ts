@@ -3,6 +3,7 @@
  * id: the private trace still lives in the conversation, while this operational index outlives it.
  */
 import {
+	searchKey,
 	TOOL_CALL_EXPORT_LIMIT,
 	TOOL_CALLS_PER_PAGE,
 	type ToolCall,
@@ -55,7 +56,7 @@ export function listToolCalls(
 	const conditions = [
 		startedBy === undefined ? undefined : eq(runs.startedBy, startedBy),
 		filter.status === undefined ? undefined : eq(toolCalls.status, filter.status),
-		filter.search ? searchCondition(filter.search) : undefined,
+		filter.search ? searchCondition(db, filter.search) : undefined,
 		filter.before === undefined ? undefined : beforeCursor(filter.before),
 	];
 	return db
@@ -99,12 +100,25 @@ function beforeCursor(before: ToolCallCursor) {
 	);
 }
 
-function searchCondition(search: string) {
-	const text = search.trim();
-	// Not LIKE: SQLite in a Durable Object refuses a pattern of more than 50 bytes.
-	return or(
-		sql`instr(lower(${agents.name}), lower(${text})) > 0`,
-		sql`instr(lower(${toolCalls.server}), lower(${text})) > 0`,
-		sql`instr(lower(${toolCalls.tool}), lower(${text})) > 0`,
-	);
+/** Every word typed is in the agent's name, the server or the tool, in any order. */
+function searchCondition(db: Db, search: string) {
+	// Agents' names are matched here, folded (`searchKey`): SQLite's lower folds only ASCII, so
+	// "isik" would miss "Işık" and "IŞIK" "ışık". A workspace has few agents.
+	const names = db
+		.select({ id: agents.id, name: agents.name })
+		.from(agents)
+		.all()
+		.map(({ id, name }) => ({ id, key: searchKey(name) }));
+	const words = [...new Set(search.trim().split(/\s+/))].map((word) => {
+		const sought = searchKey(word);
+		return { word, ids: names.filter(({ key }) => key.includes(sought)).map(({ id }) => id) };
+	});
+	// All words in one value: a statement takes no more than 100. Not LIKE: SQLite in a Durable
+	// Object refuses a pattern of more than 50 bytes.
+	return sql`NOT EXISTS (
+		SELECT 1 FROM json_each(${JSON.stringify(words)}) AS sought
+		WHERE ${agents.id} NOT IN (SELECT value FROM json_each(sought.value, '$.ids'))
+			AND instr(lower(${toolCalls.server}), lower(json_extract(sought.value, '$.word'))) = 0
+			AND instr(lower(${toolCalls.tool}), lower(json_extract(sought.value, '$.word'))) = 0
+	)`;
 }

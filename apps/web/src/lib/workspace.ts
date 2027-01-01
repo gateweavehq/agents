@@ -8,6 +8,7 @@ export const getWorkspace = createServerFn({ method: "GET" })
 		const { currentMember } = await import("#/server/access");
 		const { legalLinks } = await import("#/server/legal");
 		const { demoEnabled } = await import("#/server/demo/mode");
+		const { exportEnabled } = await import("#/server/workspace-export-switch");
 		const member = await currentMember(slug);
 		if (!member) return null;
 		const { user, membership } = member;
@@ -19,6 +20,8 @@ export const getWorkspace = createServerFn({ method: "GET" })
 			userId: user.id,
 			user: { id: user.id, name: user.name, email: user.email, image: user.image ?? null },
 			legal: legalLinks(),
+			/** Whether the deployment offers a download of the workspace. */
+			exportEnabled: exportEnabled(),
 			/** A sandbox of the public demo, which says so on every page. */
 			demo: demoEnabled(),
 			/** On the demo, when the visitor was made (ms), which is what cleanup counts a day from. */

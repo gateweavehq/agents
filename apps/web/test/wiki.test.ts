@@ -194,6 +194,75 @@ it("keeps the wiki people read while another is written, then replaces it", asyn
 	expect((await registry.listWikis()).map((entry) => entry.live?.id)).toEqual([second.live?.id]);
 });
 
+const choice = { provider: "anthropic" as const, model: "claude-sonnet-5-5" };
+
+/** A workspace with a repository and a key, and its model-key caps. */
+async function capped(slug: string, caps: { daily: string; monthly: string }) {
+	const { headers, userId } = await signUp(agents, origin, `ada-${slug}`);
+	const registry = await agents.registry(await createWorkspace(agents, origin, headers, slug));
+	const repositoryId = await repositoryIn(registry);
+	await registry.saveProviderKey({ provider: "anthropic", key: KEY }, userId);
+	await registry.setModelKeyCaps(caps);
+	return { registry, repositoryId, userId };
+}
+
+const asked = () =>
+	models.requests.filter((request) => request.url.endsWith("/v1/messages")).length;
+
+it("starts no wiki once a model-key cap is used up", async () => {
+	const { registry, repositoryId, userId } = await capped("wiki-zero", { daily: "0", monthly: "" });
+	const before = asked();
+
+	expect(await registry.startWiki(repositoryId, choice, userId)).toMatchObject({
+		status: "refused",
+		message: expect.stringMatching(/daily cap, \$0, so the wiki cannot be written/),
+	});
+	expect((await registry.getWiki(repositoryId))?.latest).toBeNull();
+	expect(asked()).toBe(before);
+});
+
+it("stops a wiki at the cap, keeps what is written and says why", async () => {
+	// Each request costs $0.0054 here, so the cap is reached once the first page is written.
+	const { registry, repositoryId, userId } = await capped("wiki-cap", {
+		daily: "",
+		monthly: "0.01",
+	});
+	const before = asked();
+	await registry.startWiki(repositoryId, choice, userId);
+
+	const wiki = await settled(registry, repositoryId);
+	expect(asked() - before).toBe(2);
+	expect(wiki.live).toMatchObject({
+		status: "ready",
+		pagesTotal: 1,
+		pagesDone: 1,
+		error: expect.stringMatching(/monthly cap, \$0.01, so the wiki cannot be written/),
+	});
+	expect(wiki.pages).toEqual([{ number: "1", title: "Overview", depth: 0 }]);
+	expect(await registry.getWikiPage(repositoryId, "1")).toMatchObject({ title: "Overview" });
+});
+
+it("still counts what a replaced wiki cost, and keeps the one people read", async () => {
+	// A whole wiki is three requests, $0.0162: two fit under the cap, and a third only in part.
+	const { registry, repositoryId, userId } = await capped("wiki-twice", {
+		daily: "",
+		monthly: "0.04",
+	});
+	for (let time = 0; time < 2; time++) {
+		await registry.startWiki(repositoryId, choice, userId);
+		expect((await settled(registry, repositoryId)).latest).toBeNull();
+	}
+	const read = await registry.getWiki(repositoryId);
+	const before = asked();
+	await registry.startWiki(repositoryId, choice, userId);
+
+	const wiki = await settled(registry, repositoryId);
+	// $0.0324 spent: planning and one page more reach $0.0432.
+	expect(asked() - before).toBe(2);
+	expect(wiki.live?.id).toBe(read?.live?.id);
+	expect(wiki.latest).toMatchObject({ status: "failed", error: expect.stringMatching(/\$0.04/) });
+});
+
 it("refuses to write without a key for the provider", async () => {
 	const { headers: ada, userId } = await signUp(agents, origin, "ada-wiki-nokey");
 	const id = await createWorkspace(agents, origin, ada, "wiki-nokey");

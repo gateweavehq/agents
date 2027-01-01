@@ -33,6 +33,7 @@ import {
 	pauseAgent,
 } from "./queries";
 import type { Db } from "./state";
+import { deleteAgentTriggers } from "./triggers";
 
 type Write = <T>(fn: () => T) => T;
 type Pause = ReturnType<typeof pauseAgent>;
@@ -133,7 +134,12 @@ export class RegistryAgents {
 	}
 
 	remove(agentId: string): boolean {
-		return this.#write(() => removeAgent(this.#db, zodParse(id, agentId), Date.now()));
+		const agent = zodParse(id, agentId);
+		return this.#write(() => {
+			const removed = removeAgent(this.#db, agent, Date.now());
+			if (removed) deleteAgentTriggers(this.#db, agent);
+			return removed;
+		});
 	}
 
 	/** What the runtime reads at the start of a turn: the whole definition, in one read. */

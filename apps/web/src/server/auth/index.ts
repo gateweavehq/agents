@@ -4,12 +4,18 @@ import { createDb } from "../db";
 import { demoEnabled } from "../demo/mode";
 import { mailer } from "../email";
 import { forgetInWorkspaces } from "../erasure";
-import { allowPasswordTry, allowSpentTriesEmail, authRateLimits } from "../rate-limit";
+import {
+	allowInvitationEmail,
+	allowPasswordTry,
+	allowSpentTriesEmail,
+	authRateLimits,
+} from "../rate-limit";
 import { countedByWhoSentIt } from "../workers-address";
 import { finishWorkspaceDeletion } from "../workspace-deletion";
 import { placeNewWorkspace } from "../workspaces";
 import { createAuth } from "./config";
 import { signedExternalWorkspaceName } from "./external-consent";
+import { boundedRegistration } from "./registration-size";
 
 export const db = createDb(env.DB);
 
@@ -42,17 +48,27 @@ const githubSignIn =
 		? { clientId: env.GITHUB_CLIENT_ID, clientSecret: env.GITHUB_CLIENT_SECRET }
 		: undefined;
 
-let instance: ReturnType<typeof buildAuth> | undefined;
+let kept: ReturnType<typeof buildAuth> | undefined;
 
 /**
- * The isolate's one Better Auth instance, built on first use. Better Auth starts resolving its
- * context as soon as it is created, and the oauth-provider plugin queries D1 while doing so
- * (it seeds `oauth_resource`). workerd forbids I/O in global scope, so building at module load
- * logs an error on every cold start.
+ * The Better Auth instance this isolate keeps, built on first use and kept once its setup has
+ * finished. Better Auth starts resolving its context as soon as it is created, and the oauth-provider
+ * plugin queries D1 while doing so (it seeds `oauth_resource`). workerd forbids I/O in global scope,
+ * so building at module load logs an error on every cold start. It also settles a promise only in the
+ * request that made it: kept any earlier, an instance whose request was cancelled during its setup
+ * would fail every later one. Until one is ready, each caller gets its own.
  */
 export function getAuth() {
-	instance ??= buildAuth();
-	return instance;
+	if (kept) return kept;
+	const made = buildAuth();
+	made.$context.then(
+		() => {
+			kept ??= made;
+		},
+		// Whoever uses it is told why its setup failed. The next caller tries again.
+		() => {},
+	);
+	return made;
 }
 
 /** The workspace named by a signed external authorization query, or null when invalid. */
@@ -85,7 +101,8 @@ const PROVIDER_LOGOUT = "/api/auth/backchannel-logout/";
  */
 export async function postToAuth(request: Request): Promise<Response> {
 	if (!new URL(request.url).pathname.startsWith(PROVIDER_LOGOUT)) {
-		return handleAuthRequest(request);
+		const bounded = await boundedRegistration(request);
+		return bounded instanceof Response ? bounded : handleAuthRequest(bounded);
 	}
 	const arrived = new Request(request.url, {
 		method: "POST",
@@ -114,6 +131,7 @@ function buildAuth() {
 		rateLimitStorage: authRateLimits,
 		allowPasswordTry,
 		allowSpentTriesEmail,
+		allowInvitationEmail,
 		// A new workspace's objects go where the deployment keeps workspaces. If noting that fails,
 		// they are made outside any jurisdiction, and the daily run moves them.
 		onWorkspaceCreated: (workspaceId) =>

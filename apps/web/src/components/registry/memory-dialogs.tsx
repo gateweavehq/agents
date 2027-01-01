@@ -21,9 +21,8 @@ import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { Textarea } from "#/components/ui/textarea";
 import type { MemoryEntry, MemoryTargets } from "#/lib/memory";
-import { dayOf, expiryOf } from "#/lib/memory-expiry";
-
-const SELECT = "h-9 w-full rounded-md border bg-transparent px-2 text-sm";
+import { dayOf, expiryNote, expiryOf } from "#/lib/memory-expiry";
+import { SELECT_CLASS } from "#/lib/select-class";
 
 function message(error: unknown) {
 	return error instanceof Error ? error.message : "Something went wrong";
@@ -132,7 +131,7 @@ export function MemoryDialog({
 							<Label htmlFor="memory-kind">Kind</Label>
 							<select
 								id="memory-kind"
-								className={SELECT}
+								className={SELECT_CLASS}
 								value={kind}
 								onChange={(event) => setKind(event.target.value as MemoryKind)}
 							>
@@ -150,7 +149,11 @@ export function MemoryDialog({
 								type="date"
 								value={expires}
 								onChange={(event) => setExpires(event.target.value)}
+								aria-describedby="memory-expires-note"
 							/>
+							<p id="memory-expires-note" className="text-xs text-muted-foreground">
+								{expiryNote(expires, memory?.expiresAt ?? null)}
+							</p>
 						</div>
 					</div>
 					{!memory && (
@@ -159,7 +162,7 @@ export function MemoryDialog({
 								<Label htmlFor="memory-scope">About</Label>
 								<select
 									id="memory-scope"
-									className={SELECT}
+									className={SELECT_CLASS}
 									value={scope}
 									onChange={(event) => {
 										setScope(event.target.value as MemoryScope);
@@ -179,7 +182,7 @@ export function MemoryDialog({
 									<Label htmlFor="memory-scope-id">{MEMORY_SCOPE_NAMES[scope]}</Label>
 									<select
 										id="memory-scope-id"
-										className={SELECT}
+										className={SELECT_CLASS}
 										value={scopeId}
 										onChange={(event) => {
 											setScopeId(event.target.value);
@@ -229,7 +232,7 @@ export function MemoryDialog({
 								<Label htmlFor="memory-supersedes">Replaces</Label>
 								<select
 									id="memory-supersedes"
-									className={SELECT}
+									className={SELECT_CLASS}
 									value={supersedes}
 									onChange={(event) => setSupersedes(event.target.value)}
 								>

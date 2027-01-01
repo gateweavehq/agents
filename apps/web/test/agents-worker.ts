@@ -1,6 +1,7 @@
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { gzipSync } from "node:zlib";
 import type {
 	Agent,
 	AgentDefinitionInput,
@@ -65,6 +66,8 @@ import type {
 	TeamEntry,
 	TeamGraphInput,
 	TelemetryInput,
+	ToolLimitRequest,
+	ToolLimitVerdict,
 	TotaledRun,
 	TrackSourceSave,
 	TrackTriagePlan,
@@ -113,6 +116,21 @@ export interface SentEmail {
  * The registry calls tests make, typed by hand: `RegistryDO`'s own types need workerd's, which
  * these Node tests do not load.
  */
+/** What the registry answers about a repository's opt-in, as far as the tests use it. */
+interface CheckOptInTarget {
+	repositoryId: string;
+	externalId: string;
+	installationId: string;
+	connection: string;
+	epoch: string;
+	optInRevision: string | null;
+	settings: {
+		enabled: boolean;
+		checks: { appId: number; name: string }[];
+		maxTurnsPerPr: number;
+	} | null;
+}
+
 export interface RegistryStub {
 	reconcileInstallation(
 		installationId: string,
@@ -133,7 +151,8 @@ export interface RegistryStub {
 	sealedCounts(): Promise<{ explicit: number; derived: number }>;
 	createProject(input: ProjectInput): Promise<Project>;
 	listProjects(): Promise<Project[]>;
-	listToolRules(): Promise<{ id: string }[]>;
+	listToolRules(): Promise<{ id: string; effect: string; limit?: number | null }[]>;
+	consumeToolLimits(request: ToolLimitRequest): Promise<ToolLimitVerdict>;
 	overview(): Promise<Overview>;
 	listRepositories(): Promise<Repository[]>;
 	getRepository(repositoryId: string): Promise<RepositoryDetail | null>;
@@ -145,6 +164,13 @@ export interface RegistryStub {
 		head: string,
 		missingWhy: boolean,
 	): Promise<void>;
+	checkContinuationRepository(repositoryId: string): Promise<CheckOptInTarget | null>;
+	setCheckContinuation(
+		observed: Omit<CheckOptInTarget, "settings">,
+		settings: NonNullable<CheckOptInTarget["settings"]>,
+		by: string,
+	): Promise<string | null>;
+	listCheckReceipts(): Promise<{ checkSuiteId: string; pullNumber: number; headSha: string }[]>;
 	recordPullRequestReview(
 		provider: string,
 		externalId: string,
@@ -277,6 +303,11 @@ export interface RegistryStub {
 	finishRun(runId: string, finish: RunFinish): Promise<boolean>;
 	listRuns(options?: { startedBy?: string; before?: RunCursor }): Promise<TotaledRun[]>;
 	getRun(runId: string): Promise<TotaledRun | null>;
+	saveEvaluationDraft(runId: string): Promise<unknown>;
+	pauseAgent(agentId: string, by: string): Promise<unknown>;
+	listCaseRuns(caseId: string): Promise<{ runId: string; status: string }[]>;
+	listAgents(): Promise<Agent[]>;
+	resumeAgent(agentId: string): Promise<boolean>;
 	getEvaluationDraft(runId: string): Promise<EvaluationDraft | null>;
 	listNestedRuns(runId: string): Promise<TotaledRun[]>;
 	runUsage(since: number): Promise<RunUsage>;
@@ -343,6 +374,28 @@ export default {
 		} catch {
 			return new Response("Stopped waiting", { status: 504 });
 		}
+	},
+};
+`;
+
+// An early 413 can reset Node's loopback connection mid-upload on Windows. Finish the
+// upload and restore the exact body in workerd before the real Worker sees its length.
+const LARGE_REQUEST = `
+export default {
+	async fetch(request, env) {
+		const targetUrl = new URL(request.url).searchParams.get("to");
+		if (!targetUrl) throw new Error("Missing target URL");
+		const body = await new Response(request.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+		const digest = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", body)))
+			.map((byte) => byte.toString(16).padStart(2, "0")).join("");
+		if (digest !== request.headers.get("x-test-body-sha256")) {
+			throw new Error("Large request body changed in transit");
+		}
+		const headers = new Headers(request.headers);
+		headers.delete("host");
+		headers.delete("x-test-body-sha256");
+		headers.set("content-length", String(body.byteLength));
+		return env.TARGET.fetch(targetUrl, { method: request.method, headers, body, redirect: "manual" });
 	},
 };
 `;
@@ -522,6 +575,14 @@ export async function startAgents(
 					serviceBindings: { TARGET: names[names.length - 1] as string },
 				},
 				{
+					name: "large-request",
+					modules: true,
+					script: LARGE_REQUEST,
+					routes: ["large-request.test/*"],
+					compatibilityDate: config.compatibility_date,
+					serviceBindings: { TARGET: names[0] as string },
+				},
+				{
 					name: "outbox",
 					modules: true,
 					script: OUTBOX,
@@ -593,6 +654,18 @@ export async function startAgents(
 		/** A `fetch` that reaches the Worker directly. Redirects are returned, not followed. */
 		fetch: (input: string | URL | Request, init?: RequestInit) => fetchIn(0, input, init),
 		fetchIn,
+		/** Sends an oversized request after restoring its exact bytes inside workerd. */
+		fetchLarge: (url: string, init: { method: "POST"; headers: HeadersInit; body: string }) => {
+			const body = Buffer.from(init.body, "utf8");
+			const headers = new Headers(init.headers);
+			headers.set("x-test-body-sha256", createHash("sha256").update(body).digest("hex"));
+			return mf.dispatchFetch(`http://large-request.test/?to=${encodeURIComponent(url)}`, {
+				method: init.method,
+				headers: [...headers],
+				body: gzipSync(body),
+				redirect: "manual",
+			});
+		},
 		/** Sends a request to the last isolate from a caller that stops waiting after a moment. */
 		fetchAndStopWaiting: (url: string, init: RequestInit) =>
 			mf.dispatchFetch(`http://impatient.test/?to=${encodeURIComponent(url)}`, {
@@ -641,6 +714,8 @@ export async function startAgents(
 		},
 		/** The D1 database, for setting up state the app has no endpoint for. */
 		db,
+		/** The Worker's `BETTER_AUTH_SECRET`, for tests that sign what the app signs with it. */
+		secret,
 		/** Runs the Worker's Cron Trigger once, as Cloudflare would. */
 		async runScheduled() {
 			// Miniflare's Fetcher type leaves out the scheduled() workerd adds to every Worker stub.

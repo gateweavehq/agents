@@ -12,7 +12,17 @@ export {
 	userInstallations,
 } from "./app";
 export {
+	type CheckRunNow,
+	checkSuiteRuns,
+	type PullRequestNow,
+	pullRequestNow,
+} from "./check-suite";
+export {
+	type ListedPull,
+	listPulls,
 	PULL_FILES_LIMIT,
+	PULL_LIST_MAX_PAGES,
+	PULL_LIST_PAGE,
 	type PullFile,
 	type PullRead,
 	type PullSnapshot,
@@ -21,7 +31,10 @@ export {
 export {
 	FILE_READ_MAX_BYTES,
 	type FileRead,
+	type FolderEntry,
+	type FolderRead,
 	fileAt,
+	folderAt,
 	PATH_WALK_MAX_DEPTH,
 	resolveRef,
 } from "./code-read";

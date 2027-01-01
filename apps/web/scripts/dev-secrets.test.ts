@@ -58,3 +58,27 @@ it("keeps the self-hosted settings table and example aligned with the declared n
 	expect.soft(exampleNames, ".dev.vars.example").toEqual(names);
 	expect(documentedNames, "Self-hosting settings table").toEqual(names);
 });
+
+// A setting the code reads but nobody declares cannot be turned on: no table row, no example line.
+it("declares every AGENTS_ setting the code reads", async () => {
+	const { readdirSync } = await import("node:fs");
+	const root = new URL("../../../", import.meta.url);
+	const declared = readFileSync(new URL("../src/server/env.d.ts", import.meta.url), "utf8");
+	const read = new Set<string>();
+	const walk = (dir: URL) => {
+		for (const entry of readdirSync(dir, { withFileTypes: true })) {
+			if (entry.name === "node_modules" || entry.name.startsWith(".")) continue;
+			const next = new URL(`${entry.name}${entry.isDirectory() ? "/" : ""}`, dir);
+			if (entry.isDirectory()) walk(next);
+			else if (/\.tsx?$/.test(entry.name) && !/\.test\.tsx?$/.test(entry.name)) {
+				for (const match of readFileSync(next, "utf8").matchAll(/\benv\.(AGENTS_[A-Z0-9_]+)/g))
+					read.add(match[1] as string);
+			}
+		}
+	};
+	for (const dir of ["packages/registry/src/", "packages/runtime/src/", "apps/web/src/"])
+		walk(new URL(dir, root));
+	expect(read.size).toBeGreaterThan(0);
+	const missing = [...read].filter((name) => !new RegExp(`^\\s+${name}\\??:`, "m").test(declared));
+	expect(missing).toEqual([]);
+});

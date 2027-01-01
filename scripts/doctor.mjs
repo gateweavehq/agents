@@ -45,8 +45,12 @@ if (!bunVersion) {
 		"Bun cannot be run from a shell, which package scripts need",
 		`Install Bun ${wantedBun}: https://bun.com/docs/installation`,
 	);
-} else if (bunVersion !== wantedBun) {
-	fail(`Bun ${bunVersion}`, `This repository uses Bun ${wantedBun}: bun upgrade bun-v${wantedBun}`);
+} else if (!bunVersion.startsWith(`${wantedBun.slice(0, wantedBun.lastIndexOf("."))}.`)) {
+	// `bun upgrade` takes no version; the install script does.
+	fail(
+		`Bun ${bunVersion}`,
+		`This repository uses Bun ${wantedBun}: curl -fsSL https://bun.com/install | bash -s "bun-v${wantedBun}" (on Windows: https://bun.com/docs/installation)`,
+	);
 } else {
 	pass(`Bun ${bunVersion}`);
 }

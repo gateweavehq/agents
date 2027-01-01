@@ -32,6 +32,14 @@ export const workspaceDeletion = sqliteTable(
 		deletedAt: integer("deleted_at").notNull(),
 		/** When finishing it last failed. The daily run goes by it, so one that keeps failing waits. */
 		lastTriedAt: integer("last_tried_at"),
+		/** When finishing it last failed, null when it only had more to delete than a run takes. */
+		failedAt: integer("failed_at"),
 	},
 	(table) => [index("workspaceDeletion_lastTriedAt_idx").on(table.lastTriedAt, table.deletedAt)],
 );
+
+/** Since when a workspace's move has found it busy every time, until it moves or fails. */
+export const moveWait = sqliteTable("move_wait", {
+	workspaceId: text("workspace_id").primaryKey(),
+	since: integer("since").notNull(),
+});

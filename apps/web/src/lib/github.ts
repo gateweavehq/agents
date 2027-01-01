@@ -35,11 +35,32 @@ export const getGitHubSettings = createServerFn({ method: "GET" })
 		};
 	});
 
-/** What an admin sends to unlink an installation. */
+/** What an admin sends to name an installation. */
 export const githubDisconnectInput = object({
 	slug: workspaceSlug,
 	installationId: pipe(string(), minLength(1), maxLength(32)),
 });
+
+/** Reads an installation's repositories from GitHub again. Admins only. */
+export const refreshGitHub = createServerFn({ method: "POST" })
+	.validator(zodShapedValidator(githubDisconnectInput))
+	.handler(async ({ data }) => {
+		const { currentMember } = await import("#/server/access");
+		const { isAdmin } = await import("#/lib/roles");
+		const member = await currentMember(data.slug);
+		if (!member || !isAdmin(member.membership.role)) throw new Error("Only admins can do this");
+		const { findInstallation, syncInstallation } = await import("#/server/github/installations");
+		const installation = await findInstallation(data.installationId);
+		if (installation?.workspaceId !== member.membership.workspaceId) {
+			throw new Error("This workspace has no such installation");
+		}
+		try {
+			await syncInstallation(installation);
+		} catch (error) {
+			console.error("github: the repositories were not read", error);
+			throw new Error("GitHub could not be read. Try again in a few minutes.");
+		}
+	});
 
 /** Unlinks an installation from the workspace and drops its repositories. Admins only. */
 export const disconnectGitHub = createServerFn({ method: "POST" })

@@ -25,10 +25,10 @@ export function verificationEmail({ url }: { url: string }): Message {
 		subject: `Verify your email for ${PRODUCT}`,
 		heading: "Verify your email",
 		body: [
-			`Confirm that this address is yours to finish setting up your ${PRODUCT} account. Workspaces you are invited to need it before you can join. The link works for 24 hours.`,
+			`Confirm that this address is yours to finish setting up your ${PRODUCT} account. Workspaces you are invited to need it before you can join. The link opens a page with a button that confirms it, and works for 24 hours.`,
 		],
 		action: { label: "Verify email", url },
-		footer: `If you did not create a ${PRODUCT} account, ignore this email.`,
+		footer: `If you did not create a ${PRODUCT} account, do not confirm it. You can ignore this email.`,
 	});
 }
 
@@ -49,7 +49,7 @@ export function invitationEmail({
 	const name = clip(inviter.name, 60);
 	const space = clip(workspace, 60);
 	const days = Math.max(1, Math.round((expiresAt - now) / DAY));
-	return compose({
+	return composeReachable("To report an invitation you did not expect", {
 		subject: `${name} invited you to ${space} on ${PRODUCT}`,
 		heading: `Join ${space}`,
 		body: [
@@ -62,7 +62,8 @@ export function invitationEmail({
 
 /** To whoever changed their password, so that someone who did not hears of it. */
 export function passwordChangedEmail({ email }: { email: string }): Message {
-	return compose({
+	return composeReachable("To reach whoever runs this server", {
+		notice: true,
 		subject: `Your ${PRODUCT} password was changed`,
 		heading: "Your password was changed",
 		body: [
@@ -75,7 +76,8 @@ export function passwordChangedEmail({ email }: { email: string }): Message {
 
 /** To someone whose tries at their password ran out, which may not have been them. */
 export function passwordTriesSpentEmail({ email }: { email: string }): Message {
-	return compose({
+	return composeReachable("To reach whoever runs this server", {
+		notice: true,
 		subject: `Too many tries at your ${PRODUCT} password`,
 		heading: "Too many tries at your password",
 		body: [
@@ -88,7 +90,8 @@ export function passwordTriesSpentEmail({ email }: { email: string }): Message {
 
 /** To whoever deleted their account, so that someone who did not hears of it. */
 export function accountDeletedEmail({ email }: { email: string }): Message {
-	return compose({
+	return composeReachable("To reach whoever runs this server", {
+		notice: true,
 		subject: `Your ${PRODUCT} account was deleted`,
 		heading: "Your account was deleted",
 		body: [
@@ -115,16 +118,22 @@ export function sandboxBudgetEmail({
 	server: string;
 }): Message {
 	const used = `$${spent.toFixed(2)} of its $${budget} budget for ${month}`;
+	// Stopped before all of it is spent: what is left is less than one turn holds.
+	const short = share >= 100 && spent < budget;
 	return compose({
-		subject:
-			share >= 100
+		notice: true,
+		subject: short
+			? `Sandboxes stopped on ${server}: too little is left of the budget for ${month}`
+			: share >= 100
 				? `Sandboxes stopped on ${server}: the budget for ${month} is spent`
 				: `Sandboxes on ${server} have used ${share}% of the budget for ${month}`,
 		heading: share >= 100 ? "Sandboxes stopped" : `${share}% of the sandbox budget used`,
 		body: [
-			share >= 100
-				? `Sandboxes on ${server} have spent ${used}, so agents that need one cannot answer until the month ends (UTC).`
-				: `Sandboxes on ${server} have spent ${used}. They stop when all of it is spent, until the month ends (UTC).`,
+			short
+				? `Sandboxes on ${server} have spent ${used}. Less is left than one turn holds, so agents that need a sandbox cannot answer until the month ends (UTC).`
+				: share >= 100
+					? `Sandboxes on ${server} have spent ${used}, so agents that need one cannot answer until the month ends (UTC).`
+					: `Sandboxes on ${server} have spent ${used}. They stop when all of it is spent, until the month ends (UTC).`,
 			`${PRODUCT} prices sandbox time at the most its machine costs, so Cloudflare's bill is lower. Raise SANDBOX_MONTHLY_BUDGET to give them more.`,
 		],
 		action: {
@@ -145,21 +154,33 @@ export function modelKeyCapEmail({
 	resetsOn,
 	workspace,
 	server,
-}: ModelKeyCapPassed & { workspace: string; server: string }): Message {
+	now = Date.now(),
+}: ModelKeyCapPassed & { workspace: string; server: string; now?: number }): Message {
+	// Told after its period ended, by a run that crossed into the next one.
+	const past = now >= Date.parse(resetsOn);
 	const space = clip(workspace, 60);
 	const label = kind === "day" ? "daily" : "monthly";
 	const used = `$${spent.toFixed(2)} of its $${cap} ${label} cap`;
+	const short = share === 100 && spent < cap;
 	return compose({
-		subject: `${space} on ${server} used ${share}% of its model-key ${label} cap`,
-		heading:
-			share === 100
+		notice: true,
+		subject: short
+			? `${space} on ${server} has less than one turn left of its model-key ${label} cap`
+			: `${space} on ${server} used ${share}% of its model-key ${label} cap`,
+		heading: short
+			? `Too little left of the model-key ${label} cap`
+			: share === 100
 				? `Model-key ${label} cap reached`
 				: `${share}% of the model-key ${label} cap used`,
 		body: [
-			`${space} on ${server} has used ${share}% of the workspace's model-key ${label} cap for ${period} (${used}).`,
-			share === 100
-				? `New turns that use the workspace's own model keys are refused until the cap resets on ${resetsOn} (UTC). Any running turn can finish.`
-				: `The cap resets on ${resetsOn} (UTC).`,
+			short
+				? `${space} on ${server} has used ${used} for ${period}. Less is left than one turn holds.`
+				: `${space} on ${server} has used ${share}% of the workspace's model-key ${label} cap for ${period} (${used}).`,
+			past
+				? `That cap reset on ${resetsOn} (UTC).`
+				: share === 100
+					? `New turns that use the workspace's own model keys are refused until the cap resets on ${resetsOn} (UTC). Any running turn can finish.`
+					: `The cap resets on ${resetsOn} (UTC).`,
 			"An owner or admin can change or clear the cap in the workspace's model settings.",
 		],
 		footer: "You get this email because you own or administer the workspace.",
@@ -175,21 +196,44 @@ export function sandboxMinutesEmail({
 	resetsOn,
 	workspace,
 	server,
-}: SandboxMinutesPassed & { workspace: string; server: string }): Message {
+	now = Date.now(),
+}: SandboxMinutesPassed & { workspace: string; server: string; now?: number }): Message {
+	// Told after its period ended, by a run that crossed into the next one.
+	const past = now >= Date.parse(resetsOn);
 	const space = clip(workspace, 60);
 	const used = `${Number(minutes.toFixed(2))} of ${cap} sandbox minutes`;
+	const short = share === 100 && minutes < cap;
 	return compose({
-		subject: `${space} on ${server} used ${share}% of its sandbox minutes for ${month}`,
-		heading: share === 100 ? "Monthly sandbox limit reached" : `${share}% of sandbox minutes used`,
+		notice: true,
+		subject: short
+			? `${space} on ${server} has less than one turn left of its sandbox minutes for ${month}`
+			: `${space} on ${server} used ${share}% of its sandbox minutes for ${month}`,
+		heading: short
+			? "Too few sandbox minutes left"
+			: share === 100
+				? "Monthly sandbox limit reached"
+				: `${share}% of sandbox minutes used`,
 		body: [
-			`${space} on ${server} has used ${share}% of its monthly allowance (${used}).`,
-			share === 100
-				? `New turns that need a sandbox in this workspace are refused until ${resetsOn} (UTC). Any running turn can finish.`
-				: `The monthly allowance resets on ${resetsOn} (UTC).`,
+			short
+				? `${space} on ${server} has used ${used} this month. Less is left than one turn holds.`
+				: `${space} on ${server} has used ${share}% of its monthly allowance (${used}).`,
+			past
+				? `That allowance reset on ${resetsOn} (UTC).`
+				: share === 100
+					? `New turns that need a sandbox in this workspace are refused until ${resetsOn} (UTC). Any running turn can finish.`
+					: `The monthly allowance resets on ${resetsOn} (UTC).`,
 			"Whoever runs this server can raise SANDBOX_MONTHLY_MINUTES to give the workspace more time.",
 		],
 		footer: "You get this email because you own the workspace.",
 	});
+}
+
+/** A message whose reader may need a person: `lead` says what for, before the legal notice. */
+function composeReachable(lead: string, parts: Parameters<typeof compose>[0]): Message {
+	return {
+		...compose(parts),
+		reachedAt: (notice) => compose({ ...parts, help: { lead, notice } }),
+	};
 }
 
 function compose({
@@ -198,7 +242,11 @@ function compose({
 	body,
 	action,
 	footer,
+	notice,
+	help,
 }: {
+	help?: { lead: string; notice: string };
+	notice?: boolean;
 	subject: string;
 	heading: string;
 	body: string[];
@@ -207,7 +255,11 @@ function compose({
 	footer: string;
 }): Message {
 	const link = action ? [`${action.label}: ${action.url}`] : [];
-	const text = [...body, ...link, footer, `— ${PRODUCT}`].join("\n\n");
+	const way = help ? [`${help.lead}, see its legal notice: ${help.notice}`] : [];
+	const text = [...body, ...link, footer, ...way, `— ${PRODUCT}`].join("\n\n");
+	const reach = help
+		? `\n<p style="margin:8px 0 0;font-size:13px;color:#737373">${escapeHtml(help.lead)}, see its <a href="${escapeHtml(help.notice)}" style="color:#525252">legal notice</a>.</p>`
+		: "";
 	const button = action
 		? `<p style="margin:24px 0"><a href="${escapeHtml(action.url)}" style="display:inline-block;padding:10px 16px;background:#171717;color:#ffffff;text-decoration:none;border-radius:6px;font-weight:600">${escapeHtml(action.label)}</a></p>
 <p style="margin:0 0 16px;font-size:13px;color:#525252">Or paste this link into your browser:<br><span style="word-break:break-all">${escapeHtml(action.url)}</span></p>`
@@ -224,11 +276,11 @@ function compose({
 <h1 style="margin:0 0 16px;font-size:20px;line-height:1.3">${escapeHtml(heading)}</h1>
 ${paragraphs}
 ${button}
-<p style="margin:24px 0 0;font-size:13px;color:#737373">${escapeHtml(footer)}</p>
+<p style="margin:24px 0 0;font-size:13px;color:#737373">${escapeHtml(footer)}</p>${reach}
 </div>
 </body>
 </html>`;
-	return { subject: oneLine(subject), text, html };
+	return { subject: oneLine(subject), text, html, ...(notice && { notice }) };
 }
 
 function oneLine(value: string): string {

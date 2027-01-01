@@ -8,6 +8,8 @@
 export const AUDIT_ACTIONS = [
 	// Membership, from Better Auth (`server/auth/audit.ts`).
 	"workspace.updated",
+	"workspace.exported",
+	"workspace.imported",
 	"invitation.created",
 	"invitation.canceled",
 	"member.joined",
@@ -27,6 +29,9 @@ export const AUDIT_ACTIONS = [
 	// Connections.
 	"github.connected",
 	"github.disconnected",
+	"github.deliveryFailed",
+	"github.suspended",
+	"github.unsuspended",
 	"gitlab.connected",
 	"gitlab.secretReplaced",
 	"gitlab.disconnected",
@@ -65,6 +70,8 @@ export const AUDIT_ACTIONS = [
 	"setup.applied",
 	// What runs on an agent's work before its pull request: commands, so who set them is kept.
 	"repository.checksSet",
+	// Whether failed checks may continue a repository's agent pull requests (AGT-221).
+	"repository.checkContinuationSet",
 	// Who may read a repository's code over MCP (AGT-324): opening it, and each reader named.
 	"repository.codeOpened",
 	"repository.codeClosed",

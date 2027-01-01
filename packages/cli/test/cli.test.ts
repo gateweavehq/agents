@@ -4,6 +4,7 @@ import { dirname, join } from "node:path";
 import { readSetupFolder, withAddresses, writeAssets } from "@gateweave/agents-adapters";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { run } from "../src/cli";
+import { directoryFlag, hintShell, quoteHintArg } from "../src/hint";
 import { READY_MADE } from "../src/setups";
 
 const SKILL = "---\nname: review\ndescription: Reviews a change\n---\nLook closely.\n";
@@ -65,6 +66,114 @@ async function cli(...args: string[]) {
 }
 
 describe("apply", () => {
+	it("keeps the apply hint relative to the current folder when no directory is given", async () => {
+		const result = await cli("check", "./setup");
+		expect(result.code).toBe(1);
+		expect(result.out).toContain("Run `gateweave-agents apply ./setup` to write them.");
+	});
+
+	it("keeps a directory containing spaces or a leading dash in one argument", async () => {
+		const spaced = await cli("check", "./setup", "--dir", "my repo");
+		expect(spaced.out).toContain(`apply ./setup${directoryFlag("my repo")}\``);
+		const dashed = await cli("check", "./setup", "--dir=-repo");
+		expect(dashed.out).toContain("apply ./setup --dir=-repo`");
+	});
+
+	it("quotes directory hints for the shell that will run them", () => {
+		expect(directoryFlag("my repo", "posix")).toBe(" --dir 'my repo'");
+		expect(directoryFlag("a'b", "posix")).toBe(" --dir 'a'\\''b'");
+		expect(directoryFlag("my repo", "cmd")).toBe(' --dir "my repo"');
+		expect(directoryFlag("a'b", "cmd")).toBe(' --dir "a\'b"');
+		expect(directoryFlag("C:\\my repo\\", "cmd")).toBe(' --dir "C:\\my repo\\\\"');
+		expect(directoryFlag("C:\\my repo\\inner", "cmd")).toBe(' --dir "C:\\my repo\\inner"');
+		expect(directoryFlag("C:\\parent\\%leaf", "cmd")).toBe(' --dir "C:\\parent\\\\"^%"leaf"');
+		expect(directoryFlag("-repo", "cmd")).toBe(" --dir=-repo");
+		expect(directoryFlag("my repo", "powershell")).toBe(" --dir 'my repo'");
+		expect(directoryFlag("a'b", "powershell")).toBe(" --dir 'a''b'");
+		expect(directoryFlag("team\u2019s repo", "powershell")).toBe(" --dir 'team\u2019\u2019s repo'");
+		expect(directoryFlag("-a'b", "powershell")).toBe(" --dir='-a''b'");
+		expect(directoryFlag("repo%USERNAME%", "cmd")).toBe(' --dir "repo"^%"USERNAME"^%');
+		expect(directoryFlag("%foo", "cmd")).toBe(' --dir ^%"foo"');
+		expect(directoryFlag("foo%", "cmd")).toBe(' --dir "foo"^%');
+		expect(directoryFlag("a%b", "cmd")).toBe(' --dir "a"^%"b"');
+		expect(directoryFlag("%VAR%", "cmd")).toBe(' --dir ^%"VAR"^%');
+		// An explicit empty --dir is preserved; omitting --dir is a different case (no flag emitted).
+		expect(quoteHintArg("", "cmd")).toBe('""');
+		expect(directoryFlag("", "cmd")).toBe(' --dir ""');
+		expect(hintShell("linux", {})).toBe("posix");
+		expect(hintShell("win32", { SHELL: "/usr/bin/bash" })).toBe("posix");
+		// Stock Windows has two system PSModulePath entries that cmd inherits unchanged.
+		expect(
+			hintShell("win32", {
+				PSModulePath:
+					"C:\\Program Files\\WindowsPowerShell\\Modules;C:\\Windows\\system32\\WindowsPowerShell\\v1.0\\Modules",
+			}),
+		).toBe("cmd");
+		// cmd launched from PowerShell inherits its user module paths too.
+		expect(
+			hintShell("win32", {
+				PSModulePath:
+					"C:\\Users\\me\\Documents\\WindowsPowerShell\\Modules;C:\\Program Files\\WindowsPowerShell\\Modules;C:\\Windows\\system32\\WindowsPowerShell\\v1.0\\Modules\\",
+			}),
+		).toBe("cmd");
+		expect(hintShell("win32", { GATEWEAVE_HINT_SHELL: "powershell" })).toBe("powershell");
+		expect(hintShell("linux", { GATEWEAVE_HINT_SHELL: "powershell" })).toBe("powershell");
+		expect(hintShell("win32", { GATEWEAVE_HINT_SHELL: "bogus" })).toBe("cmd");
+	});
+
+	it("quotes the setup target and --url values for the active shell", async () => {
+		await put(join(base, "my setup"), SETUP);
+		const flag = "gateweave-mail=https://mail.other.dev/mcp";
+		const ampersandFlag = "gateweave-mail=https://mail.example.com/mcp/1&2";
+		const previous = process.env.GATEWEAVE_HINT_SHELL;
+		process.env.GATEWEAVE_HINT_SHELL = "posix";
+		try {
+			const spaced = await cli("check", "./my setup");
+			expect(spaced.code).toBe(1);
+			expect(spaced.out).toContain("Run `gateweave-agents apply './my setup'` to write them.");
+
+			const withUrl = await cli("check", "mail", "--dir", "repo", "--url", flag);
+			expect(withUrl.code).toBe(1);
+			expect(withUrl.out).toContain(
+				`Run \`gateweave-agents apply mail --dir repo --url ${flag}\` to write them.`,
+			);
+
+			// A spaced target/dir and a URL containing & must survive shell parsing when copied.
+			const ampersand = await cli("check", "mail", "--dir", "my repo", "--url", ampersandFlag);
+			expect(ampersand.code).toBe(1);
+			expect(ampersand.out).toContain(
+				"Run `gateweave-agents apply mail --dir 'my repo' --url 'gateweave-mail=https://mail.example.com/mcp/1&2'` to write them.",
+			);
+		} finally {
+			if (previous === undefined) delete process.env.GATEWEAVE_HINT_SHELL;
+			else process.env.GATEWEAVE_HINT_SHELL = previous;
+		}
+
+		// A URL containing & would break the copied command without quoting in each shell.
+		const ampersand = "https://h/?a=1&b=2";
+		expect(quoteHintArg(ampersand, "posix")).toBe("'https://h/?a=1&b=2'");
+		expect(quoteHintArg(ampersand, "cmd")).toBe('"https://h/?a=1&b=2"');
+		expect(quoteHintArg(ampersand, "powershell")).toBe("'https://h/?a=1&b=2'");
+		expect(quoteHintArg("./my setup", "cmd")).toBe('"./my setup"');
+		expect(quoteHintArg(flag, "cmd")).toBe(`"${flag}"`);
+		expect(quoteHintArg("./my setup", "powershell")).toBe("'./my setup'");
+		expect(quoteHintArg(flag, "powershell")).toBe(`'${flag}'`);
+
+		const previousCmd = process.env.GATEWEAVE_HINT_SHELL;
+		process.env.GATEWEAVE_HINT_SHELL = "cmd";
+		try {
+			const cmd = await cli("check", "mail", "--dir", "repo", "--url", flag);
+			expect(cmd.out).toContain(`Run \`gateweave-agents apply mail --dir repo --url "${flag}"\``);
+			const cmdAmpersand = await cli("check", "mail", "--dir", "my repo", "--url", ampersandFlag);
+			expect(cmdAmpersand.out).toContain(
+				'Run `gateweave-agents apply mail --dir "my repo" --url "gateweave-mail=https://mail.example.com/mcp/1&2"` to write them.',
+			);
+		} finally {
+			if (previousCmd === undefined) delete process.env.GATEWEAVE_HINT_SHELL;
+			else process.env.GATEWEAVE_HINT_SHELL = previousCmd;
+		}
+	});
+
 	it("writes every file the setup writes, after which check passes", async () => {
 		const before = await cli("check", "./setup", "--dir", "repo");
 		expect(before.code).toBe(1);
@@ -207,20 +316,27 @@ describe("ready-made setups", () => {
 
 		const held = await cli("check", "mail", "--dir", "repo", "--url", `gateweave-mail=${url}`);
 		expect(held.code, held.out).toBe(0);
-		const moved = await cli(
-			"check",
-			"mail",
-			"--dir",
-			"repo",
-			"--url",
-			"gateweave-mail=https://mail.other.dev/mcp",
-		);
-		expect(moved.code).toBe(1);
-		expect(moved.out).toContain("differs  .mcp.json");
-		// The command it suggests is one that works.
-		expect(moved.out).toContain(
-			"Run `gateweave-agents apply mail --url gateweave-mail=https://mail.other.dev/mcp`",
-		);
+		const previous = process.env.GATEWEAVE_HINT_SHELL;
+		process.env.GATEWEAVE_HINT_SHELL = "posix";
+		try {
+			const moved = await cli(
+				"check",
+				"mail",
+				"--dir",
+				"repo",
+				"--url",
+				"gateweave-mail=https://mail.other.dev/mcp",
+			);
+			expect(moved.code).toBe(1);
+			expect(moved.out).toContain("differs  .mcp.json");
+			// The command it suggests is one that works.
+			expect(moved.out).toContain(
+				"Run `gateweave-agents apply mail --dir repo --url gateweave-mail=https://mail.other.dev/mcp`",
+			);
+		} finally {
+			if (previous === undefined) delete process.env.GATEWEAVE_HINT_SHELL;
+			else process.env.GATEWEAVE_HINT_SHELL = previous;
+		}
 
 		for (const args of [
 			["--url", "gateweave-mail"],

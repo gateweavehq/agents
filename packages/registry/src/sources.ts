@@ -5,6 +5,7 @@ import {
 	createCommit,
 	moveBranch,
 	openPullRequest,
+	openPullRequestFrom,
 	pullRequest,
 	readTexts,
 	readTree,
@@ -23,10 +24,6 @@ export interface SourceEnv {
 }
 
 export const GITHUB_NOT_SET_UP = "GitHub is not set up on this server";
-
-/** Setups are applied by pull request, which GitLab repositories cannot take yet. */
-export const GITLAB_CANNOT_WRITE_YET =
-	"Setups can be applied to GitHub repositories only, for now; GitLab merge requests are planned";
 
 /** Whether the server can act as its GitHub App: read, write and mint tokens for sandboxes. */
 export function githubSetUp(env: SourceEnv): boolean {
@@ -51,7 +48,9 @@ export function writerFor(
 ): RepositoryWriter | { unavailable: string } {
 	const { GITHUB_APP_ID: appId, GITHUB_APP_PRIVATE_KEY: privateKey } = env;
 	const { installationId, defaultBranch } = repository;
-	if (repository.provider === "gitlab") return { unavailable: GITLAB_CANNOT_WRITE_YET };
+	// A GitLab repository's writer opens its connection's sealed token: see `RegistryGitLab.writerFor`.
+	if (repository.provider === "gitlab")
+		return { unavailable: "GitLab writes go through its connection" };
 	if (repository.provider !== "github" || installationId === null) {
 		return { unavailable: "No GitHub App installation reaches this repository" };
 	}
@@ -68,6 +67,7 @@ export function writerFor(
 		branchCommit: async (branch) => branchCommit(await token(), name, branch),
 		createBranch: async (branch, commit) => createBranch(await token(), name, branch, commit),
 		moveBranch: async (branch, commit) => moveBranch(await token(), name, branch, commit, true),
+		openRequest: async (branch) => openPullRequestFrom(await token(), name, branch),
 		openPullRequest: async (input) =>
 			openPullRequest(await token(), name, { ...input, base: defaultBranch }),
 		pullRequest: async (number) => pullRequest(await token(), name, number),

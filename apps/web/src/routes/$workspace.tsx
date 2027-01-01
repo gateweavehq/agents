@@ -4,10 +4,14 @@ import { AppShell } from "#/components/workspace/app-shell";
 import { WorkspaceProvider } from "#/components/workspace/context";
 import { Notice } from "#/components/workspace/notice";
 import { getSession } from "#/lib/session";
+import { couldBeSlug } from "#/lib/slug";
+import { useDocumentTitle } from "#/lib/title";
 import { getWorkspace } from "#/lib/workspace";
 
 export const Route = createFileRoute("/$workspace")({
-	beforeLoad: async ({ location }) => {
+	beforeLoad: async ({ location, params }) => {
+		// Not found, also to a visitor: sign-in is asked only for what could be a workspace.
+		if (!couldBeSlug(params.workspace)) throw notFound();
 		if (!(await getSession()))
 			throw redirect({ to: "/login", search: { redirect: location.href } });
 	},
@@ -34,6 +38,7 @@ function WorkspaceLayout() {
 // A missing workspace and one the user may not see look the same, on purpose: the response must
 // not reveal which slugs exist.
 function WorkspaceNotFound() {
+	useDocumentTitle("Workspace not found");
 	return (
 		<main className="grid min-h-svh place-items-center">
 			<Notice

@@ -32,6 +32,7 @@ export interface Grant {
 	operatorAccess: boolean;
 	/** Whether any approval lets the client hand tasks to agents across their workspaces. */
 	taskAccess: boolean;
+	codeAccess: boolean;
 	/**
 	 * The workspace each external read-only approval is pinned to. Null means the workspace cannot
 	 * be resolved through the person's current membership, so its name is never shown.
@@ -101,6 +102,7 @@ export async function listGrants(db: Database, userId: string): Promise<Grant[]>
 			scopes,
 			operatorAccess: scopes.includes(MCP_SCOPE),
 			taskAccess: scopes.includes(MCP_RUN_SCOPE),
+			codeAccess: scopes.includes(MCP_CODE_SCOPE),
 			externalWorkspaces: externalWorkspace === undefined ? [] : [externalWorkspace],
 			allowedAt,
 			lastUsedAt,
@@ -111,11 +113,13 @@ export async function listGrants(db: Database, userId: string): Promise<Grant[]>
 				...grant,
 				operatorAccess: (seen?.operatorAccess ?? false) || grant.operatorAccess,
 				taskAccess: (seen?.taskAccess ?? false) || grant.taskAccess,
+				codeAccess: (seen?.codeAccess ?? false) || grant.codeAccess,
 				externalWorkspaces: [...(seen?.externalWorkspaces ?? []), ...grant.externalWorkspaces],
 			});
 		} else {
 			seen.operatorAccess ||= grant.operatorAccess;
 			seen.taskAccess ||= grant.taskAccess;
+			seen.codeAccess ||= grant.codeAccess;
 			seen.externalWorkspaces.push(...grant.externalWorkspaces);
 			seen.scopes = [...new Set([...seen.scopes, ...grant.scopes])];
 		}

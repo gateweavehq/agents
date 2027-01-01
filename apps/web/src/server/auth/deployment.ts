@@ -1,3 +1,4 @@
+import { searchKey } from "@gateweave/agents-model";
 import {
 	boolean,
 	integer,
@@ -13,7 +14,7 @@ import {
 } from "@gateweave/agents-model/schema";
 import type { BetterAuthPlugin, GenericEndpointContext } from "better-auth";
 import { APIError, createAuthEndpoint, NO_STORE_HEADERS, sessionMiddleware } from "better-auth/api";
-import { and, count, eq, type SQLWrapper, sql } from "drizzle-orm";
+import { and, count, eq, sql } from "drizzle-orm";
 import * as v from "valibot";
 import { domainOf, MAX_ALLOW_ENTRIES, signUpEntry, signUpNote } from "../../lib/sign-up-allow";
 import type { Database } from "../db";
@@ -50,7 +51,13 @@ export async function mayMakeAccount(
 			)
 			OR EXISTS (
 				SELECT 1 FROM invitation
-				WHERE email = ${address} AND status = 'pending' AND expires_at > ${Date.now()}
+				JOIN member ON member.organization_id = invitation.organization_id
+					AND member.user_id = invitation.inviter_id
+				WHERE invitation.email = ${address} AND invitation.status = 'pending'
+					AND invitation.expires_at > ${Date.now()}
+					AND (',' || replace(member.role, ' ', '') || ',' LIKE '%,owner,%'
+						OR (',' || replace(member.role, ' ', '') || ',' LIKE '%,admin,%'
+							AND ',' || replace(COALESCE(invitation.role, ''), ' ', '') || ',' NOT LIKE '%,owner,%'))
 			)
 			OR (
 				${viaProvider ? 1 : 0} = 1
@@ -175,11 +182,14 @@ function parse<T extends v.GenericSchema>(schema: T, raw: unknown): v.InferOutpu
 export const PAGE_SIZE = 50;
 
 /**
- * Whether a column contains the text, without regard to the case of A to Z. Not LIKE: D1 refuses a
- * pattern of more than 50 bytes, and an address is often longer.
+ * Whether each word typed is in one of these texts, in any order, without case or accents. Compared
+ * here and not in SQL: SQLite's lower() changes only A to Z.
  */
-function contains(column: SQLWrapper, text: string) {
-	return sql`instr(lower(${column}), lower(${text})) > 0`;
+function holdsWords(search: string, texts: readonly string[]): boolean {
+	const held = texts.map(searchKey);
+	return searchKey(search)
+		.split(/\s+/)
+		.every((word) => held.some((text) => text.includes(word)));
 }
 
 /** A domain entry's account is one at exactly that domain, which is the part from the last `@`. */
@@ -212,34 +222,40 @@ export function deploymentPlugin({ db, hasProvider }: DeploymentConfig) {
 					noStore(ctx);
 					await requireOwner(db, ctx.context.session.user.id);
 					const { q, offset } = parse(deploymentInputs.allowSearch, ctx.query ?? {});
-					const matching = q
-						? sql`(${contains(allow.entry, q)} OR ${contains(sql`coalesce(${allow.note}, '')`, q)})`
-						: sql`1`;
-					const [settings, total, found, rows] = await Promise.all([
+					const [settings, all] = await Promise.all([
 						db
 							.select({ signUp: deployment.signUp, trustProvider: deployment.trustProvider })
 							.from(deployment)
 							.get(),
-						db.select({ n: count() }).from(allow).get(),
-						db.select({ n: count() }).from(allow).where(matching).get(),
-						db.all<Row>(sql`
-							SELECT entry, note, added_at AS addedAt,
-								CASE WHEN substr(entry, 1, 1) = '@'
-									THEN EXISTS (SELECT 1 FROM user WHERE ${DOMAIN_OF_EMAIL} = sign_up_allow.entry)
-									ELSE EXISTS (SELECT 1 FROM user WHERE email = sign_up_allow.entry)
-								END AS hasAccount
-							FROM sign_up_allow
-							WHERE ${matching}
-							ORDER BY added_at DESC, entry
-							LIMIT ${PAGE_SIZE} OFFSET ${offset ?? 0}
-						`),
+						// The list is capped, so it is read whole and compared here.
+						db.all<{ entry: string; note: string | null }>(
+							sql`SELECT entry, note FROM sign_up_allow ORDER BY added_at DESC, entry`,
+						),
 					]);
+					const found = q
+						? all.filter(({ entry, note }) => holdsWords(q, [entry, note ?? ""]))
+						: all;
+					const from = offset ?? 0;
+					// One parameter: D1 takes no more than 100.
+					const page = JSON.stringify(
+						found.slice(from, from + PAGE_SIZE).map(({ entry }) => entry),
+					);
+					const rows = await db.all<Row>(sql`
+						SELECT entry, note, added_at AS addedAt,
+							CASE WHEN substr(entry, 1, 1) = '@'
+								THEN EXISTS (SELECT 1 FROM user WHERE ${DOMAIN_OF_EMAIL} = sign_up_allow.entry)
+								ELSE EXISTS (SELECT 1 FROM user WHERE email = sign_up_allow.entry)
+							END AS hasAccount
+						FROM sign_up_allow
+						WHERE entry IN (SELECT value FROM json_each(${page}))
+						ORDER BY added_at DESC, entry
+					`);
 					return {
 						signUp: settings?.signUp ?? "closed",
 						trustProvider: settings?.trustProvider ?? false,
 						hasProvider,
-						total: total?.n ?? 0,
-						matching: found?.n ?? 0,
+						total: all.length,
+						matching: found.length,
 						max: MAX_ALLOW_ENTRIES,
 						entries: rows.map((row) => ({
 							entry: row.entry,

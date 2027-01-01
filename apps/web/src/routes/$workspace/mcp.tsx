@@ -11,11 +11,13 @@ import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-r
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import * as v from "valibot";
+import { FinishRemoval } from "#/components/registry/finish-removal";
 import { McpOAuthStatus, useMcpOAuthHealth } from "#/components/registry/mcp-oauth-health";
 import { type ToolRuleItem, ToolRules } from "#/components/registry/tool-rules";
 import { RelativeTime } from "#/components/time";
 import { Button } from "#/components/ui/button";
 import { Checkbox } from "#/components/ui/checkbox";
+import { ConfirmDialog } from "#/components/workspace/confirm-dialog";
 import { isAdmin, useMyRole, useWorkspace } from "#/components/workspace/context";
 import { Notice } from "#/components/workspace/notice";
 import {
@@ -238,18 +240,22 @@ function ServerCard({
 		<li className="space-y-4 rounded-lg border p-4">
 			<div className="flex flex-wrap items-center justify-between gap-2">
 				<h2 className="min-w-0 truncate text-base font-medium">
-					<Link
-						to="/$workspace/assets/$assetId"
-						params={{ workspace: slug, assetId: asset.id }}
-						className="hover:underline"
-					>
-						{asset.name}
-					</Link>{" "}
+					{server.removed ? (
+						asset.name
+					) : (
+						<Link
+							to="/$workspace/assets/$assetId"
+							params={{ workspace: slug, assetId: asset.id }}
+							className="hover:underline"
+						>
+							{asset.name}
+						</Link>
+					)}{" "}
 					<span className="text-xs font-normal text-muted-foreground tabular-nums">
 						v{asset.version}
 					</span>
 				</h2>
-				{"problem" in connection || connection.transport === "stdio" ? null : (
+				{server.removed || "problem" in connection || connection.transport === "stdio" ? null : (
 					<CheckButton server={server} />
 				)}
 			</div>
@@ -278,6 +284,8 @@ function ServerCard({
 			{!("problem" in connection) && connection.transport !== "stdio" && (
 				<OAuthConnection server={server} health={health} />
 			)}
+
+			{server.removed && <FinishRemoval asset={asset} agents={agents} />}
 
 			<section aria-label={`Variables of ${asset.name}`} className="space-y-1">
 				<h3 className="text-xs text-muted-foreground">Variables it needs · {variables.length}</h3>
@@ -531,7 +539,8 @@ function OAuthConnection({
 	const router = useRouter();
 	const admin = isAdmin(useMyRole());
 	const [pending, setPending] = useState(false);
-	const { oauth, asset } = server;
+	const [confirming, setConfirming] = useState(false);
+	const { oauth, asset, agents } = server;
 	const healthEntry = health?.find((entry) => entry.assetId === asset.id);
 	const connect = `/api/mcp-oauth/connect?${new URLSearchParams({ workspace: slug, server: asset.id })}`;
 
@@ -578,15 +587,36 @@ function OAuthConnection({
 			)}
 			{admin && (
 				<div className="flex gap-2 pt-1">
-					<Button asChild variant="outline" size="sm">
-						<a href={connect}>{oauth ? "Connect again" : "Connect"}</a>
-					</Button>
+					{!server.removed && (
+						<Button asChild variant="outline" size="sm">
+							<a href={connect}>{oauth ? "Connect again" : "Connect"}</a>
+						</Button>
+					)}
 					{oauth && (
-						<Button variant="ghost" size="sm" onClick={disconnect} disabled={pending}>
+						<Button
+							variant="ghost"
+							size="sm"
+							aria-label={`Disconnect: ${asset.name}`}
+							onClick={() => setConfirming(true)}
+							disabled={pending}
+						>
 							Disconnect
 						</Button>
 					)}
 				</div>
+			)}
+			{confirming && oauth && (
+				<ConfirmDialog
+					title={`Disconnect ${asset.name}?`}
+					confirmLabel="Disconnect"
+					onConfirm={disconnect}
+					onClose={() => setConfirming(false)}
+				>
+					The sign-in {oauth.connectedBy} made ends.{" "}
+					{agents.length === 0
+						? "No agent uses this server now."
+						: `${agents.map((agent) => agent.name).join(", ")} can no longer act on the server until somebody connects it again.`}
+				</ConfirmDialog>
 			)}
 		</section>
 	);

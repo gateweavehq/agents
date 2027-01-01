@@ -45,9 +45,10 @@ const destroyed = (stub: Stub) =>
 const refuseToDestroy = (stub: Stub, ...ids: string[]) =>
 	runInDurableObject(stub, (instance: TestRegistry) => instance.refuseToDestroy(ids));
 
-/** Moves a waiting conversation's next try to now, as if the wait had passed. */
+/** Moves a waiting conversation's next try to now, and its step's, as if the wait had passed. */
 const waitPassed = (stub: Stub) =>
 	runInDurableObject(stub, (_instance, state) => {
+		state.storage.kv.put("alarm-step-failed:conversation-deletion", 0);
 		state.storage.sql.exec("UPDATE conversations_to_destroy SET next_attempt_at = 0");
 	});
 
@@ -253,6 +254,7 @@ describe("forgetting a person", () => {
 
 	it("works through many over several alarms", async () => {
 		const stub = registry();
+		await stub.recordDestructionBatches();
 		const agent = await withAgent(stub);
 		const ids: string[] = [];
 		for (let i = 0; i < 25; i++) ids.push(await conversationOf(stub, agent, ADA));

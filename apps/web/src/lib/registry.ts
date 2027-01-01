@@ -7,6 +7,8 @@ import {
 	agentDefinitionInput,
 	agentDefinitionUpdate,
 	agentPinInput,
+	type CheckContinuationSettings,
+	checkContinuationSettings,
 	isKeyedProvider,
 	type LibraryEntry,
 	libraryEditInput,
@@ -63,6 +65,7 @@ import {
 import { createServerFn } from "@tanstack/react-start";
 import * as v from "valibot";
 import { changedFields, hostOf } from "#/lib/audit-events";
+import { CHANGED_ELSEWHERE } from "#/lib/check-continuation";
 import type { FirstStepsFacts } from "#/lib/first-steps";
 import { saveChecksWithAudit } from "#/lib/repository-checks-audit";
 import { rowId, rowOf, workspaceSlug, zodShapedValidator } from "#/lib/validator";
@@ -645,6 +648,90 @@ export const setReviewContinuationConsent = createServerFn({ method: "POST" })
 			throw new Error("Workspace ownership changed");
 		if (!(await registry.setReviewContinuationConsent(binding, data.reviewers, current.user.id)))
 			throw new Error("Review continuation consent or repository connection changed");
+		return true;
+	});
+
+/** What an admin sends to allow or stop continuing a repository's pull requests after a check. */
+export const checkContinuationInput = strictObject({
+	slug: workspaceSlug,
+	repositoryId: rowId,
+	settings: checkContinuationSettings,
+	/** The revision the form was loaded with; null when nothing had been saved. */
+	revision: v.nullable(rowId),
+});
+
+/**
+ * A repository's opt-in as any member of the workspace may read it, and whether this deployment
+ * starts turns at all. Null for a repository that is not a connected GitHub one of the workspace.
+ */
+export const getCheckContinuation = createServerFn({ method: "GET" })
+	.validator(zodShapedValidator(rowOf("repositoryId")))
+	.handler(
+		async ({
+			data,
+		}): Promise<{
+			on: boolean;
+			settings: CheckContinuationSettings | null;
+			revision: string | null;
+		} | null> => {
+			const registry = await registryOf(data.slug);
+			if (!registry) return null;
+			const found = await registry.checkContinuationRepository(data.repositoryId);
+			if (!found) return null;
+			const { env } = await import("cloudflare:workers");
+			const { CHECK_CONTINUATION } = env as { CHECK_CONTINUATION?: string };
+			return {
+				on: CHECK_CONTINUATION === "on",
+				settings: found.settings,
+				revision: found.optInRevision,
+			};
+		},
+	);
+
+/**
+ * An admin's standing opt-in (AGT-221), off unless given: which checks count, and how many turns a
+ * pull request may get. Saving it starts nothing.
+ */
+export const setCheckContinuation = createServerFn({ method: "POST" })
+	.validator(zodShapedValidator(checkContinuationInput))
+	.handler(async ({ data }): Promise<boolean> => {
+		const { demoEnabled, OFF_IN_DEMO } = await import("#/server/demo/mode");
+		if (demoEnabled()) throw new Error(OFF_IN_DEMO);
+		const { registry, audit, workspaceId } = await managedOf(data.slug);
+		const binding = await registry.checkContinuationRepository(data.repositoryId);
+		if (!binding) throw new Error("GitHub repository connection not found");
+		const { connectionToken, findInstallation } = await import("#/server/github/installations");
+		const linked = await findInstallation(binding.installationId);
+		if (
+			!linked ||
+			linked.workspaceId !== workspaceId ||
+			connectionToken(linked) !== binding.connection
+		)
+			throw new Error("GitHub repository connection changed");
+		// Asked again: an admin who lost the role meanwhile changes nothing.
+		const current = await managedOf(data.slug);
+		if (current.workspaceId !== workspaceId) throw new Error("Only admins can do this");
+		const { settings: _, ...observed } = binding;
+		// The registry writes only over the revision observed here, so this holds at the write too.
+		if (observed.optInRevision !== data.revision) {
+			throw new Error(CHANGED_ELSEWHERE);
+		}
+		const label = await current.registry.setCheckContinuation(
+			observed,
+			data.settings,
+			current.userId,
+		);
+		if (label === null) throw new Error("The setting or the repository connection changed");
+		await audit({
+			action: "repository.checkContinuationSet",
+			target: { type: "repository", id: data.repositoryId, label },
+			// Never the checks' names: the log keeps no free text.
+			detail: {
+				enabled: data.settings.enabled,
+				checks: data.settings.checks.length,
+				maxTurnsPerPr: data.settings.maxTurnsPerPr,
+			},
+		});
 		return true;
 	});
 
@@ -1306,6 +1393,8 @@ const toolRuleInput = object({
 	serverAssetId: v.nullable(rowId),
 	toolName: v.nullable(pipe(string(), minLength(1), maxLength(200))),
 	effect: picklist(["refuse", "allow", "limit"]),
+	// The registry's validation decides which numbers a rule may carry, and says why.
+	limit: v.optional(v.nullable(v.number())),
 	conditions: pipe(array(toolRuleConditionInput), maxLength(8)),
 	message: pipe(string(), minLength(1), maxLength(500)),
 });

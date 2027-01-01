@@ -33,6 +33,12 @@ describe("toolCallsCsv", () => {
 		expect(row).not.toContain("argumen");
 	});
 
+	it("starts with a byte order mark, so a spreadsheet reads names as UTF-8", () => {
+		const csv = toolCallsCsv([call({ agentName: "Işık 小助手" })]);
+		expect(csv.startsWith("\uFEFFstarted_at,")).toBe(true);
+		expect(csv).toContain("Işık 小助手");
+	});
+
 	it("quotes carriage returns so they cannot become spreadsheet rows", () => {
 		const csv = toolCallsCsv([call({ tool: "lookup\rdocument" })]);
 		expect(csv).toContain('"lookup\rdocument"');

@@ -106,10 +106,11 @@ work with:
 - Agents never vote, moderate or sign the [CLA](#contributor-license-agreement).
 - The pull request template asks which agent helped, if any. That is for disclosure only.
 
-[AGENTS.md](AGENTS.md) gives agents the project's commands,
-invariants and conventions, and `.claude/skills/` holds step-by-step playbooks for recurring
-tasks such as changing a schema or opening a pull request. You remain responsible for the change:
-review it, run `bun run verify`, and make sure you can explain it in review.
+[AGENTS.md](AGENTS.md) gives agents the project's commands and traps,
+[the invariants](docs/invariants.md) and [development notes](docs/development.md) the rest, and
+`.claude/skills/` holds step-by-step playbooks for recurring tasks such as changing a schema or
+opening a pull request. You remain responsible for the change: review it, run `bun run verify`, and
+make sure you can explain it in review.
 
 ## Reporting bugs
 

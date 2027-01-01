@@ -8,12 +8,22 @@
 import {
 	TOOL_RULE_CAPS,
 	TOOL_RULE_OPERATORS,
+	type ToolLimitRequest,
+	type ToolLimitVerdict,
 	type ToolRule,
 	type ToolRuleCondition,
 	type ToolRuleEffect,
+	utcDay,
 } from "@gateweave/agents-model";
-import { desc, eq, isNull } from "drizzle-orm";
-import { agents, assets, mcpToolPins, toolCallRules } from "./db/schema";
+import { and, desc, eq, isNull, lt, sql } from "drizzle-orm";
+import {
+	agents,
+	assets,
+	mcpToolPins,
+	toolCallLimitCounters,
+	toolCallLimitUses,
+	toolCallRules,
+} from "./db/schema";
 import type { Db } from "./state";
 
 export class ToolRuleError extends Error {}
@@ -23,6 +33,8 @@ export interface ToolRuleInput {
 	serverAssetId: string | null;
 	toolName: string | null;
 	effect: ToolRuleEffect;
+	/** For a `limit` rule, and no other: the calls a day it lets each agent make. */
+	limit?: number | null;
 	conditions: ToolRuleCondition[];
 	message: string;
 }
@@ -39,8 +51,14 @@ const VALUED = new Set([
 
 /** What a rule may and may not carry; throws `ToolRuleError` with the reason. */
 export function validateToolRule(input: ToolRuleInput): void {
-	if (input.effect === "limit")
-		throw new ToolRuleError("Daily limits are not available yet; write a refuse or allow rule.");
+	if (input.effect === "limit") {
+		const limit = input.limit ?? 0;
+		if (!Number.isInteger(limit) || limit < 1 || limit > TOOL_RULE_CAPS.limitPerDay)
+			throw new ToolRuleError(
+				`A limit rule lets through from 1 to ${TOOL_RULE_CAPS.limitPerDay} calls a day.`,
+			);
+	} else if (input.limit !== undefined && input.limit !== null)
+		throw new ToolRuleError("Only a limit rule has a number of calls a day.");
 	if (input.conditions.length > TOOL_RULE_CAPS.conditionsPerRule)
 		throw new ToolRuleError(`A rule has at most ${TOOL_RULE_CAPS.conditionsPerRule} conditions.`);
 	for (const condition of input.conditions) {
@@ -80,6 +98,7 @@ function ruleOf(row: typeof toolCallRules.$inferSelect): ToolRule {
 		serverAssetId: row.serverAssetId,
 		toolName: row.toolName,
 		effect: row.effect,
+		limit: row.dailyLimit,
 		conditions: row.conditions,
 		message: row.message,
 		createdAt: row.createdAt,
@@ -110,6 +129,7 @@ export function createToolRule(db: Db, input: ToolRuleInput, now: number, by: st
 			serverAssetId: input.serverAssetId,
 			toolName: input.toolName,
 			effect: input.effect,
+			dailyLimit: input.limit ?? null,
 			conditions: input.conditions,
 			message: input.message.trim(),
 			createdAt: now,
@@ -134,6 +154,7 @@ export function editToolRule(db: Db, id: string, input: ToolRuleInput): void {
 			serverAssetId: input.serverAssetId,
 			toolName: input.toolName,
 			effect: input.effect,
+			dailyLimit: input.limit ?? null,
 			conditions: input.conditions,
 			message: input.message.trim(),
 		})
@@ -146,6 +167,69 @@ export function deleteToolRule(db: Db, id: string): void {
 	db.delete(toolCallRules).where(eq(toolCallRules.id, id)).run();
 }
 
+/** How long counts are kept: a retry of a call cannot outlive its run, so two days is ample. */
+const LIMIT_RETENTION_MS = 2 * 24 * 60 * 60 * 1000;
+
+/**
+ * Counts one call under its limit rules, or under none of them when any has used up its day for
+ * this agent. The caller runs it in one synchronous transaction, so of two calls at once for the
+ * last place, one gets it. It counts before the call runs: a tool that then fails may still have
+ * acted, so that counts, while a call refused here never does.
+ */
+export function consumeToolLimits(
+	db: Db,
+	request: ToolLimitRequest,
+	now: number,
+): ToolLimitVerdict {
+	const before = now - LIMIT_RETENTION_MS;
+	db.delete(toolCallLimitUses).where(lt(toolCallLimitUses.createdAt, before)).run();
+	db.delete(toolCallLimitCounters)
+		.where(lt(toolCallLimitCounters.day, utcDay(before)))
+		.run();
+
+	const day = utcDay(now);
+	const counted = new Set(
+		db
+			.select({ ruleId: toolCallLimitUses.ruleId })
+			.from(toolCallLimitUses)
+			.where(eq(toolCallLimitUses.spanId, request.spanId))
+			.all()
+			.map((row) => row.ruleId),
+	);
+	const pending = request.limits.filter(({ ruleId }) => !counted.has(ruleId));
+	for (const { ruleId, limit } of pending) {
+		const row = db
+			.select({ used: toolCallLimitCounters.used })
+			.from(toolCallLimitCounters)
+			.where(
+				and(
+					eq(toolCallLimitCounters.ruleId, ruleId),
+					eq(toolCallLimitCounters.agentId, request.agentId),
+					eq(toolCallLimitCounters.day, day),
+				),
+			)
+			.get();
+		if ((row?.used ?? 0) >= limit) return { admitted: false, ruleId };
+	}
+	for (const { ruleId } of pending) {
+		db.insert(toolCallLimitCounters)
+			.values({ ruleId, agentId: request.agentId, day, used: 1 })
+			.onConflictDoUpdate({
+				target: [
+					toolCallLimitCounters.ruleId,
+					toolCallLimitCounters.agentId,
+					toolCallLimitCounters.day,
+				],
+				set: { used: sql`${toolCallLimitCounters.used} + 1` },
+			})
+			.run();
+		db.insert(toolCallLimitUses)
+			.values({ spanId: request.spanId, ruleId, runId: request.runId, createdAt: now })
+			.run();
+	}
+	return { admitted: true };
+}
+
 /**
  * Whether a rule can still fire. A rule is inert when what it names is gone: its agent or its
  * server was removed, or it names a tool the server's current version does not offer (after a
@@ -154,6 +238,8 @@ export function deleteToolRule(db: Db, id: string): void {
  */
 export interface ToolRuleState extends ToolRule {
 	inert: boolean;
+	/** For a limit rule, what each agent has used of it today (UTC). */
+	usedToday?: { agentId: string; used: number }[];
 }
 
 /**
@@ -161,7 +247,7 @@ export interface ToolRuleState extends ToolRule {
  * since a rule that can never fire again reads as a mistake otherwise. The turn snapshot does not
  * need this — an inert rule simply matches nothing — so it reads `listToolRules` as before.
  */
-export function listToolRuleStates(db: Db): ToolRuleState[] {
+export function listToolRuleStates(db: Db, now: number): ToolRuleState[] {
 	const rules = listToolRules(db);
 	if (rules.length === 0) return [];
 	const liveAgents = new Set(
@@ -194,6 +280,11 @@ export function listToolRuleStates(db: Db): ToolRuleState[] {
 			.get();
 		toolsByServer.set(assetId as string, pin ? pin.tools.map((tool) => tool.name) : null);
 	}
+	const counts = db
+		.select()
+		.from(toolCallLimitCounters)
+		.where(eq(toolCallLimitCounters.day, utcDay(now)))
+		.all();
 	return rules.map((rule) => {
 		let inert = false;
 		if (rule.agentId !== null && !liveAgents.has(rule.agentId)) inert = true;
@@ -205,6 +296,10 @@ export function listToolRuleStates(db: Db): ToolRuleState[] {
 				if (tools !== null && !tools.includes(rule.toolName)) inert = true;
 			}
 		}
-		return { ...rule, inert };
+		if (rule.effect !== "limit") return { ...rule, inert };
+		const usedToday = counts
+			.filter((count) => count.ruleId === rule.id)
+			.map(({ agentId, used }) => ({ agentId, used }));
+		return { ...rule, inert, usedToday };
 	});
 }

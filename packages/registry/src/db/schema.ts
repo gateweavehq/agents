@@ -5,11 +5,13 @@
  * Rows found by scanning a repository are soft-removed (`removed_at`) when a later scan no
  * longer finds them, and come back if it finds them again, so history and ids survive.
  */
+
 import {
 	AGENT_ENGINES,
 	AGENT_RUNTIMES,
 	APPLICATION_STATES,
 	ASSET_KINDS,
+	type DesignatedCheck,
 	KEYED_PROVIDERS,
 	type MailIngressPin,
 	type McpTool,
@@ -24,6 +26,7 @@ import {
 	RELEASE_SCRIPT_PROVIDER,
 	REPOSITORY_PROVIDERS,
 	RUN_STATUSES,
+	type RunCheckStart,
 	type RunPullRequestInput,
 	type RunStartingRevision,
 	type ScanProblem,
@@ -48,6 +51,7 @@ import {
 	text,
 	uniqueIndex,
 } from "drizzle-orm/sqlite-core";
+import type { CheckReceiptReason } from "../check-continuations";
 
 import type { RunEvaluationExpectation } from "../evaluation-expectation";
 import type { RunEvaluationSetup } from "../evaluation-setup";
@@ -622,10 +626,15 @@ export const conversations = sqliteTable(
 		 * `<workspace id>:<issue id>` (`issueOfEvent`): later events about it continue it.
 		 */
 		issue: text("issue"),
+		/** The saved case this is a run of: it publishes nothing and takes one message. */
+		caseOf: text("case_of"),
 		/** The run this conversation replays from one of its steps; null for any other. */
 		replayOf: text("replay_of"),
+		/** The key of the press that opened it for a replay or a case run, so a repeat finds it. */
+		pressKey: text("press_key"),
 	},
 	(table) => [
+		uniqueIndex("conversations_press_idx").on(table.startedBy, table.pressKey),
 		index("conversations_started_by_idx").on(table.startedBy, table.updatedAt),
 		index("conversations_agent_idx").on(table.agentId),
 		index("conversations_root_idx").on(table.rootId),
@@ -692,6 +701,10 @@ export const runs = sqliteTable(
 		sandbox: integer("sandbox", { mode: "boolean" }).notNull().default(false),
 		/** The pull request the run opened or pushed to from its sandbox. */
 		pullRequest: text("pull_request", { mode: "json" }).$type<RunPullRequestInput>(),
+		/** The failed check that started it (AGT-221): kept here, since receipts are removed. */
+		checkStart: text("check_start", { mode: "json" }).$type<RunCheckStart>(),
+		/** The saved case this is a run of: it publishes nothing and takes one message. */
+		caseOf: text("case_of"),
 		/** The run this one replays from one of its steps; null for any other. */
 		replayOf: text("replay_of"),
 		/** A trusted initial checkout receipt, when this run has one. */
@@ -743,7 +756,7 @@ export const toolCalls = sqliteTable(
 		outputBytes: integer("output_bytes"),
 		/** The rule that decided the call's outcome, when one did; never its conditions. */
 		ruleId: text("rule_id"),
-		ruleEffect: text("rule_effect").$type<"refuse" | "allow">(),
+		ruleEffect: text("rule_effect").$type<"refuse" | "allow" | "limit">(),
 	},
 	(table) => [
 		index("tool_calls_started_at_idx").on(table.startedAt, table.id),
@@ -766,10 +779,39 @@ export const toolCallRules = sqliteTable("tool_call_rules", {
 	toolName: text("tool_name"),
 	effect: text("effect", { enum: TOOL_RULE_EFFECTS }).notNull(),
 	conditions: text("conditions", { mode: "json" }).$type<ToolRuleCondition[]>().notNull(),
+	/** The calls a day a `limit` rule lets each agent make; null on every other rule. */
+	dailyLimit: integer("daily_limit"),
 	message: text("message").notNull(),
 	createdAt: integer("created_at").notNull(),
 	createdBy: text("created_by").notNull(),
 });
+
+/** How many calls each agent has made under a limit rule on one UTC day. */
+export const toolCallLimitCounters = sqliteTable(
+	"tool_call_limit_counters",
+	{
+		ruleId: text("rule_id").notNull(),
+		agentId: text("agent_id").notNull(),
+		day: text("day").notNull(),
+		used: integer("used").notNull(),
+	},
+	(table) => [primaryKey({ columns: [table.ruleId, table.agentId, table.day] })],
+);
+
+/** Which calls were already counted, so that asking about one again counts nothing. */
+export const toolCallLimitUses = sqliteTable(
+	"tool_call_limit_uses",
+	{
+		spanId: text("span_id").notNull(),
+		ruleId: text("rule_id").notNull(),
+		runId: text("run_id").notNull(),
+		createdAt: integer("created_at").notNull(),
+	},
+	(table) => [
+		primaryKey({ columns: [table.spanId, table.ruleId] }),
+		index("tool_call_limit_uses_created_at_idx").on(table.createdAt),
+	],
+);
 
 export const evaluationDrafts = sqliteTable("evaluation_drafts", {
 	runId: text("run_id")
@@ -779,6 +821,8 @@ export const evaluationDrafts = sqliteTable("evaluation_drafts", {
 	createdAt: integer("created_at").notNull(),
 	editRevision: text("edit_revision"),
 	expectation: text("expectation", { mode: "json" }).$type<RunEvaluationExpectation>(),
+	/** What the case is run again with, written by an owner or admin. Null until they write it. */
+	message: text("message"),
 });
 
 /**
@@ -811,6 +855,8 @@ export const triggers = sqliteTable(
 		perIssue: integer("per_issue", { mode: "boolean" }).notNull().default(false),
 		/** When it starts runs on its own; null for a trigger that starts on webhooks. */
 		schedule: text("schedule", { mode: "json" }).$type<TriggerSchedule>(),
+		/** Why the last scheduled run could not be admitted; null once one was. */
+		scheduleError: text("schedule_error"),
 		/** When its schedule starts the next run, while it is active: the alarm wakes for it. */
 		nextRunAt: integer("next_run_at"),
 		/** Whether it starts a review of each pull request an agent's run opened, as the run ends. */
@@ -819,8 +865,11 @@ export const triggers = sqliteTable(
 		createdBy: text("created_by").notNull(),
 		createdAt: integer("created_at").notNull(),
 		updatedAt: integer("updated_at").notNull(),
+		/** The key of the filled form that made it, so the same form sent again makes no second one. */
+		formKey: text("form_key"),
 	},
 	(table) => [
+		uniqueIndex("triggers_form_idx").on(table.createdBy, table.formKey),
 		index("triggers_agent_idx").on(table.agentId),
 		index("triggers_team_idx").on(table.teamId),
 		index("triggers_next_run_idx").on(table.nextRunAt),
@@ -1134,6 +1183,8 @@ export const trackReportOutbox = sqliteTable(
 		attempts: integer("attempts").notNull(),
 		nextAttemptAt: integer("next_attempt_at").notNull(),
 		expiresAt: integer("expires_at").notNull(),
+		/** Set once it will never be delivered. Such a row is kept, to be shown, and not sent. */
+		failedAt: integer("failed_at"),
 	},
 	(table) => [
 		index("track_report_outbox_next_idx").on(table.nextAttemptAt),
@@ -1389,4 +1440,81 @@ export const codeReaders = sqliteTable(
 		uniqueIndex("code_readers_grant_idx").on(table.grantId),
 		index("code_readers_subject_idx").on(table.subject),
 	],
+);
+
+/**
+ * An admin's standing opt-in to continue a repository's agent pull requests after a failed
+ * check (AGT-221). Bound to the registry and the connection it was made on: a repository that is
+ * moved or connected again is off until an admin allows it again.
+ */
+export const checkContinuationOptIns = sqliteTable("check_continuation_opt_ins", {
+	repositoryId: text("repository_id").primaryKey(),
+	registryId: text("registry_id").notNull(),
+	externalId: text("external_id").notNull(),
+	installationId: text("installation_id").notNull(),
+	connection: text("connection").notNull(),
+	epoch: text("epoch").notNull(),
+	enabled: integer("enabled", { mode: "boolean" }).notNull().default(false),
+	checks: text("checks", { mode: "json" }).$type<DesignatedCheck[]>().notNull(),
+	maxTurnsPerPr: integer("max_turns_per_pr").notNull().default(3),
+	/** New with every change: a queued receipt counts only under the one it was made under. */
+	revision: text("revision").notNull(),
+	setBy: text("set_by").notNull(),
+	setAt: integer("set_at").notNull(),
+});
+
+/**
+ * One signed, failed check suite on a head an agent's pull request had: written by the webhook,
+ * judged by the alarm. Nothing is started from it yet.
+ */
+export const checkReceipts = sqliteTable(
+	"check_receipts",
+	{
+		id: text("id").primaryKey(),
+		repositoryId: text("repository_id").notNull(),
+		externalId: text("external_id").notNull(),
+		pullNumber: integer("pull_number").notNull(),
+		headSha: text("head_sha").notNull(),
+		checkSuiteId: text("check_suite_id").notNull(),
+		/** Kept to find the delivery on GitHub; it neither dedupes nor authorizes. */
+		deliveryId: text("delivery_id"),
+		optInRevision: text("opt_in_revision").notNull(),
+		status: text("status", { enum: ["queued", "skipped", "started"] }).notNull(),
+		/** Why it ended, one of a fixed list. */
+		reason: text("reason").$type<CheckReceiptReason>(),
+		attempts: integer("attempts").notNull().default(0),
+		nextAttemptAt: integer("next_attempt_at").notNull(),
+		receivedAt: integer("received_at").notNull(),
+		settledAt: integer("settled_at"),
+		/** The turn it started; written in the same transaction as the run. */
+		runId: text("run_id"),
+		/** Names the latest fresh read that cleared it: only that one's turn may begin. */
+		attemptId: text("attempt_id"),
+		clearedAt: integer("cleared_at"),
+		/** The names of the failed checks that read cleared, for the run it starts. */
+		checkNames: text("check_names", { mode: "json" }).$type<string[]>(),
+	},
+	(table) => [
+		uniqueIndex("check_receipts_once").on(
+			table.externalId,
+			table.pullNumber,
+			table.headSha,
+			table.checkSuiteId,
+		),
+		index("check_receipts_due_idx").on(table.status, table.nextAttemptAt),
+	],
+);
+
+/**
+ * How many turns failed checks have started on each pull request: the cap's count. It is kept
+ * apart from the receipts, which the cleanup removes.
+ */
+export const checkTurns = sqliteTable(
+	"check_turns",
+	{
+		externalId: text("external_id").notNull(),
+		pullNumber: integer("pull_number").notNull(),
+		turns: integer("turns").notNull(),
+	},
+	(table) => [primaryKey({ columns: [table.externalId, table.pullNumber] })],
 );

@@ -28,6 +28,8 @@ export interface FakePull {
 	state: "open" | "closed";
 	merged: boolean;
 	draft?: boolean;
+	/** The login a list names as the author; none when left out. */
+	author?: string;
 	headSha?: string;
 	headRepoId?: number | null;
 	/** The `updated_at` GitHub would report, mutable so redelivery tests control ordering. */
@@ -148,6 +150,10 @@ export class FakeGitHub {
 	}[] = [];
 	/** Repositories whose reads fail, by `owner/name`, with the status GitHub answers. */
 	readonly failing = new Map<string, number>();
+	/** The next `left` requests whose path holds `path` answer 503, as a passing fault does. */
+	fault: { path: string; left: number } | undefined;
+	/** The next write named so, as `POST pulls`, is made and then answers 503: its answer is lost. */
+	loseAnswer: string | undefined;
 	/** Installations whose app may only read, as one without write permissions. */
 	readonly readOnly = new Set<string>();
 	/** Branches other than the default one, by `owner/name`, then name: the commit each is at. */
@@ -157,7 +163,8 @@ export class FakeGitHub {
 	/** Deliberately incomplete open-list responses for census tests; direct reads still find the PR. */
 	readonly omittedOpenPulls = new Set<string>();
 	onOpenPullList?: (repository: string) => Promise<void>;
-	onStatusPost?: (repository: string, commit: string) => Promise<void>;
+	/** Test hook before a status is kept; what it returns is answered in place of keeping it. */
+	onStatusPost?: (repository: string, commit: string) => Promise<Response | undefined>;
 	onStatusAccepted?: (repository: string, commit: string) => Promise<void>;
 	onInstallationRepositories?: () => Promise<void>;
 	onRepositoryRead?: (
@@ -298,6 +305,10 @@ export class FakeGitHub {
 
 	async handle(request: Request): Promise<Response> {
 		const url = new URL(request.url);
+		if (this.fault && this.fault.left > 0 && url.pathname.includes(this.fault.path)) {
+			this.fault.left -= 1;
+			return Response.json({ message: "Server Error" }, { status: 503 });
+		}
 		const route = `${request.method} ${url.host}${url.pathname}`;
 		const bearer = request.headers.get("authorization")?.replace(/^Bearer /, "") ?? "";
 		const gitObject = url.pathname.match(
@@ -409,6 +420,11 @@ export class FakeGitHub {
 					commit: { sha: commit, commit: { tree: { sha: tree } } },
 				});
 			}
+			// GitHub also takes a commit's id where a tree's is asked for.
+			const held = this.#commits.get(rest)?.files;
+			if (held && url.searchParams.get("recursive") === "1") {
+				return Response.json(this.#folderAll(this.#folder(held, "")));
+			}
 			if (rest !== fakeCommit(repository, "tree") || url.searchParams.get("recursive") !== "1") {
 				return Response.json({ message: "Not Found" }, { status: 404 });
 			}
@@ -470,7 +486,10 @@ export class FakeGitHub {
 					{ status: 403 },
 				);
 			}
-			return this.#write(repository, request.method, resource, request);
+			const answer = await this.#write(repository, request.method, resource, request);
+			if (this.loseAnswer !== `${request.method} ${resource}`) return answer;
+			this.loseAnswer = undefined;
+			return Response.json({ message: "Server Error" }, { status: 503 });
 		}
 
 		const membership = url.pathname.match(/^\/user\/memberships\/orgs\/([^/]+)$/);
@@ -652,6 +671,7 @@ export class FakeGitHub {
 				repo: { id: repository.id },
 			},
 			body: pull.body,
+			user: pull.author === undefined ? null : { login: pull.author },
 			node_id: `PR_${repository.id}_${pull.number}`,
 			...(pull.updatedAt === null
 				? {}
@@ -742,7 +762,8 @@ export class FakeGitHub {
 		}
 		const status = resource.match(/^statuses\/([0-9a-f]{40})$/);
 		if (method === "POST" && status) {
-			await this.onStatusPost?.(keyOf(repository), status[1] ?? "");
+			const answer = await this.onStatusPost?.(keyOf(repository), status[1] ?? "");
+			if (answer) return answer;
 			const written = {
 				repository: keyOf(repository),
 				commit: status[1] ?? "",
@@ -785,12 +806,16 @@ export class FakeGitHub {
 			const url = new URL(request.url);
 			const page = Number(url.searchParams.get("page") ?? "1");
 			const size = Number(url.searchParams.get("per_page") ?? "30");
-			const open = pulls.filter(
+			const state = url.searchParams.get("state") ?? "open";
+			const listed = pulls.filter(
 				(pull) =>
-					pull.state === "open" &&
+					(state === "all" || pull.state === state) &&
 					!this.omittedOpenPulls.has(`${keyOf(repository)}:${pull.number}`),
 			);
-			return Response.json(open.slice((page - 1) * size, page * size).map(pullJson));
+			url.searchParams.set("page", String(page + 1));
+			return Response.json(listed.slice((page - 1) * size, page * size).map(pullJson), {
+				headers: page * size < listed.length ? { link: `<${url}>; rel="next"` } : {},
+			});
 		}
 		const listed = resource.match(/^pulls\/(\d+)\/files$/)?.[1];
 		if (listed !== undefined && method === "GET") {

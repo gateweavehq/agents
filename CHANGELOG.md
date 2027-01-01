@@ -8,6 +8,429 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/agents/releases) carries the same
 notes. Publishing a release deploys it to Gateweave Cloud.
 
+## [0.49.13] - 2027-01-01
+
+- Search finds words in any order and with or without accents, in Ctrl K, the sign-up list and the tool calls.
+- Search engines list only the pages anybody may open, and shared links show the right title and description.
+
+## [0.49.12] - 2027-01-01
+
+Somebody who is stuck finds the people who run the server, and a run that worked is no longer lost when its report is.
+
+### Added
+
+- **Where to ask for help.** Where the server names its legal notice, a page that failed to load, a refused sign-in, the
+  request for a new password and the mails about an account point to it. Without it every page and mail reads as before.
+
+### Fixed
+
+- **A run's end and its pull request** are kept and sent again for about a day when the first report fails, so a run that
+  worked no longer turns into an interrupted one.
+- **`/health/jobs`** shows when runs fail in a row for a fault of the server's own: its AI Gateway address, its Workers AI
+  token or a sandbox that does not start. A workspace's own key, model or credit is not counted.
+
+All in [#745](https://github.com/gateweavehq/agents/pull/745) and [#746](https://github.com/gateweavehq/agents/pull/746).
+
+### If you run your own
+
+- No database migration and no new setting.
+
+## [0.49.11] - 2027-01-01
+
+Agents works from a phone, with the keyboard alone and with a screen reader.
+
+### Fixed
+
+- **Closing a dialog** gives the focus back to what opened it, a menu's button included, or to the section's heading when that
+  is gone.
+- **The phone's menu** takes the focus, closes with Escape and gives the focus back.
+- **The chat says** when an agent is replying and when it has replied.
+- **Send and Stop** are one button that keeps the focus. The second press of a double one no longer stops the answer just asked
+  for.
+- **Buttons that act on a row** say on which one.
+- **A run that a restart cut short** says so, and is not run a second time by itself. A person's chat goes on as before.
+- **A person can own 20 workspaces.** Those they already own stay.
+- **Asking for a new password** has its own number of mails per address, and mail is counted once however the address is
+  spelled. An account in its first day sends 10 invitation mails; more invitations still work as links.
+- **An MCP client registration** of more than 16 KB is refused, and a client nobody allowed is removed after two days.
+- **A page left open over an update** loads the new version by itself once, or says so and offers a reload. The text in a
+  conversation's message box and in the agent editor is kept until it is sent or saved, and removed at sign-out.
+- **Triggers and GitLab deliveries** are counted for the whole server, 300 in ten seconds from one network.
+
+All in [#737](https://github.com/gateweavehq/agents/pull/737), [#739](https://github.com/gateweavehq/agents/pull/739),
+[#740](https://github.com/gateweavehq/agents/pull/740) and [#741](https://github.com/gateweavehq/agents/pull/741).
+
+### If you run your own
+
+- No database migration and no new setting.
+
+## [0.49.10] - 2027-01-01
+
+Wikis stay within the workspace's spending caps, and an owner is invited only by an owner.
+
+### Fixed
+
+- **Model-key caps** now hold for wikis too. One that reaches a cap stops, keeps the pages it has and says why.
+- **Owner invitations** can be made only by an owner, whichever way they are sent.
+- **Applying a setup again** after a lost answer uses the pull request that is already open instead of opening a second one. A
+  branch that holds other work is never written.
+- **A run closed because its time was over** gives its sandbox budget back and writes its usage.
+- **A renamed GitHub account** is shown under its new name.
+
+All in [#733](https://github.com/gateweavehq/agents/pull/733) and [#734](https://github.com/gateweavehq/agents/pull/734).
+
+### If you run your own
+
+- No database migration and no new setting.
+
+## [0.49.9] - 2027-01-01
+
+Removing something from the library also ends what it held, and settings do what the panel says.
+
+### Fixed
+
+- **Environment sets and MCP servers** cannot be removed while an agent uses them, and the answer names those agents.
+  Removing one deletes its stored secrets or its sign-in. One removed earlier is listed again until what it holds is ended.
+- **Deleted conversations** whose clean-up failed are cleared later by themselves.
+- **Questions first.** Disconnecting an MCP server and deleting a tool rule say what ends. For the last allow rule they say
+  that every call is allowed again.
+- **Spending caps.** A cap that is not a plain number allows nothing everywhere.
+- **Telemetry.** A run is sent only to the endpoint it was queued for.
+- **Notices about your account or spending** have a sending allowance of their own and count as told only once they went.
+  They go to confirmed addresses.
+- **Caps and budgets.** The mail that a cap is reached also goes when less is left than one turn needs. A changed cap is
+  told anew.
+- **The audit log** notes when GitHub suspends the app and when it lifts that.
+
+All in [#728](https://github.com/gateweavehq/agents/pull/728), [#729](https://github.com/gateweavehq/agents/pull/729) and [#730](https://github.com/gateweavehq/agents/pull/730).
+
+### If you run your own
+
+- `AGENTS_DEVIN_TRACK_HOOK` and `AGENTS_DEVIN_TRACK_READ_TOKEN` are now in the settings table.
+- No database migration.
+
+## [0.49.8] - 2027-01-01
+
+A short answer from GitHub no longer removes agents, and confirming an address now takes a press.
+
+### Added
+
+- **Read repositories.** A GitHub connection whose repositories could not be read says so, and a button reads them again.
+
+### Fixed
+
+- **Confirming an address.** The link in a verification mail opens a page, and the address is confirmed there by a press,
+  in the account's own session or with its password. Links already sent keep working. Resetting the password of an account
+  whose address was never confirmed also removes its other sign-ins and what apps were granted.
+- **Agents in a repository** stay when GitHub answers only in part. The answer is asked for again.
+- **GitHub and GitLab** calls have a time limit, and a merge queue entry survives a passing fault. A GitLab change without an
+  answer says that it may have been made.
+- **Signing out** starts a new page, so nothing an earlier account had loaded shows to the next one.
+- **Invitations** count only while whoever sent them may still invite. Leaving a workspace or removing someone names what
+  stays connected with that person's own account.
+- **Workspace import** says its limits before you choose a file, and that a file was cut off when it was.
+- **First steps.** An empty home page says what somebody who was invited does, a URL that is taken says so, and a model
+  account without credit is named as such.
+- **Pages** no longer fail for everyone after a visitor left while the first one loaded.
+- **`/health/jobs`** shows when account mail is refused.
+
+All in [#719](https://github.com/gateweavehq/agents/pull/719), [#720](https://github.com/gateweavehq/agents/pull/720), [#721](https://github.com/gateweavehq/agents/pull/721),
+[#722](https://github.com/gateweavehq/agents/pull/722), [#723](https://github.com/gateweavehq/agents/pull/723),
+[#724](https://github.com/gateweavehq/agents/pull/724), [#725](https://github.com/gateweavehq/agents/pull/725) and [#726](https://github.com/gateweavehq/agents/pull/726).
+
+### If you run your own
+
+- No migration and no new setting.
+
+## [0.49.7] - 2027-01-01
+
+Names in any script keep their letters, and dates say which day and year they mean.
+
+### Fixed
+
+- **Addresses and file names.** "Işık" became `is-k`. Turkish, Vietnamese, German and Nordic letters now become Latin ones
+  in a suggested address, a setup's branch name and a prompt's file name. Existing addresses do not change, and the form
+  says when a name has no Latin letter.
+- **Search.** Memory and calls find "Işık" by `isik` and "Straße" by `strasse`, and words inside Chinese, Japanese and
+  Thai text.
+- **Call export.** Excel reads names in the CSV as they are written.
+- **Initials** take a whole character, not half an emoji.
+- **Dates.** "Recalled until" says in which time zone its day ends, downloaded files carry your day, and a date of another
+  year names the year.
+
+All in [#716](https://github.com/gateweavehq/agents/pull/716) and [#717](https://github.com/gateweavehq/agents/pull/717).
+
+### If you run your own
+
+- The memory index of a workspace is rebuilt once, by itself. No new setting.
+
+## [0.49.6] - 2027-01-01
+
+`GET /health/jobs` now says failed when a workspace's work fails item by item, and stays ok when one repository or receiver refuses.
+
+### Fixed
+
+- **Work that failed without a word.** When every scheduled run failed to start, every report or scan failed for the
+  server's own key, or GitHub refused the server's token, the answer was still ok. It is failed now.
+- **No false alarm.** A workspace's step counts from its second failure in a row and is clear again as soon as it works. One
+  repository's, receiver's or installation's own refusal turns nothing red.
+- **Daily jobs** are late after a day and an hour, no longer after two days.
+- **Moves between regions.** Ones that keep failing no longer hold up the rest, and a workspace that has waited for more than
+  seven days is reported. So is a workspace deletion that still fails a day on.
+
+All in [#714](https://github.com/gateweavehq/agents/pull/714).
+
+### If you run your own
+
+- Migration `0022` only adds two tables and a column, and runs with the deploy. The version before still works on it. No new
+  setting.
+
+## [0.49.5] - 2027-01-01
+
+One step that fails no longer stops the rest of the timed work, and you can watch the jobs from outside.
+
+### Added
+
+- **`GET /health/jobs`** says for each daily job when it last ran and whether it worked, and whether a workspace has
+  reported a failed step: names, ages and states, nothing else. It answers 200 when all are well and 503 otherwise, so any
+  monitor can watch it.
+
+### Fixed
+
+- **Schedules.** One schedule that could not be started held up the others in its workspace. Now the others run, and the one
+  that failed says so on its trigger and waits for its next time.
+- **Timed work.** A step that failed stopped the steps after it, and the workspace's next wake-up was not set. Each step now
+  runs on its own and is tried again after five minutes.
+- **Reports to Track.** A report that Track never took was deleted without a word. It is now kept for 30 days and shown on
+  its run and its trigger.
+- **GitHub events.** One that could not be handled is now in the workspace's audit log. It is not sent again by itself.
+
+All in [#711](https://github.com/gateweavehq/agents/pull/711).
+
+### If you run your own
+
+- Migration `0021` and the registry's migration `0086` only add, and run with the deploy. The version before still works on
+  them. No new setting.
+
+## [0.49.4] - 2027-01-01
+
+One press makes one: triggers, runs, invitations and members.
+
+### Fixed
+
+- **Triggers.** A trigger form sent again after a lost answer made a second trigger, and a schedule then ran its agent
+  twice each time. The same form now gives the trigger there is.
+- **Replay and Run again.** One press starts one run, also when the request is repeated.
+- **GitLab connections.** The same connection sent twice was kept twice. Connecting a GitLab with the account and token it
+  is already connected with is now refused.
+- **Invitations and members.** There is one open invitation for an address and one membership for a person. The request
+  that comes second is told "already invited" or "already a member". An invitation that ran out makes way for a new one.
+
+All in [#708](https://github.com/gateweavehq/agents/pull/708) and [#709](https://github.com/gateweavehq/agents/pull/709).
+
+### If you run your own
+
+- Migration `0020` and the registry's migration `0085` run with the deploy. If your database holds two memberships of one
+  person, the one with the most rights stays and the other is deleted. Of two open invitations the one that lasts longest
+  stays, and the others are marked canceled.
+- No new setting.
+
+## [0.49.3] - 2026-12-31
+
+Sign-in and account buttons say so when the connection drops, instead of staying busy without a word.
+
+### Fixed
+
+- **A request without an answer.** When a sign-in, sign-out or account request got no answer, for example without a
+  connection, the button stayed busy and the page said nothing. It now says so and can be pressed again. A sign-out that
+  failed no longer looks like one that worked. ([#706](https://github.com/gateweavehq/agents/pull/706))
+- **Deliveries of quiet triggers.** Old deliveries were deleted only when the next one arrived, so a trigger that went
+  quiet kept them. They are now deleted after seven days. ([#705](https://github.com/gateweavehq/agents/pull/705))
+
+### If you run your own
+
+- No migration and no new setting.
+
+## [0.49.2] - 2026-12-31
+
+A visitor who leaves early can no longer cause errors for others.
+
+### Fixed
+
+- **Errors after a cancelled page.** When someone left while the server was still setting up, sign-in, connecting GitHub,
+  the code tools and calls to GitHub could fail for later requests of the same server instance.
+  ([#700](https://github.com/gateweavehq/agents/pull/700), [#701](https://github.com/gateweavehq/agents/pull/701))
+
+### If you run your own
+
+- No migration and no new setting.
+
+## [0.49.1] - 2026-12-31
+
+Safer imports and mails.
+
+### Fixed
+
+- **Workspace import.** A file whose ids or names are longer than the app itself writes is refused before anything is
+  stored. ([#697](https://github.com/gateweavehq/agents/pull/697))
+- **Track connect notice.** It is worded from our own records only.
+- **Invitation emails.** Each email counts towards its sender's 100 a day, also when an invitation is sent again. More
+  invitations still work as links. ([#698](https://github.com/gateweavehq/agents/pull/698))
+
+### If you run your own
+
+- No migration and no new setting.
+
+## [0.49.0] - 2026-12-31
+
+Setups can now go to GitLab repositories as merge requests, and many messages say what Agents really does.
+
+### Added
+
+- **Apply a setup to a GitLab repository.** Agents opens a merge request, as it opens a pull request on GitHub. The
+  token needs the `api` scope and the Developer role. This was tested against a stand-in for GitLab, so try it in a
+  test project first. ([#691](https://github.com/gateweavehq/agents/pull/691))
+
+### Fixed
+
+- **Removing an agent** also removes its schedules and triggers. Those that earlier removals left behind are deleted
+  once. ([#695](https://github.com/gateweavehq/agents/pull/695))
+- **Inviting someone again with another role** uses the new role. The earlier invitation ends, and its link stops
+  working.
+- **A budget that is nearly used up** says how much is left and what one turn needs, not that it is used up.
+- **A mail about a passed limit** reaches each owner once, also when one address failed.
+- **A verification link that failed** says why, and offers a new one.
+- **Assistants you allowed** shows what each one can read and do.
+
+### Switched off until you turn it on
+
+- **Bring a workspace's setup into a new workspace.** With `AGENTS_WORKSPACE_EXPORT=1`, owners and admins import the
+  file they exported: a dry run first, then agents, teams, setups, MCP servers and environment names. Keys and
+  conversations are never in it. ([#692](https://github.com/gateweavehq/agents/pull/692),
+  [#694](https://github.com/gateweavehq/agents/pull/694))
+
+### If you run your own
+
+- No D1 migration.
+- After going back to 0.48.0, deleted triggers of removed agents stay deleted.
+
+## [0.48.0] - 2026-12-31
+
+Chat replies can show a table, bars and a button that asks before it acts. Notes say where they come
+from. Several larger parts are in place but switched off until a deployment turns them on.
+
+### Added
+
+- **Tables and bars in a chat reply.** An agent can answer with a table or a simple bar chart. While the
+  reply arrives you see a calm placeholder instead of half-written data.
+  ([#680](https://github.com/gateweavehq/agents/pull/680))
+- **A button for the next step.** A reply can offer to start a chat with another agent of the workspace or
+  to open one of its pages. Pressing it first says what will happen; nothing starts without your yes.
+  ([#682](https://github.com/gateweavehq/agents/pull/682))
+- **Notes with evidence.** An agent can keep the link, commit, issue or page a note comes from. The Memory
+  page shows it, and says so when there is none. ([#678](https://github.com/gateweavehq/agents/pull/678))
+
+### Switched off until you turn it on
+
+- **Continue a pull request after a failed check.** With `CHECK_CONTINUATION`, an agent can work on its own
+  pull request again when a check you named fails, 1 to 5 times. Each repository allows it separately.
+  ([#675](https://github.com/gateweavehq/agents/pull/675),
+  [#676](https://github.com/gateweavehq/agents/pull/676),
+  [#677](https://github.com/gateweavehq/agents/pull/677))
+- **More for code over MCP.** With `CODE_MCP`, clients can list folders, and with `CODE_MCP_PULLS` also pull
+  requests. Owners and admins see on the repository's page who read its code.
+  ([#683](https://github.com/gateweavehq/agents/pull/683),
+  [#688](https://github.com/gateweavehq/agents/pull/688))
+- **Take your workspace's setup with you.** With `AGENTS_WORKSPACE_EXPORT=1`, owners and admins download the
+  configuration as one file. Keys and other people's conversations are not in it. Such a file can be
+  checked before an import; the import itself is not there yet.
+  ([#687](https://github.com/gateweavehq/agents/pull/687),
+  [#689](https://github.com/gateweavehq/agents/pull/689))
+
+### If you run your own
+
+- The new migrations run by themselves and only add.
+- You can go back to 0.47.0.
+
+## [0.47.0] - 2026-12-31
+
+A run that went wrong can be kept as a case and run again later, to see whether today's setup does
+better.
+
+### Added
+
+- **Run a saved case again.** An owner or admin writes the case's message once on its run page and starts it again with today's
+  setup. The run begins at the commit the case started from and changes nothing outside: no push, no
+  pull request, no connected tools. If the commit is gone from GitHub, the run stops and is not counted
+  as failed. Only a case whose run kept its setup and its starting commit can run again, so older runs
+  cannot. ([#672](https://github.com/gateweavehq/agents/pull/672),
+  [#673](https://github.com/gateweavehq/agents/pull/673))
+- **See where a setup stands.** The page lists the case's runs, and the agent's page names saved cases that have
+  not run with the current setup. A run that stopped
+  early counts as run. Nothing starts by itself. ([#673](https://github.com/gateweavehq/agents/pull/673))
+
+### If you run your own
+
+- The new migrations run by themselves and only add.
+- You can go back to 0.46.0. Saved cases stay, but they cannot be run again there.
+
+## [0.46.0] - 2026-12-31
+
+A rule can limit how often an agent uses a tool in a day, and a person keeps to one account at the
+sign-in provider.
+
+### Added
+
+- **Daily limits for tool calls.** A rule on tool calls can now say how many calls each agent may make
+  in a UTC day, and the rules page shows today's count. A call over the limit does not run. A call
+  that runs and fails is counted, because it may still have done something. If the count cannot be
+  checked, the call does not run. ([#667](https://github.com/gateweavehq/agents/pull/667))
+
+### Fixed
+
+- **The `apply` hint after `check` keeps your folder.** Copying it could write to the current folder
+  instead of the one you checked. ([#594](https://github.com/gateweavehq/agents/pull/594))
+
+### Security
+
+- **One provider account for each person.** If you sign in through an OpenID Connect provider, a
+  second provider account with the same address is refused, and the sign-in page says what to do.
+  Joining a password account for the first time works as before.
+  ([#668](https://github.com/gateweavehq/agents/pull/668))
+
+### If you run your own
+
+- Migration 0079 adds two tables and one column to each workspace's registry. It runs by itself.
+- You can go back to 0.45.0, but it does not know daily limits: those rules stop working there.
+
+## [0.45.0] - 2026-12-31
+
+A scan reads JetBrains Junie projects, and a run that hit a limit shows the last lines of its log.
+
+### Added
+
+- **JetBrains Junie in a repository scan.** The scan finds a `.junie` project's instructions, rules,
+  skills, commands, subagents and MCP servers. It only reads them: a setup does not write Junie files.
+  Shared files such as `AGENTS.md` alone do not add a Junie agent.
+  ([#655](https://github.com/gateweavehq/agents/pull/655))
+
+### Fixed
+
+- **A run stopped by the time limit or by a full memory shows the end of its log.** Before, the
+  message named only the limit. ([#659](https://github.com/gateweavehq/agents/pull/659))
+
+### Security
+
+- `ws` 8.23.4 and `js-yaml` 4.3.3 close high advisories.
+  ([#663](https://github.com/gateweavehq/agents/pull/663))
+
+### If you run your own
+
+- There is no migration, and no new variable, secret or binding.
+- You can go back to 0.44.1, but it does not know Junie: its next scan removes the Junie agents and
+  their access to code. After another update the agents come back, and a member has to give them that
+  access again.
+
 ## [0.44.1] - 2026-12-30
 
 ### Fixed

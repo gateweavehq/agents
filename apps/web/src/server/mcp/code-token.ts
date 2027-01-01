@@ -51,21 +51,65 @@ export type CodeTokenBinding = v.InferOutput<ReturnType<typeof object<typeof bin
 /** What a signed token carries: its binding and when it ends. Exported for its test. */
 export const codeTokenPayload = object({ ...binding, exp: number() });
 
-const encoder = new TextEncoder();
-const keys = new Map<string, Promise<CryptoKey>>();
+/** Who a token is for and on what: the part every kind of token is bound to. */
+const holder = {
+	uid: binding.uid,
+	cid: binding.cid,
+	cons: binding.cons,
+	inst: binding.inst,
+	repo: binding.repo,
+	ext: binding.ext,
+	grant: binding.grant,
+};
+export type CodeTokenHolder = v.InferOutput<ReturnType<typeof object<typeof holder>>>;
 
-function keyFor(secret: string) {
-	let key = keys.get(secret);
-	if (!key) {
-		key = crypto.subtle.importKey(
-			"raw",
-			encoder.encode(`gateweave-agents/code-mcp/${secret}`),
-			{ name: "HMAC", hash: "SHA-256" },
-			false,
-			["sign", "verify"],
-		);
-		keys.set(secret, key);
-	}
+/**
+ * A branch or tag's commit, as `list_tree` hands it to `read_file`. It names no pull request, so
+ * it never reads as a pull request's snapshot, nor one of those as this.
+ */
+const treeSnapshot = object({
+	...holder,
+	kind: picklist(["tree"]),
+	aud: picklist(["read_file"]),
+	head: binding.head,
+	/** The branch or tag the commit was resolved from, to name it in the answer. */
+	ref: string(),
+	exp: number(),
+});
+
+/** Where a list of pull requests goes on: the next page, and the numbers already given. */
+const listCursor = object({
+	...holder,
+	aud: picklist(["list_pull_requests"]),
+	opts: binding.opts,
+	page: pipe(integer(), gtValue(1)),
+	/** The numbers in base 36, joined by dots: hundreds of them still fit a cursor. */
+	seen: string(),
+	exp: number(),
+});
+
+/** The longest a token may be: a list's cursor holds every number the earlier pages gave. */
+export const CODE_LIST_CURSOR_MAX = 8192;
+
+const encoder = new TextEncoder();
+/**
+ * Each secret's key, made once for the isolate. Only a finished key is kept, never its promise: the
+ * runtime settles a promise only in the request that made it, so one from a cancelled request would
+ * leave every later request waiting. Requests at the same moment each make their own.
+ */
+const keys = new Map<string, CryptoKey>();
+
+async function keyFor(secret: string): Promise<CryptoKey> {
+	const kept = keys.get(secret);
+	if (kept) return kept;
+	const key = await crypto.subtle.importKey(
+		"raw",
+		encoder.encode(`gateweave-agents/code-mcp/${secret}`),
+		{ name: "HMAC", hash: "SHA-256" },
+		false,
+		["sign", "verify"],
+	);
+	keys.set(secret, key);
 	return key;
 }
 
@@ -80,16 +124,52 @@ function fromBase64url(text: string): Uint8Array<ArrayBuffer> {
 	return Uint8Array.from(binary, (char) => char.charCodeAt(0));
 }
 
-export async function signCodeToken(
-	secret: string,
-	value: CodeTokenBinding,
-	now = Date.now(),
-): Promise<string> {
+async function sign(secret: string, value: object, now: number): Promise<string> {
 	const payload = toBase64url(
 		encoder.encode(JSON.stringify({ ...value, exp: now + CODE_TOKEN_LIFETIME_MS })),
 	);
 	const signature = await crypto.subtle.sign("HMAC", await keyFor(secret), encoder.encode(payload));
 	return `${payload}.${toBase64url(new Uint8Array(signature))}`;
+}
+
+/** The payload, if this server signed it, it has that shape and it is unexpired. */
+async function opened<T extends v.GenericSchema<unknown, { exp: number }>>(
+	secret: string,
+	token: string,
+	schema: T,
+	now: number,
+	maxLength = 4096,
+): Promise<v.InferOutput<T> | null> {
+	const [payload, signature, ...rest] = token.split(".");
+	if (!payload || !signature || rest.length > 0 || token.length > maxLength) return null;
+	try {
+		const valid = await crypto.subtle.verify(
+			"HMAC",
+			await keyFor(secret),
+			fromBase64url(signature),
+			encoder.encode(payload),
+		);
+		if (!valid) return null;
+		const parsed = safeParse(schema, JSON.parse(new TextDecoder().decode(fromBase64url(payload))));
+		return parsed.success && parsed.output.exp >= now ? parsed.output : null;
+	} catch {
+		// Not base64 or not JSON: not one of ours.
+		return null;
+	}
+}
+
+/** Whether every field of `expected` is the token's own. */
+function boundTo(token: object, expected: object): boolean {
+	const bound = token as Record<string, unknown>;
+	return Object.entries(expected).every(([field, value]) => bound[field] === value);
+}
+
+export async function signCodeToken(
+	secret: string,
+	value: CodeTokenBinding,
+	now = Date.now(),
+): Promise<string> {
+	return sign(secret, value, now);
 }
 
 /**
@@ -101,35 +181,53 @@ export async function signCodeToken(
 export async function readCodeToken(
 	secret: string,
 	token: string,
-	expected: Pick<
-		CodeTokenBinding,
-		"aud" | "uid" | "cid" | "cons" | "inst" | "repo" | "ext" | "grant"
-	> &
-		Partial<Omit<CodeTokenBinding, "at">>,
+	expected: Pick<CodeTokenBinding, "aud"> & CodeTokenHolder & Partial<Omit<CodeTokenBinding, "at">>,
 	now = Date.now(),
 ): Promise<CodeTokenBinding | null> {
-	const [payload, signature, ...rest] = token.split(".");
-	if (!payload || !signature || rest.length > 0 || token.length > 4096) return null;
-	try {
-		const valid = await crypto.subtle.verify(
-			"HMAC",
-			await keyFor(secret),
-			fromBase64url(signature),
-			encoder.encode(payload),
-		);
-		if (!valid) return null;
-		const parsed = safeParse(
-			codeTokenPayload,
-			JSON.parse(new TextDecoder().decode(fromBase64url(payload))),
-		);
-		if (!parsed.success || parsed.output.exp < now) return null;
-		const { exp: _exp, at, ...bound } = parsed.output;
-		for (const [field, value] of Object.entries(expected)) {
-			if (bound[field as keyof typeof bound] !== value) return null;
-		}
-		return { ...bound, at };
-	} catch {
-		// Not base64 or not JSON: not one of ours.
-		return null;
-	}
+	const read = await opened(secret, token, codeTokenPayload, now);
+	if (!read) return null;
+	const { exp: _exp, at, ...bound } = read;
+	return boundTo(bound, expected) ? { ...bound, at } : null;
+}
+
+export async function signTreeSnapshot(
+	secret: string,
+	value: CodeTokenHolder & { head: string; ref: string },
+	now = Date.now(),
+): Promise<string> {
+	return sign(secret, { ...value, kind: "tree", aud: "read_file" }, now);
+}
+
+/** The commit and ref of a `list_tree` snapshot issued to exactly `expected`, or null. */
+export async function readTreeSnapshot(
+	secret: string,
+	token: string,
+	expected: CodeTokenHolder,
+	now = Date.now(),
+): Promise<{ head: string; ref: string } | null> {
+	const read = await opened(secret, token, treeSnapshot, now);
+	return read && boundTo(read, expected) ? { head: read.head, ref: read.ref } : null;
+}
+
+export async function signListCursor(
+	secret: string,
+	value: CodeTokenHolder & { opts: string; page: number; seen: readonly number[] },
+	now = Date.now(),
+): Promise<string> {
+	const seen = value.seen.map((number) => number.toString(36)).join(".");
+	return sign(secret, { ...value, aud: "list_pull_requests", seen }, now);
+}
+
+/** Where a list's cursor goes on, if it was issued to exactly `expected`, or null. */
+export async function readListCursor(
+	secret: string,
+	token: string,
+	expected: CodeTokenHolder & { opts: string },
+	now = Date.now(),
+): Promise<{ page: number; seen: number[] } | null> {
+	const read = await opened(secret, token, listCursor, now, CODE_LIST_CURSOR_MAX);
+	if (!read || !boundTo(read, expected)) return null;
+	const seen =
+		read.seen === "" ? [] : read.seen.split(".").map((part) => Number.parseInt(part, 36));
+	return { page: read.page, seen };
 }

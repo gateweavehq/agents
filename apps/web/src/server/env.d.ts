@@ -15,6 +15,9 @@ declare namespace Cloudflare {
 		AGENTS_DEVIN_DISPATCHER?: string;
 		AGENTS_DEVIN_MESSAGE_SENDER?: string;
 		AGENTS_DEVIN_MESSAGE_SENDER_TOKEN?: string;
+		/** Draft staging-only Track admission read for the dispatcher lanes, and its read token; unset by default. */
+		AGENTS_DEVIN_TRACK_HOOK?: string;
+		AGENTS_DEVIN_TRACK_READ_TOKEN?: string;
 		EXTERNAL_MCP?: string;
 		/**
 		 * "1" offers the code-reading tools (AGT-324) to tokens with `agents:code`: list_code_repositories
@@ -181,6 +184,11 @@ declare namespace Cloudflare {
 		AGENTS_DEMO?: string;
 		/** Set to "1" to stop PostHog exports without removing the credentials. */
 		POSTHOG_DISABLED?: string;
+		/**
+		 * `1` lets owners and admins download their workspace as a file, from its settings
+		 * (docs/workspace-export.md). Off when unset.
+		 */
+		AGENTS_WORKSPACE_EXPORT?: string;
 		/**
 		 * The exact HTTPS origin of the Gateweave Mail deployment whose signed events a drafting agent
 		 * takes, with no trailing slash. Read by the conversation's agent (packages/runtime).

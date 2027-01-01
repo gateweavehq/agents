@@ -11,14 +11,14 @@ import { previewInvitation } from "#/lib/members";
 import { clearPendingInvitation, openInvitationLink } from "#/lib/pending-invitation";
 import { optionalOrDropped } from "#/lib/search-schema";
 import { getLegalLinks } from "#/lib/session";
+import { titleMeta } from "#/lib/title";
 
 export const Route = createFileRoute("/invite/")({
-	// A verification link that failed sends the browser back here with an error code.
 	validateSearch: v.object({
-		error: optionalOrDropped(v.string()),
 		flow: optionalOrDropped(v.string()),
 	}),
 	loader: () => getLegalLinks(),
+	head: () => ({ meta: [titleMeta("Invitation")] }),
 	component: FragmentInvitePage,
 });
 
@@ -66,7 +66,6 @@ function removeFragmentFromAddress(flow: string | undefined): void {
  */
 function FragmentInvitePage() {
 	const legal = Route.useLoaderData();
-	const { error } = Route.useSearch();
 	const [state, setState] = useState<State>({ status: "loading" });
 	const [retryCount, setRetryCount] = useState(0);
 	const retryInvitation = useRef<{
@@ -198,7 +197,6 @@ function FragmentInvitePage() {
 			invitationId={state.invitationId}
 			preview={state.preview}
 			legal={legal}
-			linkError={error}
 			returnTo={returnToInvite(state.flow)}
 			handoffFailed={state.handoffFailed}
 			onFinished={() => clearPendingInvitation(state.flow)}

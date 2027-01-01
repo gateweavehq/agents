@@ -7,6 +7,7 @@ import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { authClient } from "#/lib/auth-client";
 import { MAX_NOTE_LENGTH } from "#/lib/sign-up-allow";
+import { UNREACHABLE } from "#/lib/unreachable";
 
 interface Entry {
 	entry: string;
@@ -33,12 +34,12 @@ function failure(error: { code?: string | undefined; message?: string | undefine
 	return error.message || "Something went wrong";
 }
 
-/** Said when no answer came at all, such as a dropped connection. */
-export const UNREACHABLE = "The server could not be reached. Check your connection and try again.";
+export { UNREACHABLE };
 
 /**
  * Asks the server, and never throws. `$fetch` turns an answer with an error status into `error`,
- * but rejects when no answer comes, which would leave a form's button disabled and say nothing.
+ * and `authClient` does the same when no answer comes. The `catch` is for what can still throw, such
+ * as an answer whose body does not arrive.
  */
 export async function ask<T>(
 	path: string,
@@ -107,7 +108,7 @@ export function ServerSettings({ provider }: { provider: string | null }) {
 	}, []);
 
 	useEffect(() => {
-		const wait = setTimeout(() => load(search.trim().toLowerCase(), 0), search ? 250 : 0);
+		const wait = setTimeout(() => void load(search.trim().toLowerCase(), 0), search ? 250 : 0);
 		return () => clearTimeout(wait);
 	}, [load, search]);
 

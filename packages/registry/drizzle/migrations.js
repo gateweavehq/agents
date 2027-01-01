@@ -77,6 +77,14 @@ import m0075 from "./0075_conscious_goblin_queen.sql";
 import m0076 from "./0076_complete_hemingway.sql";
 import m0077 from "./0077_code_readers.sql";
 import m0078 from "./0078_code_readable_installation.sql";
+import m0079 from "./0079_clever_scarecrow.sql";
+import m0080 from "./0080_case_runs.sql";
+import m0081 from "./0081_case_message.sql";
+import m0082 from "./0082_sweet_tana_nile.sql";
+import m0083 from "./0083_naive_sheva_callister.sql";
+import m0084 from "./0084_even_shiver_man.sql";
+import m0085 from "./0085_nifty_rockslide.sql";
+import m0086 from "./0086_motionless_madame_masque.sql";
 import journal from "./meta/_journal.json";
 
 export default {
@@ -161,5 +169,13 @@ export default {
 		m0076,
 		m0077,
 		m0078,
+		m0079,
+		m0080,
+		m0081,
+		m0082,
+		m0083,
+		m0084,
+		m0085,
+		m0086,
 	},
 };

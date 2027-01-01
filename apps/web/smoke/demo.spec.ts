@@ -17,8 +17,11 @@ test("a visitor opens a demo workspace and chats with one of its agents", async 
 	await expect(page.getByRole("list", { name: "Progress" })).toBeVisible();
 	await expect(page).toHaveURL(/\/acme-[a-z0-9]{6}$/);
 	// The welcome card shows once per sandbox; the demo bar stays.
-	await page.getByRole("button", { name: "Start exploring" }).click();
-	await expect(page.getByRole("link", { name: "Gateweave Cloud" })).toBeVisible();
+	const explore = page.getByRole("button", { name: "Start exploring" });
+	await explore.click();
+	// The card has links of the same names, and stays in the page while it fades out.
+	await expect(explore).toBeHidden();
+	await expect(page.getByRole("link", { name: "Gateweave Cloud", exact: true })).toBeVisible();
 	await expect(page.getByRole("link", { name: "Deploy your own" })).toBeVisible();
 
 	await page.getByRole("link", { name: "Repositories" }).click();

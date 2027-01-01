@@ -35,6 +35,21 @@ describe("createMailer", () => {
 		});
 	});
 
+	it("adds the way to a person only where the deployment has a legal notice", async () => {
+		const send = vi.fn(async (_message: object) => ({ messageId: "1" }));
+		const binding = { send } as unknown as SendEmail;
+		const reachedAt = (notice: string) => ({ ...email, text: `Hello. ${notice}` });
+		const notice = "https://legal.test/notice";
+
+		await createMailer(binding, "agents@example.com", notice)?.send({ ...email, reachedAt });
+		await createMailer(binding, "agents@example.com")?.send({ ...email, reachedAt });
+
+		expect(send.mock.calls.map(([message]) => message)).toEqual([
+			{ from: "agents@example.com", ...email, text: `Hello. ${notice}` },
+			{ from: "agents@example.com", ...email },
+		]);
+	});
+
 	it("logs why a send failed, without the address, and still fails", async () => {
 		const failure = Object.assign(new Error("maya@example.com is suppressed"), {
 			code: "E_RECIPIENT_SUPPRESSED",

@@ -1,4 +1,6 @@
 import {
+	dollarCap,
+	dollarCapParts,
 	KEYED_PROVIDERS,
 	type KeyedProvider,
 	MAX_WORKSPACE_SANDBOXES,
@@ -352,15 +354,31 @@ function ProviderRow({
 			{admin && (
 				<div className="flex shrink-0 gap-2">
 					{saved && (
-						<Button variant="outline" size="sm" onClick={check} disabled={checking}>
+						<Button
+							variant="outline"
+							size="sm"
+							aria-label={`${checking ? "Checking…" : "Check"}: ${name}`}
+							onClick={check}
+							disabled={checking}
+						>
 							{checking ? "Checking…" : "Check"}
 						</Button>
 					)}
-					<Button variant="outline" size="sm" onClick={() => setEditing(true)}>
+					<Button
+						variant="outline"
+						size="sm"
+						aria-label={`${saved ? "Replace" : "Add key"}: ${name}`}
+						onClick={() => setEditing(true)}
+					>
 						{saved ? "Replace" : "Add key"}
 					</Button>
 					{saved && (
-						<Button variant="ghost" size="sm" onClick={() => setRemoving(true)}>
+						<Button
+							variant="ghost"
+							size="sm"
+							aria-label={`Remove: ${name}`}
+							onClick={() => setRemoving(true)}
+						>
 							Remove
 						</Button>
 					)}
@@ -409,8 +427,8 @@ function CheckResult({ saved }: { saved: ProviderKey }) {
 
 function capText(value: string | null): string {
 	if (value === null) return "none";
-	const cap = Number(value);
-	return Number.isFinite(cap) && cap >= 0 ? `$${cap}` : `${value} (allows nothing)`;
+	// The same reading as the turn check and the cap alerts (dollarCap): "+5" allows nothing there too.
+	return dollarCapParts(value) ? `$${dollarCap(value)}` : `${value} (allows nothing)`;
 }
 
 function ModelKeyCapsSection({ caps, admin }: { caps: ModelKeyCaps; admin: boolean }) {

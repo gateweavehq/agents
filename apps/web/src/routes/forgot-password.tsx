@@ -3,16 +3,18 @@ import { type FormEvent, useState } from "react";
 import * as v from "valibot";
 import { AuthPage } from "#/components/auth-page";
 import { LiveButton } from "#/components/live-button";
+import { ContactLink } from "#/components/route-error";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { authClient } from "#/lib/auth-client";
 import { optionalOrDropped } from "#/lib/search-schema";
 import { getAuthOptions } from "#/lib/session";
-import { useDocumentTitle } from "#/lib/title";
+import { titleMeta, useDocumentTitle } from "#/lib/title";
 
 export const Route = createFileRoute("/forgot-password")({
 	validateSearch: v.object({ email: optionalOrDropped(v.string()) }),
 	loader: () => getAuthOptions(),
+	head: () => ({ meta: [titleMeta("Reset your password")] }),
 	component: ForgotPasswordPage,
 });
 
@@ -45,6 +47,7 @@ function ForgotPasswordPage() {
 				title="Reset your password"
 				description="This server does not send email, so it cannot send you a reset link. Ask whoever runs it to help."
 			>
+				<ContactLink links={options.legal} lead="To reach whoever runs this server" />
 				<BackToSignIn />
 			</AuthPage>
 		);
@@ -62,6 +65,10 @@ function ForgotPasswordPage() {
 					</>
 				}
 			>
+				<ContactLink
+					links={options.legal}
+					lead="Nothing arrived? To reach whoever runs this server"
+				/>
 				<BackToSignIn />
 			</AuthPage>
 		);

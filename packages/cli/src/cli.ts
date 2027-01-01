@@ -8,6 +8,7 @@ import { parseArgs } from "node:util";
 import { planApply, withAddresses, writeAssets } from "@gateweave/agents-adapters";
 import { RUNTIME_NAMES } from "@gateweave/agents-model";
 import { version } from "../package.json";
+import { directoryFlag, hintShell, quoteHintArg } from "./hint";
 import { loadSetup, READY_MADE } from "./setups";
 import { inspect, writeChanges } from "./working-tree";
 
@@ -161,10 +162,15 @@ async function applyOrCheck(
 			io.out(`All ${plan.unchanged.length} ${files(plan.unchanged.length)} hold what it writes.`);
 		} else {
 			const total = plan.changes.length + plan.unchanged.length;
-			const flags = [...urls].map(([server, url]) => ` --url ${server}=${url}`).join("");
+			const shell = hintShell();
+			const quotedTarget = quoteHintArg(target, shell);
+			const directory = dir === undefined ? "" : directoryFlag(dir, shell);
+			const flags = [...urls]
+				.map(([server, url]) => ` --url ${quoteHintArg(`${server}=${url}`, shell)}`)
+				.join("");
 			io.out(
 				`${plan.changes.length} of ${total} ${files(total)} differ from the setup. ` +
-					`Run \`gateweave-agents apply ${target}${flags}\` to write them.`,
+					`Run \`gateweave-agents apply ${quotedTarget}${directory}${flags}\` to write them.`,
 			);
 		}
 	}

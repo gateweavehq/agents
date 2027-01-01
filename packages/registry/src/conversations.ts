@@ -20,8 +20,8 @@ import type {
 	TurnEdge,
 	TurnMcpServer,
 } from "@gateweave/agents-model";
-import { and, desc, eq, isNull, sql } from "drizzle-orm";
-import { agentDefinitions, agents, conversations, teams } from "./db/schema";
+import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
+import { agentDefinitions, agents, conversations, runs, teams } from "./db/schema";
 import type { Db } from "./state";
 
 /**
@@ -77,6 +77,11 @@ export interface ConversationTurn {
 	 */
 	files?: true;
 	origin?: "person" | "trigger" | "replay" | "edge";
+	/**
+	 * Set when the turn runs a saved case: its sandbox is on this commit and can publish nothing,
+	 * and it has the sandbox's tools alone.
+	 */
+	caseRun?: { commit: string };
 	/** A signed Mail delivery may use only the two tools of its draft-replies credential. */
 	mailDrafts?: MailDraftScope;
 	/** Recheck the release receipt and run before selecting the scripted model. */
@@ -147,6 +152,7 @@ export function startReplay(
 	run: { id: string; agentId: string; conversationId: string },
 	startedBy: string,
 	now: number,
+	pressKey?: string,
 ): Conversation | null {
 	const original = db
 		.select({ teamId: conversations.teamId })
@@ -158,8 +164,75 @@ export function startReplay(
 			? startTeamConversation(db, original.teamId, startedBy, now)
 			: startConversation(db, run.agentId, startedBy, now);
 	if (!started) return null;
-	db.update(conversations).set({ replayOf: run.id }).where(eq(conversations.id, started.id)).run();
+	db.update(conversations)
+		.set({ replayOf: run.id, pressKey })
+		.where(eq(conversations.id, started.id))
+		.run();
 	return started;
+}
+
+/** A conversation that runs a saved case again, with the case's agent as it is now. */
+export function startCaseConversation(
+	db: Db,
+	run: { id: string; agentId: string },
+	startedBy: string,
+	now: number,
+	pressKey?: string,
+): Conversation | null {
+	const started = startConversation(db, run.agentId, startedBy, now);
+	if (!started) return null;
+	db.update(conversations)
+		.set({ caseOf: run.id, pressKey })
+		.where(eq(conversations.id, started.id))
+		.run();
+	return started;
+}
+
+export const STILL_STARTING = "That run is still starting. Try again in a moment.";
+
+/** How long a press may go without its run, before its repeat starts another. */
+const PRESS_WAIT_MS = 60_000;
+
+/**
+ * What an earlier press with this key made: its run, or a refusal while it is still starting.
+ * Null when there is none, or when it never began its run, which frees the key.
+ */
+export function earlierPress(
+	db: Db,
+	startedBy: string,
+	pressKey: string,
+	now: number,
+): { conversationId: string; runId: string } | "starting" | null {
+	const earlier = db
+		.select({ id: conversations.id, createdAt: conversations.createdAt })
+		.from(conversations)
+		.where(and(eq(conversations.startedBy, startedBy), eq(conversations.pressKey, pressKey)))
+		.get();
+	if (!earlier) return null;
+	const run = db
+		.select({ id: runs.id })
+		.from(runs)
+		.where(eq(runs.conversationId, earlier.id))
+		.orderBy(asc(runs.startedAt))
+		.get();
+	if (run) return { conversationId: earlier.id, runId: run.id };
+	if (earlier.createdAt > now - PRESS_WAIT_MS) return "starting";
+	releasePress(db, earlier.id, startedBy);
+	return null;
+}
+
+/** Frees the key of a press whose run could not begin, so that pressing again starts one. */
+export function releasePress(db: Db, conversationId: string, startedBy: string): void {
+	const begun = db
+		.select({ id: runs.id })
+		.from(runs)
+		.where(eq(runs.conversationId, conversationId))
+		.get();
+	if (begun) return;
+	db.update(conversations)
+		.set({ pressKey: null })
+		.where(and(eq(conversations.id, conversationId), eq(conversations.startedBy, startedBy)))
+		.run();
 }
 
 /**
@@ -233,6 +306,7 @@ export function conversationParties(
 	rootId: string | null;
 	triggerId: string | null;
 	replayOf: string | null;
+	caseOf: string | null;
 } | null {
 	return (
 		db
@@ -243,6 +317,7 @@ export function conversationParties(
 				rootId: conversations.rootId,
 				triggerId: conversations.triggerId,
 				replayOf: conversations.replayOf,
+				caseOf: conversations.caseOf,
 			})
 			.from(conversations)
 			.where(eq(conversations.id, id))
@@ -309,6 +384,8 @@ function newRow(
 		triggerId: null,
 		issue: null,
 		replayOf: null,
+		caseOf: null,
+		pressKey: null,
 		...parties,
 		createdAt: now,
 		updatedAt: now,
@@ -330,7 +407,7 @@ function selectConversations(db: Db) {
 }
 
 function toConversation(
-	{ startedBy: _, rootId: __, ...row }: typeof conversations.$inferSelect,
+	{ startedBy: _, rootId: __, pressKey: ___, ...row }: typeof conversations.$inferSelect,
 	agentName: string,
 	agentRemovedAt: number | null,
 	teamName: string | null,

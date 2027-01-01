@@ -2,7 +2,7 @@ import { runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { RegistryDO } from "../src";
-import { listProviderModels, modelKeyCapMicros } from "../src/providers";
+import { listProviderModels, modelKeyCap, modelKeyCapMicros } from "../src/providers";
 import { SEALED_COLUMNS } from "../src/sealed";
 import { type Sealer, type SecretsEnv, sealerFor, secretsProblem } from "../src/secrets";
 
@@ -88,6 +88,16 @@ describe("model key caps", () => {
 		expect(modelKeyCapMicros(".1")).toEqual({ numerator: 100_000n, denominator: 1n });
 		expect(modelKeyCapMicros("1.")).toEqual({ numerator: 1_000_000n, denominator: 1n });
 		expect(modelKeyCapMicros("1e-2")).toEqual({ numerator: 10_000n, denominator: 1n });
+	});
+
+	it("read a cap the same way in dollars and in exact units", () => {
+		for (const typed of ["+5", "0x10", "5 $", "-1", "Infinity"]) {
+			expect(modelKeyCap(typed), typed).toBe(0);
+			expect(modelKeyCapMicros(typed), typed).toEqual({ numerator: 0n, denominator: 1n });
+		}
+		expect(modelKeyCap("5")).toBe(5);
+		expect(modelKeyCap(" 2.5 ")).toBe(2.5);
+		expect(modelKeyCap("")).toBeNull();
 	});
 
 	it("do not build huge exact values for exponents JavaScript cannot use as a cap", () => {

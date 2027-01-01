@@ -28,6 +28,7 @@ const MIXED = repo({
 		servers: { tracker: { type: "stdio", command: "t", env: { KEY: "mixedVscodeSecret" } } },
 	}),
 	".windsurf/rules/style.md": "---\ntrigger: always_on\n---\nTabs.\n",
+	".junie/playbook.md": "Run the checks.\n",
 	"src/index.ts": "export {};\n",
 	"node_modules/pkg/CLAUDE.md": "vendored",
 });
@@ -45,9 +46,16 @@ describe("detect", () => {
 			"cursor:main",
 			"copilot:main",
 			"devin:main",
+			"junie:main",
 		]);
 
-		// One asset per key, though three agents read AGENTS.md and four read the shared skill.
+		expect(detection.agents.find((agent) => agent.runtime === "junie")?.assets).toEqual([
+			".agents/skills/shared",
+			".junie/playbook.md",
+			"AGENTS.md",
+		]);
+
+		// Shared files have one asset per key across all adapters.
 		const keys = detection.assets.map((asset) => asset.key);
 		expect(new Set(keys).size).toBe(keys.length);
 		expect(keys).toEqual([...keys].sort());

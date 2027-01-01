@@ -14,6 +14,7 @@ import { Route as WorkspaceRouteImport } from './routes/$workspace'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as VerifyEmailRouteImport } from './routes/verify-email'
 import { Route as WorkspaceIndexRouteImport } from './routes/$workspace/index'
 import { Route as WorkspaceChatRouteImport } from './routes/$workspace/chat'
 import { Route as WorkspaceEnvironmentRouteImport } from './routes/$workspace/environment'
@@ -42,6 +43,7 @@ import { Route as WorkspaceSettingsIndexRouteImport } from './routes/$workspace/
 import { Route as WorkspaceSettingsAuditRouteImport } from './routes/$workspace/settings.audit'
 import { Route as WorkspaceSettingsGithubRouteImport } from './routes/$workspace/settings.github'
 import { Route as WorkspaceSettingsGitlabRouteImport } from './routes/$workspace/settings.gitlab'
+import { Route as WorkspaceSettingsImportRouteImport } from './routes/$workspace/settings.import'
 import { Route as WorkspaceSettingsMembersRouteImport } from './routes/$workspace/settings.members'
 import { Route as WorkspaceSettingsModelsRouteImport } from './routes/$workspace/settings.models'
 import { Route as WorkspaceSettingsTelemetryRouteImport } from './routes/$workspace/settings.telemetry'
@@ -53,10 +55,12 @@ import { Route as WorkspaceTeamsTeamIdRouteImport } from './routes/$workspace/te
 import { Route as WorkspaceWikiIndexRouteImport } from './routes/$workspace/wiki.index'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiDevinWatchdogWorkspaceRouteImport } from './routes/api/devin-watchdog/$workspace'
+import { Route as ApiExportWorkspaceRouteImport } from './routes/api/export/$workspace'
 import { Route as ApiGithubCallbackRouteImport } from './routes/api/github/callback'
 import { Route as ApiGithubInstallRouteImport } from './routes/api/github/install'
 import { Route as ApiGithubSetupRouteImport } from './routes/api/github/setup'
 import { Route as ApiGithubWebhooksRouteImport } from './routes/api/github/webhooks'
+import { Route as ApiImportWorkspaceRouteImport } from './routes/api/import/$workspace'
 import { Route as ApiMcpOauthCallbackRouteImport } from './routes/api/mcp-oauth/callback'
 import { Route as ApiMcpOauthConnectRouteImport } from './routes/api/mcp-oauth/connect'
 import { Route as ApiTrackConnectedRouteImport } from './routes/api/track/connected'
@@ -88,6 +92,11 @@ const LoginRoute = LoginRouteImport.update({
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VerifyEmailRoute = VerifyEmailRouteImport.update({
+  id: '/verify-email',
+  path: '/verify-email',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WorkspaceIndexRoute = WorkspaceIndexRouteImport.update({
@@ -234,6 +243,11 @@ const WorkspaceSettingsGitlabRoute = WorkspaceSettingsGitlabRouteImport.update({
   path: '/gitlab',
   getParentRoute: () => WorkspaceSettingsRoute,
 } as any)
+const WorkspaceSettingsImportRoute = WorkspaceSettingsImportRouteImport.update({
+  id: '/import',
+  path: '/import',
+  getParentRoute: () => WorkspaceSettingsRoute,
+} as any)
 const WorkspaceSettingsMembersRoute =
   WorkspaceSettingsMembersRouteImport.update({
     id: '/members',
@@ -293,6 +307,11 @@ const ApiDevinWatchdogWorkspaceRoute =
     path: '/api/devin-watchdog/$workspace',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiExportWorkspaceRoute = ApiExportWorkspaceRouteImport.update({
+  id: '/api/export/$workspace',
+  path: '/api/export/$workspace',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiGithubCallbackRoute = ApiGithubCallbackRouteImport.update({
   id: '/api/github/callback',
   path: '/api/github/callback',
@@ -311,6 +330,11 @@ const ApiGithubSetupRoute = ApiGithubSetupRouteImport.update({
 const ApiGithubWebhooksRoute = ApiGithubWebhooksRouteImport.update({
   id: '/api/github/webhooks',
   path: '/api/github/webhooks',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiImportWorkspaceRoute = ApiImportWorkspaceRouteImport.update({
+  id: '/api/import/$workspace',
+  path: '/api/import/$workspace',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiMcpOauthCallbackRoute = ApiMcpOauthCallbackRouteImport.update({
@@ -358,6 +382,7 @@ export interface FileRoutesByFullPath {
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/verify-email': typeof VerifyEmailRoute
   '/$workspace/chat': typeof WorkspaceChatRouteWithChildren
   '/$workspace/environment': typeof WorkspaceEnvironmentRoute
   '/$workspace/library': typeof WorkspaceLibraryRoute
@@ -380,6 +405,7 @@ export interface FileRoutesByFullPath {
   '/$workspace/settings/audit': typeof WorkspaceSettingsAuditRoute
   '/$workspace/settings/github': typeof WorkspaceSettingsGithubRoute
   '/$workspace/settings/gitlab': typeof WorkspaceSettingsGitlabRoute
+  '/$workspace/settings/import': typeof WorkspaceSettingsImportRoute
   '/$workspace/settings/members': typeof WorkspaceSettingsMembersRoute
   '/$workspace/settings/models': typeof WorkspaceSettingsModelsRoute
   '/$workspace/settings/telemetry': typeof WorkspaceSettingsTelemetryRoute
@@ -388,10 +414,12 @@ export interface FileRoutesByFullPath {
   '/$workspace/teams/$teamId': typeof WorkspaceTeamsTeamIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/devin-watchdog/$workspace': typeof ApiDevinWatchdogWorkspaceRoute
+  '/api/export/$workspace': typeof ApiExportWorkspaceRoute
   '/api/github/callback': typeof ApiGithubCallbackRoute
   '/api/github/install': typeof ApiGithubInstallRoute
   '/api/github/setup': typeof ApiGithubSetupRoute
   '/api/github/webhooks': typeof ApiGithubWebhooksRoute
+  '/api/import/$workspace': typeof ApiImportWorkspaceRoute
   '/api/mcp-oauth/callback': typeof ApiMcpOauthCallbackRoute
   '/api/mcp-oauth/connect': typeof ApiMcpOauthConnectRoute
   '/api/track/connected': typeof ApiTrackConnectedRoute
@@ -414,6 +442,7 @@ export interface FileRoutesByTo {
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/verify-email': typeof VerifyEmailRoute
   '/$workspace/environment': typeof WorkspaceEnvironmentRoute
   '/$workspace/library': typeof WorkspaceLibraryRoute
   '/$workspace/mcp': typeof WorkspaceMcpRoute
@@ -434,6 +463,7 @@ export interface FileRoutesByTo {
   '/$workspace/settings/audit': typeof WorkspaceSettingsAuditRoute
   '/$workspace/settings/github': typeof WorkspaceSettingsGithubRoute
   '/$workspace/settings/gitlab': typeof WorkspaceSettingsGitlabRoute
+  '/$workspace/settings/import': typeof WorkspaceSettingsImportRoute
   '/$workspace/settings/members': typeof WorkspaceSettingsMembersRoute
   '/$workspace/settings/models': typeof WorkspaceSettingsModelsRoute
   '/$workspace/settings/telemetry': typeof WorkspaceSettingsTelemetryRoute
@@ -442,10 +472,12 @@ export interface FileRoutesByTo {
   '/$workspace/teams/$teamId': typeof WorkspaceTeamsTeamIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/devin-watchdog/$workspace': typeof ApiDevinWatchdogWorkspaceRoute
+  '/api/export/$workspace': typeof ApiExportWorkspaceRoute
   '/api/github/callback': typeof ApiGithubCallbackRoute
   '/api/github/install': typeof ApiGithubInstallRoute
   '/api/github/setup': typeof ApiGithubSetupRoute
   '/api/github/webhooks': typeof ApiGithubWebhooksRoute
+  '/api/import/$workspace': typeof ApiImportWorkspaceRoute
   '/api/mcp-oauth/callback': typeof ApiMcpOauthCallbackRoute
   '/api/mcp-oauth/connect': typeof ApiMcpOauthConnectRoute
   '/api/track/connected': typeof ApiTrackConnectedRoute
@@ -470,6 +502,7 @@ export interface FileRoutesById {
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/verify-email': typeof VerifyEmailRoute
   '/$workspace/chat': typeof WorkspaceChatRouteWithChildren
   '/$workspace/environment': typeof WorkspaceEnvironmentRoute
   '/$workspace/library': typeof WorkspaceLibraryRoute
@@ -492,6 +525,7 @@ export interface FileRoutesById {
   '/$workspace/settings/audit': typeof WorkspaceSettingsAuditRoute
   '/$workspace/settings/github': typeof WorkspaceSettingsGithubRoute
   '/$workspace/settings/gitlab': typeof WorkspaceSettingsGitlabRoute
+  '/$workspace/settings/import': typeof WorkspaceSettingsImportRoute
   '/$workspace/settings/members': typeof WorkspaceSettingsMembersRoute
   '/$workspace/settings/models': typeof WorkspaceSettingsModelsRoute
   '/$workspace/settings/telemetry': typeof WorkspaceSettingsTelemetryRoute
@@ -500,10 +534,12 @@ export interface FileRoutesById {
   '/$workspace/teams/$teamId': typeof WorkspaceTeamsTeamIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/devin-watchdog/$workspace': typeof ApiDevinWatchdogWorkspaceRoute
+  '/api/export/$workspace': typeof ApiExportWorkspaceRoute
   '/api/github/callback': typeof ApiGithubCallbackRoute
   '/api/github/install': typeof ApiGithubInstallRoute
   '/api/github/setup': typeof ApiGithubSetupRoute
   '/api/github/webhooks': typeof ApiGithubWebhooksRoute
+  '/api/import/$workspace': typeof ApiImportWorkspaceRoute
   '/api/mcp-oauth/callback': typeof ApiMcpOauthCallbackRoute
   '/api/mcp-oauth/connect': typeof ApiMcpOauthConnectRoute
   '/api/track/connected': typeof ApiTrackConnectedRoute
@@ -529,6 +565,7 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/login'
     | '/reset-password'
+    | '/verify-email'
     | '/$workspace/chat'
     | '/$workspace/environment'
     | '/$workspace/library'
@@ -551,6 +588,7 @@ export interface FileRouteTypes {
     | '/$workspace/settings/audit'
     | '/$workspace/settings/github'
     | '/$workspace/settings/gitlab'
+    | '/$workspace/settings/import'
     | '/$workspace/settings/members'
     | '/$workspace/settings/models'
     | '/$workspace/settings/telemetry'
@@ -559,10 +597,12 @@ export interface FileRouteTypes {
     | '/$workspace/teams/$teamId'
     | '/api/auth/$'
     | '/api/devin-watchdog/$workspace'
+    | '/api/export/$workspace'
     | '/api/github/callback'
     | '/api/github/install'
     | '/api/github/setup'
     | '/api/github/webhooks'
+    | '/api/import/$workspace'
     | '/api/mcp-oauth/callback'
     | '/api/mcp-oauth/connect'
     | '/api/track/connected'
@@ -585,6 +625,7 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/login'
     | '/reset-password'
+    | '/verify-email'
     | '/$workspace/environment'
     | '/$workspace/library'
     | '/$workspace/mcp'
@@ -605,6 +646,7 @@ export interface FileRouteTypes {
     | '/$workspace/settings/audit'
     | '/$workspace/settings/github'
     | '/$workspace/settings/gitlab'
+    | '/$workspace/settings/import'
     | '/$workspace/settings/members'
     | '/$workspace/settings/models'
     | '/$workspace/settings/telemetry'
@@ -613,10 +655,12 @@ export interface FileRouteTypes {
     | '/$workspace/teams/$teamId'
     | '/api/auth/$'
     | '/api/devin-watchdog/$workspace'
+    | '/api/export/$workspace'
     | '/api/github/callback'
     | '/api/github/install'
     | '/api/github/setup'
     | '/api/github/webhooks'
+    | '/api/import/$workspace'
     | '/api/mcp-oauth/callback'
     | '/api/mcp-oauth/connect'
     | '/api/track/connected'
@@ -640,6 +684,7 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/login'
     | '/reset-password'
+    | '/verify-email'
     | '/$workspace/chat'
     | '/$workspace/environment'
     | '/$workspace/library'
@@ -662,6 +707,7 @@ export interface FileRouteTypes {
     | '/$workspace/settings/audit'
     | '/$workspace/settings/github'
     | '/$workspace/settings/gitlab'
+    | '/$workspace/settings/import'
     | '/$workspace/settings/members'
     | '/$workspace/settings/models'
     | '/$workspace/settings/telemetry'
@@ -670,10 +716,12 @@ export interface FileRouteTypes {
     | '/$workspace/teams/$teamId'
     | '/api/auth/$'
     | '/api/devin-watchdog/$workspace'
+    | '/api/export/$workspace'
     | '/api/github/callback'
     | '/api/github/install'
     | '/api/github/setup'
     | '/api/github/webhooks'
+    | '/api/import/$workspace'
     | '/api/mcp-oauth/callback'
     | '/api/mcp-oauth/connect'
     | '/api/track/connected'
@@ -698,6 +746,7 @@ export interface RootRouteChildren {
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   LoginRoute: typeof LoginRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  VerifyEmailRoute: typeof VerifyEmailRoute
   InviteInvitationIdRoute: typeof InviteInvitationIdRoute
   OauthConsentRoute: typeof OauthConsentRoute
   OauthWorkspaceRoute: typeof OauthWorkspaceRoute
@@ -705,10 +754,12 @@ export interface RootRouteChildren {
   InviteIndexRoute: typeof InviteIndexRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiDevinWatchdogWorkspaceRoute: typeof ApiDevinWatchdogWorkspaceRoute
+  ApiExportWorkspaceRoute: typeof ApiExportWorkspaceRoute
   ApiGithubCallbackRoute: typeof ApiGithubCallbackRoute
   ApiGithubInstallRoute: typeof ApiGithubInstallRoute
   ApiGithubSetupRoute: typeof ApiGithubSetupRoute
   ApiGithubWebhooksRoute: typeof ApiGithubWebhooksRoute
+  ApiImportWorkspaceRoute: typeof ApiImportWorkspaceRoute
   ApiMcpOauthCallbackRoute: typeof ApiMcpOauthCallbackRoute
   ApiMcpOauthConnectRoute: typeof ApiMcpOauthConnectRoute
   ApiTrackConnectedRoute: typeof ApiTrackConnectedRoute
@@ -752,6 +803,13 @@ declare module '@tanstack/react-router' {
       path: '/reset-password'
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/verify-email': {
+      id: '/verify-email'
+      path: '/verify-email'
+      fullPath: '/verify-email'
+      preLoaderRoute: typeof VerifyEmailRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/$workspace/': {
@@ -950,6 +1008,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspaceSettingsGitlabRouteImport
       parentRoute: typeof WorkspaceSettingsRoute
     }
+    '/$workspace/settings/import': {
+      id: '/$workspace/settings/import'
+      path: '/import'
+      fullPath: '/$workspace/settings/import'
+      preLoaderRoute: typeof WorkspaceSettingsImportRouteImport
+      parentRoute: typeof WorkspaceSettingsRoute
+    }
     '/$workspace/settings/members': {
       id: '/$workspace/settings/members'
       path: '/members'
@@ -1027,6 +1092,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiDevinWatchdogWorkspaceRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/export/$workspace': {
+      id: '/api/export/$workspace'
+      path: '/api/export/$workspace'
+      fullPath: '/api/export/$workspace'
+      preLoaderRoute: typeof ApiExportWorkspaceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/github/callback': {
       id: '/api/github/callback'
       path: '/api/github/callback'
@@ -1053,6 +1125,13 @@ declare module '@tanstack/react-router' {
       path: '/api/github/webhooks'
       fullPath: '/api/github/webhooks'
       preLoaderRoute: typeof ApiGithubWebhooksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/import/$workspace': {
+      id: '/api/import/$workspace'
+      path: '/api/import/$workspace'
+      fullPath: '/api/import/$workspace'
+      preLoaderRoute: typeof ApiImportWorkspaceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/mcp-oauth/callback': {
@@ -1125,6 +1204,7 @@ interface WorkspaceSettingsRouteChildren {
   WorkspaceSettingsAuditRoute: typeof WorkspaceSettingsAuditRoute
   WorkspaceSettingsGithubRoute: typeof WorkspaceSettingsGithubRoute
   WorkspaceSettingsGitlabRoute: typeof WorkspaceSettingsGitlabRoute
+  WorkspaceSettingsImportRoute: typeof WorkspaceSettingsImportRoute
   WorkspaceSettingsMembersRoute: typeof WorkspaceSettingsMembersRoute
   WorkspaceSettingsModelsRoute: typeof WorkspaceSettingsModelsRoute
   WorkspaceSettingsTelemetryRoute: typeof WorkspaceSettingsTelemetryRoute
@@ -1136,6 +1216,7 @@ const WorkspaceSettingsRouteChildren: WorkspaceSettingsRouteChildren = {
   WorkspaceSettingsAuditRoute: WorkspaceSettingsAuditRoute,
   WorkspaceSettingsGithubRoute: WorkspaceSettingsGithubRoute,
   WorkspaceSettingsGitlabRoute: WorkspaceSettingsGitlabRoute,
+  WorkspaceSettingsImportRoute: WorkspaceSettingsImportRoute,
   WorkspaceSettingsMembersRoute: WorkspaceSettingsMembersRoute,
   WorkspaceSettingsModelsRoute: WorkspaceSettingsModelsRoute,
   WorkspaceSettingsTelemetryRoute: WorkspaceSettingsTelemetryRoute,
@@ -1210,6 +1291,7 @@ const rootRouteChildren: RootRouteChildren = {
   ForgotPasswordRoute: ForgotPasswordRoute,
   LoginRoute: LoginRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  VerifyEmailRoute: VerifyEmailRoute,
   InviteInvitationIdRoute: InviteInvitationIdRoute,
   OauthConsentRoute: OauthConsentRoute,
   OauthWorkspaceRoute: OauthWorkspaceRoute,
@@ -1217,10 +1299,12 @@ const rootRouteChildren: RootRouteChildren = {
   InviteIndexRoute: InviteIndexRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiDevinWatchdogWorkspaceRoute: ApiDevinWatchdogWorkspaceRoute,
+  ApiExportWorkspaceRoute: ApiExportWorkspaceRoute,
   ApiGithubCallbackRoute: ApiGithubCallbackRoute,
   ApiGithubInstallRoute: ApiGithubInstallRoute,
   ApiGithubSetupRoute: ApiGithubSetupRoute,
   ApiGithubWebhooksRoute: ApiGithubWebhooksRoute,
+  ApiImportWorkspaceRoute: ApiImportWorkspaceRoute,
   ApiMcpOauthCallbackRoute: ApiMcpOauthCallbackRoute,
   ApiMcpOauthConnectRoute: ApiMcpOauthConnectRoute,
   ApiTrackConnectedRoute: ApiTrackConnectedRoute,

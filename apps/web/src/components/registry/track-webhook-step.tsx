@@ -82,7 +82,7 @@ export function TrackWebhookStep({
 						value={made.url}
 						readOnly
 						onFocus={(event) => event.target.select()}
-						className="font-mono text-xs"
+						className="font-mono"
 					/>
 					<Button
 						type="button"

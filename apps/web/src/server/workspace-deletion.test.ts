@@ -357,7 +357,7 @@ it("tries conversations it has not failed before the ones that failed", async ()
 	);
 	for (let index = 0; index < 200; index++) world.failing.add(`eu/big:conversation-${index}`);
 
-	await retryWorkspaceDeletions(db);
+	await expect(retryWorkspaceDeletions(db)).rejects.toThrow("1 workspace deletions failed");
 	expect(world.deleted.filter((name) => name.startsWith("eu/big:"))).toHaveLength(0);
 	expect(world.failures.get("eu/big")?.size).toBe(200);
 	expect(world.markedDeleted.has("eu/big")).toBe(true);
@@ -411,7 +411,7 @@ it("shares the retry budget across places instead of starving an old copy", asyn
 	world.placeOf("").set("moved", ["conversation-0"]);
 	for (let index = 0; index < 200; index++) world.failing.add(`eu/moved:conversation-${index}`);
 
-	await retryWorkspaceDeletions(db);
+	await expect(retryWorkspaceDeletions(db)).rejects.toThrow("1 workspace deletions failed");
 	expect(world.deleted).toContain("/moved:conversation-0");
 	expect(world.deleted.filter((name) => name.startsWith("eu/moved:"))).toHaveLength(0);
 	expect(world.placeOf("").has("moved")).toBe(false);
@@ -450,8 +450,59 @@ it("charges the retry budget when a registry fails after its conversations were 
 		if (place === "eu" && workspaceId === "big") throw new Error("registry unreachable");
 	};
 
-	await retryWorkspaceDeletions(db);
+	await expect(retryWorkspaceDeletions(db)).rejects.toThrow("1 workspace deletions failed");
 	expect(world.deleted.filter((name) => name.startsWith("eu/big:"))).toHaveLength(200);
 	expect(world.deleted).not.toContain("eu/next:one");
 	expect(world.placeOf("eu").has("next")).toBe(true);
+});
+
+it("fails once the others had their turn when one deletion fails", async () => {
+	await placed("stuck", "eu");
+	await noted("stuck", 1);
+	await placed("fine", "eu");
+	await noted("fine", 2);
+	world.placeOf("eu").set("stuck", ["one"]);
+	world.failing.add("eu/stuck:one");
+
+	await expect(retryWorkspaceDeletions(db)).rejects.toThrow("1 workspace deletions failed");
+	expect(await note("stuck")).toBeDefined();
+	expect(await note("fine")).toBeUndefined();
+});
+
+it("fails while a note older than a day keeps failing, though others had this run's turns", async () => {
+	await noted("stuck", Date.now() - 2 * 86_400_000, Date.now());
+	await db
+		.update(workspaceDeletion)
+		.set({ failedAt: Date.now() })
+		.where(eq(workspaceDeletion.workspaceId, "stuck"))
+		.run();
+	await noted("fresh-1", Date.now());
+	await noted("fresh-2", Date.now());
+	await expect(retryWorkspaceDeletions(db)).rejects.toThrow("keeps failing");
+});
+
+it("fails when the deletions that are due cannot be read", async () => {
+	await db.run("ALTER TABLE workspace_deletion RENAME TO workspace_deletion_away");
+	try {
+		await expect(retryWorkspaceDeletions(db)).rejects.toThrow();
+	} finally {
+		await db.run("ALTER TABLE workspace_deletion_away RENAME TO workspace_deletion");
+	}
+});
+
+it("fails when the time of a run that was not enough cannot be saved", async () => {
+	await placed("big", "eu");
+	await noted("big");
+	world.placeOf("eu").set(
+		"big",
+		Array.from({ length: 201 }, (_, index) => `conversation-${index}`),
+	);
+	await db.run(
+		"CREATE TRIGGER no_time BEFORE UPDATE ON workspace_deletion BEGIN SELECT RAISE(ABORT, 'no time'); END",
+	);
+	try {
+		await expect(retryWorkspaceDeletions(db)).rejects.toThrow("1 workspace deletions failed");
+	} finally {
+		await db.run("DROP TRIGGER no_time");
+	}
 });

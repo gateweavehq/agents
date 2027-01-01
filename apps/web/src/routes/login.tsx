@@ -5,6 +5,7 @@ import * as v from "valibot";
 import { DemoStart } from "#/components/demo/demo-start";
 import { LegalLinks } from "#/components/legal-links";
 import { LiveButton } from "#/components/live-button";
+import { ContactLink } from "#/components/route-error";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { authClient, inAuthorizationFlow } from "#/lib/auth-client";
@@ -12,6 +13,7 @@ import { safeRedirect } from "#/lib/redirect";
 import { optionalOrDropped } from "#/lib/search-schema";
 import { getAuthOptions, getSession } from "#/lib/session";
 import { signInRefusal } from "#/lib/sign-in-refusal";
+import { titleMeta, useDocumentTitle } from "#/lib/title";
 
 // Loose, so the parameters of an agent's authorization request stay in the URL. The OAuth client
 // plugin reads them from there when signing in.
@@ -33,10 +35,12 @@ export const Route = createFileRoute("/login")({
 		if (await getSession()) throw redirect({ href: safeRedirect(search.redirect) ?? "/" });
 	},
 	loader: () => getAuthOptions(),
+	head: () => ({ meta: [titleMeta("Sign in")] }),
 	component: LoginPage,
 });
 
 function LoginPage() {
+	useDocumentTitle("Sign in");
 	const options = Route.useLoaderData();
 	return options.demo ? <DemoStart legal={options.legal} /> : <SignInForm />;
 }
@@ -129,14 +133,22 @@ function SignInForm() {
 			setError(result.error.message ?? "Something went wrong");
 			return;
 		}
-		if (mode === "sign-up" && options.email) {
+		const verify = mode === "sign-up" && options.email;
+		if (verify) {
 			toast.success("Check your email", {
 				description: `We sent a link to verify ${email}.`,
 			});
 		}
 		// The auth client is already on its way back to the agent's authorization.
 		if (inAuthorizationFlow(window.location.search)) return;
+		// A session can also have ended by itself, leaving what it loaded in this document. A new
+		// one starts empty. After a sign-up the document stays, so that the message above does too.
+		if (!verify) {
+			window.location.assign(next);
+			return;
+		}
 		setPending(false);
+		router.clearCache();
 		await router.invalidate();
 		await router.navigate({ href: next });
 	}
@@ -235,6 +247,9 @@ function SignInForm() {
 						<p role="alert" className="text-sm text-destructive">
 							{error}
 						</p>
+					)}
+					{error && error === signInRefusal(search.error) && (
+						<ContactLink links={options.legal} lead="To reach whoever runs this server" />
 					)}
 					<LiveButton type="submit" className="w-full" disabled={pending}>
 						{mode === "sign-in" ? "Sign in" : "Create account"}

@@ -46,8 +46,9 @@ Pin direct versions. `bunfig.toml` keeps the 3-day release age (a poisoned relea
 hours to a few days) and pnpm's isolated layout, where
 a package sees only what it declares. `package.json` keeps:
 
-- `overrides`: undici 7.30.1, ws 8.23.0 and esbuild 0.25.12 for drizzle-kit's old copy, with the
-  advisories they answer, as `pnpm-workspace.yaml` noted them:
+- `overrides` keep transitive dependencies on patched versions.
+  - Babel pins semver 6.3.1 and sharp pins 7.8.5. Use 6.3.2 and 7.8.6 respectively for
+    GHSA-rfgr-cjwv-66j6. The overrides leave later versions alone.
   - undici below 7.30.1 has high advisories (GHSA-xjj6-f33q-929c, GHSA-4w7w-5xrc-9h26,
     GHSA-2m5v-pch6-74hx and others). It only comes in through miniflare, for local dev and tests.
   - ws below 8.23.0: GHSA-37g9-w4hg-h9qr.
@@ -58,9 +59,9 @@ a package sees only what it declares. `package.json` keeps:
   prints a banner, so `bun install` reports it as one blocked postinstall. sharp, which pnpm
   allowed, needs nothing: 0.35 has no install script and gets its binary from an optional
   package.
-- `patchedDependencies`: `@better-auth/oauth-provider@1.7.30` carries the exact consent id from
+- `patchedDependencies`: `@better-auth/oauth-provider@1.7.32` carries the exact consent id from
   authorization codes through refresh-token rotation and claim hooks
-  (`patches/@better-auth__oauth-provider@1.7.30.patch`), until the provider exposes approval
+  (`patches/@better-auth__oauth-provider@1.7.32.patch`), until the provider exposes approval
   lineage itself. Bun applies the same patch file. Where pnpm stopped on a patch for a version
   it did not install, Bun warns, exits 0 and installs the package unpatched, so
   `scripts/repo-policy.test.mjs` fails unless the patch's version is the one in `bun.lock`.

@@ -32,6 +32,7 @@ import {
 	pipe,
 	strictObject,
 	string,
+	uuid,
 } from "@gateweave/agents-model/schema";
 import { createServerFn } from "@tanstack/react-start";
 import * as v from "valibot";
@@ -56,11 +57,36 @@ export const runExpectationInput = strictObject({
 	expected: pipe(string(), maxLength(MAX_EVALUATION_FILE_BYTES)),
 });
 export const runVerifyInput = strictObject({ slug: workspaceSlug, runId: rowId, editRevision });
+/** The message a saved case is run again with, as much as the registry keeps. */
+export const caseMessageInput = strictObject({
+	slug: workspaceSlug,
+	runId: rowId,
+	message: pipe(string(), minLength(1), maxLength(10_000)),
+});
+export const caseRunInput = strictObject({
+	slug: workspaceSlug,
+	runId: rowId,
+	pressKey: v.optional(uuid()),
+});
+export const casesNotRunInput = rowOf("agentId");
 export const runReplayInput = object({
 	slug: workspaceSlug,
 	runId: rowId,
 	step: pipe(integer(), minValue(0), maxValue(1000)),
+	pressKey: v.optional(uuid()),
 });
+
+/** A saved case, as its run's page shows it to owners and admins. */
+export interface SavedCase {
+	message: string | null;
+	runs: {
+		runId: string;
+		status: Run["status"];
+		startedAt: number;
+		error: string | null;
+		currentSetup: boolean;
+	}[];
+}
 
 /** What a reply's run used, for the line under it in Chat. */
 export interface RunSummary {
@@ -160,6 +186,7 @@ export const getRun = createServerFn({ method: "GET" })
 			evaluationDraft?: EvaluationDraft | null;
 			evaluationSetup?: EvaluationSetupPreview;
 			evaluationExpectation?: EvaluationExpectationStatus;
+			savedCase?: SavedCase;
 		} | null> => {
 			const viewer = await viewerOf(data.slug);
 			if (!viewer) return null;
@@ -182,8 +209,10 @@ export const getRun = createServerFn({ method: "GET" })
 					canManageDraft ? viewer.registry.getEvaluationDraft(run.id) : undefined,
 					canManageDraft ? viewer.registry.getEvaluationDefinition(run.id) : undefined,
 				]);
+			const savedCase = evaluationDraft ? await viewer.registry.getSavedCase(run.id) : null;
 			return {
 				run: named(run, names),
+				...(savedCase ? { savedCase } : {}),
 				trace,
 				nested: nested.map((each) => named(each, names)),
 				conversation:
@@ -421,14 +450,101 @@ export const replayRun = createServerFn({ method: "POST" })
 			data.step,
 			viewer.userId,
 			viewer.everyone,
+			data.pressKey,
 		);
 		if ("status" in started) throw new Error(started.message);
-		const replay = await conversationOf(viewer.workspace, started.conversationId);
-		const outcome = await replay.replayTurn(history);
-		if (outcome.runId === null)
-			throw new Error("error" in outcome ? outcome.error : "It did not start");
-		return { runId: outcome.runId };
+		// Pressed again before the first answer arrived: the run that press started.
+		if (started.runId !== undefined) return { runId: started.runId };
+		return beginRun(viewer, started.conversationId, history);
 	});
+
+/** The owner or admin who may run cases here. The public demo runs none. */
+async function caseViewerOf(slug: string) {
+	const viewer = await viewerOf(slug);
+	if (!viewer) throw new Error("Workspace not found");
+	const { demoEnabled } = await import("#/server/demo/mode");
+	if (!viewer.everyone || demoEnabled()) throw new Error("Only an owner or admin can run a case");
+	return viewer;
+}
+
+/** Writes what a saved case is run again with. Nothing of the case's conversation is copied. */
+export const setCaseMessage = createServerFn({ method: "POST" })
+	.validator(zodShapedValidator(caseMessageInput))
+	.handler(async ({ data }): Promise<void> => {
+		const viewer = await caseViewerOf(data.slug);
+		if (!(await viewer.registry.setCaseMessage(data.runId, data.message))) {
+			throw new Error("This run is not a saved case");
+		}
+	});
+
+/**
+ * Runs a saved case again: a new conversation of the caller's gets the case's message, and the
+ * agent answers at the case's commit with its setup of today. The registry admits the turn like
+ * any other, and a refusal is thrown in its words.
+ */
+export const runCaseAgain = createServerFn({ method: "POST" })
+	.validator(zodShapedValidator(caseRunInput))
+	.handler(async ({ data }): Promise<{ runId: string }> => {
+		const viewer = await caseViewerOf(data.slug);
+		const saved = await viewer.registry.getSavedCase(data.runId);
+		if (!saved) throw new Error("This run is not a saved case");
+		if (saved.message === null) {
+			throw new Error("Write the message to run this case with first");
+		}
+		const started = await viewer.registry.startCaseRun(
+			data.runId,
+			viewer.userId,
+			true,
+			data.pressKey,
+		);
+		if ("status" in started) throw new Error(started.message);
+		if (started.runId !== undefined) return { runId: started.runId };
+		// The runtime's way to give an empty conversation its first message and take the turn
+		// without anyone watching: here the history is the case's one message.
+		return beginRun(
+			viewer,
+			started.conversationId,
+			JSON.stringify([
+				{
+					id: crypto.randomUUID(),
+					role: "user",
+					parts: [{ type: "text", text: saved.message }],
+				},
+			]),
+		);
+	});
+
+/** The agent's saved cases that have not run with its setup of today, for owners and admins. */
+export const getCasesNotRun = createServerFn({ method: "GET" })
+	.validator(zodShapedValidator(casesNotRunInput))
+	.handler(async ({ data }): Promise<{ runId: string; startedAt: number }[]> => {
+		const viewer = await viewerOf(data.slug);
+		if (!viewer?.everyone) return [];
+		const { demoEnabled } = await import("#/server/demo/mode");
+		return demoEnabled() ? [] : viewer.registry.listCasesNotRun(data.agentId);
+	});
+
+/**
+ * Gives a conversation just opened for a replay or a case run its history and takes the turn. A
+ * run that could not begin frees the press's key, so that pressing again tries afresh.
+ */
+async function beginRun(
+	viewer: NonNullable<Awaited<ReturnType<typeof viewerOf>>>,
+	conversationId: string,
+	history: string,
+): Promise<{ runId: string }> {
+	try {
+		const conversation = await conversationOf(viewer.workspace, conversationId);
+		const outcome = await conversation.replayTurn(history);
+		if (outcome.runId === null) {
+			throw new Error("error" in outcome ? outcome.error : "It did not start");
+		}
+		return { runId: outcome.runId };
+	} catch (error) {
+		await viewer.registry.releasePress(conversationId, viewer.userId);
+		throw error;
+	}
+}
 
 async function conversationOf(
 	workspace: { workspaceId: string; jurisdiction: string | null },

@@ -27,6 +27,8 @@ const NO_CODE: CodeAccess = {
 	readFile: async () => ({ content: [] }),
 	readPullRequest: async () => ({ content: [] }),
 	readPullRequestDiff: async () => ({ content: [] }),
+	listPullRequests: async () => ({ content: [] }),
+	listTree: async () => ({ content: [] }),
 } as unknown as CodeAccess;
 
 async function listed(server: () => McpServer): Promise<Record<string, unknown>> {

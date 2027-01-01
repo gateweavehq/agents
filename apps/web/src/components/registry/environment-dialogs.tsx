@@ -99,7 +99,7 @@ export function EnvSetDialog({
 							rows={6}
 							spellCheck={false}
 							placeholder="LOG_LEVEL=info"
-							className="font-mono text-xs"
+							className="font-mono md:text-xs"
 						/>
 						<p className="text-xs text-muted-foreground">
 							One NAME=value per line. Names use capital letters, digits and underscores.
@@ -114,7 +114,7 @@ export function EnvSetDialog({
 							rows={3}
 							spellCheck={false}
 							placeholder="DATABASE_PASSWORD"
-							className="font-mono text-xs"
+							className="font-mono md:text-xs"
 						/>
 						<p className="text-xs text-muted-foreground">
 							Names only, one per line. Set each value after saving.

@@ -1,4 +1,5 @@
 /** What the registry returns. Times are milliseconds since the epoch. */
+import type { PullRequestOracle } from "./check-continuation";
 import type { Metadata, ScanProblem, ToolCallReport } from "./inputs";
 import type { McpTool, McpToolPin, TurnMcpToolPin } from "./mcp-tools";
 import type {
@@ -550,6 +551,11 @@ export interface EnvOrphan {
 
 /** An environment set as the Environment page shows it: names, never secret values. */
 export interface EnvSetEntry {
+	/**
+	 * Taken out of the library earlier while an agent still uses it: it is listed again so that
+	 * somebody can take it off those agents and remove it. Absent for a set in the library.
+	 */
+	removed?: true;
 	/** `asset.version` is the current version. */
 	asset: Asset;
 	variables: Record<string, string>;
@@ -617,6 +623,8 @@ export interface Run {
 	status: RunStatus;
 	/** Why it failed, in the app's words. */
 	error: string | null;
+	/** A report to Track about it was never delivered. Told by the run's own page alone. */
+	reportUndelivered?: boolean;
 	/** Model requests it made. */
 	steps: number;
 	inputTokens: number;
@@ -659,6 +667,17 @@ export interface Run {
 	pullRequest: RunPullRequest | null;
 	/** The run this one replays from one of its steps; null for any other. */
 	replayOf: string | null;
+	/** The failed check that started it; null for any other run. */
+	checkStart: RunCheckStart | null;
+}
+
+/** What a run that a failed check started says of it. The names are text, never markup. */
+export interface RunCheckStart {
+	/** `owner/name`, of the pull request the check failed on. */
+	repository: string;
+	number: number;
+	/** The designated checks that had failed. */
+	checks: string[];
 }
 
 /** A pull request on GitHub that a run opened or pushed to. */
@@ -676,6 +695,11 @@ export interface RunPullRequest {
 	/** Whether it is a draft, and what the run recorded of why. */
 	draft?: boolean;
 	draftReason?: string;
+	/**
+	 * Whether the branch at `head` edits what decides its own checks; unset for runs from before
+	 * it was kept.
+	 */
+	oracle?: PullRequestOracle;
 }
 
 /** What runs used over a period. */
@@ -768,7 +792,7 @@ export interface ToolSpan extends DestinationSpan {
 	mcp?: boolean;
 	/** The rule that refused the call, when one did: its id and effect only, never its conditions. */
 	ruleId?: string | null;
-	ruleEffect?: "refuse" | "allow" | null;
+	ruleEffect?: "refuse" | "allow" | "limit" | null;
 }
 
 /** One gateway MCP tool call in the workspace's cross-run ledger. Metadata only: never arguments, results or error text. */
@@ -867,6 +891,11 @@ export interface McpCheck {
 
 /** An MCP server in the library as the MCP page shows it. */
 export interface McpServerEntry {
+	/**
+	 * Taken out of the library earlier while an agent still uses it: it is listed again so that
+	 * somebody can take it off those agents and remove it. Absent for a server in the library.
+	 */
+	removed?: true;
 	/** `asset.version` is the current version. */
 	asset: Asset;
 	/** Where an agent reaches it, or why it cannot. */

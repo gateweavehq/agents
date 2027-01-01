@@ -83,6 +83,7 @@ import { releaseReviews } from "./review-triggers";
 import { RUN_TIMEOUT } from "./runs";
 import type { Db } from "./state";
 import { followEdge, type TeamPosition, teamLead, turnEdges } from "./teams";
+import { undeliveredTrackReports } from "./track-report-outbox";
 import {
 	sameTrackIssue,
 	type TrackRefusal,
@@ -96,6 +97,8 @@ const DAY = 24 * 60 * MINUTE;
 
 /** Deliveries are kept this long, which is how long a retry of one is known. */
 export const DELIVERY_RETENTION = 7 * DAY;
+/** Old deliveries one alarm deletes at most, so that a backlog does not hold the registry. */
+export const DELIVERY_SWEEP_BATCH = 90;
 
 /**
  * A delivery taken but whose run never began, as when the Worker stopped in between, is taken
@@ -619,6 +622,16 @@ export function getTrigger(db: Db, id: string): Trigger | null {
 	return row ? toTrigger(row) : null;
 }
 
+/** The trigger this filled form of this person's already made, if it made one and it is there. */
+export function triggerOfForm(db: Db, createdBy: string, formKey: string): Trigger | null {
+	const row = db
+		.select({ id: triggers.id })
+		.from(triggers)
+		.where(and(eq(triggers.createdBy, createdBy), eq(triggers.formKey, formKey)))
+		.get();
+	return row ? getTrigger(db, row.id) : null;
+}
+
 /** The trigger's row, secret and all, for the registry alone. */
 export function triggerRow(db: Db, id: string) {
 	return db.select().from(triggers).where(eq(triggers.id, id)).get() ?? null;
@@ -697,6 +710,7 @@ export function insertTrigger(
 		sealed: string;
 		secretStart: string;
 		createdBy: string;
+		formKey?: string | undefined;
 	},
 	now: number,
 ): Trigger | { refused: string } {
@@ -800,7 +814,10 @@ export function updateTrigger(
 	const timing =
 		patch.schedule === undefined && patch.active === undefined
 			? {}
-			: { nextRunAt: active && schedule ? nextScheduledRun(schedule, now) : null };
+			: {
+					nextRunAt: active && schedule ? nextScheduledRun(schedule, now) : null,
+					scheduleError: null,
+				};
 	// A schedule's runs all start the same way, so it has no event types, label or assignee, and
 	// they are about no issue.
 	const webhookOnly =
@@ -862,12 +879,48 @@ export function deleteTrigger(db: Db, id: string): boolean {
 
 /** Deletes a team's triggers, as the team is deleted. */
 export function deleteTeamTriggers(db: Db, teamId: string): void {
-	const ids = db
-		.select({ id: triggers.id })
-		.from(triggers)
-		.where(eq(triggers.teamId, teamId))
-		.all()
-		.map((row) => row.id);
+	deleteTriggers(
+		db,
+		db
+			.select({ id: triggers.id })
+			.from(triggers)
+			.where(eq(triggers.teamId, teamId))
+			.all()
+			.map((row) => row.id),
+	);
+}
+
+/** Deletes an agent's triggers, as the agent is removed. */
+export function deleteAgentTriggers(db: Db, agentId: string): void {
+	deleteTriggers(
+		db,
+		db
+			.select({ id: triggers.id })
+			.from(triggers)
+			.where(eq(triggers.agentId, agentId))
+			.all()
+			.map((row) => row.id),
+	);
+}
+
+/** The name `registry_passes` keeps `deleteRemovedAgentTriggers` under (see `passes.ts`). */
+export const DELETE_REMOVED_AGENT_TRIGGERS = "delete-removed-agent-triggers";
+
+/** Deletes the triggers that agents removed before their removal took them along left behind. */
+export function deleteRemovedAgentTriggers(db: Db): void {
+	deleteTriggers(
+		db,
+		db
+			.select({ id: triggers.id })
+			.from(triggers)
+			.innerJoin(agents, eq(agents.id, triggers.agentId))
+			.where(isNotNull(agents.removedAt))
+			.all()
+			.map((row) => row.id),
+	);
+}
+
+function deleteTriggers(db: Db, ids: string[]): void {
 	if (ids.length === 0) return;
 	releaseReviews(db, ids);
 	db.delete(triggerDeliveries).where(inArray(triggerDeliveries.triggerId, ids)).run();
@@ -914,11 +967,36 @@ export function admitScheduledRun(
 	const body = scheduleEvent(schedule, nextRunAt);
 	const admitted = admitDelivery(db, trigger, { id: `schedule:${nextRunAt}`, body }, now);
 	db.update(triggers)
-		.set({ nextRunAt: nextScheduledRun(schedule, now) })
+		.set({ nextRunAt: nextScheduledRun(schedule, now), scheduleError: null })
 		.where(eq(triggers.id, trigger.id))
 		.run();
 	if (admitted.status !== "start") return admitted;
 	return { ...admitted, text: triggerMessage(trigger.prompt, body) };
+}
+
+/**
+ * Notes on a trigger that the run it was due for could not be admitted, and moves it to its next
+ * time. A schedule whose next time cannot be told is tried again in a day.
+ */
+export function noteScheduleFailed(
+	db: Db,
+	trigger: NonNullable<ReturnType<typeof triggerRow>>,
+	now: number,
+): void {
+	let nextRunAt = now + 24 * 60 * 60_000;
+	try {
+		if (trigger.schedule) nextRunAt = nextScheduledRun(trigger.schedule, now) ?? nextRunAt;
+	} catch {
+		// The day stands.
+	}
+	db.update(triggers)
+		.set({
+			nextRunAt,
+			scheduleError:
+				"The last scheduled run could not be admitted. It is tried again at its next time.",
+		})
+		.where(eq(triggers.id, trigger.id))
+		.run();
 }
 
 /**
@@ -1016,6 +1094,70 @@ export function settleMailReservation(db: Db, delivery: TriggerDeliveryRow, runI
 	if (!settled) throw new Error("The Mail admission could not be settled");
 }
 
+/** A delivery with a release receipt stays past its time: the release is recovered from it. */
+const withoutReleaseReceipt = (db: Db) =>
+	notExists(
+		db
+			.select({ id: releaseReceipts.deliveryId })
+			.from(releaseReceipts)
+			.where(
+				and(
+					eq(releaseReceipts.triggerId, triggerDeliveries.triggerId),
+					eq(releaseReceipts.deliveryId, triggerDeliveries.id),
+				),
+			),
+	);
+
+/** One trigger's oldest deliveries that may go, read through the index on their time. */
+const oldestDeliveries = (db: Db, triggerId: string, limit: number) =>
+	db
+		.select({ id: triggerDeliveries.id, receivedAt: triggerDeliveries.receivedAt })
+		.from(triggerDeliveries)
+		.where(and(eq(triggerDeliveries.triggerId, triggerId), withoutReleaseReceipt(db)))
+		.orderBy(triggerDeliveries.receivedAt)
+		.limit(limit)
+		.all();
+
+/**
+ * Deletes deliveries past their time for every trigger, one batch a call. A new delivery clears its
+ * own trigger's; this is for the trigger that receives nothing more.
+ */
+export function sweepTriggerDeliveries(db: Db, now: number): void {
+	let left = DELIVERY_SWEEP_BATCH;
+	for (const { id: triggerId } of db.select({ id: triggers.id }).from(triggers).all()) {
+		const due = oldestDeliveries(db, triggerId, left).filter(
+			(delivery) => delivery.receivedAt < now - DELIVERY_RETENTION,
+		);
+		if (due.length === 0) continue;
+		db.delete(triggerDeliveries)
+			.where(
+				and(
+					eq(triggerDeliveries.triggerId, triggerId),
+					inArray(
+						triggerDeliveries.id,
+						due.map((delivery) => delivery.id),
+					),
+				),
+			)
+			.run();
+		left -= due.length;
+		if (left === 0) return;
+	}
+}
+
+/** When the next delivery is past its time, or null when none ever will be. */
+export function nextDeliverySweepAt(db: Db): number | null {
+	let next: number | null = null;
+	for (const { id } of db.select({ id: triggers.id }).from(triggers).all()) {
+		const oldest = oldestDeliveries(db, id, 1)[0]?.receivedAt;
+		// One past the age, since the sweep takes only what is older.
+		if (oldest === undefined) continue;
+		const at = oldest + DELIVERY_RETENTION + 1;
+		next = next === null ? at : Math.min(next, at);
+	}
+	return next;
+}
+
 /**
  * Decides what a signed delivery does, and records it under its `webhook-id`. A retry of one that
  * started a run, or was skipped, starts nothing; one whose run is starting is asked to come back,
@@ -1039,17 +1181,7 @@ export function admitDelivery(
 			and(
 				eq(triggerDeliveries.triggerId, trigger.id),
 				lt(triggerDeliveries.receivedAt, now - DELIVERY_RETENTION),
-				notExists(
-					db
-						.select({ id: releaseReceipts.deliveryId })
-						.from(releaseReceipts)
-						.where(
-							and(
-								eq(releaseReceipts.triggerId, triggerDeliveries.triggerId),
-								eq(releaseReceipts.deliveryId, triggerDeliveries.id),
-							),
-						),
-				),
+				withoutReleaseReceipt(db),
 			),
 		)
 		.run();
@@ -1286,7 +1418,7 @@ function keptConversation(db: Db, triggerId: string, issue: string): string | nu
  * begin in it. A run older than any turn was cut short and does not count, nor does a delivery
  * that was taken but never began, as when the Worker stopped in between.
  */
-function onTurn(db: Db, conversationId: string, now: number): boolean {
+export function onTurn(db: Db, conversationId: string, now: number): boolean {
 	const running = db
 		.select({ id: runs.id })
 		.from(runs)
@@ -1445,7 +1577,7 @@ function runnable(db: Db, agentId: string): boolean {
 }
 
 function latestDeliveries(db: Db, triggerId: string): TriggerDelivery[] {
-	return db
+	const rows = db
 		.select({
 			id: triggerDeliveries.id,
 			triggerId: triggerDeliveries.triggerId,
@@ -1454,12 +1586,22 @@ function latestDeliveries(db: Db, triggerId: string): TriggerDelivery[] {
 			runId: triggerDeliveries.runId,
 			error: triggerDeliveries.error,
 			receivedAt: triggerDeliveries.receivedAt,
+			trackReport: triggerDeliveries.trackReport,
 		})
 		.from(triggerDeliveries)
 		.where(eq(triggerDeliveries.triggerId, triggerId))
 		.orderBy(desc(triggerDeliveries.receivedAt))
 		.limit(TRIGGER_LIMITS.shownDeliveries)
 		.all();
+	const undelivered = undeliveredTrackReports(
+		db,
+		rows.flatMap((row) => (row.trackReport ? [row.trackReport.key] : [])),
+	);
+	return rows.map(({ trackReport, ...delivery }) =>
+		trackReport && undelivered.has(trackReport.key)
+			? { ...delivery, reportUndelivered: true }
+			: delivery,
+	);
 }
 
 function selectTriggers(db: Db) {
@@ -1487,7 +1629,7 @@ function toTrigger({
 	agentRemovedAt: number | null;
 	teamName: string | null;
 }): Trigger {
-	const { agentId, teamId, sealed: _, createdBy: __, mailIngress, ...rest } = trigger;
+	const { agentId, teamId, sealed: _, createdBy: __, formKey: ___, mailIngress, ...rest } = trigger;
 	const target: TriggerTarget = teamId
 		? { kind: "team", teamId }
 		: { kind: "agent", agentId: agentId ?? "" };

@@ -1,4 +1,9 @@
 export { type BackupRow, readForBackup } from "./backup";
+export {
+	type CheckReceipt,
+	type CheckReceiptReason,
+	FAILED_CONCLUSIONS,
+} from "./check-continuations";
 export type { ChecksSet } from "./checks";
 export {
 	CODE_INSTALLATION_CHANGED,
@@ -61,6 +66,7 @@ export {
 	readDevinSessionMessagesPage,
 } from "./devin-watchdog";
 export * from "./dispatch-claim";
+export { type ExportPage, type ExportPageRequest, type ExportStart, exportTables } from "./export";
 export { configuredJurisdiction, objectsIn } from "./jurisdiction";
 export {
 	beginImport,
@@ -100,7 +106,13 @@ export {
 	writeForMove,
 	writeKeysForMove,
 } from "./move";
-export { RegistryDO } from "./registry-do";
+export type { CheckSuiteDelivery } from "./registry-check-continuations";
+export {
+	type AlarmStep,
+	type CheckContinuationRepository,
+	RegistryDO,
+	type RunFault,
+} from "./registry-do";
 export {
 	AGENTS_STAGING,
 	mappedRelease,
@@ -113,7 +125,7 @@ export type {
 	ReviewContinuationEvidence,
 	ReviewContinuationInput,
 } from "./review-continuation-evidence";
-export type { RunParent } from "./runs";
+export type { CaseRun, RunParent } from "./runs";
 export type {
 	SampleApplication,
 	SampleConversation,

@@ -433,6 +433,14 @@ function LibraryActions({ asset }: { asset: Asset }) {
 					onClose={() => setOpen(false)}
 				>
 					Repositories that carry one of its versions keep their files.
+					{asset.kind === "env-set"
+						? " Its stored secret values are deleted, and no agent can use it any more."
+						: asset.kind === "mcp-server"
+							? " Its sign-in is forgotten, and no agent can use it any more."
+							: ""}{" "}
+					{asset.kind === "env-set" || asset.kind === "mcp-server"
+						? "It cannot be removed while an agent still uses it."
+						: ""}
 				</ConfirmDialog>
 			)}
 		</>

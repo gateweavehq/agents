@@ -201,6 +201,33 @@ export const memoryFilter = object({
 });
 export type MemoryFilter = v.InferInput<typeof memoryFilter>;
 
+const HAS_WEB_LINK = /^https:\/\/\S+$/i;
+/** The longest link kept as a link, as for a person's. */
+const EVIDENCE_LINK = 2000;
+
+/**
+ * An agent's evidence for a note, kept where a person's source is: an https link as the link,
+ * anything else as the label, on one line and cut to the label's length. Nothing is refused: a
+ * note is not lost over how its evidence was written.
+ */
+export function memoryEvidence(evidence: string | undefined): {
+	sourceLabel: string | null;
+	sourceUrl: string | null;
+} {
+	const line = (evidence ?? "").toWellFormed().replace(/\s+/g, " ").trim();
+	if (line === "") return { sourceLabel: null, sourceUrl: null };
+	if (line.length <= EVIDENCE_LINK && HAS_WEB_LINK.test(line)) {
+		const url = URL.parse(line);
+		if (url && url.username === "" && url.password === "") {
+			return { sourceLabel: null, sourceUrl: line };
+		}
+	}
+	if (line.length <= MEMORY_LIMITS.sourceLabel) return { sourceLabel: line, sourceUrl: null };
+	// A cut must not leave half of a character that takes two units.
+	const cut = line.slice(0, MEMORY_LIMITS.sourceLabel - 1).replace(/[\uD800-\uDBFF]$/, "");
+	return { sourceLabel: `${cut}…`, sourceUrl: null };
+}
+
 /** What an agent's `remember` takes. The registry works out which agent, repository or person. */
 export const rememberInput = object({
 	text: memoryText,
@@ -209,6 +236,8 @@ export const rememberInput = object({
 	expiresAt,
 	topicKey,
 	supersedes,
+	/** What shows the note is so: a link, a commit, an issue key, a page. See `memoryEvidence`. */
+	evidence: v.optional(string()),
 });
 export type RememberInput = v.InferInput<typeof rememberInput>;
 
@@ -294,7 +323,7 @@ export interface RecalledMemory {
 	 * trigger started; a person approved it".
 	 */
 	writtenBy: string;
-	/** A person's label and link for where it came from; null when there is none. */
+	/** Where it came from: a person's label and link, or an agent's evidence; null when none. */
 	source: string | null;
 	/** The day it was written, as `2026-11-15`. */
 	date: string;
@@ -334,6 +363,58 @@ export function memoryExcerpt(memory: { text: string; scope: MemoryScope }): str
 		: `${line.slice(0, MEMORY_LIMITS.excerpt - 1)}…`;
 }
 
+/** Letters that are not a base letter with an accent, so removing accents leaves them as they are. */
+const FOLDS: Record<string, string> = {
+	ı: "i",
+	đ: "d",
+	Đ: "d",
+	ß: "ss",
+	ẞ: "ss",
+	ø: "o",
+	Ø: "o",
+	ł: "l",
+	Ł: "l",
+};
+
+/** Scripts written without spaces between words. */
+const SPACELESS = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}]+/gu;
+
+let segmenter: Intl.Segmenter | null | undefined;
+
+/** A run of spaceless text as its words, a space around each; the whole run when they can't be told. */
+function inWords(run: string): string {
+	segmenter ??=
+		typeof Intl.Segmenter === "function"
+			? new Intl.Segmenter(undefined, { granularity: "word" })
+			: null;
+	if (!segmenter) return ` ${run} `;
+	return ` ${Array.from(segmenter.segment(run), (part) => part.segment).join(" ")} `;
+}
+
+/** The letters removing accents leaves alone, folded: "Işık" as "Isik", "Straße" as "Strasse". */
+function foldedLetters(text: string): string {
+	return text.replace(/[ıđĐßẞøØłŁ]/g, (letter) => FOLDS[letter] ?? letter);
+}
+
+/**
+ * Text as the memory index and its queries take it: the letters removing accents leaves alone
+ * folded, so that "isik" finds "Işık" and "strasse" finds "Straße", and each character of Chinese,
+ * Japanese and Thai on its own, as the tokenizer otherwise takes a sentence as one word. Not its
+ * words: where they part depends on what follows, so "中国人" would miss "中国人民". The same on both
+ * sides, so the tokenizer still folds case and accents alike for both.
+ */
+export function foldedText(text: string): string {
+	return foldedLetters(text).replace(SPACELESS, (run) => ` ${Array.from(run).join(" ")} `);
+}
+
+/**
+ * A name as a search for it is compared: case and accents aside, and its letters folded.
+ * For names the database cannot fold, as SQLite's `lower` changes only ASCII letters.
+ */
+export function searchKey(text: string): string {
+	return foldedLetters(text.normalize("NFKD").replace(/\p{M}/gu, "")).toLowerCase();
+}
+
 /** A letter of a script whose words are spelled out, so that one letter alone is not a word. */
 const SPELLED = /^[\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}]$/u;
 
@@ -364,7 +445,10 @@ export function memoryWords(query: string): string[] {
  * those with every word, for a person narrowing a list.
  */
 export function memoryMatch(query: string, mode: "any" | "all"): string | null {
-	const words = memoryWords(query);
+	// A word of spaceless text is looked for as its characters one after another, a phrase of the index.
+	const words = memoryWords(foldedLetters(query).replace(SPACELESS, inWords)).map((word) =>
+		foldedText(word).trim(),
+	);
 	if (words.length === 0) return null;
 	return words
 		.map((word) => (/^\p{N}$/u.test(word) ? `"${word}"` : `"${word}"*`))

@@ -48,6 +48,7 @@ const run: RunEntry = {
 	triggerName: null,
 	pullRequest: null,
 	replayOf: null,
+	checkStart: null,
 	total: {
 		runs: 1,
 		running: 1,
@@ -86,6 +87,7 @@ async function loadRoute(hydration?: { data: PageData; observe: () => void }) {
 			user: { id: "user", name: "Reviewer", email: "reviewer@example.test", image: null },
 			legal: undefined,
 			demo: false,
+			exportEnabled: false,
 			demoCreatedAt: undefined,
 		},
 		children: createElement(Outlet),

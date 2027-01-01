@@ -19,8 +19,11 @@ import { env } from "cloudflare:workers";
 import {
 	type FileRead,
 	fileAt,
+	folderAt,
 	type GitHubApp,
 	GitHubError,
+	listPulls,
+	PULL_LIST_MAX_PAGES,
 	pullSnapshot,
 	type RepositoryPermission,
 	readPathProblem,
@@ -46,14 +49,25 @@ import {
 	observeCodeRead,
 } from "./code-audit";
 import { codeAuditDeps } from "./code-audit-d1";
-import { type CodeTokenBinding, readCodeToken, signCodeToken } from "./code-token";
+import {
+	type CodeTokenBinding,
+	type CodeTokenHolder,
+	readCodeToken,
+	readListCursor,
+	readTreeSnapshot,
+	signCodeToken,
+	signListCursor,
+	signTreeSnapshot,
+} from "./code-token";
 import {
 	type CodeAccess,
 	linesOf,
 	packDiffPage,
 	pullAnswer,
+	pullListAnswer,
 	type ReadFileInput,
 	textAnswer,
+	treeAnswer,
 	UNTRUSTED_SOURCE,
 } from "./code-tools";
 
@@ -395,13 +409,7 @@ export function codeAccessFor(
 		});
 	}
 
-	const bindingFor = (
-		checked: Checked,
-		aud: CodeTokenBinding["aud"],
-		pull: { number: number; head: string; base: string },
-		opts: string,
-	): Omit<CodeTokenBinding, "at"> => ({
-		aud,
+	const holderOf = (checked: Checked): CodeTokenHolder => ({
 		uid: userId,
 		cid: clientId,
 		cons: consentId,
@@ -409,11 +417,51 @@ export function codeAccessFor(
 		repo: checked.access.repositoryId,
 		ext: checked.access.externalId,
 		grant: checked.access.grantId,
+	});
+
+	const bindingFor = (
+		checked: Checked,
+		aud: CodeTokenBinding["aud"],
+		pull: { number: number; head: string; base: string },
+		opts: string,
+	): Omit<CodeTokenBinding, "at"> => ({
+		aud,
+		...holderOf(checked),
 		pr: pull.number,
 		head: pull.head,
 		base: pull.base,
 		opts,
 	});
+
+	/**
+	 * The commit a call reads at: the one its snapshot was issued for, or the one its branch or tag
+	 * points to. Otherwise the answer that says why there is none.
+	 */
+	async function commitOf(
+		checked: Checked,
+		input: { ref?: string; snapshot?: string },
+	): Promise<
+		{ commit: string; label: string; pullRequest: number | null } | { refusal: CallToolResult }
+	> {
+		if (input.snapshot === undefined) {
+			const label = input.ref ?? "";
+			const commit = await resolveRef(checked.token, checked.name, label);
+			if (commit !== null) return { commit, label, pullRequest: null };
+			return {
+				refusal: failed({ repository: checked.repository, ref: label, unknown_ref: true }),
+			};
+		}
+		const holder = holderOf(checked);
+		const pull = await readCodeToken(secret, input.snapshot, {
+			...holder,
+			aud: "read_file",
+			opts: "",
+		});
+		if (pull) return { commit: pull.head, label: `pull/${pull.pr}`, pullRequest: pull.pr };
+		const tree = await readTreeSnapshot(secret, input.snapshot, holder);
+		if (tree) return { commit: tree.head, label: tree.ref, pullRequest: null };
+		return { refusal: failed({ invalid_cursor: true }) };
+	}
 
 	return {
 		async repositories(workspace) {
@@ -456,38 +504,11 @@ export function codeAccessFor(
 				input.repository,
 				{ contents: "read" },
 				async (checked) => {
-					let commit: string | null;
-					let label: string;
-					let pullRequest: number | null = null;
-					if (input.snapshot !== undefined) {
-						const {
-							pr: _pr,
-							head: _head,
-							base: _base,
-							...bound
-						} = bindingFor(checked, "read_file", { number: 1, head: "", base: "" }, "");
-						const snapshot = await readCodeToken(secret, input.snapshot, bound);
-						if (!snapshot) {
-							return {
-								kind: "read",
-								result: failed({ invalid_cursor: true }),
-								record: checked.record,
-							};
-						}
-						commit = snapshot.head;
-						label = `pull/${snapshot.pr}`;
-						pullRequest = snapshot.pr;
-					} else {
-						label = input.ref ?? "";
-						commit = await resolveRef(checked.token, checked.name, label);
+					const at = await commitOf(checked, input);
+					if ("refusal" in at) {
+						return { kind: "read", result: at.refusal, record: checked.record };
 					}
-					if (commit === null) {
-						return {
-							kind: "read",
-							result: failed({ repository: checked.repository, ref: label, unknown_ref: true }),
-							record: checked.record,
-						};
-					}
+					const { commit, label, pullRequest } = at;
 					// A continuation is pinned: the branch may not have moved since its first part.
 					if (input.expectedCommit !== undefined && input.expectedCommit !== commit) {
 						return {
@@ -643,6 +664,95 @@ export function codeAccessFor(
 						record: { ...record, bytes: part.bytes },
 					};
 				},
+			);
+		},
+
+		listPullRequests(input) {
+			return onRepository(
+				"list_pull_requests",
+				input.workspace,
+				input.repository,
+				{ contents: "read", pull_requests: "read" },
+				async (checked) => {
+					const expected = { ...holderOf(checked), opts: await optionsDigest(input.state) };
+					let from = { page: 1, seen: [] as number[] };
+					if (input.cursor !== undefined) {
+						const bound = await readListCursor(secret, input.cursor, expected);
+						if (!bound) {
+							return {
+								kind: "read",
+								result: failed({ invalid_cursor: true }),
+								record: checked.record,
+							};
+						}
+						from = bound;
+					}
+					const { pulls, more } = await listPulls(
+						checked.token,
+						checked.name,
+						input.state,
+						from.page,
+						from.seen,
+					);
+					const last = from.page >= PULL_LIST_MAX_PAGES;
+					const next =
+						more && !last
+							? await signListCursor(secret, {
+									...expected,
+									page: from.page + 1,
+									seen: [...from.seen, ...pulls.map((pull) => pull.number)],
+								})
+							: null;
+					const result = answer(
+						pullListAnswer(
+							checked.repository,
+							input.state,
+							pulls,
+							next,
+							more && last ? PULL_LIST_MAX_PAGES : null,
+						),
+					);
+					return {
+						kind: "read",
+						result,
+						record: { ...checked.record, bytes: answerBytes(result) },
+					};
+				},
+			);
+		},
+
+		listTree(input) {
+			const either = (input.ref === undefined) !== (input.snapshot === undefined);
+			return onRepository(
+				"list_tree",
+				input.workspace,
+				input.repository,
+				{ contents: "read" },
+				async (checked) => {
+					const at = await commitOf(checked, input);
+					if ("refusal" in at) {
+						return { kind: "read", result: at.refusal, record: checked.record };
+					}
+					const { commit, label, pullRequest } = at;
+					const record = { ...checked.record, headSha: commit, pullRequest };
+					const read = await folderAt(checked.token, checked.name, commit, input.path);
+					const where = { repository: checked.repository, ref: label, path: input.path ?? "" };
+					if (read.status !== "listed") {
+						const why = read.status === "path_too_deep" ? { limit: read.limit } : (true as const);
+						return { kind: "read", result: failed({ ...where, [read.status]: why }), record };
+					}
+					// A snapshot given is handed back as it is, so its lifetime is never renewed.
+					const snapshot =
+						input.snapshot ??
+						(await signTreeSnapshot(secret, {
+							...holderOf(checked),
+							head: commit,
+							ref: label,
+						}));
+					const result = answer(treeAnswer({ ...where, snapshot }, read.entries, read.truncated));
+					return { kind: "read", result, record: { ...record, bytes: answerBytes(result) } };
+				},
+				() => !either || (input.path !== undefined && readPathProblem(input.path) !== null),
 			);
 		},
 	};

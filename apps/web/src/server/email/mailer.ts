@@ -7,6 +7,19 @@ export interface Email {
 	subject: string;
 	text: string;
 	html: string;
+	/**
+	 * About the recipient's own account, or spending they answer for. These have an allowance of
+	 * their own, and one over it fails, so that whoever claimed it gives the claim back.
+	 */
+	notice?: boolean;
+	/**
+	 * A new password asked for, which anyone can ask for an address. It has an allowance of its own,
+	 * so that asking again and again never uses up the one for confirmations and invitations, and
+	 * the other way round (SEC-141).
+	 */
+	reset?: boolean;
+	/** The same message with the way to whoever runs the server, for a deployment that names one. */
+	reachedAt?: (notice: string) => Pick<Email, "subject" | "text" | "html">;
 }
 
 export interface Mailer {
@@ -28,12 +41,14 @@ export function parseSender(value: string): string | EmailAddress | undefined {
 }
 
 /**
- * Sends through a Cloudflare Email Service binding. Email is optional for self-hosters, so
+ * Sends through a Cloudflare Email Service binding. `notice` is the address of the deployment's
+ * legal notice, if it has one, which names whoever runs it. Email is optional for self-hosters, so
  * without a binding or a sender this returns undefined and Agents runs with email off.
  */
 export function createMailer(
 	binding: SendEmail | undefined,
 	from: string | undefined,
+	notice?: string,
 ): Mailer | undefined {
 	if (!binding || !from) return undefined;
 	const sender = parseSender(from);
@@ -42,7 +57,9 @@ export function createMailer(
 		return undefined;
 	}
 	return {
-		async send({ to, subject, text, html }) {
+		async send(email) {
+			const { to } = email;
+			const { subject, text, html } = (notice && email.reachedAt?.(notice)) || email;
 			try {
 				await binding.send({ from: sender, to, subject, text, html });
 			} catch (error) {
@@ -56,7 +73,7 @@ export function createMailer(
 }
 
 /** What Email Service says went wrong, such as `E_RECIPIENT_SUPPRESSED`. */
-function codeOf(error: unknown): string {
+export function codeOf(error: unknown): string {
 	const code = error instanceof Error && "code" in error ? error.code : undefined;
 	return typeof code === "string" ? code : "unknown";
 }

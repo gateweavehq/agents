@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { CODE_TOKEN_LIFETIME_MS, readCodeToken, signCodeToken } from "./code-token";
 
 const SECRET = "test-secret";
@@ -16,6 +16,8 @@ const bound = {
 	base: "b".repeat(40),
 	opts: "",
 };
+
+afterEach(() => vi.restoreAllMocks());
 
 describe("code tokens", () => {
 	it("read back what they were signed for, with where to go on", async () => {
@@ -56,5 +58,18 @@ describe("code tokens", () => {
 		const altered = `${btoa(JSON.stringify(forged)).replace(/=+$/, "")}.${signature}`;
 		expect(await readCodeToken(SECRET, altered, bound)).toBeNull();
 		expect(await readCodeToken(SECRET, "not-a-token", bound)).toBeNull();
+	});
+
+	it("are signed for the next request when the one that first made the key never finished", async () => {
+		const secret = "a secret whose first request is cancelled";
+		const importKey = vi.spyOn(crypto.subtle, "importKey");
+		// A cancelled request's promise never settles.
+		importKey.mockReturnValueOnce(new Promise<never>(() => {}));
+		void signCodeToken(secret, { ...bound, at: 0 });
+
+		const token = await signCodeToken(secret, { ...bound, at: 7 });
+		expect(await readCodeToken(secret, token, bound)).toEqual({ ...bound, at: 7 });
+		// The finished key is kept.
+		expect(importKey).toHaveBeenCalledTimes(2);
 	});
 });

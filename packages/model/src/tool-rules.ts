@@ -9,7 +9,7 @@
  * model context, the sandbox, the trace or the ledger.
  */
 
-/** What a rule does to the calls it matches. `limit` is rejected until slice 3b. */
+/** What a rule does to the calls it matches: refuses them, allows them, or counts them per day. */
 export type ToolRuleEffect = "refuse" | "allow" | "limit";
 
 export const TOOL_RULE_EFFECTS = ["refuse", "allow", "limit"] as const;
@@ -57,6 +57,8 @@ export interface ToolRule {
 	/** The exact raw tool name it selects; null is every tool on the selected servers. */
 	toolName: string | null;
 	effect: ToolRuleEffect;
+	/** The most calls a `limit` rule lets each agent make in a UTC day; no other rule has one. */
+	limit?: number | null;
 	conditions: ToolRuleCondition[];
 	/** The author-written words the model and the person may read when the rule refuses. */
 	message: string;
@@ -73,7 +75,7 @@ export const TOOL_RULE_CAPS = {
 	/** String values compare at most this many characters; longer values never save. */
 	valueChars: 512,
 	messageChars: 500,
-	/** The largest daily limit a rule may carry, once limits exist. */
+	/** The largest daily limit a rule may carry. */
 	limitPerDay: 100_000,
 } as const;
 
@@ -230,6 +232,40 @@ export interface ToolRuleEvent {
 	by: string;
 }
 
+/** The UTC day a moment falls on, as limits count it: a new count starts at midnight UTC. */
+export function utcDay(now: number): string {
+	return new Date(now).toISOString().slice(0, 10);
+}
+
+/** One call asking to be counted under every limit rule that matched it. */
+export interface ToolLimitRequest {
+	runId: string;
+	/** The call's trace span: asked again about the same call, the registry counts it once. */
+	spanId: string;
+	agentId: string;
+	/** From the turn's snapshot, which decides even if a rule changes or goes in the meantime. */
+	limits: { ruleId: string; limit: number }[];
+}
+
+/** Counted under all of them, or under none and the first rule whose day is used up. */
+export type ToolLimitVerdict = { admitted: true } | { admitted: false; ruleId: string };
+
+/** The limit rules that count this call, oldest first. */
+export function limitRulesFor(
+	rules: readonly ToolRule[],
+	call: ToolCallScope,
+	input: unknown,
+): ToolRule[] {
+	return rules
+		.filter(
+			(rule) =>
+				rule.effect === "limit" &&
+				scopeMatches(rule, call) &&
+				conditionsHold(rule.conditions, input),
+		)
+		.sort((a, b) => a.createdAt - b.createdAt);
+}
+
 export type ToolRuleDecision =
 	| { outcome: "refused"; rule: ToolRule; effect: "refuse" }
 	| { outcome: "refused"; rule: ToolRule; effect: "allow" }
@@ -240,8 +276,8 @@ export type ToolRuleDecision =
  * when its scope matches and its conditions hold — no ordering, no exceptions. Where at least one
  * `allow` rule's scope matches, the call must satisfy the conditions of one of them; a miss is
  * refused, and what the model reads comes from the oldest applicable allow rule, deterministically.
- * `limit` does not exist in this slice: validation refuses such rules before they reach a snapshot,
- * and any that appear are ignored here rather than silently enforced half-way.
+ * `limit` rules decide nothing here: they count, which needs the registry, so the caller asks it
+ * about `limitRulesFor` only after this has let the call through.
  */
 export function evaluateToolRules(
 	rules: readonly ToolRule[],

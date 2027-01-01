@@ -316,11 +316,39 @@ describe("agents and environment sets", () => {
 		expect(await stub.listAgents()).toEqual([]);
 	});
 
-	it("keep a set that left the library, but cannot pin it anew", async () => {
+	it("refuse to remove a set an agent uses, naming the agent, and end its secrets once none does", async () => {
+		const stub = registry();
+		const id = await newSet(stub);
+		await inside(stub, (instance) =>
+			instance.setEnvSecret({ assetId: id, name: "API_TOKEN", value: "sealed-value" }, "Ada"),
+		);
+		const pinned = await stub.createAgent(agent({ assetId: id, version: 1 }));
+		await expect(inside(stub, (instance) => instance.removeFromLibrary(id))).rejects.toThrow(
+			`production is still used by ${pinned.name}`,
+		);
+		expect((await stub.listEnvSets()).map((set) => set.asset.id)).toContain(id);
+
+		await stub.removeAgent(pinned.id);
+		expect(await stub.removeFromLibrary(id)).toBe(true);
+		const secrets = await runInDurableObject(stub, (_, state) =>
+			state.storage.sql.exec("SELECT count(*) AS n FROM env_secrets WHERE asset_id = ?", id).one(),
+		);
+		expect(secrets.n).toBe(0);
+	});
+
+	it("keep a set that left the library earlier, list it while an agent uses it, but cannot pin it anew", async () => {
 		const stub = registry();
 		const id = await newSet(stub);
 		const pinned = await stub.createAgent(agent({ assetId: id, version: 1 }));
-		await stub.removeFromLibrary(id);
+		// As a set removed before removal was refused for sets in use.
+		await runInDurableObject(stub, (_, state) => {
+			state.storage.sql.exec("UPDATE assets SET removed_at = ? WHERE id = ?", Date.now(), id);
+		});
+		const listed = (await stub.listEnvSets()).find((set) => set.asset.id === id);
+		expect(listed).toMatchObject({
+			removed: true,
+			agents: [expect.objectContaining({ id: pinned.id })],
+		});
 		expect((await stub.getAgent(pinned.id))?.definition?.environment).toMatchObject({
 			removed: true,
 			version: 1,
@@ -338,6 +366,23 @@ describe("agents and environment sets", () => {
 				instance.setEnvSecret({ assetId: id, name: "API_TOKEN", value: "x" }, "Ada"),
 			),
 		).rejects.toThrow("production is no longer in the library");
+	});
+
+	it("that left the library earlier can be removed again, which ends the values it still held", async () => {
+		const stub = registry();
+		const id = await newSet(stub);
+		await inside(stub, (instance) =>
+			instance.setEnvSecret({ assetId: id, name: "API_TOKEN", value: "sealed-value" }, "Ada"),
+		);
+		await runInDurableObject(stub, (_, state) => {
+			state.storage.sql.exec("UPDATE assets SET removed_at = 5 WHERE id = ?", id);
+		});
+		expect((await stub.listEnvSets()).find((set) => set.asset.id === id)).toMatchObject({
+			removed: true,
+			agents: [],
+		});
+		expect(await stub.removeFromLibrary(id)).toBe(true);
+		expect((await stub.listEnvSets()).map((set) => set.asset.id)).not.toContain(id);
 	});
 
 	it("fill a check's headers with the pinned version's variables and opened secrets", async () => {

@@ -26,7 +26,7 @@ export async function receiveGitLabWebhook(
 	// The public demo connects no GitLab, so nothing posts here for it.
 	if (demoEnabled()) return reply(404, "Not found");
 	// Inbound webhooks share one budget per sender.
-	const { allowed, retryAfter } = limitTriggerRequests(whoSentIt(request));
+	const { allowed, retryAfter } = await limitTriggerRequests(whoSentIt(request));
 	if (!allowed) {
 		return reply(429, "Too many deliveries", { "Retry-After": String(retryAfter ?? 10) });
 	}

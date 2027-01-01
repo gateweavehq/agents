@@ -200,6 +200,7 @@ describe("ready-made setups", () => {
 			const setup = readServerFixture({
 				command: "node",
 				args: ["s.js"],
+				// biome-ignore lint/suspicious/noTemplateCurlyInString: Test a literal reference.
 				env: { NODE_OPTIONS: "--require x ${NODE_OPTIONS}" },
 			});
 			expect(readyMadeMcpProblems(setup, pinned)).toEqual([

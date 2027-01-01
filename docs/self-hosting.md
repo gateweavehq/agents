@@ -184,8 +184,8 @@ after updating.
 | `BETTER_AUTH_SECRET`                | Signs sessions. Required: a generated value of at least 32 characters. Also encrypts workspaces' secrets while `SECRETS_KEY` is unset.                                                                                                                                                                                                                |
 | `BETTER_AUTH_URL`                   | The address people use, such as `https://agents.example.com`. Inferred from each request when unset, and then `/mcp` is off.                                                                                                                                                                                                                          |
 | `EXTERNAL_MCP`                      | `1` serves the staging-only read-only external MCP façade at `/mcp/external`. Leave it unset in production while the client compatibility matrix is unfinished.                                                                                                                                                                                       |
-| `CODE_MCP`                          | `1` offers the tools that read a workspace's code over MCP (`list_code_repositories`, `read_file`) to tokens with `agents:code`. On a GitHub repository's page, the person who connected its installation opens it under "Readable over MCP" and names its readers.                                                                                   |
-| `CODE_MCP_PULLS`                    | `1`, together with `CODE_MCP`, adds the pull request tools (`read_pull_request`, `read_pull_request_diff`). Leave it unset until their own activation checks are done; without `CODE_MCP` it does nothing.                                                                                                                                            |
+| `CODE_MCP`                          | `1` offers the tools that read a workspace's code over MCP (`list_code_repositories`, `list_tree`, `read_file`) to tokens with `agents:code`. On a GitHub repository's page, the person who connected its installation opens it under "Readable over MCP" and names its readers.                                                                      |
+| `CODE_MCP_PULLS`                    | `1`, together with `CODE_MCP`, adds the pull request tools (`list_pull_requests`, `read_pull_request`, `read_pull_request_diff`). Leave it unset until their own activation checks are done; without `CODE_MCP` it does nothing.                                                                                                                      |
 | `CODE_MCP_OWNERS`                   | GitHub accounts, comma-separated, such as `acme,acme-labs`. The initialize result of a client that may read code names them, so its model reads their code with these tools rather than a GitHub connector. Optional.                                                                                                                                 |
 | `OAUTH_CIMD`                        | `1` accepts OAuth Client ID Metadata Documents beside dynamic client registration. It needs `BETTER_AUTH_URL`; without one the setting is ignored. Leave it unset in production until the client compatibility matrix verifies CIMD sign-in, refresh, revoke and rollback.                                                                            |
 | `SECRETS_KEY`                       | Encrypts what workspaces entrust to the server (32 random bytes, base64). Set it for anything beyond a first try; see [below](#the-key-that-encrypts-workspaces-secrets).                                                                                                                                                                             |
@@ -225,6 +225,7 @@ after updating.
 | `FILES_ONLY_RUNS`                   | `1` lets through turns of agents set to work on a repository's files without a sandbox. Unset everywhere for now.                                                                                                                                                                                                                                     |
 | `AGENTS_MAIL_ORIGIN`                | The exact HTTPS origin of the Gateweave Mail deployment whose signed events a drafting agent takes, with no trailing slash. See [below](#email).                                                                                                                                                                                                      |
 | `POSTHOG_DISABLED`                  | Set to `1` to pause PostHog AI and MCP exports without removing the settings.                                                                                                                                                                                                                                                                         |
+| `AGENTS_WORKSPACE_EXPORT`           | `1` lets owners and admins download their workspace as a file, from its settings ([what it holds](workspace-export.md)). Off when unset, and always off on the public demo.                                                                                                                                                                           |
 | `AGENTS_DEMO`                       | Never for self-hosting. `1` is Gateweave's public demo switch, set by the demo environment.                                                                                                                                                                                                                                                           |
 | `AGENTS_RELEASE_PILOT`              | Private synthetic Flows staging pilot only. One JSON scope with `workspaceId`, `triggerId`, repository `gateweave-fixture/mmo-71`, and an exact `flowRevision` (1–128 letters, digits, dots, underscores, colons or hyphens). Leave unset in normal deployments.                                                                                      |
 | `AGENTS_RELEASE_PILOT_SCRIPTED`     | Private text-only release script. Set the exact same JSON scope as `AGENTS_RELEASE_PILOT` on Agents staging with demo mode off. Use a fresh signed release tag to enroll the trigger. Removing the setting leaves the enrolled trigger blocked until its exact scope is restored.                                                                     |
@@ -236,6 +237,8 @@ after updating.
 | `AGENTS_DEVIN_DISPATCHER`           | Draft staging-only dispatcher opt-in JSON naming one workspace and exactly two opaque lane/session handles. It contains no credential. No live admission or billing evidence source is wired yet, so leave unset in normal deployments.                                                                                                               |
 | `AGENTS_DEVIN_MESSAGE_SENDER`       | Draft scoped sender JSON for the same organization and exactly the same two session bindings as the watchdog. Session ids stay in this deployment secret. Leave unset in normal deployments.                                                                                                                                                          |
 | `AGENTS_DEVIN_MESSAGE_SENDER_TOKEN` | Draft bearer token separate from the observer read token. The dispatcher fails closed without it and never retries uncertain sends. Leave unset in normal deployments.                                                                                                                                                                                |
+| `AGENTS_DEVIN_TRACK_HOOK`           | Draft staging-only JSON pinning each dispatcher lane to one Track task, revision and lane registration; the registry reads Track admission for those lanes only. Leave unset in normal deployments.                                                                                                                                                   |
+| `AGENTS_DEVIN_TRACK_READ_TOKEN`     | Draft bearer token the registry uses only to read that Track admission. It sends nothing. Leave unset in normal deployments.                                                                                                                                                                                                                          |
 | `REVIEW_GATE_UNPASSED`              | `1` closes the pull request review gate on this server: **Review pull requests** is not offered and setting it up is refused, naming this setting. Only the exact value `1` counts; any other value, or none, leaves the recorded gate in charge. It exists so the closed-gate refusal can be tested, and it can never open the gate. Leave it unset. |
 | `INVITATION_CONTACT`                | Where a workspace asks for an invitation to Workers AI or sandboxes: an email address or an https URL. Settings > Models links to it. Keep an address as a secret.                                                                                                                                                                                    |
 | `DURABLE_OBJECT_JURISDICTION`       | Keeps workspaces in a jurisdiction, such as `eu`. See [above](#keeping-data-in-one-jurisdiction).                                                                                                                                                                                                                                                     |
@@ -446,7 +449,8 @@ without the provider changing it back. Someone whose address already has one lin
 the provider says the address is verified and they have verified it in Agents too, so anyone who could
 sign up at the provider with that address cannot take over the account. Without
 [email](#email) nobody can verify an address in Agents, so existing accounts stay with their
-passwords.
+passwords. An account here keeps one account at the provider: another one with the same address is
+refused, and the person signs in the way they did before or asks whoever runs the server.
 
 If the provider is down, its button says so, and everything else keeps working. People already
 signed in stay signed in, because Agents asks the provider nothing except when someone uses that
@@ -758,15 +762,33 @@ application: workspace registries and conversations are Durable Objects, reposit
 Workflows, sandboxes are Cloudflare containers, and email uses Cloudflare's Email Service. There
 is no supported deployment on another runtime or a Docker Compose file.
 
-Agents has no workspace export today. Some results already live outside it: agent instructions and
-skills in your repositories, and the pull requests agents opened there. The registry's projects,
-agent and asset metadata, library versions, setups, teams, triggers, conversations, runs, memories
-and wiki state are not portable as one file. D1 point-in-time recovery can roll a database back in
+With `AGENTS_WORKSPACE_EXPORT` set to `1`, an owner or admin can download a workspace as one file
+under **Settings → Workspace**. It is not a full copy: of the conversations and their runs it holds
+only those of the person downloading, and it leaves out wiki pages, removed agents and assets, and
+every provider key, secret and token. An import into an empty workspace takes only part of the file:
+the agents run by Gateweave, their teams and setups, and instructions, prompts, MCP servers and
+environment sets. [Workspace export](workspace-export.md) lists what the file holds and what comes
+back.
+
+Some results also live outside the workspace: agent instructions and skills in your repositories,
+and the pull requests agents opened there. D1 point-in-time recovery can roll a database back in
 place. Backup copies can read Durable Object state as SQL, excluding key-value storage, but
 restoring an object is not built in: the SQL restores into a SQLite database to read or load by
-hand. Those copies are not a migration to another platform. Credentials, provider tokens,
-installation keys and encrypted workspace secrets must never be exported as reusable secrets;
-connect them again wherever you rebuild.
+hand. Those copies are not a migration to another platform. Connect credentials, provider tokens,
+installation keys and secrets again wherever you rebuild.
+
+## Watching it
+
+Point a monitor at `https://<your address>/health/jobs`. It answers `200` when the last run of every
+daily job went well and is not late, and no workspace has reported a failed step of its timed work in
+the last 25 minutes, and `503` otherwise, with each job's name, age in minutes and state. It needs no
+sign-in and says nothing else.
+
+It does not cover what is recorded where people see it instead: a scheduled run that could not be
+admitted or started is noted on its trigger, and a repository that could not be scanned, a run that
+failed or a report Track never got is shown with it. A workspace that does not forget a deleted
+person counts only a day after the account went. And a workspace's timed work that never runs at all
+reports nothing, so `200` does not prove that every schedule ran.
 
 ## Updating
 

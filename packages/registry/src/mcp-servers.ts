@@ -22,7 +22,7 @@ import {
 	type ResolvedEnvironment,
 	type TurnMcpServer,
 } from "@gateweave/agents-model";
-import { and, asc, eq, isNull } from "drizzle-orm";
+import { and, asc, eq, isNull, or, sql } from "drizzle-orm";
 import * as v from "valibot";
 import {
 	agentDefinitions,
@@ -82,6 +82,7 @@ export function createMcpServer(
 	db: Db,
 	input: v.InferOutput<typeof mcpServerInput>,
 	now: number,
+	id: string = crypto.randomUUID(),
 ): string {
 	const key = libraryKey("mcp-server", input.name);
 	const taken = db
@@ -92,7 +93,6 @@ export function createMcpServer(
 	if (taken) throw new McpServerError(`The library already has an MCP server named ${input.name}`);
 	const files = [fileOf(db, input)];
 	const hash = assetHash(files);
-	const id = crypto.randomUUID();
 	db.insert(assets)
 		.values({
 			id,
@@ -636,8 +636,18 @@ export function listMcpServers(db: Db): McpServerEntry[] {
 	const rows = db
 		.select()
 		.from(assets)
+		// A server taken out earlier that an agent still uses, or that still holds a sign-in, is listed
+		// too, marked removed.
 		.where(
-			and(isNull(assets.repositoryId), isNull(assets.removedAt), eq(assets.kind, "mcp-server")),
+			and(
+				isNull(assets.repositoryId),
+				eq(assets.kind, "mcp-server"),
+				or(
+					isNull(assets.removedAt),
+					sql`EXISTS (SELECT 1 FROM agent_mcp_servers u JOIN agents a ON a.id = u.agent_id WHERE u.asset_id = ${assets.id} AND a.removed_at IS NULL)`,
+					sql`EXISTS (SELECT 1 FROM mcp_oauth o WHERE o.asset_id = ${assets.id})`,
+				),
+			),
 		)
 		.orderBy(asc(assets.name), asc(assets.id))
 		.all();
@@ -656,6 +666,7 @@ export function listMcpServers(db: Db): McpServerEntry[] {
 			"problem" in reading || reading.server.transport === "stdio" ? null : reading.server.url;
 		return {
 			asset: toAsset(row),
+			...(row.removedAt === null ? {} : { removed: true as const }),
 			connection: "problem" in reading ? reading : serverConnection(reading.server),
 			variables: "problem" in reading ? [] : serverVariables(reading.server),
 			agents: pinners(db, row.id),

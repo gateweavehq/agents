@@ -1,6 +1,6 @@
 import { runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 // Rules on MCP tool calls in the registry: writing them, their caps, and when they go inert.
 // Evaluation itself is the model package's, and what enforcement does is the runtime's.
@@ -15,6 +15,14 @@ const RULE = {
 	conditions: [],
 	message: "Ask an owner first.",
 };
+
+/** One call asking to be counted under a rule, with a span of its own. */
+const use = (ruleId: string, limit: number, agentId = "coder") => ({
+	runId: "run-1",
+	spanId: crypto.randomUUID(),
+	agentId,
+	limits: [{ ruleId, limit }],
+});
 
 /** A library MCP server whose first pin offers the tools named, accepted automatically. */
 async function serverWithTools(stub: ReturnType<typeof registry>, tools: string[]) {
@@ -55,14 +63,90 @@ describe("writing rules", () => {
 		expect(rules.map((rule) => rule.id)).toEqual([second]);
 	});
 
-	it("refuses a limit rule, which is not available yet", async () => {
+	it("lets a limit of one through once, and refuses the second call", async () => {
 		const stub = registry();
-		// Asserted inside the isolate: a synchronous refusal that crosses the RPC boundary
-		// rejects there as an unhandled promise.
+		const ruleId = await stub.createToolRule({ ...RULE, effect: "limit", limit: 1 }, "Ada");
+		expect((await stub.listToolRules())[0]).toMatchObject({ effect: "limit", limit: 1 });
+
+		expect(await stub.consumeToolLimits(use(ruleId, 1))).toEqual({ admitted: true });
+		expect(await stub.consumeToolLimits(use(ruleId, 1))).toEqual({ admitted: false, ruleId });
+		// The refused call was not counted.
+		expect((await stub.listToolRuleStates())[0]?.usedToday).toEqual([
+			{ agentId: "coder", used: 1 },
+		]);
+	});
+
+	it("gives one yes and one no to two calls at once", async () => {
+		const stub = registry();
+		const ruleId = await stub.createToolRule({ ...RULE, effect: "limit", limit: 1 }, "Ada");
+		const verdicts = await Promise.all([
+			stub.consumeToolLimits(use(ruleId, 1)),
+			stub.consumeToolLimits(use(ruleId, 1)),
+		]);
+		expect(verdicts.map((verdict) => verdict.admitted).sort()).toEqual([false, true]);
+	});
+
+	it("counts a call once however often it is asked about", async () => {
+		const stub = registry();
+		const ruleId = await stub.createToolRule({ ...RULE, effect: "limit", limit: 2 }, "Ada");
+		const call = use(ruleId, 2);
+		await stub.consumeToolLimits(call);
+		await stub.consumeToolLimits(call);
+		expect((await stub.listToolRuleStates())[0]?.usedToday).toEqual([
+			{ agentId: "coder", used: 1 },
+		]);
+	});
+
+	it("counts each agent by itself", async () => {
+		const stub = registry();
+		const ruleId = await stub.createToolRule({ ...RULE, effect: "limit", limit: 1 }, "Ada");
+		expect((await stub.consumeToolLimits(use(ruleId, 1))).admitted).toBe(true);
+		expect((await stub.consumeToolLimits(use(ruleId, 1, "scout"))).admitted).toBe(true);
+	});
+
+	it("counts overlapping limits all or none", async () => {
+		const stub = registry();
+		const wide = await stub.createToolRule({ ...RULE, effect: "limit", limit: 5 }, "Ada");
+		const narrow = await stub.createToolRule({ ...RULE, effect: "limit", limit: 1 }, "Ada");
+		const both = () => ({
+			...use(wide, 5),
+			limits: [
+				{ ruleId: wide, limit: 5 },
+				{ ruleId: narrow, limit: 1 },
+			],
+		});
+		expect(await stub.consumeToolLimits(both())).toEqual({ admitted: true });
+		expect(await stub.consumeToolLimits(both())).toEqual({ admitted: false, ruleId: narrow });
+		const states = await stub.listToolRuleStates();
+		expect(states.map((rule) => rule.usedToday?.[0]?.used)).toEqual([1, 1]);
+	});
+
+	it("starts again at midnight UTC", async () => {
+		vi.useFakeTimers({ toFake: ["Date"] });
+		try {
+			vi.setSystemTime(new Date("2027-03-01T23:59:59.000Z"));
+			const stub = registry();
+			const ruleId = await stub.createToolRule({ ...RULE, effect: "limit", limit: 1 }, "Ada");
+			expect((await stub.consumeToolLimits(use(ruleId, 1))).admitted).toBe(true);
+			expect((await stub.consumeToolLimits(use(ruleId, 1))).admitted).toBe(false);
+
+			vi.setSystemTime(new Date("2027-03-02T00:00:00.000Z"));
+			expect((await stub.listToolRuleStates())[0]?.usedToday).toEqual([]);
+			expect((await stub.consumeToolLimits(use(ruleId, 1))).admitted).toBe(true);
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
+	it("refuses a limit rule without a whole number of calls, and a number on any other rule", async () => {
+		const stub = registry();
 		await runInDurableObject(stub, (instance) => {
-			expect(() => instance.createToolRule({ ...RULE, effect: "limit" }, "Ada")).toThrow(
-				/not available yet/,
-			);
+			for (const limit of [undefined, null, 0, -1, 1.5, 100_001]) {
+				expect(() => instance.createToolRule({ ...RULE, effect: "limit", limit }, "Ada")).toThrow(
+					/calls a day/,
+				);
+			}
+			expect(() => instance.createToolRule({ ...RULE, limit: 3 }, "Ada")).toThrow(/Only a limit/);
 		});
 	});
 

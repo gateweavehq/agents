@@ -340,6 +340,37 @@ describe("the staging-only scheduled Devin dispatcher composition", () => {
 		}
 	});
 
+	it("fails the alarm's step when a dispatch throws, without saying what it read", async () => {
+		const workspaceId = "dispatcher-throws";
+		vi.stubGlobal(
+			"fetch",
+			new FakeProvider({ "worker-one": "waiting", "worker-two": "waiting" }).fetch,
+		);
+		const stub = await prepare(workspaceId);
+		const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+		try {
+			const failed = await runInDurableObject(stub, async (instance) => {
+				const steps: string[] = [];
+				const inside = instance as unknown as {
+					alarmStepFailed(step: string): Promise<void>;
+					readDevinDispatcherTrackPositive(): Promise<never>;
+				};
+				inside.alarmStepFailed = async (step) => {
+					steps.push(step);
+				};
+				inside.readDevinDispatcherTrackPositive = async () => {
+					throw new Error("a private answer");
+				};
+				await instance.alarmNow();
+				return steps;
+			});
+			expect(failed).toEqual(["devin-watchdog"]);
+			expect(JSON.stringify(errors.mock.calls)).not.toContain("a private answer");
+		} finally {
+			errors.mockRestore();
+		}
+	});
+
 	it("leaves the lanes to the test when the alarm armed during set-up fires on its own", async () => {
 		const workspaceId = "dispatcher-own-alarm";
 		const provider = new FakeProvider({ "worker-one": "waiting", "worker-two": "waiting" });

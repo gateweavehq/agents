@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 
 /** Short and unique per call, so tests never share users or workspaces. */
 export function unique(prefix: string): string {
@@ -15,6 +15,14 @@ export interface Person {
 export function newPerson(label = "user"): Person {
 	const id = unique(label);
 	return { name: `Test ${id}`, email: `${id}@example.test`, password: "correct-horse-battery" };
+}
+
+/** Focus can arrive while a dialog's text still blends with the backdrop. */
+export async function waitForAnimations(surface: Locator): Promise<void> {
+	await surface.evaluate(async (element) => {
+		const animations = element.getAnimations({ subtree: true });
+		await Promise.all(animations.map((animation) => animation.finished));
+	});
 }
 
 /**
@@ -47,6 +55,8 @@ export async function signUp(page: Page, person: Person = newPerson()): Promise<
 export async function createWorkspace(page: Page): Promise<{ name: string; slug: string }> {
 	const slug = unique("ws");
 	const name = `Workspace ${slug}`;
+	// Signing up ends in a full load of `/`, and text typed before it is ready is lost.
+	await waitForHydration(page);
 	await page.getByLabel("Name").fill(name);
 	await page.getByLabel("URL").fill(slug);
 	await page.getByRole("button", { name: "Create workspace" }).click();

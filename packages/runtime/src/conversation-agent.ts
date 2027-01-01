@@ -1,5 +1,10 @@
 import type { LanguageModelV4, LanguageModelV4StreamPart } from "@ai-sdk/provider";
-import { AIChatAgent, type OnChatMessageOptions } from "@cloudflare/ai-chat";
+import {
+	AIChatAgent,
+	type ChatRecoveryContext,
+	type ChatRecoveryOptions,
+	type OnChatMessageOptions,
+} from "@cloudflare/ai-chat";
 import { sharedApp } from "@gateweave/agents-github";
 import {
 	type AgentSnapshot,
@@ -103,6 +108,7 @@ import {
 } from "./check-evidence-outbox";
 import {
 	type CheckoutPort,
+	caseRepositoryNote,
 	fileRepositoryNote,
 	repositoryNote,
 	withCheckout,
@@ -137,6 +143,7 @@ import {
 	gatewayOf,
 	languageModel,
 	SettingsError,
+	serverFaultOf,
 } from "./models";
 import { OpenCodeTurn } from "./opencode";
 import {
@@ -167,6 +174,7 @@ import {
 	reviewCountsOf,
 	reviewNote,
 } from "./review-turn";
+import { createRunReportOutbox, queueRunReport, sendRunReports } from "./run-report-outbox";
 import { deletingFileTools, SANDBOX_ROOT, sandboxTools } from "./sandbox-tools";
 import { type ParentTargets, startTargetRule } from "./target-rule";
 import { createOutbox, queueExport, sendDue } from "./telemetry-export";
@@ -175,6 +183,7 @@ import {
 	isMailDraftConnection,
 	type McpToolObserver,
 	type OAuthProviders,
+	type ToolLimitCounter,
 } from "./tools";
 import {
 	closeInterruptedRuns,
@@ -469,6 +478,19 @@ export class ConversationAgent extends AIChatAgent<Cloudflare.Env> {
 		return true;
 	}
 
+	/**
+	 * A restart mid-turn: the SDK would take the turn up again. A person's chat does; a turn for
+	 * a trigger, a failed check or a team's edge is not run again, as its tools may have done
+	 * something outside already (a mail, a comment) that cannot be known from here. Its run ends
+	 * as interrupted, cut off by the restart (`closeInterruptedRuns`), and nothing is repeated.
+	 */
+	protected override async onChatRecovery(
+		ctx: ChatRecoveryContext,
+	): Promise<ChatRecoveryOptions | void> {
+		if (!goesOnAfterRestart(this.messages)) return { continue: false };
+		return super.onChatRecovery(ctx);
+	}
+
 	override async onStart(): Promise<void> {
 		// A conversation moving away, gone away or half copied in keeps its runs and outbox as they are.
 		if (moveStateNow(this.ctx.storage, Date.now()) !== null) return;
@@ -483,6 +505,7 @@ export class ConversationAgent extends AIChatAgent<Cloudflare.Env> {
 				interrupted.map(({ runId, finish }) => this.#report(registry, runId, finish)),
 			);
 		}
+		await this.retryRunReports();
 		await this.retryToolCallReports();
 	}
 
@@ -833,6 +856,33 @@ ${runPageNote(runs, turn.runId)}`
 	}
 
 	/**
+	 * Takes a turn for a failed check on this conversation's pull request (the registry's
+	 * `beginCheckTurn` decides). The message is shown as an event and counts as text from
+	 * outside. Nobody waits for the answer.
+	 */
+	async checkTurn(receiptId: string, attemptId: string, text: string): Promise<TriggerTurnOutcome> {
+		const { conversationId, registry } = this.#parties();
+		const turn = await registry.beginCheckTurn(conversationId, receiptId, attemptId, text);
+		if ("status" in turn) return { runId: null, error: turn.message };
+		const message: UIMessage = {
+			id: crypto.randomUUID(),
+			role: "user",
+			metadata: TRIGGER_MESSAGE_METADATA,
+			parts: [{ type: "text", text }],
+		};
+		// This conversation may be a person's, with a message of theirs waiting: the turn is
+		// handed over only when this one's place in the queue comes, so theirs cannot take it.
+		const done = this.saveMessages((messages) => {
+			this.#begun = turn;
+			return [...messages, message];
+		});
+		this.keepAliveWhile(() => done).catch((error: unknown) =>
+			console.error("A failed check's turn failed", failureForLogs(error)),
+		);
+		return { runId: turn.runId };
+	}
+
+	/**
 	 * Takes the one turn a review's delivery opened this conversation for. The registry says which
 	 * pull request, at which head, in which repository; the pull request and its diff are read from
 	 * GitHub, and the turn's message is made of them alone (`prepareReview`). A pull request that is
@@ -1033,7 +1083,11 @@ ${runPageNote(runs, turn.runId)}`
 		if ("status" in turn) return failed(turn.message);
 		// Keep the transcript but omit the replay source even for older web servers.
 		if (turn.scriptedRelease) return this.#scriptedReleaseTurn(turn, options?.abortSignal);
-		const { agent, key, mcpServers, edges, repository, runId } = turn;
+		const { agent, key, repository, runId, caseRun } = turn;
+		// A case run has the sandbox's tools alone, whatever else the turn holds: nothing that
+		// writes outside the sandbox is connected, let alone offered.
+		const mcpServers = caseRun ? [] : turn.mcpServers;
+		const edges = caseRun ? [] : turn.edges;
 		// Only a person's chat draws parts: a nested turn's answer goes to a model, and a trigger's
 		// may go onto a card, where the block would stand as code.
 		const partsNote = begun ? null : CHAT_PARTS_NOTE;
@@ -1054,6 +1108,12 @@ ${runPageNote(runs, turn.runId)}`
 			(this.env as unknown as RuntimeEnv).TARGET_RULE,
 			begun?.parentTargets,
 		);
+		if (caseRun && (agent.engine !== "gateweave" || !sandbox || !repository)) {
+			const message = "A case runs on Gateweave's own engine, in a sandbox with its repository.";
+			const finish = run.finish("failed", message);
+			if (finish) await this.#report(registry, runId, finish, agent.provider);
+			return failed(message);
+		}
 		if (agent.engine !== "gateweave") {
 			return this.#engineTurn(agent.engine, turn, run, partsNote, options?.abortSignal);
 		}
@@ -1073,6 +1133,11 @@ ${runPageNote(runs, turn.runId)}`
 					writer.write({ type: TURN_PROGRESS_PART, data: { label }, transient: true });
 				};
 				let toolbox: Awaited<ReturnType<typeof connectTools>> | null = null;
+				// Why the turn failed, where that is the server's to repair.
+				let fault: ReturnType<typeof serverFaultOf> = null;
+				const noteFault = (error: unknown) => {
+					fault ??= serverFaultOf(agent.provider, error);
+				};
 				const end = async (
 					status: "succeeded" | "failed" | "stopped" | "step-limit",
 					error: string | null = null,
@@ -1080,7 +1145,16 @@ ${runPageNote(runs, turn.runId)}`
 					if (error !== null) this.#failure = error;
 					await toolbox?.close();
 					const finish = run.finish(status, error);
-					if (finish) await this.#report(registry, runId, finish, agent.provider);
+					if (!finish) return;
+					if (status === "failed") {
+						console.error("A run failed", { runId, fault: fault ?? "other" });
+					}
+					await this.#report(
+						registry,
+						runId,
+						status === "failed" && fault !== null ? { ...finish, fault } : finish,
+						agent.provider,
+					);
 				};
 				try {
 					if (
@@ -1105,7 +1179,11 @@ ${runPageNote(runs, turn.runId)}`
 						this.#oauth(registry),
 						turn.mailDrafts,
 						this.#toolObserver(registry),
-						{ rules: turn.toolRules, agentId: agent.agentId },
+						{
+							rules: turn.toolRules,
+							agentId: agent.agentId,
+							consume: this.#toolLimiter(registry),
+						},
 					);
 					if (turn.mailDrafts && Object.keys(toolbox.tools).length !== 2) {
 						const message = "Mail drafts need a connection with the exact draft-replies grant.";
@@ -1137,6 +1215,30 @@ ${runPageNote(runs, turn.runId)}`
 							return;
 						}
 					}
+					// A case run starts on its own commit, checked out before the model sees anything. A
+					// commit GitHub dropped stops the run: the case did not run, so it did not fail.
+					if (caseRun && sandbox && repository) {
+						progress("Checking out the case's commit");
+						const result = await sandbox
+							.checkout(repository, branch, undefined, false, caseRun.commit)
+							.catch((error: unknown): { error: string; gone?: true } => {
+								console.error("A case's checkout failed", failureForLogs(error));
+								return { error: "The case's commit could not be checked out." };
+							});
+						progress(null);
+						if ("error" in result) {
+							const why = result.gone
+								? "The case's commit is no longer on GitHub, so the case did not run."
+								: result.error;
+							writer.write({ type: "error", errorText: why });
+							await end(result.gone ? "stopped" : "failed", why);
+							return;
+						}
+						await this.#startingRevisionRecorder(registry, runId, repository, mcpServers, {
+							toolPolicy: EVALUATION_TOOL_POLICY,
+							runnerPolicy: EVALUATION_RUNNER_POLICY,
+						})?.(caseRun.commit);
+					}
 					// What the turn changes in the checkout, summed under the reply. The
 					// checkout is lazy here, so its state is noted as the first tool call starts,
 					// before that call can change anything. Concurrent tools share the one capture:
@@ -1154,8 +1256,13 @@ ${runPageNote(runs, turn.runId)}`
 					// Whether a sandbox tool ran this turn: only then is there a checkout whose
 					// changes are summed, and only then may the fallback below ask for its base.
 					let sandboxTouched = false;
+					// A case run is checked out already, and its tools are not wrapped below.
+					if (caseRun) {
+						sandboxTouched = true;
+						await captureChangesBase();
+					}
 					const checkedOut =
-						sandbox && repository && !review
+						sandbox && repository && !review && !caseRun
 							? withCheckout(sandbox, repository, branch, {
 									onWait: (waiting) => progress(waiting ? "Checking out the repository" : null),
 									onStartingRevision: this.#startingRevisionRecorder(
@@ -1184,13 +1291,13 @@ ${runPageNote(runs, turn.runId)}`
 									progress(waiting ? "Reading the repository" : null),
 								)
 							: null;
-					const github = repository && !review ? this.#pullRequests(repository) : null;
+					const github = repository && !review && !caseRun ? this.#pullRequests(repository) : null;
 					const evidence =
 						repository && github ? this.#checkEvidenceRetry(registry, repository, github) : null;
 					// A server's tools are named `<server>__<tool>`, so the sandbox's never clash with
 					// them. An edge is named after a member of the team, so it wins over any tool of
 					// that name.
-					const tools = {
+					const offered = {
 						...toolbox.tools,
 						...(checkedFiles ? deletingFileTools(checkedFiles, run) : {}),
 						...(sandbox
@@ -1276,15 +1383,19 @@ ${runPageNote(runs, turn.runId)}`
 							),
 						),
 					};
+					const tools =
+						caseRun && sandbox ? sandboxTools(sandbox, run, sandboxIdleMinutes(this.env)) : offered;
 					const system = [
 						agent.instructions,
-						review && repository
-							? reviewNote(repository, review)
-							: sandbox && repository
-								? repositoryNote(repository, branch)
-								: filesOnly && repository
-									? fileRepositoryNote(repository, branch)
-									: null,
+						caseRun && repository
+							? caseRepositoryNote(repository, caseRun.commit)
+							: review && repository
+								? reviewNote(repository, review)
+								: sandbox && repository
+									? repositoryNote(repository, branch)
+									: filesOnly && repository
+										? fileRepositoryNote(repository, branch)
+										: null,
 						partsNote,
 					]
 						.filter((part) => typeof part === "string")
@@ -1381,8 +1492,10 @@ ${runPageNote(runs, turn.runId)}`
 						abortSignal: options?.abortSignal,
 						onStepStart: ({ stepNumber }) => run.stepStarted(stepNumber),
 						onStepEnd: (step) => run.stepEnded(step),
-						onStepError: ({ stepNumber, error }) =>
-							run.stepFailed(stepNumber, stopReason ?? describeFailure(agent, error)),
+						onStepError: ({ stepNumber, error }) => {
+							noteFault(error);
+							run.stepFailed(stepNumber, stopReason ?? describeFailure(agent, error));
+						},
 						onEnd: ({ finishReason }) => {
 							if (stopReason) return end("stopped", stopReason);
 							if (invalidToolText) return end("failed", TEXT_TOOL_ERROR);
@@ -1398,6 +1511,7 @@ ${runPageNote(runs, turn.runId)}`
 						onAbort: () => end("stopped"),
 						onError: ({ error }) => {
 							if (stopReason) return end("stopped", stopReason);
+							noteFault(error);
 							return end(
 								"failed",
 								invalidToolText ? TEXT_TOOL_ERROR : describeFailure(agent, error),
@@ -1417,6 +1531,7 @@ ${runPageNote(runs, turn.runId)}`
 								stopReported = true;
 								return stopReason;
 							}
+							noteFault(error);
 							console.error("A turn failed", {
 								agent: agent.agentId,
 								...failureForLogs(error),
@@ -1442,6 +1557,7 @@ ${runPageNote(runs, turn.runId)}`
 					}
 					writer.write({ type: "finish" });
 				} catch (error) {
+					noteFault(error);
 					const message = describeFailure(agent, error);
 					await end("failed", message);
 					writer.write({ type: "error", errorText: message });
@@ -1553,15 +1669,28 @@ ${runPageNote(runs, turn.runId)}`
 	): Response {
 		const env = this.env as unknown as RuntimeEnv;
 		const { workspaceId, conversationId, registry } = this.#parties();
+		let fault: ReturnType<typeof serverFaultOf> = null;
 		const end = async (status: "succeeded" | "failed" | "stopped", error: string | null = null) => {
 			if (error !== null) this.#failure = error;
 			const finish = run.finish(status, error);
-			if (finish) await this.#report(registry, runId, finish, agent.provider);
+			if (!finish) return;
+			if (status === "failed") console.error("A run failed", { runId, fault: fault ?? "other" });
+			await this.#report(
+				registry,
+				runId,
+				status === "failed" && fault !== null ? { ...finish, fault } : finish,
+				agent.provider,
+			);
 		};
 		const sandbox = sandboxed ? this.#sandbox() : null;
 		const refusal = engineRefusal(agent, key, sandbox !== null, env);
 		if (refusal !== null || sandbox === null || key === null) {
 			const message = refusal ?? SANDBOX_NOT_OFFERED;
+			try {
+				gatewayOf(env);
+			} catch (error) {
+				fault = serverFaultOf(agent.provider, error);
+			}
 			void end("failed", message);
 			return failed(message);
 		}
@@ -1599,7 +1728,11 @@ ${runPageNote(runs, turn.runId)}`
 						this.#oauth(registry),
 						undefined,
 						this.#toolObserver(registry),
-						{ rules: toolRules, agentId: agent.agentId },
+						{
+							rules: toolRules,
+							agentId: agent.agentId,
+							consume: this.#toolLimiter(registry),
+						},
 					),
 					repository
 						? this.#commitAuthor(agent.name, repository)()
@@ -1980,9 +2113,9 @@ ${runPageNote(runs, turn.runId)}`
 	#pullRequestMemory(): PullRequestMemory {
 		const kv = this.ctx.storage.kv;
 		return {
-			recall: async (key) => (await kv.get<PullRequestMemoryEntry>(key)) ?? null,
+			recall: async (key) => kv.get<PullRequestMemoryEntry>(key) ?? null,
 			remember: async (key, entry) => {
-				await kv.put(key, entry);
+				kv.put(key, entry);
 			},
 		};
 	}
@@ -1991,9 +2124,9 @@ ${runPageNote(runs, turn.runId)}`
 	#reviewPostMemory(): ReviewPostMemory {
 		const kv = this.ctx.storage.kv;
 		return {
-			recall: async (key) => (await kv.get<boolean>(key)) === true,
+			recall: async (key) => kv.get<boolean>(key) === true,
 			remember: async (key) => {
-				await kv.put(key, true);
+				kv.put(key, true);
 			},
 		};
 	}
@@ -2045,7 +2178,7 @@ ${runPageNote(runs, turn.runId)}`
 		);
 	}
 
-	/** Puts the pull request on the run. A failure is logged: the pull request is made anyway. */
+	/** Puts the pull request on the run. One that fails waits and is tried again. */
 	async #recordPullRequest(
 		registry: DurableObjectStub<RegistryDO>,
 		runId: string,
@@ -2059,24 +2192,52 @@ ${runPageNote(runs, turn.runId)}`
 			state,
 			draft,
 			draftReason,
+			oracle,
 		}: RecordedPullRequest,
 	): Promise<void> {
 		try {
-			await registry.recordRunPullRequest(runId, {
-				repository,
-				number,
-				url,
-				...(repositoryExternalId === undefined ? {} : { repositoryExternalId }),
-				// What a review of the run's work needs; the registry keeps the last call's.
-				head,
-				...(branch === undefined ? {} : { branch }),
-				...(state === undefined ? {} : { state }),
-				...(draft === undefined ? {} : { draft }),
-				// Made by the tool of the checks' status and the changed files: never a command's output.
-				...(draft && draftReason ? { draftReason } : {}),
+			queueRunReport(this.#sql, runId, {
+				kind: "pull-request",
+				payload: {
+					repository,
+					number,
+					url,
+					...(repositoryExternalId === undefined ? {} : { repositoryExternalId }),
+					// What a review of the run's work needs; the registry keeps the last call's.
+					head,
+					...(branch === undefined ? {} : { branch }),
+					...(state === undefined ? {} : { state }),
+					...(draft === undefined ? {} : { draft }),
+					// Made by the tool of the checks' status and the changed files: never a command's output.
+					...(draft && draftReason ? { draftReason } : {}),
+					...(oracle === undefined ? {} : { oracle }),
+				},
 			});
+			await this.#deliverRunReports(registry, runId);
 		} catch (error) {
 			console.error("A run's pull request was not recorded", { runId, ...failureForLogs(error) });
+		}
+	}
+
+	/** Sends what waits for the registry about runs, and wakes again while something does. */
+	async #deliverRunReports(registry: DurableObjectStub<RegistryDO>, runId?: string): Promise<void> {
+		const next = await sendRunReports(
+			this.#sql,
+			(run, report) =>
+				report.kind === "finish"
+					? Promise.resolve(registry.finishRun(run, report.payload))
+					: Promise.resolve(registry.recordRunPullRequest(run, report.payload)),
+			runId,
+		);
+		if (next !== null) await this.schedule(new Date(next), "retryRunReports");
+	}
+
+	/** The alarm entrypoint for reports whose first write failed, or whose object was evicted. */
+	async retryRunReports(): Promise<void> {
+		try {
+			await this.#deliverRunReports(this.#parties().registry);
+		} catch (error) {
+			console.error("Run reports were not retried", failureForLogs(error));
 		}
 	}
 
@@ -2112,6 +2273,7 @@ ${runPageNote(runs, turn.runId)}`
 			createTraceTables(sql);
 			createOutbox(sql);
 			createCheckEvidenceOutbox(sql);
+			createRunReportOutbox(sql);
 			createRunMessages(sql);
 			this.#traceTables = true;
 		}
@@ -2129,6 +2291,10 @@ ${runPageNote(runs, turn.runId)}`
 	/** Reports the tool definitions a connection offered, and receives the accepted pin after it. */
 	#toolObserver(registry: DurableObjectStub<RegistryDO>): McpToolObserver {
 		return async (observation) => await registry.observeMcpTools(observation);
+	}
+
+	#toolLimiter(registry: DurableObjectStub<RegistryDO>): ToolLimitCounter {
+		return async (request) => await registry.consumeToolLimits(request);
 	}
 
 	/** The workspace and conversation this is, from its name, and the workspace's registry. */
@@ -2165,7 +2331,7 @@ ${runPageNote(runs, turn.runId)}`
 		};
 	}
 
-	/** Tells the registry how a run ended. A failure to tell it is logged; the turn goes on. */
+	/** Tells the registry how a run ended. One that fails waits; the turn goes on. */
 	async #report(
 		registry: DurableObjectStub<RegistryDO>,
 		runId: string,
@@ -2173,7 +2339,8 @@ ${runPageNote(runs, turn.runId)}`
 		provider?: string,
 	): Promise<void> {
 		try {
-			await registry.finishRun(runId, finish);
+			queueRunReport(this.#sql, runId, { kind: "finish", payload: finish });
+			await this.#deliverRunReports(registry, runId);
 		} catch (error) {
 			console.error("A run's end was not recorded", { runId, ...failureForLogs(error) });
 		}
@@ -2360,4 +2527,14 @@ function failed(message: string): Response {
 			execute: ({ writer }) => writer.write({ type: "error", errorText: message }),
 		}),
 	});
+}
+
+/** The sources of messages no person wrote: a trigger's or a check's, and a team's edge. */
+const NOT_A_PERSON = new Set(["trigger", "edge"]);
+
+/** Whether the turn a restart cut short may be taken up again: only a person's. */
+export function goesOnAfterRestart(messages: readonly UIMessage[]): boolean {
+	const last = [...messages].reverse().find((message) => message.role === "user");
+	const source = (last?.metadata as { source?: unknown } | undefined)?.source;
+	return !(typeof source === "string" && NOT_A_PERSON.has(source));
 }

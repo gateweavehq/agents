@@ -15,6 +15,7 @@ import {
 	RUN_TIMEOUT_MS,
 	RUNS_PER_PAGE,
 	type Run,
+	type RunCheckStart,
 	type RunCursor,
 	type RunFinish,
 	type RunPullRequestInput,
@@ -48,7 +49,7 @@ import {
 	sql,
 	sum,
 } from "drizzle-orm";
-import { agents, evaluationDrafts, runs, triggers } from "./db/schema";
+import { agents, evaluationDrafts, runs, triggers, wikiGenerations } from "./db/schema";
 import type { RunEvaluationSetup } from "./evaluation-setup";
 import type { Db } from "./state";
 import type { TrackRunAssociation } from "./track-reports";
@@ -80,6 +81,8 @@ export function beginRun(
 		scriptedRelease = false,
 		reservation = null,
 		evaluationSetup = { reason: "unsupported-turn" },
+		caseOf = null,
+		checkStart = null,
 	}: {
 		agent: AgentSnapshot;
 		conversationId: string;
@@ -93,6 +96,8 @@ export function beginRun(
 		trackReport?: TrackRunAssociation | null;
 		scriptedRelease?: boolean;
 		evaluationSetup?: RunEvaluationSetup;
+		caseOf?: string | null;
+		checkStart?: RunCheckStart | null;
 		/** What the run reserves until it ends: cost in millionths of a dollar, sandbox seconds. */
 		reservation?: { costMicros: number | null; seconds: number | null } | null;
 	},
@@ -115,12 +120,27 @@ export function beginRun(
 			replayOf,
 			trackReport,
 			evaluationSetup,
+			caseOf,
+			checkStart,
 			reservedCost: reservation?.costMicros ?? null,
 			reservedSeconds: reservation?.seconds ?? null,
 			...parent,
 		})
 		.run();
 	return runId;
+}
+
+/** How the conversation's newest run stands; null when it has none. */
+export function latestRunStatus(db: Db, conversationId: string): string | null {
+	return (
+		db
+			.select({ status: runs.status })
+			.from(runs)
+			.where(eq(runs.conversationId, conversationId))
+			.orderBy(desc(runs.startedAt), desc(runs.id))
+			.limit(1)
+			.get()?.status ?? null
+	);
 }
 
 /**
@@ -167,8 +187,8 @@ export function providerCost(db: Db, provider: string, from: number, to: number)
 }
 
 /**
- * What all runs with a workspace's own provider keys cost in millionths of a dollar, at list
- * prices, in the same period `providerCost` reads.
+ * What all runs and wikis with a workspace's own provider keys cost in millionths of a dollar, at
+ * list prices, in the same period `providerCost` reads. A wiki counts where it was started.
  */
 export function keyedProviderCost(db: Db, from: number, to: number): number {
 	const row = db
@@ -182,7 +202,18 @@ export function keyedProviderCost(db: Db, from: number, to: number): number {
 			),
 		)
 		.get();
-	return Number(row?.cost ?? 0);
+	const wikis = db
+		.select({ cost: sum(wikiGenerations.cost) })
+		.from(wikiGenerations)
+		.where(
+			and(
+				inArray(wikiGenerations.provider, KEYED_PROVIDERS),
+				gte(wikiGenerations.startedAt, from),
+				lt(wikiGenerations.startedAt, to),
+			),
+		)
+		.get();
+	return Number(row?.cost ?? 0) + Number(wikis?.cost ?? 0);
 }
 
 /** Whether a conversation has had a run: the first run of a replay's conversation is the replay. */
@@ -430,8 +461,8 @@ export function finishRun(db: Db, id: string, finish: Required<RunFinish>): bool
 }
 
 /**
- * Puts the pull request a run opened or pushed to on it, while it goes. False when there is no
- * such run going.
+ * Puts the pull request a run opened or pushed to on it, while it goes, or on one `expireRuns`
+ * closed without hearing from it, whose report is late. False when there is no such run.
  */
 export function recordRunPullRequest(
 	db: Db,
@@ -441,7 +472,12 @@ export function recordRunPullRequest(
 	const recorded = db
 		.update(runs)
 		.set({ pullRequest })
-		.where(and(eq(runs.id, id), eq(runs.status, "running")))
+		.where(
+			and(
+				eq(runs.id, id),
+				or(eq(runs.status, "running"), and(eq(runs.status, "interrupted"), isNull(runs.endedAt))),
+			),
+		)
 		.returning({ id: runs.id })
 		.get();
 	return recorded !== undefined;
@@ -480,6 +516,37 @@ export function listRuns(
 export function getRun(db: Db, id: string, idleMinutes?: number): TotaledRun | null {
 	const row = selectRuns(db).where(eq(runs.id, id)).get();
 	return row ? (withTotals(db, [toRun(row, idleMinutes)], idleMinutes)[0] ?? null) : null;
+}
+
+/** A run of a saved case: what its setup was, to tell whether the case already ran for one. */
+export interface CaseRun {
+	runId: string;
+	status: Run["status"];
+	/** The digest of the run's setup manifest; null when none could be captured. */
+	setupDigest: string | null;
+	startedAt: number;
+	/** Why it failed or stopped, such as a commit that GitHub no longer has. */
+	error: string | null;
+}
+
+/** The runs of one saved case, oldest first. */
+export function listCaseRuns(db: Db, caseId: string): CaseRun[] {
+	return db
+		.select({
+			runId: runs.id,
+			status: runs.status,
+			setup: runs.evaluationSetup,
+			startedAt: runs.startedAt,
+			error: runs.error,
+		})
+		.from(runs)
+		.where(eq(runs.caseOf, caseId))
+		.orderBy(runs.startedAt, runs.id)
+		.all()
+		.map(({ setup, ...run }) => ({
+			...run,
+			setupDigest: setup && "manifest" in setup ? setup.manifest.digest : null,
+		}));
 }
 
 export function getEvaluationDraft(db: Db, runId: string): EvaluationDraft | null {
@@ -701,7 +768,11 @@ export function runUsage(db: Db, since: number): RunUsage {
 			inputTokens: sum(runs.inputTokens).mapWith(Number),
 			outputTokens: sum(runs.outputTokens).mapWith(Number),
 			cost: sum(runs.cost).mapWith(Number),
-			unpriced: sql<number>`count(*) - count(${runs.cost})`.mapWith(Number),
+			// A run still going has no cost yet, which says nothing of its prices.
+			unpriced:
+				sql<number>`count(*) filter (where ${runs.cost} is null and ${runs.status} <> 'running')`.mapWith(
+					Number,
+				),
 		})
 		.from(runs)
 		.where(gte(runs.startedAt, since))

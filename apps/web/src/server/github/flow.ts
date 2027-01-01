@@ -25,6 +25,7 @@ import {
 	convertPullRequestToDraft,
 	createCommitStatus,
 	exchangeCode,
+	GitHubError,
 	pkcePair,
 	pullRequest,
 	readCommit,
@@ -34,9 +35,11 @@ import {
 	webhookPayload,
 } from "@gateweave/agents-github";
 import { canonicalGitHubId, githubReviewSubmissionTime } from "@gateweave/agents-model";
+import { FAILED_CONCLUSIONS } from "@gateweave/agents-registry";
 import * as v from "valibot";
 import { isAdmin } from "#/lib/roles";
 import { db, getAuth } from "../auth";
+import { readText } from "../body";
 import { findRegistry } from "../registry";
 import { findMembership, findMembershipById } from "../workspaces";
 import { github } from "./config";
@@ -51,7 +54,8 @@ import {
 import { FLOW_LIFETIME_MS, readState, signState } from "./state";
 
 /** How the flow ended, shown on the workspace's GitHub settings. */
-export type ConnectResult = "connected" | "denied" | "taken" | "requested" | "failed" | "forbidden";
+export type ConnectResult =
+	"connected" | "unlisted" | "denied" | "taken" | "requested" | "failed" | "forbidden";
 
 const PKCE_COOKIE = "github_pkce";
 const VERIFY_LIFETIME_MS = 10 * 60 * 1000;
@@ -59,6 +63,24 @@ const INSTALLATION_ID = /^\d{1,20}$/;
 const NO_COMMIT = "0".repeat(40);
 const CONVERSATION_BRANCH =
 	/^gateweave\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+/**
+ * Runs a call to GitHub again after a 5xx or a 429. GitHub does not redeliver a webhook by
+ * itself, so one passing fault would otherwise be the last word. The waits are short: GitHub
+ * counts a delivery as failed after ten seconds.
+ */
+async function again<T>(call: () => Promise<T>): Promise<T> {
+	for (const wait of [500, 2_000]) {
+		try {
+			return await call();
+		} catch (error) {
+			const passing = error instanceof GitHubError && (error.status >= 500 || error.status === 429);
+			if (!passing) throw error;
+			await new Promise((resolve) => setTimeout(resolve, wait));
+		}
+	}
+	return call();
+}
 
 interface EvidenceTarget {
 	owner: string;
@@ -243,13 +265,24 @@ export async function finishVerify(request: Request): Promise<Response> {
 			});
 		}
 		const linked = await findInstallation(installation.id);
-		if (linked) await syncInstallation(linked);
+		if (linked) {
+			try {
+				await again(() => syncInstallation(linked));
+			} catch (error) {
+				// The link is made, so "did not work" would be wrong. The settings page reads again.
+				console.error("github: the repositories were not read", error);
+				return finish("unlisted");
+			}
+		}
 		return finish("connected");
 	} catch (error) {
 		console.error("github: connecting failed", error);
 		return finish("failed");
 	}
 }
+
+/** GitHub's own ceiling for a webhook delivery's payload. */
+export const GITHUB_WEBHOOK_BYTES = 25 * 1024 * 1024;
 
 /**
  * A webhook from GitHub. Only signed deliveries for linked installations do anything; the
@@ -258,7 +291,9 @@ export async function finishVerify(request: Request): Promise<Response> {
 export async function receiveWebhook(request: Request): Promise<Response> {
 	const config = github();
 	if (!config) return new Response(null, { status: 404 });
-	const body = await request.text();
+	// GitHub sends at most 25 MB; anything larger is not from it and is not read to the end (SEC-141).
+	const body = await readText(request, GITHUB_WEBHOOK_BYTES);
+	if (body === null) return new Response("The body is too large", { status: 413 });
 	const signature = request.headers.get("x-hub-signature-256");
 	if (!(await verifyWebhook(config.webhookSecret, body, signature))) {
 		return new Response("Bad signature", { status: 401 });
@@ -274,17 +309,54 @@ export async function receiveWebhook(request: Request): Promise<Response> {
 	const linked = installationId ? await findInstallation(installationId) : undefined;
 	if (!parsed.success || !linked) return new Response(null, { status: 202 });
 
+	const event = request.headers.get("x-github-event");
+	const deliveryId = request.headers.get("x-github-delivery");
 	try {
-		return await handleEvent(request.headers.get("x-github-event"), parsed.output, linked, config);
+		return await handleEvent(event, deliveryId, parsed.output, linked, config);
 	} catch (error) {
-		// GitHub shows the failed delivery, and it can be redelivered from the app's settings.
+		// GitHub does not send it again by itself: a person redelivers it from the app's settings,
+		// and the audit log is where the workspace's admins learn that there is one to redeliver.
 		console.error("github: webhook failed", error);
+		await noteFailedDelivery(linked, event, deliveryId);
 		return new Response("Failed", { status: 502 });
+	}
+}
+
+/** Nothing of a suspended installation can be read, so the workspace's log says when and why. */
+async function noteSuspension(
+	linked: LinkedInstallation,
+	action: "github.suspended" | "github.unsuspended",
+): Promise<void> {
+	const { recordAudit } = await import("../audit");
+	await recordAudit(db, linked.workspaceId, null, {
+		action,
+		target: { type: "github", id: linked.id, label: linked.accountLogin },
+	});
+}
+
+async function noteFailedDelivery(
+	linked: LinkedInstallation,
+	event: string | null,
+	deliveryId: string | null,
+): Promise<void> {
+	try {
+		const { recordAudit } = await import("../audit");
+		await recordAudit(db, linked.workspaceId, null, {
+			action: "github.deliveryFailed",
+			target: { type: "github", id: linked.id, label: linked.accountLogin },
+			detail: {
+				delivery: deliveryId?.slice(0, 100) ?? null,
+				event: event?.slice(0, 100) ?? null,
+			},
+		});
+	} catch (error) {
+		console.error("github: a failed delivery was not recorded", error);
 	}
 }
 
 async function handleEvent(
 	event: string | null,
+	deliveryId: string | null,
 	payload: WebhookPayload,
 	linked: LinkedInstallation,
 	config: NonNullable<ReturnType<typeof github>>,
@@ -297,10 +369,15 @@ async function handleEvent(
 				return new Response(null, { status: 204 });
 			}
 			// A suspended installation has no access; its repositories stay until it comes back.
-			if (action === "suspend") return new Response(null, { status: 202 });
+			if (action === "suspend") {
+				await noteSuspension(linked, "github.suspended");
+				return new Response(null, { status: 202 });
+			}
+			if (action === "unsuspend") await noteSuspension(linked, "github.unsuspended");
 			await syncInstallation(linked);
 			return new Response(null, { status: 204 });
 		case "installation_repositories":
+		case "installation_target":
 		case "repository":
 			await syncInstallation(linked);
 			return new Response(null, { status: 204 });
@@ -438,19 +515,23 @@ async function handleEvent(
 			const [owner, name] = repository.full_name.split("/");
 			if (!owner || !name) return new Response(null, { status: 202 });
 			const targetName = { owner, name };
-			const token = await config.app.repositoryToken(linked.id, repository.id, {
-				contents: "read",
-				pull_requests: "read",
-				statuses: "write",
-			});
+			const token = await again(() =>
+				config.app.repositoryToken(linked.id, repository.id, {
+					contents: "read",
+					pull_requests: "read",
+					statuses: "write",
+				}),
+			);
 			const fail = (description: string) =>
-				writeUnverifiableMergeGroupStatus(
-					config,
-					linked,
-					targetName,
-					repository.id,
-					group.head_sha,
-					description,
+				again(() =>
+					writeUnverifiableMergeGroupStatus(
+						config,
+						linked,
+						targetName,
+						repository.id,
+						group.head_sha,
+						description,
+					),
 				);
 			const registry = await findRegistry(db, linked.workspaceId);
 			const known = (await registry.listRepositories()).some(
@@ -479,7 +560,7 @@ async function handleEvent(
 			}
 			let current: Awaited<ReturnType<typeof pullRequest>>;
 			try {
-				current = await pullRequest(token, targetName, number);
+				current = await again(() => pullRequest(token, targetName, number));
 			} catch {
 				await fail("Gateweave could not read the merge group's pull request");
 				return new Response(null, { status: 204 });
@@ -494,11 +575,13 @@ async function handleEvent(
 			}
 			let qualified = false;
 			try {
-				const [base, queue, mergeCommit] = await Promise.all([
-					branchHead(token, targetName, baseBranch),
-					branchHead(token, targetName, group.head_ref.slice("refs/heads/".length)),
-					readCommit(token, targetName, group.head_sha),
-				]);
+				const [base, queue, mergeCommit] = await again(() =>
+					Promise.all([
+						branchHead(token, targetName, baseBranch),
+						branchHead(token, targetName, group.head_ref.slice("refs/heads/".length)),
+						readCommit(token, targetName, group.head_sha),
+					]),
+				);
 				const [firstParent, secondParent] = mergeCommit.parents;
 				qualified =
 					base.commit === group.base_sha &&
@@ -516,29 +599,56 @@ async function handleEvent(
 				return new Response(null, { status: 204 });
 			}
 			if (!CONVERSATION_BRANCH.test(current.headRef)) {
-				await writeEvidenceStatus(
-					config,
-					linked,
-					{ ...targetName, missingWhy: false },
-					{
-						repositoryId: repository.id,
-						number,
-						commit: group.head_sha,
-						branch: current.headRef,
-					},
+				const input = {
+					repositoryId: repository.id,
+					number,
+					commit: group.head_sha,
+					branch: current.headRef,
+				};
+				await again(() =>
+					writeEvidenceStatus(config, linked, { ...targetName, missingWhy: false }, input),
 				);
 				return new Response(null, { status: 204 });
 			}
-			const target =
-				(await registry.pullRequestEvidence(repository.id, number, current.head)) ??
-				({ ...targetName, missingWhy: null } satisfies EvidenceTarget);
-			await writeEvidenceStatus(config, linked, target, {
+			const head = current.head;
+			const input = {
 				repositoryId: repository.id,
 				number,
 				commit: group.head_sha,
 				branch: current.headRef,
+			};
+			await again(async () => {
+				// Read again for each try: another delivery may have written newer evidence meanwhile.
+				const target =
+					(await registry.pullRequestEvidence(repository.id, number, head)) ??
+					({ ...targetName, missingWhy: null } satisfies EvidenceTarget);
+				await writeEvidenceStatus(config, linked, target, input);
 			});
 			return new Response(null, { status: 204 });
+		}
+		case "check_suite": {
+			// A queue write only (AGT-221): the registry's alarm reads GitHub, and nothing is started.
+			// The payload's `pull_requests` is not read: the registry finds the pull request by the
+			// head its own runs left.
+			const suite = payload.check_suite;
+			if (
+				!repository ||
+				!suite ||
+				action !== "completed" ||
+				!FAILED_CONCLUSIONS.has(suite.conclusion ?? "") ||
+				!v.is(canonicalGitHubId, suite.id)
+			) {
+				return new Response(null, { status: 202 });
+			}
+			const recorded = await (await findRegistry(db, linked.workspaceId)).recordCheckSuite({
+				externalId: repository.id,
+				installationId: linked.id,
+				connection: connectionToken(linked),
+				checkSuiteId: suite.id,
+				headSha: suite.head_sha,
+				deliveryId: deliveryId?.slice(0, 100) || null,
+			});
+			return new Response(null, { status: recorded ? 204 : 202 });
 		}
 		case "pull_request_review": {
 			// Extraction only: a signed submitted changes-requested review by a human leaves a

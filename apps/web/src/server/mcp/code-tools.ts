@@ -4,7 +4,7 @@
  * audit row; this file holds what a client sees: the inputs, their limits and the answers' shape.
  * Free of `cloudflare:workers` imports so it can be tested in Node.
  */
-import type { PullSnapshot } from "@gateweave/agents-github";
+import type { FolderEntry, ListedPull, PullSnapshot } from "@gateweave/agents-github";
 import {
 	array,
 	gtValue,
@@ -14,12 +14,14 @@ import {
 	minLength,
 	minValue,
 	object,
+	picklist,
 	pipe,
 	string,
 } from "@gateweave/agents-model/schema";
 import type { CallToolResult } from "@modelcontextprotocol/server";
 import * as v from "valibot";
 import { answerBytes, CODE_ANSWER_BYTES } from "./code-audit";
+import { CODE_LIST_CURSOR_MAX } from "./code-token";
 import type { toolsFor } from "./figures";
 import { mcpSchema } from "./mcp-schema";
 
@@ -36,6 +38,27 @@ export interface CodeAccess {
 	readPullRequest(input: PullRequestInput): Promise<CallToolResult>;
 	/** Its patches at exactly the head and base the caller names, in parts. */
 	readPullRequestDiff(input: PullRequestDiffInput): Promise<CallToolResult>;
+	/** One page of a repository's pull requests. */
+	listPullRequests(input: ListPullRequestsInput): Promise<CallToolResult>;
+	/** One folder at a branch, tag or snapshot, with a snapshot token for `read_file`. */
+	listTree(input: ListTreeInput): Promise<CallToolResult>;
+}
+
+export interface ListPullRequestsInput {
+	workspace: string;
+	repository: string;
+	state: "open" | "closed" | "all";
+	cursor?: string;
+}
+
+export interface ListTreeInput {
+	workspace: string;
+	repository: string;
+	/** A branch or tag; exactly one of `ref` and `snapshot`. */
+	ref?: string;
+	snapshot?: string;
+	/** The root when left out. */
+	path?: string;
 }
 
 export interface PullRequestInput {
@@ -302,6 +325,60 @@ export function pullAnswer(
 	return shape(files, body, cut);
 }
 
+/** A page of a list of pull requests, each title marked as its author's words. */
+export function pullListAnswer(
+	repository: string,
+	state: ListPullRequestsInput["state"],
+	pulls: readonly ListedPull[],
+	next: string | null,
+	pageLimit: number | null,
+) {
+	return {
+		repository,
+		state,
+		pull_requests: pulls.map((pull) => ({
+			number: pull.number,
+			title: untrusted(pull.title),
+			author: pull.author,
+			draft: pull.draft,
+			head_sha: pull.head,
+			base_sha: pull.base,
+			updated_at: pull.updatedAt,
+		})),
+		next_cursor: next,
+		...(pageLimit === null
+			? {}
+			: { incomplete: true, incomplete_reason: `page_limit_${pageLimit}` }),
+	};
+}
+
+/**
+ * A folder's answer, as many of its entries as fit. `truncated` is GitHub's own word; `omitted`
+ * counts the entries GitHub sent that this answer has no room for.
+ */
+export function treeAnswer(
+	folder: { repository: string; ref: string; path: string; snapshot: string },
+	entries: readonly FolderEntry[],
+	truncated: boolean,
+	maxBytes = CODE_ANSWER_BYTES,
+) {
+	const shape = (listed: FolderEntry[], omitted: number) => ({
+		...folder,
+		entries: listed,
+		truncated,
+		...(omitted === 0 ? {} : { omitted }),
+	});
+	// The answer around an empty list, with the most digits the count can take.
+	let bytes = answerBytes(textAnswer(shape([], entries.length)));
+	const listed: FolderEntry[] = [];
+	for (const entry of entries) {
+		bytes += sentBytes(entry) + 1;
+		if (bytes > maxBytes) break;
+		listed.push(entry);
+	}
+	return shape(listed, entries.length - listed.length);
+}
+
 const SHA = pipe(string(), matching(/^[0-9a-f]{40}$/, "a commit id of 40 hex digits"));
 
 /**
@@ -368,7 +445,7 @@ export function registerCodeTools(
 					snapshot: v.pipe(
 						v.optional(pipe(string(), minLength(1), maxLength(4096))),
 						v.description(
-							"In place of ref: the snapshot read_pull_request gave, to read a file at that pull request's head. One that expired, or that was given for another reader, approval, grant or repository, answers invalid_cursor: read the pull request again.",
+							"In place of ref: the snapshot read_pull_request or list_tree gave, to read a file at exactly the commit it was given for. One that expired, or that was given for another reader, approval, grant or repository, answers invalid_cursor: ask for a new one.",
 						),
 					),
 					expected_commit: v.pipe(
@@ -403,7 +480,95 @@ export function registerCodeTools(
 			}),
 	);
 
+	const workspaceInput = pipe(
+		string(),
+		minLength(1),
+		maxLength(100),
+		v.description("The workspace's slug."),
+	);
+	const repositoryInput = pipe(
+		string(),
+		minLength(3),
+		maxLength(200),
+		v.description("The repository as owner/name, from list_code_repositories."),
+	);
+
+	register(
+		"list_tree",
+		{
+			title: "List a folder",
+			description:
+				"List one folder of a Gateweave repository you may read, at a branch or tag of that repository or at a snapshot: each entry's name, type and size. The snapshot it gives lets read_file and list_tree read on at exactly the same commit. truncated says GitHub did not send the whole folder, and omitted counts entries that did not fit this answer.",
+			inputSchema: mcpSchema(
+				object({
+					workspace: workspaceInput,
+					repository: repositoryInput,
+					ref: v.pipe(
+						v.optional(pipe(string(), minLength(1), maxLength(255))),
+						v.description(
+							"A branch or tag of this repository, such as main. A commit id is not taken.",
+						),
+					),
+					snapshot: v.pipe(
+						v.optional(pipe(string(), minLength(1), maxLength(4096))),
+						v.description(
+							"In place of ref: a snapshot list_tree or read_pull_request gave. One that no longer matches answers invalid_cursor.",
+						),
+					),
+					path: v.pipe(
+						v.optional(pipe(string(), minLength(1), maxLength(4096))),
+						v.description("The folder's path from the repository's root; the root when left out."),
+					),
+				}),
+				"input",
+			),
+			annotations: { readOnlyHint: true, openWorldHint: false },
+		},
+		({ workspace, repository, ref, snapshot, path }) =>
+			access.listTree({
+				workspace,
+				repository,
+				...(ref === undefined ? {} : { ref }),
+				...(snapshot === undefined ? {} : { snapshot }),
+				...(path === undefined ? {} : { path }),
+			}),
+	);
+
 	if (!pulls) return;
+
+	register(
+		"list_pull_requests",
+		{
+			title: "List pull requests",
+			description:
+				"List the pull requests of a Gateweave repository you may read, newest first, 30 to a page: number, title as data written by its author, author, draft, head and base commits and when it was last updated. Ask again with next_cursor for the next page.",
+			inputSchema: mcpSchema(
+				object({
+					workspace: workspaceInput,
+					repository: repositoryInput,
+					state: v.pipe(
+						v.optional(picklist(["open", "closed", "all"])),
+						v.description("Which pull requests; open when left out."),
+					),
+					cursor: v.pipe(
+						v.optional(pipe(string(), minLength(1), maxLength(CODE_LIST_CURSOR_MAX))),
+						v.description(
+							"The next_cursor of the last page. One that expired, or that was given for another state, repository or reader, answers invalid_cursor.",
+						),
+					),
+				}),
+				"input",
+			),
+			annotations: { readOnlyHint: true, openWorldHint: false },
+		},
+		({ workspace, repository, state, cursor }) =>
+			access.listPullRequests({
+				workspace,
+				repository,
+				state: state ?? "open",
+				...(cursor === undefined ? {} : { cursor }),
+			}),
+	);
 
 	register(
 		"read_pull_request",

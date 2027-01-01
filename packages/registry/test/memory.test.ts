@@ -191,6 +191,58 @@ describe("memory on the Memory page", () => {
 		expect((await stub.listMemories({ state: "waiting" })).memories).toEqual([]);
 	});
 
+	it("finds Işık by isik, Straße by strasse, and Chinese and Thai words inside running text", async () => {
+		const stub = registry();
+		const texts = [
+			"Işık Hanım approves the Kuşadası deliveries.",
+			"Invoices go to Hauptstraße 5.",
+			"我们已经收到您的邮件地址了",
+			"ขอบคุณสำหรับการสั่งซื้อของคุณ",
+			"账户在中国人民银行",
+		];
+		const ids: string[] = [];
+		for (const text of texts) {
+			const added = await stub.addMemory({ text, kind: "fact" }, ADA);
+			if ("status" in added) throw new Error(added.message);
+			ids.push(added.id);
+		}
+		const found = async (search: string) =>
+			(await stub.listMemories({ search })).memories.map((memory) => memory.id);
+		expect(await found("isik")).toEqual([ids[0]]);
+		expect(await found("IŞIK kusadasi")).toEqual([ids[0]]);
+		expect(await found("hauptstrasse")).toEqual([ids[1]]);
+		expect(await found("邮件")).toEqual([ids[2]]);
+		expect(await found("การสั่งซื้อ")).toEqual([ids[3]]);
+		// Half typed, where the words of the whole text part elsewhere.
+		expect(await found("中国人")).toEqual([ids[4]]);
+		expect(await found("人中")).toEqual([]);
+	});
+
+	it("folds the index once for memories kept before it was folded", async () => {
+		const stub = registry();
+		const added = await stub.addMemory({ text: "Işık owns the Straße route.", kind: "fact" }, ADA);
+		if ("status" in added) throw new Error(added.message);
+		await runInDurableObject(stub, (_instance, { storage }) => {
+			// As an index written before the fold holds it, and a registry that has not run the pass.
+			const [row] = storage.sql
+				.exec<{ seq: number }>("SELECT rowid AS seq FROM memory_search")
+				.toArray();
+			storage.sql.exec("DELETE FROM memory_search WHERE rowid = ?", row?.seq);
+			storage.sql.exec(
+				"INSERT INTO memory_search (rowid, text) VALUES (?, ?)",
+				row?.seq,
+				"Işık owns the Straße route.",
+			);
+			storage.sql.exec("DELETE FROM registry_passes WHERE name = 'fold-memory-index'");
+		});
+		expect((await stub.listMemories({ search: "isik" })).memories).toEqual([]);
+		await runInDurableObject(stub, (_instance, state) => state.abort("restart")).catch(() => {});
+		const fresh = env.REGISTRY.get(stub.id);
+		const page = await fresh.listMemories({ search: "isik strasse" });
+		expect(page.memories.map((memory) => memory.id)).toEqual([added.id]);
+		expect(page.memories[0]?.text).toBe("Işık owns the Straße route.");
+	});
+
 	it("replays the replacement migration over existing memories", async () => {
 		const stub = registry();
 		const existing = await stub.addMemory(
@@ -213,10 +265,25 @@ describe("memory on the Memory page", () => {
 			storage.sql.exec("DROP TABLE mcp_tool_policy");
 			storage.sql.exec("DROP TABLE tool_calls");
 			storage.sql.exec("DROP TABLE tool_call_rules");
+			storage.sql.exec("DROP TABLE tool_call_limit_counters");
+			storage.sql.exec("DROP TABLE tool_call_limit_uses");
+			storage.sql.exec("DROP TABLE check_continuation_opt_ins");
+			storage.sql.exec("DROP TABLE check_receipts");
+			storage.sql.exec("DROP TABLE check_turns");
+			storage.sql.exec("ALTER TABLE runs DROP COLUMN check_start");
 			storage.sql.exec("DROP TABLE code_readers");
 			storage.sql.exec("ALTER TABLE repositories DROP COLUMN code_readable_at");
 			storage.sql.exec("ALTER TABLE repositories DROP COLUMN code_readable_by");
 			storage.sql.exec("ALTER TABLE repositories DROP COLUMN code_readable_installation");
+			storage.sql.exec("DROP INDEX conversations_press_idx");
+			storage.sql.exec("ALTER TABLE conversations DROP COLUMN press_key");
+			storage.sql.exec("DROP INDEX triggers_form_idx");
+			storage.sql.exec("ALTER TABLE triggers DROP COLUMN form_key");
+			storage.sql.exec("ALTER TABLE triggers DROP COLUMN schedule_error");
+			storage.sql.exec("ALTER TABLE track_report_outbox DROP COLUMN failed_at");
+			storage.sql.exec("ALTER TABLE conversations DROP COLUMN case_of");
+			storage.sql.exec("ALTER TABLE runs DROP COLUMN case_of");
+			storage.sql.exec("ALTER TABLE evaluation_drafts DROP COLUMN message");
 			storage.sql.exec("DELETE FROM __drizzle_migrations WHERE created_at >= ?", migration.when);
 		});
 		await runInDurableObject(stub, (_instance, state) => state.abort("restart")).catch(() => {});
@@ -1728,5 +1795,54 @@ describe("an agent's memory", () => {
 			action: "remembered",
 			excerpt: null,
 		});
+	});
+});
+
+describe("the evidence a note carries", () => {
+	async function noted(evidence?: string) {
+		const stub = await workspace();
+		const scout = await agent(stub);
+		const runId = await chatRun(stub, scout);
+		const outcome = await stub.rememberInRun(runId, {
+			text: "The rollout starts on Monday.",
+			kind: "fact",
+			evidence,
+		});
+		if ("status" in outcome) throw new Error(outcome.message);
+		const [listed] = (await stub.listMemories({})).memories;
+		const [recalled] = await recall(stub, runId, "rollout");
+		return { listed, recalled };
+	}
+
+	it("keeps a link as a link and hands it back with the note", async () => {
+		const url = "https://example.com/commit/abc123";
+		const { listed, recalled } = await noted(url);
+		expect(listed?.source).toEqual({ label: null, url });
+		expect(recalled?.source).toBe(url);
+	});
+
+	it("keeps other words as words, a script link among them", async () => {
+		const { listed, recalled } = await noted("javascript:alert(1)");
+		expect(listed?.source).toEqual({ label: "javascript:alert(1)", url: null });
+		expect(recalled?.source).toBe("javascript:alert(1)");
+	});
+
+	it("cuts a text that is too long and keeps the note", async () => {
+		const { listed } = await noted(`${"a".repeat(198)}😀 and more`);
+		expect(listed?.source.label).toBe(`${"a".repeat(198)}…`);
+		expect(listed?.source.url).toBeNull();
+	});
+
+	it("takes a note without evidence", async () => {
+		const { listed, recalled } = await noted();
+		expect(listed?.source).toEqual({ label: null, url: null });
+		expect(recalled?.source).toBeNull();
+	});
+
+	it("reads a note stored before there was evidence", async () => {
+		const stub = await workspace();
+		await fill(stub, 1);
+		const [old] = (await stub.listMemories({})).memories;
+		expect(old?.source).toEqual({ label: null, url: null });
 	});
 });

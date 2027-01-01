@@ -7,7 +7,9 @@ import { RelativeTime } from "#/components/time";
 import { Button } from "#/components/ui/button";
 import { VerifyEmailButton } from "#/components/verify-email";
 import { authClient } from "#/lib/auth-client";
+import { clearKeptText } from "#/lib/kept-text";
 import type { LegalLinks as LegalLinksType } from "#/lib/legal";
+import { clearPendingInvitations } from "#/lib/pending-invitation";
 import { useDocumentTitle } from "#/lib/title";
 import type { InvitationPreview } from "#/server/workspaces";
 
@@ -21,7 +23,6 @@ export function InvitationResult({
 	invitationId,
 	preview,
 	legal,
-	linkError,
 	returnTo,
 	handoffFailed = false,
 	onFinished,
@@ -29,7 +30,6 @@ export function InvitationResult({
 	invitationId: string;
 	preview: InvitationPreviewResult;
 	legal: LegalLinksType | undefined;
-	linkError?: string | undefined;
 	returnTo: string;
 	handoffFailed?: boolean;
 	onFinished?: () => void;
@@ -57,7 +57,6 @@ export function InvitationResult({
 			viewer={viewer}
 			verificationRequired={verificationRequired}
 			legal={legal}
-			linkError={linkError}
 			returnTo={returnTo}
 			handoffFailed={handoffFailed}
 			onFinished={onFinished}
@@ -71,7 +70,6 @@ function ValidInvitation({
 	viewer,
 	verificationRequired,
 	legal,
-	linkError,
 	returnTo,
 	handoffFailed,
 	onFinished,
@@ -81,7 +79,6 @@ function ValidInvitation({
 	viewer: { email: string; emailVerified: boolean } | null;
 	verificationRequired: boolean;
 	legal: LegalLinksType | undefined;
-	linkError?: string | undefined;
 	returnTo: string;
 	handoffFailed: boolean;
 	onFinished?: () => void;
@@ -112,11 +109,14 @@ function ValidInvitation({
 				toast.error("Could not switch account", { description: result.error.message });
 				return;
 			}
-			await router.invalidate();
-			await router.navigate({
+			clearKeptText();
+			clearPendingInvitations(invitationId);
+			const signIn = router.buildLocation({
 				to: "/login",
 				search: { redirect: returnTo, email: invitation.email },
 			});
+			// A new document: nothing this one has loaded stays for the next account.
+			window.location.assign(signIn.href);
 		} catch {
 			toast.error("Could not switch account", {
 				description: "Check your connection and try again.",
@@ -207,7 +207,6 @@ function ValidInvitation({
 				{intro}
 				{handoffWarning}
 				<p className="text-sm">
-					{linkError ? "That link has expired or was already used. " : ""}
 					To join, confirm that {invitation.email} is yours. We email it a link that brings you back
 					here.
 				</p>

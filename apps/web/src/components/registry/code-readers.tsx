@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useState } from "react";
 import { toast } from "sonner";
+import { CodeReads } from "#/components/registry/code-reads";
 import { DateTime } from "#/components/time";
 import { Button } from "#/components/ui/button";
 import {
@@ -19,8 +20,8 @@ import {
 	openRepositoryCode,
 	removeCodeReader,
 } from "#/lib/code-readers";
-
-const SELECT = "h-9 min-w-0 flex-1 rounded-md border bg-transparent px-2 text-sm";
+import { SELECT_CLASS } from "#/lib/select-class";
+import { cn } from "#/lib/utils";
 
 function message(error: unknown) {
 	return error instanceof Error ? error.message : "Something went wrong";
@@ -135,147 +136,156 @@ export function CodeReaders({ slug, repositoryId }: { slug: string; repositoryId
 	const chosen = state.candidates.find((entry) => entry.subject === choice) ?? null;
 
 	return (
-		<section aria-labelledby={`${id}-heading`} className="space-y-3">
-			<h2 id={`${id}-heading`} className="text-sm font-medium">
-				Readable over MCP
-			</h2>
-			<p className="text-sm text-muted-foreground">{readersIntro(AGENTS_READ_CODE)}</p>
-			{!state.offered && (
-				<p className="text-sm text-muted-foreground">
-					This server does not offer reading code over MCP yet, so nobody reads it until it does.
-				</p>
-			)}
-			{state.open ? (
-				<div className="space-y-3">
+		<>
+			<section aria-labelledby={`${id}-heading`} className="space-y-3">
+				<h2 id={`${id}-heading`} className="text-sm font-medium">
+					Readable over MCP
+				</h2>
+				<p className="text-sm text-muted-foreground">{readersIntro(AGENTS_READ_CODE)}</p>
+				{!state.offered && (
+					<p className="text-sm text-muted-foreground">
+						This server does not offer reading code over MCP yet, so nobody reads it until it does.
+					</p>
+				)}
+				{state.open ? (
+					<div className="space-y-3">
+						<div className="flex flex-wrap items-center justify-between gap-2">
+							<p className="text-sm">
+								Open
+								{state.openedAt !== null && (
+									<>
+										{" "}
+										since <DateTime at={state.openedAt} />
+										{state.openedBy && `, by ${state.openedBy}`}
+									</>
+								)}
+							</p>
+							<Button
+								variant="outline"
+								size="sm"
+								disabled={pending}
+								onClick={() =>
+									act(async () => {
+										await closeRepositoryCode({ data });
+									}, "Closed, and every reader removed")
+								}
+							>
+								Close
+							</Button>
+						</div>
+						<h3 className="text-sm font-medium">Code readers · {state.readers.length}</h3>
+						{state.readers.length === 0 ? (
+							<p className="text-sm text-muted-foreground">Nobody reads it yet.</p>
+						) : (
+							<ul className="divide-y rounded-lg border">
+								{state.readers.map((reader) => (
+									<li
+										key={reader.subject}
+										className="flex items-center justify-between gap-2 p-3 text-sm"
+									>
+										<span className="min-w-0 truncate">
+											{reader.name}
+											<span className="text-muted-foreground">
+												{reader.kind === "agent" ? ` · ${agentMark(AGENTS_READ_CODE)}` : ""} · since{" "}
+												<DateTime at={reader.grantedAt} />
+											</span>
+										</span>
+										<Button
+											variant="ghost"
+											size="sm"
+											aria-label={`Remove: ${reader.name}${reader.kind === "agent" ? ", an agent" : ""}`}
+											disabled={pending}
+											onClick={() =>
+												act(async () => {
+													await removeCodeReader({ data: { ...data, subject: reader.subject } });
+												}, `${reader.name} no longer reads it`)
+											}
+										>
+											Remove
+										</Button>
+									</li>
+								))}
+							</ul>
+						)}
+						{state.mayShare && state.candidates.length > 0 && (
+							<div className="flex gap-2">
+								<label htmlFor={`${id}-reader`} className="sr-only">
+									Member or agent
+								</label>
+								<select
+									id={`${id}-reader`}
+									className={cn(SELECT_CLASS, "w-auto min-w-0 flex-1")}
+									value={choice}
+									onChange={(event) => setChoice(event.target.value)}
+								>
+									<option value="">Choose a member or agent</option>
+									{state.candidates.map((entry) => (
+										<option key={entry.subject} value={entry.subject}>
+											{entry.kind === "agent"
+												? `${entry.name} (${agentMark(AGENTS_READ_CODE)})`
+												: entry.name}
+										</option>
+									))}
+								</select>
+								<Button
+									size="sm"
+									disabled={pending || !chosen}
+									onClick={() => setConfirming(chosen)}
+								>
+									Name reader
+								</Button>
+							</div>
+						)}
+					</div>
+				) : (
 					<div className="flex flex-wrap items-center justify-between gap-2">
-						<p className="text-sm">
-							Open
-							{state.openedAt !== null && (
-								<>
-									{" "}
-									since <DateTime at={state.openedAt} />
-									{state.openedBy && `, by ${state.openedBy}`}
-								</>
-							)}
-						</p>
+						<p className="text-sm">Closed: nobody reads its code over MCP.</p>
 						<Button
 							variant="outline"
 							size="sm"
-							disabled={pending}
+							disabled={pending || !state.mayShare}
 							onClick={() =>
 								act(async () => {
-									await closeRepositoryCode({ data });
-								}, "Closed, and every reader removed")
+									await openRepositoryCode({ data });
+								}, "Opened; now name its readers")
 							}
 						>
-							Close
+							Open
 						</Button>
 					</div>
-					<h3 className="text-sm font-medium">Code readers · {state.readers.length}</h3>
-					{state.readers.length === 0 ? (
-						<p className="text-sm text-muted-foreground">Nobody reads it yet.</p>
-					) : (
-						<ul className="divide-y rounded-lg border">
-							{state.readers.map((reader) => (
-								<li
-									key={reader.subject}
-									className="flex items-center justify-between gap-2 p-3 text-sm"
-								>
-									<span className="min-w-0 truncate">
-										{reader.name}
-										<span className="text-muted-foreground">
-											{reader.kind === "agent" ? ` · ${agentMark(AGENTS_READ_CODE)}` : ""} · since{" "}
-											<DateTime at={reader.grantedAt} />
-										</span>
-									</span>
-									<Button
-										variant="ghost"
-										size="sm"
-										disabled={pending}
-										onClick={() =>
-											act(async () => {
-												await removeCodeReader({ data: { ...data, subject: reader.subject } });
-											}, `${reader.name} no longer reads it`)
-										}
-									>
-										Remove
-									</Button>
-								</li>
-							))}
-						</ul>
-					)}
-					{state.mayShare && state.candidates.length > 0 && (
-						<div className="flex gap-2">
-							<label htmlFor={`${id}-reader`} className="sr-only">
-								Member or agent
-							</label>
-							<select
-								id={`${id}-reader`}
-								className={SELECT}
-								value={choice}
-								onChange={(event) => setChoice(event.target.value)}
+				)}
+				<Dialog open={confirming !== null} onOpenChange={(open) => !open && setConfirming(null)}>
+					<DialogContent>
+						<DialogHeader>
+							<DialogTitle>Name {confirming?.name} a reader?</DialogTitle>
+							<DialogDescription>
+								{confirming && readerWarning(confirming.kind, state.offered)}
+							</DialogDescription>
+						</DialogHeader>
+						<DialogFooter>
+							<Button variant="ghost" onClick={() => setConfirming(null)}>
+								Cancel
+							</Button>
+							<Button
+								disabled={pending}
+								onClick={() => {
+									const reader = confirming;
+									setConfirming(null);
+									if (!reader) return;
+									setChoice("");
+									void act(async () => {
+										await addCodeReader({ data: { ...data, subject: reader.subject } });
+									}, `${reader.name} is named a reader`);
+								}}
 							>
-								<option value="">Choose a member or agent</option>
-								{state.candidates.map((entry) => (
-									<option key={entry.subject} value={entry.subject}>
-										{entry.kind === "agent"
-											? `${entry.name} (${agentMark(AGENTS_READ_CODE)})`
-											: entry.name}
-									</option>
-								))}
-							</select>
-							<Button size="sm" disabled={pending || !chosen} onClick={() => setConfirming(chosen)}>
 								Name reader
 							</Button>
-						</div>
-					)}
-				</div>
-			) : (
-				<div className="flex flex-wrap items-center justify-between gap-2">
-					<p className="text-sm">Closed: nobody reads its code over MCP.</p>
-					<Button
-						variant="outline"
-						size="sm"
-						disabled={pending || !state.mayShare}
-						onClick={() =>
-							act(async () => {
-								await openRepositoryCode({ data });
-							}, "Opened; now name its readers")
-						}
-					>
-						Open
-					</Button>
-				</div>
-			)}
-			<Dialog open={confirming !== null} onOpenChange={(open) => !open && setConfirming(null)}>
-				<DialogContent>
-					<DialogHeader>
-						<DialogTitle>Name {confirming?.name} a reader?</DialogTitle>
-						<DialogDescription>
-							{confirming && readerWarning(confirming.kind, state.offered)}
-						</DialogDescription>
-					</DialogHeader>
-					<DialogFooter>
-						<Button variant="ghost" onClick={() => setConfirming(null)}>
-							Cancel
-						</Button>
-						<Button
-							disabled={pending}
-							onClick={() => {
-								const reader = confirming;
-								setConfirming(null);
-								if (!reader) return;
-								setChoice("");
-								act(async () => {
-									await addCodeReader({ data: { ...data, subject: reader.subject } });
-								}, `${reader.name} is named a reader`);
-							}}
-						>
-							Name reader
-						</Button>
-					</DialogFooter>
-				</DialogContent>
-			</Dialog>
-		</section>
+						</DialogFooter>
+					</DialogContent>
+				</Dialog>
+			</section>
+			{/* Behind the switch of the code tools: a server that does not offer them shows no list. */}
+			{state.offered && <CodeReads slug={slug} repositoryId={repositoryId} />}
+		</>
 	);
 }

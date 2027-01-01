@@ -656,6 +656,7 @@ describe("a conversation with a sandbox", () => {
 		// The head, branch and state are what a review of the run's work is made for.
 		expect(run?.pullRequest).toEqual({
 			repository: "acme/site",
+			oracle: "clean",
 			number: 12,
 			url: "https://github.com/acme/site/pull/12",
 			head: "1".repeat(40),

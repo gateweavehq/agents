@@ -21,6 +21,7 @@
  * here changes the row and the index together, inside the caller's transaction.
  */
 import {
+	foldedText,
 	MEMORY_LIMITS,
 	MEMORY_NOTICE,
 	MEMORY_OWN_SCOPES,
@@ -32,6 +33,7 @@ import {
 	type MemoryScope,
 	type MemoryState,
 	type memoryEditInput,
+	memoryEvidence,
 	memoryExcerpt,
 	type memoryFilter,
 	type memoryInput,
@@ -93,7 +95,27 @@ function refused(message: string): MemoryRefusal {
 }
 
 function indexMemory(db: Db, seq: number, body: string): void {
-	db.run(sql`insert into memory_search (rowid, text) values (${seq}, ${body})`);
+	db.run(sql`insert into memory_search (rowid, text) values (${seq}, ${foldedText(body)})`);
+}
+
+/** The one-time pass that folds what the index held before `foldedText`. */
+export const FOLD_MEMORY_INDEX = "fold-memory-index";
+
+/**
+ * Indexes again, folded, every memory the index holds: at most the live and forgotten limits, in
+ * the pass's one write. Search finds them as before until it commits, and folded after.
+ */
+export function foldMemoryIndex(db: Db): void {
+	const rows = db.all<{ seq: number; text: string }>(
+		sql`select rowid as seq, text from memory_search`,
+	);
+	for (const row of rows) {
+		unindexMemory(db, row.seq);
+		db.run(
+			sql`insert into memory_search (rowid, text) values (${row.seq}, ${foldedText(row.text)})`,
+		);
+	}
+	if (rows.length > 0) mergeIndex(db);
 }
 
 function unindexMemory(db: Db, seq: number): void {
@@ -778,6 +800,7 @@ export function rememberInRun(
 			topicKey: replacement.topicKey,
 			supersedes: input.supersedes,
 			expiresAt: input.expiresAt,
+			...memoryEvidence(input.evidence),
 			trusted,
 			createdAt: now,
 			updatedAt: now,

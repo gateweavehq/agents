@@ -18,7 +18,7 @@ sandboxes. The rest is in [self-hosting.md](self-hosting.md).
   cent. [first-pull-request.md](first-pull-request.md#what-cloudflares-plans-say) lists what else
   the plans change.
 - [Git](https://git-scm.com/downloads).
-- [Node.js](https://nodejs.org) 24, the version in `.node-version`, and
+- [Node.js](https://nodejs.org) 26, the version in `.node-version`, and
   [Bun](https://bun.com/docs/installation) 1.5, the version `packageManager` names in
   `package.json`.
 - A browser, for signing in to Cloudflare and for Agents itself.
@@ -199,7 +199,8 @@ Docker is not needed: sandboxes are off until you turn them on.
    <summary>Expected output</summary>
 
    You are signed in at once, and the page you land on is `/`, titled **Workspaces**, with "Signed in
-   as" and your address under it and "You are not in any workspace yet." below.
+   as" and your address under it and "You are not in any workspace yet. If someone invited you, open
+   the link they sent." below.
 
    </details>
 

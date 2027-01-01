@@ -97,6 +97,24 @@ describe("gemini cli adapter", () => {
 		expect(detection.problems).toEqual([]);
 	});
 
+	it("keeps a custom context file by blob and size without reading structured settings", () => {
+		const tree = repo({
+			".gemini/settings.json": JSON.stringify({
+				context: { fileName: ["CONTEXT.yaml", "settings.json", ".env.local"] },
+			}),
+			"CONTEXT.yaml": null,
+			"tools/settings.json": '{"apiKey":"private-setting"}',
+			".env.local": null,
+		});
+		const detection = geminiCli.detect(tree);
+		expectValid(detection);
+		expect(agentOf(detection).assets).toEqual([".gemini/settings.json", "CONTEXT.yaml"]);
+		expect(assetOf(detection, "CONTEXT.yaml").files).toEqual([
+			{ path: "CONTEXT.yaml", ...tree.get("CONTEXT.yaml") },
+		]);
+		expect(JSON.stringify(detection)).not.toContain("private-setting");
+	});
+
 	it("reads custom commands as prompts, namespaced by folder", () => {
 		const detection = geminiCli.detect(
 			repo({

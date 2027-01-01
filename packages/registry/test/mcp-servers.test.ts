@@ -169,8 +169,14 @@ describe("MCP servers", () => {
 		// The server's page lists the agents that use it.
 		expect((await stub.getAsset(acme))?.agents.map((reader) => reader.id)).toEqual([agent.id]);
 
-		// A server that leaves the library stays pinned where it was, and cannot be pinned anew.
-		await stub.removeFromLibrary(acme);
+		// A server an agent uses cannot leave the library.
+		await expect(inside(stub, (instance) => instance.removeFromLibrary(acme))).rejects.toThrow(
+			"acme is still used by",
+		);
+		// One that left it earlier stays pinned where it was, and cannot be pinned anew.
+		await runInDurableObject(stub, (_, state) => {
+			state.storage.sql.exec("UPDATE assets SET removed_at = ? WHERE id = ?", Date.now(), acme);
+		});
 		expect(await saveAgent(stub, agent.id, input)).toMatchObject({ id: agent.id });
 		expect((await stub.getAgent(agent.id))?.definition?.mcpServers[0]?.removed).toBe(true);
 		await inside(stub, (instance) => {
@@ -705,7 +711,9 @@ describe("secrets in MCP servers' headers", () => {
 	const passes = (stub: Stub) =>
 		runInDurableObject(stub, (_instance: RegistryDO, state) =>
 			state.storage.sql
-				.exec<{ name: string; failure: string | null }>("SELECT name, failure FROM registry_passes")
+				.exec<{ name: string; failure: string | null }>(
+					"SELECT name, failure FROM registry_passes WHERE name = 'bind-unsent-secrets'",
+				)
 				.toArray(),
 		);
 

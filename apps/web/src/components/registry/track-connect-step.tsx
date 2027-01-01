@@ -20,12 +20,12 @@ import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { useWorkspace } from "#/components/workspace/context";
 import { getModels, getRepositories } from "#/lib/registry";
+import { SELECT_CLASS } from "#/lib/select-class";
 import { beginTrackConnect } from "#/lib/track-connect";
 
 /** Where Gateweave Cloud's Track is, which most people use. */
 export const GATEWEAVE_TRACK = "https://track.gateweave.com";
 
-const SELECT = "h-9 w-full rounded-md border bg-transparent px-2 text-sm";
 const OTHER = "\u0000other";
 
 /** A model to start from for each provider, if the provider lists it: coding takes a capable one, triage a fast one. */
@@ -213,7 +213,7 @@ export function TrackConnectStep({
 						id={`${purpose}-repository`}
 						value={repositoryId}
 						onChange={(event) => setRepositoryId(event.target.value)}
-						className={SELECT}
+						className={SELECT_CLASS}
 						disabled={!repositories || repositories.length === 0}
 						required
 					>
@@ -237,7 +237,7 @@ export function TrackConnectStep({
 						id="connect-engine"
 						value={engine}
 						onChange={(event) => chooseEngine(event.target.value as AgentEngine)}
-						className={SELECT}
+						className={SELECT_CLASS}
 					>
 						{AGENT_ENGINES.map((option) => (
 							<option key={option} value={option}>
@@ -258,7 +258,7 @@ export function TrackConnectStep({
 						id="connect-provider"
 						value={provider}
 						onChange={(event) => setProvider(event.target.value as ModelProvider)}
-						className={SELECT}
+						className={SELECT_CLASS}
 					>
 						{providers.map((option) => (
 							<option key={option} value={option}>
@@ -281,7 +281,7 @@ export function TrackConnectStep({
 							placeholder={models === null ? "Asking for the models…" : "A model's id"}
 							spellCheck={false}
 							maxLength={200}
-							className="font-mono text-xs"
+							className="font-mono"
 							required
 						/>
 					) : (
@@ -294,7 +294,7 @@ export function TrackConnectStep({
 									setModel("");
 								} else setModel(event.target.value);
 							}}
-							className={SELECT}
+							className={SELECT_CLASS}
 						>
 							{list.map((option) => (
 								<option key={option.id} value={option.id}>

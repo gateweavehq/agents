@@ -69,7 +69,7 @@ export function EditFiles({
 						onChange={(event) =>
 							setDrafts((previous) => new Map(previous).set(file.path, event.target.value))
 						}
-						className="min-h-64 font-mono text-xs leading-relaxed"
+						className="min-h-64 font-mono md:text-xs leading-relaxed"
 						spellCheck={false}
 					/>
 				</div>

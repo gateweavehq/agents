@@ -4,6 +4,7 @@
  * gateway with a bug cannot store something the pages would choke on.
  */
 import * as v from "valibot";
+import { PULL_REQUEST_ORACLES } from "./check-continuation";
 import { FILES_WITH_SANDBOX } from "./files";
 import { canonicalJson, type McpToolDefinition, mcpToolDefinitionsSize } from "./mcp-tools";
 import { canonicalGitHubId, registryRowId } from "./review-continuation";
@@ -1113,7 +1114,7 @@ export const toolCallReport = object({
 	outputBytes: v.nullable(byteCount()),
 	/** The rule that decided the call, when one did; never its conditions. */
 	ruleId: v.optional(v.nullable(pipe(string(), minLength(1), maxLength(64)))),
-	ruleEffect: v.optional(v.nullable(picklist(["refuse", "allow"]))),
+	ruleEffect: v.optional(v.nullable(picklist(["refuse", "allow", "limit"]))),
 });
 export type ToolCallReport = v.InferInput<typeof toolCallReport>;
 
@@ -1204,6 +1205,7 @@ export const runPullRequest = pipe(
 		state: v.optional(picklist(["open", "closed", "merged"])),
 		draft: v.optional(boolean()),
 		draftReason: v.optional(pipe(string(), maxLength(2000))),
+		oracle: v.optional(picklist(PULL_REQUEST_ORACLES)),
 	}),
 	// The app links to it, so it must be the pull request's page on GitHub and nothing else.
 	refine(

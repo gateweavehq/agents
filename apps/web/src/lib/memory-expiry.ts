@@ -1,12 +1,8 @@
 /** The last day a memory is recalled, as the Memory page's form reads and writes it. */
 
-/** A day as a date input holds it, in the browser's own time zone. */
-export function dayOf(time: number | null): string {
-	if (time === null) return "";
-	const date = new Date(time);
-	const pad = (value: number) => String(value).padStart(2, "0");
-	return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-}
+import { dayOf, formatInZone } from "./dates";
+
+export { dayOf };
 
 /** The end of that day, so a memory lasts through the day someone chose. */
 function endOf(day: string): number | null {
@@ -21,4 +17,18 @@ function endOf(day: string): number | null {
  */
 export function expiryOf(day: string, was: number | null): number | null {
 	return day === dayOf(was) ? was : endOf(day);
+}
+
+/**
+ * What the form says beside that day: whose day a new one is, and when the memory stops being
+ * recalled, in the browser's time zone. A kept end can be another hour than the end of a day
+ * there, as when someone in another zone chose it. Only the browser knows the zone, so this
+ * belongs in what the server does not render.
+ */
+export function expiryNote(day: string, was: number | null): string {
+	const { timeZone } = Intl.DateTimeFormat().resolvedOptions();
+	const whose = `A day you choose lasts until 11:59 PM in your time zone, ${timeZone}.`;
+	const end = expiryOf(day, was);
+	if (end === null) return whose;
+	return `${whose} Recalled until ${formatInZone(end, timeZone, { year: true })}.`;
 }

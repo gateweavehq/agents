@@ -6,19 +6,24 @@ import { DemoOpening, useOpeningActive } from "#/components/demo/demo-opening";
 import { Button } from "#/components/ui/button";
 import { Toaster } from "#/components/ui/sonner";
 import { Notice } from "#/components/workspace/notice";
+import { PRODUCT_TITLE, useDocumentTitle } from "#/lib/title";
 import appCss from "../styles.css?url";
+
+const DESCRIPTION =
+	"See which AI agents work in which repositories, and keep their setup in one place.";
 
 export const Route = createRootRoute({
 	head: () => ({
 		meta: [
 			{ charSet: "utf-8" },
 			{ name: "viewport", content: "width=device-width, initial-scale=1" },
-			{ title: "Gateweave Agents" },
-			{
-				name: "description",
-				content:
-					"See which AI agents work in which repositories, and keep their setup in one place.",
-			},
+			{ title: PRODUCT_TITLE },
+			{ name: "description", content: DESCRIPTION },
+			// What a shared link shows. Text only: there is no picture made for it.
+			{ property: "og:type", content: "website" },
+			{ property: "og:title", content: PRODUCT_TITLE },
+			{ property: "og:description", content: DESCRIPTION },
+			{ name: "twitter:card", content: "summary" },
 		],
 		links: [
 			{ rel: "stylesheet", href: appCss },
@@ -58,6 +63,7 @@ function RootDocument({ children }: { children: ReactNode }) {
 }
 
 function NotFound() {
+	useDocumentTitle("Page not found");
 	return (
 		<main className="grid min-h-svh place-items-center">
 			<Notice

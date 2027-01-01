@@ -17,8 +17,9 @@ import {
 	zodParse,
 } from "@gateweave/agents-model/schema";
 import * as v from "valibot";
-import { GitHubError, request } from "./app";
+import { GitHubError, request, send } from "./app";
 import type { RepositoryName } from "./contents";
+import { pagination } from "./review-admission";
 
 /** GitHub lists at most this many files of a pull request, 100 to a page. */
 export const PULL_FILES_LIMIT = 3000;
@@ -51,6 +52,73 @@ const fileSchema = object({
 });
 const fileList = array(fileSchema);
 const compareSchema = object({ merge_base_commit: object({ sha: objectId }) });
+
+const listedPull = object({
+	number: pipe(integer(), gtValue(0)),
+	title: string(),
+	user: v.nullable(object({ login: string() })),
+	draft: v.optional(boolean()),
+	head: object({ sha: objectId }),
+	base: object({ sha: objectId }),
+	updated_at: string(),
+});
+const pullList = array(listedPull);
+
+/** Pull requests on one page of a list, and the most pages one list is followed for. */
+export const PULL_LIST_PAGE = 30;
+export const PULL_LIST_MAX_PAGES = 20;
+
+/** One row of a repository's list of pull requests. */
+export interface ListedPull {
+	number: number;
+	title: string;
+	/** Null when GitHub names no account, as for one that was deleted. */
+	author: string | null;
+	draft: boolean;
+	head: string;
+	base: string;
+	updatedAt: string;
+}
+
+/**
+ * One page of a repository's pull requests, newest first. `seen` holds the numbers the earlier
+ * pages gave: a number listed twice, within the page or across them, fails the read, and so does
+ * a Link that does not lead to the very next page. The URL in Link is never requested.
+ */
+export async function listPulls(
+	token: string,
+	repository: RepositoryName,
+	state: "open" | "closed" | "all",
+	page: number,
+	seen: readonly number[] = [],
+): Promise<{ pulls: ListedPull[]; more: boolean }> {
+	const response = await send(
+		`${repositoryPath(repository)}/pulls?state=${state}&per_page=${PULL_LIST_PAGE}&page=${page}`,
+		token,
+	);
+	const listed = zodParse(pullList, await response.json());
+	const links = pagination(response.headers.get("link"), page);
+	if (links === null || (links.next && listed.length === 0)) {
+		throw new GitHubError(502, "GitHub's list of pull requests does not lead onwards");
+	}
+	const numbers = new Set(seen);
+	for (const { number } of listed) {
+		if (numbers.has(number)) throw new GitHubError(502, "GitHub listed a pull request twice");
+		numbers.add(number);
+	}
+	return {
+		more: links.next,
+		pulls: listed.map((pull) => ({
+			number: pull.number,
+			title: pull.title,
+			author: pull.user?.login ?? null,
+			draft: pull.draft ?? false,
+			head: pull.head.sha,
+			base: pull.base.sha,
+			updatedAt: pull.updated_at,
+		})),
+	};
+}
 
 /** GitHub's answers this file reads, for the test that reads them as zod did. */
 export const codePullSchemas = { pullSchema, fileList, compareSchema };

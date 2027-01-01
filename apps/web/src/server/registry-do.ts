@@ -14,7 +14,7 @@ import {
 	type ToolRuleEvent,
 	type TriggerTurnOutcome,
 } from "@gateweave/agents-model";
-import { objectsIn, RegistryDO as Registry } from "@gateweave/agents-registry";
+import { type AlarmStep, objectsIn, RegistryDO as Registry } from "@gateweave/agents-registry";
 import { conversationName, destroyConversationObject } from "@gateweave/agents-runtime";
 import { getAgentByName } from "agents";
 import { and, eq, sql } from "drizzle-orm";
@@ -24,7 +24,9 @@ import { schema } from "./db";
 import { fillSandbox } from "./demo/fill";
 import { assertDemo, demoEnabled, OFF_IN_DEMO } from "./demo/mode";
 import { mailer } from "./email";
+import { sendOnce } from "./email/send-once";
 import { modelKeyCapEmail, sandboxBudgetEmail, sandboxMinutesEmail } from "./email/templates";
+import { clearAlarmStep, noteAlarmStep } from "./job-health";
 import { runsPage } from "./runs-page";
 
 /** What the public demo answers in place of something it has off. */
@@ -46,6 +48,17 @@ function offInDemo() {
 export class RegistryDO extends Registry {
 	protected override standInTurns(): boolean {
 		return demoEnabled();
+	}
+
+	protected override async alarmStepFailed(step: AlarmStep, inARow: number): Promise<void> {
+		// An object reached only by its id names no workspace to keep the note under.
+		const workspaceId = this.ctx.id.name;
+		if (workspaceId) await noteAlarmStep(db, workspaceId, step, inARow);
+	}
+
+	protected override async alarmStepWorked(step: AlarmStep, inARow: number): Promise<void> {
+		const workspaceId = this.ctx.id.name;
+		if (workspaceId) await clearAlarmStep(db, workspaceId, step, inARow);
 	}
 
 	protected override sampleAllowed(): boolean {
@@ -190,8 +203,11 @@ export class RegistryDO extends Registry {
 
 	protected override async sandboxBudgetPassed(passed: SandboxBudgetPassed): Promise<void> {
 		await super.sandboxBudgetPassed(passed);
+		// A warning that waited for an address is old once the whole budget is spent.
+		if (passed.share < 100 && passed.spent >= passed.budget) return;
 		const to = this.env.SANDBOX_ALERT_EMAIL?.trim();
-		if (!to || !mailer) return;
+		// Thrown, so that the meter takes the share back and an address set later still hears of it.
+		if (!to || !mailer) throw new Error("There is nowhere to send the sandbox budget alert");
 		await mailer.send({
 			to,
 			...sandboxBudgetEmail({ ...passed, server: hostOf(this.env.BETTER_AUTH_URL) }),
@@ -213,18 +229,20 @@ export class RegistryDO extends Registry {
 			.where(
 				and(
 					eq(member.organizationId, workspaceId),
+					eq(user.emailVerified, true),
 					sql`instr(',' || ${member.role} || ',', ',owner,') > 0`,
 				),
 			);
+		// Thrown, so that the claim is given back while nobody can be told.
+		if (owners.length === 0) throw new Error("No owner has a confirmed address");
 		const server = hostOf(this.env.BETTER_AUTH_URL);
-		const deliveries = await Promise.allSettled(
-			owners.map(({ email, workspace }) =>
+		await sendOnce(
+			this.ctx.storage.kv,
+			`sandbox-minutes-alert:${passed.month}:${passed.share}`,
+			owners,
+			({ email, workspace }) =>
 				sender.send({ to: email, ...sandboxMinutesEmail({ ...passed, workspace, server }) }),
-			),
 		);
-		if (deliveries.some(({ status }) => status === "rejected")) {
-			throw new Error("A workspace's sandbox minutes alert could not be sent");
-		}
 	}
 
 	protected override async modelKeyCapPassed(passed: ModelKeyCapPassed): Promise<void> {
@@ -242,21 +260,19 @@ export class RegistryDO extends Registry {
 			.where(
 				and(
 					eq(member.organizationId, workspaceId),
+					eq(user.emailVerified, true),
 					sql`(instr(',' || ${member.role} || ',', ',owner,') > 0 or instr(',' || ${member.role} || ',', ',admin,') > 0)`,
 				),
 			);
+		if (admins.length === 0) throw new Error("No owner or admin has a confirmed address");
 		const server = hostOf(this.env.BETTER_AUTH_URL);
-		const deliveries = await Promise.allSettled(
-			admins.map(async ({ email, workspace }) => {
-				const delivered = `model-key-cap-alert:${passed.kind}:${passed.period}:${passed.share}:${email}`;
-				if (this.ctx.storage.kv.get(delivered)) return;
-				await sender.send({ to: email, ...modelKeyCapEmail({ ...passed, workspace, server }) });
-				this.ctx.storage.kv.put(delivered, true);
-			}),
+		await sendOnce(
+			this.ctx.storage.kv,
+			`model-key-cap-alert:${passed.kind}:${passed.period}:${passed.share}`,
+			admins,
+			({ email, workspace }) =>
+				sender.send({ to: email, ...modelKeyCapEmail({ ...passed, workspace, server }) }),
 		);
-		if (deliveries.some(({ status }) => status === "rejected")) {
-			throw new Error("A workspace's model-key cap alert could not be sent");
-		}
 	}
 
 	/** A pinned MCP tool definition change, in the workspace's audit log. */
@@ -361,6 +377,26 @@ export class RegistryDO extends Registry {
 			.where(eq(schema.organization.id, workspaceId))
 			.get();
 		return conversation.triggerTurn(text, workspace ? runsPage(workspace.slug) : null, attemptId);
+	}
+
+	/** Takes a failed check's turn in the conversation that owns the pull request. */
+	protected override async startCheckTurn({
+		conversationId,
+		receiptId,
+		attemptId,
+		text,
+	}: Parameters<Registry["startCheckTurn"]>[0]): Promise<TriggerTurnOutcome> {
+		// Each registry is named for its workspace (`registryFor`).
+		const workspaceId = this.ctx.id.name;
+		if (!workspaceId) return { runId: null, error: "This registry does not know its workspace" };
+		if (this.workspaceIsDeleted()) return { runId: null, error: "This workspace was deleted" };
+		// The demo reaches nothing outside, and starts nothing on a webhook's word.
+		if (demoEnabled()) return { runId: null, error: OFF_IN_DEMO };
+		const conversation = await getAgentByName(
+			objectsIn(this.env.CONVERSATIONS, this.ctx.id.jurisdiction),
+			conversationName(workspaceId, conversationId),
+		);
+		return conversation.checkTurn(receiptId, attemptId, text);
 	}
 
 	/** Begins a review's run in the conversation the alarm opened for it. */

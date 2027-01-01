@@ -1,7 +1,7 @@
 import { useAgentChat } from "@cloudflare/ai-chat/react";
 import type { ChangesPartData } from "@gateweave/agents-model";
 import { PULL_REQUEST_TOOL, SESSION_ENDED, type TeamEdgeKind } from "@gateweave/agents-model";
-import { Link } from "@tanstack/react-router";
+import { getRouteApi, Link } from "@tanstack/react-router";
 import { useAgent } from "agents/react";
 import { getToolName, type UIMessage } from "ai";
 import {
@@ -19,17 +19,21 @@ import {
 	type ComponentType,
 	type FormEvent,
 	type KeyboardEvent,
+	type MouseEvent,
 	useCallback,
 	useEffect,
+	useMemo,
 	useRef,
 	useState,
 } from "react";
 import { EDGE_STYLES } from "#/components/registry/team-graph";
+import { replyEnding } from "#/components/runs/run-labels";
 import { Button } from "#/components/ui/button";
 import { Textarea } from "#/components/ui/textarea";
 import { useWorkspace } from "#/components/workspace/context";
 import { changesOf } from "#/lib/changes-part";
 import { edgeRunsOf } from "#/lib/edge-part";
+import { keepText, keptKey, readKept } from "#/lib/kept-text";
 import { type PendingTurn, pendingTurnAfter, stopFrame } from "#/lib/pending-turn";
 import { runIdOf } from "#/lib/run-part";
 import { type RunSummary, runSummary } from "#/lib/runs";
@@ -47,9 +51,12 @@ import { isMarkedTriggerMessage, readTriggerMessage } from "#/lib/trigger-messag
 import { turnProgressOf } from "#/lib/turn-progress";
 import { formatCost, formatTokens } from "#/lib/usage";
 import { cn } from "#/lib/utils";
+import { ActionContext } from "./action-context";
 import { ChooseContext } from "./choose-context";
 import { CopyButton, Markdown } from "./markdown";
 import { TriggerCard, TriggerText } from "./trigger-card";
+
+const chatRoute = getRouteApi("/$workspace/chat");
 
 interface ConversationProps {
 	slug: string;
@@ -63,6 +70,9 @@ interface ConversationProps {
 
 /** A new socket closed sooner than this after the last one would close the next one too. */
 const REOPEN_AT_MOST_EVERY_MS = 5_000;
+
+/** A press this soon after another is the same one, doubled. */
+const SECOND_PRESS_MS = 500;
 
 /** Why this conversation cannot go on in this page. */
 type Ended = "signed-out" | "no-access";
@@ -91,7 +101,11 @@ export function ConversationView(props: ConversationProps) {
 	// until the component that read it has gone, so a new one mounted in its place would get the
 	// messages from when the page opened.
 	const [betweenSockets, setBetweenSockets] = useState(false);
-	const [draft, setDraft] = useState("");
+	// What is being written survives loading the page again, as after a release.
+	const { userId } = useWorkspace();
+	const keptAt = keptKey(userId, `chat:${props.conversationId}`);
+	const [draft, setDraft] = useState(() => readKept(keptAt));
+	useEffect(() => keepText(keptAt, draft), [keptAt, draft]);
 	const [notSent, setNotSent] = useState(false);
 	const [ended, setEnded] = useState<Ended | null>(null);
 	const reopenedAt = useRef(0);
@@ -273,6 +287,20 @@ function LiveConversation({
 		(pending !== null && !answering) ||
 		(sent && !isStreaming && messages.at(-1)?.role === "user") ||
 		(isStreaming && !replyBegan);
+	// What the newest turn of this page came to, for who hears the page rather than sees it.
+	const [turn, setTurn] = useState<"taken" | "begun" | "stopped" | null>(null);
+	const replying = busy && !waiting && replyBegan;
+	useEffect(() => {
+		if (busy) setTurn(replying ? "begun" : "taken");
+	}, [busy, replying]);
+	const heard = busy
+		? `${agentName} is replying`
+		: error || closed || turn === null || (turn === "taken" && !replyBegan)
+			? // A turn that ended before its reply began, as when another page stopped it, says nothing.
+				""
+			: turn === "stopped"
+				? "Stopped"
+				: `${agentName} replied`;
 	const end = useRef<HTMLDivElement>(null);
 	// The refused words went into the list as soon as they were sent, and are back in the box now.
 	const shown =
@@ -297,6 +325,9 @@ function LiveConversation({
 
 	// A choice an agent offers goes into the box, after what is there, and waits to be sent. It must
 	// stay the same function while someone types, or each key would draw every reply again.
+	// The agents the chat's own page already loaded: drawing a button asks the server for nothing.
+	const agents = chatRoute.useLoaderData()?.agents;
+	const actions = useMemo(() => (agents ? { slug, agents } : null), [slug, agents]);
 	const typed = useRef(draft);
 	typed.current = draft;
 	const choose = useCallback(
@@ -329,6 +360,22 @@ function LiveConversation({
 		// The hook stops the turns it sent or picked up; one still waiting to begin is named here.
 		if (pending?.id) agent.send(stopFrame(pending.id));
 		void stop();
+		setTurn("stopped");
+	}
+
+	// Send and Stop are one button, so that the focus stays on it when one becomes the other.
+	const off = busy
+		? // A turn the server did not name can be stopped once its reply begins.
+			!answering && pending?.id === null
+		: disabled || Boolean(closed) || !draft.trim();
+	const pressedAt = useRef(Number.NEGATIVE_INFINITY);
+
+	function onPress(event: MouseEvent<HTMLButtonElement>) {
+		// The second press of a double one was meant for what the button did before the first.
+		if (off || event.timeStamp - pressedAt.current < SECOND_PRESS_MS) return;
+		pressedAt.current = event.timeStamp;
+		if (busy) stopTurn();
+		else void send();
 	}
 
 	function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
@@ -340,6 +387,10 @@ function LiveConversation({
 
 	return (
 		<>
+			{/* Always there, so that what it comes to say is read out. */}
+			<p role="status" className="sr-only">
+				{heard}
+			</p>
 			<div className="min-h-0 flex-1 overflow-y-auto">
 				<section aria-label="Messages" className="mx-auto max-w-3xl space-y-6 px-4 py-6 sm:px-6">
 					{shown.length === 0 && (
@@ -347,18 +398,21 @@ function LiveConversation({
 							Write to {agentName} below.
 						</p>
 					)}
-					<ChooseContext value={disabled || ended !== null ? null : choose}>
-						{shown.map((message, index) => (
-							<Message
-								key={message.id}
-								message={message}
-								agentName={agentName}
-								members={members}
-								first={index === 0}
-								slug={slug}
-							/>
-						))}
-					</ChooseContext>
+					<ActionContext value={ended !== null ? null : actions}>
+						<ChooseContext value={disabled || ended !== null ? null : choose}>
+							{shown.map((message, index) => (
+								<Message
+									key={message.id}
+									message={message}
+									agentName={agentName}
+									members={members}
+									first={index === 0}
+									slug={slug}
+									receiving={!closed && (isStreaming || isRecovering) && index === shown.length - 1}
+								/>
+							))}
+						</ChooseContext>
+					</ActionContext>
 					{(waiting || progress !== null) && !closed && (
 						<p className="text-sm text-muted-foreground" aria-live="polite">
 							{progress ?? `${agentName} is thinking…`}
@@ -430,33 +484,21 @@ function LiveConversation({
 						// It grows with its text, so a choice put into it can be read whole before it is sent.
 						className="field-sizing-content max-h-48 min-h-10 resize-none"
 					/>
-					{busy ? (
-						<Button
-							type="button"
-							size="icon"
-							variant="outline"
-							onClick={stopTurn}
-							// A turn the server did not name can be stopped once its reply begins.
-							disabled={!answering && pending?.id === null}
-							title={
-								!answering && pending?.id === null
-									? "It can be stopped once the reply begins"
-									: undefined
-							}
-							aria-label="Stop"
-						>
-							<Square />
-						</Button>
-					) : (
-						<Button
-							type="submit"
-							size="icon"
-							disabled={disabled || Boolean(closed) || !draft.trim()}
-							aria-label="Send"
-						>
-							<ArrowUp />
-						</Button>
-					)}
+					<Button
+						type="button"
+						size="icon"
+						variant={busy ? "outline" : "default"}
+						onClick={onPress}
+						// Held down, Enter would press it again and again.
+						onKeyDown={(event) => event.repeat && event.preventDefault()}
+						// Not `disabled`, which would take the focus from it: `onPress` refuses instead.
+						aria-disabled={off}
+						className="aria-disabled:pointer-events-none aria-disabled:opacity-50"
+						title={busy && off ? "It can be stopped once the reply begins" : undefined}
+						aria-label={busy ? "Stop" : "Send"}
+					>
+						{busy ? <Square /> : <ArrowUp />}
+					</Button>
 				</div>
 				{demo && (
 					<p className="mx-auto mt-2 max-w-3xl text-xs text-muted-foreground">
@@ -507,6 +549,7 @@ function Message({
 	first = false,
 	triggerName = null,
 	slug = null,
+	receiving = false,
 }: {
 	message: UIMessage;
 	agentName: string;
@@ -516,6 +559,8 @@ function Message({
 	triggerName?: string | null;
 	/** The workspace's slug, for the link to a reply's run; none where runs are not linked. */
 	slug?: string | null;
+	/** Whether this reply is still arriving. */
+	receiving?: boolean;
 }) {
 	const mine = message.role === "user";
 	const text = message.parts
@@ -584,7 +629,13 @@ function Message({
 						})}
 					</ul>
 				)}
-				{mine ? text : text && <Markdown parts>{text}</Markdown>}
+				{mine
+					? text
+					: text && (
+							<Markdown parts receiving={receiving}>
+								{text}
+							</Markdown>
+						)}
 				{!mine && changes && <ChangesCard changes={changes} />}
 				{!mine && slug && runId && <RunLine slug={slug} runId={runId} />}
 			</div>
@@ -652,10 +703,10 @@ function RunLine({ slug, runId }: { slug: string; runId: string }) {
 				if (!live) return;
 				setRun(summary);
 				// A reply mounts while its turn still streams, so its run's numbers move until it ends.
-				if (summary?.status === "running") timer = setTimeout(load, RUN_POLL_MS);
+				if (summary?.status === "running") timer = setTimeout(() => void load(), RUN_POLL_MS);
 			} catch {
 				// A dropped request says nothing of the run: keep the last reading and try again.
-				if (live) timer = setTimeout(load, RUN_POLL_MS);
+				if (live) timer = setTimeout(() => void load(), RUN_POLL_MS);
 			}
 		};
 		void load();
@@ -670,6 +721,7 @@ function RunLine({ slug, runId }: { slug: string; runId: string }) {
 			{run.steps} {run.steps === 1 ? "step" : "steps"} · {formatTokens(run.inputTokens)} in ·{" "}
 			{formatTokens(run.outputTokens)} out
 			{run.cost !== null && ` · ${formatCost(run.cost)}`}
+			{replyEnding(run.status) && ` · ${replyEnding(run.status)}`}
 			{" · "}
 			<Link
 				to="/$workspace/runs/$runId"

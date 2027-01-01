@@ -250,11 +250,26 @@ export function describeFailure(
 		return `${name} refused the workspace's key. An owner or admin can check it in Settings.`;
 	}
 	if (status === 404) return `${name} has no model ${agent.model} for the workspace's key.`;
+	// Waiting never helps an account without credit, so it does not get the advice to try again.
+	if (status === 402 || saysOutOfCredit(cause)) {
+		return `The ${name} account behind the workspace's key is out of credit. Whoever pays for it can check its billing.`;
+	}
 	if (status === 429) return `${name} is limiting the workspace's requests. Try again shortly.`;
 	if (status !== undefined && status >= 500) {
 		return `${name} could not answer just now. Try again shortly.`;
 	}
 	return `${name} could not answer.`;
+}
+
+/**
+ * Whether the provider itself says the account has no credit: OpenAI answers 429 with
+ * `insufficient_quota`, Anthropic 400 about the "credit balance". What it said is not repeated.
+ */
+function saysOutOfCredit(cause: unknown): boolean {
+	if (!APICallError.isInstance(cause)) return false;
+	const { statusCode, responseBody = "" } = cause;
+	if (statusCode === 429) return responseBody.includes("insufficient_quota");
+	return statusCode === 400 && /credit balance is too low/i.test(responseBody);
 }
 
 /**
@@ -286,6 +301,22 @@ function workersAiErrorCodes(cause: unknown): number[] {
 			return typeof code === "string" && /^\d+$/.test(code) ? Number(code) : Number.NaN;
 		})
 		.filter(Number.isInteger);
+}
+
+/**
+ * Why a run failed, where that is for whoever runs the server to repair and fails every run until
+ * then: a wrong AI Gateway setting, or their Workers AI token refused. Null for anything else, and
+ * for what is the workspace's own, such as its key, its model or its credit.
+ */
+export function serverFaultOf(
+	provider: AgentSnapshot["provider"],
+	error: unknown,
+): "settings" | "model-token" | null {
+	if (error instanceof SettingsError) return "settings";
+	if (isKeyedProvider(provider)) return null;
+	const cause = RetryError.isInstance(error) ? error.lastError : error;
+	const status = APICallError.isInstance(cause) ? cause.statusCode : undefined;
+	return status === 401 || status === 403 ? "model-token" : null;
 }
 
 /** What a failure may put in the logs: never a message, which could repeat part of the key. */

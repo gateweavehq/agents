@@ -7,7 +7,7 @@ import {
 	objectsIn,
 } from "@gateweave/agents-registry";
 import { conversationName, MOVED_IN } from "@gateweave/agents-runtime";
-import { and, asc, eq, isNotNull, isNull, lte, ne, or, sql } from "drizzle-orm";
+import { and, eq, isNotNull, isNull, lte, ne, or, sql } from "drizzle-orm";
 import type { Database } from "./db";
 import { schema } from "./db";
 import { deploymentJurisdiction } from "./jurisdiction";
@@ -26,6 +26,8 @@ const MOVES_PER_RUN = 3;
 
 const MOVED_COPY_DAYS = 7;
 const DAY_MS = 24 * 60 * 60 * 1000;
+/** How long a workspace may answer that it waits, run after run, before the moves fail. */
+const WAITS_AT_MOST_MS = 7 * DAY_MS;
 
 const FORGETS_PER_RUN = 3;
 // Each conversation can call its sandbox too. Leave room within the Free plan's thousand
@@ -38,18 +40,31 @@ const AT_ONCE = 10;
  * oldest first, a few each run: the registry and every conversation, with what each conversation's
  * sandbox keeps. Each workspace is paused for the seconds its copy takes; one with a turn under way
  * waits for the next run. The deployment's sandbox meter moves first, and old sealed copies are
- * forgotten after a week even if the deployment has since unset its jurisdiction.
+ * forgotten after a week even if the deployment has since unset its jurisdiction. A failure stops
+ * nothing else, and this throws once everything has had its try.
  */
 export async function moveWorkspaces(db: Database): Promise<void> {
-	await forgetMovedCopies(db);
 	const target = deploymentJurisdiction();
-	if (target) await moveInto(db, target);
+	const failures: string[] = [];
+	for (const work of [
+		() => forgetMovedCopies(db),
+		...(target ? [() => moveInto(db, target)] : []),
+	]) {
+		try {
+			await work();
+		} catch (error) {
+			failures.push(messageOf(error));
+		}
+	}
+	if (failures.length > 0) throw new Error(failures.join("; "));
 }
 
 async function moveInto(db: Database, target: DurableObjectJurisdiction): Promise<void> {
+	let failed = 0;
 	try {
 		await moveMeter(target);
 	} catch (error) {
+		failed++;
 		console.error(`move: the sandbox meter didn't move to ${target}: ${messageOf(error)}`);
 	}
 	const elsewhere = await db
@@ -72,19 +87,38 @@ async function moveInto(db: Database, target: DurableObjectJurisdiction): Promis
 				),
 			),
 		)
-		.orderBy(asc(schema.organization.createdAt))
+		// A few workspaces that keep failing must not take every slot on every run.
+		.orderBy(sql`random()`)
 		.limit(MOVES_PER_RUN)
 		.all();
+	let stuck = 0;
+	const { moveWait, alarmNote } = schema;
 	for (const workspace of elsewhere) {
 		const started = Date.now();
+		const noWait = async () => {
+			await db.delete(moveWait).where(eq(moveWait.workspaceId, workspace.workspaceId)).run();
+		};
 		try {
 			const report = await moveWorkspace(workspaceMove(db, workspace, target));
 			if (!report.moved) {
+				const wait = await db
+					.insert(moveWait)
+					.values({ workspaceId: workspace.workspaceId, since: started })
+					.onConflictDoUpdate({
+						target: moveWait.workspaceId,
+						set: { since: sql`${moveWait.since}` },
+					})
+					.returning({ since: moveWait.since })
+					.get();
+				if (wait && started - wait.since > WAITS_AT_MOST_MS) stuck++;
 				console.log(
 					`move: workspace ${workspace.workspaceId} waits, with ${report.busy} turns or wikis under way`,
 				);
 				continue;
 			}
+			await noWait();
+			// Its new registry starts with no failures to count, so it would never take these away.
+			await db.delete(alarmNote).where(eq(alarmNote.workspaceId, workspace.workspaceId)).run();
 			const what = report.finished
 				? "finishing a move that had committed it"
 				: `${report.conversations} conversations and ${report.rows} rows`;
@@ -92,14 +126,22 @@ async function moveInto(db: Database, target: DurableObjectJurisdiction): Promis
 				`move: workspace ${workspace.workspaceId} is in ${target} now, ${what}, in ${Date.now() - started} ms`,
 			);
 		} catch (error) {
+			failed++;
+			await noWait().catch(() => undefined);
 			// The message itself: an error that came over RPC logs only the stack of this side.
 			console.error(
 				`move: workspace ${workspace.workspaceId} didn't move to ${target}: ${messageOf(error)}`,
 			);
 		}
 	}
+	const failures = [
+		...(failed > 0 ? [`${failed} moves to ${target} failed`] : []),
+		...(stuck > 0 ? [`${stuck} workspaces have waited more than 7 days to move`] : []),
+	];
+	if (failures.length > 0) throw new Error(failures.join("; "));
 }
 
+/** Forgets the old copies that are due, and throws once each has had its try if one failed. */
 export async function forgetMovedCopies(
 	db: Database,
 	budget = CONVERSATION_FORGETS_PER_RUN,
@@ -118,9 +160,11 @@ export async function forgetMovedCopies(
 		.orderBy(sql`random()`)
 		.limit(FORGETS_PER_RUN)
 		.all();
+	let failures = 0;
 	for (const { workspaceId, jurisdiction, movedFrom: from, movedAt } of due) {
 		if (from === null || movedAt === null) continue;
 		if (from === jurisdiction) {
+			failures++;
 			console.error(`move: workspace ${workspaceId} lists its current place as its old copy`);
 			continue;
 		}
@@ -150,6 +194,7 @@ export async function forgetMovedCopies(
 				const forgotten = results.filter((id) => id !== null);
 				if (forgotten.length > 0) await registry.moveNoteForgotten(forgotten);
 			}
+			if (failed) failures++;
 			if (failed || taking.length < ids.length) continue;
 			await registry.moveForget();
 			await db
@@ -165,11 +210,13 @@ export async function forgetMovedCopies(
 				)
 				.run();
 		} catch (error) {
+			failures++;
 			console.error(
 				`move: workspace ${workspaceId} couldn't forget its old copy: ${messageOf(error)}`,
 			);
 		}
 	}
+	if (failures > 0) throw new Error(`${failures} old copies were not forgotten`);
 }
 
 function workspaceMove(db: Database, workspace: WorkspaceRef, to: string) {
@@ -190,6 +237,8 @@ function workspaceMove(db: Database, workspace: WorkspaceRef, to: string) {
 		// conversation goes with it. The old one's container sleeps on its own.
 		alongside: sandboxes
 			? async (conversationId: string) => {
+					// The stub's types do not show this call as a promise; at run time it is one.
+					// oxlint-disable-next-line typescript/await-thenable
 					const kept = await objectsIn(sandboxes, from).getByName(name(conversationId)).moveKeys();
 					await objectsIn(sandboxes, to).getByName(name(conversationId)).takeKeys(kept);
 				}

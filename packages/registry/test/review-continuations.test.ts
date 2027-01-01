@@ -654,8 +654,20 @@ describe("a signed review delivery's receipt", () => {
 			}
 		}
 
+		/**
+		 * Does the work the registry has queued, as the scan of a repository that is new or came back,
+		 * and returns once it is done. Alarms are held, so none does it at a moment of its own.
+		 */
+		async function finishQueuedWork(stub: ReturnType<typeof registry>) {
+			await runInDurableObject(stub, async (instance, { storage }) => {
+				await storage.deleteAlarm();
+				await (instance as unknown as { alarmNow(): Promise<void> }).alarmNow();
+			});
+		}
+
 		async function fixture(branch: string | null = "feature/fix", proof: string | null = "7") {
 			const stub = registry();
+			await (stub as unknown as { holdAlarms(): Promise<void> }).holdAlarms();
 			const [repositoryId = ""] = await stub.syncRepositories([github("7", "site")]);
 			await seedLiveScope(stub, "100", "nonce-1");
 			const binding = await stub.reviewContinuationRepository(repositoryId);
@@ -746,6 +758,8 @@ describe("a signed review delivery's receipt", () => {
 			stub: ReturnType<typeof registry>,
 			observed: ReturnType<typeof snapshot>,
 		) {
+			// Only the claim may come between the two readings.
+			await finishQueuedWork(stub);
 			const digest = await stub.moveDigest();
 			const alarm = await stub.maintenanceAlarmAt();
 			expect(await stub.claimReviewContinuation(observed)).toEqual(refused);
@@ -755,6 +769,7 @@ describe("a signed review delivery's receipt", () => {
 
 		it("claims once during concurrent RPCs without sending a message, starting a run or calling a provider", async () => {
 			const { stub, observed } = await admittedFixture();
+			await finishQueuedWork(stub);
 			const before = await stub.moveDigest();
 			const alarm = await stub.maintenanceAlarmAt();
 			const fetch = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("Unexpected fetch"));

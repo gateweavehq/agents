@@ -118,6 +118,8 @@ describe("evaluation drafts", () => {
 		const { stub, runId, conversation } = await turn();
 		await stub.finishRun(runId, { ...finished, status: "interrupted" });
 		await stub.removeConversation(conversation, ADA);
+		// As the app does once it has cleared the conversation's object.
+		await stub.conversationsCleared([conversation]);
 		const draft = await stub.saveEvaluationDraft(runId);
 		expect(draft).toEqual({ runId, createdAt: expect.any(Number) });
 
@@ -253,6 +255,13 @@ describe("runs", () => {
 		expect((await stub.getRun(late.runId))?.cost).toBe(finished.cost);
 	});
 
+	it("does not count a run still going as one without prices", async () => {
+		const stub = registry();
+		await turn(stub);
+
+		expect(await stub.runUsage(0)).toMatchObject({ runs: 1, unpriced: 0 });
+	});
+
 	it("counts only successful runs whose cost was reported in the workspace average", async () => {
 		const stub = registry();
 		const reported = await turn(stub);
@@ -365,6 +374,32 @@ describe("runs", () => {
 		expect(estimate.after).toBe(600);
 	});
 
+	it("has a wiki wait for running turns that hold the whole cap, which is not used up yet", async () => {
+		const stub = registry();
+		await runInDurableObject(stub, (instance) => {
+			const bindings = (instance as unknown as { env: object }).env;
+			Object.defineProperty(instance, "env", {
+				value: { ...bindings, SANDBOX_TURN_COST: "0.25", WIKI: { create: async () => {} } },
+				configurable: true,
+			});
+		});
+		const { runId } = await turn(stub);
+		await stub.setModelKeyCaps({ daily: "", monthly: "0.25" });
+		const start = () =>
+			stub.startWiki(
+				crypto.randomUUID(),
+				{ provider: "anthropic", model: "claude-sonnet-5-5" },
+				ADA,
+			);
+		expect(await start()).toMatchObject({
+			message: expect.stringMatching(/^Running turns hold the rest of .*cannot be written yet/),
+		});
+
+		// Once the turn ended below what it held, the cap is no longer in the way.
+		await stub.finishRun(runId, finished);
+		expect(await start()).not.toMatchObject({ message: expect.stringMatching(/cap/) });
+	});
+
 	it("keeps unknown cost null when a legacy run reserved no cost", async () => {
 		const { stub, runId } = await turn();
 		await runInDurableObject(stub, (_instance: RegistryDO, state) => {
@@ -420,6 +455,26 @@ describe("runs", () => {
 			}),
 		).toBe(false);
 		expect((await stub.getRun(runId))?.pullRequest).toEqual(pullRequest);
+	});
+
+	it("take a late pull request on a run closed without hearing from it", async () => {
+		const { stub, runId } = await turn();
+		await runInDurableObject(stub, (_instance, { storage }) => {
+			storage.sql.exec(
+				"UPDATE runs SET started_at = ? WHERE id = ?",
+				Date.now() - 7_200_000,
+				runId,
+			);
+		});
+		expect(await stub.getRun(runId)).toMatchObject({ status: "interrupted", endedAt: null });
+		const pullRequest = {
+			repository: "acme/site",
+			number: 12,
+			url: "https://github.com/acme/site/pull/12",
+		};
+		expect(await stub.recordRunPullRequest(runId, pullRequest)).toBe(true);
+		expect(await stub.finishRun(runId, finished)).toBe(true);
+		expect(await stub.getRun(runId)).toMatchObject({ status: "succeeded", pullRequest });
 	});
 
 	it("are not opened for a turn that cannot call the model", async () => {

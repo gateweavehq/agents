@@ -156,6 +156,18 @@ describe("repository contents", () => {
 		expect(texts.get(sha("1"))).toBeNull();
 	});
 
+	it.each([
+		["beside an error", { errors: [{ message: "Something went wrong" }] }],
+		["with no error", {}],
+	])("fails when a blob is left null %s, and takes none of them as empty", async (_, extra) => {
+		vi.stubGlobal("fetch", async () =>
+			Response.json({ data: { repository: { b0: null } }, ...extra }),
+		);
+		await expect(readTexts("ghs_x", repository, [sha("3")])).rejects.toMatchObject({
+			status: 502,
+		});
+	});
+
 	it("fails when GitHub answers without the repository", async () => {
 		vi.stubGlobal("fetch", async () =>
 			Response.json({ data: { repository: null }, errors: [{ message: "Could not resolve" }] }),
@@ -733,5 +745,54 @@ describe("GitHubApp", () => {
 			login: "gateweave-agents[bot]",
 			email: "5+gateweave-agents[bot]@users.noreply.github.com",
 		});
+	});
+
+	it("answers the next request when the one that first imported the key never finished", async () => {
+		vi.stubGlobal("fetch", async () =>
+			Response.json({ id: 99, account: { login: "acme", type: "Organization" } }),
+		);
+		const importKey = vi.spyOn(crypto.subtle, "importKey");
+		// A cancelled request's promise never settles.
+		importKey.mockReturnValueOnce(new Promise<never>(() => {}));
+		try {
+			const app = new GitHubApp({ appId: "1", privateKey: pkcs1 });
+			void app.installation("99");
+
+			expect(await app.installation("99")).toMatchObject({ id: "99" });
+			expect(await app.installation("99")).toMatchObject({ id: "99" });
+			// The finished key is kept.
+			expect(importKey).toHaveBeenCalledTimes(2);
+		} finally {
+			importKey.mockRestore();
+		}
+	});
+
+	it("looks the bot up again when the first lookup never finished", async () => {
+		const expiresAt = new Date(Date.now() + 60 * 60 * 1000).toISOString();
+		let asked = 0;
+		vi.stubGlobal("fetch", (input: string) => {
+			if (input === "https://api.github.com/app") {
+				asked++;
+				if (asked === 1) return new Promise<never>(() => {});
+				return Promise.resolve(Response.json({ slug: "gateweave-agents" }));
+			}
+			return Promise.resolve(
+				input.endsWith("/access_tokens")
+					? Response.json({ token: "ghs_x", expires_at: expiresAt }, { status: 201 })
+					: Response.json({ id: 5, login: "gateweave-agents[bot]" }),
+			);
+		});
+		const app = new GitHubApp({ appId: "1", privateKey: pkcs1 });
+		void app.botIdentity("99");
+		await vi.waitFor(() => expect(asked).toBe(1));
+
+		const bot = await app.botIdentity("99");
+		expect(bot.login).toBe("gateweave-agents[bot]");
+		expect(await app.botIdentity("99")).toEqual(bot);
+		expect(asked).toBe(2);
+	});
+
+	it("refuses a key that is no PEM when it is made", () => {
+		expect(() => new GitHubApp({ appId: "1", privateKey: "not a key!" })).toThrow();
 	});
 });

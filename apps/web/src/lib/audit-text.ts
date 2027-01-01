@@ -97,6 +97,10 @@ export function auditSentence(event: AuditEvent, people: People): string {
 			if (slug) parts.push(`moved the workspace to /${slug}`);
 			return parts.join(" and ") || "changed the workspace";
 		}
+		case "workspace.exported":
+			return "downloaded the workspace's configuration export";
+		case "workspace.imported":
+			return "imported agents and instructions from an export";
 		case "invitation.created": {
 			const to = target.label ?? "an address since forgotten";
 			const role = text(detail.role) ?? "member";
@@ -139,6 +143,12 @@ export function auditSentence(event: AuditEvent, people: People): string {
 			return `connected the GitHub account ${label}`;
 		case "github.disconnected":
 			return `disconnected the GitHub account ${label}`;
+		case "github.suspended":
+			return `GitHub suspended the app for ${label}, so its repositories cannot be read`;
+		case "github.unsuspended":
+			return `GitHub lifted the suspension of the app for ${label}`;
+		case "github.deliveryFailed":
+			return `could not handle GitHub's ${text(detail.event) ?? ""} delivery ${text(detail.delivery) ?? ""} for ${label}; redeliver it from the GitHub App's settings`;
 		case "gitlab.connected":
 			return `connected GitLab: ${label}`;
 		case "gitlab.secretReplaced":
@@ -257,6 +267,10 @@ export function auditSentence(event: AuditEvent, people: People): string {
 				? `set ${now} on ${label}`
 				: `changed the checks of ${label}, which has ${now} now`;
 		}
+		case "repository.checkContinuationSet":
+			return detail.enabled === true
+				? `allowed failed checks to continue agent pull requests of ${label}`
+				: `stopped failed checks from continuing agent pull requests of ${label}`;
 		case "repository.codeOpened":
 			return `opened ${label}'s code to MCP readers`;
 		case "repository.codeClosed": {

@@ -3,6 +3,7 @@
  * library asset starts as a copy of a repository asset; its versions are compared with
  * repository assets by hash, so the registry can say where each version is used.
  */
+
 import { parseFrontMatter } from "@gateweave/agents-adapters";
 import type {
 	libraryEditInput,
@@ -10,10 +11,22 @@ import type {
 	setupImportInput,
 	writtenAssetInput,
 } from "@gateweave/agents-model";
-import { and, eq, isNotNull, isNull } from "drizzle-orm";
+import { and, asc, eq, isNotNull, isNull } from "drizzle-orm";
 import type * as v from "valibot";
-import { assets, assetVersions, blobs, type FileEntry, repositories } from "./db/schema";
+import {
+	agentDefinitions,
+	agentMcpServers,
+	agents,
+	assets,
+	assetVersions,
+	blobs,
+	envSecrets,
+	type FileEntry,
+	mcpOAuth,
+	repositories,
+} from "./db/schema";
 import { assetHash } from "./hash";
+import { latinLetters } from "./latin";
 import { MAX_KEPT_FILE_BYTES, storeFile } from "./scans";
 import type { Db } from "./state";
 
@@ -133,16 +146,64 @@ export function addToLibrary(
 	return library.id;
 }
 
-/** Takes an asset out of the library. Its versions stay, for setups that pinned them. */
+/** The live agents that use an environment set or an MCP server, by name. Empty for other kinds. */
+export function agentsUsing(db: Db, assetId: string, kind: string): { id: string; name: string }[] {
+	if (kind === "env-set") {
+		return db
+			.select({ id: agents.id, name: agents.name })
+			.from(agentDefinitions)
+			.innerJoin(agents, eq(agents.id, agentDefinitions.agentId))
+			.where(and(eq(agentDefinitions.envSetAssetId, assetId), isNull(agents.removedAt)))
+			.orderBy(asc(agents.name))
+			.all();
+	}
+	if (kind === "mcp-server") {
+		return db
+			.select({ id: agents.id, name: agents.name })
+			.from(agentMcpServers)
+			.innerJoin(agents, eq(agents.id, agentMcpServers.agentId))
+			.where(and(eq(agentMcpServers.assetId, assetId), isNull(agents.removedAt)))
+			.orderBy(asc(agents.name))
+			.all();
+	}
+	return [];
+}
+
+/**
+ * Takes an asset out of the library. Its versions stay, for setups that pinned them.
+ *
+ * An environment set or an MCP server an agent still uses is not removed: agents read its secrets
+ * or its sign-in on every turn, so removing it from the page would leave them working with values
+ * nobody can see or take back. Once no agent uses it, removing it also ends what it held: the
+ * set's stored secrets, the server's sign-in. One taken out before that rule can be removed again,
+ * to end what it still holds. One write, so no agent is given it in between.
+ */
 export function removeFromLibrary(db: Db, id: string, now: number): boolean {
-	return (
-		db
-			.update(assets)
-			.set({ removedAt: now, updatedAt: now })
-			.where(and(eq(assets.id, id), isNull(assets.repositoryId), isNull(assets.removedAt)))
-			.returning({ id: assets.id })
-			.get() !== undefined
-	);
+	const asset = db
+		.select({
+			id: assets.id,
+			kind: assets.kind,
+			name: assets.name,
+			removedAt: assets.removedAt,
+		})
+		.from(assets)
+		.where(and(eq(assets.id, id), isNull(assets.repositoryId)))
+		.get();
+	if (!asset) return false;
+	if (asset.removedAt !== null && asset.kind !== "env-set" && asset.kind !== "mcp-server")
+		return false;
+	const users = agentsUsing(db, asset.id, asset.kind);
+	if (users.length > 0) {
+		const names = users.map((agent) => agent.name).join(", ");
+		throw new LibraryError(
+			`${asset.name} is still used by ${names}. Take it off ${users.length === 1 ? "that agent" : `those ${users.length} agents`} first, then remove it.`,
+		);
+	}
+	if (asset.removedAt === null)
+		db.update(assets).set({ removedAt: now, updatedAt: now }).where(eq(assets.id, asset.id)).run();
+	if (asset.kind === "env-set") db.delete(envSecrets).where(eq(envSecrets.assetId, asset.id)).run();
+	if (asset.kind === "mcp-server") db.delete(mcpOAuth).where(eq(mcpOAuth.assetId, asset.id)).run();
+	return true;
 }
 
 /**
@@ -153,13 +214,13 @@ export function removeFromLibrary(db: Db, id: string, now: number): boolean {
  * skill is `SKILL.md`. A prompt's file is named after the prompt, as a command file is, in a form
  * that is a safe single path segment.
  */
-function writtenFileName(kind: "instructions" | "prompt" | "skill", name: string): string {
+export function writtenFileName(kind: "instructions" | "prompt" | "skill", name: string): string {
 	if (kind === "instructions") {
 		const file = name.split("/").at(-1) ?? "";
 		return INSTRUCTION_FILES.has(file) ? file : "AGENTS.md";
 	}
 	if (kind === "skill") return "SKILL.md";
-	const slug = name
+	const slug = latinLetters(name)
 		.toLowerCase()
 		.replace(/[^a-z0-9._-]+/g, "-")
 		.replace(/^[-.]+|-+$/g, "")
@@ -191,6 +252,7 @@ export function createLibraryAsset(
 	db: Db,
 	input: v.InferOutput<typeof writtenAssetInput>,
 	now: number,
+	id: string = crypto.randomUUID(),
 ): string {
 	const key = libraryKey(input.kind, input.name);
 	const taken = db
@@ -205,7 +267,6 @@ export function createLibraryAsset(
 	checkSize(path, input.text);
 	const files = [storeFile(db, { path, content: input.text })];
 	const hash = assetHash(files);
-	const id = crypto.randomUUID();
 	db.insert(assets)
 		.values({
 			id,

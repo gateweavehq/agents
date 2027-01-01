@@ -209,3 +209,20 @@ export function readPendingInvitation(flow?: string, now = Date.now()): string |
 export function clearPendingInvitation(flow?: string): void {
 	clearIn(storage(), flow);
 }
+
+/**
+ * For a session that ends here: drops every stored invitation. `keepId` names the one still being
+ * answered, which has to reach the next sign-in.
+ */
+export function clearPendingInvitations(keepId?: string): void {
+	const store = storage();
+	if (!store) return;
+	for (const key of invitationKeysIn(store)) {
+		try {
+			if (keepId && parseStored(store.getItem(key) ?? "")?.id === keepId) continue;
+			store.removeItem(key);
+		} catch {
+			// A browser that refuses storage has nothing to clear.
+		}
+	}
+}

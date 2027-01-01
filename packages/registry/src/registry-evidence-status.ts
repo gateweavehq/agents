@@ -57,7 +57,7 @@ type EvidenceStatusDeps = {
 	scheduleAlarm: () => Promise<void>;
 	evidenceLifetimeOf: (installationId: string, externalId?: string) => string;
 	disconnecting: Map<string, { token?: string; promise: Promise<void> }>;
-	publishing: Map<string, Promise<void>>;
+	publishing: Map<string, Promise<boolean>>;
 	posts: Map<string, Set<Promise<void>>>;
 };
 
@@ -72,7 +72,7 @@ export class RegistryEvidenceStatus {
 	readonly #scheduleAlarm: () => Promise<void>;
 	readonly #evidenceLifetimeOf: (installationId: string, externalId?: string) => string;
 	readonly #disconnecting: Map<string, { token?: string; promise: Promise<void> }>;
-	readonly #publishing: Map<string, Promise<void>>;
+	readonly #publishing: Map<string, Promise<boolean>>;
 	readonly #posts: Map<string, Set<Promise<void>>>;
 	readonly #evidenceStatusPrefix = "check-evidence-status-work:";
 	readonly #evidenceAckPrefix = "check-evidence-status-ack:";
@@ -258,18 +258,19 @@ export class RegistryEvidenceStatus {
 		return this.enqueueEvidenceStatus(externalId, head, number);
 	}
 
-	async flush(key: string): Promise<void> {
+	/** Whether GitHub was asked and answered. False for a job that had nothing to send. */
+	async flush(key: string): Promise<boolean> {
 		const before = this.#publishing.get(key) ?? Promise.resolve();
 		const sending = before.catch(() => {}).then(() => this.#sendEvidenceStatus(key));
 		this.#publishing.set(key, sending);
 		try {
-			await sending;
+			return await sending;
 		} finally {
 			if (this.#publishing.get(key) === sending) this.#publishing.delete(key);
 		}
 	}
 
-	async #sendEvidenceStatus(key: string): Promise<void> {
+	async #sendEvidenceStatus(key: string): Promise<boolean> {
 		const work = this.#storage.kv.get<{
 			externalId: string;
 			head: string;
@@ -286,8 +287,8 @@ export class RegistryEvidenceStatus {
 			owner: string;
 			name: string;
 		}>(key);
-		if (!work || this.#moving() || this.#workspaceIsDeleted()) return;
-		if (work.nextAt > Date.now()) return;
+		if (!work || this.#moving() || this.#workspaceIsDeleted()) return false;
+		if (work.nextAt > Date.now()) return false;
 		// Before the route is read, so a stale route can neither renew an old job nor outlive a
 		// refusal. A job queued before queuedAt was recorded gets its day from now, and keeps it.
 		work.queuedAt ??= Date.now();
@@ -296,7 +297,7 @@ export class RegistryEvidenceStatus {
 			this.refusal(work.installationId)
 		) {
 			this.#dropEvidenceStatus(key, work.version);
-			return;
+			return false;
 		}
 		const repositoryId = this.#liveRepositoryOf(work.externalId);
 		const repository = repositoryId
@@ -326,10 +327,10 @@ export class RegistryEvidenceStatus {
 				if (!this.queue(work.externalId, work.head, undefined, { refresh: true }))
 					this.#dropEvidenceStatus(key, work.version);
 				await this.#scheduleAlarm();
-				return;
+				return false;
 			}
 			this.#dropEvidenceStatus(key, work.version);
-			return;
+			return false;
 		}
 		try {
 			if (work.overflow && work.overflowAt === undefined) {
@@ -342,7 +343,7 @@ export class RegistryEvidenceStatus {
 				this.#nonGreenEvidenceAck(work.externalId, work.head, repository)
 			) {
 				this.#finishEvidenceStatus(key, work.version);
-				return;
+				return false;
 			}
 			const { GITHUB_APP_ID: appId, GITHUB_APP_PRIVATE_KEY: privateKey } = this.#env();
 			if (!appId || !privateKey) throw new Error(GITHUB_NOT_SET_UP);
@@ -423,7 +424,7 @@ export class RegistryEvidenceStatus {
 					description = "Gateweave is still recording check-edit evidence";
 				}
 			}
-			if (!this.#evidenceCurrent(key, work)) return;
+			if (!this.#evidenceCurrent(key, work)) return false;
 			const ackKey = `${this.#evidenceAckPrefix}${work.externalId}:${work.head}`;
 			const intent = {
 				state,
@@ -465,11 +466,14 @@ export class RegistryEvidenceStatus {
 			}
 			if (state === "pending") await this.#retryEvidenceStatus(key, work);
 			else this.#finishEvidenceStatus(key, work.version);
+			return true;
 		} catch (error) {
 			if (error instanceof GitHubError && REFUSED.has(error.status) && !error.rateLimited) {
 				this.#refused(work.installationId, error);
 				this.#dropEvidenceStatus(key, work.version);
-				return;
+				// A token of ours that GitHub does not take is this server's fault, and is told of.
+				if (error.status === 401) throw error;
+				return true;
 			}
 			await this.#retryEvidenceStatus(key, work);
 			throw error;

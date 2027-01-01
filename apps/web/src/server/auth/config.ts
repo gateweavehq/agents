@@ -3,12 +3,11 @@ import { mcp } from "@better-auth/mcp";
 import type { ClientMetadataResourceFetch } from "@better-auth/oauth-provider";
 import { email as emailAddress, object, string } from "@gateweave/agents-model/schema";
 import type { BetterAuthRateLimitOptions } from "better-auth";
-import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
 import { betterAuth } from "better-auth/minimal";
 import { jwt, organization } from "better-auth/plugins";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
-import { and, count, eq, gt, isNull, sql } from "drizzle-orm";
+import { and, count, eq, isNull, sql } from "drizzle-orm";
 import * as v from "valibot";
 import { invitationLink } from "../../lib/invitation-link";
 import { slugProblem } from "../../lib/slug";
@@ -20,6 +19,7 @@ import { invitationEmail, passwordResetEmail, verificationEmail } from "../email
 import { tellOfChangedPassword, validName, validRename } from "./account-changes";
 import { type AuditedPath, auditRecordOf, isAuditedPath, type Replaced } from "./audit";
 import { fetchClientMetadataResource } from "./cimd-transport";
+import { CONFIRM_ADDRESS, confirmAddress, confirmationLink, READ_LINK } from "./confirm-address";
 import { DELETE_ACCOUNT, deleteAccount } from "./delete-account";
 import {
 	deploymentPlugin,
@@ -28,8 +28,17 @@ import {
 	SIGN_UP_CLOSED,
 	spendPass,
 } from "./deployment";
+import { databaseAdapter } from "./duplicates";
 import { externalWorkspaceConsent } from "./external-consent";
 import { stringsOf } from "./grants";
+import {
+	canInvite,
+	endInvitationsOf,
+	endUncountedInvitations,
+	INVITER_GONE,
+	INVITER_NOT_OWNER,
+	mayStillInvite,
+} from "./invitations";
 import {
 	type OidcProvider,
 	oidcDatabaseHooks,
@@ -38,6 +47,7 @@ import {
 } from "./oidc-sign-in";
 import { passwordTries, tellOfSpentTries } from "./password-tries";
 import { passwordResetLink } from "./reset-link";
+import { endOtherWaysIn } from "./reset-unconfirmed";
 import { EXTERNAL_MCP_SCOPE, MCP_CODE_SCOPE, MCP_RUN_SCOPE, MCP_SCOPE } from "./scopes";
 import { sessionOf } from "./session-of";
 
@@ -74,6 +84,12 @@ export interface AuthConfig {
 	allowPasswordTry?: ((userId: string) => Promise<boolean>) | undefined;
 	/** Whether this person may be emailed about those tries running out. Never without it. */
 	allowSpentTriesEmail?: ((userId: string) => Promise<boolean>) | undefined;
+	/**
+	 * Whether this person may send one more invitation by email, counting it if so: at most
+	 * `INVITATION_EMAILS_PER_DAY`, kept outside the invitation rows, which a resend and a deleted
+	 * workspace do not add to.
+	 */
+	allowInvitationEmail?: ((userId: string, accountMadeAt?: Date) => Promise<boolean>) | undefined;
 	/** Called after a workspace is made, to note where its Durable Objects go. */
 	onWorkspaceCreated?: ((workspaceId: string) => Promise<void>) | undefined;
 	/** Called after a workspace is deleted, to delete what it held outside D1. */
@@ -101,7 +117,7 @@ export interface AuthConfig {
  */
 export function createAuth(config: AuthConfig) {
 	const { mailer } = config;
-	const oidcHooks = oidcDatabaseHooks();
+	const oidcHooks = oidcDatabaseHooks(config.db);
 	// What an audited change replaced, read before it is made, for the after hook to record.
 	const replacedBy = new WeakMap<Request, Replaced>();
 	// The public demo reads no code (AGT-324): it neither offers, registers nor issues the scope.
@@ -139,7 +155,7 @@ export function createAuth(config: AuthConfig) {
 	return betterAuth({
 		secret: config.secret,
 		baseURL: config.baseURL,
-		database: drizzleAdapter(config.db, { provider: "sqlite", schema }),
+		database: databaseAdapter(config.db),
 		telemetry: { enabled: false },
 		verification: {
 			storeIdentifier: {
@@ -193,7 +209,12 @@ export function createAuth(config: AuthConfig) {
 					await mailer.send({
 						to: user.email,
 						...passwordResetEmail({ url: passwordResetLink(url) }),
+						reset: true,
 					});
+				},
+				// Without email no address is ever confirmed, so there this would say nothing.
+				onPasswordReset: async ({ user }) => {
+					if (!user.emailVerified) await endOtherWaysIn(config.db, user.id);
 				},
 			}),
 		},
@@ -263,10 +284,12 @@ export function createAuth(config: AuthConfig) {
 		],
 		emailVerification: mailer && {
 			sendVerificationEmail: async ({ user, url }) => {
-				await mailer.send({ to: user.email, ...verificationEmail({ url }) });
+				await mailer.send({
+					to: user.email,
+					...verificationEmail({ url: confirmationLink(url) }),
+				});
 			},
 			sendOnSignUp: true,
-			autoSignInAfterVerification: true,
 			expiresIn: VERIFICATION_LIFETIME_SECONDS,
 		},
 		hooks: {
@@ -400,6 +423,10 @@ export function createAuth(config: AuthConfig) {
 					const organizationId =
 						(requestedId === "" ? undefined : requestedId) ?? session?.session.activeOrganizationId;
 					if (session && typeof organizationId === "string" && v.is(configReaders.invitee, email)) {
+						// Asking again makes a new invitation where the old one no longer counts.
+						if (await mayStillInvite(config.db, organizationId, session.user.id)) {
+							await endUncountedInvitations(config.db, organizationId, email);
+						}
 						const inviter = await config.db
 							.select({ role: schema.member.role })
 							.from(schema.member)
@@ -466,6 +493,13 @@ export function createAuth(config: AuthConfig) {
 					const left = v.safeParse(configReaders.leftMember, ctx.context.returned);
 					if (left.success) await config.onMemberGone(left.output.organizationId, left.output.id);
 				}
+				if (ctx.path === "/organization/leave") {
+					const left = v.safeParse(configReaders.leftMember, ctx.context.returned);
+					const leaver = left.success ? await getSessionFromCtx(ctx) : null;
+					if (left.success && leaver) {
+						await endInvitationsOf(config.db, left.output.organizationId, leaver.user.id);
+					}
+				}
 				if (isAuditedPath(ctx.path)) {
 					// Leaving keeps the session, so whoever left is still known here.
 					const session = await getSessionFromCtx(ctx);
@@ -491,6 +525,10 @@ export function createAuth(config: AuthConfig) {
 				: []),
 			organization({
 				invitationExpiresIn: INVITATION_LIFETIME_SECONDS,
+				// A new workspace is refused once this person owns MAX_OWNED_WORKSPACES; the ones they
+				// have stay, and joining others is not counted.
+				organizationLimit: async (user) =>
+					(await ownedWorkspaces(config.db, user.id)) >= MAX_OWNED_WORKSPACES,
 				// Proving the invited address is what makes an invitation safe to hold: without it,
 				// anyone with the link can sign up under that address and join. Servers without
 				// email cannot verify anyone, so there the list-invitations hook above guards the ids.
@@ -504,23 +542,16 @@ export function createAuth(config: AuthConfig) {
 						// people who proved they own their address send them, and only so many a day;
 						// everyone else shares the link by hand, as before.
 						if (!inviter.user.emailVerified) return;
-						const since = new Date(Date.now() - DAY_MS);
-						const sent = await config.db
-							.select({ n: count() })
-							.from(schema.invitation)
-							.where(
-								and(
-									eq(schema.invitation.inviterId, inviter.user.id),
-									gt(schema.invitation.createdAt, since),
-								),
-							)
-							.get();
-						if ((sent?.n ?? 0) > INVITATION_EMAILS_PER_DAY) {
+						const origin = appOrigin(config.baseURL, request);
+						if (!origin) return;
+						// Counted here, as one goes out, so that nothing that skips it uses the allowance.
+						if (
+							config.allowInvitationEmail &&
+							!(await config.allowInvitationEmail(inviter.user.id, inviter.user.createdAt))
+						) {
 							console.warn("auth: invitation email skipped, daily limit reached");
 							return;
 						}
-						const origin = appOrigin(config.baseURL, request);
-						if (!origin) return;
 						await mailer.send({
 							to: email,
 							...invitationEmail({
@@ -562,10 +593,24 @@ export function createAuth(config: AuthConfig) {
 					},
 					// Every removal, by a person or through `auth.api`, with the row it deleted.
 					afterRemoveMember: async ({ member }) => {
+						await endInvitationsOf(config.db, member.organizationId, member.userId);
 						await config.onMemberGone?.(member.organizationId, member.id);
+					},
+					afterUpdateMemberRole: async ({ member }) => {
+						await endInvitationsOf(config.db, member.organizationId, member.userId);
+					},
+					beforeAcceptInvitation: async ({ invitation }) => {
+						const { organizationId, inviterId, role } = invitation;
+						if (!(await mayStillInvite(config.db, organizationId, inviterId))) {
+							throw APIError.from("FORBIDDEN", INVITER_GONE);
+						}
+						if (!(await mayStillInvite(config.db, organizationId, inviterId, role))) {
+							throw APIError.from("FORBIDDEN", INVITER_NOT_OWNER);
+						}
 					},
 				},
 			}),
+			confirmAddress(),
 			deleteAccount({
 				db: config.db,
 				mailer,
@@ -737,6 +782,8 @@ export const DEMO_BLOCKED_PATHS: ReadonlySet<string> = new Set([
 	"/update-user",
 	"/delete-user",
 	DELETE_ACCOUNT,
+	CONFIRM_ADDRESS,
+	READ_LINK,
 	"/organization/create",
 	"/organization/invite-member",
 ]);
@@ -789,10 +836,35 @@ export const configReaders = {
 	workspaceUpdate: object({ organizationId: string() }),
 };
 
-/** How many invitations one person can send by email in a day. More still work as links. */
+/**
+ * Workspaces one person may own (SEC-141). Each is its own set of Durable Objects; a person keeps a
+ * handful, so twenty leaves room while accounts, which are free, cannot make them without end.
+ */
+export const MAX_OWNED_WORKSPACES = 20;
+
+/** How many workspaces this person owns, whatever else they are in them. */
+export async function ownedWorkspaces(db: AuthConfig["db"], userId: string): Promise<number> {
+	const [row] = await db
+		.select({ n: count() })
+		.from(schema.member)
+		.where(
+			and(
+				eq(schema.member.userId, userId),
+				// A member can hold several roles, kept as "owner,admin".
+				sql`instr(',' || ${schema.member.role} || ',', ',owner,') > 0`,
+			),
+		);
+	return row?.n ?? 0;
+}
+
+/** How many invitation emails one person can send in a day. More invitations still work as links. */
 export const INVITATION_EMAILS_PER_DAY = 100;
 
-const DAY_MS = 24 * 60 * 60 * 1000;
+/**
+ * An account made less than a day ago sends this many in its first day (SEC-141): accounts are free,
+ * and a new one inviting a hundred strangers at once is not how people start. More still work as links.
+ */
+export const FIRST_DAY_INVITATION_EMAILS = 10;
 
 /** What an audited change is about to replace: a member's role, or the workspace's name and slug. */
 async function replacedFor(
@@ -824,10 +896,6 @@ async function replacedFor(
 }
 
 /** Owners and admins can invite, matching Better Auth's default access control. */
-function canInvite(role: string) {
-	return role.split(",").some((r) => r.trim() === "owner" || r.trim() === "admin");
-}
-
 /** Where links in email point: the pinned base URL, or the host the request came to. */
 function appOrigin(baseURL: string | undefined, request: Request | undefined) {
 	if (baseURL) return new URL(baseURL).origin;

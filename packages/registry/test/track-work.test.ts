@@ -12,6 +12,12 @@ import { describe, expect, it, vi } from "vitest";
 import type { RegistryDO } from "../src";
 import { sealerFor } from "../src/secrets";
 import { trackSourceKeyPlace } from "../src/track-sources";
+import { DELIVERY_RETENTION } from "../src/triggers";
+
+/** No report is planned: what is left at most is the day the delivery itself is deleted. */
+function expectNoReportDue(alarm: number | null, now: number) {
+	if (alarm !== null) expect(alarm).toBeGreaterThan(now + DELIVERY_RETENTION / 2);
+}
 
 const registry = () => env.REGISTRY.getByName(crypto.randomUUID());
 type Stub = ReturnType<typeof registry>;
@@ -356,7 +362,7 @@ it("replays the stored lifecycle after rate limiting, eviction and a network out
 		now += 30_000;
 		expect(await runDurableObjectAlarm(stub)).toBe(true);
 		expect(posts.slice(6).sort()).toEqual(original);
-		expect(await alarm()).toBeNull();
+		expectNoReportDue(await alarm(), now);
 	} finally {
 		fetcher.mockRestore();
 		clock.mockRestore();
@@ -420,7 +426,7 @@ it("drops a refused report even when its answer's body cannot be cancelled", asy
 		// The 404 decides it, not the cleanup: no retry is planned.
 		await vi.waitFor(async () => {
 			expect(fetcher).toHaveBeenCalledTimes(1);
-			expect(await alarm()).toBeNull();
+			expectNoReportDue(await alarm(), now);
 		});
 	} finally {
 		fetcher.mockRestore();
@@ -438,13 +444,14 @@ it.each([404, 503])("does not keep a Track report indefinitely after HTTP %i", a
 		expect((await deliver("assignment", now)).status).toBe("start");
 		await vi.waitFor(async () => {
 			expect(fetcher).toHaveBeenCalledTimes(1);
-			expect(await alarm()).toBe(status === 404 ? null : now + 15_000);
+			if (status === 404) expectNoReportDue(await alarm(), now);
+			else expect(await alarm()).toBe(now + 15_000);
 		});
 		// A refused credential has no retry. An unavailable source has only a day to recover.
 		now += 24 * 60 * 60_000;
-		expect(await runDurableObjectAlarm(stub)).toBe(status === 503);
+		await runDurableObjectAlarm(stub);
 		expect(fetcher).toHaveBeenCalledTimes(1);
-		expect(await alarm()).toBeNull();
+		expectNoReportDue(await alarm(), now);
 	} finally {
 		fetcher.mockRestore();
 		clock.mockRestore();

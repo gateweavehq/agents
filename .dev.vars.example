@@ -105,6 +105,8 @@ BETTER_AUTH_SECRET=
 # POSTHOG_DISABLED=1
 # Never set in a self-hosted deployment: the public demo environment's own switch.
 # AGENTS_DEMO=
+# 1 lets owners and admins download their workspace as a file (docs/workspace-export.md).
+# AGENTS_WORKSPACE_EXPORT=
 # The exact HTTPS origin of the Gateweave Mail deployment whose signed events a drafting agent
 # takes, with no trailing slash, such as https://mail.example.com.
 # AGENTS_MAIL_ORIGIN=
@@ -130,6 +132,10 @@ BETTER_AUTH_SECRET=
 # AGENTS_DEVIN_DISPATCHER=
 # AGENTS_DEVIN_MESSAGE_SENDER=
 # AGENTS_DEVIN_MESSAGE_SENDER_TOKEN=
+# Draft staging-only Track admission read for the dispatcher lanes: the lane pins (JSON) and a read
+# token. Leave these unset.
+# AGENTS_DEVIN_TRACK_HOOK=
+# AGENTS_DEVIN_TRACK_READ_TOKEN=
 
 # Enables the staging-only read-only external MCP facade locally.
 # EXTERNAL_MCP=1

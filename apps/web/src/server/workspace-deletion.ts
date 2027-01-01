@@ -2,7 +2,7 @@ import { env } from "cloudflare:workers";
 import { objectsIn } from "@gateweave/agents-registry";
 import { conversationName, destroyConversationObject } from "@gateweave/agents-runtime";
 import { getAgentByName } from "agents";
-import { and, asc, eq, exists, isNull, notExists, sql } from "drizzle-orm";
+import { and, asc, eq, exists, isNotNull, isNull, lte, notExists, sql } from "drizzle-orm";
 import type { Database } from "./db";
 import { schema } from "./db";
 import { deploymentJurisdiction } from "./jurisdiction";
@@ -18,6 +18,7 @@ const AT_ONCE = 10;
  * the Free plan may make (ten thousand on the Paid plan), which the moves after it share.
  */
 const DELETIONS_PER_RUN = 2;
+const STUCK_AFTER_MS = 24 * 60 * 60 * 1000;
 
 /**
  * How many conversations one daily run tries, across the deletions it finishes. Each can call
@@ -34,6 +35,12 @@ const CONVERSATIONS_PER_RUN = 200;
  */
 const FORGET_TRIES = 3;
 const FORGET_RETRY_MS = 1_000;
+
+/** Nothing failed: a run took as many conversations as it may, or one was added meanwhile. */
+class MoreToDelete extends Error {}
+
+/** The note was wrong, and is gone. */
+class StillThere extends Error {}
 
 /**
  * Deletes what a deleted workspace held outside D1: each conversation, with its messages, traces
@@ -65,6 +72,7 @@ export async function deleteWorkspaceData(
 	const target = deploymentJurisdiction();
 	if (target) places.add(target);
 	let left = 0;
+	let failed = 0;
 	const failures: unknown[] = [];
 	const ordered = [...places];
 	for (const [index, place] of ordered.entries()) {
@@ -80,12 +88,14 @@ export async function deleteWorkspaceData(
 			share = allowed;
 		}
 		try {
-			left += await deleteObjectsIn(
+			const result = await deleteObjectsIn(
 				place,
 				workspaceId,
 				place === location?.movedFrom && place !== location.jurisdiction,
 				share,
 			);
+			left += result.left;
+			failed += result.failed;
 		} catch (error) {
 			failures.push(error);
 			console.error("A deleted workspace's registry cleanup failed", {
@@ -99,7 +109,8 @@ export async function deleteWorkspaceData(
 	}
 	if (failures.length > 0) throw failures[0];
 	if (left > 0) {
-		throw new Error(`${left} of the workspace's conversations are left for the next try`);
+		const message = `${left} of the workspace's conversations are left for the next try`;
+		throw failed > 0 ? new Error(message) : new MoreToDelete(message);
 	}
 	const { workspaceLocation: row, workspaceDeletion: note } = schema;
 	const forgetNote = db
@@ -158,7 +169,7 @@ export async function deleteWorkspaceWithData(db: Database, workspaceId: string)
 /**
  * Finishes a deletion its note says is due: right after the request that deleted the workspace,
  * and from the daily run for any that failed. A note for a workspace that is still there is wrong,
- * whatever wrote it, so it goes and nothing is deleted.
+ * whatever wrote it, so it goes and nothing is deleted. Always throws when it is not done.
  */
 export async function finishWorkspaceDeletion(
 	db: Database,
@@ -187,18 +198,26 @@ export async function finishWorkspaceDeletion(
 				),
 			)
 			.run();
-		throw new Error("the workspace is still there, so its note went and nothing was deleted");
+		throw new StillThere("the workspace is still there, so its note went and nothing was deleted");
 	}
 	try {
+		// Its registry runs no more alarms, so nothing else would take their notes away.
+		await db.delete(schema.alarmNote).where(eq(schema.alarmNote.workspaceId, workspaceId)).run();
 		await deleteWorkspaceData(db, workspaceId, budget);
 	} catch (error) {
-		// The failure that matters is the one above, even when this can't be noted either.
-		await db
-			.update(note)
-			.set({ lastTriedAt: Date.now() })
-			.where(eq(note.workspaceId, workspaceId))
-			.run()
-			.catch(() => {});
+		try {
+			await db
+				.update(note)
+				.set({
+					lastTriedAt: Date.now(),
+					failedAt: error instanceof MoreToDelete ? null : Date.now(),
+				})
+				.where(eq(note.workspaceId, workspaceId))
+				.run();
+		} catch (unnoted) {
+			// The failure that matters is the one above, if it was one.
+			if (error instanceof MoreToDelete) throw unnoted;
+		}
 		throw error;
 	}
 }
@@ -207,37 +226,47 @@ export async function finishWorkspaceDeletion(
  * From the daily run: deletions a request couldn't finish, the longest waiting first and those
  * that keep failing last. Location rows whose workspace is gone get a note first, which covers
  * deletions from before the notes, and a copy a move recorded after its workspace's deletion read
- * where it was. Only ids reach the log, and a failure never stops the rest of the run.
+ * where it was. Only ids reach the log. A deletion that fails does not stop the others: this throws
+ * once each has had its try. One with more conversations than a run may take goes on the next day,
+ * and a note for a workspace that is still there is dropped; neither is a failure.
  */
 export async function retryWorkspaceDeletions(db: Database): Promise<void> {
-	try {
-		await db
-			.insert(schema.workspaceDeletion)
-			.select(
-				sql`SELECT workspace_id, ${Date.now()}, NULL FROM workspace_location
-					WHERE NOT EXISTS (SELECT 1 FROM organization WHERE organization.id = workspace_location.workspace_id)`,
-			)
-			.onConflictDoNothing()
-			.run();
-		const due = await db
-			.select({ workspaceId: schema.workspaceDeletion.workspaceId })
-			.from(schema.workspaceDeletion)
-			.orderBy(asc(schema.workspaceDeletion.lastTriedAt), asc(schema.workspaceDeletion.deletedAt))
-			.limit(DELETIONS_PER_RUN)
-			.all();
-		const budget = { conversations: CONVERSATIONS_PER_RUN };
-		for (const { workspaceId } of due) {
-			if (budget.conversations <= 0) break;
-			try {
-				await finishWorkspaceDeletion(db, workspaceId, budget);
-				console.log(`deletion: workspace ${workspaceId} is deleted`);
-			} catch (error) {
-				console.error(`deletion: workspace ${workspaceId} isn't done: ${messageOf(error)}`);
-			}
+	await db
+		.insert(schema.workspaceDeletion)
+		.select(
+			sql`SELECT workspace_id, ${Date.now()}, NULL, NULL FROM workspace_location
+				WHERE NOT EXISTS (SELECT 1 FROM organization WHERE organization.id = workspace_location.workspace_id)`,
+		)
+		.onConflictDoNothing()
+		.run();
+	const due = await db
+		.select({ workspaceId: schema.workspaceDeletion.workspaceId })
+		.from(schema.workspaceDeletion)
+		.orderBy(asc(schema.workspaceDeletion.lastTriedAt), asc(schema.workspaceDeletion.deletedAt))
+		.limit(DELETIONS_PER_RUN)
+		.all();
+	const budget = { conversations: CONVERSATIONS_PER_RUN };
+	let failed = 0;
+	for (const { workspaceId } of due) {
+		if (budget.conversations <= 0) break;
+		try {
+			await finishWorkspaceDeletion(db, workspaceId, budget);
+			console.log(`deletion: workspace ${workspaceId} is deleted`);
+		} catch (error) {
+			if (!(error instanceof MoreToDelete || error instanceof StillThere)) failed++;
+			console.error(`deletion: workspace ${workspaceId} isn't done: ${messageOf(error)}`);
 		}
-	} catch (error) {
-		console.error(`deletion: the deleted workspaces weren't looked at: ${messageOf(error)}`);
 	}
+	if (failed > 0) throw new Error(`${failed} workspace deletions failed`);
+	// A run takes only a few notes, so an older one that keeps failing may not have had its turn.
+	const { workspaceDeletion: note } = schema;
+	const stuck = await db
+		.select({ workspaceId: note.workspaceId })
+		.from(note)
+		.where(and(lte(note.deletedAt, Date.now() - STUCK_AFTER_MS), isNotNull(note.failedAt)))
+		.limit(1)
+		.get();
+	if (stuck) throw new Error("A workspace deletion older than a day keeps failing");
 }
 
 function messageOf(error: unknown): string {
@@ -246,14 +275,15 @@ function messageOf(error: unknown): string {
 
 /**
  * Empties one place of a deleted workspace, and destroys its registry. Answers how many of its
- * conversations were left: then its registry stays, since it is what lists them for the next try.
+ * conversations were left, and how many of those failed: then its registry stays, since it is what
+ * lists them for the next try.
  */
 async function deleteObjectsIn(
 	place: string,
 	workspaceId: string,
 	oldCopy: boolean,
 	budget?: { conversations: number },
-): Promise<number> {
+): Promise<{ left: number; failed: number }> {
 	const registry = objectsIn(env.REGISTRY, place).getByName(workspaceId);
 	await registry.markWorkspaceDeleted();
 	const ids = await registry.conversationsToDestroy();
@@ -263,7 +293,8 @@ async function deleteObjectsIn(
 		if (budget) budget.conversations--;
 		taking.push(id);
 	}
-	let left = ids.length - taking.length;
+	const untaken = ids.length - taking.length;
+	let failures = 0;
 	for (let start = 0; start < taking.length; start += AT_ONCE) {
 		const failed: string[] = [];
 		const results = await Promise.all(
@@ -275,7 +306,7 @@ async function deleteObjectsIn(
 					else await destroyConversationObject(await getAgentByName(conversations, name));
 					return conversationId;
 				} catch (error) {
-					left++;
+					failures++;
 					failed.push(conversationId);
 					console.error("A deleted workspace's conversation was not deleted", {
 						workspaceId,
@@ -291,13 +322,13 @@ async function deleteObjectsIn(
 		if (destroyed.length > 0) await registry.noteConversationsDestroyed(destroyed);
 		if (failed.length > 0) await registry.noteConversationDeletionFailed(failed);
 	}
-	if (left > 0) return left;
+	if (untaken + failures > 0) return { left: untaken + failures, failed: failures };
 	// An admission that was already awaiting GitHub or a secret can have added a conversation after
 	// the first list. Do not destroy the registry while it still names one for the next retry.
 	const remaining = await registry.conversationsToDestroy();
-	if (remaining.length > 0) return remaining.length;
+	if (remaining.length > 0) return { left: remaining.length, failed: 0 };
 	await registry.destroy();
-	return 0;
+	return { left: 0, failed: 0 };
 }
 
 /** Forgets one sealed conversation of an old copy, retrying a refusal before giving up on it. */

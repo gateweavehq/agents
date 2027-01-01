@@ -184,6 +184,20 @@ export class SandboxMeterDO extends DurableObject {
 				input.budget === null ||
 				(committed < input.budget &&
 					committed + input.reserveSeconds * SANDBOX_SECOND_PRICE <= input.budget);
+			// A turn that no settling will make room for means the sandboxes have stopped, though less
+			// than the whole budget is spent. Refused turns close no run, so this is where to tell.
+			if (
+				!admitted &&
+				input.budget !== null &&
+				reading.spent + input.reserveSeconds * SANDBOX_SECOND_PRICE > input.budget
+			) {
+				const key = `alerts:${input.month}`;
+				const heard = this.ctx.storage.kv.get<SandboxBudgetShare[]>(key) ?? [];
+				if (!heard.includes(100)) {
+					this.ctx.storage.kv.put(key, [...heard, 100]);
+					reading.passed = [...reading.passed, 100];
+				}
+			}
 			if (admitted) {
 				const now = Date.now();
 				reservations.set(input.key, {
@@ -373,7 +387,11 @@ export class SandboxMeterDO extends DurableObject {
 			budget === null
 				? []
 				: SANDBOX_BUDGET_ALERTS.filter(
-						(share) => !heard.includes(share) && spent >= budget * (share / 100),
+						(share) =>
+							!heard.includes(share) &&
+							// No warning once it has been told that they stopped.
+							!(share < 100 && heard.includes(100)) &&
+							spent >= budget * (share / 100),
 					);
 		if (passed.length > 0) {
 			this.ctx.storage.kv.put(`alerts:${month}`, [...heard, ...passed]);

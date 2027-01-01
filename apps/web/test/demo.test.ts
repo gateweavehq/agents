@@ -547,6 +547,8 @@ describe("on the demo deployment", () => {
 			(await own("/change-password", { currentPassword: "a", newPassword: "another-password-2" }))
 				.status,
 		).toBe(403);
+		expect((await own("/confirm-address", { token: "made-up" })).status).toBe(403);
+		expect((await own("/confirm-address/link", { token: "made-up" })).status).toBe(403);
 		expect((await own("/delete-user", {})).status).toBe(403);
 		expect((await own("/organization/create", { name: "More", slug: "more-room" })).status).toBe(
 			403,
@@ -632,6 +634,10 @@ describe("on the demo deployment", () => {
 	});
 
 	it("deletes sandboxes and visitors a day old, with their objects, and nothing else", async () => {
+		const jobs = async () => {
+			const response = await agents.fetch(`${origin}/health/jobs`);
+			return ((await response.json()) as { jobs: { name: string; state: string }[] }).jobs;
+		};
 		const old = await startVisitor(agents, "192.0.2.10");
 		const lagging = await startVisitor(agents, "192.0.2.11");
 		const fresh = await startVisitor(agents, "192.0.2.12");
@@ -660,7 +666,25 @@ describe("on the demo deployment", () => {
 			agents.db.prepare('update "user" set created_at = ? where id = ?').bind(aged, lagging.userId),
 		]);
 
+		// A workspace that cannot be deleted fails the step, and the next run finds it again.
+		await agents.db.exec(
+			"CREATE TRIGGER keep_workspaces BEFORE DELETE ON organization BEGIN SELECT RAISE(ABORT, 'kept'); END;",
+		);
+		try {
+			await agents.runScheduled();
+		} finally {
+			await agents.db.exec("DROP TRIGGER keep_workspaces;");
+		}
+		expect(await jobs()).toContainEqual(
+			expect.objectContaining({ name: "demo-cleanup", state: "failed" }),
+		);
+		expect(await session(agents, old.cookie)).not.toBeNull();
+
 		await agents.runScheduled();
+
+		expect(await jobs()).toContainEqual(
+			expect.objectContaining({ name: "demo-cleanup", state: "ok" }),
+		);
 
 		expect(await session(agents, old.cookie)).toBeNull();
 		expect(await session(agents, lagging.cookie)).toBeNull();

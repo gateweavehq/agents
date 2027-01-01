@@ -1,5 +1,6 @@
 import { createFileRoute, Link, redirect, useRouter } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
+import { toast } from "sonner";
 import { DemoStart } from "#/components/demo/demo-start";
 import { LegalLinks } from "#/components/legal-links";
 import { Button } from "#/components/ui/button";
@@ -7,6 +8,8 @@ import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { authClient } from "#/lib/auth-client";
 import { getDemoHome } from "#/lib/demo";
+import { clearKeptText } from "#/lib/kept-text";
+import { clearPendingInvitations } from "#/lib/pending-invitation";
 import { getLegalLinks, getSession } from "#/lib/session";
 import { slugify, slugProblem } from "#/lib/slug";
 
@@ -33,7 +36,6 @@ function HomePage() {
 function WorkspacesPage() {
 	const { session } = Route.useRouteContext();
 	const legal = Route.useLoaderData();
-	const router = useRouter();
 	const workspaces = authClient.useListOrganizations();
 
 	return (
@@ -51,8 +53,15 @@ function WorkspacesPage() {
 						variant="ghost"
 						size="sm"
 						onClick={async () => {
-							await authClient.signOut();
-							await router.invalidate();
+							const result = await authClient.signOut();
+							if (result.error) {
+								toast.error("Could not sign out", { description: result.error.message });
+								return;
+							}
+							clearKeptText();
+							clearPendingInvitations();
+							// A new document: nothing this one has loaded stays for whoever signs in next.
+							window.location.assign("/login");
 						}}
 					>
 						Sign out
@@ -79,7 +88,9 @@ function WorkspacesPage() {
 						))}
 					</ul>
 				) : (
-					<p className="text-sm text-muted-foreground">You are not in any workspace yet.</p>
+					<p className="text-sm text-muted-foreground">
+						You are not in any workspace yet. If someone invited you, open the link they sent.
+					</p>
 				)}
 			</section>
 
@@ -110,7 +121,13 @@ function CreateWorkspace() {
 		const result = await authClient.organization.create({ name, slug: effectiveSlug });
 		setPending(false);
 		if (result.error) {
-			setError(result.error.message ?? "Could not create the workspace");
+			setError(
+				result.error.code === "ORGANIZATION_ALREADY_EXISTS"
+					? "That URL is taken. Choose another."
+					: result.error.code === "YOU_HAVE_REACHED_THE_MAXIMUM_NUMBER_OF_ORGANIZATIONS"
+						? "You own as many workspaces as one person can. Delete one you no longer need to make another."
+						: (result.error.message ?? "Could not create the workspace"),
+			);
 			return;
 		}
 		await router.navigate({ to: "/$workspace", params: { workspace: effectiveSlug } });
@@ -140,7 +157,13 @@ function CreateWorkspace() {
 					}}
 					placeholder="acme"
 					required
+					aria-describedby={name.trim() && !effectiveSlug ? "workspace-slug-latin" : undefined}
 				/>
+				{name.trim() && !effectiveSlug ? (
+					<p id="workspace-slug-latin" className="text-xs text-muted-foreground">
+						The address needs Latin letters or digits: type one here.
+					</p>
+				) : null}
 			</div>
 			{error && (
 				<p role="alert" className="text-sm text-destructive">

@@ -18,12 +18,12 @@ import {
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { Textarea } from "#/components/ui/textarea";
+import { ConfirmDialog } from "#/components/workspace/confirm-dialog";
+import { SELECT_CLASS } from "#/lib/select-class";
 
 function message(error: unknown) {
 	return error instanceof Error ? error.message : "Something went wrong";
 }
-
-const SELECT = "h-9 w-full rounded-md border bg-transparent px-2 text-sm";
 
 /** The input the dialog produces; the registry's own validation says the same in other words. */
 export interface ToolRuleFormInput {
@@ -31,6 +31,8 @@ export interface ToolRuleFormInput {
 	serverAssetId: string | null;
 	toolName: string | null;
 	effect: ToolRuleEffect;
+	/** The calls a day a limit rule lets each agent make; null for the others. */
+	limit?: number | null;
 	conditions: ToolRuleCondition[];
 	message: string;
 }
@@ -39,11 +41,28 @@ export interface ToolRuleFormInput {
 export interface ToolRuleItem extends ToolRuleFormInput {
 	id: string;
 	inert: boolean;
+	/** For a limit rule, what each agent has used of it today (UTC). */
+	usedToday?: { agentId: string; used: number }[];
 }
 
 interface ScopeChoice {
 	id: string;
 	name: string;
+}
+
+const EFFECT_STYLE: Record<ToolRuleEffect, string> = {
+	refuse: "bg-red-100 text-red-900 dark:bg-red-950 dark:text-red-200",
+	allow: "bg-green-100 text-green-900 dark:bg-green-950 dark:text-green-200",
+	limit: "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200",
+};
+
+/** A limit rule's number and how much of it each agent has used today. */
+function limitText(rule: ToolRuleItem, agents: ScopeChoice[]): string {
+	const used = (rule.usedToday ?? []).map(
+		({ agentId, used }) =>
+			`${agents.find((agent) => agent.id === agentId)?.name ?? "a removed agent"} ${used} of ${rule.limit}`,
+	);
+	return `${rule.limit} a day for each agent · today (UTC): ${used.join(", ") || "none used"}`;
 }
 
 const VALUED_OPERATORS: readonly ToolRuleOperator[] = [
@@ -71,6 +90,10 @@ function scopeText(rule: ToolRuleFormInput, agents: ScopeChoice[], servers: Scop
 	return `${agent} · ${server} · ${tool}`;
 }
 
+/** A rule as its buttons name it: what it does, and where. */
+const ruleText = (rule: ToolRuleItem, agents: ScopeChoice[], servers: ScopeChoice[]) =>
+	`${rule.effect}, ${scopeText(rule, agents, servers)}`;
+
 /**
  * The workspace's rules on MCP tool calls, listed with their liveness. Owners and admins write
  * them here; everyone else's surfaces carry nothing of them, since a rule's conditions can say
@@ -93,6 +116,7 @@ export function ToolRules({
 }) {
 	const [editing, setEditing] = useState<ToolRuleItem | "new" | null>(null);
 	const [pendingId, setPendingId] = useState<string | null>(null);
+	const [deleting, setDeleting] = useState<ToolRuleItem | null>(null);
 	const allows = rules.filter((rule) => rule.effect === "allow").length;
 	const firstAllow = allows === 0;
 
@@ -102,14 +126,16 @@ export function ToolRules({
 				<div className="space-y-1">
 					<h2 className="text-base font-medium">Rules on tool calls</h2>
 					<p className="max-w-2xl text-sm text-muted-foreground">
-						Refuse or allow what a tool call carries, checked in the Worker before the tool runs.
-						This is a guardrail, not a security boundary: conditions match the arguments as the
-						agent wrote them, and a <span className="font-mono text-xs">prefix</span> condition is a
-						plain string prefix — <span className="font-mono text-xs">https://a.com</span> also
-						matches <span className="font-mono text-xs">https://a.com.evil.net</span>. Matching is
-						exact and case-sensitive, with no Unicode normalisation: differing case, accents or
-						invisible characters do not match. Tool names are the server's own raw names, and a
-						server that is not in the library can only be matched by a rule on every server. At most{" "}
+						Refuse or allow what a tool call carries, or limit how many calls each agent makes in a
+						day, checked in the Worker before the tool runs. A day is a UTC day: counts start again
+						at midnight UTC. A call that is refused is not counted; one that runs and fails is. This
+						is a guardrail, not a security boundary: conditions match the arguments as the agent
+						wrote them, and a <span className="font-mono text-xs">prefix</span> condition is a plain
+						string prefix — <span className="font-mono text-xs">https://a.com</span> also matches{" "}
+						<span className="font-mono text-xs">https://a.com.evil.net</span>. Matching is exact and
+						case-sensitive, with no Unicode normalisation: differing case, accents or invisible
+						characters do not match. Tool names are the server's own raw names, and a server that is
+						not in the library can only be matched by a rule on every server. At most{" "}
 						{TOOL_RULE_CAPS.rulesPerWorkspace} rules, each with {TOOL_RULE_CAPS.conditionsPerRule}{" "}
 						conditions.
 					</p>
@@ -127,11 +153,7 @@ export function ToolRules({
 					{rules.map((rule) => (
 						<li key={rule.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 text-sm">
 							<span
-								className={`rounded px-1.5 py-0.5 text-xs font-medium ${
-									rule.effect === "refuse"
-										? "bg-red-100 text-red-900 dark:bg-red-950 dark:text-red-200"
-										: "bg-green-100 text-green-900 dark:bg-green-950 dark:text-green-200"
-								}`}
+								className={`rounded px-1.5 py-0.5 text-xs font-medium ${EFFECT_STYLE[rule.effect]}`}
 							>
 								{rule.effect}
 							</span>
@@ -139,6 +161,9 @@ export function ToolRules({
 								<span className={rule.inert ? "line-through opacity-60" : undefined}>
 									{scopeText(rule, agents, servers)}
 								</span>
+								{rule.effect === "limit" && (
+									<span className="text-muted-foreground"> · {limitText(rule, agents)}</span>
+								)}
 								{rule.conditions.length > 0 && (
 									<span className="text-muted-foreground">
 										{" "}
@@ -152,27 +177,43 @@ export function ToolRules({
 									</span>
 								)}
 							</span>
-							<Button size="sm" variant="ghost" onClick={() => setEditing(rule)}>
+							<Button
+								size="sm"
+								variant="ghost"
+								aria-label={`Edit: ${ruleText(rule, agents, servers)}`}
+								onClick={() => setEditing(rule)}
+							>
 								Edit
 							</Button>
 							<Button
 								size="sm"
 								variant="ghost"
+								aria-label={`Delete: ${ruleText(rule, agents, servers)}`}
 								disabled={pendingId === rule.id}
-								onClick={async () => {
-									setPendingId(rule.id);
-									try {
-										await onDelete(rule.id);
-									} finally {
-										setPendingId(null);
-									}
-								}}
+								onClick={() => setDeleting(rule)}
 							>
 								Delete
 							</Button>
 						</li>
 					))}
 				</ul>
+			)}
+			{deleting && (
+				<ConfirmDialog
+					title="Delete this rule?"
+					confirmLabel="Delete"
+					onConfirm={async () => {
+						setPendingId(deleting.id);
+						try {
+							await onDelete(deleting.id);
+						} finally {
+							setPendingId(null);
+						}
+					}}
+					onClose={() => setDeleting(null)}
+				>
+					{deleteWords(deleting, rules)}
+				</ConfirmDialog>
 			)}
 			{editing && (
 				<ToolRuleDialog
@@ -227,6 +268,7 @@ function ToolRuleDialog({
 	onClose: () => void;
 }) {
 	const [effect, setEffect] = useState<ToolRuleEffect>(rule?.effect ?? "refuse");
+	const [limit, setLimit] = useState(rule?.limit?.toString() ?? "");
 	const [agentId, setAgentId] = useState(rule?.agentId ?? "");
 	const [serverAssetId, setServerAssetId] = useState(rule?.serverAssetId ?? "");
 	const [toolName, setToolName] = useState(rule?.toolName ?? "");
@@ -272,6 +314,7 @@ function ToolRuleDialog({
 				serverAssetId: serverAssetId === "" ? null : serverAssetId,
 				toolName: toolName.trim() === "" ? null : toolName.trim(),
 				effect,
+				limit: effect === "limit" ? Number(limit) : null,
 				conditions,
 				message: ruleMessage,
 			});
@@ -291,7 +334,9 @@ function ToolRuleDialog({
 						<DialogTitle>{rule ? "Edit rule" : "New rule"}</DialogTitle>
 						<DialogDescription>
 							What a call may carry before the tool runs. A refuse rule that holds stops the call
-							with your message; an allow rule makes its scope an allowlist.
+							with your message; an allow rule makes its scope an allowlist; a limit rule lets each
+							agent make so many calls a day, until midnight UTC, and then answers with your
+							message.
 						</DialogDescription>
 					</DialogHeader>
 
@@ -302,10 +347,11 @@ function ToolRuleDialog({
 								id="rule-effect"
 								value={effect}
 								onChange={(event) => setEffect(event.target.value as ToolRuleEffect)}
-								className={SELECT}
+								className={SELECT_CLASS}
 							>
 								<option value="refuse">Refuse</option>
 								<option value="allow">Allow</option>
+								<option value="limit">Limit per day</option>
 							</select>
 						</div>
 						<div className="space-y-2">
@@ -324,7 +370,7 @@ function ToolRuleDialog({
 								id="rule-agent"
 								value={agentId}
 								onChange={(event) => setAgentId(event.target.value)}
-								className={SELECT}
+								className={SELECT_CLASS}
 							>
 								<option value="">Every agent</option>
 								{agents.map((agent) => (
@@ -340,7 +386,7 @@ function ToolRuleDialog({
 								id="rule-server"
 								value={serverAssetId}
 								onChange={(event) => setServerAssetId(event.target.value)}
-								className={SELECT}
+								className={SELECT_CLASS}
 							>
 								<option value="">Every server</option>
 								{servers.map((server) => (
@@ -351,6 +397,25 @@ function ToolRuleDialog({
 							</select>
 						</div>
 					</div>
+
+					{effect === "limit" && (
+						<div className="space-y-2">
+							<Label htmlFor="rule-limit">Calls a day, for each agent</Label>
+							<Input
+								id="rule-limit"
+								type="number"
+								min={1}
+								max={TOOL_RULE_CAPS.limitPerDay}
+								step={1}
+								value={limit}
+								onChange={(event) => setLimit(event.target.value)}
+								required
+							/>
+							<p className="text-xs text-muted-foreground">
+								Counts start again at midnight UTC. Editing the rule keeps today's count.
+							</p>
+						</div>
+					)}
 
 					<div className="space-y-2">
 						<div className="flex items-center justify-between">
@@ -380,7 +445,7 @@ function ToolRuleDialog({
 											onChange={(event) => setRow(index, { pointer: event.target.value })}
 											placeholder="/url"
 											spellCheck={false}
-											className="font-mono text-xs"
+											className="font-mono"
 											aria-label={`Condition ${index + 1} pointer`}
 										/>
 										<select
@@ -388,7 +453,7 @@ function ToolRuleDialog({
 											onChange={(event) =>
 												setRow(index, { operator: event.target.value as ToolRuleOperator })
 											}
-											className={SELECT}
+											className={SELECT_CLASS}
 											aria-label={`Condition ${index + 1} operator`}
 										>
 											{TOOL_RULE_OPERATORS.map((operator) => (
@@ -403,7 +468,7 @@ function ToolRuleDialog({
 												onChange={(event) => setRow(index, { value: event.target.value })}
 												placeholder='"https://"'
 												spellCheck={false}
-												className="font-mono text-xs"
+												className="font-mono"
 												aria-label={`Condition ${index + 1} value as JSON`}
 											/>
 										) : (
@@ -413,6 +478,7 @@ function ToolRuleDialog({
 											type="button"
 											size="sm"
 											variant="ghost"
+											aria-label={`Remove condition ${index + 1}`}
 											onClick={() => setRows(rows.filter((_, at) => at !== index))}
 										>
 											Remove
@@ -462,4 +528,20 @@ function ToolRuleDialog({
 			</DialogContent>
 		</Dialog>
 	);
+}
+
+/** What deleting a rule ends, said before it is deleted; it cannot be taken back. */
+export function deleteWords(
+	rule: { id: string; effect: ToolRuleEffect },
+	rules: readonly { id: string; effect: ToolRuleEffect }[],
+): string {
+	if (rule.effect === "refuse") return "The calls it refuses will run again.";
+	if (rule.effect === "limit")
+		return "Its daily limit ends: the calls it counts will run without one.";
+	const otherAllows = rules.filter(
+		(other) => other.effect === "allow" && other.id !== rule.id,
+	).length;
+	return otherAllows === 0
+		? "It is the last allow rule, so the allow list ends: every tool call runs unless a refuse or limit rule stops it."
+		: "The calls only it allows will be refused, as the other allow rules still keep the allow list.";
 }

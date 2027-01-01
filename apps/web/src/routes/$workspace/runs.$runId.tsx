@@ -17,8 +17,10 @@ import { GitPullRequestArrow, MessagesSquare, RotateCcw, Webhook } from "lucide-
 import { type FormEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Transcript } from "#/components/chat/conversation-view";
+import { CheckStartNote } from "#/components/runs/check-start";
 import { EvaluationIntro } from "#/components/runs/evaluation-intro";
 import {
+	noCostText,
 	RunDuration,
 	RunStatusBadge,
 	SandboxCost,
@@ -26,12 +28,14 @@ import {
 	tokensUsed,
 } from "#/components/runs/run-labels";
 import { RunTrace } from "#/components/runs/run-trace";
+import { SavedCaseRuns } from "#/components/runs/saved-case";
 import { DateTime } from "#/components/time";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { useWorkspace } from "#/components/workspace/context";
 import { Notice } from "#/components/workspace/notice";
 import { readExpectedEvaluationFile } from "#/lib/evaluation-file";
+import { pressKeys } from "#/lib/press-keys";
 import { useRefreshWhile } from "#/lib/refresh";
 import {
 	getRun,
@@ -56,14 +60,25 @@ function RunPage() {
 	const { slug } = useWorkspace();
 	const data = Route.useLoaderData();
 	const navigate = useNavigate();
+	// One key for one press of "Replay from here", kept until its answer came.
+	const [presses] = useState(pressKeys);
+	const router = useRouter();
 	useDocumentTitle(data ? `Run of ${data.run.agentName}` : "Run");
 	// Runs it led to may go on after it, as a report's does.
-	useRefreshWhile(data?.run.status === "running" || (data?.run.total.running ?? 0) > 0);
+	useRefreshWhile(
+		data?.run.status === "running" ||
+			(data?.run.total.running ?? 0) > 0 ||
+			(data?.savedCase?.runs.some((each) => each.status === "running") ?? false),
+	);
 
 	async function replay(step: number) {
 		if (!data) return;
+		const press = `${data.run.id}:${step}`;
 		try {
-			const { runId } = await replayRun({ data: { slug, runId: data.run.id, step } });
+			const { runId } = await replayRun({
+				data: { slug, runId: data.run.id, step, pressKey: presses.keyOf(press) },
+			});
+			presses.answered(press);
 			toast.success("The replay started");
 			await navigate({ to: "/$workspace/runs/$runId", params: { workspace: slug, runId } });
 		} catch (failure) {
@@ -82,10 +97,19 @@ function RunPage() {
 						<h1 className="text-xl font-semibold tracking-tight">{run.agentName}</h1>
 						<RunStatusBadge status={run.status} />
 					</div>
-					<p className="flex items-center gap-1.5 text-sm text-muted-foreground">
-						{run.triggerId !== null && <Webhook aria-hidden className="size-3.5 shrink-0" />}
-						Started by {run.startedByName} on <DateTime at={run.startedAt} />
-					</p>
+					{run.checkStart ? (
+						<>
+							<CheckStartNote start={run.checkStart} className="text-sm text-muted-foreground" />
+							<p className="text-sm text-muted-foreground">
+								Started on <DateTime at={run.startedAt} />
+							</p>
+						</>
+					) : (
+						<p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+							{run.triggerId !== null && <Webhook aria-hidden className="size-3.5 shrink-0" />}
+							Started by {run.startedByName} on <DateTime at={run.startedAt} />
+						</p>
+					)}
 					{run.pullRequest && (
 						<p className="flex items-center gap-1.5 text-sm text-muted-foreground">
 							<GitPullRequestArrow aria-hidden className="size-3.5 shrink-0" />
@@ -152,6 +176,11 @@ function RunPage() {
 					{run.error}
 				</p>
 			)}
+			{run.reportUndelivered && (
+				<p className="rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">
+					A report about this run did not reach Track, so its issue may not show how it ended.
+				</p>
+			)}
 			<Summary run={run} />
 			{data.evaluationDraft !== undefined && (
 				<EvaluationDraftControl
@@ -161,6 +190,17 @@ function RunPage() {
 					draft={data.evaluationDraft}
 					setup={data.evaluationSetup}
 					expectation={data.evaluationExpectation}
+				/>
+			)}
+			{data.savedCase && (
+				<SavedCaseRuns
+					key={`case-${run.id}`}
+					slug={slug}
+					runId={run.id}
+					savedCase={data.savedCase}
+					onChange={() =>
+						router.invalidate({ filter: (match) => match.routeId === Route.id, sync: true })
+					}
 				/>
 			)}
 			{run.total.runs > 1 && (
@@ -502,7 +542,7 @@ function Summary({ run }: { run: RunEntry }) {
 			value:
 				run.cost === null ? (
 					<span className="text-sm font-normal text-muted-foreground">
-						No prices for this model
+						{noCostText(run.status)}
 					</span>
 				) : (
 					formatCost(run.cost)
