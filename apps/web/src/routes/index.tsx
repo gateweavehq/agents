@@ -8,6 +8,7 @@ import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { authClient } from "#/lib/auth-client";
 import { getDemoHome } from "#/lib/demo";
+import { clearPendingInvitations } from "#/lib/pending-invitation";
 import { getLegalLinks, getSession } from "#/lib/session";
 import { slugify, slugProblem } from "#/lib/slug";
 
@@ -34,7 +35,6 @@ function HomePage() {
 function WorkspacesPage() {
 	const { session } = Route.useRouteContext();
 	const legal = Route.useLoaderData();
-	const router = useRouter();
 	const workspaces = authClient.useListOrganizations();
 
 	return (
@@ -57,7 +57,9 @@ function WorkspacesPage() {
 								toast.error("Could not sign out", { description: result.error.message });
 								return;
 							}
-							await router.invalidate();
+							clearPendingInvitations();
+							// A new document: nothing this one has loaded stays for whoever signs in next.
+							window.location.assign("/login");
 						}}
 					>
 						Sign out

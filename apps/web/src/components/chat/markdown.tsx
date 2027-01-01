@@ -16,7 +16,15 @@ import { httpUrl } from "#/lib/safe-url";
 import { cn } from "#/lib/utils";
 import { type MarkdownComponents, renderMarkdown } from "./markdown-render";
 
-const ChatPart = lazy(() => import("./chat-part"));
+/**
+ * Loaded when a reply first has a part. A tab opened before a deploy can no longer fetch the file,
+ * and then the part shows as its code block.
+ */
+const ChatPart = lazy(() =>
+	import("./chat-part").catch(() => ({
+		default: ({ fallback }: { source: string; fallback: ReactNode }) => fallback,
+	})),
+);
 
 /** Most parts one reply may have drawn; a block after them stays code. */
 const MAX_PARTS = 10;

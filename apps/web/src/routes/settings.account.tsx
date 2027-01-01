@@ -9,6 +9,7 @@ import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { authClient } from "#/lib/auth-client";
 import { getAssistantGrants } from "#/lib/oauth";
+import { clearPendingInvitations } from "#/lib/pending-invitation";
 import { getAccount } from "#/lib/session";
 import { useDocumentTitle } from "#/lib/title";
 
@@ -38,7 +39,8 @@ function AccountPage() {
 					Every session of this account has ended, here and anywhere else.
 				</p>
 				<Button variant="outline" size="sm" asChild>
-					<Link to="/login">Back to sign-in</Link>
+					{/* A new document, so that nothing of the ended session stays in this one. */}
+					<a href="/login">Back to sign-in</a>
 				</Button>
 				<LegalLinks links={legal} />
 			</main>
@@ -53,7 +55,8 @@ function AccountPage() {
 					Your conversations with agents are being deleted, with their sandboxes.
 				</p>
 				<Button variant="outline" size="sm" asChild>
-					<Link to="/login">Back to sign-in</Link>
+					{/* A new document, so that nothing of the ended session stays in this one. */}
+					<a href="/login">Back to sign-in</a>
 				</Button>
 				<LegalLinks links={legal} />
 			</main>
@@ -332,6 +335,7 @@ function SignOutEverywhere({ onSignedOut }: { onSignedOut: () => void }) {
 			setError(failure(result.error));
 			return;
 		}
+		clearPendingInvitations();
 		onSignedOut();
 	}
 
@@ -393,6 +397,7 @@ function DeleteAccount({
 			setError(failure(result.error));
 			return;
 		}
+		clearPendingInvitations();
 		onDeleted();
 	}
 

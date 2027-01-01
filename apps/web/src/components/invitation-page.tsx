@@ -8,6 +8,7 @@ import { Button } from "#/components/ui/button";
 import { VerifyEmailButton } from "#/components/verify-email";
 import { authClient } from "#/lib/auth-client";
 import type { LegalLinks as LegalLinksType } from "#/lib/legal";
+import { clearPendingInvitations } from "#/lib/pending-invitation";
 import { useDocumentTitle } from "#/lib/title";
 import type { InvitationPreview } from "#/server/workspaces";
 
@@ -107,11 +108,13 @@ function ValidInvitation({
 				toast.error("Could not switch account", { description: result.error.message });
 				return;
 			}
-			await router.invalidate();
-			await router.navigate({
+			clearPendingInvitations(invitationId);
+			const signIn = router.buildLocation({
 				to: "/login",
 				search: { redirect: returnTo, email: invitation.email },
 			});
+			// A new document: nothing this one has loaded stays for the next account.
+			window.location.assign(signIn.href);
 		} catch {
 			toast.error("Could not switch account", {
 				description: "Check your connection and try again.",
