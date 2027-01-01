@@ -316,6 +316,18 @@ export async function receiveWebhook(request: Request): Promise<Response> {
 	}
 }
 
+/** Nothing of a suspended installation can be read, so the workspace's log says when and why. */
+async function noteSuspension(
+	linked: LinkedInstallation,
+	action: "github.suspended" | "github.unsuspended",
+): Promise<void> {
+	const { recordAudit } = await import("../audit");
+	await recordAudit(db, linked.workspaceId, null, {
+		action,
+		target: { type: "github", id: linked.id, label: linked.accountLogin },
+	});
+}
+
 async function noteFailedDelivery(
 	linked: LinkedInstallation,
 	event: string | null,
@@ -351,7 +363,11 @@ async function handleEvent(
 				return new Response(null, { status: 204 });
 			}
 			// A suspended installation has no access; its repositories stay until it comes back.
-			if (action === "suspend") return new Response(null, { status: 202 });
+			if (action === "suspend") {
+				await noteSuspension(linked, "github.suspended");
+				return new Response(null, { status: 202 });
+			}
+			if (action === "unsuspend") await noteSuspension(linked, "github.unsuspended");
 			await syncInstallation(linked);
 			return new Response(null, { status: 204 });
 		case "installation_repositories":

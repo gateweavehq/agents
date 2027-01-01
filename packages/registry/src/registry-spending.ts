@@ -110,10 +110,25 @@ export class RegistrySpending {
 		for (const period of periods) {
 			if (period.cap === null || period.cap <= 0 || period.capMicros === null) continue;
 			const spentMicros = keyedProviderCost(this.#db, period.from, period.to);
+			// Turns are refused once less is left than one of them holds, and refused turns never close
+			// a run, so that is the cap reached.
+			const hold = this.#budget.turnReservation().costMicros ?? 0;
+			const short = hold > 0 && spentMicros + hold > Math.round(period.cap * 1_000_000);
+			const toldReached = this.#db
+				.select({ share: schema.modelKeyCapAlerts.share })
+				.from(schema.modelKeyCapAlerts)
+				.where(
+					and(
+						eq(schema.modelKeyCapAlerts.kind, period.kind),
+						eq(schema.modelKeyCapAlerts.period, period.period),
+						eq(schema.modelKeyCapAlerts.share, 100),
+					),
+				)
+				.get();
 			for (const share of [80, 100] as const) {
 				const threshold = period.capMicros.numerator * BigInt(share);
 				const spent = BigInt(spentMicros) * 100n * period.capMicros.denominator;
-				if (spent < threshold) continue;
+				if (spent < threshold && !(share === 100 && short)) continue;
 				const existing = this.#db
 					.select({ share: schema.modelKeyCapAlerts.share })
 					.from(schema.modelKeyCapAlerts)
@@ -130,6 +145,8 @@ export class RegistrySpending {
 					.insert(schema.modelKeyCapAlerts)
 					.values({ kind: period.kind, period: period.period, share, createdAt: now })
 					.run();
+				// A warning says nothing new to someone already told that the cap is reached.
+				if (share === 80 && toldReached) continue;
 				passed.push({
 					kind: period.kind,
 					period: period.period,
@@ -178,11 +195,16 @@ export class RegistrySpending {
 		const minutes = this.#budget.sandboxSecondsInMonth(month, now) / 60;
 		const { kv } = this.ctx.storage;
 		const passed: SandboxMinutesPassed[] = [];
+		// As for the model-key caps: less than one turn holds is the allowance used up.
+		const hold = this.#budget.turnReservation().seconds;
+		const short = hold !== null && minutes + hold / 60 > cap;
+		const toldReached = kv.get(`sandbox-minutes-alert:${month.name}:100`);
 		for (const share of SANDBOX_BUDGET_ALERTS) {
-			if (minutes < cap * (share / 100)) continue;
+			if (minutes < cap * (share / 100) && !(share === 100 && short)) continue;
 			const key = `sandbox-minutes-alert:${month.name}:${share}`;
 			if (kv.get(key)) continue;
 			kv.put(key, true);
+			if (share === 80 && toldReached) continue;
 			passed.push({
 				share,
 				minutes,

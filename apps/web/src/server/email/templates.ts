@@ -63,6 +63,7 @@ export function invitationEmail({
 /** To whoever changed their password, so that someone who did not hears of it. */
 export function passwordChangedEmail({ email }: { email: string }): Message {
 	return compose({
+		notice: true,
 		subject: `Your ${PRODUCT} password was changed`,
 		heading: "Your password was changed",
 		body: [
@@ -76,6 +77,7 @@ export function passwordChangedEmail({ email }: { email: string }): Message {
 /** To someone whose tries at their password ran out, which may not have been them. */
 export function passwordTriesSpentEmail({ email }: { email: string }): Message {
 	return compose({
+		notice: true,
 		subject: `Too many tries at your ${PRODUCT} password`,
 		heading: "Too many tries at your password",
 		body: [
@@ -89,6 +91,7 @@ export function passwordTriesSpentEmail({ email }: { email: string }): Message {
 /** To whoever deleted their account, so that someone who did not hears of it. */
 export function accountDeletedEmail({ email }: { email: string }): Message {
 	return compose({
+		notice: true,
 		subject: `Your ${PRODUCT} account was deleted`,
 		heading: "Your account was deleted",
 		body: [
@@ -115,16 +118,22 @@ export function sandboxBudgetEmail({
 	server: string;
 }): Message {
 	const used = `$${spent.toFixed(2)} of its $${budget} budget for ${month}`;
+	// Stopped before all of it is spent: what is left is less than one turn holds.
+	const short = share >= 100 && spent < budget;
 	return compose({
-		subject:
-			share >= 100
+		notice: true,
+		subject: short
+			? `Sandboxes stopped on ${server}: too little is left of the budget for ${month}`
+			: share >= 100
 				? `Sandboxes stopped on ${server}: the budget for ${month} is spent`
 				: `Sandboxes on ${server} have used ${share}% of the budget for ${month}`,
 		heading: share >= 100 ? "Sandboxes stopped" : `${share}% of the sandbox budget used`,
 		body: [
-			share >= 100
-				? `Sandboxes on ${server} have spent ${used}, so agents that need one cannot answer until the month ends (UTC).`
-				: `Sandboxes on ${server} have spent ${used}. They stop when all of it is spent, until the month ends (UTC).`,
+			short
+				? `Sandboxes on ${server} have spent ${used}. Less is left than one turn holds, so agents that need a sandbox cannot answer until the month ends (UTC).`
+				: share >= 100
+					? `Sandboxes on ${server} have spent ${used}, so agents that need one cannot answer until the month ends (UTC).`
+					: `Sandboxes on ${server} have spent ${used}. They stop when all of it is spent, until the month ends (UTC).`,
 			`${PRODUCT} prices sandbox time at the most its machine costs, so Cloudflare's bill is lower. Raise SANDBOX_MONTHLY_BUDGET to give them more.`,
 		],
 		action: {
@@ -152,14 +161,21 @@ export function modelKeyCapEmail({
 	const space = clip(workspace, 60);
 	const label = kind === "day" ? "daily" : "monthly";
 	const used = `$${spent.toFixed(2)} of its $${cap} ${label} cap`;
+	const short = share === 100 && spent < cap;
 	return compose({
-		subject: `${space} on ${server} used ${share}% of its model-key ${label} cap`,
-		heading:
-			share === 100
+		notice: true,
+		subject: short
+			? `${space} on ${server} has less than one turn left of its model-key ${label} cap`
+			: `${space} on ${server} used ${share}% of its model-key ${label} cap`,
+		heading: short
+			? `Too little left of the model-key ${label} cap`
+			: share === 100
 				? `Model-key ${label} cap reached`
 				: `${share}% of the model-key ${label} cap used`,
 		body: [
-			`${space} on ${server} has used ${share}% of the workspace's model-key ${label} cap for ${period} (${used}).`,
+			short
+				? `${space} on ${server} has used ${used} for ${period}. Less is left than one turn holds.`
+				: `${space} on ${server} has used ${share}% of the workspace's model-key ${label} cap for ${period} (${used}).`,
 			past
 				? `That cap reset on ${resetsOn} (UTC).`
 				: share === 100
@@ -186,11 +202,21 @@ export function sandboxMinutesEmail({
 	const past = now >= Date.parse(resetsOn);
 	const space = clip(workspace, 60);
 	const used = `${Number(minutes.toFixed(2))} of ${cap} sandbox minutes`;
+	const short = share === 100 && minutes < cap;
 	return compose({
-		subject: `${space} on ${server} used ${share}% of its sandbox minutes for ${month}`,
-		heading: share === 100 ? "Monthly sandbox limit reached" : `${share}% of sandbox minutes used`,
+		notice: true,
+		subject: short
+			? `${space} on ${server} has less than one turn left of its sandbox minutes for ${month}`
+			: `${space} on ${server} used ${share}% of its sandbox minutes for ${month}`,
+		heading: short
+			? "Too few sandbox minutes left"
+			: share === 100
+				? "Monthly sandbox limit reached"
+				: `${share}% of sandbox minutes used`,
 		body: [
-			`${space} on ${server} has used ${share}% of its monthly allowance (${used}).`,
+			short
+				? `${space} on ${server} has used ${used} this month. Less is left than one turn holds.`
+				: `${space} on ${server} has used ${share}% of its monthly allowance (${used}).`,
 			past
 				? `That allowance reset on ${resetsOn} (UTC).`
 				: share === 100
@@ -208,7 +234,9 @@ function compose({
 	body,
 	action,
 	footer,
+	notice,
 }: {
+	notice?: boolean;
 	subject: string;
 	heading: string;
 	body: string[];
@@ -238,7 +266,7 @@ ${button}
 </div>
 </body>
 </html>`;
-	return { subject: oneLine(subject), text, html };
+	return { subject: oneLine(subject), text, html, ...(notice && { notice }) };
 }
 
 function oneLine(value: string): string {

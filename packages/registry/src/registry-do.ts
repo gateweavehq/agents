@@ -734,6 +734,7 @@ export class RegistryDO extends DurableObject {
 			write: (fn) => this.#write(fn),
 			sealerOf: () => this.#sealerOf(),
 			open: (sealer, place, sealed) => this.#open(sealer, place, sealed),
+			kv: ctx.storage.kv,
 		});
 		this.#checkContinuations = new RegistryCheckContinuations({
 			db: this.#db,

@@ -143,6 +143,10 @@ export function auditSentence(event: AuditEvent, people: People): string {
 			return `connected the GitHub account ${label}`;
 		case "github.disconnected":
 			return `disconnected the GitHub account ${label}`;
+		case "github.suspended":
+			return `GitHub suspended the app for ${label}, so its repositories cannot be read`;
+		case "github.unsuspended":
+			return `GitHub lifted the suspension of the app for ${label}`;
 		case "github.deliveryFailed":
 			return `could not handle GitHub's ${text(detail.event) ?? ""} delivery ${text(detail.delivery) ?? ""} for ${label}; redeliver it from the GitHub App's settings`;
 		case "gitlab.connected":
