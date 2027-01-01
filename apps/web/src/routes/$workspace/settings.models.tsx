@@ -1,4 +1,6 @@
 import {
+	dollarCap,
+	dollarCapParts,
 	KEYED_PROVIDERS,
 	type KeyedProvider,
 	MAX_WORKSPACE_SANDBOXES,
@@ -409,8 +411,8 @@ function CheckResult({ saved }: { saved: ProviderKey }) {
 
 function capText(value: string | null): string {
 	if (value === null) return "none";
-	const cap = Number(value);
-	return Number.isFinite(cap) && cap >= 0 ? `$${cap}` : `${value} (allows nothing)`;
+	// The same reading as the turn check and the cap alerts (dollarCap): "+5" allows nothing there too.
+	return dollarCapParts(value) ? `$${dollarCap(value)}` : `${value} (allows nothing)`;
 }
 
 function ModelKeyCapsSection({ caps, admin }: { caps: ModelKeyCaps; admin: boolean }) {

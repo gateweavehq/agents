@@ -75,6 +75,9 @@ async function sendRun(
 	if (!target) return "done";
 	const run = await registry.getRun(runId);
 	if (!run) return "done";
+	// Queued when the run ended: an endpoint set or changed after that is another one than the run was
+	// queued for, and its headers never carry this run. The panel says traces of new runs go to it.
+	if (target.setAt > (run.endedAt ?? run.startedAt)) return "done";
 	const body = JSON.stringify(runTraces(workspaceId, run, readTrace(sql, runId)));
 	const result = await post(target, body);
 	await registry

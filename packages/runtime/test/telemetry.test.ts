@@ -217,6 +217,32 @@ describe("OpenTelemetry export", () => {
 		expect(refusing.received).toHaveLength(sent);
 	});
 
+	it("never sends a run queued for one endpoint to the endpoint that replaced it", async () => {
+		const first = receiver([503]);
+		const replacement = receiver();
+		fakeModel(() => anthropicStream("Hello."), {
+			"otel.acme.dev": first.handle,
+			"otel.other.dev": replacement.handle,
+		});
+		const { workspaceId, registry, stub } = await single();
+		const socket = await connect(stub);
+		await ask(socket, ASKED);
+		socket.close();
+		await vi.waitFor(() => expect(first.received).toHaveLength(1), { timeout: 5_000 });
+
+		// The run waits to be tried again; meanwhile the endpoint is changed.
+		await registry.setTelemetry({ endpoint: "https://otel.other.dev", headers: [] }, "Ada");
+		const later = Date.now() + 60 * 60_000;
+		await runInDurableObject(stub, async (instance) => {
+			const sql = (instance as unknown as { sql: Sql }).sql.bind(instance) as Sql;
+			expect(
+				await sendDue(sql, env.REGISTRY.getByName(workspaceId), workspaceId, () => later),
+			).toBeNull();
+		});
+		expect(replacement.received).toEqual([]);
+		expect(first.received).toHaveLength(1);
+	});
+
 	it("sends nothing for a workspace that does not export", async () => {
 		const otel = receiver();
 		plannerAndCoder(otel.handle);

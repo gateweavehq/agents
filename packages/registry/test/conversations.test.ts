@@ -465,6 +465,22 @@ describe("workspace model-key spending caps", () => {
 		]);
 	});
 
+	it("read a cap that is not a number as allowing nothing, for the turn and for the alerts alike", async () => {
+		const stub = registry();
+		const agent = await withAgent(stub);
+		const id = (await stub.startConversation(agent.id, ADA))?.id ?? "";
+		await stub.saveProviderKey({ provider: "anthropic", key: "sk-ant-api03-abcdefgh" }, "Ada");
+		await stub.setModelKeyCaps({ daily: "", monthly: "+5" });
+		const begun = await stub.beginTurn(id, "Hello");
+		// The panel says such a value allows nothing: no turn starts, so no alert can speak of it.
+		expect("status" in begun).toBe(true);
+		if (!("status" in begun)) await finish(stub, begun.runId, 1_000);
+		const heard = await runInDurableObject(stub, async (instance: RegistryDO) =>
+			(instance as unknown as TestRegistry).modelKeyCapsPassed(),
+		);
+		expect(heard).toEqual([]);
+	});
+
 	it("pass exactly 80 percent of a cap in exact units", async () => {
 		const stub = registry();
 		const agent = await withAgent(stub);

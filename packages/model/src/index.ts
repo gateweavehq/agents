@@ -1,6 +1,7 @@
 export * from "./changes-part";
 export * from "./check-continuation";
 export * from "./checks";
+export * from "./dollar-cap";
 export * from "./edge-part";
 export * from "./edge-tools";
 export type * from "./entities";
