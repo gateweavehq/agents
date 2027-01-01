@@ -152,6 +152,8 @@ export class FakeGitHub {
 	readonly failing = new Map<string, number>();
 	/** The next `left` requests whose path holds `path` answer 503, as a passing fault does. */
 	fault: { path: string; left: number } | undefined;
+	/** The next write named so, as `POST pulls`, is made and then answers 503: its answer is lost. */
+	loseAnswer: string | undefined;
 	/** Installations whose app may only read, as one without write permissions. */
 	readonly readOnly = new Set<string>();
 	/** Branches other than the default one, by `owner/name`, then name: the commit each is at. */
@@ -418,6 +420,11 @@ export class FakeGitHub {
 					commit: { sha: commit, commit: { tree: { sha: tree } } },
 				});
 			}
+			// GitHub also takes a commit's id where a tree's is asked for.
+			const held = this.#commits.get(rest)?.files;
+			if (held && url.searchParams.get("recursive") === "1") {
+				return Response.json(this.#folderAll(this.#folder(held, "")));
+			}
 			if (rest !== fakeCommit(repository, "tree") || url.searchParams.get("recursive") !== "1") {
 				return Response.json({ message: "Not Found" }, { status: 404 });
 			}
@@ -479,7 +486,10 @@ export class FakeGitHub {
 					{ status: 403 },
 				);
 			}
-			return this.#write(repository, request.method, resource, request);
+			const answer = await this.#write(repository, request.method, resource, request);
+			if (this.loseAnswer !== `${request.method} ${resource}`) return answer;
+			this.loseAnswer = undefined;
+			return Response.json({ message: "Server Error" }, { status: 503 });
 		}
 
 		const membership = url.pathname.match(/^\/user\/memberships\/orgs\/([^/]+)$/);
