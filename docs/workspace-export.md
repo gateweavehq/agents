@@ -2,8 +2,8 @@
 
 An owner or admin can download a workspace as one file, from **Settings → Workspace**. The
 deployment has to offer it first: set `AGENTS_WORKSPACE_EXPORT` to `1`
-([self-hosting](self-hosting.md)). A file can be checked for an import, which
-is not made yet ([below](#checking-a-file-before-an-import)).
+([self-hosting](self-hosting.md)). The file can be imported into an empty workspace, in part
+([below](#importing-a-file)).
 
 The file may contain secrets that people typed or pasted into prompts, instructions, scripts,
 memory or messages, and it contains personal data. Keep it as you would the workspace.

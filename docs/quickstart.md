@@ -18,7 +18,7 @@ sandboxes. The rest is in [self-hosting.md](self-hosting.md).
   cent. [first-pull-request.md](first-pull-request.md#what-cloudflares-plans-say) lists what else
   the plans change.
 - [Git](https://git-scm.com/downloads).
-- [Node.js](https://nodejs.org) 24, the version in `.node-version`, and
+- [Node.js](https://nodejs.org) 26, the version in `.node-version`, and
   [Bun](https://bun.com/docs/installation) 1.5, the version `packageManager` names in
   `package.json`.
 - A browser, for signing in to Cloudflare and for Agents itself.
