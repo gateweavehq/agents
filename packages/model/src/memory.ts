@@ -381,34 +381,38 @@ const SPACELESS = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Scrip
 
 let segmenter: Intl.Segmenter | null | undefined;
 
-/** A run of spaceless text as its words, one space apart; each character when words can't be told. */
-function spaced(run: string): string {
+/** A run of spaceless text as its words, a space around each; the whole run when they can't be told. */
+function inWords(run: string): string {
 	segmenter ??=
 		typeof Intl.Segmenter === "function"
 			? new Intl.Segmenter(undefined, { granularity: "word" })
 			: null;
-	if (!segmenter) return Array.from(run).join(" ");
-	return Array.from(segmenter.segment(run), (part) => part.segment).join(" ");
+	if (!segmenter) return ` ${run} `;
+	return ` ${Array.from(segmenter.segment(run), (part) => part.segment).join(" ")} `;
+}
+
+/** The letters removing accents leaves alone, folded: "Işık" as "Isik", "Straße" as "Strasse". */
+function foldedLetters(text: string): string {
+	return text.replace(/[ıđĐßẞøØłŁ]/g, (letter) => FOLDS[letter] ?? letter);
 }
 
 /**
  * Text as the memory index and its queries take it: the letters removing accents leaves alone
- * folded, so that "isik" finds "Işık" and "strasse" finds "Straße", and Chinese, Japanese and Thai
- * parted into words, which the tokenizer otherwise takes as one word up to the next space. The
- * same on both sides, so the tokenizer still folds case and accents alike for both.
+ * folded, so that "isik" finds "Işık" and "strasse" finds "Straße", and each character of Chinese,
+ * Japanese and Thai on its own, as the tokenizer otherwise takes a sentence as one word. Not its
+ * words: where they part depends on what follows, so "中国人" would miss "中国人民". The same on both
+ * sides, so the tokenizer still folds case and accents alike for both.
  */
 export function foldedText(text: string): string {
-	return text
-		.replace(/[ıđĐßẞøØłŁ]/g, (letter) => FOLDS[letter] ?? letter)
-		.replace(SPACELESS, spaced);
+	return foldedLetters(text).replace(SPACELESS, (run) => ` ${Array.from(run).join(" ")} `);
 }
 
 /**
- * A name as a search for it is compared: case and accents aside, and folded as `foldedText` folds.
+ * A name as a search for it is compared: case and accents aside, and its letters folded.
  * For names the database cannot fold, as SQLite's `lower` changes only ASCII letters.
  */
 export function searchKey(text: string): string {
-	return foldedText(text.normalize("NFKD").replace(/\p{M}/gu, "")).toLowerCase();
+	return foldedLetters(text.normalize("NFKD").replace(/\p{M}/gu, "")).toLowerCase();
 }
 
 /** A letter of a script whose words are spelled out, so that one letter alone is not a word. */
@@ -441,7 +445,10 @@ export function memoryWords(query: string): string[] {
  * those with every word, for a person narrowing a list.
  */
 export function memoryMatch(query: string, mode: "any" | "all"): string | null {
-	const words = memoryWords(foldedText(query));
+	// A word of spaceless text is looked for as its characters one after another, a phrase of the index.
+	const words = memoryWords(foldedLetters(query).replace(SPACELESS, inWords)).map((word) =>
+		foldedText(word).trim(),
+	);
 	if (words.length === 0) return null;
 	return words
 		.map((word) => (/^\p{N}$/u.test(word) ? `"${word}"` : `"${word}"*`))

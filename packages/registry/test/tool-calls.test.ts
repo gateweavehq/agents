@@ -84,7 +84,7 @@ describe("tool calls", () => {
 
 		// Names as people type them: without the letters SQLite's lower leaves alone, or in capitals.
 		const isik = await stub.createAgent({
-			name: "Işık Straße Łódź",
+			name: "Işık Straße Łódź 東京都",
 			description: null,
 			provider: "anthropic",
 			model: "claude-sonnet-5-5",
@@ -94,9 +94,9 @@ describe("tool calls", () => {
 		const begun = await stub.beginTurn(own, "Hello");
 		if ("status" in begun) throw new Error(begun.message);
 		await stub.recordToolCalls(begun.runId, [call({ tool: "fetch", startedAt: 2500 })]);
-		for (const typed of ["isik", "IŞIK", "strasse", "lodz"])
+		for (const typed of ["isik", "IŞIK", "strasse", "lodz", "京都"])
 			expect(await stub.listToolCalls({ filter: { search: typed } })).toEqual([
-				expect.objectContaining({ agentName: "Işık Straße Łódź" }),
+				expect.objectContaining({ agentName: "Işık Straße Łódź 東京都" }),
 			]);
 
 		// SQLite in a Durable Object refuses a LIKE pattern of more than 50 bytes.

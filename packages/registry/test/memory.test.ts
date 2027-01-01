@@ -198,6 +198,7 @@ describe("memory on the Memory page", () => {
 			"Invoices go to Hauptstraße 5.",
 			"我们已经收到您的邮件地址了",
 			"ขอบคุณสำหรับการสั่งซื้อของคุณ",
+			"账户在中国人民银行",
 		];
 		const ids: string[] = [];
 		for (const text of texts) {
@@ -212,6 +213,9 @@ describe("memory on the Memory page", () => {
 		expect(await found("hauptstrasse")).toEqual([ids[1]]);
 		expect(await found("邮件")).toEqual([ids[2]]);
 		expect(await found("การสั่งซื้อ")).toEqual([ids[3]]);
+		// Half typed, where the words of the whole text part elsewhere.
+		expect(await found("中国人")).toEqual([ids[4]]);
+		expect(await found("人中")).toEqual([]);
 	});
 
 	it("folds the index once for memories kept before it was folded", async () => {
