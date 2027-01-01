@@ -8,6 +8,27 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/agents/releases) carries the same
 notes. Publishing a release deploys it to Gateweave Cloud.
 
+## [0.49.6] - 2027-01-01
+
+`GET /health/jobs` now says failed when a workspace's work fails item by item, and stays ok when one repository or receiver refuses.
+
+### Fixed
+
+- **Work that failed without a word.** When every scheduled run failed to start, every report or scan failed for the
+  server's own key, or GitHub refused the server's token, the answer was still ok. It is failed now.
+- **No false alarm.** A workspace's step counts from its second failure in a row and is clear again as soon as it works. One
+  repository's, receiver's or installation's own refusal turns nothing red.
+- **Daily jobs** are late after a day and an hour, no longer after two days.
+- **Moves between regions.** Ones that keep failing no longer hold up the rest, and a workspace that has waited for more than
+  seven days is reported. So is a workspace deletion that still fails a day on.
+
+All in [#714](https://github.com/gateweavehq/agents/pull/714).
+
+### If you run your own
+
+- Migration `0022` only adds two tables and a column, and runs with the deploy. The version before still works on it. No new
+  setting.
+
 ## [0.49.5] - 2027-01-01
 
 One step that fails no longer stops the rest of the timed work, and you can watch the jobs from outside.
