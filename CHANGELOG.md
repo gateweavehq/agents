@@ -8,6 +8,21 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/agents/releases) carries the same
 notes. Publishing a release deploys it to Gateweave Cloud.
 
+## [0.49.10] - 2027-01-01
+
+Wikis stay within the workspace's spending caps, and an owner is invited only by an owner.
+
+### Fixed
+
+- **Model-key caps** now hold for wikis too. One that reaches a cap stops, keeps the pages it has and says why.
+- **Owner invitations** can be made only by an owner, whichever way they are sent.
+
+All in [#733](https://github.com/gateweavehq/agents/pull/733).
+
+### If you run your own
+
+- No database migration and no new setting.
+
 ## [0.49.9] - 2027-01-01
 
 Removing something from the library also ends what it held, and settings do what the panel says.
