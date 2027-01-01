@@ -447,7 +447,13 @@ function OwnConnectionsNote({ userId, isMe }: { userId: string; isMe: boolean })
 			current = false;
 		};
 	}, [slug, userId]);
-	if (found === null) return null;
+	if (found === null) {
+		return (
+			<span role="status" className="mt-2 block">
+				Looking up what stays connected with {isMe ? "your" : "their"} own account…
+			</span>
+		);
+	}
 	return <OwnConnectionsList found={found} isMe={isMe} />;
 }
 

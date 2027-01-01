@@ -45,10 +45,15 @@ export async function ownConnections(
 			),
 	]);
 	const person = members.find((member) => member.id === userId);
-	// A GitLab connection keeps a name or address, not an id. A name two members share names nobody.
-	const sharedName = members.some((member) => member.id !== userId && member.name === person?.name);
+	// A GitLab connection keeps a name or address, not an id. One that is also another member's name
+	// or address names nobody.
+	const others = new Set(
+		members
+			.filter((member) => member.id !== userId)
+			.flatMap((member) => [member.name, member.email]),
+	);
 	const marks = new Set(
-		person ? [person.email, ...(sharedName || !person.name ? [] : [person.name])] : [],
+		person ? [person.name, person.email].filter((mark) => mark && !others.has(mark)) : [],
 	);
 	return {
 		gitlab: gitlab

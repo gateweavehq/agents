@@ -180,5 +180,17 @@ describe("what a person connected with their own account", () => {
 			mcp: ["mine"],
 			github: ["login-1"],
 		});
+		// Another member takes that address as their name: from then on it names nobody.
+		await d1.prepare("UPDATE user SET name = ? WHERE id = ?").bind(w.admin.email, w.owner.id).run();
+		const unsure = await ownConnections(
+			db,
+			{
+				gitlabConnections: async () => [gitlab("by-address", w.admin.email)],
+				listMcpServers: async () => [],
+			},
+			w.id,
+			w.admin.id,
+		);
+		expect(unsure.gitlab).toEqual([]);
 	});
 });
