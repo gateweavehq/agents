@@ -16,6 +16,7 @@ import { type ToolRuleItem, ToolRules } from "#/components/registry/tool-rules";
 import { RelativeTime } from "#/components/time";
 import { Button } from "#/components/ui/button";
 import { Checkbox } from "#/components/ui/checkbox";
+import { ConfirmDialog } from "#/components/workspace/confirm-dialog";
 import { isAdmin, useMyRole, useWorkspace } from "#/components/workspace/context";
 import { Notice } from "#/components/workspace/notice";
 import {
@@ -279,6 +280,17 @@ function ServerCard({
 				<OAuthConnection server={server} health={health} />
 			)}
 
+			{server.removed ? (
+				<p
+					role="note"
+					className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900"
+				>
+					{agents.length > 0
+						? `Removed from the library, but still used by ${agents.map((agent) => agent.name).join(", ")}. Take it off ${agents.length === 1 ? "that agent" : `those ${agents.length} agents`}, then open it and remove it again.`
+						: "Removed from the library, but it still holds a sign-in. Open it and remove it again to end that."}
+				</p>
+			) : null}
+
 			<section aria-label={`Variables of ${asset.name}`} className="space-y-1">
 				<h3 className="text-xs text-muted-foreground">Variables it needs · {variables.length}</h3>
 				{variables.length === 0 ? (
@@ -531,7 +543,8 @@ function OAuthConnection({
 	const router = useRouter();
 	const admin = isAdmin(useMyRole());
 	const [pending, setPending] = useState(false);
-	const { oauth, asset } = server;
+	const [confirming, setConfirming] = useState(false);
+	const { oauth, asset, agents } = server;
 	const healthEntry = health?.find((entry) => entry.assetId === asset.id);
 	const connect = `/api/mcp-oauth/connect?${new URLSearchParams({ workspace: slug, server: asset.id })}`;
 
@@ -582,11 +595,29 @@ function OAuthConnection({
 						<a href={connect}>{oauth ? "Connect again" : "Connect"}</a>
 					</Button>
 					{oauth && (
-						<Button variant="ghost" size="sm" onClick={disconnect} disabled={pending}>
+						<Button
+							variant="ghost"
+							size="sm"
+							onClick={() => setConfirming(true)}
+							disabled={pending}
+						>
 							Disconnect
 						</Button>
 					)}
 				</div>
+			)}
+			{confirming && oauth && (
+				<ConfirmDialog
+					title={`Disconnect ${asset.name}?`}
+					confirmLabel="Disconnect"
+					onConfirm={disconnect}
+					onClose={() => setConfirming(false)}
+				>
+					The sign-in {oauth.connectedBy} made ends.{" "}
+					{agents.length === 0
+						? "No agent uses this server now."
+						: `${agents.map((agent) => agent.name).join(", ")} can no longer act on the server until somebody connects it again.`}
+				</ConfirmDialog>
 			)}
 		</section>
 	);

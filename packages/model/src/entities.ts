@@ -551,6 +551,11 @@ export interface EnvOrphan {
 
 /** An environment set as the Environment page shows it: names, never secret values. */
 export interface EnvSetEntry {
+	/**
+	 * Taken out of the library earlier while an agent still uses it: it is listed again so that
+	 * somebody can take it off those agents and remove it. Absent for a set in the library.
+	 */
+	removed?: true;
 	/** `asset.version` is the current version. */
 	asset: Asset;
 	variables: Record<string, string>;
@@ -886,6 +891,11 @@ export interface McpCheck {
 
 /** An MCP server in the library as the MCP page shows it. */
 export interface McpServerEntry {
+	/**
+	 * Taken out of the library earlier while an agent still uses it: it is listed again so that
+	 * somebody can take it off those agents and remove it. Absent for a server in the library.
+	 */
+	removed?: true;
 	/** `asset.version` is the current version. */
 	asset: Asset;
 	/** Where an agent reaches it, or why it cannot. */

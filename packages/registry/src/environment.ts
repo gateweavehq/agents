@@ -15,7 +15,7 @@ import {
 	type envSetEditInput,
 	type envSetInput,
 } from "@gateweave/agents-model";
-import { and, asc, eq, isNull } from "drizzle-orm";
+import { and, asc, eq, isNull, or, sql } from "drizzle-orm";
 import * as v from "valibot";
 import {
 	agentDefinitions,
@@ -170,7 +170,19 @@ export function listEnvSets(db: Db): EnvSetEntry[] {
 	const rows = db
 		.select()
 		.from(assets)
-		.where(and(isNull(assets.repositoryId), isNull(assets.removedAt), eq(assets.kind, "env-set")))
+		// A set taken out earlier that an agent still uses, or that still holds values, is listed too,
+		// marked removed.
+		.where(
+			and(
+				isNull(assets.repositoryId),
+				eq(assets.kind, "env-set"),
+				or(
+					isNull(assets.removedAt),
+					sql`EXISTS (SELECT 1 FROM agent_definitions u JOIN agents a ON a.id = u.agent_id WHERE u.env_set_asset_id = ${assets.id} AND a.removed_at IS NULL)`,
+					sql`EXISTS (SELECT 1 FROM env_secrets s WHERE s.asset_id = ${assets.id})`,
+				),
+			),
+		)
 		.orderBy(asc(assets.name))
 		.all();
 	return rows.map((row) => {
@@ -213,6 +225,7 @@ export function listEnvSets(db: Db): EnvSetEntry[] {
 			.all();
 		return {
 			asset: toAsset(row),
+			...(row.removedAt === null ? {} : { removed: true as const }),
 			variables: Object.fromEntries(
 				Object.entries(content.variables).sort(([a], [b]) => compare(a, b)),
 			),

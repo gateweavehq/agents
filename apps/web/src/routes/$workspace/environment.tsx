@@ -168,6 +168,17 @@ function EnvSetCard({
 				/>
 			)}
 
+			{set.removed ? (
+				<p
+					role="note"
+					className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900"
+				>
+					{agents.length > 0
+						? `Removed from the library, but still used by ${agents.map((agent) => agent.name).join(", ")}. Take it off ${agents.length === 1 ? "that agent" : `those ${agents.length} agents`}, then open it and remove it again.`
+						: "Removed from the library, but it still holds stored values. Open it and remove it again to end that."}
+				</p>
+			) : null}
+
 			<section aria-label={`Variables of ${asset.name}`} className="space-y-1">
 				<h3 className="text-xs text-muted-foreground">Variables · {names.length}</h3>
 				{names.length === 0 ? (
