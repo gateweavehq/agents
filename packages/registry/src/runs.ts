@@ -49,7 +49,7 @@ import {
 	sql,
 	sum,
 } from "drizzle-orm";
-import { agents, evaluationDrafts, runs, triggers } from "./db/schema";
+import { agents, evaluationDrafts, runs, triggers, wikiGenerations } from "./db/schema";
 import type { RunEvaluationSetup } from "./evaluation-setup";
 import type { Db } from "./state";
 import type { TrackRunAssociation } from "./track-reports";
@@ -187,8 +187,8 @@ export function providerCost(db: Db, provider: string, from: number, to: number)
 }
 
 /**
- * What all runs with a workspace's own provider keys cost in millionths of a dollar, at list
- * prices, in the same period `providerCost` reads.
+ * What all runs and wikis with a workspace's own provider keys cost in millionths of a dollar, at
+ * list prices, in the same period `providerCost` reads. A wiki counts where it was started.
  */
 export function keyedProviderCost(db: Db, from: number, to: number): number {
 	const row = db
@@ -202,7 +202,18 @@ export function keyedProviderCost(db: Db, from: number, to: number): number {
 			),
 		)
 		.get();
-	return Number(row?.cost ?? 0);
+	const wikis = db
+		.select({ cost: sum(wikiGenerations.cost) })
+		.from(wikiGenerations)
+		.where(
+			and(
+				inArray(wikiGenerations.provider, KEYED_PROVIDERS),
+				gte(wikiGenerations.startedAt, from),
+				lt(wikiGenerations.startedAt, to),
+			),
+		)
+		.get();
+	return Number(row?.cost ?? 0) + Number(wikis?.cost ?? 0);
 }
 
 /** Whether a conversation has had a run: the first run of a replay's conversation is the replay. */

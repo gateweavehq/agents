@@ -46,6 +46,7 @@ import {
 	wikiGenerations,
 	wikiPages,
 } from "./db/schema";
+import { utcMonth } from "./sandbox-meter";
 import type { SourceFile } from "./scanner";
 import type { Db } from "./state";
 
@@ -415,7 +416,7 @@ export function finishWikiGeneration(db: Db, generationId: string, now: number):
 		.where(eq(wikiGenerations.id, generationId))
 		.run();
 	const older = db
-		.select({ id: wikiGenerations.id })
+		.select({ id: wikiGenerations.id, startedAt: wikiGenerations.startedAt })
 		.from(wikiGenerations)
 		.where(
 			and(
@@ -425,11 +426,55 @@ export function finishWikiGeneration(db: Db, generationId: string, now: number):
 			),
 		)
 		.all();
-	for (const { id } of older) {
-		db.delete(wikiPages).where(eq(wikiPages.generationId, id)).run();
-		db.delete(wikiGenerations).where(eq(wikiGenerations.id, id)).run();
-	}
+	for (const other of older) dropWikiGeneration(db, other, now);
 	return true;
+}
+
+/**
+ * Stops a generation the workspace's model-key cap no longer pays for, saying why. A wiki people
+ * already read stays as it is; with none, the pages written so far become it.
+ */
+export function stopWikiGeneration(db: Db, generationId: string, why: string, now: number): void {
+	const underway = underwayGeneration(db, generationId);
+	if (!underway) return;
+	const { repositoryId } = underway.generation;
+	const written = db
+		.select({ position: wikiPages.position })
+		.from(wikiPages)
+		.where(and(eq(wikiPages.generationId, generationId), sql`${wikiPages.body} is not null`))
+		.all().length;
+	if (written === 0 || liveGeneration(db, repositoryId)) {
+		failWikiGeneration(db, generationId, why, now);
+		return;
+	}
+	db.delete(wikiPages)
+		.where(and(eq(wikiPages.generationId, generationId), isNull(wikiPages.body)))
+		.run();
+	db.update(wikiGenerations)
+		.set({
+			status: "ready",
+			error: why.slice(0, 1000),
+			pagesTotal: written,
+			pagesDone: written,
+			finishedAt: now,
+			heartbeatAt: now,
+		})
+		.where(eq(wikiGenerations.id, generationId))
+		.run();
+}
+
+/**
+ * Removes a generation no longer shown. One started this month keeps its row, without pages, for
+ * as long as its cost counts toward the model-key caps.
+ */
+function dropWikiGeneration(
+	db: Db,
+	{ id, startedAt }: { id: string; startedAt: number },
+	now: number,
+): void {
+	db.delete(wikiPages).where(eq(wikiPages.generationId, id)).run();
+	if (startedAt >= utcMonth(now).start) return;
+	db.delete(wikiGenerations).where(eq(wikiGenerations.id, id)).run();
 }
 
 /**
@@ -452,7 +497,7 @@ export function failWikiGeneration(
 	db.delete(wikiPages).where(eq(wikiPages.generationId, generationId)).run();
 	// Only the newest failure is worth showing.
 	const others = db
-		.select({ id: wikiGenerations.id })
+		.select({ id: wikiGenerations.id, startedAt: wikiGenerations.startedAt })
 		.from(wikiGenerations)
 		.where(
 			and(
@@ -462,7 +507,7 @@ export function failWikiGeneration(
 			),
 		)
 		.all();
-	for (const { id } of others) db.delete(wikiGenerations).where(eq(wikiGenerations.id, id)).run();
+	for (const other of others) dropWikiGeneration(db, other, now);
 	return true;
 }
 

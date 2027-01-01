@@ -37,6 +37,7 @@ import {
 	saveWikiPage,
 	saveWikiPlan,
 	startWikiGeneration,
+	stopWikiGeneration,
 	underwayGeneration,
 	WIKI_DOC_LENGTH,
 	WIKI_DOCS_BUDGET,
@@ -83,6 +84,9 @@ type OpenKey = (
 	provider: KeyedProvider,
 ) => Promise<{ key: string; sealed: string } | ProviderRefusal>;
 
+/** Why the model-key cap refuses a wiki by this provider's model, or null. */
+type CapRefusal = (provider: KeyedProvider, model: string) => ProviderRefusal | null;
+
 /** The repository-wiki RPC area of one registry: reads, workflow hand-offs and writes. */
 export class RegistryWikis {
 	readonly #db: Db;
@@ -91,6 +95,8 @@ export class RegistryWikis {
 	readonly #workspaceId: string;
 	readonly #sourceOf: SourceOf;
 	readonly #openKey: OpenKey;
+	readonly #capRefusal: CapRefusal;
+	readonly #costed: (startedAt: number) => void;
 
 	constructor({
 		db,
@@ -99,6 +105,8 @@ export class RegistryWikis {
 		workspaceId,
 		sourceOf,
 		openKey,
+		capRefusal,
+		costed,
 	}: {
 		db: Db;
 		write: Write;
@@ -106,6 +114,9 @@ export class RegistryWikis {
 		workspaceId: string;
 		sourceOf: SourceOf;
 		openKey: OpenKey;
+		capRefusal: CapRefusal;
+		/** A step of a wiki started then has added to what the model keys spent. */
+		costed: (startedAt: number) => void;
 	}) {
 		this.#db = db;
 		this.#write = write;
@@ -113,6 +124,8 @@ export class RegistryWikis {
 		this.#workspaceId = workspaceId;
 		this.#sourceOf = sourceOf;
 		this.#openKey = openKey;
+		this.#capRefusal = capRefusal;
+		this.#costed = costed;
 	}
 
 	list(): WikiEntry[] {
@@ -164,6 +177,8 @@ export class RegistryWikis {
 				`${providerMissing(choice.provider)}, so it cannot write the wiki. An owner or admin can add one in Settings.`,
 			);
 		}
+		const capped = this.#capRefusal(choice.provider, choice.model);
+		if (capped) return capped;
 		const started = this.#write(() =>
 			startWikiGeneration(this.#db, repository, choice, member, Date.now()),
 		);
@@ -225,6 +240,9 @@ export class RegistryWikis {
 		if (!recorded) return refused(WIKI_GONE);
 		const model = await this.#wikiModel(underway.generation);
 		if ("status" in model) return model;
+		// Last, with no wait after it: what others spend meanwhile counts.
+		const capped = this.#stopAtCap(underway.generation);
+		if (capped) return capped;
 		return {
 			repository: { owner: repository.owner, name: repository.name },
 			commit: head.commit,
@@ -254,7 +272,9 @@ export class RegistryWikis {
 		const pages = this.#write(() =>
 			saveWikiPlan(this.#db, generation, data, byPath, spent, Date.now()),
 		);
-		return pages ?? refused(WIKI_GONE);
+		if (pages === null) return refused(WIKI_GONE);
+		this.#costed(underway.generation.startedAt);
+		return pages;
 	}
 
 	/**
@@ -283,6 +303,9 @@ export class RegistryWikis {
 		);
 		const model = await this.#wikiModel(underway.generation);
 		if ("status" in model) return model;
+		// Last, with no wait after it: what others spend meanwhile counts.
+		const capped = this.#stopAtCap(underway.generation);
+		if (capped) return capped;
 		const { repository } = underway;
 		return {
 			repository: { owner: repository.owner, name: repository.name },
@@ -301,7 +324,12 @@ export class RegistryWikis {
 		const at = zodParse(pagePosition, position);
 		const data = zodParse(wikiPageInput, page);
 		const spent = zodParse(wikiUsage, usage);
-		return this.#write(() => saveWikiPage(this.#db, generation, at, data, spent, Date.now()));
+		const startedAt = underwayGeneration(this.#db, generation)?.generation.startedAt;
+		const saved = this.#write(() =>
+			saveWikiPage(this.#db, generation, at, data, spent, Date.now()),
+		);
+		if (saved && startedAt !== undefined) this.#costed(startedAt);
+		return saved;
 	}
 
 	/** Makes the finished wiki the one people read, for `WikiWorkflow` alone. */
@@ -315,6 +343,15 @@ export class RegistryWikis {
 		const generation = zodParse(id, generationId);
 		const why = zodParse(failure, message);
 		return this.#write(() => failWikiGeneration(this.#db, generation, why, Date.now()));
+	}
+
+	/** Stops a generation before a model request the model-key cap does not allow. */
+	#stopAtCap(generation: schema.WikiGenerationRow): ProviderRefusal | null {
+		const capped = this.#capRefusal(generation.provider, generation.model);
+		if (capped) {
+			this.#write(() => stopWikiGeneration(this.#db, generation.id, capped.message, Date.now()));
+		}
+		return capped;
 	}
 
 	/** The generation's provider, model and the workspace's key for it, opened. */

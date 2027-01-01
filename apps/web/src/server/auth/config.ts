@@ -36,6 +36,7 @@ import {
 	endInvitationsOf,
 	endUncountedInvitations,
 	INVITER_GONE,
+	INVITER_NOT_OWNER,
 	mayStillInvite,
 } from "./invitations";
 import {
@@ -594,9 +595,12 @@ export function createAuth(config: AuthConfig) {
 						await endInvitationsOf(config.db, member.organizationId, member.userId);
 					},
 					beforeAcceptInvitation: async ({ invitation }) => {
-						const { organizationId, inviterId } = invitation;
+						const { organizationId, inviterId, role } = invitation;
 						if (!(await mayStillInvite(config.db, organizationId, inviterId))) {
 							throw APIError.from("FORBIDDEN", INVITER_GONE);
+						}
+						if (!(await mayStillInvite(config.db, organizationId, inviterId, role))) {
+							throw APIError.from("FORBIDDEN", INVITER_NOT_OWNER);
 						}
 					},
 				},

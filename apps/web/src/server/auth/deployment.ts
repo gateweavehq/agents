@@ -55,7 +55,8 @@ export async function mayMakeAccount(
 				WHERE invitation.email = ${address} AND invitation.status = 'pending'
 					AND invitation.expires_at > ${Date.now()}
 					AND (',' || replace(member.role, ' ', '') || ',' LIKE '%,owner,%'
-						OR ',' || replace(member.role, ' ', '') || ',' LIKE '%,admin,%')
+						OR (',' || replace(member.role, ' ', '') || ',' LIKE '%,admin,%'
+							AND ',' || replace(COALESCE(invitation.role, ''), ' ', '') || ',' NOT LIKE '%,owner,%'))
 			)
 			OR (
 				${viaProvider ? 1 : 0} = 1
