@@ -1,4 +1,4 @@
-import { maxLength, minLength, pipe, string } from "@gateweave/agents-model/schema";
+import { maxLength, minLength, object, pipe, string } from "@gateweave/agents-model/schema";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeaders } from "@tanstack/react-start/server";
 import { workspaceSlug, zodShapedValidator } from "#/lib/validator";
@@ -7,6 +7,11 @@ import type { MemberRole } from "./roles";
 
 /** An invitation's id, as an invitation link carries it. */
 export const invitationIdInput = pipe(string(), minLength(1), maxLength(128));
+
+const ownConnectionsInput = object({
+	slug: workspaceSlug,
+	userId: pipe(string(), minLength(1), maxLength(128)),
+});
 
 /**
  * The invitation behind an invitation link, and who is signed in, if anyone. Works signed out,
@@ -48,7 +53,38 @@ export interface PendingInvitation {
 	email: string;
 	role: MemberRole;
 	expiresAt: number;
+	/** The name of whoever sent it. */
+	invitedBy: string;
 }
+
+/**
+ * What a member connected with their own account or token, for the dialog that takes them out of
+ * the workspace. For that person, and for owners and admins. Null for anyone else.
+ */
+export const getOwnConnections = createServerFn({ method: "POST" })
+	.validator(zodShapedValidator(ownConnectionsInput))
+	.handler(async ({ data }) => {
+		const { currentMember } = await import("#/server/access");
+		const member = await currentMember(data.slug);
+		if (!member) return null;
+		const { workspaceId, role } = member.membership;
+		if (data.userId !== member.user.id && role === "member") return null;
+		const [{ db }, { registryFor }, { ownConnections }] = await Promise.all([
+			import("#/server/auth"),
+			import("#/server/registry"),
+			import("#/server/auth/own-connections"),
+		]);
+		const registry = registryFor(member.membership);
+		return ownConnections(
+			db,
+			{
+				gitlabConnections: async () => registry.gitlabConnections(),
+				listMcpServers: async () => registry.listMcpServers(),
+			},
+			workspaceId,
+			data.userId,
+		);
+	});
 
 /**
  * The members of the workspace with this slug, from D1, which owns membership. Pending
@@ -101,6 +137,9 @@ export const getWorkspaceMembers = createServerFn({ method: "GET" })
 						email: invitation.email,
 						role: toRole(invitation.role ?? "member"),
 						expiresAt: new Date(invitation.expiresAt).getTime(),
+						invitedBy:
+							members.find((member) => member.userId === invitation.inviterId)?.user.name ||
+							"A former member",
 					}),
 				)
 				.filter((invitation) => invitation.expiresAt > now)

@@ -50,7 +50,12 @@ export async function mayMakeAccount(
 			)
 			OR EXISTS (
 				SELECT 1 FROM invitation
-				WHERE email = ${address} AND status = 'pending' AND expires_at > ${Date.now()}
+				JOIN member ON member.organization_id = invitation.organization_id
+					AND member.user_id = invitation.inviter_id
+				WHERE invitation.email = ${address} AND invitation.status = 'pending'
+					AND invitation.expires_at > ${Date.now()}
+					AND (',' || replace(member.role, ' ', '') || ',' LIKE '%,owner,%'
+						OR ',' || replace(member.role, ' ', '') || ',' LIKE '%,admin,%')
 			)
 			OR (
 				${viaProvider ? 1 : 0} = 1
