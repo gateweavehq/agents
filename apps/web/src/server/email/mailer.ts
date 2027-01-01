@@ -18,6 +18,8 @@ export interface Email {
 	 * the other way round (SEC-141).
 	 */
 	reset?: boolean;
+	/** The same message with the way to whoever runs the server, for a deployment that names one. */
+	reachedAt?: (notice: string) => Pick<Email, "subject" | "text" | "html">;
 }
 
 export interface Mailer {
@@ -39,12 +41,14 @@ export function parseSender(value: string): string | EmailAddress | undefined {
 }
 
 /**
- * Sends through a Cloudflare Email Service binding. Email is optional for self-hosters, so
+ * Sends through a Cloudflare Email Service binding. `notice` is the address of the deployment's
+ * legal notice, if it has one, which names whoever runs it. Email is optional for self-hosters, so
  * without a binding or a sender this returns undefined and Agents runs with email off.
  */
 export function createMailer(
 	binding: SendEmail | undefined,
 	from: string | undefined,
+	notice?: string,
 ): Mailer | undefined {
 	if (!binding || !from) return undefined;
 	const sender = parseSender(from);
@@ -53,7 +57,9 @@ export function createMailer(
 		return undefined;
 	}
 	return {
-		async send({ to, subject, text, html }) {
+		async send(email) {
+			const { to } = email;
+			const { subject, text, html } = (notice && email.reachedAt?.(notice)) || email;
 			try {
 				await binding.send({ from: sender, to, subject, text, html });
 			} catch (error) {

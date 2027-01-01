@@ -19,10 +19,15 @@ test("a page whose script file is gone loads itself once, then offers a reload",
 	await page.route(gone, (route) => route.fulfill({ status: 404, body: "" }));
 	await page.getByRole("link", { name: "Library", exact: true }).first().click();
 
+	// The button can be seen for a moment before the page loads itself: count once that has ended.
+	let seen = -1;
+	const settled = () => {
+		const same = loads > 0 && loads === seen;
+		seen = loads;
+		return same;
+	};
+	await expect.poll(settled, { intervals: [1500], timeout: 15_000 }).toBe(true);
 	await expect(page.getByRole("button", { name: "Reload" })).toBeVisible();
-	const after = loads;
-	await page.waitForTimeout(1500);
-	expect(loads).toBe(after);
 	// The router loads the page once by itself, and the error page once more for this build.
 	expect(loads).toBeLessThanOrEqual(3);
 

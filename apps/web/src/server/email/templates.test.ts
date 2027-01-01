@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+	accountDeletedEmail,
 	invitationEmail,
 	modelKeyCapEmail,
+	passwordChangedEmail,
 	passwordResetEmail,
 	passwordTriesSpentEmail,
 	sandboxBudgetEmail,
@@ -187,5 +189,34 @@ describe("sandboxMinutesEmail", () => {
 		expect(capped.text).toContain("Any running turn can finish.");
 		expect(capped.text).toContain("SANDBOX_MONTHLY_MINUTES");
 		expect(capped.html).toContain("2027-01-01");
+	});
+});
+
+describe("mails whose reader may need a person", () => {
+	const notice = "https://legal.test/notice?from=agents&lang=en";
+	const now = Date.UTC(2026, 9, 28);
+
+	it.each([
+		["a changed password", passwordChangedEmail({ email: "ada@example.com" })],
+		["spent tries", passwordTriesSpentEmail({ email: "ada@example.com" })],
+		["a deleted account", accountDeletedEmail({ email: "ada@example.com" })],
+		[
+			"an invitation",
+			invitationEmail({
+				inviter: { name: "Maya", email: "maya@example.com" },
+				workspace: "Acme",
+				url: "https://agents.example.com/invite/abc",
+				expiresAt: now + DAY,
+				now,
+			}),
+		],
+	])("names the legal notice in the mail about %s", (_, email) => {
+		const reached = email.reachedAt?.(notice);
+		expect(reached?.text).toContain(`see its legal notice: ${notice}`);
+		expect(reached?.html).toContain(
+			'<a href="https://legal.test/notice?from=agents&amp;lang=en" style="color:#525252">legal notice</a>',
+		);
+		expect(reached?.subject).toBe(email.subject);
+		expect(email.text).not.toContain("legal notice");
 	});
 });

@@ -49,7 +49,7 @@ export function invitationEmail({
 	const name = clip(inviter.name, 60);
 	const space = clip(workspace, 60);
 	const days = Math.max(1, Math.round((expiresAt - now) / DAY));
-	return compose({
+	return composeReachable("To report an invitation you did not expect", {
 		subject: `${name} invited you to ${space} on ${PRODUCT}`,
 		heading: `Join ${space}`,
 		body: [
@@ -62,7 +62,7 @@ export function invitationEmail({
 
 /** To whoever changed their password, so that someone who did not hears of it. */
 export function passwordChangedEmail({ email }: { email: string }): Message {
-	return compose({
+	return composeReachable("To reach whoever runs this server", {
 		notice: true,
 		subject: `Your ${PRODUCT} password was changed`,
 		heading: "Your password was changed",
@@ -76,7 +76,7 @@ export function passwordChangedEmail({ email }: { email: string }): Message {
 
 /** To someone whose tries at their password ran out, which may not have been them. */
 export function passwordTriesSpentEmail({ email }: { email: string }): Message {
-	return compose({
+	return composeReachable("To reach whoever runs this server", {
 		notice: true,
 		subject: `Too many tries at your ${PRODUCT} password`,
 		heading: "Too many tries at your password",
@@ -90,7 +90,7 @@ export function passwordTriesSpentEmail({ email }: { email: string }): Message {
 
 /** To whoever deleted their account, so that someone who did not hears of it. */
 export function accountDeletedEmail({ email }: { email: string }): Message {
-	return compose({
+	return composeReachable("To reach whoever runs this server", {
 		notice: true,
 		subject: `Your ${PRODUCT} account was deleted`,
 		heading: "Your account was deleted",
@@ -228,6 +228,14 @@ export function sandboxMinutesEmail({
 	});
 }
 
+/** A message whose reader may need a person: `lead` says what for, before the legal notice. */
+function composeReachable(lead: string, parts: Parameters<typeof compose>[0]): Message {
+	return {
+		...compose(parts),
+		reachedAt: (notice) => compose({ ...parts, help: { lead, notice } }),
+	};
+}
+
 function compose({
 	subject,
 	heading,
@@ -235,7 +243,9 @@ function compose({
 	action,
 	footer,
 	notice,
+	help,
 }: {
+	help?: { lead: string; notice: string };
 	notice?: boolean;
 	subject: string;
 	heading: string;
@@ -245,7 +255,11 @@ function compose({
 	footer: string;
 }): Message {
 	const link = action ? [`${action.label}: ${action.url}`] : [];
-	const text = [...body, ...link, footer, `— ${PRODUCT}`].join("\n\n");
+	const way = help ? [`${help.lead}, see its legal notice: ${help.notice}`] : [];
+	const text = [...body, ...link, footer, ...way, `— ${PRODUCT}`].join("\n\n");
+	const reach = help
+		? `\n<p style="margin:8px 0 0;font-size:13px;color:#737373">${escapeHtml(help.lead)}, see its <a href="${escapeHtml(help.notice)}" style="color:#525252">legal notice</a>.</p>`
+		: "";
 	const button = action
 		? `<p style="margin:24px 0"><a href="${escapeHtml(action.url)}" style="display:inline-block;padding:10px 16px;background:#171717;color:#ffffff;text-decoration:none;border-radius:6px;font-weight:600">${escapeHtml(action.label)}</a></p>
 <p style="margin:0 0 16px;font-size:13px;color:#525252">Or paste this link into your browser:<br><span style="word-break:break-all">${escapeHtml(action.url)}</span></p>`
@@ -262,7 +276,7 @@ function compose({
 <h1 style="margin:0 0 16px;font-size:20px;line-height:1.3">${escapeHtml(heading)}</h1>
 ${paragraphs}
 ${button}
-<p style="margin:24px 0 0;font-size:13px;color:#737373">${escapeHtml(footer)}</p>
+<p style="margin:24px 0 0;font-size:13px;color:#737373">${escapeHtml(footer)}</p>${reach}
 </div>
 </body>
 </html>`;
