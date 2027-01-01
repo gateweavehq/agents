@@ -21,7 +21,7 @@ const SLUG = /^[a-z0-9](?:[a-z0-9-]{0,46}[a-z0-9])?$/;
 
 /** Whether an address's first part could name a workspace at all; `robots.txt` could not. */
 export function couldBeSlug(part: string): boolean {
-	return SLUG.test(part);
+	return slugProblem(part) === null;
 }
 
 /** Returns why a workspace slug is unusable, or null if it is fine. */

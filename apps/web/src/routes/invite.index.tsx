@@ -11,7 +11,7 @@ import { previewInvitation } from "#/lib/members";
 import { clearPendingInvitation, openInvitationLink } from "#/lib/pending-invitation";
 import { optionalOrDropped } from "#/lib/search-schema";
 import { getLegalLinks } from "#/lib/session";
-import { titleMeta, useDocumentTitle } from "#/lib/title";
+import { titleMeta } from "#/lib/title";
 
 export const Route = createFileRoute("/invite/")({
 	validateSearch: v.object({
@@ -65,7 +65,6 @@ function removeFragmentFromAddress(flow: string | undefined): void {
  * posts it to the preview and invitation endpoints after any sign-in or verification detour.
  */
 function FragmentInvitePage() {
-	useDocumentTitle("Invitation");
 	const legal = Route.useLoaderData();
 	const [state, setState] = useState<State>({ status: "loading" });
 	const [retryCount, setRetryCount] = useState(0);
