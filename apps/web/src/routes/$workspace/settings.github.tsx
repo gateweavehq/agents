@@ -130,8 +130,10 @@ function InstallationRow({
 	canManage: boolean;
 }) {
 	const router = useRouter();
+	const navigate = Route.useNavigate();
 	const { workspace } = Route.useParams();
 	const [confirming, setConfirming] = useState(false);
+	const [reading, setReading] = useState(false);
 	const { id, accountLogin, accountType } = installation;
 	const configure =
 		accountType === "Organization"
@@ -139,6 +141,8 @@ function InstallationRow({
 			: `https://github.com/settings/installations/${id}`;
 
 	async function refresh() {
+		// Of two reads at once the older is dropped, and would still say that it worked.
+		setReading(true);
 		try {
 			await refreshGitHub({ data: { slug: workspace, installationId: id } });
 		} catch (error) {
@@ -146,8 +150,15 @@ function InstallationRow({
 				description: error instanceof Error ? error.message : undefined,
 			});
 			return;
+		} finally {
+			setReading(false);
 		}
 		toast.success(`The repositories of ${accountLogin} were read`);
+		// The notice that they could not be read comes from the address, and is no longer true.
+		await navigate({
+			search: ({ github, ...rest }) => (github === "unlisted" ? rest : { github, ...rest }),
+			replace: true,
+		});
 		await router.invalidate();
 	}
 
@@ -179,7 +190,7 @@ function InstallationRow({
 					</a>
 				</Button>
 				{canManage && (
-					<Button variant="ghost" size="sm" onClick={refresh}>
+					<Button variant="ghost" size="sm" onClick={refresh} disabled={reading}>
 						Read repositories
 					</Button>
 				)}

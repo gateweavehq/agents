@@ -1674,6 +1674,24 @@ describe("GitHub webhooks", () => {
 			expect(github.statuses.at(-1)?.state).toBe("success");
 		});
 
+		// Evidence that changes while GitHub fails the write is what the next try writes.
+		const before = github.statuses.length;
+		github.onStatusPost = async (name) => {
+			if (name !== "codd/queues") return;
+			github.onStatusPost = undefined;
+			await registry.recordPullRequestEvidence("79", 1, head, true);
+			return Response.json({ message: "Server Error" }, { status: 503 });
+		};
+		try {
+			expect((await deliver("merge_group", event())).status).toBe(204);
+		} finally {
+			github.onStatusPost = undefined;
+		}
+		const written = github.statuses
+			.slice(before)
+			.filter((status) => status.repository === "codd/queues" && status.commit === groupHead);
+		expect(written.map((status) => status.state)).toEqual(["failure"]);
+
 		const wrongShape = github.makeCommit({ "a.txt": "change\n" }, [base]);
 		expect((await deliver("merge_group", event(undefined, wrongShape))).status).toBe(204);
 		await vi.waitFor(() => {
@@ -1726,6 +1744,8 @@ describe("GitHub webhooks", () => {
 			head_ref: `refs/heads/${queue}`,
 		};
 		const send = async (changes: Partial<typeof group> = {}) => {
+			const written = () => github.statuses.filter((status) => status.repository === key);
+			const before = written().length;
 			const response = await deliver("merge_group", {
 				action: "checks_requested",
 				installation: { id: 530 },
@@ -1733,7 +1753,9 @@ describe("GitHub webhooks", () => {
 				merge_group: { ...group, ...changes },
 			});
 			expect(response.status).toBe(204);
-			return github.statuses.at(-1);
+			// Each delivery writes its own status: the one before often says the same.
+			expect(written()).toHaveLength(before + 1);
+			return written().at(-1);
 		};
 		const expectError = async (changes: Partial<typeof group> = {}) => {
 			expect(await send(changes)).toMatchObject({

@@ -587,16 +587,20 @@ async function handleEvent(
 				);
 				return new Response(null, { status: 204 });
 			}
-			const target =
-				(await registry.pullRequestEvidence(repository.id, number, current.head)) ??
-				({ ...targetName, missingWhy: null } satisfies EvidenceTarget);
+			const head = current.head;
 			const input = {
 				repositoryId: repository.id,
 				number,
 				commit: group.head_sha,
 				branch: current.headRef,
 			};
-			await again(() => writeEvidenceStatus(config, linked, target, input));
+			await again(async () => {
+				// Read again for each try: another delivery may have written newer evidence meanwhile.
+				const target =
+					(await registry.pullRequestEvidence(repository.id, number, head)) ??
+					({ ...targetName, missingWhy: null } satisfies EvidenceTarget);
+				await writeEvidenceStatus(config, linked, target, input);
+			});
 			return new Response(null, { status: 204 });
 		}
 		case "check_suite": {

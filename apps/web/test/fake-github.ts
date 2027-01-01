@@ -161,7 +161,8 @@ export class FakeGitHub {
 	/** Deliberately incomplete open-list responses for census tests; direct reads still find the PR. */
 	readonly omittedOpenPulls = new Set<string>();
 	onOpenPullList?: (repository: string) => Promise<void>;
-	onStatusPost?: (repository: string, commit: string) => Promise<void>;
+	/** Test hook before a status is kept; what it returns is answered in place of keeping it. */
+	onStatusPost?: (repository: string, commit: string) => Promise<Response | undefined>;
 	onStatusAccepted?: (repository: string, commit: string) => Promise<void>;
 	onInstallationRepositories?: () => Promise<void>;
 	onRepositoryRead?: (
@@ -751,7 +752,8 @@ export class FakeGitHub {
 		}
 		const status = resource.match(/^statuses\/([0-9a-f]{40})$/);
 		if (method === "POST" && status) {
-			await this.onStatusPost?.(keyOf(repository), status[1] ?? "");
+			const answer = await this.onStatusPost?.(keyOf(repository), status[1] ?? "");
+			if (answer) return answer;
 			const written = {
 				repository: keyOf(repository),
 				commit: status[1] ?? "",

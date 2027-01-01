@@ -1,7 +1,11 @@
 import { codeOf, type Mailer } from "./mailer";
 
-/** Refusals of one address, which say nothing about whether email works. */
-const ABOUT_THE_RECIPIENT = new Set(["E_RECIPIENT_SUPPRESSED", "E_DELIVERY_FAILED"]);
+/**
+ * Refusals of one address, which say nothing about whether email works. `E_RECIPIENT_SUPPRESSED`
+ * is not one: Email Service gives it for a suppressed sender too, when nothing goes out at all.
+ * When it was only the recipient, the next mail to someone else clears the note.
+ */
+const ABOUT_THE_RECIPIENT = new Set(["E_DELIVERY_FAILED"]);
 
 /**
  * Notes whether mail goes out, for `/health/jobs`. The pages that send a reset or a confirmation
