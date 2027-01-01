@@ -340,19 +340,17 @@ export class RegistrySpending {
 		this.ctx.storage.kv.delete(settlementKey(check.month.name, run));
 	}
 
-	nextSandboxMaintenanceAt(now: number): number | null {
+	nextSandboxMaintenanceAt(work: "admission" | "settlement", now: number): number | null {
 		let next: number | null = null;
-		for (const prefix of ["sandbox-admission:", "sandbox-settlement:"]) {
-			for (const [, pending] of this.ctx.storage.kv.list<{ retryAt?: number; createdAt?: number }>({
-				prefix,
-			})) {
-				const due =
-					pending.retryAt ??
-					(pending.createdAt === undefined
-						? now
-						: pending.createdAt + SANDBOX_ADMISSION_WRITE_GRACE_MS);
-				next = next === null ? due : Math.min(next, due);
-			}
+		for (const [, pending] of this.ctx.storage.kv.list<{ retryAt?: number; createdAt?: number }>({
+			prefix: `sandbox-${work}:`,
+		})) {
+			const due =
+				pending.retryAt ??
+				(pending.createdAt === undefined
+					? now
+					: pending.createdAt + SANDBOX_ADMISSION_WRITE_GRACE_MS);
+			next = next === null ? due : Math.min(next, due);
 		}
 		return next;
 	}

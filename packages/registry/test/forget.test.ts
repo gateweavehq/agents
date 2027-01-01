@@ -45,9 +45,10 @@ const destroyed = (stub: Stub) =>
 const refuseToDestroy = (stub: Stub, ...ids: string[]) =>
 	runInDurableObject(stub, (instance: TestRegistry) => instance.refuseToDestroy(ids));
 
-/** Moves a waiting conversation's next try to now, as if the wait had passed. */
+/** Moves a waiting conversation's next try to now, and its step's, as if the wait had passed. */
 const waitPassed = (stub: Stub) =>
 	runInDurableObject(stub, (_instance, state) => {
+		state.storage.kv.put("alarm-step-failed:conversation-deletion", 0);
 		state.storage.sql.exec("UPDATE conversations_to_destroy SET next_attempt_at = 0");
 	});
 

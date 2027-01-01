@@ -1,11 +1,12 @@
 import { runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { drizzle } from "drizzle-orm/durable-sqlite";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { RegistryDO } from "../src";
 import * as schema from "../src/db/schema";
 import { ALARM_STEP_RETRY_MS, ALARM_STEPS, type AlarmStep } from "../src/registry-do";
 import {
+	nextTrackReportAt,
 	queueTrackReport,
 	settleTrackReport,
 	takeDueTrackReports,
@@ -17,6 +18,8 @@ const registry = () => env.REGISTRY.getByName(crypto.randomUUID());
 type Stub = ReturnType<typeof registry>;
 const ADA = "user-ada";
 const DAY = 24 * 60 * 60_000;
+/** Ahead of the real time, so that no alarm set for it fires by itself. */
+const START = Date.UTC(2090, 0, 1);
 
 async function scheduled(stub: Stub, name: string) {
 	const agent = await stub.createAgent({
@@ -66,8 +69,61 @@ describe("a step of the registry's alarm that fails", () => {
 
 	it("waits no longer once it works again", async () => {
 		const stub = registry();
-		await alarmFailing(stub, "scans");
-		expect((await alarmFailing(stub, null)).alarm).toBeNull();
+		const { at } = await alarmFailing(stub, "scans");
+		const clock = vi.spyOn(Date, "now").mockReturnValue(at + ALARM_STEP_RETRY_MS + 60_000);
+		try {
+			expect((await alarmFailing(stub, null)).alarm).toBeNull();
+		} finally {
+			clock.mockRestore();
+		}
+	});
+
+	it("is left alone by an alarm that other work wakes, until its own time", async () => {
+		const stub = registry();
+		const clock = vi.spyOn(Date, "now").mockReturnValue(START);
+		try {
+			await runInDurableObject(stub, (_instance, state) => {
+				// Due at once, which must not bring the alarm back before the step may run.
+				state.storage.kv.put("sandbox-settlement:2030-05:closed", { month: { name: "2030-05" } });
+			});
+			expect((await alarmFailing(stub, "sandbox-settlements")).alarm).toBe(
+				START + ALARM_STEP_RETRY_MS,
+			);
+
+			clock.mockReturnValue(START + 60_000);
+			const early = await alarmFailing(stub, "sandbox-settlements");
+			expect([...early.begun].sort()).toEqual(
+				ALARM_STEPS.filter((step) => step !== "sandbox-settlements").sort(),
+			);
+			expect(early.alarm).toBe(START + ALARM_STEP_RETRY_MS);
+
+			clock.mockReturnValue(START + ALARM_STEP_RETRY_MS);
+			const again = await alarmFailing(stub, "sandbox-settlements");
+			expect(again.begun).toContain("sandbox-settlements");
+			expect(again.alarm).toBe(START + 2 * ALARM_STEP_RETRY_MS);
+
+			// A clock that was set back does not hold it up.
+			clock.mockReturnValue(START);
+			expect((await alarmFailing(stub, null)).begun).toContain("sandbox-settlements");
+		} finally {
+			clock.mockRestore();
+		}
+	});
+
+	it("runs again at its retry when its work is due much later", async () => {
+		const stub = registry();
+		await scheduled(stub, "Nightly");
+		const clock = vi.spyOn(Date, "now").mockReturnValue(START);
+		try {
+			await runInDurableObject(stub, (_instance, state) => {
+				state.storage.sql.exec("UPDATE triggers SET next_run_at = ?", START + 60 * 60_000);
+			});
+			expect((await alarmFailing(stub, "schedules")).alarm).toBe(START + ALARM_STEP_RETRY_MS);
+			clock.mockReturnValue(START + ALARM_STEP_RETRY_MS);
+			expect((await alarmFailing(stub, null)).alarm).toBe(START + 60 * 60_000);
+		} finally {
+			clock.mockRestore();
+		}
 	});
 
 	it("still sweeps old deliveries when the check receipts cannot be read", async () => {
@@ -209,25 +265,76 @@ describe("a report Track never got", () => {
 		},
 	});
 
+	/** A registry's database, with somewhere to report to. */
+	function outboxOf(state: DurableObjectState) {
+		const db = drizzle(state.storage, { schema });
+		db.insert(schema.trackSourceDestinations)
+			.values({
+				id: "destination",
+				sourceId: "source",
+				trackOrigin: "https://track.example",
+				workspaceId: "workspace",
+				teamId: "team",
+				teamKey: "ENG",
+				workspaceSlug: "acme",
+				workspaceName: "Acme",
+				teamName: "Engineering",
+				sourceName: "Agents",
+				sourceProduct: "agents",
+				sealedKey: "sealed",
+			})
+			.run();
+		return db;
+	}
+
+	function queued(db: ReturnType<typeof outboxOf>, key: string, sentAt: number, now: number) {
+		const entry = queueTrackReport(db, report(key, sentAt), now);
+		if (!entry) throw new Error("The report was not queued");
+		return entry;
+	}
+
+	it("is cleaned up in time when nothing else is left to send", async () => {
+		await runInDurableObject(registry(), async (instance: RegistryDO, state) => {
+			const clock = vi.spyOn(Date, "now").mockReturnValue(START);
+			try {
+				const db = outboxOf(state);
+				settleTrackReport(db, queued(db, "refused", START, START), "undelivered", START);
+				await instance.alarm();
+				const at = await state.storage.getAlarm();
+				expect(at).toBe(START + 30 * DAY + 1);
+				clock.mockReturnValue(START + 30 * DAY);
+				takeDueTrackReports(db, START + 30 * DAY, 10);
+				expect(nextTrackReportAt(db)).toBe(at);
+				clock.mockReturnValue(START + 30 * DAY + 1);
+				await instance.alarm();
+				expect(nextTrackReportAt(db)).toBeNull();
+				expect(await state.storage.getAlarm()).toBeNull();
+			} finally {
+				clock.mockRestore();
+			}
+		});
+	});
+
+	it("stays when it is newer than one that is delivered late", async () => {
+		await runInDurableObject(registry(), (_instance: RegistryDO, state) => {
+			const db = outboxOf(state);
+			const now = Date.now();
+			const oldest = queued(db, "run", now, now);
+			const late = queued(db, "run", now + 1, now);
+			const newest = queued(db, "run", now + 2, now);
+			settleTrackReport(db, oldest, "undelivered", now);
+			settleTrackReport(db, newest, "undelivered", now);
+			settleTrackReport(db, late, null, now);
+			expect(
+				db.select({ id: schema.trackReportOutbox.id }).from(schema.trackReportOutbox).all(),
+			).toEqual([{ id: newest.id }]);
+			expect(undeliveredTrackReports(db, ["run"])).toEqual(new Set(["run"]));
+		});
+	});
+
 	it("stays as failed, is not sent again, and goes once a later one is delivered", async () => {
 		await runInDurableObject(registry(), (_instance: RegistryDO, state) => {
-			const db = drizzle(state.storage, { schema });
-			db.insert(schema.trackSourceDestinations)
-				.values({
-					id: "destination",
-					sourceId: "source",
-					trackOrigin: "https://track.example",
-					workspaceId: "workspace",
-					teamId: "team",
-					teamKey: "ENG",
-					workspaceSlug: "acme",
-					workspaceName: "Acme",
-					teamName: "Engineering",
-					sourceName: "Agents",
-					sourceProduct: "agents",
-					sealedKey: "sealed",
-				})
-				.run();
+			const db = outboxOf(state);
 			const now = Date.now();
 			const refused = queueTrackReport(db, report("refused", now), now);
 			const late = queueTrackReport(db, report("late", now), now);

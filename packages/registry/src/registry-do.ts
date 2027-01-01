@@ -3418,10 +3418,13 @@ export class RegistryDO extends DurableObject {
 
 	/**
 	 * Runs one of the alarm's steps. One that throws is logged and told to the app, and the alarm
-	 * is not set for its work again before `ALARM_STEP_RETRY_MS`, so that it never loops.
+	 * comes back for it after `ALARM_STEP_RETRY_MS`, so that it never loops. An alarm that fires
+	 * sooner for other work leaves the step, and the note that it failed, alone.
 	 */
 	async #step(step: AlarmStep, work: () => void | Promise<void>): Promise<void> {
 		const key = ALARM_STEP_FAILED + step;
+		const retryAt = this.#retryAt(step);
+		if (retryAt !== null && Date.now() < retryAt) return;
 		try {
 			await this.beforeAlarmStep(step);
 			await work();
@@ -3438,6 +3441,14 @@ export class RegistryDO extends DurableObject {
 				console.error(`registry: the failure of ${step} was not noted`, noted);
 			}
 		}
+	}
+
+	/** When a step that failed runs again, or null when its last run went well. */
+	#retryAt(step: AlarmStep): number | null {
+		const failedAt = this.ctx.storage.kv.get<number>(ALARM_STEP_FAILED + step);
+		if (failedAt === undefined) return null;
+		// A time still to come is a clock that was set back, and must not hold the step up.
+		return failedAt > Date.now() ? 0 : failedAt + ALARM_STEP_RETRY_MS;
 	}
 
 	/** Runs before each step of the alarm, so that a test can fail one. */
@@ -3759,18 +3770,14 @@ export class RegistryDO extends DurableObject {
 		const now = Date.now();
 		// A move owns the alarm while a workspace is frozen, importing or sealed.
 		if (moveStateNow(this.ctx.storage, now)) return;
-		// Work whose step just failed waits, so that the alarm does not come straight back for it.
-		const next = (at: () => number | null, ...steps: AlarmStep[]): number | null => {
-			const failed = Math.max(
-				0,
-				...steps.map((step) => this.ctx.storage.kv.get<number>(ALARM_STEP_FAILED + step) ?? 0),
-			);
+		// A step that failed goes by its retry alone: its work can be due already, which would bring the
+		// alarm straight back, or much later. So each time here belongs to one step.
+		const next = (at: () => number | null, step: AlarmStep): number | null => {
 			try {
-				const due = at();
-				return failed === 0 ? due : Math.max(due ?? 0, failed + ALARM_STEP_RETRY_MS);
+				return this.#retryAt(step) ?? at();
 			} catch (error) {
 				console.error(
-					`registry: when ${steps.join(", ")} is due next was not read`,
+					`registry: when ${step} is due next was not read`,
 					error instanceof Error ? error.message : String(error),
 				);
 				return now + ALARM_STEP_RETRY_MS;
@@ -3802,11 +3809,8 @@ export class RegistryDO extends DurableObject {
 				() => this.#pullRequests.nextPullRequestReconciliationAt(),
 				"pull-request-reconciliation",
 			),
-			next(
-				() => this.#spending.nextSandboxMaintenanceAt(now),
-				"sandbox-admissions",
-				"sandbox-settlements",
-			),
+			next(() => this.#spending.nextSandboxMaintenanceAt("admission", now), "sandbox-admissions"),
+			next(() => this.#spending.nextSandboxMaintenanceAt("settlement", now), "sandbox-settlements"),
 			next(() => {
 				const times = [...this.#evidenceStatus.statusWork()].map(([, work]) => work.nextAt);
 				return times.length > 0 ? Math.min(...times) : null;

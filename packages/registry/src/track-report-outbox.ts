@@ -1,4 +1,4 @@
-import { and, asc, eq, isNotNull, isNull, like, lt, lte, min, or } from "drizzle-orm";
+import { and, asc, eq, isNotNull, isNull, like, lt, lte, min, or, sql } from "drizzle-orm";
 import { trackReportOutbox as outbox } from "./db/schema";
 import type { Db } from "./state";
 import { reportDestination, type TrackReport } from "./track-reports";
@@ -30,14 +30,20 @@ export function queueTrackReport(db: Db, report: TrackReport, now: number) {
 		.get();
 }
 
+/** The next send, or when the oldest report that was never delivered has been kept long enough. */
 export function nextTrackReportAt(db: Db): number | null {
-	return (
-		db
-			.select({ at: min(outbox.nextAttemptAt) })
-			.from(outbox)
-			.where(isNull(outbox.failedAt))
-			.get()?.at ?? null
-	);
+	const send = db
+		.select({ at: min(outbox.nextAttemptAt) })
+		.from(outbox)
+		.where(isNull(outbox.failedAt))
+		.get()?.at;
+	const failed = db
+		.select({ at: min(outbox.failedAt) })
+		.from(outbox)
+		.get()?.at;
+	// One past the age, since the clean-up takes only what is older.
+	const times = [send, failed == null ? null : failed + FAILED_KEPT + 1].filter((at) => at != null);
+	return times.length > 0 ? Math.min(...times) : null;
 }
 
 /** Reserve the next sends before starting I/O, including sends whose previous lease expired. */
@@ -68,7 +74,7 @@ export function takeDueTrackReports(db: Db, now: number, limit: number): Pending
 
 /**
  * A late answer must not settle a newer send of the same snapshot. One that was delivered goes, with
- * what had failed before it for the same run; one that never will be stays, as failed.
+ * what had failed for the same run unless that is newer; one that never will be stays, as failed.
  */
 export function settleTrackReport(
 	db: Db,
@@ -79,7 +85,16 @@ export function settleTrackReport(
 	const current = and(eq(outbox.id, entry.id), eq(outbox.attempts, entry.attempts));
 	if (answer === null) {
 		db.delete(outbox)
-			.where(or(current, and(isNotNull(outbox.failedAt), ofRun(entry.report.key))))
+			.where(
+				or(
+					current,
+					and(
+						isNotNull(outbox.failedAt),
+						ofRun(entry.report.key),
+						lte(sql`json_extract(${outbox.report}, '$.sentAt')`, entry.report.sentAt),
+					),
+				),
+			)
 			.run();
 		return;
 	}
