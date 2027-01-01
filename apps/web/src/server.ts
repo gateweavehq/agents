@@ -5,6 +5,7 @@ import { handleChatRequest, isChatRequest } from "./server/chat";
 import { pruneExpired } from "./server/db/prune";
 import { demoEnabled } from "./server/demo/mode";
 import { retryErasures } from "./server/erasure";
+import { finishAnswer } from "./server/finish-answer";
 import { jobHealthResponse, runJob } from "./server/job-health";
 import { handleMcpRequest, isMcpRequest, mcpProtectedMetadata } from "./server/mcp";
 import {
@@ -58,7 +59,7 @@ async function route(request: Request, nonce: string): Promise<Response> {
 	if (OAUTH_DISCOVERY.test(url.pathname)) return handleAuthRequest(request);
 	// Chat is handled before TanStack Start so WebSocket upgrade responses pass through untouched.
 	if (isChatRequest(url)) return handleChatRequest(request);
-	return handler.fetch(request, { context: { nonce } });
+	return finishAnswer(handler.fetch(request, { context: { nonce } }));
 }
 
 export default {
