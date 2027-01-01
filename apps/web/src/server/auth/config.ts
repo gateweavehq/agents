@@ -842,11 +842,18 @@ export const configReaders = {
  */
 export const MAX_OWNED_WORKSPACES = 20;
 
-async function ownedWorkspaces(db: AuthConfig["db"], userId: string): Promise<number> {
+/** How many workspaces this person owns, whatever else they are in them. */
+export async function ownedWorkspaces(db: AuthConfig["db"], userId: string): Promise<number> {
 	const [row] = await db
 		.select({ n: count() })
 		.from(schema.member)
-		.where(and(eq(schema.member.userId, userId), eq(schema.member.role, "owner")));
+		.where(
+			and(
+				eq(schema.member.userId, userId),
+				// A member can hold several roles, kept as "owner,admin".
+				sql`instr(',' || ${schema.member.role} || ',', ',owner,') > 0`,
+			),
+		);
 	return row?.n ?? 0;
 }
 

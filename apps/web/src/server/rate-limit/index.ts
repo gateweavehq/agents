@@ -101,7 +101,11 @@ export async function allowInvitationEmail(
 		accountMadeAt !== undefined && now - new Date(accountMadeAt).getTime() < 24 * 60 * 60 * 1000;
 	if (firstDay) {
 		const first = await consumeDurably(`invitation-email-first-day:${userId}`, [
-			{ window: 24 * 60 * 60, max: FIRST_DAY_INVITATION_EMAILS },
+			// One comes back a day, so none within the first.
+			{
+				window: FIRST_DAY_INVITATION_EMAILS * 24 * 60 * 60,
+				max: FIRST_DAY_INVITATION_EMAILS,
+			},
 		]);
 		if (!first.allowed) return false;
 	}

@@ -72,7 +72,7 @@ describe("workspaces one person owns", () => {
 				.run();
 			await agents.db
 				.prepare(
-					"INSERT INTO member (id, organization_id, user_id, role, created_at) VALUES (?, ?, ?, 'owner', ?)",
+					"INSERT INTO member (id, organization_id, user_id, role, created_at) VALUES (?, ?, ?, 'owner,admin', ?)",
 				)
 				.bind(`mem_many_${n}`, `org_many_${n}`, userId, now)
 				.run();
@@ -87,7 +87,7 @@ describe("workspaces one person owns", () => {
 			code: "YOU_HAVE_REACHED_THE_MAXIMUM_NUMBER_OF_ORGANIZATIONS",
 		});
 		const kept = await agents.db
-			.prepare("SELECT count(*) AS n FROM member WHERE user_id = ? AND role = 'owner'")
+			.prepare("SELECT count(*) AS n FROM member WHERE user_id = ? AND role LIKE '%owner%'")
 			.bind(userId)
 			.first<{ n: number }>();
 		expect(kept?.n).toBe(20);

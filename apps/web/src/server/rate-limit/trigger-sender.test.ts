@@ -18,6 +18,8 @@ it("counts trigger senders by network: one IPv6 /64 is one sender (SEC-141)", ()
 
 it("refuses a sender that changes its address within the /64", async () => {
 	vi.spyOn(console, "error").mockImplementation(() => {});
+	// The clock stands still: as it runs, a place comes back every 33 ms.
+	vi.spyOn(Date, "now").mockReturnValue(1_767_000_000_000);
 	const most = TRIGGER_REQUESTS[0]?.max ?? 0;
 	let allowed = 0;
 	for (let n = 0; n <= most; n++) {
