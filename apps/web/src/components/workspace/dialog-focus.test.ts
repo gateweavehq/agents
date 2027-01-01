@@ -21,6 +21,8 @@ interface Case {
 	remove?: boolean;
 	/** The row goes only a moment later, once the list was read again. */
 	late?: boolean;
+	/** The button has the focus again before the dialog gives it back, as a closing menu does. */
+	taken?: boolean;
 	/** Puts the row in a section with a heading of its own. */
 	section?: boolean;
 	/** The dialog's field takes the focus as it is drawn. */
@@ -29,11 +31,12 @@ interface Case {
 	switchOff?: boolean;
 }
 
-function Page({ menu, remove, late, section, autoFocus, switchOff }: Case) {
+function Page({ menu, remove, late, taken, section, autoFocus, switchOff }: Case) {
 	const [open, setOpen] = useState(false);
 	const [gone, setGone] = useState(false);
 	const [used, setUsed] = useState(false);
 	const close = () => {
+		if (taken) setTimeout(() => document.querySelector<HTMLElement>("#opener")?.focus(), 0);
 		if (remove && late) setTimeout(() => act(() => setGone(true)), 10);
 		else if (remove) setGone(true);
 		setUsed(true);
@@ -144,6 +147,9 @@ describe("when a dialog closes, the focus", () => {
 
 	it("goes to the section's heading when what opened it goes a moment later", async () => {
 		expect(await focusAfter({ remove: true, late: true, section: true })).toBe("Rules");
+		act(() => root?.unmount());
+		const taken = { remove: true, late: true, taken: true, section: true };
+		expect(await focusAfter(taken)).toBe("Rules");
 	});
 
 	it("goes to the page's heading when there is no section, or the button is off", async () => {
