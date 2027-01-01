@@ -100,21 +100,25 @@ function beforeCursor(before: ToolCallCursor) {
 	);
 }
 
+/** Every word typed is in the agent's name, the server or the tool, in any order. */
 function searchCondition(db: Db, search: string) {
-	const text = search.trim();
 	// Agents' names are matched here, folded (`searchKey`): SQLite's lower folds only ASCII, so
 	// "isik" would miss "Işık" and "IŞIK" "ışık". A workspace has few agents.
-	const sought = searchKey(text);
-	const named = db
+	const names = db
 		.select({ id: agents.id, name: agents.name })
 		.from(agents)
 		.all()
-		.filter((agent) => searchKey(agent.name).includes(sought))
-		.map((agent) => agent.id);
-	// Not LIKE: SQLite in a Durable Object refuses a pattern of more than 50 bytes.
-	return or(
-		sql`${agents.id} IN (SELECT value FROM json_each(${JSON.stringify(named)}))`,
-		sql`instr(lower(${toolCalls.server}), lower(${text})) > 0`,
-		sql`instr(lower(${toolCalls.tool}), lower(${text})) > 0`,
-	);
+		.map(({ id, name }) => ({ id, key: searchKey(name) }));
+	const words = [...new Set(search.trim().split(/\s+/))].map((word) => {
+		const sought = searchKey(word);
+		return { word, ids: names.filter(({ key }) => key.includes(sought)).map(({ id }) => id) };
+	});
+	// All words in one value: a statement takes no more than 100. Not LIKE: SQLite in a Durable
+	// Object refuses a pattern of more than 50 bytes.
+	return sql`NOT EXISTS (
+		SELECT 1 FROM json_each(${JSON.stringify(words)}) AS sought
+		WHERE ${agents.id} NOT IN (SELECT value FROM json_each(sought.value, '$.ids'))
+			AND instr(lower(${toolCalls.server}), lower(json_extract(sought.value, '$.word'))) = 0
+			AND instr(lower(${toolCalls.tool}), lower(json_extract(sought.value, '$.word'))) = 0
+	)`;
 }

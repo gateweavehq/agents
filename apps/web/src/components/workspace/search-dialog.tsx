@@ -1,3 +1,4 @@
+import { searchKey } from "@gateweave/agents-model";
 import type { LucideIcon } from "lucide-react";
 import { useRef, useState } from "react";
 import {
@@ -31,23 +32,19 @@ export interface SearchGroup {
 /** How many entries of one group are shown, until its last line is chosen, which shows the rest. */
 const MAX_SHOWN = 8;
 
-/** Without case and marks, so "istanbul" finds "İstanbul" and "cicek" finds "Çiçek". */
-const fold = (text: string) =>
-	text.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replaceAll("ı", "i");
-
 /**
  * The entries that hold every word typed, ignoring case and marks. Those whose name begins with the
  * text come first; otherwise they keep their order.
  */
 export function matching(entries: SearchEntry[], text: string): SearchEntry[] {
-	const typed = fold(text.trim());
+	const typed = searchKey(text.trim());
 	if (typed === "") return entries;
 	const words = typed.split(/\s+/);
 	const found = entries.filter((entry) => {
-		const fields = [entry.label, entry.hint ?? "", ...(entry.keywords ?? [])].map(fold);
+		const fields = [entry.label, entry.hint ?? "", ...(entry.keywords ?? [])].map(searchKey);
 		return words.every((word) => fields.some((field) => field.includes(word)));
 	});
-	const begins = (entry: SearchEntry) => fold(entry.label).startsWith(typed);
+	const begins = (entry: SearchEntry) => searchKey(entry.label).startsWith(typed);
 	return [...found.filter(begins), ...found.filter((entry) => !begins(entry))];
 }
 
