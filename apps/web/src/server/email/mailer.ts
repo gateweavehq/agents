@@ -12,6 +12,12 @@ export interface Email {
 	 * their own, and one over it fails, so that whoever claimed it gives the claim back.
 	 */
 	notice?: boolean;
+	/**
+	 * A new password asked for, which anyone can ask for an address. It has an allowance of its own,
+	 * so that asking again and again never uses up the one for confirmations and invitations, and
+	 * the other way round (SEC-141).
+	 */
+	reset?: boolean;
 }
 
 export interface Mailer {

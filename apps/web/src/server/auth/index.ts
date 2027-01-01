@@ -15,6 +15,7 @@ import { finishWorkspaceDeletion } from "../workspace-deletion";
 import { placeNewWorkspace } from "../workspaces";
 import { createAuth } from "./config";
 import { signedExternalWorkspaceName } from "./external-consent";
+import { boundedRegistration } from "./registration-size";
 
 export const db = createDb(env.DB);
 
@@ -100,7 +101,8 @@ const PROVIDER_LOGOUT = "/api/auth/backchannel-logout/";
  */
 export async function postToAuth(request: Request): Promise<Response> {
 	if (!new URL(request.url).pathname.startsWith(PROVIDER_LOGOUT)) {
-		return handleAuthRequest(request);
+		const bounded = await boundedRegistration(request);
+		return bounded instanceof Response ? bounded : handleAuthRequest(bounded);
 	}
 	const arrived = new Request(request.url, {
 		method: "POST",

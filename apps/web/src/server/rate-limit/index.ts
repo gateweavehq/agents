@@ -2,7 +2,11 @@ import { env } from "cloudflare:workers";
 import { normalizeIP } from "@better-auth/core/utils/ip";
 import { objectsIn } from "@gateweave/agents-registry";
 import type { BetterAuthRateLimitOptions } from "better-auth";
-import { DEFAULT_AUTH_LIMIT, INVITATION_EMAILS_PER_DAY } from "../auth/config";
+import {
+	DEFAULT_AUTH_LIMIT,
+	FIRST_DAY_INVITATION_EMAILS,
+	INVITATION_EMAILS_PER_DAY,
+} from "../auth/config";
 import type { Mailer } from "../email/mailer";
 import { deploymentJurisdiction } from "../jurisdiction";
 import { type Decision, LocalLimiter, type Rule } from "./gcra";
@@ -49,9 +53,10 @@ export function limitDemoStarts(address: string): Promise<Decision> {
 /**
  * Deliveries one client may post to triggers in a short while. Each trigger holds its own runs
  * to its limits once a delivery is signed; this stops a flood of unsigned ones earlier, before
- * they reach the database or a registry.
+ * they reach the database or a registry. Counted for the whole deployment, and a service such as
+ * GitLab.com sends everybody's deliveries from a few addresses: so 30 a second, not a person's pace.
  */
-export const TRIGGER_REQUESTS: Rule[] = [{ window: 10, max: 60 }];
+export const TRIGGER_REQUESTS: Rule[] = [{ window: 10, max: 300 }];
 
 /**
  * Passwords one person's sessions can offer, from however many addresses: 10 at once, refilling over
@@ -87,7 +92,19 @@ export const INVITATION_EMAILS_PER_PERSON: Rule[] = [
 ];
 
 /** Whether this person may send another invitation by email. Counts this one if so. */
-export async function allowInvitationEmail(userId: string): Promise<boolean> {
+export async function allowInvitationEmail(
+	userId: string,
+	accountMadeAt?: Date,
+	now = Date.now(),
+): Promise<boolean> {
+	const firstDay =
+		accountMadeAt !== undefined && now - new Date(accountMadeAt).getTime() < 24 * 60 * 60 * 1000;
+	if (firstDay) {
+		const first = await consumeDurably(`invitation-email-first-day:${userId}`, [
+			{ window: 24 * 60 * 60, max: FIRST_DAY_INVITATION_EMAILS },
+		]);
+		if (!first.allowed) return false;
+	}
 	const { allowed } = await consumeDurably(
 		`invitation-email:${userId}`,
 		INVITATION_EMAILS_PER_PERSON,
@@ -98,11 +115,18 @@ export async function allowInvitationEmail(userId: string): Promise<boolean> {
 const local = new LocalLimiter();
 
 /**
- * Counts a client's posts to triggers in this isolate, which costs nothing per request. An
- * attacker spread over isolates gets further, and is still stopped by the signature.
+ * Counts a sender's posts to triggers and webhooks where every isolate sees the same count, by
+ * network: an IPv6 sender holds a whole /64 (SEC-141). A Worker sender (`worker:<zone>`) is counted
+ * by its zone.
  */
-export function limitTriggerRequests(client: string): Decision {
-	return local.consume(`trigger:${client}`, TRIGGER_REQUESTS, Date.now());
+export function limitTriggerRequests(client: string): Promise<Decision> {
+	return consumeDurably(`trigger:${triggerSender(client)}`, TRIGGER_REQUESTS);
+}
+
+/** The sender a trigger limit counts: an address by its network, anything else as it is. */
+export function triggerSender(client: string): string {
+	if (client.startsWith("worker:") || client === "unknown") return client;
+	return normalizeIP(client, { ipv6Subnet: 64 });
 }
 
 /**
@@ -143,6 +167,28 @@ export const authRateLimits: NonNullable<BetterAuthRateLimitOptions["customStora
 	},
 };
 
+/** Mail services that ignore dots in the name part: one inbox however it is written. */
+const DOTLESS = new Set(["gmail.com", "googlemail.com"]);
+
+/**
+ * The one spelling an address is counted by, so that `Ada+x@…` and `a.da@gmail.com` share the
+ * allowance of the inbox they reach (SEC-141). Only for counting: mail goes to the address as written.
+ */
+export function countedAddress(address: string): string {
+	const plain = address.trim().toLowerCase();
+	const at = plain.lastIndexOf("@");
+	if (at < 1) return plain;
+	let name = plain.slice(0, at);
+	let domain = plain.slice(at + 1);
+	const tag = name.indexOf("+");
+	if (tag > 0) name = name.slice(0, tag);
+	if (DOTLESS.has(domain)) {
+		name = name.replaceAll(".", "");
+		domain = "gmail.com";
+	}
+	return `${name}@${domain}`;
+}
+
 /**
  * Caps how many emails any one address gets, however many clients ask for them. Over the cap,
  * an email is dropped without telling the requester, as a reset for an unknown address is. A
@@ -152,8 +198,9 @@ export function limitRecipients(mailer: Mailer | undefined): Mailer | undefined 
 	if (!mailer) return undefined;
 	return {
 		async send(email) {
+			const kind = email.notice ? "notice" : email.reset ? "reset" : "email";
 			const { allowed } = await consumeDurably(
-				`${email.notice ? "notice" : "email"}:${email.to.trim().toLowerCase()}`,
+				`${kind}:${countedAddress(email.to)}`,
 				EMAILS_PER_RECIPIENT,
 			);
 			if (!allowed) {

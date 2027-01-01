@@ -39,6 +39,7 @@ import { FAILED_CONCLUSIONS } from "@gateweave/agents-registry";
 import * as v from "valibot";
 import { isAdmin } from "#/lib/roles";
 import { db, getAuth } from "../auth";
+import { readText } from "../body";
 import { findRegistry } from "../registry";
 import { findMembership, findMembershipById } from "../workspaces";
 import { github } from "./config";
@@ -280,6 +281,9 @@ export async function finishVerify(request: Request): Promise<Response> {
 	}
 }
 
+/** GitHub's own ceiling for a webhook delivery's payload. */
+export const GITHUB_WEBHOOK_BYTES = 25 * 1024 * 1024;
+
 /**
  * A webhook from GitHub. Only signed deliveries for linked installations do anything; the
  * rest are acknowledged and dropped.
@@ -287,7 +291,9 @@ export async function finishVerify(request: Request): Promise<Response> {
 export async function receiveWebhook(request: Request): Promise<Response> {
 	const config = github();
 	if (!config) return new Response(null, { status: 404 });
-	const body = await request.text();
+	// GitHub sends at most 25 MB; anything larger is not from it and is not read to the end (SEC-141).
+	const body = await readText(request, GITHUB_WEBHOOK_BYTES);
+	if (body === null) return new Response("The body is too large", { status: 413 });
 	const signature = request.headers.get("x-hub-signature-256");
 	if (!(await verifyWebhook(config.webhookSecret, body, signature))) {
 		return new Response("Bad signature", { status: 401 });

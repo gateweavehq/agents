@@ -1,5 +1,5 @@
 import { env } from "cloudflare:workers";
-import { type Column, count, inArray, lt } from "drizzle-orm";
+import { type Column, count, inArray, lt, sql } from "drizzle-orm";
 import { pruneAudit } from "../audit";
 import type { Database } from "./index";
 import { schema } from "./index";
@@ -48,6 +48,7 @@ export async function pruneExpired(db: Database): Promise<void> {
 		() => pruneOlder(db, schema.oauthAccessToken, schema.oauthAccessToken.expiresAt, now),
 		() => pruneOlder(db, schema.oauthClientAssertion, schema.oauthClientAssertion.expiresAt, now),
 		() => pruneOlder(db, schema.invitation, schema.invitation.expiresAt, now),
+		() => pruneUnallowedClients(db, now),
 		() => pruneExternalMcpAudit(db, now),
 		() => pruneCodeMcpAudit(db, pinned?.now ?? now, pinned),
 		() => pruneAudit(db, now.getTime()),
@@ -65,6 +66,35 @@ export async function pruneExpired(db: Database): Promise<void> {
 
 const DAY = 24 * 60 * 60 * 1000;
 const EXTERNAL_AUDIT_DAYS = 30;
+
+/**
+ * Anyone may register an MCP client, and a client nobody ever allowed is of no use to anyone. Two
+ * days is longer than any sign-in that follows a registration; after that such a client goes
+ * (SEC-141). Kept: a client a person allowed, one with a token, one registered by a signed-in
+ * person, and one that skips consent (set up by the deployment).
+ */
+export const UNALLOWED_CLIENT_DAYS = 2;
+
+export async function pruneUnallowedClients(db: Database, now: Date) {
+	const before = now.getTime() - UNALLOWED_CLIENT_DAYS * DAY;
+	for (;;) {
+		const unallowed = db
+			.select({ id: schema.oauthClient.id })
+			.from(schema.oauthClient)
+			.where(sql`${schema.oauthClient.createdAt} < ${before}
+				AND ${schema.oauthClient.userId} IS NULL
+				AND COALESCE(${schema.oauthClient.skipConsent}, 0) = 0
+				AND NOT EXISTS (SELECT 1 FROM ${schema.oauthConsent} c WHERE c.client_id = ${schema.oauthClient.clientId})
+				AND NOT EXISTS (SELECT 1 FROM ${schema.oauthAccessToken} a WHERE a.client_id = ${schema.oauthClient.clientId})
+				AND NOT EXISTS (SELECT 1 FROM ${schema.oauthRefreshToken} r WHERE r.client_id = ${schema.oauthClient.clientId})`)
+			.limit(BATCH);
+		const { meta } = await db
+			.delete(schema.oauthClient)
+			.where(inArray(schema.oauthClient.id, unallowed))
+			.run();
+		if (meta.changes < BATCH) return;
+	}
+}
 
 /** External MCP audit is abuse evidence, not content. Thirty days is enough to investigate a grant. */
 async function pruneExternalMcpAudit(db: Database, now: Date) {

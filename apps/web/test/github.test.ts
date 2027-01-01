@@ -356,6 +356,20 @@ describe("connecting GitHub", () => {
 });
 
 describe("GitHub webhooks", () => {
+	it("does not read a delivery larger than GitHub ever sends (SEC-141)", async () => {
+		const body = "x".repeat(25 * 1024 * 1024 + 1);
+		const answer = await agents.fetchLarge(`${origin}/api/github/webhooks`, {
+			method: "POST",
+			headers: {
+				"content-type": "application/json",
+				"x-github-event": "push",
+				"x-hub-signature-256": github.sign(body),
+			},
+			body,
+		});
+		expect(answer.status).toBe(413);
+	});
+
 	it("refuses deliveries without the app's signature", async () => {
 		const response = await deliver("installation", { action: "deleted" }, "sha256=00");
 		expect(response.status).toBe(401);
