@@ -8,6 +8,11 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/agents/releases) carries the same
 notes. Publishing a release deploys it to Gateweave Cloud.
 
+## [0.49.13] - 2027-01-01
+
+- Search finds words in any order and with or without accents, in Ctrl K, the sign-up list and the tool calls.
+- Search engines list only the pages anybody may open, and shared links show the right title and description.
+
 ## [0.49.12] - 2027-01-01
 
 Somebody who is stuck finds the people who run the server, and a run that worked is no longer lost when its report is.
