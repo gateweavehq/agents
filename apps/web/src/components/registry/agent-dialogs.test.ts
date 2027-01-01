@@ -13,7 +13,7 @@ vi.mock("@tanstack/react-router", async (importOriginal) => {
 	};
 });
 vi.mock("#/components/workspace/context", () => ({
-	useWorkspace: () => ({ slug: "workspace" }),
+	useWorkspace: () => ({ slug: "workspace", userId: "user" }),
 }));
 vi.mock("#/lib/registry", () => ({}));
 vi.mock("#/components/ui/dialog", () => {

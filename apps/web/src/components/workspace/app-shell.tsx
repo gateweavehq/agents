@@ -27,6 +27,7 @@ import {
 	DropdownMenuTrigger,
 } from "#/components/ui/dropdown-menu";
 import { authClient } from "#/lib/auth-client";
+import { clearKeptText } from "#/lib/kept-text";
 import { legalEntries } from "#/lib/legal";
 import { clearPendingInvitations } from "#/lib/pending-invitation";
 import { firstCharacter } from "#/lib/slug";
@@ -207,6 +208,7 @@ function WorkspaceMenu() {
 			toast.error("Could not sign out", { description: result.error.message });
 			return;
 		}
+		clearKeptText();
 		clearPendingInvitations();
 		// A new document: nothing this one has loaded stays for whoever signs in next.
 		window.location.assign("/login");
