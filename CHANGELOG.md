@@ -16,8 +16,12 @@ Wikis stay within the workspace's spending caps, and an owner is invited only by
 
 - **Model-key caps** now hold for wikis too. One that reaches a cap stops, keeps the pages it has and says why.
 - **Owner invitations** can be made only by an owner, whichever way they are sent.
+- **Applying a setup again** after a lost answer uses the pull request that is already open instead of opening a second one. A
+  branch that holds other work is never written.
+- **A run closed because its time was over** gives its sandbox budget back and writes its usage.
+- **A renamed GitHub account** is shown under its new name.
 
-All in [#733](https://github.com/gateweavehq/agents/pull/733).
+All in [#733](https://github.com/gateweavehq/agents/pull/733) and [#734](https://github.com/gateweavehq/agents/pull/734).
 
 ### If you run your own
 
