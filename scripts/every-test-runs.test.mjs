@@ -10,7 +10,13 @@ import { fileURLToPath } from "node:url";
 
 const root = realpathSync(join(dirname(fileURLToPath(import.meta.url)), ".."));
 
-const TEST_FILE = /\.(test|spec)\.[cm]?[jt]sx?$/;
+// The same names scripts/repo-policy.test.mjs takes for tests, `-test` ones included.
+const TEST_FILE = /(?:\.test|\.spec|[.-]test)\.[cm]?[jt]sx?$/;
+
+/** What a bare `node --test` takes below its folder (Node 24, types stripped): no `.spec` files. */
+const NODE_DEFAULT = ["*.test", "*-test", "*_test", "test-*", "test"]
+	.map((name) => `**/${name}.{js,cjs,mjs,ts,cts,mts}`)
+	.concat("**/test/**/*.{js,cjs,mjs,ts,cts,mts}");
 
 /** Test files that are left out on purpose, each with its reason: `"path/to/a.test.ts": "why"`. */
 const LEFT_OUT = {};
@@ -125,13 +131,15 @@ export function startedBy(call, files) {
 	);
 	const local = (file) => relative(call.folder, file);
 	if (call.runner === "node") {
-		// Without names, `node --test` takes every test file below its folder.
-		if (!call.args.length) return inFolder;
-		return inFolder.filter((file) => call.args.some((glob) => matchesGlob(local(file), glob)));
+		// Without names, `node --test` takes what its own default patterns name below its folder.
+		const globs = call.args.length ? call.args : NODE_DEFAULT;
+		return inFolder.filter((file) => globs.some((glob) => matchesGlob(local(file), glob)));
 	}
 	if (call.runner === "bun") {
 		if (!call.args.length) return inFolder;
-		return inFolder.filter((file) => call.args.some((word) => local(file).includes(word)));
+		// A word is part of a path, and `./test/a.test.ts` names the same file as `test/a.test.ts`.
+		const words = call.args.map((word) => word.replace(/^\.\//, ""));
+		return inFolder.filter((file) => words.some((word) => local(file).includes(word)));
 	}
 	if (call.runner === "vitest") {
 		const list = ask("vitest", call.folder, ["list", "--filesOnly", "--json", ...call.args]);
@@ -206,5 +214,31 @@ test("a file that nothing runs is found", () => {
 	assert.deepEqual(notRun(files, started, {}), [
 		"scripts/forgotten.test.mjs",
 		"packages/y/src/forgotten.test.ts",
+	]);
+});
+
+test("a -test file counts, a bare node --test skips .spec files, and bun takes ./ paths", () => {
+	const packages = {
+		"tools/replay": { scripts: { test: "node --test" } },
+		"packages/z": { scripts: { test: "bun test ./src/a.test.ts" } },
+	};
+	const workflow = [
+		"    steps:",
+		"      - run: bun run --cwd tools/replay test",
+		"      - run: bun run --cwd packages/z test",
+		"",
+	].join("\n");
+	const files = [
+		"tools/replay/good.test.mjs",
+		"tools/replay/forgotten.spec.mjs",
+		"tools/example-test.ts",
+		"packages/z/src/a.test.ts",
+	].filter((file) => TEST_FILE.test(file));
+	assert.ok(files.includes("tools/example-test.ts"), "a -test file is a test file");
+	const calls = runnerCalls(stepsOf(workflow), packages);
+	const started = calls.flatMap((call) => startedBy(call, files));
+	assert.deepEqual(notRun(files, started, {}), [
+		"tools/replay/forgotten.spec.mjs",
+		"tools/example-test.ts",
 	]);
 });
