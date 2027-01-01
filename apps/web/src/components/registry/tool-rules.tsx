@@ -19,12 +19,11 @@ import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { Textarea } from "#/components/ui/textarea";
 import { ConfirmDialog } from "#/components/workspace/confirm-dialog";
+import { SELECT_CLASS } from "#/lib/select-class";
 
 function message(error: unknown) {
 	return error instanceof Error ? error.message : "Something went wrong";
 }
-
-const SELECT = "h-9 w-full rounded-md border bg-transparent px-2 text-sm";
 
 /** The input the dialog produces; the registry's own validation says the same in other words. */
 export interface ToolRuleFormInput {
@@ -90,6 +89,10 @@ function scopeText(rule: ToolRuleFormInput, agents: ScopeChoice[], servers: Scop
 	const tool = rule.toolName ? `the tool ${rule.toolName}` : "every tool";
 	return `${agent} · ${server} · ${tool}`;
 }
+
+/** A rule as its buttons name it: what it does, and where. */
+const ruleText = (rule: ToolRuleItem, agents: ScopeChoice[], servers: ScopeChoice[]) =>
+	`${rule.effect}, ${scopeText(rule, agents, servers)}`;
 
 /**
  * The workspace's rules on MCP tool calls, listed with their liveness. Owners and admins write
@@ -174,12 +177,18 @@ export function ToolRules({
 									</span>
 								)}
 							</span>
-							<Button size="sm" variant="ghost" onClick={() => setEditing(rule)}>
+							<Button
+								size="sm"
+								variant="ghost"
+								aria-label={`Edit: ${ruleText(rule, agents, servers)}`}
+								onClick={() => setEditing(rule)}
+							>
 								Edit
 							</Button>
 							<Button
 								size="sm"
 								variant="ghost"
+								aria-label={`Delete: ${ruleText(rule, agents, servers)}`}
 								disabled={pendingId === rule.id}
 								onClick={() => setDeleting(rule)}
 							>
@@ -338,7 +347,7 @@ function ToolRuleDialog({
 								id="rule-effect"
 								value={effect}
 								onChange={(event) => setEffect(event.target.value as ToolRuleEffect)}
-								className={SELECT}
+								className={SELECT_CLASS}
 							>
 								<option value="refuse">Refuse</option>
 								<option value="allow">Allow</option>
@@ -361,7 +370,7 @@ function ToolRuleDialog({
 								id="rule-agent"
 								value={agentId}
 								onChange={(event) => setAgentId(event.target.value)}
-								className={SELECT}
+								className={SELECT_CLASS}
 							>
 								<option value="">Every agent</option>
 								{agents.map((agent) => (
@@ -377,7 +386,7 @@ function ToolRuleDialog({
 								id="rule-server"
 								value={serverAssetId}
 								onChange={(event) => setServerAssetId(event.target.value)}
-								className={SELECT}
+								className={SELECT_CLASS}
 							>
 								<option value="">Every server</option>
 								{servers.map((server) => (
@@ -436,7 +445,7 @@ function ToolRuleDialog({
 											onChange={(event) => setRow(index, { pointer: event.target.value })}
 											placeholder="/url"
 											spellCheck={false}
-											className="font-mono text-xs"
+											className="font-mono"
 											aria-label={`Condition ${index + 1} pointer`}
 										/>
 										<select
@@ -444,7 +453,7 @@ function ToolRuleDialog({
 											onChange={(event) =>
 												setRow(index, { operator: event.target.value as ToolRuleOperator })
 											}
-											className={SELECT}
+											className={SELECT_CLASS}
 											aria-label={`Condition ${index + 1} operator`}
 										>
 											{TOOL_RULE_OPERATORS.map((operator) => (
@@ -459,7 +468,7 @@ function ToolRuleDialog({
 												onChange={(event) => setRow(index, { value: event.target.value })}
 												placeholder='"https://"'
 												spellCheck={false}
-												className="font-mono text-xs"
+												className="font-mono"
 												aria-label={`Condition ${index + 1} value as JSON`}
 											/>
 										) : (
@@ -469,6 +478,7 @@ function ToolRuleDialog({
 											type="button"
 											size="sm"
 											variant="ghost"
+											aria-label={`Remove condition ${index + 1}`}
 											onClick={() => setRows(rows.filter((_, at) => at !== index))}
 										>
 											Remove

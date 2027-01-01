@@ -354,15 +354,31 @@ function ProviderRow({
 			{admin && (
 				<div className="flex shrink-0 gap-2">
 					{saved && (
-						<Button variant="outline" size="sm" onClick={check} disabled={checking}>
+						<Button
+							variant="outline"
+							size="sm"
+							aria-label={`${checking ? "Checking…" : "Check"}: ${name}`}
+							onClick={check}
+							disabled={checking}
+						>
 							{checking ? "Checking…" : "Check"}
 						</Button>
 					)}
-					<Button variant="outline" size="sm" onClick={() => setEditing(true)}>
+					<Button
+						variant="outline"
+						size="sm"
+						aria-label={`${saved ? "Replace" : "Add key"}: ${name}`}
+						onClick={() => setEditing(true)}
+					>
 						{saved ? "Replace" : "Add key"}
 					</Button>
 					{saved && (
-						<Button variant="ghost" size="sm" onClick={() => setRemoving(true)}>
+						<Button
+							variant="ghost"
+							size="sm"
+							aria-label={`Remove: ${name}`}
+							onClick={() => setRemoving(true)}
+						>
 							Remove
 						</Button>
 					)}

@@ -22,10 +22,9 @@ import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { getProviderKeys } from "#/lib/providers";
 import { getModels } from "#/lib/registry";
+import { SELECT_CLASS } from "#/lib/select-class";
 import { formatCost } from "#/lib/usage";
 import { startWiki } from "#/lib/wiki";
-
-const SELECT = "h-9 w-full rounded-md border bg-transparent px-2 text-sm";
 
 /** Whether a generation is still being written. */
 export function underway(generation: WikiGeneration | null): boolean {
@@ -185,7 +184,7 @@ export function StartWikiDialog({
 										setProvider(event.target.value as KeyedProvider);
 										setModel("");
 									}}
-									className={SELECT}
+									className={SELECT_CLASS}
 									disabled={keyed === null}
 								>
 									{(keyed ?? []).map((option) => (

@@ -147,6 +147,8 @@ test("a turn shows as running from the moment it is sent, and stops before its r
 		await expect(page.getByRole("button", { name: "Send" })).toHaveCount(0);
 		await expect(page.getByText(WAITING)).toBeVisible();
 
+		// Send and Stop are one button, which takes a press this soon after the last for a double one.
+		await page.waitForTimeout(600);
 		await stop.click();
 		await expect(page.getByRole("button", { name: "Send" })).toBeVisible({ timeout: 5_000 });
 		await expect(messages(page).getByText("Take your time")).toBeVisible();

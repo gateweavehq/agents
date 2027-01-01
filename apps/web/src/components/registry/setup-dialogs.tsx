@@ -26,6 +26,7 @@ import {
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { Textarea } from "#/components/ui/textarea";
+import { SELECT_CLASS } from "#/lib/select-class";
 
 function message(error: unknown) {
 	return error instanceof Error ? error.message : "Something went wrong";
@@ -335,7 +336,7 @@ export function ApplySetupDialog({
 									setError(null);
 								}}
 								disabled={pending}
-								className="h-9 w-full rounded-md border bg-transparent px-2 text-sm"
+								className={SELECT_CLASS}
 							>
 								{repositories.map((candidate) => (
 									<option key={candidate.id} value={candidate.id}>
