@@ -150,6 +150,8 @@ export class FakeGitHub {
 	}[] = [];
 	/** Repositories whose reads fail, by `owner/name`, with the status GitHub answers. */
 	readonly failing = new Map<string, number>();
+	/** The next `left` requests whose path holds `path` answer 503, as a passing fault does. */
+	fault: { path: string; left: number } | undefined;
 	/** Installations whose app may only read, as one without write permissions. */
 	readonly readOnly = new Set<string>();
 	/** Branches other than the default one, by `owner/name`, then name: the commit each is at. */
@@ -300,6 +302,10 @@ export class FakeGitHub {
 
 	async handle(request: Request): Promise<Response> {
 		const url = new URL(request.url);
+		if (this.fault && this.fault.left > 0 && url.pathname.includes(this.fault.path)) {
+			this.fault.left -= 1;
+			return Response.json({ message: "Server Error" }, { status: 503 });
+		}
 		const route = `${request.method} ${url.host}${url.pathname}`;
 		const bearer = request.headers.get("authorization")?.replace(/^Bearer /, "") ?? "";
 		const gitObject = url.pathname.match(

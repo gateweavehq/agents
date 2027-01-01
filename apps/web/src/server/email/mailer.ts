@@ -56,7 +56,7 @@ export function createMailer(
 }
 
 /** What Email Service says went wrong, such as `E_RECIPIENT_SUPPRESSED`. */
-function codeOf(error: unknown): string {
+export function codeOf(error: unknown): string {
 	const code = error instanceof Error && "code" in error ? error.code : undefined;
 	return typeof code === "string" ? code : "unknown";
 }

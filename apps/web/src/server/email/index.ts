@@ -1,7 +1,10 @@
 import { env } from "cloudflare:workers";
+import { db } from "../auth";
 import { demoEnabled } from "../demo/mode";
+import { noteMail } from "../job-health";
 import { limitRecipients } from "../rate-limit";
 import { createMailer } from "./mailer";
+import { watchMail } from "./watch";
 
 /**
  * Undefined when email is not configured, and on the public demo, whose visitors have made-up
@@ -9,4 +12,6 @@ import { createMailer } from "./mailer";
  */
 export const mailer = demoEnabled()
 	? undefined
-	: limitRecipients(createMailer(env.EMAIL, env.EMAIL_FROM || undefined));
+	: limitRecipients(
+			watchMail(createMailer(env.EMAIL, env.EMAIL_FROM || undefined), (ok) => noteMail(db, ok)),
+		);

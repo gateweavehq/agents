@@ -7,6 +7,9 @@ const DEMO_JOB = "demo-cleanup";
 /** One entry for every workspace's registry: `failed` while any has a note in `alarm_note`. */
 export const ALARM_JOB = "registry-alarms";
 
+/** `failed` from a send Email Service refused until one goes out again, for a day at most. */
+export const MAIL_JOB = "account-mail";
+
 export type CronJob = (typeof CRON_JOBS)[number] | typeof DEMO_JOB;
 
 const MINUTE = 60_000;
@@ -71,6 +74,24 @@ export async function runJob(
 	return ok;
 }
 
+/** Notes that a mail went out or was refused. One that went out writes only after a failure. */
+export async function noteMail(db: Database, ok: boolean, now = Date.now()): Promise<void> {
+	const { jobRun } = schema;
+	if (ok) {
+		await db
+			.update(jobRun)
+			.set({ ok, ranAt: now })
+			.where(and(eq(jobRun.name, MAIL_JOB), eq(jobRun.ok, false)))
+			.run();
+		return;
+	}
+	await db
+		.insert(jobRun)
+		.values({ name: MAIL_JOB, ranAt: now, ok })
+		.onConflictDoUpdate({ target: jobRun.name, set: { ranAt: now, ok } })
+		.run();
+}
+
 /** Notes a step of a workspace's alarm that failed `inARow` times. */
 export async function noteAlarmStep(
 	db: Database,
@@ -123,6 +144,13 @@ export async function readJobHealth(
 		const ageMinutes = age(row.ranAt);
 		const late = ageMinutes > (demo ? 2 * interval + SLACK : interval + DAILY_SLACK);
 		return { name, ageMinutes, state: !row.ok ? "failed" : late ? "late" : "ok" };
+	});
+	const mail = rows.get(MAIL_JOB);
+	const refused = mail && !mail.ok && age(mail.ranAt) < DAILY ? mail : undefined;
+	jobs.push({
+		name: MAIL_JOB,
+		ageMinutes: refused ? age(refused.ranAt) : 0,
+		state: refused ? "failed" : "ok",
 	});
 	// No news is good news here: a note is a failure, and it goes once the step works again.
 	const notes = await db

@@ -368,8 +368,16 @@ export async function gitlabUpdateMergeRequest(
 }
 
 async function json(access: GitLabAccess, path: string): Promise<unknown> {
-	return (await request(access, path)).json();
+	const response = await request(access, path);
+	try {
+		return await response.json();
+	} catch {
+		throw new GitLabError(`${access.baseUrl} gave an answer that could not be read`);
+	}
 }
+
+/** Scans share these calls with the pages and read large listings, so this is not a page's 10 s. */
+const TIMEOUT_MS = 30_000;
 
 /** Why GitLab refused a write: the token reads, but applying a setup needs more. */
 const CANNOT_WRITE =
@@ -396,8 +404,14 @@ async function request(
 			...(write ? { body: JSON.stringify(write.body) } : {}),
 			// A redirect would send the token somewhere else.
 			redirect: "manual",
+			signal: AbortSignal.timeout(TIMEOUT_MS),
 		});
-	} catch {
+	} catch (error) {
+		if (write && error instanceof Error && error.name === "TimeoutError") {
+			throw new GitLabError(
+				`${access.baseUrl} gave no answer. The change may have been made; look there before trying again`,
+			);
+		}
 		throw new GitLabError(`${access.baseUrl} could not be reached`);
 	}
 	if (response.ok) return response;

@@ -5,11 +5,24 @@ import * as v from "valibot";
 import { Button } from "#/components/ui/button";
 import { ConfirmDialog } from "#/components/workspace/confirm-dialog";
 import { Notice } from "#/components/workspace/notice";
-import { disconnectGitHub, type GitHubInstallationSummary, getGitHubSettings } from "#/lib/github";
+import {
+	disconnectGitHub,
+	type GitHubInstallationSummary,
+	getGitHubSettings,
+	refreshGitHub,
+} from "#/lib/github";
 import { optionalOrDropped } from "#/lib/search-schema";
 import { useDocumentTitle } from "#/lib/title";
 
-const RESULTS = ["connected", "denied", "taken", "requested", "failed", "forbidden"] as const;
+const RESULTS = [
+	"connected",
+	"unlisted",
+	"denied",
+	"taken",
+	"requested",
+	"failed",
+	"forbidden",
+] as const;
 
 export const Route = createFileRoute("/$workspace/settings/github")({
 	validateSearch: v.object({ github: optionalOrDropped(v.picklist(RESULTS)) }),
@@ -21,6 +34,10 @@ const MESSAGES: Record<(typeof RESULTS)[number], { text: string; ok: boolean }> 
 	connected: {
 		text: "GitHub is connected. Its repositories are listed in this workspace, and their agents appear as each one is scanned.",
 		ok: true,
+	},
+	unlisted: {
+		text: "GitHub is connected, but its repositories could not be read yet. Use Read repositories in a few minutes.",
+		ok: false,
 	},
 	requested: {
 		text: "An owner of that organization has to approve the app. Connect again once they have.",
@@ -121,6 +138,19 @@ function InstallationRow({
 			? `https://github.com/organizations/${encodeURIComponent(accountLogin)}/settings/installations/${id}`
 			: `https://github.com/settings/installations/${id}`;
 
+	async function refresh() {
+		try {
+			await refreshGitHub({ data: { slug: workspace, installationId: id } });
+		} catch (error) {
+			toast.error(`Could not read ${accountLogin}`, {
+				description: error instanceof Error ? error.message : undefined,
+			});
+			return;
+		}
+		toast.success(`The repositories of ${accountLogin} were read`);
+		await router.invalidate();
+	}
+
 	async function disconnect() {
 		try {
 			await disconnectGitHub({ data: { slug: workspace, installationId: id } });
@@ -148,6 +178,11 @@ function InstallationRow({
 						Choose repositories
 					</a>
 				</Button>
+				{canManage && (
+					<Button variant="ghost" size="sm" onClick={refresh}>
+						Read repositories
+					</Button>
+				)}
 				{canManage && (
 					<Button variant="ghost" size="sm" onClick={() => setConfirming(true)}>
 						Disconnect

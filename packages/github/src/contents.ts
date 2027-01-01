@@ -280,8 +280,8 @@ async function bytesUpTo(
 }
 
 /**
- * The text of each blob, by id. Binary blobs, blobs GitHub truncates and blobs it cannot find
- * map to null.
+ * The text of each blob, by id. Binary blobs and blobs GitHub truncates map to null. A blob
+ * missing from the answer is an error.
  */
 export async function readTexts(
 	token: string,
@@ -311,18 +311,24 @@ export async function readTexts(
 			}),
 		);
 		const found = response.data?.repository;
-		if (!found) {
+		// GraphQL answers 200 for a repository it cannot find, for a caller over its rate limit and
+		// for a part it could not read, which it leaves null beside an error. A null blob taken as
+		// "no text" would drop the file from what was scanned.
+		if (!found || response.errors?.length) {
 			const message = response.errors?.[0]?.message ?? "no repository in the answer";
-			// GraphQL answers 200 with no repository both for one it cannot find and for a caller
-			// over its rate limit; only its errors tell the two apart.
+			// Only the errors tell a limit apart.
 			const limited = response.errors?.some(
 				(error) => error.type === "RATE_LIMITED" || isRateLimit(error.message),
 			);
-			throw new GitHubError(limited ? 429 : 404, `GitHub could not read the files: ${message}`);
+			throw new GitHubError(
+				limited ? 429 : found ? 502 : 404,
+				`GitHub could not read the files: ${message}`,
+			);
 		}
 		for (const [index, id] of batch.entries()) {
 			const blob = found[`b${index}`];
-			texts.set(id, blob && !blob.isBinary && !blob.isTruncated ? blob.text : null);
+			if (!blob) throw new GitHubError(502, "GitHub could not read the files: one is missing");
+			texts.set(id, !blob.isBinary && !blob.isTruncated ? blob.text : null);
 		}
 	}
 	return texts;

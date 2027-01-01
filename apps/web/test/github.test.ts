@@ -1747,6 +1747,9 @@ describe("GitHub webhooks", () => {
 			state: "success",
 			description: "No Gateweave check-edit evidence is required",
 		});
+		// One 5xx from GitHub does not fail the queue entry.
+		github.fault = { path: "/pulls/1", left: 1 };
+		expect(await send()).toMatchObject({ commit: groupHead, state: "success" });
 		await expectError({ base_ref: "" });
 		await expectError({ base_ref: undefined });
 		await expectError({ base_ref: "refs/heads/other" });
@@ -2939,5 +2942,34 @@ describe("registry pages", () => {
 			expect(html).not.toContain("compiler");
 			expect(html).not.toContain("Prefer small");
 		}
+	});
+});
+
+// Last, as it makes the Worker log an error, and tests above expect none.
+describe("a passing GitHub fault while connecting", () => {
+	it("reads the repositories again after a passing fault, and says so when they stay unread", async () => {
+		const link = async (installationId: string, owner: string, faults: number) => {
+			github.installations.set(installationId, {
+				account: { login: owner, type: "User" },
+				repositories: [{ id: Number(installationId) * 10, name: "site", owner }],
+			});
+			github.people.set(owner, new Set([installationId]));
+			const { headers } = await signUp(agents, origin, owner);
+			const workspaceId = await createWorkspace(agents, origin, headers, owner);
+			github.fault = { path: "/installation/repositories", left: faults };
+			const landed = await connect(headers.cookie, owner, installationId, owner);
+			github.fault = undefined;
+			const registry = await agents.registry(workspaceId);
+			return { landed, repositories: (await registry.listRepositories()).length };
+		};
+
+		expect(await link("591", "once-down", 1)).toEqual({
+			landed: "/once-down/settings/github?github=connected",
+			repositories: 1,
+		});
+		expect(await link("592", "still-down", 9)).toEqual({
+			landed: "/still-down/settings/github?github=unlisted",
+			repositories: 0,
+		});
 	});
 });
