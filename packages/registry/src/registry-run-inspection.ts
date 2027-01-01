@@ -15,8 +15,14 @@ import {
 } from "@gateweave/agents-model";
 import { zodParse } from "@gateweave/agents-model/schema";
 import * as v from "valibot";
-import { conversationParties, startReplay } from "./conversations";
-import { wholeNumber } from "./inline-checks";
+import {
+	conversationParties,
+	earlierPress,
+	releasePress,
+	STILL_STARTING,
+	startReplay,
+} from "./conversations";
+import { requestId, wholeNumber } from "./inline-checks";
 import { getAgent } from "./queries";
 import { activeRuns, getRun, listNestedRuns, listReplays, listRuns, runUsage } from "./runs";
 import type { Db } from "./state";
@@ -109,7 +115,8 @@ export class RegistryRunInspection {
 		step: number,
 		member: string,
 		admin: boolean,
-	): { conversationId: string } | ProviderRefusal {
+		pressKey?: string,
+	): { conversationId: string; runId?: string } | ProviderRefusal {
 		const run = getRun(this.#db, zodParse(id, runId), this.#idleMinutes());
 		const at = zodParse(wholeNumber, step);
 		const by = zodParse(id, member);
@@ -143,11 +150,28 @@ export class RegistryRunInspection {
 		if (conversationParties(this.#db, conversationId)?.caseOf != null) {
 			return refused("A case run cannot be replayed: run the case again");
 		}
-		const started = this.#write(() =>
-			startReplay(this.#db, { id: run.id, agentId: run.agentId, conversationId }, by, Date.now()),
-		);
-		if (!started) return refused(`${run.agentName} was removed, so it cannot answer`);
-		return { conversationId: started.id };
+		const press = pressKey === undefined ? undefined : zodParse(requestId, pressKey);
+		// Looked up and claimed in one write, so of two presses at once one starts the run.
+		return this.#write(() => {
+			const earlier = press && earlierPress(this.#db, by, press, Date.now());
+			if (earlier === "starting") return refused(STILL_STARTING);
+			if (earlier) return earlier;
+			const started = startReplay(
+				this.#db,
+				{ id: run.id, agentId: run.agentId, conversationId },
+				by,
+				Date.now(),
+				press,
+			);
+			if (!started) return refused(`${run.agentName} was removed, so it cannot answer`);
+			return { conversationId: started.id };
+		});
+	}
+
+	releasePress(conversationId: string, member: string): void {
+		const conversation = zodParse(id, conversationId);
+		const by = zodParse(id, member);
+		this.#write(() => releasePress(this.#db, conversation, by));
 	}
 
 	/** The runs that replay a run, oldest first. */

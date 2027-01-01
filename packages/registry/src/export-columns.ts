@@ -143,13 +143,13 @@ export const EXPORT_TABLES: Record<string, ExportTable> = {
 		"trigger",
 		"triggers",
 		"id name prompt agent_id team_id active per_day events label assignee assignee_name per_issue schedule pull_request created_by created_at updated_at",
-		"sealed secret_start next_run_at mail_ingress",
+		"sealed secret_start next_run_at mail_ingress form_key",
 	),
 	conversations: table(
 		"conversation",
 		"conversations",
 		"id agent_id started_by title created_at updated_at team_id case_of replay_of",
-		"root_id trigger_id issue",
+		"root_id trigger_id issue press_key",
 		`id IN (${OWN_CONVERSATIONS})`,
 	),
 	runs: table(

@@ -2005,8 +2005,8 @@ export class RegistryDO extends DurableObject {
 		return this.#evaluations.saveEvaluationDraft(runId);
 	}
 
-	startCaseRun(runId: string, member: string, admin: boolean) {
-		return this.#evaluations.startCaseRun(runId, member, admin);
+	startCaseRun(runId: string, member: string, admin: boolean, pressKey?: string) {
+		return this.#evaluations.startCaseRun(runId, member, admin, pressKey);
 	}
 
 	listCaseRuns(runId: string) {
@@ -2049,8 +2049,14 @@ export class RegistryDO extends DurableObject {
 		step: number,
 		member: string,
 		admin: boolean,
-	): { conversationId: string } | ProviderRefusal {
-		return this.#runInspection.replayRun(runId, step, member, admin);
+		pressKey?: string,
+	): { conversationId: string; runId?: string } | ProviderRefusal {
+		return this.#runInspection.replayRun(runId, step, member, admin, pressKey);
+	}
+
+	/** Frees the key of a replay or a case run whose run could not begin. */
+	releasePress(conversationId: string, member: string): void {
+		this.#runInspection.releasePress(conversationId, member);
 	}
 
 	/** The runs that replay a run, oldest first. */
@@ -2129,8 +2135,9 @@ export class RegistryDO extends DurableObject {
 		createdBy: string,
 		// Internal opt-in. The ordinary web form never supplies a pin.
 		mailIngress?: MailIngressPin,
-	): Promise<{ trigger: Trigger; secret: string } | TriggerRefusal> {
-		return this.#triggerAdmin.createTrigger(input, createdBy, mailIngress);
+		formKey?: string,
+	): Promise<{ trigger: Trigger; secret: string; repeated?: true } | TriggerRefusal> {
+		return this.#triggerAdmin.createTrigger(input, createdBy, mailIngress, formKey);
 	}
 
 	/**
@@ -2140,8 +2147,9 @@ export class RegistryDO extends DurableObject {
 	async createScheduledTrigger(
 		input: Omit<TriggerInput, "pullRequest">,
 		createdBy: string,
-	): Promise<{ trigger: Trigger } | TriggerRefusal> {
-		return this.#triggerAdmin.createScheduledTrigger(input, createdBy);
+		formKey?: string,
+	): Promise<{ trigger: Trigger; repeated?: true } | TriggerRefusal> {
+		return this.#triggerAdmin.createScheduledTrigger(input, createdBy, formKey);
 	}
 
 	/**
@@ -2152,8 +2160,9 @@ export class RegistryDO extends DurableObject {
 	async createReviewTrigger(
 		input: Omit<TriggerInput, "pullRequest">,
 		createdBy: string,
-	): Promise<{ trigger: Trigger } | TriggerRefusal> {
-		return this.#triggerAdmin.createReviewTrigger(input, createdBy);
+		formKey?: string,
+	): Promise<{ trigger: Trigger; repeated?: true } | TriggerRefusal> {
+		return this.#triggerAdmin.createReviewTrigger(input, createdBy, formKey);
 	}
 
 	/**

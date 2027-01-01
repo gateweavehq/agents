@@ -25,6 +25,7 @@ import {
 	pipe,
 	strictObject,
 	string,
+	uuid,
 } from "@gateweave/agents-model/schema";
 import { createServerFn } from "@tanstack/react-start";
 import * as v from "valibot";
@@ -51,9 +52,22 @@ export interface CredentiallessTriggerMade {
 	secret: null;
 }
 
+/** The answer to a form sent again: the trigger the first one made, without its secret. */
+export interface TriggerAlreadyMade {
+	trigger: Trigger & { url: string };
+	secret: null;
+	repeated: true;
+}
+
+export type TriggerMade = TriggerSecretShown | CredentiallessTriggerMade | TriggerAlreadyMade;
+
 /** What each trigger form sends; validator-text checks them against zod's recorded answers. */
 export const triggerListInput = object({ slug: workspaceSlug, target: triggerTargetInput });
-export const triggerCreateInput = object({ slug: workspaceSlug, trigger: triggerInput });
+export const triggerCreateInput = object({
+	slug: workspaceSlug,
+	trigger: triggerInput,
+	formKey: v.optional(uuid()),
+});
 export const triggerUpdateInput = object({
 	slug: workspaceSlug,
 	triggerId: registryRowId,
@@ -123,40 +137,60 @@ export const getTriggers = createServerFn({ method: "GET" })
 
 export const createTrigger = createServerFn({ method: "POST" })
 	.validator(zodShapedValidator(triggerCreateInput))
-	.handler(async ({ data }): Promise<TriggerSecretShown | CredentiallessTriggerMade> => {
+	.handler(async ({ data }): Promise<TriggerMade> => {
 		const found = await requireAdmin(data.slug);
 		// A review trigger has no URL and no secret: it is made apart from the webhooks, which hand
 		// both out once.
 		if (data.trigger.pullRequest) {
 			const { pullRequest: _, ...input } = data.trigger;
-			const review = await found.registry.createReviewTrigger(input, found.member.user.id);
+			const review = await found.registry.createReviewTrigger(
+				input,
+				found.member.user.id,
+				data.formKey,
+			);
 			if ("status" in review) throw new Error(review.message);
-			await found.audit({
-				action: "trigger.created",
-				target: triggerTarget(review.trigger),
-				detail: { for: review.trigger.targetName, kind: "pull_request" },
-			});
+			// A repeat made nothing, so there is nothing to record.
+			if (!review.repeated) {
+				await found.audit({
+					action: "trigger.created",
+					target: triggerTarget(review.trigger),
+					detail: { for: review.trigger.targetName, kind: "pull_request" },
+				});
+			}
 			return { trigger: { ...review.trigger, url: null }, secret: null };
 		}
 		if (data.trigger.schedule !== null) {
 			const { pullRequest: _, ...input } = data.trigger;
-			const scheduled = await found.registry.createScheduledTrigger(input, found.member.user.id);
+			const scheduled = await found.registry.createScheduledTrigger(
+				input,
+				found.member.user.id,
+				data.formKey,
+			);
 			if ("status" in scheduled) throw new Error(scheduled.message);
-			await found.audit({
-				action: "trigger.created",
-				target: triggerTarget(scheduled.trigger),
-				detail: { for: scheduled.trigger.targetName, kind: "schedule" },
-			});
+			if (!scheduled.repeated) {
+				await found.audit({
+					action: "trigger.created",
+					target: triggerTarget(scheduled.trigger),
+					detail: { for: scheduled.trigger.targetName, kind: "schedule" },
+				});
+			}
 			return { trigger: { ...scheduled.trigger, url: null }, secret: null };
 		}
-		const made = await found.registry.createTrigger(data.trigger, found.member.user.id);
+		const made = await found.registry.createTrigger(
+			data.trigger,
+			found.member.user.id,
+			undefined,
+			data.formKey,
+		);
 		if ("status" in made) throw new Error(made.message);
+		const trigger = { ...made.trigger, url: found.urlOf(made.trigger.id) };
+		if (made.repeated) return { trigger, secret: null, repeated: true };
 		await found.audit({
 			action: "trigger.created",
 			target: triggerTarget(made.trigger),
 			detail: { for: made.trigger.targetName },
 		});
-		return { trigger: { ...made.trigger, url: found.urlOf(made.trigger.id) }, secret: made.secret };
+		return { trigger, secret: made.secret };
 	});
 
 export const createMailTrigger = createServerFn({ method: "POST" })

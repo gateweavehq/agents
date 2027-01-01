@@ -35,6 +35,7 @@ import { Textarea } from "#/components/ui/textarea";
 import { ConfirmDialog } from "#/components/workspace/confirm-dialog";
 import { useWorkspace } from "#/components/workspace/context";
 import { formatInZone } from "#/lib/dates";
+import { pressKeys } from "#/lib/press-keys";
 import {
 	createMailTrigger,
 	createTrigger,
@@ -78,6 +79,8 @@ export function Triggers({
 	const router = useRouter();
 	const [creating, setCreating] = useState<"ordinary" | "mail" | null>(null);
 	const [shown, setShown] = useState<TriggerSecretShown | MailReceiverMade | null>(null);
+	// One key for one filled form, kept until its answer came.
+	const [forms] = useState(pressKeys);
 
 	return (
 		<section aria-labelledby="triggers-heading" className="space-y-3">
@@ -119,10 +122,21 @@ export function Triggers({
 					targetName={targetName}
 					reviews={target.kind === "agent"}
 					onSave={async (input) => {
-						const made = await createTrigger({ data: { slug, trigger: { ...input, target } } });
+						const trigger = { ...input, target };
+						const filled = JSON.stringify(trigger);
+						const made = await createTrigger({
+							data: { slug, trigger, formKey: forms.keyOf(filled) },
+						});
+						forms.answered(filled);
 						// A review trigger has no URL and no secret to show. A schedule takes no webhooks, so
 						// its secret is of no use to anyone.
-						if (made.trigger.schedule) toast.success(`${made.trigger.name} is scheduled`);
+						if ("repeated" in made) {
+							toast.success(`${made.trigger.name} was already made`, {
+								description:
+									"Its secret was shown only in the first answer. To get one, choose New secret in the trigger's menu.",
+								duration: 15_000,
+							});
+						} else if (made.trigger.schedule) toast.success(`${made.trigger.name} is scheduled`);
 						else if (made.secret === null) {
 							toast.success(`${made.trigger.name} will review the pull requests agents open`);
 						} else setShown(made);

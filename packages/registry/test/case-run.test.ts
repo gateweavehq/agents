@@ -130,6 +130,21 @@ it("starts a case only for an owner or admin", async () => {
 	expect(await started(stub, runId)).toEqual(expect.any(String));
 });
 
+it("starts one case run for one press", async () => {
+	const stub = registry();
+	const { runId } = await savedCase(stub);
+	const key = crypto.randomUUID();
+	const press = () => stub.startCaseRun(runId, member, true, key);
+	const both = await Promise.all([press(), press()]);
+	const opened = both.flatMap((each) => ("status" in each ? [] : [each.conversationId]));
+	expect(opened).toHaveLength(1);
+	const [conversationId = ""] = opened;
+	const turn = await begin(stub, conversationId);
+	expect(await press()).toEqual({ conversationId, runId: turn.runId });
+	const another = await stub.startCaseRun(runId, member, true, crypto.randomUUID());
+	expect(another).not.toHaveProperty("runId");
+});
+
 it("runs a case at its pinned commit, with its setup stored and nothing that writes outside", async () => {
 	const stub = registry();
 	const { runId } = await savedCase(stub);

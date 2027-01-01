@@ -621,6 +621,16 @@ export function getTrigger(db: Db, id: string): Trigger | null {
 	return row ? toTrigger(row) : null;
 }
 
+/** The trigger this filled form of this person's already made, if it made one and it is there. */
+export function triggerOfForm(db: Db, createdBy: string, formKey: string): Trigger | null {
+	const row = db
+		.select({ id: triggers.id })
+		.from(triggers)
+		.where(and(eq(triggers.createdBy, createdBy), eq(triggers.formKey, formKey)))
+		.get();
+	return row ? getTrigger(db, row.id) : null;
+}
+
 /** The trigger's row, secret and all, for the registry alone. */
 export function triggerRow(db: Db, id: string) {
 	return db.select().from(triggers).where(eq(triggers.id, id)).get() ?? null;
@@ -699,6 +709,7 @@ export function insertTrigger(
 		sealed: string;
 		secretStart: string;
 		createdBy: string;
+		formKey?: string | undefined;
 	},
 	now: number,
 ): Trigger | { refused: string } {
@@ -1579,7 +1590,7 @@ function toTrigger({
 	agentRemovedAt: number | null;
 	teamName: string | null;
 }): Trigger {
-	const { agentId, teamId, sealed: _, createdBy: __, mailIngress, ...rest } = trigger;
+	const { agentId, teamId, sealed: _, createdBy: __, formKey: ___, mailIngress, ...rest } = trigger;
 	const target: TriggerTarget = teamId
 		? { kind: "team", teamId }
 		: { kind: "agent", agentId: agentId ?? "" };

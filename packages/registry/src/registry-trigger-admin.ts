@@ -23,7 +23,7 @@ import {
 import { zodParse } from "@gateweave/agents-model/schema";
 import * as v from "valibot";
 import { secretPlace } from "./environment";
-import { setterName } from "./inline-checks";
+import { requestId, setterName } from "./inline-checks";
 import {
 	type PullRequestReviewSetupMade,
 	setUpPullRequestReview,
@@ -39,11 +39,17 @@ import {
 	newTriggerSecret,
 	replaceSecret,
 	secretStartOf,
+	triggerOfForm,
 	triggerPlace,
 	triggerRow,
 	updateTrigger,
 } from "./triggers";
 import { refused } from "./turn-refusals";
+
+/** The key a form sends, checked. None from an older page or an API caller. */
+function formKeyOf(formKey: string | undefined): string | undefined {
+	return formKey === undefined ? undefined : zodParse(requestId, formKey);
+}
 
 type Write = <T>(fn: () => T) => T;
 type SealerOf = () => Promise<Sealer | { unavailable: string }>;
@@ -198,7 +204,8 @@ export class RegistryTriggerAdmin {
 		createdBy: string,
 		// Internal opt-in. The ordinary web form never supplies a pin.
 		mailIngress?: MailIngressPin,
-	): Promise<{ trigger: Trigger; secret: string } | TriggerRefusal> {
+		formKey?: string,
+	): Promise<{ trigger: Trigger; secret: string; repeated?: true } | TriggerRefusal> {
 		const data = zodParse(triggerInput, input);
 		if (data.pullRequest) {
 			return refused("A pull request trigger is made with createReviewTrigger: it has no secret");
@@ -209,12 +216,13 @@ export class RegistryTriggerAdmin {
 		const pin = v.safeParse(v.optional(mailIngressPin), mailIngress);
 		if (!pin.success) return refused("The Mail receiver needs a valid source pin and cutoff");
 		const member = zodParse(id, createdBy);
+		const form = formKeyOf(formKey);
 		const sealer = await this.#sealerOf();
 		if ("unavailable" in sealer) return refused(sealer.unavailable);
 		const triggerId = crypto.randomUUID();
 		const secret = newTriggerSecret();
 		const sealed = await sealer.seal(triggerPlace(triggerId), secret);
-		const made = this.#write(() =>
+		const made = this.#once(member, form, () =>
 			insertTrigger(
 				this.#db,
 				{
@@ -224,13 +232,33 @@ export class RegistryTriggerAdmin {
 					sealed,
 					secretStart: secretStartOf(secret),
 					createdBy: member,
+					formKey: form,
 				},
 				Date.now(),
 			),
 		);
 		if ("refused" in made) return refused(made.refused);
 		await this.#scheduleAlarm();
-		return { trigger: made, secret };
+		// The first answer showed the secret, and no later one does.
+		if (made.repeated) return { trigger: made.trigger, secret: "", repeated: true };
+		return { trigger: made.trigger, secret };
+	}
+
+	/**
+	 * Adds a trigger unless this filled form already made one. Looked up and added in one write,
+	 * so of two at once the second finds the first's, at the cap too.
+	 */
+	#once(
+		createdBy: string,
+		formKey: string | undefined,
+		add: () => Trigger | { refused: string },
+	): { trigger: Trigger; repeated?: true } | { refused: string } {
+		return this.#write(() => {
+			const earlier = formKey && triggerOfForm(this.#db, createdBy, formKey);
+			if (earlier) return { trigger: earlier, repeated: true as const };
+			const made = add();
+			return "refused" in made ? made : { trigger: made };
+		});
 	}
 
 	/**
@@ -240,20 +268,29 @@ export class RegistryTriggerAdmin {
 	async createScheduledTrigger(
 		input: Omit<TriggerInput, "pullRequest">,
 		createdBy: string,
-	): Promise<{ trigger: Trigger } | TriggerRefusal> {
+		formKey?: string,
+	): Promise<{ trigger: Trigger; repeated?: true } | TriggerRefusal> {
 		const data = zodParse(triggerInput, { ...input, pullRequest: false });
 		if (data.schedule === null) return refused("A scheduled trigger needs a schedule");
 		const member = zodParse(id, createdBy);
-		const made = this.#write(() =>
+		const form = formKeyOf(formKey);
+		const made = this.#once(member, form, () =>
 			insertTrigger(
 				this.#db,
-				{ id: crypto.randomUUID(), ...data, sealed: "", secretStart: "", createdBy: member },
+				{
+					id: crypto.randomUUID(),
+					...data,
+					sealed: "",
+					secretStart: "",
+					createdBy: member,
+					formKey: form,
+				},
 				Date.now(),
 			),
 		);
 		if ("refused" in made) return refused(made.refused);
 		await this.#scheduleAlarm();
-		return { trigger: made };
+		return made;
 	}
 
 	/**
@@ -264,19 +301,28 @@ export class RegistryTriggerAdmin {
 	async createReviewTrigger(
 		input: Omit<TriggerInput, "pullRequest">,
 		createdBy: string,
-	): Promise<{ trigger: Trigger } | TriggerRefusal> {
+		formKey?: string,
+	): Promise<{ trigger: Trigger; repeated?: true } | TriggerRefusal> {
 		const data = zodParse(triggerInput, { ...input, pullRequest: true });
 		const member = zodParse(id, createdBy);
-		const made = this.#write(() =>
+		const form = formKeyOf(formKey);
+		const made = this.#once(member, form, () =>
 			insertTrigger(
 				this.#db,
-				{ id: crypto.randomUUID(), ...data, sealed: "", secretStart: "", createdBy: member },
+				{
+					id: crypto.randomUUID(),
+					...data,
+					sealed: "",
+					secretStart: "",
+					createdBy: member,
+					formKey: form,
+				},
 				Date.now(),
 			),
 		);
 		if ("refused" in made) return refused(made.refused);
 		await this.#scheduleAlarm();
-		return { trigger: made };
+		return made;
 	}
 
 	/**
