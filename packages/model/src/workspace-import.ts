@@ -30,6 +30,9 @@ export const WORKSPACE_IMPORT_LIMITS = {
 	referenceBytes: 32 * 1024 * 1024,
 } as const;
 
+/** A whole number as people read it, such as 500,000. */
+const asCount = (n: number) => n.toLocaleString("en-US");
+
 export type WorkspaceImportLimits = {
 	[K in keyof typeof WORKSPACE_IMPORT_LIMITS]: number;
 };
@@ -542,7 +545,11 @@ export class WorkspaceImportCheck {
 		}
 		if ((value as Data | null)?.type === "manifest") return this.#end(value);
 		if (++this.#records > this.limits.records) {
-			throw new WorkspaceImportProblem("too_large", "the file holds too many records", number);
+			throw new WorkspaceImportProblem(
+				"too_large",
+				`the file holds more than ${asCount(this.limits.records)} records, the most one import reads`,
+				number,
+			);
 		}
 		const read = v.safeParse(envelope, value);
 		if (!read.success) throw new WorkspaceImportProblem("malformed", "it is not a record", number);
