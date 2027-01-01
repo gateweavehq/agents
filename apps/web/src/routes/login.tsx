@@ -5,6 +5,7 @@ import * as v from "valibot";
 import { DemoStart } from "#/components/demo/demo-start";
 import { LegalLinks } from "#/components/legal-links";
 import { LiveButton } from "#/components/live-button";
+import { ContactLink } from "#/components/route-error";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { authClient, inAuthorizationFlow } from "#/lib/auth-client";
@@ -243,6 +244,9 @@ function SignInForm() {
 						<p role="alert" className="text-sm text-destructive">
 							{error}
 						</p>
+					)}
+					{error && error === signInRefusal(search.error) && (
+						<ContactLink links={options.legal} lead="To reach whoever runs this server" />
 					)}
 					<LiveButton type="submit" className="w-full" disabled={pending}>
 						{mode === "sign-in" ? "Sign in" : "Create account"}

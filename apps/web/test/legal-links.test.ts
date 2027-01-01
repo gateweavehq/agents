@@ -57,6 +57,12 @@ describe("a deployment that sets its legal pages", () => {
 		expectLinks(await page(agents, path));
 	});
 
+	it("links the way to whoever runs the server where a refused sign-in says to ask them", async () => {
+		expect(await page(agents, "/login?error=unable_to_link_account")).toMatch(
+			/see its(<!-- -->| )*<a [^>]*>legal notice<\/a>/,
+		);
+	});
+
 	it("says at sign-in that continuing means agreeing to the terms", async () => {
 		expect(await page(agents, "/login")).toContain("By continuing, you agree to the");
 		expect(await page(agents, "/forgot-password")).not.toContain("By continuing");
@@ -88,6 +94,7 @@ describe("a deployment that sets none", () => {
 	it.each(SIGN_IN_PAGES)("shows nothing of the kind on %s", async (path) => {
 		const html = await page(agents, path);
 		expect(html).not.toContain("Legal notice");
+		expect(html).not.toContain("legal notice");
 		expect(html).not.toContain("By continuing");
 		expect(html).not.toContain('aria-label="Legal"');
 		expect(html).not.toContain("gateweave.com");
