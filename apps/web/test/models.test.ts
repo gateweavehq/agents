@@ -87,6 +87,8 @@ it("emails owners and admins once at each model-key cap threshold", async () => 
 	const owner = await signUp(agents, origin, "cap-owner");
 	const admin = await signUp(agents, origin, "cap-admin");
 	const member = await signUp(agents, origin, "cap-member");
+	// These mails go to confirmed addresses only.
+	await agents.db.prepare("UPDATE user SET email_verified = 1").run();
 	const workspaceId = await createWorkspace(agents, origin, owner.headers, "cap-studio");
 	for (const [person, role] of [
 		[admin, "admin"],
@@ -156,6 +158,8 @@ it("shows the monthly sandbox limit and emails only this workspace's owners", as
 		const owner = await signUp(server, origin, "sandbox-owner");
 		const coOwner = await signUp(server, origin, "sandbox-co-owner");
 		const admin = await signUp(server, origin, "sandbox-admin");
+		// These mails go to confirmed addresses only.
+		await server.db.prepare("UPDATE user SET email_verified = 1").run();
 		const workspaceId = await createWorkspace(server, origin, owner.headers, "sandbox-studio");
 		await createWorkspace(server, origin, admin.headers, "another-studio");
 		for (const [person, role] of [
