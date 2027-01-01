@@ -130,6 +130,10 @@ BETTER_AUTH_SECRET=
 # AGENTS_DEVIN_DISPATCHER=
 # AGENTS_DEVIN_MESSAGE_SENDER=
 # AGENTS_DEVIN_MESSAGE_SENDER_TOKEN=
+# Draft staging-only Track admission read for the dispatcher lanes: the lane pins (JSON) and a read
+# token. Leave these unset.
+# AGENTS_DEVIN_TRACK_HOOK=
+# AGENTS_DEVIN_TRACK_READ_TOKEN=
 
 # Enables the staging-only read-only external MCP facade locally.
 # EXTERNAL_MCP=1

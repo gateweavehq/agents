@@ -15,6 +15,9 @@ declare namespace Cloudflare {
 		AGENTS_DEVIN_DISPATCHER?: string;
 		AGENTS_DEVIN_MESSAGE_SENDER?: string;
 		AGENTS_DEVIN_MESSAGE_SENDER_TOKEN?: string;
+		/** Draft staging-only Track admission read for the dispatcher lanes, and its read token; unset by default. */
+		AGENTS_DEVIN_TRACK_HOOK?: string;
+		AGENTS_DEVIN_TRACK_READ_TOKEN?: string;
 		EXTERNAL_MCP?: string;
 		/**
 		 * "1" offers the code-reading tools (AGT-324) to tokens with `agents:code`: list_code_repositories

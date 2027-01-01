@@ -13,6 +13,8 @@
  *   with `generateContent` can chat)
  */
 import {
+	dollarCap,
+	dollarCapParts,
 	KEYED_PROVIDERS,
 	type KeyedProvider,
 	MODEL_PROVIDER_NAMES,
@@ -91,9 +93,7 @@ export function saveModelKeyCaps(db: Db, caps: { daily: string; monthly: string 
  * so a typo refuses spending rather than lifting the cap.
  */
 export function modelKeyCap(value: string | null): number | null {
-	if (value === null || value.trim() === "") return null;
-	const cap = Number(value);
-	return Number.isFinite(cap) && cap >= 0 ? cap : 0;
+	return dollarCap(value);
 }
 
 /** A cap in exact microdollars, as a fraction so no threshold is rounded. */
@@ -101,9 +101,9 @@ export function modelKeyCapMicros(
 	value: string | null,
 ): { numerator: bigint; denominator: bigint } | null {
 	if (value === null || value.trim() === "") return null;
-	const match = /^(\d*)(?:\.(\d*))?(?:e([+-]?\d+))?$/i.exec(value.trim());
-	if (!match || (match[1] === "" && match[2] === "")) return { numerator: 0n, denominator: 1n };
-	const [, whole = "", fraction = "", exponentText = "0"] = match;
+	const parts = dollarCapParts(value);
+	if (!parts) return { numerator: 0n, denominator: 1n };
+	const { whole, fraction, exponent: exponentText } = parts;
 	// Beyond this a JavaScript number is zero or infinite, so the public cap is zero already. Do not
 	// build a bigint with millions of digits only to have that cap skipped.
 	const exponentInput = Number(exponentText);
