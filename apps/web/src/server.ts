@@ -79,7 +79,8 @@ export default {
 			done.push(
 				await runJob(db, "demo-cleanup", async () => {
 					const { cleanUpDemo } = await import("./server/demo/cleanup");
-					await cleanUpDemo();
+					const { failed } = await cleanUpDemo();
+					if (failed > 0) throw new Error(`${failed} demo workspaces were not deleted`);
 				}),
 			);
 		}

@@ -38,18 +38,31 @@ const AT_ONCE = 10;
  * oldest first, a few each run: the registry and every conversation, with what each conversation's
  * sandbox keeps. Each workspace is paused for the seconds its copy takes; one with a turn under way
  * waits for the next run. The deployment's sandbox meter moves first, and old sealed copies are
- * forgotten after a week even if the deployment has since unset its jurisdiction.
+ * forgotten after a week even if the deployment has since unset its jurisdiction. A failure stops
+ * nothing else, and this throws once everything has had its try.
  */
 export async function moveWorkspaces(db: Database): Promise<void> {
-	await forgetMovedCopies(db);
 	const target = deploymentJurisdiction();
-	if (target) await moveInto(db, target);
+	const failures: string[] = [];
+	for (const work of [
+		() => forgetMovedCopies(db),
+		...(target ? [() => moveInto(db, target)] : []),
+	]) {
+		try {
+			await work();
+		} catch (error) {
+			failures.push(messageOf(error));
+		}
+	}
+	if (failures.length > 0) throw new Error(failures.join("; "));
 }
 
 async function moveInto(db: Database, target: DurableObjectJurisdiction): Promise<void> {
+	let failed = 0;
 	try {
 		await moveMeter(target);
 	} catch (error) {
+		failed++;
 		console.error(`move: the sandbox meter didn't move to ${target}: ${messageOf(error)}`);
 	}
 	const elsewhere = await db
@@ -92,14 +105,17 @@ async function moveInto(db: Database, target: DurableObjectJurisdiction): Promis
 				`move: workspace ${workspace.workspaceId} is in ${target} now, ${what}, in ${Date.now() - started} ms`,
 			);
 		} catch (error) {
+			failed++;
 			// The message itself: an error that came over RPC logs only the stack of this side.
 			console.error(
 				`move: workspace ${workspace.workspaceId} didn't move to ${target}: ${messageOf(error)}`,
 			);
 		}
 	}
+	if (failed > 0) throw new Error(`${failed} moves to ${target} failed`);
 }
 
+/** Forgets the old copies that are due, and throws once each has had its try if one failed. */
 export async function forgetMovedCopies(
 	db: Database,
 	budget = CONVERSATION_FORGETS_PER_RUN,
@@ -118,9 +134,11 @@ export async function forgetMovedCopies(
 		.orderBy(sql`random()`)
 		.limit(FORGETS_PER_RUN)
 		.all();
+	let failures = 0;
 	for (const { workspaceId, jurisdiction, movedFrom: from, movedAt } of due) {
 		if (from === null || movedAt === null) continue;
 		if (from === jurisdiction) {
+			failures++;
 			console.error(`move: workspace ${workspaceId} lists its current place as its old copy`);
 			continue;
 		}
@@ -150,6 +168,7 @@ export async function forgetMovedCopies(
 				const forgotten = results.filter((id) => id !== null);
 				if (forgotten.length > 0) await registry.moveNoteForgotten(forgotten);
 			}
+			if (failed) failures++;
 			if (failed || taking.length < ids.length) continue;
 			await registry.moveForget();
 			await db
@@ -165,11 +184,13 @@ export async function forgetMovedCopies(
 				)
 				.run();
 		} catch (error) {
+			failures++;
 			console.error(
 				`move: workspace ${workspaceId} couldn't forget its old copy: ${messageOf(error)}`,
 			);
 		}
 	}
+	if (failures > 0) throw new Error(`${failures} old copies were not forgotten`);
 }
 
 function workspaceMove(db: Database, workspace: WorkspaceRef, to: string) {

@@ -148,7 +148,8 @@ export class RegistryDevinWorkers {
 		try {
 			await this.#dispatchDevinWorkers(observed);
 		} catch {
-			console.error("registry: a Devin dispatch attempt failed");
+			// A provider or Track that refuses is an answer, not this. The cause may quote what it read.
+			throw new Error("A Devin dispatch attempt failed");
 		}
 	}
 

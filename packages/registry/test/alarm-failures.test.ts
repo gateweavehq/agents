@@ -86,6 +86,85 @@ describe("a step of the registry's alarm that fails", () => {
 	});
 });
 
+describe("a step that goes on past what fails", () => {
+	type Internals = {
+		alarmStepFailed(step: AlarmStep): Promise<void>;
+		refuseToDestroy(ids: string[]): void;
+		env: Record<string, unknown>;
+	};
+
+	/** Runs the alarm, and says which steps told of a failure and when it is set for. */
+	async function failedSteps(instance: RegistryDO, state: DurableObjectState) {
+		const failed: AlarmStep[] = [];
+		(instance as unknown as Internals).alarmStepFailed = async (step) => {
+			failed.push(step);
+		};
+		const at = Date.now();
+		await instance.alarm();
+		return { failed, wait: ((await state.storage.getAlarm()) ?? 0) - at };
+	}
+
+	it("tells of a conversation that was not destroyed, once the others are", async () => {
+		await runInDurableObject(registry(), async (instance: RegistryDO, state) => {
+			state.storage.sql.exec(
+				"INSERT INTO conversations_to_destroy (id, next_attempt_at, failures) VALUES ('stuck', 0, 0), ('fine', 0, 0)",
+			);
+			(instance as unknown as Internals).refuseToDestroy(["stuck"]);
+			const { failed, wait } = await failedSteps(instance, state);
+			expect(failed).toEqual(["conversation-deletion"]);
+			expect(wait).toBeGreaterThanOrEqual(ALARM_STEP_RETRY_MS);
+			expect(
+				state.storage.sql.exec("SELECT id, failures FROM conversations_to_destroy").toArray(),
+			).toEqual([{ id: "stuck", failures: 1 }]);
+		});
+	});
+
+	it("tells of a sandbox meter that cannot be reached", async () => {
+		await runInDurableObject(registry(), async (instance: RegistryDO, state) => {
+			const { env: settings } = instance as unknown as Internals;
+			const meter = settings.SANDBOX_METER;
+			delete settings.SANDBOX_METER;
+			try {
+				state.storage.kv.put("sandbox-admission:lost", { month: "2030-05" });
+				state.storage.kv.put("sandbox-settlement:2030-05:closed", { month: { name: "2030-05" } });
+				const { failed, wait } = await failedSteps(instance, state);
+				expect(failed).toEqual(["sandbox-admissions", "sandbox-settlements"]);
+				expect(wait).toBeGreaterThanOrEqual(ALARM_STEP_RETRY_MS);
+			} finally {
+				settings.SANDBOX_METER = meter;
+			}
+		});
+	});
+
+	it("does not come straight back for work that failed before it was put off", async () => {
+		const head = "a".repeat(40);
+		const work = { installationId: "100", externalId: "7", attempts: 0, nextAt: 1 };
+		const lifecycle = "pull-request-lifecycle-reconcile:100:7:5";
+		await runInDurableObject(registry(), async (instance: RegistryDO, state) => {
+			state.storage.kv.put(lifecycle, { ...work, number: 5, version: crypto.randomUUID() });
+			state.storage.kv.put(
+				`pull-request-lifecycle-reconcile-due:${"1".padStart(16, "0")}:100:7:5`,
+				lifecycle,
+			);
+			state.storage.kv.put(`check-evidence-status-work:7:${head}`, {
+				...work,
+				head,
+				repositoryId: "site",
+				owner: "acme",
+				name: "site",
+				version: crypto.randomUUID(),
+				hints: [],
+				overflow: false,
+			});
+			state.storage.sql.exec("ALTER TABLE repositories RENAME TO repositories_away");
+			const { failed, wait } = await failedSteps(instance, state);
+			expect(failed).toContain("pull-request-reconciliation");
+			expect(failed).toContain("check-evidence");
+			expect(wait).toBeGreaterThanOrEqual(ALARM_STEP_RETRY_MS);
+		});
+	});
+});
+
 describe("a schedule that cannot be admitted", () => {
 	it("is marked, waits for its next time and holds up no other, and a missed one runs once", async () => {
 		const stub = registry();

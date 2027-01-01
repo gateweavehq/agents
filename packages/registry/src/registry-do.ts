@@ -3362,13 +3362,14 @@ export class RegistryDO extends DurableObject {
 	}
 
 	async #flushDueEvidence(): Promise<void> {
-		const due: string[] = [];
+		const due: { key: string; version: string }[] = [];
 		for (const [key, work] of this.#evidenceStatus.statusWork()) {
-			if (work.nextAt <= Date.now()) due.push(key);
+			if (work.nextAt <= Date.now()) due.push({ key, version: work.version });
 			if (due.length === 4) break;
 		}
+		let stuck = 0;
 		await Promise.all(
-			due.map(async (key) => {
+			due.map(async ({ key, version }) => {
 				try {
 					await this.#evidenceStatus.flush(key);
 				} catch (error) {
@@ -3378,9 +3379,14 @@ export class RegistryDO extends DurableObject {
 						}${error instanceof Error ? error.message : String(error)}`,
 						error,
 					);
+					// GitHub's own failures put the job off. One that is still due would bring the alarm
+					// straight back.
+					const left = this.ctx.storage.kv.get<{ version: string; nextAt: number }>(key);
+					if (left?.version === version && left.nextAt <= Date.now()) stuck++;
 				}
 			}),
 		);
+		if (stuck > 0) throw new Error(`${stuck} check evidence statuses could not be put off`);
 	}
 
 	async #maintainRegistry(): Promise<void> {
@@ -3388,8 +3394,14 @@ export class RegistryDO extends DurableObject {
 			this.#pullRequests.sweepPullRequestEvidenceRetentions(Date.now()),
 		);
 		await this.#step("expired-runs", () => this.#sweepExpiredRuns());
-		await this.#step("sandbox-admissions", () => this.#spending.reconcileSandboxAdmissions());
-		await this.#step("sandbox-settlements", () => this.#spending.retrySandboxSettlements());
+		await this.#step("sandbox-admissions", async () => {
+			const failed = await this.#spending.reconcileSandboxAdmissions();
+			if (failed > 0) throw new Error(`The sandbox meter did not release ${failed} admissions`);
+		});
+		await this.#step("sandbox-settlements", async () => {
+			const failed = await this.#spending.retrySandboxSettlements();
+			if (failed > 0) throw new Error(`The sandbox meter did not settle ${failed} runs`);
+		});
 		await this.#step("schedules", () => this.#runSchedules());
 		await this.#step("reviews", () => this.#runReviews());
 		await this.#step("check-receipts", () => sweepCheckReceipts(this.#db, Date.now()));
@@ -3434,15 +3446,17 @@ export class RegistryDO extends DurableObject {
 	/** The app's Worker records it, for `/health/jobs` to answer for. */
 	protected async alarmStepFailed(_step: AlarmStep): Promise<void> {}
 
-	/** One that fails waits for its turn again, and the others go on. */
+	/** One that fails waits for its turn again, and the others go on. Then the step fails. */
 	async #destroyDueConversations(): Promise<void> {
 		const now = Date.now();
+		let failed = 0;
 		await Promise.all(
 			dueConversations(this.#db, now, DESTROYS_PER_ALARM).map(async (conversationId) => {
 				try {
 					await this.destroyConversation(conversationId);
 					this.#write(() => noteDestroyed(this.#db, conversationId));
 				} catch (error) {
+					failed++;
 					console.error("registry: a deleted person's conversation was not destroyed", {
 						conversationId,
 						error: error instanceof Error ? error.message : String(error),
@@ -3451,6 +3465,7 @@ export class RegistryDO extends DurableObject {
 				}
 			}),
 		);
+		if (failed > 0) throw new Error(`${failed} conversations were not destroyed`);
 	}
 
 	/**

@@ -60,7 +60,7 @@ export function noteDestroyed(db: Db, id: string): void {
 
 /**
  * It is tried again for as long as it takes, since it holds someone's words: a minute later at first,
- * then twice as long each time, up to a day.
+ * then twice as long each time, up to a day, and never before the alarm comes back for the failed step.
  */
 export function noteDestroyFailed(db: Db, id: string, now: number): void {
 	const row = db

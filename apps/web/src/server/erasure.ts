@@ -1,4 +1,4 @@
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, count, eq, lte } from "drizzle-orm";
 import type { Database } from "./db";
 import { schema } from "./db";
 import { findRegistry } from "./registry";
@@ -12,6 +12,9 @@ import { findRegistry } from "./registry";
  */
 const RETRIES_PER_RUN = 20;
 
+/** A workspace that did not answer is asked again the next day. After that, the cron says so. */
+const OVERDUE_MS = 24 * 60 * 60 * 1000;
+
 interface Erasure {
 	userId: string;
 	organizationId: string;
@@ -19,28 +22,41 @@ interface Erasure {
 
 /**
  * Asks each workspace to forget the person. A row goes only once its registry has answered, so one
- * that could not be reached is asked again by the daily cron. Only ids reach the log.
+ * that could not be reached is asked again by the daily cron. Only ids reach the log. Answers how
+ * many could not be noted in D1, neither as asked nor as done.
  */
-async function forget(db: Database, erasures: Erasure[]): Promise<void> {
+async function forget(db: Database, erasures: Erasure[]): Promise<number> {
+	let unnoted = 0;
 	const results = await Promise.allSettled(
 		erasures.map(async ({ userId, organizationId }) => {
 			const row = and(
 				eq(schema.pendingErasure.userId, userId),
 				eq(schema.pendingErasure.organizationId, organizationId),
 			);
+			const noted = async (write: Promise<unknown>) => {
+				try {
+					await write;
+				} catch (error) {
+					unnoted++;
+					throw error;
+				}
+			};
 			try {
 				await (await findRegistry(db, organizationId)).forgetPerson(userId);
 			} catch (error) {
-				await db.update(schema.pendingErasure).set({ lastTriedAt: Date.now() }).where(row).run();
+				await noted(
+					db.update(schema.pendingErasure).set({ lastTriedAt: Date.now() }).where(row).run(),
+				);
 				throw error;
 			}
-			await db.delete(schema.pendingErasure).where(row).run();
+			await noted(db.delete(schema.pendingErasure).where(row).run());
 		}),
 	);
 	const failed = results.filter((result) => result.status === "rejected").length;
 	if (failed > 0) {
 		console.error(`erasure: ${failed} of ${erasures.length} workspaces will be asked again`);
 	}
+	return unnoted;
 }
 
 /** Right after an account is deleted: the workspaces it left behind. */
@@ -56,7 +72,10 @@ export async function forgetInWorkspaces(db: Database, userId: string): Promise<
 	await forget(db, erasures);
 }
 
-/** From the daily cron: whatever is still waiting. */
+/**
+ * From the daily cron: whatever is still waiting. Throws, once all were asked, for what D1 did not
+ * note and for anyone still not forgotten a day after their account went, asked in this run or not.
+ */
 export async function retryErasures(db: Database): Promise<void> {
 	const erasures = await db
 		.select({
@@ -67,5 +86,14 @@ export async function retryErasures(db: Database): Promise<void> {
 		.orderBy(asc(schema.pendingErasure.lastTriedAt), asc(schema.pendingErasure.createdAt))
 		.limit(RETRIES_PER_RUN)
 		.all();
-	if (erasures.length > 0) await forget(db, erasures);
+	const unnoted = erasures.length > 0 ? await forget(db, erasures) : 0;
+	const overdue = await db
+		.select({ n: count() })
+		.from(schema.pendingErasure)
+		.where(lte(schema.pendingErasure.createdAt, Date.now() - OVERDUE_MS))
+		.get();
+	const late = overdue?.n ?? 0;
+	if (unnoted > 0 || late > 0) {
+		throw new Error(`${late} erasures are more than a day old, and ${unnoted} were not noted`);
+	}
 }

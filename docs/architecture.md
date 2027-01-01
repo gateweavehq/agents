@@ -80,7 +80,9 @@ The UI, the API and auth ship as one Worker (`apps/web`), the same shape as Gate
   sent to. OAuth refresh tokens, access tokens and client assertions past their time go too, since they name the person an agent acts as, and so do audit log entries older than a year. External MCP calls and reads of code over MCP (`code_mcp_audit`, AGT-324) are kept thirty days; a run deletes at most 50 batches of code reads and logs what is left. Gateweave Cloud's privacy policy states these periods, so a change here is a change to it.
 - **A job that stops is seen from outside.** Each step of the daily cron and of a registry's alarm
   has its own catch, so one that fails holds up no other, and the alarm waits five minutes before it
-  comes back for a failed step. `GET /health/jobs` is public and answers
+  comes back for a failed step. A step goes on past an item that fails, and then fails itself. An answer
+  from outside that is marked and tried again is no failure, and a workspace that did not forget a
+  person is one only a day after the account went. `GET /health/jobs` is public and answers
   `{"ok", "jobs": [{"name", "ageMinutes", "state"}]}`, with `503` unless every job is `ok`: the cron's
   steps from D1's `job_run`, late after twice their interval and 15 minutes, and one
   `registry-alarms` entry, `failed` while any workspace's alarm has reported a failed step lately.
