@@ -83,6 +83,7 @@ import { releaseReviews } from "./review-triggers";
 import { RUN_TIMEOUT } from "./runs";
 import type { Db } from "./state";
 import { followEdge, type TeamPosition, teamLead, turnEdges } from "./teams";
+import { undeliveredTrackReports } from "./track-report-outbox";
 import {
 	sameTrackIssue,
 	type TrackRefusal,
@@ -813,7 +814,10 @@ export function updateTrigger(
 	const timing =
 		patch.schedule === undefined && patch.active === undefined
 			? {}
-			: { nextRunAt: active && schedule ? nextScheduledRun(schedule, now) : null };
+			: {
+					nextRunAt: active && schedule ? nextScheduledRun(schedule, now) : null,
+					scheduleError: null,
+				};
 	// A schedule's runs all start the same way, so it has no event types, label or assignee, and
 	// they are about no issue.
 	const webhookOnly =
@@ -963,11 +967,36 @@ export function admitScheduledRun(
 	const body = scheduleEvent(schedule, nextRunAt);
 	const admitted = admitDelivery(db, trigger, { id: `schedule:${nextRunAt}`, body }, now);
 	db.update(triggers)
-		.set({ nextRunAt: nextScheduledRun(schedule, now) })
+		.set({ nextRunAt: nextScheduledRun(schedule, now), scheduleError: null })
 		.where(eq(triggers.id, trigger.id))
 		.run();
 	if (admitted.status !== "start") return admitted;
 	return { ...admitted, text: triggerMessage(trigger.prompt, body) };
+}
+
+/**
+ * Notes on a trigger that the run it was due for could not be admitted, and moves it to its next
+ * time. A schedule whose next time cannot be told is tried again in a day.
+ */
+export function noteScheduleFailed(
+	db: Db,
+	trigger: NonNullable<ReturnType<typeof triggerRow>>,
+	now: number,
+): void {
+	let nextRunAt = now + 24 * 60 * 60_000;
+	try {
+		if (trigger.schedule) nextRunAt = nextScheduledRun(trigger.schedule, now) ?? nextRunAt;
+	} catch {
+		// The day stands.
+	}
+	db.update(triggers)
+		.set({
+			nextRunAt,
+			scheduleError:
+				"The last scheduled run could not be admitted. It is tried again at its next time.",
+		})
+		.where(eq(triggers.id, trigger.id))
+		.run();
 }
 
 /**
@@ -1548,7 +1577,7 @@ function runnable(db: Db, agentId: string): boolean {
 }
 
 function latestDeliveries(db: Db, triggerId: string): TriggerDelivery[] {
-	return db
+	const rows = db
 		.select({
 			id: triggerDeliveries.id,
 			triggerId: triggerDeliveries.triggerId,
@@ -1557,12 +1586,22 @@ function latestDeliveries(db: Db, triggerId: string): TriggerDelivery[] {
 			runId: triggerDeliveries.runId,
 			error: triggerDeliveries.error,
 			receivedAt: triggerDeliveries.receivedAt,
+			trackReport: triggerDeliveries.trackReport,
 		})
 		.from(triggerDeliveries)
 		.where(eq(triggerDeliveries.triggerId, triggerId))
 		.orderBy(desc(triggerDeliveries.receivedAt))
 		.limit(TRIGGER_LIMITS.shownDeliveries)
 		.all();
+	const undelivered = undeliveredTrackReports(
+		db,
+		rows.flatMap((row) => (row.trackReport ? [row.trackReport.key] : [])),
+	);
+	return rows.map(({ trackReport, ...delivery }) =>
+		trackReport && undelivered.has(trackReport.key)
+			? { ...delivery, reportUndelivered: true }
+			: delivery,
+	);
 }
 
 function selectTriggers(db: Db) {

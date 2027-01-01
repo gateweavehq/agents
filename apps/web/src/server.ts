@@ -5,6 +5,7 @@ import { handleChatRequest, isChatRequest } from "./server/chat";
 import { pruneExpired } from "./server/db/prune";
 import { demoEnabled } from "./server/demo/mode";
 import { retryErasures } from "./server/erasure";
+import { jobHealthResponse, runJob } from "./server/job-health";
 import { handleMcpRequest, isMcpRequest, mcpProtectedMetadata } from "./server/mcp";
 import {
 	externalMcpMetadata,
@@ -40,8 +41,12 @@ function notSetUp() {
 }
 
 async function route(request: Request, nonce: string): Promise<Response> {
-	if (!env.DB || !env.BETTER_AUTH_SECRET) return notSetUp();
 	const url = new URL(request.url);
+	// Before the rest: a watcher outside is answered also when the deployment serves nothing else.
+	if (url.pathname === "/health/jobs") {
+		return jobHealthResponse(request, env.DB ? db : null, demoEnabled());
+	}
+	if (!env.DB || !env.BETTER_AUTH_SECRET) return notSetUp();
 	// Outside AI clients use only this curated read-only façade; cookies never apply.
 	if (isExternalMcpRequest(url)) return handleExternalMcpRequest(request);
 	const externalMetadata = externalMcpMetadata(request);
@@ -68,15 +73,23 @@ export default {
 	// workspaces into the deployment's jurisdiction. On the public demo
 	// it runs every ten minutes, and first deletes the sandboxes and visitors a day old.
 	async scheduled() {
+		// Each step has its own catch, so that one that throws holds up none after it.
+		const done: boolean[] = [];
 		if (demoEnabled()) {
-			const { cleanUpDemo } = await import("./server/demo/cleanup");
-			await cleanUpDemo();
+			done.push(
+				await runJob(db, "demo-cleanup", async () => {
+					const { cleanUpDemo } = await import("./server/demo/cleanup");
+					await cleanUpDemo();
+				}),
+			);
 		}
-		await retryErasures(db);
-		await pruneExpired(db);
+		done.push(await runJob(db, "erasures", () => retryErasures(db)));
+		done.push(await runJob(db, "pruning", () => pruneExpired(db)));
 		// What a deleted workspace left, if its request couldn't finish it. Before the moves, which
 		// can use up the run's calls.
-		await retryWorkspaceDeletions(db);
-		await moveWorkspaces(db);
+		done.push(await runJob(db, "workspace-deletions", () => retryWorkspaceDeletions(db)));
+		done.push(await runJob(db, "moves", () => moveWorkspaces(db)));
+		// The run still reads as failed where the deployment watches its Cron Triggers.
+		if (done.includes(false)) throw new Error("A step of the cron failed; its log says which.");
 	},
 } satisfies ExportedHandler<Cloudflare.Env>;

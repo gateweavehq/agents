@@ -603,6 +603,13 @@
       "when": 1798760942497,
       "tag": "0085_nifty_rockslide",
       "breakpoints": true
+    },
+    {
+      "idx": 86,
+      "version": "6",
+      "when": 1798764648784,
+      "tag": "0086_motionless_madame_masque",
+      "breakpoints": true
     }
   ]
 }

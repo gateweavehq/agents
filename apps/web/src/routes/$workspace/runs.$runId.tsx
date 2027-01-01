@@ -176,6 +176,11 @@ function RunPage() {
 					{run.error}
 				</p>
 			)}
+			{run.reportUndelivered && (
+				<p className="rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">
+					A report about this run did not reach Track, so its issue may not show how it ended.
+				</p>
+			)}
 			<Summary run={run} />
 			{data.evaluationDraft !== undefined && (
 				<EvaluationDraftControl

@@ -429,6 +429,8 @@ it("migrates historical drafts without reconstructing settings from the live age
 		storage.sql.exec("ALTER TABLE conversations DROP COLUMN press_key");
 		storage.sql.exec("DROP INDEX triggers_form_idx");
 		storage.sql.exec("ALTER TABLE triggers DROP COLUMN form_key");
+		storage.sql.exec("ALTER TABLE triggers DROP COLUMN schedule_error");
+		storage.sql.exec("ALTER TABLE track_report_outbox DROP COLUMN failed_at");
 		storage.sql.exec("ALTER TABLE conversations DROP COLUMN case_of");
 		storage.sql.exec("ALTER TABLE runs DROP COLUMN case_of");
 		storage.sql.exec("ALTER TABLE evaluation_drafts DROP COLUMN message");

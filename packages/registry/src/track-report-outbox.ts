@@ -1,4 +1,4 @@
-import { and, asc, eq, lte, min } from "drizzle-orm";
+import { and, asc, eq, isNotNull, isNull, like, lt, lte, min, or } from "drizzle-orm";
 import { trackReportOutbox as outbox } from "./db/schema";
 import type { Db } from "./state";
 import { reportDestination, type TrackReport } from "./track-reports";
@@ -7,6 +7,8 @@ const REPORT_LIFETIME = 24 * 60 * 60_000;
 const ATTEMPT_LEASE = 30_000;
 const RETRY_DELAY = 15_000;
 const MAX_RETRY_DELAY = 15 * 60_000;
+/** How long a report that was never delivered is still shown. */
+const FAILED_KEPT = 30 * 24 * 60 * 60_000;
 
 export type PendingTrackReport = typeof outbox.$inferSelect;
 
@@ -33,19 +35,24 @@ export function nextTrackReportAt(db: Db): number | null {
 		db
 			.select({ at: min(outbox.nextAttemptAt) })
 			.from(outbox)
+			.where(isNull(outbox.failedAt))
 			.get()?.at ?? null
 	);
 }
 
 /** Reserve the next sends before starting I/O, including sends whose previous lease expired. */
 export function takeDueTrackReports(db: Db, now: number, limit: number): PendingTrackReport[] {
+	db.update(outbox)
+		.set({ failedAt: now })
+		.where(and(isNull(outbox.failedAt), lte(outbox.nextAttemptAt, now), lte(outbox.expiresAt, now)))
+		.run();
 	db.delete(outbox)
-		.where(and(lte(outbox.nextAttemptAt, now), lte(outbox.expiresAt, now)))
+		.where(lt(outbox.failedAt, now - FAILED_KEPT))
 		.run();
 	const due = db
 		.select()
 		.from(outbox)
-		.where(lte(outbox.nextAttemptAt, now))
+		.where(and(isNull(outbox.failedAt), lte(outbox.nextAttemptAt, now)))
 		.orderBy(asc(outbox.nextAttemptAt))
 		.limit(limit)
 		.all();
@@ -59,21 +66,53 @@ export function takeDueTrackReports(db: Db, now: number, limit: number): Pending
 	});
 }
 
-/** A late answer must not settle a newer send of the same snapshot. */
+/**
+ * A late answer must not settle a newer send of the same snapshot. One that was delivered goes, with
+ * what had failed before it for the same run; one that never will be stays, as failed.
+ */
 export function settleTrackReport(
 	db: Db,
 	entry: PendingTrackReport,
-	retryAfter: number | null,
+	answer: number | "undelivered" | null,
 	now: number,
 ): void {
 	const current = and(eq(outbox.id, entry.id), eq(outbox.attempts, entry.attempts));
-	if (retryAfter === null || entry.expiresAt <= now) {
-		db.delete(outbox).where(current).run();
+	if (answer === null) {
+		db.delete(outbox)
+			.where(or(current, and(isNotNull(outbox.failedAt), ofRun(entry.report.key))))
+			.run();
+		return;
+	}
+	if (answer === "undelivered" || entry.expiresAt <= now) {
+		db.update(outbox).set({ failedAt: now }).where(current).run();
 		return;
 	}
 	const backoff = Math.min(RETRY_DELAY * 2 ** (entry.attempts - 1), MAX_RETRY_DELAY);
-	const nextAttemptAt = Math.min(entry.expiresAt, now + Math.max(backoff, retryAfter));
+	const nextAttemptAt = Math.min(entry.expiresAt, now + Math.max(backoff, answer));
 	db.update(outbox).set({ nextAttemptAt }).where(current).run();
+}
+
+/** A report's id is its run's key, or its refusal's, then when it was made. */
+const ofRun = (key: string) => like(outbox.id, `${key}:%`);
+
+/** Which of these runs or refusals have a report that Track never got. */
+export function undeliveredTrackReports(db: Db, keys: string[]): Set<string> {
+	const wanted = new Set(keys);
+	if (wanted.size === 0) return new Set();
+	const failed = db
+		.select({ id: outbox.id })
+		.from(outbox)
+		.where(
+			and(
+				isNotNull(outbox.failedAt),
+				// A few keys are asked for by name; more than a statement holds are filtered here.
+				wanted.size <= 50 ? or(...[...wanted].map(ofRun)) : undefined,
+			),
+		)
+		.all();
+	return new Set(
+		failed.map(({ id }) => id.slice(0, id.lastIndexOf(":"))).filter((key) => wanted.has(key)),
+	);
 }
 
 /** Track sends Retry-After in seconds on 429 or while a workspace move holds its source. */

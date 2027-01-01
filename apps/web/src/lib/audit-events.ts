@@ -29,6 +29,7 @@ export const AUDIT_ACTIONS = [
 	// Connections.
 	"github.connected",
 	"github.disconnected",
+	"github.deliveryFailed",
 	"gitlab.connected",
 	"gitlab.secretReplaced",
 	"gitlab.disconnected",

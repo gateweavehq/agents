@@ -754,6 +754,12 @@ hand. Those copies are not a migration to another platform. Credentials, provide
 installation keys and encrypted workspace secrets must never be exported as reusable secrets;
 connect them again wherever you rebuild.
 
+## Watching it
+
+Point a monitor at `https://<your address>/health/jobs`. It answers `200` while the daily jobs run
+and no workspace's timed work is failing, and `503` otherwise, with each job's name, age in minutes
+and state. It needs no sign-in and says nothing else.
+
 ## Updating
 
 **Command line:**

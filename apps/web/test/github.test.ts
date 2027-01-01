@@ -1194,6 +1194,16 @@ describe("GitHub webhooks", () => {
 		});
 		expect(response.status).toBe(502);
 		expect(github.statuses).toHaveLength(before);
+		// GitHub will not send it again by itself, so the workspace's log says it is there to send.
+		const { results } = await agents.db
+			.prepare(
+				"SELECT target_id, detail FROM audit_event WHERE organization_id = ? AND action = 'github.deliveryFailed'",
+			)
+			.bind(workspaceId)
+			.all<{ target_id: string; detail: string }>();
+		expect(results.map((row) => [row.target_id, JSON.parse(row.detail)])).toEqual([
+			["630", { delivery: null, event: "pull_request" }],
+		]);
 	});
 
 	it("keeps a required status non-green when the installation cannot write statuses", async () => {

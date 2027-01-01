@@ -36,17 +36,31 @@ async function pruneOlder(
  */
 export async function pruneExpired(db: Database): Promise<void> {
 	const now = new Date();
-	await pruneOlder(db, schema.session, schema.session.expiresAt, now);
-	await pruneOlder(db, schema.verification, schema.verification.expiresAt, now);
-	// Refresh tokens first, because deleting one takes the access tokens made from it along.
-	await pruneOlder(db, schema.oauthRefreshToken, schema.oauthRefreshToken.expiresAt, now);
-	await pruneOlder(db, schema.oauthAccessToken, schema.oauthAccessToken.expiresAt, now);
-	await pruneOlder(db, schema.oauthClientAssertion, schema.oauthClientAssertion.expiresAt, now);
-	await pruneOlder(db, schema.invitation, schema.invitation.expiresAt, now);
-	await pruneExternalMcpAudit(db, now);
 	const pinned = codeAuditPruneTest();
-	await pruneCodeMcpAudit(db, pinned?.now ?? now, pinned);
-	await pruneAudit(db, now.getTime());
+	const failed: unknown[] = [];
+	// One after another, and each whatever the others did: a table that cannot be pruned must not
+	// keep every other one past its time.
+	for (const prune of [
+		() => pruneOlder(db, schema.session, schema.session.expiresAt, now),
+		() => pruneOlder(db, schema.verification, schema.verification.expiresAt, now),
+		// Refresh tokens first, because deleting one takes the access tokens made from it along.
+		() => pruneOlder(db, schema.oauthRefreshToken, schema.oauthRefreshToken.expiresAt, now),
+		() => pruneOlder(db, schema.oauthAccessToken, schema.oauthAccessToken.expiresAt, now),
+		() => pruneOlder(db, schema.oauthClientAssertion, schema.oauthClientAssertion.expiresAt, now),
+		() => pruneOlder(db, schema.invitation, schema.invitation.expiresAt, now),
+		() => pruneExternalMcpAudit(db, now),
+		() => pruneCodeMcpAudit(db, pinned?.now ?? now, pinned),
+		() => pruneAudit(db, now.getTime()),
+	]) {
+		try {
+			await prune();
+		} catch (error) {
+			failed.push(error);
+		}
+	}
+	if (failed.length > 0) {
+		throw new AggregateError(failed, `prune: ${failed.length} of the prunes failed`);
+	}
 }
 
 const DAY = 24 * 60 * 60 * 1000;

@@ -6,4 +6,5 @@ export * from "./deployment-schema";
 export * from "./erasure-schema";
 export * from "./external-mcp-schema";
 export * from "./github-schema";
+export * from "./health-schema";
 export * from "./location-schema";
