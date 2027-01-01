@@ -199,7 +199,8 @@ Docker is not needed: sandboxes are off until you turn them on.
    <summary>Expected output</summary>
 
    You are signed in at once, and the page you land on is `/`, titled **Workspaces**, with "Signed in
-   as" and your address under it and "You are not in any workspace yet." below.
+   as" and your address under it and "You are not in any workspace yet. If someone invited you, open
+   the link they sent." below.
 
    </details>
 

@@ -86,7 +86,9 @@ function WorkspacesPage() {
 						))}
 					</ul>
 				) : (
-					<p className="text-sm text-muted-foreground">You are not in any workspace yet.</p>
+					<p className="text-sm text-muted-foreground">
+						You are not in any workspace yet. If someone invited you, open the link they sent.
+					</p>
 				)}
 			</section>
 
@@ -117,7 +119,11 @@ function CreateWorkspace() {
 		const result = await authClient.organization.create({ name, slug: effectiveSlug });
 		setPending(false);
 		if (result.error) {
-			setError(result.error.message ?? "Could not create the workspace");
+			setError(
+				result.error.code === "ORGANIZATION_ALREADY_EXISTS"
+					? "That URL is taken. Choose another."
+					: (result.error.message ?? "Could not create the workspace"),
+			);
 			return;
 		}
 		await router.navigate({ to: "/$workspace", params: { workspace: effectiveSlug } });
