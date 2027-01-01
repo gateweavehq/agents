@@ -7,7 +7,7 @@ import { Button } from "#/components/ui/button";
 import { authClient, inAuthorizationFlow } from "#/lib/auth-client";
 import { signedOAuthQuery } from "#/lib/oauth-query";
 import { getLegalLinks } from "#/lib/session";
-import { useDocumentTitle } from "#/lib/title";
+import { titleMeta, useDocumentTitle } from "#/lib/title";
 
 const workspaceSearch = v.looseObject({});
 
@@ -21,6 +21,7 @@ function signedQuery(searchStr: string): string | null {
 export const Route = createFileRoute("/oauth/workspace")({
 	validateSearch: workspaceSearch,
 	loader: () => getLegalLinks(),
+	head: () => ({ meta: [titleMeta("Choose a workspace")] }),
 	component: WorkspacePage,
 });
 

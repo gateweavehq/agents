@@ -15,7 +15,7 @@ import {
 import { signedOAuthQuery } from "#/lib/oauth-query";
 import { optionalOrDropped } from "#/lib/search-schema";
 import { getLegalLinks } from "#/lib/session";
-import { useDocumentTitle } from "#/lib/title";
+import { titleMeta, useDocumentTitle } from "#/lib/title";
 
 // Better Auth sends people here with the signed authorization request in the query. Loose, so
 // every signed OAuth parameter stays available; unsigned analytics parameters are filtered later.
@@ -52,6 +52,7 @@ export const Route = createFileRoute("/oauth/consent")({
 		]);
 		return { request, legal };
 	},
+	head: () => ({ meta: [titleMeta("Authorize app")] }),
 	component: ConsentPage,
 });
 

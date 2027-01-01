@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { InvitationResult } from "#/components/invitation-page";
 import { previewInvitation } from "#/lib/members";
 import { getLegalLinks } from "#/lib/session";
+import { titleMeta } from "#/lib/title";
 
 export const Route = createFileRoute("/invite/$invitationId")({
 	loader: async ({ params }) => {
@@ -11,6 +12,7 @@ export const Route = createFileRoute("/invite/$invitationId")({
 		]);
 		return { ...preview, legal };
 	},
+	head: () => ({ meta: [titleMeta("Invitation")] }),
 	component: LegacyInvitePage,
 });
 

@@ -11,7 +11,7 @@ import { authClient } from "#/lib/auth-client";
 import { getAssistantGrants } from "#/lib/oauth";
 import { clearPendingInvitations } from "#/lib/pending-invitation";
 import { getAccount } from "#/lib/session";
-import { useDocumentTitle } from "#/lib/title";
+import { titleMeta, useDocumentTitle } from "#/lib/title";
 
 // Under /settings because no workspace can be called that, so this takes no workspace's address.
 export const Route = createFileRoute("/settings/account")({
@@ -21,6 +21,7 @@ export const Route = createFileRoute("/settings/account")({
 		return { account, legal, provider };
 	},
 	loader: () => getAssistantGrants(),
+	head: () => ({ meta: [titleMeta("Your account")] }),
 	component: AccountPage,
 });
 
