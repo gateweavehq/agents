@@ -483,13 +483,21 @@ export const ALARM_STEPS = [
 	"scans",
 	"conversation-deletion",
 ] as const;
-export type AlarmStep = (typeof ALARM_STEPS)[number];
+/** "runs" is no step of the alarm: the runs that fail for a fault of the server's own. */
+export type AlarmStep = (typeof ALARM_STEPS)[number] | "runs";
+
+/** What fails every run until whoever runs the server repairs it. */
+export type RunFault = "settings" | "model-token" | "sandbox";
 
 /** How soon the alarm comes back for a step that failed. */
 export const ALARM_STEP_RETRY_MS = 5 * 60_000;
 const ALARM_STEP_FAILED = "alarm-step-failed:";
 /** How long after it started a run's expiry is still followed up. */
 const EXPIRY_FOLLOW_UP_MS = 2 * 24 * 60 * 60_000;
+const RUN_FAULTS = "run-faults";
+/** Failures in a row of each fault, and the most any reached, which says whether one was noted. */
+type RunFaults = { inARow: Partial<Record<RunFault, number>>; peak: number };
+
 /** Marks a run whose usage event its expiry wrote. */
 const expiredUsageKey = (run: string) => `usage-expired:${run}`;
 
@@ -1815,7 +1823,10 @@ export class RegistryDO extends DurableObject {
 	}
 
 	/** Closes a run the runtime began with `beginTurn`. False when it was closed already. */
-	finishRun(runId: string, finish: RunFinish & { wouldRefuse?: WouldRefuseCounts }): boolean {
+	finishRun(
+		runId: string,
+		finish: RunFinish & { wouldRefuse?: WouldRefuseCounts; fault?: "settings" | "model-token" },
+	): boolean {
 		const run = zodParse(id, runId);
 		const data = zodParse(runFinish, finish);
 		const counts = zodParse(v.optional(wouldRefuseCounts), finish.wouldRefuse);
@@ -1826,6 +1837,8 @@ export class RegistryDO extends DurableObject {
 		let minutesPassed: SandboxMinutesPassed[] = [];
 		let capPassed: ModelKeyCapPassed[] = [];
 		let usageChecks: { month: UtcMonth; now: number }[] = [];
+		const fault = zodParse(v.optional(v.picklist(["settings", "model-token"])), finish.fault);
+		let provider: string | undefined;
 		const closed = this.#write(() => {
 			if (!finishRun(this.#db, run, data)) return false;
 			const ended = Date.now();
@@ -1866,6 +1879,7 @@ export class RegistryDO extends DurableObject {
 				.from(schema.runs)
 				.where(eq(schema.runs.id, run))
 				.get();
+			provider = finished?.provider;
 			if (
 				finished &&
 				finished.provider !== RELEASE_SCRIPT_PROVIDER &&
@@ -1878,6 +1892,19 @@ export class RegistryDO extends DurableObject {
 		this.#publishTrackReports(report);
 		// The alarm admits what was queued, and a finished run no longer needs its expiry wake.
 		if (closed) this.ctx.waitUntil(this.#scheduleAlarm());
+		// A late or repeated report closes nothing, and so counts nothing here.
+		if (closed && provider !== RELEASE_SCRIPT_PROVIDER) {
+			if (data.status === "failed") {
+				if (fault) this.ctx.waitUntil(this.#noteRunFault(fault));
+			} else if (data.status === "succeeded" || data.status === "step-limit") {
+				// Only a Workers AI run shows that the token for it works.
+				this.ctx.waitUntil(
+					this.#runFaultsOver(
+						provider === "workers-ai" ? ["settings", "model-token"] : ["settings"],
+					),
+				);
+			}
+		}
 		// A run that expired wrote its event then; a late report does not write a second one.
 		if (closed && !this.ctx.storage.kv.delete(expiredUsageKey(run))) {
 			this.#recordRunUsage(run, counts);
@@ -1897,6 +1924,42 @@ export class RegistryDO extends DurableObject {
 			}
 		}
 		return closed;
+	}
+
+	/** A sandbox's container started, or would not: the sandbox says so itself. */
+	async noteSandboxStart(started: boolean): Promise<void> {
+		if (started) await this.#runFaultsOver(["sandbox"]);
+		else await this.#noteRunFault("sandbox");
+	}
+
+	/** Counts a fault of the server's that fails runs, and tells the app of it as of a step. */
+	async #noteRunFault(fault: RunFault): Promise<void> {
+		try {
+			const faults = this.ctx.storage.kv.get<RunFaults>(RUN_FAULTS) ?? { inARow: {}, peak: 0 };
+			faults.inARow[fault] = (faults.inARow[fault] ?? 0) + 1;
+			const inARow = Math.max(...Object.values(faults.inARow));
+			this.ctx.storage.kv.put(RUN_FAULTS, { ...faults, peak: Math.max(faults.peak, inARow) });
+			await this.alarmStepFailed("runs", inARow);
+		} catch (noted) {
+			console.error("registry: a fault that fails runs was not noted", noted);
+		}
+	}
+
+	/** Takes `over` off the faults, and the app's note once none is left. */
+	async #runFaultsOver(over: RunFault[]): Promise<void> {
+		try {
+			const faults = this.ctx.storage.kv.get<RunFaults>(RUN_FAULTS);
+			if (!faults) return;
+			for (const fault of over) delete faults.inARow[fault];
+			this.ctx.storage.kv.put(RUN_FAULTS, faults);
+			if (Object.keys(faults.inARow).length > 0) return;
+			// Kept until the app has heard it, so that a note it could not take away is tried again.
+			await this.alarmStepWorked("runs", faults.peak);
+			const now = this.ctx.storage.kv.get<RunFaults>(RUN_FAULTS);
+			if (now && Object.keys(now.inARow).length === 0) this.ctx.storage.kv.delete(RUN_FAULTS);
+		} catch (noted) {
+			console.error("registry: that runs work again was not noted", noted);
+		}
 	}
 
 	/**

@@ -107,7 +107,12 @@ export {
 	writeKeysForMove,
 } from "./move";
 export type { CheckSuiteDelivery } from "./registry-check-continuations";
-export { type AlarmStep, type CheckContinuationRepository, RegistryDO } from "./registry-do";
+export {
+	type AlarmStep,
+	type CheckContinuationRepository,
+	RegistryDO,
+	type RunFault,
+} from "./registry-do";
 export {
 	AGENTS_STAGING,
 	mappedRelease,

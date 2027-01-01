@@ -457,6 +457,26 @@ describe("runs", () => {
 		expect((await stub.getRun(runId))?.pullRequest).toEqual(pullRequest);
 	});
 
+	it("take a late pull request on a run closed without hearing from it", async () => {
+		const { stub, runId } = await turn();
+		await runInDurableObject(stub, (_instance, { storage }) => {
+			storage.sql.exec(
+				"UPDATE runs SET started_at = ? WHERE id = ?",
+				Date.now() - 7_200_000,
+				runId,
+			);
+		});
+		expect(await stub.getRun(runId)).toMatchObject({ status: "interrupted", endedAt: null });
+		const pullRequest = {
+			repository: "acme/site",
+			number: 12,
+			url: "https://github.com/acme/site/pull/12",
+		};
+		expect(await stub.recordRunPullRequest(runId, pullRequest)).toBe(true);
+		expect(await stub.finishRun(runId, finished)).toBe(true);
+		expect(await stub.getRun(runId)).toMatchObject({ status: "succeeded", pullRequest });
+	});
+
 	it("are not opened for a turn that cannot call the model", async () => {
 		const stub = registry();
 		const agent = await stub.createAgent({

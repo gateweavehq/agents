@@ -27,7 +27,7 @@ import {
 	type SandboxSettings,
 	sandboxIdleMinutes,
 } from "@gateweave/agents-model";
-import { objectsIn } from "@gateweave/agents-registry";
+import { objectsIn, type RegistryDO } from "@gateweave/agents-registry";
 import { CASE_PUSH_REFUSED, checkoutPinned, gitAccess } from "./case-checkout";
 import { turnChanges as diffChanges, changesBase as writeChangesBase } from "./changes";
 import type { CheckoutResult } from "./checkout";
@@ -1210,11 +1210,27 @@ export class RunnerSandbox
 			await container.interceptAllOutboundHttp(this.#outbound);
 			await container.interceptOutboundHttps("*", this.#outbound);
 			await container.setInactivityTimeout(this.#idleMs);
+			this.#noteStart(true);
 		} catch (error) {
 			console.error("A sandbox did not start", failureForLogs(error));
+			this.#noteStart(false);
 			if (container.running) await container.destroy().catch(() => {});
 			throw new Error("The sandbox could not start. Try again in a few minutes.");
 		}
+	}
+
+	/** Tells the workspace's registry whether sandboxes start, which `/health/jobs` answers for. */
+	#noteStart(started: boolean): void {
+		// A sandbox is named as its conversation is: the workspace's id, ":" and its own.
+		const [workspaceId] = (this.ctx.id.name ?? "").split(":");
+		const { REGISTRY } = this.env as unknown as { REGISTRY: DurableObjectNamespace<RegistryDO> };
+		if (!workspaceId) return;
+		const registry = objectsIn(REGISTRY, this.ctx.id.jurisdiction).getByName(workspaceId);
+		this.ctx.waitUntil(
+			Promise.resolve(registry.noteSandboxStart(started)).catch((error: unknown) => {
+				console.error("A sandbox's start was not noted", failureForLogs(error));
+			}),
+		);
 	}
 
 	async #directoryProblem(container: Container, path: string): Promise<string | null> {
