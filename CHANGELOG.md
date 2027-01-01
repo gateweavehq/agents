@@ -8,6 +8,33 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/agents/releases) carries the same
 notes. Publishing a release deploys it to Gateweave Cloud.
 
+## [0.49.5] - 2027-01-01
+
+One step that fails no longer stops the rest of the timed work, and you can watch the jobs from outside.
+
+### Added
+
+- **`GET /health/jobs`** says for each daily job when it last ran and whether it worked, and whether a workspace has
+  reported a failed step: names, ages and states, nothing else. It answers 200 when all are well and 503 otherwise, so any
+  monitor can watch it.
+
+### Fixed
+
+- **Schedules.** One schedule that could not be started held up the others in its workspace. Now the others run, and the one
+  that failed says so on its trigger and waits for its next time.
+- **Timed work.** A step that failed stopped the steps after it, and the workspace's next wake-up was not set. Each step now
+  runs on its own and is tried again after five minutes.
+- **Reports to Track.** A report that Track never took was deleted without a word. It is now kept for 30 days and shown on
+  its run and its trigger.
+- **GitHub events.** One that could not be handled is now in the workspace's audit log. It is not sent again by itself.
+
+All in [#711](https://github.com/gateweavehq/agents/pull/711).
+
+### If you run your own
+
+- Migration `0021` and the registry's migration `0086` only add, and run with the deploy. The version before still works on
+  them. No new setting.
+
 ## [0.49.4] - 2027-01-01
 
 One press makes one: triggers, runs, invitations and members.
