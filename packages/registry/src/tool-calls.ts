@@ -100,17 +100,8 @@ function beforeCursor(before: ToolCallCursor) {
 	);
 }
 
-/** How many words of a search are looked for apart: a statement takes no more than 100 values. */
-const SEARCH_WORDS = 20;
-
 /** Every word typed is in the agent's name, the server or the tool, in any order. */
 function searchCondition(db: Db, search: string) {
-	const typed = search.trim().split(/\s+/);
-	// Words past the limit stay together as one, so that a long search never finds more.
-	const words =
-		typed.length > SEARCH_WORDS
-			? [...typed.slice(0, SEARCH_WORDS - 1), typed.slice(SEARCH_WORDS - 1).join(" ")]
-			: typed;
 	// Agents' names are matched here, folded (`searchKey`): SQLite's lower folds only ASCII, so
 	// "isik" would miss "Işık" and "IŞIK" "ışık". A workspace has few agents.
 	const names = db
@@ -118,16 +109,16 @@ function searchCondition(db: Db, search: string) {
 		.from(agents)
 		.all()
 		.map(({ id, name }) => ({ id, key: searchKey(name) }));
-	return and(
-		...words.map((word) => {
-			const sought = searchKey(word);
-			const named = names.filter(({ key }) => key.includes(sought)).map(({ id }) => id);
-			// Not LIKE: SQLite in a Durable Object refuses a pattern of more than 50 bytes.
-			return or(
-				sql`${agents.id} IN (SELECT value FROM json_each(${JSON.stringify(named)}))`,
-				sql`instr(lower(${toolCalls.server}), lower(${word})) > 0`,
-				sql`instr(lower(${toolCalls.tool}), lower(${word})) > 0`,
-			);
-		}),
-	);
+	const words = [...new Set(search.trim().split(/\s+/))].map((word) => {
+		const sought = searchKey(word);
+		return { word, ids: names.filter(({ key }) => key.includes(sought)).map(({ id }) => id) };
+	});
+	// All words in one value: a statement takes no more than 100. Not LIKE: SQLite in a Durable
+	// Object refuses a pattern of more than 50 bytes.
+	return sql`NOT EXISTS (
+		SELECT 1 FROM json_each(${JSON.stringify(words)}) AS sought
+		WHERE ${agents.id} NOT IN (SELECT value FROM json_each(sought.value, '$.ids'))
+			AND instr(lower(${toolCalls.server}), lower(json_extract(sought.value, '$.word'))) = 0
+			AND instr(lower(${toolCalls.tool}), lower(json_extract(sought.value, '$.word'))) = 0
+	)`;
 }
