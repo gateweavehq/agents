@@ -434,6 +434,22 @@ it("takes the whole of a file from the oldest release, with names at their limit
 	]);
 });
 
+it("says a file cut off while downloading is not whole, not that a line is not JSON", async () => {
+	const owner = await signUp(agents, origin, "cut-import");
+	await createWorkspace(agents, origin, owner.headers, "cut-target");
+	const whole = oldest();
+	// The download stopped in the middle of the last line.
+	const cut = await check(owner, "cut-target", whole.slice(0, whole.length - 40));
+	expect(cut.status, cut.text).toBe(422);
+	expect(cut.body.problem.message).toBe(
+		"The file ends in the middle of a line, so it is not whole. It may have stopped while downloading: download the workspace again.",
+	);
+	// Cut at a line break, it has no manifest, as before.
+	const lines = whole.trimEnd().split("\n");
+	const atBreak = await check(owner, "cut-target", `${lines.slice(0, -1).join("\n")}\n`);
+	expect(atBreak.body.problem.message).toMatch(/not whole/);
+});
+
 it("refuses the whole file for one name longer than the app writes, and stores nothing", async () => {
 	const owner = await signUp(agents, origin, "liv-import");
 	const targetId = await createWorkspace(agents, origin, owner.headers, "long-target");

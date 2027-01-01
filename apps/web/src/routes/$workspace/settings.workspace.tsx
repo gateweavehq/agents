@@ -1,3 +1,4 @@
+import { workspaceImportLimitsText } from "@gateweave/agents-model";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
 import { toast } from "sonner";
@@ -51,6 +52,11 @@ function WorkspacePage() {
 					<p className="text-sm text-muted-foreground">
 						The file holds the configuration, the memory and your own conversations; it may contain
 						secrets people typed into prompts, and personal data.
+					</p>
+					<p className="text-sm text-muted-foreground">
+						{workspaceImportLimitsText()} Conversations and their traces are in the file but are not
+						imported. With some thousands of your own conversations, the download can stop before
+						the end; an import then says the file is not whole.
 					</p>
 					{/* A plain form, so the browser writes the download to disk as it arrives. */}
 					<form

@@ -132,7 +132,11 @@ it leaves in the file: triggers, memory, conversations, runs, projects, reposito
 - Skills and other library items of other kinds are named in `plan.cannot`.
 - `plan.cannot` names what is refused and why. A refused record leaves nothing of itself; an agent
   whose instructions cannot be taken over is not created without them.
-- An import takes 8 million characters of library files, 2,000 library items, 1,000 agents, 500
-  teams and 500 setups.
+- An import takes 8 million characters of library files, 2,000 library items, 1,000 agents made in
+  the app (with up to 1,000 versions), 500 teams and 500 setups. An agent found in a repository comes
+  back with a scan and is not counted. Both settings pages state these limits, and a refusal names
+  the one that was passed.
+- A file whose last line has no line break after it ended in the middle of a line, as a download
+  that stopped does, and the check says so rather than that the line is not JSON.
 - An applied import is written to the audit log before anything comes in.
 - Nothing of it runs by itself.
