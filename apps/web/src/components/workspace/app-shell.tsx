@@ -27,6 +27,7 @@ import {
 } from "#/components/ui/dropdown-menu";
 import { authClient } from "#/lib/auth-client";
 import { legalEntries } from "#/lib/legal";
+import { firstCharacter } from "#/lib/slug";
 import { cn } from "#/lib/utils";
 import { isAdmin, useMyRole, useWorkspace } from "./context";
 import { PAGES } from "./pages";
@@ -165,7 +166,7 @@ function WorkspaceMenu() {
 					className="flex h-9 w-full items-center gap-2 rounded-md px-2 text-sm font-medium hover:bg-accent"
 				>
 					<span className="flex size-5 items-center justify-center rounded bg-primary text-[11px] text-primary-foreground">
-						{name.slice(0, 1).toUpperCase()}
+						{firstCharacter(name).toUpperCase()}
 					</span>
 					<span className="truncate">{name}</span>
 					<ChevronDown className="ml-auto size-4 text-muted-foreground" />

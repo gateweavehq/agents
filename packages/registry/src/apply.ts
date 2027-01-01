@@ -8,6 +8,7 @@
  * `prepareApplication` reads the registry, `runApplication` talks to GitHub or GitLab and hands
  * each outcome to `save` as soon as the host has it, and the caller writes that in a transaction.
  */
+
 import { MERGED_FILES, planApply, type WrittenFile } from "@gateweave/agents-adapters";
 import { type CommitInput, GitHubError, type PullRequest } from "@gateweave/agents-github";
 import {
@@ -30,6 +31,7 @@ import {
 } from "./db/schema";
 import { GitLabError } from "./gitlab/client";
 import { textBlobId } from "./hash";
+import { latinLetters } from "./latin";
 import { writeSetup } from "./queries";
 import { requestScans } from "./queue";
 import type { RepositorySource, SourceFile } from "./scanner";
@@ -468,9 +470,8 @@ function samePins(a: readonly Pin[], b: readonly Pin[]): boolean {
 }
 
 /** `gateweave/<the setup's name as a slug>-<the application's id>`, unique to the application. */
-function branchName(setupName: string, id: string): string {
-	const slug = setupName
-		.normalize("NFKD")
+export function branchName(setupName: string, id: string): string {
+	const slug = latinLetters(setupName)
 		.toLowerCase()
 		.replace(/[^a-z0-9]+/g, "-")
 		.replace(/^-+|-+$/g, "")

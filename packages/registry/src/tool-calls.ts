@@ -3,6 +3,7 @@
  * id: the private trace still lives in the conversation, while this operational index outlives it.
  */
 import {
+	searchKey,
 	TOOL_CALL_EXPORT_LIMIT,
 	TOOL_CALLS_PER_PAGE,
 	type ToolCall,
@@ -55,7 +56,7 @@ export function listToolCalls(
 	const conditions = [
 		startedBy === undefined ? undefined : eq(runs.startedBy, startedBy),
 		filter.status === undefined ? undefined : eq(toolCalls.status, filter.status),
-		filter.search ? searchCondition(filter.search) : undefined,
+		filter.search ? searchCondition(db, filter.search) : undefined,
 		filter.before === undefined ? undefined : beforeCursor(filter.before),
 	];
 	return db
@@ -99,11 +100,20 @@ function beforeCursor(before: ToolCallCursor) {
 	);
 }
 
-function searchCondition(search: string) {
+function searchCondition(db: Db, search: string) {
 	const text = search.trim();
+	// Agents' names are matched here, folded (`searchKey`): SQLite's lower folds only ASCII, so
+	// "isik" would miss "Işık" and "IŞIK" "ışık". A workspace has few agents.
+	const sought = searchKey(text);
+	const named = db
+		.select({ id: agents.id, name: agents.name })
+		.from(agents)
+		.all()
+		.filter((agent) => searchKey(agent.name).includes(sought))
+		.map((agent) => agent.id);
 	// Not LIKE: SQLite in a Durable Object refuses a pattern of more than 50 bytes.
 	return or(
-		sql`instr(lower(${agents.name}), lower(${text})) > 0`,
+		sql`${agents.id} IN (SELECT value FROM json_each(${JSON.stringify(named)}))`,
 		sql`instr(lower(${toolCalls.server}), lower(${text})) > 0`,
 		sql`instr(lower(${toolCalls.tool}), lower(${text})) > 0`,
 	);

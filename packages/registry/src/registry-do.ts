@@ -199,7 +199,7 @@ import { optionalVersion, repositoryProvider, reviewedCommit, textAtMost } from 
 import { projectMailIngress } from "./mail-ingress";
 import { BIND_UNSENT_SECRETS, bindUnsentSecrets } from "./mcp-servers";
 import type { McpToolObservationOutcome } from "./mcp-tool-pins";
-import { forgetMemoriesOf } from "./memory";
+import { FOLD_MEMORY_INDEX, foldMemoryIndex, forgetMemoriesOf } from "./memory";
 import {
 	beginImport,
 	checkCopy,
@@ -850,6 +850,13 @@ export class RegistryDO extends DurableObject {
 				(fn) => this.#write(fn),
 				DELETE_REMOVED_AGENT_TRIGGERS,
 				() => deleteRemovedAgentTriggers(this.#db),
+			);
+			// Once: memories indexed before their text was folded (`foldedText`).
+			runPassOnce(
+				this.#db,
+				(fn) => this.#write(fn),
+				FOLD_MEMORY_INDEX,
+				() => foldMemoryIndex(this.#db),
 			);
 			// A migration may queue scans, as 0008 does.
 			await this.#scheduleAlarm();

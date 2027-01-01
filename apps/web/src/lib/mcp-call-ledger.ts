@@ -86,7 +86,9 @@ export function toolCallsCsv(calls: ToolCall[]): string {
 			String(call.step),
 		]),
 	];
-	return `${rows.map((row) => row.map(csvCell).join(",")).join("\n")}\n`;
+	// A byte order mark first: without it Excel reads the file as the system's code page, and an
+	// agent named "Işık" or "小助手" comes out garbled.
+	return `\uFEFF${rows.map((row) => row.map(csvCell).join(",")).join("\n")}\n`;
 }
 
 function csvCell(value: string): string {

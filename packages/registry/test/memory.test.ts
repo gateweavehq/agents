@@ -191,6 +191,58 @@ describe("memory on the Memory page", () => {
 		expect((await stub.listMemories({ state: "waiting" })).memories).toEqual([]);
 	});
 
+	it("finds Işık by isik, Straße by strasse, and Chinese and Thai words inside running text", async () => {
+		const stub = registry();
+		const texts = [
+			"Işık Hanım approves the Kuşadası deliveries.",
+			"Invoices go to Hauptstraße 5.",
+			"我们已经收到您的邮件地址了",
+			"ขอบคุณสำหรับการสั่งซื้อของคุณ",
+			"账户在中国人民银行",
+		];
+		const ids: string[] = [];
+		for (const text of texts) {
+			const added = await stub.addMemory({ text, kind: "fact" }, ADA);
+			if ("status" in added) throw new Error(added.message);
+			ids.push(added.id);
+		}
+		const found = async (search: string) =>
+			(await stub.listMemories({ search })).memories.map((memory) => memory.id);
+		expect(await found("isik")).toEqual([ids[0]]);
+		expect(await found("IŞIK kusadasi")).toEqual([ids[0]]);
+		expect(await found("hauptstrasse")).toEqual([ids[1]]);
+		expect(await found("邮件")).toEqual([ids[2]]);
+		expect(await found("การสั่งซื้อ")).toEqual([ids[3]]);
+		// Half typed, where the words of the whole text part elsewhere.
+		expect(await found("中国人")).toEqual([ids[4]]);
+		expect(await found("人中")).toEqual([]);
+	});
+
+	it("folds the index once for memories kept before it was folded", async () => {
+		const stub = registry();
+		const added = await stub.addMemory({ text: "Işık owns the Straße route.", kind: "fact" }, ADA);
+		if ("status" in added) throw new Error(added.message);
+		await runInDurableObject(stub, (_instance, { storage }) => {
+			// As an index written before the fold holds it, and a registry that has not run the pass.
+			const [row] = storage.sql
+				.exec<{ seq: number }>("SELECT rowid AS seq FROM memory_search")
+				.toArray();
+			storage.sql.exec("DELETE FROM memory_search WHERE rowid = ?", row?.seq);
+			storage.sql.exec(
+				"INSERT INTO memory_search (rowid, text) VALUES (?, ?)",
+				row?.seq,
+				"Işık owns the Straße route.",
+			);
+			storage.sql.exec("DELETE FROM registry_passes WHERE name = 'fold-memory-index'");
+		});
+		expect((await stub.listMemories({ search: "isik" })).memories).toEqual([]);
+		await runInDurableObject(stub, (_instance, state) => state.abort("restart")).catch(() => {});
+		const fresh = env.REGISTRY.get(stub.id);
+		const page = await fresh.listMemories({ search: "isik strasse" });
+		expect(page.memories.map((memory) => memory.id)).toEqual([added.id]);
+		expect(page.memories[0]?.text).toBe("Işık owns the Straße route.");
+	});
+
 	it("replays the replacement migration over existing memories", async () => {
 		const stub = registry();
 		const existing = await stub.addMemory(
