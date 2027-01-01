@@ -5,16 +5,9 @@ const REFUSALS: Record<string, string> = {
 	unable_to_link_account:
 		"This address already belongs to an account with another sign-in. Sign in the way you did before, or ask whoever runs this server.",
 	email_not_found: "We were not given an email address for you, and an account needs one.",
-	TOKEN_EXPIRED: "That link to verify your email address has expired.",
-	INVALID_TOKEN: "That link to verify your email address does not work.",
 	SIGN_UP_CLOSED:
 		"This server takes new accounts by invitation. Ask whoever runs it to invite you.",
 };
-
-/** Whether this code came back from a link that was to verify an address. */
-export function isVerificationRefusal(code: string | undefined): boolean {
-	return code === "TOKEN_EXPIRED" || code === "INVALID_TOKEN";
-}
 
 /**
  * What to tell someone whose sign-in through GitHub or another provider came back with this code.

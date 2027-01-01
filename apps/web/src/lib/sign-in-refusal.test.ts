@@ -21,11 +21,6 @@ describe("signInRefusal", () => {
 		);
 	});
 
-	it("says a verification link failed, not a way of signing in", () => {
-		expect(signInRefusal("TOKEN_EXPIRED")).toContain("has expired");
-		expect(signInRefusal("INVALID_TOKEN")).toContain("does not work");
-	});
-
 	it("answers anything else in its own words, whatever the link says", () => {
 		const message = signInRefusal("<script>alert(1)</script>");
 		expect(message).toContain("did not work");

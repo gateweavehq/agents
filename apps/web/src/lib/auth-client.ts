@@ -1,6 +1,8 @@
 import { oauthProviderClient } from "@better-auth/oauth-provider/client";
+import type { BetterAuthClientPlugin } from "better-auth/client";
 import { organizationClient } from "better-auth/client/plugins";
 import { createAuthClient } from "better-auth/react";
+import type { confirmAddress } from "#/server/auth/confirm-address";
 import { UNREACHABLE } from "./unreachable";
 
 /**
@@ -17,10 +19,17 @@ async function answered(input: Parameters<typeof fetch>[0], init?: RequestInit) 
 	}
 }
 
+/** The address confirmation plugin's endpoints, typed from the server plugin (a type-only import). */
+const confirmAddressClient = () =>
+	({
+		id: "confirm-address",
+		$InferServerPlugin: {} as ReturnType<typeof confirmAddress>,
+	}) satisfies BetterAuthClientPlugin;
+
 export const authClient = createAuthClient({
 	fetchOptions: { customFetchImpl: answered },
 	// oauthProviderClient carries an agent's pending authorization through sign-in and consent.
-	plugins: [organizationClient(), oauthProviderClient()],
+	plugins: [organizationClient(), oauthProviderClient(), confirmAddressClient()],
 });
 
 /**
