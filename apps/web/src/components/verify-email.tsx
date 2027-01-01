@@ -4,7 +4,7 @@ import { LiveButton } from "#/components/live-button";
 import { authClient } from "#/lib/auth-client";
 
 /**
- * Emails the signed-in user a link that verifies their address. The link signs them in and
+ * Emails the signed-in user a link to the page that confirms their address. Confirming there
  * returns them to `callbackURL`, or to this page.
  */
 export function VerifyEmailButton({

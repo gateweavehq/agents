@@ -425,3 +425,65 @@ test("a legacy reset link still submits its query token", async ({ page }) => {
 	await expect.poll(() => posts.length).toBe(1);
 	expect(posts[0]).toMatchObject({ token: "legacy-query-token" });
 });
+
+// The link in a verification email. The server under test sends no email, so the answers are made up
+// here; the real ones are in test/verify-email.test.ts.
+test("opening a verification link asks for the password, and only the button confirms", async ({
+	page,
+}) => {
+	const presses: unknown[] = [];
+	const urls: string[] = [];
+	page.on("request", (request) => urls.push(request.url()));
+	const press = page.waitForRequest("**/api/auth/confirm-address");
+	await page.route("**/api/auth/confirm-address/link", (route) =>
+		route.fulfill({
+			json: { email: "ada@example.com", confirmed: false, signedIn: false, hasPassword: true },
+		}),
+	);
+	await page.route("**/api/auth/confirm-address", async (route) => {
+		const body = route.request().postDataJSON();
+		presses.push(body);
+		await route.fulfill(
+			body.password === "the-right-password"
+				? { json: { confirmed: true, signedIn: false } }
+				: {
+						status: 400,
+						json: { code: "INVALID_PASSWORD", message: "That password is not right." },
+					},
+		);
+	});
+
+	await page.goto("/verify-email?callbackURL=%2Finvite#a-signed-token");
+	await waitForHydration(page);
+	await expect(page.getByText("ada@example.com")).toBeVisible();
+	await expect(page.getByRole("link", { name: "reset its password" })).toBeVisible();
+	expect(presses).toEqual([]);
+
+	const confirm = page.getByRole("button", { name: "Confirm my address" });
+	await page.getByLabel("Password").fill("not-that-password");
+	await confirm.click();
+	await expect(page.getByRole("alert")).toHaveText("That password is not right.");
+	// The page sends no referrer, and its press must still say where it comes from.
+	expect((await (await press).allHeaders()).origin).toBe(new URL(page.url()).origin);
+	await page.getByLabel("Password").fill("the-right-password");
+	await confirm.click();
+	await expect(page).toHaveURL((url) => url.pathname === "/login");
+	expect(new URL(page.url()).searchParams.get("redirect")).toBe("/invite");
+	await expect(page.getByLabel("Email")).toHaveValue("ada@example.com");
+	expect(presses).toEqual([
+		{ token: "a-signed-token", password: "not-that-password" },
+		{ token: "a-signed-token", password: "the-right-password" },
+	]);
+	expect(urls.some((url) => url.includes("a-signed-token"))).toBe(false);
+});
+
+test("a verification link that no longer works says so, and offers signing in", async ({
+	page,
+}) => {
+	await page.goto("/verify-email#not-a-token");
+	await waitForHydration(page);
+	await expect(page.getByRole("heading", { name: "This link no longer works" })).toBeVisible();
+	await page.getByRole("link", { name: "Sign in" }).click();
+	await expect(page).toHaveURL((url) => url.pathname === "/login");
+	expect(new URL(page.url()).searchParams.get("redirect")).toBe("/verify-email");
+});

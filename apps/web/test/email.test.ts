@@ -221,17 +221,22 @@ describe("email verification", () => {
 		expect(refused.status).toBe(403);
 
 		const email = await emailTo("ravi@example.com", "Verify your email for Gateweave Agents");
-		const link = /https:\/\/agents\.test\/api\/auth\/verify-email\?\S+/.exec(email.text)?.[0];
+		const link = /https:\/\/agents\.test\/verify-email\?\S+/.exec(email.text)?.[0];
 		if (!link) throw new Error(`No verification link in: ${email.text}`);
 
-		const opened = await agents.fetch(link, { headers: { "cf-connecting-ip": client } });
-		expect(opened.status).toBe(302);
-		expect(opened.headers.get("location")).toBe("/invite");
-		const verified = cookieOf(opened) || ravi;
+		const page = new URL(link);
+		expect(page.searchParams.get("callbackURL")).toBe("/invite");
+
+		const confirmed = await authApi("/confirm-address", {
+			client,
+			cookie: ravi,
+			body: { token: page.hash.slice(1) },
+		});
+		expect(confirmed.status).toBe(200);
 
 		const accepted = await authApi("/organization/accept-invitation", {
 			client,
-			cookie: verified,
+			cookie: ravi,
 			body: { invitationId },
 		});
 		expect(accepted.status).toBe(200);

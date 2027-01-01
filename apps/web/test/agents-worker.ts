@@ -714,6 +714,8 @@ export async function startAgents(
 		},
 		/** The D1 database, for setting up state the app has no endpoint for. */
 		db,
+		/** The Worker's `BETTER_AUTH_SECRET`, for tests that sign what the app signs with it. */
+		secret,
 		/** Runs the Worker's Cron Trigger once, as Cloudflare would. */
 		async runScheduled() {
 			// Miniflare's Fetcher type leaves out the scheduled() workerd adds to every Worker stub.
