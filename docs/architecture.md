@@ -794,8 +794,10 @@ and admins apply them, and [github-app.md](github-app.md#applying-a-setup) has t
 
 - **The default branch is never written.** The registry reads its head, plans the files with
   `planApply` from `packages/adapters`, commits them on top of that head with a tree based on the
-  head's (so no other file changes), and points a new `gateweave/<setup>-<id>` branch at the
-  commit. Files go into the tree as content, so a commit is two requests however many files it
+  head's (so no other file changes), and points a `gateweave/<setup>-<id>` branch at the
+  commit. The id is the same for a setup and repository, so an apply that failed half way is
+  taken up again: its branch and any open pull request are reused, and a branch that holds
+  other work is never written. Files go into the tree as content, so a commit is two requests however many files it
   changes. Shared configuration files are merged, not replaced, and their text comes from the
   registry's blobs when the last scan kept it. Any other file is compared by Git blob id and never
   downloaded.
@@ -2009,7 +2011,8 @@ conversation's Durable Object keeps its trace (`packages/runtime/src/trace.ts`).
   seconds then four times longer each time; a refused key or another 4xx is not. Each try's
   outcome is recorded against the settings it used, and exporting never fails a run.
 - **The deployment gets a copy.** When a deployment binds a Workers Analytics Engine dataset as
-  `USAGE`, `finishRun` writes one event for each run it closes (`packages/registry/src/usage.ts`),
+  `USAGE`, one event is written for each run as it closes, by `finishRun` or by the expiry of a
+  run that never reported, whose later report adds none (`packages/registry/src/usage.ts`),
   indexed by workspace, with the run's agent, model, tokens, cost, sandbox time and how many of its
   calls the target rule would have refused (counts only, never the destination). Writing it never
   fails the run, and without the binding nothing is written. It lets whoever runs the server see

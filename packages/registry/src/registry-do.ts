@@ -488,6 +488,14 @@ export type AlarmStep = (typeof ALARM_STEPS)[number];
 /** How soon the alarm comes back for a step that failed. */
 export const ALARM_STEP_RETRY_MS = 5 * 60_000;
 const ALARM_STEP_FAILED = "alarm-step-failed:";
+/** How long after it started a run's expiry is still followed up. */
+const EXPIRY_FOLLOW_UP_MS = 2 * 24 * 60 * 60_000;
+/** Marks a run whose usage event its expiry wrote. */
+const expiredUsageKey = (run: string) => `usage-expired:${run}`;
+
+/** What `#expireRunsInWrite` leaves to do once its write is in. */
+type Expiry = { reports: PendingTrackReport[]; closed: string[] };
+
 const ALARM_STEP_STREAK = "alarm-step-streak:";
 
 /** A repository's connection and its opt-in to continue after failed checks. */
@@ -1870,11 +1878,9 @@ export class RegistryDO extends DurableObject {
 		this.#publishTrackReports(report);
 		// The alarm admits what was queued, and a finished run no longer needs its expiry wake.
 		if (closed) this.ctx.waitUntil(this.#scheduleAlarm());
-		if (closed) {
-			const done = getRun(this.#db, run, this.#idleMinutes());
-			// Each registry is named for its workspace (`registryFor` in the app).
-			if (done)
-				this.recordUsage(usagePoint(this.ctx.id.name ?? this.ctx.id.toString(), done, counts));
+		// A run that expired wrote its event then; a late report does not write a second one.
+		if (closed && !this.ctx.storage.kv.delete(expiredUsageKey(run))) {
+			this.#recordRunUsage(run, counts);
 		}
 		if (minutesPassed.length > 0)
 			this.ctx.waitUntil(this.#spending.notifySandboxMinutes(minutesPassed));
@@ -1959,9 +1965,24 @@ export class RegistryDO extends DurableObject {
 
 	// Runs, for the Runs page and the Overview. Runs cut short and never reported are closed first.
 
-	/** Expire interrupted runs inside the caller's synchronous write, queueing their Track outcome. */
-	#expireRunsInWrite(now: number): PendingTrackReport[] {
-		return expireRuns(this.#db, now).flatMap((expired) => {
+	/**
+	 * Expire interrupted runs inside the caller's synchronous write: their sandbox holds are queued
+	 * for settlement, as `finishRun` queues them, and their Track outcome for publishing.
+	 */
+	#expireRunsInWrite(now: number): Expiry {
+		const { monthlyBudget } = sandboxLimits(this.env as SandboxSettings);
+		const closed: string[] = [];
+		const reports = expireRuns(this.#db, now).flatMap((expired) => {
+			// Older ones are left as they are: nothing works off what was left behind long ago.
+			if (expired.startedAt > now - EXPIRY_FOLLOW_UP_MS) {
+				closed.push(expired.id);
+				this.ctx.storage.kv.put(expiredUsageKey(expired.id), true);
+				if (monthlyBudget !== null && runHadSandbox(this.#db, expired.id)) {
+					for (const { month } of this.#spending.sandboxUsageChecks(expired.startedAt, now)) {
+						this.ctx.storage.kv.put(settlementKey(month.name, expired.id), { month });
+					}
+				}
+			}
 			if (!expired.trackReport) return [];
 			const finish: Required<RunFinish> = {
 				status: "interrupted",
@@ -1979,22 +2000,36 @@ export class RegistryDO extends DurableObject {
 			);
 			return report ? [report] : [];
 		});
+		return { reports, closed };
+	}
+
+	/** What follows an expiry once it is written; the alarm settles the sandbox holds. */
+	#publishExpiry({ reports, closed }: Expiry): void {
+		this.#publishTrackReports(...reports);
+		for (const run of closed) this.#recordRunUsage(run);
+		if (closed.length > 0) this.ctx.waitUntil(this.#scheduleAlarm());
+	}
+
+	#recordRunUsage(run: string, counts?: WouldRefuseCounts): void {
+		const done = getRun(this.#db, run, this.#idleMinutes());
+		// Each registry is named for its workspace (`registryFor` in the app).
+		if (done)
+			this.recordUsage(usagePoint(this.ctx.id.name ?? this.ctx.id.toString(), done, counts));
 	}
 
 	/** Expire interrupted runs outside run-history reads, and publish the outcomes that queued. */
 	#sweepExpiredRuns(): void {
-		const reports = this.#write(() => this.#expireRunsInWrite(Date.now()));
-		this.#publishTrackReports(...reports);
+		this.#publishExpiry(this.#write(() => this.#expireRunsInWrite(Date.now())));
 	}
 
 	/** Reads runs after expiring interrupted ones, and reports their interruption to Track. */
 	#withExpiredRuns<T>(read: () => T): T {
-		let reports: PendingTrackReport[] = [];
+		let expiry: Expiry = { reports: [], closed: [] };
 		const result = this.#write(() => {
-			reports = this.#expireRunsInWrite(Date.now());
+			expiry = this.#expireRunsInWrite(Date.now());
 			return read();
 		});
-		this.#publishTrackReports(...reports);
+		this.#publishExpiry(expiry);
 		return result;
 	}
 

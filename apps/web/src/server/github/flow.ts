@@ -371,6 +371,7 @@ async function handleEvent(
 			await syncInstallation(linked);
 			return new Response(null, { status: 204 });
 		case "installation_repositories":
+		case "installation_target":
 		case "repository":
 			await syncInstallation(linked);
 			return new Response(null, { status: 204 });

@@ -5,6 +5,7 @@ import {
 	createCommit,
 	moveBranch,
 	openPullRequest,
+	openPullRequestFrom,
 	pullRequest,
 	readTexts,
 	readTree,
@@ -66,6 +67,7 @@ export function writerFor(
 		branchCommit: async (branch) => branchCommit(await token(), name, branch),
 		createBranch: async (branch, commit) => createBranch(await token(), name, branch, commit),
 		moveBranch: async (branch, commit) => moveBranch(await token(), name, branch, commit, true),
+		openRequest: async (branch) => openPullRequestFrom(await token(), name, branch),
 		openPullRequest: async (input) =>
 			openPullRequest(await token(), name, { ...input, base: defaultBranch }),
 		pullRequest: async (number) => pullRequest(await token(), name, number),

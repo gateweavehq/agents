@@ -113,6 +113,26 @@ export async function syncInstallation(installation: LinkedInstallation): Promis
 		connectionToken(installation),
 		generation,
 	);
+	await followAccountRename(config, installation);
+}
+
+/** An account renamed on GitHub keeps its installation, so the stored login is read again. */
+async function followAccountRename(
+	config: NonNullable<ReturnType<typeof github>>,
+	linked: LinkedInstallation,
+): Promise<void> {
+	const { account } = await config.app.installation(linked.id);
+	if (account.login === linked.accountLogin) return;
+	await db
+		.update(schema.githubInstallation)
+		.set({ accountLogin: account.login, updatedAt: new Date() })
+		.where(
+			and(
+				eq(schema.githubInstallation.id, linked.id),
+				eq(schema.githubInstallation.workspaceId, linked.workspaceId),
+			),
+		)
+		.run();
 }
 
 /** Forgets the installation and its repositories. On GitHub, the app stays installed. */

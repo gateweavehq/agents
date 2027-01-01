@@ -170,6 +170,10 @@ merges it.
   the pull request says so.
 - **Applying again** while the pull request is open gives it a new commit, unless someone else
   pushed to its branch: then it is left alone until it is merged or closed.
+- **An apply that failed half way** is taken up again: a setup has one branch name in each
+  repository, and a pull request already open from it is used rather than a second one opened. A
+  branch of that name holding other work is left alone: with an open pull request the answer says
+  to delete or rename it, and without one another name is taken.
 - **A pull request's state** (open, merged or closed) comes from the **Pull request** webhook, and
   is checked again on GitHub whenever the setup is applied there, so a missed delivery is caught
   up.
