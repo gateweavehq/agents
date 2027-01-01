@@ -8,6 +8,28 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/agents/releases) carries the same
 notes. Publishing a release deploys it to Gateweave Cloud.
 
+## [0.49.12] - 2027-01-01
+
+Somebody who is stuck finds the people who run the server, and a run that worked is no longer lost when its report is.
+
+### Added
+
+- **Where to ask for help.** Where the server names its legal notice, a page that failed to load, a refused sign-in, the
+  request for a new password and the mails about an account point to it. Without it every page and mail reads as before.
+
+### Fixed
+
+- **A run's end and its pull request** are kept and sent again for about a day when the first report fails, so a run that
+  worked no longer turns into an interrupted one.
+- **`/health/jobs`** shows when runs fail in a row for a fault of the server's own: its AI Gateway address, its Workers AI
+  token or a sandbox that does not start. A workspace's own key, model or credit is not counted.
+
+All in [#745](https://github.com/gateweavehq/agents/pull/745) and [#746](https://github.com/gateweavehq/agents/pull/746).
+
+### If you run your own
+
+- No database migration and no new setting.
+
 ## [0.49.11] - 2027-01-01
 
 Agents works from a phone, with the keyboard alone and with a screen reader.
