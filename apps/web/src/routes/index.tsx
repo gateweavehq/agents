@@ -8,6 +8,7 @@ import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { authClient } from "#/lib/auth-client";
 import { getDemoHome } from "#/lib/demo";
+import { clearKeptText } from "#/lib/kept-text";
 import { clearPendingInvitations } from "#/lib/pending-invitation";
 import { getLegalLinks, getSession } from "#/lib/session";
 import { slugify, slugProblem } from "#/lib/slug";
@@ -57,6 +58,7 @@ function WorkspacesPage() {
 								toast.error("Could not sign out", { description: result.error.message });
 								return;
 							}
+							clearKeptText();
 							clearPendingInvitations();
 							// A new document: nothing this one has loaded stays for whoever signs in next.
 							window.location.assign("/login");
