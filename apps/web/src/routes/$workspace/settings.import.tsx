@@ -1,3 +1,4 @@
+import { workspaceImportLimitsText } from "@gateweave/agents-model";
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { WorkspaceImport } from "#/components/settings/workspace-import";
 import { useMyRole, useWorkspace } from "#/components/workspace/context";
@@ -28,6 +29,7 @@ function ImportPage() {
 				Brings a downloaded workspace's agents, teams, setups, instructions, prompts, MCP servers
 				and environment set names into this one, if it is still empty. The check writes nothing.
 			</p>
+			<p className="text-sm text-muted-foreground">{workspaceImportLimitsText()}</p>
 			<WorkspaceImport
 				key={workspace.id}
 				slug={workspace.slug}

@@ -163,10 +163,14 @@ export async function readFile(
 	let parts: Uint8Array[] = [];
 	let held = 0;
 	let total = 0;
+	let wholeLines = 0;
 	const hold = (part: Uint8Array) => {
 		held += part.length;
 		if (held > limits.lineBytes) {
-			throw new WorkspaceImportProblem("too_large", "A line of the file is too long");
+			throw new WorkspaceImportProblem(
+				"too_large",
+				`A line of the file is longer than ${limits.lineBytes / (1024 * 1024)} MB, the most one import reads`,
+			);
 		}
 		parts.push(part);
 	};
@@ -194,17 +198,35 @@ export async function readFile(
 	for await (const chunk of body) {
 		total += chunk.length;
 		if (total > limits.fileBytes) {
-			throw new WorkspaceImportProblem("too_large", "The file is too large");
+			throw new WorkspaceImportProblem(
+				"too_large",
+				`The file is larger than ${limits.fileBytes / (1024 * 1024)} MB, the most one import reads`,
+			);
 		}
 		let from = 0;
 		for (let to = chunk.indexOf(10); to !== -1; to = chunk.indexOf(10, from)) {
 			hold(chunk.subarray(from, to));
 			take(true);
+			wholeLines++;
 			from = to + 1;
 		}
 		if (from < chunk.length) hold(chunk.subarray(from));
 	}
-	if (held > 0) take(false);
+	if (held > 0) {
+		// After whole lines, a last one with no line break after it was cut off, as a download that
+		// stopped is. Without any whole line before it, the file is simply not an export.
+		try {
+			take(false);
+		} catch (error) {
+			if (wholeLines > 0 && error instanceof WorkspaceImportProblem && error.code === "malformed") {
+				throw new WorkspaceImportProblem(
+					"manifest",
+					"The file ends in the middle of a line, so it is not whole. It may have stopped while downloading: download the workspace again.",
+				);
+			}
+			throw error;
+		}
+	}
 	return { check, sha256 };
 }
 

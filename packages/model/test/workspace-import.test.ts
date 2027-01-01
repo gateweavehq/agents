@@ -5,6 +5,7 @@ import {
 	type WorkspaceImportLimits,
 	WorkspaceImportProblem,
 } from "../src/workspace-import";
+import { ImportContentCollector, workspaceImportLimitsText } from "../src/workspace-import-plan";
 
 const header = {
 	type: "header",
@@ -79,6 +80,9 @@ describe("the check of a workspace export", () => {
 		expect(problem(() => run([header, `{"a":${"[".repeat(5)}`], small))).toBe("too_large");
 		expect(problem(() => run([header, `[${"1,".repeat(30)}1]`], small))).toBe("too_large");
 		expect(problem(() => run([header, agent, agent], small))).toBe("too_large");
+		expect(() => run([header, agent, agent], small)).toThrow(
+			"the file holds more than 1 records, the most one import reads",
+		);
 	});
 
 	it("names a wrong field and never repeats what the file holds", () => {
@@ -278,5 +282,32 @@ describe("the lengths of ids and names in a workspace export", () => {
 	it("keeps names at their limit, counted in characters as the forms count them", () => {
 		expect(of("agent", { ...agentData, id: "a".repeat(64), name: "😀".repeat(100) })).not.toThrow();
 		expect(of("agent", { ...found, name: "n".repeat(200) })).not.toThrow();
+	});
+});
+
+describe("what one import takes", () => {
+	const limits = { text: 1000, agents: 2, assets: 10, teams: 10, setups: 10 };
+	const agentRow = (id: string, fromRepository: boolean) => ({
+		id,
+		name: id,
+		description: null,
+		repositoryId: fromRepository ? "repo-1" : null,
+		runtime: fromRepository ? "claude-code" : "gateweave",
+	});
+
+	it("counts only agents made in the app, as one found in a repository comes back with a scan", () => {
+		const collector = new ImportContentCollector(limits);
+		for (const id of ["r1", "r2", "r3", "r4"]) collector.take("agent", agentRow(id, true));
+		collector.take("agent", agentRow("a1", false));
+		collector.take("agent", agentRow("a2", false));
+		expect(() => collector.take("agent", agentRow("a3", false))).toThrow(
+			"The file holds more than 2 agents made in the app, the most one import takes",
+		);
+	});
+
+	it("says the limits in words with the numbers the import holds to", () => {
+		expect(workspaceImportLimitsText()).toBe(
+			"One import reads a file of up to 100 MB and 500,000 records, and takes up to 1,000 agents made in the app, 500 teams and 500 setups.",
+		);
 	});
 });
