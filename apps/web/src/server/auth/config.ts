@@ -7,7 +7,7 @@ import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/a
 import { betterAuth } from "better-auth/minimal";
 import { jwt, organization } from "better-auth/plugins";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
-import { and, eq, isNull, sql } from "drizzle-orm";
+import { and, count, eq, isNull, sql } from "drizzle-orm";
 import * as v from "valibot";
 import { invitationLink } from "../../lib/invitation-link";
 import { slugProblem } from "../../lib/slug";
@@ -89,7 +89,7 @@ export interface AuthConfig {
 	 * `INVITATION_EMAILS_PER_DAY`, kept outside the invitation rows, which a resend and a deleted
 	 * workspace do not add to.
 	 */
-	allowInvitationEmail?: ((userId: string) => Promise<boolean>) | undefined;
+	allowInvitationEmail?: ((userId: string, accountMadeAt?: Date) => Promise<boolean>) | undefined;
 	/** Called after a workspace is made, to note where its Durable Objects go. */
 	onWorkspaceCreated?: ((workspaceId: string) => Promise<void>) | undefined;
 	/** Called after a workspace is deleted, to delete what it held outside D1. */
@@ -209,6 +209,7 @@ export function createAuth(config: AuthConfig) {
 					await mailer.send({
 						to: user.email,
 						...passwordResetEmail({ url: passwordResetLink(url) }),
+						reset: true,
 					});
 				},
 				// Without email no address is ever confirmed, so there this would say nothing.
@@ -524,6 +525,10 @@ export function createAuth(config: AuthConfig) {
 				: []),
 			organization({
 				invitationExpiresIn: INVITATION_LIFETIME_SECONDS,
+				// A new workspace is refused once this person owns MAX_OWNED_WORKSPACES; the ones they
+				// have stay, and joining others is not counted.
+				organizationLimit: async (user) =>
+					(await ownedWorkspaces(config.db, user.id)) >= MAX_OWNED_WORKSPACES,
 				// Proving the invited address is what makes an invitation safe to hold: without it,
 				// anyone with the link can sign up under that address and join. Servers without
 				// email cannot verify anyone, so there the list-invitations hook above guards the ids.
@@ -542,7 +547,7 @@ export function createAuth(config: AuthConfig) {
 						// Counted here, as one goes out, so that nothing that skips it uses the allowance.
 						if (
 							config.allowInvitationEmail &&
-							!(await config.allowInvitationEmail(inviter.user.id))
+							!(await config.allowInvitationEmail(inviter.user.id, inviter.user.createdAt))
 						) {
 							console.warn("auth: invitation email skipped, daily limit reached");
 							return;
@@ -831,8 +836,35 @@ export const configReaders = {
 	workspaceUpdate: object({ organizationId: string() }),
 };
 
+/**
+ * Workspaces one person may own (SEC-141). Each is its own set of Durable Objects; a person keeps a
+ * handful, so twenty leaves room while accounts, which are free, cannot make them without end.
+ */
+export const MAX_OWNED_WORKSPACES = 20;
+
+/** How many workspaces this person owns, whatever else they are in them. */
+export async function ownedWorkspaces(db: AuthConfig["db"], userId: string): Promise<number> {
+	const [row] = await db
+		.select({ n: count() })
+		.from(schema.member)
+		.where(
+			and(
+				eq(schema.member.userId, userId),
+				// A member can hold several roles, kept as "owner,admin".
+				sql`instr(',' || ${schema.member.role} || ',', ',owner,') > 0`,
+			),
+		);
+	return row?.n ?? 0;
+}
+
 /** How many invitation emails one person can send in a day. More invitations still work as links. */
 export const INVITATION_EMAILS_PER_DAY = 100;
+
+/**
+ * An account made less than a day ago sends this many in its first day (SEC-141): accounts are free,
+ * and a new one inviting a hundred strangers at once is not how people start. More still work as links.
+ */
+export const FIRST_DAY_INVITATION_EMAILS = 10;
 
 /** What an audited change is about to replace: a member's role, or the workspace's name and slug. */
 async function replacedFor(

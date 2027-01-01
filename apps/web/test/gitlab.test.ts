@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { createWorkspace, signUp } from "./accounts";
 import { startAgents } from "./agents-worker";
-import { fromWorkerOn, whileJunkGoesOn } from "./workers";
+import { fromWorkerOn, PAST_THE_LIMIT, whileJunkGoesOn } from "./workers";
 
 const origin = "https://agents.test";
 const GITLAB = "https://gitlab.test";
@@ -121,7 +121,7 @@ it("counts Workers on different zones apart, so junk from one is not another's p
 	const path = `/api/gitlab/webhooks/${workspaceId}/${connection.id}`;
 	const { answer, statuses } = await whileJunkGoesOn(
 		() => deliver(path, null, push, fromWorkerOn("junk.example")),
-		120,
+		PAST_THE_LIMIT,
 		() => deliver(path, webhookSecret, push, fromWorkerOn("other.example")),
 	);
 	expect(statuses).toContain(429);

@@ -5,7 +5,7 @@ import { createWorkspace, signUp } from "./accounts";
 import { type RegistryStub, startAgents } from "./agents-worker";
 import { FakeModels } from "./fake-models";
 import { callServerFn } from "./server-fn";
-import { fromWorkerOn, whileJunkGoesOn } from "./workers";
+import { fromWorkerOn, PAST_THE_LIMIT, whileJunkGoesOn } from "./workers";
 
 const origin = "https://agents.test";
 const KEY = "sk-ant-api03-correct-horse-battery";
@@ -643,7 +643,7 @@ it("takes Track's deliveries while a Worker on another zone sends junk", async (
 	const { url, secret } = await workspace("triggers-zones");
 	const { answer, statuses } = await whileJunkGoesOn(
 		() => agents.fetch(url, { method: "POST", headers: fromWorkerOn("junk.example"), body: EVENT }),
-		120,
+		PAST_THE_LIMIT,
 		() => post(url, secret, { headers: fromWorkerOn("gateweave.com") }),
 	);
 	expect(statuses).toContain(429);
@@ -653,7 +653,7 @@ it("takes Track's deliveries while a Worker on another zone sends junk", async (
 it("gives nobody a way out of the limit on deliveries by saying they are a Worker", async () => {
 	const { url } = await workspace("triggers-claim");
 	const statuses = new Set<number>();
-	for (let batch = 0; batch < 15; batch++) {
+	for (let batch = 0; batch < PAST_THE_LIMIT / 10; batch++) {
 		const answers = await Promise.all(
 			Array.from({ length: 10 }, (_, sent) =>
 				agents.fetch(url, {

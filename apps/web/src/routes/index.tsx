@@ -122,7 +122,9 @@ function CreateWorkspace() {
 			setError(
 				result.error.code === "ORGANIZATION_ALREADY_EXISTS"
 					? "That URL is taken. Choose another."
-					: (result.error.message ?? "Could not create the workspace"),
+					: result.error.code === "YOU_HAVE_REACHED_THE_MAXIMUM_NUMBER_OF_ORGANIZATIONS"
+						? "You own as many workspaces as one person can. Delete one you no longer need to make another."
+						: (result.error.message ?? "Could not create the workspace"),
 			);
 			return;
 		}

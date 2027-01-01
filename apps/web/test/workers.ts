@@ -3,6 +3,9 @@ export function fromWorkerOn(zone: string): Record<string, string> {
 	return { "cf-connecting-ip": "2a06:98c0:3600::103", "cf-worker": zone };
 }
 
+/** More deliveries than the limit takes (300 in ten seconds), with what comes free while they are sent. */
+export const PAST_THE_LIMIT = 600;
+
 /**
  * Runs `work` while `junk` goes on, having sent enough of it to pass the limit. A limit gives back an
  * allowance every so often, so what comes after the junk has stopped gets through whoever it counts
