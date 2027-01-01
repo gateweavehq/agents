@@ -8,6 +8,29 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/agents/releases) carries the same
 notes. Publishing a release deploys it to Gateweave Cloud.
 
+## [0.49.4] - 2027-01-01
+
+One press makes one: triggers, runs, invitations and members.
+
+### Fixed
+
+- **Triggers.** A trigger form sent again after a lost answer made a second trigger, and a schedule then ran its agent
+  twice each time. The same form now gives the trigger there is.
+- **Replay and Run again.** One press starts one run, also when the request is repeated.
+- **GitLab connections.** The same connection sent twice was kept twice. Connecting a GitLab with the account and token it
+  is already connected with is now refused.
+- **Invitations and members.** There is one open invitation for an address and one membership for a person. The request
+  that comes second is told "already invited" or "already a member". An invitation that ran out makes way for a new one.
+
+All in [#708](https://github.com/gateweavehq/agents/pull/708) and [#709](https://github.com/gateweavehq/agents/pull/709).
+
+### If you run your own
+
+- Migration `0020` and the registry's migration `0085` run with the deploy. If your database holds two memberships of one
+  person, the one with the most rights stays and the other is deleted. Of two open invitations the one that lasts longest
+  stays, and the others are marked canceled.
+- No new setting.
+
 ## [0.49.3] - 2026-12-31
 
 Sign-in and account buttons say so when the connection drops, instead of staying busy without a word.
