@@ -100,6 +100,11 @@ export function AppShell({ children }: { children: ReactNode }) {
 			<aside
 				id="workspace-menu"
 				ref={menuRef}
+				onFocus={() => {
+					// A menu in here that was still closing gives the focus to its button after this one has
+					// closed, while that is sliding out of sight, where the focus would be lost.
+					if (!menuOpen && openButtonRef.current?.offsetParent) openButtonRef.current.focus();
+				}}
 				className={cn(
 					"fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col border-r bg-background transition-[translate,visibility] md:static md:w-60 md:translate-x-0",
 					// Out of sight it is also out of reach of the keyboard and a screen reader.
