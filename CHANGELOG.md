@@ -8,6 +8,28 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/agents/releases) carries the same
 notes. Publishing a release deploys it to Gateweave Cloud.
 
+## [0.49.7] - 2027-01-01
+
+Names in any script keep their letters, and dates say which day and year they mean.
+
+### Fixed
+
+- **Addresses and file names.** "Işık" became `is-k`. Turkish, Vietnamese, German and Nordic letters now become Latin ones
+  in a suggested address, a setup's branch name and a prompt's file name. Existing addresses do not change, and the form
+  says when a name has no Latin letter.
+- **Search.** Memory and calls find "Işık" by `isik` and "Straße" by `strasse`, and words inside Chinese, Japanese and
+  Thai text.
+- **Call export.** Excel reads names in the CSV as they are written.
+- **Initials** take a whole character, not half an emoji.
+- **Dates.** "Recalled until" says in which time zone its day ends, downloaded files carry your day, and a date of another
+  year names the year.
+
+All in [#716](https://github.com/gateweavehq/agents/pull/716) and [#717](https://github.com/gateweavehq/agents/pull/717).
+
+### If you run your own
+
+- The memory index of a workspace is rebuilt once, by itself. No new setting.
+
 ## [0.49.6] - 2027-01-01
 
 `GET /health/jobs` now says failed when a workspace's work fails item by item, and stays ok when one repository or receiver refuses.
