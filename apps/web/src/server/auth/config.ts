@@ -3,7 +3,6 @@ import { mcp } from "@better-auth/mcp";
 import type { ClientMetadataResourceFetch } from "@better-auth/oauth-provider";
 import { email as emailAddress, object, string } from "@gateweave/agents-model/schema";
 import type { BetterAuthRateLimitOptions } from "better-auth";
-import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
 import { betterAuth } from "better-auth/minimal";
 import { jwt, organization } from "better-auth/plugins";
@@ -28,6 +27,7 @@ import {
 	SIGN_UP_CLOSED,
 	spendPass,
 } from "./deployment";
+import { databaseAdapter } from "./duplicates";
 import { externalWorkspaceConsent } from "./external-consent";
 import { stringsOf } from "./grants";
 import {
@@ -145,7 +145,7 @@ export function createAuth(config: AuthConfig) {
 	return betterAuth({
 		secret: config.secret,
 		baseURL: config.baseURL,
-		database: drizzleAdapter(config.db, { provider: "sqlite", schema }),
+		database: databaseAdapter(config.db),
 		telemetry: { enabled: false },
 		verification: {
 			storeIdentifier: {
