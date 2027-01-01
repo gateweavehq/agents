@@ -63,6 +63,12 @@ function query(row: typeof location | undefined) {
 	const db = {
 		select: deps.select,
 		update: () => ({ set: () => statement }),
+		// A workspace that waits is noted with since when, here always just now.
+		insert: () => ({
+			values: (row: object) => ({
+				onConflictDoUpdate: () => ({ returning: () => ({ get: async () => row }) }),
+			}),
+		}),
 		delete: (table: unknown) => {
 			deleted.push(table);
 			return statement;

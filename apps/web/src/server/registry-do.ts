@@ -14,7 +14,7 @@ import {
 	type ToolRuleEvent,
 	type TriggerTurnOutcome,
 } from "@gateweave/agents-model";
-import { objectsIn, RegistryDO as Registry } from "@gateweave/agents-registry";
+import { type AlarmStep, objectsIn, RegistryDO as Registry } from "@gateweave/agents-registry";
 import { conversationName, destroyConversationObject } from "@gateweave/agents-runtime";
 import { getAgentByName } from "agents";
 import { and, eq, sql } from "drizzle-orm";
@@ -26,7 +26,7 @@ import { assertDemo, demoEnabled, OFF_IN_DEMO } from "./demo/mode";
 import { mailer } from "./email";
 import { sendOnce } from "./email/send-once";
 import { modelKeyCapEmail, sandboxBudgetEmail, sandboxMinutesEmail } from "./email/templates";
-import { ALARM_JOB, recordJob } from "./job-health";
+import { clearAlarmStep, noteAlarmStep } from "./job-health";
 import { runsPage } from "./runs-page";
 
 /** What the public demo answers in place of something it has off. */
@@ -50,8 +50,15 @@ export class RegistryDO extends Registry {
 		return demoEnabled();
 	}
 
-	protected override async alarmStepFailed(): Promise<void> {
-		await recordJob(db, ALARM_JOB, false);
+	protected override async alarmStepFailed(step: AlarmStep, inARow: number): Promise<void> {
+		// An object reached only by its id names no workspace to keep the note under.
+		const workspaceId = this.ctx.id.name;
+		if (workspaceId) await noteAlarmStep(db, workspaceId, step, inARow);
+	}
+
+	protected override async alarmStepWorked(step: AlarmStep, inARow: number): Promise<void> {
+		const workspaceId = this.ctx.id.name;
+		if (workspaceId) await clearAlarmStep(db, workspaceId, step, inARow);
 	}
 
 	protected override sampleAllowed(): boolean {

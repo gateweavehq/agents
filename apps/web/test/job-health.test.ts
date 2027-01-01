@@ -53,13 +53,13 @@ describe("GET /health/jobs", () => {
 	it("says which job is late, and that a registry's alarm failed lately", async () => {
 		await run("UPDATE job_run SET ran_at = ? WHERE name = 'moves'", Date.now() - 3 * DAY);
 		await run(
-			"INSERT INTO job_run (name, ran_at, ok) VALUES ('registry-alarms', ?, 0)",
+			"INSERT INTO alarm_note (workspace_id, step, failed_at) VALUES ('workspace', 'scans', ?)",
 			Date.now(),
 		);
 		const { response, body } = await health();
 		expect(response.status).toBe(503);
 		expect(states(body)).toEqual({ ...OK, moves: "late", "registry-alarms": "failed" });
-		await run("UPDATE job_run SET ran_at = ? WHERE name = 'registry-alarms'", Date.now() - DAY);
+		await run("DELETE FROM alarm_note");
 		await agents.runScheduled();
 		expect(states((await health()).body)).toEqual(OK);
 	});

@@ -2,7 +2,7 @@ import { env } from "cloudflare:workers";
 import { objectsIn } from "@gateweave/agents-registry";
 import { conversationName, destroyConversationObject } from "@gateweave/agents-runtime";
 import { getAgentByName } from "agents";
-import { and, asc, eq, exists, isNull, notExists, sql } from "drizzle-orm";
+import { and, asc, eq, exists, isNotNull, isNull, lte, notExists, sql } from "drizzle-orm";
 import type { Database } from "./db";
 import { schema } from "./db";
 import { deploymentJurisdiction } from "./jurisdiction";
@@ -18,6 +18,7 @@ const AT_ONCE = 10;
  * the Free plan may make (ten thousand on the Paid plan), which the moves after it share.
  */
 const DELETIONS_PER_RUN = 2;
+const STUCK_AFTER_MS = 24 * 60 * 60 * 1000;
 
 /**
  * How many conversations one daily run tries, across the deletions it finishes. Each can call
@@ -200,12 +201,17 @@ export async function finishWorkspaceDeletion(
 		throw new StillThere("the workspace is still there, so its note went and nothing was deleted");
 	}
 	try {
+		// Its registry runs no more alarms, so nothing else would take their notes away.
+		await db.delete(schema.alarmNote).where(eq(schema.alarmNote.workspaceId, workspaceId)).run();
 		await deleteWorkspaceData(db, workspaceId, budget);
 	} catch (error) {
 		try {
 			await db
 				.update(note)
-				.set({ lastTriedAt: Date.now() })
+				.set({
+					lastTriedAt: Date.now(),
+					failedAt: error instanceof MoreToDelete ? null : Date.now(),
+				})
 				.where(eq(note.workspaceId, workspaceId))
 				.run();
 		} catch (unnoted) {
@@ -228,7 +234,7 @@ export async function retryWorkspaceDeletions(db: Database): Promise<void> {
 	await db
 		.insert(schema.workspaceDeletion)
 		.select(
-			sql`SELECT workspace_id, ${Date.now()}, NULL FROM workspace_location
+			sql`SELECT workspace_id, ${Date.now()}, NULL, NULL FROM workspace_location
 				WHERE NOT EXISTS (SELECT 1 FROM organization WHERE organization.id = workspace_location.workspace_id)`,
 		)
 		.onConflictDoNothing()
@@ -252,6 +258,15 @@ export async function retryWorkspaceDeletions(db: Database): Promise<void> {
 		}
 	}
 	if (failed > 0) throw new Error(`${failed} workspace deletions failed`);
+	// A run takes only a few notes, so an older one that keeps failing may not have had its turn.
+	const { workspaceDeletion: note } = schema;
+	const stuck = await db
+		.select({ workspaceId: note.workspaceId })
+		.from(note)
+		.where(and(lte(note.deletedAt, Date.now() - STUCK_AFTER_MS), isNotNull(note.failedAt)))
+		.limit(1)
+		.get();
+	if (stuck) throw new Error("A workspace deletion older than a day keeps failing");
 }
 
 function messageOf(error: unknown): string {

@@ -7,7 +7,7 @@ import {
 	objectsIn,
 } from "@gateweave/agents-registry";
 import { conversationName, MOVED_IN } from "@gateweave/agents-runtime";
-import { and, asc, eq, isNotNull, isNull, lte, ne, or, sql } from "drizzle-orm";
+import { and, eq, isNotNull, isNull, lte, ne, or, sql } from "drizzle-orm";
 import type { Database } from "./db";
 import { schema } from "./db";
 import { deploymentJurisdiction } from "./jurisdiction";
@@ -26,6 +26,8 @@ const MOVES_PER_RUN = 3;
 
 const MOVED_COPY_DAYS = 7;
 const DAY_MS = 24 * 60 * 60 * 1000;
+/** How long a workspace may answer that it waits, run after run, before the moves fail. */
+const WAITS_AT_MOST_MS = 7 * DAY_MS;
 
 const FORGETS_PER_RUN = 3;
 // Each conversation can call its sandbox too. Leave room within the Free plan's thousand
@@ -85,19 +87,38 @@ async function moveInto(db: Database, target: DurableObjectJurisdiction): Promis
 				),
 			),
 		)
-		.orderBy(asc(schema.organization.createdAt))
+		// A few workspaces that keep failing must not take every slot on every run.
+		.orderBy(sql`random()`)
 		.limit(MOVES_PER_RUN)
 		.all();
+	let stuck = 0;
+	const { moveWait, alarmNote } = schema;
 	for (const workspace of elsewhere) {
 		const started = Date.now();
+		const noWait = async () => {
+			await db.delete(moveWait).where(eq(moveWait.workspaceId, workspace.workspaceId)).run();
+		};
 		try {
 			const report = await moveWorkspace(workspaceMove(db, workspace, target));
 			if (!report.moved) {
+				const wait = await db
+					.insert(moveWait)
+					.values({ workspaceId: workspace.workspaceId, since: started })
+					.onConflictDoUpdate({
+						target: moveWait.workspaceId,
+						set: { since: sql`${moveWait.since}` },
+					})
+					.returning({ since: moveWait.since })
+					.get();
+				if (wait && started - wait.since > WAITS_AT_MOST_MS) stuck++;
 				console.log(
 					`move: workspace ${workspace.workspaceId} waits, with ${report.busy} turns or wikis under way`,
 				);
 				continue;
 			}
+			await noWait();
+			// Its new registry starts with no failures to count, so it would never take these away.
+			await db.delete(alarmNote).where(eq(alarmNote.workspaceId, workspace.workspaceId)).run();
 			const what = report.finished
 				? "finishing a move that had committed it"
 				: `${report.conversations} conversations and ${report.rows} rows`;
@@ -106,13 +127,18 @@ async function moveInto(db: Database, target: DurableObjectJurisdiction): Promis
 			);
 		} catch (error) {
 			failed++;
+			await noWait().catch(() => undefined);
 			// The message itself: an error that came over RPC logs only the stack of this side.
 			console.error(
 				`move: workspace ${workspace.workspaceId} didn't move to ${target}: ${messageOf(error)}`,
 			);
 		}
 	}
-	if (failed > 0) throw new Error(`${failed} moves to ${target} failed`);
+	const failures = [
+		...(failed > 0 ? [`${failed} moves to ${target} failed`] : []),
+		...(stuck > 0 ? [`${stuck} workspaces have waited more than 7 days to move`] : []),
+	];
+	if (failures.length > 0) throw new Error(failures.join("; "));
 }
 
 /** Forgets the old copies that are due, and throws once each has had its try if one failed. */

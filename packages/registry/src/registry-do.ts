@@ -365,7 +365,7 @@ import {
 	sealerFor,
 	secretsProblem,
 } from "./secrets";
-import { readPullState, type SourceEnv, sourceFor } from "./sources";
+import { GITHUB_NOT_SET_UP, readPullState, type SourceEnv, sourceFor } from "./sources";
 import type { Db } from "./state";
 import {
 	consumeToolLimits,
@@ -439,6 +439,31 @@ const SCANS_PER_ALARM = 3;
 const DESTROYS_PER_ALARM = 10;
 const TRACK_REPORTS_PER_ALARM = 4;
 
+/** How a step that returned went, when it did not simply work: see `#step`. */
+type StepOutcome = "failed" | "idle" | undefined;
+/** A step's failures in a row, and whether the last was of its items rather than a throw. */
+type StepStreak = { inARow: number; items: boolean };
+/** What came of one scan: "ours" failed for this server's own credentials. */
+type ScanRun = "ok" | "ours" | "theirs" | "skipped";
+
+/** A token or key of this server's that GitHub refused or that cannot be read, or none at all. */
+function ownCredentialFault(error: unknown): boolean {
+	if (error instanceof GitHubError) return error.status === 401;
+	// What WebCrypto throws for a private key it cannot import or sign with.
+	if (error instanceof DOMException) {
+		return ["DataError", "InvalidAccessError", "NotSupportedError", "OperationError"].includes(
+			error.name,
+		);
+	}
+	return error instanceof Error && error.message === GITHUB_NOT_SET_UP;
+}
+
+/** Runs to start fail the step when every one threw. A refusal is an answer. */
+function startsWent(answered: number, threw: number): StepOutcome {
+	if (threw > 0) return answered === 0 ? "failed" : undefined;
+	return answered === 0 ? "idle" : undefined;
+}
+
 /** What the alarm does, each with a catch of its own. */
 export const ALARM_STEPS = [
 	"track-reports",
@@ -463,6 +488,7 @@ export type AlarmStep = (typeof ALARM_STEPS)[number];
 /** How soon the alarm comes back for a step that failed. */
 export const ALARM_STEP_RETRY_MS = 5 * 60_000;
 const ALARM_STEP_FAILED = "alarm-step-failed:";
+const ALARM_STEP_STREAK = "alarm-step-streak:";
 
 /** A repository's connection and its opt-in to continue after failed checks. */
 export type CheckContinuationRepository = ReviewContinuationRepositoryBinding & {
@@ -514,7 +540,7 @@ export class RegistryDO extends DurableObject {
 	readonly #spending: RegistrySpending;
 	/** Seals this workspace's secrets, made on first use. */
 	#sealer: Promise<Sealer | { unavailable: string }> | undefined;
-	readonly #evidencePublishing = new Map<string, Promise<void>>();
+	readonly #evidencePublishing = new Map<string, Promise<boolean>>();
 	/** A queued work key can be rewritten while its earlier POST is still in flight. */
 	readonly #evidenceStatusPosts = new Map<string, Set<Promise<void>>>();
 	readonly #evidenceDisconnecting = new Map<string, { token?: string; promise: Promise<void> }>();
@@ -2403,17 +2429,22 @@ export class RegistryDO extends DurableObject {
 		);
 	}
 
-	async #deliverTrackReports(pending: PendingTrackReport[]): Promise<void> {
+	async #deliverTrackReports(pending: PendingTrackReport[]): Promise<StepOutcome> {
 		// Schedule recovery before any network I/O. An evicted sender leaves the same report behind.
 		await this.#scheduleAlarm();
+		let tried = 0;
+		let unsealable = 0;
 		await Promise.all(
 			pending.map(async (entry) => {
 				const started = Date.now();
 				if (moveStateNow(this.ctx.storage, started)) return;
-				const answer =
-					started >= entry.expiresAt
-						? "undelivered"
-						: await this.#sendTrackReport(entry.report).catch(() => 0);
+				let answer: number | "undelivered" | null = "undelivered";
+				if (started < entry.expiresAt) {
+					tried++;
+					const sent = await this.#sendTrackReport(entry.report).catch(() => 0);
+					if (sent === "unsealable") unsealable++;
+					answer = sent === "unsealable" ? 0 : sent;
+				}
 				const finished = Date.now();
 				if (!moveStateNow(this.ctx.storage, finished)) {
 					this.#write(() => settleTrackReport(this.#db, entry, answer, finished));
@@ -2421,23 +2452,33 @@ export class RegistryDO extends DurableObject {
 			}),
 		);
 		await this.#scheduleAlarm();
+		if (unsealable > 0) return "failed";
+		return tried === 0 ? "idle" : undefined;
 	}
 
-	/** Null once delivered, how long to wait before another try, or that it never will be. */
-	async #sendTrackReport(report: TrackReport): Promise<number | "undelivered" | null> {
+	/**
+	 * Null once delivered, how long to wait before another try, that it never will be, or that
+	 * this server cannot open the key to send it with.
+	 */
+	async #sendTrackReport(
+		report: TrackReport,
+	): Promise<number | "undelivered" | "unsealable" | null> {
 		if (this.standInTurns()) return null;
 		const { target } = report;
 		const destination = reportDestination(this.#db, target);
 		if (!destination) return "undelivered";
 		const sealer = await this.#sealerOf();
-		if ("unavailable" in sealer) return 0;
+		if ("unavailable" in sealer) return "unsealable";
 		const place = trackSourceKeyPlace(target.destinationId, target.origin);
-		let opened = await this.#open(sealer, place, destination.sealedKey);
+		const open = (sealed: string) => this.#open(sealer, place, sealed).catch(() => null);
+		let opened = await open(destination.sealedKey);
+		if (!opened) return "unsealable";
 		const current = reportDestination(this.#db, target);
 		if (!current) return "undelivered";
 		// Another report may have renewed this destination while we opened its key.
 		if (current.sealedKey !== opened.sealed) {
-			opened = await this.#open(sealer, place, current.sealedKey);
+			opened = await open(current.sealedKey);
+			if (!opened) return "unsealable";
 		}
 		if (moveStateNow(this.ctx.storage, Date.now())) return 0;
 		const latest = reportDestination(this.#db, target);
@@ -3335,7 +3376,8 @@ export class RegistryDO extends DurableObject {
 				const pending = this.#write(() =>
 					takeDueTrackReports(this.#db, Date.now(), TRACK_REPORTS_PER_ALARM),
 				);
-				if (pending.length > 0) await this.#deliverTrackReports(pending);
+				if (pending.length === 0) return "idle";
+				return this.#deliverTrackReports(pending);
 			}),
 			this.#step("release-links", async () => {
 				const links = this.#write(() => claimReleaseLinks(this.#db, Date.now()));
@@ -3350,7 +3392,8 @@ export class RegistryDO extends DurableObject {
 					reconcileDevinWatchdogBindings(this.#db, config, Date.now());
 					return claimDueDevinWatchdogs(this.#db, Date.now());
 				});
-				if (watchdog.length > 0) await this.#devinWorkers.observeDevinWatchdogs(watchdog);
+				if (watchdog.length === 0) return "idle";
+				return this.#devinWorkers.observeDevinWatchdogs(watchdog);
 			}),
 			this.#maintainRegistry(),
 			this.#step("pull-request-reconciliation", () =>
@@ -3361,18 +3404,24 @@ export class RegistryDO extends DurableObject {
 		await this.#scheduleAlarm();
 	}
 
-	async #flushDueEvidence(): Promise<void> {
+	async #flushDueEvidence(): Promise<StepOutcome> {
 		const due: { key: string; version: string }[] = [];
 		for (const [key, work] of this.#evidenceStatus.statusWork()) {
 			if (work.nextAt <= Date.now()) due.push({ key, version: work.version });
 			if (due.length === 4) break;
 		}
 		let stuck = 0;
+		// Statuses that GitHub answered for, and those our own token or settings kept from it.
+		let sent = 0;
+		let ours = 0;
+		let others = 0;
 		await Promise.all(
 			due.map(async ({ key, version }) => {
 				try {
-					await this.#evidenceStatus.flush(key);
+					if (await this.#evidenceStatus.flush(key)) sent++;
 				} catch (error) {
+					if (ownCredentialFault(error)) ours++;
+					else others++;
 					console.error(
 						`A check evidence status was not written: ${
 							error instanceof GitHubError ? `GitHub answered ${error.status}: ` : ""
@@ -3387,6 +3436,8 @@ export class RegistryDO extends DurableObject {
 			}),
 		);
 		if (stuck > 0) throw new Error(`${stuck} check evidence statuses could not be put off`);
+		if (sent > 0 || others > 0) return undefined;
+		return ours > 0 ? "failed" : "idle";
 	}
 
 	async #maintainRegistry(): Promise<void> {
@@ -3411,7 +3462,12 @@ export class RegistryDO extends DurableObject {
 		await this.#step("check-continuations", () => this.#checkContinuations.run());
 		await this.#step("scans", async () => {
 			const due = dueScans(this.#db, Date.now(), SCANS_PER_ALARM);
-			for (const request of due) await this.#scan(request);
+			const ran: ScanRun[] = [];
+			for (const request of due) ran.push(await this.#scan(request));
+			const tried = ran.filter((run) => run !== "skipped");
+			if (tried.length === 0) return "idle";
+			// One repository's own trouble stays on that repository.
+			return tried.every((run) => run === "ours") ? "failed" : undefined;
 		});
 		await this.#step("conversation-deletion", () => this.#destroyDueConversations());
 	}
@@ -3420,15 +3476,23 @@ export class RegistryDO extends DurableObject {
 	 * Runs one of the alarm's steps. One that throws is logged and told to the app, and the alarm
 	 * comes back for it after `ALARM_STEP_RETRY_MS`, so that it never loops. An alarm that fires
 	 * sooner for other work leaves the step, and the note that it failed, alone.
+	 *
+	 * A step that went through its items and had none of them work answers "failed": it is told
+	 * of like a throw, but its items keep their own times. "idle" is a step with nothing to do.
 	 */
-	async #step(step: AlarmStep, work: () => void | Promise<void>): Promise<void> {
+	async #step(
+		step: AlarmStep,
+		// biome-ignore lint/suspicious/noConfusingVoidType: most steps have nothing to answer.
+		work: () => StepOutcome | void | Promise<StepOutcome | void>,
+	): Promise<void> {
 		const key = ALARM_STEP_FAILED + step;
 		const retryAt = this.#retryAt(step);
 		if (retryAt !== null && Date.now() < retryAt) return;
 		try {
 			await this.beforeAlarmStep(step);
-			await work();
+			const outcome = await work();
 			if (this.ctx.storage.kv.get(key) !== undefined) this.ctx.storage.kv.delete(key);
+			await this.#countStep(step, outcome ?? "ok");
 		} catch (error) {
 			console.error(
 				`registry: the alarm's ${step} step failed`,
@@ -3436,10 +3500,35 @@ export class RegistryDO extends DurableObject {
 			);
 			try {
 				this.ctx.storage.kv.put(key, Date.now());
-				await this.alarmStepFailed(step);
+				await this.#countStep(step, "threw");
 			} catch (noted) {
 				console.error(`registry: the failure of ${step} was not noted`, noted);
 			}
+		}
+	}
+
+	/**
+	 * Keeps a step's failures in a row, and tells the app of each and of the step working again.
+	 * A step with nothing to do says nothing about whether its items work, so it ends only a run
+	 * of throws, which the retry itself has just passed.
+	 */
+	async #countStep(step: AlarmStep, outcome: StepOutcome | "ok" | "threw"): Promise<void> {
+		const key = ALARM_STEP_STREAK + step;
+		const streak = this.ctx.storage.kv.get<StepStreak>(key);
+		try {
+			if (outcome === "failed" || outcome === "threw") {
+				const inARow = (streak?.inARow ?? 0) + 1;
+				// A throw in between does not show that the items work again.
+				const items = outcome === "failed" || streak?.items === true;
+				this.ctx.storage.kv.put(key, { inARow, items } satisfies StepStreak);
+				await this.alarmStepFailed(step, inARow);
+			} else if (streak && (outcome === "ok" || !streak.items)) {
+				// Kept until the app has heard it, so that a note it could not take away is tried again.
+				await this.alarmStepWorked(step, streak.inARow);
+				this.ctx.storage.kv.delete(key);
+			}
+		} catch (noted) {
+			console.error(`registry: how ${step} went was not noted`, noted);
 		}
 	}
 
@@ -3455,7 +3544,10 @@ export class RegistryDO extends DurableObject {
 	protected async beforeAlarmStep(_step: AlarmStep): Promise<void> {}
 
 	/** The app's Worker records it, for `/health/jobs` to answer for. */
-	protected async alarmStepFailed(_step: AlarmStep): Promise<void> {}
+	protected async alarmStepFailed(_step: AlarmStep, _inARow: number): Promise<void> {}
+
+	/** The step worked after `inARow` failures, and the app takes its note away. */
+	protected async alarmStepWorked(_step: AlarmStep, _inARow: number): Promise<void> {}
 
 	/** One that fails waits for its turn again, and the others go on. Then the step fails. */
 	async #destroyDueConversations(): Promise<void> {
@@ -3709,7 +3801,7 @@ export class RegistryDO extends DurableObject {
 	 * Scans one repository and applies the result. Other calls may run while the scan waits on
 	 * GitHub; its writes come after, each in a transaction of its own.
 	 */
-	async #scan(request: schema.ScanRequestRow): Promise<void> {
+	async #scan(request: schema.ScanRequestRow): Promise<ScanRun> {
 		const repository = this.#db
 			.select()
 			.from(schema.repositories)
@@ -3717,7 +3809,7 @@ export class RegistryDO extends DurableObject {
 			.get();
 		if (!repository || repository.removedAt !== null) {
 			this.#write(() => finishScan(this.#db, request));
-			return;
+			return "skipped";
 		}
 		const source =
 			repository.provider === "gitlab"
@@ -3729,7 +3821,7 @@ export class RegistryDO extends DurableObject {
 				recordScanError(this.#db, repository.id, source.unavailable, Date.now());
 				finishScan(this.#db, request);
 			});
-			return;
+			return source.unavailable === GITHUB_NOT_SET_UP ? "ours" : "theirs";
 		}
 		const startedAt = Date.now();
 		try {
@@ -3740,6 +3832,7 @@ export class RegistryDO extends DurableObject {
 				if (scan !== null) applyScan(this.#db, repository.id, scan, Date.now());
 				finishScan(this.#db, request);
 			});
+			return "ok";
 		} catch (error) {
 			const message = (error instanceof Error ? error.message : String(error)).slice(0, 1000);
 			console.error(`registry: scanning ${repository.owner}/${repository.name} failed`, message);
@@ -3747,6 +3840,7 @@ export class RegistryDO extends DurableObject {
 				recordScanError(this.#db, repository.id, message || "The scan failed", Date.now());
 				retryScan(this.#db, request, Date.now());
 			});
+			return repository.provider === "github" && ownCredentialFault(error) ? "ours" : "theirs";
 		}
 	}
 
@@ -3826,14 +3920,20 @@ export class RegistryDO extends DurableObject {
 	 * begins the runs. One that cannot be admitted is noted on its trigger and waits for its next
 	 * time, and one that cannot begin is noted on its delivery, as a webhook's is.
 	 */
-	async #runSchedules(): Promise<void> {
+	async #runSchedules(): Promise<StepOutcome> {
 		const now = Date.now();
-		if (this.workspaceIsDeleted()) return;
+		if (this.workspaceIsDeleted()) return "idle";
+		// Runs that threw on their way, and those that were answered, a refusal included.
+		let threw = 0;
+		let answered = 0;
 		const starts = dueSchedules(this.#db, now).flatMap((trigger) => {
 			try {
 				const admitted = this.#write(() => admitScheduledRun(this.#db, trigger, now));
-				return admitted.status === "start" ? [admitted] : [];
+				if (admitted.status === "start") return [admitted];
+				answered++;
+				return [];
 			} catch (error) {
+				threw++;
 				console.error(
 					"registry: a scheduled run could not be admitted",
 					error instanceof Error ? error.message : String(error),
@@ -3846,7 +3946,9 @@ export class RegistryDO extends DurableObject {
 			let outcome: TriggerTurnOutcome;
 			try {
 				outcome = await this.startTriggerTurn(conversationId, text, attemptId);
+				answered++;
 			} catch (error) {
+				threw++;
 				console.error(
 					"registry: a scheduled run could not be started",
 					error instanceof Error ? error.message : String(error),
@@ -3861,6 +3963,7 @@ export class RegistryDO extends DurableObject {
 				});
 			}
 		}
+		return startsWent(answered, threw);
 	}
 
 	/**
@@ -3910,8 +4013,12 @@ export class RegistryDO extends DurableObject {
 	 * write. A review the workspace's sandboxes cannot take yet stays queued and is tried again, up
 	 * to six times in a day (`./pull-request-reviews.ts`).
 	 */
-	async #runReviews(): Promise<void> {
+	async #runReviews(): Promise<StepOutcome> {
 		const now = Date.now();
+		let threw = 0;
+		let answered = 0;
+		let reads = 0;
+		let unread = 0;
 		const due = this.#write(() => {
 			expireReviews(this.#db, now);
 			return dueReviews(this.#db, now, REVIEWS_PER_ALARM);
@@ -3922,9 +4029,11 @@ export class RegistryDO extends DurableObject {
 				// A repository that cannot be reached fails the review when it is admitted, and there is
 				// no pull request to read.
 				if ("problem" in repository) return "unreachable";
+				reads++;
 				try {
 					return await this.readReviewPull(repository, review.number, review.head);
 				} catch (error) {
+					if (ownCredentialFault(error)) unread++;
 					console.error(
 						"registry: a pull request to review was not read",
 						error instanceof Error ? error.message : String(error),
@@ -3950,7 +4059,9 @@ export class RegistryDO extends DurableObject {
 			let outcome: TriggerTurnOutcome;
 			try {
 				outcome = await this.startReviewTurn(conversationId, attemptId);
+				answered++;
 			} catch (error) {
+				threw++;
 				console.error(
 					"registry: a review could not be started",
 					error instanceof Error ? error.message : String(error),
@@ -3968,6 +4079,9 @@ export class RegistryDO extends DurableObject {
 				if (review?.status === "queued") retryReview(this.#db, review, Date.now(), error);
 			});
 		}
+		// Every pull request unread for our own credentials starts no run either.
+		if (reads > 0 && unread === reads) return "failed";
+		return startsWent(answered, threw);
 	}
 
 	/**

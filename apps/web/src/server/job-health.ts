@@ -1,9 +1,10 @@
+import { and, eq, gt } from "drizzle-orm";
 import { type Database, schema } from "./db";
 
 /** The daily cron's steps, and the demo's, which runs with them. */
 export const CRON_JOBS = ["erasures", "pruning", "workspace-deletions", "moves"] as const;
 const DEMO_JOB = "demo-cleanup";
-/** One entry for every workspace's registry: written only when a step of an alarm fails. */
+/** One entry for every workspace's registry: `failed` while any has a note in `alarm_note`. */
 export const ALARM_JOB = "registry-alarms";
 
 export type CronJob = (typeof CRON_JOBS)[number] | typeof DEMO_JOB;
@@ -12,10 +13,20 @@ const MINUTE = 60_000;
 /** The cron runs daily, and every ten minutes on the demo (`wrangler.jsonc`). */
 const DAILY = 24 * 60;
 const DEMO_INTERVAL = 10;
-/** A step of an alarm that keeps failing says so again this often (`ALARM_STEP_RETRY_MS`). */
-const ALARM_INTERVAL = 5;
-/** Late is more than twice a job's own interval and this. */
+/** The demo's cron is late after twice its interval and this. */
 const SLACK = 15;
+/**
+ * A daily job is late after its interval and this, so that a failed run that could not be written
+ * does not read as the run before it for another day.
+ */
+const DAILY_SLACK = 60;
+/** A step is noted from this many failures in a row, so that a passing fault turns nothing red. */
+const FAILURES_NOTED = 2;
+/**
+ * A note nothing has renewed in this long is dropped: a weekly schedule renews its own, and a step
+ * with nothing left to do would otherwise show for ever.
+ */
+const NOTE_KEPT_MS = 8 * DAILY * MINUTE;
 
 export interface JobHealth {
 	name: string;
@@ -25,7 +36,7 @@ export interface JobHealth {
 
 export async function recordJob(
 	db: Database,
-	name: CronJob | typeof ALARM_JOB,
+	name: CronJob,
 	ok: boolean,
 	now = Date.now(),
 ): Promise<void> {
@@ -60,6 +71,41 @@ export async function runJob(
 	return ok;
 }
 
+/** Notes a step of a workspace's alarm that failed `inARow` times. */
+export async function noteAlarmStep(
+	db: Database,
+	workspaceId: string,
+	step: string,
+	inARow: number,
+	now = Date.now(),
+): Promise<void> {
+	if (inARow < FAILURES_NOTED) return;
+	await db
+		.insert(schema.alarmNote)
+		.values({ workspaceId, step, failedAt: now })
+		.onConflictDoUpdate({
+			target: [schema.alarmNote.workspaceId, schema.alarmNote.step],
+			set: { failedAt: now },
+		})
+		.run();
+}
+
+/** Takes away the note of a step that works again. */
+export async function clearAlarmStep(
+	db: Database,
+	workspaceId: string,
+	step: string,
+	inARow: number,
+): Promise<void> {
+	// A step that never reached the mark has no note, and costs no write.
+	if (inARow < FAILURES_NOTED) return;
+	const { alarmNote } = schema;
+	await db
+		.delete(alarmNote)
+		.where(and(eq(alarmNote.workspaceId, workspaceId), eq(alarmNote.step, step)))
+		.run();
+}
+
 export async function readJobHealth(
 	db: Database,
 	demo: boolean,
@@ -75,16 +121,20 @@ export async function readJobHealth(
 		const row = rows.get(name);
 		if (!row) return { name, ageMinutes: 0, state: "late" };
 		const ageMinutes = age(row.ranAt);
-		const late = ageMinutes > 2 * interval + SLACK;
+		const late = ageMinutes > (demo ? 2 * interval + SLACK : interval + DAILY_SLACK);
 		return { name, ageMinutes, state: !row.ok ? "failed" : late ? "late" : "ok" };
 	});
-	// No news is good news here: the row is a failure, and it passes once none has been told lately.
-	const alarm = rows.get(ALARM_JOB);
-	const failing = alarm !== undefined && age(alarm.ranAt) <= 2 * ALARM_INTERVAL + SLACK;
+	// No news is good news here: a note is a failure, and it goes once the step works again.
+	const notes = await db
+		.select({ failedAt: schema.alarmNote.failedAt })
+		.from(schema.alarmNote)
+		.where(gt(schema.alarmNote.failedAt, now - NOTE_KEPT_MS))
+		.all();
+	const latest = notes.length > 0 ? Math.max(...notes.map((note) => note.failedAt)) : null;
 	jobs.push({
 		name: ALARM_JOB,
-		ageMinutes: failing ? age(alarm.ranAt) : 0,
-		state: failing ? "failed" : "ok",
+		ageMinutes: latest === null ? 0 : age(latest),
+		state: latest === null ? "ok" : "failed",
 	});
 	return jobs;
 }
