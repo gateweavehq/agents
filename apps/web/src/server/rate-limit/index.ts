@@ -17,8 +17,8 @@ export { RateLimiter } from "./durable-object";
 export const HOURLY_MULTIPLE = 20;
 
 /**
- * Emails one address can be sent, whatever they are: 5 at once, refilling over an hour, within
- * 10 that refill over a day.
+ * Emails one address can be sent: 5 at once, refilling over an hour, within 10 that refill over a
+ * day. Notices and the other emails are counted apart, each against this allowance.
  */
 export const EMAILS_PER_RECIPIENT: Rule[] = [
 	{ window: 60 * 60, max: 5 },
@@ -145,17 +145,19 @@ export const authRateLimits: NonNullable<BetterAuthRateLimitOptions["customStora
 
 /**
  * Caps how many emails any one address gets, however many clients ask for them. Over the cap,
- * an email is dropped without telling the requester, as a reset for an unknown address is.
+ * an email is dropped without telling the requester, as a reset for an unknown address is. A
+ * notice is refused with an error instead, since nobody asked for it and it counts as unsent.
  */
 export function limitRecipients(mailer: Mailer | undefined): Mailer | undefined {
 	if (!mailer) return undefined;
 	return {
 		async send(email) {
 			const { allowed } = await consumeDurably(
-				`email:${email.to.trim().toLowerCase()}`,
+				`${email.notice ? "notice" : "email"}:${email.to.trim().toLowerCase()}`,
 				EMAILS_PER_RECIPIENT,
 			);
 			if (!allowed) {
+				if (email.notice) throw new Error("email: over this address's allowance for notices");
 				console.warn("email: not sent, this address got too many emails recently");
 				return;
 			}

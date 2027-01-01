@@ -533,11 +533,59 @@ describe("workspace model-key spending caps", () => {
 		await stub.setModelKeyCaps({ daily: "", monthly: "0.1000004" });
 		const begun = await stub.beginTurn(id, "Hello");
 		if ("status" in begun) throw new Error(begun.message);
+		// With no hold per turn, so that only the spend decides: $0.10 with a turn's hold would be
+		// over this cap, which is another reason to tell of it.
+		const holding = await runInDurableObject(stub, (instance: RegistryDO) => {
+			const { env: settings } = instance as unknown as { env: Record<string, unknown> };
+			const before = settings.SANDBOX_TURN_COST;
+			settings.SANDBOX_TURN_COST = "";
+			return before;
+		});
 		await finish(stub, begun.runId, 100_000);
+		await runInDurableObject(stub, (instance: RegistryDO) => {
+			(instance as unknown as { env: Record<string, unknown> }).env.SANDBOX_TURN_COST = holding;
+		});
 		const heard = await runInDurableObject(stub, async (instance: RegistryDO) =>
 			(instance as unknown as TestRegistry).modelKeyCapsPassed(),
 		);
 		expect(heard).toEqual([expect.objectContaining({ kind: "month", share: 80 })]);
+	});
+
+	it("tell that the cap is reached once a turn no longer fits, and start over for another cap", async () => {
+		const stub = registry();
+		const agent = await withAgent(stub);
+		const id = (await stub.startConversation(agent.id, ADA))?.id ?? "";
+		await stub.saveProviderKey({ provider: "anthropic", key: "sk-ant-api03-abcdefgh" }, "Ada");
+		await stub.setModelKeyCaps({ daily: "", monthly: "0.1" });
+		const turn = async (cost: number) => {
+			const begun = await stub.beginTurn(id, "Hello");
+			if ("status" in begun) throw new Error(begun.message);
+			await finish(stub, begun.runId, cost);
+		};
+		const heard = () =>
+			runInDurableObject(stub, async (instance: RegistryDO) =>
+				(instance as unknown as TestRegistry).modelKeyCapsPassed(),
+			);
+		// $0.095 of $0.10 leaves less than the $0.01 a turn holds.
+		await turn(95_000);
+		await vi.waitFor(async () =>
+			expect(await heard()).toEqual([
+				expect.objectContaining({ share: 80 }),
+				expect.objectContaining({ share: 100, spent: 0.095, cap: 0.1 }),
+			]),
+		);
+
+		await stub.setModelKeyCaps({ daily: "", monthly: "0.5" });
+		await turn(0);
+		expect(await heard()).toHaveLength(2);
+		await turn(320_000);
+		await vi.waitFor(async () =>
+			expect((await heard()).slice(2)).toEqual([expect.objectContaining({ share: 80, cap: 0.5 })]),
+		);
+		// Saving the same cap again tells nothing twice.
+		await stub.setModelKeyCaps({ daily: "", monthly: "0.50" });
+		await turn(0);
+		expect(await heard()).toHaveLength(3);
 	});
 
 	it("uses the finished run's started month for cap alerts", async () => {
@@ -1540,6 +1588,62 @@ describe("sandbox time", () => {
 					);
 				},
 				{ limits: { SANDBOX_MONTHLY_MINUTES: String(cap) } },
+			);
+		} finally {
+			clock.mockRestore();
+		}
+	});
+
+	it("tells that the minutes are used up once a turn no longer fits", async () => {
+		const stub = registry();
+		const [conversation = ""] = await builderConversations(stub, 1);
+		const start = Date.UTC(2026, 11, 15, 10);
+		const clock = vi.spyOn(Date, "now").mockReturnValue(start);
+		try {
+			await withSandboxes(
+				stub,
+				async (instance) => {
+					const run = await turn(instance, conversation);
+					const ended = start + (17 - IDLE) * MINUTE;
+					clock.mockReturnValue(ended);
+					instance.finishRun(run, { ...done, endedAt: ended });
+					await vi.waitFor(() =>
+						expect((instance as unknown as TestRegistry).minutesPassed()).toEqual([
+							expect.objectContaining({ share: 80, minutes: 17 }),
+							expect.objectContaining({ share: 100, minutes: 17 }),
+						]),
+					);
+				},
+				{ limits: { SANDBOX_MONTHLY_MINUTES: "20", SANDBOX_TURN_SECONDS: "300" } },
+			);
+		} finally {
+			clock.mockRestore();
+		}
+	});
+
+	it("tells that sandboxes stopped when the budget left holds no turn", async () => {
+		const stub = registry();
+		const [conversation = ""] = await builderConversations(stub, 1);
+		const clock = vi.spyOn(Date, "now").mockReturnValue(Date.UTC(2025, 2, 1));
+		const budget = 5 * 60 * SANDBOX_SECOND_PRICE;
+		try {
+			await withSandboxes(
+				stub,
+				async (instance) => {
+					const test = instance as unknown as TestRegistry;
+					for (let tries = 0; tries < 2; tries++) {
+						expect(await instance.beginTurn(conversation, "Build it")).toHaveProperty(
+							"status",
+							"refused",
+						);
+					}
+					await vi.waitFor(() =>
+						expect(test.budgetPassed()).toEqual([
+							expect.objectContaining({ share: 100, spent: 0, budget }),
+						]),
+					);
+				},
+				{ limits: { SANDBOX_MONTHLY_BUDGET: String(budget), SANDBOX_TURN_SECONDS: "600" } },
 			);
 		} finally {
 			clock.mockRestore();

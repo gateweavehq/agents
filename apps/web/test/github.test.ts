@@ -339,6 +339,28 @@ describe("GitHub webhooks", () => {
 		expect(response.status).toBe(202);
 	});
 
+	it("notes in the audit log that an installation was suspended and resumed", async () => {
+		const { workspaceId } = await connected("661", {
+			id: 261,
+			name: "paused",
+			owner: "suspendable",
+		});
+		const installation = { id: 661 };
+		expect((await deliver("installation", { action: "suspend", installation })).status).toBe(202);
+		expect((await deliver("installation", { action: "unsuspend", installation })).status).toBe(204);
+		const { results } = await agents.db
+			.prepare(
+				"SELECT action, target_id FROM audit_event WHERE organization_id = ? AND action IN ('github.suspended', 'github.unsuspended') ORDER BY action",
+			)
+			.bind(workspaceId)
+			.all<{ action: string; target_id: string }>();
+		expect(results).toEqual([
+			{ action: "github.suspended", target_id: "661" },
+			{ action: "github.unsuspended", target_id: "661" },
+		]);
+		await scansDone(workspaceId, 1);
+	});
+
 	it("follows the repositories an installation reaches, until it is uninstalled", async () => {
 		github.installations.set("504", {
 			account: { login: "hopper", type: "User" },

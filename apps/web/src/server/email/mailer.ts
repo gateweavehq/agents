@@ -7,6 +7,11 @@ export interface Email {
 	subject: string;
 	text: string;
 	html: string;
+	/**
+	 * About the recipient's own account, or spending they answer for. These have an allowance of
+	 * their own, and one over it fails, so that whoever claimed it gives the claim back.
+	 */
+	notice?: boolean;
 }
 
 export interface Mailer {

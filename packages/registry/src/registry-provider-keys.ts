@@ -13,10 +13,13 @@ import {
 	providerKeyInput,
 } from "@gateweave/agents-model";
 import { picklist, zodParse } from "@gateweave/agents-model/schema";
+import { and, eq } from "drizzle-orm";
+import { modelKeyCapAlerts } from "./db/schema";
 import {
 	keyPlace,
 	listProviderKeys,
 	listProviderModels,
+	modelKeyCap,
 	modelKeyCapsOf,
 	recordProviderCheck,
 	removeProviderKey,
@@ -24,9 +27,11 @@ import {
 	saveProviderKey,
 	sealedKeyOf,
 } from "./providers";
+import { utcDay, utcMonth } from "./sandbox-meter";
 import type { Sealer } from "./secrets";
 import type { Db } from "./state";
 
+type Kv = DurableObjectState["storage"]["kv"];
 type Write = <T>(fn: () => T) => T;
 type SealerOf = () => Promise<Sealer | { unavailable: string }>;
 type Open = (
@@ -44,22 +49,26 @@ export class RegistryProviderKeys {
 	readonly #write: Write;
 	readonly #sealerOf: SealerOf;
 	readonly #open: Open;
+	readonly #kv: Kv;
 
 	constructor({
 		db,
 		write,
 		sealerOf,
 		open,
+		kv,
 	}: {
 		db: Db;
 		write: Write;
 		sealerOf: SealerOf;
 		open: Open;
+		kv: Kv;
 	}) {
 		this.#db = db;
 		this.#write = write;
 		this.#sealerOf = sealerOf;
 		this.#open = open;
+		this.#kv = kv;
 	}
 
 	list(): ProviderKey[] {
@@ -90,7 +99,30 @@ export class RegistryProviderKeys {
 	/** Saves the workspace's model-key spending caps, exactly as typed. */
 	setCaps(input: ModelKeyCapsInput): void {
 		const data = zodParse(modelKeyCapsInput, input);
-		this.#write(() => saveModelKeyCaps(this.#db, { daily: data.daily, monthly: data.monthly }));
+		this.#write(() => {
+			const before = modelKeyCapsOf(this.#db);
+			saveModelKeyCaps(this.#db, { daily: data.daily, monthly: data.monthly });
+			const after = modelKeyCapsOf(this.#db);
+			// What was told about another cap is not true of this one.
+			const now = Date.now();
+			if (modelKeyCap(before.dailyCap) !== modelKeyCap(after.dailyCap)) {
+				this.#forgetAlerts("day", new Date(utcDay(now).start).toISOString().slice(0, 10));
+			}
+			if (modelKeyCap(before.monthlyCap) !== modelKeyCap(after.monthlyCap)) {
+				this.#forgetAlerts("month", utcMonth(now).name);
+			}
+		});
+	}
+
+	/** Forgets who was told about one period of a cap, and that anyone was. */
+	#forgetAlerts(kind: "day" | "month", period: string): void {
+		this.#db
+			.delete(modelKeyCapAlerts)
+			.where(and(eq(modelKeyCapAlerts.kind, kind), eq(modelKeyCapAlerts.period, period)))
+			.run();
+		for (const [key] of this.#kv.list({ prefix: `model-key-cap-alert:${kind}:${period}:` })) {
+			this.#kv.delete(key);
+		}
 	}
 
 	/** Tries the provider's key by listing its models, and records how that went. */

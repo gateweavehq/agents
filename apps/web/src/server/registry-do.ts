@@ -203,8 +203,11 @@ export class RegistryDO extends Registry {
 
 	protected override async sandboxBudgetPassed(passed: SandboxBudgetPassed): Promise<void> {
 		await super.sandboxBudgetPassed(passed);
+		// A warning that waited for an address is old once the whole budget is spent.
+		if (passed.share < 100 && passed.spent >= passed.budget) return;
 		const to = this.env.SANDBOX_ALERT_EMAIL?.trim();
-		if (!to || !mailer) return;
+		// Thrown, so that the meter takes the share back and an address set later still hears of it.
+		if (!to || !mailer) throw new Error("There is nowhere to send the sandbox budget alert");
 		await mailer.send({
 			to,
 			...sandboxBudgetEmail({ ...passed, server: hostOf(this.env.BETTER_AUTH_URL) }),
@@ -226,9 +229,12 @@ export class RegistryDO extends Registry {
 			.where(
 				and(
 					eq(member.organizationId, workspaceId),
+					eq(user.emailVerified, true),
 					sql`instr(',' || ${member.role} || ',', ',owner,') > 0`,
 				),
 			);
+		// Thrown, so that the claim is given back while nobody can be told.
+		if (owners.length === 0) throw new Error("No owner has a confirmed address");
 		const server = hostOf(this.env.BETTER_AUTH_URL);
 		await sendOnce(
 			this.ctx.storage.kv,
@@ -254,9 +260,11 @@ export class RegistryDO extends Registry {
 			.where(
 				and(
 					eq(member.organizationId, workspaceId),
+					eq(user.emailVerified, true),
 					sql`(instr(',' || ${member.role} || ',', ',owner,') > 0 or instr(',' || ${member.role} || ',', ',admin,') > 0)`,
 				),
 			);
+		if (admins.length === 0) throw new Error("No owner or admin has a confirmed address");
 		const server = hostOf(this.env.BETTER_AUTH_URL);
 		await sendOnce(
 			this.ctx.storage.kv,
