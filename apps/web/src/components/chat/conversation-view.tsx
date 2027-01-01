@@ -283,14 +283,16 @@ function LiveConversation({
 		(sent && !isStreaming && messages.at(-1)?.role === "user") ||
 		(isStreaming && !replyBegan);
 	// What the newest turn of this page came to, for who hears the page rather than sees it.
-	const [turn, setTurn] = useState<"taken" | "stopped" | null>(null);
+	const [turn, setTurn] = useState<"taken" | "begun" | "stopped" | null>(null);
+	const replying = busy && !waiting && replyBegan;
 	useEffect(() => {
-		if (busy) setTurn("taken");
-	}, [busy]);
+		if (busy) setTurn(replying ? "begun" : "taken");
+	}, [busy, replying]);
 	const heard = busy
 		? `${agentName} is replying`
-		: error || closed || turn === null
-			? ""
+		: error || closed || turn === null || turn === "taken"
+			? // A turn that ended before its reply began, as when another page stopped it, says nothing.
+				""
 			: turn === "stopped"
 				? "Stopped"
 				: `${agentName} replied`;

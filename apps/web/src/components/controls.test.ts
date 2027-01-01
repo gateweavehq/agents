@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
+import { SELECT_CLASS } from "#/lib/select-class";
 
 // What every field and button in the app's source keeps to. Each is read where it is written, so a
 // new one that forgets it is named here.
@@ -47,6 +48,14 @@ it("no field has text under 16px on a phone, which an iPhone zooms the page into
 			(/^<(select|textarea)/.test(tag) && !/SELECT_CLASS|text-base/.test(tag)),
 	);
 	expect(small).toEqual([]);
+	// What these take their size from.
+	for (const shared of [
+		SELECT_CLASS,
+		readFileSync(join(src, "components/ui/input.tsx"), "utf8"),
+		readFileSync(join(src, "components/ui/textarea.tsx"), "utf8"),
+		readFileSync(join(src, "components/ui/command.tsx"), "utf8"),
+	])
+		expect(shared).toMatch(/[\s"]text-base[\s"]/);
 });
 
 it("a button that only says what it does to a row says to which one", () => {

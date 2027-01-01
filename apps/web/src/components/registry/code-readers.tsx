@@ -193,7 +193,7 @@ export function CodeReaders({ slug, repositoryId }: { slug: string; repositoryId
 										<Button
 											variant="ghost"
 											size="sm"
-											aria-label={`Remove: ${reader.name}`}
+											aria-label={`Remove: ${reader.name}${reader.kind === "agent" ? ", an agent" : ""}`}
 											disabled={pending}
 											onClick={() =>
 												act(async () => {

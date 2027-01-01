@@ -321,7 +321,7 @@ function MemoryRow({
 	const expired = memory.expiresAt !== null && memory.expiresAt <= Date.now();
 	const evidence = shownEvidence(memory);
 	// What the row's buttons name it by.
-	const begins = memory.text.slice(0, 60);
+	const begins = memory.text.length > 160 ? `${memory.text.slice(0, 160)}…` : memory.text;
 
 	async function approve() {
 		setPending(true);
