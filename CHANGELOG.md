@@ -8,6 +8,32 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/agents/releases) carries the same
 notes. Publishing a release deploys it to Gateweave Cloud.
 
+## [0.49.9] - 2027-01-01
+
+Removing something from the library also ends what it held, and settings do what the panel says.
+
+### Fixed
+
+- **Environment sets and MCP servers** cannot be removed while an agent uses them, and the answer names those agents.
+  Removing one deletes its stored secrets or its sign-in. One removed earlier is listed again until what it holds is ended.
+- **Deleted conversations** whose clean-up failed are cleared later by themselves.
+- **Questions first.** Disconnecting an MCP server and deleting a tool rule say what ends. For the last allow rule they say
+  that every call is allowed again.
+- **Spending caps.** A cap that is not a plain number allows nothing everywhere.
+- **Telemetry.** A run is sent only to the endpoint it was queued for.
+- **Notices about your account or spending** have a sending allowance of their own and count as told only once they went.
+  They go to confirmed addresses.
+- **Caps and budgets.** The mail that a cap is reached also goes when less is left than one turn needs. A changed cap is
+  told anew.
+- **The audit log** notes when GitHub suspends the app and when it lifts that.
+
+All in [#728](https://github.com/gateweavehq/agents/pull/728), [#729](https://github.com/gateweavehq/agents/pull/729) and [#730](https://github.com/gateweavehq/agents/pull/730).
+
+### If you run your own
+
+- `AGENTS_DEVIN_TRACK_HOOK` and `AGENTS_DEVIN_TRACK_READ_TOKEN` are now in the settings table.
+- No database migration.
+
 ## [0.49.8] - 2027-01-01
 
 A short answer from GitHub no longer removes agents, and confirming an address now takes a press.
