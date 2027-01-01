@@ -54,6 +54,29 @@ describe("conversations", () => {
 		expect(await stub.getConversation(id, ADA)).toBeNull();
 	});
 
+	// A deleted conversation's object is cleared by the caller; if that fails, the alarm tries again.
+	it("queue what a deletion must clear in the same write, and set the alarm for it", async () => {
+		const stub = registry();
+		const agent = await withAgent(stub);
+		const id = (await stub.startConversation(agent.id, ADA))?.id ?? "";
+		expect(await stub.removeConversation(id, ADA)).toEqual([id]);
+		const queued = await runInDurableObject(stub, async (_, state) => ({
+			rows: state.storage.sql
+				.exec("SELECT id FROM conversations_to_destroy")
+				.toArray()
+				.map((row) => row.id),
+			alarm: await state.storage.getAlarm(),
+		}));
+		expect(queued.rows).toEqual([id]);
+		expect(queued.alarm).not.toBeNull();
+		// Once the caller has cleared it, it is not tried again.
+		await stub.conversationsCleared([id]);
+		const left = await runInDurableObject(stub, (_, state) =>
+			state.storage.sql.exec("SELECT id FROM conversations_to_destroy").toArray(),
+		);
+		expect(left).toEqual([]);
+	});
+
 	it("are only had with live agents run by Gateweave", async () => {
 		const stub = registry();
 		expect(await stub.startConversation("no-such-agent", ADA)).toBeNull();

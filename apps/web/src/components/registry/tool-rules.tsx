@@ -18,6 +18,7 @@ import {
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { Textarea } from "#/components/ui/textarea";
+import { ConfirmDialog } from "#/components/workspace/confirm-dialog";
 
 function message(error: unknown) {
 	return error instanceof Error ? error.message : "Something went wrong";
@@ -112,6 +113,7 @@ export function ToolRules({
 }) {
 	const [editing, setEditing] = useState<ToolRuleItem | "new" | null>(null);
 	const [pendingId, setPendingId] = useState<string | null>(null);
+	const [deleting, setDeleting] = useState<ToolRuleItem | null>(null);
 	const allows = rules.filter((rule) => rule.effect === "allow").length;
 	const firstAllow = allows === 0;
 
@@ -179,20 +181,30 @@ export function ToolRules({
 								size="sm"
 								variant="ghost"
 								disabled={pendingId === rule.id}
-								onClick={async () => {
-									setPendingId(rule.id);
-									try {
-										await onDelete(rule.id);
-									} finally {
-										setPendingId(null);
-									}
-								}}
+								onClick={() => setDeleting(rule)}
 							>
 								Delete
 							</Button>
 						</li>
 					))}
 				</ul>
+			)}
+			{deleting && (
+				<ConfirmDialog
+					title="Delete this rule?"
+					confirmLabel="Delete"
+					onConfirm={async () => {
+						setPendingId(deleting.id);
+						try {
+							await onDelete(deleting.id);
+						} finally {
+							setPendingId(null);
+						}
+					}}
+					onClose={() => setDeleting(null)}
+				>
+					{deleteWords(deleting, rules)}
+				</ConfirmDialog>
 			)}
 			{editing && (
 				<ToolRuleDialog
@@ -506,4 +518,20 @@ function ToolRuleDialog({
 			</DialogContent>
 		</Dialog>
 	);
+}
+
+/** What deleting a rule ends, said before it is deleted; it cannot be taken back. */
+export function deleteWords(
+	rule: { id: string; effect: ToolRuleEffect },
+	rules: readonly { id: string; effect: ToolRuleEffect }[],
+): string {
+	if (rule.effect === "refuse") return "The calls it refuses will run again.";
+	if (rule.effect === "limit")
+		return "Its daily limit ends: the calls it counts will run without one.";
+	const otherAllows = rules.filter(
+		(other) => other.effect === "allow" && other.id !== rule.id,
+	).length;
+	return otherAllows === 0
+		? "It is the last allow rule, so the allow list ends: every tool call runs unless a refuse or limit rule stops it."
+		: "The calls only it allows will be refused, as the other allow rules still keep the allow list.";
 }

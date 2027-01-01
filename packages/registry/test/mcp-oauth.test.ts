@@ -467,3 +467,34 @@ describe("MCP servers connected through OAuth", () => {
 		});
 	});
 });
+
+describe("removing a connected server from the library", () => {
+	it("is refused while an agent uses it, naming the agent, and forgets the sign-in once none does", async () => {
+		const { stub, server } = await workspace();
+		await connect(stub, server);
+		await expect(
+			runInDurableObject(stub, (instance) => instance.removeFromLibrary(server)),
+		).rejects.toThrow("acme is still used by Reviewer");
+		const agents = await stub.listAgents();
+		for (const agent of agents) await stub.removeAgent(agent.id);
+		expect(await stub.removeFromLibrary(server)).toBe(true);
+		const kept = await runInDurableObject(stub, (_, state) =>
+			state.storage.sql
+				.exec("SELECT count(*) AS n FROM mcp_oauth WHERE asset_id = ?", server)
+				.one(),
+		);
+		expect(kept.n).toBe(0);
+	});
+
+	it("lists a server removed earlier while an agent still uses it, marked removed", async () => {
+		const { stub, server } = await workspace();
+		await runInDurableObject(stub, (_, state) => {
+			state.storage.sql.exec("UPDATE assets SET removed_at = ? WHERE id = ?", Date.now(), server);
+		});
+		const listed = (await stub.listMcpServers()).find((entry) => entry.asset.id === server);
+		expect(listed).toMatchObject({
+			removed: true,
+			agents: [expect.objectContaining({ name: "Reviewer" })],
+		});
+	});
+});

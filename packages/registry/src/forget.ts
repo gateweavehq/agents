@@ -85,3 +85,13 @@ export function nextDestroyAt(db: Db): number | null {
 		.get();
 	return row?.at ?? null;
 }
+
+/** Queues conversations whose rows are gone, so the alarm clears their objects if nobody else does. */
+export function queueDestroy(db: Db, ids: string[], at: number): void {
+	for (const id of ids) {
+		db.insert(conversationsToDestroy)
+			.values({ id, nextAttemptAt: at, failures: 0 })
+			.onConflictDoNothing()
+			.run();
+	}
+}

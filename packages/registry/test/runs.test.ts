@@ -118,6 +118,8 @@ describe("evaluation drafts", () => {
 		const { stub, runId, conversation } = await turn();
 		await stub.finishRun(runId, { ...finished, status: "interrupted" });
 		await stub.removeConversation(conversation, ADA);
+		// As the app does once it has cleared the conversation's object.
+		await stub.conversationsCleared([conversation]);
 		const draft = await stub.saveEvaluationDraft(runId);
 		expect(draft).toEqual({ runId, createdAt: expect.any(Number) });
 

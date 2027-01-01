@@ -209,10 +209,22 @@ export const removeChat = createServerFn({ method: "POST" })
 			import("#/server/registry"),
 			import("@gateweave/agents-runtime"),
 		]);
-		await Promise.all(
+		// Each one cleared comes off the registry's queue; one that fails stays, and its alarm tries
+		// it again, so the deletion is not left half done.
+		const cleared: string[] = [];
+		const results = await Promise.allSettled(
 			removed.map(async (conversationId) => {
 				const conversation = await conversationFor(member.workspace, conversationId);
 				await destroyConversationObject(conversation);
+				cleared.push(conversationId);
 			}),
 		);
+		if (cleared.length > 0) {
+			// The conversation is gone by now. One that stays on the queue is only cleared once more.
+			await member.registry.conversationsCleared(cleared).catch((error: unknown) => {
+				console.error("chat: cleared conversations stay queued", error);
+			});
+		}
+		const failed = results.find((result) => result.status === "rejected");
+		if (failed) throw failed.reason;
 	});
