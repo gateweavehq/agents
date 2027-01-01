@@ -8,6 +8,39 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/agents/releases) carries the same
 notes. Publishing a release deploys it to Gateweave Cloud.
 
+## [0.49.8] - 2027-01-01
+
+A short answer from GitHub no longer removes agents, and confirming an address now takes a press.
+
+### Added
+
+- **Read repositories.** A GitHub connection whose repositories could not be read says so, and a button reads them again.
+
+### Fixed
+
+- **Confirming an address.** The link in a verification mail opens a page, and the address is confirmed there by a press,
+  in the account's own session or with its password. Links already sent keep working. Resetting the password of an account
+  whose address was never confirmed also removes its other sign-ins and what apps were granted.
+- **Agents in a repository** stay when GitHub answers only in part. The answer is asked for again.
+- **GitHub and GitLab** calls have a time limit, and a merge queue entry survives a passing fault. A GitLab change without an
+  answer says that it may have been made.
+- **Signing out** starts a new page, so nothing an earlier account had loaded shows to the next one.
+- **Invitations** count only while whoever sent them may still invite. Leaving a workspace or removing someone names what
+  stays connected with that person's own account.
+- **Workspace import** says its limits before you choose a file, and that a file was cut off when it was.
+- **First steps.** An empty home page says what somebody who was invited does, a URL that is taken says so, and a model
+  account without credit is named as such.
+- **Pages** no longer fail for everyone after a visitor left while the first one loaded.
+- **`/health/jobs`** shows when account mail is refused.
+
+All in [#719](https://github.com/gateweavehq/agents/pull/719), [#720](https://github.com/gateweavehq/agents/pull/720), [#721](https://github.com/gateweavehq/agents/pull/721),
+[#722](https://github.com/gateweavehq/agents/pull/722), [#723](https://github.com/gateweavehq/agents/pull/723),
+[#724](https://github.com/gateweavehq/agents/pull/724), [#725](https://github.com/gateweavehq/agents/pull/725) and [#726](https://github.com/gateweavehq/agents/pull/726).
+
+### If you run your own
+
+- No migration and no new setting.
+
 ## [0.49.7] - 2027-01-01
 
 Names in any script keep their letters, and dates say which day and year they mean.
