@@ -303,6 +303,22 @@ function workersAiErrorCodes(cause: unknown): number[] {
 		.filter(Number.isInteger);
 }
 
+/**
+ * Why a run failed, where that is for whoever runs the server to repair and fails every run until
+ * then: a wrong AI Gateway setting, or their Workers AI token refused. Null for anything else, and
+ * for what is the workspace's own, such as its key, its model or its credit.
+ */
+export function serverFaultOf(
+	provider: AgentSnapshot["provider"],
+	error: unknown,
+): "settings" | "model-token" | null {
+	if (error instanceof SettingsError) return "settings";
+	if (isKeyedProvider(provider)) return null;
+	const cause = RetryError.isInstance(error) ? error.lastError : error;
+	const status = APICallError.isInstance(cause) ? cause.statusCode : undefined;
+	return status === 401 || status === 403 ? "model-token" : null;
+}
+
 /** What a failure may put in the logs: never a message, which could repeat part of the key. */
 export function failureForLogs(error: unknown): { error: string; status?: number } {
 	const cause = RetryError.isInstance(error) ? error.lastError : error;

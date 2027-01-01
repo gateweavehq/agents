@@ -461,8 +461,8 @@ export function finishRun(db: Db, id: string, finish: Required<RunFinish>): bool
 }
 
 /**
- * Puts the pull request a run opened or pushed to on it, while it goes. False when there is no
- * such run going.
+ * Puts the pull request a run opened or pushed to on it, while it goes, or on one `expireRuns`
+ * closed without hearing from it, whose report is late. False when there is no such run.
  */
 export function recordRunPullRequest(
 	db: Db,
@@ -472,7 +472,12 @@ export function recordRunPullRequest(
 	const recorded = db
 		.update(runs)
 		.set({ pullRequest })
-		.where(and(eq(runs.id, id), eq(runs.status, "running")))
+		.where(
+			and(
+				eq(runs.id, id),
+				or(eq(runs.status, "running"), and(eq(runs.status, "interrupted"), isNull(runs.endedAt))),
+			),
+		)
 		.returning({ id: runs.id })
 		.get();
 	return recorded !== undefined;

@@ -143,6 +143,7 @@ import {
 	gatewayOf,
 	languageModel,
 	SettingsError,
+	serverFaultOf,
 } from "./models";
 import { OpenCodeTurn } from "./opencode";
 import {
@@ -173,6 +174,7 @@ import {
 	reviewCountsOf,
 	reviewNote,
 } from "./review-turn";
+import { createRunReportOutbox, queueRunReport, sendRunReports } from "./run-report-outbox";
 import { deletingFileTools, SANDBOX_ROOT, sandboxTools } from "./sandbox-tools";
 import { type ParentTargets, startTargetRule } from "./target-rule";
 import { createOutbox, queueExport, sendDue } from "./telemetry-export";
@@ -503,6 +505,7 @@ export class ConversationAgent extends AIChatAgent<Cloudflare.Env> {
 				interrupted.map(({ runId, finish }) => this.#report(registry, runId, finish)),
 			);
 		}
+		await this.retryRunReports();
 		await this.retryToolCallReports();
 	}
 
@@ -1130,6 +1133,11 @@ ${runPageNote(runs, turn.runId)}`
 					writer.write({ type: TURN_PROGRESS_PART, data: { label }, transient: true });
 				};
 				let toolbox: Awaited<ReturnType<typeof connectTools>> | null = null;
+				// Why the turn failed, where that is the server's to repair.
+				let fault: ReturnType<typeof serverFaultOf> = null;
+				const noteFault = (error: unknown) => {
+					fault ??= serverFaultOf(agent.provider, error);
+				};
 				const end = async (
 					status: "succeeded" | "failed" | "stopped" | "step-limit",
 					error: string | null = null,
@@ -1137,7 +1145,16 @@ ${runPageNote(runs, turn.runId)}`
 					if (error !== null) this.#failure = error;
 					await toolbox?.close();
 					const finish = run.finish(status, error);
-					if (finish) await this.#report(registry, runId, finish, agent.provider);
+					if (!finish) return;
+					if (status === "failed") {
+						console.error("A run failed", { runId, fault: fault ?? "other" });
+					}
+					await this.#report(
+						registry,
+						runId,
+						status === "failed" && fault !== null ? { ...finish, fault } : finish,
+						agent.provider,
+					);
 				};
 				try {
 					if (
@@ -1475,8 +1492,10 @@ ${runPageNote(runs, turn.runId)}`
 						abortSignal: options?.abortSignal,
 						onStepStart: ({ stepNumber }) => run.stepStarted(stepNumber),
 						onStepEnd: (step) => run.stepEnded(step),
-						onStepError: ({ stepNumber, error }) =>
-							run.stepFailed(stepNumber, stopReason ?? describeFailure(agent, error)),
+						onStepError: ({ stepNumber, error }) => {
+							noteFault(error);
+							run.stepFailed(stepNumber, stopReason ?? describeFailure(agent, error));
+						},
 						onEnd: ({ finishReason }) => {
 							if (stopReason) return end("stopped", stopReason);
 							if (invalidToolText) return end("failed", TEXT_TOOL_ERROR);
@@ -1492,6 +1511,7 @@ ${runPageNote(runs, turn.runId)}`
 						onAbort: () => end("stopped"),
 						onError: ({ error }) => {
 							if (stopReason) return end("stopped", stopReason);
+							noteFault(error);
 							return end(
 								"failed",
 								invalidToolText ? TEXT_TOOL_ERROR : describeFailure(agent, error),
@@ -1511,6 +1531,7 @@ ${runPageNote(runs, turn.runId)}`
 								stopReported = true;
 								return stopReason;
 							}
+							noteFault(error);
 							console.error("A turn failed", {
 								agent: agent.agentId,
 								...failureForLogs(error),
@@ -1536,6 +1557,7 @@ ${runPageNote(runs, turn.runId)}`
 					}
 					writer.write({ type: "finish" });
 				} catch (error) {
+					noteFault(error);
 					const message = describeFailure(agent, error);
 					await end("failed", message);
 					writer.write({ type: "error", errorText: message });
@@ -1647,15 +1669,28 @@ ${runPageNote(runs, turn.runId)}`
 	): Response {
 		const env = this.env as unknown as RuntimeEnv;
 		const { workspaceId, conversationId, registry } = this.#parties();
+		let fault: ReturnType<typeof serverFaultOf> = null;
 		const end = async (status: "succeeded" | "failed" | "stopped", error: string | null = null) => {
 			if (error !== null) this.#failure = error;
 			const finish = run.finish(status, error);
-			if (finish) await this.#report(registry, runId, finish, agent.provider);
+			if (!finish) return;
+			if (status === "failed") console.error("A run failed", { runId, fault: fault ?? "other" });
+			await this.#report(
+				registry,
+				runId,
+				status === "failed" && fault !== null ? { ...finish, fault } : finish,
+				agent.provider,
+			);
 		};
 		const sandbox = sandboxed ? this.#sandbox() : null;
 		const refusal = engineRefusal(agent, key, sandbox !== null, env);
 		if (refusal !== null || sandbox === null || key === null) {
 			const message = refusal ?? SANDBOX_NOT_OFFERED;
+			try {
+				gatewayOf(env);
+			} catch (error) {
+				fault = serverFaultOf(agent.provider, error);
+			}
 			void end("failed", message);
 			return failed(message);
 		}
@@ -2143,7 +2178,7 @@ ${runPageNote(runs, turn.runId)}`
 		);
 	}
 
-	/** Puts the pull request on the run. A failure is logged: the pull request is made anyway. */
+	/** Puts the pull request on the run. One that fails waits and is tried again. */
 	async #recordPullRequest(
 		registry: DurableObjectStub<RegistryDO>,
 		runId: string,
@@ -2161,22 +2196,48 @@ ${runPageNote(runs, turn.runId)}`
 		}: RecordedPullRequest,
 	): Promise<void> {
 		try {
-			await registry.recordRunPullRequest(runId, {
-				repository,
-				number,
-				url,
-				...(repositoryExternalId === undefined ? {} : { repositoryExternalId }),
-				// What a review of the run's work needs; the registry keeps the last call's.
-				head,
-				...(branch === undefined ? {} : { branch }),
-				...(state === undefined ? {} : { state }),
-				...(draft === undefined ? {} : { draft }),
-				// Made by the tool of the checks' status and the changed files: never a command's output.
-				...(draft && draftReason ? { draftReason } : {}),
-				...(oracle === undefined ? {} : { oracle }),
+			queueRunReport(this.#sql, runId, {
+				kind: "pull-request",
+				payload: {
+					repository,
+					number,
+					url,
+					...(repositoryExternalId === undefined ? {} : { repositoryExternalId }),
+					// What a review of the run's work needs; the registry keeps the last call's.
+					head,
+					...(branch === undefined ? {} : { branch }),
+					...(state === undefined ? {} : { state }),
+					...(draft === undefined ? {} : { draft }),
+					// Made by the tool of the checks' status and the changed files: never a command's output.
+					...(draft && draftReason ? { draftReason } : {}),
+					...(oracle === undefined ? {} : { oracle }),
+				},
 			});
+			await this.#deliverRunReports(registry, runId);
 		} catch (error) {
 			console.error("A run's pull request was not recorded", { runId, ...failureForLogs(error) });
+		}
+	}
+
+	/** Sends what waits for the registry about runs, and wakes again while something does. */
+	async #deliverRunReports(registry: DurableObjectStub<RegistryDO>, runId?: string): Promise<void> {
+		const next = await sendRunReports(
+			this.#sql,
+			(run, report) =>
+				report.kind === "finish"
+					? Promise.resolve(registry.finishRun(run, report.payload))
+					: Promise.resolve(registry.recordRunPullRequest(run, report.payload)),
+			runId,
+		);
+		if (next !== null) await this.schedule(new Date(next), "retryRunReports");
+	}
+
+	/** The alarm entrypoint for reports whose first write failed, or whose object was evicted. */
+	async retryRunReports(): Promise<void> {
+		try {
+			await this.#deliverRunReports(this.#parties().registry);
+		} catch (error) {
+			console.error("Run reports were not retried", failureForLogs(error));
 		}
 	}
 
@@ -2212,6 +2273,7 @@ ${runPageNote(runs, turn.runId)}`
 			createTraceTables(sql);
 			createOutbox(sql);
 			createCheckEvidenceOutbox(sql);
+			createRunReportOutbox(sql);
 			createRunMessages(sql);
 			this.#traceTables = true;
 		}
@@ -2269,7 +2331,7 @@ ${runPageNote(runs, turn.runId)}`
 		};
 	}
 
-	/** Tells the registry how a run ended. A failure to tell it is logged; the turn goes on. */
+	/** Tells the registry how a run ended. One that fails waits; the turn goes on. */
 	async #report(
 		registry: DurableObjectStub<RegistryDO>,
 		runId: string,
@@ -2277,7 +2339,8 @@ ${runPageNote(runs, turn.runId)}`
 		provider?: string,
 	): Promise<void> {
 		try {
-			await registry.finishRun(runId, finish);
+			queueRunReport(this.#sql, runId, { kind: "finish", payload: finish });
+			await this.#deliverRunReports(registry, runId);
 		} catch (error) {
 			console.error("A run's end was not recorded", { runId, ...failureForLogs(error) });
 		}
