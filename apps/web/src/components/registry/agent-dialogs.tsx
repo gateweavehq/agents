@@ -325,6 +325,8 @@ export function AgentDialog({
 								the{" "}
 								<Link
 									to="/$workspace/library"
+									// A new tab, so that what is typed here stays.
+									target="_blank"
 									params={{ workspace: slug }}
 									className="underline underline-offset-2"
 								>
@@ -658,6 +660,8 @@ function ModelsHint({
 				The workspace has no {name} key yet, so this agent cannot run until someone adds one in{" "}
 				<Link
 					to="/$workspace/settings/models"
+					// A new tab, so that what is typed here stays.
+					target="_blank"
 					params={{ workspace: slug }}
 					className="underline underline-offset-2"
 				>

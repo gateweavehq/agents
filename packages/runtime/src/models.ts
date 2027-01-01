@@ -250,11 +250,26 @@ export function describeFailure(
 		return `${name} refused the workspace's key. An owner or admin can check it in Settings.`;
 	}
 	if (status === 404) return `${name} has no model ${agent.model} for the workspace's key.`;
+	// Waiting never helps an account without credit, so it does not get the advice to try again.
+	if (status === 402 || saysOutOfCredit(cause)) {
+		return `The ${name} account behind the workspace's key is out of credit. Whoever pays for it can check its billing.`;
+	}
 	if (status === 429) return `${name} is limiting the workspace's requests. Try again shortly.`;
 	if (status !== undefined && status >= 500) {
 		return `${name} could not answer just now. Try again shortly.`;
 	}
 	return `${name} could not answer.`;
+}
+
+/**
+ * Whether the provider itself says the account has no credit: OpenAI answers 429 with
+ * `insufficient_quota`, Anthropic 400 about the "credit balance". What it said is not repeated.
+ */
+function saysOutOfCredit(cause: unknown): boolean {
+	if (!APICallError.isInstance(cause)) return false;
+	const { statusCode, responseBody = "" } = cause;
+	if (statusCode === 429) return responseBody.includes("insufficient_quota");
+	return statusCode === 400 && /credit balance is too low/i.test(responseBody);
 }
 
 /**
