@@ -8,6 +8,33 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/agents/releases) carries the same
 notes. Publishing a release deploys it to Gateweave Cloud.
 
+## [0.49.11] - 2027-01-01
+
+Agents works from a phone, with the keyboard alone and with a screen reader.
+
+### Fixed
+
+- **Closing a dialog** gives the focus back to what opened it, a menu's button included, or to the section's heading when that
+  is gone.
+- **The phone's menu** takes the focus, closes with Escape and gives the focus back.
+- **The chat says** when an agent is replying and when it has replied.
+- **Send and Stop** are one button that keeps the focus. The second press of a double one no longer stops the answer just asked
+  for.
+- **Buttons that act on a row** say on which one.
+- **A run that a restart cut short** says so, and is not run a second time by itself. A person's chat goes on as before.
+- **A person can own 20 workspaces.** Those they already own stay.
+- **Asking for a new password** has its own number of mails per address, and mail is counted once however the address is
+  spelled. An account in its first day sends 10 invitation mails; more invitations still work as links.
+- **An MCP client registration** of more than 16 KB is refused, and a client nobody allowed is removed after two days.
+- **Triggers and GitLab deliveries** are counted for the whole server, 300 in ten seconds from one network.
+
+All in [#737](https://github.com/gateweavehq/agents/pull/737), [#739](https://github.com/gateweavehq/agents/pull/739) and
+[#740](https://github.com/gateweavehq/agents/pull/740).
+
+### If you run your own
+
+- No database migration and no new setting.
+
 ## [0.49.10] - 2027-01-01
 
 Wikis stay within the workspace's spending caps, and an owner is invited only by an owner.
