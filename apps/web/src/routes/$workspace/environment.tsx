@@ -4,6 +4,7 @@ import { Pencil, Plus } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { EnvSetDialog, SecretDialog } from "#/components/registry/environment-dialogs";
+import { FinishRemoval } from "#/components/registry/finish-removal";
 import { RelativeTime } from "#/components/time";
 import { Button } from "#/components/ui/button";
 import { ConfirmDialog } from "#/components/workspace/confirm-dialog";
@@ -131,18 +132,22 @@ function EnvSetCard({
 		<li className="space-y-4 rounded-lg border p-4">
 			<div className="flex flex-wrap items-center justify-between gap-2">
 				<h2 className="min-w-0 truncate text-base font-medium">
-					<Link
-						to="/$workspace/assets/$assetId"
-						params={{ workspace: slug, assetId: asset.id }}
-						className="hover:underline"
-					>
-						{asset.name}
-					</Link>{" "}
+					{set.removed ? (
+						asset.name
+					) : (
+						<Link
+							to="/$workspace/assets/$assetId"
+							params={{ workspace: slug, assetId: asset.id }}
+							className="hover:underline"
+						>
+							{asset.name}
+						</Link>
+					)}{" "}
 					<span className="text-xs font-normal text-muted-foreground tabular-nums">
 						v{asset.version}
 					</span>
 				</h2>
-				{admin && (
+				{admin && !set.removed && (
 					<Button variant="ghost" size="sm" onClick={() => setEditing(true)}>
 						<Pencil />
 						Edit
@@ -168,16 +173,7 @@ function EnvSetCard({
 				/>
 			)}
 
-			{set.removed ? (
-				<p
-					role="note"
-					className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900"
-				>
-					{agents.length > 0
-						? `Removed from the library, but still used by ${agents.map((agent) => agent.name).join(", ")}. Take it off ${agents.length === 1 ? "that agent" : `those ${agents.length} agents`}, then open it and remove it again.`
-						: "Removed from the library, but it still holds stored values. Open it and remove it again to end that."}
-				</p>
-			) : null}
+			{set.removed && <FinishRemoval asset={asset} agents={agents} />}
 
 			<section aria-label={`Variables of ${asset.name}`} className="space-y-1">
 				<h3 className="text-xs text-muted-foreground">Variables · {names.length}</h3>
@@ -321,7 +317,7 @@ function SecretRow({
 					) : (
 						<span className="text-xs text-amber-600 dark:text-amber-500">Missing</span>
 					))}
-				{admin && !orphan && configured && (
+				{admin && !orphan && !set.removed && configured && (
 					<Button variant="outline" size="sm" onClick={() => setSetting(true)}>
 						{stored ? "Replace" : "Set"}
 					</Button>

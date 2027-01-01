@@ -219,7 +219,12 @@ export const removeChat = createServerFn({ method: "POST" })
 				cleared.push(conversationId);
 			}),
 		);
-		if (cleared.length > 0) await member.registry.conversationsCleared(cleared);
+		if (cleared.length > 0) {
+			// The conversation is gone by now. One that stays on the queue is only cleared once more.
+			await member.registry.conversationsCleared(cleared).catch((error: unknown) => {
+				console.error("chat: cleared conversations stay queued", error);
+			});
+		}
 		const failed = results.find((result) => result.status === "rejected");
 		if (failed) throw failed.reason;
 	});
