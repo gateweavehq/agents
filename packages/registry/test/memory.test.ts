@@ -271,6 +271,10 @@ describe("memory on the Memory page", () => {
 			storage.sql.exec("DROP TABLE check_receipts");
 			storage.sql.exec("DROP TABLE check_turns");
 			storage.sql.exec("ALTER TABLE runs DROP COLUMN check_start");
+			storage.sql.exec("DROP TABLE flow_steps");
+			storage.sql.exec("DROP TABLE flow_runs");
+			storage.sql.exec("DROP TABLE flow_versions");
+			storage.sql.exec("DROP TABLE flows");
 			storage.sql.exec("DROP TABLE code_readers");
 			storage.sql.exec("ALTER TABLE repositories DROP COLUMN code_readable_at");
 			storage.sql.exec("ALTER TABLE repositories DROP COLUMN code_readable_by");

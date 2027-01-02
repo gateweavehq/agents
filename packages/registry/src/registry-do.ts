@@ -1,5 +1,13 @@
 import { DurableObject } from "cloudflare:workers";
 import { GitHubError } from "@gateweave/agents-github";
+import type {
+	Flow,
+	FlowRun,
+	FlowRunDetail,
+	FlowSave,
+	FlowStart,
+	FlowSummary,
+} from "@gateweave/agents-model";
 import {
 	type Agent,
 	type AgentDefinitionInput,
@@ -185,6 +193,7 @@ import {
 	exportPage,
 	startExport,
 } from "./export";
+import type { FlowRefusal } from "./flows";
 import {
 	dueConversations,
 	nextDestroyAt,
@@ -271,6 +280,7 @@ import { outsideTask, triggerDelivery } from "./registry-do-checks";
 import { RegistryEnvironment } from "./registry-environment";
 import { RegistryEvaluations } from "./registry-evaluations";
 import { RegistryEvidenceStatus } from "./registry-evidence-status";
+import { RegistryFlows } from "./registry-flows";
 import { RegistryGitLab } from "./registry-gitlab";
 import { registryKey } from "./registry-keys";
 import { RegistryLibrary } from "./registry-library";
@@ -536,6 +546,7 @@ export class RegistryDO extends DurableObject {
 	readonly #pullRequestReviews: RegistryPullRequestReviews;
 	readonly #checkContinuations: RegistryCheckContinuations;
 	readonly #evaluations: RegistryEvaluations;
+	readonly #flows: RegistryFlows;
 	readonly #runInspection: RegistryRunInspection;
 	readonly #triggerAdmin: RegistryTriggerAdmin;
 	readonly #scans: RegistryScans;
@@ -803,6 +814,11 @@ export class RegistryDO extends DurableObject {
 			write: (fn) => this.#write(fn),
 			withExpiredRuns: (read) => this.#withExpiredRuns(read),
 			idleMinutes: () => this.#idleMinutes(),
+		});
+		this.#flows = new RegistryFlows({
+			db: this.#db,
+			write: (fn) => this.#write(fn),
+			on: () => (this.env as { FLOWS?: string }).FLOWS === "1",
 		});
 		this.#triggerAdmin = new RegistryTriggerAdmin({
 			db: this.#db,
@@ -2258,6 +2274,36 @@ export class RegistryDO extends DurableObject {
 
 	// Triggers, which owners and admins manage. A secret goes in sealed and comes out once, when it
 	// is made; deliveries come through the app's gateway, which knows nothing of who sent them.
+
+	// Flows (`./flows.ts`): definitions and the record of their runs. Closed unless `FLOWS` is "1".
+
+	listFlows(): FlowSummary[] {
+		return this.#flows.listFlows();
+	}
+
+	getFlow(flowId: string): Flow | null {
+		return this.#flows.getFlow(flowId);
+	}
+
+	saveFlow(input: FlowSave, by: string): Flow | FlowRefusal {
+		return this.#flows.saveFlow(input, by);
+	}
+
+	setFlowEnabled(flowId: string, enabled: boolean): Flow | null {
+		return this.#flows.setFlowEnabled(flowId, enabled);
+	}
+
+	startFlowRun(flowId: string, input: FlowStart): FlowRunDetail | FlowRefusal {
+		return this.#flows.startFlowRun(flowId, input);
+	}
+
+	getFlowRun(runId: string): FlowRunDetail | null {
+		return this.#flows.getFlowRun(runId);
+	}
+
+	listFlowRuns(flowId: string): FlowRun[] {
+		return this.#flows.listFlowRuns(flowId);
+	}
 
 	/** The workspace's triggers with their latest deliveries; with `target`, one agent's or team's. */
 	listTriggers(target?: TriggerTarget): TriggerEntry[] {
