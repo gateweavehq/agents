@@ -5,6 +5,7 @@ import {
 	messages,
 	newPerson,
 	openChat,
+	pressSend,
 	signUp,
 	startWorkspace,
 	waitForHydration,
@@ -36,7 +37,7 @@ test("a chat left open gives the words back and goes on, in the browser that cha
 	const box = await openChat(page, slug);
 	const before = "Written before the change";
 	await box.fill(before);
-	await page.getByRole("button", { name: "Send" }).click();
+	await pressSend(page);
 	await expect(messages(page).getByText(before)).toBeVisible();
 	await waitForTurnEnd(page);
 
@@ -46,7 +47,7 @@ test("a chat left open gives the words back and goes on, in the browser that cha
 
 	const after = "Written after the change";
 	await box.fill(after);
-	await page.getByRole("button", { name: "Send" }).click();
+	await pressSend(page);
 
 	// It did not reach the agent, and this says so rather than losing it.
 	const again = page.getByLabel("Message Check agent");
@@ -80,7 +81,7 @@ test("a chat whose session ended elsewhere says so, keeps the words and offers t
 	const box = await openChat(page, slug);
 	const before = "Written before the change";
 	await box.fill(before);
-	await page.getByRole("button", { name: "Send" }).click();
+	await pressSend(page);
 	await expect(messages(page).getByText(before)).toBeVisible();
 	await waitForTurnEnd(page);
 	const chat = page.url();
@@ -101,7 +102,7 @@ test("a chat whose session ended elsewhere says so, keeps the words and offers t
 
 	const after = "Written after the session ended";
 	await box.fill(after);
-	await page.getByRole("button", { name: "Send" }).click();
+	await pressSend(page);
 
 	await expect(page.getByRole("alert").filter({ hasText: "Your session has ended" })).toBeVisible();
 	await expect(page.getByText("WebSocket closed")).toHaveCount(0);
@@ -142,7 +143,7 @@ test("a chat left open after its person is removed says so and keeps the words",
 		await expect(guestPage).toHaveURL(new RegExp(`/${slug}(/|$)`));
 		const box = await openChat(guestPage, slug);
 		await box.fill("Written while a member");
-		await guestPage.getByRole("button", { name: "Send" }).click();
+		await pressSend(guestPage);
 		await expect(messages(guestPage).getByText("Written while a member")).toBeVisible();
 		await waitForTurnEnd(guestPage);
 
@@ -155,7 +156,7 @@ test("a chat left open after its person is removed says so and keeps the words",
 
 		const after = "Written after being removed";
 		await box.fill(after);
-		await guestPage.getByRole("button", { name: "Send" }).click();
+		await pressSend(guestPage);
 
 		await expect(
 			guestPage.getByRole("alert").filter({ hasText: "You can no longer use this conversation" }),
@@ -191,7 +192,7 @@ test("a chat whose socket dropped while its session ended says so, without being
 	await addAgent(page, slug);
 	const box = await openChat(page, slug);
 	await box.fill("Written before the change");
-	await page.getByRole("button", { name: "Send" }).click();
+	await pressSend(page);
 	await expect(messages(page).getByText("Written before the change")).toBeVisible();
 	await waitForTurnEnd(page);
 
@@ -225,7 +226,7 @@ test("a chat whose socket dropped with nothing wrong goes on by itself", async (
 	await addAgent(page, slug);
 	const box = await openChat(page, slug);
 	await box.fill("Written before the drop");
-	await page.getByRole("button", { name: "Send" }).click();
+	await pressSend(page);
 	await expect(messages(page).getByText("Written before the drop")).toBeVisible();
 	await waitForTurnEnd(page);
 
@@ -234,7 +235,7 @@ test("a chat whose socket dropped with nothing wrong goes on by itself", async (
 
 	const after = "Written after the drop";
 	await box.fill(after);
-	await page.getByRole("button", { name: "Send" }).click();
+	await pressSend(page);
 	await expect(messages(page).getByText(after)).toBeVisible();
 	await waitForTurnEnd(page);
 	await expect(page.getByRole("alert").filter({ hasText: "no longer" })).toHaveCount(0);

@@ -124,3 +124,18 @@ export async function openChat(page: Page, slug: string) {
 export async function waitForTurnEnd(page: Page): Promise<void> {
 	await expect(page.getByRole("button", { name: "Send" })).toBeVisible({ timeout: 30_000 });
 }
+
+/** Longer than the page takes a second press of Send for the other half of a double one. */
+const A_PRESS_OF_ITS_OWN_MS = 600;
+const sendPressedAt = new WeakMap<Page, number>();
+
+/**
+ * Presses Send as a press of its own. Someone who writes between two presses is never as quick as a
+ * double press, but a test on a fast machine is, and the page then rightly ignores the second.
+ */
+export async function pressSend(page: Page): Promise<void> {
+	const since = Date.now() - (sendPressedAt.get(page) ?? 0);
+	if (since < A_PRESS_OF_ITS_OWN_MS) await page.waitForTimeout(A_PRESS_OF_ITS_OWN_MS - since);
+	await page.getByRole("button", { name: "Send" }).click();
+	sendPressedAt.set(page, Date.now());
+}
