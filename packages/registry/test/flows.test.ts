@@ -227,6 +227,84 @@ describe("a run's approval and limits", () => {
 	});
 });
 
+describe("the run of a flow's agent step", () => {
+	async function underWay(agentOf?: Stub) {
+		const stub = registry();
+		const agent = await (agentOf ?? stub).createAgent({
+			name: "Writer",
+			description: null,
+			provider: "anthropic",
+			model: "claude-sonnet-5-5",
+			instructions: null,
+		});
+		const steps = [{ id: "draft", kind: "agent" as const, agentId: agent.id, prompt: "Draft" }];
+		const flow = await stub.saveFlow({ definition: { ...definition(), steps } }, ADA);
+		if ("status" in flow) throw new Error(flow.message);
+		await stub.setFlowEnabled(flow.id, true);
+		const run = await started(stub, flow.id);
+		return { stub, agent, flow, run };
+	}
+
+	it("is one, however often the step asks", async () => {
+		const { stub, flow, run } = await underWay();
+		// Not before its turn comes.
+		expect(await stub.admitFlowTask(run.id, "draft", "Draft")).toMatchObject({ status: "refused" });
+		await stub.beginFlowStep(run.id, "draft");
+		const first = await stub.admitFlowTask(run.id, "draft", "Draft");
+		expect(first.status).toBe("start");
+		expect(await stub.admitFlowTask(run.id, "draft", "Draft")).toMatchObject({
+			status: "starting",
+		});
+		await runInDurableObject(stub, (_, state) => {
+			state.storage.sql.exec("UPDATE outside_tasks SET status = 'started', run_id = 'agent-run'");
+		});
+		expect(await stub.admitFlowTask(run.id, "draft", "Draft")).toEqual({
+			status: "duplicate",
+			runId: "agent-run",
+		});
+		// Another run of the same flow is another task.
+		const other = await started(stub, flow.id);
+		await stub.beginFlowStep(other.id, "draft");
+		expect((await stub.admitFlowTask(other.id, "draft", "Draft")).status).toBe("start");
+	});
+
+	it("is refused for an agent that was removed, or is another workspace's", async () => {
+		const gone = {
+			status: "refused",
+			message: "That agent was removed or is not run by Gateweave",
+		};
+		const own = await underWay();
+		await own.stub.removeAgent(own.agent.id);
+		await own.stub.beginFlowStep(own.run.id, "draft");
+		expect(await own.stub.admitFlowTask(own.run.id, "draft", "Draft")).toEqual(gone);
+
+		const foreign = await underWay(registry());
+		await foreign.stub.beginFlowStep(foreign.run.id, "draft");
+		expect(await foreign.stub.admitFlowTask(foreign.run.id, "draft", "Draft")).toEqual(gone);
+	});
+
+	it("counts on its agent's tasks a minute, and none begins once the run has ended", async () => {
+		const { stub, agent, run } = await underWay();
+		await stub.beginFlowStep(run.id, "draft");
+		await runInDurableObject(stub, (_, state) => {
+			for (let n = 0; n < 10; n++) {
+				state.storage.sql.exec(
+					"INSERT INTO outside_tasks (agent_id, request_id, status, asked_by, asked_via, created_at) VALUES (?, ?, 'started', 'user-1', 'client-1', ?)",
+					agent.id,
+					`r${n}`,
+					Date.now(),
+				);
+			}
+		});
+		expect(await stub.admitFlowTask(run.id, "draft", "Draft")).toMatchObject({ status: "limited" });
+		await stub.endFlowRun(run.id, "failed");
+		expect(await stub.admitFlowTask(run.id, "draft", "Draft")).toMatchObject({
+			status: "refused",
+			message: "This step is not under way",
+		});
+	});
+});
+
 /** A delivery signed as Standard Webhooks has it. */
 async function signed(secret: string, id: string, body: string) {
 	const timestamp = String(Math.floor(Date.now() / 1000));

@@ -49,7 +49,7 @@ import {
 	sql,
 	sum,
 } from "drizzle-orm";
-import { agents, evaluationDrafts, runs, triggers, wikiGenerations } from "./db/schema";
+import { agents, evaluationDrafts, flows, runs, triggers, wikiGenerations } from "./db/schema";
 import type { RunEvaluationSetup } from "./evaluation-setup";
 import type { Db } from "./state";
 import type { TrackRunAssociation } from "./track-reports";
@@ -852,17 +852,22 @@ function nextSandboxTurn() {
 }
 
 function selectRuns(db: Db) {
-	return db
-		.select({
-			run: runs,
-			agentName: agents.name,
-			triggerName: triggers.name,
-			nextTurn: nextSandboxTurn(),
-		})
-		.from(runs)
-		.innerJoin(agents, eq(agents.id, runs.agentId))
-		.leftJoin(triggers, eq(triggers.id, runs.triggerId))
-		.$dynamic();
+	return (
+		db
+			.select({
+				run: runs,
+				agentName: agents.name,
+				triggerName: triggers.name,
+				flowName: flows.name,
+				nextTurn: nextSandboxTurn(),
+			})
+			.from(runs)
+			.innerJoin(agents, eq(agents.id, runs.agentId))
+			.leftJoin(triggers, eq(triggers.id, runs.triggerId))
+			// A flow's agent steps are started by the flow, whose id stands in the trigger's place.
+			.leftJoin(flows, eq(flows.id, runs.triggerId))
+			.$dynamic()
+	);
 }
 
 function toRun(
@@ -870,11 +875,13 @@ function toRun(
 		run,
 		agentName,
 		triggerName,
+		flowName,
 		nextTurn,
 	}: {
 		run: typeof runs.$inferSelect;
 		agentName: string;
 		triggerName: string | null;
+		flowName: string | null;
 		nextTurn: number | null;
 	},
 	idleMinutes = SANDBOX_IDLE_MINUTES,
@@ -893,6 +900,7 @@ function toRun(
 		...visible,
 		agentName,
 		triggerName,
+		...(flowName !== null && { flowName }),
 		sandboxSeconds: sandboxRunSeconds(run, nextTurn, Date.now(), idleMinutes),
 	};
 }

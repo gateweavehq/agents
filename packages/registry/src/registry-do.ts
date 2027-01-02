@@ -2394,6 +2394,14 @@ export class RegistryDO extends DurableObject {
 		return this.#flows.closeFlowApproval(runId, stepId);
 	}
 
+	/**
+	 * Takes the task of a flow's agent step and opens the conversation its run begins in, which the
+	 * runtime then does with `beginOutsideTurn`. Asked again, it finds the step's one run.
+	 */
+	admitFlowTask(runId: string, stepId: string, task: string): OutsideAdmission {
+		return this.#flows.admitFlowTask(runId, stepId, task);
+	}
+
 	flowSecret(ref: FlowSecretRef, origin: string): Promise<{ value: string } | FlowRefusal> {
 		return this.#flows.flowSecret(ref, origin);
 	}

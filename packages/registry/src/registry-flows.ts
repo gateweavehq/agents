@@ -41,6 +41,7 @@ import {
 } from "./flows";
 import { stateDigest } from "./hash";
 import { setterName } from "./inline-checks";
+import { admitFlowTask, type OutsideAdmission } from "./outside-tasks";
 import { triggerDelivery } from "./registry-do-checks";
 import type { Db } from "./state";
 import { newTriggerSecret, verifyDelivery } from "./triggers";
@@ -177,6 +178,11 @@ export class RegistryFlows {
 
 	closeFlowApproval(runId: string, stepId: string): FlowApproval | null {
 		return this.#write(() => closeFlowApproval(this.#db, runId, stepId));
+	}
+
+	admitFlowTask(runId: string, stepId: string, task: string): OutsideAdmission {
+		if (!this.#on()) return OFF;
+		return this.#write(() => admitFlowTask(this.#db, runId, stepId, task, Date.now()));
 	}
 
 	/** A secret's value for one request to `origin`. The caller keeps it out of every record. */

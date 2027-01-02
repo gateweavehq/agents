@@ -663,6 +663,8 @@ export interface Run {
 	triggerId: string | null;
 	/** That trigger's name; null once it was deleted, and for a run a person started. */
 	triggerName: string | null;
+	/** The flow whose agent step it is; `triggerId` is then the flow's id. */
+	flowName?: string;
 	/** The pull request the run opened or pushed to from its sandbox; null when it made none. */
 	pullRequest: RunPullRequest | null;
 	/** The run this one replays from one of its steps; null for any other. */
