@@ -2,9 +2,12 @@ import { DurableObject } from "cloudflare:workers";
 import { GitHubError } from "@gateweave/agents-github";
 import type {
 	Flow,
+	FlowApproval,
+	FlowDecision,
 	FlowRun,
 	FlowRunDetail,
 	FlowSave,
+	FlowSecretRef,
 	FlowStart,
 	FlowSummary,
 } from "@gateweave/agents-model";
@@ -193,7 +196,7 @@ import {
 	exportPage,
 	startExport,
 } from "./export";
-import type { FlowRefusal } from "./flows";
+import type { FlowRefusal, FlowStepEnd } from "./flows";
 import {
 	dueConversations,
 	nextDestroyAt,
@@ -819,6 +822,14 @@ export class RegistryDO extends DurableObject {
 			db: this.#db,
 			write: (fn) => this.#write(fn),
 			on: () => (this.env as { FLOWS?: string }).FLOWS === "1",
+			open: async (place, sealed) => {
+				const sealer = await this.#sealerOf();
+				if ("unavailable" in sealer) return null;
+				return this.#open(sealer, place, sealed).then(
+					({ plaintext }) => plaintext,
+					() => null,
+				);
+			},
 		});
 		this.#triggerAdmin = new RegistryTriggerAdmin({
 			db: this.#db,
@@ -2303,6 +2314,42 @@ export class RegistryDO extends DurableObject {
 
 	listFlowRuns(flowId: string): FlowRun[] {
 		return this.#flows.listFlowRuns(flowId);
+	}
+
+	beginFlowStep(runId: string, stepId: string): boolean {
+		return this.#flows.beginFlowStep(runId, stepId);
+	}
+
+	endFlowStep(runId: string, stepId: string, end: FlowStepEnd): void {
+		this.#flows.endFlowStep(runId, stepId, end);
+	}
+
+	endFlowRun(runId: string, state: "succeeded" | "failed" | "stopped"): void {
+		this.#flows.endFlowRun(runId, state);
+	}
+
+	requestFlowApproval(runId: string, stepId: string, action: string): FlowApproval | null {
+		return this.#flows.requestFlowApproval(runId, stepId, action);
+	}
+
+	getFlowApproval(runId: string, stepId: string): FlowApproval | null {
+		return this.#flows.getFlowApproval(runId, stepId);
+	}
+
+	decideFlowApproval(
+		runId: string,
+		stepId: string,
+		decision: FlowDecision,
+	): FlowApproval | FlowRefusal {
+		return this.#flows.decideFlowApproval(runId, stepId, decision);
+	}
+
+	closeFlowApproval(runId: string, stepId: string): FlowApproval | null {
+		return this.#flows.closeFlowApproval(runId, stepId);
+	}
+
+	flowSecret(ref: FlowSecretRef, origin: string): Promise<{ value: string } | FlowRefusal> {
+		return this.#flows.flowSecret(ref, origin);
 	}
 
 	/** The workspace's triggers with their latest deliveries; with `target`, one agent's or team's. */

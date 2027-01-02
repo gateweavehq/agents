@@ -149,3 +149,80 @@ describe("flows", () => {
 		expect(await stub.listFlowRuns(flow.id)).toHaveLength(1);
 	});
 });
+
+describe("a run's approval and limits", () => {
+	async function asking() {
+		const stub = registry();
+		const flow = await switchedOn(stub);
+		const run = await started(stub, flow.id);
+		expect(await stub.beginFlowStep(run.id, "check")).toBe(true);
+		const asked = await stub.requestFlowApproval(run.id, "check", "send A");
+		if (!asked) throw new Error("Nothing was asked");
+		return { stub, run, asked };
+	}
+	const yes = (digest: string, role: "admin" | "member" = "admin") => ({
+		digest,
+		approve: true,
+		by: ADA,
+		role,
+	});
+
+	it("is answered once, by a role that may, about what was shown", async () => {
+		const { stub, run, asked } = await asking();
+		const refused = { status: "refused" };
+		expect(
+			await stub.decideFlowApproval(run.id, "check", yes(asked.digest, "member")),
+		).toMatchObject(refused);
+		const changed = await stub.requestFlowApproval(run.id, "check", "send B");
+		expect(await stub.decideFlowApproval(run.id, "check", yes(asked.digest))).toMatchObject(
+			refused,
+		);
+		expect(
+			await stub.decideFlowApproval(run.id, "check", yes(changed?.digest ?? "")),
+		).toMatchObject({ state: "approved" });
+		expect(
+			await stub.decideFlowApproval(run.id, "check", yes(changed?.digest ?? "")),
+		).toMatchObject(refused);
+		expect(await stub.closeFlowApproval(run.id, "check")).toMatchObject({ state: "approved" });
+	});
+
+	it("takes no late answer, and none from another workspace", async () => {
+		const { stub, run, asked } = await asking();
+		expect(await registry().decideFlowApproval(run.id, "check", yes(asked.digest))).toMatchObject({
+			status: "refused",
+		});
+		await runInDurableObject(stub, (_, state) => {
+			state.storage.sql.exec("UPDATE flow_approvals SET expires_at = 1");
+		});
+		expect(await stub.decideFlowApproval(run.id, "check", yes(asked.digest))).toMatchObject({
+			status: "refused",
+		});
+		expect(await stub.closeFlowApproval(run.id, "check")).toMatchObject({ state: "expired" });
+	});
+
+	it("allows five runs that have not ended", async () => {
+		const stub = registry();
+		const flow = await switchedOn(stub);
+		const runs = [];
+		for (let n = 0; n < FLOW_LIMITS.running; n++) runs.push(await started(stub, flow.id));
+		expect(await stub.startFlowRun(flow.id, { startedBy: ADA })).toMatchObject({
+			status: "refused",
+		});
+		await stub.endFlowRun(runs[0]?.id ?? "", "failed");
+		await started(stub, flow.id);
+		const ended = await stub.getFlowRun(runs[0]?.id ?? "");
+		expect(ended?.steps.map(({ state }) => state)).toEqual(["skipped", "skipped"]);
+		expect(await stub.beginFlowStep(runs[0]?.id ?? "", "draft")).toBe(false);
+	});
+
+	it("sends a secret to one origin only", async () => {
+		const stub = registry();
+		const envSetId = await stub.createEnvSet({ name: "Keys", variables: {}, secrets: ["KEY"] });
+		await stub.setEnvSecret({ assetId: envSetId, name: "KEY", value: "v" }, "Ada");
+		const ref = { envSetId, name: "KEY" };
+		expect(await stub.flowSecret(ref, "https://a.example.com")).toEqual({ value: "v" });
+		expect(await stub.flowSecret(ref, "https://b.example.com")).toMatchObject({
+			status: "refused",
+		});
+	});
+});

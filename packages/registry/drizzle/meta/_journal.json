@@ -617,6 +617,13 @@
       "when": 1798860603646,
       "tag": "0087_lively_ares",
       "breakpoints": true
+    },
+    {
+      "idx": 88,
+      "version": "6",
+      "when": 1798860980281,
+      "tag": "0088_orange_harpoon",
+      "breakpoints": true
     }
   ]
 }
